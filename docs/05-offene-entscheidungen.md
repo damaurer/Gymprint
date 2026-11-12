@@ -17,11 +17,11 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-11 | Wer erfasst Gyms und Geräte | **Entschieden (12.11.2026):** Die Mitglieder halten Gyms und Geräte gemeinsam aktuell. Administratoren moderieren nur. | — |
 | E-12 | Auslöser der Planaktualisierung | **Entschieden (12.11.2026):** Leistungsabhängig statt fester Intervalle; zusätzlich bis zu 10 manuelle Auslösungen pro Tag. | — |
 | E-13 | Auslegung „je nach Akzeptanz" | **Entschieden (12.11.2026):** Wie in der Auslegung: Aktualisierung nur mit Zustimmung; die Annahmequote steuert die Zahl der Änderungen und, statt eines längeren Intervalls, die Auslöseschwellen. | — |
-| E-14 | Umfang der Austausche je Vorschlag | höchstens ein Drittel der Übungen, außer bei nicht mehr ausführbaren Übungen | frei durch den Agenten; fest eine bis zwei Übungen je Trainingstag |
-| E-15 | Gesundheitsangaben | Körperdaten und Einschränkungen nur mit eigener Einwilligung (Art. 9 DSGVO) | Diese Angaben ganz weglassen, um die rechtliche Einordnung zu vereinfachen |
-| E-16 | Gerätekatalog | Eigene Gerätetypen, ergänzt um automatisch geladene Herstellerdaten und Mitgliederdatensätze | Nur Gerätetypen ohne Herstellerebene |
-| E-17 | Verfügbarkeit von Herstellerdaten | Vor Umsetzung wird geprüft, welche Hersteller Daten maschinenlesbar und mit Nutzungserlaubnis bereitstellen; ohne solche Quellen startet der Katalog mit Mitgliederdatensätzen und Datei-Importen | Gezielte Kooperationen mit einzelnen Herstellern; Verzicht auf Herstellerdaten |
-| E-18 | Wirksamkeit von Meldungen | „Defekt“ und „Nicht mehr da“ wirken für andere nach zweiter Bestätigung oder 48 Stunden ohne Widerspruch | Sofort für alle; nur nach zweiter Bestätigung |
+| E-14 | Umfang der Änderungen je Vorschlag | **Entschieden (12.11.2026):** Höchstens ein Drittel der Übungen wird getauscht (außer nicht mehr ausführbare). Ein Vorschlag kann auch nur die Intensität erhöhen oder reduzieren, ohne eine Übung zu tauschen. | — |
+| E-15 | Gesundheitsangaben | **Entschieden (12.11.2026):** Wie Annahme: Körperdaten und Einschränkungen nur mit eigener Einwilligung (Art. 9 DSGVO). | — |
+| E-16 | Gerätekatalog | **Entschieden (12.11.2026):** Wie Annahme: eigene Gerätetypen, ergänzt um automatisch geladene Herstellerdaten und Mitgliederdatensätze. | — |
+| E-17 | Verfügbarkeit von Herstellerdaten | **Entschieden (12.11.2026):** Wie Annahme: vor Umsetzung prüfen, welche Hersteller Daten maschinenlesbar und mit Nutzungserlaubnis bereitstellen; sonst Start mit Mitgliederdatensätzen und Datei-Importen. | — |
+| E-18 | Wirksamkeit von Meldungen | **Entschieden (12.11.2026):** Wie Annahme: „Defekt“ und „Nicht mehr da“ wirken nach zweiter Bestätigung oder 48 Stunden ohne Widerspruch. | — |
 | E-19 | Sichtbarkeit von Beiträgen | Änderungen erscheinen anonym („von einem Mitglied“) | Anzeige des Anzeigenamens zur Förderung der Mitwirkung |
 | E-20 | Scannen von Geräte-Codes | Kann-Funktion, nur wenn Herstellerdaten Codes enthalten | Weglassen; Pflichtfunktion |
 | E-21 | Umkreis der Gym-Erkennung | 150 m, abhängig von der Ortungsgenauigkeit | Größerer Umkreis (z. B. 300 m) für große Anlagen; je Gym einstellbar |

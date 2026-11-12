@@ -380,6 +380,7 @@ Ein Vorschlag entsteht außerdem, wenn sich Ziel, Trainingstage, Einschränkunge
 
 Der Vorschlag zeigt:
 
+- **Art:** „Intensität angepasst“ (gleiche Übungen, nur mehr oder weniger Belastung, z. B. +2,5 kg oder eine Runde weniger) oder „Programm überarbeitet“ (mit ausgetauschten Übungen).
 - **Zusammenfassung:** was sich ändert und warum, in wenigen Sätzen.
 - **Vergleich je Trainingstag:** bisherige und neue Fassung nebeneinander bzw. untereinander. Jede Übung ist gekennzeichnet als unverändert, angepasst (Sätze, Wiederholungen, Gewicht), ersetzt, neu oder entfernt.
 - **Begründung je Änderung:** Bei jedem Austausch stehen die alte und die neue Übung, der Grund (z. B. „Stagnation", „Gerät nicht verfügbar", „neue Einschränkung", „Abwechslung", „häufig übersprungen", „Zieländerung", „dein Wunsch") und eine Erklärung mit konkreten Zahlen, etwa „Bankdrücken stagniert seit vier Einheiten bei 80 kg × 6. Kurzhantel-Schrägbankdrücken trainiert dieselben Muskeln mit neuem Reiz."
