@@ -1,0 +1,272 @@
+# Gymprint – Aufbau der Oberfläche (Responsive Design, Mobile First)
+
+| Feld | Inhalt |
+|---|---|
+| Dokument | Textuelle Beschreibung des geplanten Oberflächenaufbaus |
+| Stand | 12.11.2026, Entwurf 0.1 |
+| Grundlage | Designsystem „The Locallift Monolith" aus LOCALlift (`DESIGN.md`), [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
+
+Dieses Dokument beschreibt den Aufbau ausschließlich in Worten. Es enthält bewusst keine Bilder, Wireframes, HTML-Vorlagen oder Code.
+
+---
+
+## 1. Leitgedanke
+
+Gymprint wird zuerst für das Smartphone in der Hand im Studio entworfen: eine Hand frei, verschwitzte Finger, wechselndes Licht, kurze Blicke zwischen zwei Sätzen. Jeder Bildschirm wird zuerst für eine Breite von 360 Pixeln gestaltet und funktioniert ab 320 Pixeln. Größere Bildschirme erhalten **zusätzliche** Spalten und Informationen, aber keine anderen Abläufe. Was auf dem Smartphone funktioniert, bleibt auf dem Desktop gleich bedienbar; der Desktop ist eine Erweiterung, keine eigene App.
+
+Drei Grundsätze:
+
+1. **Eine Hauptaufgabe pro Bildschirm.** Auf dem Smartphone steht immer die eine Sache im Mittelpunkt, die jetzt zu tun ist (der aktive Satz, die verbleibenden Kalorien, der nächste Plan).
+2. **Daumenzone zuerst.** Alle primären Aktionen liegen im unteren Viertel des Bildschirms (Regel „Bottom Anchor" aus dem LOCALlift-Designsystem).
+3. **Progressive Erweiterung.** Mit mehr Platz kommen Nebenspalten, Detailbereiche und Tastaturkürzel hinzu. Inhalte werden nie nur auf großen Bildschirmen angeboten, wenn sie fachlich auch mobil gebraucht werden.
+
+---
+
+## 2. Gestaltungsgrundlage (übernommen aus LOCALlift)
+
+Das Designsystem „The Locallift Monolith" wird für Gymprint übernommen und unter dem Namen **„Gymprint Monolith"** weitergeführt.
+
+| Element | Vorgabe |
+|---|---|
+| Charakter | Hochkontrastiges, redaktionelles Erscheinungsbild, ruhige Flächen, eine dominante Kennzahl pro Bereich |
+| Flächen (dunkel) | Grund `surface` #0e0e0e, Abschnitte `surface-container-low` #131313 bzw. `surface-container` #1a1a1a, interaktive Karten `surface-container-high` #20201f |
+| Akzentfarbe | Elektrisches Blau `primary` #95aaff, `primary-dim` #3766ff. Primäre Schaltflächen als Verlauf von `primary` nach `primary-dim` im Winkel von 135 Grad |
+| Helles Design | Gleiche Struktur mit hellen Flächen. Die Akzentfarbe wird so abgedunkelt, dass Kontrast AA erreicht wird |
+| Schrift | Space Grotesk für Kennzahlen und Überschriften, Manrope für Fließtext und Beschriftungen |
+| Symbole | Material Symbols (variable Schrift), lokal ausgeliefert, damit sie offline verfügbar sind |
+| Trennung | Keine 1-Pixel-Linien zwischen Abschnitten. Trennung über Tonwerte der Flächen und Abstände |
+| Tiefe | Gestapelte Flächen statt Schlagschatten. Schwebende Elemente mit sehr weichem, kaum sichtbarem Schimmer |
+| Glas | Navigation und schwebende Leisten halbtransparent mit Unschärfe, damit Inhalte dahinter durchscheinen |
+| Erfolg | Kein Standard-Grün. Positive und aktive Zustände in der Akzentfarbe |
+| Rundungen | Mittlere Rundung für Schaltflächen und Karten, voll gerundet nur für kleine Chips |
+| Zahlen | Große Werte in Space Grotesk mit kleiner Einheit daneben (z. B. große „120" neben kleinem „KG") |
+
+Alle Werte werden als Design-Tokens (CSS Custom Properties) zentral definiert. Komponenten verwenden ausschließlich Tokens, nie feste Farbwerte. Das Umschalten zwischen hell und dunkel tauscht nur die Token-Werte.
+
+**Abstandsraster:** Vielfache von 4 Pixeln. Seitenrand auf dem Smartphone 16 Pixel, ab Tablet 24 Pixel, ab Desktop 32 Pixel. Abstand zwischen Listeneinträgen 16 Pixel statt Trennlinien.
+
+**Typografische Skala:** Fließend mit der Bildschirmbreite skaliert (zwischen einem Mindest- und Höchstwert), damit Kennzahlen auf dem Smartphone groß genug und auf dem Desktop nicht übergroß sind. Grundschrift mindestens 16 Pixel, damit iOS beim Antippen von Eingabefeldern nicht zoomt.
+
+---
+
+## 3. Haltepunkte (Breakpoints)
+
+Die Gestaltung startet ohne Medienabfrage für die kleinste Breite. Erweiterungen kommen jeweils ab einer Mindestbreite hinzu.
+
+| Stufe | Ab Breite | Typisches Gerät | Navigation | Inhaltsraster |
+|---|---|---|---|---|
+| S (Basis) | 0 px (getestet ab 320) | Smartphone hochkant | Bottom-Navigation | eine Spalte |
+| M | 600 px | großes Smartphone quer, kleines Tablet | Bottom-Navigation | eine Spalte, Karten in zwei Spalten |
+| L | 900 px | Tablet quer, kleines Notebook | Navigationsschiene links (nur Symbole mit kurzer Beschriftung) | Liste und Detail nebeneinander |
+| XL | 1200 px | Desktop | Seitenleiste links ausgeklappt (Symbol und Text) | bis zu drei Spalten, Inhalt maximal 1440 px breit und zentriert |
+
+Zusätzlich werden **Container-Abfragen** für Komponenten genutzt: Eine Karte entscheidet anhand ihrer eigenen Breite, ob sie Kennzahlen untereinander oder nebeneinander zeigt. So funktioniert dieselbe Karte im Dashboard, in der Seitenspalte und im Detailbereich.
+
+Weitere Anpassungen:
+
+- **Querformat auf dem Smartphone** (geringe Höhe): Kopfzeile wird kompakter, im aktiven Training stehen Satzwerte und Bedienknöpfe nebeneinander statt untereinander.
+- **Sichere Bereiche** (Notch, Home-Indikator) werden über die Safe-Area-Abstände berücksichtigt, vor allem für die Bottom-Navigation und schwebende Leisten.
+- **Bevorzugte Bewegung:** Bei „Bewegung reduzieren" entfallen Übergänge und das Schimmern der KI-Schaltfläche wird durch eine statische Farbmarkierung ersetzt.
+- **Zeigerart:** Bei feinem Zeiger (Maus) werden Hover-Zustände ergänzt und Ziehgriffe kleiner, bei grobem Zeiger (Touch) bleiben alle Ziele mindestens 48 × 48 Pixel.
+
+---
+
+## 4. App-Rahmen
+
+### 4.1 Smartphone (Stufe S und M)
+
+Von oben nach unten:
+
+1. **Kopfzeile** (haftend beim Scrollen): links Zurück-Pfeil oder Logo, Mitte bzw. links daneben der Bildschirmtitel in Großbuchstaben, rechts höchstens eine kontextbezogene Aktion (z. B. Suche oder Menü). Höhe 56 Pixel plus oberer Sicherheitsbereich.
+2. **Statuszeile** (nur bei Bedarf, direkt unter der Kopfzeile): Offline-Hinweis, Anzahl nicht übertragener Änderungen, Update-Hinweis. Schmal, in gedämpfter Farbe, antippbar für Details.
+3. **Inhaltsbereich**: eine Spalte, scrollt vertikal. Unten genügend Abstand, damit nichts unter der Navigation verschwindet.
+4. **Schwebende Aktionsleiste** (nur auf Bildschirmen mit primärer Aktion, z. B. „Plan speichern", „Eintrag hinzufügen"): pillenförmig, glasartig, 20 Pixel über der Navigation.
+5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert.
+
+Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten, rot bei Fehler, gelb bei nötiger Aktion. Ein langes Drücken startet die Spracheingabe direkt.
+
+**Dialoge** erscheinen auf dem Smartphone als **Bottom Sheets**, die von unten hereingleiten, mit einem Griff zum Herunterwischen. Bestätigungen (Training beenden, Löschen) stehen damit in der Daumenzone. **Toasts** (z. B. „KI hat geantwortet") erscheinen oberhalb der Navigation.
+
+### 4.2 Tablet (Stufe L)
+
+- Die Bottom-Navigation wird durch eine **Navigationsschiene** am linken Rand ersetzt (Symbole mit kurzer Beschriftung). Die KI-Schaltfläche steht oben in der Schiene.
+- Die Kopfzeile wird zur Bereichsüberschrift im Inhalt.
+- Listen-Bildschirme zeigen **Liste und Detail nebeneinander** (etwa ein Drittel zu zwei Dritteln). Antippen eines Eintrags öffnet das Detail rechts, statt den Bildschirm zu wechseln.
+- Dialoge erscheinen als zentrierte Fenster mit maximal 560 Pixeln Breite.
+- Schwebende Aktionsleisten werden zu Schaltflächen am unteren Rand des jeweiligen Bereichs.
+
+### 4.3 Desktop (Stufe XL)
+
+- Ausgeklappte **Seitenleiste** links mit Logo, Navigation, darunter der KI-Trainer-Eintrag mit Statusanzeige und ganz unten Konto und Abmelden.
+- Optional ein **rechtes Seitenpanel** für den KI-Trainer: Der Chat kann neben jedem Bildschirm geöffnet bleiben, z. B. neben der Planbearbeitung, damit die Person dem Trainer Anweisungen gibt und das Ergebnis sofort sieht.
+- Inhalte sind auf eine maximale Breite begrenzt und zentriert, damit Zeilen lesbar bleiben.
+- Tastaturkürzel für häufige Aktionen (z. B. neue Suche, Satz abschließen), mit Übersicht über die Hilfe.
+
+---
+
+## 5. Aufbau der einzelnen Bildschirme
+
+Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die Erweiterung für größere Stufen.
+
+### 5.1 Willkommen und Anmeldung
+
+- **Smartphone:** Vollflächiger dunkler Hintergrund, oben das Logo, in der Mitte eine große Überschrift mit kurzem Satz zum Nutzen der App, unten in der Daumenzone die primäre Schaltfläche „Anmelden" und darunter „Registrieren" als zweite Schaltfläche. Ein Textlink zu den Datenschutzhinweisen.
+- **Größer:** Zweispaltig, links Botschaft und Schaltflächen, rechts eine typografische Darstellung der drei Kernfunktionen (Pläne, Training, KI-Trainer) als Text.
+- Die Keycloak-Anmeldeseite folgt demselben Aufbau, damit der Wechsel nicht als Bruch wahrgenommen wird.
+
+### 5.2 Datenschutzhinweise (Einwilligung)
+
+- **Smartphone:** Bottom Sheet über fast die ganze Höhe. Oben Titel, darunter vier Punkte mit Symbol und kurzem Text (Speicherung auf dem Server, KI-Verarbeitung auf dem Server, keine Weitergabe an Dritte, Erinnerungen optional). Darunter das Kontrollkästchen. Unten fest stehend „Ablehnen" und „Bestätigen & fortfahren"; letzteres erst aktiv nach dem Häkchen.
+- **Größer:** Zentriertes Fenster mit gleicher Reihenfolge.
+
+### 5.3 Dashboard
+
+- **Smartphone**, von oben nach unten:
+  1. Begrüßungszeile mit Datum und Status „BEREIT".
+  2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
+  3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
+  4. Falls aktiv: Karte „Aktives Training" mit Planname, verstrichener Zeit und Schaltfläche „Fortsetzen".
+  5. **Schnellstart-Karte** mit dem vorgeschlagenen Plan, Anzahl Übungen und dem Hinweis „letzte Gewichte vorgeladen". Die große Schaltfläche „WORKOUT STARTEN" steht am unteren Rand der Karte. Darunter der Textlink „Anderen Plan starten".
+  6. „Meine Pläne" als horizontal wischbare Kartenreihe.
+  7. „Letzte Einheiten" als Liste mit drei Einträgen, abwechselnd getönt statt durch Linien getrennt.
+- **Tablet:** Zwei Spalten. Links Hero-Kennzahl, Streak, Schnellstart. Rechts Meine Pläne (als Liste) und letzte Einheiten.
+- **Desktop:** Drei Spalten. Links Tageswerte und Woche, Mitte Schnellstart und Pläne, rechts letzte Einheiten und eine kompakte Ernährungsübersicht des Tages.
+- **Leerzustand:** Statt der Kennzahlen ein Willkommensblock mit großer Schaltfläche „Ersten Plan erstellen" und dem Hinweis, dass der KI-Trainer einen Plan vorschlagen kann.
+
+### 5.4 Planübersicht
+
+- **Smartphone:** Titel „PLÄNE" mit Untertitel, darunter ein Suchfeld über die volle Breite. Darunter die Plankarten untereinander: Name groß, Tags als kleine Chips, Übungsanzahl und geschätzte Dauer, Kennzeichnung „KI Plan" falls zutreffend. Rechts auf jeder Karte ein großer Start-Knopf, ein Menüsymbol öffnet ein Bottom Sheet mit Bearbeiten, Duplizieren, Teilen, Exportieren, Löschen. Schwebende Schaltfläche „Neuer Plan", daneben „Importieren" im Menü der Kopfzeile.
+- **Tablet:** Liste links, Plandetail (Übungen mit Sätzen, Aktionen) rechts.
+- **Desktop:** Karten im Raster mit zwei bis drei Spalten oder Liste plus Detail, wählbar.
+
+### 5.5 Plan anlegen und bearbeiten
+
+- **Smartphone:** Zwei Abschnitte untereinander mit sichtbaren Schrittmarken.
+  - „Schritt 1 – Plan-Info": großes Namensfeld im Stil „großer Wert, kleine Beschriftung", darunter Beschreibung und Tag-Chips zum Antippen.
+  - „Schritt 2 – Übungen": zunächst abgedunkelt mit dem Hinweis, dass erst ein Name nötig ist. Danach Liste der Übungen mit Ziehgriff links, Name, Kurzinfo der Sätze und Pfeil zum Konfigurator. Am Ende „Übung hinzufügen".
+  - Die Übungsauswahl öffnet sich als Bottom Sheet in voller Höhe mit Suchfeld oben, Filter-Chips darunter (Muskelgruppe, Equipment) und einer Trefferliste. Bereits gewählte Übungen sind markiert, ein Zähler zeigt „3 Übungen hinzugefügt".
+  - Schwebende Leiste unten: „PLAN SPEICHERN", nach dem Speichern kurz „✓ GESPEICHERT".
+- **Tablet und Desktop:** Links Plan-Info und Übungsliste, rechts die Übungsauswahl dauerhaft sichtbar, sodass Übungen per Antippen oder Ziehen in die Liste wandern.
+
+### 5.6 Übungs-Konfigurator
+
+- **Smartphone:** Oben Übungsname groß, darunter Muskelgruppen und Equipment als Chips. Dann der Insight-Block „LETZTES TRAINING" mit zuletzt verwendetem Gewicht, bestem Set und einem schlichten Trendhinweis in Textform (steigend, gleich, fallend). Darunter die Sätze als Karten: je Satz drei große Werte (Gewicht, Wiederholungen, Pause) mit Plus- und Minus-Knöpfen. „Satz hinzufügen" am Ende der Liste. Schwebend „KONFIGURATION SPEICHERN".
+- **Größer:** Insight und Beschreibung als Seitenspalte, die Sätze als Tabelle mit direkt editierbaren Zellen.
+
+### 5.7 Aktives Training (wichtigster Bildschirm)
+
+Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts ablenkt und keine Fehlberührung den Bildschirm wechselt.
+
+- **Smartphone**, von oben nach unten:
+  1. Schmale Kopfzeile: Planname, laufende Gesamtzeit, Knopf „Beenden" rechts. Darunter der Fortschrittsbalken über die gesamte Breite. Ein Symbol zeigt, ob alle Daten übertragen sind oder offline gespeichert werden.
+  2. **Akkordeon der Übungen.** Zugeklappte Übungen zeigen Name und „2 von 4 Sätzen". Die aktuelle Übung ist aufgeklappt.
+  3. In der aufgeklappten Übung: die Liste der Sätze, erledigte gedämpft mit Häkchen, der **aktive Satz** hervorgehoben. Für ihn stehen **Gewicht** und **Wiederholungen** als sehr große Zahlen (aus etwa 1,5 m lesbar), jeweils mit großen Minus- und Plus-Flächen links und rechts. Das Zielgewicht steht klein darüber.
+  4. In der Daumenzone, fest am unteren Rand: die breite Schaltfläche **„Satz abschließen"** im Akzentverlauf.
+  5. **Pausenzustand:** Nach dem Abschließen wird der untere Bereich zur Pausenanzeige: Countdown in sehr großer Schrift, ringförmiger Fortschritt als reine Form (kein Bild), darunter „Überspringen" und „+30 s". Der nächste Satz ist darüber schon vorbereitet sichtbar.
+  6. Wenn alle Sätze einer Übung erledigt sind, klappt sie zu und die nächste auf; eine kurze Vibration bestätigt.
+  7. „Beenden" öffnet ein Bottom Sheet mit Zusammenfassung und den Schaltflächen „Training speichern", „Weitertrainieren" und „Training abbrechen". Abbrechen öffnet ein zweites Sheet mit Warnung.
+- **Querformat:** Links das Akkordeon, rechts Satzwerte und „Satz abschließen".
+- **Tablet:** Links die Übungsliste als Navigation, Mitte der aktive Satz groß, rechts die Übungsbeschreibung und die Werte vom letzten Training.
+- **Desktop:** Wie Tablet. Tastaturkürzel für Plus/Minus, Satz abschließen und Pause überspringen.
+
+### 5.8 Trainingshistorie
+
+- **Smartphone:** Monatsüberschriften, darunter Einträge mit Datum links, Planname, Dauer, Volumen und Satzanzahl. Antippen öffnet die Detailansicht als eigenen Bildschirm: oben Kennzahlen der Einheit, darunter je Übung ein Block mit allen Sätzen in einer kompakten Zahlenreihe, Volumen und „Bestes Set".
+- **Tablet und Desktop:** Liste und Detail nebeneinander. Ab Desktop zusätzlich eine Fortschrittsspalte für die gewählte Übung (Kennzahlen im Zeitverlauf als schlichte Datenreihe).
+
+### 5.9 Übungsbibliothek
+
+- **Smartphone:** Suchfeld, Filter-Chips in einer horizontal wischbaren Reihe, Liste der Übungen mit Name, Muskelgruppen und einer Kennzeichnung „global" oder „eigen". Antippen öffnet ein Bottom Sheet mit Details; eigene Übungen sind darin editierbar. Schwebend „Neue Übung".
+- **Formular:** Felder untereinander, Muskelgruppen und Equipment als Auswahl-Chips, Beschreibung mit der Schaltfläche „Beschreibung generieren" darunter.
+- **Größer:** Filter dauerhaft als Seitenspalte, Liste in der Mitte, Detail und Formular rechts.
+
+### 5.10 Ernährung
+
+- **Smartphone:** Datumswahl oben mit Pfeilen für vorherigen und nächsten Tag. Darunter die **Hero-Kennzahl** „verbleibende Kalorien" groß, mit „Ziel", „Gegessen" und „Übrig" klein darunter. Danach drei Fortschrittsbalken für Protein, Kohlenhydrate und Fett, dann eine Wasser-Karte mit Schnelltasten. Darunter die Tages-Timeline gegliedert nach Mahlzeiten. Schwebend „Eintrag hinzufügen", das ein Bottom Sheet mit Formular öffnet; das Feld für Kalorien öffnet die Zifferntastatur.
+- **Tablet:** Links Kennzahlen und Wasser, rechts Timeline.
+- **Desktop:** Zusätzlich eine Spalte mit dem Verlauf der letzten Tage als Liste.
+
+### 5.11 KI-Trainer
+
+- **Smartphone:** Kopfzeile mit „KI-Trainer", Statustext („Bereit", „Schreibt…", „Wartet, Position 2") und Menü (Chat leeren). Der Verlauf füllt den Bildschirm; eigene Nachrichten rechtsbündig, Antworten des Trainers linksbündig über die volle Breite, damit Pläne gut lesbar sind. Ausgeführte Aktionen erscheinen als kleine Chips unter der Antwort; ein Chip „Trainingsplan erstellt" ist antippbar und öffnet den Plan.
+  - Bei leerem Verlauf: kurzer Willkommenstext und die vier Schnellaktionen als große Kacheln im Zwei-mal-zwei-Raster.
+  - Eingabebereich fest am unteren Rand über der Tastatur: mehrzeiliges Textfeld, Mikrofon-Knopf, Senden-Knopf. Der Bereich bleibt beim Öffnen der Tastatur sichtbar (Berücksichtigung der sichtbaren Fensterhöhe).
+  - Offline oder deaktiviert: Der Eingabebereich wird durch einen Hinweis mit passender Aktion ersetzt („Keine Verbindung" bzw. „In den Einstellungen aktivieren").
+- **Tablet:** Chat in voller Breite des Inhaltsbereichs, maximale Zeilenlänge begrenzt.
+- **Desktop:** Zusätzlich als rechtes Seitenpanel neben jedem Bildschirm verfügbar (siehe 4.3).
+
+### 5.12 Einstellungen
+
+- **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
+- **Größer:** Links die Gruppen als Navigation, rechts der Inhalt der gewählten Gruppe.
+
+### 5.13 Geteilter Plan
+
+- **Smartphone:** Vorschau des Plans mit Name, Beschreibung, Übungen und Sätzen, unten fest „Plan übernehmen". Ohne Anmeldung zuerst „Anmelden, um den Plan zu übernehmen".
+- **Größer:** Zentrierte Karte mit derselben Reihenfolge.
+
+### 5.14 Administration
+
+Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
+
+---
+
+## 6. Wiederkehrende Bausteine
+
+| Baustein | Verhalten auf dem Smartphone | Erweiterung auf größeren Stufen |
+|---|---|---|
+| Große Zahleneingabe | Wert in großer Schrift, Beschriftung klein oben links, Plus und Minus als 56-Pixel-Flächen, Antippen des Werts öffnet die Zifferntastatur | Pfeiltasten und Mausrad verändern den Wert |
+| Karte | volle Breite, getönte Fläche, keine Rahmenlinie | Container-Abfrage ordnet Inhalte nebeneinander |
+| Liste | Einträge mit 16 Pixel Abstand, abwechselnd getönt | Tabelle mit Spalten ab Stufe L, wo sinnvoll |
+| Chip | voll gerundet, antippbar, mindestens 32 Pixel hoch mit 48 Pixel Trefferfläche | unverändert |
+| Bottom Sheet | gleitet von unten, Griff zum Schließen, Fokus wird gefangen | wird zum zentrierten Dialog |
+| Schwebende Aktionsleiste | pillenförmig über der Navigation | wird zur Schaltfläche am Bereichsende |
+| Leerzustand | kurzer Text und eine eindeutige Aktion | unverändert, zentriert |
+| Ladezustand | Platzhalterflächen in Form der Inhalte (Skeleton), kein Vollbild-Spinner | unverändert |
+| Offline-Kennzeichnung | dezente Statuszeile und Hinweis an betroffenen Schaltflächen | unverändert |
+| Toast | über der Navigation, mit Aktion (z. B. „Chat öffnen") | unten rechts |
+
+---
+
+## 7. Interaktion und Bedienbarkeit
+
+- **Trefferflächen** mindestens 48 × 48 Pixel, im aktiven Training mindestens 56 × 56 Pixel, mit mindestens 8 Pixel Abstand zueinander.
+- **Gesten** sind immer eine Abkürzung, nie der einzige Weg. Wischen zum Löschen hat zusätzlich einen Menüeintrag; Ziehen zum Sortieren hat zusätzlich Pfeiltasten.
+- **Rückmeldung** bei jeder Aktion sofort sichtbar (optimistische Aktualisierung), Vibration bei Satzabschluss und Pausenende, falls aktiviert.
+- **Zurück-Verhalten:** Die System-Zurück-Geste schließt zuerst offene Sheets, dann den Detailbereich, dann den Bildschirm. Im aktiven Training führt sie nicht unbemerkt hinaus, sondern fragt nach.
+- **Eingabetypen:** Zahlenfelder öffnen die Zifferntastatur, Uhrzeitfelder die Zeitauswahl des Systems.
+- **Bildschirm wach halten** im aktiven Training.
+- **Lesbarkeit im Studio:** Kennzahlen im aktiven Training mindestens 48 Pixel Schriftgröße, Kontrast mindestens 7:1 für diese Werte.
+
+---
+
+## 8. Barrierefreiheit
+
+- Kontrastverhältnis mindestens 4,5:1 für Text, 3:1 für Bedienelemente und Fokusmarkierungen, in beiden Designs.
+- Sichtbarer Fokusring in der Akzentfarbe für Tastaturbedienung.
+- Sinnvolle Überschriftenhierarchie pro Bildschirm, Landmarken für Navigation, Hauptinhalt und Ergänzungen.
+- Alle Symbolschaltflächen mit Textbeschriftung für Screenreader.
+- Live-Bereiche für Pausen-Countdown (nur Start und Ende ansagen, nicht jede Sekunde), Satzabschluss und eintreffende KI-Antworten.
+- Statusfarben der KI-Schaltfläche zusätzlich als Text („arbeitet", „Fehler", „Aktion nötig"), nie nur über Farbe.
+- Text bis 200 % Vergrößerung ohne Verlust von Inhalten, Layout bricht dann auf die einspaltige Darstellung um.
+
+---
+
+## 9. Leistung im mobilen Netz
+
+- Jeder Fachbereich wird erst beim ersten Aufruf geladen (Lazy Loading). Das aktive Training wird nach dem Login im Hintergrund vorgeladen, damit es offline sicher verfügbar ist.
+- Schriften als variable Schriften in WOFF2, nur benötigte Zeichensätze, lokal ausgeliefert.
+- Keine Bilder in der Kernoberfläche. Darstellungen wie Fortschrittsringe und Balken werden als einfache Formen gezeichnet.
+- Listen mit vielen Einträgen (Historie, Bibliothek) werden virtualisiert bzw. seitenweise nachgeladen.
+- Antworten des KI-Trainers werden gestreamt, sodass erste Zeichen früh erscheinen.
+
+---
+
+## 10. Prüfung des Aufbaus
+
+| Prüfung | Geräte bzw. Breiten |
+|---|---|
+| Manuelle Prüfung jedes Bildschirms | 320, 360, 390, 414 px (hochkant), 740 px (quer), 768, 1024, 1280, 1440 px |
+| Reale Geräte | ein aktuelles Android-Gerät, ein aktuelles iPhone, ein iPad, ein Desktop-Browser |
+| Automatisch | End-to-End-Tests mit Geräteemulation für Smartphone und Desktop, Barrierefreiheitsprüfung, Lighthouse-Prüfung der PWA |
+| Studio-Test | Training mit einer Hand, im Flugmodus, bei hellem Licht und mit Handschuhen bzw. feuchten Fingern |

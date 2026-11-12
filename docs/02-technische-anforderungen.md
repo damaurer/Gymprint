@@ -1,0 +1,390 @@
+# Gymprint – Technische Anforderungen
+
+| Feld | Inhalt |
+|---|---|
+| Dokument | Technische Anforderungsspezifikation und Zielarchitektur |
+| Stand | 12.11.2026, Entwurf 0.1 |
+| Grundlage | [Fachliche Anforderungen](01-fachliche-anforderungen.md), Erkenntnisse aus LOCALlift |
+
+Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textform. Es enthält bewusst keinen Quellcode.
+
+---
+
+## 1. Architekturüberblick
+
+### 1.1 Bausteine
+
+| Baustein | Aufgabe |
+|---|---|
+| **Gymprint-Monolith** (JHipster, Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
+| **Angular-PWA** | Benutzeroberfläche, Service Worker, Offline-Speicher für das aktive Training und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
+| **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
+| **Keycloak** | Identity Provider: Registrierung, Login, Rollen, Passwortrichtlinien, optional externe Anbieter. |
+| **LLM-Inferenzdienst** | Selbst betriebener Dienst mit OpenAI-kompatibler Schnittstelle (z. B. llama.cpp-Server, vLLM oder Ollama). Wird nur vom Monolithen angesprochen, nie vom Browser. |
+| **Reverse Proxy** | TLS-Terminierung, HTTP/2, Weiterleitung an Monolith und Keycloak, Kompression, Sicherheitsheader. |
+
+### 1.2 Kommunikationsbeziehungen
+
+1. Der Browser spricht ausschließlich mit dem Reverse Proxy, also mit dem Monolithen und der Keycloak-Login-Seite.
+2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem LLM-Dienst (HTTP im internen Netz) und den Push-Diensten der Browserhersteller (Web Push).
+3. Der LLM-Dienst ist aus dem Internet nicht erreichbar.
+
+### 1.3 Wesentliche Unterschiede zu LOCALlift
+
+| Thema | LOCALlift | Gymprint |
+|---|---|---|
+| Frontend | React 19, Vite, Tailwind 4 | Angular (Version der jeweiligen JHipster-Generierung), Angular Service Worker bzw. Workbox |
+| Backend | keines | Spring Boot (JHipster-Monolith) |
+| Daten | IndexedDB und localStorage im Browser | PostgreSQL, im Browser nur Offline-Puffer |
+| Identität | keine | Keycloak, OAuth 2.0 / OIDC |
+| KI | wllama (WebAssembly) im Browser, Modell-Download ca. 730 MB | Agent im Server, Modell im Inferenzdienst |
+| Modellwechsel | `model.json` im GitHub-Repository | Administrationsoberfläche und Konfiguration |
+| Übungsbibliothek | `public/exercises.json`, additiver Abgleich | Liquibase-Startdaten und Admin-Import, versioniert |
+| Erinnerungen | Intervall-Timer im offenen Tab | Serverseitiger Scheduler und Web Push (VAPID) |
+| Routing | HashRouter (GitHub Pages) | Angular-Router mit echten Pfaden, Server leitet unbekannte Pfade auf die App |
+| Sonderheader | COOP/COEP für WASM-Threads | entfällt |
+| Hosting | GitHub Pages / Netlify | eigener Server oder Container-Plattform |
+
+---
+
+## 2. Technologie-Stack
+
+| Ebene | Technologie | Bemerkung |
+|---|---|---|
+| Generator | JHipster, aktuelle Hauptversion | Anwendungstyp Monolith, Authentifizierung OAuth 2.0, Datenbank PostgreSQL, Build Maven, Client Angular, i18n aktiviert (Deutsch Standard, Englisch). Entitäten werden in einer JDL-Datei beschrieben und versioniert. |
+| Laufzeit | Java 21 LTS oder neuer | Virtuelle Threads für blockierende Aufrufe zum LLM-Dienst. |
+| Framework | Spring Boot 3, Spring Security, Spring Data JPA, Hibernate | JHipster-Standard. |
+| Datenbank | PostgreSQL 16 oder neuer | Liquibase für alle Schemaänderungen. |
+| Cache | Caffeine (lokal im Monolithen) | Für Übungsbibliothek und Konfiguration. Kein verteilter Cache nötig. |
+| Identität | Keycloak 26 oder neuer | Eigener Realm `gymprint`. |
+| KI-Integration | Spring AI (ChatClient, Tool Calling, strukturierte Ausgabe) | Alternativ eine schlanke eigene Client-Schicht gegen die OpenAI-kompatible API. Entscheidung im ersten Architektur-Spike. |
+| Sprachmodell | Instruktionsmodell mit Tool-Calling und JSON-Schema-Grammatik | Startpunkt: dieselbe Modellfamilie wie in LOCALlift zuletzt (LFM2.5, Instruct), serverseitig kann ein größeres Modell (3 bis 8 Mrd. Parameter) eingesetzt werden. Austauschbar über Konfiguration. |
+| Push | Web Push Protocol mit VAPID | Java-Bibliothek für Web Push, Schlüssel in der Konfiguration. |
+| Frontend | Angular, Angular Router, ngx-translate (JHipster), Angular Signals für Zustand | Standalone-Komponenten. |
+| Styling | SCSS mit Design-Tokens als CSS Custom Properties | Bootstrap aus der JHipster-Vorlage wird auf Grid und Reboot reduziert oder entfernt. Details im Dokument [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md). |
+| Offline | Service Worker, IndexedDB über eine kleine Wrapper-Bibliothek | Nur für App-Shell, Lesecache und Synchronisationswarteschlange. |
+| Tests Backend | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL, Keycloak), ArchUnit | JHipster-Standard plus Testcontainers für Keycloak. |
+| Tests Frontend | Jest oder Vitest (je nach JHipster-Version), Angular Testing Library | |
+| End-to-End | Playwright oder Cypress | Mit mobiler Geräteemulation. |
+| Build | Maven Wrapper, Node für das Frontend | Ein Build erzeugt JAR und Container-Image (Jib). |
+| Paketmanager Frontend | npm (JHipster-Standard) | In LOCALlift wurde ausschließlich pnpm genutzt. Ein Wechsel auf pnpm erfolgt nur, wenn die eingesetzte JHipster-Version es offiziell unterstützt. |
+
+---
+
+## 3. Backend-Architektur
+
+### 3.1 Schichten und Pakete
+
+Die JHipster-Struktur wird beibehalten und um fachliche Module ergänzt:
+
+| Modul | Inhalt |
+|---|---|
+| `domain` | JPA-Entitäten |
+| `repository` | Spring-Data-Repositories, jede Abfrage ist auf den Eigentümer eingeschränkt |
+| `service` | Fachlogik, Transaktionen, DTOs und Mapper (MapStruct) |
+| `web.rest` | REST-Controller, Fehlerbehandlung nach RFC 7807 (Problem Details) |
+| `security` | OIDC-Konfiguration, Rollen-Mapping aus Keycloak, Hilfsfunktion für den aktuellen Benutzer |
+| `ai` | Agent, Werkzeuge, Prompt-Bausteine, Planerzeugung, LLM-Client, Agentenlauf-Verwaltung |
+| `sync` | Annahme der Offline-Warteschlange, Idempotenz |
+| `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
+| `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
+| `admin` | Übungsimport, KI-Konfiguration, Kennzahlen |
+
+ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zugreifen und das Modul `ai` die Fachdaten nur über Services verändert.
+
+### 3.2 Mandantentrennung (Datenbesitz)
+
+- Jede benutzerbezogene Tabelle hat eine Spalte `owner_id`, die auf das Gymprint-Benutzerprofil verweist.
+- Der Eigentümer wird **immer** aus dem Sicherheitskontext ermittelt, nie aus Request-Parametern.
+- Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Generierte JHipster-Methoden ohne Einschränkung werden entfernt.
+- Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
+- Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
+
+### 3.3 Datenmodell
+
+Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das ist Voraussetzung für die Offline-Erfassung und für idempotente Wiederholungen. Änderbare Entitäten haben eine Versionsspalte für optimistisches Sperren sowie Erstellungs- und Änderungszeitpunkt.
+
+| Entität | Wichtige Attribute | Beziehungen |
+|---|---|---|
+| UserProfile | Keycloak-Subject, Anzeigename, E-Mail, Sprache, Zeitzone, Erstellungszeit | 1:1 zu UserSettings, 1:n zu allen Fachdaten |
+| UserSettings | Gewichtseinheit, Design, KI aktiviert, Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) | gehört zu UserProfile |
+| ConsentRecord | Version, Zeitpunkt, akzeptiert | n:1 UserProfile |
+| PrivacyNoticeVersion | Version, Text (de, en), gültig ab | global |
+| Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Bild-URL, aktiv, Quelle (global oder eigen), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
+| WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
+| PlanExercise | Reihenfolge | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |
+| SetTemplate | Reihenfolge, Gewicht in kg, Wiederholungen, Pause in Sekunden | n:1 PlanExercise |
+| ActiveWorkout | Startzeit, aufgeklappte Übung, Stand als strukturierte JSON-Spalte (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte), letzte Aktualisierung, Gerätekennung | 1:1 UserProfile, n:1 WorkoutPlan |
+| WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, Volumen, Satzanzahl | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), 1:n SessionExercise |
+| SessionExercise | Übungsname (Momentaufnahme), Reihenfolge | n:1 WorkoutSession, n:1 Exercise, 1:n LoggedSet |
+| LoggedSet | Gewicht in kg, Wiederholungen, Zeitpunkt, Reihenfolge | n:1 SessionExercise |
+| NutritionDay | Datum, Wasser in ml | n:1 UserProfile, eindeutig je Datum, 1:n FoodEntry |
+| FoodEntry | Bezeichnung, kcal, Protein, Kohlenhydrate, Fett, Mahlzeittyp, Zeitpunkt | n:1 NutritionDay |
+| NutritionGoals | kcal, Protein, Kohlenhydrate, Fett, Wasser | 1:1 UserProfile |
+| SharedPlan | Token (zufällig, nicht erratbar), Momentaufnahme des Plans als JSON, Ablaufdatum, widerrufen | n:1 UserProfile |
+| Conversation | Titel, letzte Aktivität | n:1 UserProfile, 1:n ChatMessage |
+| ChatMessage | Rolle (user, assistant), Inhalt, Zeitpunkt, Status (streaming, fertig, Fehler) | n:1 Conversation, 1:n ToolInvocation |
+| ToolInvocation | Werkzeugname, Argumente (JSON), Ergebnis (JSON, gekürzt), Erfolg, Dauer | n:1 ChatMessage |
+| AgentRun | Status (wartend, läuft, fertig, Fehler, abgebrochen), Start, Ende, Iterationen, Token-Zahlen, Fehlertext | n:1 ChatMessage |
+| AiUsage | Datum, Anzahl Läufe, Tokens | n:1 UserProfile, für Kontingente |
+| AiModelConfig | Endpunkt-URL, Modellname, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Debug erlaubt, aktiv | global, genau eine aktiv |
+| PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
+| ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
+| IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
+
+Indizes mindestens auf `owner_id` in allen Benutzertabellen, auf `(owner_id, started_at)` bei WorkoutSession, auf `(owner_id, date)` bei NutritionDay und auf den Volltext von Exercise-Namen (PostgreSQL `pg_trgm` für unscharfe Suche).
+
+### 3.4 REST-API
+
+Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen eine angemeldete Sitzung. Listen sind paginiert. Fehler folgen dem Problem-Details-Format.
+
+| Bereich | Endpunkte (fachlich) |
+|---|---|
+| Konto | aktuelles Konto lesen, Einstellungen lesen und ändern, Einwilligung abgeben, aktuelle Datenschutzversion lesen (öffentlich), Konto löschen |
+| Übungen | Bibliothek suchen und filtern, eigene Übung anlegen, ändern, löschen, globale Übung kopieren, KI-Beschreibung anfordern |
+| Pläne | Liste, Detail, anlegen, ändern, duplizieren, löschen, teilen (Token erzeugen, widerrufen), geteilten Plan per Token ansehen und importieren, Datei-Import |
+| Training | aktives Training lesen, starten, Zwischenstand speichern, beenden, abbrechen |
+| Historie | Einheiten paginiert, Detail, korrigieren, löschen, Fortschritt je Übung |
+| Dashboard | Kennzahlen für heute, Woche und Streak in einem Aufruf |
+| Ernährung | Tag lesen, Eintrag anlegen, ändern, löschen, Wasser setzen, Ziele lesen und ändern, Verlauf |
+| Synchronisation | Warteschlange annehmen (Stapel von Operationen mit Idempotenzschlüssel) |
+| KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
+| Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
+| Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
+| Admin | Übungsimport, Übungen pflegen, KI-Konfiguration, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
+
+Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
+
+### 3.5 Authentifizierung und Autorisierung
+
+**Verfahren:** JHipster-Standard für Monolithen mit OAuth 2.0. Der Monolith ist ein vertraulicher OIDC-Client (Authorization Code Flow mit PKCE). Nach dem Login hält der Server die Tokens, der Browser erhält nur ein HttpOnly-Sitzungscookie. Damit gelangen keine Access-Tokens in den Browser-Speicher (Backend-for-Frontend-Muster).
+
+| Thema | Vorgabe |
+|---|---|
+| Realm | `gymprint` |
+| Client | `gymprint-web`, vertraulich, Standard Flow mit PKCE, Redirect-URIs nur auf die eigene Domain |
+| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
+| Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
+| CSRF | JHipster-Standard: CSRF-Token per Cookie, Angular sendet es als Header mit. |
+| Logout | RP-initiated Logout bei Keycloak, danach Rückleitung zur Startseite. |
+| Benutzerabgleich | Bei jedem Login wird UserProfile aus dem ID-Token aktualisiert (Name, E-Mail, Sprache). |
+| Kontolöschung | Löscht alle Fachdaten in einer Transaktion und danach das Keycloak-Konto über die Admin-API mit einem eigenen Service-Account (`gymprint-admin-client`, nur Recht „manage-users"). |
+| Login-Design | Eigenes Keycloak-Theme im Gymprint-Design, mobil optimiert. |
+| Sicherheitsfunktionen | Brute-Force-Schutz, Passwortrichtlinie, E-Mail-Verifizierung, optional zweiter Faktor (TOTP oder Passkeys). |
+
+**Offline und Sitzung:** Läuft die Sitzung ab, während das Gerät offline ist, bleiben die gepufferten Trainingsdaten im Gerät. Nach erneutem Login wird die Warteschlange übertragen. Der Puffer ist an das Keycloak-Subject gebunden, damit bei Benutzerwechsel auf einem Gerät keine Daten vermischt werden.
+
+### 3.6 Offline-Strategie und Synchronisation
+
+LOCALlift war vollständig offline. Gymprint bleibt dort offline-fähig, wo es fachlich nötig ist, ohne eine komplette Replikation einzuführen.
+
+| Bereich | Offline-Verhalten |
+|---|---|
+| App-Shell (HTML, JS, CSS, Schriften, Icons, Übersetzungen) | Vorab im Service Worker gecacht. |
+| Übungsbibliothek | Wird nach dem Login vollständig in IndexedDB gespiegelt, aktualisiert anhand der Bibliotheksversion. |
+| Pläne, Dashboard, Historie (erste Seiten), Ernährung (heute) | Lesecache „Stale-while-revalidate", Anzeige mit Offline-Kennzeichnung. |
+| Aktives Training | **Vollständig offline.** Jede Aktion (Satz abschließen, Werte ändern, Training beenden) wird sofort lokal gespeichert und als Operation in die Warteschlange gestellt. |
+| Ernährungseinträge | Offline anlegbar über die Warteschlange. |
+| Pläne bearbeiten, KI-Chat, Teilen, Import, Konto | Nur online. Schaltflächen sind offline deaktiviert und erklären warum. |
+
+**Warteschlange:** Jede Operation hat eine client-erzeugte UUID als Idempotenzschlüssel, die Ziel-Entität mit ihrer UUID, die Art der Operation und einen Zeitstempel. Der Client überträgt in Reihenfolge, stapelweise, sobald eine Verbindung besteht (Online-Ereignis, App-Start, Background Sync, wo verfügbar). Der Server verarbeitet jede Operation genau einmal und quittiert pro Schlüssel.
+
+**Konflikte:** Für das aktive Training gilt „neuester Stand gewinnt" anhand des Zeitstempels der letzten Änderung. Für abgeschlossene Einheiten kann kein Konflikt entstehen, weil sie einmalig angelegt werden. Für Ernährungseinträge gilt ebenfalls „neuester gewinnt". Bei Plänen wird optimistisches Sperren verwendet; ein Konflikt wird der Person angezeigt.
+
+**Lehre aus LOCALlift:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert, und vor dem Aktivieren wird die Warteschlange geleert oder sicher in IndexedDB gehalten.
+
+### 3.7 KI-Agent auf dem Server
+
+#### 3.7.1 Ablauf eines Agentenlaufs
+
+1. Der Client sendet eine Nachricht. Der Server legt die Benutzernachricht und eine leere Assistentennachricht an und erzeugt einen AgentRun im Status „wartend". Antwort: IDs von Nachricht und Lauf.
+2. Der Client abonniert den Ereignisstrom des Laufs per **Server-Sent Events**. Ereignistypen: Token, Werkzeug gestartet, Werkzeug beendet (mit Erfolg), Debug (nur bei Freigabe), fertig, Fehler.
+3. Ein Executor mit begrenzter Parallelität führt den Lauf aus. Pro Benutzer ist höchstens ein Lauf aktiv (FA-AI-16); weitere Anfragen werden abgelehnt mit dem Hinweis, dass der Trainer noch arbeitet.
+4. Der Lauf schreibt die entstehende Antwort laufend in die Datenbank (gebündelt, z. B. alle 500 ms). Bricht die SSE-Verbindung ab, läuft der Agent weiter. Beim erneuten Verbinden liefert der Server zuerst den gespeicherten Stand und streamt dann weiter.
+5. Nach Abschluss: Status „fertig", Push-Benachrichtigung, falls der Client nicht mehr verbunden ist (FA-AI-09).
+6. Zeitlimit pro Lauf (z. B. 120 Sekunden) und Abbruch durch die Person.
+
+#### 3.7.2 Agentenschleife
+
+Übernommen aus LOCALlift (`src/ai/agent.ts`) und auf den Server portiert:
+
+- Nachrichtenliste aus Systemprompt, gekürztem Verlauf und neuer Nachricht.
+- Wiederholung bis zu einer konfigurierbaren Höchstzahl an Iterationen (LOCALlift: 12): Antwort erzeugen, auf Werkzeugaufruf prüfen, Werkzeug ausführen, Ergebnis anhängen.
+- **Kontextbudget:** Vor jeder weiteren Iteration wird die Prompt-Länge geprüft. Wird das Budget überschritten, endet der Lauf mit dem bisherigen Ergebnis. Die erste Iteration läuft immer, damit nie eine leere Antwort entsteht.
+- **Doppelaufrufe:** Derselbe Werkzeugaufruf mit identischen Argumenten wird erkannt. Beim zweiten Mal erhält das Modell einen Hinweis, beim dritten Mal wird die Schleife beendet.
+- **Debug-Einträge** werden gespeichert, aber niemals als Verlauf an das Modell zurückgegeben.
+- **Natives Tool-Calling** über die OpenAI-kompatible Schnittstelle ist der Standard. Liefert das Modell keine gültigen nativen Aufrufe, schaltet der Agent auf das Textprotokoll um (Werkzeugbeschreibung im Prompt, Aufruf als `tool_call`-Block). Die tolerante Auswertung aus LOCALlift (Tags, Markdown-Codeblöcke, nacktes JSON, Ende-Markierungen wie `im_end`) bleibt erhalten.
+
+#### 3.7.3 Deterministische Weiche für Planwünsche
+
+LOCALlift hat gezeigt, dass kleine Modelle Planwünsche oft als Fließtext beantworten (nichts wird gespeichert) oder das falsche Werkzeug wählen. Daher:
+
+- Eine Erkennungsregel prüft vor dem ersten Modellaufruf, ob die Nachricht **einen** neuen Plan verlangt (Verben wie „erstell", „mach", „bau", „gib mir" in Verbindung mit „Plan", „Workout", „Training", „…-Tag"; Ausschluss bei Fragen wie „warum", „wie oft").
+- Trifft das zu, wird direkt das Werkzeug zur Planerzeugung aufgerufen, mit der Originalnachricht als Ziel.
+- Nennt die Nachricht mehrere Splits (Push, Pull, Beine), entscheidet das Modell und ruft das Werkzeug je Plan auf.
+- Die Regel wird für Deutsch und Englisch gepflegt und mit einer Testtabelle abgesichert.
+
+#### 3.7.4 Planerzeugung in einem Schritt mit Grammatik
+
+Übernommen aus `src/ai/plan-generator.ts`:
+
+1. Aus der Anfrage werden Zielmuskeln (direkt genannt oder über Splits abgeleitet, z. B. Push = Brust, Schultern, Trizeps), Equipment (z. B. „zu Hause", „Kurzhanteln"), Niveau (z. B. „Anfänger") und Trainingsfokus (Kraft, Hypertrophie, Ausdauer) erkannt. Erkannt wird sowohl im vom Modell formulierten Ziel als auch in der Originalnachricht, weil kleine Modelle Details weglassen.
+2. Die Übungsbibliothek des Benutzers wird vorgefiltert und auf höchstens 40 Kandidaten begrenzt (Prompt-Länge bestimmt die Latenz).
+3. Jede Übungsposition im Plan wird reihum einer Zielmuskelgruppe zugeordnet und darf nur Übungen enthalten, die diese Muskelgruppe primär trainieren.
+4. Das Modell erzeugt den ganzen Plan in **einem** Aufruf, dessen Ausgabe per **JSON-Schema** eingeschränkt ist: Übungs-IDs als Aufzählung der erlaubten Kandidaten je Position, Wiederholungen und Pausen als Ganzzahlbereich je Fokus. Damit kann das Modell weder ungültiges JSON noch erfundene Übungen erzeugen.
+5. Unterstützt der Inferenzdienst keine Grammatik, wird ohne Schema erzeugt, tolerant geparst und gegen den Katalog geprüft.
+6. Der Plan wird über den Plan-Service gespeichert und als „KI Plan" markiert.
+
+Serverseitig wird die Schema-Einschränkung über den Parameter für strukturierte Ausgabe der OpenAI-kompatiblen API (bzw. die Grammatik-Option des llama.cpp-Servers) angesprochen.
+
+#### 3.7.5 Werkzeuge
+
+Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Benutzer-ID wird beim Start des Laufs fest übernommen und niemals aus Modellargumenten gelesen. Werkzeuge rufen ausschließlich Services auf, nie Repositories.
+
+| Werkzeug | Zweck | Wichtige Parameter |
+|---|---|---|
+| `get_exercise_library` | Übungen suchen | Freitext, Muskelgruppe, Equipment, Limit (Standard 20, höchstens 50) |
+| `create_exercise` | eigene Übung anlegen | Name, Muskelgruppen, Equipment, Kategorie, Tags, Beschreibung |
+| `get_workout_history` | letzte Einheiten lesen | Anzahl (Standard 5, höchstens 20) |
+| `get_existing_plans` | vorhandene Pläne lesen | keine |
+| `generate_workout_plan` | Plan erzeugen und speichern (siehe 3.7.4) | Ziel, Muskelgruppen, Equipment, Anzahl Übungen (3 bis 8) |
+| `add_exercise_to_plan` | Übung zu Plan hinzufügen, fehlende Übung anlegen | Plan-ID, Übungs-ID oder Name, Sätze |
+| `get_nutrition_summary` (neu) | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
+
+Werkzeugergebnisse werden für das Modell kompakt formatiert (nur benötigte Felder), um das Kontextfenster zu schonen.
+
+#### 3.7.6 Systemprompt
+
+Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal Trainer der App „Gymprint", Sprache der Person, kurz (2 bis 5 Sätze außer bei Plänen), keine Diagnosen, Aufgabenliste mit Zuordnung zu den Werkzeugen, ein Werkzeug pro Antwort, keine Wiederholung identischer Aufrufe. Der Prompt wird versioniert im Code gepflegt und mit Tests abgesichert. Personenbezogene Angaben, die das Modell nicht braucht (E-Mail, Name), werden nicht übergeben.
+
+#### 3.7.7 Weitere KI-Funktionen
+
+- **Übungsbeschreibung generieren:** eigener, kurzer Aufruf ohne Werkzeuge, Ergebnis als Vorschlag, den die Person übernimmt oder verwirft.
+- **Modellwechsel:** Der Administrator ändert die aktive AiModelConfig. Ein Verbindungstest prüft Erreichbarkeit, Tool-Calling und Schema-Unterstützung, bevor die Konfiguration aktiv geschaltet wird.
+- **Kontingente:** AiUsage zählt Läufe und Tokens pro Tag. Bei Überschreitung antwortet die API mit einem verständlichen Fehler.
+
+#### 3.7.8 Sicherheit des Agenten
+
+- Prompt-Injection über Nutzerdaten (z. B. Übungsnamen, Planbeschreibungen) kann nur Werkzeuge auslösen, die ohnehin auf die eigenen Daten beschränkt sind. Es gibt keine Werkzeuge mit Wirkung nach außen (E-Mail, Web, Dateisystem).
+- Löschende Werkzeuge gibt es bewusst nicht.
+- Argumente werden gegen das Werkzeugschema validiert, Zahlenbereiche geklemmt.
+- Antworten werden vor der Anzeige im Client als reiner Text bzw. sicheres Markdown gerendert (kein HTML).
+
+### 3.8 Erinnerungen und Web Push
+
+- VAPID-Schlüsselpaar in der Konfiguration, öffentlicher Schlüssel über die API abrufbar.
+- Ein Scheduler (Spring Scheduling mit Datenbanksperre, z. B. ShedLock, damit bei mehreren Instanzen nur eine versendet) prüft jede Minute, welche Benutzer laut Uhrzeit, Wochentag und Zeitzone fällig sind.
+- ReminderDispatch verhindert Doppelversand. Abonnements, die vom Push-Dienst mit „nicht mehr gültig" beantwortet werden, werden gelöscht.
+- Der Service Worker zeigt die Nachricht an und öffnet beim Antippen die passende Route (Dashboard, Chat, Historie).
+- Benachrichtigung bei Trainingsabschluss wird lokal im Gerät erzeugt (funktioniert offline).
+
+### 3.9 Import und Export
+
+- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen und Konversationen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
+- **Import Gymprint:** Gleiche Struktur, Abgleich über UUIDs.
+- **Import LOCALlift:** Ein eigener Adapter liest das Exportformat aus LOCALlift (Pläne, Sessions, Übungen; Ernährung, sofern enthalten). Übungen werden über die ID auf die globale Bibliothek abgebildet, unbekannte als eigene Übungen angelegt. Die alten Muskelgruppen (chest, back, shoulders, biceps, triceps, abs, legs, glutes sowie deutsche Bezeichnungen) werden auf die normierten Werte abgebildet. LOCALlift-IDs, die keine UUIDs sind, werden deterministisch in UUIDs überführt (namensbasierte UUID), damit ein erneuter Import keine Duplikate erzeugt.
+- **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen.
+- **Vorschau:** Jeder Import wird zuerst trocken ausgeführt und liefert die Mengen und Konflikte.
+
+### 3.10 Übungsbibliothek
+
+- Die bereinigte Bibliothek aus LOCALlift wird als versionierte Datendatei im Repository gepflegt (Schema gemäß `EXERCISE.md`, mehrsprachige Namen).
+- Beim Start lädt Liquibase die Startversion. Spätere Versionen importiert der Administrator über die Oberfläche oder eine Liquibase-Änderung.
+- Der Import gleicht über die Slug-ID ab: neue Übungen werden angelegt, bestehende aktualisiert, entfernte deaktiviert (nicht gelöscht).
+- Der Client spiegelt die Bibliothek nur neu, wenn sich die Version geändert hat.
+
+---
+
+## 4. Frontend-Architektur
+
+### 4.1 Struktur
+
+| Bereich | Inhalt |
+|---|---|
+| `core` | Authentifizierung (JHipster-Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
+| `shared` | Design-Komponenten (Buttons, Zahleneingabe mit Plus/Minus, Karten, Chips, Dialoge, Bottom Sheet, Toast), Pipes (Gewichtseinheit, Dauer, Datum), Direktiven |
+| `layout` | App-Rahmen mit Kopfzeile, Bottom-Navigation, Seitenleiste ab Tablet, KI-Schaltfläche, Offline-Banner, Update-Hinweis |
+| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
+| `offline` | IndexedDB-Zugriff, Warteschlange, Synchronisationsdienst, Lesecache |
+
+Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausgeliefert. Sie dienen höchstens im Admin-Bereich und werden sonst entfernt.
+
+### 4.2 Zustand
+
+- Pro Fachbereich ein Store-Service auf Basis von Angular Signals (entspricht den React-Contexts in LOCALlift: Settings, Exercise, Plan, Workout, Nutrition, AI).
+- Das aktive Training ist die einzige Quelle der Wahrheit im Gerät und wird bei jeder Änderung sofort in IndexedDB geschrieben.
+- Der KI-Store hält den Laufstatus für die Statusfarbe der Navigation (blau, rot, gelb) und zeigt einen Toast, wenn eine Antwort fertig ist, während die Person in einem anderen Bereich ist.
+
+### 4.3 Routen
+
+| Route | Bildschirm |
+|---|---|
+| `/` | Dashboard |
+| `/plans`, `/plans/new`, `/plans/:id`, `/plans/:id/exercise/:planExerciseId` | Pläne, Plan bearbeiten, Übungs-Konfigurator |
+| `/workout` | Aktives Training (Vollbild, ohne globale Kopfzeile) |
+| `/history`, `/history/:id` | Historie, Detail |
+| `/nutrition` | Ernährung |
+| `/coach` | KI-Trainer-Chat |
+| `/exercises` | Übungsbibliothek |
+| `/settings` | Einstellungen |
+| `/share/:token` | Geteilten Plan ansehen und importieren |
+| `/admin/...` | Administration (nur `ROLE_ADMIN`) |
+| `/welcome` | Öffentliche Startseite mit Login |
+
+Guards: angemeldet, Einwilligung erteilt, Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
+
+### 4.4 PWA
+
+- Web-App-Manifest mit Name „Gymprint", Standalone-Anzeige, Hochformat bevorzugt, Themen- und Hintergrundfarbe aus den Design-Tokens, Icons inklusive maskierbarer Variante und Apple-Touch-Icon.
+- Share Target für Plandateien (JSON), wie in LOCALlift über einen Zwischenspeicher im Service Worker an die App übergeben.
+- Update-Hinweis mit Bestätigung, regelmäßige Prüfung auf neue Versionen.
+- Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
+- Wake Lock im aktiven Training, Vibration über die Vibrations-Schnittstelle, Spracheingabe über die Speech-Recognition-Schnittstelle, jeweils nur, wenn verfügbar.
+
+---
+
+## 5. Nicht-funktionale technische Anforderungen
+
+| ID | Anforderung |
+|---|---|
+| TNFA-01 | **Leistung Frontend:** Initiales JavaScript-Bundle unter 250 KB komprimiert, Largest Contentful Paint unter 2,5 s auf einem Mittelklasse-Smartphone über 4G, Interaction to Next Paint unter 200 ms. |
+| TNFA-02 | **Leistung API:** 95 % der Lese-Anfragen unter 200 ms, Schreib-Anfragen unter 300 ms bei 100 gleichzeitigen Benutzern. |
+| TNFA-03 | **KI-Last:** Parallelität des Agent-Executors entspricht der Kapazität des Inferenzdienstes (Startwert 2 gleichzeitige Läufe pro GPU). Wartende Läufe werden der Person mit Position angezeigt. |
+| TNFA-04 | **Sicherheit:** OWASP ASVS Stufe 2 als Leitlinie, Content Security Policy ohne Inline-Skripte, HSTS, sichere Cookies, Abhängigkeitsprüfung im Build, keine Geheimnisse im Repository. |
+| TNFA-05 | **Datenschutz:** Protokolle enthalten keine Trainings-, Ernährungs- oder Chatinhalte. Chatinhalte werden nicht zum Training von Modellen verwendet. Aufbewahrung von Agentenläufen und Debug-Daten höchstens 90 Tage, Konversationen bis zur Löschung durch die Person. |
+| TNFA-06 | **Beobachtbarkeit:** Health-, Metrics- und Prometheus-Endpunkte (Spring Boot Actuator), strukturierte JSON-Logs mit Korrelations-ID, eigene Metriken für Agentenläufe (Dauer, Iterationen, Fehler, Token) und Push-Versand. |
+| TNFA-07 | **Testabdeckung:** Fachlogik und Agenten-Bausteine mindestens 80 % Zeilenabdeckung. Die Tests aus LOCALlift (Agent, Plan-Generator, Prompts, Tool-Parsing, Werkzeuge, Speicher) dienen als fachliche Vorlage für die neuen Tests. |
+| TNFA-08 | **Portierbarkeit:** Betrieb als Container. Keine Abhängigkeit von einem bestimmten Cloud-Anbieter. |
+| TNFA-09 | **Wartbarkeit:** JDL-Datei, Liquibase-Changelogs und Design-Tokens sind die zentralen, versionierten Quellen. Generierter JHipster-Code wird nur dort angepasst, wo es nötig ist, damit spätere Neugenerierungen möglich bleiben. |
+| TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
+
+---
+
+## 6. Entwicklungs- und Lieferprozess
+
+- Branch-Modell wie in LOCALlift: Entwicklung auf `develop`, Releases über Pull Requests nach `main`.
+- CI (GitHub Actions): Build, Backend-Tests mit Testcontainers, Frontend-Tests, Lint, End-to-End-Tests, Abhängigkeits- und Containerprüfung, Container-Image bauen und in eine Registry übertragen.
+- Lokale Entwicklung: Docker-Compose-Dateien von JHipster für PostgreSQL und Keycloak, ergänzt um einen LLM-Dienst mit kleinem Modell (CPU-tauglich), damit der Agent ohne GPU getestet werden kann.
+- Versionsnummer der App sichtbar in den Einstellungen.
+
+---
+
+## 7. Lehren aus LOCALlift (Zusammenfassung)
+
+| Erkenntnis | Konsequenz für Gymprint |
+|---|---|
+| Kleine Modelle rufen Werkzeuge unzuverlässig auf und schreiben Pläne als Text. | Deterministische Weiche für Planwünsche und Planerzeugung mit Schema-Grammatik. |
+| Modelle erfinden Übungen. | Übungs-IDs im Schema als Aufzählung erlaubter Kandidaten. |
+| Unausgewogene Pläne. | Positionen reihum an Zielmuskeln binden. |
+| Details gehen zwischen Nachricht und Werkzeugargument verloren. | Originalnachricht immer an die Planerzeugung mitgeben. |
+| Modelle wiederholen identische Werkzeugaufrufe. | Erkennung von Doppelaufrufen mit Hinweis und Abbruch. |
+| Kontextfenster läuft über. | Zeichen- bzw. Tokenbudget, kompakte Werkzeugergebnisse. |
+| Native Tool-Formate unterscheiden sich je Modell. | Fallback auf Textprotokoll mit toleranter Auswertung. |
+| Debug-Ausgaben verwirren das Modell, wenn sie im Verlauf landen. | Debug getrennt speichern, nie zurückspielen. |
+| Modell-Download im Browser ist groß und langsam. | Inferenz auf dem Server, Endgerät lädt nichts. |
+| Modellwechsel über eine Datei im Repository. | Konfiguration im Admin-Bereich mit Verbindungstest. |
+| Übungsdaten waren uneinheitlich (Deutsch/Englisch gemischt, Tippfehler in IDs). | Normierte englische Werte, mehrsprachige Anzeige, stabile Slug-IDs. |
+| Gleichzeitiges Laden des Modells verursachte Cache-Fehler. | Serverseitig ein Lauf pro Benutzer und begrenzter Executor. |
+| Zuletzt verwendete Gewichte vorzubelegen spart viel Eingabe. | Beibehalten, serverseitig berechnet und offline gespiegelt. |
+| Erinnerungen ohne Server funktionieren nur bei offenem Tab. | Web Push mit Scheduler. |
+| HashRouter war nur wegen GitHub Pages nötig. | Echte Pfade, Weiterleitung durch den Server. |
