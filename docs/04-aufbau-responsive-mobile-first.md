@@ -207,10 +207,22 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
 - **Smartphone:** Vorschau des Plans mit Name, Beschreibung, Übungen und Sätzen, unten fest „Plan übernehmen". Ohne Anmeldung zuerst „Anmelden, um den Plan zu übernehmen".
 - **Größer:** Zentrierte Karte mit derselben Reihenfolge.
 
-### 5.14 Einstiegsdialog
+### 5.14 Erstgespräch mit dem Agenten
 
-- **Smartphone:** Ein Schritt pro Bildschirm mit Fortschrittspunkten oben: Ziel, Erfahrung, Tage pro Woche und Dauer, festes Gym oder Anbieter, automatische Erkennung, Abschluss. Antworten als große, antippbare Auswahlkarten statt Formularfelder; Tage und Dauer als große Zahlenwähler. Unten fest „Weiter" und klein „Überspringen". Der Gym-Schritt bietet zwei große Karten „Festes Gym“ und „Anbieter“, darunter Suche, „Gym in der Nähe“ (nur mit Erlaubnis zum Standort), „Gym anlegen“ und „Privates Gym anlegen“. Der folgende Schritt erklärt in zwei Sätzen die automatische Erkennung und bietet „Erkennung einschalten“ und „Lieber selbst auswählen“ gleichwertig an. Der Abschluss zeigt die primäre Schaltfläche „Programm erstellen lassen".
-- **Größer:** Zentrierte Karte mit maximal 560 Pixel Breite, gleiche Schritte.
+Das Erstgespräch nutzt den Aufbau des KI-Trainer-Chats (5.11), ist aber auf ein Ziel ausgerichtet: in wenigen Minuten zum ersten Plan.
+
+- **Smartphone**, von oben nach unten:
+  1. Schmale Kopfzeile „Dein erster Plan“ mit einer Fortschrittsanzeige in Textform („Noch etwa 3 Fragen“) statt starrer Schrittpunkte, weil die Zahl der Fragen von den Antworten abhängt. Rechts „Formular“ als Textlink.
+  2. **Gesprächsverlauf:** Fragen des Trainers linksbündig über die volle Breite, Antworten rechtsbündig. Unter einer Frage erscheinen bei Bedarf **Antwortvorschläge** als große Chips (z. B. „2 Tage“, „3 Tage“, „4 Tage“, „Mehr“), die eine Antwort mit einem Tippen geben.
+  3. **Erkannte Angaben** erscheinen nach jeder Antwort als kleine, dezente Zeile unter der Antwort („Verstanden: Muskelaufbau · 3 × pro Woche · 60 Min“), damit der Sportler sofort sieht, was der Agent mitgenommen hat. Antippen öffnet die Korrektur.
+  4. **Eingabebereich** fest am unteren Rand über der Tastatur. In der Mitte ein **großer Mikrofonknopf** (mindestens 64 Pixel) als gleichwertige Hauptaktion, links das Textfeld, rechts Senden. Während der Aufnahme wird der Knopf zur Stopp-Schaltfläche, ein ruhiger Pegelbalken als einfache Form zeigt, dass zugehört wird, und der erkannte Text erscheint im Feld. Nach dem Stopp kann der Text korrigiert und dann gesendet werden.
+  5. **Einwilligungsfrage** zu Gesundheitsangaben als eigene Karte im Verlauf mit kurzer Erklärung und den Schaltflächen „Ja, verwenden“ und „Nein, nicht speichern“.
+  6. **Zusammenfassung** als Karte über die volle Breite mit den Gruppen Ziel, Verfügbarkeit, Gym, Einschränkungen, Vorlieben, Notizen. Jede Zeile hat rechts „Ändern“, das ein Bottom Sheet mit dem passenden Eingabeelement öffnet. Annahmen des Agenten sind als „Annahme“ gekennzeichnet. Unten fest „Stimmt so, Plan erstellen“.
+  7. Danach erscheint im Verlauf der Arbeitsstatus („Plan wird erstellt …“) und schließlich der Vorschlag als Karte, die den Bildschirm 5.16 öffnet.
+- **Tablet:** Verlauf in der Mitte mit begrenzter Zeilenlänge, rechts eine dauerhaft sichtbare Spalte „Was ich bisher weiß“ mit allen erkannten Angaben, die sich nach jeder Antwort aktualisiert und direkt bearbeitbar ist.
+- **Desktop:** Wie Tablet, zusätzlich Tastaturbedienung (Eingabetaste sendet, ein Kürzel startet die Aufnahme).
+- **Formular als Alternative:** Ein Schritt pro Bildschirm mit großen Auswahlkarten für Ziel und Erfahrung, Zahlenwählern für Tage und Dauer, Gym-Auswahl (zwei Karten „Festes Gym“ und „Anbieter“, Suche, „In der Nähe“, „Gym anlegen“, „Privates Gym anlegen“) und der Frage nach automatischer Erkennung. Unten fest „Weiter“ und klein „Überspringen“.
+- **Barrierefreiheit:** Neue Fragen werden über einen Live-Bereich angesagt. Der Mikrofonknopf hat eine Textbeschriftung und meldet Aufnahme und Ende. Die Audioeingabe ist nie der einzige Weg.
 
 ### 5.15 Mein Programm
 
@@ -239,7 +251,7 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
 
 ### 5.17 Fitnessprofil
 
-- **Smartphone:** Gruppierte Abschnitte wie in den Einstellungen (Ziel, Erfahrung, Verfügbarkeit, Körperdaten, Leistungswerte, Einschränkungen, Vorlieben). Jeder Abschnitt zeigt den aktuellen Stand in einer Zeile und öffnet zum Bearbeiten ein Bottom Sheet. Über den Abschnitten Körperdaten und Einschränkungen steht der Einwilligungsstatus mit Schalter und Erklärung. Fehlende Angaben sind neutral als „keine Angabe" gekennzeichnet, ohne Warnfarbe, weil alles freiwillig ist. Einschränkungen werden über eine Liste von Körperbereichen als Chips gewählt, nicht über eine Körpergrafik.
+- **Smartphone:** Gruppierte Abschnitte wie in den Einstellungen (Ziel, Erfahrung, Verfügbarkeit, Körperdaten, Leistungswerte, Einschränkungen, Vorlieben, Notizen zum Training). Angaben aus dem Erstgespräch tragen ein kleines Herkunftskennzeichen „aus dem Gespräch“; ein Antippen zeigt Datum und Zitat. Ganz oben „Gespräch erneut führen“. Jeder Abschnitt zeigt den aktuellen Stand in einer Zeile und öffnet zum Bearbeiten ein Bottom Sheet. Über den Abschnitten Körperdaten und Einschränkungen steht der Einwilligungsstatus mit Schalter und Erklärung. Fehlende Angaben sind neutral als „keine Angabe" gekennzeichnet, ohne Warnfarbe, weil alles freiwillig ist. Einschränkungen werden über eine Liste von Körperbereichen als Chips gewählt, nicht über eine Körpergrafik.
 - **Größer:** Links Abschnitte als Navigation, rechts das Formular des gewählten Abschnitts.
 
 ### 5.18 Gym-Suche und Gym-Seite

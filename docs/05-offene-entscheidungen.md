@@ -28,3 +28,7 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-22 | Ortsermittlung ohne Server | Abgleich zuerst lokal mit gespiegelten Gyms, Serverabfrage mit gerundeten Koordinaten nur als Rückfall | Immer Serverabfrage; immer nur lokal (dann keine Erkennung unbekannter Gyms) |
 | E-23 | Geokodierung beim Anlegen | Selbst betriebener oder vertraglich abgesicherter Dienst für Adressvorschläge | Keine Geokodierung, Adresse wird manuell eingegeben |
 | E-24 | Programm ohne festes Gym | Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin | Programm erst nach Wahl eines Gyms |
+| E-25 | Spracherkennung | Im Browser, wo verfügbar; sonst selbst betriebener Dienst auf dem Server, Aufnahmen werden sofort verworfen | Immer serverseitig (einheitliche Qualität); nur im Browser (dann keine Audioeingabe auf manchen Geräten) |
+| E-26 | Sprachausgabe der Antworten | Kann-Funktion über die Sprachausgabe des Browsers | Weglassen; serverseitige Sprachsynthese |
+| E-27 | Umfang des Erstgesprächs | Pflicht: Ziel, Erfahrung, Tage, Dauer; höchstens etwa zehn Rückfragen | Mehr Pflichtfelder (z. B. Gym); feste Fragenliste statt freier Gesprächsführung |
+| E-28 | Zitate zu Angaben | Zitat der Aussage wird gespeichert und ist für den Sportler sichtbar | Nur Herkunft und Datum, kein Zitat (weniger gespeicherter Text) |

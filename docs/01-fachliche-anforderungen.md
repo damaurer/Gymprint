@@ -211,7 +211,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-AI-09 | Die Verarbeitung läuft auf dem Server weiter, auch wenn der Sportler die Seite wechselt oder die App schließt. Ist die Antwort fertig, erscheint ein Hinweis in der App oder eine Push-Benachrichtigung. | M | V |
 | FA-AI-10 | Konversationen werden gespeichert, sind auf allen Geräten sichtbar und können geleert werden. | M | V |
 | FA-AI-11 | Schnellaktionen: „Plan analysieren", „Trainingstipp", „Regeneration", „Neuer Plan". | M | Ü |
-| FA-AI-12 | Spracheingabe über das Mikrofon, sofern der Browser sie unterstützt. | S | Ü |
+| FA-AI-12 | Spracheingabe über das Mikrofon in Chat und Erstgespräch. Unterstützt der Browser keine eigene Spracherkennung, wird die Aufnahme serverseitig in Text umgewandelt (siehe technische Anforderungen). | S | Ü |
 | FA-AI-13 | Statusanzeige des Trainers in der Navigation: blau = arbeitet, rot = Fehler, gelb = Aktion erforderlich. | M | Ü |
 | FA-AI-14 | Der KI-Trainer kann pro Sportler in den Einstellungen deaktiviert werden. Dann werden keine Daten an das Sprachmodell übergeben. | M | Ü |
 | FA-AI-15 | Ohne Netzverbindung ist der Chat gesperrt und zeigt einen verständlichen Hinweis. | M | N |
@@ -333,13 +333,37 @@ Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sp
 | FA-FIT-08 | Vorlieben: Lieblingsübungen, ungeliebte Übungen und ausgeschlossene Übungen. Ausgeschlossene Übungen verwendet der Agent nie. | M | N |
 | FA-FIT-09 | Die Nutzung von Fitness- und Gesundheitsangaben (Körperdaten, Einschränkungen) durch den Agenten erfordert eine eigene, ausdrückliche Einwilligung. Ohne sie nutzt der Agent nur Ziel, Erfahrung, Verfügbarkeit, Vorlieben und Trainingshistorie. | M | N |
 | FA-FIT-10 | Der Sportler kann jede Angabe jederzeit ändern oder löschen und die Einwilligung widerrufen. Ein Widerruf wirkt ab dem nächsten Planvorschlag. | M | N |
-| FA-FIT-11 | Ein kurzer Einstiegsdialog nach der Registrierung fragt die wichtigsten Angaben ab (Ziel, Erfahrung, Tage pro Woche, Dauer, Heim-Gym). Er kann übersprungen werden. | M | N |
+| FA-FIT-11 | Die Angaben werden im Erstgespräch mit dem Agenten erhoben (siehe 4.15a) und sind danach im Fitnessprofil bzw. in den Einstellungen einseh- und änderbar. | M | N |
+
+### 4.15a Erstgespräch mit dem Agenten
+
+Der Weg zum ersten Plan ist ein Gespräch. Statt ein Formular auszufüllen, erzählt der Sportler per Text oder Sprache, was er vorhat, und der Agent fragt gezielt nach, bis er genug weiß, um den ersten Plan zu erstellen.
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-ONB-01 | Nach der ersten Anmeldung (und jederzeit über „Programm erstellen lassen“) startet das Erstgespräch mit dem Agenten. Der Agent stellt sich kurz vor und beginnt mit einer offenen Frage, z. B. „Was möchtest du mit deinem Training erreichen?“. | M | N |
+| FA-ONB-02 | Der Sportler antwortet wahlweise per **Texteingabe** oder **Audioeingabe** (Sprache). Beide Wege sind gleichwertig und können innerhalb des Gesprächs gewechselt werden. Bei Audio wird die erkannte Antwort als Text angezeigt und kann vor dem Absenden korrigiert werden. | M | N |
+| FA-ONB-03 | Der Agent stellt **sinnvolle Rückfragen**: Er fragt nur, was für den ersten Plan fehlt oder unklar ist, und übernimmt, was aus früheren Antworten bereits hervorgeht (sagt der Sportler „dreimal die Woche nach der Arbeit, etwa eine Stunde“, fragt der Agent weder nach Tagen noch nach Dauer). Pro Nachricht stellt er höchstens eine Frage, bei Bedarf mit kurzen Antwortvorschlägen zum Antippen. | M | N |
+| FA-ONB-04 | Benötigt für den ersten Plan sind mindestens Ziel, Erfahrung, Trainingstage pro Woche und Dauer je Einheit. Gym bzw. Anbieter, Einschränkungen und Vorlieben fragt der Agent an, sie dürfen aber unbeantwortet bleiben. Fehlende Pflichtangaben ergänzt der Agent nach einer zweiten Nachfrage mit einer genannten Annahme (z. B. „Ich gehe von Einsteiger aus“). | M | N |
+| FA-ONB-05 | Erwähnt der Sportler Beschwerden oder Körperdaten, holt der Agent vor der Übernahme die Einwilligung für Gesundheitsangaben ein (FA-FIT-09). Ohne Einwilligung werden diese Aussagen nicht gespeichert und nicht verwendet; der Agent sagt das. | M | N |
+| FA-ONB-06 | Der Agent erkennt Mehrdeutigkeiten und Widersprüche (z. B. „Kraft und Abnehmen gleichzeitig“, „fünf Tage, aber nur zwei Stunden pro Woche“) und klärt sie mit einer Rückfrage, statt still eine Annahme zu treffen. | M | N |
+| FA-ONB-07 | Das Gespräch ist auf etwa zehn Rückfragen begrenzt. Der Sportler kann jederzeit „Reicht so, erstell den Plan“ sagen; dann arbeitet der Agent mit den vorhandenen Angaben und benennt die Annahmen. | M | N |
+| FA-ONB-08 | Vor der Planerstellung zeigt der Agent eine **Zusammenfassung** aller erkannten Angaben. Der Sportler bestätigt sie oder korrigiert einzelne Punkte direkt im Gespräch oder durch Antippen. | M | N |
+| FA-ONB-09 | **Sämtliche getroffenen Aussagen werden in den Einstellungen festgehalten**: Ziel, Erfahrung, Verfügbarkeit, Gym oder Anbieter, Zustimmung zur Standorterkennung, Einschränkungen (mit Einwilligung), Vorlieben und Ausschlüsse, Wünsche zur Planaktualisierung. Jede Angabe trägt den Hinweis „aus dem Erstgespräch“ mit Datum und auf Wunsch das zugrunde liegende Zitat. | M | N |
+| FA-ONB-10 | Alle so gespeicherten Angaben sind **im Nachhinein in der App änderbar**, über Fitnessprofil und Einstellungen wie jede andere Angabe. Eine geänderte Angabe ersetzt die aus dem Gespräch; wesentliche Änderungen können einen Planvorschlag auslösen (FA-PROG-08). | M | N |
+| FA-ONB-11 | Aussagen, die sich keinem Einstellungsfeld zuordnen lassen, aber für die Planung wichtig sind (z. B. „Ich bereite mich auf einen Hindernislauf im Mai vor“), werden als **Notizen zum Training** gespeichert, in den Einstellungen angezeigt, sind änderbar und löschbar und fließen in Planerstellung und Aktualisierung ein. | M | N |
+| FA-ONB-12 | Nach der Bestätigung erstellt der Agent den ersten Planvorschlag (siehe 4.16). Rückfragen zum Vorschlag sind im selben Gespräch möglich. | M | N |
+| FA-ONB-13 | Das Gespräch kann unterbrochen und später fortgesetzt werden, auch auf einem anderen Gerät. Bereits bestätigte Angaben bleiben erhalten. | M | N |
+| FA-ONB-14 | Ein Gespräch kann jederzeit erneut geführt werden (z. B. nach längerer Pause oder bei neuem Ziel). Der Agent kennt dann die gespeicherten Angaben, fragt nur nach Änderungen und übernimmt bestätigte Änderungen wieder in die Einstellungen. | S | N |
+| FA-ONB-15 | Wer nicht sprechen oder schreiben möchte, kann das Gespräch überspringen und die Angaben in einem kurzen Formular eintragen. Das Ergebnis ist identisch. | M | N |
+| FA-ONB-16 | Ohne Internet ist das Erstgespräch nicht möglich; die App bietet dann das Formular an. | M | N |
+| FA-ONB-17 | Antworten des Agenten können optional vorgelesen werden (Sprachausgabe). | K | N |
 
 ### 4.16 Persönliches Trainingsprogramm durch den Agenten
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-PROG-01 | Der Sportler fordert ein persönliches Trainingsprogramm an (über das Dashboard, den Einstiegsdialog oder den KI-Trainer-Chat). Der Agent erstellt es aus dem Gerätebestand des gewählten Gyms, dem Fitnessprofil und der Trainingshistorie. | M | N |
+| FA-PROG-01 | Der Sportler fordert ein persönliches Trainingsprogramm an (über das Erstgespräch, das Dashboard oder den KI-Trainer-Chat). Der Agent erstellt es aus dem Gerätebestand des gewählten Gyms, dem Fitnessprofil und der Trainingshistorie. | M | N |
 | FA-PROG-02 | Das Programm verwendet ausschließlich Übungen, die im gewählten Gym auf verfügbaren Geräten ausführbar sind, und berücksichtigt Gewichtsbereiche und Gewichtsschritte der Geräte bei den Zielgewichten. | M | N |
 | FA-PROG-03 | Das Programm passt zu Ziel, Erfahrung, Trainingstagen und Dauer je Einheit. Es teilt die Woche in passende Trainingstage auf (z. B. Ganzkörper bei 2 bis 3 Tagen, Oberkörper/Unterkörper bei 4 Tagen, Push/Pull/Beine bei 5 bis 6 Tagen). | M | N |
 | FA-PROG-04 | Einschränkungen und ausgeschlossene Übungen werden beachtet. Übungen, die einen als eingeschränkt markierten Bereich stark belasten, werden gemieden oder durch schonendere Varianten ersetzt. | M | N |
@@ -399,6 +423,7 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | FR-21 | Der Standort wird nur zur Bestimmung des aktuellen Gyms verwendet. Er wird weder gespeichert noch protokolliert; gespeichert wird nur das ermittelte Gym. |
 | FR-22 | Ein Gym gilt als „am Standort“, wenn der Standort innerhalb eines Umkreises um seine Koordinaten liegt (Startwert 150 m, unter Berücksichtigung der gemeldeten Ortungsgenauigkeit). |
 | FR-23 | Für Programmvorschläge gilt das Gym des Programms (Standard: festes Gym; bei hinterlegtem Anbieter der am häufigsten genutzte Standort). Ohne festes Gym und ohne Anbieter erstellt der Agent ein Programm mit allgemein verbreiteten Geräten und weist in der Erklärung darauf hin, dass die Ausführbarkeit nicht geprüft ist. |
+| FR-24 | Eine Aussage aus dem Erstgespräch wird erst nach Bestätigung der Zusammenfassung in den Einstellungen gespeichert. Ändert der Sportler eine Angabe später in den Einstellungen, gilt immer der zuletzt gesetzte Wert, unabhängig von seiner Herkunft. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
@@ -425,6 +450,7 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | NFA-10 | **Gesundheitsdaten:** Körperdaten und Einschränkungen werden nur mit ausdrücklicher Einwilligung verarbeitet (Art. 9 DSGVO), getrennt widerrufbar und nur für die Planerstellung verwendet. Administratoren haben keinen Zugriff darauf. |
 | NFA-11 | **Nachvollziehbarkeit:** Für jeden Planvorschlag ist gespeichert, auf welchen Daten (Gerätebestand, Profilstand, Zeitraum der Historie) er beruht, damit Erklärungen überprüfbar sind. |
 | NFA-12 | **Standortdaten:** Die Standortbestimmung erfolgt nur nach ausdrücklicher Zustimmung, nur beim Öffnen bzw. Zurückkehren in die App (keine Hintergrundortung) und ohne Speicherung von Koordinaten. |
+| NFA-13 | **Audioeingabe:** Sprachaufnahmen werden nur zur Umwandlung in Text verwendet und danach sofort verworfen. Gespeichert wird nur der vom Sportler bestätigte Text. |
 
 ---
 
@@ -456,3 +482,4 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 13. Ein Hersteller ändert in seinen Daten den Gewichtsbereich eines Modells. Nach der nächsten regelmäßigen Abfrage zeigen alle Geräte mit diesem Modell den neuen Bereich, außer jenen mit bewusst abweichenden Werten.
 14. Mit Zustimmung zur Standortbestimmung öffnet ein Sportler die App in einem Standort seines hinterlegten Anbieters; dieser Standort wird ohne Rückfrage als aktuelles Gym gesetzt. Ohne Zustimmung ist das feste Gym vorausgewählt und kann mit einem Tippen gewechselt werden.
 15. Ein Training nach Plan lässt sich ohne Gym starten und abschließen; die App zeigt dabei den Hinweis, dass die Ausführbarkeit nicht geprüft ist.
+16. Ein Sportler beschreibt im Erstgespräch per Sprache „Ich will Muskeln aufbauen, kann dreimal die Woche eine Stunde und habe Probleme mit der linken Schulter“. Der Agent fragt nicht erneut nach Tagen oder Dauer, holt die Einwilligung für die Schulterangabe ein, fragt nach der Erfahrung, zeigt eine Zusammenfassung und speichert nach Bestätigung alle Angaben, die danach in den Einstellungen sichtbar und änderbar sind.

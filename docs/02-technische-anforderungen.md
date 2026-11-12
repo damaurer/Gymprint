@@ -20,6 +20,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | **Angular-PWA** | Benutzeroberfläche, Service Worker, Offline-Speicher für das aktive Training und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
 | **Keycloak** | Identity Provider: Registrierung, Login, Rollen, Passwortrichtlinien, optional externe Anbieter. |
+| **Spracherkennungsdienst** | Selbst betriebener Dienst zur Umwandlung von Sprache in Text für Browser ohne eigene Spracherkennung. Nur vom Monolithen angesprochen. Speichert keine Aufnahmen. |
 | **LLM-Inferenzdienst** | Selbst betriebener Dienst mit OpenAI-kompatibler Schnittstelle (z. B. llama.cpp-Server, vLLM oder Ollama). Wird nur vom Monolithen angesprochen, nie vom Browser. |
 | **Reverse Proxy** | TLS-Terminierung, HTTP/2, Weiterleitung an Monolith und Keycloak, Kompression, Sicherheitsheader. |
 
@@ -164,6 +165,9 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | Limitation | Körperbereich (normierte Liste), zu meidende Bewegungsmuster, Freitext, aktiv seit | n:1 UserProfile |
 | ExercisePreference | Übung, Art (Favorit, ungeliebt, ausgeschlossen) | n:1 UserProfile, n:1 Exercise |
 | HealthDataConsent | Version, erteilt, widerrufen am | n:1 UserProfile |
+| OnboardingConversation | Status (läuft, Zusammenfassung offen, bestätigt, abgebrochen), Anzahl Rückfragen, erkannter Stand der Angaben als JSON (je Feld: Wert, Sicherheit, Zitat, bestätigt), Start, Ende | n:1 UserProfile, 1:1 Conversation (Nachrichtenverlauf wie im Chat) |
+| SettingProvenance | Feld (z. B. Ziel, Tage pro Woche, Einschränkung), Herkunft (Erstgespräch, Formular, Einstellungen, Import), Zeitpunkt, Zitat (optional, für Gesundheitsangaben nur mit Einwilligung) | n:1 UserProfile, optional n:1 OnboardingConversation |
+| TrainingNote | Text, Herkunft, aktiv | n:1 UserProfile |
 | ProgramSettings | Aktualisierung aktiv, Intervall in Wochen, nächstes Fälligkeitsdatum, Gym für das Programm | 1:1 UserProfile |
 | TrainingProgram | Name, Status (aktiv, beendet), aktive Version | n:1 UserProfile, 1:n ProgramVersion |
 | ProgramVersion | Versionsnummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage (Momentaufnahme der verwendeten Daten als JSON: Gerätebestand, Profilstand, Zeitraum und Kennzahlen der Historie), Herkunft (Agent, manuell, Rückkehr zu früherer Version) | n:1 TrainingProgram, 1:n ProgramDay |
@@ -194,7 +198,8 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Gyms | Hersteller eines Gyms zuweisen und entfernen, Modellkatalog der zugewiesenen Hersteller für die Bestückung abrufen, Gyms und Anbieter suchen, Gyms in der Nähe eines übergebenen Standorts ermitteln (Koordinaten werden nur für die Anfrage verwendet und nicht gespeichert oder protokolliert), Detail mit Gerätebestand und ausführbaren Übungen, festes Gym oder Anbieter und Favoriten setzen, Ausführbarkeit eines Plans in einem Gym prüfen mit Ersatzvorschlägen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
 | Gym-Pflege | Gym anlegen (mit Dublettenprüfung und Vorlage), Geräte gesammelt abhaken, Gerät anlegen und ändern, Status melden, Angaben bestätigen, gym-spezifische Zuordnung ergänzen oder einschränken, Änderungsverlauf, Änderung rückgängig machen, Missbrauch melden, nächste offene Bestätigungsfrage abrufen |
 | Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Code oder Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
-| Fitnessprofil | Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
+| Erstgespräch | Gespräch starten oder fortsetzen, Nachricht senden (Text), Audio zur Umwandlung senden, Ereignisstrom wie beim Chat, aktuellen Stand der erkannten Angaben lesen, einzelne Angabe in der Zusammenfassung korrigieren, Zusammenfassung bestätigen (übernimmt in die Einstellungen und stößt den ersten Planvorschlag an), abbrechen |
+| Fitnessprofil | Notizen zum Training lesen, ändern, löschen; Herkunft je Angabe lesen; Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
 | Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
 | Admin | Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
 
@@ -407,6 +412,30 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - **Training:** Beim Start wird das aktuelle Gym am ActiveWorkout gespeichert, die Plan-Übungen werden gegen die gespiegelten ausführbaren Übungen geprüft und für nicht ausführbare Übungen Ersatz aus derselben Bewegungsmuster- bzw. Muskelgruppe angeboten. Beim Training ohne Gym entfallen Prüfung, Bestätigungsfragen und Gerätemeldungen.
 - **Spiegelung:** Offline gespiegelt werden das feste Gym, alle Standorte des Anbieters (Koordinaten und ausführbare Übungen) und die Favoriten.
 
+#### 3.7.14 Erstgespräch (Gesprächsführung durch den Agenten)
+
+Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereignisstrom, Speicherung), folgt aber einem festen Ablauf, damit kleine und mittlere Modelle zuverlässig zum Ziel kommen. Wie bei der Planerzeugung entscheidet die Fachlogik, **was noch fehlt**; das Modell **versteht die Antworten und formuliert die Fragen**.
+
+**Datenmodell des Gesprächs:** Eine feste Liste von Feldern (Ziel, Nebenziel, Erfahrung, Trainingsjahre, Tage pro Woche, bevorzugte Tage, Dauer, Gym oder Anbieter, Standorterkennung, Einschränkungen, Vorlieben, Ausschlüsse, Aktualisierungsintervall, Notizen). Jedes Feld hat Status (fehlt, erkannt, unsicher, bestätigt), Wert, Sicherheit und das Zitat, aus dem es stammt. Pflichtfelder für den ersten Plan: Ziel, Erfahrung, Tage pro Woche, Dauer.
+
+**Ablauf je Antwort des Sportlers:**
+
+1. **Eingabe:** Text direkt. Audio wird bevorzugt im Browser über die Spracherkennungs-Schnittstelle umgewandelt. Wo der Browser das nicht kann (z. B. in manchen iOS-Versionen oder Firefox), nimmt der Client kurz auf und sendet die Aufnahme an einen **serverseitigen Spracherkennungsdienst** (selbst betrieben wie der LLM-Dienst, nur im internen Netz). Die Aufnahme wird nach der Umwandlung verworfen. Der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden des Sportlers verarbeitet.
+2. **Extraktion:** Ein Modellaufruf mit JSON-Schema-Ausgabe ordnet die Antwort den Feldern zu. Das Schema erlaubt je Feld nur gültige Werte (z. B. Ziel aus der festen Liste, Tage 1 bis 7, Dauer 15 bis 180 Minuten, Gym-Angabe als Freitext zur anschließenden Suche). Jede Zuordnung enthält das wörtliche Zitat und eine Sicherheit. Nicht zuordenbare, aber planungsrelevante Aussagen werden als Notiz vorgeschlagen.
+3. **Prüfung (deterministisch):** Werte außerhalb der Bereiche werden verworfen, Widersprüche nach festen Regeln erkannt (z. B. Tage mal Dauer gegen genannte Wochenzeit). Gym-Angaben werden gegen die Gym-Suche aufgelöst; bei mehreren Treffern entsteht eine Auswahlfrage. Gesundheitsbezogene Felder werden ohne Einwilligung nur als „Einwilligung nötig“ markiert und nicht gespeichert.
+4. **Nächste Frage (deterministisch gewählt, vom Modell formuliert):** Die Fachlogik wählt das wichtigste offene Feld nach fester Reihenfolge: zuerst Widersprüche und unsichere Pflichtfelder, dann fehlende Pflichtfelder, dann Einwilligung, dann optionale Felder. Das Modell formuliert daraus eine natürliche, kurze Frage im Ton des Trainers und kann Antwortvorschläge als Chips mitgeben. Bereits bekannte Felder werden nie erneut gefragt.
+5. **Abschluss:** Sind alle Pflichtfelder erkannt und die optionalen einmal angefragt, ist die Grenze von etwa zehn Rückfragen erreicht oder bittet der Sportler darum, erzeugt der Server die Zusammenfassung aus dem Feldstand (nicht aus dem Modell), ergänzt um vom Modell formulierte Annahmen für fehlende Pflichtfelder.
+6. **Bestätigung:** Erst mit der Bestätigung werden alle Werte in einer Transaktion in FitnessProfile, UserGymPreference, ProgramSettings, ExercisePreference, Limitation und TrainingNote geschrieben und je Feld eine SettingProvenance angelegt. Danach wird der erste Planvorschlag (3.7.9, Auslöser „erstmalig“) gestartet.
+
+**Weitere Regeln:**
+
+- Das Erstgespräch ist zustandsbehaftet auf dem Server; der Client kann jederzeit neu verbinden und den Stand laden (Fortsetzen auf anderem Gerät).
+- Ein erneutes Gespräch lädt die gespeicherten Werte als „bestätigt“ vor und fragt nur nach Änderungen.
+- Das Formular als Alternative schreibt dieselben Felder mit Herkunft „Formular“.
+- Das Gespräch ist in Deutsch und Englisch verfügbar; die Antwortsprache folgt der App-Sprache.
+- Regressionstests mit festen Gesprächsverläufen prüfen, dass bekannte Felder nicht erneut erfragt, Widersprüche erkannt und ohne Einwilligung keine Gesundheitsangaben gespeichert werden.
+- Eigene Metriken: Anzahl Rückfragen bis zur Bestätigung, Abbruchquote, Anteil Audio, Anteil Korrekturen in der Zusammenfassung.
+
 ### 3.8 Erinnerungen und Web Push
 
 - VAPID-Schlüsselpaar in der Konfiguration, öffentlicher Schlüssel über die API abrufbar.
@@ -468,7 +497,7 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 | `/share/:token` | Geteilten Plan ansehen und importieren |
 | `/program`, `/program/proposal`, `/program/history` | Mein Programm, offener Vorschlag mit Vergleich, Versionsverlauf |
 | `/profile` | Fitnessprofil |
-| `/onboarding` | Einstiegsdialog (Ziel, Erfahrung, Tage, Dauer, festes Gym oder Anbieter, Zustimmung zur Standortbestimmung) |
+| `/onboarding` | Erstgespräch mit dem Agenten (Text oder Audio), Zusammenfassung, Formular als Alternative |
 | `/gyms`, `/gyms/new`, `/gyms/:id`, `/gyms/:id/edit`, `/gyms/:id/history` | Gym-Suche, Gym anlegen (Vorlage, Abhakliste), Gym-Detail mit Geräten, Geräte pflegen, Änderungsverlauf |
 | `/admin/...` | Administration (nur `ROLE_ADMIN`) |
 | `/welcome` | Öffentliche Startseite mit Login |

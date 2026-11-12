@@ -35,9 +35,19 @@ Der Hinweis lässt sich mit „Nicht jetzt" schließen und erscheint dann vorers
 
 Beim ersten Start erscheinen die Datenschutzhinweise. Sie erklären, dass die Daten auf dem Server des Betreibers gespeichert werden, dass der KI-Trainer auf dem Server arbeitet und dass Erinnerungen optional sind. Das Häkchen „Ich habe die Hinweise gelesen" setzen und „Bestätigen & fortfahren" wählen. Bei „Ablehnen" kann die App nicht genutzt werden. Werden die Hinweise geändert, erscheinen sie erneut.
 
-### A1.4 Einstiegsdialog
+### A1.4 Erstgespräch mit dem Trainer
 
-Nach der ersten Anmeldung fragt Gymprint in wenigen Schritten nach Ziel, Erfahrung, Trainingstagen pro Woche, Dauer je Einheit, dem festen Gym oder Anbieter und ob das Gym künftig automatisch per Standort erkannt werden soll. Am Ende kann direkt ein persönliches Trainingsprogramm angefordert werden (siehe A9a). Jeder Schritt lässt sich überspringen; die Angaben sind später im Fitnessprofil änderbar.
+Nach der ersten Anmeldung beginnt ein kurzes Gespräch mit dem KI-Trainer, an dessen Ende der erste Plan steht.
+
+1. Der Trainer stellt sich vor und fragt, was man erreichen möchte.
+2. **Antworten per Text oder Sprache:** Ins Eingabefeld schreiben oder das Mikrofon antippen und sprechen. Gesprochenes erscheint als Text und kann vor dem Absenden korrigiert werden. Beides lässt sich jederzeit abwechseln. Für häufige Antworten bietet der Trainer Vorschläge zum Antippen an.
+3. **Rückfragen:** Der Trainer fragt nur, was ihm für den ersten Plan noch fehlt oder unklar ist, und immer nur eine Sache auf einmal. Was man schon erzählt hat, fragt er nicht noch einmal. Typische Themen: Ziel, Erfahrung, wie oft und wie lange man trainieren kann, in welchem Gym oder bei welchem Anbieter, ob das Gym automatisch erkannt werden soll, Beschwerden, Lieblingsübungen und Übungen, die man nicht machen möchte.
+4. Erwähnt man Beschwerden oder Körperdaten, fragt der Trainer zuerst um Erlaubnis, diese Angaben zu verwenden. Ohne Erlaubnis werden sie nicht gespeichert.
+5. Mit „Reicht so, erstell den Plan“ lässt sich das Gespräch jederzeit abkürzen; der Trainer nennt dann seine Annahmen.
+6. **Zusammenfassung:** Vor dem Plan zeigt der Trainer alle verstandenen Angaben. Einzelne Punkte antippen und ändern oder im Gespräch korrigieren, dann „Stimmt so“.
+7. Alle Angaben werden in den Einstellungen gespeichert (siehe A9a.2), und der Trainer erstellt den ersten Planvorschlag (siehe A9a.3).
+
+Das Gespräch kann unterbrochen und später, auch auf einem anderen Gerät, fortgesetzt werden. Wer lieber nicht schreibt oder spricht, wählt „Lieber Formular ausfüllen“. Ohne Internet steht nur das Formular zur Verfügung. Über „Mein Programm“ → „Neues Gespräch“ lässt sich das Gespräch später erneut führen, etwa bei einem neuen Ziel; der Trainer fragt dann nur nach Änderungen.
 
 ### A1.5 Aufbau der Oberfläche
 
@@ -235,7 +245,7 @@ Unter „Verlauf“ auf der Gym-Seite stehen alle Änderungen mit Datum, ohne Na
 
 ### A9a.2 Fitnessprofil
 
-Einstellungen → „Fitnessprofil". Alle Angaben sind freiwillig:
+Einstellungen → „Fitnessprofil“. Hier stehen alle Angaben, auch die aus dem Erstgespräch. Angaben aus dem Gespräch tragen den Hinweis „aus dem Erstgespräch“ mit Datum; ein Antippen zeigt auf Wunsch den Satz, aus dem sie stammen. Jede Angabe lässt sich hier ändern oder löschen; der geänderte Wert gilt ab sofort. Alle Angaben sind freiwillig:
 
 | Abschnitt | Inhalt |
 |---|---|
@@ -246,6 +256,7 @@ Einstellungen → „Fitnessprofil". Alle Angaben sind freiwillig:
 | Leistungswerte | bekannte Bestwerte, ergänzt aus der eigenen Historie |
 | Einschränkungen | betroffene Körperbereiche, zu meidende Bewegungen, Freitext |
 | Vorlieben | Lieblingsübungen, ungeliebte und ausgeschlossene Übungen |
+| Notizen zum Training | Aussagen aus dem Gespräch, die in kein Feld passen, aber für die Planung zählen (z. B. „Hindernislauf im Mai“). Änderbar und löschbar. |
 
 Für Körperdaten und Einschränkungen fragt Gymprint eine **eigene Einwilligung** ab. Ohne sie nutzt der Agent diese Angaben nicht. Die Einwilligung lässt sich im Profil jederzeit widerrufen. Gymprint stellt keine Diagnosen; bei Beschwerden ist ärztlicher Rat einzuholen.
 
@@ -370,6 +381,7 @@ Erreichbar über Einstellungen → „Administration".
 | Keycloak (Container) | Anmeldung und Benutzer | Login-Pfade öffentlich über Proxy, Admin-Konsole nur intern oder per IP-Freigabe |
 | PostgreSQL | Daten für Gymprint (Datenbank `gymprint`) und Keycloak (Datenbank `keycloak`) | nur intern |
 | LLM-Inferenzdienst | Sprachmodell | nur intern |
+| Spracherkennungsdienst | Sprache zu Text für Browser ohne eigene Erkennung | nur intern |
 | Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
 
 Empfohlene Domains: `gymprint.<domain>` für die App, `auth.<domain>` für Keycloak.
@@ -381,6 +393,7 @@ Empfohlene Domains: `gymprint.<domain>` für die App, `auth.<domain>` für Keycl
 | Gymprint | 2 vCPU, 2 GB RAM, Java 21 im Container |
 | Keycloak | 1 vCPU, 1 GB RAM |
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
+| Spracherkennungsdienst | auf derselben GPU wie der LLM-Dienst oder 4 vCPU ohne GPU für geringe Last |
 | LLM-Dienst | GPU mit mindestens 16 GB Speicher für ein Modell mit 3 bis 8 Mrd. Parametern. Ohne GPU nur für Entwicklung oder sehr geringe Last (kleines Modell, z. B. 1,2 Mrd. Parameter, quantisiert). |
 | Betriebssystem | Linux mit Container-Laufzeit (Docker oder Kubernetes) |
 
@@ -420,6 +433,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
 | Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
+| Erstgespräch | Höchstzahl Rückfragen, Pflichtfelder | Startwerte 10; Ziel, Erfahrung, Tage pro Woche, Dauer |
+| Spracherkennung | Endpunkt des Dienstes, maximale Aufnahmedauer, Sprachen | interner Endpunkt, 60 Sekunden, Deutsch und Englisch |
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
@@ -487,6 +502,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
 - **KI:** Der selbst betriebene LLM-Dienst speichert keine Anfragen. Bei Einsatz eines externen Anbieters sind Auftragsverarbeitungsvertrag, EU-Datenhaltung und Ausschluss der Nutzung für Modelltraining sicherzustellen und die Datenschutzhinweise anzupassen (neue Version).
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
+- **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
 - **Standort:** Koordinaten werden nur für die einmalige Gym-Bestimmung verwendet, weder gespeichert noch protokolliert. Der Reverse Proxy darf Abfrageparameter des Umkreis-Endpunkts nicht in Zugriffsprotokolle schreiben.
 - **Gym-Beiträge:** Im Änderungsverlauf ist die Person intern gespeichert, für andere aber nicht sichtbar. Bei Kontolöschung bleiben Beiträge anonymisiert erhalten; darauf weisen die Datenschutzhinweise hin.
 - **Zugriff:** Administratoren haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
@@ -520,6 +536,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
+| Spracheingabe funktioniert nicht | Mikrofonfreigabe fehlt, Spracherkennungsdienst nicht erreichbar | Freigabe im Browser prüfen; Health des Spracherkennungsdienstes; Texteingabe steht immer zur Verfügung |
+| Erstgespräch fragt Bekanntes erneut | Extraktion hat Antwort nicht zugeordnet | Debug-Ansicht des Laufs (Administrator), Gesprächsverlauf in Regressionstests aufnehmen |
 | Gym wird nicht automatisch erkannt | Zustimmung oder Standortfreigabe fehlt, Ortung ungenau (z. B. in Gebäuden), Koordinaten des Gyms falsch | Einstellung und Browserfreigabe prüfen; Koordinaten des Gyms von Mitgliedern korrigieren lassen; Umkreis in der Konfiguration prüfen |
 | Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Mitglieder korrigieren das Gerät im Gym selbst; danach entsteht automatisch ein Vorschlag |
 | Import meldet Konflikte | Daten bereits vorhanden oder ungültiges Format | Vorschau lesen, LOCALlift-Version des Exports prüfen |
