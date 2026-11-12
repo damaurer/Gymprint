@@ -161,6 +161,36 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-WORK-12 | Nach Abschluss erscheint eine Benachrichtigung mit Planname, Dauer und Satzanzahl, und die App wechselt in die Detailansicht der Einheit. | M | Ü |
 | FA-WORK-13 | Übungen während des Trainings überspringen oder eine Übung spontan hinzufügen. | S | N |
 
+### 4.5a Erfassung der Trainingsdaten und Sprachbefehle
+
+Die Erfassung während des Trainings ist die **wichtigste Funktion** von Gymprint. Zwischen zwei Sätzen ist der Sportler außer Atem, hat Kreide oder Schweiß an den Händen und will nicht tippen. Jede Erfassung soll deshalb im Normalfall **ein Tippen oder ein kurzer Sprachbefehl** sein.
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-LOG-01 | **Ein Tippen für den Normalfall:** Der aktive Satz ist mit den wahrscheinlichsten Werten vorbelegt (zuletzt erreichte Werte, sonst Zielwerte, mit Progression aus dem Programm). Wurde der Satz so ausgeführt, genügt „Satz abschließen“. | M | V |
+| FA-LOG-02 | **Schnelle Korrektur:** Abweichungen werden mit großen Plus/Minus-Schaltflächen erfasst. Die Gewichtsschritte richten sich nach dem Gerät im aktuellen Gym (z. B. 2 kg bei Kurzhanteln, 5 kg am Kabelzug, 2,5 kg an der Langhantel). Zusätzlich gibt es Schnellchips für typische Abweichungen („−1 Wdh.“, „−2 Wdh.“, „+1 Wdh.“). | M | V |
+| FA-LOG-03 | Ein Satz kann nachträglich mit einem Tippen korrigiert oder gelöscht werden, auch nach dem Wechsel zur nächsten Übung. Ein „Rückgängig“ steht nach jeder Erfassung einige Sekunden lang bereit. | M | N |
+| FA-LOG-04 | Optional pro Satz: Anstrengung (RPE bzw. Wiederholungen in Reserve) mit einem Tippen auf eine Skala, und eine kurze Notiz. Beides ist standardmäßig ausgeblendet und in den Einstellungen einschaltbar. | S | N |
+| FA-LOG-05 | Satzarten: normaler Satz, Aufwärmsatz, Drop-Satz, Satz bis Muskelversagen. Aufwärmsätze zählen nicht in Volumen und Bestwerte. | S | N |
+| FA-LOG-06 | Bei Körpergewichtsübungen wird nur die Wiederholungszahl erfasst, Zusatzgewicht optional. Bei Zeitübungen (z. B. Plank) läuft ein Timer, der Satz endet mit einem Tippen oder Sprachbefehl. | M | N |
+| FA-LOG-07 | Die Erfassung funktioniert bei gesperrtem Bildschirm bzw. aus der Benachrichtigung heraus: Während der Pause zeigt eine Benachrichtigung Restzeit und nächsten Satz mit der Aktion „Satz abschließen“, sofern das Gerät das unterstützt. | S | N |
+| FA-LOG-08 | **Sprachbefehle:** Alle Erfassungsschritte im aktiven Training können per Sprache ausgeführt werden (siehe FA-VOICE). | M | N |
+
+**Sprachbefehle im aktiven Training**
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-VOICE-01 | Sprachbefehle werden per **Sprechtaste** ausgelöst: einmal auf die große Mikrofonfläche tippen, sprechen, fertig. Optional kann ein **Freisprechmodus** eingeschaltet werden, in dem die App nur während der Pause und nur bei geöffneter App auf Befehle hört. Ein deutlich sichtbares Symbol zeigt an, wann zugehört wird. | M | N |
+| FA-VOICE-02 | Unterstützte Befehle (Deutsch und Englisch, mit sinngleichen Varianten): Satz abschließen, auch mit Werten („Satz fertig, 80 Kilo, 8 Wiederholungen“, „acht mal achtzig“, „wie geplant“, „gleich wie letztes Mal“); nur Wiederholungen („10 Wiederholungen“) oder nur Gewicht („82,5 Kilo“, „plus 2,5“); Pause überspringen, Pause verlängern („30 Sekunden mehr“); nächste Übung, vorherige Übung; Übung überspringen, auch mit Grund („Gerät belegt“, „Gerät defekt“); Ersatzübung vorschlagen lassen; Satz hinzufügen; letzten Satz rückgängig machen oder korrigieren; Abfragen („Wie viele Sätze noch?“, „Was ist der nächste Satz?“, „Was habe ich letztes Mal geschafft?“); Training beenden (immer mit Rückfrage). | M | N |
+| FA-VOICE-03 | Jeder erkannte Befehl wird **sichtbar und hörbar bestätigt**: große Anzeige des Ergebnisses („Satz 3: 80 kg × 8 gespeichert“), kurzer Bestätigungston oder Ansage und Vibration. Ein „Rückgängig“ (per Tippen oder Sprache) bleibt einige Sekunden verfügbar. | M | N |
+| FA-VOICE-04 | Ist ein Befehl unklar oder liegen die Werte außerhalb eines plausiblen Bereichs (z. B. 800 kg statt 80 kg, mehr als das Doppelte des letzten Gewichts), fragt die App kurz nach („80 Kilo?“) und speichert erst nach Bestätigung. | M | N |
+| FA-VOICE-05 | Gewichte werden in der eingestellten Einheit verstanden (kg oder lbs) und auf die Gewichtsschritte des Geräts geprüft. Dezimalzahlen werden in gesprochener Form erkannt („zweiundachtzig fünf“, „zweiundachtzigeinhalb“). | M | N |
+| FA-VOICE-06 | Die Sprachbefehle funktionieren **auch ohne Internetverbindung**, sofern das Gerät eine Spracherkennung ohne Netz anbietet. Ist keine verfügbar, zeigt die App dies an, und die Bedienung per Tippen bleibt vollständig erhalten. | M | N |
+| FA-VOICE-07 | Optional werden Ansagen ausgegeben: Pausenende („Noch 10 Sekunden“, „Los geht's“), nächster Satz mit Zielwerten, Bestätigung erfasster Sätze. Ansagen funktionieren mit Kopfhörern und lassen sich einzeln abschalten. | S | N |
+| FA-VOICE-08 | Freie Fragen an den KI-Trainer während des Trainings („Wie tief soll ich bei der Kniebeuge gehen?“) werden erkannt und an den Chat weitergegeben, sofern online. Sie unterbrechen die Erfassung nicht. | K | N |
+| FA-VOICE-09 | Sprachbefehle sind in den Einstellungen ein- und ausschaltbar. Eine Übersicht der Befehle ist im Training mit einem Tippen erreichbar. | M | N |
+| FA-VOICE-10 | Aufnahmen werden nicht gespeichert. Gespeichert wird nur das Ergebnis (der Satz) mit dem Hinweis, dass er per Sprache erfasst wurde. | M | N |
+
 ### 4.6 Trainingshistorie
 
 | ID | Anforderung | Prio | Herkunft |
@@ -438,6 +468,7 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 
 | ID | Anforderung |
 |---|---|
+| NFA-00 | **Priorität der Erfassung:** Die Satzerfassung im aktiven Training hat Vorrang vor allen anderen Funktionen bei Gestaltung, Leistung und Tests. Ein Satz im Normalfall: ein Tippen oder ein Sprachbefehl, gespeichert in unter 100 ms ohne Warten auf den Server. Ein Sprachbefehl ist innerhalb von 1,5 Sekunden nach Sprechende bestätigt. |
 | NFA-01 | **Bedienbarkeit im Studio:** Alle Bedienelemente im aktiven Training sind mit einer Hand und mit verschwitzten Fingern bedienbar (Zielgröße mindestens 48 × 48 Pixel). Wichtige Zahlen sind aus etwa 1,5 m Entfernung lesbar. |
 | NFA-02 | **Reaktionszeit:** Bildschirmwechsel unter 300 ms, Satzabschluss sofort (ohne Warten auf den Server). |
 | NFA-03 | **KI-Antwortzeit:** Erste sichtbare Zeichen einer Chat-Antwort innerhalb von 3 Sekunden, ein Plan in unter 30 Sekunden (bei Standardlast). |
@@ -483,3 +514,5 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 14. Mit Zustimmung zur Standortbestimmung öffnet ein Sportler die App in einem Standort seines hinterlegten Anbieters; dieser Standort wird ohne Rückfrage als aktuelles Gym gesetzt. Ohne Zustimmung ist das feste Gym vorausgewählt und kann mit einem Tippen gewechselt werden.
 15. Ein Training nach Plan lässt sich ohne Gym starten und abschließen; die App zeigt dabei den Hinweis, dass die Ausführbarkeit nicht geprüft ist.
 16. Ein Sportler beschreibt im Erstgespräch per Sprache „Ich will Muskeln aufbauen, kann dreimal die Woche eine Stunde und habe Probleme mit der linken Schulter“. Der Agent fragt nicht erneut nach Tagen oder Dauer, holt die Einwilligung für die Schulterangabe ein, fragt nach der Erfahrung, zeigt eine Zusammenfassung und speichert nach Bestätigung alle Angaben, die danach in den Einstellungen sichtbar und änderbar sind.
+17. Ein Sportler absolviert ein Training mit 5 Übungen und 15 Sätzen ausschließlich per Sprachbefehl, auch im Flugmodus auf einem Gerät mit Offline-Spracherkennung. Jeder Satz wird sichtbar bestätigt; ein falsch verstandener Satz wird mit „Rückgängig“ korrigiert.
+18. Bei planmäßig ausgeführten Sätzen braucht die Erfassung eines Satzes genau ein Tippen.

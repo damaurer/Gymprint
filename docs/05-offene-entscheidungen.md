@@ -32,3 +32,7 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-26 | Sprachausgabe der Antworten | Kann-Funktion über die Sprachausgabe des Browsers | Weglassen; serverseitige Sprachsynthese |
 | E-27 | Umfang des Erstgesprächs | Pflicht: Ziel, Erfahrung, Tage, Dauer; höchstens etwa zehn Rückfragen | Mehr Pflichtfelder (z. B. Gym); feste Fragenliste statt freier Gesprächsführung |
 | E-28 | Zitate zu Angaben | Zitat der Aussage wird gespeichert und ist für den Sportler sichtbar | Nur Herkunft und Datum, kein Zitat (weniger gespeicherter Text) |
+| E-29 | Spracherkennung offline im Training | Erkennung des Geräts, wo offline verfügbar; als Ausweg ein kleines Befehlserkennungsmodell im Browser | Sprachbefehle nur online; immer eigenes Modell im Gerät (größerer Download) |
+| E-30 | Auslösung der Sprachbefehle | Sprechtaste als Standard, Freisprechmodus nur während der Pause und optional | Aktivierungswort („Hey Gymprint“) mit dauerhaftem Zuhören; nur Sprechtaste |
+| E-31 | Auswertung der Befehle | Feste Befehlsgrammatik ohne Sprachmodell (offline, vorhersehbar) | Auswertung durch das Sprachmodell auf dem Server (flexibler, aber nur online und langsamer) |
+| E-32 | Erfassung aus der Benachrichtigung | Soll-Funktion, wo die Plattform Aktionen in Benachrichtigungen erlaubt | Weglassen |

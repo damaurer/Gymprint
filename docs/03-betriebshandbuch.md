@@ -119,6 +119,36 @@ Aktionen pro Plan (über das Menü der Karte): Starten, Bearbeiten, Duplizieren,
 7. Optional: Übung überspringen oder spontan eine Übung hinzufügen.
 8. Während des Trainings bleibt der Bildschirm eingeschaltet, sofern das Gerät es erlaubt.
 
+### A5.1a Sätze schnell erfassen
+
+- **Wie geplant:** Die Werte des aktiven Satzes sind vorbelegt. Lief der Satz so, reicht ein Tippen auf „Satz abschließen“.
+- **Abweichung:** Plus/Minus ändern Gewicht in den Schritten des Geräts in diesem Gym; die Chips „−1 Wdh.“, „−2 Wdh.“, „+1 Wdh.“ passen die Wiederholungen an.
+- **Korrigieren:** Nach jedem Satz erscheint kurz „Rückgängig“. Erledigte Sätze lassen sich jederzeit antippen und ändern oder löschen.
+- **Optional:** Anstrengung und Notiz je Satz (in den Einstellungen einschalten), Satzart (Aufwärmen, Drop, bis Versagen) über das Menü des Satzes.
+- **Zeitübungen:** Bei Übungen wie Plank startet ein Timer; Antippen oder „Stopp“ beendet den Satz.
+- **Aus der Benachrichtigung:** Während der Pause zeigt eine Benachrichtigung Restzeit und nächsten Satz. „Satz abschließen“ funktioniert dort direkt, ohne die App zu öffnen (wo das Gerät es unterstützt).
+
+### A5.1b Sprachbefehle
+
+Die große Mikrofonfläche im Training antippen und sprechen. Im **Freisprechmodus** (Einstellungen → „Sprachbefehle“) hört die App während der Pause von selbst zu, solange sie geöffnet ist. Ein Mikrofonsymbol zeigt an, wann sie zuhört.
+
+| Was man sagt (Beispiele) | Was passiert |
+|---|---|
+| „Fertig“, „Satz fertig“, „Wie geplant“ | Satz mit den angezeigten Werten speichern |
+| „Acht Wiederholungen mit achtzig Kilo“, „Acht mal achtzig“, „Satz fertig, 80 Kilo, 8“ | Satz mit diesen Werten speichern |
+| „Zehn Wiederholungen“, „Zweiundachtzig fünf“, „Plus zweieinhalb“ | Nur diesen Wert ändern |
+| „Gleich wie letztes Mal“ | Werte vom letzten Training übernehmen |
+| „Pause überspringen“, „Dreißig Sekunden mehr“ | Pause beenden oder verlängern |
+| „Nächste Übung“, „Zurück“ | Übung wechseln |
+| „Übung überspringen, Gerät belegt“ bzw. „… defekt“ | Übung überspringen; „defekt“ wird zum Gerät gemeldet |
+| „Ersatz vorschlagen“ | Ausführbare Ersatzübung anzeigen |
+| „Noch ein Satz“ | Satz hinzufügen |
+| „Rückgängig“, „Letzten Satz korrigieren auf sieben“ | Letzte Erfassung zurücknehmen oder ändern |
+| „Wie viele Sätze noch?“, „Was kommt als Nächstes?“, „Was hatte ich letztes Mal?“ | Antwort als Anzeige und Ansage |
+| „Training beenden“ | Fragt zur Sicherheit nach |
+
+Jeder Befehl wird groß angezeigt, mit Ton oder Ansage und Vibration bestätigt; „Rückgängig“ bleibt einige Sekunden verfügbar. Klingt ein Wert unplausibel, fragt die App nach („80 Kilo?“). Ohne Internet funktionieren Sprachbefehle, wenn das Gerät eine Offline-Spracherkennung hat; sonst zeigt die App das an, und alles bleibt per Tippen bedienbar. Aufnahmen werden nicht gespeichert. Die Befehlsübersicht ist im Training über das Fragezeichen neben dem Mikrofon erreichbar.
+
 ### A5.2 Beenden oder abbrechen
 
 - **„Beenden"** zeigt eine Zusammenfassung (Sätze, Dauer). „Training speichern" legt die Einheit in der Historie ab, es erscheint eine Benachrichtigung, und die Detailansicht öffnet sich. „Weitertrainieren" kehrt zurück.
@@ -320,6 +350,8 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Sprache | Deutsch oder Englisch |
 | Design | Dunkel, Hell oder wie System |
 | Vibration | Haptisches Feedback an oder aus (gilt pro Gerät) |
+| Sprachbefehle | Ein oder aus, Freisprechmodus, Ansagen (Pausenende, nächster Satz, Bestätigung), Sprache der Befehle (gilt pro Gerät) |
+| Erfassung | Anstrengung und Notiz je Satz ein- oder ausblenden, Rückgängig-Dauer |
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
 | Mein Gym | Festes Gym oder Anbieter, Favoriten, private Gyms (siehe A9a.1) |
@@ -536,6 +568,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
+| Sprachbefehle im Training werden schlecht erkannt | Lärm, Mikrofon verdeckt, Offline-Erkennung nicht verfügbar | Näher ans Mikrofon bzw. Kopfhörer-Mikrofon nutzen, Sprechtaste statt Freisprechmodus, Offline-Sprachpaket im Gerät installieren; Metriken zu „Nicht verstanden“ prüfen |
 | Spracheingabe funktioniert nicht | Mikrofonfreigabe fehlt, Spracherkennungsdienst nicht erreichbar | Freigabe im Browser prüfen; Health des Spracherkennungsdienstes; Texteingabe steht immer zur Verfügung |
 | Erstgespräch fragt Bekanntes erneut | Extraktion hat Antwort nicht zugeordnet | Debug-Ansicht des Laufs (Administrator), Gesprächsverlauf in Regressionstests aufnehmen |
 | Gym wird nicht automatisch erkannt | Zustimmung oder Standortfreigabe fehlt, Ortung ungenau (z. B. in Gebäuden), Koordinaten des Gyms falsch | Einstellung und Browserfreigabe prüfen; Koordinaten des Gyms von Mitgliedern korrigieren lassen; Umkreis in der Konfiguration prüfen |

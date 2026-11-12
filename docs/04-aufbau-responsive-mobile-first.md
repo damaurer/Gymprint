@@ -163,11 +163,15 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
   1. Schmale Kopfzeile: Planname, aktuelles Gym in kleiner Schrift, laufende Gesamtzeit, Knopf „Beenden" rechts. Darunter der Fortschrittsbalken über die gesamte Breite. Ein Symbol zeigt, ob alle Daten übertragen sind oder offline gespeichert werden.
   2. **Akkordeon der Übungen.** Zugeklappte Übungen zeigen Name und „2 von 4 Sätzen". Die aktuelle Übung ist aufgeklappt.
   3. In der aufgeklappten Übung: die Liste der Sätze, erledigte gedämpft mit Häkchen, der **aktive Satz** hervorgehoben. Für ihn stehen **Gewicht** und **Wiederholungen** als sehr große Zahlen (aus etwa 1,5 m lesbar), jeweils mit großen Minus- und Plus-Flächen links und rechts. Das Zielgewicht steht klein darüber.
+  3a. Unter den großen Zahlen eine Reihe **Schnellchips** („−1 Wdh.“, „−2 Wdh.“, „+1 Wdh.“) und die Gewichtsschritte des Geräts als Beschriftung der Plus/Minus-Flächen („+2,5“). Erledigte Sätze sind antippbar zum Korrigieren.
+  3b. **Mikrofonfläche:** Rechts neben „Satz abschließen“ eine große runde Mikrofonfläche (mindestens 64 Pixel), daneben klein ein Fragezeichen für die Befehlsübersicht. Während des Zuhörens pulsiert die Fläche ruhig (bei reduzierter Bewegung statisch mit Textlabel „hört zu“), der erkannte Text erscheint darüber in großer Schrift. Im Freisprechmodus steht dauerhaft ein kleines Mikrofonsymbol in der Kopfzeile.
+  3c. **Bestätigungsband:** Nach jeder Erfassung, ob per Tippen oder Sprache, erscheint für 5 Sekunden über der Daumenzone ein breites Band mit dem Ergebnis in großer Schrift („Satz 3 · 80 kg × 8“) und der Schaltfläche „Rückgängig“. Bei einer Rückfrage („80 Kilo?“) zeigt das Band „Ja“ und „Nein“ als große Flächen.
   4. In der Daumenzone, fest am unteren Rand: die breite Schaltfläche **„Satz abschließen"** im Akzentverlauf.
   5. **Pausenzustand:** Nach dem Abschließen wird der untere Bereich zur Pausenanzeige: Countdown in sehr großer Schrift, ringförmiger Fortschritt als reine Form (kein Bild), darunter „Überspringen" und „+30 s". Der nächste Satz ist darüber schon vorbereitet sichtbar.
   6. Wenn alle Sätze einer Übung erledigt sind, klappt sie zu und die nächste auf; eine kurze Vibration bestätigt.
   7. „Beenden" öffnet ein Bottom Sheet mit Zusammenfassung und den Schaltflächen „Training speichern", „Weitertrainieren" und „Training abbrechen". Abbrechen öffnet ein zweites Sheet mit Warnung.
-- **Querformat:** Links das Akkordeon, rechts Satzwerte und „Satz abschließen".
+- **Querformat:** Links das Akkordeon, rechts Satzwerte, „Satz abschließen" und Mikrofonfläche.
+- **Sperrbildschirm und Benachrichtigung:** Die Pausen-Benachrichtigung zeigt Restzeit, nächsten Satz mit Werten und die Aktion „Satz abschließen“; sie ist die einzige Ausnahme vom Grundsatz, dass Erfassung in der App geschieht.
 - **Tablet:** Links die Übungsliste als Navigation, Mitte der aktive Satz groß, rechts die Übungsbeschreibung und die Werte vom letzten Training.
 - **Desktop:** Wie Tablet. Tastaturkürzel für Plus/Minus, Satz abschließen und Pause überspringen.
 

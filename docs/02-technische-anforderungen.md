@@ -124,7 +124,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ActiveWorkout | Startzeit, aufgeklappte Übung, Stand als strukturierte JSON-Spalte (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, für dieses Training ersetzte Übungen), letzte Aktualisierung, Gerätekennung, Kennzeichen „ohne Gym“ | 1:1 UserProfile, n:1 WorkoutPlan, optional n:1 Gym |
 | WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, Volumen, Satzanzahl, Art der Gym-Bestimmung (Standort, selbst gewählt, festes Gym, ohne Gym) | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), optional n:1 Gym, 1:n SessionExercise |
 | SessionExercise | Übungsname (Momentaufnahme), Reihenfolge | n:1 WorkoutSession, n:1 Exercise, 1:n LoggedSet |
-| LoggedSet | Gewicht in kg, Wiederholungen, Zeitpunkt, Reihenfolge | n:1 SessionExercise |
+| LoggedSet | Gewicht in kg, Wiederholungen, Dauer (bei Zeitübungen), Satzart (normal, Aufwärmen, Drop, Versagen), Anstrengung (optional), Notiz (optional), Erfassungsart (Tippen, Sprache, Benachrichtigung), Zeitpunkt, Reihenfolge | n:1 SessionExercise |
 | NutritionDay | Datum, Wasser in ml | n:1 UserProfile, eindeutig je Datum, 1:n FoodEntry |
 | FoodEntry | Bezeichnung, kcal, Protein, Kohlenhydrate, Fett, Mahlzeittyp, Zeitpunkt | n:1 NutritionDay |
 | NutritionGoals | kcal, Protein, Kohlenhydrate, Fett, Wasser | 1:1 UserProfile |
@@ -504,6 +504,26 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 
 Guards: angemeldet, Einwilligung erteilt, kein Ausschluss von der Gym-Pflege (für Bearbeitungsrouten), Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
 
+### 4.3a Satzerfassung und Sprachbefehle im aktiven Training
+
+Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server ist am Erfassen eines Satzes nicht beteiligt; die Übertragung läuft über die Warteschlange (3.6).
+
+**Vorbelegung:** Der Client berechnet für jeden Satz die vorbelegten Werte aus der lokal gespiegelten Historie, den Zielwerten des Plans und der Progressionsregel des Programms. Gewichtsschritte kommen aus dem Gerät des aktuellen Gyms (gespiegelt), sonst aus Standardwerten je Equipment-Klasse.
+
+**Sprachbefehle – Aufbau in drei Stufen:**
+
+1. **Spracherkennung:** Bevorzugt die Spracherkennung des Geräts im Browser, mit Präferenz für die Erkennung ohne Netz, wo der Browser sie anbietet. Für Browser ohne Spracherkennung wird, nur online, der serverseitige Spracherkennungsdienst (siehe 3.7.14) genutzt. Wo verfügbar, wird ein eingeschränktes Vokabular bzw. Hinweisphrasen übergeben (Zahlen, Einheiten, Befehlswörter, Übungsnamen des Plans), um die Trefferquote im Lärm des Studios zu erhöhen. Ob eine Offline-Erkennung je Gerät zuverlässig verfügbar ist, ist vor der Umsetzung zu prüfen (offene Entscheidung E-29); als Ausweg ist ein kleines, im Gerät laufendes Erkennungsmodell für Befehle vorgesehen.
+2. **Befehlsauswertung (deterministisch, ohne Sprachmodell):** Eine feste Befehlsgrammatik für Deutsch und Englisch ordnet den erkannten Text einer Absicht zu (Satz abschließen, Werte setzen, Pause, Navigation, Überspringen mit Grund, Rückgängig, Abfrage, Beenden) und liest Zahlen und Einheiten aus, inklusive ausgeschriebener Zahlen, Dezimalangaben („zweiundachtzig fünf“, „einhalb“) und Kurzformen („acht mal achtzig“). Kein LLM-Aufruf, damit die Auswertung offline, sofort und vorhersehbar ist. Nicht erkannte Eingaben werden, wenn online und eingeschaltet, als Frage an den KI-Trainer weitergegeben (FA-VOICE-08), sonst mit „Nicht verstanden“ und der Befehlsübersicht beantwortet.
+3. **Plausibilitätsprüfung und Ausführung:** Werte werden gegen Gerätegrenzen, Gewichtsschritte und die Historie geprüft (z. B. Abweichung über 50 % vom letzten Gewicht, Wiederholungen über 50). Unplausible Werte führen zu einer Rückfrage. Danach wird dieselbe Aktion ausgeführt wie beim Tippen, sodass Tippen und Sprache identische Ergebnisse liefern.
+
+**Rückmeldung:** Große Bestätigungsanzeige, Bestätigungston bzw. Ansage über die Sprachausgabe des Browsers, Vibration. „Rückgängig“ bleibt 5 Sekunden sichtbar und per Sprache auslösbar.
+
+**Freisprechmodus:** Hört nur, solange die App im Vordergrund ist, und nur während der Pause bzw. nach einem Satz, mit dauerhaft sichtbarem Mikrofonsymbol. Kein Aufzeichnen im Hintergrund. Audio verlässt das Gerät im Freisprechmodus nicht; ist keine Erkennung im Gerät verfügbar, steht der Freisprechmodus nicht zur Verfügung.
+
+**Benachrichtigung während der Pause:** Der Service Worker zeigt eine dauerhafte Benachrichtigung mit Restzeit, nächstem Satz und der Aktion „Satz abschließen“. Die Aktion schreibt den Satz in IndexedDB und in die Warteschlange, auch wenn die App im Hintergrund ist. Unterstützung je Plattform ist zu prüfen; wo sie fehlt, entfällt die Aktion.
+
+**Qualitätssicherung:** Testkatalog mit gesprochenen Befehlsvarianten (Text und aufgezeichnete Beispiele mit Hintergrundgeräuschen), Messung von Erkennungsquote und Fehlerkennungen, Tests der Grammatik für alle Befehle in beiden Sprachen, End-to-End-Test „Training nur per Sprache“. Metriken ohne Personenbezug: Anteil Sprachbefehle, Anteil Rückgängig nach Sprachbefehl, Anteil „Nicht verstanden“.
+
 ### 4.4 PWA
 
 - Web-App-Manifest mit Name „Gymprint", Standalone-Anzeige, Hochformat bevorzugt, Themen- und Hintergrundfarbe aus den Design-Tokens, Icons inklusive maskierbarer Variante und Apple-Touch-Icon.
@@ -520,6 +540,7 @@ Guards: angemeldet, Einwilligung erteilt, kein Ausschluss von der Gym-Pflege (f�
 
 | ID | Anforderung |
 |---|---|
+| TNFA-00 | **Erfassung:** Satz abschließen bis zur sichtbaren Bestätigung unter 100 ms, Sprachbefehl bis zur Bestätigung unter 1,5 s nach Sprechende, beides offline. Das aktive Training wird mit höchster Priorität getestet (Unit, Grammatik, End-to-End, reale Geräte). |
 | TNFA-01 | **Leistung Frontend:** Initiales JavaScript-Bundle unter 250 KB komprimiert, Largest Contentful Paint unter 2,5 s auf einem Mittelklasse-Smartphone über 4G, Interaction to Next Paint unter 200 ms. |
 | TNFA-02 | **Leistung API:** 95 % der Lese-Anfragen unter 200 ms, Schreib-Anfragen unter 300 ms bei 100 gleichzeitigen Benutzern. |
 | TNFA-03 | **KI-Last:** Parallelität des Agent-Executors entspricht der Kapazität des Inferenzdienstes (Startwert 2 gleichzeitige Läufe pro GPU). Wartende Läufe werden der Person mit Position angezeigt. |
