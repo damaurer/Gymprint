@@ -147,10 +147,10 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
 | Provider (Anbieter) | Name, Website, aktiv | global, 1:n Gym |
 | Gym | Name, Anbieter (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), Art (öffentlich, Homegym), Adresse bei Homegym optional, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (Eigentümer, nur Homegyms), 1:n GymShare, 1:n GymMember |
-| GymManufacturer | Reihenfolge (Haupthersteller zuerst) | n:1 Gym, n:1 Manufacturer; ein Gym kann mehreren Herstellern zugewiesen sein |
+| GymManufacturer | Reihenfolge (Haupthersteller zuerst) *(Ausbaustufe 2)* | n:1 Gym, n:1 Manufacturer; ein Gym kann mehreren Herstellern zugewiesen sein |
 | GymTemplate | Name (z. B. „typisches Fitnessstudio“), Liste von Gerätetypen mit Standardanzahl und Bereich | global, vom Administrator gepflegt |
 | Manufacturer | Name, Website, aktiv | global |
-| ManufacturerSource | Hersteller, Art (Schnittstelle, Datenfeed, Datei), Adresse, Zugangsdaten-Referenz im Geheimnisspeicher, Adapter, Abfrageintervall, Lizenz- und Nutzungshinweis, aktiv, letzte Abfrage, Ergebnis, Prüfsumme bzw. Änderungsmarke | n:1 Manufacturer |
+| ManufacturerSource | Hersteller, Art (Schnittstelle, Datenfeed, Datei), Adresse, Zugangsdaten-Referenz im Geheimnisspeicher, Adapter, Abfrageintervall, Lizenz- und Nutzungshinweis, aktiv, letzte Abfrage, Ergebnis, Prüfsumme bzw. Änderungsmarke *(Ausbaustufe 2)* | n:1 Manufacturer |
 | EquipmentModel | Hersteller, Produktlinie, Modellname, Artikelnummer, Gerätetyp, Gewichtsart, Gewicht minimal, maximal, Schrittweite, Status (aktuell, eingestellt), Herkunft (Hersteller oder Mitglieder), externe ID der Quelle, zuletzt aktualisiert | n:1 Manufacturer, n:1 EquipmentType |
 | EquipmentModelAdjustment | Name des verstellbaren Punkts (z. B. Sitzhöhe), Wertebereich bzw. Stufen | n:1 EquipmentModel, aus Herstellerdaten |
 | EquipmentModelExercise | Übung, Herkunft (Hersteller, automatisch zugeordnet, geprüft) | n:1 EquipmentModel, n:1 Exercise |
@@ -410,11 +410,12 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - Nach der Neuberechnung wird ein Ereignis veröffentlicht, das das Modul `program` nutzt, um betroffene aktive Programme zu finden und einen Vorschlag vorzumerken.
 - Der Client spiegelt die ausführbaren Übungen des festen Gyms, der Anbieter-Standorte und der Favoriten für den Filter „in meinem Gym ausführbar" in den Offline-Speicher.
 - Grundlage ist der **wirksame** Status jedes Geräts. Eine Meldung „defekt“ oder „nicht mehr da“ wird wirksam nach zweiter Bestätigung oder nach 48 Stunden ohne Widerspruch (stündlicher Job). Für die meldende Person gilt sie sofort; dafür wird bei ihren Abfragen die eigene offene Meldung berücksichtigt.
-- Die Gerätetypen werden wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen. Hersteller und Modelle kommen aus der Herstellerabfrage (3.7.12) und aus Mitgliedereinträgen.
+- **MVP:** Es gibt keinen vorbefüllten Gerätekatalog. Jedes Gerät wird beim ersten Mal von einem Mitglied erfasst (FA-GYM-31) und als Mitgliederdatensatz (EquipmentModel mit Herkunft „Mitglied“) samt seinen Übungen (EquipmentModelExercise mit Herkunft „Mitglied“) gespeichert; andere Gyms verweisen darauf (FA-GYM-32). Die Art des Geräts ist eine feste Auswahlliste und dient nur der Gliederung und Vorsortierung. Die ausführbaren Übungen eines Gyms ergeben sich allein aus diesen Zuordnungen und den Anpassungen je Gym. Hersteller ist im MVP ein freies Textfeld. Die Tabellen für Hersteller, Quellen und Abfrageläufe werden erst in Ausbaustufe 2 angelegt; das Datenmodell ist so geschnitten, dass sie ohne Umbau hinzukommen.
+- **Ausbaustufe 2:** Die Gerätetypen werden wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen. Hersteller und Modelle kommen aus der Herstellerabfrage (3.7.12) und aus Mitgliedereinträgen.
 
 #### 3.7.11 Pflege durch die Community
 
-- **Hersteller zuweisen:** Beim Einrichten (und jederzeit danach) weist die Person dem Gym einen oder mehrere Hersteller zu. Die App lädt dann den Modellkatalog dieser Hersteller, gegliedert nach Bereichen und Gerätetypen, und die Person bestückt das Gym durch Abhaken der Modelle. Gewichtsbereiche, Gewichtsschritte und Übungen kommen aus dem Modell. Gerätesuche und Vorschläge zeigen die Modelle zugewiesener Hersteller zuerst. Eingestellte Modelle bleiben auswählbar, weil Gyms ältere Geräte nutzen. Geräte ohne Herstellerbezug (z. B. Hantelbank, freie Gewichte) und Geräte anderer Hersteller lassen sich jederzeit ergänzen. Für Gyms eines Anbieters werden die Hersteller anderer Standorte desselben Anbieters vorgeschlagen.
+- **Hersteller zuweisen (Ausbaustufe 2):** Beim Einrichten (und jederzeit danach) weist die Person dem Gym einen oder mehrere Hersteller zu. Die App lädt dann den Modellkatalog dieser Hersteller, gegliedert nach Bereichen und Gerätetypen, und die Person bestückt das Gym durch Abhaken der Modelle. Gewichtsbereiche, Gewichtsschritte und Übungen kommen aus dem Modell. Gerätesuche und Vorschläge zeigen die Modelle zugewiesener Hersteller zuerst. Eingestellte Modelle bleiben auswählbar, weil Gyms ältere Geräte nutzen. Geräte ohne Herstellerbezug (z. B. Hantelbank, freie Gewichte) und Geräte anderer Hersteller lassen sich jederzeit ergänzen. Für Gyms eines Anbieters werden die Hersteller anderer Standorte desselben Anbieters vorgeschlagen.
 - **Vorlagen:** Ein neues Gym wird aus einer GymTemplate oder als Kopie eines anderen Gyms (gleiche Kette) erzeugt. Alle übernommenen Geräte sind zunächst „ungeprüft“, bis sie abgehakt oder im Training bestätigt werden.
 - **Sammelpflege:** Die API nimmt eine Liste von Änderungen in einem Aufruf an (abhaken, Anzahl, Status), damit das Einrichten wenige Anfragen braucht und auch offline vorbereitet werden kann.
 - **Anlegen aus der Standortbestimmung:** Wird am Standort kein Gym gefunden, übergibt der Client die Koordinaten einmalig an die Anlage-Anfrage; die Adresse wird über einen datenschutzfreundlichen Geokodierungsdienst (selbst betrieben oder mit Auftragsverarbeitung) ermittelt und von der Person bestätigt.
@@ -425,6 +426,8 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - **Anonymisierung:** Bei Kontolöschung bleiben Gyms und Beiträge erhalten, der Personenbezug wird entfernt.
 
 #### 3.7.12 Herstellerdaten und regelmäßige Abfrage
+
+> **Nicht im MVP.** Dieser Abschnitt beschreibt Ausbaustufe 2. Im MVP gibt es keine Herstellerquellen, keine Abfrageläufe und keine Prüfliste; ausgehende Verbindungen zu Herstellern entfallen.
 
 - **Quellen:** Je Hersteller eine oder mehrere Quellen. Unterstützte Arten: Schnittstelle des Herstellers, regelmäßig bereitgestellter Datenfeed, vom Administrator hochgeladene Datei (für Hersteller ohne technische Schnittstelle). Jede Quelle hat einen Adapter, der das Herstellerformat auf die normierten Werte abbildet (Gerätetyp, Gewichtsart, Gewichtsbereich, Übungen). Adapter sind austauschbar und werden einzeln getestet.
 - **Abfrage:** Ein Scheduler (mit Datenbanksperre) fragt jede aktive Quelle in ihrem Intervall ab (Standard wöchentlich, nachts). Wenn die Quelle es unterstützt, wird nur nach Änderungen seit der letzten Abfrage gefragt (Änderungsmarke bzw. Prüfsumme), sonst wird der Gesamtbestand verglichen. Zeitlimits, Wiederholversuche mit wachsendem Abstand und Einhaltung der Abrufgrenzen der Quelle sind Pflicht.
@@ -612,7 +615,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
 | TNFA-11 | **Programmvorschläge:** Ein Vorschlag ist bei Standardlast innerhalb von 2 Minuten nach dem Auslöser fertig (manuell angefordert) bzw. bis 7 Uhr Ortszeit (nächtlich geplant). |
 | TNFA-12 | **Erklärbarkeit:** Jede Begründung in einem Vorschlag muss sich auf gespeicherte Fakten der Grundlage zurückführen lassen. Stichproben werden in Tests gegen die Momentaufnahme geprüft. |
-| TNFA-13 | **Herstellerabfrage:** Eine Abfrage beeinträchtigt den Betrieb nicht (eigener Thread-Pool, niedrige Priorität). Fehlerhafte Quellen werden nach drei Fehlschlägen in Folge pausiert und gemeldet. |
+| TNFA-13 | **Herstellerabfrage (Ausbaustufe 2):** Eine Abfrage beeinträchtigt den Betrieb nicht (eigener Thread-Pool, niedrige Priorität). Fehlerhafte Quellen werden nach drei Fehlschlägen in Folge pausiert und gemeldet. |
 | TNFA-14 | **Einfachheit der Pflege:** Ein Gerät lässt sich auf dem Smartphone mit höchstens drei Eingaben hinzufügen (Suche, Auswahl, Speichern), sofern ein Herstellermodell vorliegt. Bestätigen kostet genau ein Tippen. |
 
 ---

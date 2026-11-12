@@ -45,6 +45,21 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 
 ---
 
+### 1.4 MVP und Ausbaustufe
+
+Die erste auslieferbare Fassung (**MVP**) verzichtet auf vorbefüllte Gerätedaten. **Im MVP spezifizieren die Mitglieder beim ersten Mal alles selbst:** Wer ein Gym, ein Gerät oder die Übungen eines Geräts als Erster erfasst, gibt die Angaben von Hand ein. Was einmal erfasst wurde, bleibt gespeichert und steht danach allen zur Auswahl, sodass dieselbe Angabe kein zweites Mal eingegeben werden muss.
+
+| Thema | MVP | Ausbaustufe 2 (nach dem MVP) |
+|---|---|---|
+| Gym anlegen | von Hand (Name, Ort), Dublettenprüfung | unverändert |
+| Geräte eines Gyms | jedes Gerät von Hand erfassen oder aus bereits von Mitgliedern erfassten Geräten wählen | zusätzlich Bestücken über Herstellerkatalog und Vorlagen |
+| Übungen je Gerät | bei der ersten Erfassung eines Geräts von Hand aus der Übungsbibliothek zuordnen | automatisch aus Herstellerdaten und globaler Zuordnung |
+| Gerätekatalog | entsteht ausschließlich aus den Einträgen der Mitglieder | zusätzlich automatisch geladene Herstellerdaten mit regelmäßiger Abfrage |
+| Hersteller | freies Textfeld am Gerät (optional) | Hersteller zuweisen, Modellkatalog, Herstellerquellen, Prüfliste |
+
+Anforderungen der Ausbaustufe 2 tragen in der Spalte „Prio“ das Kennzeichen **A2**. Die Übungsbibliothek selbst (Übungen mit Muskelgruppen und Erfassungsart) ist weiterhin vorbefüllt; von Hand erfasst werden Gyms, Geräte und die Zuordnung von Übungen zu Geräten.
+
+
 ## 2. Stakeholder und Rollen
 
 | Rolle | Beschreibung | Technische Abbildung |
@@ -94,7 +109,7 @@ Volumen ist durchgängig definiert als Summe aus Gewicht mal Wiederholungen übe
 
 ## 4. Funktionale Anforderungen
 
-Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), **S** = Soll, **K** = Kann. Die Spalte „Herkunft" zeigt, ob die Funktion aus LOCALlift übernommen (Ü), verändert (V) oder neu (N) ist.
+Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), **S** = Soll, **K** = Kann, **A2** = Ausbaustufe 2 nach dem MVP (siehe 1.4). Die Spalte „Herkunft" zeigt, ob die Funktion aus LOCALlift übernommen (Ü), verändert (V) oder neu (N) ist.
 
 ### 4.1 Anmeldung, Konto und Einwilligung
 
@@ -387,8 +402,11 @@ Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sp
 | FA-GYM-04 | Für Freigewichte und verstellbare Geräte werden Gewichtsbereich und Gewichtsschritte erfasst (z. B. Kurzhanteln 2 bis 40 kg in 2-kg-Schritten). Ist ein Herstellermodell gewählt, werden diese Werte aus den Herstellerdaten vorbelegt. | M | N |
 | FA-GYM-05 | Für jedes Gym ist ersichtlich, welche Übungen der Bibliothek dort ausführbar sind. Die Ableitung erfolgt über die Geräte-Übungs-Zuordnung. Körpergewichtsübungen ohne Gerät gelten in jedem Gym als ausführbar. | M | N |
 | FA-GYM-06 | Jede Person kann Geräte hinzufügen, ändern, als defekt oder entfernt markieren und die Übungszuordnung für dieses Gym ergänzen oder einschränken. | M | N |
-| FA-GYM-07 | **Schnelles Einrichten:** Ein neues Gym kann über zugewiesene Hersteller (FA-GYM-30) oder aus einer Vorlage starten (typisches Fitnessstudio, kleines Studio, Homegym, Kopie eines anderen Gyms derselben Kette). Danach werden Geräte in einer nach Bereichen gegliederten Liste nur noch abgehakt und bei Bedarf die Anzahl angepasst. | M | N |
-| FA-GYM-08 | **Schnelles Hinzufügen:** Die Gerätesuche schlägt während der Eingabe Gerätetypen und Herstellermodelle vor. Mit der Auswahl eines Modells werden Gerätetyp, Gewichtsbereich und Übungen automatisch übernommen. Modelle der dem Gym zugewiesenen Hersteller stehen zuerst. | M | N |
+| FA-GYM-07 | **Schnelles Einrichten:** Im MVP kann ein neues Gym als **Kopie eines bereits erfassten Gyms** starten (z. B. ein anderer Standort derselben Kette); danach werden Geräte nur noch abgehakt und bei Bedarf die Anzahl angepasst. Ohne Kopie wird jedes Gerät einzeln erfasst (FA-GYM-31). In Ausbaustufe 2 kommen der Start über zugewiesene Hersteller (FA-GYM-30) und Vorlagen (typisches Fitnessstudio, kleines Studio, Homegym) hinzu. | M | N |
+| FA-GYM-08 | **Schnelles Hinzufügen:** Die Gerätesuche schlägt während der Eingabe Geräte vor, die Mitglieder bereits erfasst haben (zuerst die aus Gyms desselben Anbieters). Mit der Auswahl werden Bezeichnung, Gewichtsbereich und Übungen übernommen. Gibt es keinen Treffer, wird das Gerät neu erfasst (FA-GYM-31). In Ausbaustufe 2 erscheinen zusätzlich Herstellermodelle. | M | N |
+| FA-GYM-31 | **Erste Erfassung eines Geräts (MVP):** Wer ein Gerät als Erster erfasst, gibt selbst an: Bezeichnung, Art (Freigewicht, Maschine, Kabelzug, Cardio, Sonstiges), optional Hersteller und Modell als freien Text, bei Bedarf Gewichtsbereich und Schrittweite, verstellbare Punkte (z. B. Sitzhöhe) und die **Übungen, die an dem Gerät ausgeführt werden können**. Die Übungen werden aus der Bibliothek gewählt (Suche, Mehrfachauswahl); fehlt eine Übung, kann sie als eigene Übung angelegt werden. Ohne mindestens eine Übung kann ein Gerät gespeichert werden, es trägt dann den Hinweis „Übungen fehlen“ und zählt nicht für die Ausführbarkeit. | M | N |
+| FA-GYM-32 | **Einmal erfassen, überall wählen:** Ein so erfasstes Gerät steht danach allen Mitgliedern in der Gerätesuche zur Verfügung. Andere können es in ihr Gym übernehmen, ohne die Angaben erneut einzugeben, und fehlende Angaben oder Übungen ergänzen. Ergänzungen an den gemeinsamen Angaben folgen den Regeln der gemeinsamen Pflege (Verlauf, Rückgängig). | M | N |
+| FA-GYM-33 | Für die Auswahl der Übungen hilft die App nur beim Finden: Die Bibliothek ist nach der gewählten Art des Geräts vorsortiert und durchsuchbar. Eine automatische Zuordnung ohne Bestätigung findet im MVP nicht statt. | M | N |
 | FA-GYM-10 | **Pflege nebenbei im Training:** Kann eine Übung im aktiven Training nicht ausgeführt werden, wählt die Person einen Grund (Gerät belegt, defekt, nicht vorhanden). „Defekt" und „nicht vorhanden" werden als Hinweis zum Gerät gespeichert, ohne dass die Person das Training verlassen muss. | M | N |
 | FA-GYM-11 | **Ein-Tipp-Bestätigung:** Nach einem Training fragt die App höchstens einmal zu einem Gerät, dessen Angaben lange nicht bestätigt wurden: „Stimmt das noch?" mit den Antworten „Ja", „Defekt", „Nicht mehr da", „Überspringen". Die Frage lässt sich in den Einstellungen abschalten. | M | N |
 | FA-GYM-12 | **Aktualitätsanzeige:** Jedes Gerät zeigt, wann es zuletzt bestätigt wurde. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft" gekennzeichnet. | M | N |
@@ -406,8 +424,8 @@ Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sp
 | FA-GYM-27 | Beim Start eines Trainings prüft die App die Übungen des Plans gegen das aktuelle Gym. Nicht ausführbare Übungen werden markiert, und die App bietet je Übung eine ausführbare Ersatzübung für dieses Training an. Der Plan selbst bleibt unverändert. | M | N |
 | FA-GYM-28 | Das Gym, in dem trainiert wurde, wird an der Trainingseinheit gespeichert (oder „ohne Gym“). Meldungen und Bestätigungen zu Geräten (FA-GYM-10, FA-GYM-11) beziehen sich auf dieses Gym und entfallen beim Training ohne Gym. | M | N |
 | FA-GYM-29 | Weicht das aktuelle Gym vom Gym des Trainingsprogramms ab, zeigt die App das an. Trainiert der Sportler regelmäßig in einem anderen Gym, bietet sie an, das feste Gym zu wechseln und einen Planvorschlag für das neue Gym zu erstellen. | S | N |
-| FA-GYM-30 | **Bestücken über Hersteller:** Beim Einrichten kann die Person dem Gym einen oder mehrere Hersteller von Trainingsequipment zuweisen. Danach zeigt die App den Gerätekatalog dieser Hersteller nach Bereichen und Gerätetypen, und das Gym wird durch Abhaken der vorhandenen Modelle und Anpassen der Anzahl bestückt. Gewichtsbereiche und Übungen werden aus den Modelldaten übernommen. Die Zuweisung lässt sich später ändern; Geräte anderer Hersteller und herstellerlose Geräte können jederzeit ergänzt werden. | M | N |
-| FA-GYM-18 | **Homegym:** Für das Training zu Hause kann ein Homegym angelegt werden. Es ist nur für die eigene Nutzung gedacht, erscheint nicht in der Suche und ist nur für die anlegende Person sichtbar. Es wird genauso einfach gepflegt wie ein öffentliches Gym (Vorlage „Homegym“, Hersteller zuweisen, Geräte antippen), braucht aber keine Adresse. Änderungen gelten sofort, ohne Bestätigung durch andere. Es kann als festes Gym gesetzt und für Programme des Agenten verwendet werden. | M | N |
+| FA-GYM-30 | **Bestücken über Hersteller:** Beim Einrichten kann die Person dem Gym einen oder mehrere Hersteller von Trainingsequipment zuweisen. Danach zeigt die App den Gerätekatalog dieser Hersteller nach Bereichen und Gerätetypen, und das Gym wird durch Abhaken der vorhandenen Modelle und Anpassen der Anzahl bestückt. Gewichtsbereiche und Übungen werden aus den Modelldaten übernommen. Die Zuweisung lässt sich später ändern; Geräte anderer Hersteller und herstellerlose Geräte können jederzeit ergänzt werden. | A2 | N |
+| FA-GYM-18 | **Homegym:** Für das Training zu Hause kann ein Homegym angelegt werden. Es ist nur für die eigene Nutzung gedacht, erscheint nicht in der Suche und ist nur für die anlegende Person sichtbar. Es wird genauso gepflegt wie ein öffentliches Gym (Geräte erfassen oder aus bereits erfassten wählen), braucht aber keine Adresse. Änderungen gelten sofort, ohne Bestätigung durch andere. Es kann als festes Gym gesetzt und für Programme des Agenten verwendet werden. | M | N |
 | FA-GYM-18a | **Homegym teilen:** Der Eigentümer kann sein Homegym über einen **Link** mit anderen Mitgliedern teilen (z. B. Mitbewohner, Trainingspartner). Wer den Link angemeldet öffnet, sieht eine Vorschau des Gerätebestands und kann das Homegym **mitnutzen**: Es erscheint bei seinen Gyms, kann als festes Gym gesetzt werden und dient der Ausführbarkeitsprüfung und dem Agenten. Mitnutzende sehen immer den aktuellen Bestand. Der Link ist widerrufbar und hat optional ein Ablaufdatum. | M | N |
 | FA-GYM-18b | Der Eigentümer legt beim Teilen fest, ob Mitnutzende den Bestand **nur ansehen** oder **mitpflegen** dürfen (Standard: nur ansehen; Meldungen „Defekt“ sind immer möglich). Er sieht die Anzahl der Mitnutzenden, aber keine Namen, und kann den Zugriff für alle beenden. Mitnutzende können das Homegym jederzeit bei sich entfernen. Adresse und Standort des Homegyms werden Mitnutzenden nicht angezeigt. | M | N |
 | FA-GYM-18c | Wird der Zugriff beendet oder das Homegym gelöscht, behalten Mitnutzende ihre Pläne und Trainingsdaten; die App weist darauf hin, dass die Ausführbarkeit nicht mehr geprüft wird, und bietet an, ein eigenes Homegym als Kopie des letzten Stands anzulegen. | S | N |
@@ -416,16 +434,18 @@ Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sp
 
 ### 4.14a Herstellerdaten
 
+> **Nicht im MVP.** Automatisch geladene Herstellerdaten sind Ausbaustufe 2. Im MVP gilt aus diesem Abschnitt nur FA-HERST-06 (freie Erfassung durch Mitglieder) und FA-HERST-07 in der Form „von Mitgliedern erfasst“.
+
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-HERST-01 | Gymprint führt einen Katalog von Herstellern und deren Gerätemodellen: Hersteller, Produktlinie, Modellname, Artikelnummer, Gerätetyp, Gewichtsart, Gewichtsbereich und -schritte, vom Hersteller genannte Übungen, Status (aktuell, eingestellt). | M | N |
-| FA-HERST-02 | Wo ein Hersteller Daten bereitstellt (Schnittstelle, Datenfeed oder Datei), werden sie automatisch in den Katalog geladen. | M | N |
-| FA-HERST-03 | Die Herstellerdaten werden durch eine **regelmäßige Abfrage** aktuell gehalten (Standard wöchentlich, je Quelle einstellbar). Neue Modelle werden ergänzt, geänderte Angaben übernommen, eingestellte Modelle gekennzeichnet, aber nicht gelöscht. | M | N |
-| FA-HERST-04 | Ändern sich Angaben eines Modells, werden sie bei allen Geräten übernommen, die dieses Modell verwenden, sofern die Gym-Mitglieder den Wert nicht bewusst abweichend gesetzt haben (z. B. weil das Gym nur einen Teil der Hantelscheiben hat). | M | N |
-| FA-HERST-05 | Vom Hersteller genannte Übungen werden automatisch Übungen der Bibliothek zugeordnet. Unsichere Zuordnungen und unbekannte Gerätetypen landen zur Prüfung bei den Administratoren und werden erst nach Freigabe wirksam. | M | N |
+| FA-HERST-01 | Gymprint führt einen Katalog von Herstellern und deren Gerätemodellen: Hersteller, Produktlinie, Modellname, Artikelnummer, Gerätetyp, Gewichtsart, Gewichtsbereich und -schritte, vom Hersteller genannte Übungen, Status (aktuell, eingestellt). | A2 | N |
+| FA-HERST-02 | Wo ein Hersteller Daten bereitstellt (Schnittstelle, Datenfeed oder Datei), werden sie automatisch in den Katalog geladen. | A2 | N |
+| FA-HERST-03 | Die Herstellerdaten werden durch eine **regelmäßige Abfrage** aktuell gehalten (Standard wöchentlich, je Quelle einstellbar). Neue Modelle werden ergänzt, geänderte Angaben übernommen, eingestellte Modelle gekennzeichnet, aber nicht gelöscht. | A2 | N |
+| FA-HERST-04 | Ändern sich Angaben eines Modells, werden sie bei allen Geräten übernommen, die dieses Modell verwenden, sofern die Gym-Mitglieder den Wert nicht bewusst abweichend gesetzt haben (z. B. weil das Gym nur einen Teil der Hantelscheiben hat). | A2 | N |
+| FA-HERST-05 | Vom Hersteller genannte Übungen werden automatisch Übungen der Bibliothek zugeordnet. Unsichere Zuordnungen und unbekannte Gerätetypen landen zur Prüfung bei den Administratoren und werden erst nach Freigabe wirksam. | A2 | N |
 | FA-HERST-06 | Gibt es zu einem Gerät keine Herstellerdaten, kann die Person Hersteller und Modell frei eintragen. Solche Einträge sind als „von Mitgliedern erfasst" gekennzeichnet, werden für alle Gyms vorgeschlagen und später mit einem offiziellen Datensatz verknüpft, sobald einer vorliegt. | M | N |
 | FA-HERST-07 | Herkunft und Stand der Daten sind am Gerät sichtbar („Herstellerdaten, Stand 03.11.2026" bzw. „von Mitgliedern erfasst"). | M | N |
-| FA-HERST-08 | Herstellerdaten werden nur aus Quellen geladen, deren Nutzung rechtlich erlaubt ist (Lizenz, Nutzungsbedingungen). Für jede Quelle ist dies dokumentiert. | M | N |
+| FA-HERST-08 | Herstellerdaten werden nur aus Quellen geladen, deren Nutzung rechtlich erlaubt ist (Lizenz, Nutzungsbedingungen). Für jede Quelle ist dies dokumentiert. | A2 | N |
 
 ### 4.15 Freiwillige Fitnessdaten (Fitnessprofil)
 
@@ -628,3 +648,4 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 24. Eine an den KI-Anbieter gesendete Anfrage enthält in einer Prüfung mit Testdaten weder Name, E-Mail, Gym-Name, Adresse noch Datumsangaben des Sportlers.
 25. Nach zehn manuell angeforderten Aktualisierungen an einem Tag ist die Schaltfläche bis Mitternacht gesperrt und nennt den Grund.
 26. Ein Sportler legt ein Homegym an, das in der Gym-Suche anderer nicht erscheint. Über einen Link nutzt ein zweites Mitglied dasselbe Homegym mit und erhält ein dazu passendes Programm; nach Widerruf des Links und Beenden des Zugriffs ist es für das zweite Mitglied nicht mehr sichtbar.
+27. MVP: In einer leeren Installation legt ein Mitglied ein Gym an, erfasst eine Beinpresse von Hand und ordnet ihr zwei Übungen zu. Ein zweites Mitglied findet diese Beinpresse in der Gerätesuche und übernimmt sie in ein anderes Gym, ohne Angaben erneut einzugeben; beide Übungen gelten dort als ausführbar.

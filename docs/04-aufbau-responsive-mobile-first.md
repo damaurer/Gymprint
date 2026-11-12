@@ -305,6 +305,7 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
 
 Die Pflege ist auf das Smartphone ausgelegt, weil sie im Gym direkt am Gerät stattfindet. Ziel ist, dass niemand dafür ein Formular ausfüllen muss.
 
+- **Im MVP** entfallen die Schritte „Hersteller“ und „Vorlage“ des folgenden Ablaufs. Nach Name und Ort folgt direkt die Geräteliste mit „Gerät hinzufügen“ und, falls vorhanden, „Als Kopie eines anderen Gyms starten“. Das Bottom Sheet „Gerät hinzufügen“ zeigt Treffer aus bereits erfassten Geräten und als letzte Zeile „Neues Gerät erfassen“. Dieses öffnet einen Ablauf mit drei kurzen Schritten, je einer pro Bildschirm: (1) Bezeichnung und Art als große Auswahlkarten, (2) Gewichtsbereich und Schrittweite mit großen Zahleneingaben (überspringbar), optional Hersteller und Modell als Text, (3) **Übungen zuordnen**: durchsuchbare, nach der Art vorsortierte Liste mit Mehrfachauswahl, ausgewählte Übungen als Chips oben, „Speichern“ fest am unteren Rand. Auf Tablet und Desktop stehen die drei Schritte als Abschnitte in einem Dialog untereinander.
 - **Gym einrichten** als kurzer Ablauf mit vier Schritten:
   1. Name und Ort, darunter sofort die Liste ähnlicher Gyms mit „Das ist es“.
   2. **Hersteller:** Suchfeld mit Autovervollständigung, darunter die häufigsten Hersteller als große Chips zum Antippen (bei Gyms eines Anbieters die Hersteller seiner anderen Standorte zuerst). Ausgewählte Hersteller erscheinen als Chips oben. Unten „Weiter“ und „Hersteller unbekannt“.

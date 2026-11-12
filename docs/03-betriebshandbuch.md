@@ -311,6 +311,16 @@ Gyms und ihre Geräte werden von allen Mitgliedern gemeinsam gepflegt. Jede Änd
 
 **Neues Gym einrichten**
 
+**Im MVP (erste Fassung): alles selbst erfassen.** Es gibt noch keinen Herstellerkatalog und keine Vorlagen. Die Schritte 2 und 3 unten gelten erst ab Ausbaustufe 2. Bis dahin läuft das Einrichten so:
+
+1. „Gym hinzufügen“, Name und Ort eingeben, Dubletten prüfen.
+2. Gibt es schon ein ähnlich ausgestattetes Gym (z. B. derselben Kette), „Als Kopie starten“ wählen und nur noch abhaken.
+3. Sonst über „Gerät hinzufügen“ jedes Gerät eintragen. Die Suche zeigt Geräte, die andere Mitglieder schon erfasst haben; ein Treffer wird mit allen Angaben übernommen.
+4. Gibt es keinen Treffer, „Neues Gerät erfassen“: Bezeichnung, Art, bei Bedarf Gewichtsbereich und Schrittweite, optional Hersteller und Modell als Text, und die **Übungen, die an dem Gerät möglich sind**, aus der Bibliothek auswählen. Diese Angaben macht man nur beim ersten Mal; danach findet jedes Mitglied das Gerät in der Suche.
+5. „Fertig“. Geräte ohne zugeordnete Übungen tragen den Hinweis „Übungen fehlen“ und können später ergänzt werden.
+
+**Ab Ausbaustufe 2:**
+
 1. Auf „Gym hinzufügen“ tippen und Name und Ort eingeben. Die App zeigt, falls vorhanden, ähnliche Gyms; gibt es das Gym schon, einfach dieses wählen.
 2. **Hersteller zuweisen:** Die Hersteller auswählen, deren Geräte im Gym stehen (meist steht der Name gut sichtbar auf den Geräten). Mehrere sind möglich. Wer die Hersteller nicht kennt, überspringt den Schritt.
 3. **Bestücken:** Mit zugewiesenen Herstellern erscheint deren Gerätekatalog nach Bereichen (z. B. Kraftstationen, Kabelzug, Freihantel). Die vorhandenen Modelle antippen und die Anzahl anpassen. Gewichtsbereich und Übungen werden automatisch übernommen. Ohne Hersteller eine Vorlage wählen („Typisches Fitnessstudio“, „Kleines Studio“, „Homegym“, „Leer“ oder „Kopie von …“) und die Gerätetypen abhaken.
@@ -469,8 +479,8 @@ Erreichbar über Einstellungen → „Administration".
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
 | Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
 | Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. Gym-Vorlagen pflegen. |
-| Herstellerquellen | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
-| Prüfliste | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
+| Herstellerquellen (Ausbaustufe 2, nicht im MVP) | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
+| Prüfliste (Ausbaustufe 2, nicht im MVP) | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
 | Moderation | Gemeldete Gyms und Änderungen prüfen, Änderungen zurücksetzen, Gyms zusammenführen oder sperren, Personen befristet oder dauerhaft von der Gym-Pflege ausschließen. Hinweise auf auffällige Änderungsmuster. |
 | Planaktualisierung | Schwellen der leistungsabhängigen Auslöser, Mindestabstand automatischer Vorschläge (7 Tage), Höchstzahl manueller Auslösungen pro Tag (10), Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
 | Kennzahlen Programme | Anzahl Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Austauschgründe, fehlgeschlagene Vorschläge (ohne Personenbezug). |
@@ -543,8 +553,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Spracherkennung | Version und Download-Adresse des Whisper-Modells (wird als statische Ressource von Gymprint ausgeliefert), Sprachen | aktuelle freigegebene Version, Deutsch und Englisch |
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
-| Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
-| Herstellerdaten | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
+| Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
+| Herstellerdaten (Ausbaustufe 2) | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
 | Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
@@ -583,7 +593,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
-| Herstellerabfrage | Ergebnis je Quelle, Prüfliste | Fehlschlag einer Quelle dreimal in Folge, Prüfliste länger als 14 Tage unbearbeitet |
+| Herstellerabfrage (Ausbaustufe 2) | Ergebnis je Quelle, Prüfliste | Fehlschlag einer Quelle dreimal in Folge, Prüfliste länger als 14 Tage unbearbeitet |
 | Gym-Pflege | Änderungen und Rückgängig pro Tag, Missbrauchsmeldungen | ungewöhnlicher Anstieg, offene Meldungen älter als 7 Tage |
 | Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
 | Speicherplatz | Datenbank-Volume | über 80 % |
