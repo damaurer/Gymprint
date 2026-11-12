@@ -36,3 +36,6 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-30 | Auslösung der Sprachbefehle | Sprechtaste als Standard, Freisprechmodus nur während der Pause und optional | Aktivierungswort („Hey Gymprint“) mit dauerhaftem Zuhören; nur Sprechtaste |
 | E-31 | Auswertung der Befehle | Feste Befehlsgrammatik ohne Sprachmodell (offline, vorhersehbar) | Auswertung durch das Sprachmodell auf dem Server (flexibler, aber nur online und langsamer) |
 | E-32 | Erfassung aus der Benachrichtigung | Soll-Funktion, wo die Plattform Aktionen in Benachrichtigungen erlaubt | Weglassen |
+| E-33 | Umfang der Erfassungsarten in Version 1 | Muss: Wiederholungen mit Gewicht, Körpergewicht, Einseitig, Halten auf Zeit, Intervall, Ausdauer. Soll: Unterstützung, Gewicht und Strecke, Supersatz/Zirkel. Kann: AMRAP, EMOM | Alle Arten in Version 1; nur Kraft und Zeit |
+| E-34 | Geltungsbereich der Übungseinstellungen | Je Person und Übung für alle Pläne; Geräteeinstellungen zusätzlich je Gym | Je Plan getrennt; Geräteeinstellungen gymübergreifend |
+| E-35 | Übernahme geänderter Zielwerte in den Plan | Einmalige Rückfrage beim Abschluss des Trainings | Automatisch übernehmen; nie übernehmen (nur Übungseinstellungen) |

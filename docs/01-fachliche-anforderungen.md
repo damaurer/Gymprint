@@ -63,10 +63,12 @@ Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Date
 | Übung | Eine Bewegung mit Name, Kategorie, Bewegungsmuster, Equipment, Muskelgruppen, Schwierigkeit, Tags und Beschreibung. Es gibt **globale Übungen** (vom Administrator gepflegt) und **eigene Übungen** (vom Sportler angelegt, nur für ihn sichtbar). |
 | Trainingsplan | Benannte, geordnete Liste von Planübungen mit Beschreibung, Tags und geschätzter Dauer. |
 | Planübung | Eine Übung innerhalb eines Plans mit Reihenfolge und einer Liste von Satzvorlagen. |
-| Satzvorlage | Zielgewicht, Gewichtseinheit, Zielwiederholungen und Pausenzeit eines Satzes. |
+| Erfassungsart | Legt fest, wie eine Übung geplant und erfasst wird, z. B. Sätze mit Wiederholungen und Gewicht, Halten auf Zeit, Intervalle, Ausdauer mit Dauer und Distanz (siehe Abschnitt 5a). Jede Übung hat eine Standard-Erfassungsart. |
+| Satzvorlage | Zielwerte eines Satzes bzw. einer Runde je nach Erfassungsart (z. B. Gewicht und Wiederholungen, Dauer, Arbeits- und Pausenzeit, Distanz, Intensität) und Pausenzeit. |
+| Übungseinstellungen | Persönliche, gespeicherte Einstellungen eines Sportlers zu einer Übung: gewählte Erfassungsart mit ihren Parametern (z. B. Intervalllängen, Rundenzahl, je Seite) und Geräteeinstellungen (z. B. Sitzhöhe, Polsterposition, Griff). Werden im Training geändert und beim nächsten Training wiederverwendet. |
 | Aktives Training | Laufende, noch nicht abgeschlossene Trainingseinheit. Pro Sportler gibt es höchstens eine. |
 | Trainingseinheit | Abgeschlossenes Training mit Start, Ende, Dauer, Planbezug und protokollierten Sätzen. Planname und Übungsnamen werden als Momentaufnahme gespeichert, damit die Historie auch nach Änderung oder Löschung des Plans stimmt. |
-| Protokollierter Satz | Tatsächlich geleistetes Gewicht, Wiederholungen und Zeitpunkt. |
+| Protokollierter Satz | Tatsächlich geleistete Werte je nach Erfassungsart (Gewicht, Wiederholungen, Dauer, Distanz, Runden, Intensität) und Zeitpunkt. |
 | Ernährungstag | Ein Kalendertag mit Mahlzeiteneinträgen und Wassermenge. |
 | Mahlzeiteneintrag | Bezeichnung, Kalorien, Protein, Kohlenhydrate, Fett, Mahlzeittyp (Frühstück, Mittagessen, Abendessen, Snack) und Zeitpunkt. |
 | Ernährungsziele | Tagesziele für Kalorien, Makronährstoffe und Wasser. |
@@ -172,7 +174,7 @@ Die Erfassung während des Trainings ist die **wichtigste Funktion** von Gymprin
 | FA-LOG-03 | Ein Satz kann nachträglich mit einem Tippen korrigiert oder gelöscht werden, auch nach dem Wechsel zur nächsten Übung. Ein „Rückgängig“ steht nach jeder Erfassung einige Sekunden lang bereit. | M | N |
 | FA-LOG-04 | Optional pro Satz: Anstrengung (RPE bzw. Wiederholungen in Reserve) mit einem Tippen auf eine Skala, und eine kurze Notiz. Beides ist standardmäßig ausgeblendet und in den Einstellungen einschaltbar. | S | N |
 | FA-LOG-05 | Satzarten: normaler Satz, Aufwärmsatz, Drop-Satz, Satz bis Muskelversagen. Aufwärmsätze zählen nicht in Volumen und Bestwerte. | S | N |
-| FA-LOG-06 | Bei Körpergewichtsübungen wird nur die Wiederholungszahl erfasst, Zusatzgewicht optional. Bei Zeitübungen (z. B. Plank) läuft ein Timer, der Satz endet mit einem Tippen oder Sprachbefehl. | M | N |
+| FA-LOG-06 | Die Erfassung passt sich der Erfassungsart der Übung an (siehe 4.5b): Bei Körpergewichtsübungen wird nur die Wiederholungszahl erfasst, Zusatzgewicht optional; bei Zeitübungen läuft ein Timer; bei Intervallen führt ein Intervall-Timer durch Arbeits- und Pausenphasen; bei Ausdauerübungen werden Dauer, Distanz und Intensität erfasst. | M | V |
 | FA-LOG-07 | Die Erfassung funktioniert bei gesperrtem Bildschirm bzw. aus der Benachrichtigung heraus: Während der Pause zeigt eine Benachrichtigung Restzeit und nächsten Satz mit der Aktion „Satz abschließen“, sofern das Gerät das unterstützt. | S | N |
 | FA-LOG-08 | **Sprachbefehle:** Alle Erfassungsschritte im aktiven Training können per Sprache ausgeführt werden (siehe FA-VOICE). | M | N |
 
@@ -190,6 +192,28 @@ Die Erfassung während des Trainings ist die **wichtigste Funktion** von Gymprin
 | FA-VOICE-08 | Freie Fragen an den KI-Trainer während des Trainings („Wie tief soll ich bei der Kniebeuge gehen?“) werden erkannt und an den Chat weitergegeben, sofern online. Sie unterbrechen die Erfassung nicht. | K | N |
 | FA-VOICE-09 | Sprachbefehle sind in den Einstellungen ein- und ausschaltbar. Eine Übersicht der Befehle ist im Training mit einem Tippen erreichbar. | M | N |
 | FA-VOICE-10 | Aufnahmen werden nicht gespeichert. Gespeichert wird nur das Ergebnis (der Satz) mit dem Hinweis, dass er per Sprache erfasst wurde. | M | N |
+
+### 4.5b Erfassungsarten je Übung und gespeicherte Übungseinstellungen
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-TYPE-01 | Jede Übung hat eine **Standard-Erfassungsart** aus einer festen Liste (Abschnitt 5a). Sie kommt aus der Übungsbibliothek, bei Geräten mit Herstellerdaten optional aus dem Gerätemodell (z. B. Laufband: Ausdauer). | M | N |
+| FA-TYPE-02 | Planung, Erfassung, Anzeige in der Historie, Volumen und Bestwerte richten sich nach der Erfassungsart. Beispiele: Wiederholungen mit Gewicht ergeben Volumen in kg; Halten auf Zeit ergibt die längste Haltezeit; Intervalle ergeben Runden, Arbeitszeit und optional Intensität; Ausdauer ergibt Distanz, Dauer und Tempo. | M | N |
+| FA-TYPE-03 | Der Sportler kann für eine Übung eine andere passende Erfassungsart wählen (z. B. Rudergerät als Intervall statt Dauerlauf, Kniebeuge je Seite bei Bulgarian Split Squat, Klimmzug mit Unterstützungsgewicht). Die Auswahl ist auf die für die Übung sinnvollen Arten beschränkt. | M | N |
+| FA-TYPE-04 | **Intervalle:** Arbeitszeit, Pausenzeit, Rundenzahl und optional Intensität je Phase (z. B. Stufe, Watt, Geschwindigkeit, Steigung) sind einstellbar. Vorlagen für gängige Formate (z. B. 20/10 × 8, 40/20 × 10, 1 Minute an / 1 Minute aus). Der Intervall-Timer kündigt Phasenwechsel mit Ton, Vibration und optionaler Ansage an. | M | N |
+| FA-TYPE-05 | **Ausdauer:** Ziel nach Dauer, Distanz oder beidem; erfasst werden Dauer, Distanz, optional Intensität bzw. Stufe, Steigung, Kalorien laut Gerät und Herzfrequenz (manuell). | M | N |
+| FA-TYPE-06 | **Halten auf Zeit:** Zielzeit je Satz, Timer mit Countdown oder Stoppuhr, optional Zusatzgewicht. | M | N |
+| FA-TYPE-07 | **Einseitig:** Wiederholungen bzw. Zeit werden je Seite erfasst (links, rechts); ein Satz gilt als abgeschlossen, wenn beide Seiten erfasst sind. | M | N |
+| FA-TYPE-08 | **Gewicht und Strecke** (z. B. Farmer's Walk, Schlittenschieben): Gewicht und Distanz bzw. Zeit je Durchgang. | S | N |
+| FA-TYPE-09 | **Unterstützt** (z. B. Klimmzug- oder Dip-Maschine): Unterstützungsgewicht statt Zusatzgewicht; Fortschritt bedeutet weniger Unterstützung. | S | N |
+| FA-TYPE-10 | **Runden-Formate** wie AMRAP (so viele Runden wie möglich in fester Zeit) und EMOM (jede Minute eine Aufgabe) für Zirkel aus mehreren Übungen. | K | N |
+| FA-TYPE-11 | **Supersätze und Zirkel:** Übungen können im Plan gruppiert werden; das Training wechselt dann nach jedem Satz automatisch zur nächsten Übung der Gruppe und erst nach der Gruppe in die Pause. | S | N |
+| FA-SET-EX-01 | **Übungseinstellungen speichern:** Alle Einstellungen, die der Sportler für eine Übung wählt, werden gespeichert und **beim nächsten Training automatisch wiederverwendet**: Erfassungsart und ihre Parameter (z. B. Intervalllängen, Rundenzahl, Zielzeit, je Seite), Satzanzahl, Pausenzeit, zuletzt erreichte Werte und Geräteeinstellungen. | M | N |
+| FA-SET-EX-02 | **Geräteeinstellungen:** Je Übung und Gerät können frei benannte Einstellungen hinterlegt werden (z. B. „Sitzhöhe 4“, „Rückenpolster 2“, „Griff breit“, „Kabelhöhe 7“). Sie werden je Gym gespeichert, weil gleiche Übungen in verschiedenen Gyms unterschiedliche Geräte nutzen, und beim nächsten Training gut sichtbar angezeigt. Bei Herstellermodellen werden die verstellbaren Punkte als Vorschlag angeboten, sofern die Herstellerdaten sie enthalten. | M | N |
+| FA-SET-EX-03 | Ändert der Sportler Einstellungen während des Trainings (z. B. kürzere Intervalle, andere Sitzhöhe, eine Runde mehr), gelten sie sofort und werden beim Abschluss als neue Übungseinstellungen gespeichert. Der Plan selbst bleibt unverändert; beim Abschluss fragt die App einmalig, ob geänderte Zielwerte auch in den Plan übernommen werden sollen. Bei einem Programm des Agenten gilt die Übernahme als manuelle Anpassung (FA-PROG-19). | M | N |
+| FA-SET-EX-04 | Übungseinstellungen sind im Übungs-Konfigurator und in der Übungsbibliothek einsehbar, änderbar und zurücksetzbar. | M | N |
+| FA-SET-EX-05 | Übungseinstellungen gelten für alle Pläne, in denen die Übung vorkommt. Abweichende Zielwerte im Plan haben für die Zielwerte Vorrang; Erfassungsart-Parameter und Geräteeinstellungen kommen immer aus den Übungseinstellungen, sofern im Plan nichts anderes festgelegt ist. | M | N |
+| FA-SET-EX-06 | Der Agent berücksichtigt Erfassungsart und Übungseinstellungen bei Planerstellung und Aktualisierung und erklärt Änderungen daran wie andere Änderungen (FA-PROG-11). | M | N |
 
 ### 4.6 Trainingshistorie
 
@@ -433,6 +457,22 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 
 ---
 
+## 5a. Erfassungsarten
+
+| Erfassungsart | Planwerte je Satz bzw. Runde | Erfasste Werte | Kennzahlen | Typische Übungen |
+|---|---|---|---|---|
+| Wiederholungen mit Gewicht | Gewicht, Wiederholungen, Pause | Gewicht, Wiederholungen | Volumen, bestes Set, geschätztes Maximum | Bankdrücken, Kniebeuge, Maschinen |
+| Wiederholungen mit Körpergewicht | Wiederholungen, optional Zusatzgewicht, Pause | Wiederholungen, Zusatzgewicht | Wiederholungen gesamt, bestes Set | Liegestütz, Klimmzug, Dips |
+| Wiederholungen mit Unterstützung | Unterstützungsgewicht, Wiederholungen, Pause | Unterstützungsgewicht, Wiederholungen | Abnahme der Unterstützung | Klimmzug- und Dip-Maschine |
+| Einseitig | wie oben, je Seite | Werte je Seite | wie oben, Seitenvergleich | Ausfallschritt, einarmiges Rudern |
+| Halten auf Zeit | Zielzeit, optional Zusatzgewicht, Pause | Zeit | längste Haltezeit, Gesamtzeit | Plank, Wandsitz, Dead Hang |
+| Intervall | Arbeitszeit, Pausenzeit, Runden, optional Intensität je Phase | absolvierte Runden, Arbeitszeit, Intensität | Runden, Arbeitszeit gesamt | Tabata, HIIT am Rad, Rudern 500 m × 6 |
+| Ausdauer | Dauer und/oder Distanz, optional Intensität | Dauer, Distanz, Intensität, Kalorien, Herzfrequenz | Distanz, Tempo, Dauer | Laufband, Crosstrainer, Rudergerät |
+| Gewicht und Strecke | Gewicht, Distanz oder Zeit | Gewicht, Distanz, Zeit | Gesamtstrecke mit Last | Farmer's Walk, Schlitten |
+| Runden-Format (AMRAP, EMOM) | Zeitfenster, enthaltene Übungen mit Zielwerten | Runden, Wiederholungen | Runden je Zeitfenster | Zirkeltraining |
+
+Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfassungsart und die Liste der für sie erlaubten Arten.
+
 ## 6. Fachliche Regeln
 
 | ID | Regel |
@@ -454,6 +494,8 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | FR-22 | Ein Gym gilt als „am Standort“, wenn der Standort innerhalb eines Umkreises um seine Koordinaten liegt (Startwert 150 m, unter Berücksichtigung der gemeldeten Ortungsgenauigkeit). |
 | FR-23 | Für Programmvorschläge gilt das Gym des Programms (Standard: festes Gym; bei hinterlegtem Anbieter der am häufigsten genutzte Standort). Ohne festes Gym und ohne Anbieter erstellt der Agent ein Programm mit allgemein verbreiteten Geräten und weist in der Erklärung darauf hin, dass die Ausführbarkeit nicht geprüft ist. |
 | FR-24 | Eine Aussage aus dem Erstgespräch wird erst nach Bestätigung der Zusammenfassung in den Einstellungen gespeichert. Ändert der Sportler eine Angabe später in den Einstellungen, gilt immer der zuletzt gesetzte Wert, unabhängig von seiner Herkunft. |
+| FR-25 | Volumen in kg wird nur für Erfassungsarten mit Gewicht berechnet. Dashboard-Kennzahlen weisen Ausdauer- und Intervallarbeit getrennt aus (z. B. „Kraft: 8.400 kg · Ausdauer: 25 Min, 4,2 km“). Die Streak zählt alle Erfassungsarten. |
+| FR-26 | Vorbelegung eines Satzes in dieser Reihenfolge: im Training geänderter Wert, Zielwert des Plans bzw. Programms mit Progression, zuletzt erreichter Wert, Standardwert der Erfassungsart. Erfassungsart-Parameter und Geräteeinstellungen kommen aus den Übungseinstellungen. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
@@ -516,3 +558,5 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 16. Ein Sportler beschreibt im Erstgespräch per Sprache „Ich will Muskeln aufbauen, kann dreimal die Woche eine Stunde und habe Probleme mit der linken Schulter“. Der Agent fragt nicht erneut nach Tagen oder Dauer, holt die Einwilligung für die Schulterangabe ein, fragt nach der Erfahrung, zeigt eine Zusammenfassung und speichert nach Bestätigung alle Angaben, die danach in den Einstellungen sichtbar und änderbar sind.
 17. Ein Sportler absolviert ein Training mit 5 Übungen und 15 Sätzen ausschließlich per Sprachbefehl, auch im Flugmodus auf einem Gerät mit Offline-Spracherkennung. Jeder Satz wird sichtbar bestätigt; ein falsch verstandener Satz wird mit „Rückgängig“ korrigiert.
 18. Bei planmäßig ausgeführten Sätzen braucht die Erfassung eines Satzes genau ein Tippen.
+19. Ein Sportler ändert im Training beim Rudergerät die Intervalle von 40/20 auf 30/30 Sekunden und stellt an der Beinpresse „Sitz 5“ ein. Beim nächsten Training sind beide Einstellungen ohne erneute Eingabe vorbelegt bzw. angezeigt.
+20. Eine Plank wird als Halten auf Zeit mit Timer erfasst, ein Laufband als Ausdauer mit Dauer und Distanz, und beide erscheinen in der Historie mit passenden Kennzahlen statt Gewicht und Wiederholungen.

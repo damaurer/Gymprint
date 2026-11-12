@@ -99,7 +99,10 @@ Aktionen pro Plan (über das Menü der Karte): Starten, Bearbeiten, Duplizieren,
 
 ## A4. Übungs-Konfigurator
 
-- Für jede Übung im Plan werden die Sätze festgelegt: **Gewicht** (bei Körpergewichtsübungen „Zusatzgewicht"), **Wiederholungen** und **Pause in Sekunden**.
+- Oben steht die **Erfassungsart** der Übung (z. B. „Wiederholungen mit Gewicht“, „Halten auf Zeit“, „Intervall“, „Ausdauer“). Ein Antippen zeigt die für diese Übung möglichen Arten zur Auswahl.
+- Je nach Art werden die Sätze bzw. Runden festgelegt: bei Wiederholungen **Gewicht** (bei Körpergewicht „Zusatzgewicht“, bei Maschinen mit Unterstützung „Unterstützung“), **Wiederholungen** und **Pause**; bei Halten auf Zeit die **Zielzeit**; bei Intervallen **Arbeitszeit, Pausenzeit, Runden** und optional **Intensität** (mit Vorlagen wie 20/10 × 8); bei Ausdauer **Dauer und/oder Distanz** und optional **Intensität**; bei einseitigen Übungen Werte **je Seite**.
+- Übungen können zu einem **Supersatz oder Zirkel** gruppiert werden.
+- **Meine Einstellungen:** Hier stehen die gespeicherten Übungseinstellungen (Erfassungsart, Parameter, Geräteeinstellungen je Gym wie „Sitzhöhe 4“). Sie lassen sich ändern oder zurücksetzen und gelten für alle Pläne mit dieser Übung.
 - „Satz hinzufügen" kopiert die Werte des letzten Satzes. Sätze lassen sich einzeln entfernen.
 - **Insight:** Zeigt das zuletzt verwendete Gewicht, das beste Set und den Volumentrend der Übung aus der eigenen Historie.
 - Die Übungsbeschreibung ist über „Info" abrufbar.
@@ -128,6 +131,22 @@ Aktionen pro Plan (über das Menü der Karte): Starten, Bearbeiten, Duplizieren,
 - **Zeitübungen:** Bei Übungen wie Plank startet ein Timer; Antippen oder „Stopp“ beendet den Satz.
 - **Aus der Benachrichtigung:** Während der Pause zeigt eine Benachrichtigung Restzeit und nächsten Satz. „Satz abschließen“ funktioniert dort direkt, ohne die App zu öffnen (wo das Gerät es unterstützt).
 
+### A5.1c Je nach Übung anders erfassen
+
+| Erfassungsart | So läuft die Erfassung |
+|---|---|
+| Wiederholungen mit Gewicht | Gewicht und Wiederholungen vorbelegt, „Satz abschließen“ |
+| Körpergewicht bzw. Unterstützung | Nur Wiederholungen, Zusatz- bzw. Unterstützungsgewicht bei Bedarf |
+| Einseitig | Erst links, dann rechts; der Satz ist fertig, wenn beide Seiten erfasst sind |
+| Halten auf Zeit | „Start“ antippen oder sagen, der Timer läuft (Countdown zur Zielzeit oder Stoppuhr), „Stopp“ beendet den Satz |
+| Intervall | „Start“ startet den Intervall-Timer; er führt durch Arbeits- und Pausenphasen und kündigt jeden Wechsel mit Ton, Vibration und optional Ansage an. Runden werden automatisch gezählt, Intensität kann je Phase angepasst werden. Ein früheres Ende wird mit der Zahl der absolvierten Runden gespeichert. |
+| Ausdauer | Timer starten oder Dauer eintragen, am Ende Distanz und optional Stufe, Steigung, Kalorien und Herzfrequenz vom Geräte-Display übernehmen |
+| Gewicht und Strecke | Gewicht wählen, Strecke oder Zeit erfassen |
+
+**Geräteeinstellungen:** Unter dem Übungsnamen stehen die gespeicherten Einstellungen für dieses Gym (z. B. „Sitz 4 · Polster 2“). „Einstellung ändern“ oder ein Sprachbefehl wie „Sitzhöhe fünf“ ändert sie.
+
+**Wiederverwendung:** Alles, was man im Training an einer Übung einstellt (Erfassungsart, Intervalllängen, Rundenzahl, Zielzeit, Pause, Geräteeinstellungen), wird beim Abschluss gespeichert und beim nächsten Training automatisch wieder verwendet. Haben sich Zielwerte geändert, fragt die App beim Speichern einmal, ob sie auch in den Plan übernommen werden sollen.
+
 ### A5.1b Sprachbefehle
 
 Die große Mikrofonfläche im Training antippen und sprechen. Im **Freisprechmodus** (Einstellungen → „Sprachbefehle“) hört die App während der Pause von selbst zu, solange sie geöffnet ist. Ein Mikrofonsymbol zeigt an, wann sie zuhört.
@@ -145,6 +164,10 @@ Die große Mikrofonfläche im Training antippen und sprechen. Im **Freisprechmod
 | „Noch ein Satz“ | Satz hinzufügen |
 | „Rückgängig“, „Letzten Satz korrigieren auf sieben“ | Letzte Erfassung zurücknehmen oder ändern |
 | „Wie viele Sätze noch?“, „Was kommt als Nächstes?“, „Was hatte ich letztes Mal?“ | Antwort als Anzeige und Ansage |
+| „Start“, „Stopp“, „Runde fertig“ | Timer bei Halten auf Zeit, Intervall und Ausdauer steuern |
+| „Links zwölf“, „Rechts zehn“ | Werte je Seite bei einseitigen Übungen |
+| „Distanz fünfhundert Meter“, „Stufe acht“ | Ausdauer- und Intervallwerte setzen |
+| „Sitzhöhe fünf“ | Geräteeinstellung speichern |
 | „Training beenden“ | Fragt zur Sicherheit nach |
 
 Jeder Befehl wird groß angezeigt, mit Ton oder Ansage und Vibration bestätigt; „Rückgängig“ bleibt einige Sekunden verfügbar. Klingt ein Wert unplausibel, fragt die App nach („80 Kilo?“). Ohne Internet funktionieren Sprachbefehle, wenn das Gerät eine Offline-Spracherkennung hat; sonst zeigt die App das an, und alles bleibt per Tippen bedienbar. Aufnahmen werden nicht gespeichert. Die Befehlsübersicht ist im Training über das Fragezeichen neben dem Mikrofon erreichbar.

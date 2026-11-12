@@ -151,6 +151,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 
 ### 5.6 Übungs-Konfigurator
 
+- **Erfassungsart** als erste Zeile unter dem Übungsnamen, antippbar; ein Bottom Sheet zeigt die für die Übung erlaubten Arten mit je einem Satz Erklärung. Die Satzkarten darunter passen ihre Felder der gewählten Art an (z. B. Arbeitszeit, Pausenzeit und Runden als drei große Zahlen bei Intervallen; Vorlagen als Chips). Ein Abschnitt „Meine Einstellungen“ zeigt gespeicherte Übungs- und Geräteeinstellungen je Gym mit „Zurücksetzen“.
 - **Smartphone:** Oben Übungsname groß, darunter Muskelgruppen und Equipment als Chips. Dann der Insight-Block „LETZTES TRAINING" mit zuletzt verwendetem Gewicht, bestem Set und einem schlichten Trendhinweis in Textform (steigend, gleich, fallend). Darunter die Sätze als Karten: je Satz drei große Werte (Gewicht, Wiederholungen, Pause) mit Plus- und Minus-Knöpfen. „Satz hinzufügen" am Ende der Liste. Schwebend „KONFIGURATION SPEICHERN".
 - **Größer:** Insight und Beschreibung als Seitenspalte, die Sätze als Tabelle mit direkt editierbaren Zellen.
 
@@ -170,6 +171,14 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
   5. **Pausenzustand:** Nach dem Abschließen wird der untere Bereich zur Pausenanzeige: Countdown in sehr großer Schrift, ringförmiger Fortschritt als reine Form (kein Bild), darunter „Überspringen" und „+30 s". Der nächste Satz ist darüber schon vorbereitet sichtbar.
   6. Wenn alle Sätze einer Übung erledigt sind, klappt sie zu und die nächste auf; eine kurze Vibration bestätigt.
   7. „Beenden" öffnet ein Bottom Sheet mit Zusammenfassung und den Schaltflächen „Training speichern", „Weitertrainieren" und „Training abbrechen". Abbrechen öffnet ein zweites Sheet mit Warnung.
+- **Eingabebereich je Erfassungsart** (Aufbau 3 bis 4 bleibt gleich, nur der Inhalt des aktiven Satzes wechselt):
+  - *Wiederholungen mit Gewicht, Körpergewicht, Unterstützung:* zwei große Zahlen wie oben beschrieben; bei Körpergewicht ist das Gewichtsfeld eingeklappt („+ Zusatzgewicht“).
+  - *Einseitig:* zwei Zahlenblöcke „Links“ und „Rechts“ nebeneinander, die aktive Seite hervorgehoben; „Seite abschließen“ wechselt automatisch zur anderen Seite.
+  - *Halten auf Zeit:* die Zielzeit als sehr große Zahl, darunter „Start“ als breite Fläche; während des Haltens läuft die Zeit in Display-Größe, die Fläche wird zu „Stopp“.
+  - *Intervall:* Phasenname („ARBEIT“ bzw. „PAUSE“) groß, darunter die verbleibende Phasenzeit in Display-Größe und „Runde 3 von 8“; die Phasen unterscheiden sich durch deutlichen Flächenwechsel (Akzentfarbe gegen ruhige Fläche) und zusätzlich durch Text, nie nur durch Farbe. Darunter Intensität mit Plus/Minus, unten „Pause“ und „Beenden“.
+  - *Ausdauer:* laufende Dauer groß, darunter Felder für Distanz und Intensität mit Zifferntastatur, „Beenden“ fest unten.
+  - *Supersatz bzw. Zirkel:* eine schmale Leiste über dem aktiven Satz zeigt die Übungen der Gruppe als Chips mit Fortschritt; nach jedem Satz springt die Anzeige automatisch zur nächsten Übung der Gruppe.
+- **Übungseinstellungen im Training:** Direkt unter dem Übungsnamen eine Zeile mit den Geräteeinstellungen für dieses Gym (z. B. „Sitz 4 · Polster 2“), antippbar zum Ändern. Geänderte Einstellungen tragen bis zum Trainingsende ein kleines Kennzeichen „geändert“. Beim Speichern des Trainings erscheint, falls Zielwerte geändert wurden, eine Karte „Auch im Plan übernehmen?“ mit „Ja“ und „Nur für mich merken“.
 - **Querformat:** Links das Akkordeon, rechts Satzwerte, „Satz abschließen" und Mikrofonfläche.
 - **Sperrbildschirm und Benachrichtigung:** Die Pausen-Benachrichtigung zeigt Restzeit, nächsten Satz mit Werten und die Aktion „Satz abschließen“; sie ist die einzige Ausnahme vom Grundsatz, dass Erfassung in der App geschieht.
 - **Tablet:** Links die Übungsliste als Navigation, Mitte der aktive Satz groß, rechts die Übungsbeschreibung und die Werte vom letzten Training.
