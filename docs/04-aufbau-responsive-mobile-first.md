@@ -271,7 +271,7 @@ Das Erstgespräch nutzt den Aufbau des KI-Trainer-Chats (5.11), ist aber auf ein
 Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änderungen ermöglichen, ohne dass die Person den Überblick verliert.
 
 - **Smartphone**, von oben nach unten:
-  1. Kopfzeile „Neuer Plan" mit Gültigkeit („noch 12 Tage").
+  1. Kopfzeile mit der Art des Vorschlags („Intensität angepasst“ oder „Programm überarbeitet“) und Gültigkeit („noch 12 Tage“). Bei einer reinen Intensitätsanpassung gibt es keine Karten mit „ersetzt“; jede Karte zeigt dieselbe Übung mit alter und neuer Belastung und einem Pfeil nach oben oder unten samt Text („erhöht“ bzw. „reduziert“).
   2. **Zusammenfassung** in zwei bis vier Sätzen, darunter eine Zeile mit Zählern: „3 ersetzt · 2 angepasst · 9 unverändert". Ein Textlink öffnet die vollständige Erklärung als Bottom Sheet.
   3. **Reiter je Trainingstag** als wischbare Chip-Reihe, mit einem Punkt an Tagen, die Änderungen enthalten.
   4. **Änderungsliste des Tags.** Geänderte Übungen stehen oben, unveränderte darunter zugeklappt („9 unverändert anzeigen"). Jede geänderte Übung ist eine Karte:
