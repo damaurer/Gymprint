@@ -503,6 +503,7 @@ Erreichbar über Einstellungen → „Administration".
 | Gymprint (Container) | Anwendung, API, PWA, Agent, Scheduler | nur über Proxy |
 | Zentraler Keycloak | Anmeldung, Benutzer, Einladungs-E-Mails; wird zentral betrieben und von Gymprint nur genutzt | Login-Pfade öffentlich, Admin-Konsole nur intern |
 | PostgreSQL (Container) | Daten für Gymprint (Datenbank `gymprint`) | nur intern |
+| Photon (Container) | Geokodierung: Adressvorschläge und Rückwärtssuche aus OpenStreetMap-Daten | nur intern |
 | LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
 | Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
 
@@ -515,6 +516,7 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 | Gymprint | 2 vCPU, 2 GB RAM, Java 21 im Container |
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
 | LLM | keine eigene Hardware; Vertrag und API-Schlüssel beim Anbieter |
+| Photon | 2 vCPU, 4 GB RAM, 20 GB SSD für den Index Deutschland bzw. DACH (beim Neuaufbau des Index kurzzeitig doppelter Platz) |
 | Betriebssystem | Linux mit Container-Laufzeit (Docker oder Kubernetes) |
 
 ## B3. Installation
@@ -569,7 +571,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 
 ## B5. Start, Stopp und Updates
 
-- **Start-Reihenfolge:** PostgreSQL, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
+- **Start-Reihenfolge:** PostgreSQL, Photon, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung:**
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen).
@@ -579,7 +581,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
   5. Clients erhalten den Update-Hinweis automatisch über den Service Worker.
 - **Rollback:** Vorheriges Image starten. Liquibase-Änderungen sind abwärtskompatibel zu gestalten (zuerst erweitern, später aufräumen), damit ein Rollback ohne Datenbankrücksicherung möglich ist. Andernfalls Sicherung zurückspielen.
 - **Keycloak-Update:** Nach Herstelleranleitung, vorher Sicherung der Keycloak-Datenbank. Theme auf Kompatibilität prüfen.
-- **Modellwechsel:** Neues Modell im Inferenzdienst bereitstellen, im Admin-Bereich eintragen, Verbindungstest, aktivieren. Kein Neustart von Gymprint nötig.
+- **Modell- bzw. Anbieterwechsel:** Neues Modell bzw. neuen Anbieter im Admin-Bereich eintragen (Schlüssel vorher im Geheimnisspeicher ablegen), Verbindungstest inklusive Anonymisierungsprüfung ausführen, dann aktiv schalten. Bei neuem Anbieter Datenschutzhinweise als neue Version veröffentlichen.
+- **Photon-Daten aktualisieren:** Monatlich einen aktuellen OpenStreetMap-Auszug laden, den Index neben dem laufenden aufbauen, prüfen (Stichprobe bekannter Adressen) und umschalten. Den alten Index danach löschen. Photon selbst wird wie die anderen Container über ein neues Image aktualisiert.
 - **Übungsbibliothek aktualisieren:** Neue Datei im Admin-Bereich importieren, Vorschau prüfen, bestätigen. Clients laden die neue Version automatisch.
 
 ## B6. Überwachung
@@ -594,6 +597,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI-Läufe | eigene Metriken (Dauer, Fehler, Warteschlange) | Fehlerquote über 10 %, Wartezeit über 60 s |
 | LLM-Anbieter | Erreichbarkeit, Fehlerquote, Antwortzeit, Ratenlimit-Treffer, Token-Verbrauch und Kosten | Fehlerquote über 5 %, Kosten über Monatsbudget |
 | Anonymisierung | Anzahl maskierter Angaben, fehlgeschlagene Prüfungen | jede fehlgeschlagene Prüfung |
+| Photon | Erreichbarkeit, Antwortzeit, Alter des Index | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
@@ -610,6 +614,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Was | Wie | Häufigkeit | Aufbewahrung |
 |---|---|---|---|
 | Datenbank `gymprint` | Vollsicherung plus kontinuierliche WAL-Archivierung (Point-in-Time-Recovery) | täglich voll, WAL laufend | 30 Tage |
+| Photon-Index | keine Sicherung nötig, wird aus dem OpenStreetMap-Auszug neu aufgebaut | — | — |
 | Konfiguration und Geheimnisse | im Geheimnisspeicher versioniert | bei Änderung | dauerhaft |
 | Realm-Export | aus Keycloak exportieren und im Repository versionieren (ohne Geheimnisse) | bei Änderung | dauerhaft |
 
