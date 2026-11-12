@@ -179,13 +179,47 @@ Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App sc
 
 ### A9a.1 Gym wählen
 
-1. Einstellungen → „Mein Gym" öffnen.
-2. Nach Name oder Ort suchen und das Gym als **Heim-Gym** festlegen. Weitere Gyms lassen sich ergänzen.
-3. Die Gym-Seite zeigt alle erfassten Geräte (nach Bereichen gruppiert, mit Gewichtsbereich und Status) und die Liste der dort ausführbaren Übungen.
-4. **Training zu Hause oder Gym nicht erfasst:** „Privates Gym anlegen", einen Namen vergeben und die vorhandenen Geräte aus dem Katalog auswählen, bei Hanteln mit Gewichtsbereich und Schritten. Das private Gym sieht nur man selbst.
-5. **Etwas stimmt nicht:** Über „Problem melden" auf der Gym-Seite einen fehlenden oder defekten Gerätetyp melden. Die Meldung geht anonym an die Gym-Verwaltung.
+1. Einstellungen → „Mein Gym“ öffnen.
+2. Nach Name oder Ort suchen (optional „In der Nähe“ mit Standortfreigabe) und das Gym als **Heim-Gym** festlegen. Weitere Gyms lassen sich ergänzen.
+3. Die Gym-Seite zeigt alle Geräte nach Bereichen, mit Gewichtsbereich, Status, Herkunft der Daten („Herstellerdaten“ oder „von Mitgliedern erfasst“) und dem Zeitpunkt der letzten Bestätigung. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft“ markiert. Ein zweiter Reiter listet die dort ausführbaren Übungen.
 
-In der Übungsauswahl und in der Bibliothek zeigt der Filter „In meinem Gym ausführbar" nur passende Übungen.
+In der Übungsauswahl und in der Bibliothek zeigt der Filter „In meinem Gym ausführbar“ nur passende Übungen.
+
+### A9a.1a Gym und Geräte aktuell halten
+
+Gyms und ihre Geräte werden von allen Mitgliedern gemeinsam gepflegt. Jede Änderung hilft allen, die in diesem Gym trainieren.
+
+**Neues Gym einrichten**
+
+1. Auf „Gym hinzufügen“ tippen und Name und Ort eingeben. Die App zeigt, falls vorhanden, ähnliche Gyms; gibt es das Gym schon, einfach dieses wählen.
+2. Eine Vorlage wählen: „Typisches Fitnessstudio“, „Kleines Studio“, „Homegym“, „Leer“ oder „Kopie von …“ (z. B. eine andere Filiale derselben Kette).
+3. In der Abhakliste nach Bereichen die vorhandenen Geräte antippen, falsche abwählen und bei Bedarf die Anzahl anpassen.
+4. Wer mag, ergänzt bei Geräten Hersteller und Modell. Dann werden Gewichtsbereich und Übungen automatisch übernommen.
+5. „Fertig“. Das Gym steht sofort allen zur Verfügung.
+
+Für das Training zu Hause „Privates Gym“ wählen. Es ist nur für einen selbst sichtbar.
+
+**Gerät hinzufügen oder ändern**
+
+- „Gerät hinzufügen“ und lostippen: Die Suche schlägt Gerätetypen und Herstellermodelle vor (z. B. „Beinpresse“ oder Hersteller und Modellname). Auswahl antippen, Anzahl prüfen, speichern.
+- Falls angeboten: Mit „Scannen“ den Code auf dem Typenschild erfassen.
+- Ist das Modell nicht bekannt, Hersteller und Modell frei eintragen. Der Eintrag wird anderen Gyms vorgeschlagen.
+- Weichen die Werte im Gym ab (z. B. Kurzhanteln nur bis 30 kg statt laut Hersteller 50 kg), einfach den Wert ändern. Er bleibt dann auch bei Aktualisierungen der Herstellerdaten erhalten.
+- Unter „Übungen an diesem Gerät“ lassen sich für dieses Gym Übungen ergänzen oder ausschließen.
+
+**Nebenbei im Training**
+
+- Ist ein Gerät belegt, defekt oder nicht vorhanden, beim Überspringen der Übung den Grund antippen. „Defekt“ und „nicht vorhanden“ werden automatisch als Hinweis zum Gerät gespeichert, auch offline.
+- Nach dem Training fragt die App manchmal zu einem Gerät „Stimmt das noch?“. Ein Tippen auf „Ja“, „Defekt“ oder „Nicht mehr da“ genügt. Die Frage lässt sich in den Einstellungen abschalten.
+- Erfolgreich absolvierte Übungen bestätigen die verwendeten Geräte automatisch.
+
+**Wann wirkt eine Meldung?**
+
+Meldet man ein Gerät als defekt oder nicht mehr da, gilt das für einen selbst sofort (der eigene Plan berücksichtigt es). Für alle anderen gilt es, sobald eine zweite Person es bestätigt oder 48 Stunden niemand widerspricht. „Wieder verfügbar“ gilt sofort für alle.
+
+**Verlauf und Rückgängig**
+
+Unter „Verlauf“ auf der Gym-Seite stehen alle Änderungen mit Datum, ohne Namen. Jede Änderung kann mit „Rückgängig“ zurückgenommen werden. Falsche oder mutwillige Einträge lassen sich über „Melden“ an die Administratoren geben.
 
 ### A9a.2 Fitnessprofil
 
@@ -266,6 +300,8 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
 | Mein Gym | Heim-Gym, weitere Gyms, private Gyms (siehe A9a.1) |
+| Gym-Fragen nach dem Training | Bestätigungsfragen zu Geräten ein oder aus (siehe A9a.1a) |
+| Meine Mitwirkung | Anzahl gepflegter und bestätigter Geräte, nur für einen selbst sichtbar |
 | Fitnessprofil | freiwillige Angaben und Einwilligung für Gesundheitsangaben (siehe A9a.2) |
 | Programm-Aktualisierung | Intervall oder aus (siehe A9a.4) |
 | Übungen | Übungsbibliothek verwalten (siehe A7) |
@@ -284,22 +320,6 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 2. In Gymprint anmelden, Einstellungen → „Daten importieren" und die Datei wählen.
 3. Die Vorschau prüfen und „Importieren" bestätigen. Übungen werden der Bibliothek zugeordnet, unbekannte als eigene Übungen angelegt.
 
-## A11a. Gym-Verwaltung (nur Gym-Verwalter)
-
-Erreichbar über Einstellungen → „Gym-Verwaltung". Sichtbar sind nur die zugewiesenen Gyms.
-
-| Funktion | Bedienung |
-|---|---|
-| Stammdaten | Name, Adresse, Bereiche des Gyms (z. B. Freihantelbereich, Kabelzone, Cardio) |
-| Gerät hinzufügen | Gerätetyp aus dem Katalog suchen, Anzahl, Bereich, optional Hersteller und Modell, bei Hanteln und Steckgewichten Gewicht von, bis und Schrittweite |
-| Gerät ändern | Werte anpassen, Status setzen: verfügbar, defekt (vorübergehend), entfernt |
-| Übungen je Gerät | Zeigt die global zugeordneten Übungen. „Ergänzen" fügt eine weitere Übung für dieses Gym hinzu, „Ausschließen" sperrt eine Übung auf diesem Gerät für dieses Gym |
-| Ausführbare Übungen | Ergebnisliste aller im Gym möglichen Übungen, zur Kontrolle nach Änderungen |
-| Meldungen | Hinweise von Sportlern (ohne Personenangaben) bearbeiten und als erledigt markieren |
-| Änderungsprotokoll | Wer hat wann was geändert |
-
-Hinweis: Wird ein Gerät als defekt oder entfernt markiert, erhalten betroffene Sportler in der folgenden Nacht einen Planvorschlag. Mehrere Änderungen am selben Tag werden zusammengefasst. Gym-Verwalter sehen keine Daten der Sportler, auch nicht, wer das Gym nutzt.
-
 ## A12. App-Updates
 
 Steht eine neue Version bereit, erscheint „Neue Version verfügbar – Jetzt aktualisieren". Die App lädt danach neu. Noch nicht übertragene Trainingsdaten bleiben erhalten.
@@ -316,8 +336,10 @@ Erreichbar über Einstellungen → „Administration".
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
 | Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
-| Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. |
-| Gyms | Gyms anlegen, deaktivieren, Gym-Verwalter zuweisen und entziehen (die Rolle `ROLE_GYM_MANAGER` wird zusätzlich in Keycloak vergeben). |
+| Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. Gym-Vorlagen pflegen. |
+| Herstellerquellen | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
+| Prüfliste | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
+| Moderation | Gemeldete Gyms und Änderungen prüfen, Änderungen zurücksetzen, Gyms zusammenführen oder sperren, Personen befristet oder dauerhaft von der Gym-Pflege ausschließen. Hinweise auf auffällige Änderungsmuster. |
 | Planaktualisierung | Erlaubte Intervalle, Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
 | Kennzahlen Programme | Anzahl Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Austauschgründe, fehlgeschlagene Vorschläge (ohne Personenbezug). |
 | Benutzer | Sperren, Rollen vergeben und Passwörter zurücksetzen erfolgen in der Keycloak-Administrationskonsole (Link). |
@@ -385,6 +407,10 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
 | Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
+| Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
+| Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
+| Herstellerdaten | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
+| Netzwerk | Ausgehende Freigaben | nur zu den Adressen aktiver Herstellerquellen, Push-Diensten und LLM-Dienst |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
 | Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Idempotenzschlüssel | 90, 90, 30 |
@@ -418,6 +444,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
+| Herstellerabfrage | Ergebnis je Quelle, Prüfliste | Fehlschlag einer Quelle dreimal in Folge, Prüfliste länger als 14 Tage unbearbeitet |
+| Gym-Pflege | Änderungen und Rückgängig pro Tag, Missbrauchsmeldungen | ungewöhnlicher Anstieg, offene Meldungen älter als 7 Tage |
 | Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
 | Speicherplatz | Datenbank-Volume | über 80 % |
 | Zertifikate | Proxy | Ablauf in weniger als 14 Tagen |
@@ -445,7 +473,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
 - **KI:** Der selbst betriebene LLM-Dienst speichert keine Anfragen. Bei Einsatz eines externen Anbieters sind Auftragsverarbeitungsvertrag, EU-Datenhaltung und Ausschluss der Nutzung für Modelltraining sicherzustellen und die Datenschutzhinweise anzupassen (neue Version).
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
-- **Zugriff:** Administratoren und Gym-Verwalter haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
+- **Gym-Beiträge:** Im Änderungsverlauf ist die Person intern gespeichert, für andere aber nicht sichtbar. Bei Kontolöschung bleiben Beiträge anonymisiert erhalten; darauf weisen die Datenschutzhinweise hin.
+- **Zugriff:** Administratoren haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
 
 ## B9. Sicherheit im Betrieb
 
@@ -471,8 +500,12 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | „Nicht übertragene Änderungen" bleiben stehen | Sitzung abgelaufen oder Server lehnt Operation ab | Neu anmelden; bei Ablehnung Sync-Metriken und Logs (Korrelations-ID) prüfen |
 | Kein Planvorschlag trotz fälligem Intervall | Aktualisierung beim Sportler aus, Scheduler inaktiv, Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), Scheduler-Status, Metriken fehlgeschlagener Vorschläge |
 | Vorschlag „fehlgeschlagen" | Modell hält Schema oder Prüfregeln nicht ein, zu wenige ausführbare Übungen im Gym | Debug-Ansicht des Laufs (Administrator), Gerätebestand und ausführbare Übungen des Gyms prüfen |
-| Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen; Verwalter auf Sammelpflege hinweisen |
-| Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Ausführbare Übungen des Gyms prüfen, Zuordnung korrigieren; danach entsteht automatisch ein Vorschlag |
+| Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen |
+| Herstellerquelle pausiert | Quelle nicht erreichbar, Format geändert, Zugangsdaten abgelaufen | Ergebnis der letzten Abfragen prüfen, Zugangsdaten erneuern, Adapter an neues Format anpassen lassen, danach „Jetzt abfragen“ |
+| Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
+| Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
+| Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
+| Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Mitglieder korrigieren das Gerät im Gym selbst; danach entsteht automatisch ein Vorschlag |
 | Import meldet Konflikte | Daten bereits vorhanden oder ungültiges Format | Vorschau lesen, LOCALlift-Version des Exports prüfen |
 | App zeigt alte Version | Service Worker noch nicht aktualisiert | „Jetzt aktualisieren" bestätigen oder App neu starten |
 
@@ -483,7 +516,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Server, Container, Netzwerk, Zertifikate | Betreiber |
 | Datenbank, Sicherung, Wiederherstellung | Betreiber |
 | Keycloak (Realm, Clients, Benutzer, Theme) | Betreiber, Benutzerpflege durch Administratoren |
-| Übungsbibliothek, Gerätekatalog, Gyms, KI-Konfiguration, Planaktualisierung, Datenschutzhinweise | Administratoren |
-| Gerätebestand und Meldungen eines Gyms | Gym-Verwalter |
+| Übungsbibliothek, Gerätekatalog, Gym-Vorlagen, Herstellerquellen und Prüfliste, Moderation, KI-Konfiguration, Planaktualisierung, Datenschutzhinweise | Administratoren |
+| Gyms und Gerätebestand aktuell halten | alle Mitglieder gemeinsam |
+| Klärung der Nutzungsrechte an Herstellerdaten | Betreiber |
 | Releases und Updates | Entwicklung und Betreiber gemeinsam |
 | Bearbeitung von Feedback (GitHub Issues) | Entwicklung |

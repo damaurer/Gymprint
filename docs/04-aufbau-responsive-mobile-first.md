@@ -243,18 +243,30 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
 
 ### 5.18 Gym-Suche und Gym-Seite
 
-- **Smartphone:** Suchfeld, darunter Trefferliste mit Name, Ort und Kennzeichen „Heim-Gym". Die Gym-Seite zeigt oben Name und Adresse, die Schaltfläche „Als Heim-Gym festlegen", darunter zwei Reiter: „Geräte" (gruppiert nach Bereichen, je Gerät Name, Anzahl, Gewichtsbereich, Status) und „Ausführbare Übungen" (Liste mit Filter-Chips). Unten der Textlink „Problem melden".
-- **Größer:** Geräte und Übungen nebeneinander.
+- **Smartphone:** Suchfeld mit „In der Nähe“, darunter Trefferliste mit Name, Ort und Kennzeichen „Heim-Gym“. Am Listenende „Gym hinzufügen“. Die Gym-Seite zeigt oben Name und Adresse, die Schaltfläche „Als Heim-Gym festlegen“ und eine kleine Zeile „zuletzt aktualisiert vor 3 Tagen“. Darunter zwei Reiter: „Geräte“ und „Ausführbare Übungen“.
+  - Im Reiter „Geräte“ sind die Geräte nach Bereichen gruppiert. Jede Zeile zeigt Name, Anzahl, Gewichtsbereich, Status und ein Herkunftskennzeichen. Ungeprüfte Angaben tragen ein dezentes Kennzeichen „ungeprüft“ mit direkt daneben stehender Schaltfläche „Stimmt“, damit Bestätigen ein Tippen kostet.
+  - Wischen auf einer Zeile bietet „Defekt“ und „Nicht mehr da“, ein Antippen öffnet das Gerät zum Bearbeiten. Beides ist zusätzlich über ein Menü erreichbar.
+  - Unten schwebend „Gerät hinzufügen“, im Menü der Kopfzeile „Verlauf“ und „Melden“.
+- **Größer:** Geräte und Übungen nebeneinander, Verlauf als dritte Spalte auf dem Desktop.
 
-### 5.19 Gym-Verwaltung
+### 5.19 Gym-Pflege (für alle Mitglieder)
 
-- Primär für Tablet und Desktop gestaltet, weil Verwalter oft am Empfangsrechner pflegen, aber vollständig auf dem Smartphone nutzbar, damit direkt am Gerät erfasst werden kann.
-- **Smartphone:** Geräteliste nach Bereichen, schwebend „Gerät hinzufügen". Das Formular öffnet als Bottom Sheet in voller Höhe: Katalogsuche, Anzahl als Zahlenwähler, Bereich als Auswahl, Gewicht von, bis und Schrittweite als große Zahleneingaben, Status als drei Chips. Darunter die Übungen des Geräts mit „Ergänzen" und „Ausschließen". Eine Fußzeile zeigt nach dem Speichern, wie sich die Anzahl ausführbarer Übungen geändert hat.
-- **Tablet und Desktop:** Tabelle der Geräte mit direkt änderbarem Status, rechts Detail und Übungszuordnung, darunter Meldungen und Änderungsprotokoll als eigene Reiter.
+Die Pflege ist auf das Smartphone ausgelegt, weil sie im Gym direkt am Gerät stattfindet. Ziel ist, dass niemand dafür ein Formular ausfüllen muss.
+
+- **Gym einrichten** als kurzer Ablauf mit drei Schritten:
+  1. Name und Ort, darunter sofort die Liste ähnlicher Gyms mit „Das ist es“.
+  2. Vorlage als große Auswahlkarten.
+  3. **Abhakliste:** Bereiche als zuklappbare Abschnitte, darin jeder Gerätetyp als Zeile mit großem Kontrollkästchen und einem kleinen Zahlenwähler für die Anzahl, der erst erscheint, wenn das Gerät abgehakt ist. Oben eine Zeile „18 Geräte ausgewählt · 142 Übungen ausführbar“, die sich mit jedem Haken aktualisiert. Unten fest „Fertig“.
+- **Gerät hinzufügen** als Bottom Sheet: oben ein Suchfeld mit Autovervollständigung über Gerätetypen und Herstellermodelle, rechts daneben ein Scan-Symbol (nur wenn verfügbar). Ein Treffer zeigt Hersteller, Modell und Gewichtsbereich in einer Zeile. Nach der Auswahl stehen nur noch Anzahl und Bereich zur Bestätigung da, alle anderen Werte sind vorbelegt und unter „Details“ zugeklappt. „Speichern“ fest am unteren Rand. Ohne Treffer bietet die letzte Zeile „‚…‘ als neues Modell eintragen“.
+- **Gerät bearbeiten:** große Zahleneingaben für Gewicht von, bis und Schrittweite, Status als drei Chips, Herkunft und Stand der Herstellerdaten als kleine Zeile. Geänderte Werte zeigen ein Kennzeichen „weicht vom Hersteller ab“ mit der Möglichkeit, den Herstellerwert wiederherzustellen. Darunter die Übungen des Geräts mit „Ergänzen“ und „Ausschließen“.
+- **Im aktiven Training:** Beim Überspringen einer Übung erscheint ein kleines Bottom Sheet mit vier großen Schaltflächen: „Gerät belegt“, „Gerät defekt“, „Nicht vorhanden“, „Einfach überspringen“. Kein weiterer Schritt.
+- **Nach dem Training:** In der Zusammenfassung höchstens eine Karte „Stimmt das noch?“ mit dem Gerätenamen und drei Schaltflächen nebeneinander („Ja“, „Defekt“, „Nicht mehr da“) sowie „Überspringen“ als Textlink. Sie stört das Speichern des Trainings nicht.
+- **Verlauf:** Liste der Änderungen mit Datum, Art und altem und neuem Wert, ohne Namen, je Zeile „Rückgängig“.
+- **Tablet und Desktop:** Abhakliste und Geräteliste als Tabelle mit direkt änderbaren Zellen, rechts die Vorschau der ausführbaren Übungen, die sich live aktualisiert.
 
 ### 5.20 Administration
 
-Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
+Zur Administration gehören auch Herstellerquellen (Liste mit Status der letzten Abfrage als Text und Farbpunkt, Detail mit Abfrageergebnissen), Prüfliste (je Eintrag Vorschlag, Begründung und die Schaltflächen „Freigeben“ und „Verwerfen“) und Moderation (gemeldete Änderungen mit Vorher und Nachher). Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
 
 ---
 

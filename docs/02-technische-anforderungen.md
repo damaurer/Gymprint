@@ -26,7 +26,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 ### 1.2 Kommunikationsbeziehungen
 
 1. Der Browser spricht ausschließlich mit dem Reverse Proxy, also mit dem Monolithen und der Keycloak-Login-Seite.
-2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem LLM-Dienst (HTTP im internen Netz) und den Push-Diensten der Browserhersteller (Web Push).
+2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem LLM-Dienst (HTTP im internen Netz), den Push-Diensten der Browserhersteller (Web Push) und den freigegebenen Datenquellen der Gerätehersteller (ausgehend, nur zu konfigurierten Adressen).
 3. Der LLM-Dienst ist aus dem Internet nicht erreichbar.
 
 ### 1.3 Wesentliche Unterschiede zu LOCALlift
@@ -88,10 +88,11 @@ Die JHipster-Struktur wird beibehalten und um fachliche Module ergänzt:
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
-| `gym` | Gyms, Gerätekatalog, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen, Änderungsprotokoll |
+| `gym` | Gyms, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen und Bestätigungen, Wirksamkeit von Meldungen, Änderungsverlauf, Rückgängig, Dublettenerkennung, Vorlagen, Moderation |
+| `catalog` | Gerätetypen, Hersteller, Gerätemodelle, Herstellerquellen, Adapter je Quelle, regelmäßige Abfrage, Prüfliste für unsichere Zuordnungen |
 | `profile` | Fitnessprofil, Körpergewichtsverlauf, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben |
 | `program` | Trainingsprogramme, Programmversionen, Planvorschläge, Änderungsliste, Auswertung der Historie, Akzeptanzlogik, Planungs-Scheduler |
-| `admin` | Übungsimport, Gerätekatalog, Gyms und Verwalterzuordnung, KI-Konfiguration, Kennzahlen |
+| `admin` | Übungsimport, Gerätekatalog, Herstellerquellen, Moderation der Gym-Daten, KI-Konfiguration, Kennzahlen |
 
 ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zugreifen und das Modul `ai` die Fachdaten nur über Services verändert.
 
@@ -102,8 +103,8 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 - Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Generierte JHipster-Methoden ohne Einschränkung werden entfernt.
 - Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
-- **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer privaten Gyms, die nur dem Eigentümer gehören). Schreibzugriff auf Gerätebestand und gym-spezifische Zuordnungen haben nur Gym-Verwalter mit Zuordnung zu genau diesem Gym sowie Administratoren. Die Prüfung erfolgt in der Service-Schicht anhand der Zuordnungstabelle, nicht nur über die Rolle.
-- **Gesundheitsangaben** (Körperdaten, Einschränkungen) liegen in eigenen Tabellen. Der Zugriff erfolgt nur über den Profil-Service, der vor jeder Weitergabe an den Agenten die Einwilligung prüft. Keine Admin- oder Verwalteransicht liest diese Tabellen.
+- **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer privaten Gyms, die nur dem Eigentümer gehören). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf private Gyms nur der Eigentümer. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.
+- **Gesundheitsangaben** (Körperdaten, Einschränkungen) liegen in eigenen Tabellen. Der Zugriff erfolgt nur über den Profil-Service, der vor jeder Weitergabe an den Agenten die Einwilligung prüft. Keine Admin-Ansicht liest diese Tabellen.
 
 ### 3.3 Datenmodell
 
@@ -136,15 +137,24 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
-| Gym | Name, Adresse, Ort, Postleitzahl, Land, Zeitzone, aktiv, privat | optional n:1 UserProfile (nur private Gyms) |
-| GymManagerAssignment | Verwalter, Gym, zugewiesen am, zugewiesen von | n:1 UserProfile, n:1 Gym |
+| Gym | Name, Kette (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), privat, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (nur private Gyms) |
+| GymTemplate | Name (z. B. „typisches Fitnessstudio“), Liste von Gerätetypen mit Standardanzahl und Bereich | global, vom Administrator gepflegt |
+| Manufacturer | Name, Website, aktiv | global |
+| ManufacturerSource | Hersteller, Art (Schnittstelle, Datenfeed, Datei), Adresse, Zugangsdaten-Referenz im Geheimnisspeicher, Adapter, Abfrageintervall, Lizenz- und Nutzungshinweis, aktiv, letzte Abfrage, Ergebnis, Prüfsumme bzw. Änderungsmarke | n:1 Manufacturer |
+| EquipmentModel | Hersteller, Produktlinie, Modellname, Artikelnummer, Code für Barcode/QR, Gerätetyp, Gewichtsart, Gewicht minimal, maximal, Schrittweite, Status (aktuell, eingestellt), Herkunft (Hersteller oder Mitglieder), externe ID der Quelle, zuletzt aktualisiert | n:1 Manufacturer, n:1 EquipmentType |
+| EquipmentModelExercise | Übung, Herkunft (Hersteller, automatisch zugeordnet, geprüft) | n:1 EquipmentModel, n:1 Exercise |
+| CatalogReviewItem | Art (unbekannter Gerätetyp, unsichere Übungszuordnung, Dublette von Mitgliederdatensatz), Vorschlag, Status (offen, freigegeben, verworfen) | n:1 ManufacturerSource oder n:1 EquipmentModel |
+| CatalogSyncRun | Quelle, Start, Ende, neu, geändert, eingestellt, zur Prüfung, Fehler | n:1 ManufacturerSource |
 | EquipmentType | Slug-ID (z. B. `eq-leg-press-45`), Name (de, en), Equipment-Klasse (normierte Werte), Gewichtsart (feste Scheiben, Steckgewicht, Hantelsatz, Körpergewicht), Standard-Gewichtsbereich | global |
 | EquipmentTypeExercise | Übung, Gerätetyp, notwendig oder optional | globale Zuordnung, n:1 EquipmentType, n:1 Exercise |
-| GymEquipment | Anzahl, Hersteller, Modell, Standort im Gym, Gewicht minimal, maximal, Schrittweite, Status (verfügbar, defekt, entfernt), Statusänderung am | n:1 Gym, n:1 EquipmentType |
+| GymEquipment | Anzahl, Bereich im Gym, Gewicht minimal, maximal, Schrittweite, Kennzeichen „abweichend vom Modell“ je Wert, wirksamer Status (verfügbar, defekt, entfernt), Statusänderung am, zuletzt bestätigt am, freier Hersteller- und Modelltext (falls kein Modell gewählt) | n:1 Gym, n:1 EquipmentType, optional n:1 EquipmentModel |
+| EquipmentStatusReport | Gemeldeter Status, gemeldet am, wirksam ab, Bestätigungen, Widerspruch | n:1 GymEquipment, n:1 UserProfile (intern) |
+| EquipmentConfirmation | Art (bestätigt, abgeleitet aus Training), Zeitpunkt | n:1 GymEquipment, n:1 UserProfile (intern) |
 | GymExerciseOverride | Übung, Gerätetyp, Art (ergänzt, ausgeschlossen) | n:1 Gym |
 | GymExecutableExercise | Übung, Gym, ausführbar über welche Geräte, berechnet am | n:1 Gym, n:1 Exercise. Abgeleitete Tabelle bzw. materialisierte Sicht, wird bei jeder Bestandsänderung neu berechnet |
-| GymChangeLog | Gym, Verwalter, Zeitpunkt, Art der Änderung, alter und neuer Wert | n:1 Gym |
-| GymReport | Gym, Gerät optional, Art (fehlt, defekt, sonstiges), Text, Status (offen, erledigt) | n:1 Gym, n:1 UserProfile (Melder, für Verwalter nicht sichtbar) |
+| GymChangeLog | Gym, Person (intern), Zeitpunkt, Art der Änderung, alter und neuer Wert, rückgängig gemacht durch | n:1 Gym |
+| GymAbuseReport | Gym oder Änderung, Grund, Text, Status (offen, erledigt) | n:1 Gym, n:1 UserProfile (intern), wird von Administratoren bearbeitet |
+| GymContributionBan | Person, Grund, bis | n:1 UserProfile |
 | UserGym | Heim-Gym ja/nein | n:1 UserProfile, n:1 Gym |
 | FitnessProfile | Hauptziel, Nebenziel, Erfahrung, Trainingsjahre, Tage pro Woche, bevorzugte Wochentage, Dauer je Einheit, Geburtsjahr, Größe, Geschlecht (optional, inkl. „keine Angabe") | 1:1 UserProfile |
 | BodyMeasurement | Datum, Körpergewicht, Körperfettanteil | n:1 UserProfile |
@@ -179,10 +189,11 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
 | Gyms | Gyms suchen, Detail mit Gerätebestand und ausführbaren Übungen, Heim-Gym und weitere Gyms setzen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
-| Gym-Verwaltung | eigene zugewiesene Gyms, Geräte anlegen, ändern, Status setzen, gym-spezifische Zuordnungen, Meldungen bearbeiten, Änderungsprotokoll |
+| Gym-Pflege | Gym anlegen (mit Dublettenprüfung und Vorlage), Geräte gesammelt abhaken, Gerät anlegen und ändern, Status melden, Angaben bestätigen, gym-spezifische Zuordnung ergänzen oder einschränken, Änderungsverlauf, Änderung rückgängig machen, Missbrauch melden, nächste offene Bestätigungsfrage abrufen |
+| Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Code oder Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
 | Fitnessprofil | Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
 | Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
-| Admin | Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Gyms und Verwalterzuordnung, KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
+| Admin | Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
 
 Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
 
@@ -194,7 +205,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 |---|---|
 | Realm | `gymprint` |
 | Client | `gymprint-web`, vertraulich, Standard Flow mit PKCE, Redirect-URIs nur auf die eigene Domain |
-| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten), `ROLE_GYM_MANAGER` und `ROLE_ADMIN`. Welche Gyms ein Verwalter pflegen darf, steht nicht in Keycloak, sondern in der Tabelle GymManagerAssignment. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
+| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Eine eigene Rolle für die Gym-Pflege gibt es nicht; jede angemeldete Person darf Gyms pflegen, solange kein Ausschluss besteht. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
 | Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
 | CSRF | JHipster-Standard: CSRF-Token per Cookie, Angular sendet es als Header mit. |
 | Logout | RP-initiated Logout bei Keycloak, danach Rückleitung zur Startseite. |
@@ -322,7 +333,7 @@ Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger
 | Gymänderung | Wechsel des Heim-Gyms oder Bestandsänderung, durch die Übungen des aktiven Programms nicht mehr ausführbar sind (Ereignis aus dem Modul `gym`) |
 | Rückfrage | Sportler stellt zu einem offenen Vorschlag einen Änderungswunsch |
 
-Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen zu einem Vorschlag. Bestandsänderungen eines Gyms werden gesammelt und nachts verarbeitet, damit ein Verwalter mehrere Geräte nacheinander pflegen kann, ohne viele Vorschläge auszulösen.
+Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen zu einem Vorschlag. Wirksame Bestandsänderungen eines Gyms werden gesammelt und nachts verarbeitet, damit mehrere Mitglieder an einem Tag pflegen können, ohne viele Vorschläge auszulösen. Noch nicht bestätigte Meldungen lösen nur für die meldende Person einen Vorschlag aus.
 
 **Ablauf**
 
@@ -357,7 +368,29 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - Neuberechnung bei jeder Änderung an Bestand, Zuordnung oder Übungsbibliothek, für das betroffene Gym bzw. alle Gyms bei globalen Änderungen.
 - Nach der Neuberechnung wird ein Ereignis veröffentlicht, das das Modul `program` nutzt, um betroffene aktive Programme zu finden und einen Vorschlag vorzumerken.
 - Der Client spiegelt die ausführbaren Übungen des Heim-Gyms für den Filter „in meinem Gym ausführbar" in den Offline-Speicher.
-- Der Gerätekatalog wird wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen.
+- Grundlage ist der **wirksame** Status jedes Geräts. Eine Meldung „defekt“ oder „nicht mehr da“ wird wirksam nach zweiter Bestätigung oder nach 48 Stunden ohne Widerspruch (stündlicher Job). Für die meldende Person gilt sie sofort; dafür wird bei ihren Abfragen die eigene offene Meldung berücksichtigt.
+- Die Gerätetypen werden wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen. Hersteller und Modelle kommen aus der Herstellerabfrage (3.7.12) und aus Mitgliedereinträgen.
+
+#### 3.7.11 Pflege durch die Community
+
+- **Vorlagen:** Ein neues Gym wird aus einer GymTemplate oder als Kopie eines anderen Gyms (gleiche Kette) erzeugt. Alle übernommenen Geräte sind zunächst „ungeprüft“, bis sie abgehakt oder im Training bestätigt werden.
+- **Sammelpflege:** Die API nimmt eine Liste von Änderungen in einem Aufruf an (abhaken, Anzahl, Status), damit das Einrichten wenige Anfragen braucht und auch offline vorbereitet werden kann.
+- **Dublettenerkennung:** Vor dem Anlegen unscharfe Suche nach Name (pg_trgm) und, falls vorhanden, Nähe der Koordinaten. Administratoren können Gyms zusammenführen; Heim-Gym-Zuordnungen, Programme und Geräte werden dabei übernommen.
+- **Bestätigungsfragen:** Ein Dienst wählt nach einem Training höchstens ein Gerät des Gyms aus, dessen Bestätigung am längsten zurückliegt und das die Person im Training benutzt hat oder hätte benutzen können. Erfolgreich protokollierte Übungen gelten als stille Bestätigung der beteiligten Geräte (FR-20).
+- **Meldungen im Training:** Das Überspringen einer Übung mit Grund „defekt“ oder „nicht vorhanden“ erzeugt eine Meldung in der Offline-Warteschlange und wird beim nächsten Abgleich übertragen.
+- **Schutz vor Missbrauch:** Tageslimit je Person, Rückgängig durch jede andere Person, Missbrauchsmeldungen, Ausschluss durch Administratoren, Auffälligkeitserkennung (z. B. viele Entfernungen in kurzer Zeit) mit Hinweis an die Administratoren.
+- **Anonymisierung:** Bei Kontolöschung bleiben Gyms und Beiträge erhalten, der Personenbezug wird entfernt.
+
+#### 3.7.12 Herstellerdaten und regelmäßige Abfrage
+
+- **Quellen:** Je Hersteller eine oder mehrere Quellen. Unterstützte Arten: Schnittstelle des Herstellers, regelmäßig bereitgestellter Datenfeed, vom Administrator hochgeladene Datei (für Hersteller ohne technische Schnittstelle). Jede Quelle hat einen Adapter, der das Herstellerformat auf die normierten Werte abbildet (Gerätetyp, Gewichtsart, Gewichtsbereich, Übungen). Adapter sind austauschbar und werden einzeln getestet.
+- **Abfrage:** Ein Scheduler (mit Datenbanksperre) fragt jede aktive Quelle in ihrem Intervall ab (Standard wöchentlich, nachts). Wenn die Quelle es unterstützt, wird nur nach Änderungen seit der letzten Abfrage gefragt (Änderungsmarke bzw. Prüfsumme), sonst wird der Gesamtbestand verglichen. Zeitlimits, Wiederholversuche mit wachsendem Abstand und Einhaltung der Abrufgrenzen der Quelle sind Pflicht.
+- **Abgleich:** Zuordnung über die externe ID der Quelle, sonst über Hersteller plus Artikelnummer. Neue Modelle werden angelegt, geänderte aktualisiert, fehlende als „eingestellt“ gekennzeichnet. Jede Abfrage erzeugt einen CatalogSyncRun mit Zählern.
+- **Weitergabe an Gyms:** Geänderte Modellwerte werden in alle Geräte übernommen, deren Wert nicht als „abweichend vom Modell“ markiert ist (FR-19). Ändert das die ausführbaren Übungen, folgt die Neuberechnung nach 3.7.10.
+- **Übungszuordnung:** Vom Hersteller genannte Übungen werden über Namen, Synonyme und Bewegungsmuster mit der Bibliothek abgeglichen. Eindeutige Treffer werden automatisch übernommen. Unsichere Treffer schlägt optional das Sprachmodell vor (Auswahl per JSON-Schema nur aus vorhandenen Übungs-IDs); sie landen als Prüfpunkt bei den Administratoren und wirken erst nach Freigabe.
+- **Mitgliederdatensätze:** Von Mitgliedern erfasste Modelle werden beim Abgleich mit neuen Herstellerdaten verglichen. Wahrscheinliche Treffer gehen als Prüfpunkt an die Administratoren; nach Freigabe werden alle Geräte auf den offiziellen Datensatz umgehängt.
+- **Recht und Sicherheit:** Nur Quellen mit dokumentierter Nutzungserlaubnis. Kein Auslesen von Websites ohne Erlaubnis. Zugangsdaten liegen im Geheimnisspeicher. Ausgehende Verbindungen nur zu den konfigurierten Adressen. Eingelesene Daten werden validiert und als Text behandelt (keine Ausführung, kein HTML).
+- **Ausgangslage:** Ob und welche Hersteller Daten maschinenlesbar bereitstellen, ist vor der Umsetzung zu klären (offene Entscheidung E-17). Bis dahin startet der Katalog mit den Gerätetypen und Mitgliederdatensätzen; neue Quellen lassen sich ergänzen, ohne den Rest des Systems zu ändern.
 
 ### 3.8 Erinnerungen und Web Push
 
@@ -394,7 +427,7 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 | `core` | Authentifizierung (JHipster-Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
 | `shared` | Design-Komponenten (Buttons, Zahleneingabe mit Plus/Minus, Karten, Chips, Dialoge, Bottom Sheet, Toast), Pipes (Gewichtseinheit, Dauer, Datum), Direktiven |
 | `layout` | App-Rahmen mit Kopfzeile, Bottom-Navigation, Seitenleiste ab Tablet, KI-Schaltfläche, Offline-Banner, Update-Hinweis |
-| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `gym-management`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
+| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
 | `offline` | IndexedDB-Zugriff, Warteschlange, Synchronisationsdienst, Lesecache |
 
 Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausgeliefert. Sie dienen höchstens im Admin-Bereich und werden sonst entfernt.
@@ -421,12 +454,11 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 | `/program`, `/program/proposal`, `/program/history` | Mein Programm, offener Vorschlag mit Vergleich, Versionsverlauf |
 | `/profile` | Fitnessprofil |
 | `/onboarding` | Einstiegsdialog (Ziel, Erfahrung, Tage, Dauer, Heim-Gym) |
-| `/gyms`, `/gyms/:id` | Gym-Suche, Gym-Detail mit Geräten |
-| `/gym-management/:gymId/...` | Geräteverwaltung (nur `ROLE_GYM_MANAGER` mit Zuordnung oder `ROLE_ADMIN`) |
+| `/gyms`, `/gyms/new`, `/gyms/:id`, `/gyms/:id/edit`, `/gyms/:id/history` | Gym-Suche, Gym anlegen (Vorlage, Abhakliste), Gym-Detail mit Geräten, Geräte pflegen, Änderungsverlauf |
 | `/admin/...` | Administration (nur `ROLE_ADMIN`) |
 | `/welcome` | Öffentliche Startseite mit Login |
 
-Guards: angemeldet, Einwilligung erteilt, Gym-Verwalter mit Zuordnung, Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
+Guards: angemeldet, Einwilligung erteilt, kein Ausschluss von der Gym-Pflege (für Bearbeitungsrouten), Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
 
 ### 4.4 PWA
 
@@ -434,6 +466,7 @@ Guards: angemeldet, Einwilligung erteilt, Gym-Verwalter mit Zuordnung, Admin-Rol
 - Share Target für Plandateien (JSON), wie in LOCALlift über einen Zwischenspeicher im Service Worker an die App übergeben.
 - Update-Hinweis mit Bestätigung, regelmäßige Prüfung auf neue Versionen.
 - Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
+- Kamera-Zugriff nur für das optionale Scannen von Geräte-Codes, nur auf ausdrücklichen Wunsch und ohne Speicherung von Bildern.
 - Wake Lock im aktiven Training, Vibration über die Vibrations-Schnittstelle, Spracheingabe über die Speech-Recognition-Schnittstelle, jeweils nur, wenn verfügbar.
 
 ---
@@ -454,6 +487,8 @@ Guards: angemeldet, Einwilligung erteilt, Gym-Verwalter mit Zuordnung, Admin-Rol
 | TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
 | TNFA-11 | **Programmvorschläge:** Ein Vorschlag ist bei Standardlast innerhalb von 2 Minuten nach dem Auslöser fertig (manuell angefordert) bzw. bis 7 Uhr Ortszeit (nächtlich geplant). |
 | TNFA-12 | **Erklärbarkeit:** Jede Begründung in einem Vorschlag muss sich auf gespeicherte Fakten der Grundlage zurückführen lassen. Stichproben werden in Tests gegen die Momentaufnahme geprüft. |
+| TNFA-13 | **Herstellerabfrage:** Eine Abfrage beeinträchtigt den Betrieb nicht (eigener Thread-Pool, niedrige Priorität). Fehlerhafte Quellen werden nach drei Fehlschlägen in Folge pausiert und gemeldet. |
+| TNFA-14 | **Einfachheit der Pflege:** Ein Gerät lässt sich auf dem Smartphone mit höchstens drei Eingaben hinzufügen (Suche, Auswahl, Speichern), sofern ein Herstellermodell vorliegt. Bestätigen kostet genau ein Tippen. |
 
 ---
 

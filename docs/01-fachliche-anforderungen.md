@@ -48,9 +48,8 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 | Rolle | Beschreibung | Technische Abbildung |
 |---|---|---|
 | Gast | Nicht angemeldete Person. Sieht nur Startseite, Datenschutzhinweise und Anmeldung. | Keine Rolle |
-| Sportler | Angemeldete Person, die eigene Pläne, Trainings, Ernährung und den KI-Trainer nutzt. | Keycloak-Rolle `ROLE_USER` |
-| Gym-Verwalter | Pflegt für ein oder mehrere zugewiesene Gyms den Gerätebestand und die Zuordnung der Übungen zu den Geräten. Sieht keine Daten der Sportler. | Keycloak-Rolle `ROLE_GYM_MANAGER` plus Zuordnung zum Gym in Gymprint |
-| Administrator | Pflegt die globale Übungsbibliothek, den Gerätekatalog, legt Gyms an, weist Gym-Verwalter zu, pflegt die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
+| Sportler | Angemeldete Person, die eigene Pläne, Trainings, Ernährung und den KI-Trainer nutzt und gemeinsam mit anderen die Gyms und ihre Geräte aktuell hält. | Keycloak-Rolle `ROLE_USER` |
+| Administrator | Pflegt die globale Übungsbibliothek und die Herstellerquellen, prüft unsichere Herstellerzuordnungen, moderiert die Gym-Daten (Rücksetzen, Zusammenführen, Sperren), pflegt die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
 | Betreiber | Betreibt Server, Datenbank, Keycloak und das Sprachmodell. | Keine Anwendungsrolle, Zugriff auf Infrastruktur |
 
 Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
@@ -75,7 +74,8 @@ Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Date
 | Einwilligung | Versionierte Zustimmung zu den Datenschutzhinweisen. Für Fitness- und Gesundheitsangaben gibt es eine eigene, jederzeit widerrufbare Einwilligung. |
 | Gym | Ein Trainingsort mit Name, Adresse und Öffnungsangaben. Ein Sportler wählt ein Heim-Gym und optional weitere Gyms. |
 | Gerätetyp | Eintrag im globalen Gerätekatalog, z. B. „Beinpresse 45°", „Kabelzugturm", „Kurzhanteln bis 40 kg". Hat eine Equipment-Klasse (siehe Abschnitt 5) und optionale Eigenschaften wie Gewichtsbereich und Gewichtsschritte. |
-| Gerät | Ein konkret im Gym vorhandenes Exemplar eines Gerätetyps mit Anzahl, optional Hersteller, Modell, Standort im Gym und Status (verfügbar, defekt, entfernt). |
+| Hersteller und Gerätemodell | Eintrag im Herstellerkatalog, automatisch aus Herstellerdaten geladen oder von Mitgliedern erfasst. Ein Modell gehört zu einem Gerätetyp und bringt Gewichtsbereich und Übungen mit. |
+| Gerät | Ein konkret im Gym vorhandenes Exemplar eines Gerätetyps, optional mit Gerätemodell, mit Anzahl, Bereich im Gym, Status (verfügbar, defekt, entfernt) und Zeitpunkt der letzten Bestätigung. |
 | Geräte-Übungs-Zuordnung | Legt fest, welche Übungen auf einem Gerätetyp ausführbar sind. Die Zuordnung wird global am Gerätetyp gepflegt und kann je Gym ergänzt oder eingeschränkt werden. |
 | Fitnessprofil | Freiwillige Angaben des Sportlers: Ziel, Erfahrung, verfügbare Trainingstage und -dauer, Körperdaten, Einschränkungen und Vorlieben (siehe 4.15). |
 | Trainingsprogramm | Vom Agenten erstellter persönlicher Plan, bestehend aus einem oder mehreren Trainingstagen (je ein Trainingsplan, z. B. „Tag A Push"), einer Laufzeit und einem Bezug zu Gym und Fitnessprofil. Jede angenommene Fassung ist eine Programmversion. |
@@ -262,24 +262,49 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-ADM-05 | Übersicht über anonymisierte Kennzahlen (Anzahl aktiver Konten, KI-Anfragen pro Tag, Fehlerquote). Keine personenbezogenen Trainingsdaten. | S | N |
 | FA-ADM-06 | Benutzerverwaltung (Sperren, Rollen) erfolgt in Keycloak, nicht in Gymprint. | M | N |
 | FA-ADM-07 | Pflege des globalen Gerätekatalogs (Gerätetypen, Equipment-Klasse, Eigenschaften) und der globalen Zuordnung von Übungen zu Gerätetypen. | M | N |
-| FA-ADM-08 | Gyms anlegen, deaktivieren und Gym-Verwalter zuweisen. | M | N |
+| FA-ADM-08 | Moderation der Gym-Daten: gemeldete Änderungen prüfen, zurücksetzen, Gyms zusammenführen oder sperren, Personen von der Gym-Pflege ausschließen. | M | N |
+| FA-ADM-10 | Verwaltung der Herstellerquellen (Art, Adresse, Abfrageintervall, Lizenzhinweis, aktiv) mit Status der letzten Abfrage und einer Prüfliste für unsichere Zuordnungen. | M | N |
 | FA-ADM-09 | Konfiguration der Planaktualisierung: erlaubte Intervalle, Gültigkeitsdauer von Vorschlägen, maximale Anzahl Austausche je Vorschlag. | M | N |
 
-### 4.14 Gyms und Geräteerfassung
+### 4.14 Gyms und Geräteerfassung (Pflege durch die Community)
+
+Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sportler selbst halten die Daten aktuell.** Es gibt keine eigene Verwalterrolle; jede angemeldete Person kann Gyms anlegen und Geräte pflegen. Die Pflege soll so einfach wie möglich sein, deshalb geschieht ein großer Teil nebenbei während des Trainings und mit einem Tippen. Wo möglich werden Herstellerdaten automatisch übernommen (siehe 4.14a).
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-GYM-01 | Für jedes Gym wird der Gerätebestand erfasst: Gerätetyp aus dem Katalog, Anzahl, optional Hersteller, Modell, Standort im Gym (z. B. „Freihantelbereich") und Status. | M | N |
-| FA-GYM-02 | Für Freigewichte und verstellbare Geräte werden Gewichtsbereich und Gewichtsschritte erfasst (z. B. Kurzhanteln 2 bis 40 kg in 2-kg-Schritten, Kabelzug 5 bis 100 kg in 5-kg-Schritten). | M | N |
-| FA-GYM-03 | Für jedes Gym ist ersichtlich, welche Übungen der Bibliothek dort ausführbar sind. Die Ableitung erfolgt über die Geräte-Übungs-Zuordnung. Körpergewichtsübungen ohne Gerät gelten in jedem Gym als ausführbar. | M | N |
-| FA-GYM-04 | Gym-Verwalter können die globale Zuordnung für ihr Gym ergänzen (zusätzliche Übung auf einem Gerät) oder einschränken (Übung auf diesem Gerät nicht möglich). | M | N |
-| FA-GYM-05 | Gym-Verwalter können ein Gerät als defekt oder entfernt markieren. Übungen, die nur dieses Gerät benötigen, gelten dann in diesem Gym als nicht ausführbar. | M | N |
-| FA-GYM-06 | Ändert sich der Gerätebestand so, dass Übungen in aktiven Trainingsprogrammen nicht mehr ausführbar sind, wird für betroffene Sportler ein außerplanmäßiger Planvorschlag ausgelöst (siehe FA-PROG-08). | S | N |
-| FA-GYM-07 | Sportler wählen in den Einstellungen ein Heim-Gym und optional weitere Gyms. Die Suche erfolgt nach Name und Ort. | M | N |
-| FA-GYM-08 | Für Training zu Hause oder in einem nicht erfassten Gym kann der Sportler ein **privates Gym** anlegen und dessen Geräte selbst aus dem Katalog auswählen. Private Gyms sind nur für ihn sichtbar. | M | N |
-| FA-GYM-09 | Sportler können eine Meldung zu einem Gym abgeben (z. B. „Gerät fehlt", „Gerät defekt"). Die Meldung geht an die Gym-Verwalter, ohne dass deren Name oder E-Mail sichtbar wird. | S | N |
-| FA-GYM-10 | Beim Hinzufügen von Übungen zu einem Plan und im aktiven Training kann nach „in meinem Gym ausführbar" gefiltert werden. | M | N |
-| FA-GYM-11 | Jede Änderung am Gerätebestand wird mit Zeitpunkt und Verwalter protokolliert. | M | N |
+| FA-GYM-01 | Jede angemeldete Person kann ein Gym anlegen. Das Gym und sein Gerätebestand bleiben dauerhaft gespeichert und stehen allen Personen zur Verfügung, auch wenn die anlegende Person ihr Konto löscht (die Beiträge werden dann anonymisiert). | M | N |
+| FA-GYM-02 | Vor dem Anlegen prüft die App anhand von Name und Ort, ob das Gym schon existiert, und schlägt mögliche Dubletten vor. | M | N |
+| FA-GYM-03 | Für jedes Gym wird der Gerätebestand erfasst: Gerätetyp, optional Hersteller und Modell, Anzahl, Bereich im Gym (z. B. „Freihantelbereich") und Status (verfügbar, defekt, entfernt). | M | N |
+| FA-GYM-04 | Für Freigewichte und verstellbare Geräte werden Gewichtsbereich und Gewichtsschritte erfasst (z. B. Kurzhanteln 2 bis 40 kg in 2-kg-Schritten). Ist ein Herstellermodell gewählt, werden diese Werte aus den Herstellerdaten vorbelegt. | M | N |
+| FA-GYM-05 | Für jedes Gym ist ersichtlich, welche Übungen der Bibliothek dort ausführbar sind. Die Ableitung erfolgt über die Geräte-Übungs-Zuordnung. Körpergewichtsübungen ohne Gerät gelten in jedem Gym als ausführbar. | M | N |
+| FA-GYM-06 | Jede Person kann Geräte hinzufügen, ändern, als defekt oder entfernt markieren und die Übungszuordnung für dieses Gym ergänzen oder einschränken. | M | N |
+| FA-GYM-07 | **Schnelles Einrichten:** Ein neues Gym kann aus einer Vorlage starten (typisches Fitnessstudio, kleines Studio, Homegym, Kopie eines anderen Gyms derselben Kette). Danach werden Geräte in einer nach Bereichen gegliederten Liste nur noch abgehakt und bei Bedarf die Anzahl angepasst. | M | N |
+| FA-GYM-08 | **Schnelles Hinzufügen:** Die Gerätesuche schlägt während der Eingabe Gerätetypen und Herstellermodelle vor. Mit der Auswahl eines Modells werden Gerätetyp, Gewichtsbereich und Übungen automatisch übernommen. | M | N |
+| FA-GYM-09 | **Scannen:** Ein Gerät kann über den Barcode oder QR-Code auf dem Typenschild bzw. über die Artikelnummer gefunden werden, sofern die Herstellerdaten diese Kennung enthalten. | K | N |
+| FA-GYM-10 | **Pflege nebenbei im Training:** Kann eine Übung im aktiven Training nicht ausgeführt werden, wählt die Person einen Grund (Gerät belegt, defekt, nicht vorhanden). „Defekt" und „nicht vorhanden" werden als Hinweis zum Gerät gespeichert, ohne dass die Person das Training verlassen muss. | M | N |
+| FA-GYM-11 | **Ein-Tipp-Bestätigung:** Nach einem Training fragt die App höchstens einmal zu einem Gerät, dessen Angaben lange nicht bestätigt wurden: „Stimmt das noch?" mit den Antworten „Ja", „Defekt", „Nicht mehr da", „Überspringen". Die Frage lässt sich in den Einstellungen abschalten. | M | N |
+| FA-GYM-12 | **Aktualitätsanzeige:** Jedes Gerät zeigt, wann es zuletzt bestätigt wurde. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft" gekennzeichnet. | M | N |
+| FA-GYM-13 | **Bestätigung durch andere:** Die Meldung „defekt" oder „nicht mehr da" wirkt für die meldende Person sofort. Für alle anderen wird sie wirksam, sobald eine zweite Person sie bestätigt oder 48 Stunden ohne Widerspruch vergangen sind. „Wieder verfügbar" wirkt sofort für alle. | M | N |
+| FA-GYM-14 | Jede Änderung wird im Änderungsverlauf des Gyms gespeichert (Zeitpunkt, Art, alter und neuer Wert). Andere sehen keine Namen, nur „von einem Mitglied". Jede Änderung kann von einer anderen Person rückgängig gemacht werden. | M | N |
+| FA-GYM-15 | Missbräuchliche Änderungen oder falsche Gyms können gemeldet werden. Administratoren können Änderungen zurücksetzen, Gyms zusammenführen, sperren und Personen von der Gym-Pflege ausschließen. | M | N |
+| FA-GYM-16 | Ändert sich der wirksame Gerätebestand so, dass Übungen in aktiven Trainingsprogrammen nicht mehr ausführbar sind, wird für betroffene Sportler ein außerplanmäßiger Planvorschlag ausgelöst (siehe FA-PROG-08). | S | N |
+| FA-GYM-17 | Sportler wählen ein Heim-Gym und optional weitere Gyms. Die Suche erfolgt nach Name und Ort, optional nach Nähe (nur mit Standortfreigabe). | M | N |
+| FA-GYM-18 | Für Training zu Hause kann ein **privates Gym** angelegt werden, das nur für die anlegende Person sichtbar ist. Es wird genauso einfach gepflegt wie ein öffentliches Gym. | M | N |
+| FA-GYM-19 | Beim Hinzufügen von Übungen zu einem Plan und im aktiven Training kann nach „in meinem Gym ausführbar" gefiltert werden. | M | N |
+| FA-GYM-20 | Die eigene Mitwirkung (Anzahl bestätigter und gepflegter Geräte) ist im Profil sichtbar, nur für die Person selbst. | K | N |
+
+### 4.14a Herstellerdaten
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-HERST-01 | Gymprint führt einen Katalog von Herstellern und deren Gerätemodellen: Hersteller, Produktlinie, Modellname, Artikelnummer bzw. Code, Gerätetyp, Gewichtsart, Gewichtsbereich und -schritte, vom Hersteller genannte Übungen, Status (aktuell, eingestellt). | M | N |
+| FA-HERST-02 | Wo ein Hersteller Daten bereitstellt (Schnittstelle, Datenfeed oder Datei), werden sie automatisch in den Katalog geladen. | M | N |
+| FA-HERST-03 | Die Herstellerdaten werden durch eine **regelmäßige Abfrage** aktuell gehalten (Standard wöchentlich, je Quelle einstellbar). Neue Modelle werden ergänzt, geänderte Angaben übernommen, eingestellte Modelle gekennzeichnet, aber nicht gelöscht. | M | N |
+| FA-HERST-04 | Ändern sich Angaben eines Modells, werden sie bei allen Geräten übernommen, die dieses Modell verwenden, sofern die Gym-Mitglieder den Wert nicht bewusst abweichend gesetzt haben (z. B. weil das Gym nur einen Teil der Hantelscheiben hat). | M | N |
+| FA-HERST-05 | Vom Hersteller genannte Übungen werden automatisch Übungen der Bibliothek zugeordnet. Unsichere Zuordnungen und unbekannte Gerätetypen landen zur Prüfung bei den Administratoren und werden erst nach Freigabe wirksam. | M | N |
+| FA-HERST-06 | Gibt es zu einem Gerät keine Herstellerdaten, kann die Person Hersteller und Modell frei eintragen. Solche Einträge sind als „von Mitgliedern erfasst" gekennzeichnet, werden für alle Gyms vorgeschlagen und später mit einem offiziellen Datensatz verknüpft, sobald einer vorliegt. | M | N |
+| FA-HERST-07 | Herkunft und Stand der Daten sind am Gerät sichtbar („Herstellerdaten, Stand 03.11.2026" bzw. „von Mitgliedern erfasst"). | M | N |
+| FA-HERST-08 | Herstellerdaten werden nur aus Quellen geladen, deren Nutzung rechtlich erlaubt ist (Lizenz, Nutzungsbedingungen). Für jede Quelle ist dies dokumentiert. | M | N |
 
 ### 4.15 Freiwillige Fitnessdaten (Fitnessprofil)
 
@@ -355,7 +380,9 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | FR-08 | Vom KI-Trainer erzeugte Pläne enthalten 3 bis 8 Übungen, Standard 5, und verteilen die Übungen ausgewogen auf die gewünschten Muskelgruppen. |
 | FR-09 | Der KI-Trainer darf nur auf Daten des anfragenden Sportlers zugreifen. Ein Werkzeugaufruf, der fremde IDs nennt, schlägt fehl. |
 | FR-10 | Ein geteilter Plan wird beim Import kopiert. Spätere Änderungen am Original wirken nicht auf die Kopie. |
-| FR-11 | Eine Übung ist in einem Gym ausführbar, wenn mindestens ein verfügbares Gerät eines zugeordneten Gerätetyps vorhanden ist oder die Übung kein Gerät benötigt. Gym-spezifische Einschränkungen gehen der globalen Zuordnung vor. |
+| FR-11 | Eine Übung ist in einem Gym ausführbar, wenn mindestens ein wirksam verfügbares Gerät eines zugeordneten Gerätetyps vorhanden ist oder die Übung kein Gerät benötigt. Gym-spezifische Einschränkungen gehen der globalen Zuordnung vor. Für die meldende Person gilt ihre eigene, noch unbestätigte Meldung bereits als wirksam (FA-GYM-13). |
+| FR-19 | Werte, die Mitglieder an einem Gerät bewusst abweichend vom Herstellermodell gesetzt haben, werden durch die Herstellerabfrage nicht überschrieben. |
+| FR-20 | Eine Geräteangabe gilt als bestätigt, wenn eine Person sie anlegt, ändert oder ausdrücklich bestätigt oder wenn ein Training eine darauf beruhende Übung erfolgreich protokolliert. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
@@ -379,7 +406,7 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | NFA-07 | **Barrierefreiheit:** WCAG 2.2 Stufe AA, insbesondere Kontraste in beiden Designs, Bedienbarkeit per Tastatur und Screenreader-Beschriftungen. |
 | NFA-08 | **Mehrsprachigkeit:** Alle Texte über Übersetzungsdateien, keine fest verdrahteten Texte. |
 | NFA-09 | **Geräte:** Aktuelle Versionen von Chrome, Safari (iOS ab 16.4 für Web Push), Firefox und Edge. Bildschirmbreiten ab 320 Pixel. |
-| NFA-10 | **Gesundheitsdaten:** Körperdaten und Einschränkungen werden nur mit ausdrücklicher Einwilligung verarbeitet (Art. 9 DSGVO), getrennt widerrufbar und nur für die Planerstellung verwendet. Gym-Verwalter und Administratoren haben keinen Zugriff darauf. |
+| NFA-10 | **Gesundheitsdaten:** Körperdaten und Einschränkungen werden nur mit ausdrücklicher Einwilligung verarbeitet (Art. 9 DSGVO), getrennt widerrufbar und nur für die Planerstellung verwendet. Administratoren haben keinen Zugriff darauf. |
 | NFA-11 | **Nachvollziehbarkeit:** Für jeden Planvorschlag ist gespeichert, auf welchen Daten (Gerätebestand, Profilstand, Zeitraum der Historie) er beruht, damit Erklärungen überprüfbar sind. |
 
 ---
@@ -405,6 +432,8 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 6. Ein LOCALlift-Backup wird zweimal importiert und erzeugt keine doppelten Einträge.
 7. Nach der Kontolöschung sind in der Datenbank und in Keycloak keine Daten der Person mehr vorhanden.
 8. Für ein Gym ohne Langhantel und mit Kabelzug, Kurzhanteln bis 30 kg und Beinpresse erzeugt der Agent für „Muskelaufbau, 3 Tage, 60 Minuten, Fortgeschritten" ein Programm, das nur auf diesen Geräten ausführbare Übungen enthält, Zielgewichte im Bereich der Kurzhanteln rundet und eine Gesamterklärung zeigt.
-9. Wird im Gym die Beinpresse als defekt markiert, erhält ein betroffener Sportler einen Vorschlag, in dem die Beinpresse ersetzt und mit „Gerät nicht verfügbar" begründet ist. Bis zur Annahme bleibt das bisherige Programm aktiv.
+9. Wird im Gym die Beinpresse von zwei Personen als defekt gemeldet, erhält ein betroffener Sportler einen Vorschlag, in dem die Beinpresse ersetzt und mit „Gerät nicht verfügbar" begründet ist. Bis zur Annahme bleibt das bisherige Programm aktiv.
 10. Ein Sportler lehnt in einem Vorschlag einen von drei Austauschen ab und nimmt den Rest an. Im aktiven Programm stehen danach zwei neue und die eine bisherige Übung, und der abgelehnte Austausch erscheint im nächsten regulären Vorschlag nicht erneut.
 11. Ohne Einwilligung zur Nutzung von Gesundheitsangaben enthält die Erklärung eines Vorschlags keinen Bezug auf Körperdaten oder Einschränkungen.
+12. Eine Person richtet ein neues Gym aus der Vorlage „typisches Fitnessstudio“ in unter fünf Minuten auf dem Smartphone ein, ohne Gewichtsbereiche von Hand einzugeben, wo Herstellermodelle gewählt wurden.
+13. Ein Hersteller ändert in seinen Daten den Gewichtsbereich eines Modells. Nach der nächsten regelmäßigen Abfrage zeigen alle Geräte mit diesem Modell den neuen Bereich, außer jenen mit bewusst abweichenden Werten.
