@@ -122,7 +122,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 ### 5.3 Dashboard
 
 - **Smartphone**, von oben nach unten:
-  1. Begrüßungszeile mit Datum und Status „BEREIT".
+  1. Begrüßungszeile mit Datum und Status „BEREIT". Direkt darunter ein **Gym-Chip** mit Ortssymbol und dem aktuellen Gym (z. B. „Studio Mitte“) bzw. „Ohne Gym“. Antippen öffnet die Gym-Auswahl als Bottom Sheet: oben die Gyms in der Nähe bzw. festes Gym, Anbieter-Standorte und Favoriten, darunter „Ohne Gym trainieren“ und „Gym anlegen“. Läuft gerade die Standortbestimmung, zeigt der Chip einen dezenten Ladezustand, ohne den Bildschirm zu blockieren. Wurde ein Gym automatisch erkannt, erscheint einmalig ein kleiner Toast „Erkannt: Studio Mitte · Ändern“.
   1a. Falls ein Planvorschlag offen ist: eine hervorgehobene Karte „Neuer Plan vorgeschlagen" mit einem Satz aus der Zusammenfassung, der Anzahl Änderungen, der Gültigkeit und der Schaltfläche „Ansehen". Sie steht vor allen anderen Inhalten, weil sie eine Entscheidung verlangt. Ohne Vorschlag zeigt diese Stelle kompakt das aktive Programm und den nächsten Trainingstag.
   2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
   3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
@@ -159,7 +159,8 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts ablenkt und keine Fehlberührung den Bildschirm wechselt.
 
 - **Smartphone**, von oben nach unten:
-  1. Schmale Kopfzeile: Planname, laufende Gesamtzeit, Knopf „Beenden" rechts. Darunter der Fortschrittsbalken über die gesamte Breite. Ein Symbol zeigt, ob alle Daten übertragen sind oder offline gespeichert werden.
+  0. Vor dem ersten Satz, falls nötig, ein Hinweisblock: bei nicht ausführbaren Übungen „2 Übungen sind in diesem Gym nicht möglich“ mit „Ersatz ansehen“, beim Training ohne Gym „Ohne Gym: Ausführbarkeit nicht geprüft“ mit „Gym wählen“ und „Verstanden“. Ersetzte Übungen tragen im Akkordeon das Kennzeichen „nur heute ersetzt“.
+  1. Schmale Kopfzeile: Planname, aktuelles Gym in kleiner Schrift, laufende Gesamtzeit, Knopf „Beenden" rechts. Darunter der Fortschrittsbalken über die gesamte Breite. Ein Symbol zeigt, ob alle Daten übertragen sind oder offline gespeichert werden.
   2. **Akkordeon der Übungen.** Zugeklappte Übungen zeigen Name und „2 von 4 Sätzen". Die aktuelle Übung ist aufgeklappt.
   3. In der aufgeklappten Übung: die Liste der Sätze, erledigte gedämpft mit Häkchen, der **aktive Satz** hervorgehoben. Für ihn stehen **Gewicht** und **Wiederholungen** als sehr große Zahlen (aus etwa 1,5 m lesbar), jeweils mit großen Minus- und Plus-Flächen links und rechts. Das Zielgewicht steht klein darüber.
   4. In der Daumenzone, fest am unteren Rand: die breite Schaltfläche **„Satz abschließen"** im Akzentverlauf.
@@ -208,7 +209,7 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
 
 ### 5.14 Einstiegsdialog
 
-- **Smartphone:** Ein Schritt pro Bildschirm mit Fortschrittspunkten oben: Ziel, Erfahrung, Tage pro Woche und Dauer, Heim-Gym, Abschluss. Antworten als große, antippbare Auswahlkarten statt Formularfelder; Tage und Dauer als große Zahlenwähler. Unten fest „Weiter" und klein „Überspringen". Der Gym-Schritt bietet Suche, „Gym in der Nähe" (nur mit Erlaubnis zum Standort) und „Privates Gym anlegen". Der Abschluss zeigt die primäre Schaltfläche „Programm erstellen lassen".
+- **Smartphone:** Ein Schritt pro Bildschirm mit Fortschrittspunkten oben: Ziel, Erfahrung, Tage pro Woche und Dauer, festes Gym oder Anbieter, automatische Erkennung, Abschluss. Antworten als große, antippbare Auswahlkarten statt Formularfelder; Tage und Dauer als große Zahlenwähler. Unten fest „Weiter" und klein „Überspringen". Der Gym-Schritt bietet zwei große Karten „Festes Gym“ und „Anbieter“, darunter Suche, „Gym in der Nähe“ (nur mit Erlaubnis zum Standort), „Gym anlegen“ und „Privates Gym anlegen“. Der folgende Schritt erklärt in zwei Sätzen die automatische Erkennung und bietet „Erkennung einschalten“ und „Lieber selbst auswählen“ gleichwertig an. Der Abschluss zeigt die primäre Schaltfläche „Programm erstellen lassen".
 - **Größer:** Zentrierte Karte mit maximal 560 Pixel Breite, gleiche Schritte.
 
 ### 5.15 Mein Programm
@@ -243,7 +244,7 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
 
 ### 5.18 Gym-Suche und Gym-Seite
 
-- **Smartphone:** Suchfeld mit „In der Nähe“, darunter Trefferliste mit Name, Ort und Kennzeichen „Heim-Gym“. Am Listenende „Gym hinzufügen“. Die Gym-Seite zeigt oben Name und Adresse, die Schaltfläche „Als Heim-Gym festlegen“ und eine kleine Zeile „zuletzt aktualisiert vor 3 Tagen“. Darunter zwei Reiter: „Geräte“ und „Ausführbare Übungen“.
+- **Smartphone:** Suchfeld mit „In der Nähe“, darunter Trefferliste mit Name, Anbieter, Entfernung (nur mit Standort) und Kennzeichen „festes Gym“. Am Listenende „Gym hinzufügen“. Die Gym-Seite zeigt oben Name, Anbieter und Adresse, die Schaltflächen „Als festes Gym hinterlegen“ und, falls ein Anbieter bekannt ist, „Anbieter hinterlegen“, und eine kleine Zeile „zuletzt aktualisiert vor 3 Tagen“. Darunter zwei Reiter: „Geräte“ und „Ausführbare Übungen“.
   - Im Reiter „Geräte“ sind die Geräte nach Bereichen gruppiert. Jede Zeile zeigt Name, Anzahl, Gewichtsbereich, Status und ein Herkunftskennzeichen. Ungeprüfte Angaben tragen ein dezentes Kennzeichen „ungeprüft“ mit direkt daneben stehender Schaltfläche „Stimmt“, damit Bestätigen ein Tippen kostet.
   - Wischen auf einer Zeile bietet „Defekt“ und „Nicht mehr da“, ein Antippen öffnet das Gerät zum Bearbeiten. Beides ist zusätzlich über ein Menü erreichbar.
   - Unten schwebend „Gerät hinzufügen“, im Menü der Kopfzeile „Verlauf“ und „Melden“.
@@ -253,10 +254,11 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
 
 Die Pflege ist auf das Smartphone ausgelegt, weil sie im Gym direkt am Gerät stattfindet. Ziel ist, dass niemand dafür ein Formular ausfüllen muss.
 
-- **Gym einrichten** als kurzer Ablauf mit drei Schritten:
+- **Gym einrichten** als kurzer Ablauf mit vier Schritten:
   1. Name und Ort, darunter sofort die Liste ähnlicher Gyms mit „Das ist es“.
-  2. Vorlage als große Auswahlkarten.
-  3. **Abhakliste:** Bereiche als zuklappbare Abschnitte, darin jeder Gerätetyp als Zeile mit großem Kontrollkästchen und einem kleinen Zahlenwähler für die Anzahl, der erst erscheint, wenn das Gerät abgehakt ist. Oben eine Zeile „18 Geräte ausgewählt · 142 Übungen ausführbar“, die sich mit jedem Haken aktualisiert. Unten fest „Fertig“.
+  2. **Hersteller:** Suchfeld mit Autovervollständigung, darunter die häufigsten Hersteller als große Chips zum Antippen (bei Gyms eines Anbieters die Hersteller seiner anderen Standorte zuerst). Ausgewählte Hersteller erscheinen als Chips oben. Unten „Weiter“ und „Hersteller unbekannt“.
+  3. Nur ohne Hersteller: Vorlage als große Auswahlkarten.
+  4. **Abhakliste:** Mit Herstellern oben eine Chip-Reihe zum Filtern nach Hersteller, darunter Bereiche als zuklappbare Abschnitte mit den Modellen der gewählten Hersteller (Modellname, Gerätetyp und Gewichtsbereich in einer Zeile); ohne Hersteller jeder Gerätetyp als Zeile mit großem Kontrollkästchen und einem kleinen Zahlenwähler für die Anzahl, der erst erscheint, wenn das Gerät abgehakt ist. Oben eine Zeile „18 Geräte ausgewählt · 142 Übungen ausführbar“, die sich mit jedem Haken aktualisiert. Am Ende jedes Bereichs „Anderes Gerät hinzufügen“ für herstellerlose Geräte oder andere Hersteller. Unten fest „Fertig“.
 - **Gerät hinzufügen** als Bottom Sheet: oben ein Suchfeld mit Autovervollständigung über Gerätetypen und Herstellermodelle, rechts daneben ein Scan-Symbol (nur wenn verfügbar). Ein Treffer zeigt Hersteller, Modell und Gewichtsbereich in einer Zeile. Nach der Auswahl stehen nur noch Anzahl und Bereich zur Bestätigung da, alle anderen Werte sind vorbelegt und unter „Details“ zugeklappt. „Speichern“ fest am unteren Rand. Ohne Treffer bietet die letzte Zeile „‚…‘ als neues Modell eintragen“.
 - **Gerät bearbeiten:** große Zahleneingaben für Gewicht von, bis und Schrittweite, Status als drei Chips, Herkunft und Stand der Herstellerdaten als kleine Zeile. Geänderte Werte zeigen ein Kennzeichen „weicht vom Hersteller ab“ mit der Möglichkeit, den Herstellerwert wiederherzustellen. Darunter die Übungen des Geräts mit „Ergänzen“ und „Ausschließen“.
 - **Im aktiven Training:** Beim Überspringen einer Übung erscheint ein kleines Bottom Sheet mit vier großen Schaltflächen: „Gerät belegt“, „Gerät defekt“, „Nicht vorhanden“, „Einfach überspringen“. Kein weiterer Schritt.

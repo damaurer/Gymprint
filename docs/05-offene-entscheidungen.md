@@ -24,3 +24,7 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-18 | Wirksamkeit von Meldungen | „Defekt“ und „Nicht mehr da“ wirken für andere nach zweiter Bestätigung oder 48 Stunden ohne Widerspruch | Sofort für alle; nur nach zweiter Bestätigung |
 | E-19 | Sichtbarkeit von Beiträgen | Änderungen erscheinen anonym („von einem Mitglied“) | Anzeige des Anzeigenamens zur Förderung der Mitwirkung |
 | E-20 | Scannen von Geräte-Codes | Kann-Funktion, nur wenn Herstellerdaten Codes enthalten | Weglassen; Pflichtfunktion |
+| E-21 | Umkreis der Gym-Erkennung | 150 m, abhängig von der Ortungsgenauigkeit | Größerer Umkreis (z. B. 300 m) für große Anlagen; je Gym einstellbar |
+| E-22 | Ortsermittlung ohne Server | Abgleich zuerst lokal mit gespiegelten Gyms, Serverabfrage mit gerundeten Koordinaten nur als Rückfall | Immer Serverabfrage; immer nur lokal (dann keine Erkennung unbekannter Gyms) |
+| E-23 | Geokodierung beim Anlegen | Selbst betriebener oder vertraglich abgesicherter Dienst für Adressvorschläge | Keine Geokodierung, Adresse wird manuell eingegeben |
+| E-24 | Programm ohne festes Gym | Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin | Programm erst nach Wahl eines Gyms |

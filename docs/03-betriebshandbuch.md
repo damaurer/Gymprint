@@ -37,7 +37,7 @@ Beim ersten Start erscheinen die Datenschutzhinweise. Sie erklären, dass die Da
 
 ### A1.4 Einstiegsdialog
 
-Nach der ersten Anmeldung fragt Gymprint in wenigen Schritten nach Ziel, Erfahrung, Trainingstagen pro Woche, Dauer je Einheit und dem Heim-Gym. Am Ende kann direkt ein persönliches Trainingsprogramm angefordert werden (siehe A9a). Jeder Schritt lässt sich überspringen; die Angaben sind später im Fitnessprofil änderbar.
+Nach der ersten Anmeldung fragt Gymprint in wenigen Schritten nach Ziel, Erfahrung, Trainingstagen pro Woche, Dauer je Einheit, dem festen Gym oder Anbieter und ob das Gym künftig automatisch per Standort erkannt werden soll. Am Ende kann direkt ein persönliches Trainingsprogramm angefordert werden (siehe A9a). Jeder Schritt lässt sich überspringen; die Angaben sind später im Fitnessprofil änderbar.
 
 ### A1.5 Aufbau der Oberfläche
 
@@ -100,6 +100,7 @@ Aktionen pro Plan (über das Menü der Karte): Starten, Bearbeiten, Duplizieren,
 ### A5.1 Ablauf
 
 1. Training über das Dashboard oder die Planübersicht starten. Läuft schon ein Training, fragt die App, ob es fortgesetzt oder verworfen werden soll.
+1a. Die App prüft die Übungen gegen das aktuelle Gym. Nicht ausführbare Übungen sind markiert; für jede wird eine Ersatzübung für dieses Training angeboten („Ersetzen“ oder „Trotzdem behalten“). Der Plan bleibt unverändert. Beim Training ohne Gym erscheint stattdessen einmal der Hinweis, dass die Ausführbarkeit nicht geprüft ist.
 2. Oben stehen Planname, laufende Gesamtzeit und der Fortschrittsbalken.
 3. Die aktuelle Übung ist aufgeklappt und zeigt den aktiven Satz mit Zielwerten in großer Schrift.
 4. Gewicht und Wiederholungen über die großen Plus- und Minus-Schaltflächen anpassen oder direkt antippen und eintippen.
@@ -180,8 +181,19 @@ Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App sc
 ### A9a.1 Gym wählen
 
 1. Einstellungen → „Mein Gym“ öffnen.
-2. Nach Name oder Ort suchen (optional „In der Nähe“ mit Standortfreigabe) und das Gym als **Heim-Gym** festlegen. Weitere Gyms lassen sich ergänzen.
-3. Die Gym-Seite zeigt alle Geräte nach Bereichen, mit Gewichtsbereich, Status, Herkunft der Daten („Herstellerdaten“ oder „von Mitgliedern erfasst“) und dem Zeitpunkt der letzten Bestätigung. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft“ markiert. Ein zweiter Reiter listet die dort ausführbaren Übungen.
+2. Nach Name, Anbieter oder Ort suchen und entweder ein **festes Gym** hinterlegen oder einen **Anbieter** (z. B. eine Kette, wenn man in mehreren ihrer Standorte trainiert). Weitere Gyms lassen sich als Favoriten ergänzen.
+3. Gibt es das Gym noch nicht, „Gym anlegen“ wählen (siehe A9a.1a).
+4. Optional „Gym automatisch erkennen“ einschalten. Die App fragt dann nach der Standortfreigabe.
+
+### A9a.1b Aktuelles Gym beim Öffnen der App
+
+- **Mit automatischer Erkennung:** Beim Öffnen bestimmt die App den Standort und setzt das Gym, in dem man sich befindet. Ist es das feste Gym oder ein Standort des hinterlegten Anbieters, geschieht das ohne Rückfrage. Bei mehreren Gyms in der Nähe erscheint eine kurze Auswahl. Ist kein bekanntes Gym in der Nähe, bleibt das feste Gym gesetzt, und die App bietet „Gym hier anlegen“ an, mit vorbelegter Adresse. Der Standort wird nicht gespeichert, nur das erkannte Gym. Die Erkennung lässt sich in den Einstellungen jederzeit abschalten.
+- **Ohne automatische Erkennung:** Oben auf dem Dashboard steht das aktuelle Gym (vorausgewählt: festes Gym bzw. zuletzt genutzter Standort des Anbieters). Antippen öffnet die Auswahl.
+- **Ohne Gym:** In der Auswahl „Ohne Gym trainieren“ wählen. Pläne lassen sich dann normal trainieren, aber Gymprint kann nicht prüfen, ob alle Übungen ausführbar sind.
+
+### A9a.1c Gym-Seite
+
+1. Die Gym-Seite zeigt alle Geräte nach Bereichen, mit Gewichtsbereich, Status, Herkunft der Daten („Herstellerdaten“ oder „von Mitgliedern erfasst“) und dem Zeitpunkt der letzten Bestätigung. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft“ markiert. Ein zweiter Reiter listet die dort ausführbaren Übungen.
 
 In der Übungsauswahl und in der Bibliothek zeigt der Filter „In meinem Gym ausführbar“ nur passende Übungen.
 
@@ -192,9 +204,9 @@ Gyms und ihre Geräte werden von allen Mitgliedern gemeinsam gepflegt. Jede Änd
 **Neues Gym einrichten**
 
 1. Auf „Gym hinzufügen“ tippen und Name und Ort eingeben. Die App zeigt, falls vorhanden, ähnliche Gyms; gibt es das Gym schon, einfach dieses wählen.
-2. Eine Vorlage wählen: „Typisches Fitnessstudio“, „Kleines Studio“, „Homegym“, „Leer“ oder „Kopie von …“ (z. B. eine andere Filiale derselben Kette).
-3. In der Abhakliste nach Bereichen die vorhandenen Geräte antippen, falsche abwählen und bei Bedarf die Anzahl anpassen.
-4. Wer mag, ergänzt bei Geräten Hersteller und Modell. Dann werden Gewichtsbereich und Übungen automatisch übernommen.
+2. **Hersteller zuweisen:** Die Hersteller auswählen, deren Geräte im Gym stehen (meist steht der Name gut sichtbar auf den Geräten). Mehrere sind möglich. Wer die Hersteller nicht kennt, überspringt den Schritt.
+3. **Bestücken:** Mit zugewiesenen Herstellern erscheint deren Gerätekatalog nach Bereichen (z. B. Kraftstationen, Kabelzug, Freihantel). Die vorhandenen Modelle antippen und die Anzahl anpassen. Gewichtsbereich und Übungen werden automatisch übernommen. Ohne Hersteller eine Vorlage wählen („Typisches Fitnessstudio“, „Kleines Studio“, „Homegym“, „Leer“ oder „Kopie von …“) und die Gerätetypen abhaken.
+4. Geräte ohne Hersteller (z. B. Hantelbank, Kurzhanteln) und Geräte anderer Hersteller über „Gerät hinzufügen“ ergänzen. Hersteller lassen sich später auf der Gym-Seite unter „Hersteller“ ergänzen oder entfernen.
 5. „Fertig“. Das Gym steht sofort allen zur Verfügung.
 
 Für das Training zu Hause „Privates Gym“ wählen. Es ist nur für einen selbst sichtbar.
@@ -249,7 +261,7 @@ Für Körperdaten und Einschränkungen fragt Gymprint eine **eigene Einwilligung
 
 Unter „Mein Programm" → „Aktualisierung" festlegen, ob und wie oft der Agent das Programm überarbeitet: aus, alle 4, 6 oder 8 Wochen. Ist die Aktualisierung aus, entstehen keine Vorschläge von selbst. Mit „Jetzt aktualisieren" lässt sich jederzeit ein Vorschlag anfordern.
 
-Ein Vorschlag entsteht außerdem, wenn sich Ziel, Trainingstage, Einschränkungen oder das Heim-Gym ändern oder ein Gerät im Gym ausfällt, das im Programm vorkommt.
+Ein Vorschlag entsteht außerdem, wenn sich Ziel, Trainingstage, Einschränkungen oder das feste Gym ändern oder ein Gerät im Gym ausfällt, das im Programm vorkommt.
 
 ### A9a.5 Einen Aktualisierungsvorschlag prüfen
 
@@ -299,7 +311,8 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Vibration | Haptisches Feedback an oder aus (gilt pro Gerät) |
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
-| Mein Gym | Heim-Gym, weitere Gyms, private Gyms (siehe A9a.1) |
+| Mein Gym | Festes Gym oder Anbieter, Favoriten, private Gyms (siehe A9a.1) |
+| Gym automatisch erkennen | Standortbestimmung beim Öffnen an oder aus (gilt pro Gerät, siehe A9a.1b) |
 | Gym-Fragen nach dem Training | Bestätigungsfragen zu Geräten ein oder aus (siehe A9a.1a) |
 | Meine Mitwirkung | Anzahl gepflegter und bestätigter Geräte, nur für einen selbst sichtbar |
 | Fitnessprofil | freiwillige Angaben und Einwilligung für Gesundheitsangaben (siehe A9a.2) |
@@ -407,6 +420,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
 | Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
+| Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
@@ -473,6 +487,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
 - **KI:** Der selbst betriebene LLM-Dienst speichert keine Anfragen. Bei Einsatz eines externen Anbieters sind Auftragsverarbeitungsvertrag, EU-Datenhaltung und Ausschluss der Nutzung für Modelltraining sicherzustellen und die Datenschutzhinweise anzupassen (neue Version).
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
+- **Standort:** Koordinaten werden nur für die einmalige Gym-Bestimmung verwendet, weder gespeichert noch protokolliert. Der Reverse Proxy darf Abfrageparameter des Umkreis-Endpunkts nicht in Zugriffsprotokolle schreiben.
 - **Gym-Beiträge:** Im Änderungsverlauf ist die Person intern gespeichert, für andere aber nicht sichtbar. Bei Kontolöschung bleiben Beiträge anonymisiert erhalten; darauf weisen die Datenschutzhinweise hin.
 - **Zugriff:** Administratoren haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
 
@@ -505,6 +520,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
+| Gym wird nicht automatisch erkannt | Zustimmung oder Standortfreigabe fehlt, Ortung ungenau (z. B. in Gebäuden), Koordinaten des Gyms falsch | Einstellung und Browserfreigabe prüfen; Koordinaten des Gyms von Mitgliedern korrigieren lassen; Umkreis in der Konfiguration prüfen |
 | Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Mitglieder korrigieren das Gerät im Gym selbst; danach entsteht automatisch ein Vorschlag |
 | Import meldet Konflikte | Daten bereits vorhanden oder ungültiges Format | Vorschau lesen, LOCALlift-Version des Exports prüfen |
 | App zeigt alte Version | Service Worker noch nicht aktualisiert | „Jetzt aktualisieren" bestätigen oder App neu starten |

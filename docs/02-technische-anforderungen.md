@@ -120,8 +120,8 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
 | PlanExercise | Reihenfolge | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |
 | SetTemplate | Reihenfolge, Gewicht in kg, Wiederholungen, Pause in Sekunden | n:1 PlanExercise |
-| ActiveWorkout | Startzeit, aufgeklappte Übung, Stand als strukturierte JSON-Spalte (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte), letzte Aktualisierung, Gerätekennung | 1:1 UserProfile, n:1 WorkoutPlan |
-| WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, Volumen, Satzanzahl | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), 1:n SessionExercise |
+| ActiveWorkout | Startzeit, aufgeklappte Übung, Stand als strukturierte JSON-Spalte (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, für dieses Training ersetzte Übungen), letzte Aktualisierung, Gerätekennung, Kennzeichen „ohne Gym“ | 1:1 UserProfile, n:1 WorkoutPlan, optional n:1 Gym |
+| WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, Volumen, Satzanzahl, Art der Gym-Bestimmung (Standort, selbst gewählt, festes Gym, ohne Gym) | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), optional n:1 Gym, 1:n SessionExercise |
 | SessionExercise | Übungsname (Momentaufnahme), Reihenfolge | n:1 WorkoutSession, n:1 Exercise, 1:n LoggedSet |
 | LoggedSet | Gewicht in kg, Wiederholungen, Zeitpunkt, Reihenfolge | n:1 SessionExercise |
 | NutritionDay | Datum, Wasser in ml | n:1 UserProfile, eindeutig je Datum, 1:n FoodEntry |
@@ -137,7 +137,9 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
-| Gym | Name, Kette (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), privat, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (nur private Gyms) |
+| Provider (Anbieter) | Name, Website, aktiv | global, 1:n Gym |
+| Gym | Name, Anbieter (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), privat, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (nur private Gyms) |
+| GymManufacturer | Reihenfolge (Haupthersteller zuerst) | n:1 Gym, n:1 Manufacturer; ein Gym kann mehreren Herstellern zugewiesen sein |
 | GymTemplate | Name (z. B. „typisches Fitnessstudio“), Liste von Gerätetypen mit Standardanzahl und Bereich | global, vom Administrator gepflegt |
 | Manufacturer | Name, Website, aktiv | global |
 | ManufacturerSource | Hersteller, Art (Schnittstelle, Datenfeed, Datei), Adresse, Zugangsdaten-Referenz im Geheimnisspeicher, Adapter, Abfrageintervall, Lizenz- und Nutzungshinweis, aktiv, letzte Abfrage, Ergebnis, Prüfsumme bzw. Änderungsmarke | n:1 Manufacturer |
@@ -155,7 +157,8 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | GymChangeLog | Gym, Person (intern), Zeitpunkt, Art der Änderung, alter und neuer Wert, rückgängig gemacht durch | n:1 Gym |
 | GymAbuseReport | Gym oder Änderung, Grund, Text, Status (offen, erledigt) | n:1 Gym, n:1 UserProfile (intern), wird von Administratoren bearbeitet |
 | GymContributionBan | Person, Grund, bis | n:1 UserProfile |
-| UserGym | Heim-Gym ja/nein | n:1 UserProfile, n:1 Gym |
+| UserGymPreference | festes Gym oder Anbieter (genau eins oder keins), Favoriten, zuletzt genutzter Standort je Anbieter | 1:1 UserProfile, optional n:1 Gym, optional n:1 Provider |
+| DeviceSetting (nur im Gerät) | Zustimmung zur Standortbestimmung, Zeitpunkt, Bestätigungsfragen an/aus, Vibration | wird nicht an den Server übertragen, außer als Kennzahl ohne Personenbezug |
 | FitnessProfile | Hauptziel, Nebenziel, Erfahrung, Trainingsjahre, Tage pro Woche, bevorzugte Wochentage, Dauer je Einheit, Geburtsjahr, Größe, Geschlecht (optional, inkl. „keine Angabe") | 1:1 UserProfile |
 | BodyMeasurement | Datum, Körpergewicht, Körperfettanteil | n:1 UserProfile |
 | Limitation | Körperbereich (normierte Liste), zu meidende Bewegungsmuster, Freitext, aktiv seit | n:1 UserProfile |
@@ -188,7 +191,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
-| Gyms | Gyms suchen, Detail mit Gerätebestand und ausführbaren Übungen, Heim-Gym und weitere Gyms setzen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
+| Gyms | Hersteller eines Gyms zuweisen und entfernen, Modellkatalog der zugewiesenen Hersteller für die Bestückung abrufen, Gyms und Anbieter suchen, Gyms in der Nähe eines übergebenen Standorts ermitteln (Koordinaten werden nur für die Anfrage verwendet und nicht gespeichert oder protokolliert), Detail mit Gerätebestand und ausführbaren Übungen, festes Gym oder Anbieter und Favoriten setzen, Ausführbarkeit eines Plans in einem Gym prüfen mit Ersatzvorschlägen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
 | Gym-Pflege | Gym anlegen (mit Dublettenprüfung und Vorlage), Geräte gesammelt abhaken, Gerät anlegen und ändern, Status melden, Angaben bestätigen, gym-spezifische Zuordnung ergänzen oder einschränken, Änderungsverlauf, Änderung rückgängig machen, Missbrauch melden, nächste offene Bestätigungsfrage abrufen |
 | Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Code oder Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
 | Fitnessprofil | Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
@@ -292,12 +295,12 @@ Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Be
 | `generate_workout_plan` | Plan erzeugen und speichern (siehe 3.7.4) | Ziel, Muskelgruppen, Equipment, Anzahl Übungen (3 bis 8) |
 | `add_exercise_to_plan` | Übung zu Plan hinzufügen, fehlende Übung anlegen | Plan-ID, Übungs-ID oder Name, Sätze |
 | `get_nutrition_summary` (neu) | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
-| `get_gym_equipment` (neu) | Geräte und ausführbare Übungen des Heim-Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard Heim-Gym), Muskelgruppe |
+| `get_gym_equipment` (neu) | Geräte und ausführbare Übungen des aktuellen bzw. festen Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard aktuelles bzw. festes Gym), Muskelgruppe |
 | `get_fitness_profile` (neu) | Fitnessprofil lesen; Gesundheitsangaben nur bei Einwilligung | keine |
 | `get_active_program` (neu) | aktives Programm mit Version und Erklärung lesen | keine |
 | `request_program_proposal` (neu) | einen Programmvorschlag anstoßen (läuft als eigener Hintergrundlauf, siehe 3.7.9) | Hinweis oder Wunsch des Sportlers |
 
-Ist ein Heim-Gym gesetzt, filtert `generate_workout_plan` die Kandidaten zusätzlich auf die dort ausführbaren Übungen.
+Ist ein aktuelles oder festes Gym gesetzt, filtert `generate_workout_plan` die Kandidaten zusätzlich auf die dort ausführbaren Übungen.
 
 Werkzeugergebnisse werden für das Modell kompakt formatiert (nur benötigte Felder), um das Kontextfenster zu schonen.
 
@@ -330,7 +333,7 @@ Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger
 | Intervall | Täglicher Scheduler prüft ProgramSettings auf fällige Programme (nur wenn Aktualisierung aktiv) |
 | Manuell | Sportler fordert eine Aktualisierung an |
 | Profiländerung | Wesentliche Änderung an Ziel, Erfahrung, Tagen, Dauer, Einschränkungen oder ausgeschlossenen Übungen |
-| Gymänderung | Wechsel des Heim-Gyms oder Bestandsänderung, durch die Übungen des aktiven Programms nicht mehr ausführbar sind (Ereignis aus dem Modul `gym`) |
+| Gymänderung | Wechsel des festen Gyms oder Anbieters oder Bestandsänderung, durch die Übungen des aktiven Programms nicht mehr ausführbar sind (Ereignis aus dem Modul `gym`) |
 | Rückfrage | Sportler stellt zu einem offenen Vorschlag einen Änderungswunsch |
 
 Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen zu einem Vorschlag. Wirksame Bestandsänderungen eines Gyms werden gesammelt und nachts verarbeitet, damit mehrere Mitglieder an einem Tag pflegen können, ohne viele Vorschläge auszulösen. Noch nicht bestätigte Meldungen lösen nur für die meldende Person einen Vorschlag aus.
@@ -367,14 +370,16 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - Die Menge der ausführbaren Übungen eines Gyms wird aus GymEquipment (nur Status „verfügbar"), EquipmentTypeExercise und GymExerciseOverride berechnet (Regel FR-11) und in GymExecutableExercise abgelegt.
 - Neuberechnung bei jeder Änderung an Bestand, Zuordnung oder Übungsbibliothek, für das betroffene Gym bzw. alle Gyms bei globalen Änderungen.
 - Nach der Neuberechnung wird ein Ereignis veröffentlicht, das das Modul `program` nutzt, um betroffene aktive Programme zu finden und einen Vorschlag vorzumerken.
-- Der Client spiegelt die ausführbaren Übungen des Heim-Gyms für den Filter „in meinem Gym ausführbar" in den Offline-Speicher.
+- Der Client spiegelt die ausführbaren Übungen des festen Gyms, der Anbieter-Standorte und der Favoriten für den Filter „in meinem Gym ausführbar" in den Offline-Speicher.
 - Grundlage ist der **wirksame** Status jedes Geräts. Eine Meldung „defekt“ oder „nicht mehr da“ wird wirksam nach zweiter Bestätigung oder nach 48 Stunden ohne Widerspruch (stündlicher Job). Für die meldende Person gilt sie sofort; dafür wird bei ihren Abfragen die eigene offene Meldung berücksichtigt.
 - Die Gerätetypen werden wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen. Hersteller und Modelle kommen aus der Herstellerabfrage (3.7.12) und aus Mitgliedereinträgen.
 
 #### 3.7.11 Pflege durch die Community
 
+- **Hersteller zuweisen:** Beim Einrichten (und jederzeit danach) weist die Person dem Gym einen oder mehrere Hersteller zu. Die App lädt dann den Modellkatalog dieser Hersteller, gegliedert nach Bereichen und Gerätetypen, und die Person bestückt das Gym durch Abhaken der Modelle. Gewichtsbereiche, Gewichtsschritte und Übungen kommen aus dem Modell. Gerätesuche und Vorschläge zeigen die Modelle zugewiesener Hersteller zuerst. Eingestellte Modelle bleiben auswählbar, weil Gyms ältere Geräte nutzen. Geräte ohne Herstellerbezug (z. B. Hantelbank, freie Gewichte) und Geräte anderer Hersteller lassen sich jederzeit ergänzen. Für Gyms eines Anbieters werden die Hersteller anderer Standorte desselben Anbieters vorgeschlagen.
 - **Vorlagen:** Ein neues Gym wird aus einer GymTemplate oder als Kopie eines anderen Gyms (gleiche Kette) erzeugt. Alle übernommenen Geräte sind zunächst „ungeprüft“, bis sie abgehakt oder im Training bestätigt werden.
 - **Sammelpflege:** Die API nimmt eine Liste von Änderungen in einem Aufruf an (abhaken, Anzahl, Status), damit das Einrichten wenige Anfragen braucht und auch offline vorbereitet werden kann.
+- **Anlegen aus der Standortbestimmung:** Wird am Standort kein Gym gefunden, übergibt der Client die Koordinaten einmalig an die Anlage-Anfrage; die Adresse wird über einen datenschutzfreundlichen Geokodierungsdienst (selbst betrieben oder mit Auftragsverarbeitung) ermittelt und von der Person bestätigt.
 - **Dublettenerkennung:** Vor dem Anlegen unscharfe Suche nach Name (pg_trgm) und, falls vorhanden, Nähe der Koordinaten. Administratoren können Gyms zusammenführen; Heim-Gym-Zuordnungen, Programme und Geräte werden dabei übernommen.
 - **Bestätigungsfragen:** Ein Dienst wählt nach einem Training höchstens ein Gerät des Gyms aus, dessen Bestätigung am längsten zurückliegt und das die Person im Training benutzt hat oder hätte benutzen können. Erfolgreich protokollierte Übungen gelten als stille Bestätigung der beteiligten Geräte (FR-20).
 - **Meldungen im Training:** Das Überspringen einer Übung mit Grund „defekt“ oder „nicht vorhanden“ erzeugt eine Meldung in der Offline-Warteschlange und wird beim nächsten Abgleich übertragen.
@@ -391,6 +396,16 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - **Mitgliederdatensätze:** Von Mitgliedern erfasste Modelle werden beim Abgleich mit neuen Herstellerdaten verglichen. Wahrscheinliche Treffer gehen als Prüfpunkt an die Administratoren; nach Freigabe werden alle Geräte auf den offiziellen Datensatz umgehängt.
 - **Recht und Sicherheit:** Nur Quellen mit dokumentierter Nutzungserlaubnis. Kein Auslesen von Websites ohne Erlaubnis. Zugangsdaten liegen im Geheimnisspeicher. Ausgehende Verbindungen nur zu den konfigurierten Adressen. Eingelesene Daten werden validiert und als Text behandelt (keine Ausführung, kein HTML).
 - **Ausgangslage:** Ob und welche Hersteller Daten maschinenlesbar bereitstellen, ist vor der Umsetzung zu klären (offene Entscheidung E-17). Bis dahin startet der Katalog mit den Gerätetypen und Mitgliederdatensätzen; neue Quellen lassen sich ergänzen, ohne den Rest des Systems zu ändern.
+
+#### 3.7.13 Bestimmung des aktuellen Gyms
+
+- **Ablauf beim Öffnen der App** (und beim Zurückkehren nach mehr als 30 Minuten): Hat die Person auf diesem Gerät der Standortbestimmung zugestimmt und ist die Browserfreigabe erteilt, fragt der Client einmalig den Standort mit begrenzter Wartezeit (z. B. 5 Sekunden) ab. Die Bestimmung blockiert den App-Start nicht; die Oberfläche erscheint sofort mit dem bisher gültigen Gym und aktualisiert sich nach dem Ergebnis.
+- **Abgleich:** Zuerst lokal gegen die gespiegelten Koordinaten des festen Gyms bzw. aller Standorte des hinterlegten Anbieters und der Favoriten. Nur wenn das kein Ergebnis liefert und eine Verbindung besteht, fragt der Client den Server nach Gyms in der Nähe. Die Koordinaten werden dabei vor dem Senden gerundet, nicht gespeichert und nicht in Logs geschrieben.
+- **Entscheidung:** Ein eindeutiger Treffer im Umkreis (FR-22) wird gesetzt, beim festen Gym oder bei einem Standort des Anbieters ohne Rückfrage, sonst mit kurzem Hinweis und „Ändern“. Mehrere Treffer führen zu einer Auswahl. Kein Treffer: Das feste Gym bleibt aktuell, mit dem Angebot „Gym hier anlegen“.
+- **Ohne Zustimmung oder ohne Ortung:** Das feste Gym bzw. der zuletzt genutzte Standort des Anbieters ist vorausgewählt; die Person kann jederzeit wechseln oder „ohne Gym“ wählen.
+- **Offline:** Der lokale Abgleich funktioniert auch offline. Neu angelegte Gyms und Meldungen gehen in die Warteschlange.
+- **Training:** Beim Start wird das aktuelle Gym am ActiveWorkout gespeichert, die Plan-Übungen werden gegen die gespiegelten ausführbaren Übungen geprüft und für nicht ausführbare Übungen Ersatz aus derselben Bewegungsmuster- bzw. Muskelgruppe angeboten. Beim Training ohne Gym entfallen Prüfung, Bestätigungsfragen und Gerätemeldungen.
+- **Spiegelung:** Offline gespiegelt werden das feste Gym, alle Standorte des Anbieters (Koordinaten und ausführbare Übungen) und die Favoriten.
 
 ### 3.8 Erinnerungen und Web Push
 
@@ -453,7 +468,7 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 | `/share/:token` | Geteilten Plan ansehen und importieren |
 | `/program`, `/program/proposal`, `/program/history` | Mein Programm, offener Vorschlag mit Vergleich, Versionsverlauf |
 | `/profile` | Fitnessprofil |
-| `/onboarding` | Einstiegsdialog (Ziel, Erfahrung, Tage, Dauer, Heim-Gym) |
+| `/onboarding` | Einstiegsdialog (Ziel, Erfahrung, Tage, Dauer, festes Gym oder Anbieter, Zustimmung zur Standortbestimmung) |
 | `/gyms`, `/gyms/new`, `/gyms/:id`, `/gyms/:id/edit`, `/gyms/:id/history` | Gym-Suche, Gym anlegen (Vorlage, Abhakliste), Gym-Detail mit Geräten, Geräte pflegen, Änderungsverlauf |
 | `/admin/...` | Administration (nur `ROLE_ADMIN`) |
 | `/welcome` | Öffentliche Startseite mit Login |
@@ -467,6 +482,7 @@ Guards: angemeldet, Einwilligung erteilt, kein Ausschluss von der Gym-Pflege (f�
 - Update-Hinweis mit Bestätigung, regelmäßige Prüfung auf neue Versionen.
 - Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
 - Kamera-Zugriff nur für das optionale Scannen von Geräte-Codes, nur auf ausdrücklichen Wunsch und ohne Speicherung von Bildern.
+- Standortabfrage über die Geolocation-Schnittstelle nur nach Zustimmung in der App und Freigabe im Browser, nur im Vordergrund.
 - Wake Lock im aktiven Training, Vibration über die Vibrations-Schnittstelle, Spracheingabe über die Speech-Recognition-Schnittstelle, jeweils nur, wenn verfügbar.
 
 ---
