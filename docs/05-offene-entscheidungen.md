@@ -39,3 +39,7 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-33 | Umfang der Erfassungsarten in Version 1 | Muss: Wiederholungen mit Gewicht, Körpergewicht, Einseitig, Halten auf Zeit, Intervall, Ausdauer. Soll: Unterstützung, Gewicht und Strecke, Supersatz/Zirkel. Kann: AMRAP, EMOM | Alle Arten in Version 1; nur Kraft und Zeit |
 | E-34 | Geltungsbereich der Übungseinstellungen | Je Person und Übung für alle Pläne; Geräteeinstellungen zusätzlich je Gym | Je Plan getrennt; Geräteeinstellungen gymübergreifend |
 | E-35 | Übernahme geänderter Zielwerte in den Plan | Einmalige Rückfrage beim Abschluss des Trainings | Automatisch übernehmen; nie übernehmen (nur Übungseinstellungen) |
+| E-36 | Diagrammbibliothek | Bibliothek mit SVG- oder Canvas-Ausgabe, Touch-Tooltips, Theming über Design-Tokens, nur im Statistikbereich geladen; Auswahl im ersten Frontend-Spike | Eigene, schlanke Diagrammkomponenten |
+| E-37 | Nachholen verpasster Trainingstage | Reihenfolge des Programms bleibt erhalten; verpasste Tage der Vorwoche werden nicht automatisch nachgeholt | Strikt nach Wochentag (verpasste Tage verfallen sofort); alle verpassten Tage nachholen |
+| E-38 | Formel für das geschätzte Maximum | Epley, nur bis 12 Wiederholungen | Brzycki; keine Schätzung anzeigen |
+| E-39 | Wochenbeginn | Montag, in den Einstellungen änderbar | fest Montag |

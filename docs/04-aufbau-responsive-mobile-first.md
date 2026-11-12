@@ -123,6 +123,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 
 - **Smartphone**, von oben nach unten:
   1. Begrüßungszeile mit Datum und Status „BEREIT". Direkt darunter ein **Gym-Chip** mit Ortssymbol und dem aktuellen Gym (z. B. „Studio Mitte“) bzw. „Ohne Gym“. Antippen öffnet die Gym-Auswahl als Bottom Sheet: oben die Gyms in der Nähe bzw. festes Gym, Anbieter-Standorte und Favoriten, darunter „Ohne Gym trainieren“ und „Gym anlegen“. Läuft gerade die Standortbestimmung, zeigt der Chip einen dezenten Ladezustand, ohne den Bildschirm zu blockieren. Wurde ein Gym automatisch erkannt, erscheint einmalig ein kleiner Toast „Erkannt: Studio Mitte · Ändern“.
+  1a0. Unter dem Gym-Chip: „Heute fällig: Tag B Pull“ bzw. „Nächster Trainingstag: Tag B Pull“ und ein Link „Statistik“ zu 5.8b.
   1a. Falls ein Planvorschlag offen ist: eine hervorgehobene Karte „Neuer Plan vorgeschlagen" mit einem Satz aus der Zusammenfassung, der Anzahl Änderungen, der Gültigkeit und der Schaltfläche „Ansehen". Sie steht vor allen anderen Inhalten, weil sie eine Entscheidung verlangt. Ohne Vorschlag zeigt diese Stelle kompakt das aktive Programm und den nächsten Trainingstag.
   2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
   3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
@@ -189,6 +190,29 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
 - **Smartphone:** Monatsüberschriften, darunter Einträge mit Datum links, Planname, Dauer, Volumen und Satzanzahl. Antippen öffnet die Detailansicht als eigenen Bildschirm: oben Kennzahlen der Einheit, darunter je Übung ein Block mit allen Sätzen in einer kompakten Zahlenreihe, Volumen und „Bestes Set".
 - **Tablet und Desktop:** Liste und Detail nebeneinander. Ab Desktop zusätzlich eine Fortschrittsspalte für die gewählte Übung (Kennzahlen im Zeitverlauf als schlichte Datenreihe).
 
+### 5.8a Ergebnis nach dem Training
+
+- **Smartphone:** Vollbild nach dem Speichern. Oben die Gesamtdauer als Hero-Kennzahl, darunter in einer Reihe aktive Zeit und Pausenzeit. Danach eine Kachelreihe mit Sätzen, Volumen bzw. Arbeitszeit und Distanz und der Planerfüllung als großer Prozentwert mit schmalem Fortschrittsbalken. Neue Bestleistungen folgen als hervorgehobene Karten mit Übung, Art der Bestleistung und Wert. Darunter die Liste „Im Vergleich zum letzten Mal“, je Übung eine Zeile mit Pfeilsymbol und Text („+2,5 kg“, „gleich“, „−1 Wdh.“). Am Ende die optionale Bewertung als fünf große Flächen und ein Notizfeld, sowie gegebenenfalls die Karten „Stimmt das noch?“ und „Auch im Plan übernehmen?“. Unten fest „Fertig“.
+- **Größer:** Zweispaltig: links Zeit, Leistung und Planerfüllung, rechts Bestleistungen und Vergleich.
+
+### 5.8b Statistik
+
+Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, jeweils über die volle Breite. Jede Karte hat eine Überschrift, eine Kernaussage in einem Satz („3,2 Trainings pro Woche, Ziel 3“), das Diagramm und darunter „Als Tabelle“.
+
+- **Kopf:** Zeitraum als wischbare Chip-Reihe (4 W, 3 M, 6 M, 1 J, Gesamt), darunter die Kennzahlen als Kacheln im Zwei-Spalten-Raster mit Veränderung zum Vorzeitraum als Text mit Pfeilsymbol („+12 %“).
+- **Häufigkeit:** Säulendiagramm mit einer Säule je Woche, die geplante Anzahl als waagerechte gestrichelte Ziellinie. Wochen unter Ziel sind gedämpft.
+- **Trainingszeit:** gestapelte Säulen je Woche mit drei Anteilen (Kraft, Intervall, Ausdauer) in klar unterscheidbaren Tönen der Akzentfarbe, mit Legende als Chips, die einzelne Anteile ein- und ausblenden.
+- **Volumen:** Liniendiagramm je Woche; ein Umschalter „Gesamt“ bzw. „Nach Muskelgruppe“ wechselt zu gestapelten Säulen.
+- **Muskelgruppen:** waagerechte Balken, nach Anzahl Sätze sortiert, Beschriftung links, Wert rechts; vernachlässigte Gruppen mit Hinweistext. Keine Kreisdiagramme, weil Balken auf kleinen Bildschirmen besser lesbar sind.
+- **Fortschritt je Übung:** Übungsauswahl als Suchfeld bzw. Liste der zuletzt trainierten Übungen, darunter ein Liniendiagramm mit Punkten je Training, Bestleistungen als hervorgehobene Punkte, Programmwechsel als senkrechte Linie mit Kurzbeschriftung. Bei Kraftübungen ein Umschalter zwischen bestem Gewicht und geschätztem Maximum.
+- **Kalender:** Monatsraster (Smartphone) bzw. Jahresraster (ab Tablet) mit kleinen Quadraten je Tag in vier Abstufungen der Akzentfarbe nach Trainingszeit; Antippen zeigt das Training des Tages.
+- **Bestleistungen:** Liste, filterbar über Muskelgruppen-Chips.
+- **Interaktion:** Antippen eines Punkts oder einer Säule zeigt eine Wertanzeige über dem Diagramm (nicht unter dem Finger), waagerechtes Wischen auf dem Diagramm verschiebt die Auswahl. Achsen beschriftet, wenige Hilfslinien ohne harte Linien im Sinne des Designsystems.
+- **Barrierefreiheit:** Jede Karte hat eine Textzusammenfassung und die Tabellenansicht; Farben werden immer durch Legende und Beschriftung ergänzt; Kontraste in beiden Designs geprüft.
+- **Tablet:** Zwei Diagrammkarten nebeneinander, Kennzahlen in einer Reihe.
+- **Desktop:** Drei Spalten, Fortschritt je Übung über zwei Spalten breit, Übungsliste als dauerhafte Seitenspalte.
+- **Leerzustand:** Bei weniger als zwei Wochen Daten erklärt ein Hinweis, ab wann Diagramme aussagekräftig sind, und zeigt die bisherigen Werte als Liste.
+
 ### 5.9 Übungsbibliothek
 
 - **Smartphone:** Suchfeld, Filter-Chips in einer horizontal wischbaren Reihe, Liste der Übungen mit Name, Muskelgruppen und einer Kennzeichnung „global" oder „eigen". Antippen öffnet ein Bottom Sheet mit Details; eigene Übungen sind darin editierbar. Schwebend „Neue Übung".
@@ -239,7 +263,7 @@ Das Erstgespräch nutzt den Aufbau des KI-Trainer-Chats (5.11), ist aber auf ein
 
 ### 5.15 Mein Programm
 
-- **Smartphone:** Oben Programmname, Version und „gültig seit", darunter die Gesamterklärung als zugeklappter Textblock mit „Mehr lesen". Dann die Trainingstage als Karten (z. B. „Tag A Push", empfohlener Wochentag, Übungsanzahl, Dauer) mit Startknopf. Darunter eine Karte „Aktualisierung" mit Intervall, nächstem Termin und „Jetzt aktualisieren", und ein Link „Verlauf".
+- **Smartphone:** Oben Programmname, Version und „gültig seit", darunter die Gesamterklärung als zugeklappter Textblock mit „Mehr lesen". Dann die **Wochenleiste**: sieben schmale Tagesspalten von Montag bis Sonntag in einer Reihe, jede mit Wochentagskürzel und darunter dem Kürzel des geplanten Trainingstags („A“, „B“) bzw. leer. Der Zustand ist durch Form und Text erkennbar, nicht nur durch Farbe: erledigt mit Häkchen, heute mit Rahmen in der Akzentfarbe, verschoben mit Pfeilsymbol, ausgelassen gedämpft und durchgestrichen. Langes Drücken auf einen Tag oder Ziehen auf einen anderen Tag verschiebt ihn; danach fragt ein Bottom Sheet „Nur diese Woche“ oder „Dauerhaft“. Darunter die Trainingstage als Karten (z. B. „Tag A Push", Wochentag, Übungsanzahl, Dauer) mit Startknopf; der nächste fällige Tag steht oben und ist hervorgehoben. Darunter eine Karte „Aktualisierung" mit Intervall, nächstem Termin und „Jetzt aktualisieren", und ein Link „Verlauf".
 - **Tablet:** Links Trainingstage, rechts Erklärung und Aktualisierung.
 - **Desktop:** Drei Spalten: Trainingstage, Inhalt des gewählten Tags, Erklärung und Verlauf.
 

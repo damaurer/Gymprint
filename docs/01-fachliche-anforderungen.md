@@ -224,6 +224,50 @@ Die Erfassung während des Trainings ist die **wichtigste Funktion** von Gymprin
 | FA-HIST-03 | Nachträgliches Korrigieren oder Löschen einer Einheit. | S | N |
 | FA-HIST-04 | Fortschrittsansicht pro Übung (Verlauf von bestem Gewicht und Volumen über die Zeit). | S | N |
 
+### 4.6a Trainingstage (vordefiniert, aber variabel)
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-DAY-01 | Jedes Programm hat einen **Wochenplan**: Jeder Trainingstag des Programms (z. B. „Tag A Push“) ist einem Wochentag zugeordnet. Die Zuordnung entsteht aus den bevorzugten Wochentagen im Fitnessprofil bzw. dem Erstgespräch und wird bei manuellen Plänen vom Sportler festgelegt. | M | N |
+| FA-DAY-02 | Die Trainingstage sind **variabel**: Der Sportler kann einen Trainingstag auf einen anderen Tag verschieben, zwei Tage tauschen, einen Tag ausfallen lassen oder an einem nicht geplanten Tag trainieren. Verschieben gilt für diese Woche; auf Wunsch wird der Wochenplan dauerhaft geändert. | M | N |
+| FA-DAY-03 | Die App schlägt immer den **nächsten fälligen Trainingstag** in der Reihenfolge des Programms vor, unabhängig vom Wochentag. Wurde „Tag A“ am Montag ausgelassen, steht er am Dienstag weiter als nächster an, statt übersprungen zu werden. Der Sportler kann einen anderen Tag wählen. | M | N |
+| FA-DAY-04 | Ein Training auf einen anderen als den geplanten Tag zählt als erledigter Trainingstag. Für die Trainingstreue zählt, ob die geplante Anzahl Einheiten pro Woche erreicht wurde, nicht der genaue Wochentag. | M | N |
+| FA-DAY-05 | Erinnerungen richten sich nach dem Wochenplan inklusive Verschiebungen (z. B. „Heute: Tag B Pull“). An Tagen ohne geplantes Training wird nicht erinnert. Die freie Erinnerungszeit aus FA-NOTI-01 bleibt als Alternative für Sportler ohne Programm. | M | V |
+| FA-DAY-06 | Eine Wochenübersicht (Kalender) zeigt geplante, erledigte, verschobene und ausgelassene Trainingstage sowie Einheiten außerhalb des Plans. | M | N |
+| FA-DAY-07 | Häufige Verschiebungen fließen in die Programmaktualisierung ein: Der Agent kann vorschlagen, den Wochenplan an die tatsächlich genutzten Tage anzupassen (mit Begründung und Zustimmungspflicht wie in 4.16). | S | N |
+
+### 4.6b Trainingszeit und Ergebnis des Trainings
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-RES-01 | **Trainingszeit:** Erfasst werden Beginn, Ende und Gesamtdauer sowie die aktive Zeit (Sätze, Intervalle, Ausdauer) und die Pausenzeit. Zusätzlich die Dauer je Übung. Eine vergessene Beendigung wird erkannt (z. B. mehr als 30 Minuten ohne Eingabe), und die App schlägt beim Beenden das Ende nach der letzten Eingabe vor. | M | V |
+| FA-RES-02 | **Ergebnis des Trainings:** Nach dem Beenden zeigt eine Zusammenfassung: Dauer (aktiv und Pause), Satzanzahl, Volumen (Kraft), Arbeitszeit und Distanz (Ausdauer, Intervalle), **Planerfüllung** (erledigte gegen geplante Sätze bzw. Runden in Prozent), **neue Bestleistungen** je Übung, **Vergleich mit dem letzten Training desselben Trainingstags** (mehr, gleich, weniger je Übung) sowie übersprungene und ersetzte Übungen. | M | V |
+| FA-RES-03 | Optional bewertet der Sportler das Training mit einem Tippen (Gefühl von 1 bis 5) und ergänzt eine Notiz. Beides fließt in die Programmaktualisierung ein. | S | N |
+| FA-RES-04 | **Bestleistungen** werden automatisch erkannt, je Erfassungsart: schwerstes Gewicht bei gegebener Wiederholungszahl, geschätztes Maximum, meiste Wiederholungen, längste Haltezeit, schnellstes Tempo über eine Distanz, meiste Runden. Neue Bestleistungen werden im Training sofort und in der Zusammenfassung hervorgehoben. | M | N |
+| FA-RES-05 | Das Ergebnis wird an der Trainingseinheit gespeichert und ist in der Historie und Statistik abrufbar. | M | V |
+
+### 4.6c Statistik mit Diagrammen
+
+Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich beschrieben; die Darstellung steht im Dokument zum Aufbau.
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-STAT-01 | Zeitraum wählbar: 4 Wochen, 3 Monate, 6 Monate, 1 Jahr, gesamt. Alle Diagramme und Kennzahlen folgen dem gewählten Zeitraum. | M | N |
+| FA-STAT-02 | **Kennzahlen oben:** Anzahl Trainings, Trainingszeit gesamt, durchschnittliche Dauer je Training, Trainingstreue (erreichte gegen geplante Einheiten), längste Streak, Anzahl neuer Bestleistungen, jeweils mit Veränderung zum vorherigen gleich langen Zeitraum. | M | N |
+| FA-STAT-03 | **Trainingshäufigkeit:** Diagramm der Trainings je Woche mit der geplanten Anzahl als Ziellinie. | M | N |
+| FA-STAT-04 | **Trainingszeit:** Diagramm der Trainingszeit je Woche, aufgeteilt in Kraft, Intervall und Ausdauer, optional mit Anteil aktiver Zeit. | M | N |
+| FA-STAT-05 | **Volumen:** Diagramm des Volumens je Woche, wahlweise gesamt oder aufgeteilt nach Muskelgruppen. | M | N |
+| FA-STAT-06 | **Muskelgruppen-Verteilung:** Sätze je Muskelgruppe im Zeitraum als Rangfolge, mit Hinweis auf vernachlässigte Gruppen. | M | N |
+| FA-STAT-07 | **Fortschritt je Übung:** Auswahl einer Übung, Verlauf der wichtigsten Kennzahl je Erfassungsart über die Zeit (Kraft: bestes Gewicht und geschätztes Maximum; Körpergewicht: meiste Wiederholungen; Halten: längste Zeit; Ausdauer: Tempo und Distanz; Intervall: Runden bzw. Intensität). Bestleistungen sind markiert, Wechsel der Programmversion als senkrechte Markierung erkennbar. Ersetzt und erweitert FA-HIST-04. | M | V |
+| FA-STAT-08 | **Aktivitätskalender:** Jahres- bzw. Monatsübersicht, in der jeder Tag nach Trainingszeit abgestuft gekennzeichnet ist. | S | N |
+| FA-STAT-09 | **Planerfüllung:** Verlauf der Planerfüllung je Training bzw. Woche. | S | N |
+| FA-STAT-10 | **Körperdaten:** Verlauf von Körpergewicht und Körperfett, nur mit Einwilligung für Gesundheitsangaben. | S | N |
+| FA-STAT-11 | **Bestleistungen:** Liste aller aktuellen Bestleistungen je Übung mit Datum, filterbar nach Muskelgruppe. | M | N |
+| FA-STAT-12 | **Ernährung:** Verlauf von Kalorien und Protein gegen das Tagesziel. | K | N |
+| FA-STAT-13 | Jedes Diagramm lässt sich antippen, um die genauen Werte eines Punkts zu sehen, und bietet eine Tabellenansicht derselben Daten. | M | N |
+| FA-STAT-14 | Die Statistik zeigt offline den zuletzt geladenen Stand mit Hinweis. | M | N |
+| FA-STAT-15 | Der Agent kann im Chat auf die Statistik zugreifen und sie erklären („Wie hat sich mein Bankdrücken in den letzten drei Monaten entwickelt?“). | S | N |
+
 ### 4.7 Übungsbibliothek
 
 | ID | Anforderung | Prio | Herkunft |
@@ -496,6 +540,10 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 | FR-24 | Eine Aussage aus dem Erstgespräch wird erst nach Bestätigung der Zusammenfassung in den Einstellungen gespeichert. Ändert der Sportler eine Angabe später in den Einstellungen, gilt immer der zuletzt gesetzte Wert, unabhängig von seiner Herkunft. |
 | FR-25 | Volumen in kg wird nur für Erfassungsarten mit Gewicht berechnet. Dashboard-Kennzahlen weisen Ausdauer- und Intervallarbeit getrennt aus (z. B. „Kraft: 8.400 kg · Ausdauer: 25 Min, 4,2 km“). Die Streak zählt alle Erfassungsarten. |
 | FR-26 | Vorbelegung eines Satzes in dieser Reihenfolge: im Training geänderter Wert, Zielwert des Plans bzw. Programms mit Progression, zuletzt erreichter Wert, Standardwert der Erfassungsart. Erfassungsart-Parameter und Geräteeinstellungen kommen aus den Übungseinstellungen. |
+| FR-27 | Nächster fälliger Trainingstag = erster Trainingstag des Programms in der Reihenfolge, der seit dem letzten Abschluss des jeweiligen Vorgängers noch nicht absolviert wurde. Eine neue Woche beginnt am Montag (bzw. dem in den Einstellungen gewählten Wochenbeginn); nicht absolvierte Tage der Vorwoche werden nicht nachgeholt, außer der Sportler wählt sie. |
+| FR-28 | Aktive Zeit = Summe der Zeiten zwischen Start und Abschluss von Sätzen, Intervallen und Ausdauerphasen; bei Wiederholungssätzen ohne Start wird je Satz ein Standardwert (45 s, konfigurierbar) angesetzt. Pausenzeit = Gesamtdauer minus aktive Zeit. |
+| FR-29 | Planerfüllung = absolvierte Sätze bzw. Runden mit mindestens 90 % der Zielwiederholungen bzw. Zielzeit geteilt durch geplante Sätze bzw. Runden. Ersetzte Übungen zählen als erfüllt, übersprungene nicht. |
+| FR-30 | Geschätztes Maximum aus Gewicht und Wiederholungen nach einer festen Formel (z. B. Epley), nur für Sätze bis 12 Wiederholungen. Aufwärmsätze zählen nicht. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
@@ -560,3 +608,5 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 18. Bei planmäßig ausgeführten Sätzen braucht die Erfassung eines Satzes genau ein Tippen.
 19. Ein Sportler ändert im Training beim Rudergerät die Intervalle von 40/20 auf 30/30 Sekunden und stellt an der Beinpresse „Sitz 5“ ein. Beim nächsten Training sind beide Einstellungen ohne erneute Eingabe vorbelegt bzw. angezeigt.
 20. Eine Plank wird als Halten auf Zeit mit Timer erfasst, ein Laufband als Ausdauer mit Dauer und Distanz, und beide erscheinen in der Historie mit passenden Kennzahlen statt Gewicht und Wiederholungen.
+21. Ein Sportler mit Wochenplan Mo/Mi/Fr lässt Montag aus und trainiert Dienstag; die App schlägt am Dienstag „Tag A“ vor, der Montag erscheint im Kalender als verschoben, und die Woche zählt bei drei Trainings als vollständig erfüllt.
+22. Nach dem Training zeigt die Zusammenfassung Dauer (aktiv und Pause), Planerfüllung, neue Bestleistungen und den Vergleich zum letzten gleichen Trainingstag; in der Statistik erscheinen die Werte im Diagramm der Woche.

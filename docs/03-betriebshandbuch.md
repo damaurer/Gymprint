@@ -192,6 +192,47 @@ Wurde der letzte Stand übertragen, kann ein laufendes Training auf einem andere
 - Über das Menü lässt sich eine Einheit korrigieren (z. B. falsches Gewicht) oder löschen.
 - **Fortschritt:** In der Übungsansicht zeigt ein Verlauf das beste Gewicht und das Volumen über die Zeit.
 
+## A6a. Trainingstage und Wochenplan
+
+- Unter „Mein Programm“ → „Woche“ steht der Wochenplan: welcher Trainingstag an welchem Wochentag geplant ist, was erledigt, verschoben oder ausgelassen wurde, und Trainings außerhalb des Plans.
+- **Verschieben:** Einen Tag gedrückt halten oder über das Menü „Verschieben“ wählen und den neuen Tag antippen. „Tauschen“ tauscht zwei Tage. „Auslassen“ markiert einen Tag als ausgelassen. Beim Verschieben fragt die App, ob das nur für diese Woche oder dauerhaft gelten soll.
+- **Einfach trainieren:** Man muss nichts verschieben. Das Dashboard schlägt immer den nächsten fälligen Trainingstag vor. Wer am Montag nicht konnte, bekommt am Dienstag den Montagstag vorgeschlagen. Zählt ist, ob die geplante Anzahl Trainings in der Woche erreicht wird.
+- Erinnerungen kommen an geplanten Tagen und nennen den Trainingstag („Heute: Tag B Pull“).
+
+## A6b. Ergebnis nach dem Training
+
+Nach „Training speichern“ zeigt die Zusammenfassung:
+
+| Bereich | Inhalt |
+|---|---|
+| Zeit | Gesamtdauer, aktive Zeit, Pausenzeit, Dauer je Übung |
+| Leistung | Sätze, Volumen (Kraft), Arbeitszeit und Distanz (Intervall, Ausdauer) |
+| Planerfüllung | Prozent der geplanten Sätze bzw. Runden, übersprungene und ersetzte Übungen |
+| Bestleistungen | Neue Bestwerte, hervorgehoben |
+| Vergleich | Je Übung mehr, gleich oder weniger als beim letzten Mal an diesem Trainingstag |
+| Bewertung | Optional: Gefühl von 1 bis 5 und Notiz |
+
+Wurde vergessen, das Training zu beenden, schlägt die App als Ende den Zeitpunkt der letzten Eingabe vor.
+
+## A6c. Statistik
+
+Erreichbar über das Dashboard („Statistik“) oder die Navigation. Oben den Zeitraum wählen (4 Wochen, 3 Monate, 6 Monate, 1 Jahr, gesamt).
+
+| Abschnitt | Was man sieht |
+|---|---|
+| Kennzahlen | Trainings, Trainingszeit, Ø-Dauer, Trainingstreue, längste Streak, neue Bestleistungen, jeweils mit Veränderung zum vorherigen Zeitraum |
+| Häufigkeit | Trainings je Woche als Balken, die geplante Anzahl als Linie |
+| Trainingszeit | Zeit je Woche, aufgeteilt in Kraft, Intervall und Ausdauer |
+| Volumen | Volumen je Woche, gesamt oder je Muskelgruppe |
+| Muskelgruppen | Sätze je Muskelgruppe als Rangliste, vernachlässigte Gruppen markiert |
+| Fortschritt je Übung | Übung wählen; Verlauf der passenden Kennzahl mit markierten Bestleistungen und Programmwechseln |
+| Kalender | Trainingstage des Jahres bzw. Monats, abgestuft nach Trainingszeit |
+| Planerfüllung | Verlauf je Woche |
+| Körperdaten | Körpergewicht und Körperfett (nur mit Einwilligung) |
+| Bestleistungen | Liste aller Bestwerte mit Datum |
+
+Jedes Diagramm antippen zeigt die genauen Werte; „Als Tabelle“ zeigt dieselben Daten als Tabelle. Offline erscheint der zuletzt geladene Stand. Im KI-Trainer-Chat kann man nach der Statistik fragen, z. B. „Wie hat sich mein Bankdrücken entwickelt?“.
+
 ## A7. Übungsbibliothek
 
 - Erreichbar über Einstellungen → „Übungen" oder bei der Übungsauswahl im Plan.

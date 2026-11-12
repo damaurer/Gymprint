@@ -124,7 +124,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | UserExerciseSetting | Erfassungsart, Parameter als JSON, Satzanzahl, Pause, zuletzt geändert, Herkunft (Training, Konfigurator, Agent) | n:1 UserProfile, n:1 Exercise, eindeutig je Person und Übung |
 | UserEquipmentSetting | Einstellungen als Liste von Name und Wert (z. B. „Sitzhöhe“ = „4“), zuletzt geändert | n:1 UserProfile, n:1 Exercise, n:1 Gym, optional n:1 GymEquipment; eindeutig je Person, Übung und Gym |
 | ActiveWorkout | Startzeit, aufgeklappte Übung, Stand als strukturierte JSON-Spalte (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, für dieses Training ersetzte Übungen), letzte Aktualisierung, Gerätekennung, Kennzeichen „ohne Gym“ | 1:1 UserProfile, n:1 WorkoutPlan, optional n:1 Gym |
-| WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, Volumen, Satzanzahl, Art der Gym-Bestimmung (Standort, selbst gewählt, festes Gym, ohne Gym) | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), optional n:1 Gym, 1:n SessionExercise |
+| WorkoutSession | Planname (Momentaufnahme), Start, Ende, Dauer, aktive Zeit, Pausenzeit, Volumen, Satzanzahl, Arbeitszeit und Distanz (Ausdauer, Intervall), Planerfüllung in Prozent, Anzahl Bestleistungen, Bewertung (1 bis 5, optional), Notiz, Ende korrigiert ja/nein, Programmtag, geplant für Datum (falls verschoben), Art der Gym-Bestimmung (Standort, selbst gewählt, festes Gym, ohne Gym) | n:1 UserProfile, optional n:1 WorkoutPlan (bleibt bei Löschung leer), optional n:1 Gym, 1:n SessionExercise |
 | SessionExercise | Übungsname (Momentaufnahme), Reihenfolge | n:1 WorkoutSession, n:1 Exercise, 1:n LoggedSet |
 | LoggedSet | Gewicht in kg, Wiederholungen, Dauer (bei Zeitübungen), Satzart (normal, Aufwärmen, Drop, Versagen), Anstrengung (optional), Notiz (optional), Erfassungsart (Tippen, Sprache, Benachrichtigung), Zeitpunkt, Reihenfolge | n:1 SessionExercise |
 | NutritionDay | Datum, Wasser in ml | n:1 UserProfile, eindeutig je Datum, 1:n FoodEntry |
@@ -174,7 +174,10 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ProgramSettings | Aktualisierung aktiv, Intervall in Wochen, nächstes Fälligkeitsdatum, Gym für das Programm | 1:1 UserProfile |
 | TrainingProgram | Name, Status (aktiv, beendet), aktive Version | n:1 UserProfile, 1:n ProgramVersion |
 | ProgramVersion | Versionsnummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage (Momentaufnahme der verwendeten Daten als JSON: Gerätebestand, Profilstand, Zeitraum und Kennzahlen der Historie), Herkunft (Agent, manuell, Rückkehr zu früherer Version) | n:1 TrainingProgram, 1:n ProgramDay |
-| ProgramDay | Bezeichnung (z. B. „Tag A Push"), empfohlener Wochentag, Reihenfolge | n:1 ProgramVersion, 1:1 WorkoutPlan |
+| ProgramDay | Bezeichnung (z. B. „Tag A Push"), Wochentag im Wochenplan, Reihenfolge | n:1 ProgramVersion, 1:1 WorkoutPlan |
+| ScheduleOverride | Woche, Programmtag, Art (verschoben, getauscht, ausgelassen), neues Datum | n:1 UserProfile, n:1 ProgramDay; für dauerhafte Änderung wird der Wochentag am ProgramDay geändert |
+| PersonalRecord | Übung, Art der Bestleistung (z. B. schwerstes Gewicht bei n Wiederholungen, geschätztes Maximum, meiste Wiederholungen, längste Zeit, bestes Tempo, meiste Runden), Wert, Datum, Einheit | n:1 UserProfile, n:1 Exercise, n:1 LoggedSet bzw. WorkoutSession |
+| WeeklyStats | Woche, Trainings, geplante Trainings, Trainingszeit je Art, aktive Zeit, Volumen gesamt und je Muskelgruppe, Sätze je Muskelgruppe, Distanz, Bestleistungen, Planerfüllung | n:1 UserProfile; vorberechnete Aggregation, wird beim Speichern bzw. Ändern einer Einheit aktualisiert |
 | PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Intervall, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
 | ProposalChange | Art (Übung ersetzt, hinzugefügt, entfernt, Sätze/Wiederholungen geändert, Gewicht geändert, Tag hinzugefügt/entfernt), betroffener Tag, alte Übung, neue Übung, Grund (feste Liste), Erklärung, Entscheidung (offen, angenommen, abgelehnt) | n:1 PlanProposal |
 | ProposalFeedback | Freitext oder Rückfrage zum Vorschlag | n:1 PlanProposal |
@@ -192,7 +195,9 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Pläne | Liste, Detail, anlegen, ändern, duplizieren, löschen, teilen (Token erzeugen, widerrufen), geteilten Plan per Token ansehen und importieren, Datei-Import |
 | Training | aktives Training lesen, starten, Zwischenstand speichern, beenden, abbrechen |
 | Historie | Einheiten paginiert, Detail, korrigieren, löschen, Fortschritt je Übung |
-| Dashboard | Kennzahlen für heute, Woche und Streak in einem Aufruf |
+| Dashboard | Kennzahlen für heute, Woche und Streak sowie nächster fälliger Trainingstag in einem Aufruf |
+| Wochenplan | Woche lesen (geplant, erledigt, verschoben, ausgelassen, außerplanmäßig), Trainingstag verschieben, tauschen, auslassen, Wochenplan dauerhaft ändern, nächsten fälligen Tag abfragen |
+| Statistik | Kennzahlen für Zeitraum mit Vorperiodenvergleich, Reihen je Woche (Häufigkeit, Zeit nach Art, Volumen nach Muskelgruppe, Planerfüllung), Muskelgruppen-Verteilung, Verlauf je Übung und Kennzahl, Aktivitätskalender, Bestleistungen, Körperdaten (nur mit Einwilligung); alle Antworten als Datenreihen, Darstellung im Client |
 | Ernährung | Tag lesen, Eintrag anlegen, ändern, löschen, Wasser setzen, Ziele lesen und ändern, Verlauf |
 | Synchronisation | Warteschlange annehmen (Stapel von Operationen mit Idempotenzschlüssel) |
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
@@ -305,6 +310,7 @@ Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Be
 | `get_nutrition_summary` (neu) | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
 | `get_gym_equipment` (neu) | Geräte und ausführbare Übungen des aktuellen bzw. festen Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard aktuelles bzw. festes Gym), Muskelgruppe |
 | `get_fitness_profile` (neu) | Fitnessprofil lesen; Gesundheitsangaben nur bei Einwilligung | keine |
+| `get_statistics` (neu) | Kennzahlen und Verläufe für einen Zeitraum bzw. eine Übung lesen | Zeitraum, Übung (optional), Kennzahl |
 | `get_active_program` (neu) | aktives Programm mit Version und Erklärung lesen | keine |
 | `request_program_proposal` (neu) | einen Programmvorschlag anstoßen (läuft als eigener Hintergrundlauf, siehe 3.7.9) | Hinweis oder Wunsch des Sportlers |
 
@@ -438,6 +444,17 @@ Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereigni
 - Das Gespräch ist in Deutsch und Englisch verfügbar; die Antwortsprache folgt der App-Sprache.
 - Regressionstests mit festen Gesprächsverläufen prüfen, dass bekannte Felder nicht erneut erfragt, Widersprüche erkannt und ohne Einwilligung keine Gesundheitsangaben gespeichert werden.
 - Eigene Metriken: Anzahl Rückfragen bis zur Bestätigung, Abbruchquote, Anteil Audio, Anteil Korrekturen in der Zusammenfassung.
+
+#### 3.7.15 Wochenplan, Ergebnis und Statistik
+
+- **Nächster fälliger Tag** wird nach FR-27 aus Wochenplan, ScheduleOverride und abgeschlossenen Einheiten berechnet, serverseitig für Dashboard und Erinnerungen und clientseitig (offline) mit denselben Regeln; beide Implementierungen werden mit derselben Testtabelle geprüft.
+- **Erinnerungen** lesen den Wochenplan mit Verschiebungen und versenden „Heute: Tag B Pull“ zur eingestellten Uhrzeit.
+- **Ergebnis:** Aktive Zeit, Pausenzeit, Planerfüllung, Bestleistungen und Vergleich mit dem letzten gleichen Trainingstag werden im Client sofort beim Beenden berechnet (offline verfügbar) und beim Abgleich auf dem Server verbindlich nachberechnet. Abweichungen gewinnt der Server; der Client übernimmt sie still.
+- **Bestleistungen** werden beim Speichern einer Einheit je Erfassungsart ermittelt und in PersonalRecord geführt. Wird eine Einheit korrigiert oder gelöscht, werden die betroffenen Bestleistungen neu berechnet.
+- **Aggregation:** WeeklyStats wird transaktional mit jeder gespeicherten, korrigierten oder gelöschten Einheit aktualisiert; bei Regeländerungen werden die Aggregate per Hintergrundjob neu aufgebaut. Abfragen über lange Zeiträume lesen nur WeeklyStats, Verläufe je Übung lesen indizierte Satzdaten (Index auf Person, Übung, Zeitpunkt).
+- **Zeitzone:** Wochen und Tage werden in der Zeitzone des Sportlers gebildet.
+- **Diagramme:** Der Server liefert nur Datenreihen; gezeichnet wird im Client mit einer Diagrammbibliothek, die SVG oder Canvas nutzt, die Design-Tokens beider Designs übernimmt, Touch-Tooltips unterstützt und tree-shakebar ist (Auswahl im ersten Frontend-Spike, offene Entscheidung E-36). Die Bibliothek wird nur im Statistikbereich per Lazy Loading geladen, damit das Training nicht belastet wird.
+- **Offline:** Die zuletzt geladenen Statistikantworten werden im Lesecache gehalten.
 
 ### 3.8 Erinnerungen und Web Push
 
