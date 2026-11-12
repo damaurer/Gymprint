@@ -44,7 +44,7 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-38 | Formel für das geschätzte Maximum | Epley, nur bis 12 Wiederholungen | Brzycki; keine Schätzung anzeigen |
 | E-39 | Wochenbeginn | Montag, in den Einstellungen änderbar | fest Montag |
 | E-40 | LLM-Anbieter | Anbieter mit Auftragsverarbeitung, Verarbeitung in der EU, Zero-Retention und Ausschluss von Modelltraining; Auswahl vor Umsetzung | — |
-| E-41 | Inhalte des eigenen Designs | Eigene Designphase liefert Farben, Schriften, Logo, Tokens und Komponenten nach den Gestaltungsregeln im Aufbau-Dokument | Externe Agentur; bestehende Komponentenbibliothek mit eigenem Theme |
+| E-41 | Inhalte des eigenen Designs | **Entschieden (12.11.2026):** Das Design wird mit Claude Design erstellt und vollständig anhand der in den Planungsdokumenten festgelegten Funktionen generiert (Designsystem, Komponenten, alle Bildschirme). | — |
 | E-42 | Wer darf einladen | Administratoren; Mitglieder nur mit Kontingent (Standard 0) | Jedes Mitglied mit festem Kontingent; nur Administratoren |
 | E-43 | Mindestabstand automatischer Vorschläge | Höchstens ein automatischer Vorschlag pro 7 Tage; Schwellen laut FR-31 | Kürzerer Abstand (3 Tage); nur nachts gebündelt |
 | E-44 | Restrisiko Freitext | Freitexte werden automatisch maskiert; das Restrisiko wird in den Datenschutzhinweisen benannt | Freitext vor dem Senden der Person zur Bestätigung anzeigen; Freitext gar nicht an den Anbieter senden |

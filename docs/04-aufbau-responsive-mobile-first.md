@@ -24,7 +24,7 @@ Drei Grundsätze:
 
 ## 2. Gestaltungsgrundlage (eigenes Gymprint-Design)
 
-Gymprint erhält ein **eigenes Designsystem**. Das LOCALlift-Design „The Locallift Monolith“ wird nicht übernommen. Farben, Schriften, Symbole und Logo werden in einer eigenen Designphase festgelegt (offene Entscheidung E-41). Übernommen werden nur die Erfahrungen, die sich im Studio bewährt haben, als **verbindliche Gestaltungsregeln**:
+Gymprint erhält ein **eigenes Designsystem**. Das LOCALlift-Design „The Locallift Monolith“ wird nicht übernommen. Das Design wird mit **Claude Design** erstellt und dort **vollständig generiert**: Farben, Schriften, Symbole, Logo, Tokens, Komponenten und alle Bildschirme. Grundlage der Generierung sind ausschließlich die in diesen Planungsdokumenten festgelegten Funktionen (fachliche Anforderungen, Bildschirme in Abschnitt 5, Bausteine in Abschnitt 6) und die folgenden Gestaltungsregeln. Es gibt keine von Hand erstellten Vorlagen. Übernommen werden nur die Erfahrungen, die sich im Studio bewährt haben, als **verbindliche Gestaltungsregeln**:
 
 | Regel | Vorgabe |
 |---|---|
@@ -39,7 +39,9 @@ Gymprint erhält ein **eigenes Designsystem**. Das LOCALlift-Design „The Local
 | Bewegung | Kurze, funktionale Übergänge; vollständig abschaltbar über „Bewegung reduzieren“ |
 | Designs | Hell und dunkel gleichwertig, Standard folgt der Systemeinstellung |
 
-Lieferumfang der Designphase: Token-Liste (Farben, Typografie, Abstände, Rundungen, Schatten bzw. Ebenen, Bewegung), Komponentenbibliothek für die Bausteine aus Abschnitt 6, Logo und App-Icons (inklusive maskierbarer Variante), Theme für die Keycloak-Anmeldeseite.
+Ablauf: Zuerst entsteht in Claude Design das Designsystem (Tokens und Komponenten), danach werden die Bildschirme aus Abschnitt 5 je Größenklasse (Smartphone, Tablet, Desktop) in hell und dunkel generiert und gegen die Anforderungen geprüft. Jede Funktion aus den fachlichen Anforderungen muss in mindestens einem Bildschirm vorkommen; Funktionen, die hier nicht beschrieben sind, werden nicht hinzugeneriert. Das Ergebnis ist die verbindliche Vorlage für die Angular-Umsetzung, die Tokens werden als versionierte Quelle übernommen.
+
+Lieferumfang aus Claude Design: Token-Liste (Farben, Typografie, Abstände, Rundungen, Schatten bzw. Ebenen, Bewegung), Komponentenbibliothek für die Bausteine aus Abschnitt 6, Logo und App-Icons (inklusive maskierbarer Variante), Theme für die Keycloak-Anmeldeseite.
 
 Alle Werte werden als Design-Tokens (CSS Custom Properties) zentral definiert. Komponenten verwenden ausschließlich Tokens, nie feste Farbwerte. Das Umschalten zwischen hell und dunkel tauscht nur die Token-Werte.
 

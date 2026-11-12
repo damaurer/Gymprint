@@ -45,7 +45,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | Routing | HashRouter (GitHub Pages) | Angular-Router mit echten Pfaden, Server leitet unbekannte Pfade auf die App |
 | Sonderheader | COOP/COEP für WASM-Threads | entfällt |
 | Hosting | GitHub Pages / Netlify | Container auf einem Server in Deutschland |
-| Design | „The Locallift Monolith“ | Eigenes Gymprint-Designsystem |
+| Design | „The Locallift Monolith“ | Eigenes Gymprint-Designsystem, vollständig mit Claude Design aus den festgelegten Funktionen generiert |
 
 ---
 
