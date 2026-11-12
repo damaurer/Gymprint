@@ -22,17 +22,17 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-16 | Gerätekatalog | **Entschieden (12.11.2026):** Wie Annahme: eigene Gerätetypen, ergänzt um automatisch geladene Herstellerdaten und Mitgliederdatensätze. | — |
 | E-17 | Verfügbarkeit von Herstellerdaten | **Entschieden (12.11.2026):** Wie Annahme: vor Umsetzung prüfen, welche Hersteller Daten maschinenlesbar und mit Nutzungserlaubnis bereitstellen; sonst Start mit Mitgliederdatensätzen und Datei-Importen. | — |
 | E-18 | Wirksamkeit von Meldungen | **Entschieden (12.11.2026):** Wie Annahme: „Defekt“ und „Nicht mehr da“ wirken nach zweiter Bestätigung oder 48 Stunden ohne Widerspruch. | — |
-| E-19 | Sichtbarkeit von Beiträgen | Änderungen erscheinen anonym („von einem Mitglied“) | Anzeige des Anzeigenamens zur Förderung der Mitwirkung |
-| E-20 | Scannen von Geräte-Codes | Kann-Funktion, nur wenn Herstellerdaten Codes enthalten | Weglassen; Pflichtfunktion |
-| E-21 | Umkreis der Gym-Erkennung | 150 m, abhängig von der Ortungsgenauigkeit | Größerer Umkreis (z. B. 300 m) für große Anlagen; je Gym einstellbar |
-| E-22 | Ortsermittlung ohne Server | Abgleich zuerst lokal mit gespiegelten Gyms, Serverabfrage mit gerundeten Koordinaten nur als Rückfall | Immer Serverabfrage; immer nur lokal (dann keine Erkennung unbekannter Gyms) |
+| E-19 | Sichtbarkeit von Beiträgen | **Entschieden (12.11.2026):** Anonym („von einem Mitglied“). | — |
+| E-20 | Scannen von Geräte-Codes | **Entschieden (12.11.2026):** Entfällt. Geräte werden über Suche bzw. Artikelnummer gefunden. | — |
+| E-21 | Umkreis der Gym-Erkennung | **Entschieden (12.11.2026):** Wie Annahme: 150 m, abhängig von der Ortungsgenauigkeit. | — |
+| E-22 | Ortsermittlung ohne Server | **Entschieden (12.11.2026):** Wie Annahme: Abgleich zuerst lokal mit gespiegelten Gyms, Serverabfrage mit gerundeten Koordinaten nur als Rückfall. | — |
 | E-23 | Geokodierung beim Anlegen | Selbst betriebener oder vertraglich abgesicherter Dienst für Adressvorschläge | Keine Geokodierung, Adresse wird manuell eingegeben |
-| E-24 | Programm ohne festes Gym | Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin | Programm erst nach Wahl eines Gyms |
-| E-25 | Spracherkennung | Im Browser, wo verfügbar; sonst selbst betriebener Dienst auf dem Server, Aufnahmen werden sofort verworfen | Immer serverseitig (einheitliche Qualität); nur im Browser (dann keine Audioeingabe auf manchen Geräten) |
+| E-24 | Programm ohne festes Gym | **Entschieden (12.11.2026):** Wie Annahme: Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin. | — |
+| E-25 | Spracherkennung | **Entschieden (12.11.2026):** Kleines Whisper-Modell auf dem Gerät (im Browser), für Chat, Erstgespräch und Sprachbefehle; kein Spracherkennungsdienst auf dem Server. | — |
 | E-26 | Sprachausgabe der Antworten | Kann-Funktion über die Sprachausgabe des Browsers | Weglassen; serverseitige Sprachsynthese |
 | E-27 | Umfang des Erstgesprächs | Pflicht: Ziel, Erfahrung, Tage, Dauer; höchstens etwa zehn Rückfragen | Mehr Pflichtfelder (z. B. Gym); feste Fragenliste statt freier Gesprächsführung |
 | E-28 | Zitate zu Angaben | Zitat der Aussage wird gespeichert und ist für den Sportler sichtbar | Nur Herkunft und Datum, kein Zitat (weniger gespeicherter Text) |
-| E-29 | Spracherkennung offline im Training | Erkennung des Geräts, wo offline verfügbar; als Ausweg ein kleines Befehlserkennungsmodell im Browser | Sprachbefehle nur online; immer eigenes Modell im Gerät (größerer Download) |
+| E-29 | Spracherkennung offline im Training | **Entschieden (12.11.2026):** Durch E-25 gelöst: Das Whisper-Modell auf dem Gerät arbeitet auch offline. Offen bleibt nur die Modellgröße (E-46). | — |
 | E-30 | Auslösung der Sprachbefehle | Sprechtaste als Standard, Freisprechmodus nur während der Pause und optional | Aktivierungswort („Hey Gymprint“) mit dauerhaftem Zuhören; nur Sprechtaste |
 | E-31 | Auswertung der Befehle | Feste Befehlsgrammatik ohne Sprachmodell (offline, vorhersehbar) | Auswertung durch das Sprachmodell auf dem Server (flexibler, aber nur online und langsamer) |
 | E-32 | Erfassung aus der Benachrichtigung | Soll-Funktion, wo die Plattform Aktionen in Benachrichtigungen erlaubt | Weglassen |
@@ -49,3 +49,4 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-43 | Mindestabstand automatischer Vorschläge | Höchstens ein automatischer Vorschlag pro 7 Tage; Schwellen laut FR-31 | Kürzerer Abstand (3 Tage); nur nachts gebündelt |
 | E-44 | Restrisiko Freitext | Freitexte werden automatisch maskiert; das Restrisiko wird in den Datenschutzhinweisen benannt | Freitext vor dem Senden der Person zur Bestätigung anzeigen; Freitext gar nicht an den Anbieter senden |
 | E-45 | Konfliktlösung bei Plänen | Automatisches Zusammenführen getrennter Teile, sonst Auswahl durch die Person | Immer neueste Fassung gewinnt |
+| E-46 | Größe des Whisper-Modells | Kleinste Größe, die im Studiolärm Zahlen und Befehle zuverlässig erkennt (Kandidaten „tiny“ und „base“, quantisiert); Auswahl im ersten Frontend-Spike | Größeres Modell für bessere Qualität im Chat, längerer Download |

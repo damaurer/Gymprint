@@ -20,7 +20,6 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | **Angular-PWA** | Benutzeroberfläche, Service Worker, vollständige Offline-Kopie der eigenen Daten und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
 | **Keycloak (zentral)** | Zentral betriebener Identity Provider, der auch andere Anwendungen bedienen kann. Gymprint nutzt einen eigenen Realm bzw. Client darin: Login, Rollen, Passwortrichtlinien, Einladungen (Selbstregistrierung abgeschaltet). |
-| **Spracherkennungsdienst** | Selbst betriebener Dienst zur Umwandlung von Sprache in Text für Browser ohne eigene Spracherkennung. Nur vom Monolithen angesprochen. Speichert keine Aufnahmen. |
 | **LLM-Anbieter (extern)** | Leistungsstarkes Sprachmodell eines externen Anbieters, angesprochen über Spring AI. Nur der Monolith kommuniziert mit dem Anbieter, nie der Browser. Alle Anfragen laufen durch die Anonymisierungsschicht (3.7.16). |
 | **Reverse Proxy** | TLS-Terminierung, HTTP/2, Weiterleitung an Monolith und Keycloak, Kompression, Sicherheitsheader. |
 
@@ -65,6 +64,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | Push | Web Push Protocol mit VAPID | Java-Bibliothek für Web Push, Schlüssel in der Konfiguration. |
 | Frontend | Angular, Angular Router, ngx-translate (JHipster), Angular Signals für Zustand | Standalone-Komponenten. |
 | Styling | SCSS mit Design-Tokens als CSS Custom Properties | Bootstrap aus der JHipster-Vorlage wird auf Grid und Reboot reduziert oder entfernt. Details im Dokument [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md). |
+| Spracherkennung | Whisper (kleine Modellgröße, z. B. „tiny“ oder „base“, mehrsprachig, quantisiert) im Browser über WebAssembly bzw. WebGPU in einem Web Worker | Läuft vollständig auf dem Gerät, auch offline. Kein serverseitiger Dienst. Modell wird einmalig geladen und im Cache Storage bzw. OPFS dauerhaft gespeichert. Modellgröße wird im ersten Frontend-Spike anhand von Erkennungsqualität im Studiolärm und Laufzeit auf Mittelklasse-Smartphones gewählt. |
 | Offline | Service Worker, IndexedDB über eine Wrapper-Bibliothek | App-Shell, vollständige lokale Kopie der eigenen Daten, Synchronisationswarteschlange und Abgleich (3.6). |
 | Tests Backend | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL, Keycloak), ArchUnit | JHipster-Standard plus Testcontainers für Keycloak. |
 | Tests Frontend | Jest oder Vitest (je nach JHipster-Version), Angular Testing Library | |
@@ -149,7 +149,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | GymTemplate | Name (z. B. „typisches Fitnessstudio“), Liste von Gerätetypen mit Standardanzahl und Bereich | global, vom Administrator gepflegt |
 | Manufacturer | Name, Website, aktiv | global |
 | ManufacturerSource | Hersteller, Art (Schnittstelle, Datenfeed, Datei), Adresse, Zugangsdaten-Referenz im Geheimnisspeicher, Adapter, Abfrageintervall, Lizenz- und Nutzungshinweis, aktiv, letzte Abfrage, Ergebnis, Prüfsumme bzw. Änderungsmarke | n:1 Manufacturer |
-| EquipmentModel | Hersteller, Produktlinie, Modellname, Artikelnummer, Code für Barcode/QR, Gerätetyp, Gewichtsart, Gewicht minimal, maximal, Schrittweite, Status (aktuell, eingestellt), Herkunft (Hersteller oder Mitglieder), externe ID der Quelle, zuletzt aktualisiert | n:1 Manufacturer, n:1 EquipmentType |
+| EquipmentModel | Hersteller, Produktlinie, Modellname, Artikelnummer, Gerätetyp, Gewichtsart, Gewicht minimal, maximal, Schrittweite, Status (aktuell, eingestellt), Herkunft (Hersteller oder Mitglieder), externe ID der Quelle, zuletzt aktualisiert | n:1 Manufacturer, n:1 EquipmentType |
 | EquipmentModelAdjustment | Name des verstellbaren Punkts (z. B. Sitzhöhe), Wertebereich bzw. Stufen | n:1 EquipmentModel, aus Herstellerdaten |
 | EquipmentModelExercise | Übung, Herkunft (Hersteller, automatisch zugeordnet, geprüft) | n:1 EquipmentModel, n:1 Exercise |
 | CatalogReviewItem | Art (unbekannter Gerätetyp, unsichere Übungszuordnung, Dublette von Mitgliederdatensatz), Vorschlag, Status (offen, freigegeben, verworfen) | n:1 ManufacturerSource oder n:1 EquipmentModel |
@@ -211,7 +211,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
 | Gyms | Hersteller eines Gyms zuweisen und entfernen, Modellkatalog der zugewiesenen Hersteller für die Bestückung abrufen, Gyms und Anbieter suchen, Gyms in der Nähe eines übergebenen Standorts ermitteln (Koordinaten werden nur für die Anfrage verwendet und nicht gespeichert oder protokolliert), Detail mit Gerätebestand und ausführbaren Übungen, festes Gym oder Anbieter und Favoriten setzen, Ausführbarkeit eines Plans in einem Gym prüfen mit Ersatzvorschlägen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
 | Gym-Pflege | Gym anlegen (mit Dublettenprüfung und Vorlage), Geräte gesammelt abhaken, Gerät anlegen und ändern, Status melden, Angaben bestätigen, gym-spezifische Zuordnung ergänzen oder einschränken, Änderungsverlauf, Änderung rückgängig machen, Missbrauch melden, nächste offene Bestätigungsfrage abrufen |
-| Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Code oder Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
+| Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
 | Erstgespräch | Gespräch starten oder fortsetzen, Nachricht senden (Text), Audio zur Umwandlung senden, Ereignisstrom wie beim Chat, aktuellen Stand der erkannten Angaben lesen, einzelne Angabe in der Zusammenfassung korrigieren, Zusammenfassung bestätigen (übernimmt in die Einstellungen und stößt den ersten Planvorschlag an), abbrechen |
 | Fitnessprofil | Notizen zum Training lesen, ändern, löschen; Herkunft je Angabe lesen; Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
 | Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
@@ -252,7 +252,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Historie und Statistik | Aus der lokalen Kopie berechnet (gleiche Regeln wie auf dem Server), die vorberechneten Wochenwerte werden mitgespiegelt. |
 | Teilen | Link kann offline erzeugt werden (client-erzeugtes, zufälliges Token); er wird beim nächsten Abgleich registriert und ist erst danach für andere nutzbar. |
 | Import und Export | Offline möglich; Import wird lokal ausgewertet und synchronisiert. |
-| Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen, serverseitige Spracherkennung), Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
+| Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen), Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
 
 **Erstbefüllung und Abgleich:** Nach der Anmeldung lädt der Client einen vollständigen Stand der eigenen Daten. Danach holt er nur noch Änderungen seit seiner letzten Änderungsfolge-Nummer (SyncChange) und sendet eigene Änderungen über die Warteschlange. Abgleich beim App-Start, beim Online-Ereignis, nach jeder Änderung (gebündelt) und über Background Sync, wo verfügbar.
 
@@ -451,7 +451,7 @@ Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereigni
 
 **Ablauf je Antwort des Sportlers:**
 
-1. **Eingabe:** Text direkt. Audio wird bevorzugt im Browser über die Spracherkennungs-Schnittstelle umgewandelt. Wo der Browser das nicht kann (z. B. in manchen iOS-Versionen oder Firefox), nimmt der Client kurz auf und sendet die Aufnahme an einen **serverseitigen Spracherkennungsdienst** (selbst betrieben in Deutschland, nur im internen Netz; Audio geht nie an den LLM-Anbieter). Die Aufnahme wird nach der Umwandlung verworfen. Der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden des Sportlers verarbeitet.
+1. **Eingabe:** Text direkt. Audio wird auf dem Gerät mit dem Whisper-Modell in Text umgewandelt (siehe „Sprachbefehle – Aufbau in drei Stufen“). Die Aufnahme bleibt nur im Arbeitsspeicher und wird nach der Umwandlung verworfen. Der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden des Sportlers verarbeitet. Ist das Modell noch nicht geladen, bietet die App den Download an.
 2. **Extraktion:** Ein Modellaufruf mit JSON-Schema-Ausgabe ordnet die Antwort den Feldern zu. Das Schema erlaubt je Feld nur gültige Werte (z. B. Ziel aus der festen Liste, Tage 1 bis 7, Dauer 15 bis 180 Minuten, Gym-Angabe als Freitext zur anschließenden Suche). Jede Zuordnung enthält das wörtliche Zitat und eine Sicherheit. Nicht zuordenbare, aber planungsrelevante Aussagen werden als Notiz vorgeschlagen.
 3. **Prüfung (deterministisch):** Werte außerhalb der Bereiche werden verworfen, Widersprüche nach festen Regeln erkannt (z. B. Tage mal Dauer gegen genannte Wochenzeit). Gym-Angaben werden gegen die Gym-Suche aufgelöst; bei mehreren Treffern entsteht eine Auswahlfrage. Gesundheitsbezogene Felder werden ohne Einwilligung nur als „Einwilligung nötig“ markiert und nicht gespeichert.
 4. **Nächste Frage (deterministisch gewählt, vom Modell formuliert):** Die Fachlogik wählt das wichtigste offene Feld nach fester Reihenfolge: zuerst Widersprüche und unsichere Pflichtfelder, dann fehlende Pflichtfelder, dann Einwilligung, dann optionale Felder. Das Modell formuliert daraus eine natürliche, kurze Frage im Ton des Trainers und kann Antwortvorschläge als Chips mitgeben. Bereits bekannte Felder werden nie erneut gefragt.
@@ -488,7 +488,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - **Freitext prüfen:** Nachrichten im Chat und im Erstgespräch, Notizen und Übungsbeschreibungen werden vor dem Senden auf personenbezogene Angaben geprüft (Muster für E-Mail, Telefonnummer, Adresse, URL, IBAN sowie eine Namenserkennung) und maskiert („[Name]“). Die Person sieht in den Datenschutzhinweisen, dass freier Text verarbeitet wird; ein Restrisiko bei frei formulierten Inhalten wird dort benannt.
 - **Prüfung:** Automatische Tests senden präparierte Daten durch den Advisor und prüfen, dass keine der verbotenen Angaben die Anfrage verlässt. Im Debug-Modus sieht der Administrator die anonymisierte Fassung, nicht die Originale.
 - **Anbieterseitig:** Auftragsverarbeitungsvertrag, Verarbeitung möglichst in der EU, keine Speicherung über die Anfrage hinaus bzw. kürzestmögliche Aufbewahrung, keine Nutzung für Modelltraining. API-Schlüssel nur im Geheimnisspeicher.
-- **Audio:** Sprachaufnahmen gehen nicht an den LLM-Anbieter. Die Umwandlung erfolgt im Browser oder im eigenen Spracherkennungsdienst; nur der bestätigte, anonymisierte Text geht weiter.
+- **Audio:** Sprachaufnahmen gehen nicht an den LLM-Anbieter. Die Umwandlung erfolgt ausschließlich auf dem Gerät; nur der bestätigte, anonymisierte Text geht weiter.
 
 ### 3.8 Erinnerungen und Web Push
 
@@ -570,7 +570,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 
 **Sprachbefehle – Aufbau in drei Stufen:**
 
-1. **Spracherkennung:** Bevorzugt die Spracherkennung des Geräts im Browser, mit Präferenz für die Erkennung ohne Netz, wo der Browser sie anbietet. Für Browser ohne Spracherkennung wird, nur online, der serverseitige Spracherkennungsdienst (siehe 3.7.14) genutzt. Wo verfügbar, wird ein eingeschränktes Vokabular bzw. Hinweisphrasen übergeben (Zahlen, Einheiten, Befehlswörter, Übungsnamen des Plans), um die Trefferquote im Lärm des Studios zu erhöhen. Ob eine Offline-Erkennung je Gerät zuverlässig verfügbar ist, ist vor der Umsetzung zu prüfen (offene Entscheidung E-29); als Ausweg ist ein kleines, im Gerät laufendes Erkennungsmodell für Befehle vorgesehen.
+1. **Spracherkennung (auf dem Gerät):** Ein kleines Whisper-Modell läuft in einem Web Worker im Browser (WebGPU, wo vorhanden, sonst WebAssembly). Mit der Sprechtaste wird kurz aufgenommen, eine Sprachaktivitätserkennung schneidet Stille ab, und der Abschnitt wird sofort umgewandelt; Ziel ist ein Ergebnis in unter einer Sekunde nach dem Loslassen auf einem Mittelklasse-Smartphone. Als Anfangskontext (Prompt) werden Zahlen, Einheiten, Befehlswörter und die Übungsnamen des aktuellen Plans übergeben, um die Trefferquote im Lärm des Studios zu erhöhen. Das Modell wird nach Rückfrage einmalig geladen, dauerhaft gespeichert (dauerhafter Speicher wird angefordert) und über eine Versionsprüfung aktualisiert. Ist WebAssembly bzw. das Gerät zu schwach, bleibt die Bedienung per Tippen. Lehre aus LOCALlift: Download fortsetzbar, Fortschritt sichtbar, Modell im Worker laden, damit die Oberfläche flüssig bleibt.
 2. **Befehlsauswertung (deterministisch, ohne Sprachmodell):** Eine feste Befehlsgrammatik für Deutsch und Englisch ordnet den erkannten Text einer Absicht zu (Satz abschließen, Werte setzen, Pause, Navigation, Überspringen mit Grund, Rückgängig, Abfrage, Beenden, je nach Erfassungsart auch Timer starten und stoppen, Runde fertig, Distanz, Intensität, Seite, Geräteeinstellung setzen) und liest Zahlen und Einheiten aus, inklusive ausgeschriebener Zahlen, Dezimalangaben („zweiundachtzig fünf“, „einhalb“) und Kurzformen („acht mal achtzig“). Kein LLM-Aufruf, damit die Auswertung offline, sofort und vorhersehbar ist. Nicht erkannte Eingaben werden, wenn online und eingeschaltet, als Frage an den KI-Trainer weitergegeben (FA-VOICE-08), sonst mit „Nicht verstanden“ und der Befehlsübersicht beantwortet.
 3. **Plausibilitätsprüfung und Ausführung:** Werte werden gegen Gerätegrenzen, Gewichtsschritte und die Historie geprüft (z. B. Abweichung über 50 % vom letzten Gewicht, Wiederholungen über 50). Unplausible Werte führen zu einer Rückfrage. Danach wird dieselbe Aktion ausgeführt wie beim Tippen, sodass Tippen und Sprache identische Ergebnisse liefern.
 
@@ -588,7 +588,6 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 - Share Target für Plandateien (JSON), wie in LOCALlift über einen Zwischenspeicher im Service Worker an die App übergeben.
 - Update-Hinweis mit Bestätigung, regelmäßige Prüfung auf neue Versionen.
 - Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
-- Kamera-Zugriff nur für das optionale Scannen von Geräte-Codes, nur auf ausdrücklichen Wunsch und ohne Speicherung von Bildern.
 - Standortabfrage über die Geolocation-Schnittstelle nur nach Zustimmung in der App und Freigabe im Browser, nur im Vordergrund.
 - Wake Lock im aktiven Training, Vibration über die Vibrations-Schnittstelle, Spracheingabe über die Speech-Recognition-Schnittstelle, jeweils nur, wenn verfügbar.
 

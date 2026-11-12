@@ -170,7 +170,7 @@ Die große Mikrofonfläche im Training antippen und sprechen. Im **Freisprechmod
 | „Sitzhöhe fünf“ | Geräteeinstellung speichern |
 | „Training beenden“ | Fragt zur Sicherheit nach |
 
-Jeder Befehl wird groß angezeigt, mit Ton oder Ansage und Vibration bestätigt; „Rückgängig“ bleibt einige Sekunden verfügbar. Klingt ein Wert unplausibel, fragt die App nach („80 Kilo?“). Ohne Internet funktionieren Sprachbefehle, wenn das Gerät eine Offline-Spracherkennung hat; sonst zeigt die App das an, und alles bleibt per Tippen bedienbar. Aufnahmen werden nicht gespeichert. Die Befehlsübersicht ist im Training über das Fragezeichen neben dem Mikrofon erreichbar.
+Jeder Befehl wird groß angezeigt, mit Ton oder Ansage und Vibration bestätigt; „Rückgängig“ bleibt einige Sekunden verfügbar. Klingt ein Wert unplausibel, fragt die App nach („80 Kilo?“). Die Spracherkennung läuft direkt auf dem Gerät (kleines Whisper-Modell). Beim ersten Einschalten fragt die App, ob das Modell geladen werden soll (Größe wird angezeigt, auf Wunsch nur im WLAN). Danach funktionieren Sprachbefehle auch ohne Internet. Aufnahmen verlassen das Gerät nicht und werden nicht gespeichert. Unter „Einstellungen“ → „Sprache“ lässt sich das Modell löschen oder neu laden. Ist ein Gerät zu schwach, zeigt die App das an, und alles bleibt per Tippen bedienbar. Die Befehlsübersicht ist im Training über das Fragezeichen neben dem Mikrofon erreichbar.
 
 ### A5.2 Beenden oder abbrechen
 
@@ -322,7 +322,6 @@ Für das Training zu Hause „Privates Gym“ wählen. Es ist nur für einen sel
 **Gerät hinzufügen oder ändern**
 
 - „Gerät hinzufügen“ und lostippen: Die Suche schlägt Gerätetypen und Herstellermodelle vor (z. B. „Beinpresse“ oder Hersteller und Modellname). Auswahl antippen, Anzahl prüfen, speichern.
-- Falls angeboten: Mit „Scannen“ den Code auf dem Typenschild erfassen.
 - Ist das Modell nicht bekannt, Hersteller und Modell frei eintragen. Der Eintrag wird anderen Gyms vorgeschlagen.
 - Weichen die Werte im Gym ab (z. B. Kurzhanteln nur bis 30 kg statt laut Hersteller 50 kg), einfach den Wert ändern. Er bleibt dann auch bei Aktualisierungen der Herstellerdaten erhalten.
 - Unter „Übungen an diesem Gerät“ lassen sich für dieses Gym Übungen ergänzen oder ausschließen.
@@ -487,7 +486,6 @@ Erreichbar über Einstellungen → „Administration".
 | Zentraler Keycloak | Anmeldung, Benutzer, Einladungs-E-Mails; wird zentral betrieben und von Gymprint nur genutzt | Login-Pfade öffentlich, Admin-Konsole nur intern |
 | PostgreSQL (Container) | Daten für Gymprint (Datenbank `gymprint`) | nur intern |
 | LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
-| Spracherkennungsdienst | Sprache zu Text für Browser ohne eigene Erkennung | nur intern |
 | Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
 
 Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (Rechenzentrum in Deutschland, Hosting-Vertrag mit Auftragsverarbeitung). Domains: `gymprint.<domain>` für die App; die Adresse des zentralen Keycloak gibt dessen Betrieb vor.
@@ -498,7 +496,6 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 |---|---|
 | Gymprint | 2 vCPU, 2 GB RAM, Java 21 im Container |
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
-| Spracherkennungsdienst | 4 vCPU, 4 GB RAM ohne GPU für geringe Last; bei höherer Last GPU |
 | LLM | keine eigene Hardware; Vertrag und API-Schlüssel beim Anbieter |
 | Betriebssystem | Linux mit Container-Laufzeit (Docker oder Kubernetes) |
 
@@ -539,7 +536,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
 | Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
 | Erstgespräch | Höchstzahl Rückfragen, Pflichtfelder | Startwerte 10; Ziel, Erfahrung, Tage pro Woche, Dauer |
-| Spracherkennung | Endpunkt des Dienstes, maximale Aufnahmedauer, Sprachen | interner Endpunkt, 60 Sekunden, Deutsch und Englisch |
+| Spracherkennung | Version und Download-Adresse des Whisper-Modells (wird als statische Ressource von Gymprint ausgeliefert), Sprachen | aktuelle freigegebene Version, Deutsch und Englisch |
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
@@ -648,7 +645,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
 | Sprachbefehle im Training werden schlecht erkannt | Lärm, Mikrofon verdeckt, Offline-Erkennung nicht verfügbar | Näher ans Mikrofon bzw. Kopfhörer-Mikrofon nutzen, Sprechtaste statt Freisprechmodus, Offline-Sprachpaket im Gerät installieren; Metriken zu „Nicht verstanden“ prüfen |
-| Spracheingabe funktioniert nicht | Mikrofonfreigabe fehlt, Spracherkennungsdienst nicht erreichbar | Freigabe im Browser prüfen; Health des Spracherkennungsdienstes; Texteingabe steht immer zur Verfügung |
+| Spracheingabe funktioniert nicht | Mikrofonfreigabe fehlt, Sprachmodell nicht oder unvollständig geladen, Gerät zu schwach | Freigabe im Browser prüfen; unter „Einstellungen“ → „Sprache“ Modell neu laden; Speicherplatz prüfen; Texteingabe und Tippen stehen immer zur Verfügung |
 | Erstgespräch fragt Bekanntes erneut | Extraktion hat Antwort nicht zugeordnet | Debug-Ansicht des Laufs (Administrator), Gesprächsverlauf in Regressionstests aufnehmen |
 | Gym wird nicht automatisch erkannt | Zustimmung oder Standortfreigabe fehlt, Ortung ungenau (z. B. in Gebäuden), Koordinaten des Gyms falsch | Einstellung und Browserfreigabe prüfen; Koordinaten des Gyms von Mitgliedern korrigieren lassen; Umkreis in der Konfiguration prüfen |
 | Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Mitglieder korrigieren das Gerät im Gym selbst; danach entsteht automatisch ein Vorschlag |
