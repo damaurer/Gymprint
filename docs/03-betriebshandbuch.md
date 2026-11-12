@@ -317,7 +317,11 @@ Gyms und ihre Geräte werden von allen Mitgliedern gemeinsam gepflegt. Jede Änd
 4. Geräte ohne Hersteller (z. B. Hantelbank, Kurzhanteln) und Geräte anderer Hersteller über „Gerät hinzufügen“ ergänzen. Hersteller lassen sich später auf der Gym-Seite unter „Hersteller“ ergänzen oder entfernen.
 5. „Fertig“. Das Gym steht sofort allen zur Verfügung.
 
-Für das Training zu Hause „Privates Gym“ wählen. Es ist nur für einen selbst sichtbar.
+### A9a.1a Homegym
+
+Für das Training zu Hause „Homegym anlegen“ wählen. Ein Homegym ist nur für die eigene Nutzung gedacht: Es erscheint nicht in der Suche, braucht keine Adresse, und Änderungen gelten sofort. Die Vorlage „Homegym“ oder zugewiesene Hersteller helfen beim Bestücken.
+
+**Homegym teilen:** Auf der Seite des Homegyms „Teilen“ wählen, festlegen, ob andere nur ansehen oder mitpflegen dürfen, und den Link verschicken. Wer den Link angemeldet öffnet, sieht den Gerätebestand und kann mit „Mitnutzen“ beitreten. Das Homegym steht dann bei den eigenen Gyms und kann als festes Gym und für das Programm verwendet werden. Der Eigentümer sieht nur, wie viele Personen mitnutzen, keine Namen. Er kann den Link widerrufen und mit „Zugriff für alle beenden“ das Teilen ganz aufheben. Mitnutzende können das Homegym jederzeit bei sich entfernen.
 
 **Gerät hinzufügen oder ändern**
 
@@ -426,7 +430,7 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Erfassung | Anstrengung und Notiz je Satz ein- oder ausblenden, Rückgängig-Dauer |
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
-| Mein Gym | Festes Gym oder Anbieter, Favoriten, private Gyms (siehe A9a.1) |
+| Mein Gym | Festes Gym oder Anbieter, Favoriten, eigene und mitgenutzte Homegyms (siehe A9a.1 und A9a.1a) |
 | Gym automatisch erkennen | Standortbestimmung beim Öffnen an oder aus (gilt pro Gerät, siehe A9a.1b) |
 | Gym-Fragen nach dem Training | Bestätigungsfragen zu Geräten ein oder aus (siehe A9a.1a) |
 | Meine Mitwirkung | Anzahl gepflegter und bestätigter Geräte, nur für einen selbst sichtbar |

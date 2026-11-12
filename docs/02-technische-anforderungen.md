@@ -107,7 +107,7 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 - Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Generierte JHipster-Methoden ohne Einschränkung werden entfernt.
 - Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
-- **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer privaten Gyms, die nur dem Eigentümer gehören). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf private Gyms nur der Eigentümer. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.
+- **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer Homegyms: diese sind nur für den Eigentümer und für Mitnutzende lesbar, die über einen Teilen-Link beigetreten sind). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf Homegyms der Eigentümer und, falls beim Teilen erlaubt, die Mitnutzenden. Homegyms erscheinen weder in der Suche noch in der Standortabfrage anderer Personen. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.
 - **Gesundheitsangaben** (Körperdaten, Einschränkungen) liegen in eigenen Tabellen. Der Zugriff erfolgt nur über den Profil-Service, der vor jeder Weitergabe an den Agenten die Einwilligung prüft. Keine Admin-Ansicht liest diese Tabellen.
 
 ### 3.3 Datenmodell
@@ -134,6 +134,8 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | FoodEntry | Bezeichnung, kcal, Protein, Kohlenhydrate, Fett, Mahlzeittyp, Zeitpunkt | n:1 NutritionDay |
 | NutritionGoals | kcal, Protein, Kohlenhydrate, Fett, Wasser | 1:1 UserProfile |
 | SharedPlan | Token (zufällig, nicht erratbar), Momentaufnahme des Plans als JSON, Ablaufdatum, widerrufen | n:1 UserProfile |
+| GymShare | Token (zufällig, nicht erratbar, nur als Prüfsumme gespeichert), Berechtigung (ansehen, mitpflegen), Ablaufdatum, widerrufen | n:1 Gym (nur Homegym) |
+| GymMember | beigetreten am, Berechtigung | n:1 Gym (nur Homegym), n:1 UserProfile; Eigentümer sieht nur die Anzahl |
 | Conversation | Titel, letzte Aktivität | n:1 UserProfile, 1:n ChatMessage |
 | ChatMessage | Rolle (user, assistant), Inhalt, Zeitpunkt, Status (streaming, fertig, Fehler) | n:1 Conversation, 1:n ToolInvocation |
 | ToolInvocation | Werkzeugname, Argumente (JSON), Ergebnis (JSON, gekürzt), Erfolg, Dauer | n:1 ChatMessage |
@@ -144,7 +146,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
 | Provider (Anbieter) | Name, Website, aktiv | global, 1:n Gym |
-| Gym | Name, Anbieter (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), privat, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (nur private Gyms) |
+| Gym | Name, Anbieter (optional), Adresse, Ort, Postleitzahl, Land, Geokoordinaten (optional), Zeitzone, Status (aktiv, gesperrt, zusammengeführt in), Art (öffentlich, Homegym), Adresse bei Homegym optional, angelegt von (intern, bei Kontolöschung anonymisiert) | optional n:1 UserProfile (Eigentümer, nur Homegyms), 1:n GymShare, 1:n GymMember |
 | GymManufacturer | Reihenfolge (Haupthersteller zuerst) | n:1 Gym, n:1 Manufacturer; ein Gym kann mehreren Herstellern zugewiesen sein |
 | GymTemplate | Name (z. B. „typisches Fitnessstudio“), Liste von Gerätetypen mit Standardanzahl und Bereich | global, vom Administrator gepflegt |
 | Manufacturer | Name, Website, aktiv | global |
@@ -209,7 +211,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
-| Gyms | Hersteller eines Gyms zuweisen und entfernen, Modellkatalog der zugewiesenen Hersteller für die Bestückung abrufen, Gyms und Anbieter suchen, Gyms in der Nähe eines übergebenen Standorts ermitteln (Koordinaten werden nur für die Anfrage verwendet und nicht gespeichert oder protokolliert), Detail mit Gerätebestand und ausführbaren Übungen, festes Gym oder Anbieter und Favoriten setzen, Ausführbarkeit eines Plans in einem Gym prüfen mit Ersatzvorschlägen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
+| Gyms | Hersteller eines Gyms zuweisen und entfernen, Modellkatalog der zugewiesenen Hersteller für die Bestückung abrufen, Gyms und Anbieter suchen, Gyms in der Nähe eines übergebenen Standorts ermitteln (Koordinaten werden nur für die Anfrage verwendet und nicht gespeichert oder protokolliert), Detail mit Gerätebestand und ausführbaren Übungen, festes Gym oder Anbieter und Favoriten setzen, Ausführbarkeit eines Plans in einem Gym prüfen mit Ersatzvorschlägen, Homegym anlegen und dessen Geräte pflegen, Homegym per Link teilen (Link erzeugen, widerrufen, Berechtigung festlegen, Zugriff für alle beenden), Vorschau eines geteilten Homegyms, beitreten und verlassen, Meldung abgeben |
 | Gym-Pflege | Gym anlegen (mit Dublettenprüfung und Vorlage), Geräte gesammelt abhaken, Gerät anlegen und ändern, Status melden, Angaben bestätigen, gym-spezifische Zuordnung ergänzen oder einschränken, Änderungsverlauf, Änderung rückgängig machen, Missbrauch melden, nächste offene Bestätigungsfrage abrufen |
 | Gerätekatalog | Gerätetypen und Herstellermodelle durchsuchen (Autovervollständigung), Modell per Artikelnummer finden, Mitgliederdatensatz für ein Modell anlegen |
 | Erstgespräch | Gespräch starten oder fortsetzen, Nachricht senden (Text), Audio zur Umwandlung senden, Ereignisstrom wie beim Chat, aktuellen Stand der erkannten Angaben lesen, einzelne Angabe in der Zusammenfassung korrigieren, Zusammenfassung bestätigen (übernimmt in die Einstellungen und stößt den ersten Planvorschlag an), abbrechen |
@@ -246,7 +248,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Bereich | Offline-Verhalten |
 |---|---|
 | App-Shell (HTML, JS, CSS, Schriften, Icons, Übersetzungen) | Vorab im Service Worker gecacht. |
-| Eigene Daten (Pläne, Programme, Trainingseinheiten, aktives Training, Ernährung, Fitnessprofil, Einstellungen, Übungseinstellungen, eigene Übungen, private Gyms, Einwilligungen) | Vollständig lokal lesbar und schreibbar. |
+| Eigene Daten (Pläne, Programme, Trainingseinheiten, aktives Training, Ernährung, Fitnessprofil, Einstellungen, Übungseinstellungen, eigene Übungen, eigene und mitgenutzte Homegyms, Einwilligungen) | Vollständig lokal lesbar und schreibbar. |
 | Übungsbibliothek, Gerätekatalog | Vollständig gespiegelt, aktualisiert anhand der Version. |
 | Öffentliche Gyms | Festes Gym, Standorte des Anbieters und Favoriten vollständig gespiegelt und offline pflegbar; andere Gyms nur nach vorherigem Aufruf im Lesecache. |
 | Historie und Statistik | Aus der lokalen Kopie berechnet (gleiche Regeln wie auf dem Server), die vorberechneten Wochenwerte werden mitgespiegelt. |
@@ -501,7 +503,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 
 ### 3.9 Import und Export
 
-- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, privaten Gyms, Programmversionen und Planvorschlägen mit Erklärungen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
+- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, eigenen Homegyms, Programmversionen und Planvorschlägen mit Erklärungen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
 - **Import Gymprint:** Gleiche Struktur, Abgleich über UUIDs.
 - **Import LOCALlift:** Ein eigener Adapter liest das Exportformat aus LOCALlift (Pläne, Sessions, Übungen; Ernährung, sofern enthalten). Übungen werden über die ID auf die globale Bibliothek abgebildet, unbekannte als eigene Übungen angelegt. Die alten Muskelgruppen (chest, back, shoulders, biceps, triceps, abs, legs, glutes sowie deutsche Bezeichnungen) werden auf die normierten Werte abgebildet. LOCALlift-IDs, die keine UUIDs sind, werden deterministisch in UUIDs überführt (namensbasierte UUID), damit ein erneuter Import keine Duplikate erzeugt.
 - **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen.

@@ -257,7 +257,7 @@ Das Erstgespräch nutzt den Aufbau des KI-Trainer-Chats (5.11), ist aber auf ein
   7. Danach erscheint im Verlauf der Arbeitsstatus („Plan wird erstellt …“) und schließlich der Vorschlag als Karte, die den Bildschirm 5.16 öffnet.
 - **Tablet:** Verlauf in der Mitte mit begrenzter Zeilenlänge, rechts eine dauerhaft sichtbare Spalte „Was ich bisher weiß“ mit allen erkannten Angaben, die sich nach jeder Antwort aktualisiert und direkt bearbeitbar ist.
 - **Desktop:** Wie Tablet, zusätzlich Tastaturbedienung (Eingabetaste sendet, ein Kürzel startet die Aufnahme).
-- **Formular als Alternative:** Ein Schritt pro Bildschirm mit großen Auswahlkarten für Ziel und Erfahrung, Zahlenwählern für Tage und Dauer, Gym-Auswahl (zwei Karten „Festes Gym“ und „Anbieter“, Suche, „In der Nähe“, „Gym anlegen“, „Privates Gym anlegen“) und der Frage nach automatischer Erkennung. Unten fest „Weiter“ und klein „Überspringen“.
+- **Formular als Alternative:** Ein Schritt pro Bildschirm mit großen Auswahlkarten für Ziel und Erfahrung, Zahlenwählern für Tage und Dauer, Gym-Auswahl (zwei Karten „Festes Gym“ und „Anbieter“, Suche, „In der Nähe“, „Gym anlegen“, „Homegym anlegen“) und der Frage nach automatischer Erkennung. Unten fest „Weiter“ und klein „Überspringen“.
 - **Barrierefreiheit:** Neue Fragen werden über einen Live-Bereich angesagt. Der Mikrofonknopf hat eine Textbeschriftung und meldet Aufnahme und Ende. Die Audioeingabe ist nie der einzige Weg.
 
 ### 5.15 Mein Programm
@@ -297,6 +297,7 @@ Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änder
   - Wischen auf einer Zeile bietet „Defekt“ und „Nicht mehr da“, ein Antippen öffnet das Gerät zum Bearbeiten. Beides ist zusätzlich über ein Menü erreichbar.
   - Unten schwebend „Gerät hinzufügen“, im Menü der Kopfzeile „Verlauf“ und „Melden“.
 - **Größer:** Geräte und Übungen nebeneinander, Verlauf als dritte Spalte auf dem Desktop.
+- **Homegym:** Die Seite trägt das Kennzeichen „Homegym“ (bei Mitnutzung „Homegym, geteilt mit dir“) statt Adresse und Anbieter. Der Eigentümer hat in der Kopfzeile „Teilen“; das Bottom Sheet zeigt die Auswahl „Nur ansehen“ oder „Mitpflegen“, optional ein Ablaufdatum, die Schaltfläche „Link teilen“ (Teilen-Menü des Geräts), die Zeile „3 Personen nutzen mit“ und „Zugriff für alle beenden“. Wer einen Teilen-Link öffnet, sieht eine Vorschau mit Gerätebestand nach Bereichen und unten fest die Schaltfläche „Mitnutzen“.
 
 ### 5.19 Gym-Pflege (für alle Mitglieder)
 
