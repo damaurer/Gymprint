@@ -123,6 +123,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 
 - **Smartphone**, von oben nach unten:
   1. Begrüßungszeile mit Datum und Status „BEREIT".
+  1a. Falls ein Planvorschlag offen ist: eine hervorgehobene Karte „Neuer Plan vorgeschlagen" mit einem Satz aus der Zusammenfassung, der Anzahl Änderungen, der Gültigkeit und der Schaltfläche „Ansehen". Sie steht vor allen anderen Inhalten, weil sie eine Entscheidung verlangt. Ohne Vorschlag zeigt diese Stelle kompakt das aktive Programm und den nächsten Trainingstag.
   2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
   3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
   4. Falls aktiv: Karte „Aktives Training" mit Planname, verstrichener Zeit und Schaltfläche „Fortsetzen".
@@ -205,7 +206,53 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
 - **Smartphone:** Vorschau des Plans mit Name, Beschreibung, Übungen und Sätzen, unten fest „Plan übernehmen". Ohne Anmeldung zuerst „Anmelden, um den Plan zu übernehmen".
 - **Größer:** Zentrierte Karte mit derselben Reihenfolge.
 
-### 5.14 Administration
+### 5.14 Einstiegsdialog
+
+- **Smartphone:** Ein Schritt pro Bildschirm mit Fortschrittspunkten oben: Ziel, Erfahrung, Tage pro Woche und Dauer, Heim-Gym, Abschluss. Antworten als große, antippbare Auswahlkarten statt Formularfelder; Tage und Dauer als große Zahlenwähler. Unten fest „Weiter" und klein „Überspringen". Der Gym-Schritt bietet Suche, „Gym in der Nähe" (nur mit Erlaubnis zum Standort) und „Privates Gym anlegen". Der Abschluss zeigt die primäre Schaltfläche „Programm erstellen lassen".
+- **Größer:** Zentrierte Karte mit maximal 560 Pixel Breite, gleiche Schritte.
+
+### 5.15 Mein Programm
+
+- **Smartphone:** Oben Programmname, Version und „gültig seit", darunter die Gesamterklärung als zugeklappter Textblock mit „Mehr lesen". Dann die Trainingstage als Karten (z. B. „Tag A Push", empfohlener Wochentag, Übungsanzahl, Dauer) mit Startknopf. Darunter eine Karte „Aktualisierung" mit Intervall, nächstem Termin und „Jetzt aktualisieren", und ein Link „Verlauf".
+- **Tablet:** Links Trainingstage, rechts Erklärung und Aktualisierung.
+- **Desktop:** Drei Spalten: Trainingstage, Inhalt des gewählten Tags, Erklärung und Verlauf.
+
+### 5.16 Planvorschlag prüfen (Vergleich und Begründung)
+
+Dieser Bildschirm muss auf dem Smartphone eine Entscheidung über mehrere Änderungen ermöglichen, ohne dass die Person den Überblick verliert.
+
+- **Smartphone**, von oben nach unten:
+  1. Kopfzeile „Neuer Plan" mit Gültigkeit („noch 12 Tage").
+  2. **Zusammenfassung** in zwei bis vier Sätzen, darunter eine Zeile mit Zählern: „3 ersetzt · 2 angepasst · 9 unverändert". Ein Textlink öffnet die vollständige Erklärung als Bottom Sheet.
+  3. **Reiter je Trainingstag** als wischbare Chip-Reihe, mit einem Punkt an Tagen, die Änderungen enthalten.
+  4. **Änderungsliste des Tags.** Geänderte Übungen stehen oben, unveränderte darunter zugeklappt („9 unverändert anzeigen"). Jede geänderte Übung ist eine Karte:
+     - oben das Kennzeichen der Änderungsart (ersetzt, angepasst, neu, entfernt) in Textform und mit Symbol,
+     - darunter **alt** (gedämpft, durchgestrichen) und **neu** (hervorgehoben) untereinander, jeweils mit Sätzen, Wiederholungen und Gewicht,
+     - darunter der **Grund** als Chip (z. B. „Stagnation") und die **Erklärung** in ganzen Sätzen mit den konkreten Zahlen,
+     - unten zwei Schaltflächen nebeneinander: „Übernehmen" (Standard, vorausgewählt) und „Behalten" (bisherige Übung behalten). Die Auswahl ist sofort sichtbar.
+  5. Fest am unteren Rand die Entscheidungsleiste: primär „Annehmen" (zeigt bei Teilannahme „2 von 3 Änderungen annehmen"), daneben ein Menü mit „Ablehnen" und „Rückfrage stellen". „Ablehnen" öffnet ein Bottom Sheet mit optionalen Gründen als Chips und Freitext. „Rückfrage stellen" öffnet ein Eingabefeld mit Mikrofon.
+  6. Nach der Entscheidung kurze Bestätigung und Rückkehr zu „Mein Programm".
+- **Tablet:** Zwei Spalten: links die bisherige Fassung des gewählten Tags, rechts die neue Fassung. Geänderte Zeilen stehen auf gleicher Höhe nebeneinander, die Begründung erscheint unter der neuen Zeile. Die Zusammenfassung steht über beiden Spalten.
+- **Desktop:** Zusätzlich links eine Spalte mit allen Trainingstagen und deren Änderungszählern sowie rechts die vollständige Gesamterklärung dauerhaft sichtbar. Tastaturbedienung: Pfeiltasten wechseln zwischen Änderungen, eine Taste schaltet zwischen „Übernehmen" und „Behalten".
+- **Barrierefreiheit:** Die Art der Änderung wird nie nur über Farbe oder Durchstreichen vermittelt, sondern immer auch als Text („ersetzt durch"). Screenreader lesen je Karte: alte Übung, neue Übung, Grund, Erklärung, aktuelle Auswahl.
+
+### 5.17 Fitnessprofil
+
+- **Smartphone:** Gruppierte Abschnitte wie in den Einstellungen (Ziel, Erfahrung, Verfügbarkeit, Körperdaten, Leistungswerte, Einschränkungen, Vorlieben). Jeder Abschnitt zeigt den aktuellen Stand in einer Zeile und öffnet zum Bearbeiten ein Bottom Sheet. Über den Abschnitten Körperdaten und Einschränkungen steht der Einwilligungsstatus mit Schalter und Erklärung. Fehlende Angaben sind neutral als „keine Angabe" gekennzeichnet, ohne Warnfarbe, weil alles freiwillig ist. Einschränkungen werden über eine Liste von Körperbereichen als Chips gewählt, nicht über eine Körpergrafik.
+- **Größer:** Links Abschnitte als Navigation, rechts das Formular des gewählten Abschnitts.
+
+### 5.18 Gym-Suche und Gym-Seite
+
+- **Smartphone:** Suchfeld, darunter Trefferliste mit Name, Ort und Kennzeichen „Heim-Gym". Die Gym-Seite zeigt oben Name und Adresse, die Schaltfläche „Als Heim-Gym festlegen", darunter zwei Reiter: „Geräte" (gruppiert nach Bereichen, je Gerät Name, Anzahl, Gewichtsbereich, Status) und „Ausführbare Übungen" (Liste mit Filter-Chips). Unten der Textlink „Problem melden".
+- **Größer:** Geräte und Übungen nebeneinander.
+
+### 5.19 Gym-Verwaltung
+
+- Primär für Tablet und Desktop gestaltet, weil Verwalter oft am Empfangsrechner pflegen, aber vollständig auf dem Smartphone nutzbar, damit direkt am Gerät erfasst werden kann.
+- **Smartphone:** Geräteliste nach Bereichen, schwebend „Gerät hinzufügen". Das Formular öffnet als Bottom Sheet in voller Höhe: Katalogsuche, Anzahl als Zahlenwähler, Bereich als Auswahl, Gewicht von, bis und Schrittweite als große Zahleneingaben, Status als drei Chips. Darunter die Übungen des Geräts mit „Ergänzen" und „Ausschließen". Eine Fußzeile zeigt nach dem Speichern, wie sich die Anzahl ausführbarer Übungen geändert hat.
+- **Tablet und Desktop:** Tabelle der Geräte mit direkt änderbarem Status, rechts Detail und Übungszuordnung, darunter Meldungen und Änderungsprotokoll als eigene Reiter.
+
+### 5.20 Administration
 
 Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
 

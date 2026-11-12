@@ -35,7 +35,11 @@ Der Hinweis lässt sich mit „Nicht jetzt" schließen und erscheint dann vorers
 
 Beim ersten Start erscheinen die Datenschutzhinweise. Sie erklären, dass die Daten auf dem Server des Betreibers gespeichert werden, dass der KI-Trainer auf dem Server arbeitet und dass Erinnerungen optional sind. Das Häkchen „Ich habe die Hinweise gelesen" setzen und „Bestätigen & fortfahren" wählen. Bei „Ablehnen" kann die App nicht genutzt werden. Werden die Hinweise geändert, erscheinen sie erneut.
 
-### A1.4 Aufbau der Oberfläche
+### A1.4 Einstiegsdialog
+
+Nach der ersten Anmeldung fragt Gymprint in wenigen Schritten nach Ziel, Erfahrung, Trainingstagen pro Woche, Dauer je Einheit und dem Heim-Gym. Am Ende kann direkt ein persönliches Trainingsprogramm angefordert werden (siehe A9a). Jeder Schritt lässt sich überspringen; die Angaben sind später im Fitnessprofil änderbar.
+
+### A1.5 Aufbau der Oberfläche
 
 - **Smartphone:** Unten eine Navigationsleiste mit Home, Pläne, KI-Trainer (Mitte), Ernährung und Einstellungen. Oben eine schlanke Kopfzeile mit Titel und Zurück-Pfeil.
 - **Tablet und Desktop:** Die Navigation wandert in eine Seitenleiste links, Inhalte werden in mehreren Spalten angezeigt.
@@ -43,6 +47,8 @@ Beim ersten Start erscheinen die Datenschutzhinweise. Sie erklären, dass die Da
 - **Offline-Banner:** Ein schmaler Hinweis oben zeigt an, dass keine Verbindung besteht. Angezeigte Daten können dann veraltet sein.
 
 ## A2. Dashboard (Home)
+
+- **Mein Programm:** Liegt ein neuer Planvorschlag vor, erscheint ganz oben die Karte „Neuer Plan vorgeschlagen" mit Gültigkeit und der Schaltfläche „Ansehen". Sonst zeigt die Karte das aktive Programm und den nächsten Trainingstag.
 
 - **Tageswerte:** Gesamtvolumen, Trainingsdauer und Satzanzahl von heute.
 - **Streak:** Anzahl Tage in Folge mit mindestens einem abgeschlossenen Training.
@@ -169,6 +175,75 @@ Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App sc
 - Ein Tageskontingent begrenzt die Anzahl Anfragen. Ist es erschöpft, leuchtet die Schaltfläche gelb und ein Hinweis nennt den Zeitpunkt der Rücksetzung.
 - In den Einstellungen lässt sich der Trainer abschalten. Dann werden keine Daten an das Sprachmodell gegeben.
 
+## A9a. Gym, Fitnessprofil und persönliches Trainingsprogramm
+
+### A9a.1 Gym wählen
+
+1. Einstellungen → „Mein Gym" öffnen.
+2. Nach Name oder Ort suchen und das Gym als **Heim-Gym** festlegen. Weitere Gyms lassen sich ergänzen.
+3. Die Gym-Seite zeigt alle erfassten Geräte (nach Bereichen gruppiert, mit Gewichtsbereich und Status) und die Liste der dort ausführbaren Übungen.
+4. **Training zu Hause oder Gym nicht erfasst:** „Privates Gym anlegen", einen Namen vergeben und die vorhandenen Geräte aus dem Katalog auswählen, bei Hanteln mit Gewichtsbereich und Schritten. Das private Gym sieht nur man selbst.
+5. **Etwas stimmt nicht:** Über „Problem melden" auf der Gym-Seite einen fehlenden oder defekten Gerätetyp melden. Die Meldung geht anonym an die Gym-Verwaltung.
+
+In der Übungsauswahl und in der Bibliothek zeigt der Filter „In meinem Gym ausführbar" nur passende Übungen.
+
+### A9a.2 Fitnessprofil
+
+Einstellungen → „Fitnessprofil". Alle Angaben sind freiwillig:
+
+| Abschnitt | Inhalt |
+|---|---|
+| Ziel | Hauptziel und optional Nebenziel (Kraft, Muskelaufbau, Fettabbau, Ausdauer, allgemeine Fitness, Beweglichkeit) |
+| Erfahrung | Stufe und Trainingsjahre |
+| Verfügbarkeit | Tage pro Woche, bevorzugte Wochentage, Dauer je Einheit |
+| Körperdaten | Geburtsjahr, Größe, Körpergewicht mit Verlauf, optional Körperfett, optional Geschlecht |
+| Leistungswerte | bekannte Bestwerte, ergänzt aus der eigenen Historie |
+| Einschränkungen | betroffene Körperbereiche, zu meidende Bewegungen, Freitext |
+| Vorlieben | Lieblingsübungen, ungeliebte und ausgeschlossene Übungen |
+
+Für Körperdaten und Einschränkungen fragt Gymprint eine **eigene Einwilligung** ab. Ohne sie nutzt der Agent diese Angaben nicht. Die Einwilligung lässt sich im Profil jederzeit widerrufen. Gymprint stellt keine Diagnosen; bei Beschwerden ist ärztlicher Rat einzuholen.
+
+### A9a.3 Programm anfordern
+
+1. Auf dem Dashboard oder unter „Mein Programm" auf „Programm erstellen lassen" tippen (alternativ im KI-Trainer-Chat danach fragen).
+2. Gym für das Programm bestätigen.
+3. Der Agent arbeitet im Hintergrund. Nach Fertigstellung kommen ein Hinweis in der App und, falls aktiviert, eine Push-Benachrichtigung.
+4. Der Vorschlag öffnet sich mit der **Erklärung** (Aufbau der Woche, Gründe für Split, Sätze, Wiederholungen und Progression, berücksichtigte Angaben, fehlende Angaben, die helfen würden) und den Trainingstagen mit allen Übungen.
+5. „Annehmen" übernimmt das Programm. Die Trainingstage erscheinen unter „Pläne" mit der Kennzeichnung „KI Programm". „Ablehnen" verwirft den Vorschlag.
+
+### A9a.4 Regelmäßige Aktualisierung einstellen
+
+Unter „Mein Programm" → „Aktualisierung" festlegen, ob und wie oft der Agent das Programm überarbeitet: aus, alle 4, 6 oder 8 Wochen. Ist die Aktualisierung aus, entstehen keine Vorschläge von selbst. Mit „Jetzt aktualisieren" lässt sich jederzeit ein Vorschlag anfordern.
+
+Ein Vorschlag entsteht außerdem, wenn sich Ziel, Trainingstage, Einschränkungen oder das Heim-Gym ändern oder ein Gerät im Gym ausfällt, das im Programm vorkommt.
+
+### A9a.5 Einen Aktualisierungsvorschlag prüfen
+
+Der Vorschlag zeigt:
+
+- **Zusammenfassung:** was sich ändert und warum, in wenigen Sätzen.
+- **Vergleich je Trainingstag:** bisherige und neue Fassung nebeneinander bzw. untereinander. Jede Übung ist gekennzeichnet als unverändert, angepasst (Sätze, Wiederholungen, Gewicht), ersetzt, neu oder entfernt.
+- **Begründung je Änderung:** Bei jedem Austausch stehen die alte und die neue Übung, der Grund (z. B. „Stagnation", „Gerät nicht verfügbar", „neue Einschränkung", „Abwechslung", „häufig übersprungen", „Zieländerung", „dein Wunsch") und eine Erklärung mit konkreten Zahlen, etwa „Bankdrücken stagniert seit vier Einheiten bei 80 kg × 6. Kurzhantel-Schrägbankdrücken trainiert dieselben Muskeln mit neuem Reiz."
+- **Gültigkeit:** bis wann der Vorschlag angenommen werden kann (Standard 14 Tage).
+
+Entscheidungsmöglichkeiten:
+
+| Aktion | Wirkung |
+|---|---|
+| Alles annehmen | Neue Programmversion gilt ab dem nächsten Training |
+| Einzelne Änderungen ablehnen | Bei jeder Änderung „Behalten" wählen; der Rest wird angenommen, abgelehnte Übungen bleiben wie bisher |
+| Ablehnen | Bisheriges Programm bleibt; optional einen Grund angeben |
+| Rückfrage | Wunsch an den Agenten schreiben (z. B. „Bitte keine Beinpresse"); es entsteht ein überarbeiteter Vorschlag |
+| Nichts tun | Nach Ablauf der Gültigkeit verfällt der Vorschlag, das bisherige Programm bleibt aktiv |
+
+**Ohne Zustimmung ändert sich nichts.** Ein laufendes Training wird durch eine Annahme nicht verändert.
+
+Lehnt man Vorschläge häufig ab, schlägt der Agent künftig weniger Änderungen vor und die App bietet an, das Intervall zu verlängern. Abgelehnte Austausche schlägt er nicht erneut vor, solange sich nichts Wesentliches geändert hat.
+
+### A9a.6 Versionsverlauf
+
+„Mein Programm" → „Verlauf" listet alle angenommenen Versionen mit Datum, Erklärung und Änderungen. „Zu dieser Version zurückkehren" stellt eine frühere Fassung wieder her. Manuelle Änderungen an den Plänen bleiben erhalten und werden vom Agenten respektiert.
+
 ## A10. Erinnerungen und Benachrichtigungen
 
 1. Einstellungen → „Erinnerungen". Beim ersten Mal „Benachrichtigungen aktivieren" und die Browser-Abfrage erlauben.
@@ -178,7 +253,7 @@ Die Antwort entsteht auf dem Server. Man kann den Chat verlassen oder die App sc
 5. Ist die Erlaubnis blockiert, zeigt die App, wo sie in den Browser- bzw. Systemeinstellungen freigegeben wird.
 6. Unter „Geräte" sind alle Geräte mit Benachrichtigungen aufgeführt und einzeln entfernbar.
 
-Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Planname, Dauer und Satzanzahl.
+Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Planname, Dauer und Satzanzahl. Weitere Benachrichtigungen (neuer Planvorschlag, Vorschlag läuft bald ab, KI-Antwort fertig) lassen sich einzeln ein- und ausschalten.
 
 ## A11. Einstellungen
 
@@ -190,6 +265,9 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Vibration | Haptisches Feedback an oder aus (gilt pro Gerät) |
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
+| Mein Gym | Heim-Gym, weitere Gyms, private Gyms (siehe A9a.1) |
+| Fitnessprofil | freiwillige Angaben und Einwilligung für Gesundheitsangaben (siehe A9a.2) |
+| Programm-Aktualisierung | Intervall oder aus (siehe A9a.4) |
 | Übungen | Übungsbibliothek verwalten (siehe A7) |
 | Daten exportieren | Lädt alle eigenen Daten als JSON-Datei herunter |
 | Daten importieren | Gymprint- oder LOCALlift-Sicherung auswählen. Eine Vorschau zeigt, was übernommen wird. Mehrfaches Importieren erzeugt keine Duplikate. |
@@ -205,6 +283,22 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 1. In LOCALlift unter Einstellungen „Daten exportieren" wählen und die JSON-Datei speichern.
 2. In Gymprint anmelden, Einstellungen → „Daten importieren" und die Datei wählen.
 3. Die Vorschau prüfen und „Importieren" bestätigen. Übungen werden der Bibliothek zugeordnet, unbekannte als eigene Übungen angelegt.
+
+## A11a. Gym-Verwaltung (nur Gym-Verwalter)
+
+Erreichbar über Einstellungen → „Gym-Verwaltung". Sichtbar sind nur die zugewiesenen Gyms.
+
+| Funktion | Bedienung |
+|---|---|
+| Stammdaten | Name, Adresse, Bereiche des Gyms (z. B. Freihantelbereich, Kabelzone, Cardio) |
+| Gerät hinzufügen | Gerätetyp aus dem Katalog suchen, Anzahl, Bereich, optional Hersteller und Modell, bei Hanteln und Steckgewichten Gewicht von, bis und Schrittweite |
+| Gerät ändern | Werte anpassen, Status setzen: verfügbar, defekt (vorübergehend), entfernt |
+| Übungen je Gerät | Zeigt die global zugeordneten Übungen. „Ergänzen" fügt eine weitere Übung für dieses Gym hinzu, „Ausschließen" sperrt eine Übung auf diesem Gerät für dieses Gym |
+| Ausführbare Übungen | Ergebnisliste aller im Gym möglichen Übungen, zur Kontrolle nach Änderungen |
+| Meldungen | Hinweise von Sportlern (ohne Personenangaben) bearbeiten und als erledigt markieren |
+| Änderungsprotokoll | Wer hat wann was geändert |
+
+Hinweis: Wird ein Gerät als defekt oder entfernt markiert, erhalten betroffene Sportler in der folgenden Nacht einen Planvorschlag. Mehrere Änderungen am selben Tag werden zusammengefasst. Gym-Verwalter sehen keine Daten der Sportler, auch nicht, wer das Gym nutzt.
 
 ## A12. App-Updates
 
@@ -222,6 +316,10 @@ Erreichbar über Einstellungen → „Administration".
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
 | Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
+| Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. |
+| Gyms | Gyms anlegen, deaktivieren, Gym-Verwalter zuweisen und entziehen (die Rolle `ROLE_GYM_MANAGER` wird zusätzlich in Keycloak vergeben). |
+| Planaktualisierung | Erlaubte Intervalle, Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
+| Kennzahlen Programme | Anzahl Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Austauschgründe, fehlgeschlagene Vorschläge (ohne Personenbezug). |
 | Benutzer | Sperren, Rollen vergeben und Passwörter zurücksetzen erfolgen in der Keycloak-Administrationskonsole (Link). |
 
 ---
@@ -284,6 +382,9 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI | API-Schlüssel | nur bei externem Anbieter, nach Freigabe |
 | Push | VAPID Public Key, Private Key, Kontakt | Kontakt-Adresse des Betreibers |
 | Erinnerungen | Scheduler aktiv | auf genau einer Instanz oder mit Datenbanksperre |
+| Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
+| Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
+| Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
 | Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Idempotenzschlüssel | 90, 90, 30 |
@@ -316,6 +417,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | LLM-Dienst | Erreichbarkeit, GPU-Auslastung | nicht erreichbar oder Speicher voll |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
+| Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
+| Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
 | Speicherplatz | Datenbank-Volume | über 80 % |
 | Zertifikate | Proxy | Ablauf in weniger als 14 Tagen |
 
@@ -341,7 +444,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Löschung:** Personen nutzen „Konto löschen". Gelöschte Daten verschwinden aus Sicherungen nach Ablauf der Aufbewahrungsfrist.
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
 - **KI:** Der selbst betriebene LLM-Dienst speichert keine Anfragen. Bei Einsatz eines externen Anbieters sind Auftragsverarbeitungsvertrag, EU-Datenhaltung und Ausschluss der Nutzung für Modelltraining sicherzustellen und die Datenschutzhinweise anzupassen (neue Version).
-- **Zugriff:** Administratoren der Anwendung haben keine Sicht auf Fachdaten. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
+- **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
+- **Zugriff:** Administratoren und Gym-Verwalter haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
 
 ## B9. Sicherheit im Betrieb
 
@@ -365,6 +469,10 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Erinnerung zur falschen Uhrzeit | Zeitzone im Profil falsch | Zeitzone in den Einstellungen der Person prüfen |
 | iOS erhält keine Push-Nachrichten | App nicht auf dem Home-Bildschirm installiert oder iOS zu alt | Installation über „Zum Home-Bildschirm", iOS 16.4 oder neuer |
 | „Nicht übertragene Änderungen" bleiben stehen | Sitzung abgelaufen oder Server lehnt Operation ab | Neu anmelden; bei Ablehnung Sync-Metriken und Logs (Korrelations-ID) prüfen |
+| Kein Planvorschlag trotz fälligem Intervall | Aktualisierung beim Sportler aus, Scheduler inaktiv, Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), Scheduler-Status, Metriken fehlgeschlagener Vorschläge |
+| Vorschlag „fehlgeschlagen" | Modell hält Schema oder Prüfregeln nicht ein, zu wenige ausführbare Übungen im Gym | Debug-Ansicht des Laufs (Administrator), Gerätebestand und ausführbare Übungen des Gyms prüfen |
+| Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen; Verwalter auf Sammelpflege hinweisen |
+| Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Ausführbare Übungen des Gyms prüfen, Zuordnung korrigieren; danach entsteht automatisch ein Vorschlag |
 | Import meldet Konflikte | Daten bereits vorhanden oder ungültiges Format | Vorschau lesen, LOCALlift-Version des Exports prüfen |
 | App zeigt alte Version | Service Worker noch nicht aktualisiert | „Jetzt aktualisieren" bestätigen oder App neu starten |
 
@@ -375,6 +483,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Server, Container, Netzwerk, Zertifikate | Betreiber |
 | Datenbank, Sicherung, Wiederherstellung | Betreiber |
 | Keycloak (Realm, Clients, Benutzer, Theme) | Betreiber, Benutzerpflege durch Administratoren |
-| Übungsbibliothek, KI-Konfiguration, Datenschutzhinweise | Administratoren |
+| Übungsbibliothek, Gerätekatalog, Gyms, KI-Konfiguration, Planaktualisierung, Datenschutzhinweise | Administratoren |
+| Gerätebestand und Meldungen eines Gyms | Gym-Verwalter |
 | Releases und Updates | Entwicklung und Betreiber gemeinsam |
 | Bearbeitung von Feedback (GitHub Issues) | Entwicklung |

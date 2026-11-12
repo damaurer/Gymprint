@@ -16,7 +16,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 | Baustein | Aufgabe |
 |---|---|
-| **Gymprint-Monolith** (JHipster, Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
+| **Gymprint-Monolith** (JHipster, Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, erstellt Programmvorschläge im Hintergrund, berechnet die ausführbaren Übungen je Gym, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
 | **Angular-PWA** | Benutzeroberfläche, Service Worker, Offline-Speicher für das aktive Training und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
 | **Keycloak** | Identity Provider: Registrierung, Login, Rollen, Passwortrichtlinien, optional externe Anbieter. |
@@ -88,7 +88,10 @@ Die JHipster-Struktur wird beibehalten und um fachliche Module ergänzt:
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
-| `admin` | Übungsimport, KI-Konfiguration, Kennzahlen |
+| `gym` | Gyms, Gerätekatalog, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen, Änderungsprotokoll |
+| `profile` | Fitnessprofil, Körpergewichtsverlauf, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben |
+| `program` | Trainingsprogramme, Programmversionen, Planvorschläge, Änderungsliste, Auswertung der Historie, Akzeptanzlogik, Planungs-Scheduler |
+| `admin` | Übungsimport, Gerätekatalog, Gyms und Verwalterzuordnung, KI-Konfiguration, Kennzahlen |
 
 ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zugreifen und das Modul `ai` die Fachdaten nur über Services verändert.
 
@@ -99,6 +102,8 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 - Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Generierte JHipster-Methoden ohne Einschränkung werden entfernt.
 - Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
+- **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer privaten Gyms, die nur dem Eigentümer gehören). Schreibzugriff auf Gerätebestand und gym-spezifische Zuordnungen haben nur Gym-Verwalter mit Zuordnung zu genau diesem Gym sowie Administratoren. Die Prüfung erfolgt in der Service-Schicht anhand der Zuordnungstabelle, nicht nur über die Rolle.
+- **Gesundheitsangaben** (Körperdaten, Einschränkungen) liegen in eigenen Tabellen. Der Zugriff erfolgt nur über den Profil-Service, der vor jeder Weitergabe an den Agenten die Einwilligung prüft. Keine Admin- oder Verwalteransicht liest diese Tabellen.
 
 ### 3.3 Datenmodell
 
@@ -131,6 +136,28 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
+| Gym | Name, Adresse, Ort, Postleitzahl, Land, Zeitzone, aktiv, privat | optional n:1 UserProfile (nur private Gyms) |
+| GymManagerAssignment | Verwalter, Gym, zugewiesen am, zugewiesen von | n:1 UserProfile, n:1 Gym |
+| EquipmentType | Slug-ID (z. B. `eq-leg-press-45`), Name (de, en), Equipment-Klasse (normierte Werte), Gewichtsart (feste Scheiben, Steckgewicht, Hantelsatz, Körpergewicht), Standard-Gewichtsbereich | global |
+| EquipmentTypeExercise | Übung, Gerätetyp, notwendig oder optional | globale Zuordnung, n:1 EquipmentType, n:1 Exercise |
+| GymEquipment | Anzahl, Hersteller, Modell, Standort im Gym, Gewicht minimal, maximal, Schrittweite, Status (verfügbar, defekt, entfernt), Statusänderung am | n:1 Gym, n:1 EquipmentType |
+| GymExerciseOverride | Übung, Gerätetyp, Art (ergänzt, ausgeschlossen) | n:1 Gym |
+| GymExecutableExercise | Übung, Gym, ausführbar über welche Geräte, berechnet am | n:1 Gym, n:1 Exercise. Abgeleitete Tabelle bzw. materialisierte Sicht, wird bei jeder Bestandsänderung neu berechnet |
+| GymChangeLog | Gym, Verwalter, Zeitpunkt, Art der Änderung, alter und neuer Wert | n:1 Gym |
+| GymReport | Gym, Gerät optional, Art (fehlt, defekt, sonstiges), Text, Status (offen, erledigt) | n:1 Gym, n:1 UserProfile (Melder, für Verwalter nicht sichtbar) |
+| UserGym | Heim-Gym ja/nein | n:1 UserProfile, n:1 Gym |
+| FitnessProfile | Hauptziel, Nebenziel, Erfahrung, Trainingsjahre, Tage pro Woche, bevorzugte Wochentage, Dauer je Einheit, Geburtsjahr, Größe, Geschlecht (optional, inkl. „keine Angabe") | 1:1 UserProfile |
+| BodyMeasurement | Datum, Körpergewicht, Körperfettanteil | n:1 UserProfile |
+| Limitation | Körperbereich (normierte Liste), zu meidende Bewegungsmuster, Freitext, aktiv seit | n:1 UserProfile |
+| ExercisePreference | Übung, Art (Favorit, ungeliebt, ausgeschlossen) | n:1 UserProfile, n:1 Exercise |
+| HealthDataConsent | Version, erteilt, widerrufen am | n:1 UserProfile |
+| ProgramSettings | Aktualisierung aktiv, Intervall in Wochen, nächstes Fälligkeitsdatum, Gym für das Programm | 1:1 UserProfile |
+| TrainingProgram | Name, Status (aktiv, beendet), aktive Version | n:1 UserProfile, 1:n ProgramVersion |
+| ProgramVersion | Versionsnummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage (Momentaufnahme der verwendeten Daten als JSON: Gerätebestand, Profilstand, Zeitraum und Kennzahlen der Historie), Herkunft (Agent, manuell, Rückkehr zu früherer Version) | n:1 TrainingProgram, 1:n ProgramDay |
+| ProgramDay | Bezeichnung (z. B. „Tag A Push"), empfohlener Wochentag, Reihenfolge | n:1 ProgramVersion, 1:1 WorkoutPlan |
+| PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Intervall, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
+| ProposalChange | Art (Übung ersetzt, hinzugefügt, entfernt, Sätze/Wiederholungen geändert, Gewicht geändert, Tag hinzugefügt/entfernt), betroffener Tag, alte Übung, neue Übung, Grund (feste Liste), Erklärung, Entscheidung (offen, angenommen, abgelehnt) | n:1 PlanProposal |
+| ProposalFeedback | Freitext oder Rückfrage zum Vorschlag | n:1 PlanProposal |
 
 Indizes mindestens auf `owner_id` in allen Benutzertabellen, auf `(owner_id, started_at)` bei WorkoutSession, auf `(owner_id, date)` bei NutritionDay und auf den Volltext von Exercise-Namen (PostgreSQL `pg_trgm` für unscharfe Suche).
 
@@ -151,7 +178,11 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
-| Admin | Übungsimport, Übungen pflegen, KI-Konfiguration, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
+| Gyms | Gyms suchen, Detail mit Gerätebestand und ausführbaren Übungen, Heim-Gym und weitere Gyms setzen, privates Gym anlegen und dessen Geräte pflegen, Meldung abgeben |
+| Gym-Verwaltung | eigene zugewiesene Gyms, Geräte anlegen, ändern, Status setzen, gym-spezifische Zuordnungen, Meldungen bearbeiten, Änderungsprotokoll |
+| Fitnessprofil | Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
+| Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
+| Admin | Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Gyms und Verwalterzuordnung, KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
 
 Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
 
@@ -163,7 +194,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 |---|---|
 | Realm | `gymprint` |
 | Client | `gymprint-web`, vertraulich, Standard Flow mit PKCE, Redirect-URIs nur auf die eigene Domain |
-| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
+| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten), `ROLE_GYM_MANAGER` und `ROLE_ADMIN`. Welche Gyms ein Verwalter pflegen darf, steht nicht in Keycloak, sondern in der Tabelle GymManagerAssignment. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
 | Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
 | CSRF | JHipster-Standard: CSRF-Token per Cookie, Angular sendet es als Header mit. |
 | Logout | RP-initiated Logout bei Keycloak, danach Rückleitung zur Startseite. |
@@ -250,6 +281,12 @@ Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Be
 | `generate_workout_plan` | Plan erzeugen und speichern (siehe 3.7.4) | Ziel, Muskelgruppen, Equipment, Anzahl Übungen (3 bis 8) |
 | `add_exercise_to_plan` | Übung zu Plan hinzufügen, fehlende Übung anlegen | Plan-ID, Übungs-ID oder Name, Sätze |
 | `get_nutrition_summary` (neu) | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
+| `get_gym_equipment` (neu) | Geräte und ausführbare Übungen des Heim-Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard Heim-Gym), Muskelgruppe |
+| `get_fitness_profile` (neu) | Fitnessprofil lesen; Gesundheitsangaben nur bei Einwilligung | keine |
+| `get_active_program` (neu) | aktives Programm mit Version und Erklärung lesen | keine |
+| `request_program_proposal` (neu) | einen Programmvorschlag anstoßen (läuft als eigener Hintergrundlauf, siehe 3.7.9) | Hinweis oder Wunsch des Sportlers |
+
+Ist ein Heim-Gym gesetzt, filtert `generate_workout_plan` die Kandidaten zusätzlich auf die dort ausführbaren Übungen.
 
 Werkzeugergebnisse werden für das Modell kompakt formatiert (nur benötigte Felder), um das Kontextfenster zu schonen.
 
@@ -270,6 +307,58 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 - Argumente werden gegen das Werkzeugschema validiert, Zahlenbereiche geklemmt.
 - Antworten werden vor der Anzeige im Client als reiner Text bzw. sicheres Markdown gerendert (kein HTML).
 
+#### 3.7.9 Programmerstellung und -aktualisierung (Hintergrundprozess)
+
+Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger Ablauf, der auch ohne geöffnete App läuft. Er kombiniert deterministische Fachlogik mit dem Sprachmodell. Die Fachlogik entscheidet, **was erlaubt** ist; das Modell wählt innerhalb dieser Grenzen aus und **formuliert die Erklärung**. So bleiben die Lehren aus LOCALlift gewahrt: das Modell kann keine nicht ausführbaren Übungen erfinden und keine ungültige Struktur erzeugen.
+
+**Auslöser**
+
+| Auslöser | Quelle |
+|---|---|
+| Erstmalig | Sportler fordert ein Programm an |
+| Intervall | Täglicher Scheduler prüft ProgramSettings auf fällige Programme (nur wenn Aktualisierung aktiv) |
+| Manuell | Sportler fordert eine Aktualisierung an |
+| Profiländerung | Wesentliche Änderung an Ziel, Erfahrung, Tagen, Dauer, Einschränkungen oder ausgeschlossenen Übungen |
+| Gymänderung | Wechsel des Heim-Gyms oder Bestandsänderung, durch die Übungen des aktiven Programms nicht mehr ausführbar sind (Ereignis aus dem Modul `gym`) |
+| Rückfrage | Sportler stellt zu einem offenen Vorschlag einen Änderungswunsch |
+
+Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen zu einem Vorschlag. Bestandsänderungen eines Gyms werden gesammelt und nachts verarbeitet, damit ein Verwalter mehrere Geräte nacheinander pflegen kann, ohne viele Vorschläge auszulösen.
+
+**Ablauf**
+
+1. **Momentaufnahme:** Gerätebestand und ausführbare Übungen des Programm-Gyms, Fitnessprofil (Gesundheitsangaben nur bei Einwilligung), Vorlieben, aktive Programmversion, Historie seit Versionsbeginn und Entscheidungen zu den letzten Vorschlägen werden gelesen und als Grundlage gespeichert.
+2. **Auswertung (deterministisch):** Für jede Übung des Programms werden Trainingstreue (geplante gegen absolvierte Einheiten), Steigerung beim besten Satz, Stagnation (Regel FR-14), Häufigkeit des Überspringens und spontane Ergänzungen berechnet. Außerdem wird die Akzeptanzquote (FR-18) ermittelt und daraus die maximale Anzahl an Änderungen abgeleitet (FR-13, halbiert bei niedriger Akzeptanz).
+3. **Rahmen (deterministisch):** Aus Tagen pro Woche und Ziel wird der Split bestimmt (Regel FA-PROG-03), daraus die Trainingstage mit Zielmuskeln. Für jede Übungsposition wird die Kandidatenliste gebildet: im Gym ausführbar, nicht ausgeschlossen, kein Konflikt mit Einschränkungen (über Bewegungsmuster und Muskelgruppen), passende Schwierigkeit. Positionen, deren bisherige Übung beibehalten werden soll (unauffällig, vom Sportler zuvor gegen Austausch entschieden, manuell gesetzt), werden fixiert. Austauschpflichtige Positionen (Übung nicht mehr ausführbar) werden markiert.
+4. **Auswahl durch das Modell:** Ein einziger, per JSON-Schema eingeschränkter Aufruf je Programm. Das Schema erlaubt je Position nur die Kandidaten-IDs, je Fokus nur gültige Wiederholungs- und Pausenbereiche und für jede Änderung nur Gründe aus der festen Liste (FR-15). Für jede Änderung liefert das Modell zusätzlich eine kurze Erklärung. Der Prompt enthält die Auswertung aus Schritt 2 als kompakte Fakten, damit die Begründung auf echten Zahlen beruht (z. B. „Bankdrücken seit 4 Einheiten bei 80 kg × 6").
+5. **Prüfung (deterministisch):** Maximale Anzahl an Änderungen, ausführbare Übungen, Ersatz mit gleichem Bewegungsmuster bzw. gleichen Muskeln (FR-16), keine Wiederholung abgelehnter Austausche ohne neue Grundlage, Rundung der Zielgewichte auf die Gewichtsschritte der Geräte (FR-17). Verstöße führen zu einem zweiten Versuch mit Hinweis an das Modell, danach zum Status „fehlgeschlagen" und einem Eintrag für die Betreuung. Zielgewichte berechnet die Fachlogik aus der Historie, nicht das Modell.
+6. **Gesamterklärung:** Zweiter, kurzer Modellaufruf ohne Werkzeuge, der aus Rahmen, Änderungsliste und Fakten eine zusammenhängende Erklärung schreibt (Aufbau der Woche, Begründung des Splits, Progression, berücksichtigte Profildaten, fehlende Angaben, die den Plan verbessern würden). Gesundheitsangaben ohne Einwilligung kommen in keinem Prompt vor.
+7. **Ablage und Benachrichtigung:** PlanProposal mit Status „offen", ProposalChange je Änderung, Gültigkeit 14 Tage. Ein vorher offener Vorschlag wird auf „ersetzt" gesetzt. Hinweis in der App und Push-Benachrichtigung.
+
+**Entscheidung des Sportlers**
+
+- **Annahme:** In einer Transaktion wird eine neue ProgramVersion angelegt, die Trainingspläne der Programmtage werden angelegt oder aktualisiert, die bisherige Version wird beendet. Ein laufendes aktives Training bleibt unberührt.
+- **Teilweise Annahme:** Abgelehnte Änderungen werden auf den bisherigen Stand zurückgesetzt, bevor die Version entsteht. Die Prüfung aus Schritt 5 läuft erneut, damit die Mischung gültig bleibt (z. B. kein Tag ohne Übungen).
+- **Ablehnung:** Status „abgelehnt", optional mit Grund. Die bisherige Version bleibt aktiv. Das nächste Fälligkeitsdatum verschiebt sich um das normale Intervall.
+- **Rückfrage:** Der Wunsch wird als ProposalFeedback gespeichert und löst einen neuen Ablauf mit Auslöser „Rückfrage" aus; der Wunsch geht als zusätzliche Bedingung in Schritt 3 (z. B. Übung ausschließen) bzw. Schritt 4 ein.
+- **Ablauf der Gültigkeit:** Täglicher Job setzt abgelaufene Vorschläge auf „abgelaufen" und sendet eine einmalige Erinnerung.
+- **Konkurrierende Änderung:** Hat der Sportler das Programm nach Erstellung des Vorschlags manuell geändert, wird er bei der Annahme darauf hingewiesen; manuelle Änderungen bleiben erhalten, sofern der Vorschlag die Position nicht ausdrücklich betrifft.
+
+**Betrieb des Ablaufs**
+
+- Läuft über denselben begrenzten Agent-Executor wie der Chat, aber mit niedrigerer Priorität, damit interaktive Anfragen Vorrang haben. Nächtliche Läufe werden über die Nacht verteilt.
+- Pro Sportler höchstens ein Vorschlagsablauf gleichzeitig.
+- Scheduler mit Datenbanksperre (ShedLock), damit bei mehreren Instanzen jeder Vorschlag nur einmal entsteht.
+- Eigene Metriken: Anzahl Vorschläge je Auslöser, Dauer, Fehlschläge, Annahme-, Teilannahme- und Ablehnungsquote, Anteil der Änderungen je Grund.
+- Regressionstests mit festen Gym-, Profil- und Historien-Datensätzen prüfen, dass Prüfregeln aus Schritt 5 eingehalten werden.
+
+#### 3.7.10 Ausführbarkeit von Übungen je Gym
+
+- Die Menge der ausführbaren Übungen eines Gyms wird aus GymEquipment (nur Status „verfügbar"), EquipmentTypeExercise und GymExerciseOverride berechnet (Regel FR-11) und in GymExecutableExercise abgelegt.
+- Neuberechnung bei jeder Änderung an Bestand, Zuordnung oder Übungsbibliothek, für das betroffene Gym bzw. alle Gyms bei globalen Änderungen.
+- Nach der Neuberechnung wird ein Ereignis veröffentlicht, das das Modul `program` nutzt, um betroffene aktive Programme zu finden und einen Vorschlag vorzumerken.
+- Der Client spiegelt die ausführbaren Übungen des Heim-Gyms für den Filter „in meinem Gym ausführbar" in den Offline-Speicher.
+- Der Gerätekatalog wird wie die Übungsbibliothek als versionierte Datendatei gepflegt und über Liquibase bzw. Admin-Import geladen.
+
 ### 3.8 Erinnerungen und Web Push
 
 - VAPID-Schlüsselpaar in der Konfiguration, öffentlicher Schlüssel über die API abrufbar.
@@ -277,10 +366,11 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 - ReminderDispatch verhindert Doppelversand. Abonnements, die vom Push-Dienst mit „nicht mehr gültig" beantwortet werden, werden gelöscht.
 - Der Service Worker zeigt die Nachricht an und öffnet beim Antippen die passende Route (Dashboard, Chat, Historie).
 - Benachrichtigung bei Trainingsabschluss wird lokal im Gerät erzeugt (funktioniert offline).
+- Weitere Push-Anlässe: neuer Planvorschlag, Erinnerung vor Ablauf eines Vorschlags, fertige KI-Antwort. Jeder Anlass ist in den Einstellungen einzeln abschaltbar.
 
 ### 3.9 Import und Export
 
-- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen und Konversationen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
+- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, privaten Gyms, Programmversionen und Planvorschlägen mit Erklärungen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
 - **Import Gymprint:** Gleiche Struktur, Abgleich über UUIDs.
 - **Import LOCALlift:** Ein eigener Adapter liest das Exportformat aus LOCALlift (Pläne, Sessions, Übungen; Ernährung, sofern enthalten). Übungen werden über die ID auf die globale Bibliothek abgebildet, unbekannte als eigene Übungen angelegt. Die alten Muskelgruppen (chest, back, shoulders, biceps, triceps, abs, legs, glutes sowie deutsche Bezeichnungen) werden auf die normierten Werte abgebildet. LOCALlift-IDs, die keine UUIDs sind, werden deterministisch in UUIDs überführt (namensbasierte UUID), damit ein erneuter Import keine Duplikate erzeugt.
 - **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen.
@@ -304,7 +394,7 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 | `core` | Authentifizierung (JHipster-Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
 | `shared` | Design-Komponenten (Buttons, Zahleneingabe mit Plus/Minus, Karten, Chips, Dialoge, Bottom Sheet, Toast), Pipes (Gewichtseinheit, Dauer, Datum), Direktiven |
 | `layout` | App-Rahmen mit Kopfzeile, Bottom-Navigation, Seitenleiste ab Tablet, KI-Schaltfläche, Offline-Banner, Update-Hinweis |
-| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
+| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `gym-management`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
 | `offline` | IndexedDB-Zugriff, Warteschlange, Synchronisationsdienst, Lesecache |
 
 Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausgeliefert. Sie dienen höchstens im Admin-Bereich und werden sonst entfernt.
@@ -328,10 +418,15 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 | `/exercises` | Übungsbibliothek |
 | `/settings` | Einstellungen |
 | `/share/:token` | Geteilten Plan ansehen und importieren |
+| `/program`, `/program/proposal`, `/program/history` | Mein Programm, offener Vorschlag mit Vergleich, Versionsverlauf |
+| `/profile` | Fitnessprofil |
+| `/onboarding` | Einstiegsdialog (Ziel, Erfahrung, Tage, Dauer, Heim-Gym) |
+| `/gyms`, `/gyms/:id` | Gym-Suche, Gym-Detail mit Geräten |
+| `/gym-management/:gymId/...` | Geräteverwaltung (nur `ROLE_GYM_MANAGER` mit Zuordnung oder `ROLE_ADMIN`) |
 | `/admin/...` | Administration (nur `ROLE_ADMIN`) |
 | `/welcome` | Öffentliche Startseite mit Login |
 
-Guards: angemeldet, Einwilligung erteilt, Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
+Guards: angemeldet, Einwilligung erteilt, Gym-Verwalter mit Zuordnung, Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
 
 ### 4.4 PWA
 
@@ -357,6 +452,8 @@ Guards: angemeldet, Einwilligung erteilt, Admin-Rolle. Der Server leitet alle Ni
 | TNFA-08 | **Portierbarkeit:** Betrieb als Container. Keine Abhängigkeit von einem bestimmten Cloud-Anbieter. |
 | TNFA-09 | **Wartbarkeit:** JDL-Datei, Liquibase-Changelogs und Design-Tokens sind die zentralen, versionierten Quellen. Generierter JHipster-Code wird nur dort angepasst, wo es nötig ist, damit spätere Neugenerierungen möglich bleiben. |
 | TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
+| TNFA-11 | **Programmvorschläge:** Ein Vorschlag ist bei Standardlast innerhalb von 2 Minuten nach dem Auslöser fertig (manuell angefordert) bzw. bis 7 Uhr Ortszeit (nächtlich geplant). |
+| TNFA-12 | **Erklärbarkeit:** Jede Begründung in einem Vorschlag muss sich auf gespeicherte Fakten der Grundlage zurückführen lassen. Stichproben werden in Tests gegen die Momentaufnahme geprüft. |
 
 ---
 
@@ -388,3 +485,4 @@ Guards: angemeldet, Einwilligung erteilt, Admin-Rolle. Der Server leitet alle Ni
 | Zuletzt verwendete Gewichte vorzubelegen spart viel Eingabe. | Beibehalten, serverseitig berechnet und offline gespiegelt. |
 | Erinnerungen ohne Server funktionieren nur bei offenem Tab. | Web Push mit Scheduler. |
 | HashRouter war nur wegen GitHub Pages nötig. | Echte Pfade, Weiterleitung durch den Server. |
+| Das Modell ist gut im Formulieren, schlecht im Einhalten von Regeln. | Bei Programmvorschlägen entscheidet die Fachlogik über Kandidaten, Grenzen und Gewichte; das Modell wählt im Schema aus und erklärt. |

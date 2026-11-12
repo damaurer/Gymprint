@@ -28,6 +28,8 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 - Die Daten werden zentral in **PostgreSQL** gespeichert und sind damit geräteübergreifend verfügbar.
 - Die Anmeldung erfolgt über **OAuth 2.0 / OpenID Connect mit Keycloak**.
 - Der **KI-Agent läuft auf dem Server**. Das Endgerät muss kein Modell mehr laden.
+- Für jedes Gym wird erfasst, **welche Geräte es gibt und welche Übungen darauf ausgeführt werden können**.
+- Ein **Agent erstellt aus den Gerätedaten des Gyms und den freiwilligen Fitnessdaten des Sportlers einen persönlichen Trainingsplan**. Der Plan wird in regelmäßigen Abständen überarbeitet, sofern der Sportler das wünscht. Jeder neue Plan muss vom Sportler **ausdrücklich angenommen** werden und wird **genau erklärt**, einschließlich der Begründung, warum Übungen ausgetauscht wurden.
 - Das aktive Training bleibt **offline nutzbar**, weil im Studio häufig kein stabiler Empfang besteht.
 - Die Oberfläche folgt einem **Mobile-First-Ansatz** und skaliert responsiv auf Tablet und Desktop.
 
@@ -47,7 +49,8 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 |---|---|---|
 | Gast | Nicht angemeldete Person. Sieht nur Startseite, Datenschutzhinweise und Anmeldung. | Keine Rolle |
 | Sportler | Angemeldete Person, die eigene Pläne, Trainings, Ernährung und den KI-Trainer nutzt. | Keycloak-Rolle `ROLE_USER` |
-| Administrator | Pflegt die globale Übungsbibliothek, die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
+| Gym-Verwalter | Pflegt für ein oder mehrere zugewiesene Gyms den Gerätebestand und die Zuordnung der Übungen zu den Geräten. Sieht keine Daten der Sportler. | Keycloak-Rolle `ROLE_GYM_MANAGER` plus Zuordnung zum Gym in Gymprint |
+| Administrator | Pflegt die globale Übungsbibliothek, den Gerätekatalog, legt Gyms an, weist Gym-Verwalter zu, pflegt die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
 | Betreiber | Betreibt Server, Datenbank, Keycloak und das Sprachmodell. | Keine Anwendungsrolle, Zugriff auf Infrastruktur |
 
 Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
@@ -69,7 +72,14 @@ Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Date
 | Mahlzeiteneintrag | Bezeichnung, Kalorien, Protein, Kohlenhydrate, Fett, Mahlzeittyp (Frühstück, Mittagessen, Abendessen, Snack) und Zeitpunkt. |
 | Ernährungsziele | Tagesziele für Kalorien, Makronährstoffe und Wasser. |
 | Konversation | Verlauf des Chats mit dem KI-Trainer inklusive ausgeführter Werkzeuge. |
-| Einwilligung | Versionierte Zustimmung zu den Datenschutzhinweisen. |
+| Einwilligung | Versionierte Zustimmung zu den Datenschutzhinweisen. Für Fitness- und Gesundheitsangaben gibt es eine eigene, jederzeit widerrufbare Einwilligung. |
+| Gym | Ein Trainingsort mit Name, Adresse und Öffnungsangaben. Ein Sportler wählt ein Heim-Gym und optional weitere Gyms. |
+| Gerätetyp | Eintrag im globalen Gerätekatalog, z. B. „Beinpresse 45°", „Kabelzugturm", „Kurzhanteln bis 40 kg". Hat eine Equipment-Klasse (siehe Abschnitt 5) und optionale Eigenschaften wie Gewichtsbereich und Gewichtsschritte. |
+| Gerät | Ein konkret im Gym vorhandenes Exemplar eines Gerätetyps mit Anzahl, optional Hersteller, Modell, Standort im Gym und Status (verfügbar, defekt, entfernt). |
+| Geräte-Übungs-Zuordnung | Legt fest, welche Übungen auf einem Gerätetyp ausführbar sind. Die Zuordnung wird global am Gerätetyp gepflegt und kann je Gym ergänzt oder eingeschränkt werden. |
+| Fitnessprofil | Freiwillige Angaben des Sportlers: Ziel, Erfahrung, verfügbare Trainingstage und -dauer, Körperdaten, Einschränkungen und Vorlieben (siehe 4.15). |
+| Trainingsprogramm | Vom Agenten erstellter persönlicher Plan, bestehend aus einem oder mehreren Trainingstagen (je ein Trainingsplan, z. B. „Tag A Push"), einer Laufzeit und einem Bezug zu Gym und Fitnessprofil. Jede angenommene Fassung ist eine Programmversion. |
+| Planvorschlag | Neue, noch nicht angenommene Fassung eines Trainingsprogramms mit Gesamterklärung, Änderungsliste und Begründung je geänderter Übung. Status: offen, angenommen, abgelehnt, abgelaufen, ersetzt. |
 
 Volumen ist durchgängig definiert als Summe aus Gewicht mal Wiederholungen über alle protokollierten Sätze.
 
@@ -189,7 +199,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 |---|---|---|---|
 | FA-AI-01 | Chat mit dem KI-Trainer auf Deutsch (oder in der gewählten App-Sprache), motivierend, konkret und kurz, ohne medizinische Diagnosen. | M | Ü |
 | FA-AI-02 | Wissensfragen (Technik, Häufigkeit, Satz- und Wiederholungszahlen, Regeneration, Ernährung, Motivation) beantwortet der Trainer direkt. | M | Ü |
-| FA-AI-03 | Der Trainer kann einen vollständigen Trainingsplan erstellen und speichern. Er verwendet nur Übungen, die in der Bibliothek des Sportlers vorhanden sind. Muskelgruppen, Equipment, Niveau und Trainingsfokus werden aus der Anfrage übernommen. | M | Ü |
+| FA-AI-03 | Der Trainer kann einen vollständigen Trainingsplan erstellen und speichern. Er verwendet nur Übungen, die in der Bibliothek des Sportlers vorhanden sind. Muskelgruppen, Equipment, Niveau und Trainingsfokus werden aus der Anfrage übernommen. Ist ein Heim-Gym gewählt, werden nur dort ausführbare Übungen verwendet. Für ein vollständiges, regelmäßig aktualisiertes Programm siehe 4.16. | M | V |
 | FA-AI-04 | Für mehrere Pläne in einer Anfrage (z. B. Push/Pull/Beine) erstellt der Trainer je Split einen Plan. | M | Ü |
 | FA-AI-05 | Der Trainer kann die Trainingshistorie und vorhandene Pläne lesen, um Fortschritt zu analysieren und Feedback zu geben. Er erfindet keine Nutzerdaten. | M | Ü |
 | FA-AI-06 | Der Trainer kann einem bestehenden Plan eine Übung hinzufügen und fehlende Übungen als eigene Übung anlegen. | M | Ü |
@@ -251,6 +261,66 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-ADM-04 | Betriebsansichten von JHipster: Gesundheit, Metriken, Konfiguration, Log-Level. | M | N |
 | FA-ADM-05 | Übersicht über anonymisierte Kennzahlen (Anzahl aktiver Konten, KI-Anfragen pro Tag, Fehlerquote). Keine personenbezogenen Trainingsdaten. | S | N |
 | FA-ADM-06 | Benutzerverwaltung (Sperren, Rollen) erfolgt in Keycloak, nicht in Gymprint. | M | N |
+| FA-ADM-07 | Pflege des globalen Gerätekatalogs (Gerätetypen, Equipment-Klasse, Eigenschaften) und der globalen Zuordnung von Übungen zu Gerätetypen. | M | N |
+| FA-ADM-08 | Gyms anlegen, deaktivieren und Gym-Verwalter zuweisen. | M | N |
+| FA-ADM-09 | Konfiguration der Planaktualisierung: erlaubte Intervalle, Gültigkeitsdauer von Vorschlägen, maximale Anzahl Austausche je Vorschlag. | M | N |
+
+### 4.14 Gyms und Geräteerfassung
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-GYM-01 | Für jedes Gym wird der Gerätebestand erfasst: Gerätetyp aus dem Katalog, Anzahl, optional Hersteller, Modell, Standort im Gym (z. B. „Freihantelbereich") und Status. | M | N |
+| FA-GYM-02 | Für Freigewichte und verstellbare Geräte werden Gewichtsbereich und Gewichtsschritte erfasst (z. B. Kurzhanteln 2 bis 40 kg in 2-kg-Schritten, Kabelzug 5 bis 100 kg in 5-kg-Schritten). | M | N |
+| FA-GYM-03 | Für jedes Gym ist ersichtlich, welche Übungen der Bibliothek dort ausführbar sind. Die Ableitung erfolgt über die Geräte-Übungs-Zuordnung. Körpergewichtsübungen ohne Gerät gelten in jedem Gym als ausführbar. | M | N |
+| FA-GYM-04 | Gym-Verwalter können die globale Zuordnung für ihr Gym ergänzen (zusätzliche Übung auf einem Gerät) oder einschränken (Übung auf diesem Gerät nicht möglich). | M | N |
+| FA-GYM-05 | Gym-Verwalter können ein Gerät als defekt oder entfernt markieren. Übungen, die nur dieses Gerät benötigen, gelten dann in diesem Gym als nicht ausführbar. | M | N |
+| FA-GYM-06 | Ändert sich der Gerätebestand so, dass Übungen in aktiven Trainingsprogrammen nicht mehr ausführbar sind, wird für betroffene Sportler ein außerplanmäßiger Planvorschlag ausgelöst (siehe FA-PROG-08). | S | N |
+| FA-GYM-07 | Sportler wählen in den Einstellungen ein Heim-Gym und optional weitere Gyms. Die Suche erfolgt nach Name und Ort. | M | N |
+| FA-GYM-08 | Für Training zu Hause oder in einem nicht erfassten Gym kann der Sportler ein **privates Gym** anlegen und dessen Geräte selbst aus dem Katalog auswählen. Private Gyms sind nur für ihn sichtbar. | M | N |
+| FA-GYM-09 | Sportler können eine Meldung zu einem Gym abgeben (z. B. „Gerät fehlt", „Gerät defekt"). Die Meldung geht an die Gym-Verwalter, ohne dass deren Name oder E-Mail sichtbar wird. | S | N |
+| FA-GYM-10 | Beim Hinzufügen von Übungen zu einem Plan und im aktiven Training kann nach „in meinem Gym ausführbar" gefiltert werden. | M | N |
+| FA-GYM-11 | Jede Änderung am Gerätebestand wird mit Zeitpunkt und Verwalter protokolliert. | M | N |
+
+### 4.15 Freiwillige Fitnessdaten (Fitnessprofil)
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-FIT-01 | Alle Angaben im Fitnessprofil sind freiwillig. Jedes Feld kann leer bleiben. Der Agent arbeitet mit den vorhandenen Angaben und nennt in der Erklärung, welche fehlenden Angaben den Plan verbessern würden. | M | N |
+| FA-FIT-02 | Ziel: Kraft, Muskelaufbau, Fettabbau, Ausdauer, allgemeine Fitness, Beweglichkeit. Ein Hauptziel und optional ein Nebenziel. | M | N |
+| FA-FIT-03 | Erfahrung: Einsteiger, Fortgeschritten, Erfahren, Experte, sowie Trainingsjahre. | M | N |
+| FA-FIT-04 | Verfügbarkeit: Trainingstage pro Woche, bevorzugte Wochentage und Dauer je Einheit. | M | N |
+| FA-FIT-05 | Körperdaten: Geburtsjahr, Größe, Körpergewicht (mit Verlauf), optional Körperfettanteil. Die Angabe des Geschlechts ist optional und enthält die Option „keine Angabe". | M | N |
+| FA-FIT-06 | Leistungswerte: optional bekannte Bestwerte (z. B. Wiederholungsmaximum) für Grundübungen. Werte aus der Trainingshistorie werden automatisch ergänzt. | S | N |
+| FA-FIT-07 | Einschränkungen: Körperbereiche mit Beschwerden (z. B. Schulter, Knie, unterer Rücken) und Bewegungen, die gemieden werden sollen, als Auswahl plus Freitext. Gymprint stellt keine Diagnosen und ersetzt keine ärztliche Beratung; ein entsprechender Hinweis wird angezeigt. | M | N |
+| FA-FIT-08 | Vorlieben: Lieblingsübungen, ungeliebte Übungen und ausgeschlossene Übungen. Ausgeschlossene Übungen verwendet der Agent nie. | M | N |
+| FA-FIT-09 | Die Nutzung von Fitness- und Gesundheitsangaben (Körperdaten, Einschränkungen) durch den Agenten erfordert eine eigene, ausdrückliche Einwilligung. Ohne sie nutzt der Agent nur Ziel, Erfahrung, Verfügbarkeit, Vorlieben und Trainingshistorie. | M | N |
+| FA-FIT-10 | Der Sportler kann jede Angabe jederzeit ändern oder löschen und die Einwilligung widerrufen. Ein Widerruf wirkt ab dem nächsten Planvorschlag. | M | N |
+| FA-FIT-11 | Ein kurzer Einstiegsdialog nach der Registrierung fragt die wichtigsten Angaben ab (Ziel, Erfahrung, Tage pro Woche, Dauer, Heim-Gym). Er kann übersprungen werden. | M | N |
+
+### 4.16 Persönliches Trainingsprogramm durch den Agenten
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-PROG-01 | Der Sportler fordert ein persönliches Trainingsprogramm an (über das Dashboard, den Einstiegsdialog oder den KI-Trainer-Chat). Der Agent erstellt es aus dem Gerätebestand des gewählten Gyms, dem Fitnessprofil und der Trainingshistorie. | M | N |
+| FA-PROG-02 | Das Programm verwendet ausschließlich Übungen, die im gewählten Gym auf verfügbaren Geräten ausführbar sind, und berücksichtigt Gewichtsbereiche und Gewichtsschritte der Geräte bei den Zielgewichten. | M | N |
+| FA-PROG-03 | Das Programm passt zu Ziel, Erfahrung, Trainingstagen und Dauer je Einheit. Es teilt die Woche in passende Trainingstage auf (z. B. Ganzkörper bei 2 bis 3 Tagen, Oberkörper/Unterkörper bei 4 Tagen, Push/Pull/Beine bei 5 bis 6 Tagen). | M | N |
+| FA-PROG-04 | Einschränkungen und ausgeschlossene Übungen werden beachtet. Übungen, die einen als eingeschränkt markierten Bereich stark belasten, werden gemieden oder durch schonendere Varianten ersetzt. | M | N |
+| FA-PROG-05 | Jeder Vorschlag enthält eine **verständliche Gesamterklärung**: Aufbau der Woche, Begründung von Split, Satz- und Wiederholungsbereichen und Progression, sowie welche Profildaten berücksichtigt wurden. | M | N |
+| FA-PROG-06 | Der erste Vorschlag ist erst nach Annahme durch den Sportler aktiv. Bis dahin entstehen keine Pläne in seiner Planliste. | M | N |
+| FA-PROG-07 | **Regelmäßige Aktualisierung:** Der Sportler legt fest, ob und in welchem Abstand das Programm überarbeitet wird (aus, alle 4, 6 oder 8 Wochen; vom Administrator konfigurierbar). Ohne Zustimmung zur Aktualisierung erstellt der Agent keine Vorschläge von sich aus. | M | N |
+| FA-PROG-08 | Ein Vorschlag wird außerdem ausgelöst, wenn der Sportler ihn manuell anfordert, wenn er Gym oder Fitnessprofil wesentlich ändert oder wenn Übungen des Programms im Gym nicht mehr ausführbar sind. | M | N |
+| FA-PROG-09 | Grundlage einer Aktualisierung sind die seit der letzten Version absolvierten Einheiten: Trainingshäufigkeit im Vergleich zum Plan, erreichte Gewichte und Wiederholungen, Stagnation, übersprungene Übungen und spontan hinzugefügte Übungen, sowie das Feedback zu früheren Vorschlägen. | M | N |
+| FA-PROG-10 | **Zustimmungspflicht:** Jede neue Programmversion muss der Sportler ausdrücklich annehmen. Bis zur Annahme bleibt die bisherige Version unverändert aktiv. Es gibt keine automatische Übernahme. | M | N |
+| FA-PROG-11 | **Änderungserklärung:** Ein Aktualisierungsvorschlag zeigt die bisherige und die neue Fassung im Vergleich. Für jede ausgetauschte Übung wird angegeben, welche Übung sie ersetzt und **warum** (z. B. Stagnation über mehrere Einheiten, Gerät nicht mehr verfügbar, neue Einschränkung, Abwechslung nach langer Laufzeit, häufig übersprungen, besser passend zum neuen Ziel). Auch geänderte Satz-, Wiederholungs- und Gewichtsvorgaben werden kurz begründet. Unveränderte Übungen werden als unverändert gekennzeichnet. | M | N |
+| FA-PROG-12 | Der Sportler kann einen Vorschlag **ganz annehmen**, **ablehnen** (optional mit Grund) oder **einzelne Änderungen ablehnen** und den Rest annehmen. Bei teilweiser Annahme bleibt für abgelehnte Austausche die bisherige Übung im Plan. | M | N |
+| FA-PROG-13 | Der Sportler kann zu einem Vorschlag eine Rückfrage oder einen Änderungswunsch an den Agenten stellen (z. B. „Bitte keine Beinpresse"). Der Agent erstellt daraufhin einen überarbeiteten Vorschlag, der den vorherigen ersetzt. | S | N |
+| FA-PROG-14 | **Akzeptanz steuert die Aktualisierung:** Gymprint wertet aus, wie der Sportler auf Vorschläge reagiert. Werden Vorschläge wiederholt abgelehnt oder nur teilweise angenommen, macht der Agent beim nächsten Mal weniger und vorsichtigere Änderungen, und die App bietet an, das Intervall zu verlängern. Abgelehnte Austausche und deren Gründe werden in späteren Vorschlägen nicht wiederholt, solange sich die Grundlage nicht geändert hat. | M | N |
+| FA-PROG-15 | Ein offener Vorschlag hat eine Gültigkeit (Standard 14 Tage). Danach läuft er ab, die bisherige Version bleibt aktiv, und der Sportler wird einmalig erinnert. | M | N |
+| FA-PROG-16 | Über einen neuen Vorschlag wird der Sportler in der App (Hinweis auf dem Dashboard) und, falls aktiviert, per Push-Benachrichtigung informiert. | M | N |
+| FA-PROG-17 | Mit der Annahme werden die Trainingspläne der neuen Version angelegt bzw. aktualisiert und als „KI Programm" gekennzeichnet. Ein laufendes aktives Training wird nicht verändert; die neue Version gilt ab dem nächsten Start. | M | N |
+| FA-PROG-18 | Alle Programmversionen bleiben mit Erklärung und Änderungsliste einsehbar. Der Sportler kann zu einer früheren Version zurückkehren; auch das erzeugt eine neue, von ihm angenommene Version. | S | N |
+| FA-PROG-19 | Der Sportler kann ein vom Agenten erzeugtes Programm jederzeit manuell anpassen. Manuelle Änderungen gelten als bewusste Entscheidung und werden vom Agenten bei der nächsten Aktualisierung nur mit besonderer Begründung zurückgenommen. | M | N |
+| FA-PROG-20 | Die Planaktualisierung kann jederzeit ausgeschaltet werden. Das aktive Programm bleibt dann bestehen, es entstehen keine neuen Vorschläge. | M | N |
 
 ---
 
@@ -285,6 +355,14 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | FR-08 | Vom KI-Trainer erzeugte Pläne enthalten 3 bis 8 Übungen, Standard 5, und verteilen die Übungen ausgewogen auf die gewünschten Muskelgruppen. |
 | FR-09 | Der KI-Trainer darf nur auf Daten des anfragenden Sportlers zugreifen. Ein Werkzeugaufruf, der fremde IDs nennt, schlägt fehl. |
 | FR-10 | Ein geteilter Plan wird beim Import kopiert. Spätere Änderungen am Original wirken nicht auf die Kopie. |
+| FR-11 | Eine Übung ist in einem Gym ausführbar, wenn mindestens ein verfügbares Gerät eines zugeordneten Gerätetyps vorhanden ist oder die Übung kein Gerät benötigt. Gym-spezifische Einschränkungen gehen der globalen Zuordnung vor. |
+| FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
+| FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
+| FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
+| FR-15 | Jeder Austausch braucht einen Grund aus einer festen Liste (Stagnation, Gerät nicht verfügbar, neue Einschränkung, Zieländerung, Abwechslung, häufig übersprungen, Wunsch des Sportlers) plus eine Erklärung in Sätzen. Ein Vorschlag ohne Begründung für jeden Austausch wird nicht angezeigt. |
+| FR-16 | Ersatzübungen sollen dasselbe Bewegungsmuster oder dieselben primären Muskelgruppen abdecken wie die ersetzte Übung, sofern der Grund nicht etwas anderes verlangt. |
+| FR-17 | Zielgewichte werden auf die Gewichtsschritte des Geräts im gewählten Gym gerundet. |
+| FR-18 | Akzeptanzquote = angenommene Änderungen geteilt durch vorgeschlagene Änderungen über die letzten drei Vorschläge. Liegt sie unter 50 %, wird die Anzahl der Änderungen im nächsten Vorschlag halbiert und eine Verlängerung des Intervalls angeboten. |
 
 ---
 
@@ -301,6 +379,8 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 | NFA-07 | **Barrierefreiheit:** WCAG 2.2 Stufe AA, insbesondere Kontraste in beiden Designs, Bedienbarkeit per Tastatur und Screenreader-Beschriftungen. |
 | NFA-08 | **Mehrsprachigkeit:** Alle Texte über Übersetzungsdateien, keine fest verdrahteten Texte. |
 | NFA-09 | **Geräte:** Aktuelle Versionen von Chrome, Safari (iOS ab 16.4 für Web Push), Firefox und Edge. Bildschirmbreiten ab 320 Pixel. |
+| NFA-10 | **Gesundheitsdaten:** Körperdaten und Einschränkungen werden nur mit ausdrücklicher Einwilligung verarbeitet (Art. 9 DSGVO), getrennt widerrufbar und nur für die Planerstellung verwendet. Gym-Verwalter und Administratoren haben keinen Zugriff darauf. |
+| NFA-11 | **Nachvollziehbarkeit:** Für jeden Planvorschlag ist gespeichert, auf welchen Daten (Gerätebestand, Profilstand, Zeitraum der Historie) er beruht, damit Erklärungen überprüfbar sind. |
 
 ---
 
@@ -324,3 +404,7 @@ Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelg
 5. Eine Erinnerung für 18:00 Uhr wird bei geschlossener App zugestellt.
 6. Ein LOCALlift-Backup wird zweimal importiert und erzeugt keine doppelten Einträge.
 7. Nach der Kontolöschung sind in der Datenbank und in Keycloak keine Daten der Person mehr vorhanden.
+8. Für ein Gym ohne Langhantel und mit Kabelzug, Kurzhanteln bis 30 kg und Beinpresse erzeugt der Agent für „Muskelaufbau, 3 Tage, 60 Minuten, Fortgeschritten" ein Programm, das nur auf diesen Geräten ausführbare Übungen enthält, Zielgewichte im Bereich der Kurzhanteln rundet und eine Gesamterklärung zeigt.
+9. Wird im Gym die Beinpresse als defekt markiert, erhält ein betroffener Sportler einen Vorschlag, in dem die Beinpresse ersetzt und mit „Gerät nicht verfügbar" begründet ist. Bis zur Annahme bleibt das bisherige Programm aktiv.
+10. Ein Sportler lehnt in einem Vorschlag einen von drei Austauschen ab und nimmt den Rest an. Im aktiven Programm stehen danach zwei neue und die eine bisherige Übung, und der abgelehnte Austausch erscheint im nächsten regulären Vorschlag nicht erneut.
+11. Ohne Einwilligung zur Nutzung von Gesundheitsangaben enthält die Erklärung eines Vorschlags keinen Bezug auf Körperdaten oder Einschränkungen.

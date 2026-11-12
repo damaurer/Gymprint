@@ -14,3 +14,9 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-08 | Betriebsumgebung | Container auf eigenem Server oder beliebiger Container-Plattform in der EU | Konkrete Plattform festlegen (z. B. Kubernetes-Cluster, einzelner VPS mit Docker Compose) |
 | E-09 | Paketmanager Frontend | npm als JHipster-Standard | pnpm wie in LOCALlift, falls die JHipster-Version es unterstützt |
 | E-10 | Designname | „Gymprint Monolith", Werte aus LOCALlift übernommen | Eigene Akzentfarbe und Schriften für Gymprint |
+| E-11 | Wer erfasst Gyms und Geräte | Administratoren legen Gyms an und weisen Gym-Verwalter zu; Verwalter pflegen den Bestand. Sportler können private Gyms anlegen und Fehler melden. | Sportler pflegen öffentliche Gyms gemeinschaftlich mit Prüfung; Gym-Betreiber registrieren sich selbst |
+| E-12 | Intervalle der Planaktualisierung | Aus, 4, 6 oder 8 Wochen, vom Sportler gewählt | Feste Intervalle je Ziel; Auslösung allein nach Leistungsdaten (z. B. bei Stagnation) |
+| E-13 | Auslegung „je nach Akzeptanz" | Aktualisierung nur mit Zustimmung zur Aktualisierung; zusätzlich steuert die Annahmequote, wie viele Änderungen vorgeschlagen werden und ob ein längeres Intervall angeboten wird | Akzeptanz steuert nur, ob überhaupt weitere Vorschläge kommen |
+| E-14 | Umfang der Austausche je Vorschlag | höchstens ein Drittel der Übungen, außer bei nicht mehr ausführbaren Übungen | frei durch den Agenten; fest eine bis zwei Übungen je Trainingstag |
+| E-15 | Gesundheitsangaben | Körperdaten und Einschränkungen nur mit eigener Einwilligung (Art. 9 DSGVO) | Diese Angaben ganz weglassen, um die rechtliche Einordnung zu vereinfachen |
+| E-16 | Gerätekatalog | Gymprint pflegt einen eigenen Katalog von Gerätetypen | Übernahme eines externen Katalogs oder Herstellerdaten |
