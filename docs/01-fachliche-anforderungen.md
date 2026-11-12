@@ -57,7 +57,7 @@ Die erste auslieferbare Fassung (**MVP**) verzichtet auf vorbefüllte Gerätedat
 | Gerätekatalog | entsteht ausschließlich aus den Einträgen der Mitglieder | zusätzlich automatisch geladene Herstellerdaten mit regelmäßiger Abfrage |
 | Hersteller | freies Textfeld am Gerät (optional) | Hersteller zuweisen, Modellkatalog, Herstellerquellen, Prüfliste |
 
-Anforderungen der Ausbaustufe 2 tragen in der Spalte „Prio“ das Kennzeichen **A2**. Die Übungsbibliothek selbst (Übungen mit Muskelgruppen und Erfassungsart) ist weiterhin vorbefüllt; von Hand erfasst werden Gyms, Geräte und die Zuordnung von Übungen zu Geräten.
+Anforderungen der Ausbaustufe 2 tragen in der Spalte „Prio“ das Kennzeichen **A2**. Die Übungsbibliothek selbst startet mit einer soliden, geprüften Grundlage und kann von Hand und durch den Agenten (Websuche) erweitert werden (4.7); von Hand erfasst werden Gyms, Geräte und die Zuordnung von Übungen zu Geräten.
 
 
 ## 2. Stakeholder und Rollen
@@ -293,15 +293,21 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-EXER-01 | Die globale Bibliothek wird mit dem bereinigten Datenbestand aus LOCALlift (ca. 130 Übungen) befüllt. | M | Ü |
+| FA-EXER-01 | **Solide Grundlage:** Die gemeinsame Bibliothek startet mit einem geprüften Grundbestand. Ausgangspunkt ist der bereinigte Datenbestand aus LOCALlift (ca. 130 Übungen); er wird vor dem Start so ergänzt, dass alle Muskelgruppen, Bewegungsmuster, Equipment-Arten und Erfassungsarten (auch Cardio, Intervall, Halten, Körpergewicht) mit gängigen Übungen abgedeckt sind (Zielgröße rund 250 Übungen). Jede Übung des Grundbestands hat vollständige, geprüfte Angaben in Deutsch und Englisch. | M | V |
 | FA-EXER-02 | Jede Übung hat normierte Werte für Kategorie, Bewegungsmuster, Equipment, Muskelgruppen und Schwierigkeit (siehe Abschnitt 5). | M | V (Normierung aus `EXERCISE.md`) |
 | FA-EXER-03 | Name und Beschreibung sind mehrsprachig (Deutsch, Englisch). | M | V |
 | FA-EXER-04 | Sportler suchen und filtern nach Freitext, Muskelgruppe, Equipment und Schwierigkeit. | M | Ü |
-| FA-EXER-05 | Sportler legen eigene Übungen an, bearbeiten und löschen sie. Eigene Übungen sind nur für sie sichtbar. | M | Ü |
+| FA-EXER-05 | **Händisch erweitern:** Sportler legen eigene Übungen an, bearbeiten und löschen sie. Eigene Übungen sind zunächst nur für sie sichtbar. | M | Ü |
+| FA-EXER-10 | Eine eigene Übung kann **für alle vorgeschlagen** werden. Übungen, die einem gemeinsam genutzten Gerät zugeordnet werden (FA-GYM-31), werden automatisch vorgeschlagen. Vorgeschlagene Übungen sind für alle sofort auffindbar und nutzbar, tragen aber das Kennzeichen „von Mitgliedern, ungeprüft“, bis ein Administrator sie geprüft, bei Bedarf korrigiert oder mit einer vorhandenen Übung zusammengeführt hat. | M | N |
+| FA-EXER-11 | **Erweitern durch den Agenten:** Fragt ein Sportler nach einer Übung, die es in der Bibliothek nicht gibt (im Chat, im Erstgespräch, beim Planwunsch oder über „Übung nicht gefunden? Trainer fragen“ in der Suche), sucht der Agent im Web danach. Findet er verlässliche Angaben, legt er die Übung an: Name, Beschreibung der Ausführung in eigenen Worten, Muskelgruppen, Equipment, Bewegungsmuster, Schwierigkeit, Erfassungsart, in Deutsch und Englisch. | M | N |
+| FA-EXER-12 | Eine vom Agenten angelegte Übung zeigt ihre **Herkunft und Quellen**: Kennzeichen „vom Trainer ergänzt, ungeprüft“ und die Links der verwendeten Webseiten. Der Sportler sieht die Übung vor dem Speichern als Vorschau und bestätigt sie; er kann sie danach sofort verwenden. Sie wird wie in FA-EXER-10 für alle vorgeschlagen. | M | N |
+| FA-EXER-13 | Findet der Agent nichts Verlässliches oder widersprechen sich die Quellen, legt er **keine** Übung an und erfindet nichts. Er sagt das, nennt ähnliche vorhandene Übungen und bietet an, die Übung von Hand anzulegen. | M | N |
+| FA-EXER-14 | Vor dem Anlegen prüft die App auf Dubletten (gleicher oder ähnlicher Name, Synonyme, anderer Sprachname) und bietet stattdessen die vorhandene Übung an. | M | N |
+| FA-EXER-15 | An die Websuche geht nur der Name der gesuchten Übung, keine Angaben zur Person. Die Websuche ist nur online verfügbar und zählt zum Tageskontingent des Trainers. Texte und Bilder fremder Seiten werden nicht übernommen. | M | N |
 | FA-EXER-06 | Eine Übung, die in einem Plan verwendet wird, kann nicht gelöscht werden. Der Sportler erhält einen Hinweis. | M | Ü |
 | FA-EXER-07 | Globale Übungen kann ein Sportler nicht verändern, aber als eigene Variante kopieren. | M | N |
 | FA-EXER-08 | Der KI-Trainer kann auf Wunsch eine Übungsbeschreibung generieren. | S | Ü |
-| FA-EXER-09 | Administratoren pflegen die globale Bibliothek (anlegen, ändern, deaktivieren, Massenimport). Deaktivierte Übungen bleiben in bestehenden Plänen und Historien erhalten. | M | N |
+| FA-EXER-09 | Administratoren pflegen die gemeinsame Bibliothek (anlegen, ändern, deaktivieren, Massenimport) und prüfen vorgeschlagene Übungen von Mitgliedern und vom Agenten (freigeben, korrigieren, zusammenführen, ablehnen). Deaktivierte Übungen bleiben in bestehenden Plänen und Historien erhalten; abgelehnte Vorschläge bleiben als eigene Übung bei der Person, die sie angelegt hat. | M | N |
 
 ### 4.8 Ernährung (Kalorien-Tracking)
 
@@ -324,7 +330,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-AI-03 | Der Trainer kann einen vollständigen Trainingsplan erstellen und speichern. Er verwendet nur Übungen, die in der Bibliothek des Sportlers vorhanden sind. Muskelgruppen, Equipment, Niveau und Trainingsfokus werden aus der Anfrage übernommen. Ist ein Heim-Gym gewählt, werden nur dort ausführbare Übungen verwendet. Für ein vollständiges, regelmäßig aktualisiertes Programm siehe 4.16. | M | V |
 | FA-AI-04 | Für mehrere Pläne in einer Anfrage (z. B. Push/Pull/Beine) erstellt der Trainer je Split einen Plan. | M | Ü |
 | FA-AI-05 | Der Trainer kann die Trainingshistorie und vorhandene Pläne lesen, um Fortschritt zu analysieren und Feedback zu geben. Er erfindet keine Nutzerdaten. | M | Ü |
-| FA-AI-06 | Der Trainer kann einem bestehenden Plan eine Übung hinzufügen und fehlende Übungen als eigene Übung anlegen. | M | Ü |
+| FA-AI-06 | Der Trainer kann einem bestehenden Plan eine Übung hinzufügen und fehlende Übungen anlegen; unbekannte Übungen recherchiert er dafür im Web (FA-EXER-11 bis FA-EXER-15). | M | Ü |
 | FA-AI-07 | Jede Aktion des Trainers wird im Chat als Chip angezeigt (z. B. „Trainingsplan erstellt", „Trainingsverlauf gelesen"), inklusive Erfolg oder Fehler. | M | Ü |
 | FA-AI-08 | Antworten erscheinen fortlaufend (gestreamt), während sie entstehen. | M | Ü |
 | FA-AI-09 | Die Verarbeitung läuft auf dem Server weiter, auch wenn der Sportler die Seite wechselt oder die App schließt. Ist die Antwort fertig, erscheint ein Hinweis in der App oder eine Push-Benachrichtigung. | M | V |
@@ -649,3 +655,4 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 25. Nach zehn manuell angeforderten Aktualisierungen an einem Tag ist die Schaltfläche bis Mitternacht gesperrt und nennt den Grund.
 26. Ein Sportler legt ein Homegym an, das in der Gym-Suche anderer nicht erscheint. Über einen Link nutzt ein zweites Mitglied dasselbe Homegym mit und erhält ein dazu passendes Programm; nach Widerruf des Links und Beenden des Zugriffs ist es für das zweite Mitglied nicht mehr sichtbar.
 27. MVP: In einer leeren Installation legt ein Mitglied ein Gym an, erfasst eine Beinpresse von Hand und ordnet ihr zwei Übungen zu. Ein zweites Mitglied findet diese Beinpresse in der Gerätesuche und übernimmt sie in ein anderes Gym, ohne Angaben erneut einzugeben; beide Übungen gelten dort als ausführbar.
+28. Ein Sportler fragt den Trainer nach einer Übung, die nicht in der Bibliothek steht. Der Trainer findet sie im Web, zeigt eine Vorschau mit Quellenlinks, und nach Bestätigung ist die Übung mit dem Kennzeichen „vom Trainer ergänzt, ungeprüft“ in einem Plan verwendbar. Bei einer frei erfundenen Bezeichnung legt der Trainer keine Übung an.

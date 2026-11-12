@@ -241,8 +241,11 @@ Jedes Diagramm antippen zeigt die genauen Werte; „Als Tabelle“ zeigt dieselb
 
 - Erreichbar über Einstellungen → „Übungen" oder bei der Übungsauswahl im Plan.
 - Suche nach Namen, Filter nach Muskelgruppe, Equipment und Schwierigkeit.
-- **Globale Übungen** (gekennzeichnet) werden vom Betreiber gepflegt und können nicht verändert werden. „Als eigene Variante kopieren" legt eine bearbeitbare Kopie an.
+- Die Bibliothek startet mit einem geprüften Grundbestand und wächst durch Mitglieder und den Trainer. Jede Übung zeigt ihre Herkunft: „geprüft“, „von Mitgliedern, ungeprüft“ oder „vom Trainer ergänzt, ungeprüft“ (mit Quellenlinks).
+- **Geprüfte Übungen** werden vom Betreiber gepflegt und können nicht verändert werden. „Als eigene Variante kopieren" legt eine bearbeitbare Kopie an.
 - **Neue Übung:** Name, Kategorie, Equipment, Muskelgruppen, Tags (kommagetrennt) und Beschreibung eingeben. „Beschreibung generieren" lässt den KI-Trainer einen Vorschlag schreiben (nur online und bei aktiviertem Trainer).
+- **Für alle vorschlagen:** Eine eigene Übung lässt sich über das Menü für alle freigeben. Sie ist dann sofort für alle auffindbar und als „ungeprüft“ gekennzeichnet, bis der Betreiber sie geprüft hat.
+- **Übung nicht gefunden?** In der Suche „Trainer fragen“ wählen oder im Chat danach fragen. Der Trainer sucht im Web. Findet er verlässliche Angaben, zeigt er eine Vorschau mit Beschreibung, Muskelgruppen und Quellenlinks; mit „Übernehmen“ wird die Übung angelegt und ist sofort nutzbar. Findet er nichts Verlässliches, sagt er das und bietet an, die Übung von Hand anzulegen. Die Suche braucht Internet; gesendet wird nur der Name der Übung.
 - **Löschen:** Nur eigene Übungen, die in keinem Plan verwendet werden. Andernfalls erscheint „Diese Übung wird in einem Plan verwendet."
 
 ## A8. Ernährung
@@ -269,9 +272,10 @@ Jedes Diagramm antippen zeigt die genauen Werte; „Als Tabelle“ zeigt dieselb
 - Trainingspläne erstellen und speichern, z. B. „Erstelle mir einen Push-Tag für Muskelaufbau mit Kurzhanteln" oder „Mach mir einen Ganzkörperplan für Anfänger zu Hause". Für „Push/Pull/Beine" entstehen drei Pläne.
 - Die eigene Historie analysieren und Feedback geben.
 - Einem vorhandenen Plan eine Übung hinzufügen.
+- Unbekannte Übungen im Web recherchieren und nach Bestätigung zur Bibliothek hinzufügen (siehe A7).
 - Die Ernährung der letzten Tage zusammenfassen.
 
-Der Trainer stellt keine medizinischen Diagnosen und erfindet keine Daten. Er verwendet nur Übungen aus der eigenen Bibliothek.
+Der Trainer stellt keine medizinischen Diagnosen und erfindet keine Daten. Er verwendet nur Übungen aus der Bibliothek; fehlt eine gewünschte Übung, recherchiert er sie und legt sie erst nach Bestätigung an.
 
 ### A9.3 Hintergrundverarbeitung
 
@@ -472,7 +476,7 @@ Erreichbar über Einstellungen → „Administration".
 
 | Bereich | Funktion |
 |---|---|
-| Übungsbibliothek | Globale Übungen anlegen, ändern, deaktivieren. Import einer versionierten Übungsdatei mit Vorschau (neu, geändert, deaktiviert). |
+| Übungsbibliothek | Geprüfte Übungen anlegen, ändern, deaktivieren. Import einer versionierten Übungsdatei mit Vorschau (neu, geändert, deaktiviert). **Übungsprüfung:** Liste der von Mitgliedern und vom Trainer ergänzten, ungeprüften Übungen mit Quellenlinks; je Eintrag freigeben, korrigieren, mit vorhandener Übung zusammenführen oder ablehnen. |
 | KI-Konfiguration | Anbieter, Modellname, Region, Schlüssel-Referenz, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug-Freigabe. „Verbindung testen" prüft Erreichbarkeit, Werkzeugaufrufe, JSON-Schema-Unterstützung und die Anonymisierung. Erst danach kann aktiviert werden. |
 | Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
@@ -555,7 +559,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten (Ausbaustufe 2) | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
-| Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
+| Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
 | Programme | Auslöseschwellen (FR-31), Mindestabstand automatischer Vorschläge, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 7 Tage, 10 |

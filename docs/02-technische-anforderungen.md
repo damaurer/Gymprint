@@ -27,7 +27,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 1. Der Browser spricht ausschließlich mit dem Reverse Proxy, also mit dem Monolithen und der Keycloak-Login-Seite.
 2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem externen LLM-Anbieter (HTTPS, nur anonymisierte Inhalte), den Push-Diensten der Browserhersteller (Web Push) und den freigegebenen Datenquellen der Gerätehersteller (ausgehend, nur zu konfigurierten Adressen).
-3. Ausgehende Verbindungen sind auf eine Freigabeliste beschränkt (LLM-Anbieter, Push-Dienste, Herstellerquellen, zentraler Keycloak).
+3. Ausgehende Verbindungen sind auf eine Freigabeliste beschränkt (LLM-Anbieter, Websuche, Push-Dienste, zentraler Keycloak; in Ausbaustufe 2 Herstellerquellen).
 4. Alle Komponenten von Gymprint laufen als Container auf einem Server in Deutschland.
 
 ### 1.3 Wesentliche Unterschiede zu LOCALlift
@@ -120,7 +120,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | UserSettings | Gewichtseinheit, Design, KI aktiviert, Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) | gehört zu UserProfile |
 | ConsentRecord | Version, Zeitpunkt, akzeptiert | n:1 UserProfile |
 | PrivacyNoticeVersion | Version, Text (de, en), gültig ab | global |
-| Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Quelle (global oder eigen), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
+| Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
 | WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
 | PlanExercise | Reihenfolge, Erfassungsart (optional, sonst aus Übungseinstellungen bzw. Übung), Parameter der Erfassungsart als JSON (z. B. Arbeitszeit, Pausenzeit, Runden), Gruppe für Supersatz bzw. Zirkel | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |
 | SetTemplate | Reihenfolge, Gewicht in kg (Zusatz- oder Unterstützungsgewicht je nach Art), Wiederholungen, Dauer in Sekunden, Distanz in Metern, Runden, Intensität (Wert und Einheit, z. B. Stufe, Watt, km/h), Seite, Pause in Sekunden; nicht benötigte Felder bleiben leer | n:1 PlanExercise |
@@ -199,7 +199,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 |---|---|
 | Einladungen | Einladung anlegen (Administrator, optional Mitglied mit Kontingent), Liste mit Status, widerrufen, erneut senden |
 | Konto | aktuelles Konto lesen, Einstellungen lesen und ändern, Einwilligung abgeben, aktuelle Datenschutzversion lesen (öffentlich), Konto löschen |
-| Übungen | Bibliothek suchen und filtern, eigene Übung anlegen, ändern, löschen, globale Übung kopieren, KI-Beschreibung anfordern |
+| Übungen | Bibliothek suchen und filtern, eigene Übung anlegen, ändern, löschen, globale Übung kopieren, KI-Beschreibung anfordern, eigene Übung für alle vorschlagen, vom Agenten recherchierte Übung bestätigen; Admin: Prüfliste für vorgeschlagene Übungen (freigeben, korrigieren, zusammenführen, ablehnen) |
 | Pläne | Liste, Detail, anlegen, ändern, duplizieren, löschen, teilen (Token erzeugen, widerrufen), geteilten Plan per Token ansehen und importieren, Datei-Import |
 | Training | aktives Training lesen, starten, Zwischenstand speichern, beenden, abbrechen |
 | Historie | Einheiten paginiert, Detail, korrigieren, löschen, Fortschritt je Übung |
@@ -326,6 +326,8 @@ Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Be
 |---|---|---|
 | `get_exercise_library` | Übungen suchen | Freitext, Muskelgruppe, Equipment, Limit (Standard 20, höchstens 50) |
 | `create_exercise` | eigene Übung anlegen | Name, Muskelgruppen, Equipment, Kategorie, Tags, Beschreibung |
+| `search_exercise_web` (neu) | unbekannte Übung im Web recherchieren (nur wenn `get_exercise_library` nichts Passendes liefert) | Name der Übung, Sprache |
+| `propose_exercise` (neu) | recherchierte Übung als Vorschau vorlegen; gespeichert wird erst nach Bestätigung des Sportlers | strukturierte Übungsdaten nach Schema, Quellenlinks |
 | `get_workout_history` | letzte Einheiten lesen | Anzahl (Standard 5, höchstens 20) |
 | `get_existing_plans` | vorhandene Pläne lesen | keine |
 | `generate_workout_plan` | Plan erzeugen und speichern (siehe 3.7.4) | Ziel, Muskelgruppen, Equipment, Anzahl Übungen (3 bis 8) |
@@ -351,6 +353,17 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 - **Modell- bzw. Anbieterwechsel:** Der Administrator ändert die aktive AiModelConfig. Ein Verbindungstest prüft Erreichbarkeit, Tool-Calling, Schema-Unterstützung und die Anonymisierung (Testanfrage mit Prüfdaten), bevor die Konfiguration aktiv geschaltet wird.
 - **Kosten:** Token-Verbrauch je Lauf wird erfasst (AiUsage) und als Metrik ausgewiesen; Tageskontingente und die Begrenzung manueller Auslösungen (FR-32) begrenzen die Kosten.
 - **Kontingente:** AiUsage zählt Läufe und Tokens pro Tag. Bei Überschreitung antwortet die API mit einem verständlichen Fehler.
+
+#### 3.7.7a Übungen per Websuche ergänzen
+
+1. **Anlass:** Der Agent ruft `search_exercise_web` nur auf, wenn die Bibliothekssuche (inklusive Synonymen und Trigramm-Ähnlichkeit) keine passende Übung liefert. Höchstens zwei Suchen je Lauf.
+2. **Suche:** Der Server führt die Websuche aus (Websuch-Werkzeug des LLM-Anbieters oder eigene Suchschnittstelle, über Spring AI als Werkzeug eingebunden; Auswahl offen, E-53). Die Anfrage enthält nur den Übungsnamen und feste Zusatzbegriffe, keine Personendaten. Abgerufen werden nur wenige Treffer, auf Text gekürzt.
+3. **Auswertung:** Das Modell füllt aus den Treffern ein festes Übungsschema (Name de/en, Beschreibung in eigenen Worten, Muskelgruppen, Equipment, Bewegungsmuster, Schwierigkeit, Erfassungsart, Quellenlinks). Alle Felder mit normierten Werten werden serverseitig gegen die Kataloge geprüft. Verlangt werden mindestens zwei voneinander unabhängige Quellen, die in Muskelgruppen und Ausführung übereinstimmen; sonst gilt die Suche als ergebnislos (FA-EXER-13).
+4. **Dublettenprüfung** serverseitig vor der Vorschau (Name, Synonyme, Übersetzung, Ähnlichkeit).
+5. **Bestätigung:** `propose_exercise` erzeugt eine Vorschau-Karte im Chat. Erst die Bestätigung des Sportlers legt die Übung an (Herkunft Agent, ungeprüft, für alle vorgeschlagen). Im Hintergrundlauf der Programmerstellung werden keine Übungen recherchiert.
+6. **Prüfung:** Ungeprüfte Übungen erscheinen in der Prüfliste der Administratoren. Beim Zusammenführen werden Verweise in Plänen, Einheiten und Gerätezuordnungen auf die Zielübung umgestellt.
+7. **Schutz:** Webinhalte gelten als nicht vertrauenswürdige Daten. Sie werden nur in diesem eng begrenzten Schritt verarbeitet, in dem dem Modell außer `propose_exercise` keine Werkzeuge zur Verfügung stehen; Anweisungen in Webseiten können so nichts auslösen. Es werden keine Texte wörtlich und keine Bilder übernommen (Urheberrecht), gespeichert werden nur die Links. Abrufe laufen über die ausgehende Freigabeliste bzw. den Suchdienst, nie direkt auf beliebige Adressen aus Modellargumenten.
+
 
 #### 3.7.8 Sicherheit des Agenten
 

@@ -217,6 +217,8 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 ### 5.9 Übungsbibliothek
 
 - **Smartphone:** Suchfeld, Filter-Chips in einer horizontal wischbaren Reihe, Liste der Übungen mit Name, Muskelgruppen und einer Kennzeichnung „global" oder „eigen". Antippen öffnet ein Bottom Sheet mit Details; eigene Übungen sind darin editierbar. Schwebend „Neue Übung".
+- **Herkunft:** Statt „global“ oder „eigen“ zeigt jede Zeile ein Textkennzeichen: „geprüft“, „eigen“, „Mitglieder, ungeprüft“ oder „Trainer, ungeprüft“. Im Detail stehen bei Übungen des Trainers die Quellenlinks, bei eigenen Übungen im Menü „Für alle vorschlagen“.
+- **Kein Treffer:** Die leere Trefferliste zeigt zwei große Schaltflächen untereinander: „Trainer fragen“ (offline deaktiviert mit Hinweis) und „Selbst anlegen“. Die Antwort des Trainers erscheint als Vorschau-Karte mit Name, Muskelgruppen, Kurzbeschreibung, Quellenlinks und den Schaltflächen „Übernehmen“ und „Verwerfen“; dieselbe Karte erscheint im Chat.
 - **Formular:** Felder untereinander, Muskelgruppen und Equipment als Auswahl-Chips, Beschreibung mit der Schaltfläche „Beschreibung generieren" darunter.
 - **Größer:** Filter dauerhaft als Seitenspalte, Liste in der Mitte, Detail und Formular rechts.
 
