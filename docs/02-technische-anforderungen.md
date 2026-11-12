@@ -17,18 +17,19 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | Baustein | Aufgabe |
 |---|---|
 | **Gymprint-Monolith** (JHipster, Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, erstellt Programmvorschläge im Hintergrund, berechnet die ausführbaren Übungen je Gym, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
-| **Angular-PWA** | Benutzeroberfläche, Service Worker, Offline-Speicher für das aktive Training und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
+| **Angular-PWA** | Benutzeroberfläche, Service Worker, vollständige Offline-Kopie der eigenen Daten und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
-| **Keycloak** | Identity Provider: Registrierung, Login, Rollen, Passwortrichtlinien, optional externe Anbieter. |
+| **Keycloak (zentral)** | Zentral betriebener Identity Provider, der auch andere Anwendungen bedienen kann. Gymprint nutzt einen eigenen Realm bzw. Client darin: Login, Rollen, Passwortrichtlinien, Einladungen (Selbstregistrierung abgeschaltet). |
 | **Spracherkennungsdienst** | Selbst betriebener Dienst zur Umwandlung von Sprache in Text für Browser ohne eigene Spracherkennung. Nur vom Monolithen angesprochen. Speichert keine Aufnahmen. |
-| **LLM-Inferenzdienst** | Selbst betriebener Dienst mit OpenAI-kompatibler Schnittstelle (z. B. llama.cpp-Server, vLLM oder Ollama). Wird nur vom Monolithen angesprochen, nie vom Browser. |
+| **LLM-Anbieter (extern)** | Leistungsstarkes Sprachmodell eines externen Anbieters, angesprochen über Spring AI. Nur der Monolith kommuniziert mit dem Anbieter, nie der Browser. Alle Anfragen laufen durch die Anonymisierungsschicht (3.7.16). |
 | **Reverse Proxy** | TLS-Terminierung, HTTP/2, Weiterleitung an Monolith und Keycloak, Kompression, Sicherheitsheader. |
 
 ### 1.2 Kommunikationsbeziehungen
 
 1. Der Browser spricht ausschließlich mit dem Reverse Proxy, also mit dem Monolithen und der Keycloak-Login-Seite.
-2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem LLM-Dienst (HTTP im internen Netz), den Push-Diensten der Browserhersteller (Web Push) und den freigegebenen Datenquellen der Gerätehersteller (ausgehend, nur zu konfigurierten Adressen).
-3. Der LLM-Dienst ist aus dem Internet nicht erreichbar.
+2. Der Monolith spricht mit PostgreSQL (JDBC), Keycloak (OIDC, Token-Endpunkt, Admin-API für Kontolöschung), dem externen LLM-Anbieter (HTTPS, nur anonymisierte Inhalte), den Push-Diensten der Browserhersteller (Web Push) und den freigegebenen Datenquellen der Gerätehersteller (ausgehend, nur zu konfigurierten Adressen).
+3. Ausgehende Verbindungen sind auf eine Freigabeliste beschränkt (LLM-Anbieter, Push-Dienste, Herstellerquellen, zentraler Keycloak).
+4. Alle Komponenten von Gymprint laufen als Container auf einem Server in Deutschland.
 
 ### 1.3 Wesentliche Unterschiede zu LOCALlift
 
@@ -36,15 +37,16 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 |---|---|---|
 | Frontend | React 19, Vite, Tailwind 4 | Angular (Version der jeweiligen JHipster-Generierung), Angular Service Worker bzw. Workbox |
 | Backend | keines | Spring Boot (JHipster-Monolith) |
-| Daten | IndexedDB und localStorage im Browser | PostgreSQL, im Browser nur Offline-Puffer |
-| Identität | keine | Keycloak, OAuth 2.0 / OIDC |
-| KI | wllama (WebAssembly) im Browser, Modell-Download ca. 730 MB | Agent im Server, Modell im Inferenzdienst |
+| Daten | IndexedDB und localStorage im Browser | PostgreSQL als führende Datenhaltung, im Browser eine vollständige Offline-Kopie der eigenen Daten mit Synchronisation |
+| Identität | keine | zentraler Keycloak, OAuth 2.0 / OIDC, Registrierung nur auf Einladung |
+| KI | wllama (WebAssembly) im Browser, Modell-Download ca. 730 MB | Agent im Server mit Spring AI, Modell eines externen Anbieters, Daten anonymisiert |
 | Modellwechsel | `model.json` im GitHub-Repository | Administrationsoberfläche und Konfiguration |
 | Übungsbibliothek | `public/exercises.json`, additiver Abgleich | Liquibase-Startdaten und Admin-Import, versioniert |
 | Erinnerungen | Intervall-Timer im offenen Tab | Serverseitiger Scheduler und Web Push (VAPID) |
 | Routing | HashRouter (GitHub Pages) | Angular-Router mit echten Pfaden, Server leitet unbekannte Pfade auf die App |
 | Sonderheader | COOP/COEP für WASM-Threads | entfällt |
-| Hosting | GitHub Pages / Netlify | eigener Server oder Container-Plattform |
+| Hosting | GitHub Pages / Netlify | Container auf einem Server in Deutschland |
+| Design | „The Locallift Monolith“ | Eigenes Gymprint-Designsystem |
 
 ---
 
@@ -53,22 +55,23 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | Ebene | Technologie | Bemerkung |
 |---|---|---|
 | Generator | JHipster, aktuelle Hauptversion | Anwendungstyp Monolith, Authentifizierung OAuth 2.0, Datenbank PostgreSQL, Build Maven, Client Angular, i18n aktiviert (Deutsch Standard, Englisch). Entitäten werden in einer JDL-Datei beschrieben und versioniert. |
-| Laufzeit | Java 21 LTS oder neuer | Virtuelle Threads für blockierende Aufrufe zum LLM-Dienst. |
+| Laufzeit | Java 21 LTS oder neuer | Virtuelle Threads für blockierende Aufrufe zum LLM-Anbieter. |
 | Framework | Spring Boot 3, Spring Security, Spring Data JPA, Hibernate | JHipster-Standard. |
 | Datenbank | PostgreSQL 16 oder neuer | Liquibase für alle Schemaänderungen. |
 | Cache | Caffeine (lokal im Monolithen) | Für Übungsbibliothek und Konfiguration. Kein verteilter Cache nötig. |
-| Identität | Keycloak 26 oder neuer | Eigener Realm `gymprint`. |
-| KI-Integration | Spring AI (ChatClient, Tool Calling, strukturierte Ausgabe) | Alternativ eine schlanke eigene Client-Schicht gegen die OpenAI-kompatible API. Entscheidung im ersten Architektur-Spike. |
-| Sprachmodell | Instruktionsmodell mit Tool-Calling und JSON-Schema-Grammatik | Startpunkt: dieselbe Modellfamilie wie in LOCALlift zuletzt (LFM2.5, Instruct), serverseitig kann ein größeres Modell (3 bis 8 Mrd. Parameter) eingesetzt werden. Austauschbar über Konfiguration. |
+| Identität | Zentraler Keycloak (Version 26 oder neuer) | Eigener Realm `gymprint` oder eigener Client in einem gemeinsamen Realm (Abstimmung mit dem Betrieb des zentralen Keycloak). |
+| KI-Integration | Spring AI (ChatClient, Tool Calling, strukturierte Ausgabe, Advisors) | Festgelegt. Die Anonymisierung wird als Spring-AI-Advisor vor jedem Modellaufruf eingehängt. |
+| Sprachmodell | Leistungsstärkstes verfügbares Modell eines externen Anbieters mit nativem Tool-Calling und strukturierter Ausgabe nach JSON-Schema | Anbieter und Modell über Konfiguration austauschbar (Spring-AI-Abstraktion). Auswahl des Anbieters nach Datenschutzkriterien (offene Entscheidung E-40). |
 | Push | Web Push Protocol mit VAPID | Java-Bibliothek für Web Push, Schlüssel in der Konfiguration. |
 | Frontend | Angular, Angular Router, ngx-translate (JHipster), Angular Signals für Zustand | Standalone-Komponenten. |
 | Styling | SCSS mit Design-Tokens als CSS Custom Properties | Bootstrap aus der JHipster-Vorlage wird auf Grid und Reboot reduziert oder entfernt. Details im Dokument [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md). |
-| Offline | Service Worker, IndexedDB über eine kleine Wrapper-Bibliothek | Nur für App-Shell, Lesecache und Synchronisationswarteschlange. |
+| Offline | Service Worker, IndexedDB über eine Wrapper-Bibliothek | App-Shell, vollständige lokale Kopie der eigenen Daten, Synchronisationswarteschlange und Abgleich (3.6). |
 | Tests Backend | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL, Keycloak), ArchUnit | JHipster-Standard plus Testcontainers für Keycloak. |
 | Tests Frontend | Jest oder Vitest (je nach JHipster-Version), Angular Testing Library | |
 | End-to-End | Playwright oder Cypress | Mit mobiler Geräteemulation. |
 | Build | Maven Wrapper, Node für das Frontend | Ein Build erzeugt JAR und Container-Image (Jib). |
-| Paketmanager Frontend | npm (JHipster-Standard) | In LOCALlift wurde ausschließlich pnpm genutzt. Ein Wechsel auf pnpm erfolgt nur, wenn die eingesetzte JHipster-Version es offiziell unterstützt. |
+| Paketmanager Frontend | **pnpm**, sicher konfiguriert | Wie in LOCALlift ausschließlich pnpm (Version über `packageManager` festgelegt). Sicherheitsvorgaben: Installation nur mit gesperrter Lockdatei, Ausführung von Installationsskripten nur für freigegebene Pakete, Mindestalter für neue Paketversionen (z. B. 7 Tage) gegen kompromittierte Neuveröffentlichungen, strikte Abhängigkeitsauflösung ohne Zugriff auf nicht deklarierte Pakete, Sicherheitsprüfung (Audit) im Build, automatische Update-Vorschläge über einen Bot mit Review. JHipster-Generierung wird auf pnpm umgestellt. |
+| Abhängigkeiten Backend | Maven mit Prüfung | Abhängigkeitsprüfung auf bekannte Schwachstellen im Build, festgelegte Versionen, Prüfsummen bzw. Signaturprüfung, Software-Stückliste (SBOM) je Release. |
 
 ---
 
@@ -136,7 +139,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ToolInvocation | Werkzeugname, Argumente (JSON), Ergebnis (JSON, gekürzt), Erfolg, Dauer | n:1 ChatMessage |
 | AgentRun | Status (wartend, läuft, fertig, Fehler, abgebrochen), Start, Ende, Iterationen, Token-Zahlen, Fehlertext | n:1 ChatMessage |
 | AiUsage | Datum, Anzahl Läufe, Tokens | n:1 UserProfile, für Kontingente |
-| AiModelConfig | Endpunkt-URL, Modellname, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Debug erlaubt, aktiv | global, genau eine aktiv |
+| AiModelConfig | Anbieter, Modellname, Referenz auf API-Schlüssel im Geheimnisspeicher, Region, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Debug erlaubt, aktiv | global, genau eine aktiv |
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |
@@ -171,14 +174,16 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | OnboardingConversation | Status (läuft, Zusammenfassung offen, bestätigt, abgebrochen), Anzahl Rückfragen, erkannter Stand der Angaben als JSON (je Feld: Wert, Sicherheit, Zitat, bestätigt), Start, Ende | n:1 UserProfile, 1:1 Conversation (Nachrichtenverlauf wie im Chat) |
 | SettingProvenance | Feld (z. B. Ziel, Tage pro Woche, Einschränkung), Herkunft (Erstgespräch, Formular, Einstellungen, Import), Zeitpunkt, Zitat (optional, für Gesundheitsangaben nur mit Einwilligung) | n:1 UserProfile, optional n:1 OnboardingConversation |
 | TrainingNote | Text, Herkunft, aktiv | n:1 UserProfile |
-| ProgramSettings | Aktualisierung aktiv, Intervall in Wochen, nächstes Fälligkeitsdatum, Gym für das Programm | 1:1 UserProfile |
+| ProgramSettings | Aktualisierung aktiv, Schwellenfaktor (aus Akzeptanz, FR-18), letzter automatischer Vorschlag, manuelle Auslösungen heute, Gym für das Programm | 1:1 UserProfile |
+| Invitation | E-Mail, eingeladen von, Token-Prüfsumme, Status (offen, angenommen, abgelaufen, widerrufen), läuft ab am, Keycloak-Benutzer-ID nach Annahme | n:1 UserProfile (einladende Person) |
+| SyncChange | Entität, ID, Version, Art (angelegt, geändert, gelöscht), Änderungszeitpunkt, Änderungsfolge-Nummer | n:1 UserProfile; Grundlage für den Abgleich „Änderungen seit“ |
 | TrainingProgram | Name, Status (aktiv, beendet), aktive Version | n:1 UserProfile, 1:n ProgramVersion |
 | ProgramVersion | Versionsnummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage (Momentaufnahme der verwendeten Daten als JSON: Gerätebestand, Profilstand, Zeitraum und Kennzahlen der Historie), Herkunft (Agent, manuell, Rückkehr zu früherer Version) | n:1 TrainingProgram, 1:n ProgramDay |
 | ProgramDay | Bezeichnung (z. B. „Tag A Push"), Wochentag im Wochenplan, Reihenfolge | n:1 ProgramVersion, 1:1 WorkoutPlan |
 | ScheduleOverride | Woche, Programmtag, Art (verschoben, getauscht, ausgelassen), neues Datum | n:1 UserProfile, n:1 ProgramDay; für dauerhafte Änderung wird der Wochentag am ProgramDay geändert |
 | PersonalRecord | Übung, Art der Bestleistung (z. B. schwerstes Gewicht bei n Wiederholungen, geschätztes Maximum, meiste Wiederholungen, längste Zeit, bestes Tempo, meiste Runden), Wert, Datum, Einheit | n:1 UserProfile, n:1 Exercise, n:1 LoggedSet bzw. WorkoutSession |
 | WeeklyStats | Woche, Trainings, geplante Trainings, Trainingszeit je Art, aktive Zeit, Volumen gesamt und je Muskelgruppe, Sätze je Muskelgruppe, Distanz, Bestleistungen, Planerfüllung | n:1 UserProfile; vorberechnete Aggregation, wird beim Speichern bzw. Ändern einer Einheit aktualisiert |
-| PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Intervall, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
+| PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Leistungsdaten mit auslösender Regel, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
 | ProposalChange | Art (Übung ersetzt, hinzugefügt, entfernt, Sätze/Wiederholungen geändert, Gewicht geändert, Tag hinzugefügt/entfernt), betroffener Tag, alte Übung, neue Übung, Grund (feste Liste), Erklärung, Entscheidung (offen, angenommen, abgelehnt) | n:1 PlanProposal |
 | ProposalFeedback | Freitext oder Rückfrage zum Vorschlag | n:1 PlanProposal |
 
@@ -190,6 +195,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 
 | Bereich | Endpunkte (fachlich) |
 |---|---|
+| Einladungen | Einladung anlegen (Administrator, optional Mitglied mit Kontingent), Liste mit Status, widerrufen, erneut senden |
 | Konto | aktuelles Konto lesen, Einstellungen lesen und ändern, Einwilligung abgeben, aktuelle Datenschutzversion lesen (öffentlich), Konto löschen |
 | Übungen | Bibliothek suchen und filtern, eigene Übung anlegen, ändern, löschen, globale Übung kopieren, KI-Beschreibung anfordern |
 | Pläne | Liste, Detail, anlegen, ändern, duplizieren, löschen, teilen (Token erzeugen, widerrufen), geteilten Plan per Token ansehen und importieren, Datei-Import |
@@ -199,7 +205,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Wochenplan | Woche lesen (geplant, erledigt, verschoben, ausgelassen, außerplanmäßig), Trainingstag verschieben, tauschen, auslassen, Wochenplan dauerhaft ändern, nächsten fälligen Tag abfragen |
 | Statistik | Kennzahlen für Zeitraum mit Vorperiodenvergleich, Reihen je Woche (Häufigkeit, Zeit nach Art, Volumen nach Muskelgruppe, Planerfüllung), Muskelgruppen-Verteilung, Verlauf je Übung und Kennzahl, Aktivitätskalender, Bestleistungen, Körperdaten (nur mit Einwilligung); alle Antworten als Datenreihen, Darstellung im Client |
 | Ernährung | Tag lesen, Eintrag anlegen, ändern, löschen, Wasser setzen, Ziele lesen und ändern, Verlauf |
-| Synchronisation | Warteschlange annehmen (Stapel von Operationen mit Idempotenzschlüssel) |
+| Synchronisation | Warteschlange annehmen (Stapel von Operationen mit Idempotenzschlüssel), Änderungen seit einer Änderungsfolge-Nummer abrufen, Erstbefüllung der lokalen Kopie |
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |
@@ -215,7 +221,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 
 ### 3.5 Authentifizierung und Autorisierung
 
-**Verfahren:** JHipster-Standard für Monolithen mit OAuth 2.0. Der Monolith ist ein vertraulicher OIDC-Client (Authorization Code Flow mit PKCE). Nach dem Login hält der Server die Tokens, der Browser erhält nur ein HttpOnly-Sitzungscookie. Damit gelangen keine Access-Tokens in den Browser-Speicher (Backend-for-Frontend-Muster).
+**Verfahren:** JHipster-Standard für Monolithen mit OAuth 2.0 gegen den zentralen Keycloak. Der Monolith ist ein vertraulicher OIDC-Client (Authorization Code Flow mit PKCE). Nach dem Login hält der Server die Tokens, der Browser erhält nur ein HttpOnly-Sitzungscookie. Damit gelangen keine Access-Tokens in den Browser-Speicher (Backend-for-Frontend-Muster).
 
 | Thema | Vorgabe |
 |---|---|
@@ -225,6 +231,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
 | CSRF | JHipster-Standard: CSRF-Token per Cookie, Angular sendet es als Header mit. |
 | Logout | RP-initiated Logout bei Keycloak, danach Rückleitung zur Startseite. |
+| Registrierung | Selbstregistrierung im Realm abgeschaltet. Einladung: Gymprint legt über die Admin-API (Service-Account `gymprint-admin-client`, Rechte nur für Benutzer dieses Realms bzw. Clients) einen deaktivierten Benutzer mit der E-Mail an und lässt Keycloak eine E-Mail mit erforderlichen Aktionen versenden (Passwort setzen, E-Mail bestätigen), gültig 7 Tage. Mit der ersten Anmeldung wird der Benutzer aktiv und die Einladung „angenommen“. Abgelaufene Einladungen entfernen den unbestätigten Benutzer. |
 | Benutzerabgleich | Bei jedem Login wird UserProfile aus dem ID-Token aktualisiert (Name, E-Mail, Sprache). |
 | Kontolöschung | Löscht alle Fachdaten in einer Transaktion und danach das Keycloak-Konto über die Admin-API mit einem eigenen Service-Account (`gymprint-admin-client`, nur Recht „manage-users"). |
 | Login-Design | Eigenes Keycloak-Theme im Gymprint-Design, mobil optimiert. |
@@ -234,22 +241,36 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 
 ### 3.6 Offline-Strategie und Synchronisation
 
-LOCALlift war vollständig offline. Gymprint bleibt dort offline-fähig, wo es fachlich nötig ist, ohne eine komplette Replikation einzuführen.
+**Grundsatz:** Die gesamte App ist offline nutzbar, nur die KI-Unterstützung nicht. Der Client hält dazu eine vollständige lokale Kopie der eigenen Daten in IndexedDB und arbeitet immer zuerst lokal (Local First). Der Server bleibt führend und gleicht ab.
 
 | Bereich | Offline-Verhalten |
 |---|---|
 | App-Shell (HTML, JS, CSS, Schriften, Icons, Übersetzungen) | Vorab im Service Worker gecacht. |
-| Übungsbibliothek | Wird nach dem Login vollständig in IndexedDB gespiegelt, aktualisiert anhand der Bibliotheksversion. |
-| Pläne, Dashboard, Historie (erste Seiten), Ernährung (heute) | Lesecache „Stale-while-revalidate", Anzeige mit Offline-Kennzeichnung. |
-| Aktives Training | **Vollständig offline.** Jede Aktion (Satz abschließen, Werte ändern, Training beenden) wird sofort lokal gespeichert und als Operation in die Warteschlange gestellt. |
-| Ernährungseinträge | Offline anlegbar über die Warteschlange. |
-| Pläne bearbeiten, KI-Chat, Teilen, Import, Konto | Nur online. Schaltflächen sind offline deaktiviert und erklären warum. |
+| Eigene Daten (Pläne, Programme, Trainingseinheiten, aktives Training, Ernährung, Fitnessprofil, Einstellungen, Übungseinstellungen, eigene Übungen, private Gyms, Einwilligungen) | Vollständig lokal lesbar und schreibbar. |
+| Übungsbibliothek, Gerätekatalog | Vollständig gespiegelt, aktualisiert anhand der Version. |
+| Öffentliche Gyms | Festes Gym, Standorte des Anbieters und Favoriten vollständig gespiegelt und offline pflegbar; andere Gyms nur nach vorherigem Aufruf im Lesecache. |
+| Historie und Statistik | Aus der lokalen Kopie berechnet (gleiche Regeln wie auf dem Server), die vorberechneten Wochenwerte werden mitgespiegelt. |
+| Teilen | Link kann offline erzeugt werden (client-erzeugtes, zufälliges Token); er wird beim nächsten Abgleich registriert und ist erst danach für andere nutzbar. |
+| Import und Export | Offline möglich; Import wird lokal ausgewertet und synchronisiert. |
+| Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen, serverseitige Spracherkennung), Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
 
-**Warteschlange:** Jede Operation hat eine client-erzeugte UUID als Idempotenzschlüssel, die Ziel-Entität mit ihrer UUID, die Art der Operation und einen Zeitstempel. Der Client überträgt in Reihenfolge, stapelweise, sobald eine Verbindung besteht (Online-Ereignis, App-Start, Background Sync, wo verfügbar). Der Server verarbeitet jede Operation genau einmal und quittiert pro Schlüssel.
+**Erstbefüllung und Abgleich:** Nach der Anmeldung lädt der Client einen vollständigen Stand der eigenen Daten. Danach holt er nur noch Änderungen seit seiner letzten Änderungsfolge-Nummer (SyncChange) und sendet eigene Änderungen über die Warteschlange. Abgleich beim App-Start, beim Online-Ereignis, nach jeder Änderung (gebündelt) und über Background Sync, wo verfügbar.
 
-**Konflikte:** Für das aktive Training gilt „neuester Stand gewinnt" anhand des Zeitstempels der letzten Änderung. Für abgeschlossene Einheiten kann kein Konflikt entstehen, weil sie einmalig angelegt werden. Für Ernährungseinträge gilt ebenfalls „neuester gewinnt". Bei Plänen wird optimistisches Sperren verwendet; ein Konflikt wird der Person angezeigt.
+**Warteschlange:** Jede Operation hat eine client-erzeugte UUID als Idempotenzschlüssel, die Ziel-Entität mit ihrer UUID und Basisversion, die Art der Operation und einen Zeitstempel. Der Client überträgt in Reihenfolge und stapelweise. Der Server verarbeitet jede Operation genau einmal und quittiert pro Schlüssel mit der neuen Version.
 
-**Lehre aus LOCALlift:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert, und vor dem Aktivieren wird die Warteschlange geleert oder sicher in IndexedDB gehalten.
+**Konflikte:**
+
+| Datenart | Regel |
+|---|---|
+| Aktives Training, Ernährungseinträge, Einstellungen, Übungseinstellungen | Je Feld „neuester gewinnt“ anhand des Änderungszeitpunkts. |
+| Abgeschlossene Einheiten | Kein Konflikt beim Anlegen; Korrekturen nach „neuester gewinnt“ je Satz. |
+| Pläne und Programme | Versionsprüfung. Betreffen beide Änderungen unterschiedliche Teile (z. B. unterschiedliche Übungen), wird automatisch zusammengeführt; sonst zeigt die App beide Fassungen und lässt wählen (FA-PWA-05). |
+| Gym-Daten (Community) | Jede Änderung ist eine eigene Operation und wird in Eingangsreihenfolge angewendet und im Verlauf protokolliert; Rückgängig bleibt möglich. |
+| Löschen gegen Ändern | Löschen gewinnt, die Änderung wird der Person als verworfen angezeigt. |
+
+**Speicher:** Beim ersten Start wird dauerhafter Speicher angefordert (wie in LOCALlift). Die lokale Kopie ist an das Keycloak-Subject gebunden und wird beim Abmelden auf Wunsch gelöscht.
+
+**Lehre aus LOCALlift:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert; Schemaänderungen der lokalen Datenbank werden als Migration ausgeführt, bevor die neue Version arbeitet.
 
 ### 3.7 KI-Agent auf dem Server
 
@@ -257,7 +278,7 @@ LOCALlift war vollständig offline. Gymprint bleibt dort offline-fähig, wo es f
 
 1. Der Client sendet eine Nachricht. Der Server legt die Benutzernachricht und eine leere Assistentennachricht an und erzeugt einen AgentRun im Status „wartend". Antwort: IDs von Nachricht und Lauf.
 2. Der Client abonniert den Ereignisstrom des Laufs per **Server-Sent Events**. Ereignistypen: Token, Werkzeug gestartet, Werkzeug beendet (mit Erfolg), Debug (nur bei Freigabe), fertig, Fehler.
-3. Ein Executor mit begrenzter Parallelität führt den Lauf aus. Pro Benutzer ist höchstens ein Lauf aktiv (FA-AI-16); weitere Anfragen werden abgelehnt mit dem Hinweis, dass der Trainer noch arbeitet.
+3. Ein Executor mit begrenzter Parallelität (abgestimmt auf die Ratenlimits des Anbieters) führt den Lauf aus. Pro Benutzer ist höchstens ein Lauf aktiv (FA-AI-16); weitere Anfragen werden abgelehnt mit dem Hinweis, dass der Trainer noch arbeitet.
 4. Der Lauf schreibt die entstehende Antwort laufend in die Datenbank (gebündelt, z. B. alle 500 ms). Bricht die SSE-Verbindung ab, läuft der Agent weiter. Beim erneuten Verbinden liefert der Server zuerst den gespeicherten Stand und streamt dann weiter.
 5. Nach Abschluss: Status „fertig", Push-Benachrichtigung, falls der Client nicht mehr verbunden ist (FA-AI-09).
 6. Zeitlimit pro Lauf (z. B. 120 Sekunden) und Abbruch durch die Person.
@@ -271,7 +292,7 @@ LOCALlift war vollständig offline. Gymprint bleibt dort offline-fähig, wo es f
 - **Kontextbudget:** Vor jeder weiteren Iteration wird die Prompt-Länge geprüft. Wird das Budget überschritten, endet der Lauf mit dem bisherigen Ergebnis. Die erste Iteration läuft immer, damit nie eine leere Antwort entsteht.
 - **Doppelaufrufe:** Derselbe Werkzeugaufruf mit identischen Argumenten wird erkannt. Beim zweiten Mal erhält das Modell einen Hinweis, beim dritten Mal wird die Schleife beendet.
 - **Debug-Einträge** werden gespeichert, aber niemals als Verlauf an das Modell zurückgegeben.
-- **Natives Tool-Calling** über die OpenAI-kompatible Schnittstelle ist der Standard. Liefert das Modell keine gültigen nativen Aufrufe, schaltet der Agent auf das Textprotokoll um (Werkzeugbeschreibung im Prompt, Aufruf als `tool_call`-Block). Die tolerante Auswertung aus LOCALlift (Tags, Markdown-Codeblöcke, nacktes JSON, Ende-Markierungen wie `im_end`) bleibt erhalten.
+- **Natives Tool-Calling** über Spring AI ist der Standard. Liefert das Modell keine gültigen nativen Aufrufe, schaltet der Agent auf das Textprotokoll um (Werkzeugbeschreibung im Prompt, Aufruf als `tool_call`-Block). Die tolerante Auswertung aus LOCALlift (Tags, Markdown-Codeblöcke, nacktes JSON, Ende-Markierungen wie `im_end`) bleibt erhalten.
 
 #### 3.7.3 Deterministische Weiche für Planwünsche
 
@@ -290,10 +311,10 @@ LOCALlift hat gezeigt, dass kleine Modelle Planwünsche oft als Fließtext beant
 2. Die Übungsbibliothek des Benutzers wird vorgefiltert und auf höchstens 40 Kandidaten begrenzt (Prompt-Länge bestimmt die Latenz).
 3. Jede Übungsposition im Plan wird reihum einer Zielmuskelgruppe zugeordnet und darf nur Übungen enthalten, die diese Muskelgruppe primär trainieren.
 4. Das Modell erzeugt den ganzen Plan in **einem** Aufruf, dessen Ausgabe per **JSON-Schema** eingeschränkt ist: Übungs-IDs als Aufzählung der erlaubten Kandidaten je Position, Wiederholungen und Pausen als Ganzzahlbereich je Fokus. Damit kann das Modell weder ungültiges JSON noch erfundene Übungen erzeugen.
-5. Unterstützt der Inferenzdienst keine Grammatik, wird ohne Schema erzeugt, tolerant geparst und gegen den Katalog geprüft.
+5. Unterstützt das Modell des Anbieters keine strikte Schema-Ausgabe, wird ohne Schema erzeugt, tolerant geparst und gegen den Katalog geprüft.
 6. Der Plan wird über den Plan-Service gespeichert und als „KI Plan" markiert.
 
-Serverseitig wird die Schema-Einschränkung über den Parameter für strukturierte Ausgabe der OpenAI-kompatiblen API (bzw. die Grammatik-Option des llama.cpp-Servers) angesprochen.
+Serverseitig wird die Schema-Einschränkung über die strukturierte Ausgabe des Anbieters (JSON-Schema) per Spring AI angesprochen. Die tolerante Auswertung bleibt als Rückfall erhalten, falls ein Anbieterwechsel ein Modell ohne strikte Schema-Unterstützung bringt.
 
 #### 3.7.5 Werkzeuge
 
@@ -325,7 +346,8 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 #### 3.7.7 Weitere KI-Funktionen
 
 - **Übungsbeschreibung generieren:** eigener, kurzer Aufruf ohne Werkzeuge, Ergebnis als Vorschlag, den die Person übernimmt oder verwirft.
-- **Modellwechsel:** Der Administrator ändert die aktive AiModelConfig. Ein Verbindungstest prüft Erreichbarkeit, Tool-Calling und Schema-Unterstützung, bevor die Konfiguration aktiv geschaltet wird.
+- **Modell- bzw. Anbieterwechsel:** Der Administrator ändert die aktive AiModelConfig. Ein Verbindungstest prüft Erreichbarkeit, Tool-Calling, Schema-Unterstützung und die Anonymisierung (Testanfrage mit Prüfdaten), bevor die Konfiguration aktiv geschaltet wird.
+- **Kosten:** Token-Verbrauch je Lauf wird erfasst (AiUsage) und als Metrik ausgewiesen; Tageskontingente und die Begrenzung manueller Auslösungen (FR-32) begrenzen die Kosten.
 - **Kontingente:** AiUsage zählt Läufe und Tokens pro Tag. Bei Überschreitung antwortet die API mit einem verständlichen Fehler.
 
 #### 3.7.8 Sicherheit des Agenten
@@ -344,8 +366,8 @@ Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger
 | Auslöser | Quelle |
 |---|---|
 | Erstmalig | Sportler fordert ein Programm an |
-| Intervall | Täglicher Scheduler prüft ProgramSettings auf fällige Programme (nur wenn Aktualisierung aktiv) |
-| Manuell | Sportler fordert eine Aktualisierung an |
+| Leistungsdaten | Nach jeder synchronisierten Einheit (und nachts als Sammelprüfung) werden die Regeln aus FR-31 ausgewertet, nur wenn Aktualisierung aktiv; höchstens ein automatischer Vorschlag pro 7 Tage |
+| Manuell | Sportler fordert eine Aktualisierung an; höchstens 10 pro Tag (FR-32), serverseitig gezählt |
 | Profiländerung | Wesentliche Änderung an Ziel, Erfahrung, Tagen, Dauer, Einschränkungen oder ausgeschlossenen Übungen |
 | Gymänderung | Wechsel des festen Gyms oder Anbieters oder Bestandsänderung, durch die Übungen des aktiven Programms nicht mehr ausführbar sind (Ereignis aus dem Modul `gym`) |
 | Rückfrage | Sportler stellt zu einem offenen Vorschlag einen Änderungswunsch |
@@ -355,7 +377,7 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 **Ablauf**
 
 1. **Momentaufnahme:** Gerätebestand und ausführbare Übungen des Programm-Gyms, Fitnessprofil (Gesundheitsangaben nur bei Einwilligung), Vorlieben, aktive Programmversion, Historie seit Versionsbeginn und Entscheidungen zu den letzten Vorschlägen werden gelesen und als Grundlage gespeichert.
-2. **Auswertung (deterministisch):** Für jede Übung des Programms werden Trainingstreue (geplante gegen absolvierte Einheiten), Steigerung beim besten Satz, Stagnation (Regel FR-14), Häufigkeit des Überspringens und spontane Ergänzungen berechnet. Außerdem wird die Akzeptanzquote (FR-18) ermittelt und daraus die maximale Anzahl an Änderungen abgeleitet (FR-13, halbiert bei niedriger Akzeptanz).
+2. **Auswertung (deterministisch):** Für jede Übung des Programms werden Trainingstreue (geplante gegen absolvierte Einheiten), Steigerung beim besten Satz, Stagnation (Regel FR-14), Häufigkeit des Überspringens und spontane Ergänzungen berechnet. Außerdem wird die Akzeptanzquote (FR-18) ermittelt und daraus die maximale Anzahl an Änderungen (FR-13, halbiert bei niedriger Akzeptanz) und der Schwellenfaktor für leistungsabhängige Auslöser abgeleitet. Bei leistungsabhängigem Auslöser wird die auslösende Regel als Fakt an das Modell gegeben, damit die Erklärung den Anlass nennt („Bankdrücken und Rudern stagnieren seit vier Einheiten“).
 3. **Rahmen (deterministisch):** Aus Tagen pro Woche und Ziel wird der Split bestimmt (Regel FA-PROG-03), daraus die Trainingstage mit Zielmuskeln. Für jede Übungsposition wird die Kandidatenliste gebildet: im Gym ausführbar, nicht ausgeschlossen, kein Konflikt mit Einschränkungen (über Bewegungsmuster und Muskelgruppen), passende Schwierigkeit. Positionen, deren bisherige Übung beibehalten werden soll (unauffällig, vom Sportler zuvor gegen Austausch entschieden, manuell gesetzt), werden fixiert. Austauschpflichtige Positionen (Übung nicht mehr ausführbar) werden markiert.
 4. **Auswahl durch das Modell:** Ein einziger, per JSON-Schema eingeschränkter Aufruf je Programm. Das Schema erlaubt je Position nur die Kandidaten-IDs, je Fokus nur gültige Wiederholungs- und Pausenbereiche und für jede Änderung nur Gründe aus der festen Liste (FR-15). Für jede Änderung liefert das Modell zusätzlich eine kurze Erklärung. Der Prompt enthält die Auswertung aus Schritt 2 als kompakte Fakten, damit die Begründung auf echten Zahlen beruht (z. B. „Bankdrücken seit 4 Einheiten bei 80 kg × 6").
 5. **Prüfung (deterministisch):** Maximale Anzahl an Änderungen, ausführbare Übungen, Ersatz mit gleichem Bewegungsmuster bzw. gleichen Muskeln (FR-16), keine Wiederholung abgelehnter Austausche ohne neue Grundlage, Rundung der Zielgewichte auf die Gewichtsschritte der Geräte (FR-17). Verstöße führen zu einem zweiten Versuch mit Hinweis an das Modell, danach zum Status „fehlgeschlagen" und einem Eintrag für die Betreuung. Zielgewichte berechnet die Fachlogik aus der Historie, nicht das Modell.
@@ -366,7 +388,7 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 
 - **Annahme:** In einer Transaktion wird eine neue ProgramVersion angelegt, die Trainingspläne der Programmtage werden angelegt oder aktualisiert, die bisherige Version wird beendet. Ein laufendes aktives Training bleibt unberührt.
 - **Teilweise Annahme:** Abgelehnte Änderungen werden auf den bisherigen Stand zurückgesetzt, bevor die Version entsteht. Die Prüfung aus Schritt 5 läuft erneut, damit die Mischung gültig bleibt (z. B. kein Tag ohne Übungen).
-- **Ablehnung:** Status „abgelehnt", optional mit Grund. Die bisherige Version bleibt aktiv. Das nächste Fälligkeitsdatum verschiebt sich um das normale Intervall.
+- **Ablehnung:** Status „abgelehnt", optional mit Grund. Die bisherige Version bleibt aktiv. Die Akzeptanzquote wird neu berechnet und passt die Auslöseschwellen an (FR-18).
 - **Rückfrage:** Der Wunsch wird als ProposalFeedback gespeichert und löst einen neuen Ablauf mit Auslöser „Rückfrage" aus; der Wunsch geht als zusätzliche Bedingung in Schritt 3 (z. B. Übung ausschließen) bzw. Schritt 4 ein.
 - **Ablauf der Gültigkeit:** Täglicher Job setzt abgelaufene Vorschläge auf „abgelaufen" und sendet eine einmalige Erinnerung.
 - **Konkurrierende Änderung:** Hat der Sportler das Programm nach Erstellung des Vorschlags manuell geändert, wird er bei der Annahme darauf hingewiesen; manuelle Änderungen bleiben erhalten, sofern der Vorschlag die Position nicht ausdrücklich betrifft.
@@ -429,7 +451,7 @@ Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereigni
 
 **Ablauf je Antwort des Sportlers:**
 
-1. **Eingabe:** Text direkt. Audio wird bevorzugt im Browser über die Spracherkennungs-Schnittstelle umgewandelt. Wo der Browser das nicht kann (z. B. in manchen iOS-Versionen oder Firefox), nimmt der Client kurz auf und sendet die Aufnahme an einen **serverseitigen Spracherkennungsdienst** (selbst betrieben wie der LLM-Dienst, nur im internen Netz). Die Aufnahme wird nach der Umwandlung verworfen. Der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden des Sportlers verarbeitet.
+1. **Eingabe:** Text direkt. Audio wird bevorzugt im Browser über die Spracherkennungs-Schnittstelle umgewandelt. Wo der Browser das nicht kann (z. B. in manchen iOS-Versionen oder Firefox), nimmt der Client kurz auf und sendet die Aufnahme an einen **serverseitigen Spracherkennungsdienst** (selbst betrieben in Deutschland, nur im internen Netz; Audio geht nie an den LLM-Anbieter). Die Aufnahme wird nach der Umwandlung verworfen. Der erkannte Text erscheint im Eingabefeld und wird erst nach Absenden des Sportlers verarbeitet.
 2. **Extraktion:** Ein Modellaufruf mit JSON-Schema-Ausgabe ordnet die Antwort den Feldern zu. Das Schema erlaubt je Feld nur gültige Werte (z. B. Ziel aus der festen Liste, Tage 1 bis 7, Dauer 15 bis 180 Minuten, Gym-Angabe als Freitext zur anschließenden Suche). Jede Zuordnung enthält das wörtliche Zitat und eine Sicherheit. Nicht zuordenbare, aber planungsrelevante Aussagen werden als Notiz vorgeschlagen.
 3. **Prüfung (deterministisch):** Werte außerhalb der Bereiche werden verworfen, Widersprüche nach festen Regeln erkannt (z. B. Tage mal Dauer gegen genannte Wochenzeit). Gym-Angaben werden gegen die Gym-Suche aufgelöst; bei mehreren Treffern entsteht eine Auswahlfrage. Gesundheitsbezogene Felder werden ohne Einwilligung nur als „Einwilligung nötig“ markiert und nicht gespeichert.
 4. **Nächste Frage (deterministisch gewählt, vom Modell formuliert):** Die Fachlogik wählt das wichtigste offene Feld nach fester Reihenfolge: zuerst Widersprüche und unsichere Pflichtfelder, dann fehlende Pflichtfelder, dann Einwilligung, dann optionale Felder. Das Modell formuliert daraus eine natürliche, kurze Frage im Ton des Trainers und kann Antwortvorschläge als Chips mitgeben. Bereits bekannte Felder werden nie erneut gefragt.
@@ -455,6 +477,18 @@ Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereigni
 - **Zeitzone:** Wochen und Tage werden in der Zeitzone des Sportlers gebildet.
 - **Diagramme:** Der Server liefert nur Datenreihen; gezeichnet wird im Client mit einer Diagrammbibliothek, die SVG oder Canvas nutzt, die Design-Tokens beider Designs übernimmt, Touch-Tooltips unterstützt und tree-shakebar ist (Auswahl im ersten Frontend-Spike, offene Entscheidung E-36). Die Bibliothek wird nur im Statistikbereich per Lazy Loading geladen, damit das Training nicht belastet wird.
 - **Offline:** Die zuletzt geladenen Statistikantworten werden im Lesecache gehalten.
+
+#### 3.7.16 Anonymisierung vor dem LLM-Anbieter
+
+Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymisiert und die Antwort wieder zuordnet. Ziel ist, dass beim Anbieter keine Angaben ankommen, die eine Person identifizieren.
+
+- **Weglassen:** Name, E-Mail, Konto-, Geräte- und Sitzungs-IDs, Gym-Namen, Adressen, Koordinaten, Anbieter- und Herstellernamen, soweit für die Aufgabe unnötig.
+- **Ersetzen:** Interne IDs (Pläne, Übungen des Sportlers, Programmtage) durch kurzlebige Platzhalter je Lauf („P1“, „U3“); die Zuordnung bleibt nur im Speicher des Servers und wird nach dem Lauf verworfen. Werkzeugargumente und strukturierte Ausgaben werden beim Zurückkommen wieder auf echte IDs abgebildet. Globale Übungen dürfen ihre öffentliche Slug-ID behalten.
+- **Vergröbern:** Datumsangaben werden relativ („vor 3 Tagen“, „Woche −2“), Geburtsjahr zu Altersgruppe, Körpergewicht auf ganze Kilogramm, Orte entfallen. Gesundheitsangaben nur mit Einwilligung und nur als normierte Kategorie (z. B. „Schulter eingeschränkt“) statt Freitext.
+- **Freitext prüfen:** Nachrichten im Chat und im Erstgespräch, Notizen und Übungsbeschreibungen werden vor dem Senden auf personenbezogene Angaben geprüft (Muster für E-Mail, Telefonnummer, Adresse, URL, IBAN sowie eine Namenserkennung) und maskiert („[Name]“). Die Person sieht in den Datenschutzhinweisen, dass freier Text verarbeitet wird; ein Restrisiko bei frei formulierten Inhalten wird dort benannt.
+- **Prüfung:** Automatische Tests senden präparierte Daten durch den Advisor und prüfen, dass keine der verbotenen Angaben die Anfrage verlässt. Im Debug-Modus sieht der Administrator die anonymisierte Fassung, nicht die Originale.
+- **Anbieterseitig:** Auftragsverarbeitungsvertrag, Verarbeitung möglichst in der EU, keine Speicherung über die Anfrage hinaus bzw. kürzestmögliche Aufbewahrung, keine Nutzung für Modelltraining. API-Schlüssel nur im Geheimnisspeicher.
+- **Audio:** Sprachaufnahmen gehen nicht an den LLM-Anbieter. Die Umwandlung erfolgt im Browser oder im eigenen Spracherkennungsdienst; nur der bestätigte, anonymisierte Text geht weiter.
 
 ### 3.8 Erinnerungen und Web Push
 
@@ -567,7 +601,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-00 | **Erfassung:** Satz abschließen bis zur sichtbaren Bestätigung unter 100 ms, Sprachbefehl bis zur Bestätigung unter 1,5 s nach Sprechende, beides offline. Das aktive Training wird mit höchster Priorität getestet (Unit, Grammatik, End-to-End, reale Geräte). |
 | TNFA-01 | **Leistung Frontend:** Initiales JavaScript-Bundle unter 250 KB komprimiert, Largest Contentful Paint unter 2,5 s auf einem Mittelklasse-Smartphone über 4G, Interaction to Next Paint unter 200 ms. |
 | TNFA-02 | **Leistung API:** 95 % der Lese-Anfragen unter 200 ms, Schreib-Anfragen unter 300 ms bei 100 gleichzeitigen Benutzern. |
-| TNFA-03 | **KI-Last:** Parallelität des Agent-Executors entspricht der Kapazität des Inferenzdienstes (Startwert 2 gleichzeitige Läufe pro GPU). Wartende Läufe werden der Person mit Position angezeigt. |
+| TNFA-03 | **KI-Last:** Parallelität des Agent-Executors entspricht den Ratenlimits des Anbieters. Wartende Läufe werden der Person mit Position angezeigt. Fällt der Anbieter aus, bleibt die übrige App uneingeschränkt nutzbar. |
 | TNFA-04 | **Sicherheit:** OWASP ASVS Stufe 2 als Leitlinie, Content Security Policy ohne Inline-Skripte, HSTS, sichere Cookies, Abhängigkeitsprüfung im Build, keine Geheimnisse im Repository. |
 | TNFA-05 | **Datenschutz:** Protokolle enthalten keine Trainings-, Ernährungs- oder Chatinhalte. Chatinhalte werden nicht zum Training von Modellen verwendet. Aufbewahrung von Agentenläufen und Debug-Daten höchstens 90 Tage, Konversationen bis zur Löschung durch die Person. |
 | TNFA-06 | **Beobachtbarkeit:** Health-, Metrics- und Prometheus-Endpunkte (Spring Boot Actuator), strukturierte JSON-Logs mit Korrelations-ID, eigene Metriken für Agentenläufe (Dauer, Iterationen, Fehler, Token) und Push-Versand. |
@@ -586,7 +620,8 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 
 - Branch-Modell wie in LOCALlift: Entwicklung auf `develop`, Releases über Pull Requests nach `main`.
 - CI (GitHub Actions): Build, Backend-Tests mit Testcontainers, Frontend-Tests, Lint, End-to-End-Tests, Abhängigkeits- und Containerprüfung, Container-Image bauen und in eine Registry übertragen.
-- Lokale Entwicklung: Docker-Compose-Dateien von JHipster für PostgreSQL und Keycloak, ergänzt um einen LLM-Dienst mit kleinem Modell (CPU-tauglich), damit der Agent ohne GPU getestet werden kann.
+- Lokale Entwicklung: Docker-Compose-Dateien von JHipster für PostgreSQL und einen lokalen Keycloak, der den zentralen ersetzt. Für den Agenten wird in Tests ein Platzhalter-Modell verwendet (aufgezeichnete Antworten); echte Anbieteraufrufe nur in gesonderten Integrationstests mit eigenem Schlüssel.
+- Lieferkette: Paketinstallation nur mit gesperrter Lockdatei, Abhängigkeits- und Containerprüfung, SBOM je Release, signierte Container-Images.
 - Versionsnummer der App sichtbar in den Einstellungen.
 
 ---

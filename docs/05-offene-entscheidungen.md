@@ -4,19 +4,19 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 
 | Nr. | Thema | Annahme in den Dokumenten | Alternativen |
 |---|---|---|---|
-| E-01 | Hosting des Sprachmodells | Selbst betriebener Inferenzdienst mit OpenAI-kompatibler Schnittstelle, kein externer Anbieter | Externer Anbieter mit Auftragsverarbeitung; hybrid (lokal als Standard, extern als Ausweich) |
-| E-02 | Modellgröße | Serverseitig ein Instruktionsmodell mit 3 bis 8 Mrd. Parametern auf GPU | Weiterhin kleines Modell (1,2 Mrd., wie in LOCALlift) auf CPU, dafür geringere Qualität und Parallelität |
-| E-03 | KI-Integration im Backend | Spring AI | Eigene schlanke Client-Schicht ohne Framework |
-| E-04 | Offline-Umfang | Aktives Training und Ernährungseinträge offline schreibbar, alles andere nur lesend | Vollständige Offline-Bearbeitung inklusive Pläne (deutlich höherer Aufwand für Konfliktbehandlung) |
-| E-05 | Registrierung | Offene Selbstregistrierung mit E-Mail-Verifizierung | Nur auf Einladung; nur externe Identitätsanbieter |
-| E-06 | Plan teilen | Teilen-Link nur für angemeldete Personen | Öffentliche Vorschau ohne Anmeldung |
-| E-07 | Zielgruppe | Einzelpersonen, jede Person sieht nur eigene Daten | Später Trainer-Kunden-Beziehungen |
-| E-08 | Betriebsumgebung | Container auf eigenem Server oder beliebiger Container-Plattform in der EU | Konkrete Plattform festlegen (z. B. Kubernetes-Cluster, einzelner VPS mit Docker Compose) |
-| E-09 | Paketmanager Frontend | npm als JHipster-Standard | pnpm wie in LOCALlift, falls die JHipster-Version es unterstützt |
-| E-10 | Designname | „Gymprint Monolith", Werte aus LOCALlift übernommen | Eigene Akzentfarbe und Schriften für Gymprint |
+| E-01 | Hosting des Sprachmodells | **Entschieden (12.11.2026):** Leistungsstärkstes Modell eines externen Anbieters; übermittelte Daten werden anonymisiert (Auftragsverarbeitung, kein Training, keine Speicherung). | — |
+| E-02 | Modellgröße | **Entschieden (12.11.2026):** Entfällt durch E-01, es wird kein eigenes Modell betrieben. | — |
+| E-03 | KI-Integration im Backend | **Entschieden (12.11.2026):** Spring AI. | — |
+| E-04 | Offline-Umfang | **Entschieden (12.11.2026):** Die gesamte App ist offline nutzbar (lesen und schreiben, inklusive Pläne), nur die KI-Unterstützung nicht. | — |
+| E-05 | Registrierung | **Entschieden (12.11.2026):** Nur auf Einladung, abgewickelt über einen zentralen Keycloak. | — |
+| E-06 | Plan teilen | **Entschieden (12.11.2026):** Teilen nur per Link, die Übernahme erfordert eine Anmeldung. | — |
+| E-07 | Zielgruppe | **Entschieden (12.11.2026):** Einzelpersonen; Mitglieder sehen sich vorerst gegenseitig nicht. | Später Trainer-Kunden-Beziehungen |
+| E-08 | Betriebsumgebung | **Entschieden (12.11.2026):** Container auf einem Server in Deutschland, Sicherungen ebenfalls in Deutschland. | Konkrete Orchestrierung (Docker Compose oder Kubernetes) noch festzulegen |
+| E-09 | Paketmanager Frontend | **Entschieden (12.11.2026):** pnpm mit sicherer Konfiguration (gesperrte Lockdatei, Freigabeliste für Installationsskripte, Mindestalter neuer Versionen, Audit). | — |
+| E-10 | Design | **Entschieden (12.11.2026):** Eigenes Gymprint-Design; LOCALlift-Design wird nicht übernommen. Details siehe E-41. | — |
 | E-11 | Wer erfasst Gyms und Geräte | **Entschieden (12.11.2026):** Die Mitglieder halten Gyms und Geräte gemeinsam aktuell. Administratoren moderieren nur. | — |
-| E-12 | Intervalle der Planaktualisierung | Aus, 4, 6 oder 8 Wochen, vom Sportler gewählt | Feste Intervalle je Ziel; Auslösung allein nach Leistungsdaten (z. B. bei Stagnation) |
-| E-13 | Auslegung „je nach Akzeptanz" | Aktualisierung nur mit Zustimmung zur Aktualisierung; zusätzlich steuert die Annahmequote, wie viele Änderungen vorgeschlagen werden und ob ein längeres Intervall angeboten wird | Akzeptanz steuert nur, ob überhaupt weitere Vorschläge kommen |
+| E-12 | Auslöser der Planaktualisierung | **Entschieden (12.11.2026):** Leistungsabhängig statt fester Intervalle; zusätzlich bis zu 10 manuelle Auslösungen pro Tag. | — |
+| E-13 | Auslegung „je nach Akzeptanz" | **Entschieden (12.11.2026):** Wie in der Auslegung: Aktualisierung nur mit Zustimmung; die Annahmequote steuert die Zahl der Änderungen und, statt eines längeren Intervalls, die Auslöseschwellen. | — |
 | E-14 | Umfang der Austausche je Vorschlag | höchstens ein Drittel der Übungen, außer bei nicht mehr ausführbaren Übungen | frei durch den Agenten; fest eine bis zwei Übungen je Trainingstag |
 | E-15 | Gesundheitsangaben | Körperdaten und Einschränkungen nur mit eigener Einwilligung (Art. 9 DSGVO) | Diese Angaben ganz weglassen, um die rechtliche Einordnung zu vereinfachen |
 | E-16 | Gerätekatalog | Eigene Gerätetypen, ergänzt um automatisch geladene Herstellerdaten und Mitgliederdatensätze | Nur Gerätetypen ohne Herstellerebene |
@@ -43,3 +43,9 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-37 | Nachholen verpasster Trainingstage | Reihenfolge des Programms bleibt erhalten; verpasste Tage der Vorwoche werden nicht automatisch nachgeholt | Strikt nach Wochentag (verpasste Tage verfallen sofort); alle verpassten Tage nachholen |
 | E-38 | Formel für das geschätzte Maximum | Epley, nur bis 12 Wiederholungen | Brzycki; keine Schätzung anzeigen |
 | E-39 | Wochenbeginn | Montag, in den Einstellungen änderbar | fest Montag |
+| E-40 | LLM-Anbieter | Anbieter mit Auftragsverarbeitung, Verarbeitung in der EU, Zero-Retention und Ausschluss von Modelltraining; Auswahl vor Umsetzung | — |
+| E-41 | Inhalte des eigenen Designs | Eigene Designphase liefert Farben, Schriften, Logo, Tokens und Komponenten nach den Gestaltungsregeln im Aufbau-Dokument | Externe Agentur; bestehende Komponentenbibliothek mit eigenem Theme |
+| E-42 | Wer darf einladen | Administratoren; Mitglieder nur mit Kontingent (Standard 0) | Jedes Mitglied mit festem Kontingent; nur Administratoren |
+| E-43 | Mindestabstand automatischer Vorschläge | Höchstens ein automatischer Vorschlag pro 7 Tage; Schwellen laut FR-31 | Kürzerer Abstand (3 Tage); nur nachts gebündelt |
+| E-44 | Restrisiko Freitext | Freitexte werden automatisch maskiert; das Restrisiko wird in den Datenschutzhinweisen benannt | Freitext vor dem Senden der Person zur Bestätigung anzeigen; Freitext gar nicht an den Anbieter senden |
+| E-45 | Konfliktlösung bei Plänen | Automatisches Zusammenführen getrennter Teile, sonst Auswahl durch die Person | Immer neueste Fassung gewinnt |

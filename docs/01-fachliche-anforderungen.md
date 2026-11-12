@@ -26,11 +26,13 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 
 - Ein **JHipster-Monolith** liefert eine **Angular-PWA** aus und stellt die Fach-API bereit.
 - Die Daten werden zentral in **PostgreSQL** gespeichert und sind damit geräteübergreifend verfügbar.
-- Die Anmeldung erfolgt über **OAuth 2.0 / OpenID Connect mit Keycloak**.
-- Der **KI-Agent läuft auf dem Server**. Das Endgerät muss kein Modell mehr laden.
+- Die Anmeldung erfolgt über **OAuth 2.0 / OpenID Connect mit einem zentralen Keycloak**. Eine Registrierung ist **nur auf Einladung** möglich.
+- Der **KI-Agent läuft auf dem Server** (Spring AI) und nutzt ein **leistungsstarkes Sprachmodell eines externen Anbieters**. An den Anbieter gehen nur **anonymisierte** Daten. Das Endgerät muss kein Modell mehr laden.
 - Für jedes Gym wird erfasst, **welche Geräte es gibt und welche Übungen darauf ausgeführt werden können**.
 - Ein **Agent erstellt aus den Gerätedaten des Gyms und den freiwilligen Fitnessdaten des Sportlers einen persönlichen Trainingsplan**. Der Plan wird in regelmäßigen Abständen überarbeitet, sofern der Sportler das wünscht. Jeder neue Plan muss vom Sportler **ausdrücklich angenommen** werden und wird **genau erklärt**, einschließlich der Begründung, warum Übungen ausgetauscht wurden.
-- Das aktive Training bleibt **offline nutzbar**, weil im Studio häufig kein stabiler Empfang besteht.
+- Die **gesamte App ist offline nutzbar**, weil im Studio häufig kein stabiler Empfang besteht. Nur die KI-Unterstützung braucht eine Verbindung.
+- Betrieb als **Container auf einem Server in Deutschland**.
+- Gymprint erhält ein **eigenes Design**.
 - Die Oberfläche folgt einem **Mobile-First-Ansatz** und skaliert responsiv auf Tablet und Desktop.
 
 ### 1.3 Abgrenzung (nicht im Umfang von Version 1)
@@ -47,12 +49,12 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 
 | Rolle | Beschreibung | Technische Abbildung |
 |---|---|---|
-| Gast | Nicht angemeldete Person. Sieht nur Startseite, Datenschutzhinweise und Anmeldung. | Keine Rolle |
+| Gast | Nicht angemeldete Person. Sieht nur Startseite, Datenschutzhinweise und Anmeldung. Kann sich nur mit einer Einladung registrieren. | Keine Rolle |
 | Sportler | Angemeldete Person, die eigene Pläne, Trainings, Ernährung und den KI-Trainer nutzt und gemeinsam mit anderen die Gyms und ihre Geräte aktuell hält. | Keycloak-Rolle `ROLE_USER` |
 | Administrator | Pflegt die globale Übungsbibliothek und die Herstellerquellen, prüft unsichere Herstellerzuordnungen, moderiert die Gym-Daten (Rücksetzen, Zusammenführen, Sperren), pflegt die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
 | Betreiber | Betreibt Server, Datenbank, Keycloak und das Sprachmodell. | Keine Anwendungsrolle, Zugriff auf Infrastruktur |
 
-Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
+Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. **Sportler sehen sich gegenseitig nicht**: Es gibt kein Verzeichnis, keine Profile und keine Namen anderer Mitglieder. Austausch geschieht vorerst nur über geteilte Plan-Links. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
 
 ---
 
@@ -99,7 +101,10 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
 | FA-AUTH-01 | Die Anmeldung erfolgt ausschließlich über Keycloak (OpenID Connect). Gymprint speichert keine Passwörter. | M | N |
-| FA-AUTH-02 | Registrierung, Passwort vergessen und E-Mail-Verifizierung werden über die Keycloak-Oberfläche abgewickelt, die im Gymprint-Design gestaltet ist. | M | N |
+| FA-AUTH-02 | **Registrierung nur auf Einladung.** Eine freie Selbstregistrierung gibt es nicht. Administratoren laden Personen per E-Mail ein; die Einladung enthält einen zeitlich begrenzten Link, über den die Person in Keycloak ihr Passwort setzt und die E-Mail bestätigt. Passwort vergessen läuft ebenfalls über Keycloak. | M | V |
+| FA-AUTH-09 | Einladungen sind einmalig verwendbar, laufen nach 7 Tagen ab, können widerrufen und erneut versendet werden. Administratoren sehen den Status (offen, angenommen, abgelaufen, widerrufen). | M | N |
+| FA-AUTH-10 | Optional können Mitglieder eine begrenzte Zahl eigener Einladungen versenden (Kontingent durch Administratoren einstellbar, Standard 0). | K | N |
+| FA-AUTH-11 | Die Identitäten werden von einem **zentralen Keycloak** verwaltet, der auch für andere Anwendungen genutzt werden kann. Gymprint betreibt keine eigene Benutzerverwaltung. | M | N |
 | FA-AUTH-03 | Abmelden beendet die Sitzung in Gymprint und in Keycloak (Single Logout). | M | N |
 | FA-AUTH-04 | Beim ersten Login wird ein Gymprint-Benutzerprofil aus den Keycloak-Angaben angelegt (Name, E-Mail, Sprache). | M | N |
 | FA-AUTH-05 | Optional kann die Anmeldung über externe Identitätsanbieter (z. B. Google, Apple) in Keycloak freigeschaltet werden. | K | N |
@@ -131,7 +136,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-PLAN-05 | Reihenfolge der Übungen per Ziehen oder Pfeiltasten ändern. | S | N |
 | FA-PLAN-06 | Die geschätzte Dauer wird automatisch aus Satzanzahl und Pausenzeiten berechnet. | M | Ü |
 | FA-PLAN-07 | Pläne bearbeiten, duplizieren und löschen. Löschen erfordert eine Bestätigung. Abgeschlossene Trainings bleiben erhalten. | M | V (Duplizieren neu) |
-| FA-PLAN-08 | Plan teilen: Es wird ein Teilen-Link erzeugt, über den eine andere angemeldete Person eine Kopie des Plans samt benötigter eigener Übungsdefinitionen importieren kann. Der Link ist widerrufbar und kann ein Ablaufdatum haben. | M | V (LOCALlift teilte eine JSON-Datei) |
+| FA-PLAN-08 | **Plan teilen per Link:** Weil Mitglieder sich gegenseitig nicht sehen, ist ein Link der einzige Weg, einen Plan weiterzugeben. Der Link wird über das Teilen-Menü des Geräts verschickt. Eine angemeldete Person, die ihn öffnet, sieht eine Vorschau und übernimmt eine Kopie des Plans samt benötigter eigener Übungsdefinitionen. Die Vorschau zeigt nicht, wer geteilt hat (außer der Teilende fügt selbst einen Hinweis hinzu). Der Link ist widerrufbar und hat optional ein Ablaufdatum. Ein Link kann auch offline erzeugt werden; er funktioniert für andere, sobald das eigene Gerät wieder synchronisiert hat. | M | V (LOCALlift teilte eine JSON-Datei) |
 | FA-PLAN-09 | Plan als Datei exportieren und importieren. Das LOCALlift-Format (`localift-plan`, Version 1) wird beim Import unterstützt. | M | Ü |
 | FA-PLAN-10 | Über das System-Teilen-Menü des Smartphones geteilte Plandateien öffnen direkt den Import-Dialog (Share Target). | S | Ü |
 | FA-PLAN-11 | Kennzeichnung von Plänen, die der KI-Trainer erstellt hat („KI Plan"). | M | Ü |
@@ -158,7 +163,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-WORK-07 | Vibration bei Pausenende und Satzabschluss, abschaltbar. | M | Ü |
 | FA-WORK-08 | Der Bildschirm bleibt während des Trainings eingeschaltet, sofern das Gerät dies unterstützt. | S | N |
 | FA-WORK-09 | Training beenden mit Bestätigung und Zusammenfassung, oder abbrechen mit Warnung, dass der Fortschritt verloren geht. | M | Ü |
-| FA-WORK-10 | Das aktive Training funktioniert vollständig ohne Netzverbindung. Erfasste Sätze werden lokal gesichert und automatisch übertragen, sobald wieder eine Verbindung besteht. | M | V |
+| FA-WORK-10 | Das aktive Training funktioniert vollständig ohne Netzverbindung. Erfasste Sätze werden lokal gesichert und automatisch übertragen, sobald wieder eine Verbindung besteht (siehe auch FA-PWA-03). | M | V |
 | FA-WORK-11 | Ein aktives Training kann auf einem anderen Gerät fortgesetzt werden, sofern der letzte Stand übertragen wurde. | S | N |
 | FA-WORK-12 | Nach Abschluss erscheint eine Benachrichtigung mit Planname, Dauer und Satzanzahl, und die App wechselt in die Detailansicht der Einheit. | M | Ü |
 | FA-WORK-13 | Übungen während des Trainings überspringen oder eine Übung spontan hinzufügen. | S | N |
@@ -350,7 +355,9 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 |---|---|---|---|
 | FA-PWA-01 | Die App ist als PWA installierbar. Android erhält einen Installationsdialog, iOS eine Anleitung („Teilen" und „Zum Home-Bildschirm"). | M | Ü |
 | FA-PWA-02 | Steht eine neue Version bereit, erscheint ein Hinweis mit „Jetzt aktualisieren". Ungesicherte Trainingsdaten gehen dabei nicht verloren. | M | Ü |
-| FA-PWA-03 | Die App-Oberfläche startet auch offline. Bereiche, die den Server brauchen, zeigen den zuletzt bekannten Stand und kennzeichnen ihn als offline. | M | V |
+| FA-PWA-03 | **Die gesamte App ist offline nutzbar**: Dashboard, Pläne (anlegen, bearbeiten, löschen), Training, Historie, Statistik, Übungsbibliothek, Ernährung, Gyms und Geräte pflegen, Fitnessprofil, Einstellungen, Import und Export. Alle Änderungen werden lokal gespeichert und automatisch synchronisiert, sobald eine Verbindung besteht. Ein Zähler zeigt nicht übertragene Änderungen. | M | V |
+| FA-PWA-04 | **Ausnahmen ohne Verbindung:** die KI-Unterstützung (Chat, Erstgespräch, Planvorschläge, Beschreibungen generieren; serverseitige Spracherkennung), außerdem Anmeldung bzw. Registrierung bei Keycloak, Kontolöschung, Übernahme eines fremden geteilten Plans und die Suche nach Gyms, die nicht lokal gespiegelt sind. Die App erklärt diese Ausnahmen an der jeweiligen Stelle. | M | N |
+| FA-PWA-05 | Konflikte durch Änderungen auf mehreren Geräten werden automatisch zusammengeführt, wo das eindeutig ist; sonst zeigt die App beide Fassungen und lässt wählen. | M | N |
 
 ### 4.13 Administration
 
@@ -365,7 +372,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-ADM-07 | Pflege des globalen Gerätekatalogs (Gerätetypen, Equipment-Klasse, Eigenschaften) und der globalen Zuordnung von Übungen zu Gerätetypen. | M | N |
 | FA-ADM-08 | Moderation der Gym-Daten: gemeldete Änderungen prüfen, zurücksetzen, Gyms zusammenführen oder sperren, Personen von der Gym-Pflege ausschließen. | M | N |
 | FA-ADM-10 | Verwaltung der Herstellerquellen (Art, Adresse, Abfrageintervall, Lizenzhinweis, aktiv) mit Status der letzten Abfrage und einer Prüfliste für unsichere Zuordnungen. | M | N |
-| FA-ADM-09 | Konfiguration der Planaktualisierung: erlaubte Intervalle, Gültigkeitsdauer von Vorschlägen, maximale Anzahl Austausche je Vorschlag. | M | N |
+| FA-ADM-09 | Konfiguration der Planaktualisierung: Schwellen der leistungsabhängigen Auslöser (FR-31), Mindestabstand automatischer Vorschläge, Höchstzahl manueller Auslösungen pro Tag, Gültigkeitsdauer von Vorschlägen, maximale Anzahl Austausche je Vorschlag. | M | N |
 
 ### 4.14 Gyms und Geräteerfassung (Pflege durch die Community)
 
@@ -467,14 +474,15 @@ Der Weg zum ersten Plan ist ein Gespräch. Statt ein Formular auszufüllen, erz�
 | FA-PROG-04 | Einschränkungen und ausgeschlossene Übungen werden beachtet. Übungen, die einen als eingeschränkt markierten Bereich stark belasten, werden gemieden oder durch schonendere Varianten ersetzt. | M | N |
 | FA-PROG-05 | Jeder Vorschlag enthält eine **verständliche Gesamterklärung**: Aufbau der Woche, Begründung von Split, Satz- und Wiederholungsbereichen und Progression, sowie welche Profildaten berücksichtigt wurden. | M | N |
 | FA-PROG-06 | Der erste Vorschlag ist erst nach Annahme durch den Sportler aktiv. Bis dahin entstehen keine Pläne in seiner Planliste. | M | N |
-| FA-PROG-07 | **Regelmäßige Aktualisierung:** Der Sportler legt fest, ob und in welchem Abstand das Programm überarbeitet wird (aus, alle 4, 6 oder 8 Wochen; vom Administrator konfigurierbar). Ohne Zustimmung zur Aktualisierung erstellt der Agent keine Vorschläge von sich aus. | M | N |
-| FA-PROG-08 | Ein Vorschlag wird außerdem ausgelöst, wenn der Sportler ihn manuell anfordert, wenn er Gym oder Fitnessprofil wesentlich ändert oder wenn Übungen des Programms im Gym nicht mehr ausführbar sind. | M | N |
+| FA-PROG-07 | **Leistungsabhängige Aktualisierung:** Der Sportler legt fest, ob das Programm automatisch überarbeitet werden darf (ein oder aus). Ist es eingeschaltet, entscheiden die **Leistungsdaten**, wann ein Vorschlag entsteht, nicht ein fester Zeitabstand. Auslöser sind z. B. Stagnation bei mehreren Übungen, wiederholtes deutliches Übertreffen der Zielwerte, sinkende Trainingstreue, häufig übersprungene oder ersetzte Übungen, häufige Verschiebungen im Wochenplan oder eine lange Laufzeit ohne Veränderung (Regeln in FR-31). Ohne Zustimmung zur Aktualisierung erstellt der Agent keine Vorschläge von sich aus. | M | V |
+| FA-PROG-07a | **Manuell auslösen:** Unabhängig davon kann der Sportler eine Aktualisierung jederzeit selbst anfordern, **bis zu 10-mal pro Tag**. Die App zeigt die verbleibende Anzahl. Ein laufender Vorschlag muss erst fertig sein, bevor der nächste angefordert werden kann. | M | N |
+| FA-PROG-08 | Ein Vorschlag wird außerdem ausgelöst, wenn der Sportler Gym oder Fitnessprofil wesentlich ändert oder wenn Übungen des Programms im Gym nicht mehr ausführbar sind. | M | N |
 | FA-PROG-09 | Grundlage einer Aktualisierung sind die seit der letzten Version absolvierten Einheiten: Trainingshäufigkeit im Vergleich zum Plan, erreichte Gewichte und Wiederholungen, Stagnation, übersprungene Übungen und spontan hinzugefügte Übungen, sowie das Feedback zu früheren Vorschlägen. | M | N |
 | FA-PROG-10 | **Zustimmungspflicht:** Jede neue Programmversion muss der Sportler ausdrücklich annehmen. Bis zur Annahme bleibt die bisherige Version unverändert aktiv. Es gibt keine automatische Übernahme. | M | N |
 | FA-PROG-11 | **Änderungserklärung:** Ein Aktualisierungsvorschlag zeigt die bisherige und die neue Fassung im Vergleich. Für jede ausgetauschte Übung wird angegeben, welche Übung sie ersetzt und **warum** (z. B. Stagnation über mehrere Einheiten, Gerät nicht mehr verfügbar, neue Einschränkung, Abwechslung nach langer Laufzeit, häufig übersprungen, besser passend zum neuen Ziel). Auch geänderte Satz-, Wiederholungs- und Gewichtsvorgaben werden kurz begründet. Unveränderte Übungen werden als unverändert gekennzeichnet. | M | N |
 | FA-PROG-12 | Der Sportler kann einen Vorschlag **ganz annehmen**, **ablehnen** (optional mit Grund) oder **einzelne Änderungen ablehnen** und den Rest annehmen. Bei teilweiser Annahme bleibt für abgelehnte Austausche die bisherige Übung im Plan. | M | N |
 | FA-PROG-13 | Der Sportler kann zu einem Vorschlag eine Rückfrage oder einen Änderungswunsch an den Agenten stellen (z. B. „Bitte keine Beinpresse"). Der Agent erstellt daraufhin einen überarbeiteten Vorschlag, der den vorherigen ersetzt. | S | N |
-| FA-PROG-14 | **Akzeptanz steuert die Aktualisierung:** Gymprint wertet aus, wie der Sportler auf Vorschläge reagiert. Werden Vorschläge wiederholt abgelehnt oder nur teilweise angenommen, macht der Agent beim nächsten Mal weniger und vorsichtigere Änderungen, und die App bietet an, das Intervall zu verlängern. Abgelehnte Austausche und deren Gründe werden in späteren Vorschlägen nicht wiederholt, solange sich die Grundlage nicht geändert hat. | M | N |
+| FA-PROG-14 | **Akzeptanz steuert die Aktualisierung:** Gymprint wertet aus, wie der Sportler auf Vorschläge reagiert. Werden Vorschläge wiederholt abgelehnt oder nur teilweise angenommen, macht der Agent beim nächsten Mal weniger und vorsichtigere Änderungen, und die Schwellen für automatische Vorschläge werden angehoben, sodass seltener Vorschläge kommen. Abgelehnte Austausche und deren Gründe werden in späteren Vorschlägen nicht wiederholt, solange sich die Grundlage nicht geändert hat. | M | N |
 | FA-PROG-15 | Ein offener Vorschlag hat eine Gültigkeit (Standard 14 Tage). Danach läuft er ab, die bisherige Version bleibt aktiv, und der Sportler wird einmalig erinnert. | M | N |
 | FA-PROG-16 | Über einen neuen Vorschlag wird der Sportler in der App (Hinweis auf dem Dashboard) und, falls aktiviert, per Push-Benachrichtigung informiert. | M | N |
 | FA-PROG-17 | Mit der Annahme werden die Trainingspläne der neuen Version angelegt bzw. aktualisiert und als „KI Programm" gekennzeichnet. Ein laufendes aktives Training wird nicht verändert; die neue Version gilt ab dem nächsten Start. | M | N |
@@ -544,13 +552,15 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 | FR-28 | Aktive Zeit = Summe der Zeiten zwischen Start und Abschluss von Sätzen, Intervallen und Ausdauerphasen; bei Wiederholungssätzen ohne Start wird je Satz ein Standardwert (45 s, konfigurierbar) angesetzt. Pausenzeit = Gesamtdauer minus aktive Zeit. |
 | FR-29 | Planerfüllung = absolvierte Sätze bzw. Runden mit mindestens 90 % der Zielwiederholungen bzw. Zielzeit geteilt durch geplante Sätze bzw. Runden. Ersetzte Übungen zählen als erfüllt, übersprungene nicht. |
 | FR-30 | Geschätztes Maximum aus Gewicht und Wiederholungen nach einer festen Formel (z. B. Epley), nur für Sätze bis 12 Wiederholungen. Aufwärmsätze zählen nicht. |
+| FR-31 | **Leistungsabhängige Auslöser** (ausgewertet nach jeder synchronisierten Einheit; Startwerte, vom Administrator einstellbar): Stagnation (FR-14) bei mindestens zwei Übungen eines Trainingstags; Zielwerte einer Übung in drei aufeinanderfolgenden Einheiten um mindestens 10 % übertroffen; Planerfüllung unter 70 % in zwei aufeinanderfolgenden Wochen; eine Übung in drei aufeinanderfolgenden Einheiten übersprungen oder ersetzt; Trainingstreue unter 60 % über drei Wochen; mehr als 8 Wochen ohne angenommene Änderung. Automatische Vorschläge entstehen höchstens einmal pro 7 Tage. |
+| FR-32 | Manuelle Auslösungen sind auf 10 pro Kalendertag (Zeitzone des Sportlers) begrenzt. Automatische Vorschläge zählen nicht dazu. Ein Vorschlag, der fehlschlägt, zählt nicht. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
 | FR-15 | Jeder Austausch braucht einen Grund aus einer festen Liste (Stagnation, Gerät nicht verfügbar, neue Einschränkung, Zieländerung, Abwechslung, häufig übersprungen, Wunsch des Sportlers) plus eine Erklärung in Sätzen. Ein Vorschlag ohne Begründung für jeden Austausch wird nicht angezeigt. |
 | FR-16 | Ersatzübungen sollen dasselbe Bewegungsmuster oder dieselben primären Muskelgruppen abdecken wie die ersetzte Übung, sofern der Grund nicht etwas anderes verlangt. |
 | FR-17 | Zielgewichte werden auf die Gewichtsschritte des Geräts im gewählten Gym gerundet. |
-| FR-18 | Akzeptanzquote = angenommene Änderungen geteilt durch vorgeschlagene Änderungen über die letzten drei Vorschläge. Liegt sie unter 50 %, wird die Anzahl der Änderungen im nächsten Vorschlag halbiert und eine Verlängerung des Intervalls angeboten. |
+| FR-18 | Akzeptanzquote = angenommene Änderungen geteilt durch vorgeschlagene Änderungen über die letzten drei Vorschläge. Liegt sie unter 50 %, wird die Anzahl der Änderungen im nächsten Vorschlag halbiert und die Auslöseschwellen nach FR-31 werden verdoppelt, bis wieder ein Vorschlag überwiegend angenommen wurde. |
 
 ---
 
@@ -563,8 +573,8 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 | NFA-02 | **Reaktionszeit:** Bildschirmwechsel unter 300 ms, Satzabschluss sofort (ohne Warten auf den Server). |
 | NFA-03 | **KI-Antwortzeit:** Erste sichtbare Zeichen einer Chat-Antwort innerhalb von 3 Sekunden, ein Plan in unter 30 Sekunden (bei Standardlast). |
 | NFA-04 | **Verfügbarkeit:** 99 % im Monat für die Fach-API. Das aktive Training ist von Serverausfällen nicht betroffen. |
-| NFA-05 | **Datenschutz:** Verarbeitung nach DSGVO, Datenhaltung in der EU, Datenminimierung, Recht auf Auskunft (Export) und Löschung. Trainings- und Ernährungsdaten sind Gesundheitsdaten im weiteren Sinne und werden entsprechend geschützt. |
-| NFA-06 | **KI-Datenhoheit:** Standardmäßig läuft das Sprachmodell selbst betrieben (keine Übermittlung an Dritte). Ein externer Anbieter darf nur nach Freigabe durch den Betreiber und mit Hinweis in den Datenschutzhinweisen genutzt werden. |
+| NFA-05 | **Datenschutz:** Verarbeitung nach DSGVO, Betrieb und Datenhaltung auf Servern in Deutschland (einschließlich Sicherungen), Datenminimierung, Recht auf Auskunft (Export) und Löschung. Trainings- und Ernährungsdaten sind Gesundheitsdaten im weiteren Sinne und werden entsprechend geschützt. |
+| NFA-06 | **KI mit externem Anbieter, anonymisiert:** Das Sprachmodell wird von einem externen Anbieter bezogen (leistungsstärkstes verfügbares Modell). Vor jeder Übermittlung werden die Daten anonymisiert: keine Namen, E-Mail-Adressen, Konto- oder Geräte-IDs, keine Adressen oder Koordinaten, Gyms nur als Gerätebestand ohne Namen und Ort, Zeitangaben relativ statt als Datum, interne IDs durch kurzlebige Platzhalter ersetzt, freie Texte des Sportlers vor dem Senden auf personenbezogene Angaben geprüft und maskiert. Vorausgesetzt sind ein Auftragsverarbeitungsvertrag, Verarbeitung möglichst in der EU, keine Speicherung über die Anfrage hinaus und keine Nutzung zum Training von Modellen. Die Datenschutzhinweise nennen den Anbieter. |
 | NFA-07 | **Barrierefreiheit:** WCAG 2.2 Stufe AA, insbesondere Kontraste in beiden Designs, Bedienbarkeit per Tastatur und Screenreader-Beschriftungen. |
 | NFA-08 | **Mehrsprachigkeit:** Alle Texte über Übersetzungsdateien, keine fest verdrahteten Texte. |
 | NFA-09 | **Geräte:** Aktuelle Versionen von Chrome, Safari (iOS ab 16.4 für Web Push), Firefox und Edge. Bildschirmbreiten ab 320 Pixel. |
@@ -588,7 +598,7 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 
 ## 9. Abnahmekriterien (Auszug)
 
-1. Eine neue Person kann sich registrieren, die Datenschutzhinweise bestätigen, einen Plan mit drei Übungen anlegen, ein Training absolvieren und es in der Historie sehen.
+1. Eine eingeladene Person kann sich über den Einladungslink registrieren (ohne Einladung ist keine Registrierung möglich), die Datenschutzhinweise bestätigen, einen Plan mit drei Übungen anlegen, ein Training absolvieren und es in der Historie sehen.
 2. Das Training aus Punkt 1 lässt sich im Flugmodus vollständig durchführen und erscheint nach Wiederherstellung der Verbindung auf einem zweiten Gerät.
 3. Die Anfrage „Erstelle mir einen Push-Tag für Muskelaufbau mit Kurzhanteln" erzeugt einen gespeicherten Plan mit 5 Übungen, die alle in der Bibliothek existieren, mit Kurzhanteln ausführbar sind und Brust, Schultern und Trizeps abdecken.
 4. Während eine KI-Antwort entsteht, kann die App geschlossen werden. Nach dem erneuten Öffnen ist die vollständige Antwort im Chat sichtbar.
@@ -610,3 +620,6 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 20. Eine Plank wird als Halten auf Zeit mit Timer erfasst, ein Laufband als Ausdauer mit Dauer und Distanz, und beide erscheinen in der Historie mit passenden Kennzahlen statt Gewicht und Wiederholungen.
 21. Ein Sportler mit Wochenplan Mo/Mi/Fr lässt Montag aus und trainiert Dienstag; die App schlägt am Dienstag „Tag A“ vor, der Montag erscheint im Kalender als verschoben, und die Woche zählt bei drei Trainings als vollständig erfüllt.
 22. Nach dem Training zeigt die Zusammenfassung Dauer (aktiv und Pause), Planerfüllung, neue Bestleistungen und den Vergleich zum letzten gleichen Trainingstag; in der Statistik erscheinen die Werte im Diagramm der Woche.
+23. Im Flugmodus lassen sich ein Plan anlegen, ein Training absolvieren, ein Gerät im Gym als defekt melden und das Fitnessprofil ändern; nach Wiederherstellung der Verbindung sind alle Änderungen auf einem zweiten Gerät sichtbar. Nur der KI-Trainer ist offline gesperrt.
+24. Eine an den KI-Anbieter gesendete Anfrage enthält in einer Prüfung mit Testdaten weder Name, E-Mail, Gym-Name, Adresse noch Datumsangaben des Sportlers.
+25. Nach zehn manuell angeforderten Aktualisierungen an einem Tag ist die Schaltfläche bis Mitternacht gesperrt und nennt den Grund.

@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | Textuelle Beschreibung des geplanten Oberflächenaufbaus |
 | Stand | 12.11.2026, Entwurf 0.1 |
-| Grundlage | Designsystem „The Locallift Monolith" aus LOCALlift (`DESIGN.md`), [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
+| Grundlage | Eigenes Gymprint-Designsystem (zu erstellen), Erfahrungen aus LOCALlift, [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
 
 Dieses Dokument beschreibt den Aufbau ausschließlich in Worten. Es enthält bewusst keine Bilder, Wireframes, HTML-Vorlagen oder Code.
 
@@ -17,29 +17,29 @@ Gymprint wird zuerst für das Smartphone in der Hand im Studio entworfen: eine H
 Drei Grundsätze:
 
 1. **Eine Hauptaufgabe pro Bildschirm.** Auf dem Smartphone steht immer die eine Sache im Mittelpunkt, die jetzt zu tun ist (der aktive Satz, die verbleibenden Kalorien, der nächste Plan).
-2. **Daumenzone zuerst.** Alle primären Aktionen liegen im unteren Viertel des Bildschirms (Regel „Bottom Anchor" aus dem LOCALlift-Designsystem).
+2. **Daumenzone zuerst.** Alle primären Aktionen liegen im unteren Viertel des Bildschirms (Erfahrung aus LOCALlift).
 3. **Progressive Erweiterung.** Mit mehr Platz kommen Nebenspalten, Detailbereiche und Tastaturkürzel hinzu. Inhalte werden nie nur auf großen Bildschirmen angeboten, wenn sie fachlich auch mobil gebraucht werden.
 
 ---
 
-## 2. Gestaltungsgrundlage (übernommen aus LOCALlift)
+## 2. Gestaltungsgrundlage (eigenes Gymprint-Design)
 
-Das Designsystem „The Locallift Monolith" wird für Gymprint übernommen und unter dem Namen **„Gymprint Monolith"** weitergeführt.
+Gymprint erhält ein **eigenes Designsystem**. Das LOCALlift-Design „The Locallift Monolith“ wird nicht übernommen. Farben, Schriften, Symbole und Logo werden in einer eigenen Designphase festgelegt (offene Entscheidung E-41). Übernommen werden nur die Erfahrungen, die sich im Studio bewährt haben, als **verbindliche Gestaltungsregeln**:
 
-| Element | Vorgabe |
+| Regel | Vorgabe |
 |---|---|
-| Charakter | Hochkontrastiges, redaktionelles Erscheinungsbild, ruhige Flächen, eine dominante Kennzahl pro Bereich |
-| Flächen (dunkel) | Grund `surface` #0e0e0e, Abschnitte `surface-container-low` #131313 bzw. `surface-container` #1a1a1a, interaktive Karten `surface-container-high` #20201f |
-| Akzentfarbe | Elektrisches Blau `primary` #95aaff, `primary-dim` #3766ff. Primäre Schaltflächen als Verlauf von `primary` nach `primary-dim` im Winkel von 135 Grad |
-| Helles Design | Gleiche Struktur mit hellen Flächen. Die Akzentfarbe wird so abgedunkelt, dass Kontrast AA erreicht wird |
-| Schrift | Space Grotesk für Kennzahlen und Überschriften, Manrope für Fließtext und Beschriftungen |
-| Symbole | Material Symbols (variable Schrift), lokal ausgeliefert, damit sie offline verfügbar sind |
-| Trennung | Keine 1-Pixel-Linien zwischen Abschnitten. Trennung über Tonwerte der Flächen und Abstände |
-| Tiefe | Gestapelte Flächen statt Schlagschatten. Schwebende Elemente mit sehr weichem, kaum sichtbarem Schimmer |
-| Glas | Navigation und schwebende Leisten halbtransparent mit Unschärfe, damit Inhalte dahinter durchscheinen |
-| Erfolg | Kein Standard-Grün. Positive und aktive Zustände in der Akzentfarbe |
-| Rundungen | Mittlere Rundung für Schaltflächen und Karten, voll gerundet nur für kleine Chips |
-| Zahlen | Große Werte in Space Grotesk mit kleiner Einheit daneben (z. B. große „120" neben kleinem „KG") |
+| Kontrast | Hoher Kontrast in hellem und dunklem Design; Kennzahlen im Training mindestens 7:1 |
+| Kennzahlen | Eine dominante Kennzahl pro Bereich; große Werte mit kleiner Einheit daneben (z. B. große „120“ neben kleinem „KG“) |
+| Akzent | Eine Akzentfarbe für die eine Aktion, die jetzt zu tun ist; nicht für Dekoration |
+| Zustände | Zustände nie nur über Farbe, immer zusätzlich über Text, Symbol oder Form |
+| Flächen | Gliederung über Flächen und Abstände; Linien nur, wo sie Lesbarkeit verbessern |
+| Rundungen | Einheitliches, zurückhaltendes Rundungsmaß; voll gerundet nur für Chips und Mikrofonfläche |
+| Schrift | Eine gut lesbare Schrift mit deutlich unterscheidbaren Ziffern (tabellarische Ziffern für Timer und Zahlen), lokal ausgeliefert für Offline-Betrieb |
+| Symbole | Ein einheitlicher Symbolsatz, lokal ausgeliefert |
+| Bewegung | Kurze, funktionale Übergänge; vollständig abschaltbar über „Bewegung reduzieren“ |
+| Designs | Hell und dunkel gleichwertig, Standard folgt der Systemeinstellung |
+
+Lieferumfang der Designphase: Token-Liste (Farben, Typografie, Abstände, Rundungen, Schatten bzw. Ebenen, Bewegung), Komponentenbibliothek für die Bausteine aus Abschnitt 6, Logo und App-Icons (inklusive maskierbarer Variante), Theme für die Keycloak-Anmeldeseite.
 
 Alle Werte werden als Design-Tokens (CSS Custom Properties) zentral definiert. Komponenten verwenden ausschließlich Tokens, nie feste Farbwerte. Das Umschalten zwischen hell und dunkel tauscht nur die Token-Werte.
 
@@ -78,7 +78,7 @@ Weitere Anpassungen:
 Von oben nach unten:
 
 1. **Kopfzeile** (haftend beim Scrollen): links Zurück-Pfeil oder Logo, Mitte bzw. links daneben der Bildschirmtitel in Großbuchstaben, rechts höchstens eine kontextbezogene Aktion (z. B. Suche oder Menü). Höhe 56 Pixel plus oberer Sicherheitsbereich.
-2. **Statuszeile** (nur bei Bedarf, direkt unter der Kopfzeile): Offline-Hinweis, Anzahl nicht übertragener Änderungen, Update-Hinweis. Schmal, in gedämpfter Farbe, antippbar für Details.
+2. **Statuszeile** (nur bei Bedarf, direkt unter der Kopfzeile): Offline-Hinweis („Offline – alles außer KI verfügbar“), Anzahl nicht übertragener Änderungen, offene Konflikte, Update-Hinweis. Schmal, in gedämpfter Farbe, antippbar für Details.
 3. **Inhaltsbereich**: eine Spalte, scrollt vertikal. Unten genügend Abstand, damit nichts unter der Navigation verschwindet.
 4. **Schwebende Aktionsleiste** (nur auf Bildschirmen mit primärer Aktion, z. B. „Plan speichern", „Eintrag hinzufügen"): pillenförmig, glasartig, 20 Pixel über der Navigation.
 5. **Bottom-Navigation**: fünf Ziele. Home, Pläne, **KI-Trainer in der Mitte** als hervorgehobene runde Schaltfläche, Ernährung, Einstellungen. Glasartig, mit Symbol und kurzer Beschriftung. Das aktive Ziel ist in der Akzentfarbe markiert.
@@ -110,7 +110,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
 
 ### 5.1 Willkommen und Anmeldung
 
-- **Smartphone:** Vollflächiger dunkler Hintergrund, oben das Logo, in der Mitte eine große Überschrift mit kurzem Satz zum Nutzen der App, unten in der Daumenzone die primäre Schaltfläche „Anmelden" und darunter „Registrieren" als zweite Schaltfläche. Ein Textlink zu den Datenschutzhinweisen.
+- **Smartphone:** Vollflächiger Hintergrund im Gymprint-Design, oben das Logo, in der Mitte eine große Überschrift mit kurzem Satz zum Nutzen der App, unten in der Daumenzone die primäre Schaltfläche „Anmelden". Einen Registrieren-Knopf gibt es nicht; ein kurzer Text erklärt „Gymprint ist nur auf Einladung nutzbar“. Der Einladungslink führt direkt auf die Keycloak-Seite zum Passwortsetzen. Ein Textlink zu den Datenschutzhinweisen.
 - **Größer:** Zweispaltig, links Botschaft und Schaltflächen, rechts eine typografische Darstellung der drei Kernfunktionen (Pläne, Training, KI-Trainer) als Text.
 - Die Keycloak-Anmeldeseite folgt demselben Aufbau, damit der Wechsel nicht als Bruch wahrgenommen wird.
 
@@ -262,7 +262,7 @@ Das Erstgespräch nutzt den Aufbau des KI-Trainer-Chats (5.11), ist aber auf ein
 
 ### 5.15 Mein Programm
 
-- **Smartphone:** Oben Programmname, Version und „gültig seit", darunter die Gesamterklärung als zugeklappter Textblock mit „Mehr lesen". Dann die **Wochenleiste**: sieben schmale Tagesspalten von Montag bis Sonntag in einer Reihe, jede mit Wochentagskürzel und darunter dem Kürzel des geplanten Trainingstags („A“, „B“) bzw. leer. Der Zustand ist durch Form und Text erkennbar, nicht nur durch Farbe: erledigt mit Häkchen, heute mit Rahmen in der Akzentfarbe, verschoben mit Pfeilsymbol, ausgelassen gedämpft und durchgestrichen. Langes Drücken auf einen Tag oder Ziehen auf einen anderen Tag verschiebt ihn; danach fragt ein Bottom Sheet „Nur diese Woche“ oder „Dauerhaft“. Darunter die Trainingstage als Karten (z. B. „Tag A Push", Wochentag, Übungsanzahl, Dauer) mit Startknopf; der nächste fällige Tag steht oben und ist hervorgehoben. Darunter eine Karte „Aktualisierung" mit Intervall, nächstem Termin und „Jetzt aktualisieren", und ein Link „Verlauf".
+- **Smartphone:** Oben Programmname, Version und „gültig seit", darunter die Gesamterklärung als zugeklappter Textblock mit „Mehr lesen". Dann die **Wochenleiste**: sieben schmale Tagesspalten von Montag bis Sonntag in einer Reihe, jede mit Wochentagskürzel und darunter dem Kürzel des geplanten Trainingstags („A“, „B“) bzw. leer. Der Zustand ist durch Form und Text erkennbar, nicht nur durch Farbe: erledigt mit Häkchen, heute mit Rahmen in der Akzentfarbe, verschoben mit Pfeilsymbol, ausgelassen gedämpft und durchgestrichen. Langes Drücken auf einen Tag oder Ziehen auf einen anderen Tag verschiebt ihn; danach fragt ein Bottom Sheet „Nur diese Woche“ oder „Dauerhaft“. Darunter die Trainingstage als Karten (z. B. „Tag A Push", Wochentag, Übungsanzahl, Dauer) mit Startknopf; der nächste fällige Tag steht oben und ist hervorgehoben. Darunter eine Karte „Aktualisierung" mit Schalter „Automatisch nach Leistung“, dem letzten Anlass bzw. „Keine Veränderung nötig“, und „Jetzt aktualisieren“ mit dem Zusatz „noch 7 von 10 heute“; offline ist die Schaltfläche deaktiviert mit Hinweis. Darunter ein Link „Verlauf".
 - **Tablet:** Links Trainingstage, rechts Erklärung und Aktualisierung.
 - **Desktop:** Drei Spalten: Trainingstage, Inhalt des gewählten Tags, Erklärung und Verlauf.
 

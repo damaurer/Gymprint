@@ -25,9 +25,9 @@ Der Hinweis lässt sich mit „Nicht jetzt" schließen und erscheint dann vorers
 
 ### A1.2 Registrieren und anmelden
 
-1. Auf der Startseite „Anmelden" wählen. Es öffnet sich die Gymprint-Anmeldeseite (bereitgestellt durch Keycloak).
-2. Neue Personen wählen „Registrieren", geben Name, E-Mail und Passwort ein und bestätigen die E-Mail über den zugesandten Link.
-3. Falls freigeschaltet, ist die Anmeldung auch über externe Konten (z. B. Google) möglich.
+1. **Nur mit Einladung:** Eine Registrierung ist nur auf Einladung möglich. Wer eingeladen wird, erhält eine E-Mail mit einem Link, der 7 Tage gültig ist. Über den Link Passwort festlegen und die E-Mail bestätigen. Ohne Einladung gibt es keinen Registrieren-Knopf.
+2. Danach und bei jedem weiteren Mal auf der Startseite „Anmelden“ wählen. Es öffnet sich die Anmeldeseite des zentralen Keycloak im Gymprint-Design.
+3. Ist der Link abgelaufen, bei der einladenden Stelle eine neue Einladung anfordern.
 4. „Angemeldet bleiben" sorgt dafür, dass man im Studio nicht erneut ein Passwort eingeben muss.
 5. **Passwort vergessen:** Auf der Anmeldeseite „Passwort vergessen" wählen und dem Link in der E-Mail folgen.
 
@@ -177,7 +177,11 @@ Jeder Befehl wird groß angezeigt, mit Ton oder Ansage und Vibration bestätigt;
 - **„Beenden"** zeigt eine Zusammenfassung (Sätze, Dauer). „Training speichern" legt die Einheit in der Historie ab, es erscheint eine Benachrichtigung, und die Detailansicht öffnet sich. „Weitertrainieren" kehrt zurück.
 - **„Training abbrechen"** warnt, dass alle Fortschritte verloren gehen. Nach „Ja, abbrechen" wird nichts gespeichert.
 
-### A5.3 Training ohne Internet
+### A5.3 Ohne Internet
+
+Die ganze App funktioniert auch ohne Internet, nicht nur das Training: Pläne anlegen und bearbeiten, Historie und Statistik ansehen, Ernährung eintragen, Gyms und Geräte pflegen, Einstellungen und Fitnessprofil ändern, sogar einen Teilen-Link erzeugen (er funktioniert für andere, sobald das Gerät wieder online war). Ein kleiner Zähler oben zeigt, wie viele Änderungen noch übertragen werden. Ohne Internet nicht verfügbar sind nur der KI-Trainer (Chat, Erstgespräch, Planvorschläge), Anmelden, Konto löschen und das Übernehmen eines fremden geteilten Plans. Wurde dieselbe Sache auf zwei Geräten unterschiedlich geändert, zeigt die App beide Fassungen und man wählt.
+
+### A5.3a Training ohne Internet
 
 Das Training funktioniert vollständig ohne Verbindung. Jeder Satz wird sofort auf dem Gerät gesichert. Ein kleines Symbol zeigt an, wie viele Änderungen noch nicht übertragen sind. Sobald wieder Empfang besteht, überträgt die App alles automatisch. Auch das Beenden eines Trainings funktioniert offline. Die App darf dabei geschlossen werden; die Daten bleiben erhalten und werden beim nächsten Öffnen übertragen.
 
@@ -362,9 +366,13 @@ Für Körperdaten und Einschränkungen fragt Gymprint eine **eigene Einwilligung
 4. Der Vorschlag öffnet sich mit der **Erklärung** (Aufbau der Woche, Gründe für Split, Sätze, Wiederholungen und Progression, berücksichtigte Angaben, fehlende Angaben, die helfen würden) und den Trainingstagen mit allen Übungen.
 5. „Annehmen" übernimmt das Programm. Die Trainingstage erscheinen unter „Pläne" mit der Kennzeichnung „KI Programm". „Ablehnen" verwirft den Vorschlag.
 
-### A9a.4 Regelmäßige Aktualisierung einstellen
+### A9a.4 Aktualisierung einstellen
 
-Unter „Mein Programm" → „Aktualisierung" festlegen, ob und wie oft der Agent das Programm überarbeitet: aus, alle 4, 6 oder 8 Wochen. Ist die Aktualisierung aus, entstehen keine Vorschläge von selbst. Mit „Jetzt aktualisieren" lässt sich jederzeit ein Vorschlag anfordern.
+Unter „Mein Programm“ → „Aktualisierung“ festlegen, ob der Agent das Programm automatisch überarbeiten darf (ein oder aus).
+
+- **Automatisch nach Leistung:** Ist die Aktualisierung eingeschaltet, schlägt der Agent dann etwas vor, wenn die Trainingsdaten es nahelegen: wenn mehrere Übungen stagnieren, wenn man die Zielwerte mehrfach deutlich übertrifft, wenn Übungen oft übersprungen werden oder die Trainingstreue sinkt. Automatische Vorschläge kommen höchstens einmal pro Woche. Der Vorschlag nennt den Anlass.
+- **Selbst auslösen:** „Jetzt aktualisieren“ fordert sofort einen Vorschlag an, bis zu 10-mal pro Tag. Die Schaltfläche zeigt, wie viele Anfragen heute noch möglich sind. Dafür ist eine Internetverbindung nötig.
+- Ist die Aktualisierung aus, entstehen keine Vorschläge von selbst; „Jetzt aktualisieren“ bleibt möglich.
 
 Ein Vorschlag entsteht außerdem, wenn sich Ziel, Trainingstage, Einschränkungen oder das feste Gym ändern oder ein Gerät im Gym ausfällt, das im Programm vorkommt.
 
@@ -389,7 +397,7 @@ Entscheidungsmöglichkeiten:
 
 **Ohne Zustimmung ändert sich nichts.** Ein laufendes Training wird durch eine Annahme nicht verändert.
 
-Lehnt man Vorschläge häufig ab, schlägt der Agent künftig weniger Änderungen vor und die App bietet an, das Intervall zu verlängern. Abgelehnte Austausche schlägt er nicht erneut vor, solange sich nichts Wesentliches geändert hat.
+Lehnt man Vorschläge häufig ab, schlägt der Agent künftig weniger Änderungen vor und die App macht künftig seltener Vorschläge. Abgelehnte Austausche schlägt er nicht erneut vor, solange sich nichts Wesentliches geändert hat.
 
 ### A9a.6 Versionsverlauf
 
@@ -423,7 +431,7 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Gym-Fragen nach dem Training | Bestätigungsfragen zu Geräten ein oder aus (siehe A9a.1a) |
 | Meine Mitwirkung | Anzahl gepflegter und bestätigter Geräte, nur für einen selbst sichtbar |
 | Fitnessprofil | freiwillige Angaben und Einwilligung für Gesundheitsangaben (siehe A9a.2) |
-| Programm-Aktualisierung | Intervall oder aus (siehe A9a.4) |
+| Programm-Aktualisierung | Automatisch nach Leistung ein oder aus; manuelle Anfragen bis 10 pro Tag (siehe A9a.4) |
 | Übungen | Übungsbibliothek verwalten (siehe A7) |
 | Daten exportieren | Lädt alle eigenen Daten als JSON-Datei herunter |
 | Daten importieren | Gymprint- oder LOCALlift-Sicherung auswählen. Eine Vorschau zeigt, was übernommen wird. Mehrfaches Importieren erzeugt keine Duplikate. |
@@ -451,8 +459,8 @@ Erreichbar über Einstellungen → „Administration".
 | Bereich | Funktion |
 |---|---|
 | Übungsbibliothek | Globale Übungen anlegen, ändern, deaktivieren. Import einer versionierten Übungsdatei mit Vorschau (neu, geändert, deaktiviert). |
-| KI-Konfiguration | Endpunkt, Modellname, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug-Freigabe. „Verbindung testen" prüft Erreichbarkeit, Werkzeugaufrufe und JSON-Schema-Unterstützung. Erst danach kann aktiviert werden. |
-| Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
+| KI-Konfiguration | Anbieter, Modellname, Region, Schlüssel-Referenz, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug-Freigabe. „Verbindung testen" prüft Erreichbarkeit, Werkzeugaufrufe, JSON-Schema-Unterstützung und die Anonymisierung. Erst danach kann aktiviert werden. |
+| Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
 | Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
@@ -460,9 +468,10 @@ Erreichbar über Einstellungen → „Administration".
 | Herstellerquellen | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
 | Prüfliste | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
 | Moderation | Gemeldete Gyms und Änderungen prüfen, Änderungen zurücksetzen, Gyms zusammenführen oder sperren, Personen befristet oder dauerhaft von der Gym-Pflege ausschließen. Hinweise auf auffällige Änderungsmuster. |
-| Planaktualisierung | Erlaubte Intervalle, Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
+| Planaktualisierung | Schwellen der leistungsabhängigen Auslöser, Mindestabstand automatischer Vorschläge (7 Tage), Höchstzahl manueller Auslösungen pro Tag (10), Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
 | Kennzahlen Programme | Anzahl Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Austauschgründe, fehlgeschlagene Vorschläge (ohne Personenbezug). |
-| Benutzer | Sperren, Rollen vergeben und Passwörter zurücksetzen erfolgen in der Keycloak-Administrationskonsole (Link). |
+| Einladungen | Personen per E-Mail einladen, Status sehen (offen, angenommen, abgelaufen, widerrufen), erneut senden, widerrufen. Kontingent für Einladungen durch Mitglieder festlegen. |
+| Benutzer | Sperren, Rollen vergeben und Passwörter zurücksetzen erfolgen im zentralen Keycloak (Link). |
 
 ---
 
@@ -474,36 +483,35 @@ Erreichbar über Einstellungen → „Administration".
 |---|---|---|
 | Reverse Proxy | TLS, Weiterleitung, Sicherheitsheader | öffentlich (Port 443) |
 | Gymprint (Container) | Anwendung, API, PWA, Agent, Scheduler | nur über Proxy |
-| Keycloak (Container) | Anmeldung und Benutzer | Login-Pfade öffentlich über Proxy, Admin-Konsole nur intern oder per IP-Freigabe |
-| PostgreSQL | Daten für Gymprint (Datenbank `gymprint`) und Keycloak (Datenbank `keycloak`) | nur intern |
-| LLM-Inferenzdienst | Sprachmodell | nur intern |
+| Zentraler Keycloak | Anmeldung, Benutzer, Einladungs-E-Mails; wird zentral betrieben und von Gymprint nur genutzt | Login-Pfade öffentlich, Admin-Konsole nur intern |
+| PostgreSQL (Container) | Daten für Gymprint (Datenbank `gymprint`) | nur intern |
+| LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
 | Spracherkennungsdienst | Sprache zu Text für Browser ohne eigene Erkennung | nur intern |
 | Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
 
-Empfohlene Domains: `gymprint.<domain>` für die App, `auth.<domain>` für Keycloak.
+Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (Rechenzentrum in Deutschland, Hosting-Vertrag mit Auftragsverarbeitung). Domains: `gymprint.<domain>` für die App; die Adresse des zentralen Keycloak gibt dessen Betrieb vor.
 
 ## B2. Systemvoraussetzungen
 
 | Komponente | Mindestausstattung (bis ca. 500 aktive Personen) |
 |---|---|
 | Gymprint | 2 vCPU, 2 GB RAM, Java 21 im Container |
-| Keycloak | 1 vCPU, 1 GB RAM |
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
-| Spracherkennungsdienst | auf derselben GPU wie der LLM-Dienst oder 4 vCPU ohne GPU für geringe Last |
-| LLM-Dienst | GPU mit mindestens 16 GB Speicher für ein Modell mit 3 bis 8 Mrd. Parametern. Ohne GPU nur für Entwicklung oder sehr geringe Last (kleines Modell, z. B. 1,2 Mrd. Parameter, quantisiert). |
+| Spracherkennungsdienst | 4 vCPU, 4 GB RAM ohne GPU für geringe Last; bei höherer Last GPU |
+| LLM | keine eigene Hardware; Vertrag und API-Schlüssel beim Anbieter |
 | Betriebssystem | Linux mit Container-Laufzeit (Docker oder Kubernetes) |
 
 ## B3. Installation
 
 1. **Datenbank:** PostgreSQL bereitstellen, Datenbanken `gymprint` und `keycloak` mit je eigenem Benutzer anlegen. Die Erweiterung `pg_trgm` in `gymprint` aktivieren (wird auch von Liquibase angelegt, falls Rechte vorhanden).
-2. **Keycloak:** Container starten, an die Datenbank `keycloak` anbinden, den Realm `gymprint` aus der versionierten Realm-Exportdatei des Repositories importieren. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz.
+2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` (oder Clients in einem gemeinsamen Realm) aus der versionierten Exportdatei des Repositories einrichten lassen. Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz.
 3. **Client-Geheimnisse:** In Keycloak neue Secrets für beide Clients erzeugen und in den Geheimnisspeicher des Betriebs übernehmen.
 4. **E-Mail:** SMTP-Server im Realm eintragen (für Verifizierung und Passwort vergessen).
-5. **LLM-Dienst:** Inferenzdienst mit dem gewählten Modell starten, OpenAI-kompatible Schnittstelle im internen Netz freigeben.
+5. **LLM-Anbieter:** Vertrag einschließlich Auftragsverarbeitung abschließen, Region und Aufbewahrung beim Anbieter festlegen (keine Speicherung, kein Training), API-Schlüssel im Geheimnisspeicher ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen.
 6. **VAPID-Schlüssel** für Web Push einmalig erzeugen und sicher ablegen.
 7. **Gymprint:** Container mit der Konfiguration aus B4 starten. Beim ersten Start legt Liquibase das Schema an und lädt die Übungsbibliothek.
 8. **Reverse Proxy:** TLS-Zertifikate (z. B. Let's Encrypt), Weiterleitung, HSTS. Für Server-Sent Events Pufferung auf dem Pfad des KI-Ereignisstroms abschalten und Lese-Zeitlimit auf mindestens 5 Minuten setzen.
-9. **Ersten Administrator** in Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen.
+9. **Ersten Administrator** im zentralen Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen. Alle weiteren Personen kommen über Einladungen.
 10. **Abnahme:** Gesundheitsendpunkt prüfen, Login testen, KI-Verbindungstest im Admin-Bereich, Testbenachrichtigung senden.
 
 ## B4. Konfiguration
@@ -535,14 +543,17 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
-| Netzwerk | Ausgehende Freigaben | nur zu den Adressen aktiver Herstellerquellen, Push-Diensten und LLM-Dienst |
+| Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
+| KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
+| Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
+| Programme | Auslöseschwellen (FR-31), Mindestabstand automatischer Vorschläge, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 7 Tage, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
 | Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Idempotenzschlüssel | 90, 90, 30 |
 
 ## B5. Start, Stopp und Updates
 
-- **Start-Reihenfolge:** PostgreSQL, Keycloak, LLM-Dienst, Gymprint, Proxy. Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
+- **Start-Reihenfolge:** PostgreSQL, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung:**
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen).
@@ -565,7 +576,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | API-Latenz | Metriken (p95) | über 500 ms für 5 Minuten |
 | Fehlerrate API | HTTP 5xx | über 1 % für 5 Minuten |
 | KI-Läufe | eigene Metriken (Dauer, Fehler, Warteschlange) | Fehlerquote über 10 %, Wartezeit über 60 s |
-| LLM-Dienst | Erreichbarkeit, GPU-Auslastung | nicht erreichbar oder Speicher voll |
+| LLM-Anbieter | Erreichbarkeit, Fehlerquote, Antwortzeit, Ratenlimit-Treffer, Token-Verbrauch und Kosten | Fehlerquote über 5 %, Kosten über Monatsbudget |
+| Anonymisierung | Anzahl maskierter Angaben, fehlgeschlagene Prüfungen | jede fehlgeschlagene Prüfung |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
@@ -582,11 +594,10 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Was | Wie | Häufigkeit | Aufbewahrung |
 |---|---|---|---|
 | Datenbank `gymprint` | Vollsicherung plus kontinuierliche WAL-Archivierung (Point-in-Time-Recovery) | täglich voll, WAL laufend | 30 Tage |
-| Datenbank `keycloak` | Vollsicherung | täglich | 30 Tage |
 | Konfiguration und Geheimnisse | im Geheimnisspeicher versioniert | bei Änderung | dauerhaft |
 | Realm-Export | aus Keycloak exportieren und im Repository versionieren (ohne Geheimnisse) | bei Änderung | dauerhaft |
 
-- Sicherungen verschlüsselt und an einem zweiten Standort innerhalb der EU ablegen.
+- Sicherungen verschlüsselt und an einem zweiten Standort in Deutschland ablegen.
 - Wiederherstellung quartalsweise auf einer Testumgebung üben.
 - **Zielwerte:** Datenverlust höchstens 15 Minuten (RPO), Wiederanlauf innerhalb von 4 Stunden (RTO).
 - Offline-Daten auf den Geräten sind keine Sicherung; sie werden bei der nächsten Verbindung übertragen.
@@ -596,7 +607,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Auskunft:** Personen nutzen „Daten exportieren". Für Anfragen auf anderem Weg erzeugt ein Administrator den Export im Namen der Person nach Identitätsprüfung.
 - **Löschung:** Personen nutzen „Konto löschen". Gelöschte Daten verschwinden aus Sicherungen nach Ablauf der Aufbewahrungsfrist.
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
-- **KI:** Der selbst betriebene LLM-Dienst speichert keine Anfragen. Bei Einsatz eines externen Anbieters sind Auftragsverarbeitungsvertrag, EU-Datenhaltung und Ausschluss der Nutzung für Modelltraining sicherzustellen und die Datenschutzhinweise anzupassen (neue Version).
+- **KI:** Das Sprachmodell wird von einem externen Anbieter bezogen. Es werden nur anonymisierte Daten übermittelt (siehe technische Anforderungen 3.7.16). Auftragsverarbeitungsvertrag, Verarbeitung möglichst in der EU, keine Speicherung und keine Nutzung für Modelltraining sind sicherzustellen; die Datenschutzhinweise nennen den Anbieter. Bei Anbieterwechsel neue Version der Datenschutzhinweise.
+- **Standort der Daten:** Datenbank, Sicherungen und Logs liegen auf Servern in Deutschland; der zweite Sicherungsstandort liegt ebenfalls in Deutschland.
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
 - **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
 - **Standort:** Koordinaten werden nur für die einmalige Gym-Bestimmung verwendet, weder gespeichert noch protokolliert. Der Reverse Proxy darf Abfrageparameter des Umkreis-Endpunkts nicht in Zugriffsprotokolle schreiben.
@@ -617,15 +629,17 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 |---|---|---|
 | Login-Schleife oder „Invalid redirect" | Redirect-URI oder Issuer stimmt nicht mit der Domain überein | Client-Einstellungen in Keycloak und Issuer-URI in Gymprint prüfen, Proxy-Header (Forwarded) prüfen |
 | Nach Login „Zugriff verweigert" | Rolle `ROLE_USER` fehlt oder Mapper fehlt | Standardrolle und Rollen-Mapper im Realm prüfen |
-| KI-Schaltfläche dauerhaft rot | LLM-Dienst nicht erreichbar oder Modell nicht geladen | Health des Inferenzdienstes, Verbindungstest im Admin-Bereich |
+| KI-Schaltfläche dauerhaft rot | LLM-Anbieter nicht erreichbar, Schlüssel ungültig, Ratenlimit oder Budget erreicht | Statusseite des Anbieters, Verbindungstest im Admin-Bereich, Schlüssel und Kontingent prüfen; die übrige App läuft weiter |
 | KI-Antworten brechen nach Sekunden ab | Proxy puffert oder hat kurzes Zeitlimit für SSE | Pufferung abschalten, Lese-Zeitlimit erhöhen |
 | Pläne werden als Text statt gespeichert geliefert | Modell ohne Tool- oder Schema-Unterstützung | Verbindungstest, geeignetes Modell wählen, Debug-Ansicht prüfen |
-| Lange Wartezeiten beim Trainer | Parallelität zu gering oder GPU ausgelastet | Parallelität anpassen, Kontingente senken, Kapazität erhöhen |
+| Lange Wartezeiten beim Trainer | Ratenlimit des Anbieters erreicht, Parallelität zu gering | Ratenlimit beim Anbieter erhöhen lassen, Parallelität anpassen, Kontingente senken |
+| Einladung kommt nicht an | E-Mail-Versand des zentralen Keycloak, Spam-Filter, Adresse falsch | Status der Einladung prüfen, erneut senden, SMTP-Protokoll des zentralen Keycloak prüfen lassen |
+| Änderungen werden auf anderem Gerät nicht sichtbar | Gerät war offline, Abgleich fehlgeschlagen, Konflikt offen | Zähler nicht übertragener Änderungen prüfen, App öffnen und online gehen, offene Konfliktentscheidung treffen |
 | Keine Erinnerungen | Push-Erlaubnis fehlt, Abonnement abgelaufen, VAPID falsch, Scheduler inaktiv | Testbenachrichtigung, Logs des Versands, Scheduler-Status |
 | Erinnerung zur falschen Uhrzeit | Zeitzone im Profil falsch | Zeitzone in den Einstellungen der Person prüfen |
 | iOS erhält keine Push-Nachrichten | App nicht auf dem Home-Bildschirm installiert oder iOS zu alt | Installation über „Zum Home-Bildschirm", iOS 16.4 oder neuer |
 | „Nicht übertragene Änderungen" bleiben stehen | Sitzung abgelaufen oder Server lehnt Operation ab | Neu anmelden; bei Ablehnung Sync-Metriken und Logs (Korrelations-ID) prüfen |
-| Kein Planvorschlag trotz fälligem Intervall | Aktualisierung beim Sportler aus, Scheduler inaktiv, Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), Scheduler-Status, Metriken fehlgeschlagener Vorschläge |
+| Kein automatischer Planvorschlag | Aktualisierung beim Sportler aus, keine Schwelle erreicht, Mindestabstand noch nicht vorbei, Schwellen wegen niedriger Akzeptanz angehoben, Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), Scheduler-Status, Metriken fehlgeschlagener Vorschläge |
 | Vorschlag „fehlgeschlagen" | Modell hält Schema oder Prüfregeln nicht ein, zu wenige ausführbare Übungen im Gym | Debug-Ansicht des Laufs (Administrator), Gerätebestand und ausführbare Übungen des Gyms prüfen |
 | Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen |
 | Herstellerquelle pausiert | Quelle nicht erreichbar, Format geändert, Zugangsdaten abgelaufen | Ergebnis der letzten Abfragen prüfen, Zugangsdaten erneuern, Adapter an neues Format anpassen lassen, danach „Jetzt abfragen“ |
