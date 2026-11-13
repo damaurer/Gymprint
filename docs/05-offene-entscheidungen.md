@@ -30,25 +30,25 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-24 | Programm ohne festes Gym | **Entschieden (12.11.2026):** Wie Annahme: Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin. | — |
 | E-25 | Spracherkennung | **Entschieden (12.11.2026):** Kleines Whisper-Modell auf dem Gerät (im Browser), für Chat, Erstgespräch und Sprachbefehle; kein Spracherkennungsdienst auf dem Server. | — |
 | E-26 | Sprachausgabe der Antworten | Kann-Funktion über die Sprachausgabe des Browsers | Weglassen; serverseitige Sprachsynthese |
-| E-27 | Umfang des Erstgesprächs | Pflicht: Ziel, Erfahrung, Tage, Dauer; höchstens etwa zehn Rückfragen | Mehr Pflichtfelder (z. B. Gym); feste Fragenliste statt freier Gesprächsführung |
-| E-28 | Zitate zu Angaben | Zitat der Aussage wird gespeichert und ist für den Sportler sichtbar | Nur Herkunft und Datum, kein Zitat (weniger gespeicherter Text) |
+| E-27 | Umfang des Erstgesprächs | **Entschieden (13.11.2026):** Wie Annahme: Pflicht: Ziel, Erfahrung, Tage, Dauer; höchstens etwa zehn Rückfragen. | — |
+| E-28 | Zitate zu Angaben | **Entschieden (13.11.2026):** Wie Annahme: Zitat der Aussage wird gespeichert und ist für den Sportler sichtbar. | — |
 | E-29 | Spracherkennung offline im Training | **Entschieden (12.11.2026):** Durch E-25 gelöst: Das Whisper-Modell auf dem Gerät arbeitet auch offline. Offen bleibt nur die Modellgröße (E-46). | — |
-| E-30 | Auslösung der Sprachbefehle | Sprechtaste als Standard, Freisprechmodus nur während der Pause und optional | Aktivierungswort („Hey Gymprint“) mit dauerhaftem Zuhören; nur Sprechtaste |
-| E-31 | Auswertung der Befehle | Feste Befehlsgrammatik ohne Sprachmodell (offline, vorhersehbar) | Auswertung durch das Sprachmodell auf dem Server (flexibler, aber nur online und langsamer) |
-| E-32 | Erfassung aus der Benachrichtigung | Soll-Funktion, wo die Plattform Aktionen in Benachrichtigungen erlaubt | Weglassen |
-| E-33 | Umfang der Erfassungsarten in Version 1 | Muss: Wiederholungen mit Gewicht, Körpergewicht, Einseitig, Halten auf Zeit, Intervall, Ausdauer. Soll: Unterstützung, Gewicht und Strecke, Supersatz/Zirkel. Kann: AMRAP, EMOM | Alle Arten in Version 1; nur Kraft und Zeit |
-| E-34 | Geltungsbereich der Übungseinstellungen | Je Person und Übung für alle Pläne; Geräteeinstellungen zusätzlich je Gym | Je Plan getrennt; Geräteeinstellungen gymübergreifend |
+| E-30 | Auslösung der Sprachbefehle | **Entschieden (13.11.2026):** Im aktiven Training hört die App bei geöffneter App von selbst zu (pausierbar); überall sonst gilt die Sprechtaste. Kein Aktivierungswort, kein Zuhören im Hintergrund. | — |
+| E-31 | Auswertung der Befehle | **Entschieden (13.11.2026):** Auswertung der Befehle durch das Sprachmodell (schnelles Modell, strukturierte Ausgabe, anonymisiert). Gespräche werden vorher auf dem Gerät aussortiert. Für den Offline-Betrieb bleibt eine kleine Menge fester Grundbefehle als Rückfall (siehe E-54). | — |
+| E-32 | Erfassung aus der Benachrichtigung | **Entschieden (13.11.2026):** Wie Annahme: Soll-Funktion, wo die Plattform Aktionen in Benachrichtigungen erlaubt. | — |
+| E-33 | Umfang der Erfassungsarten in Version 1 | **Entschieden (13.11.2026):** Voller Umfang aller Erfassungsarten ist Pflicht und Kernfunktion der ersten Fassung, einschließlich Unterstützung, Gewicht und Strecke, Supersatz/Zirkel, AMRAP und EMOM. | — |
+| E-34 | Geltungsbereich der Übungseinstellungen | **Entschieden (13.11.2026):** Wie Annahme: Je Person und Übung für alle Pläne; Geräteeinstellungen zusätzlich je Gym. | — |
 | E-35 | Übernahme geänderter Zielwerte in den Plan | Einmalige Rückfrage beim Abschluss des Trainings | Automatisch übernehmen; nie übernehmen (nur Übungseinstellungen) |
-| E-36 | Diagrammbibliothek | Bibliothek mit SVG- oder Canvas-Ausgabe, Touch-Tooltips, Theming über Design-Tokens, nur im Statistikbereich geladen; Auswahl im ersten Frontend-Spike | Eigene, schlanke Diagrammkomponenten |
-| E-37 | Nachholen verpasster Trainingstage | Reihenfolge des Programms bleibt erhalten; verpasste Tage der Vorwoche werden nicht automatisch nachgeholt | Strikt nach Wochentag (verpasste Tage verfallen sofort); alle verpassten Tage nachholen |
-| E-38 | Formel für das geschätzte Maximum | Epley, nur bis 12 Wiederholungen | Brzycki; keine Schätzung anzeigen |
-| E-39 | Wochenbeginn | Montag, in den Einstellungen änderbar | fest Montag |
-| E-40 | LLM-Anbieter | Anbieter mit Auftragsverarbeitung, Verarbeitung in der EU, Zero-Retention und Ausschluss von Modelltraining; Auswahl vor Umsetzung | — |
+| E-36 | Diagrammbibliothek | **Entschieden (13.11.2026):** Eigene, schlanke SVG-Diagrammkomponenten, keine fremde Bibliothek. | — |
+| E-37 | Nachholen verpasster Trainingstage | **Entschieden (13.11.2026):** Wie Annahme: Reihenfolge des Programms bleibt erhalten; verpasste Tage der Vorwoche werden nicht automatisch nachgeholt. | — |
+| E-38 | Formel für das geschätzte Maximum | **Entschieden (13.11.2026):** Wie Annahme: Epley, nur bis 12 Wiederholungen. | — |
+| E-39 | Wochenbeginn | **Entschieden (13.11.2026):** Wie Annahme: Montag, in den Einstellungen änderbar. | — |
+| E-40 | LLM-Anbieter | **Entschieden (13.11.2026):** Der Anbieter ist frei wählbar und austauschbar, weil die Daten anonymisiert und nicht zuordenbar gesendet werden; Auswahl nach Qualität und Kosten. | — |
 | E-41 | Inhalte des eigenen Designs | **Entschieden (12.11.2026):** Das Design wird mit Claude Design erstellt und vollständig anhand der in den Planungsdokumenten festgelegten Funktionen generiert (Designsystem, Komponenten, alle Bildschirme). | — |
-| E-42 | Wer darf einladen | Administratoren; Mitglieder nur mit Kontingent (Standard 0) | Jedes Mitglied mit festem Kontingent; nur Administratoren |
-| E-43 | Mindestabstand automatischer Vorschläge | Höchstens ein automatischer Vorschlag pro 7 Tage; Schwellen laut FR-31 | Kürzerer Abstand (3 Tage); nur nachts gebündelt |
-| E-44 | Restrisiko Freitext | Freitexte werden automatisch maskiert; das Restrisiko wird in den Datenschutzhinweisen benannt | Freitext vor dem Senden der Person zur Bestätigung anzeigen; Freitext gar nicht an den Anbieter senden |
-| E-45 | Konfliktlösung bei Plänen | Automatisches Zusammenführen getrennter Teile, sonst Auswahl durch die Person | Immer neueste Fassung gewinnt |
+| E-42 | Wer darf einladen | **Entschieden (13.11.2026):** Wie Annahme: Administratoren; Mitglieder nur mit Kontingent (Standard 0). | — |
+| E-43 | Mindestabstand automatischer Vorschläge | **Entschieden (13.11.2026):** Kein fester Abstand. Ein nächtlicher Job prüft jeden Sportler, und der Agent entscheidet von Fall zu Fall, ob ein Vorschlag entsteht. | — |
+| E-44 | Restrisiko Freitext | **Entschieden (13.11.2026):** Wie Annahme: Freitexte werden automatisch maskiert; das Restrisiko wird in den Datenschutzhinweisen benannt. | — |
+| E-45 | Konfliktlösung bei Plänen | **Entschieden (13.11.2026):** Wie Annahme: Automatisches Zusammenführen getrennter Teile, sonst Auswahl durch die Person. | — |
 | E-46 | Größe des Whisper-Modells | Kleinste Größe, die im Studiolärm Zahlen und Befehle zuverlässig erkennt (Kandidaten „tiny“ und „base“, quantisiert); Auswahl im ersten Frontend-Spike | Größeres Modell für bessere Qualität im Chat, längerer Download |
 | E-47 | Homegym teilen | Teilen per Link als Mitnutzung desselben Homegyms (immer aktueller Bestand); Eigentümer entscheidet, ob Mitnutzende mitpflegen dürfen (Standard: nur ansehen); keine Namen sichtbar | Teilen nur als Kopie (jede Person pflegt ihr eigenes Homegym); Mitnutzende dürfen immer mitpflegen |
 | E-48 | Hilfe bei der Übungszuordnung im MVP | Bibliothek wird nach der Art des Geräts vorsortiert, die Person wählt selbst; keine automatische Zuordnung | Vorschläge durch den Agenten zum Bestätigen; ganz ohne Vorsortierung |
@@ -57,3 +57,4 @@ Die Planungsdokumente gehen bei den folgenden Punkten von einer Annahme aus. Sie
 | E-51 | Umfang des Grundbestands an Übungen | LOCALlift-Bestand (ca. 130) ergänzt auf rund 250 geprüfte Übungen mit Abdeckung aller Muskelgruppen, Equipment- und Erfassungsarten | Start mit den 130 Übungen; größerer Bestand aus einer lizenzierten Quelle |
 | E-52 | Sichtbarkeit ergänzter Übungen | Von Mitgliedern vorgeschlagene und vom Agenten recherchierte Übungen sind sofort für alle nutzbar, gekennzeichnet als „ungeprüft“, bis ein Administrator sie prüft | Für alle erst nach Freigabe sichtbar; ohne Prüfung |
 | E-53 | Websuche des Agenten | Websuch-Werkzeug des LLM-Anbieters oder eigene Suchschnittstelle; mindestens zwei übereinstimmende Quellen, Bestätigung durch den Sportler vor dem Speichern | Nur Quellen aus einer festen Liste vertrauenswürdiger Seiten; Speichern ohne Bestätigung |
+| E-54 | Sprachbefehle ohne Verbindung | Offline und bei langsamer Antwort versteht die App feste Grundbefehle über eine kleine Regelmenge im Gerät, damit die Erfassung per Sprache offline möglich bleibt | Sprachbefehle nur online (offline nur Tippen) |

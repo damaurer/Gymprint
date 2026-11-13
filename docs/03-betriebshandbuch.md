@@ -149,7 +149,9 @@ Aktionen pro Plan (über das Menü der Karte): Starten, Bearbeiten, Duplizieren,
 
 ### A5.1b Sprachbefehle
 
-Die große Mikrofonfläche im Training antippen und sprechen. Im **Freisprechmodus** (Einstellungen → „Sprachbefehle“) hört die App während der Pause von selbst zu, solange sie geöffnet ist. Ein Mikrofonsymbol zeigt an, wann sie zuhört.
+Im aktiven Training hört die App bei geöffneter App **von selbst zu**; einfach sprechen. Ein Mikrofonsymbol zeigt dauerhaft an, dass sie zuhört, ein Tippen darauf pausiert das Zuhören. Gespräche und Geräusche, die kein Befehl sind, verwirft die App schon auf dem Gerät. Liegt die App im Hintergrund oder ist der Bildschirm gesperrt, hört sie nicht zu. Außerhalb des Trainings (Chat, Erstgespräch) die Mikrofonfläche antippen und sprechen.
+
+Mit Internet versteht die App auch frei formulierte Befehle, weil das Sprachmodell sie auswertet, z. B. „das waren nur sieben, nicht acht“ oder „die nächsten zwei Sätze mit fünf Kilo mehr“. Ohne Internet funktionieren die festen Grundbefehle aus der Tabelle; die App zeigt dann „Nur Grundbefehle“.
 
 | Was man sagt (Beispiele) | Was passiert |
 |---|---|
@@ -387,7 +389,7 @@ Für Körperdaten und Einschränkungen fragt Gymprint eine **eigene Einwilligung
 
 Unter „Mein Programm“ → „Aktualisierung“ festlegen, ob der Agent das Programm automatisch überarbeiten darf (ein oder aus).
 
-- **Automatisch nach Leistung:** Ist die Aktualisierung eingeschaltet, schlägt der Agent dann etwas vor, wenn die Trainingsdaten es nahelegen: wenn mehrere Übungen stagnieren, wenn man die Zielwerte mehrfach deutlich übertrifft, wenn Übungen oft übersprungen werden oder die Trainingstreue sinkt. Automatische Vorschläge kommen höchstens einmal pro Woche. Der Vorschlag nennt den Anlass.
+- **Automatisch nach Leistung:** Ist die Aktualisierung eingeschaltet, schlägt der Agent dann etwas vor, wenn die Trainingsdaten es nahelegen: wenn mehrere Übungen stagnieren, wenn man die Zielwerte mehrfach deutlich übertrifft, wenn Übungen oft übersprungen werden oder die Trainingstreue sinkt. Geprüft wird jede Nacht: Der Agent entscheidet von Fall zu Fall, ob ein Vorschlag sinnvoll ist. Einen festen Abstand gibt es nicht; solange ein Vorschlag offen ist, kommt kein weiterer. Der Vorschlag nennt den Anlass.
 - **Selbst auslösen:** „Jetzt aktualisieren“ fordert sofort einen Vorschlag an, bis zu 10-mal pro Tag. Die Schaltfläche zeigt, wie viele Anfragen heute noch möglich sind. Dafür ist eine Internetverbindung nötig.
 - Ist die Aktualisierung aus, entstehen keine Vorschläge von selbst; „Jetzt aktualisieren“ bleibt möglich.
 
@@ -440,7 +442,7 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Sprache | Deutsch oder Englisch |
 | Design | Dunkel, Hell oder wie System |
 | Vibration | Haptisches Feedback an oder aus (gilt pro Gerät) |
-| Sprachbefehle | Ein oder aus, Freisprechmodus, Ansagen (Pausenende, nächster Satz, Bestätigung), Sprache der Befehle (gilt pro Gerät) |
+| Sprachbefehle | Ein oder aus, Zuhören im Training (Standard an, abschaltbar; dann Sprechtaste auch im Training), Ansagen (Pausenende, nächster Satz, Bestätigung), Sprache der Befehle (gilt pro Gerät) |
 | Erfassung | Anstrengung und Notiz je Satz ein- oder ausblenden, Rückgängig-Dauer |
 | KI-Trainer | An oder aus, Erklärung der Fähigkeiten und Statusfarben |
 | Erinnerungen | siehe A10 |
@@ -486,7 +488,7 @@ Erreichbar über Einstellungen → „Administration".
 | Herstellerquellen (Ausbaustufe 2, nicht im MVP) | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
 | Prüfliste (Ausbaustufe 2, nicht im MVP) | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
 | Moderation | Gemeldete Gyms und Änderungen prüfen, Änderungen zurücksetzen, Gyms zusammenführen oder sperren, Personen befristet oder dauerhaft von der Gym-Pflege ausschließen. Hinweise auf auffällige Änderungsmuster. |
-| Planaktualisierung | Schwellen der leistungsabhängigen Auslöser, Mindestabstand automatischer Vorschläge (7 Tage), Höchstzahl manueller Auslösungen pro Tag (10), Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
+| Planaktualisierung | Signale der nächtlichen Einzelfallentscheidung, Höchstzahl manueller Auslösungen pro Tag (10), Gültigkeit von Vorschlägen, maximaler Anteil auszutauschender Übungen, Schwelle der Akzeptanzquote, Zeitfenster für nächtliche Läufe. |
 | Kennzahlen Programme | Anzahl Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Austauschgründe, fehlgeschlagene Vorschläge (ohne Personenbezug). |
 | Einladungen | Personen per E-Mail einladen, Status sehen (offen, angenommen, abgelaufen, widerrufen), erneut senden, widerrufen. Kontingent für Einladungen durch Mitglieder festlegen. |
 | Benutzer | Sperren, Rollen vergeben und Passwörter zurücksetzen erfolgen im zentralen Keycloak (Link). |
@@ -525,7 +527,7 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` (oder Clients in einem gemeinsamen Realm) aus der versionierten Exportdatei des Repositories einrichten lassen. Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz.
 3. **Client-Geheimnisse:** In Keycloak neue Secrets für beide Clients erzeugen und in den Geheimnisspeicher des Betriebs übernehmen.
 4. **E-Mail:** SMTP-Server im Realm eintragen (für Verifizierung und Passwort vergessen).
-5. **LLM-Anbieter:** Vertrag einschließlich Auftragsverarbeitung abschließen, Region und Aufbewahrung beim Anbieter festlegen (keine Speicherung, kein Training), API-Schlüssel im Geheimnisspeicher ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen.
+5. **LLM-Anbieter:** Anbieter und Modell nach Qualität und Kosten wählen (die Wahl ist frei, weil nur anonymisierte Daten übermittelt werden), zusätzlich ein schnelles Modell für die Auswertung der Sprachbefehle festlegen, API-Schlüssel im Geheimnisspeicher ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen, Anonymisierungstest ausführen.
 6. **VAPID-Schlüssel** für Web Push einmalig erzeugen und sicher ablegen.
 7. **Gymprint:** Container mit der Konfiguration aus B4 starten. Beim ersten Start legt Liquibase das Schema an und lädt die Übungsbibliothek.
 8. **Reverse Proxy:** TLS-Zertifikate (z. B. Let's Encrypt), Weiterleitung, HSTS. Für Server-Sent Events Pufferung auf dem Pfad des KI-Ereignisstroms abschalten und Lese-Zeitlimit auf mindestens 5 Minuten setzen.
@@ -564,7 +566,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
-| Programme | Auslöseschwellen (FR-31), Mindestabstand automatischer Vorschläge, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 7 Tage, 10 |
+| Programme | Signale (FR-31), Zeitfenster des nächtlichen Laufs, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 01:00 bis 05:00 Uhr Ortszeit des Sportlers, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
 | Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Idempotenzschlüssel | 90, 90, 30 |
@@ -597,6 +599,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI-Läufe | eigene Metriken (Dauer, Fehler, Warteschlange) | Fehlerquote über 10 %, Wartezeit über 60 s |
 | LLM-Anbieter | Erreichbarkeit, Fehlerquote, Antwortzeit, Ratenlimit-Treffer, Token-Verbrauch und Kosten | Fehlerquote über 5 %, Kosten über Monatsbudget |
 | Anonymisierung | Anzahl maskierter Angaben, fehlgeschlagene Prüfungen | jede fehlgeschlagene Prüfung |
+| Befehlsauswertung | Antwortzeit, Anteil Rückfall auf Grundbefehle, Aufrufe je Training, Kosten | Antwortzeit über 1,5 s im Mittel, Rückfallanteil über 20 % bei bestehender Verbindung |
+| Nächtliche Programmprüfung | Laufzeit, geprüfte Sportler, Entscheidungen (Vorschlag ja/nein), Fehler | Lauf nicht abgeschlossen, Fehlerquote über 5 % |
 | Photon | Erreichbarkeit, Antwortzeit, Alter des Index | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
@@ -628,7 +632,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Auskunft:** Personen nutzen „Daten exportieren". Für Anfragen auf anderem Weg erzeugt ein Administrator den Export im Namen der Person nach Identitätsprüfung.
 - **Löschung:** Personen nutzen „Konto löschen". Gelöschte Daten verschwinden aus Sicherungen nach Ablauf der Aufbewahrungsfrist.
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
-- **KI:** Das Sprachmodell wird von einem externen Anbieter bezogen. Es werden nur anonymisierte Daten übermittelt (siehe technische Anforderungen 3.7.16). Auftragsverarbeitungsvertrag, Verarbeitung möglichst in der EU, keine Speicherung und keine Nutzung für Modelltraining sind sicherzustellen; die Datenschutzhinweise nennen den Anbieter. Bei Anbieterwechsel neue Version der Datenschutzhinweise.
+- **KI:** Das Sprachmodell wird von einem externen Anbieter bezogen. Es werden nur anonymisierte Daten übermittelt (siehe technische Anforderungen 3.7.16). Der Anbieter ist frei wählbar, weil die Daten nicht zuordenbar sind; umso wichtiger ist, dass die Anonymisierung nachweislich funktioniert (Test bei jedem Wechsel, Überwachung in B6). Die Datenschutzhinweise nennen den Anbieter und das Restrisiko bei freien Texten. Bei Anbieterwechsel neue Version der Datenschutzhinweise.
 - **Standort der Daten:** Datenbank, Sicherungen und Logs liegen auf Servern in Deutschland; der zweite Sicherungsstandort liegt ebenfalls in Deutschland.
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
 - **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
@@ -660,14 +664,14 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Erinnerung zur falschen Uhrzeit | Zeitzone im Profil falsch | Zeitzone in den Einstellungen der Person prüfen |
 | iOS erhält keine Push-Nachrichten | App nicht auf dem Home-Bildschirm installiert oder iOS zu alt | Installation über „Zum Home-Bildschirm", iOS 16.4 oder neuer |
 | „Nicht übertragene Änderungen" bleiben stehen | Sitzung abgelaufen oder Server lehnt Operation ab | Neu anmelden; bei Ablehnung Sync-Metriken und Logs (Korrelations-ID) prüfen |
-| Kein automatischer Planvorschlag | Aktualisierung beim Sportler aus, keine Schwelle erreicht, Mindestabstand noch nicht vorbei, Schwellen wegen niedriger Akzeptanz angehoben, Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), Scheduler-Status, Metriken fehlgeschlagener Vorschläge |
+| Kein automatischer Planvorschlag | Aktualisierung beim Sportler aus, kein Signal in den Daten, Agent hat sich im Einzelfall dagegen entschieden, ein Vorschlag ist noch offen, nächtlicher Lauf fehlgeschlagen | Programm-Einstellungen der Person (über die Person selbst), protokollierte Entscheidung der letzten Nacht mit Begründung, Status des nächtlichen Laufs |
 | Vorschlag „fehlgeschlagen" | Modell hält Schema oder Prüfregeln nicht ein, zu wenige ausführbare Übungen im Gym | Debug-Ansicht des Laufs (Administrator), Gerätebestand und ausführbare Übungen des Gyms prüfen |
 | Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen |
 | Herstellerquelle pausiert | Quelle nicht erreichbar, Format geändert, Zugangsdaten abgelaufen | Ergebnis der letzten Abfragen prüfen, Zugangsdaten erneuern, Adapter an neues Format anpassen lassen, danach „Jetzt abfragen“ |
 | Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
-| Sprachbefehle im Training werden schlecht erkannt | Lärm, Mikrofon verdeckt, Offline-Erkennung nicht verfügbar | Näher ans Mikrofon bzw. Kopfhörer-Mikrofon nutzen, Sprechtaste statt Freisprechmodus, Offline-Sprachpaket im Gerät installieren; Metriken zu „Nicht verstanden“ prüfen |
+| Sprachbefehle im Training werden schlecht erkannt | Lärm, Mikrofon verdeckt, Sprachmodell auf dem Gerät nicht geladen, keine Verbindung (nur Grundbefehle), Auswertungsmodell langsam | Näher ans Mikrofon bzw. Kopfhörer-Mikrofon nutzen, Zuhören pausieren und Sprechtaste nutzen, Modell unter „Einstellungen“ → „Sprache“ neu laden; Antwortzeit und Fehlerquote der Befehlsauswertung sowie Metriken zu „Nicht verstanden“ prüfen |
 | Spracheingabe funktioniert nicht | Mikrofonfreigabe fehlt, Sprachmodell nicht oder unvollständig geladen, Gerät zu schwach | Freigabe im Browser prüfen; unter „Einstellungen“ → „Sprache“ Modell neu laden; Speicherplatz prüfen; Texteingabe und Tippen stehen immer zur Verfügung |
 | Erstgespräch fragt Bekanntes erneut | Extraktion hat Antwort nicht zugeordnet | Debug-Ansicht des Laufs (Administrator), Gesprächsverlauf in Regressionstests aufnehmen |
 | Gym wird nicht automatisch erkannt | Zustimmung oder Standortfreigabe fehlt, Ortung ungenau (z. B. in Gebäuden), Koordinaten des Gyms falsch | Einstellung und Browserfreigabe prüfen; Koordinaten des Gyms von Mitgliedern korrigieren lassen; Umkreis in der Konfiguration prüfen |
