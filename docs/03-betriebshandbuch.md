@@ -585,7 +585,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 - **Keycloak-Update:** Nach Herstelleranleitung, vorher Sicherung der Keycloak-Datenbank. Theme auf Kompatibilität prüfen.
 - **Modell- bzw. Anbieterwechsel:** Neues Modell bzw. neuen Anbieter im Admin-Bereich eintragen (Schlüssel vorher im Geheimnisspeicher ablegen), Verbindungstest inklusive Anonymisierungsprüfung ausführen, dann aktiv schalten. Bei neuem Anbieter Datenschutzhinweise als neue Version veröffentlichen.
 - **Photon-Daten aktualisieren:** Monatlich einen aktuellen OpenStreetMap-Auszug laden, den Index neben dem laufenden aufbauen, prüfen (Stichprobe bekannter Adressen) und umschalten. Den alten Index danach löschen. Photon selbst wird wie die anderen Container über ein neues Image aktualisiert.
-- **Übungsbibliothek aktualisieren:** Neue Datei im Admin-Bereich importieren, Vorschau prüfen, bestätigen. Clients laden die neue Version automatisch.
+- **Übungsbibliothek aktualisieren:** Neue Fassung der Datei `uebungen-grundbestand.json` im Admin-Bereich importieren, Vorschau prüfen (neu, geändert, deaktiviert), bestätigen. Clients laden die neue Version automatisch. Übungen aus fremden Quellen kommen als „ungeprüft“ an und werden in der Übungsprüfung nach und nach freigegeben; sinnvoll ist die Reihenfolge nach Nutzungshäufigkeit.
 
 ## B6. Überwachung
 

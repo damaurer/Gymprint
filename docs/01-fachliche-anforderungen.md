@@ -297,7 +297,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-EXER-01 | **Solide Grundlage:** Die gemeinsame Bibliothek startet mit einem geprüften Grundbestand. Ausgangspunkt ist der bereinigte Datenbestand aus LOCALlift (ca. 130 Übungen); er wird vor dem Start so ergänzt, dass alle Muskelgruppen, Bewegungsmuster, Equipment-Arten und Erfassungsarten (auch Cardio, Intervall, Halten, Körpergewicht) mit gängigen Übungen abgedeckt sind (Zielgröße rund 250 Übungen). Jede Übung des Grundbestands hat vollständige, geprüfte Angaben in Deutsch und Englisch. | M | V |
+| FA-EXER-01 | **Solide, möglichst große Grundlage:** Die gemeinsame Bibliothek startet mit so vielen Übungen wie möglich; eine Obergrenze gibt es nicht. Der Grundbestand liegt als Datendatei vor ([`daten/uebungen-grundbestand.json`](daten/uebungen-grundbestand.json), Stand 13.11.2026: 1.520 Übungen, siehe [Übungs-Grundbestand](06-uebungs-grundbestand.md)). Er vereint den Bestand aus LOCALlift mit frei nutzbaren Übungssammlungen und eigenen Ergänzungen und deckt alle Muskelgruppen, Bewegungsmuster, Equipment-Arten und Erfassungsarten ab. Jede Übung hat Namen in Deutsch und Englisch und normierte Angaben. Übungen aus fremden Quellen sind als „ungeprüft“ gekennzeichnet, bis sie fachlich geprüft sind; deutsche Beschreibungen werden schrittweise ergänzt. Der Bestand wird fortlaufend erweitert, sobald weitere frei nutzbare Quellen vorliegen. | M | V |
 | FA-EXER-02 | Jede Übung hat normierte Werte für Kategorie, Bewegungsmuster, Equipment, Muskelgruppen und Schwierigkeit (siehe Abschnitt 5). | M | V (Normierung aus `EXERCISE.md`) |
 | FA-EXER-03 | Name und Beschreibung sind mehrsprachig (Deutsch, Englisch). | M | V |
 | FA-EXER-04 | Sportler suchen und filtern nach Freitext, Muskelgruppe, Equipment und Schwierigkeit. | M | Ü |
@@ -533,10 +533,12 @@ Der Weg zum ersten Plan ist ein Gespräch. Statt ein Formular auszufüllen, erz�
 | Feld | Werte |
 |---|---|
 | Kategorie | push, pull, legs, hinge, core, olympic, kettlebell, calisthenics, conditioning, mobility |
-| Bewegungsmuster | horizontal_press, vertical_press, horizontal_pull, vertical_pull, squat, hinge, carry, rotation, anti_extension, anti_rotation, jump, sprint, mobility |
-| Equipment | barbell, dumbbell, cable, machine, bodyweight, kettlebell, rings, ab_wheel, sled, rope, box, medicine_ball |
-| Muskelgruppen | chest, upper_chest, lats, upper_back, traps, rear_delts, side_delts, front_delts, biceps, triceps, forearms, quads, hamstrings, glutes, calves, core, obliques, hip_flexors, lower_back, full_body |
+| Bewegungsmuster | horizontal_press, vertical_press, chest_fly, horizontal_pull, vertical_pull, shoulder_raise, elbow_flexion, elbow_extension, squat, lunge, hinge, knee_extension, knee_flexion, calf_raise, hip_abduction, hip_adduction, carry, rotation, core_flexion, anti_extension, anti_rotation, olympic_lift, jump, sprint, cardio, mobility |
+| Equipment | barbell, ez_bar, trap_bar, dumbbell, kettlebell, cable, machine, cardio_machine, bodyweight, pull_up_bar, rings, suspension_trainer, band, medicine_ball, exercise_ball, foam_roller, ab_wheel, box, rope, sled, strongman_implement, other |
+| Muskelgruppen | chest, upper_chest, lats, upper_back, traps, rear_delts, side_delts, front_delts, biceps, triceps, forearms, neck, quads, hamstrings, glutes, calves, adductors, abductors, core, obliques, hip_flexors, lower_back, full_body |
 | Schwierigkeit | beginner, intermediate, advanced, expert |
+| Erfassungsart | reps_weight, reps_bodyweight, reps_assisted, hold_time, interval, endurance, weight_distance (Runden-Formate und Supersätze sind Planstrukturen, keine Eigenschaft der Übung); „einseitig“ ist ein eigenes Kennzeichen |
+| Herkunft und Prüfstatus | Quelle, Lizenz, Autor (falls verlangt), geprüft oder ungeprüft |
 | ID-Konvention | englisch, kebab-case, Präfix `ex-`, keine Leerzeichen, stabil über alle Versionen |
 
 Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelgruppen zusätzlich zu groben Gruppen zusammengefasst (Brust, Rücken, Schultern, Bizeps, Trizeps, Bauch, Beine, Gesäß), wie es in LOCALlift üblich war.

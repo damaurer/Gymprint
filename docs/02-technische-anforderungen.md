@@ -529,7 +529,9 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 
 ### 3.10 Übungsbibliothek
 
-- Die bereinigte Bibliothek aus LOCALlift wird als versionierte Datendatei im Repository gepflegt (Schema gemäß `EXERCISE.md`, mehrsprachige Namen).
+- Der Grundbestand wird als versionierte Datendatei im Repository gepflegt (`docs/daten/uebungen-grundbestand.json`, Schema gemäß fachlichen Anforderungen Abschnitt 5, Namen in Deutsch und Englisch). Er umfasst so viele Übungen wie möglich (Stand 13.11.2026: 1.520) aus LOCALlift, free-exercise-db (Public Domain), wger (nur Namen und Zuordnungen) und eigenen Ergänzungen; Details in `docs/06-uebungs-grundbestand.md`.
+- Jeder Eintrag trägt Quelle, Lizenz und Prüfstatus. Der Import übernimmt diese Felder; die Lizenz- und Quellenangaben werden in der App unter „Über Gymprint“ angezeigt.
+- Volltextsuche über Namen beider Sprachen und Aliasnamen mit Trigramm-Index, damit auch bei über tausend Übungen die Suche während der Eingabe schnell bleibt; Listen werden seitenweise bzw. virtuell gerendert.
 - Beim Start lädt Liquibase die Startversion. Spätere Versionen importiert der Administrator über die Oberfläche oder eine Liquibase-Änderung.
 - Der Import gleicht über die Slug-ID ab: neue Übungen werden angelegt, bestehende aktualisiert, entfernte deaktiviert (nicht gelöscht).
 - Der Client spiegelt die Bibliothek nur neu, wenn sich die Version geändert hat.
