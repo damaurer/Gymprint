@@ -560,7 +560,7 @@ Ziel: Mitglieder sollen am Ball bleiben und nicht aufgeben. Wer weiß, dass sein
 | FA-RIVAL-23 | Der KI-Trainer erhält keine Daten aus dem Kontrahenten-Modus; an den KI-Anbieter geht davon nichts. | M | N |
 | FA-RIVAL-24 | Beim Löschen des Kontos enden alle Verbindungen; die Mitteilungen der Person verschwinden auch bei ihren Kontrahenten. Der Datenexport enthält die eigenen Kontrahenten (nur deren Namen), eigene Mitteilungen und Reaktionen. | M | N |
 | FA-RIVAL-25 | Ein Wochenvergleich mit jedem Kontrahenten (Anzahl Trainings und Bestleistungen in dieser Woche, ohne weitere Werte). | K | N |
-| FA-RIVAL-26 | **Kein Screenshot des QR-Codes:** Der QR-Code darf nicht per Screenshot oder Bildschirmaufnahme weitergegeben werden können; das ist technisch zu unterbinden, damit eine Verbindung nur persönlich entsteht. Wie weit das in einer Web-App möglich ist und was zusätzlich gilt, regelt E-70 (technische Anforderungen 3.8a). | M | N |
+| FA-RIVAL-26 | **Kein Screenshot des QR-Codes:** Der QR-Code darf nicht per Screenshot oder Bildschirmaufnahme weitergegeben werden können; damit eine Verbindung nur persönlich entsteht. Da eine Web-App Screenshots nicht sperren kann, wird ein Screenshot technisch wertlos gemacht: Der Code wechselt alle 10 Sekunden, gilt nur einmal, erscheint nur im Vordergrund, und die zeigende Person bestätigt den Namen ihres Gegenübers (E-70, technische Anforderungen 3.8a). | M | N |
 
 
 ---
