@@ -12,3 +12,4 @@ Das Projekt befindet sich in der Planungsphase. Die Planungsdokumente liegen unt
 | [Aufbau Responsive / Mobile First](docs/04-aufbau-responsive-mobile-first.md) | Textuelle Beschreibung des Oberflächenaufbaus je Bildschirm und Haltepunkt |
 | [Offene Entscheidungen](docs/05-offene-entscheidungen.md) | Punkte, die vor Beginn der Umsetzung geklärt werden sollten |
 | [Übungs-Grundbestand](docs/06-uebungs-grundbestand.md) | Herkunft, Lizenzen, Umfang und offene Punkte der Übungsdatei [`docs/daten/uebungen-grundbestand.json`](docs/daten/uebungen-grundbestand.json) |
+| [Benutzerhandbuch](docs/07-benutzerhandbuch.md) | Bedienung für Sportler und Administratoren, gegliedert nach Bildschirmen: jede Funktion aller Screens, Kontrahenten-Modus, Administration, Sprachbefehle, Offline-Übersicht, Verzeichnis der Bildschirme |
