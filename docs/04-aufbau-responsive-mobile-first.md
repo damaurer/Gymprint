@@ -87,6 +87,8 @@ Von oben nach unten:
 
 Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten, rot bei Fehler, gelb bei nötiger Aktion. Ein langes Drücken startet die Spracheingabe direkt.
 
+Der Bereich **Kontrahenten** hat keinen eigenen Platz in der Bottom-Navigation, damit diese bei fünf Zielen bleibt. Er ist über die Kontrahenten-Karte im Dashboard (5.3), über Einstellungen und über das Antippen einer Mitteilung erreichbar. Bei eingeschaltetem Modus zeigt das Home-Symbol einen kleinen Punkt, solange es ungelesene Mitteilungen gibt (zusätzlich als Text für Screenreader: „neue Mitteilungen von Kontrahenten“).
+
 **Dialoge** erscheinen auf dem Smartphone als **Bottom Sheets**, die von unten hereingleiten, mit einem Griff zum Herunterwischen. Bestätigungen (Training beenden, Löschen) stehen damit in der Daumenzone. **Toasts** (z. B. „KI hat geantwortet") erscheinen oberhalb der Navigation.
 
 ### 4.2 Tablet (Stufe L)
@@ -99,7 +101,7 @@ Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten,
 
 ### 4.3 Desktop (Stufe XL)
 
-- Ausgeklappte **Seitenleiste** links mit Logo, Navigation, darunter der KI-Trainer-Eintrag mit Statusanzeige und ganz unten Konto und Abmelden.
+- Ausgeklappte **Seitenleiste** links mit Logo, Navigation (bei eingeschaltetem Modus einschließlich „Kontrahenten“ mit Zähler ungelesener Mitteilungen), darunter der KI-Trainer-Eintrag mit Statusanzeige und ganz unten Konto und Abmelden.
 - Optional ein **rechtes Seitenpanel** für den KI-Trainer: Der Chat kann neben jedem Bildschirm geöffnet bleiben, z. B. neben der Planbearbeitung, damit die Person dem Trainer Anweisungen gibt und das Ergebnis sofort sieht.
 - Inhalte sind auf eine maximale Breite begrenzt und zentriert, damit Zeilen lesbar bleiben.
 - Tastaturkürzel für häufige Aktionen (z. B. neue Suche, Satz abschließen), mit Übersicht über die Hilfe.
@@ -129,6 +131,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
   2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
   3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
   4. Falls aktiv: Karte „Aktives Training" mit Planname, verstrichener Zeit und Schaltfläche „Fortsetzen".
+  4a. Bei eingeschaltetem Kontrahenten-Modus: **Kontrahenten-Karte**, kompakt, zwei Zeilen. Oben die neueste Mitteilung („Sam trainiert gerade · Tag A Push“ bzw. „Alex: neue Bestleistung Bankdrücken“) mit Zeitangabe und einer Schaltfläche „Reagieren“, darunter klein die Kontrahentennamen als Initialen-Kreise mit Punkt für „heute trainiert“. Antippen öffnet 5.21. Ohne Mitteilungen in den letzten 7 Tagen tritt die Karte zurück und zeigt nur „Kontrahenten“ mit Pfeil; ohne Kontrahenten „Kontrahenten verbinden“. Ist der Modus aus, gibt es die Karte nicht.
   5. **Schnellstart-Karte** mit dem vorgeschlagenen Plan, Anzahl Übungen und dem Hinweis „letzte Gewichte vorgeladen". Die große Schaltfläche „WORKOUT STARTEN" steht am unteren Rand der Karte. Darunter der Textlink „Anderen Plan starten".
   6. „Meine Pläne" als horizontal wischbare Kartenreihe.
   7. „Letzte Einheiten" als Liste mit drei Einträgen, abwechselnd getönt statt durch Linien getrennt.
@@ -164,6 +167,7 @@ Das aktive Training läuft im **Vollbild ohne globale Navigation**, damit nichts
 - **Smartphone**, von oben nach unten:
   0. Vor dem ersten Satz, falls nötig, ein Hinweisblock: bei nicht ausführbaren Übungen „2 Übungen sind in diesem Gym nicht möglich“ mit „Ersatz ansehen“, beim Training ohne Gym „Ohne Gym: Ausführbarkeit nicht geprüft“ mit „Gym wählen“ und „Verstanden“. Ersetzte Übungen tragen im Akkordeon das Kennzeichen „nur heute ersetzt“.
   1. Schmale Kopfzeile: Planname, aktuelles Gym in kleiner Schrift, laufende Gesamtzeit, Knopf „Beenden" rechts. Darunter der Fortschrittsbalken über die gesamte Breite. Ein Symbol zeigt, ob alle Daten übertragen sind oder offline gespeichert werden.
+     Bei eingeschaltetem Kontrahenten-Modus erscheint beim Start einmalig ein kleiner Toast „Deine Kontrahenten wissen Bescheid“ (bzw. „wird nachgemeldet“, wenn offline). Reaktionen der Kontrahenten während des Trainings erscheinen nur als kurzer, nicht blockierender Toast am oberen Rand ohne Ton, damit der Satz nicht gestört wird; sie stehen danach im Verlauf. Bei einer neuen Bestleistung zeigt die Bestätigung des Satzes zusätzlich „wird deinen Kontrahenten mitgeteilt“.
   2. **Akkordeon der Übungen.** Zugeklappte Übungen zeigen Name und „2 von 4 Sätzen". Die aktuelle Übung ist aufgeklappt.
   3. In der aufgeklappten Übung: die Liste der Sätze, erledigte gedämpft mit Häkchen, der **aktive Satz** hervorgehoben. Für ihn stehen **Gewicht** und **Wiederholungen** als sehr große Zahlen (aus etwa 1,5 m lesbar), jeweils mit großen Minus- und Plus-Flächen links und rechts. Das Zielgewicht steht klein darüber.
   3a. Unter den großen Zahlen eine Reihe **Schnellchips** („−1 Wdh.“, „−2 Wdh.“, „+1 Wdh.“) und die Gewichtsschritte des Geräts als Beschriftung der Plus/Minus-Flächen („+2,5“). Erledigte Sätze sind antippbar zum Korrigieren.
@@ -239,7 +243,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 
 ### 5.12 Einstellungen
 
-- **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
+- **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, Kontrahenten (Schalter für den Modus, Kontrahentenname, Werte mitteilen, Anpassung an das Geschlecht, Ruhezeiten als Von-bis-Auswahl, Details verbergen, blockierte Personen), KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
 - **Größer:** Links die Gruppen als Navigation, rechts der Inhalt der gewählten Gruppe.
 
 ### 5.13 Geteilter Plan
@@ -322,7 +326,52 @@ Die Pflege ist auf das Smartphone ausgelegt, weil sie im Gym direkt am Gerät st
 
 ### 5.20 Administration
 
-Zur Administration gehören auch Herstellerquellen (Liste mit Status der letzten Abfrage als Text und Farbpunkt, Detail mit Abfrageergebnissen), Prüfliste (je Eintrag Vorschlag, Begründung und die Schaltflächen „Freigeben“ und „Verwerfen“) und Moderation (gemeldete Änderungen mit Vorher und Nachher). Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
+Zur Administration gehören auch die Reaktionsvorlagen des Kontrahenten-Modus (Liste je Anlass mit Ziehgriff zum Sortieren; im Bearbeiten eine Tabelle mit den Zeilen Deutsch und Englisch und den Spalten neutral, weiblich, männlich, daneben eine Vorschau der Benachrichtigung), Meldungen zum Kontrahenten-Modus, Herstellerquellen (Liste mit Status der letzten Abfrage als Text und Farbpunkt, Detail mit Abfrageergebnissen), Prüfliste (je Eintrag Vorschlag, Begründung und die Schaltflächen „Freigeben“ und „Verwerfen“) und Moderation (gemeldete Änderungen mit Vorher und Nachher). Die Administration wird primär für Tablet und Desktop gestaltet, bleibt aber auf dem Smartphone nutzbar: Tabellen werden dort zu Kartenlisten, bei denen jede Zeile eine Karte mit den wichtigsten Feldern ist. Formulare für KI-Konfiguration und Datenschutzhinweise sind einspaltig mit fester Speicherleiste.
+
+### 5.21 Kontrahenten (Übersicht und Verlauf)
+
+- **Smartphone:**
+  1. Kopfzeile „KONTRAHENTEN“, rechts die Aktion „Verbinden“ (Symbol QR-Code mit Plus).
+  2. Horizontale Reihe der Kontrahenten als runde Initialen-Kreise mit Kontrahentennamen darunter. Ein Ring in der Akzentfarbe zeigt „trainiert gerade“, ein kleiner Punkt „heute trainiert“, ein gedämpfter Kreis mit Text „pausiert“ einen pausierten Kontrahenten, ein durchgestrichenes Glockensymbol „stumm“. Antippen filtert den Verlauf auf diese Person.
+  3. **Verlauf** als Liste, neueste oben, nach Tagen gruppiert („Heute“, „Gestern“, Datum). Jede Zeile: Symbol des Anlasses (Startflagge bzw. Pokal), Text der Mitteilung, Uhrzeit. Nachgemeldete Starts tragen „hat um 18:05 trainiert“. Darunter die Reaktionen als kleine Zeile („Du: Viel Erfolg!“, „Sam: Respekt!“). Bei Mitteilungen ohne eigene Reaktion steht rechts die Schaltfläche „Reagieren“.
+  4. Eigene Mitteilungen erscheinen ebenfalls, rechtsbündig und schwächer getönt, mit den Reaktionen der Kontrahenten darunter, damit sichtbar ist, wer reagiert hat.
+  5. Ohne Kontrahenten: Leerzustand mit kurzer Erklärung („Verbinde dich mit Menschen, die du kennst. Ihr erfahrt gegenseitig, wann ihr trainiert und wann ihr eine Bestleistung schafft.“) und großer Schaltfläche „Kontrahenten verbinden“.
+- **Detail eines Kontrahenten** (`/rivals/:id`, auf dem Smartphone eigener Bildschirm, Antippen auf den Namen): Kontrahentenname, „verbunden seit“, Verlauf nur mit dieser Person, darunter die Aktionen „Stummschalten“ (Schalter), „Melden“, „Verbindung beenden“ und „Blockieren“ (beide im farblich abgesetzten Gefahrenbereich, mit Bestätigung im Bottom Sheet). Optional (Kann-Anforderung) eine Zeile „Diese Woche: du 3 Trainings, Sam 2“.
+- **Tablet:** Liste der Kontrahenten links, Verlauf der gewählten Person bzw. aller rechts.
+- **Desktop:** Wie Tablet; zusätzlich bleibt der Verlauf im rechten Seitenpanel öffnungsfähig wie der KI-Chat.
+
+### 5.22 Kontrahenten verbinden
+
+Ein Bildschirm mit zwei Reitern als Segmentschalter oben: „Meinen Code zeigen“ und „Code scannen“. Voreinstellung ist „Meinen Code zeigen“, weil meist die Person zeigt, die das Verbinden vorschlägt.
+
+- **Meinen Code zeigen:** Großer QR-Code in der Mitte (mindestens 240 Pixel, dunkle Module auf hellem Grund auch im dunklen Design, mit hellem Rand), darüber der eigene Kontrahentenname, darunter der sechsstellige Zahlencode in sehr großer, gesperrter Schrift (z. B. „482 913“) und ein schmaler Ablaufbalken mit Text „gültig noch 1:42“. Bei Ablauf erneuert sich der Code ohne Zutun. Während der Code angezeigt wird, hält die App den Bildschirm wach und hebt die Helligkeit an, wo möglich. Hinweis darunter: „Nur persönlich: Lass dein Gegenüber den Code scannen.“
+- **Code scannen:** Erst eine Erklärung mit Schaltfläche „Kamera öffnen“ (die Kamera startet nie von selbst). Danach Kamerabild bildschirmfüllend mit Rahmen in der Mitte, oben „Abbrechen“, unten der Link „Zahlencode eingeben“. Die Zahlencode-Eingabe sind sechs große Felder mit Zifferntastatur.
+- **Bestätigen:** Nach dem Scannen erscheint bei beiden ein Bottom Sheet: Initialen-Kreis und Kontrahentenname des Gegenübers, darunter in einem Satz, was ab jetzt geteilt wird, und die Schaltflächen „Verbinden“ (primär) und „Abbrechen“. Bei der zeigenden Person erscheint das Sheet über dem QR-Code, sobald gescannt wurde. Solange die andere Seite noch nicht bestätigt hat, zeigt das Sheet „Warte auf Sam …“. Erfolg: kurzer Bestätigungszustand mit Häkchen und Vibration, danach zurück zu 5.21.
+- **Fehler** erscheinen direkt im Sheet mit klarer Handlung: „Code abgelaufen – neu scannen“, „Höchstens 10 Kontrahenten“, „Verbinden ist gerade nicht möglich“ (ohne Grund bei Blockierung), „Keine Internetverbindung“.
+- **Tablet und Desktop:** QR-Code und Zahlencode nebeneinander in einer zentrierten Karte. Scannen ist auf Geräten ohne rückseitige Kamera über die Frontkamera oder den Zahlencode möglich.
+
+### 5.23 Kontrahenten-Modus einschalten (Einwilligung)
+
+- Bottom Sheet bzw. eigener Bildschirm in drei kurzen Schritten mit Fortschrittspunkten:
+  1. **Was geteilt wird:** zwei Spalten bzw. auf dem Smartphone zwei Blöcke untereinander, „Das erfahren deine Kontrahenten“ (mit Häkchen) und „Das erfahren sie nie“ (mit durchgestrichenem Symbol). Darunter der Satz, dass jeder Trainingsstart mitgeteilt wird.
+  2. **Dein Kontrahentenname:** ein Textfeld mit Zeichenzähler und Vorschau, wie eine Mitteilung aussieht („Alex hat ein Training gestartet“). Schalter „Wert bei Bestleistungen mitteilen“.
+  3. **Reaktionen an dich:** Auswahl „neutral“ (Standard) oder „an mein Geschlecht anpassen“ mit Beispieltext in beiden Formen und dem Hinweis, dass Kontrahenten die Form sehen. Ist im Fitnessprofil kein Geschlecht angegeben, ist die zweite Option deaktiviert und verlinkt auf das Profil.
+- Abschluss mit „Zustimmen und einschalten“. Sind Benachrichtigungen noch nicht erlaubt, folgt direkt die Abfrage; auf dem iPhone ohne Installation der Hinweis zur Installation.
+
+### 5.24 Reaktion wählen
+
+- **Bottom Sheet** über dem aktuellen Bildschirm, ausgelöst durch „Reagieren“ oder durch Antippen einer Benachrichtigung. Oben die Mitteilung, auf die reagiert wird. Darunter die Reaktionen des Anlasses als große, volle Breite einnehmende Schaltflächen (mindestens 56 Pixel hoch), je mit optionalem Emoji links und genau dem Text, der beim Empfänger ankommt. Ein Tippen sendet sofort; kein zweiter Bestätigungsschritt, aber ein Toast „Gesendet · Rückgängig“. Eine bereits gewählte Reaktion ist markiert; erneutes Tippen auf eine andere ändert sie, „Zurücknehmen“ steht klein darunter.
+- Offline zeigt der Toast „Wird gesendet, sobald du online bist“.
+
+### 5.25 Benachrichtigungen des Kontrahenten-Modus
+
+Die Systembenachrichtigung ist nicht frei gestaltbar, ihr Inhalt wird aber festgelegt:
+
+- **Titel:** Kontrahentenname, bei „Details verbergen“ „Gymprint“.
+- **Text:** „hat ein Training gestartet: Tag B Pull · 6 Übungen“ bzw. „neue Bestleistung im Bankdrücken: 85 kg × 5“ bzw. „reagiert: Respekt!“; bei verborgenen Details „Neues von einem Kontrahenten“.
+- **Symbol:** App-Icon; als Zusatz eine kleine Grafik für Start (Flagge) bzw. Bestleistung (Pokal), wo die Plattform das unterstützt.
+- **Aktionen:** bis zu zwei Reaktionen und „Mehr …“ (öffnet 5.24). Bei Reaktionsbenachrichtigungen keine Aktionen.
+- Mehrere Mitteilungen desselben Kontrahenten ersetzen sich, statt sich zu stapeln.
 
 ---
 
@@ -340,6 +389,8 @@ Zur Administration gehören auch Herstellerquellen (Liste mit Status der letzten
 | Ladezustand | Platzhalterflächen in Form der Inhalte (Skeleton), kein Vollbild-Spinner | unverändert |
 | Offline-Kennzeichnung | dezente Statuszeile und Hinweis an betroffenen Schaltflächen | unverändert |
 | Toast | über der Navigation, mit Aktion (z. B. „Chat öffnen") | unten rechts |
+| Initialen-Kreis | runder Kreis mit den ersten Buchstaben des Kontrahentennamens auf einer aus dem Namen abgeleiteten Tönung der Designpalette, Zustände als Ring und Punkt jeweils zusätzlich mit Text für Screenreader | unverändert |
+| QR-Anzeige | großer Code mit hellem Rand, Zahlencode und Ablaufbalken; hält den Bildschirm wach | Code und Zahlencode nebeneinander |
 
 ---
 
@@ -385,3 +436,4 @@ Zur Administration gehören auch Herstellerquellen (Liste mit Status der letzten
 | Reale Geräte | ein aktuelles Android-Gerät, ein aktuelles iPhone, ein iPad, ein Desktop-Browser |
 | Automatisch | End-to-End-Tests mit Geräteemulation für Smartphone und Desktop, Barrierefreiheitsprüfung, Lighthouse-Prüfung der PWA |
 | Studio-Test | Training mit einer Hand, im Flugmodus, bei hellem Licht und mit Handschuhen bzw. feuchten Fingern |
+| Kontrahenten | Verbinden zweier echter Telefone (Android und iPhone) im Studio bei schlechtem Licht und Spiegelung, Zahlencode als Ersatz, Reaktion aus der Benachrichtigung bei gesperrtem Bildschirm, Benachrichtigung mit verborgenen Details |

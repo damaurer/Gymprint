@@ -37,7 +37,7 @@ Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt
 
 ### 1.3 Abgrenzung (nicht im Umfang von Version 1)
 
-- Soziale Funktionen (Feeds, Freunde, Bestenlisten)
+- Offene soziale Funktionen (öffentliche Feeds, Freundeslisten mit Suche, Bestenlisten, freie Nachrichten). Einzige Ausnahme ist der **Kontrahenten-Modus** (4.17): eine bewusst enge, persönlich vereinbarte Verbindung zwischen zwei Mitgliedern.
 - Trainer-Kunden-Verwaltung mit Fremdzugriff auf Daten
 - Anbindung von Wearables und Gesundheitsplattformen
 - Bezahlfunktionen
@@ -69,7 +69,7 @@ Anforderungen der Ausbaustufe 2 tragen in der Spalte „Prio“ das Kennzeichen 
 | Administrator | Pflegt die globale Übungsbibliothek und die Herstellerquellen, prüft unsichere Herstellerzuordnungen, moderiert die Gym-Daten (Rücksetzen, Zusammenführen, Sperren), pflegt die KI-Konfiguration und überwacht den Betrieb. | Keycloak-Rolle `ROLE_ADMIN` |
 | Betreiber | Betreibt Server, Datenbank, Keycloak und das Sprachmodell. | Keine Anwendungsrolle, Zugriff auf Infrastruktur |
 
-Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. **Sportler sehen sich gegenseitig nicht**: Es gibt kein Verzeichnis, keine Profile und keine Namen anderer Mitglieder. Austausch geschieht vorerst nur über geteilte Plan-Links. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
+Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Daten. **Sportler sehen sich gegenseitig nicht**: Es gibt kein Verzeichnis, keine Profile und keine Namen anderer Mitglieder. Austausch geschieht über geteilte Links (Pläne, Homegym). **Ausnahme Kontrahenten-Modus (4.17):** Zwei Mitglieder, die sich persönlich per QR-Code verbunden und beide eingewilligt haben, sehen voneinander einen selbst gewählten Kontrahentennamen sowie Trainingsstarts und neue Bestleistungen, sonst nichts. Die Gym-Pflege bleibt auch zwischen Kontrahenten anonym. Auch Administratoren sehen in der Anwendung keine Trainings- oder Ernährungsdaten anderer Personen.
 
 ---
 
@@ -102,6 +102,9 @@ Grundregel: Ein Sportler sieht und verändert ausschließlich seine eigenen Date
 | Fitnessprofil | Freiwillige Angaben des Sportlers: Ziel, Erfahrung, verfügbare Trainingstage und -dauer, Körperdaten, Einschränkungen und Vorlieben (siehe 4.15). |
 | Trainingsprogramm | Vom Agenten erstellter persönlicher Plan, bestehend aus einem oder mehreren Trainingstagen (je ein Trainingsplan, z. B. „Tag A Push"), einer Laufzeit und einem Bezug zu Gym und Fitnessprofil. Jede angenommene Fassung ist eine Programmversion. |
 | Planvorschlag | Neue, noch nicht angenommene Fassung eines Trainingsprogramms mit Gesamterklärung, Änderungsliste und Begründung je geänderter Übung. Status: offen, angenommen, abgelehnt, abgelaufen, ersetzt. |
+| Kontrahent | Ein anderes Mitglied, mit dem man sich persönlich per QR-Code verbunden hat. Die Verbindung ist gegenseitig. Kontrahenten erhalten voneinander Mitteilungen über Trainingsstarts und neue Bestleistungen und können mit vorgefertigten Reaktionen antworten. |
+| Kontrahentenname | Selbst gewählter Name, unter dem man für seine Kontrahenten erscheint. Unabhängig vom Kontonamen. |
+| Reaktion | Vorgefertigte Antwort auf eine Mitteilung eines Kontrahenten (Symbol und kurzer Text). Freie Texte gibt es nicht. |
 
 Volumen ist durchgängig definiert als Summe aus Gewicht mal Wiederholungen über alle protokollierten Sätze.
 
@@ -124,7 +127,7 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-AUTH-04 | Beim ersten Login wird ein Gymprint-Benutzerprofil aus den Keycloak-Angaben angelegt (Name, E-Mail, Sprache). | M | N |
 | FA-AUTH-05 | Optional kann die Anmeldung über externe Identitätsanbieter (z. B. Google, Apple) in Keycloak freigeschaltet werden. | K | N |
 | FA-AUTH-06 | Vor der ersten Nutzung muss der Sportler die Datenschutzhinweise bestätigen. Die Zustimmung wird mit Version und Zeitpunkt gespeichert. Ändert sich die Version, wird erneut gefragt. | M | V (in LOCALlift lokal gespeichert) |
-| FA-AUTH-07 | Die Datenschutzhinweise erklären transparent: Speicherung auf dem Server, Verarbeitung durch den serverseitigen KI-Trainer, optionale Erinnerungen per Push. | M | V |
+| FA-AUTH-07 | Die Datenschutzhinweise erklären transparent: Speicherung auf dem Server, Verarbeitung durch den serverseitigen KI-Trainer, optionale Erinnerungen per Push, sowie für den Kontrahenten-Modus, welche Angaben an Kontrahenten gehen (eigene Einwilligung, FA-RIVAL-02). | M | V |
 | FA-AUTH-08 | Ein Sportler kann sein Konto samt aller Daten selbst löschen. Die Löschung wird doppelt bestätigt und entfernt auch das Keycloak-Konto. | M | V (in LOCALlift „Alle Daten löschen") |
 
 ### 4.2 Dashboard
@@ -357,6 +360,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-NOTI-04 | Ein Tippen auf die Benachrichtigung öffnet die App direkt im passenden Bereich. | M | Ü |
 | FA-NOTI-05 | Push-Abonnements gelten pro Gerät und lassen sich einzeln entfernen. | S | N |
 | FA-NOTI-06 | Ist die Erlaubnis blockiert, zeigt die App, wie sie im Browser freigegeben wird. | M | Ü |
+| FA-NOTI-07 | Mitteilungen und Reaktionen aus dem Kontrahenten-Modus kommen als Push-Benachrichtigung (4.17). Sie sind getrennt von den Erinnerungen einstellbar: Ruhezeiten, einzelne Kontrahenten stummschalten, Details in der Benachrichtigung verbergen. | M | N |
 
 ### 4.11 Einstellungen
 
@@ -374,6 +378,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-SET-10 | Feedback und Fehlermeldung über einen Link zu den GitHub Issues. | M | Ü |
 | FA-SET-11 | Datenschutzhinweise jederzeit einsehbar. | M | Ü |
 | FA-SET-12 | Konto löschen (siehe FA-AUTH-08). | M | V |
+| FA-SET-13 | Bereich „Kontrahenten“: Modus ein oder aus, Kontrahentenname, Werte bei Bestleistungen mitteilen ja oder nein, Anpassung der Reaktionen an das Geschlecht ja oder nein, Ruhezeiten, Liste der Kontrahenten und blockierten Personen. | M | N |
 
 ### 4.12 Installation und App-Verhalten
 
@@ -382,7 +387,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-PWA-01 | Die App ist als PWA installierbar. Android erhält einen Installationsdialog, iOS eine Anleitung („Teilen" und „Zum Home-Bildschirm"). | M | Ü |
 | FA-PWA-02 | Steht eine neue Version bereit, erscheint ein Hinweis mit „Jetzt aktualisieren". Ungesicherte Trainingsdaten gehen dabei nicht verloren. | M | Ü |
 | FA-PWA-03 | **Die gesamte App ist offline nutzbar**: Dashboard, Pläne (anlegen, bearbeiten, löschen), Training, Historie, Statistik, Übungsbibliothek, Ernährung, Gyms und Geräte pflegen, Fitnessprofil, Einstellungen, Import und Export. Alle Änderungen werden lokal gespeichert und automatisch synchronisiert, sobald eine Verbindung besteht. Ein Zähler zeigt nicht übertragene Änderungen. | M | V |
-| FA-PWA-04 | **Ausnahmen ohne Verbindung:** die KI-Unterstützung (Chat, Erstgespräch, Planvorschläge, Beschreibungen generieren), außerdem Anmeldung bzw. Registrierung bei Keycloak, Kontolöschung, Übernahme eines fremden geteilten Plans und die Suche nach Gyms, die nicht lokal gespiegelt sind. Die App erklärt diese Ausnahmen an der jeweiligen Stelle. | M | N |
+| FA-PWA-04 | **Ausnahmen ohne Verbindung:** die KI-Unterstützung (Chat, Erstgespräch, Planvorschläge, Beschreibungen generieren), außerdem Anmeldung bzw. Registrierung bei Keycloak, Kontolöschung, Verbinden mit einem neuen Kontrahenten, Übernahme eines fremden geteilten Plans und die Suche nach Gyms, die nicht lokal gespiegelt sind. Die App erklärt diese Ausnahmen an der jeweiligen Stelle. | M | N |
 | FA-PWA-05 | Konflikte durch Änderungen auf mehreren Geräten werden automatisch zusammengeführt, wo das eindeutig ist; sonst zeigt die App beide Fassungen und lässt wählen. | M | N |
 
 ### 4.13 Administration
@@ -524,6 +529,39 @@ Der Weg zum ersten Plan ist ein Gespräch. Statt ein Formular auszufüllen, erz�
 | FA-PROG-19 | Der Sportler kann ein vom Agenten erzeugtes Programm jederzeit manuell anpassen. Manuelle Änderungen gelten als bewusste Entscheidung und werden vom Agenten bei der nächsten Aktualisierung nur mit besonderer Begründung zurückgenommen. | M | N |
 | FA-PROG-20 | Die Planaktualisierung kann jederzeit ausgeschaltet werden. Das aktive Programm bleibt dann bestehen, es entstehen keine neuen Vorschläge. | M | N |
 
+### 4.17 Kontrahenten-Modus
+
+Ziel: Mitglieder sollen am Ball bleiben und nicht aufgeben. Wer weiß, dass sein Kontrahent gerade trainiert oder eine Bestleistung geschafft hat, geht eher selbst ins Training. Der Modus ist freiwillig, standardmäßig aus und bewusst klein gehalten: wenige Kontrahenten, die man persönlich kennt, nur zwei Anlässe, nur vorgefertigte Reaktionen.
+
+| ID | Anforderung | Prio | Herkunft |
+|---|---|---|---|
+| FA-RIVAL-01 | Der Kontrahenten-Modus ist **freiwillig und standardmäßig ausgeschaltet**. Er lässt sich jederzeit ein- und wieder ausschalten. | M | N |
+| FA-RIVAL-02 | Beim Einschalten erteilt der Sportler eine **eigene Einwilligung**, die genau benennt, was Kontrahenten erfahren: Kontrahentenname, Zeitpunkt eines Trainingsstarts mit Bezeichnung des Trainingstags, neue Bestleistungen mit Übung und Wert, eigene Reaktionen. Nicht geteilt werden: echter Name, E-Mail, Gym und Standort, Körperdaten, Einschränkungen, Ernährung, Trainingsdauer, Pläne, vollständige Trainingsdaten. Die Einwilligung ist versioniert und widerrufbar; der Widerruf schaltet den Modus aus. | M | N |
+| FA-RIVAL-03 | Der Sportler wählt einen **Kontrahentennamen** (2 bis 20 Zeichen). Nur dieser erscheint bei Kontrahenten. Er ist änderbar; unzulässige Namen können gemeldet werden. | M | N |
+| FA-RIVAL-04 | **Kontrahent werden nur persönlich:** Eine Person zeigt in der App ihren QR-Code, die andere scannt ihn mit ihrem Telefon. Es gibt keine Suche, keine Vorschläge, kein Einladen aus der Ferne. | M | N |
+| FA-RIVAL-05 | Der QR-Code ist nur kurz gültig (2 Minuten, erneuert sich laufend) und nur einmal verwendbar. Nach dem Scannen sehen beide den Kontrahentennamen des anderen und **bestätigen beide**; erst dann besteht die Verbindung. Voraussetzung: Beide haben den Modus eingeschaltet (wer ihn noch nicht hat, wird durch das Einschalten geführt) und sind online. | M | N |
+| FA-RIVAL-06 | Die Verbindung ist **gegenseitig**: Beide erhalten die Mitteilungen des anderen. Eine einseitige Beobachtung gibt es nicht. | M | N |
+| FA-RIVAL-07 | Kann ein Gerät nicht scannen (keine Kamera, keine Freigabe), kann stattdessen der unter dem QR-Code angezeigte kurze Zahlencode eingetippt werden. Er gilt genauso kurz. | S | N |
+| FA-RIVAL-08 | **Trainingsstart:** Startet ein Sportler ein Training, erhalten **alle** seine Kontrahenten eine Push-Benachrichtigung, z. B. „Alex hat ein Training gestartet: Tag B Pull“. Enthalten sind Kontrahentenname, Bezeichnung des Trainingstags bzw. Plans und die Anzahl der Übungen. Ein einzelnes Training lässt sich nicht ausnehmen; das ist der Kern des Modus. | M | N |
+| FA-RIVAL-09 | **Neue Bestleistung:** Erzielt ein Sportler eine neue Bestleistung, erhalten alle Kontrahenten eine Push-Benachrichtigung, z. B. „Alex: neue Bestleistung im Bankdrücken, 85 kg × 5“. Enthalten sind Kontrahentenname, Übung, Art der Bestleistung und der Wert in der Einheit des Empfängers. Der Sportler kann einstellen, dass der Wert weggelassen wird („neue Bestleistung im Bankdrücken“). | M | N |
+| FA-RIVAL-10 | Geteilt werden **nur die wichtigsten Angaben zu Übungen**. Körpergewicht, Körperfett und alle Bestwerte, die sich auf Körperdaten beziehen, lösen nie eine Mitteilung aus. Nachträglich erfasste, importierte oder korrigierte Trainings lösen keine Mitteilungen aus. | M | N |
+| FA-RIVAL-11 | Mehrere Bestleistungen kurz hintereinander werden zu einer Mitteilung zusammengefasst; je Training gehen höchstens drei Mitteilungen zu Bestleistungen an einen Kontrahenten, weitere stehen nur in der Übersicht. Wird ein Satz rückgängig gemacht, bevor die Mitteilung versendet ist, entfällt sie. | M | N |
+| FA-RIVAL-12 | **Reaktionen:** Der Empfänger kann auf jede Mitteilung mit einer **vorgefertigten Reaktion** antworten, direkt aus der Benachrichtigung (wo das Gerät Schaltflächen in Benachrichtigungen erlaubt) oder in der App. Freie Texte, Bilder oder Sprachnachrichten gibt es nicht. Je Mitteilung ist eine Reaktion möglich, sie kann geändert oder zurückgenommen werden. | M | N |
+| FA-RIVAL-13 | Die Reaktion kommt beim anderen als Push-Benachrichtigung an („Sam reagiert: Stark, das hole ich mir zurück!“). Auf Reaktionen kann nicht erneut reagiert werden, damit kein Chat entsteht. | M | N |
+| FA-RIVAL-14 | Es gibt eigene Reaktionen je Anlass: zum Trainingsstart (z. B. „Viel Erfolg!“, „Ich komme auch!“, „Heute gewinnst du“) und zur Bestleistung (z. B. „Respekt!“, „Das hole ich mir zurück!“, „Maschine!“). Die Liste pflegen Administratoren in Deutsch und Englisch. | M | N |
+| FA-RIVAL-15 | **Anpassung an das Geschlecht:** Die Texte der Reaktionen sind je nach Geschlecht angepasst. Maßgeblich ist das Geschlecht der Person, an die sich die Reaktion richtet (z. B. „Starker Auftritt, König!“ bzw. „Starker Auftritt, Königin!“). Verwendet wird die freiwillige Angabe aus dem Fitnessprofil, aber nur, wenn die Person dem für den Kontrahenten-Modus eigens zugestimmt hat. Ohne Angabe, bei „keine Angabe“ oder ohne Zustimmung gilt die neutrale Fassung. Jede Reaktion hat deshalb drei Fassungen: neutral, weiblich, männlich. | M | N |
+| FA-RIVAL-16 | **Übersicht „Kontrahenten“:** Liste der Kontrahenten mit letzter Mitteilung, darunter der Verlauf der Mitteilungen und Reaktionen der letzten 90 Tage. So geht nichts verloren, wenn eine Benachrichtigung verpasst wurde oder Benachrichtigungen aus sind. | M | N |
+| FA-RIVAL-17 | Der Empfänger steuert, wie ihn Mitteilungen erreichen: Ruhezeiten (in dieser Zeit ohne Ton, nur in der Übersicht), einzelne Kontrahenten stummschalten, Details in der Benachrichtigung verbergen („Neues von einem Kontrahenten“). Das ändert nichts daran, dass der Absender immer mitteilt. | M | N |
+| FA-RIVAL-18 | Jeder kann eine Verbindung **jederzeit beenden**. Der andere erhält keine Benachrichtigung; der Kontrahent verschwindet aus beiden Listen, der gemeinsame Verlauf wird bei beiden entfernt. Eine Person kann zusätzlich blockiert werden; dann ist auch ein erneutes Verbinden nicht möglich. | M | N |
+| FA-RIVAL-19 | Höchstens 10 Kontrahenten je Person (einstellbar durch Administratoren). | M | N |
+| FA-RIVAL-20 | Wird der Modus ausgeschaltet, gehen ab sofort keine Mitteilungen mehr hinaus und keine mehr ein. Die Verbindungen bleiben bestehen und werden beim Einschalten wieder wirksam; Kontrahenten sehen in ihrer Liste „pausiert“. | M | N |
+| FA-RIVAL-21 | **Ohne Verbindung:** Wird ein Training offline gestartet, wird der Start nachgemeldet. Liegt er beim Eintreffen mehr als 15 Minuten zurück, erscheint er bei den Kontrahenten nur in der Übersicht („hat um 18:05 trainiert“), ohne Push. Bestleistungen werden bis zu 24 Stunden nachträglich als Push mitgeteilt, danach nur in der Übersicht. Reaktionen können offline gewählt werden und werden nachgesendet. | M | N |
+| FA-RIVAL-22 | Kontrahentenname und Mitteilungen können gemeldet werden. Administratoren können Namen zurücksetzen und Personen vom Kontrahenten-Modus ausschließen. | M | N |
+| FA-RIVAL-23 | Der KI-Trainer erhält keine Daten aus dem Kontrahenten-Modus; an den KI-Anbieter geht davon nichts. | M | N |
+| FA-RIVAL-24 | Beim Löschen des Kontos enden alle Verbindungen; die Mitteilungen der Person verschwinden auch bei ihren Kontrahenten. Der Datenexport enthält die eigenen Kontrahenten (nur Kontrahentennamen), eigene Mitteilungen und Reaktionen. | M | N |
+| FA-RIVAL-25 | Ein Wochenvergleich mit jedem Kontrahenten (Anzahl Trainings und Bestleistungen in dieser Woche, ohne weitere Werte). | K | N |
+
+
 ---
 
 ## 5. Normierte Stammdaten der Übungsbibliothek
@@ -590,6 +628,9 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 | FR-30 | Geschätztes Maximum aus Gewicht und Wiederholungen nach einer festen Formel (z. B. Epley), nur für Sätze bis 12 Wiederholungen. Aufwärmsätze zählen nicht. |
 | FR-31 | **Leistungsabhängige Auslöser, Entscheidung von Fall zu Fall:** Ein nächtlicher Lauf berechnet für jeden Sportler mit eingeschalteter Aktualisierung die Signale aus den Trainingsdaten: Stagnation (FR-14), übertroffene Zielwerte, Planerfüllung, übersprungene oder ersetzte Übungen, Trainingstreue, Verschiebungen, Zeit seit der letzten angenommenen Änderung, Akzeptanz früherer Vorschläge. Liegt mindestens ein Signal vor, beurteilt der Agent den Einzelfall und entscheidet, ob ein Vorschlag sinnvoll ist, und wenn ja, ob als Intensitätsanpassung oder Umbau. Er begründet die Entscheidung; die Begründung steht im Vorschlag. Es gibt keine feste Frist zwischen Vorschlägen. Schutzregeln: kein neuer automatischer Vorschlag, solange einer offen ist; höchstens einer je Nacht; nach einer Ablehnung berücksichtigt der Agent den Ablehnungsgrund und schlägt dasselbe nicht erneut vor. Ohne Signal findet kein Aufruf des Sprachmodells statt. |
 | FR-32 | Manuelle Auslösungen sind auf 10 pro Kalendertag (Zeitzone des Sportlers) begrenzt. Automatische Vorschläge zählen nicht dazu. Ein Vorschlag, der fehlschlägt, zählt nicht. |
+| FR-33 | **Bestleistung im Kontrahenten-Modus:** Mitgeteilt werden Bestleistungen der Arten bestes Gewicht, geschätztes Maximum, meiste Wiederholungen, längste Haltezeit, größte Distanz bzw. bestes Tempo und meiste Runden, jeweils je Übung. Voraussetzung: Die Übung wurde zuvor mindestens in zwei Trainings ausgeführt (die ersten Einträge einer neuen Übung gelten nicht als Bestleistung), der Satz ist nicht rückgängig gemacht und der Wert ist plausibel (FA-VOICE-04). |
+| FR-34 | Eine Mitteilung „Training gestartet“ entsteht je Training genau einmal, beim ersten Start. Ein fortgesetztes Training löst keine weitere aus. |
+| FR-35 | Maßgeblich für die Reaktionstexte ist das Geschlecht der Person, an die sich die Reaktion richtet, sofern diese der Verwendung zugestimmt hat; sonst gilt die neutrale Fassung. Der Absender sieht vor dem Senden genau den Text, der ankommt. |
 | FR-12 | Pro Sportler gibt es höchstens ein aktives Trainingsprogramm und höchstens einen offenen Planvorschlag. Ein neuer Vorschlag ersetzt einen offenen älteren (Status „ersetzt"). |
 | FR-13 | Ein Aktualisierungsvorschlag tauscht standardmäßig höchstens ein Drittel der Übungen eines Programms aus, damit Fortschritt messbar bleibt. Ausnahme: Übungen, die nicht mehr ausführbar sind, werden immer ersetzt. Ein Vorschlag darf auch **ganz ohne Austausch** auskommen und nur die **Intensität erhöhen oder reduzieren** (Gewicht, Wiederholungen, Sätze, Pausen, Zeiten, Runden, Intensitätsstufe). Der Agent wählt diese Form bevorzugt, wenn die Übungen grundsätzlich passen, z. B. bei übertroffenen Zielwerten (erhöhen) oder sinkender Planerfüllung bzw. Erschöpfungszeichen (reduzieren). |
 | FR-14 | Eine Übung gilt als stagniert, wenn über mindestens drei Einheiten weder Gewicht noch Wiederholungen beim besten Satz gesteigert wurden. Stagnation führt zuerst zu einer Anpassung von Sätzen und Wiederholungen, erst danach zu einem Austausch. |
@@ -618,6 +659,7 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 | NFA-11 | **Nachvollziehbarkeit:** Für jeden Planvorschlag ist gespeichert, auf welchen Daten (Gerätebestand, Profilstand, Zeitraum der Historie) er beruht, damit Erklärungen überprüfbar sind. |
 | NFA-12 | **Standortdaten:** Die Standortbestimmung erfolgt nur nach ausdrücklicher Zustimmung, nur beim Öffnen bzw. Zurückkehren in die App (keine Hintergrundortung) und ohne Speicherung von Koordinaten. |
 | NFA-13 | **Audioeingabe:** Sprachaufnahmen werden nur zur Umwandlung in Text verwendet und danach sofort verworfen. Gespeichert wird nur der vom Sportler bestätigte Text. |
+| NFA-14 | **Kontrahenten-Modus:** Daten gehen nur an Personen, mit denen eine bestätigte, persönlich hergestellte Verbindung besteht, und nur im eingewilligten Umfang. Die Verwendung der Geschlechtsangabe für Reaktionen erfordert eine eigene Zustimmung. Benachrichtigungen enthalten so wenig wie möglich, weil sie auf dem Sperrbildschirm sichtbar sein können. Mitteilungen werden nach 90 Tagen gelöscht. |
 
 ---
 
@@ -662,3 +704,5 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 26. Ein Sportler legt ein Homegym an, das in der Gym-Suche anderer nicht erscheint. Über einen Link nutzt ein zweites Mitglied dasselbe Homegym mit und erhält ein dazu passendes Programm; nach Widerruf des Links und Beenden des Zugriffs ist es für das zweite Mitglied nicht mehr sichtbar.
 27. MVP: In einer leeren Installation legt ein Mitglied ein Gym an, erfasst eine Beinpresse von Hand und ordnet ihr zwei Übungen zu. Ein zweites Mitglied findet diese Beinpresse in der Gerätesuche und übernimmt sie in ein anderes Gym, ohne Angaben erneut einzugeben; beide Übungen gelten dort als ausführbar.
 28. Ein Sportler fragt den Trainer nach einer Übung, die nicht in der Bibliothek steht. Der Trainer findet sie im Web, zeigt eine Vorschau mit Quellenlinks, und nach Bestätigung ist die Übung mit dem Kennzeichen „vom Trainer ergänzt, ungeprüft“ in einem Plan verwendbar. Bei einer frei erfundenen Bezeichnung legt der Trainer keine Übung an.
+29. Zwei Mitglieder mit eingeschaltetem Kontrahenten-Modus verbinden sich, indem eines den QR-Code des anderen scannt und beide bestätigen. Startet das eine ein Training, erhält das andere innerhalb weniger Sekunden eine Benachrichtigung mit Kontrahentenname und Trainingstag und antwortet mit einer vorgefertigten Reaktion, die beim ersten ankommt. Eine neue Bestleistung wird ebenso mitgeteilt.
+30. Ohne Zustimmung zur Verwendung des Geschlechts erhält eine Person nur neutrale Reaktionstexte. Ein drittes Mitglied ohne Verbindung sieht von beiden nichts. Nach dem Beenden der Verbindung erhält keines mehr Mitteilungen des anderen.

@@ -98,6 +98,7 @@ Die JHipster-Struktur wird beibehalten und um fachliche Module ergänzt:
 | `profile` | Fitnessprofil, Körpergewichtsverlauf, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben |
 | `program` | Trainingsprogramme, Programmversionen, Planvorschläge, Änderungsliste, Auswertung der Historie, Akzeptanzlogik, Planungs-Scheduler |
 | `admin` | Übungsimport, Gerätekatalog, Herstellerquellen, Moderation der Gym-Daten, KI-Konfiguration, Kennzahlen |
+| `rival` | Kontrahenten-Modus: Profil, Verbindungen, Kopplung per QR-Code, Mitteilungen, Reaktionen, Versand. Liest Trainings- und Bestleistungsereignisse nur über Domain-Events des Moduls `workout`, nie über dessen Repositories. Kein Zugriff aus dem Modul `ai` (ArchUnit-Regel). |
 
 ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zugreifen und das Modul `ai` die Fachdaten nur über Services verändert.
 
@@ -110,6 +111,7 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
 - **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer Homegyms: diese sind nur für den Eigentümer und für Mitnutzende lesbar, die über einen Teilen-Link beigetreten sind). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf Homegyms der Eigentümer und, falls beim Teilen erlaubt, die Mitnutzenden. Homegyms erscheinen weder in der Suche noch in der Standortabfrage anderer Personen. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.
 - **Gesundheitsangaben** (Körperdaten, Einschränkungen) liegen in eigenen Tabellen. Der Zugriff erfolgt nur über den Profil-Service, der vor jeder Weitergabe an den Agenten die Einwilligung prüft. Keine Admin-Ansicht liest diese Tabellen.
+- **Kontrahenten-Daten** sind die einzige Ausnahme vom Grundsatz, dass Mitglieder einander nicht sehen (Abweichung von E-07, siehe E-58). Lesbar für eine andere Person sind ausschließlich Kontrahentenname, Mitteilungen (RivalEvent) und Reaktionen, und nur, solange eine bestätigte, nicht blockierte Verbindung besteht und beide den Modus eingeschaltet haben. Die Prüfung liegt in einer einzigen Methode des Rival-Service, die jede lesende Abfrage verwendet; Repositories liefern Kontrahenten-Daten nur über die Verbindungstabelle. Fremde Trainings, Pläne, Profile und Gyms bleiben auch für Kontrahenten unzugänglich. Die Geschlechtsangabe verlässt den Profil-Service nie als Wert; der Rival-Service fragt nur „welche Textfassung für Person X“ ab und erhält „neutral“, „weiblich“ oder „männlich“, wobei ohne eigene Zustimmung immer „neutral“ zurückkommt. Integrationstests prüfen: kein Zugriff ohne Verbindung, nach dem Beenden, nach dem Blockieren, im pausierten Modus und auf fremde Trainingsdaten über die Kontrahenten-Endpunkte.
 
 ### 3.3 Datenmodell
 
@@ -189,6 +191,14 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Leistungsdaten mit auslösender Regel, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
 | ProposalChange | Art (Übung ersetzt, hinzugefügt, entfernt, Sätze/Wiederholungen geändert, Gewicht geändert, Tag hinzugefügt/entfernt), betroffener Tag, alte Übung, neue Übung, Grund (feste Liste), Erklärung, Entscheidung (offen, angenommen, abgelehnt) | n:1 PlanProposal |
 | ProposalFeedback | Freitext oder Rückfrage zum Vorschlag | n:1 PlanProposal |
+| RivalProfile | Modus aktiv, Kontrahentenname, Einwilligungsversion und Zeitpunkt, Werte bei Bestleistungen mitteilen, Zustimmung zur Verwendung des Geschlechts (mit Zeitpunkt), Ruhezeit von und bis, Details in Benachrichtigungen verbergen, ausgeschlossen (durch Administrator, mit Grund) | 1:1 UserProfile |
+| RivalConnection | Person A, Person B (kleinere UUID immer als A, eindeutiger Index auf das Paar), Status (bestätigt, beendet, blockiert), blockiert von, stummgeschaltet durch A, stummgeschaltet durch B, verbunden seit | n:1 UserProfile (zweimal); beendete Verbindungen werden sofort gelöscht, blockierte bleiben ohne Verlauf als Sperre bestehen |
+| RivalPairingToken | Prüfsumme des QR-Tokens, sechsstelliger Zahlencode als Prüfsumme, gültig bis (2 Minuten), verwendet, scannende Person, Bestätigung der zeigenden und der scannenden Person | n:1 UserProfile (zeigende Person); abgelaufene Einträge werden stündlich gelöscht |
+| RivalEvent | Art (Training gestartet, Bestleistung), Zeitpunkt des Ereignisses, Daten als JSON (Bezeichnung des Trainingstags, Anzahl Übungen bzw. Übungs-ID, Art der Bestleistung, Wert und Einheit oder „ohne Wert“), Bezug (Trainings- bzw. Satz-ID für Idempotenz), nachgemeldet, Push versendet ja oder nein | n:1 UserProfile (Absender); Löschung nach 90 Tagen |
+| RivalReaction | Reaktionsvorlage, Zeitpunkt, ausgelieferte Fassung (neutral, weiblich, männlich) | n:1 RivalEvent, n:1 UserProfile (reagierende Person); höchstens eine je Ereignis und Person |
+| ReactionTemplate | Anlass (Trainingsstart, Bestleistung), Reihenfolge, Text je Sprache (de, en) und Fassung (neutral, weiblich, männlich), Emoji (optional), aktiv | global, gepflegt durch Administratoren; inaktive Vorlagen bleiben für bestehende Reaktionen lesbar |
+| RivalDelivery | Empfänger, Ereignis oder Reaktion, Status (versendet, still wegen Ruhezeit, stumm, nur Übersicht, fehlgeschlagen), Zeitpunkt | n:1 UserProfile; verhindert Doppelversand, Aufbewahrung 7 Tage |
+| RivalReport | Gemeldete Person, Anlass (Name, Missbrauch), Status (offen, erledigt), Ergebnis | n:1 UserProfile (meldende Person, nach außen anonym) |
 
 Indizes mindestens auf `owner_id` in allen Benutzertabellen, auf `(owner_id, started_at)` bei WorkoutSession, auf `(owner_id, date)` bei NutritionDay und auf den Volltext von Exercise-Namen (PostgreSQL `pg_trgm` für unscharfe Suche).
 
@@ -218,7 +228,8 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Erstgespräch | Gespräch starten oder fortsetzen, Nachricht senden (Text), Audio zur Umwandlung senden, Ereignisstrom wie beim Chat, aktuellen Stand der erkannten Angaben lesen, einzelne Angabe in der Zusammenfassung korrigieren, Zusammenfassung bestätigen (übernimmt in die Einstellungen und stößt den ersten Planvorschlag an), abbrechen |
 | Fitnessprofil | Notizen zum Training lesen, ändern, löschen; Herkunft je Angabe lesen; Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
 | Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
-| Admin | Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
+| Kontrahenten | Eigenes Kontrahentenprofil lesen und ändern (Modus, Name, Werte mitteilen, Geschlecht verwenden, Ruhezeiten, Details verbergen), Einwilligung erteilen und widerrufen, QR-Token erzeugen (liefert Token, Zahlencode, Ablauf), Token oder Zahlencode einlösen (liefert Kontrahentenname der Gegenseite zur Bestätigung), Kopplung bestätigen oder ablehnen, Status einer Kopplung abfragen (für die zeigende Person, über den Ereignisstrom), Kontrahenten auflisten, Verlauf je Kontrahent und gesamt (paginiert, 90 Tage), Reaktionsvorlagen für ein Ereignis mit den Texten in der Fassung für den Empfänger, Reaktion setzen, ändern, zurücknehmen, stummschalten, Verbindung beenden, blockieren, Blockierung aufheben, melden |
+| Admin | Reaktionsvorlagen pflegen, Meldungen zum Kontrahenten-Modus (Name zurücksetzen, vom Modus ausschließen), Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
 
 Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
 
@@ -255,7 +266,8 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Historie und Statistik | Aus der lokalen Kopie berechnet (gleiche Regeln wie auf dem Server), die vorberechneten Wochenwerte werden mitgespiegelt. |
 | Teilen | Link kann offline erzeugt werden (client-erzeugtes, zufälliges Token); er wird beim nächsten Abgleich registriert und ist erst danach für andere nutzbar. |
 | Import und Export | Offline möglich; Import wird lokal ausgewertet und synchronisiert. |
-| Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen), Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
+| Kontrahenten | Liste, Verlauf und Reaktionsvorlagen werden gespiegelt und sind offline lesbar. Ein offline gestartetes Training und offline erzielte Bestleistungen erzeugen RivalEvents erst auf dem Server beim Abgleich; der Client sendet keine eigenen Mitteilungen. Reaktionen sind offline wählbar und laufen über die Warteschlange. Verbinden ist nur online möglich. |
+| Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen), neuen Kontrahenten verbinden, Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
 
 **Erstbefüllung und Abgleich:** Nach der Anmeldung lädt der Client einen vollständigen Stand der eigenen Daten. Danach holt er nur noch Änderungen seit seiner letzten Änderungsfolge-Nummer (SyncChange) und sendet eigene Änderungen über die Warteschlange. Abgleich beim App-Start, beim Online-Ereignis, nach jeder Änderung (gebündelt) und über Background Sync, wo verfügbar.
 
@@ -518,10 +530,41 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - Der Service Worker zeigt die Nachricht an und öffnet beim Antippen die passende Route (Dashboard, Chat, Historie).
 - Benachrichtigung bei Trainingsabschluss wird lokal im Gerät erzeugt (funktioniert offline).
 - Weitere Push-Anlässe: neuer Planvorschlag, Erinnerung vor Ablauf eines Vorschlags, fertige KI-Antwort. Jeder Anlass ist in den Einstellungen einzeln abschaltbar.
+- Mitteilungen und Reaktionen aus dem Kontrahenten-Modus nutzen dieselben Abonnements, haben aber eigene Regeln für Ruhezeiten, Stummschaltung und Details (3.8a). Sie sind zeitkritisch: Ein Trainingsstart nützt dem Kontrahenten nur, wenn er sofort ankommt.
+
+### 3.8a Kontrahenten-Modus
+
+**Kopplung per QR-Code:**
+
+1. Die zeigende Person fordert ein Token an. Der Server erzeugt 128 Bit Zufall und einen sechsstelligen Zahlencode, speichert nur Prüfsummen und gibt beides mit Ablauf (2 Minuten) zurück. Der QR-Code enthält eine App-URL `https://<host>/rivals/connect#<token>`; das Token steht im Fragment, damit es in keinem Server- oder Proxy-Protokoll landet. Die App erneuert den Code automatisch vor Ablauf.
+2. Die scannende Person öffnet in der App den Scanner (oder die Kamera-App des Geräts, die die URL öffnet). Der Client sendet das Token oder den Zahlencode. Der Server prüft Gültigkeit, einmalige Verwendung, Höchstzahl der Kontrahenten auf beiden Seiten, Blockierung und Ausschluss und liefert den Kontrahentennamen der Gegenseite. Ein Zahlencode ist nur gültig, solange genau ein offenes Token dazu passt; Fehlversuche sind je Person begrenzt (5 je 10 Minuten), damit Codes nicht erraten werden.
+3. Beide sehen den Namen des anderen und bestätigen. Die zeigende Person erhält das Scan-Ereignis über einen kurzen Ereignisstrom (Server-Sent Events, gleiche Technik wie beim Chat). Erst wenn beide bestätigt haben, entsteht die RivalConnection; das Token ist danach verbraucht.
+4. Hat die scannende Person den Modus noch nicht eingeschaltet, führt die App zuerst durch Einwilligung und Kontrahentennamen; das Token bleibt so lange gültig, wie seine 2 Minuten laufen, sonst wird neu gescannt.
+
+**QR-Scan im Client:** Kamera nur nach ausdrücklichem Antippen von „Code scannen“ und nur für die Dauer des Scans. Erkennung über die BarcodeDetector-Schnittstelle, wo vorhanden, sonst über eine kleine, lokal ausgelieferte Bibliothek zur QR-Erkennung (nachgeladen per Lazy Loading, nicht im Start-Bundle). Kein Bild wird gespeichert oder übertragen. Die QR-Erzeugung erfolgt im Client aus dem Token.
+
+**Entstehen der Mitteilungen:** Das Modul `workout` veröffentlicht nach dem Speichern Domain-Events „Training gestartet“ und „Bestleistung erzielt“ (aus der Bestleistungsberechnung, die auch die Statistik nutzt). Der Rival-Service lauscht transaktional nach dem Commit (Outbox-Muster, damit kein Ereignis verloren geht) und legt RivalEvents an:
+
+- **Start:** genau ein Ereignis je Trainingseinheit (FR-34), Idempotenz über die Trainings-ID. Fortsetzen, Korrigieren oder Import erzeugen nichts.
+- **Bestleistung:** nur Arten nach FR-33, nicht für Körperdaten, nicht für importierte, nachträglich erfasste oder korrigierte Einheiten. Bestleistungen derselben Einheit werden 60 Sekunden gesammelt und dann als eine Mitteilung versendet; wird der Satz in dieser Zeit rückgängig gemacht, entfällt sie. Höchstens drei Bestleistungs-Pushes je Einheit und Empfänger, weitere nur im Verlauf.
+- **Nachmeldung:** Kommt ein Start über den Abgleich mehr als 15 Minuten nach dem Startzeitpunkt an, wird er nur im Verlauf angezeigt. Bestleistungen werden bis 24 Stunden nach dem Satz noch per Push gemeldet, danach nur im Verlauf.
+- **Modus aus oder ausgeschlossen:** Es entsteht kein Ereignis. Bei Empfängern mit ausgeschaltetem Modus wird nichts zugestellt.
+
+**Versand:** Ein Versanddienst bildet je Empfänger eine RivalDelivery (Ruhezeit nach Zeitzone des Empfängers: still, Stummschaltung: nur Verlauf) und nutzt dieselbe Web-Push-Infrastruktur wie die Erinnerungen. Die Nutzlast ist klein und verschlüsselt (Web Push), sie enthält Kontrahentenname, Anlass und, wenn der Empfänger keine Details verbirgt, Übung und Wert, sowie die Ereignis-ID. Die Texte werden auf dem Server in der Sprache und Gewichtseinheit des Empfängers erzeugt. Mitteilungen sind als eigene Kategorie gekennzeichnet (Tag je Kontrahent), damit mehrere Mitteilungen eines Kontrahenten sich ersetzen statt sich zu stapeln.
+
+**Reaktionen aus der Benachrichtigung:** Die Benachrichtigung enthält bis zu zwei Aktionen mit den ersten Reaktionsvorlagen des Anlasses (Plattformgrenze) und „Mehr …“, das die App mit dem Reaktionsblatt öffnet. Der Service Worker sendet eine gewählte Reaktion direkt an die API (Sitzungscookie); ohne Verbindung legt er sie in die Warteschlange in IndexedDB. Wo Aktionen nicht unterstützt werden (insbesondere iOS), öffnet das Antippen das Reaktionsblatt.
+
+**Geschlechtsangepasste Texte:** Beim Laden der Reaktionsvorlagen für ein Ereignis fragt der Client die Fassungen für den Empfänger (den Absender des Ereignisses) ab. Der Server antwortet mit dem fertigen Text, nicht mit dem Geschlecht, sodass der Client die Angabe nie sieht. Gespeichert wird die gesendete Fassung, damit der Text beim Empfänger genau dem Vorschautext entspricht (FR-35), auch wenn sich Zustimmung oder Angabe später ändern. Dass ein Text mit weiblicher oder männlicher Fassung ankommt, lässt Rückschlüsse auf das Geschlecht zu; darauf weist die Zustimmung hin (E-60).
+
+**Aufbewahrung und Löschung:** Ein nächtlicher Job löscht RivalEvents mit Reaktionen nach 90 Tagen, RivalDelivery nach 7 Tagen, verbrauchte und abgelaufene Pairing-Tokens stündlich. Beenden einer Verbindung löscht sie samt gemeinsamem Verlauf auf beiden Seiten (der Verlauf wird pro Verbindung gefiltert, Ereignisse selbst bleiben für andere Kontrahenten bestehen). Kontolöschung löscht RivalProfile, Verbindungen, eigene Ereignisse und Reaktionen. Blockierungen werden bei Kontolöschung der blockierten Person ebenfalls entfernt.
+
+**Grenzen:** Höchstzahl der Kontrahenten (Standard 10), QR-Gültigkeit (2 Minuten), Sammelfenster (60 Sekunden), Nachmeldefenster (15 Minuten bzw. 24 Stunden), Bestleistungs-Pushes je Einheit (3) und Aufbewahrung (90 Tage) sind Konfigurationswerte. Ratenbegrenzung: höchstens 10 Token je Stunde, 30 Reaktionen je Stunde, 5 Fehlversuche bei Zahlencodes je 10 Minuten.
+
+**Abgrenzung zur KI:** Das Modul `ai` hat keinen Zugriff auf das Modul `rival` (ArchUnit). Kontrahenten-Daten erscheinen weder im Kontext des Agenten noch in Planbegründungen.
 
 ### 3.9 Import und Export
 
-- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, eigenen Homegyms, Programmversionen und Planvorschlägen mit Erklärungen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
+- **Export:** Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, eigenen Homegyms, Programmversionen und Planvorschlägen mit Erklärungen, sowie Kontrahentenprofil, Kontrahenten (nur Kontrahentennamen), eigene Mitteilungen und Reaktionen. Mitteilungen anderer Personen sind nicht Teil des Exports. Ein Import stellt keine Kontrahenten-Verbindungen her, weil diese nur persönlich entstehen dürfen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
 - **Import Gymprint:** Gleiche Struktur, Abgleich über UUIDs.
 - **Import LOCALlift:** Ein eigener Adapter liest das Exportformat aus LOCALlift (Pläne, Sessions, Übungen; Ernährung, sofern enthalten). Übungen werden über die ID auf die globale Bibliothek abgebildet, unbekannte als eigene Übungen angelegt. Die alten Muskelgruppen (chest, back, shoulders, biceps, triceps, abs, legs, glutes sowie deutsche Bezeichnungen) werden auf die normierten Werte abgebildet. LOCALlift-IDs, die keine UUIDs sind, werden deterministisch in UUIDs überführt (namensbasierte UUID), damit ein erneuter Import keine Duplikate erzeugt.
 - **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen.
@@ -547,7 +590,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 | `core` | Authentifizierung (JHipster-Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
 | `shared` | Design-Komponenten (Buttons, Zahleneingabe mit Plus/Minus, Karten, Chips, Dialoge, Bottom Sheet, Toast), Pipes (Gewichtseinheit, Dauer, Datum), Direktiven |
 | `layout` | App-Rahmen mit Kopfzeile, Bottom-Navigation, Seitenleiste ab Tablet, KI-Schaltfläche, Offline-Banner, Update-Hinweis |
-| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
+| `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `rivals`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
 | `offline` | IndexedDB-Zugriff, Warteschlange, Synchronisationsdienst, Lesecache |
 
 Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausgeliefert. Sie dienen höchstens im Admin-Bereich und werden sonst entfernt.
@@ -575,10 +618,11 @@ Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausge
 | `/profile` | Fitnessprofil |
 | `/onboarding` | Erstgespräch mit dem Agenten (Text oder Audio), Zusammenfassung, Formular als Alternative |
 | `/gyms`, `/gyms/new`, `/gyms/:id`, `/gyms/:id/edit`, `/gyms/:id/history` | Gym-Suche, Gym anlegen (Vorlage, Abhakliste), Gym-Detail mit Geräten, Geräte pflegen, Änderungsverlauf |
+| `/rivals`, `/rivals/connect`, `/rivals/:id` | Kontrahenten (Liste und Verlauf), Verbinden (eigenen QR-Code zeigen, Code scannen, Zahlencode eingeben, Bestätigen), Verlauf mit einem Kontrahenten |
 | `/admin/...` | Administration (nur `ROLE_ADMIN`) |
 | `/welcome` | Öffentliche Startseite mit Login |
 
-Guards: angemeldet, Einwilligung erteilt, kein Ausschluss von der Gym-Pflege (für Bearbeitungsrouten), Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
+Guards: angemeldet, Einwilligung erteilt, Kontrahenten-Modus eingeschaltet und nicht ausgeschlossen (für `/rivals/...`, sonst Weiterleitung zum Einschalten), kein Ausschluss von der Gym-Pflege (für Bearbeitungsrouten), Admin-Rolle. Der Server leitet alle Nicht-API-Pfade auf die Angular-App weiter.
 
 ### 4.3a Satzerfassung und Sprachbefehle im aktiven Training
 
@@ -614,6 +658,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 - Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
 - Standortabfrage über die Geolocation-Schnittstelle nur nach Zustimmung in der App und Freigabe im Browser, nur im Vordergrund.
 - Wake Lock im aktiven Training, Vibration über die Vibrations-Schnittstelle, Spracheingabe über die Speech-Recognition-Schnittstelle, jeweils nur, wenn verfügbar.
+- Kamera nur für den QR-Scan im Kontrahenten-Modus, nur nach Antippen und nur während des Scans; ohne Kamera oder Freigabe Zahlencode. Benachrichtigungs-Aktionen für Reaktionen, wo unterstützt. Auf iOS setzt Web Push eine zum Home-Bildschirm hinzugefügte App voraus; die App weist im Kontrahenten-Modus darauf hin.
 
 ---
 
@@ -636,6 +681,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-12 | **Erklärbarkeit:** Jede Begründung in einem Vorschlag muss sich auf gespeicherte Fakten der Grundlage zurückführen lassen. Stichproben werden in Tests gegen die Momentaufnahme geprüft. |
 | TNFA-13 | **Herstellerabfrage (Ausbaustufe 2):** Eine Abfrage beeinträchtigt den Betrieb nicht (eigener Thread-Pool, niedrige Priorität). Fehlerhafte Quellen werden nach drei Fehlschlägen in Folge pausiert und gemeldet. |
 | TNFA-14 | **Einfachheit der Pflege:** Ein Gerät lässt sich auf dem Smartphone mit höchstens drei Eingaben hinzufügen (Suche, Auswahl, Speichern), sofern ein Herstellermodell vorliegt. Bestätigen kostet genau ein Tippen. |
+| TNFA-15 | **Kontrahenten-Mitteilungen:** Push einer Mitteilung „Training gestartet“ oder einer Reaktion innerhalb von 10 Sekunden nach dem Eingang auf dem Server (95 %), Bestleistungen nach dem Sammelfenster. Kein Ereignis darf doppelt zugestellt werden; Tests für Idempotenz, Nachmeldung, Ruhezeit, Stummschaltung, Beenden, Blockieren und für die Zugriffsprüfung gegenüber Dritten. |
 
 ---
 
