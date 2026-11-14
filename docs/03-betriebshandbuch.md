@@ -446,7 +446,7 @@ Verbinden geht nur, wenn man sich gegenübersteht, und nur mit Internetverbindun
 4. Beide sehen den Namen des anderen und tippen „Verbinden“. Erst dann besteht die Verbindung.
 5. Ein Screenshot des Codes hilft nicht weiter: Er ist nach wenigen Sekunden ungültig, und die zeigende Person müsste das Verbinden mit einer fremden Person ausdrücklich bestätigen.
 
-Höchstens 10 Kontrahenten sind möglich. Eine Verbindung gilt immer in beide Richtungen.
+Höchstens 100 Kontrahenten sind möglich. Eine Verbindung gilt immer in beide Richtungen.
 
 ### A9b.3 Mitteilungen erhalten
 
@@ -624,7 +624,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
-| Kontrahenten | Höchstzahl Kontrahenten, Wechsel des QR-Codes, Gültigkeit des Zahlencodes, Sammelfenster für Bestleistungen, Bestleistungs-Mitteilungen je Training, Nachmeldefenster Start und Bestleistung, Aufbewahrung des Verlaufs, Ratenlimits (Codes je Stunde, Reaktionen je Stunde, Fehlversuche Zahlencode) | Startwerte 10, 10 Sekunden, 60 Sekunden, 60 Sekunden, 3, 15 Minuten und 24 Stunden, 90 Tage, 10, 30, 5 je 10 Minuten |
+| Kontrahenten | Höchstzahl Kontrahenten, Wechsel des QR-Codes, Gültigkeit des Zahlencodes, Sammelfenster für Bestleistungen, Bestleistungs-Mitteilungen je Training, Nachmeldefenster Start und Bestleistung, Aufbewahrung des Verlaufs, Ratenlimits (Codes je Stunde, Reaktionen je Stunde, Fehlversuche Zahlencode) | Startwerte 100, 10 Sekunden, 60 Sekunden, 60 Sekunden, 3, 15 Minuten und 24 Stunden, 90 Tage, 10, 30, 5 je 10 Minuten |
 | Programme | Signale (FR-31), Zeitfenster des nächtlichen Laufs, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 01:00 bis 05:00 Uhr Ortszeit des Sportlers, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |

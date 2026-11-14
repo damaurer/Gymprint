@@ -559,7 +559,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 
 **Aufbewahrung und Löschung:** Ein nächtlicher Job löscht RivalEvents mit Reaktionen nach 90 Tagen, RivalDelivery nach 7 Tagen, verbrauchte und abgelaufene Pairing-Tokens stündlich. Beenden einer Verbindung löscht sie samt gemeinsamem Verlauf auf beiden Seiten (der Verlauf wird pro Verbindung gefiltert, Ereignisse selbst bleiben für andere Kontrahenten bestehen). Kontolöschung löscht RivalProfile, Verbindungen, eigene Ereignisse und Reaktionen. Blockierungen werden bei Kontolöschung der blockierten Person ebenfalls entfernt.
 
-**Grenzen:** Höchstzahl der Kontrahenten (Standard 10), Wechsel des QR-Codes (10 Sekunden), Gültigkeit des Zahlencodes (60 Sekunden), Sammelfenster (60 Sekunden), Nachmeldefenster (15 Minuten bzw. 24 Stunden), Bestleistungs-Pushes je Einheit (3) und Aufbewahrung (90 Tage) sind Konfigurationswerte. Ratenbegrenzung: höchstens 10 Token je Stunde, 30 Reaktionen je Stunde, 5 Fehlversuche bei Zahlencodes je 10 Minuten.
+**Grenzen:** Höchstzahl der Kontrahenten (Standard 100), Wechsel des QR-Codes (10 Sekunden), Gültigkeit des Zahlencodes (60 Sekunden), Sammelfenster (60 Sekunden), Nachmeldefenster (15 Minuten bzw. 24 Stunden), Bestleistungs-Pushes je Einheit (3) und Aufbewahrung (90 Tage) sind Konfigurationswerte. Ratenbegrenzung: höchstens 10 Token je Stunde, 30 Reaktionen je Stunde, 5 Fehlversuche bei Zahlencodes je 10 Minuten.
 
 **Abgrenzung zur KI:** Das Modul `ai` hat keinen Zugriff auf das Modul `rival` (ArchUnit). Kontrahenten-Daten erscheinen weder im Kontext des Agenten noch in Planbegründungen.
 
