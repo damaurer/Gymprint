@@ -1,0 +1,160 @@
+# Rendert eine Übung aus rig.blend. Steuerung über Umgebungsvariablen:
+# RIG, EX (JSON-Datei der Übung), OUTDIR, FRAMES (z. B. "all" oder "0,20"), RES, SAMPLES
+import bpy, os, json, math
+from mathutils import Matrix, Vector
+
+bpy.ops.wm.open_mainfile(filepath=os.environ['RIG'])
+EX = json.load(open(os.environ['EX']))
+OUT = os.environ['OUTDIR']; RES = int(os.environ.get('RES', 540)); SAMPLES = int(os.environ.get('SAMPLES', 24))
+sc = bpy.context.scene
+arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
+
+# ---------- Materialien ----------
+def hexc(h, a=1):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [((x + .055) / 1.055) ** 2.4 if x > .04045 else x / 12.92 for x in c] + [a]
+PRIMARY = set(EX['muscles'][:1] + EX.get('primary', []))
+SECOND = set(EX['muscles']) - PRIMARY
+for m in body.data.materials:
+    nt = m.node_tree; bsdf = nt.nodes.get('Principled BSDF')
+    if bsdf is None:
+        bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled'); out = nt.nodes.get('Material Output') or nt.nodes.new('ShaderNodeOutputMaterial')
+        nt.links.new(bsdf.outputs[0], out.inputs[0])
+    name = m.name
+    if name == 'bone':
+        col, rough, em = '#8F8778', .6, 0
+    elif name in PRIMARY:
+        col, rough, em = '#16C8E0', .35, 1.1
+    elif name in SECOND:
+        col, rough, em = '#1784A0', .4, .45
+    else:
+        col, rough, em = '#3E4658', .45, 0
+    bsdf.inputs['Base Color'].default_value = hexc(col)
+    bsdf.inputs['Roughness'].default_value = rough
+    bsdf.inputs['Emission Color'].default_value = hexc(col)
+    bsdf.inputs['Emission Strength'].default_value = em
+    if 'Coat Weight' in bsdf.inputs: bsdf.inputs['Coat Weight'].default_value = .25
+
+# ---------- Szene ----------
+w = sc.world or bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+w.node_tree.nodes['Background'].inputs[0].default_value = hexc('#06070C'); w.node_tree.nodes['Background'].inputs[1].default_value = 1
+def light(name, loc, energy, size, color='#FFFFFF'):
+    d = bpy.data.lights.new(name, 'AREA'); d.energy = energy; d.size = size; d.color = hexc(color)[:3]
+    o = bpy.data.objects.new(name, d); sc.collection.objects.link(o); o.location = loc
+    o.rotation_euler = (Vector((0, 0, .9)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+light('key', (2.2, -2.4, 2.6), 380, 2.5)
+light('fill', (-2.6, -1.6, 1.4), 140, 3, '#C9D6FF')
+light('rim', (-.8, 2.6, 2.2), 450, 1.5, '#6DA6FF')
+# Boden
+bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
+fl = bpy.context.active_object; fm = bpy.data.materials.new('floor'); fm.use_nodes = True
+fb = fm.node_tree.nodes['Principled BSDF']; fb.inputs['Base Color'].default_value = hexc('#0B0D14'); fb.inputs['Roughness'].default_value = .35
+fl.data.materials.append(fm)
+def mkmat(name, col, metal=0.0, rough=.4):
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = hexc(col); b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough
+    return m
+def cyl(r, depth, mat_, loc=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, vertices=48, location=loc, rotation=(0, math.pi / 2, 0))
+    o = bpy.context.active_object; o.data.materials.append(mat_); bpy.ops.object.shade_smooth(); return o
+steel = mkmat('steel', '#B8BEC9', 1.0, .3); plate = mkmat('plate', '#1A1F2B', 0.0, .5)
+PROPS = []
+for p in EX.get('props', []):
+    if p['t'] == 'barbell':
+        root_ = bpy.data.objects.new('barbell', None); sc.collection.objects.link(root_)
+        for o in [cyl(.014, 1.8, steel)] + [cyl(.225, .05, plate, (sx * x, 0, 0)) for sx in (-1, 1) for x in (.62, .68)]:
+            o.parent = root_
+        PROPS.append(('barbell', root_))
+    if p['t'] == 'dumbbells':
+        for side in 'LR':
+            root_ = bpy.data.objects.new('db' + side, None); sc.collection.objects.link(root_)
+            for o in [cyl(.015, .34, steel)] + [cyl(.075, .045, plate, (sx * .12, 0, 0)) for sx in (-1, 1)]:
+                o.parent = root_
+            PROPS.append(('db' + side, root_))
+for p in EX.get('props', []):
+    if p['t'] == 'box':
+        bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
+        b = bpy.context.active_object; pm = bpy.data.materials.new('prop'); pm.use_nodes = True
+        pm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = hexc('#2A3142'); b.data.materials.append(pm)
+
+cam_d = bpy.data.cameras.new('cam'); cam_d.lens = EX.get('lens', 50)
+cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
+cp = Vector(EX.get('cam', (2.6, -3.2, 1.15))); tgt = Vector(EX.get('target', (0, 0, .82)))
+cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_euler()
+
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
+sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
+sc.render.resolution_x = RES; sc.render.resolution_y = RES
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+
+# ---------- Pose ----------
+UP = {'root', 'spine', 'chest', 'upperchest', 'neck', 'head'}
+order = [b.name for b in arm.data.bones]  # Eltern stehen vor Kindern
+def pose(phi, anchor):
+    def solve(off):
+        posed = {}
+        for n in order:
+            b = arm.data.bones[n]; rest = b.matrix_local
+            f = phi.get(n, 0.0)
+            if isinstance(f, (list, tuple)):  # [Beugung vor/zurück, Abspreizen seitlich]
+                fx, fy = f
+            else:
+                fx, fy = f, 0.0
+            th = fx if n in UP else -fx
+            R = Matrix.Rotation(math.radians(th), 4, 'X')
+            if fy: R = Matrix.Rotation(math.radians(fy if n.endswith('L') else -fy), 4, 'Y') @ R
+            if b.parent:
+                pr = b.parent.matrix_local
+                head = posed[b.parent.name] @ (pr.inverted() @ rest.translation)
+            else:
+                head = rest.translation + off
+            posed[n] = Matrix.Translation(head) @ R @ rest.to_3x3().to_4x4()
+        return posed
+    def tail(posed, n):
+        b = arm.data.bones[n]; return posed[n] @ (b.matrix_local.inverted() @ b.tail_local)
+    posed = solve(Vector((0, 0, 0)))
+    if anchor:
+        bone, target = anchor
+        if bone == 'ankles':
+            cur = (tail(posed, 'shinL') + tail(posed, 'shinR')) / 2
+            ref = (arm.data.bones['shinL'].tail_local + arm.data.bones['shinR'].tail_local) / 2
+        else:
+            cur = tail(posed, bone); ref = arm.data.bones[bone].tail_local
+        tv = Vector(target) if target else ref
+        posed = solve(tv - cur)
+    for n in order:
+        pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+    def grip(n):
+        b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * .45
+    for kind, o in PROPS:
+        if kind == 'barbell': o.location = (grip('handL') + grip('handR')) / 2
+        else: o.location = grip('hand' + kind[-1])
+
+def ease(t): return 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
+def lerpd(a, b, t):
+    keys = set(a) | set(b); o = {}
+    for k in keys:
+        x, y = a.get(k, 0.0), b.get(k, 0.0)
+        if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
+            x = x if isinstance(x, (list, tuple)) else [x, 0]; y = y if isinstance(y, (list, tuple)) else [y, 0]
+            o[k] = [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t]
+        else:
+            o[k] = x + (y - x) * t
+    return o
+
+# Ablauf: Liste [von, nach, Frames]
+timeline = []
+for seg in EX['seq']:
+    a, b, n = seg
+    for i in range(n): timeline.append((a, b, ease(i / n)))
+P = EX['poses']
+os.makedirs(OUT, exist_ok=True)
+fr = os.environ.get('FRAMES', 'all')
+idx = range(len(timeline)) if fr == 'all' else [int(x) for x in fr.split(',')]
+for i in idx:
+    a, b, t = timeline[i]
+    pose(lerpd(P[a], P[b], t), EX.get('anchor'))
+    sc.render.filepath = f'{OUT}/f{i:03d}.png'
+    bpy.ops.render.render(write_still=True)
+    print('frame', i, flush=True)
+print('total frames', len(timeline))

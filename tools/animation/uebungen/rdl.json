@@ -1,0 +1,7 @@
+{"id":"ex-rdl","muscles":["hamstrings","glutes","lower_back"],"props":[{"t":"barbell"}],
+ "anchor":["ankles",null], "cam":[3.0,-2.3,1.0], "target":[0,0.05,0.82], "lens":56,
+ "poses":{
+  "A":{"thighL":-2,"thighR":-2},
+  "B":{"root":60,"spine":60,"chest":58,"upperchest":56,"neck":45,"head":30,
+       "thighL":14,"thighR":14,"shinL":-12,"shinR":-12,"footL":0,"footR":0}},
+ "seq":[["A","B",24],["B","B",4],["B","A",16],["A","A",4]]}
