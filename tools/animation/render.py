@@ -86,6 +86,13 @@ sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPL
 sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
 sc.render.resolution_x = RES; sc.render.resolution_y = RES
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+if os.environ.get('BLOOM'):  # Leuchten für Helm und Orbit-Ring
+    t = bpy.data.node_groups.new('c', 'CompositorNodeTree'); sc.compositing_node_group = t
+    t.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = t.nodes.new('CompositorNodeRLayers'); g = t.nodes.new('CompositorNodeGlare'); o_ = t.nodes.new('NodeGroupOutput')
+    g.inputs['Type'].default_value = 'Bloom'; g.inputs['Quality'].default_value = 'High'
+    g.inputs['Threshold'].default_value = float(os.environ.get('GT', 1.5)); g.inputs['Strength'].default_value = float(os.environ.get('GS', .7)); g.inputs['Size'].default_value = .6
+    t.links.new(rl.outputs['Image'], g.inputs['Image']); t.links.new(g.outputs[0], o_.inputs[0])
 
 # ---------- Pose ----------
 UP = {'root', 'spine', 'chest', 'upperchest', 'neck', 'head'}

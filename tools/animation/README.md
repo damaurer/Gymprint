@@ -58,3 +58,15 @@ je Seite `clav upperarm forearm hand thigh shin foot` mit Endung `L`/`R`.
 Je Bewegungsmuster (`movementPattern` im Grundbestand) eine Vorlage; Übungen ändern nur Gerät,
 Griff und Muskeln. Offene Punkte: Bodenübungen (Liegestütz, Bankdrücken) brauchen Anker an Händen bzw. Rumpf,
 Rotation und seitliche Bewegungen eine dritte Achse, Hände greifen noch nicht aktiv.
+
+## Open Anatomy 3D mit Marshmallow-Helm (17.11.2026)
+
+Gewähltes Modell: Open Anatomy 3D (github.com/MervinR07/open-anatomy-3d, CC BY 4.0). Die GLB-Dateien sind meshopt-komprimiert und müssen vorher entpackt werden.
+
+```
+OA=oa_male.glb OUT=rig_oa.blend LOGO=gymprint-logo.png python build_oa.py
+RIG=rig_oa.blend EX=uebungen/squat.json OUTDIR=out/squat BLOOM=1 python render.py
+OSC=2.02 CZ=0.93 RIG=rig_oa.blend OUTDIR=out/maps python render_maps.py
+```
+
+`build_oa.py` ordnet jede Muskelfläche einer der 23 Gymprint-Muskelgruppen zu, baut das Rig und hängt einen dunklen Marshmallow-Helm mit Orbit-Ring und leuchtendem Gymprint-Logo an den Kopfknochen. `BLOOM=1` lässt Helm und Ring leuchten.
