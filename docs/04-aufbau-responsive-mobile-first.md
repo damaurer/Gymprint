@@ -87,7 +87,7 @@ Von oben nach unten:
 
 Die KI-Schaltfläche zeigt ihren Zustand durch ein Leuchten: blau beim Arbeiten, rot bei Fehler, gelb bei nötiger Aktion. Ein langes Drücken startet die Spracheingabe direkt.
 
-Der Bereich **Kontrahenten** hat keinen eigenen Platz in der Bottom-Navigation, damit diese bei fünf Zielen bleibt. Er ist über die Kontrahenten-Karte im Dashboard (5.3), über Einstellungen und über das Antippen einer Mitteilung erreichbar. Bei eingeschaltetem Modus zeigt das Home-Symbol einen kleinen Punkt, solange es ungelesene Mitteilungen gibt (zusätzlich als Text für Screenreader: „neue Mitteilungen von Kontrahenten“).
+Der Bereich **Kontrahenten** hat keinen eigenen Platz in der Bottom-Navigation, damit diese bei fünf Zielen bleibt. Er ist über die Kontrahenten-Karte im Dashboard (5.3), über Einstellungen und über das Antippen einer Benachrichtigung erreichbar. Solange der Modus aus ist, führt der Weg nur über die Einstellungen. Bei eingeschaltetem Modus zeigt das Home-Symbol einen kleinen Punkt, solange es ungelesene Mitteilungen gibt (zusätzlich als Text für Screenreader: „neue Mitteilungen von Kontrahenten“).
 
 **Dialoge** erscheinen auf dem Smartphone als **Bottom Sheets**, die von unten hereingleiten, mit einem Griff zum Herunterwischen. Bestätigungen (Training beenden, Löschen) stehen damit in der Daumenzone. **Toasts** (z. B. „KI hat geantwortet") erscheinen oberhalb der Navigation.
 
@@ -131,7 +131,7 @@ Für jeden Bildschirm wird zuerst der Smartphone-Aufbau beschrieben, danach die 
   2. **Hero-Kennzahl:** heutiges Gesamtvolumen in sehr großer Schrift mit Einheit, darunter Dauer und Satzanzahl in kleineren Kacheln nebeneinander.
   3. Streak-Anzeige und Wochenbalken der letzten 7 Tage in einer Karte.
   4. Falls aktiv: Karte „Aktives Training" mit Planname, verstrichener Zeit und Schaltfläche „Fortsetzen".
-  4a. Bei eingeschaltetem Kontrahenten-Modus: **Kontrahenten-Karte**, kompakt, zwei Zeilen. Oben die neueste Mitteilung („Sam trainiert gerade · Tag A Push“ bzw. „Alex: neue Bestleistung Bankdrücken“) mit Zeitangabe und einer Schaltfläche „Reagieren“, darunter klein die Kontrahenten als Initialen-Kreise mit Punkt für „heute trainiert“. Antippen öffnet 5.21. Ohne Mitteilungen in den letzten 7 Tagen tritt die Karte zurück und zeigt nur „Kontrahenten“ mit Pfeil; ohne Kontrahenten „Kontrahenten verbinden“. Ist der Modus aus, gibt es die Karte nicht.
+  4a. Bei eingeschaltetem Kontrahenten-Modus: **Kontrahenten-Karte**, kompakt, zwei Zeilen. Oben die neueste Mitteilung („Sam hat vor 12 Min. gestartet · Tag A Push“ bzw. „Alex: neue Bestleistung Bankdrücken“) mit Zeitangabe und einer Schaltfläche „Reagieren“, darunter klein die Kontrahenten als Initialen-Kreise mit Punkt für „heute trainiert“. Antippen öffnet 5.21. Ohne Mitteilungen in den letzten 7 Tagen tritt die Karte zurück und zeigt nur „Kontrahenten“ mit Pfeil; ohne Kontrahenten „Kontrahent hinzufügen“. Ist der Modus aus, gibt es die Karte nicht. Hat jemand viele Kontrahenten, zeigt die Karte höchstens fünf Kreise und „+12“.
   5. **Schnellstart-Karte** mit dem vorgeschlagenen Plan, Anzahl Übungen und dem Hinweis „letzte Gewichte vorgeladen". Die große Schaltfläche „WORKOUT STARTEN" steht am unteren Rand der Karte. Darunter der Textlink „Anderen Plan starten".
   6. „Meine Pläne" als horizontal wischbare Kartenreihe.
   7. „Letzte Einheiten" als Liste mit drei Einträgen, abwechselnd getönt statt durch Linien getrennt.
@@ -243,7 +243,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 
 ### 5.12 Einstellungen
 
-- **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, Kontrahenten (Schalter für den Modus, Werte mitteilen, Ruhezeiten als Von-bis-Auswahl, Details verbergen, blockierte Personen), KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
+- **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, Kontrahenten (Schalter für den Modus, Werte mitteilen, Ruhezeiten als Von-bis-Auswahl, Details verbergen, blockierte Personen, „Einwilligung widerrufen“ farblich abgesetzt mit Bestätigung, die die Folgen nennt), KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
 - **Größer:** Links die Gruppen als Navigation, rechts der Inhalt der gewählten Gruppe.
 
 ### 5.13 Geteilter Plan
@@ -331,25 +331,25 @@ Zur Administration gehören auch die Reaktionsvorlagen des Kontrahenten-Modus (L
 ### 5.21 Kontrahenten (Übersicht und Verlauf)
 
 - **Smartphone:**
-  1. Kopfzeile „KONTRAHENTEN“, rechts die Aktion „Verbinden“ (Symbol QR-Code mit Plus).
-  2. Horizontale Reihe der Kontrahenten als runde Initialen-Kreise mit dem Vornamen darunter. Ein Ring in der Akzentfarbe zeigt „trainiert gerade“, ein kleiner Punkt „heute trainiert“, ein gedämpfter Kreis mit Text „pausiert“ einen pausierten Kontrahenten, ein durchgestrichenes Glockensymbol „stumm“. Antippen filtert den Verlauf auf diese Person. Die Reihe ist seitlich wischbar und sortiert nach letzter Aktivität; ab etwa 10 Kontrahenten steht am Ende „Alle“, das eine durchsuchbare Liste öffnet (bis zu 100).
+  1. Kopfzeile „KONTRAHENTEN“, rechts die Aktion „Kontrahent hinzufügen“ (Symbol QR-Code mit Plus). Bei pausiertem Modus darunter ein Hinweisband „Modus pausiert · Einschalten“; der Verlauf bleibt lesbar, „Reagieren“ und „Kontrahent hinzufügen“ sind deaktiviert.
+  2. Horizontale Reihe der Kontrahenten als runde Initialen-Kreise mit dem Vornamen darunter. Ein Ring in der Akzentfarbe zeigt „in der letzten Stunde gestartet“ (ein „trainiert gerade“ gibt es nicht, weil das Ende eines Trainings nicht geteilt wird), ein kleiner Punkt „heute trainiert“, ein gedämpfter Kreis mit Text „pausiert“ einen pausierten Kontrahenten, ein durchgestrichenes Glockensymbol „stumm“. Antippen filtert den Verlauf auf diese Person. Die Reihe ist seitlich wischbar und sortiert nach letzter Aktivität; ab etwa 10 Kontrahenten steht am Ende „Alle“, das eine durchsuchbare Liste öffnet (bis zu 100).
   3. **Verlauf** als Liste, neueste oben, nach Tagen gruppiert („Heute“, „Gestern“, Datum). Jede Zeile: Symbol des Anlasses (Startflagge bzw. Pokal), Text der Mitteilung, Uhrzeit. Nachgemeldete Starts tragen „hat um 18:05 trainiert“. Darunter die Reaktionen als kleine Zeile („Du: Viel Erfolg!“, „Sam: Respekt!“). Bei Mitteilungen ohne eigene Reaktion steht rechts die Schaltfläche „Reagieren“.
   4. Eigene Mitteilungen erscheinen ebenfalls, rechtsbündig und schwächer getönt, mit den Reaktionen der Kontrahenten darunter, damit sichtbar ist, wer reagiert hat.
-  5. Ohne Kontrahenten: Leerzustand mit kurzer Erklärung („Verbinde dich mit Menschen, die du kennst. Ihr erfahrt gegenseitig, wann ihr trainiert und wann ihr eine Bestleistung schafft.“) und großer Schaltfläche „Kontrahenten verbinden“.
+  5. Ohne Kontrahenten: Leerzustand mit kurzer Erklärung („Verbinde dich mit Menschen, die du kennst. Ihr erfahrt gegenseitig, wann ihr trainiert und wann ihr eine Bestleistung schafft.“) und großer Schaltfläche „Kontrahent hinzufügen“.
 - **Detail eines Kontrahenten** (`/rivals/:id`, auf dem Smartphone eigener Bildschirm, Antippen auf den Namen): Name, „verbunden seit“, Verlauf nur mit dieser Person, darunter die Aktionen „Stummschalten“ (Schalter), „Melden“, „Verbindung beenden“ und „Blockieren“ (beide im farblich abgesetzten Gefahrenbereich, mit Bestätigung im Bottom Sheet). Optional (Kann-Anforderung) eine Zeile „Diese Woche: du 3 Trainings, Sam 2“.
 - **Tablet:** Liste der Kontrahenten links, Verlauf der gewählten Person bzw. aller rechts.
-- **Desktop:** Wie Tablet; zusätzlich bleibt der Verlauf im rechten Seitenpanel öffnungsfähig wie der KI-Chat.
+- **Desktop:** Wie Tablet; zusätzlich lässt sich der Verlauf wie der KI-Chat im rechten Seitenpanel geöffnet halten.
 
-### 5.22 Kontrahenten verbinden
+### 5.22 Kontrahent hinzufügen
 
 Der Bildschirm „Kontrahent hinzufügen“ ist nur erreichbar, wenn der Modus eingeschaltet und die Einwilligung erteilt ist; sonst öffnet „Kontrahent hinzufügen“ zuerst 5.23 und kehrt danach hierher zurück. Kein QR-Code, kein Platzhalter und kein Kamerabild erscheint vor der Einwilligung.
 
 Ein Bildschirm mit zwei Reitern als Segmentschalter oben: „Meinen Code zeigen“ und „Code scannen“. Voreinstellung ist „Meinen Code zeigen“, weil meist die Person zeigt, die das Verbinden vorschlägt.
 
-- **Meinen Code zeigen:** Großer QR-Code in der Mitte (mindestens 240 Pixel, dunkle Module auf hellem Grund auch im dunklen Design, mit hellem Rand), darüber der eigene Name, darunter der sechsstellige Zahlencode in sehr großer, gesperrter Schrift (z. B. „482 913“) und ein schmaler, ruhig ablaufender Ring um den QR-Code, der den Wechsel alle 10 Sekunden anzeigt (bei reduzierter Bewegung ohne Animation, nur Text „wechselt laufend“). Der Wechsel geschieht ohne Zutun und ohne Flackern. Wechselt die Person die App oder wird der Bildschirm verdeckt, ersetzt eine neutrale Fläche „Code ausgeblendet · Antippen zum Anzeigen“ den Code. Während der Code angezeigt wird, hält die App den Bildschirm wach und hebt die Helligkeit an, wo möglich. Hinweis darunter: „Nur persönlich: Lass dein Gegenüber den Code scannen.“
+- **Meinen Code zeigen:** Großer QR-Code in der Mitte (mindestens 240 Pixel, dunkle Module auf hellem Grund auch im dunklen Design, mit hellem Rand), darüber der eigene Name, darunter der sechsstellige Zahlencode in sehr großer, gesperrter Schrift (z. B. „482 913“) und ein schmaler, ruhig ablaufender Ring um den QR-Code, der den Wechsel alle 10 Sekunden anzeigt (bei reduzierter Bewegung ohne Animation, nur Text „wechselt laufend“). Der Wechsel geschieht ohne Zutun und ohne Flackern. Wechselt die Person die App oder wird der Bildschirm verdeckt, ersetzt eine neutrale Fläche „Code ausgeblendet · Antippen zum Anzeigen“ den Code. Unter dem Zahlencode steht klein „gültig noch 0:42“. Während der Code angezeigt wird, hält die App den Bildschirm wach. Die Helligkeit kann eine Web-App nicht anheben; deshalb liegt der Code auf einer großen, rein weißen Fläche, und bei dunklem Design erscheint der Hinweis „Bildschirm hell stellen“. Hinweis darunter: „Nur persönlich: Lass dein Gegenüber den Code scannen.“ Nach 5 Minuten ohne Scan pausiert die Anzeige („Antippen zum Fortsetzen“).
 - **Code scannen:** Erst eine Erklärung mit Schaltfläche „Kamera öffnen“ (die Kamera startet nie von selbst). Danach Kamerabild bildschirmfüllend mit Rahmen in der Mitte, oben „Abbrechen“, unten der Link „Zahlencode eingeben“. Die Zahlencode-Eingabe sind sechs große Felder mit Zifferntastatur.
-- **Bestätigen:** Nach dem Scannen erscheint bei beiden ein Bottom Sheet: Initialen-Kreis und Name des Gegenübers, darunter in einem Satz, was ab jetzt geteilt wird, und die Schaltflächen „Verbinden“ (primär) und „Abbrechen“. Bei der zeigenden Person erscheint das Sheet über dem QR-Code, sobald gescannt wurde. Solange die andere Seite noch nicht bestätigt hat, zeigt das Sheet „Warte auf Sam …“. Erfolg: kurzer Bestätigungszustand mit Häkchen und Vibration, danach zurück zu 5.21.
-- **Fehler** erscheinen direkt im Sheet mit klarer Handlung: „Code abgelaufen – neu scannen“, „Höchstens 100 Kontrahenten“, „Verbinden ist gerade nicht möglich“ (ohne Grund bei Blockierung), „Keine Internetverbindung“.
+- **Bestätigen:** Nach dem Scannen erscheint bei beiden ein Bottom Sheet: Initialen-Kreis und Name des Gegenübers, darunter in einem Satz, was ab jetzt geteilt wird, und die Schaltflächen „Verbinden“ (primär) und „Abbrechen“. Bei der zeigenden Person erscheint das Sheet über dem QR-Code, sobald gescannt wurde. Sobald gescannt wurde, wechselt der Code nicht weiter. Solange die andere Seite noch nicht bestätigt hat, zeigt das Sheet „Warte auf Sam …“ mit der verbleibenden Zeit (2 Minuten). Bricht eine Seite ab, zeigt die andere „Nicht verbunden“. Erfolg: kurzer Bestätigungszustand mit Häkchen und Vibration, danach zurück zu 5.21.
+- **Fehler** erscheinen direkt im Sheet mit klarer Handlung: „Code abgelaufen – neu scannen“, „Zeit abgelaufen – noch einmal versuchen“, „Höchstens 100 Kontrahenten“, „Verbinden ist gerade nicht möglich“ (ohne Grund bei Blockierung), „Keine Internetverbindung“.
 - **Tablet und Desktop:** QR-Code und Zahlencode nebeneinander in einer zentrierten Karte. Scannen ist auf Geräten ohne rückseitige Kamera über die Frontkamera oder den Zahlencode möglich.
 
 ### 5.23 Kontrahenten-Modus einschalten (Einwilligung)
@@ -392,7 +392,7 @@ Die Systembenachrichtigung ist nicht frei gestaltbar, ihr Inhalt wird aber festg
 | Offline-Kennzeichnung | dezente Statuszeile und Hinweis an betroffenen Schaltflächen | unverändert |
 | Toast | über der Navigation, mit Aktion (z. B. „Chat öffnen") | unten rechts |
 | Initialen-Kreis | runder Kreis mit den Anfangsbuchstaben des Namens auf einer aus dem Namen abgeleiteten Tönung der Designpalette, Zustände als Ring und Punkt jeweils zusätzlich mit Text für Screenreader | unverändert |
-| QR-Anzeige | großer Code mit hellem Rand, Zahlencode und Ablaufbalken; hält den Bildschirm wach | Code und Zahlencode nebeneinander |
+| QR-Anzeige | großer Code auf weißer Fläche, Wechselring, Zahlencode mit Restzeit; hält den Bildschirm wach, blendet sich im Hintergrund aus | Code und Zahlencode nebeneinander |
 
 ---
 

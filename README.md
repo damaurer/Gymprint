@@ -10,5 +10,5 @@ Das Projekt befindet sich in der Planungsphase. Die Planungsdokumente liegen unt
 | [Technische Anforderungen](docs/02-technische-anforderungen.md) | Architektur, Stack, Datenmodell, API, Keycloak, Offline-Synchronisation, serverseitiger KI-Agent, Push, Import/Export, Lehren aus LOCALlift |
 | [Betriebshandbuch](docs/03-betriebshandbuch.md) | Teil A: Bedienung sämtlicher Funktionen. Teil B: Installation, Konfiguration, Updates, Überwachung, Sicherung, Störungsbehebung |
 | [Aufbau Responsive / Mobile First](docs/04-aufbau-responsive-mobile-first.md) | Textuelle Beschreibung des Oberflächenaufbaus je Bildschirm und Haltepunkt |
-| [Offene Entscheidungen](docs/05-offene-entscheidungen.md) | Punkte, die vor Beginn der Umsetzung geklärt werden sollten |
+| [Offene Entscheidungen](docs/05-offene-entscheidungen.md) | Alle Entscheidungen mit Datum; offen ist nur noch E-71 |
 | [Übungs-Grundbestand](docs/06-uebungs-grundbestand.md) | Herkunft, Lizenzen, Umfang und offene Punkte der Übungsdatei [`docs/daten/uebungen-grundbestand.json`](docs/daten/uebungen-grundbestand.json) |

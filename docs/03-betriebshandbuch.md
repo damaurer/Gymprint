@@ -429,22 +429,22 @@ Der Kontrahenten-Modus hilft, am Ball zu bleiben: Man verbindet sich mit Mensche
 
 ### A9b.1 Einschalten
 
-1. Einstellungen → „Kontrahenten“ → „Kontrahenten-Modus einschalten“ (oder im Menü „Kontrahenten“).
+1. Einstellungen → „Kontrahenten“ → „Kontrahenten-Modus einschalten“.
 2. Die Erklärung lesen. Sie nennt genau, was Kontrahenten erfahren: den eigenen Namen (Anzeigename aus dem Konto), Trainingsstart mit Bezeichnung des Trainingstags und Anzahl Übungen, neue Bestleistungen mit Übung und Wert, eigene Reaktionen und die Form der Reaktionen an einen selbst (neutral, weiblich oder männlich laut Fitnessprofil). Nicht geteilt werden E-Mail, Gym, Standort, Körperdaten, Ernährung, Pläne und vollständige Trainings.
 3. Kontrahenten sehen den **echten Namen**, denn man kennt sich persönlich. Ändern lässt er sich nur im Konto.
 4. Festlegen, ob bei Bestleistungen der Wert mitgeteilt wird (Standard: ja).
 5. Reaktionen an einen selbst kommen in der Form, die zum Geschlecht im Fitnessprofil passt. Ist dort nichts oder „keine Angabe“ eingetragen, sind sie neutral. Die Einwilligung in den Modus deckt das ab, eine weitere Zustimmung gibt es nicht.
 6. Zustimmen. Damit Mitteilungen ankommen, müssen Benachrichtigungen erlaubt sein (siehe A10); auf dem iPhone muss Gymprint dazu auf dem Home-Bildschirm installiert sein.
 
-### A9b.2 Einen Kontrahenten verbinden
+### A9b.2 Einen Kontrahenten hinzufügen
 
 Verbinden geht nur, wenn man sich gegenübersteht, und nur mit Internetverbindung.
 
-1. Beide öffnen „Kontrahenten“ → „Kontrahent hinzufügen“. Wer den Modus noch nicht eingeschaltet hat, wird zuerst durch A9b.1 geführt. **QR-Code und Scanner erscheinen erst nach der Einwilligung.**
-2. Eine Person tippt „Meinen Code zeigen“. Es erscheint ein QR-Code mit einem sechsstelligen Zahlencode darunter. Der QR-Code wechselt alle 10 Sekunden, der Zahlencode jede Minute. Verlässt man den Bildschirm oder wechselt die App, verschwindet der Code.
+1. Beide öffnen „Kontrahenten“ (Karte auf dem Dashboard oder Einstellungen) → „Kontrahent hinzufügen“. Wer den Modus noch nicht eingeschaltet hat, wird zuerst durch A9b.1 geführt. **QR-Code und Scanner erscheinen erst nach der Einwilligung.**
+2. Eine Person tippt „Meinen Code zeigen“. Es erscheint ein QR-Code mit einem sechsstelligen Zahlencode darunter. Der QR-Code wechselt alle 10 Sekunden, der Zahlencode jede Minute. Verlässt man den Bildschirm oder wechselt die App, verschwindet der Code. Den Bildschirm möglichst hell stellen.
 3. Die andere Person tippt „Code scannen“, erlaubt einmalig die Kamera und hält das Telefon auf den QR-Code. Geht die Kamera nicht, tippt sie stattdessen den Zahlencode ein.
-4. Beide sehen den Namen des anderen und tippen „Verbinden“. Erst dann besteht die Verbindung.
-5. Ein Screenshot des Codes hilft nicht weiter: Er ist nach wenigen Sekunden ungültig, und die zeigende Person müsste das Verbinden mit einer fremden Person ausdrücklich bestätigen.
+4. Beide sehen den Namen des anderen und tippen innerhalb von 2 Minuten „Verbinden“. Erst dann besteht die Verbindung. Tippt eine Seite „Abbrechen“, entsteht nichts.
+5. Ein Screenshot des Codes hilft niemandem: Er ist nach wenigen Sekunden ungültig, und die zeigende Person müsste das Verbinden mit einer fremden Person ausdrücklich bestätigen.
 
 Höchstens 100 Kontrahenten sind möglich. Eine Verbindung gilt immer in beide Richtungen.
 
@@ -458,17 +458,18 @@ Höchstens 100 Kontrahenten sind möglich. Eine Verbindung gilt immer in beide R
 ### A9b.4 Reagieren
 
 1. In der Benachrichtigung eine der angebotenen Reaktionen antippen oder die Benachrichtigung öffnen und im Reaktionsblatt wählen. Auf Geräten ohne Schaltflächen in Benachrichtigungen (z. B. iPhone) öffnet das Antippen direkt das Reaktionsblatt.
-2. Das Blatt zeigt genau den Text, der beim anderen ankommt, bereits in der passenden Form (neutral, weiblich oder männlich, je nach Einstellung des Empfängers).
+2. Das Blatt zeigt genau den Text, der beim anderen ankommt, bereits in der passenden Form (neutral, weiblich oder männlich, je nach Angabe im Fitnessprofil des Empfängers).
 3. Je Mitteilung ist eine Reaktion möglich; sie lässt sich ändern oder zurücknehmen. Auf eine Reaktion kann man nicht erneut reagieren. Freie Texte gibt es bewusst nicht.
 4. Ohne Internet wird die Reaktion gespeichert und nachgesendet.
 
 ### A9b.5 Übersicht, Ruhezeiten und Stummschalten
 
-- „Kontrahenten“ zeigt alle Kontrahenten mit letzter Mitteilung und darunter den Verlauf der letzten 90 Tage. Auch verpasste Benachrichtigungen stehen dort.
-- **Ruhezeiten** (z. B. 22 bis 7 Uhr): Mitteilungen kommen in dieser Zeit ohne Ton bzw. nur in der Übersicht.
+- „Kontrahenten“ zeigt alle Kontrahenten mit letzter Mitteilung und darunter den Verlauf der letzten 90 Tage. Ein Ring um einen Kontrahenten bedeutet, dass er in der letzten Stunde ein Training gestartet hat. Wann ein Training endet, erfährt niemand. Auch verpasste Benachrichtigungen stehen dort.
+- **Ruhezeiten** (z. B. 22 bis 7 Uhr): In dieser Zeit kommt keine Benachrichtigung; die Mitteilungen stehen in der Übersicht.
 - **Stummschalten** eines Kontrahenten: keine Benachrichtigungen mehr von ihm, der Verlauf bleibt.
 - **Details verbergen:** Die Benachrichtigung zeigt nur „Neues von einem Kontrahenten“; Inhalte erst in der App. Empfohlen, wenn der Sperrbildschirm für andere sichtbar ist.
-- **Pausieren:** Modus ausschalten. Es geht nichts mehr hinaus und nichts herein; Kontrahenten sehen „pausiert“. Beim Einschalten gelten die Verbindungen wieder.
+- **Pausieren:** Modus ausschalten. Es geht nichts mehr hinaus und nichts herein; Kontrahenten sehen „pausiert“. Was in der Pause geschieht, wird nicht nachgereicht. Beim Einschalten gelten die Verbindungen wieder.
+- **Einwilligung widerrufen** (Einstellungen → „Kontrahenten“ → „Einwilligung widerrufen“): beendet alle Verbindungen und entfernt die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Wer nur eine Pause möchte, schaltet den Modus aus.
 
 ### A9b.6 Verbindung beenden, blockieren, melden
 
@@ -507,7 +508,7 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 | Gym-Fragen nach dem Training | Bestätigungsfragen zu Geräten ein oder aus (siehe A9a.1a) |
 | Meine Mitwirkung | Anzahl gepflegter und bestätigter Geräte, nur für einen selbst sichtbar |
 | Fitnessprofil | freiwillige Angaben und Einwilligung für Gesundheitsangaben (siehe A9a.2) |
-| Kontrahenten | Modus ein oder aus, Werte bei Bestleistungen mitteilen, Ruhezeiten, Details in Benachrichtigungen verbergen, Liste der Kontrahenten und blockierten Personen (siehe A9b) |
+| Kontrahenten | Modus ein oder aus, Werte bei Bestleistungen mitteilen, Ruhezeiten, Details in Benachrichtigungen verbergen, Liste der Kontrahenten und blockierten Personen, Einwilligung widerrufen (siehe A9b) |
 | Programm-Aktualisierung | Automatisch nach Leistung ein oder aus; manuelle Anfragen bis 10 pro Tag (siehe A9a.4) |
 | Übungen | Übungsbibliothek verwalten (siehe A7) |
 | Daten exportieren | Lädt alle eigenen Daten als JSON-Datei herunter |
@@ -624,7 +625,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
-| Kontrahenten | Höchstzahl Kontrahenten, Wechsel des QR-Codes, Gültigkeit des Zahlencodes, Sammelfenster für Bestleistungen, Bestleistungs-Mitteilungen je Training, Nachmeldefenster Start und Bestleistung, Aufbewahrung des Verlaufs, Ratenlimits (Codes je Stunde, Reaktionen je Stunde, Fehlversuche Zahlencode) | Startwerte 100, 10 Sekunden, 60 Sekunden, 60 Sekunden, 3, 15 Minuten und 24 Stunden, 90 Tage, 10, 30, 5 je 10 Minuten |
+| Kontrahenten | Höchstzahl Kontrahenten, Wechsel des QR-Codes, Gültigkeit eines QR-Tokens, Gültigkeit des Zahlencodes, Frist für die Bestätigung, Sammelfenster für Bestleistungen, Bestleistungs-Mitteilungen je Training, Nachmeldefenster Start und Bestleistung, Aufbewahrung des Verlaufs, Ratenlimits (Codes je Stunde, Reaktionen je Stunde, Fehlversuche Zahlencode) | Startwerte 100, 10 Sekunden, 15 Sekunden, 60 Sekunden, 2 Minuten, 60 Sekunden, 3, 15 Minuten und 24 Stunden, 90 Tage, 10, 30, 5 je 10 Minuten |
 | Programme | Signale (FR-31), Zeitfenster des nächtlichen Laufs, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 01:00 bis 05:00 Uhr Ortszeit des Sportlers, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
@@ -698,7 +699,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
 - **Standort:** Koordinaten werden nur für die einmalige Gym-Bestimmung verwendet, weder gespeichert noch protokolliert. Der Reverse Proxy darf Abfrageparameter des Umkreis-Endpunkts nicht in Zugriffsprotokolle schreiben.
 - **Gym-Beiträge:** Im Änderungsverlauf ist die Person intern gespeichert, für andere aber nicht sichtbar. Bei Kontolöschung bleiben Beiträge anonymisiert erhalten; darauf weisen die Datenschutzhinweise hin.
-- **Kontrahenten-Modus:** Grundlage ist eine eigene, versionierte Einwilligung. Geteilt wird nur, was darin genannt ist, und nur mit bestätigten, persönlich verbundenen Kontrahenten. Kontrahenten sehen den echten Anzeigenamen. Die Geschlechtsangabe aus dem Fitnessprofil wird im Rahmen dieser Einwilligung nur für die Form der Reaktionstexte genutzt und nie als Wert übermittelt. Verläufe werden nach 90 Tagen gelöscht, Zustellprotokolle nach 7 Tagen. Push-Nachrichten laufen über die Push-Dienste der Browserhersteller (verschlüsselt); auf dem Sperrbildschirm sind sie lesbar, deshalb gibt es „Details verbergen“. Administratoren sehen keine Verläufe.
+- **Kontrahenten-Modus:** Grundlage ist eine eigene, versionierte Einwilligung. Ihr Widerruf beendet alle Verbindungen und löscht die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Geteilt wird nur, was darin genannt ist, und nur mit bestätigten, persönlich verbundenen Kontrahenten. Kontrahenten sehen den echten Anzeigenamen. Die Geschlechtsangabe aus dem Fitnessprofil wird im Rahmen dieser Einwilligung nur für die Form der Reaktionstexte genutzt und nie als Wert übermittelt. Verläufe werden nach 90 Tagen gelöscht, Zustellprotokolle nach 7 Tagen. Push-Nachrichten laufen über die Push-Dienste der Browserhersteller (verschlüsselt); auf dem Sperrbildschirm sind sie lesbar, deshalb gibt es „Details verbergen“. Administratoren sehen keine Verläufe.
 - **Zugriff:** Administratoren haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
 
 ## B9. Sicherheit im Betrieb
@@ -739,9 +740,9 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Programm enthält nicht ausführbare Übung | Bestand oder Zuordnung im Gym falsch | Mitglieder korrigieren das Gerät im Gym selbst; danach entsteht automatisch ein Vorschlag |
 | Import meldet Konflikte | Daten bereits vorhanden oder ungültiges Format | Vorschau lesen, LOCALlift-Version des Exports prüfen |
 | App zeigt alte Version | Service Worker noch nicht aktualisiert | „Jetzt aktualisieren" bestätigen oder App neu starten |
-| Kontrahent erhält keine Mitteilungen | Modus bei einer Seite aus oder pausiert, Kontrahent stummgeschaltet, Ruhezeit, Benachrichtigungen nicht erlaubt, iPhone ohne Installation auf dem Home-Bildschirm, Training offline gestartet und spät nachgemeldet | In „Kontrahenten“ prüfen, ob die Mitteilung im Verlauf steht (dann liegt es an Benachrichtigungen beim Empfänger); Einstellungen beider Seiten und Testbenachrichtigung prüfen; Metriken der Outbox |
+| Kontrahent erhält keine Mitteilungen | Modus bei einer Seite ausgeschaltet (pausiert), Kontrahent stummgeschaltet, Ruhezeit, Benachrichtigungen nicht erlaubt, iPhone ohne Installation auf dem Home-Bildschirm, Training offline gestartet und spät nachgemeldet | In „Kontrahenten“ prüfen, ob die Mitteilung im Verlauf steht (dann liegt es an Benachrichtigungen beim Empfänger); Einstellungen beider Seiten und Testbenachrichtigung prüfen; Metriken der Outbox |
 | QR-Code wird nicht erkannt | Kamera nicht freigegeben, Bildschirm zu dunkel oder spiegelt, Code gerade gewechselt oder abgelaufen, Screenshot statt Live-Code | Helligkeit erhöhen, Zahlencode eintippen, neuen Code anzeigen lassen |
-| „Verbinden nicht möglich“ | Höchstzahl erreicht, Blockierung, Ausschluss, keine Verbindung | Liste der Kontrahenten prüfen, online gehen; bei Ausschluss gibt die Administration Auskunft |
+| „Verbinden nicht möglich“ | Höchstzahl erreicht, Blockierung, Ausschluss, keine Internetverbindung, Bestätigung nicht innerhalb von 2 Minuten | Liste der Kontrahenten prüfen, online gehen; bei Ausschluss gibt die Administration Auskunft |
 | Reaktion aus der Benachrichtigung kommt nicht an | Sitzung abgelaufen, Gerät offline | App öffnen (Reaktion wird nachgesendet), ggf. neu anmelden |
 | Reaktionen kommen in falscher Form an | Geschlecht im Fitnessprofil der empfangenden Person nicht oder falsch angegeben | Fitnessprofil der empfangenden Person prüfen; bereits gesendete Reaktionen bleiben in der gesendeten Form |
 
