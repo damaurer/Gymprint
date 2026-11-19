@@ -1,6 +1,6 @@
 # Gymprint – Offene Entscheidungen
 
-Diese Liste hält fest, wovon die Planungsdokumente ausgehen. Stand 18.11.2026: E-01 bis E-70 sind entschieden. Offen ist nur E-71; dort gilt bis zur Entscheidung die Annahme.
+Diese Liste hält fest, wovon die Planungsdokumente ausgehen. Stand 19.11.2026: Alle Entscheidungen E-01 bis E-71 sind getroffen.
 
 | Nr. | Thema | Annahme in den Dokumenten | Alternativen |
 |---|---|---|---|
@@ -74,4 +74,4 @@ Diese Liste hält fest, wovon die Planungsdokumente ausgehen. Stand 18.11.2026: 
 | E-68 | QR-Code | **Entschieden (14.11.2026):** Wie Annahme: QR-Code wechselt alle 10 Sekunden und ist einmal verwendbar, Zahlencode gilt 60 Sekunden, beide bestätigen, Anzeige nur im Vordergrund. Technische Ausgestaltung (18.11.2026): Ein Token gilt 5 Sekunden über den Wechsel hinaus, damit ein Scan im Augenblick des Wechsels nicht scheitert; nach dem Scan haben beide 2 Minuten zum Bestätigen. | — |
 | E-69 | Aufbewahrung des Verlaufs | **Entschieden (14.11.2026):** Wie Annahme: 90 Tage, danach automatisch gelöscht | — |
 | E-70 | Screenshot-Sperre des QR-Codes | **Entschieden (14.11.2026):** Reine PWA. Ein Screenshot ist möglich, aber wertlos: Der QR-Code wechselt alle 10 Sekunden, gilt nur einmal und wird nur im Vordergrund angezeigt; die zeigende Person bestätigt den Namen ihres Gegenübers. Eine native Hülle ist nicht vorgesehen. | — |
-| E-71 | Widerruf der Einwilligung im Kontrahenten-Modus | Der Widerruf geht weiter als das Ausschalten: Er beendet alle Verbindungen und löscht die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Ausschalten pausiert nur; Verbindungen und Verlauf bleiben. | Widerruf wirkt wie Ausschalten (Verbindungen und bisheriger Verlauf bleiben bestehen) |
+| E-71 | Widerruf der Einwilligung im Kontrahenten-Modus | **Entschieden (19.11.2026):** Wie Annahme: Der Widerruf beendet alle Verbindungen und löscht die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Ausschalten pausiert nur; Verbindungen und Verlauf bleiben. | — |
