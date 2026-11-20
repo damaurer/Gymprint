@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stil: Neon Flow · Gymprint Klickdummy</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/gp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060A}
+a{color:#22E6FF}a:hover{color:#8AF3FF}
+button{font-family:inherit}
+@property --gp-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gp-spin{to{--gp-a:360deg}}
+@keyframes gp-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(120px,60px) scale(1.2)}}
+@keyframes gp-drift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-120px,-40px) scale(.9)}}
+@keyframes gp-flow{0%{background-position:0% 0}100%{background-position:200% 0}}
+@keyframes gp-breathe{0%,100%{box-shadow:0 0 0 1px rgba(34,230,255,.30),0 0 18px rgba(34,230,255,.18)}50%{box-shadow:0 0 0 1px rgba(34,230,255,.6),0 0 38px rgba(34,230,255,.45)}}
+@keyframes gp-pulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+.gp-ring{position:relative}
+.gp-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--gp-a),rgba(34,230,255,0) 0deg,rgba(34,230,255,0) 200deg,#22E6FF 290deg,#B65CFF 335deg,rgba(182,92,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gp-spin 5s linear infinite;pointer-events:none}
+.gp-glow{animation:gp-breathe 3.2s ease-in-out infinite}
+.gp-flow{background-image:linear-gradient(90deg,#14C8E0 0%,#22E6FF 35%,#DFFCFF 50%,#22E6FF 65%,#14C8E0 100%);background-size:200% 100%;animation:gp-flow 3.5s linear infinite}
+.gp-blob1{animation:gp-drift1 16s ease-in-out infinite}
+.gp-blob2{animation:gp-drift2 20s ease-in-out infinite}
+.gp-dots{background-image:radial-gradient(rgba(150,170,210,.10) 1px,transparent 1px);background-size:18px 18px}
+.gp-pulse{animation:gp-pulse 2.2s ease-out infinite}
+.gp-ai-blue{background:conic-gradient(from var(--gp-a),#4D9BFF,#9CC6FF,#2D6BFF,#4D9BFF);animation:gp-spin 2.5s linear infinite}
+.gp-ai-red{background:conic-gradient(from var(--gp-a),#FF5D73,#FFB0BB,#FF2E4D,#FF5D73);animation:gp-spin 6s linear infinite}
+.gp-ai-yellow{background:conic-gradient(from var(--gp-a),#FFC24D,#FFE6AE,#FFA51F,#FFC24D);animation:gp-spin 4s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+<link rel="stylesheet" href="../assets/klickdummy-screen.css">
+<script src="../assets/screens.js"></script>
+<script src="../assets/klickdummy.js" defer></script>
+</head>
+<body data-kd-file="Stil" data-kd-w="1280" data-kd-h="760">
+<div class="kd-screen">
+<div class="gp-dots" style="width: 1280px; height: 760px; position: relative; overflow: hidden; background-color: #06070C; color: #EEF4FF; font-family: Inter, system-ui, sans-serif; box-sizing: border-box; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px;">
+  <div class="gp-blob1" aria-hidden="true" style="position: absolute; width: 520px; height: 520px; left: -200px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(34,230,255,.22), rgba(34,230,255,0) 68%);"></div>
+  <div class="gp-blob2" aria-hidden="true" style="position: absolute; width: 560px; height: 560px; right: -200px; bottom: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(182,92,255,.20), rgba(182,92,255,0) 68%);"></div>
+
+  <div style="position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px;">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .16em; color: #22E6FF;">GYMPRINT · DESIGNRICHTUNG</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; line-height: 1; text-shadow: 0 0 30px rgba(34,230,255,.35);">Neon Flow</h1>
+    </div>
+    <p style="margin: 0; max-width: 520px; font-size: 16px; line-height: 1.55; color: #C9D1E2;">Dunkle, ruhige Flächen. Licht wird nur dort gezeigt, wo es etwas bedeutet: Es läuft um die eine Aktion, die jetzt zu tun ist, fließt durch den Fortschritt und pulsiert, wenn Gymprint zuhört oder die KI arbeitet. Bei „Bewegung reduzieren“ steht alles Licht still.</p>
+  </div>
+
+  <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;">
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">FARBEN</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #06070C; border: 1px solid rgba(255,255,255,.14);"></span><span style="font-size: 12px; color: #C9D1E2;">Grund #06070C</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #0E1119;"></span><span style="font-size: 12px; color: #C9D1E2;">Fläche #0E1119</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #EEF4FF;"></span><span style="font-size: 12px; color: #C9D1E2;">Text #EEF4FF</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #22E6FF; box-shadow: 0 0 20px rgba(34,230,255,.6);"></span><span style="font-size: 12px; color: #C9D1E2;">Aktion #22E6FF</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #B65CFF; box-shadow: 0 0 20px rgba(182,92,255,.55);"></span><span style="font-size: 12px; color: #C9D1E2;">KI #B65CFF</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="height: 56px; border-radius: 12px; background: #FFC24D; box-shadow: 0 0 20px rgba(255,194,77,.45);"></span><span style="font-size: 12px; color: #C9D1E2;">Hinweis #FFC24D</span></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #96A0B5;">Cyan ist allein der nächsten Aktion vorbehalten. Violett markiert alles, was vom KI-Trainer kommt.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">SCHRIFT</h2>
+      <div style="display: flex; align-items: baseline; gap: 8px;">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(34,230,255,.55);">120</span>
+        <span style="font-size: 18px; font-weight: 600; color: #96A0B5;">KG</span>
+      </div>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700;">Space Grotesk für Zahlen und Titel</span>
+      <span style="font-size: 16px; color: #C9D1E2; line-height: 1.5;">Inter für Text, mindestens 16 px. Ziffern tabellarisch, damit Timer und Gewichte nicht springen.</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">KI-SCHALTFLÄCHE: ZUSTAND IMMER MIT TEXT</h2>
+      <div style="display: flex; gap: 22px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <span class="gp-ai-blue" style="width: 60px; height: 60px; border-radius: 50%; padding: 2px; box-sizing: border-box; box-shadow: 0 0 22px rgba(77,155,255,.6);"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #0B0E17;"></span></span>
+          <span style="font-size: 13px; color: #C9D1E2;">arbeitet</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <span class="gp-ai-yellow" style="width: 60px; height: 60px; border-radius: 50%; padding: 2px; box-sizing: border-box; box-shadow: 0 0 22px rgba(255,194,77,.55);"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #0B0E17;"></span></span>
+          <span style="font-size: 13px; color: #C9D1E2;">Aktion nötig</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <span class="gp-ai-red" style="width: 60px; height: 60px; border-radius: 50%; padding: 2px; box-sizing: border-box; box-shadow: 0 0 22px rgba(255,93,115,.55);"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #0B0E17;"></span></span>
+          <span style="font-size: 13px; color: #C9D1E2;">Fehler</span>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #96A0B5;">Langes Drücken startet die Spracheingabe. Zustände nie nur über Farbe.</p>
+    </section>
+  </div>
+
+  <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;">
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">LICHTRING · DIE EINE AKTION</h2>
+      <div class="gp-ring gp-glow" style="border-radius: 18px; background: rgba(14,17,25,.94); padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+        <span style="font-size: 14px; color: #C9D1E2;">Ein Lichtpunkt wandert um die Karte, deren Aktion jetzt dran ist.</span>
+        <button class="gp-flow" style="height: 52px; border-radius: 14px; border: 0; color: #001318; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .1em; box-shadow: 0 0 22px rgba(34,230,255,.45);">WORKOUT STARTEN</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">LICHTFLUSS · FORTSCHRITT</h2>
+      <div style="border-radius: 18px; background: rgba(14,17,25,.94); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+        <span style="font-size: 14px; color: #C9D1E2;">Licht fließt durch Fortschrittsbalken, Diagrammlinien und den aktiven Reiter.</span>
+        <div style="height: 8px; border-radius: 999px; background: #1A1F2B; overflow: hidden;"><div class="gp-flow" style="width: 62%; height: 100%; border-radius: 999px; box-shadow: 0 0 12px rgba(34,230,255,.8);"></div></div>
+        <div style="height: 8px; border-radius: 999px; background: #1A1F2B; overflow: hidden;"><div class="gp-flow" style="width: 34%; height: 100%; border-radius: 999px; box-shadow: 0 0 12px rgba(34,230,255,.8);"></div></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #96A0B5;">PULS · GYMPRINT HÖRT ZU</h2>
+      <div style="border-radius: 18px; background: rgba(14,17,25,.94); padding: 18px; display: flex; align-items: center; gap: 24px;">
+        <div style="position: relative; width: 72px; height: 72px; flex: none;">
+          <span class="gp-pulse" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(182,92,255,.7);"></span>
+          <span style="position: absolute; inset: 0; border-radius: 50%; background: #0D0A18; border: 2px solid #B65CFF; box-shadow: 0 0 22px rgba(182,92,255,.6); display: flex; align-items: center; justify-content: center; color: #F2E9FF;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </span>
+        </div>
+        <span style="font-size: 14px; line-height: 1.5; color: #C9D1E2;">Mikrofonfläche mindestens 64 px. Statisch mit Beschriftung „hört zu“, wenn Bewegung reduziert ist.</span>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+</body>
+</html>

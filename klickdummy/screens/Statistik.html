@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistik · Gymprint Klickdummy</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/gp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060A}
+a{color:#22E6FF}a:hover{color:#8AF3FF}
+button{font-family:inherit}
+@property --gp-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gp-spin{to{--gp-a:360deg}}
+@keyframes gp-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,90px) scale(1.25)}}
+@keyframes gp-dash{to{stroke-dashoffset:-460}}
+@keyframes gp-rise{0%,100%{box-shadow:0 0 6px rgba(34,230,255,.4)}50%{box-shadow:0 0 18px rgba(34,230,255,.9)}}
+@keyframes gp-blink{0%,100%{r:5}50%{r:7}}
+.gp-blob1{animation:gp-drift1 16s ease-in-out infinite}
+.gp-dots{background-image:radial-gradient(rgba(150,170,210,.10) 1px,transparent 1px);background-size:18px 18px}
+.gp-num{font-variant-numeric:tabular-nums}
+.gp-dash{stroke-dasharray:60 400;animation:gp-dash 3.5s linear infinite}
+.gp-rise{animation:gp-rise 2.4s ease-in-out infinite}
+.gp-pr{animation:gp-blink 2s ease-in-out infinite}
+.gp-ai{background:conic-gradient(from var(--gp-a),#4D9BFF,#B65CFF,#22E6FF,#4D9BFF);animation:gp-spin 4s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}.gp-dash{display:none}}
+</style>
+<link rel="stylesheet" href="../assets/klickdummy-screen.css">
+<script src="../assets/screens.js"></script>
+<script src="../assets/klickdummy.js" defer></script>
+</head>
+<body data-kd-file="Statistik" data-kd-w="390" data-kd-h="844">
+<div class="kd-screen">
+<div class="gp-dots" style="width: 390px; height: 844px; position: relative; overflow: hidden; background-color: #06070C; color: #EEF4FF; font-family: Inter, system-ui, sans-serif; box-sizing: border-box;">
+  <div class="gp-blob1" aria-hidden="true" style="position: absolute; width: 360px; height: 360px; left: -150px; top: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(34,230,255,.18), rgba(34,230,255,0) 68%);"></div>
+
+  <header style="position: relative; height: 56px; padding: 8px 8px 0; display: flex; align-items: center; gap: 4px;">
+    <a href="Main.html" aria-label="Zurück" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #EEF4FF;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: .14em;">STATISTIK</h1>
+  </header>
+
+  <main style="position: relative; padding: 6px 16px 0; display: flex; flex-direction: column; gap: 12px;">
+    <div role="group" aria-label="Zeitraum" style="display: flex; gap: 8px;">
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">4 W</button>
+      <button aria-pressed="true" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #22E6FF; background: rgba(34,230,255,.14); color: #22E6FF; font-size: 13px; font-weight: 700; box-shadow: 0 0 12px rgba(34,230,255,.35);">3 M</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">6 M</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">1 J</button>
+      <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">Gesamt</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+      <div style="border-radius: 16px; background: rgba(14,17,25,.88); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 12px; color: #96A0B5;">Trainings</span>
+        <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">38</span>
+        <span style="font-size: 12px; font-weight: 600; color: #22E6FF;">↑ +12 %</span>
+      </div>
+      <div style="border-radius: 16px; background: rgba(14,17,25,.88); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 12px; color: #96A0B5;">Trainingszeit</span>
+        <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">41,5 <span style="font-size: 14px; color: #96A0B5;">h</span></span>
+        <span style="font-size: 12px; font-weight: 600; color: #22E6FF;">↑ +8 %</span>
+      </div>
+      <div style="border-radius: 16px; background: rgba(14,17,25,.88); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 12px; color: #96A0B5;">Volumen</span>
+        <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">212 <span style="font-size: 14px; color: #96A0B5;">t</span></span>
+        <span style="font-size: 12px; font-weight: 600; color: #22E6FF;">↑ +15 %</span>
+      </div>
+      <div style="border-radius: 16px; background: rgba(14,17,25,.88); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 12px; color: #96A0B5;">Bestleistungen</span>
+        <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;">9</span>
+        <span style="font-size: 12px; font-weight: 600; color: #C9D1E2;">→ gleich</span>
+      </div>
+    </div>
+
+    <section style="border-radius: 18px; background: rgba(14,17,25,.92); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700;">Häufigkeit</h2>
+        <a href="#" style="font-size: 13px; font-weight: 600; text-decoration: none;">Als Tabelle</a>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #C9D1E2;">3,2 Trainings pro Woche, Ziel 3</p>
+      <div role="img" aria-label="Säulendiagramm: zwölf Wochen, zwei Wochen unter dem Ziel von drei Trainings" style="position: relative; height: 80px; display: flex; align-items: flex-end; gap: 6px;">
+        <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 54px; border-top: 1.5px dashed rgba(255,194,77,.8);"></span>
+        <span aria-hidden="true" style="position: absolute; right: 0; bottom: 58px; font-size: 11px; color: #FFC24D; font-weight: 600;">Ziel 3</span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 36px; border-radius: 4px 4px 2px 2px; background: #2A3142;"></span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 72px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 36px; border-radius: 4px 4px 2px 2px; background: #2A3142;"></span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 72px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span style="flex: 1; height: 72px; border-radius: 4px 4px 2px 2px; background: #1FA9BD;"></span>
+        <span class="gp-rise" style="flex: 1; height: 54px; border-radius: 4px 4px 2px 2px; background: #22E6FF;"></span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #96A0B5;"><span>KW 35</span><span>KW 40</span><span>KW 46</span></div>
+    </section>
+
+    <section style="border-radius: 18px; background: rgba(14,17,25,.92); padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700;">Fortschritt · Latzug breit</h2>
+        <a href="#" style="font-size: 13px; font-weight: 600; text-decoration: none;">Als Tabelle</a>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #C9D1E2;">Bestes Gewicht +7,5 kg seit September</p>
+      <svg role="img" aria-label="Liniendiagramm: bestes Gewicht steigt von 55 auf 62,5 Kilogramm, drei Bestleistungen, Programmwechsel Mitte Oktober" width="326" height="116" viewBox="0 0 326 116" style="overflow: visible;">
+        <line x1="0" y1="25" x2="326" y2="25" stroke="rgba(150,170,210,.12)"/>
+        <line x1="0" y1="55" x2="326" y2="55" stroke="rgba(150,170,210,.12)"/>
+        <line x1="0" y1="85" x2="326" y2="85" stroke="rgba(150,170,210,.12)"/>
+        <line x1="160" y1="6" x2="160" y2="100" stroke="#B65CFF" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <text x="166" y="14" fill="#C99BFF" font-size="11" font-family="Inter, sans-serif">Programm 2</text>
+        <polyline points="10,70 53,70 96,55 139,55 182,40 225,40 268,40 311,25" fill="none" stroke="#22E6FF" stroke-width="2.5" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px rgba(34,230,255,.8));"/>
+        <polyline class="gp-dash" points="10,70 53,70 96,55 139,55 182,40 225,40 268,40 311,25" fill="none" stroke="#F4FDFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #22E6FF);"/>
+        <circle cx="10" cy="70" r="3.5" fill="#22E6FF"/>
+        <circle cx="53" cy="70" r="3.5" fill="#22E6FF"/>
+        <circle class="gp-pr" cx="96" cy="55" r="5" fill="#06070C" stroke="#FFC24D" stroke-width="2.5"/>
+        <circle cx="139" cy="55" r="3.5" fill="#22E6FF"/>
+        <circle class="gp-pr" cx="182" cy="40" r="5" fill="#06070C" stroke="#FFC24D" stroke-width="2.5"/>
+        <circle cx="225" cy="40" r="3.5" fill="#22E6FF"/>
+        <circle cx="268" cy="40" r="3.5" fill="#22E6FF"/>
+        <circle class="gp-pr" cx="311" cy="25" r="5" fill="#06070C" stroke="#FFC24D" stroke-width="2.5"/>
+        <text x="0" y="114" fill="#96A0B5" font-size="11" font-family="Inter, sans-serif">Sep</text>
+        <text x="150" y="114" fill="#96A0B5" font-size="11" font-family="Inter, sans-serif">Okt</text>
+        <text x="300" y="114" fill="#96A0B5" font-size="11" font-family="Inter, sans-serif">Nov</text>
+      </svg>
+      <div style="display: flex; gap: 14px; font-size: 12px; color: #C9D1E2;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #FFC24D; box-sizing: border-box;"></span>Bestleistung</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; border-top: 1.5px dashed #B65CFF;"></span>Programmwechsel</span>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Hauptnavigation" style="position: absolute; left: 0; right: 0; bottom: 0; height: 86px; padding: 0 8px 18px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-around; background: linear-gradient(180deg, rgba(8,10,16,.55), rgba(8,10,16,.94)); backdrop-filter: blur(16px); border-top: 1px solid rgba(255,255,255,.07);">
+    <a href="Main.html" aria-current="page" style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #22E6FF; text-decoration: none; font-size: 11px; font-weight: 600;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="filter: drop-shadow(0 0 6px rgba(34,230,255,.8));"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+    <a href="#" style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #96A0B5; text-decoration: none; font-size: 11px; font-weight: 500;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Pläne</a>
+    <a href="Erstgespraech.html" aria-label="KI-Trainer" class="gp-ai" style="width: 64px; height: 64px; margin-bottom: 4px; border-radius: 50%; padding: 2px; box-sizing: border-box; text-decoration: none; box-shadow: 0 0 22px rgba(77,155,255,.55);">
+      <span style="width: 100%; height: 100%; border-radius: 50%; background: #0B0E17; display: flex; align-items: center; justify-content: center; color: #EEF4FF;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+      </span>
+    </a>
+    <a href="#" style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #96A0B5; text-decoration: none; font-size: 11px; font-weight: 500;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8c-1-2.2-3.2-3-5-2-3 1.5-2.6 6.5-.6 10 1.2 2 2.6 4 4 4 .8 0 1-.6 1.6-.6s.8.6 1.6.6c1.4 0 2.8-2 4-4 2-3.5 2.4-8.5-.6-10-1.8-1-4 0-5 2z"/><path d="M12 8c0-2 1-3.5 3-4.5"/></svg>Ernährung</a>
+    <a href="#" style="width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #96A0B5; text-decoration: none; font-size: 11px; font-weight: 500;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Einstellungen</a>
+  </nav>
+</div>
+</div>
+</body>
+</html>

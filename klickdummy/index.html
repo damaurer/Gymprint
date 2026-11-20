@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gymprint Klickdummy</title>
+<meta name="description" content="Klickbarer Prototyp der Trainings-PWA Gymprint im Designentwurf Neon Flow. Konzept, ohne Backend.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/gymprint-tokens.css">
+<link rel="stylesheet" href="assets/gp.css">
+<script src="assets/screens.js"></script>
+<style>
+  :root { color-scheme: dark light; }
+  :root[data-theme="light"] {
+    --gp-color-ground: #F3F5FA; --gp-color-surface: #FFFFFF; --gp-color-surface-alt: #F8FAFD; --gp-color-control: #E4E8F0;
+    --gp-color-outline: rgba(11, 16, 32, .14); --gp-color-text: #0B1020; --gp-color-text-strong: #0B1020;
+    --gp-color-text-secondary: #3A4459; --gp-color-text-muted: #566179; --gp-color-action: #00B8D4; --gp-color-action-text: #007A8F;
+    --gp-color-ai: #8A3DF0; --gp-color-ai-text: #7A2FE0; --gp-color-notice-text: #8A5A00; --gp-glass: rgba(255, 255, 255, .92);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--gp-color-ground); color: var(--gp-color-text); font: var(--gp-text-body); }
+  a { color: var(--gp-color-action-text); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gp-page-margin); }
+  @media (min-width: 600px) { .wrap { padding: 0 24px; } }
+  @media (min-width: 1200px) { .wrap { padding: 0 32px; } }
+
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--gp-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--gp-color-outline); }
+  header.top .wrap { height: 60px; display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 17px/1 var(--gp-font-display); letter-spacing: var(--gp-tracking-brand); color: var(--gp-color-text); text-decoration: none; }
+  .badge { font: 700 11px/1 var(--gp-font-text); letter-spacing: .12em; color: var(--gp-color-notice-text); border: 1px solid currentColor; border-radius: 999px; padding: 5px 9px; }
+  .spacer { flex: 1; }
+  .top a.gh { font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  .hero { position: relative; overflow: hidden; padding: 56px 0 40px; }
+  .hero .blob { position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero h1 { margin: 0 0 16px; font: 700 clamp(36px, 7vw, 64px)/1.04 var(--gp-font-display); max-width: 14ch; text-shadow: var(--gp-glow-text); }
+  :root[data-theme="light"] .hero h1 { text-shadow: none; }
+  .hero p { margin: 0 0 12px; max-width: 62ch; color: var(--gp-color-text-secondary); font-size: 17px; line-height: 1.55; }
+  .notice { margin: 20px 0 0; max-width: 62ch; border-radius: var(--gp-radius-m); background: var(--gp-color-notice-tint); padding: 12px 14px; font-size: 14px; line-height: 1.5; color: var(--gp-color-text-secondary); }
+  .notice strong { color: var(--gp-color-notice-text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .cta { height: 56px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; color: #001318; font: 700 16px/1 var(--gp-font-display); letter-spacing: .1em; text-decoration: none; box-shadow: var(--gp-glow-action); }
+  .ghost { height: 56px; padding: 0 22px; border-radius: 16px; display: inline-flex; align-items: center; border: 1px solid var(--gp-color-outline); color: var(--gp-color-text); font-weight: 600; text-decoration: none; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--gp-color-outline); border-bottom: 1px solid var(--gp-color-outline); }
+  .controls .lbl { font: var(--gp-text-label); letter-spacing: var(--gp-tracking-label); color: var(--gp-color-text-muted); margin-right: 8px; }
+  .seg { display: inline-flex; }
+  .seg button { height: 40px; padding: 0 14px; border: 1px solid var(--gp-color-outline); background: transparent; color: var(--gp-color-text-secondary); font: 600 14px/1 var(--gp-font-text); cursor: pointer; }
+  .seg button + button { margin-left: -1px; }
+  .seg button:first-child { border-radius: 10px 0 0 10px; } .seg button:last-child { border-radius: 0 10px 10px 0; }
+  .seg button[aria-pressed="true"] { background: var(--gp-color-action-tint); border-color: var(--gp-color-action); color: var(--gp-color-action-text); position: relative; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--gp-color-action); outline-offset: 2px; }
+  .count { margin-left: auto; font-size: 14px; color: var(--gp-color-text-muted); }
+
+  section.group { padding: 28px 0 8px; }
+  section.group h2 { margin: 0 0 14px; font: var(--gp-text-title-m); display: flex; align-items: baseline; gap: 10px; }
+  section.group h2 span { font: 500 14px/1 var(--gp-font-text); color: var(--gp-color-text-muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+  .card { display: flex; flex-direction: column; gap: 6px; min-height: 76px; padding: 14px 16px; border-radius: var(--gp-radius-m); background: var(--gp-color-surface); border: 1px solid var(--gp-color-outline); color: var(--gp-color-text); text-decoration: none; transition: border-color var(--gp-motion-transition), transform var(--gp-motion-transition); }
+  .card:hover { border-color: var(--gp-color-action); }
+  .card .t { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .card .m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--gp-color-text-muted); }
+  .card code { font: 500 12px/1 ui-monospace, Menlo, monospace; color: var(--gp-color-text-muted); }
+  .card .fb { margin-left: auto; color: var(--gp-color-notice-text); }
+
+  footer { margin-top: 40px; padding: 28px 0 48px; border-top: 1px solid var(--gp-color-outline); font-size: 14px; color: var(--gp-color-text-muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="var(--gp-color-action-text)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a12 12 0 0 1 22 0"/><path d="M6 17a8 8 0 0 1 16 0v2"/><path d="M10 20v-2a4 4 0 0 1 8 0v4"/><path d="M14 18v6"/></svg>
+      GYMPRINT
+    </a>
+    <span class="badge" title="Statischer Prototyp ohne Backend">KONZEPT</span>
+    <span class="spacer"></span>
+    <a class="gh" href="https://github.com/damaurer/Gymprint">Repository</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="blob gp-blob1" aria-hidden="true" style="width:520px;height:520px;left:-220px;top:-220px;background:radial-gradient(circle,rgba(34,230,255,.22),rgba(34,230,255,0) 68%)"></div>
+    <div class="blob gp-blob2" aria-hidden="true" style="width:560px;height:560px;right:-240px;top:40px;background:radial-gradient(circle,rgba(182,92,255,.18),rgba(182,92,255,0) 68%)"></div>
+    <div class="wrap" style="position:relative">
+      <h1>Dein Training hinterlässt Spuren.</h1>
+      <p>Gymprint ist eine Trainings-App für strukturiertes Krafttraining: Pläne, die zu den Geräten deines Gyms passen, Sätze per Tippen oder Stimme erfassen, und ein KI-Trainer, der jede Änderung am Plan erklärt und nur mit deiner Zustimmung übernimmt.</p>
+      <p>Dieser Klickdummy zeigt alle 88 Screens des Designentwurfs „Neon Flow“, jeweils als Smartphone, Tablet und Desktop, dunkel und hell. Die Schaltflächen führen zum passenden nächsten Screen.</p>
+      <div class="notice"><strong>Konzept.</strong> Das ist ein statischer Prototyp ohne Backend. Eingaben werden nicht gespeichert, Zahlen und Namen sind Beispieldaten. Die App selbst wird erst gebaut (siehe README im Repository).</div>
+      <div class="actions">
+        <a class="cta gp-flow" id="start" href="screens/Willkommen.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#001318" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>KLICKDUMMY STARTEN</a>
+        <a class="ghost" id="dash" href="screens/Main.html">Direkt zum Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="controls">
+      <div><span class="lbl">FORMAT</span><span class="seg" role="group" aria-label="Format">
+        <button type="button" data-fmt="p" aria-pressed="true">Smartphone</button><button type="button" data-fmt="t" aria-pressed="false">Tablet</button><button type="button" data-fmt="d" aria-pressed="false">Desktop</button>
+      </span></div>
+      <div><span class="lbl">THEMA</span><span class="seg" role="group" aria-label="Thema">
+        <button type="button" data-thm="d" aria-pressed="true">Dunkel</button><button type="button" data-thm="l" aria-pressed="false">Hell</button>
+      </span></div>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="groups"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Bedienung: In jedem Screen führt die Leiste oben zurück zu dieser Übersicht, wechselt Format und Thema und blättert mit ‹ › (oder den Pfeiltasten) durch alle Screens. „Klickbereiche“ markiert, wo es weitergeht; ein Klick ins Leere zeigt es kurz an.<br>
+    Grundlage: Planungsdokumente unter <a href="https://github.com/damaurer/Gymprint/tree/HEAD/docs">docs/</a> und der Design-Canvas „Neon Flow“ (Stand 19.11.2026).
+  </div>
+</footer>
+
+<script>
+(function () {
+  var M = window.GP_SCREENS;
+  var fmt = 'p', thm = 'd';
+  try {
+    fmt = localStorage.getItem('gp-kd-format') || fmt;
+    thm = localStorage.getItem('gp-kd-theme') || thm;
+  } catch (e) {}
+  var FMT = { p: 'Smartphone', t: 'Tablet', d: 'Desktop' };
+  function resolve(id) {
+    var v = M.screens[id].v, key = fmt + thm, other = thm === 'd' ? 'l' : 'd';
+    var tries = [key, fmt + other, 'p' + thm, 't' + thm, 'd' + thm, 'pd', 'dd'];
+    for (var i = 0; i < tries.length; i++) if (v[tries[i]]) return { f: v[tries[i]], k: tries[i] };
+    var k = Object.keys(v)[0];
+    return { f: v[k], k: k };
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function render() {
+    document.documentElement.setAttribute('data-theme', thm === 'l' ? 'light' : 'dark');
+    var total = 0, html = '';
+    M.groups.forEach(function (g) {
+      html += '<section class="group"><h2>' + esc(g.name) + ' <span>' + g.ids.length + '</span></h2><div class="grid">';
+      g.ids.forEach(function (id) {
+        var r = resolve(id), s = M.screens[id];
+        total += Object.keys(s.v).length;
+        var fb = r.k[0] !== fmt ? '<span class="fb">nur ' + FMT[r.k[0]] + '</span>' : '';
+        html += '<a class="card" href="screens/' + r.f + '.html"><span class="t">' + esc(s.title) + '</span><span class="m"><code>' + id + '</code>' + fb + '</span></a>';
+      });
+      html += '</div></section>';
+    });
+    document.getElementById('groups').innerHTML = html;
+    document.getElementById('count').textContent = Object.keys(M.screens).length + ' Screens · ' + total + ' Fassungen';
+    document.getElementById('start').href = 'screens/' + resolve('Willkommen').f + '.html';
+    document.getElementById('dash').href = 'screens/' + resolve('Main').f + '.html';
+    [].forEach.call(document.querySelectorAll('[data-fmt]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-fmt') === fmt)); });
+    [].forEach.call(document.querySelectorAll('[data-thm]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-thm') === thm)); });
+  }
+  function save() { try { localStorage.setItem('gp-kd-format', fmt); localStorage.setItem('gp-kd-theme', thm); } catch (e) {} }
+  [].forEach.call(document.querySelectorAll('[data-fmt]'), function (b) { b.addEventListener('click', function () { fmt = b.getAttribute('data-fmt'); save(); render(); }); });
+  [].forEach.call(document.querySelectorAll('[data-thm]'), function (b) { b.addEventListener('click', function () { thm = b.getAttribute('data-thm'); save(); render(); }); });
+  render();
+})();
+</script>
+</body>
+</html>
