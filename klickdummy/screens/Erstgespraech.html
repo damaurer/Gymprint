@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erstgespräch mit dem Agenten · Gymprint Klickdummy</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/gp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060A}
+a{color:#22E6FF}a:hover{color:#8AF3FF}
+button{font-family:inherit}
+@property --gp-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gp-spin{to{--gp-a:360deg}}
+@keyframes gp-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,90px) scale(1.25)}}
+@keyframes gp-drift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-80px,-60px) scale(.9)}}
+@keyframes gp-pulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+@keyframes gp-eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes gp-flow{0%{background-position:0% 0}100%{background-position:200% 0}}
+.gp-blob1{animation:gp-drift1 14s ease-in-out infinite}
+.gp-blob2{animation:gp-drift2 18s ease-in-out infinite}
+.gp-dots{background-image:radial-gradient(rgba(150,170,210,.10) 1px,transparent 1px);background-size:18px 18px}
+.gp-pulse{animation:gp-pulse 2.2s ease-out infinite}
+.gp-pulse2{animation:gp-pulse 2.2s ease-out 1.1s infinite}
+.gp-mic{background:conic-gradient(from var(--gp-a),#22E6FF,#B65CFF,#4D9BFF,#22E6FF);animation:gp-spin 3s linear infinite}
+.gp-eq{transform-origin:center;animation:gp-eq 1.1s ease-in-out infinite}
+.gp-line{background-image:linear-gradient(90deg,rgba(182,92,255,0),#B65CFF,#22E6FF,rgba(34,230,255,0));background-size:200% 100%;animation:gp-flow 4s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+<link rel="stylesheet" href="../assets/klickdummy-screen.css">
+<script src="../assets/screens.js"></script>
+<script src="../assets/klickdummy.js" defer></script>
+</head>
+<body data-kd-file="Erstgespraech" data-kd-w="390" data-kd-h="844">
+<div class="kd-screen">
+<div class="gp-dots" style="width: 390px; height: 844px; position: relative; overflow: hidden; background-color: #06070C; color: #EEF4FF; font-family: Inter, system-ui, sans-serif; box-sizing: border-box;">
+  <div class="gp-blob2" aria-hidden="true" style="position: absolute; width: 380px; height: 380px; right: -180px; top: -100px; border-radius: 50%; background: radial-gradient(circle, rgba(182,92,255,.24), rgba(182,92,255,0) 68%);"></div>
+  <div class="gp-blob1" aria-hidden="true" style="position: absolute; width: 320px; height: 320px; left: -160px; top: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(34,230,255,.16), rgba(34,230,255,0) 68%);"></div>
+
+  <header style="position: relative; height: 64px; padding: 8px 16px 0; display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700;">Dein erster Plan</span>
+      <span style="font-size: 13px; color: #96A0B5;">Noch etwa 3 Fragen</span>
+    </div>
+    <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none;">Formular</a>
+  </header>
+  <div class="gp-line" aria-hidden="true" style="position: relative; height: 1px; margin: 4px 16px 0;"></div>
+
+  <main aria-live="polite" style="position: relative; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; gap: 10px; align-items: flex-start;">
+      <span aria-hidden="true" style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E4D2FF, #B65CFF 45%, #4D9BFF); box-shadow: 0 0 14px rgba(182,92,255,.7);"></span>
+      <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #E8ECF6;">Ich stelle dir ein paar kurze Fragen, damit dein erster Plan zu dir und deinem Gym passt. Was ist dein wichtigstes Ziel?</p>
+    </div>
+
+    <div style="align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+      <div style="border-radius: 16px 16px 4px 16px; background: #16303A; padding: 10px 14px; font-size: 15px; line-height: 1.4;">Muskelaufbau, vor allem Rücken und Schultern.</div>
+      <button style="border: 0; background: transparent; padding: 4px 0; color: #8FA4B8; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22E6FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        Verstanden: Muskelaufbau · Rücken, Schultern
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: flex-start;">
+      <span aria-hidden="true" style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E4D2FF, #B65CFF 45%, #4D9BFF); box-shadow: 0 0 14px rgba(182,92,255,.7);"></span>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #E8ECF6;">Gut. Wie oft pro Woche kannst du realistisch trainieren?</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(14,17,25,.8); color: #EEF4FF; font-size: 15px; font-weight: 600;">2 Tage</button>
+          <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #22E6FF; background: rgba(34,230,255,.12); color: #22E6FF; font-size: 15px; font-weight: 600; box-shadow: 0 0 14px rgba(34,230,255,.35);">3 Tage</button>
+          <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(14,17,25,.8); color: #EEF4FF; font-size: 15px; font-weight: 600;">4 Tage</button>
+          <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(14,17,25,.8); color: #EEF4FF; font-size: 15px; font-weight: 600;">Mehr</button>
+        </div>
+      </div>
+    </div>
+
+    <section style="border-radius: 18px; background: rgba(14,17,25,.92); border: 1px solid rgba(255,193,77,.35); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #FFC24D;">EINWILLIGUNG</span>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #D6DCEA;">Darf ich Angaben zu Beschwerden und Verletzungen speichern, um deinen Plan anzupassen? Du kannst das jederzeit in den Einstellungen ändern.</p>
+      <div style="display: flex; gap: 8px;">
+        <button style="flex: 1; height: 44px; border-radius: 12px; border: 0; background: #EEF4FF; color: #06070C; font-size: 14px; font-weight: 700;">Ja, verwenden</button>
+        <button style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: #EEF4FF; font-size: 14px; font-weight: 600;">Nein, nicht speichern</button>
+      </div>
+    </section>
+  </main>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(180deg, rgba(6,7,12,0), rgba(6,7,12,.97) 22%);">
+    <div role="status" aria-label="Aufnahme läuft" style="display: flex; align-items: center; justify-content: center; gap: 4px; height: 26px;">
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #22E6FF; animation-delay: 0s;"></span>
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #4DCBFF; animation-delay: .15s;"></span>
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #6DA6FF; animation-delay: .3s;"></span>
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #8C86FF; animation-delay: .45s;"></span>
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #A86CFF; animation-delay: .6s;"></span>
+      <span class="gp-eq" style="width: 4px; height: 22px; border-radius: 2px; background: #B65CFF; animation-delay: .75s;"></span>
+      <span style="margin-left: 10px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #C99BFF;">HÖRT ZU · 0:07</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <label style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Antwort</span>
+        <input value="Drei Mal, jeweils etwa eine Stunde" style="height: 52px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(14,17,25,.9); color: #EEF4FF; padding: 0 14px; font-size: 16px; font-family: inherit; box-sizing: border-box; width: 100%;">
+      </label>
+      <div style="position: relative; width: 68px; height: 68px; flex: none;">
+        <span class="gp-pulse" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(182,92,255,.7);"></span>
+        <span class="gp-pulse2" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34,230,255,.6);"></span>
+        <button class="gp-mic" aria-label="Aufnahme stoppen" style="position: absolute; inset: 0; border-radius: 50%; border: 0; padding: 2px; box-shadow: 0 0 24px rgba(182,92,255,.6);">
+          <span style="width: 100%; height: 100%; border-radius: 50%; background: #0D0A18; display: flex; align-items: center; justify-content: center;">
+            <span style="width: 20px; height: 20px; border-radius: 5px; background: #F2E9FF;"></span>
+          </span>
+        </button>
+      </div>
+      <button aria-label="Senden" style="flex: none; width: 52px; height: 52px; border-radius: 14px; border: 0; background: #22E6FF; color: #001318; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(34,230,255,.45);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

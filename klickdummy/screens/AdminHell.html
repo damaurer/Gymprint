@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration: Prüfliste · Gymprint Klickdummy</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/gp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9ECF3}
+a{color:#00B8D4}a:hover{color:#00667A}
+</style>
+<link rel="stylesheet" href="../assets/klickdummy-screen.css">
+<script src="../assets/screens.js"></script>
+<script src="../assets/klickdummy.js" defer></script>
+</head>
+<body data-kd-file="AdminHell" data-kd-w="1280" data-kd-h="800">
+<div class="kd-screen">
+<div class="gp-dots-l" style="position: relative; overflow: hidden; min-height: 100vh; background-color: #F3F5FA; color: #0B1020; font-family: Inter, system-ui, sans-serif; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px;">
+  <div class="gp-blob2" aria-hidden="true" style="position: absolute; width: 620px; height: 620px; right: -240px; top: -320px; border-radius: 50%; background: radial-gradient(circle, rgba(0,184,212,.18), rgba(0,184,212,0) 68%);"></div>
+
+  <header style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; max-width: 1376px; width: 100%; margin: 0 auto;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #007A8F;">GYMPRINT · ADMINISTRATION</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700;">Prüfliste</h1>
+    </div>
+    <div role="tablist" aria-label="Bereiche" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <button role="tab" aria-selected="true" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #00B8D4; background: rgba(0,184,212,.14); color: #007A8F; font-size: 14px; font-weight: 700; box-shadow: 0 0 12px rgba(0,184,212,.35);">Prüfliste · 3</button>
+      <button role="tab" aria-selected="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(11,16,32,.14); background: transparent; color: #3A4459; font-size: 14px; font-weight: 600;">Moderation · 1</button>
+      <button role="tab" aria-selected="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(11,16,32,.14); background: transparent; color: #3A4459; font-size: 14px; font-weight: 600;">Herstellerquellen</button>
+      <button role="tab" aria-selected="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(11,16,32,.14); background: transparent; color: #3A4459; font-size: 14px; font-weight: 600;">KI-Konfiguration</button>
+      <button role="tab" aria-selected="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(11,16,32,.14); background: transparent; color: #3A4459; font-size: 14px; font-weight: 600;">Reaktionsvorlagen</button>
+      <button role="tab" aria-selected="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(11,16,32,.14); background: transparent; color: #3A4459; font-size: 14px; font-weight: 600;">Kontrahenten-Meldungen · 2</button>
+    </div>
+  </header>
+
+  <div style="position: relative; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1376px; width: 100%; margin: 0 auto;">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+      <article class="gp-ring gp-ring-l" style="border-radius: 20px; background: rgba(255,255,255,.94); padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span style="font-size: 18px; font-weight: 700;">Meadows-Rudern</span>
+            <span style="height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(255,194,77,.14); color: #8A5A00; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center;">Trainer, ungeprüft</span>
+            <span style="font-size: 13px; color: #566179;">Neue Übung · vor 2 Stunden</span>
+          </div>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4459;">Vorschlag: Rücken, hintere Schulter · Langhantel mit Landmine. Begründung: von einem Mitglied gesucht, keine Übung gefunden, zwei Quellen stimmen überein.</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(11,16,32,.16); background: transparent; color: #0B1020; font-size: 15px; font-weight: 600;">Verwerfen</button>
+          <button class="gp-flow" style="height: 48px; padding: 0 24px; border-radius: 12px; border: 0; color: #001318; font-size: 15px; font-weight: 700; box-shadow: 0 0 20px rgba(0,184,212,.45);">Freigeben</button>
+        </div>
+      </article>
+      <article style="border-radius: 20px; background: rgba(255,255,255,.9); padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span style="font-size: 18px; font-weight: 700;">Rudern an der Multipresse</span>
+            <span style="height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(255,194,77,.14); color: #8A5A00; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center;">Mitglieder, ungeprüft</span>
+            <span style="font-size: 13px; color: #566179;">Für alle vorgeschlagen · gestern</span>
+          </div>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4459;">Vorschlag: Rücken, Bizeps · Multipresse. Begründung: eigene Übung eines Mitglieds, in 3 Gyms ausführbar.</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(11,16,32,.16); background: transparent; color: #0B1020; font-size: 15px; font-weight: 600;">Verwerfen</button>
+          <button style="height: 48px; padding: 0 24px; border-radius: 12px; border: 1px solid #00B8D4; background: rgba(0,184,212,.12); color: #007A8F; font-size: 15px; font-weight: 700;">Freigeben</button>
+        </div>
+      </article>
+      <article style="border-radius: 20px; background: rgba(255,255,255,.9); padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span style="font-size: 18px; font-weight: 700;">Kabelturm</span>
+            <span style="height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(255,194,77,.14); color: #8A5A00; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center;">Mitglieder, ungeprüft</span>
+            <span style="font-size: 13px; color: #566179;">Neues Gerät · Studio Mitte · vor 3 Tagen</span>
+          </div>
+          <span class="gp-num" style="font-size: 14px; line-height: 1.5; color: #3A4459;">Vorschlag: Kabelzug · 2,5–80 kg · 3 Übungen zugeordnet. Begründung: ähnelt „Kabelzug doppelt“, Gewichtsbereich weicht ab.</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(11,16,32,.16); background: transparent; color: #0B1020; font-size: 15px; font-weight: 600;">Verwerfen</button>
+          <button style="height: 48px; padding: 0 24px; border-radius: 12px; border: 1px solid #00B8D4; background: rgba(0,184,212,.12); color: #007A8F; font-size: 15px; font-weight: 700;">Freigeben</button>
+        </div>
+      </article>
+    </main>
+
+    <aside style="flex: 1 1 300px; max-width: 420px; display: flex; flex-direction: column; gap: 14px;">
+      <section style="border-radius: 20px; background: rgba(255,255,255,.9); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #566179;">MODERATION · GEMELDETE ÄNDERUNG</h2>
+        <span style="font-size: 16px; font-weight: 700;">Beinpresse 45° · Studio Mitte</span>
+        <div class="gp-num" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px;">
+          <div style="display: flex; justify-content: space-between; color: #626B80;"><span>Vorher</span><s>bis 300 kg</s></div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700;"><span style="color: #007A8F;">Nachher</span><span>bis 30 kg</span></div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid rgba(11,16,32,.16); background: transparent; color: #0B1020; font-size: 14px; font-weight: 600;">Rückgängig machen</button>
+          <button style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid rgba(11,16,32,.16); background: transparent; color: #0B1020; font-size: 14px; font-weight: 600;">So lassen</button>
+        </div>
+      </section>
+      <section style="border-radius: 20px; background: rgba(255,255,255,.9); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #566179;">HERSTELLERQUELLEN · LETZTE ABFRAGE</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;"><span>[Hersteller A]</span><span style="display: inline-flex; align-items: center; gap: 6px; color: #007A8F; font-weight: 600;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #00B8D4; box-shadow: 0 0 8px #00B8D4;"></span>aktuell</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;"><span>[Hersteller B]</span><span style="display: inline-flex; align-items: center; gap: 6px; color: #8A5A00; font-weight: 600;"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFC24D;"></span>12 Änderungen offen</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;"><span>[Hersteller C]</span><span style="display: inline-flex; align-items: center; gap: 6px; color: #C4203A; font-weight: 600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Abfrage fehlgeschlagen</span></div>
+        <span style="font-size: 12px; color: #566179;">Nicht Teil des MVP, hier als Platzhalter.</span>
+      </section>
+    </aside>
+  </div>
+</div>
+</div>
+</body>
+</html>

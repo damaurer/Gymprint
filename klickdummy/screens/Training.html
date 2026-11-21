@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aktives Training · Gymprint Klickdummy</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/gp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060A}
+a{color:#22E6FF}a:hover{color:#8AF3FF}
+button{font-family:inherit}
+@property --gp-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gp-spin{to{--gp-a:360deg}}
+@keyframes gp-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,90px) scale(1.25)}}
+@keyframes gp-flow{0%{background-position:0% 0}100%{background-position:200% 0}}
+@keyframes gp-breathe{0%,100%{box-shadow:0 0 0 1px rgba(34,230,255,.30),0 0 18px rgba(34,230,255,.18)}50%{box-shadow:0 0 0 1px rgba(34,230,255,.55),0 0 36px rgba(34,230,255,.40)}}
+@keyframes gp-pulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+@keyframes gp-comet{0%{left:-30%}100%{left:100%}}
+.gp-ring{position:relative}
+.gp-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--gp-a),rgba(34,230,255,0) 0deg,rgba(34,230,255,0) 200deg,#22E6FF 290deg,#B65CFF 335deg,rgba(182,92,255,0) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gp-spin 5s linear infinite;pointer-events:none}
+.gp-glow{animation:gp-breathe 3.2s ease-in-out infinite}
+.gp-flow{background-image:linear-gradient(90deg,#14C8E0 0%,#22E6FF 35%,#DFFCFF 50%,#22E6FF 65%,#14C8E0 100%);background-size:200% 100%;animation:gp-flow 3.5s linear infinite}
+.gp-blob1{animation:gp-drift1 14s ease-in-out infinite}
+.gp-dots{background-image:radial-gradient(rgba(150,170,210,.10) 1px,transparent 1px);background-size:18px 18px}
+.gp-num{font-variant-numeric:tabular-nums}
+.gp-pulse{animation:gp-pulse 2.2s ease-out infinite}
+.gp-pulse2{animation:gp-pulse 2.2s ease-out 1.1s infinite}
+.gp-comet{animation:gp-comet 2.4s cubic-bezier(.6,0,.4,1) infinite}
+.gp-mic{background:conic-gradient(from var(--gp-a),#22E6FF,#B65CFF,#4D9BFF,#22E6FF);animation:gp-spin 3s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+<link rel="stylesheet" href="../assets/klickdummy-screen.css">
+<script src="../assets/screens.js"></script>
+<script src="../assets/klickdummy.js" defer></script>
+</head>
+<body data-kd-file="Training" data-kd-w="390" data-kd-h="844">
+<div class="kd-screen">
+<div class="gp-dots" style="width: 390px; height: 844px; position: relative; overflow: hidden; background-color: #06070C; color: #EEF4FF; font-family: Inter, system-ui, sans-serif; box-sizing: border-box;">
+  <div class="gp-blob1" aria-hidden="true" style="position: absolute; width: 360px; height: 360px; left: -60px; top: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(34,230,255,.16), rgba(34,230,255,0) 68%);"></div>
+
+  <header style="position: relative; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px;">
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700;">Tag B · Pull</span>
+        <span style="font-size: 12px; color: #96A0B5; display: flex; align-items: center; gap: 6px;">Studio Mitte ·
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22E6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/><path d="M9.5 13l2 2 3.5-3.5"/></svg>gesichert</span>
+      </div>
+      <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #EEF4FF;">23:41</span>
+      <button style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #EEF4FF; font-size: 14px; font-weight: 600;">Beenden</button>
+    </div>
+    <div role="progressbar" aria-label="Fortschritt des Trainings" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 999px; background: #1A1F2B; overflow: hidden; position: relative;">
+      <div class="gp-flow" style="width: 38%; height: 100%; border-radius: 999px; box-shadow: 0 0 12px rgba(34,230,255,.8); position: relative; overflow: hidden;">
+        <span class="gp-comet" aria-hidden="true" style="position: absolute; top: 0; width: 30%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95), rgba(255,255,255,0));"></span>
+      </div>
+    </div>
+  </header>
+
+  <main style="position: relative; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 10px;">
+    <button style="height: 52px; border-radius: 14px; border: 0; background: rgba(14,17,25,.75); color: #96A0B5; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px;">
+      <span style="display: flex; align-items: center; gap: 10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22E6FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        Klimmzüge
+      </span>
+      <span class="gp-num" style="font-size: 13px;">4 von 4 Sätzen</span>
+    </button>
+
+    <section class="gp-ring gp-glow" style="border-radius: 20px; background: rgba(12,15,23,.94); padding: 14px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700;">Latzug breit</span>
+          <button style="align-self: flex-start; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 12px; font-weight: 500;">Sitz 4 · Polster 2</button>
+        </div>
+        <span class="gp-num" style="font-size: 13px; color: #96A0B5;">Satz 3 von 4</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+        <div class="gp-num" style="display: flex; justify-content: space-between; color: #7E879B; padding: 4px 6px;"><span>Satz 1</span><span>60 kg × 10</span><span style="color: #22E6FF;" aria-label="erledigt">✓ erledigt</span></div>
+        <div class="gp-num" style="display: flex; justify-content: space-between; color: #7E879B; padding: 4px 6px;"><span>Satz 2</span><span>62,5 kg × 9</span><span style="color: #22E6FF;">✓ erledigt</span></div>
+      </div>
+
+      <div style="border-radius: 16px; background: linear-gradient(180deg, rgba(34,230,255,.10), rgba(34,230,255,.02)); padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+        <span class="gp-num" style="font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #96A0B5; text-align: center;">ZIEL 62,5 KG × 8–10</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <button aria-label="Gewicht um 2,5 kg verringern" style="width: 64px; height: 64px; border-radius: 14px; border: 0; background: #1A1F2B; color: #EEF4FF; font-size: 15px; font-weight: 600;">−2,5</button>
+          <div style="display: flex; align-items: baseline; gap: 6px;">
+            <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; line-height: 1; color: #F4FDFF; text-shadow: 0 0 22px rgba(34,230,255,.55);">62,5</span>
+            <span style="font-size: 16px; font-weight: 600; color: #96A0B5;">KG</span>
+          </div>
+          <button aria-label="Gewicht um 2,5 kg erhöhen" style="width: 64px; height: 64px; border-radius: 14px; border: 0; background: #1A1F2B; color: #EEF4FF; font-size: 15px; font-weight: 600;">+2,5</button>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <button aria-label="Eine Wiederholung weniger" style="width: 64px; height: 64px; border-radius: 14px; border: 0; background: #1A1F2B; color: #EEF4FF; font-size: 26px; font-weight: 500;">−</button>
+          <div style="display: flex; align-items: baseline; gap: 6px;">
+            <span class="gp-num" style="font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; line-height: 1; color: #F4FDFF; text-shadow: 0 0 22px rgba(34,230,255,.55);">9</span>
+            <span style="font-size: 16px; font-weight: 600; color: #96A0B5;">WDH.</span>
+          </div>
+          <button aria-label="Eine Wiederholung mehr" style="width: 64px; height: 64px; border-radius: 14px; border: 0; background: #1A1F2B; color: #EEF4FF; font-size: 26px; font-weight: 500;">+</button>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">−2 Wdh.</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">−1 Wdh.</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #C9D1E2; font-size: 13px; font-weight: 600;">+1 Wdh.</button>
+        </div>
+      </div>
+      <div class="gp-num" style="display: flex; justify-content: space-between; color: #96A0B5; font-size: 14px; padding: 0 6px;"><span>Satz 4</span><span>62,5 kg × 8–10</span><span>offen</span></div>
+    </section>
+
+    <button style="height: 52px; border-radius: 14px; border: 0; background: rgba(14,17,25,.75); color: #C9D1E2; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px;">
+      <span>Rudern am Kabel</span>
+      <span class="gp-num" style="font-size: 13px; color: #96A0B5;">0 von 3 Sätzen</span>
+    </button>
+  </main>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 22px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(180deg, rgba(6,7,12,0), rgba(6,7,12,.96) 30%);">
+    <div role="status" style="border-radius: 14px; background: rgba(182,92,255,.12); border: 1px solid rgba(182,92,255,.35); padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #C99BFF;">HÖRT ZU</span>
+      <span style="font-size: 17px; font-weight: 600; color: #F2E9FF;">„zweiundsechzig fünf, neun“</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <button class="gp-flow" style="flex: 1; height: 64px; border-radius: 16px; border: 0; color: #001318; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: .06em; box-shadow: 0 0 26px rgba(34,230,255,.5);">Satz abschließen</button>
+      <div style="position: relative; width: 68px; height: 68px;">
+        <span class="gp-pulse" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(182,92,255,.7);"></span>
+        <span class="gp-pulse2" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34,230,255,.6);"></span>
+        <button class="gp-mic" aria-label="Spracheingabe, hört zu" style="position: absolute; inset: 0; border-radius: 50%; border: 0; padding: 2px; box-shadow: 0 0 24px rgba(182,92,255,.6);">
+          <span style="width: 100%; height: 100%; border-radius: 50%; background: #0D0A18; display: flex; align-items: center; justify-content: center; color: #F2E9FF;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </span>
+        </button>
+      </div>
+      <button aria-label="Sprachbefehle anzeigen" style="width: 32px; height: 44px; border: 0; background: transparent; color: #96A0B5; font-size: 18px; font-weight: 700;">?</button>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
