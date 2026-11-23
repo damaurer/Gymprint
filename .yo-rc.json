@@ -1,0 +1,23 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "oauth2",
+    "baseName": "gymprint",
+    "buildTool": "maven",
+    "cacheProvider": "caffeine",
+    "clientFramework": "angular",
+    "creationTimestamp": 1702668853703,
+    "devDatabaseType": "postgresql",
+    "enableHibernateCache": true,
+    "enableTranslation": true,
+    "entities": [],
+    "jhipsterVersion": "9.4.0",
+    "languages": ["de", "en"],
+    "nativeLanguage": "de",
+    "nodePackageManager": "pnpm",
+    "packageName": "app.gymprint",
+    "prodDatabaseType": "postgresql",
+    "serverPort": "8080",
+    "testFrameworks": []
+  }
+}
