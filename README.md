@@ -107,7 +107,7 @@ Repository, Build, Lieferkette, Designsystem, App-Rahmen, PWA, Whisper-Spike.
 | Schritt | Issue | Aufgabe | Epic |
 |---|---|---|---|
 | 1 | [#24](https://github.com/damaurer/Gymprint/issues/24) | Repository vorbereiten: Branches, Vorlagen, Design-Quellen und CLAUDE.md | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
-| 2 | [#25](https://github.com/damaurer/Gymprint/issues/25) | JHipster-Monolith erzeugen und Versionen festschreiben | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
+| 2 | [#25](https://github.com/damaurer/Gymprint/issues/25) | Projektgerüst mit Spring Boot und Angular aufsetzen und Versionen festschreiben | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 3 | [#26](https://github.com/damaurer/Gymprint/issues/26) | pnpm sicher konfigurieren (Frontend-Lieferkette) | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 4 | [#27](https://github.com/damaurer/Gymprint/issues/27) | Maven-Lieferkette, SBOM und Container-Image (Jib) | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 5 | [#28](https://github.com/damaurer/Gymprint/issues/28) | Lokale Entwicklungsumgebung mit Docker Compose und Testcontainers | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
