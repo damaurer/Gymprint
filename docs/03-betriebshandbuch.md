@@ -541,7 +541,7 @@ Erreichbar über Einstellungen → „Administration".
 | Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
-| Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
+| Betrieb | Betriebsansichten (Spring Boot Actuator): Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
 | Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. Gym-Vorlagen pflegen. |
 | Herstellerquellen (Ausbaustufe 2, nicht im MVP) | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
 | Prüfliste (Ausbaustufe 2, nicht im MVP) | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |

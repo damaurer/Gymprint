@@ -1,0 +1,8 @@
+{
+  "home": {
+    "title": "Gymprint",
+    "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
+    "signedIn": "Signed in as {{name}}.",
+    "login": "Sign in"
+  }
+}

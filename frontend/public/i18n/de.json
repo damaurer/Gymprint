@@ -1,0 +1,8 @@
+{
+  "home": {
+    "title": "Gymprint",
+    "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
+    "signedIn": "Angemeldet als {{name}}.",
+    "login": "Anmelden"
+  }
+}

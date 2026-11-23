@@ -1,0 +1,5 @@
+gymprint:
+  oidc:
+    issuer-uri: http://localhost:9080/realms/gymprint
+    client-id: gymprint-web
+    client-secret: test-only

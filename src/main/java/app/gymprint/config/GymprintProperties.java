@@ -1,0 +1,24 @@
+package app.gymprint.config;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+/**
+ * Anwendungsspezifische Einstellungen unter {@code gymprint.*}.
+ *
+ * @param oidc Verbindung zum Keycloak-Realm (docs/02 §3.5)
+ */
+@Validated
+@ConfigurationProperties(prefix = "gymprint")
+public record GymprintProperties(Oidc oidc) {
+
+    /**
+     * OIDC-Client für die Anmeldung über Keycloak.
+     *
+     * @param issuerUri Realm-Adresse, z. B. {@code https://sso.example.de/realms/gymprint}
+     * @param clientId Client-ID der Gymprint-Webanwendung
+     * @param clientSecret Client-Geheimnis; kommt aus der Umgebung, nie aus dem Repository
+     */
+    public record Oidc(@NotBlank String issuerUri, @NotBlank String clientId, String clientSecret) {}
+}

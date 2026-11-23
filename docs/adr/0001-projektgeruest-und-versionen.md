@@ -1,58 +1,70 @@
-# ADR 0001: Projektgerüst, Versionen und Paketstruktur
+# ADR 0001: Projektgerüst ohne JHipster, Versionen und Paketstruktur
 
 - Status: angenommen
 - Datum: 23.11.2026
 - Aufgabe: #25 (Schritt 2 von 115), Epic #3 Fundament
-- Anforderungen: FA-AUTH-11, FA-ADM-06, TNFA-08, TNFA-09, E-03
+- Entscheidung: E-72 in docs/05
+- Anforderungen: FA-AUTH-11, FA-ADM-06, TNFA-04, TNFA-08, TNFA-09, E-03
 
 ## Kontext
 
-Gymprint wird als JHipster-Monolith mit Angular-PWA umgesetzt (docs/02 §1 und §2). Das Grundgerüst soll reproduzierbar erzeugt werden und neu generierbar bleiben (TNFA-09). Eigene Anpassungen müssen vom Generat getrennt erkennbar sein.
+Die Planung sah einen JHipster-Monolithen vor. Ein erster Versuch mit JHipster 9.4.0 hat gezeigt, dass wir den größten Teil des Generats wieder umbauen würden: Die Planung schließt generierte CRUD-Ressourcen nach außen aus (Eigentümerprinzip, Offline-Sync), verlangt ein eigenes Designsystem statt Bootstrap und pnpm statt npm (JHipster ruft im Maven-Build weiter npm auf). Die Pflicht, den Code neu generierbar zu halten, hätte jede Aufgabe verteuert. Maurer hat am 23.11.2026 entschieden, ohne JHipster neu aufzusetzen.
 
 ## Entscheidung
 
-### Erzeugung
+### Aufbau
 
-- Quelle ist `jdl/app.jdl`. Erzeugt wird nicht interaktiv mit
-  `pnpm dlx generator-jhipster@9.4.0 jdl jdl/app.jdl --skip-git --skip-install --force`.
-- Der erste Commit des Gerüsts („unverändertes Generat“) enthält ausschließlich die Ausgabe des Generators. Alle Gymprint-Anpassungen folgen in eigenen Commits und sind im Code mit „Gymprint:“ kommentiert. Eine Neuerzeugung ohne eigene Änderungen ist damit gegen diesen Commit prüfbar; geprüft am 23.11.2026, einziger Unterschied ist das Entwicklungszertifikat `src/main/resources/config/tls/keystore.p12`, das je Lauf neu entsteht und deshalb nicht versioniert wird.
-- Optionen: `monolith`, `oauth2`, PostgreSQL für Entwicklung und Betrieb (kein H2; Tests mit Testcontainers), Maven, Angular, Caffeine mit Hibernate-Cache, i18n mit Deutsch als Standard und Englisch, Paket `app.gymprint`, keine Cypress-Tests (End-to-End mit Playwright in #39), `nodePackageManager pnpm`.
+- **Backend:** Spring-Boot-Monolith mit Maven (`pom.xml`, Maven Wrapper), Paket `app.gymprint`.
+- **Frontend:** Angular-Workspace unter `frontend/`, erzeugt mit der Angular CLI (Standalone-Komponenten, zonenlos, SCSS, Vitest, angular-eslint). `ng build` schreibt direkt nach `target/classes/static`; der Monolith liefert die App aus.
+- **Ein Build:** `./mvnw verify` installiert Node und pnpm unter `target/`, führt `pnpm install --frozen-lockfile`, Build, Lint und Tests des Frontends aus und danach die Backend-Tests. `-Dskip.frontend` überspringt das Frontend.
+- **Lokale Umgebung:** `compose.yaml` mit PostgreSQL und Keycloak; der Realm `gymprint` mit Client `gymprint-web`, Rollen `ROLE_USER`/`ROLE_ADMIN` und zwei Testkonten wird aus `src/main/docker/keycloak/gymprint-realm.json` importiert (nur lokal; der versionierte Realm für die Server folgt in #41). `spring-boot-docker-compose` startet die Dienste bei `./mvnw spring-boot:run` und wird nicht ins JAR gepackt.
+
+### Was von Hand gebaut ist (statt JHipster)
+
+| Thema | Umsetzung |
+|---|---|
+| Anmeldung | Backend-for-Frontend mit Spring Security `oauth2Login` gegen Keycloak (Authorization Code mit PKCE, Tokens nur in der Sitzung). Client-Registrierung mit festen Endpunkten aus `gymprint.oidc.issuer-uri`, damit der Start nicht von Keycloak abhängt. Abmelden per RP-initiated Logout. |
+| Rollen | `KeycloakAuthoritiesMapper` übernimmt Realm-Rollen mit Präfix `ROLE_` aus dem Claim `roles` (Fallback `realm_access.roles`). |
+| REST ohne Anmeldung | `/api/**` antwortet mit 401 statt Weiterleitung. `GET /api/account` liefert die angemeldete Person. |
+| CSRF | `csrf.spa()`: Cookie `XSRF-TOKEN`, Angular sendet `X-XSRF-TOKEN`. |
+| Sicherheitsheader | Content Security Policy ohne Inline-Skripte (Angular-Option `inlineCritical` deshalb aus), Referrer-Policy, Frame-Schutz. Ausbau in #31. |
+| Angular-Routen | `SpaWebFilter` leitet App-Pfade ohne Dateiendung auf `index.html` weiter. |
+| Betrieb | Actuator unter `/management`: `health` und `info` öffentlich, alles andere nur `ROLE_ADMIN`; Prometheus-Endpunkt. |
+| Datenbank | PostgreSQL, Liquibase (`db/changelog/db.changelog-master.yaml`, Ausgangs-Changeset ohne Tabellen), `ddl-auto: validate`, `open-in-view` aus. |
+| Cache | Caffeine. |
+| Übersetzung | ngx-translate mit `frontend/public/i18n/de.json` und `en.json`; Deutsch ist Standard, sonst die Browsersprache, wenn unterstützt. |
+| Design | `frontend/src/styles/tokens.css` ist die Token-Datei aus dem Designentwurf; Stile nutzen nur `--gp-*`. Ausbau in #32. |
+
+Bewusst noch nicht enthalten (eigene Aufgaben im Fahrplan): pnpm-Härtung #26, SBOM und Container-Image #27, ausgebaute lokale Umgebung #28, CI #29, Domänenbasis #30, Fehlerformat/Logging/Ratenbegrenzung #31, PWA #38, End-to-End-Tests #39, Sitzungsdauer und Token-Erneuerung #42.
 
 ### Festgeschriebene Versionen
 
 | Baustein | Version | Festgeschrieben in |
 |---|---|---|
-| JHipster | 9.4.0 | `.yo-rc.json`, `package.json` (`generator-jhipster`), `pom.xml` (`jhipster-framework.version`) |
 | Spring Boot | 4.1.1 | `pom.xml` (Parent) |
-| Java | 21 (LTS) | `pom.xml` (`java.version`) |
-| Angular | 22.1.6 (CLI 22.1.8) | `package.json` |
-| TypeScript | 6.0.3 | `package.json` |
-| Node | 24.21.0 | `pom.xml` (`node.version`), `package.json` (`engines`) |
-| pnpm | 10.28.0 | `package.json` (`packageManager`), `pom.xml` (`pnpm.version`) |
-| PostgreSQL (lokal) | 18.6 | `src/main/docker/postgresql.yml` |
-| Keycloak (lokal) | 26.7.4 | `src/main/docker/keycloak.yml` |
-| Frontend-Tests | Vitest 4.1.11 | `package.json` |
+| Java | 21 (LTS) | `pom.xml` (`java.version`, Enforcer) |
+| Maven | 3.9.16 | `.mvn/wrapper/maven-wrapper.properties` |
+| Angular | 22.3.0 | `frontend/package.json` (exakte Versionen, `.npmrc` `save-exact`) |
+| TypeScript | 6.0.3 | `frontend/package.json` |
+| Node | 24.21.0 | `pom.xml` (`node.version`), `frontend/package.json` (`engines`) |
+| pnpm | 10.28.0 | `frontend/package.json` (`packageManager`), `pom.xml` (`pnpm.version`) |
+| PostgreSQL | 18.6 | `compose.yaml`, Testcontainers |
+| Keycloak (lokal) | 26.7.4 | `compose.yaml` |
+| ArchUnit | 1.5.0 | `pom.xml` |
 
-**Abweichung von docs/02 §2:** Dort steht „Spring Boot 3“. Die aktuelle JHipster-Hauptversion 9 bringt Spring Boot 4 mit; docs/02 verlangt zugleich die aktuelle JHipster-Hauptversion. Wir folgen JHipster. docs/02 wird in #129 angeglichen. PostgreSQL 18 erfüllt „16 oder neuer“, Keycloak 26.7 erfüllt „26 oder neuer“.
-
-### Anpassungen am Generat
-
-1. **pnpm im Maven-Build:** JHipster 9.4.0 stellt die Skripte in `package.json` auf pnpm um, der `frontend-maven-plugin` ruft aber weiter npm auf. Umgestellt auf `install-node-and-pnpm` und `pnpm` mit `install --frozen-lockfile`; die Skip-Schalter heißen entsprechend `-Dskip.installnodepnpm -Dskip.pnpm`. Die Härtung (Freigabeliste für Installationsskripte, Mindestalter, Audit) folgt in #26.
-2. **Virtuelle Threads:** `spring.threads.virtual.enabled: true` in `application.yml` (blockierende Aufrufe zum LLM-Anbieter).
-3. **Startseite:** JHipster-Beispielinhalte (Links, Demo-Zugangsdaten, Bild) durch einen übersetzten Platzhalter ersetzt; das Dashboard folgt in #76, die Willkommensseite in #42.
-4. **Benutzerverwaltung:** Mit `oauth2` erzeugt JHipster keine Benutzerverwaltungsseiten; Benutzer werden nur in Keycloak verwaltet (FA-ADM-06). Die Betriebsansichten (Gesundheit, Metriken, Konfiguration, Logs, API) bleiben für #44.
-5. **Klickdummy und Planungsdokumente:** `klickdummy/` und `docs/` sind von ESLint und Prettier ausgenommen, damit der statische Klickdummy (GitHub Pages, `.github/workflows/pages.yml`) unverändert bleibt.
-6. **Keine Geheimnisse:** `keystore.p12` und `.env` sind in `.gitignore`; `.env.example` nennt die lokalen Werte. Die Keycloak-Zugangsdaten unter `src/main/docker/realm-config` und `application-secret-samples.yml` sind JHipster-Beispielwerte nur für die lokale Umgebung; der Realm `gymprint` folgt in #41.
+docs/02 nannte „Spring Boot 3“; wir nehmen die aktuelle Hauptversion 4. PostgreSQL 18 erfüllt „16 oder neuer“, Keycloak 26.7 „26 oder neuer“.
 
 ### Paketstruktur
 
-Die JHipster-Schichten bleiben: `domain`, `repository`, `service`, `web.rest`, `security`, `config`. Die Fachmodule aus docs/02 §3.1 bekommen eigene Pakete unter `app.gymprint`, angelegt mit `package-info.java`:
+Technische Schichten: `config`, `security`, `web.rest`, `web.filter`, später `domain`, `repository`, `service`. Fachmodule aus docs/02 §3.1 als eigene Pakete unter `app.gymprint`, angelegt mit `package-info.java`:
 
 `sync`, `workout`, `ai`, `notification`, `importexport`, `gym`, `catalog`, `profile`, `program`, `admin`, `rival`.
 
-Innerhalb eines Fachmoduls gilt dieselbe Schichtung (`<modul>.domain`, `<modul>.repository`, `<modul>.service`, `<modul>.web.rest`), damit die vorhandene ArchUnit-Regel (`TechnicalStructureTest`) greift. Weitere Module (z. B. für Übungsbibliothek oder Pläne) werden mit ihrer ersten Aufgabe angelegt. Die modulübergreifenden Regeln (Controller nicht auf Repositories, `ai` ändert Fachdaten nur über Services, `rival` liest `workout` nur über Domain-Events, kein Zugriff aus `ai` auf `rival`) prüft ArchUnit ab #31.
+Innerhalb eines Moduls gilt dieselbe Schichtung (`<modul>.domain`, `<modul>.repository`, `<modul>.service`, `<modul>.web.rest`). Weitere Module (z. B. Übungsbibliothek, Pläne) entstehen mit ihrer ersten Aufgabe. `ArchitectureTest` prüft schon jetzt: Web-Schicht nicht auf Repositories, `ai` nicht auf `rival`, `rival` nicht auf Repositories von `workout`. Der Ausbau folgt in #31.
+
+Frontend nach docs/02 §4.1: `core` (Anmeldung, Übersetzung), `features/<bereich>` (per Lazy Loading), später `shared`, `layout`, `offline`.
 
 ## Folgen
 
-- `./mvnw verify` und `pnpm test` laufen ohne weitere Einrichtung; Integrationstests brauchen Docker (Testcontainers).
-- Bei einem JHipster-Update wird neu erzeugt und das Ergebnis gegen die Anpassungsliste oben abgeglichen.
+- Weniger Code und keine Bindung an den Takt eines Generators; Anmeldung, i18n und Querschnitt pflegen wir selbst.
+- TNFA-09 gilt ohne JDL und Neugenerierbarkeit. Betroffene Aufgaben (#25, #30 und Verweise auf JHipster in späteren Issues) beziehen sich ab jetzt auf dieses Gerüst.

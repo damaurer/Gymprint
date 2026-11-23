@@ -5,7 +5,7 @@
 [![Klickdummy](https://img.shields.io/badge/Klickdummy-GitHub%20Pages-B65CFF)](https://damaurer.github.io/Gymprint/)
 
 > [!IMPORTANT]
-> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Das Projektgerüst (Spring Boot und Angular, erzeugt mit JHipster) steht; die fachliche Umsetzung folgt Schritt für Schritt nach dem Fahrplan (siehe unten).
+> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Das Projektgerüst (Spring Boot und Angular) steht; die fachliche Umsetzung folgt Schritt für Schritt nach dem Fahrplan (siehe unten).
 
 **Klickdummy ansehen:** <https://damaurer.github.io/Gymprint/>
 
@@ -26,7 +26,7 @@ Die wichtigsten Ideen:
 
 | Bereich | Entscheidung |
 |---|---|
-| Anwendung | JHipster-Monolith (Spring Boot), liefert eine Angular-PWA aus |
+| Anwendung | Spring-Boot-Monolith, liefert eine Angular-PWA aus |
 | Daten | PostgreSQL, im Browser IndexedDB mit Synchronisationswarteschlange |
 | Anmeldung | OAuth 2.0 / OpenID Connect mit Keycloak, Registrierung nur per Einladung |
 | KI | Agent auf dem Server mit Spring AI, externes Top-Modell, Daten anonymisiert |
@@ -48,13 +48,13 @@ Der Klickdummy unter [`klickdummy/`](klickdummy/) zeigt alle **88 Screens** des 
 Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
 
 ```bash
-pnpm install --frozen-lockfile   # Frontend-Abhängigkeiten
-pnpm run services:up             # PostgreSQL und lokaler Keycloak
-./mvnw                           # Backend auf http://localhost:8080
-pnpm start                       # Frontend mit Live-Reload auf http://localhost:4200
+docker compose up -d                          # PostgreSQL und lokaler Keycloak (Realm gymprint)
+export GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only
+./mvnw spring-boot:run -Dskip.frontend        # Backend auf http://localhost:8080
+cd frontend && pnpm install && pnpm start     # Frontend mit Live-Reload auf http://localhost:4200
 ```
 
-Tests: `./mvnw -ntp -Dskip.installnodepnpm -Dskip.pnpm verify` (Backend, Integrationstests mit Testcontainers) und `pnpm test` (Lint und Frontend-Tests). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
+Lokale Testkonten: `user` / `user` und `admin` / `admin`. Tests: `./mvnw verify` baut Backend und Frontend und führt alle Tests aus (Integrationstests mit Testcontainers). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
 
 ## Planungsdokumente
 
@@ -313,4 +313,4 @@ Herstellerdaten, Herstellerabfrage, Vorlagen.
 | Design „Neon Flow“ | 88 Screens in 6 Fassungen, Durchsicht steht aus |
 | Klickdummy | veröffentlicht über GitHub Pages |
 | Umsetzungsplan | als Issues angelegt ([#2](https://github.com/damaurer/Gymprint/issues/2) bis [#138](https://github.com/damaurer/Gymprint/issues/138)) |
-| Anwendungscode | Projektgerüst steht (JHipster 9.4.0, Spring Boot 4.1.1, Angular 22.1.6), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |
+| Anwendungscode | Projektgerüst steht (Spring Boot 4.1.1, Angular 22.3.0), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |
