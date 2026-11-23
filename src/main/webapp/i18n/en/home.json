@@ -1,19 +1,10 @@
 {
   "home": {
-    "title": "Welcome, Java Hipster!",
-    "subtitle": "This is your homepage",
+    "title": "Gymprint",
+    "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
     "logged": {
-      "message": "You are logged in as user \"{{username}}\"."
+      "message": "Signed in as \"{{username}}\"."
     },
-    "question": "If you have any questions on JHipster:",
-    "link": {
-      "homepage": "JHipster homepage",
-      "stackoverflow": "JHipster on Stack Overflow",
-      "bugtracker": "JHipster bug tracker",
-      "chat": "JHipster public chat room",
-      "follow": "follow @jhipster on Twitter"
-    },
-    "like": "If you like JHipster, don't forget to give us a star on",
-    "github": "GitHub"
+    "login": "Sign in"
   }
 }

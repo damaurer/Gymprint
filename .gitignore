@@ -151,3 +151,11 @@ Desktop.ini
 ######################
 coverage/
 .nyc_output/
+
+######################
+# Gymprint
+######################
+# Entwicklungszertifikat wird je Generierung neu erzeugt und gehört nicht ins Repository
+src/main/resources/config/tls/keystore.p12
+# Lokale Werte, Vorlage in .env.example
+.env

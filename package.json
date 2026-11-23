@@ -2,7 +2,7 @@
   "name": "gymprint",
   "version": "0.0.1-SNAPSHOT",
   "private": true,
-  "description": "Description for Gymprint",
+  "description": "Gymprint – Trainings-App für strukturiertes Krafttraining (Spring Boot + Angular-PWA)",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -13,8 +13,8 @@
     "backend:doc:test": "./mvnw -ntp javadoc:javadoc --batch-mode",
     "backend:info": "./mvnw --version",
     "backend:nohttp:test": "./mvnw -ntp checkstyle:check --batch-mode",
-    "backend:start": "./mvnw -Dskip.installnodenpm -Dskip.npm -ntp --batch-mode",
-    "backend:unit:test": "./mvnw -ntp -Dskip.installnodenpm -Dskip.npm verify --batch-mode -Dlogging.level.ROOT=OFF -Dlogging.level.tech.jhipster=OFF -Dlogging.level.app.gymprint=OFF -Dlogging.level.org.springframework=OFF -Dlogging.level.org.springframework.web=OFF -Dlogging.level.org.springframework.security=OFF",
+    "backend:start": "./mvnw -Dskip.installnodepnpm -Dskip.pnpm -ntp --batch-mode",
+    "backend:unit:test": "./mvnw -ntp -Dskip.installnodepnpm -Dskip.pnpm verify --batch-mode -Dlogging.level.ROOT=OFF -Dlogging.level.tech.jhipster=OFF -Dlogging.level.app.gymprint=OFF -Dlogging.level.org.springframework=OFF -Dlogging.level.org.springframework.web=OFF -Dlogging.level.org.springframework.security=OFF",
     "build": "pnpm run webapp:prod --",
     "build-watch": "concurrently 'npm run webapp:build:dev -- --watch' npm:backend:start",
     "ci:backend:test": "npm run backend:info && npm run backend:doc:test && npm run backend:nohttp:test && npm run backend:unit:test -- -P$npm_package_config_default_environment",
@@ -125,6 +125,7 @@
     "vitest-sonar-reporter": "3.0.0",
     "wait-on": "9.1.0"
   },
+  "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=24.21.0"
   }

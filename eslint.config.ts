@@ -16,6 +16,8 @@ export default defineConfig(
     },
   },
   { ignores: ['src/main/docker/'] },
+  // Gymprint: statischer Klickdummy (GitHub Pages) wird nicht gelintet, siehe ADR 0001
+  { ignores: ['klickdummy/', 'docs/'] },
   { ignores: ['target/classes/static/', 'target/', 'src/main/webapp/swagger-ui/', 'dist/'] },
   eslint.configs.recommended,
   {

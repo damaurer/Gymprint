@@ -93,6 +93,10 @@ management:
 spring:
   application:
     name: gymprint
+  # Gymprint: virtuelle Threads für blockierende Aufrufe (u. a. zum LLM-Anbieter), docs/02 §2, ADR 0001
+  threads:
+    virtual:
+      enabled: true
   docker:
     compose:
       enabled: true

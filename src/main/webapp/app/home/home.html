@@ -1,75 +1,13 @@
-<div class="row">
-  <div class="col-md-3">
-    <span class="hipster img-fluid rounded"></span>
-  </div>
+<!-- Gymprint: Platzhalter-Startseite bis zum Dashboard (#76) bzw. zur Willkommensseite (#42). -->
+<section class="home">
+  <h1 jhiTranslate="home.title">Gymprint</h1>
+  <p class="lead" jhiTranslate="home.subtitle">Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.</p>
 
-  <div class="col-md-9">
-    <h1 class="display-4"><span jhiTranslate="home.title">Willkommen, Java Hipster!</span> (Gymprint)</h1>
-
-    <p class="lead" jhiTranslate="home.subtitle">Dies ist Ihre Hauptseite</p>
-
-    <div>
-      @if (account(); as accountRef) {
-        <div class="alert alert-success">
-          <span id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }"
-            >Sie sind als Benutzer &quot;{{ accountRef.login }}&quot; angemeldet.</span
-          >
-        </div>
-      } @else {
-        <div class="alert alert-warning">
-          <span jhiTranslate="global.messages.info.authenticated.prefix">Wenn Sie sich </span>
-          <a class="alert-link" (click)="login()" jhiTranslate="global.messages.info.authenticated.link">anmelden</a
-          ><span jhiTranslate="global.messages.info.authenticated.suffix">
-            möchten, versuchen Sie es mit <br />- Administrator (Name=&quot;admin&quot; und Passwort=&quot;admin&quot;)<br />- Benutzer
-            (Name=&quot;user&quot; und Passwort=&quot;user&quot;).</span
-          >
-        </div>
-      }
-    </div>
-
-    <p jhiTranslate="home.question">Wenn Sie Fragen zu JHipster haben:</p>
-
-    <ul>
-      <li>
-        <a href="https://www.jhipster.tech/" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.homepage"
-          >JHipster Hauptseite</a
-        >
-      </li>
-      <li>
-        <a
-          href="https://stackoverflow.com/tags/jhipster/info"
-          target="_blank"
-          rel="noopener noreferrer"
-          jhiTranslate="home.link.stackoverflow"
-          >JHipster auf Stack Overflow</a
-        >
-      </li>
-      <li>
-        <a
-          href="https://github.com/jhipster/generator-jhipster/issues?state=open"
-          target="_blank"
-          rel="noopener noreferrer"
-          jhiTranslate="home.link.bugtracker"
-          >JHipster Fehlereinträge</a
-        >
-      </li>
-      <li>
-        <a href="https://gitter.im/jhipster/generator-jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.chat"
-          >JHipster Chat</a
-        >
-      </li>
-      <li>
-        <a href="https://twitter.com/jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.link.follow"
-          >kontaktieren Sie uns mit &#64;jhipster auf Twitter</a
-        >
-      </li>
-    </ul>
-
-    <p>
-      <span jhiTranslate="home.like">Wenn Sie JHipster mögen, vergessen Sie nicht uns einen Stern zu geben auf</span>
-      <a href="https://github.com/jhipster/generator-jhipster" target="_blank" rel="noopener noreferrer" jhiTranslate="home.github"
-        >GitHub</a
-      >!
+  @if (account(); as accountRef) {
+    <p id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }">
+      Angemeldet als „{{ accountRef.login }}“.
     </p>
-  </div>
-</div>
+  } @else {
+    <button type="button" class="btn btn-primary" (click)="login()" jhiTranslate="home.login">Anmelden</button>
+  }
+</section>

@@ -5,7 +5,7 @@
 [![Klickdummy](https://img.shields.io/badge/Klickdummy-GitHub%20Pages-B65CFF)](https://damaurer.github.io/Gymprint/)
 
 > [!IMPORTANT]
-> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Lauffähigen Anwendungscode gibt es noch nicht; die Umsetzung beginnt mit Schritt 1 des Fahrplans (siehe unten).
+> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Das Projektgerüst (Spring Boot und Angular, erzeugt mit JHipster) steht; die fachliche Umsetzung folgt Schritt für Schritt nach dem Fahrplan (siehe unten).
 
 **Klickdummy ansehen:** <https://damaurer.github.io/Gymprint/>
 
@@ -42,6 +42,19 @@ Der Klickdummy unter [`klickdummy/`](klickdummy/) zeigt alle **88 Screens** des 
 - **Bedienung:** Die Schaltflächen führen zum passenden nächsten Screen, zum Beispiel Anmelden → Datenschutz → Erstgespräch → Planvorschlag oder Workout starten → Satz abschließen → Pause → Training beenden → Ergebnis. Die Leiste oben wechselt Format und Thema, blättert mit ‹ › (oder den Pfeiltasten) durch alle Screens und markiert unter „Klickbereiche“, wo es weitergeht.
 - **Lokal öffnen:** `python3 -m http.server -d klickdummy 8000` und <http://localhost:8000> aufrufen.
 - **Aktualisieren:** Die Screens kommen aus dem Design-Canvas. Nach Änderungen dort die Dateien `project/*.dc.html` exportieren und `python3 klickdummy/tools/build.py <export-ordner> <design/screens.md>` ausführen. Die Klickpfade stehen in [`klickdummy/assets/klickdummy.js`](klickdummy/assets/klickdummy.js).
+
+## Entwicklung
+
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
+
+```bash
+pnpm install --frozen-lockfile   # Frontend-Abhängigkeiten
+pnpm run services:up             # PostgreSQL und lokaler Keycloak
+./mvnw                           # Backend auf http://localhost:8080
+pnpm start                       # Frontend mit Live-Reload auf http://localhost:4200
+```
+
+Tests: `./mvnw -ntp -Dskip.installnodepnpm -Dskip.pnpm verify` (Backend, Integrationstests mit Testcontainers) und `pnpm test` (Lint und Frontend-Tests). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
 
 ## Planungsdokumente
 
@@ -300,4 +313,4 @@ Herstellerdaten, Herstellerabfrage, Vorlagen.
 | Design „Neon Flow“ | 88 Screens in 6 Fassungen, Durchsicht steht aus |
 | Klickdummy | veröffentlicht über GitHub Pages |
 | Umsetzungsplan | als Issues angelegt ([#2](https://github.com/damaurer/Gymprint/issues/2) bis [#138](https://github.com/damaurer/Gymprint/issues/138)) |
-| Anwendungscode | noch nicht begonnen |
+| Anwendungscode | Projektgerüst steht (JHipster 9.4.0, Spring Boot 4.1.1, Angular 22.1.6), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |
