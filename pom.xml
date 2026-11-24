@@ -20,7 +20,7 @@
         <java.version>21</java.version>
         <!-- Frontend: Versionen wie in frontend/package.json (engines, packageManager); ADR 0001 -->
         <node.version>v24.21.0</node.version>
-        <pnpm.version>10.28.0</pnpm.version>
+        <pnpm.version>10.34.9</pnpm.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <archunit.version>1.5.0</archunit.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
@@ -196,6 +196,17 @@
                         </goals>
                         <configuration>
                             <arguments>install --frozen-lockfile</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Sicherheitsprüfung der Abhängigkeiten; Ausnahmen nur über auditConfig in
+                             frontend/pnpm-workspace.yaml mit Begründung und Ablaufdatum (ADR 0002) -->
+                        <id>pnpm-audit</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>audit --audit-level=high</arguments>
                         </configuration>
                     </execution>
                     <execution>

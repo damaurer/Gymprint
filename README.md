@@ -45,7 +45,7 @@ Der Klickdummy unter [`klickdummy/`](klickdummy/) zeigt alle **88 Screens** des 
 
 ## Entwicklung
 
-Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 ```bash
 docker compose up -d                          # PostgreSQL und lokaler Keycloak (Realm gymprint)
