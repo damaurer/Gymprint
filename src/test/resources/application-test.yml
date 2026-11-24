@@ -2,6 +2,12 @@
 spring:
   liquibase:
     contexts: test
+    # Echtes Schema plus Tabellen des Beispielmoduls (src/test/resources/db/changelog/test/)
+    change-log: classpath:db/changelog/db.changelog-test.yaml
+  jpa:
+    properties:
+      # Für Tests, die die Zahl der SQL-Anweisungen prüfen (ExampleNoteRepositoryIT)
+      hibernate.generate_statistics: true
   docker:
     compose:
       enabled: false
@@ -11,3 +17,7 @@ gymprint:
     issuer-uri: http://localhost:9080/realms/gymprint
     client-id: gymprint-web
     client-secret: gymprint-local-dev-only
+logging:
+  level:
+    # Hibernate-Statistik nur abfragen, nicht je Sitzung protokollieren
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN
