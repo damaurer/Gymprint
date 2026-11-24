@@ -1,0 +1,47 @@
+import { TestBed } from '@angular/core/testing';
+
+import { BackStackService } from './back-stack.service';
+
+describe('BackStackService', () => {
+  let service: BackStackService;
+  let back: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    service = TestBed.inject(BackStackService);
+    back = vi
+      .spyOn(window.history, 'back')
+      .mockImplementation(() => window.dispatchEvent(new PopStateEvent('popstate')));
+  });
+
+  afterEach(() => back.mockRestore());
+
+  it('closes only the top entry on the back gesture', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    service.push(first);
+    service.push(second);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    expect(service.size).toBe(1);
+  });
+
+  it('removes its history entry when closed another way, without closing anything else', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    service.push(first);
+    const id = service.push(second);
+    service.release(id);
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+    expect(service.size).toBe(1);
+  });
+
+  it('can leave the history alone during a navigation', () => {
+    const id = service.push(vi.fn());
+    service.release(id, { restoreHistory: false });
+    expect(back).not.toHaveBeenCalled();
+    expect(service.size).toBe(0);
+  });
+});

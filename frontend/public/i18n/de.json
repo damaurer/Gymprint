@@ -89,6 +89,18 @@
         "active": "trainiert gerade",
         "muted": "stummgeschaltet"
       }
+    },
+    "sheet": {
+      "close": "Schließen"
+    },
+    "confirm": {
+      "cancel": "Abbrechen",
+      "typeToConfirm": "Zum Bestätigen „{{word}}“ eingeben"
+    },
+    "form": {
+      "required": "Pflichtfeld",
+      "on": "An",
+      "off": "Aus"
     }
   },
   "devUi": {
@@ -102,7 +114,9 @@
       "chips": "Chips",
       "toast": "Toast",
       "skeleton": "Platzhalter beim Laden",
-      "empty": "Leerer Zustand"
+      "empty": "Leerer Zustand",
+      "overlays": "Sheets und Dialoge",
+      "forms": "Formulare"
     },
     "sample": {
       "weight": "Gewicht",
@@ -131,7 +145,50 @@
       "undo": "Rückgängig",
       "emptyTitle": "Noch keine Pläne",
       "emptyText": "Lege deinen ersten Plan an oder lass dir vom KI-Trainer einen vorschlagen.",
-      "emptyAction": "Plan anlegen"
+      "emptyAction": "Plan anlegen",
+      "plan": "Plan",
+      "edit": "Bearbeiten",
+      "duplicate": "Duplizieren",
+      "share": "Teilen",
+      "export": "Exportieren",
+      "openPlanMenu": "Planmenü öffnen",
+      "openNutrition": "Eintrag hinzufügen",
+      "nutritionTitle": "Mahlzeit erfassen",
+      "meal": "Mahlzeit",
+      "breakfast": "Frühstück",
+      "lunch": "Mittag",
+      "dinner": "Abend",
+      "snack": "Snack",
+      "food": "Lebensmittel",
+      "calories": "Energie",
+      "time": "Uhrzeit",
+      "save": "Speichern",
+      "finishTitle": "Training beenden?",
+      "finishMessage": "Noch offen: 2 Übungen mit 7 Sätzen.",
+      "finishConfirm": "Training speichern",
+      "deleteAccountTitle": "Konto löschen",
+      "deleteAccountMessage": "Alle Pläne, Trainings und Einträge werden endgültig gelöscht.",
+      "deleteAccountConfirm": "Endgültig löschen",
+      "deleteWord": "LÖSCHEN",
+      "deleted": "Gelöscht.",
+      "cancelled": "Abgebrochen.",
+      "name": "Anzeigename",
+      "nameHint": "So sehen dich Kontrahenten.",
+      "note": "Notiz",
+      "goal": "Ziel",
+      "goalStrength": "Kraft aufbauen",
+      "goalFitness": "Fitter werden",
+      "reminders": "Erinnerungen",
+      "remindersHint": "An Trainingstagen um 18 Uhr",
+      "unit": "Einheit",
+      "trainingDays": "Trainingstage",
+      "period": "Zeitraum",
+      "week": "Woche",
+      "month": "Monat",
+      "year": "Jahr",
+      "more": "Weitere Aktionen",
+      "tooltip": "Volumen = Gewicht × Wiederholungen, über alle Sätze",
+      "tooltipTrigger": "Was ist Volumen?"
     }
   }
 }

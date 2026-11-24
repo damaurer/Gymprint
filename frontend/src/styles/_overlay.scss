@@ -1,0 +1,51 @@
+// Stile für Elemente, die das CDK außerhalb der Komponenten in den Overlay-Container hängt:
+// Hintergrund der Sheets, Menü, Tooltip. Struktur aus @angular/cdk/overlay-prebuilt.css (angular.json).
+
+.gp-sheet-backdrop {
+  background: var(--gp-color-scrim);
+}
+
+.gp-menu {
+  display: grid;
+  min-width: 200px;
+  padding: var(--gp-space-1);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-surface);
+  box-shadow: var(--gp-glow-action-soft);
+}
+
+.gp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+  min-height: var(--gp-touch-min);
+  padding: 0 var(--gp-space-3);
+  border: 0;
+  border-radius: var(--gp-radius-s);
+  background: transparent;
+  color: var(--gp-color-text);
+  font: var(--gp-text-body);
+  text-align: left;
+
+  &:hover,
+  &:focus {
+    background: var(--gp-color-control);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gp-color-action-text);
+    outline-offset: -2px;
+  }
+}
+
+.gp-tooltip {
+  display: block;
+  max-width: 280px;
+  padding: var(--gp-space-2) var(--gp-space-3);
+  border-radius: var(--gp-radius-s);
+  background: var(--gp-color-text);
+  color: var(--gp-color-ground);
+  font: var(--gp-text-body-s);
+}

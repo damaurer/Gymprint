@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.list {
+  display: flex;
+  gap: var(--gp-space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  min-height: var(--gp-touch-min);
+  padding: 0 var(--gp-space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--gp-color-text-muted);
+  font: var(--gp-text-body);
+  font-weight: 600;
+
+  /* Aktiver Reiter: Farbe, Unterstrich und Schriftfarbe zusammen, nicht nur Farbe */
+  &[aria-selected='true'] {
+    border-bottom-color: var(--gp-color-action);
+    color: var(--gp-color-text);
+  }
+}

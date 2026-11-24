@@ -89,6 +89,18 @@
         "active": "training now",
         "muted": "muted"
       }
+    },
+    "sheet": {
+      "close": "Close"
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "typeToConfirm": "Type “{{word}}” to confirm"
+    },
+    "form": {
+      "required": "required",
+      "on": "On",
+      "off": "Off"
     }
   },
   "devUi": {
@@ -102,7 +114,9 @@
       "chips": "Chips",
       "toast": "Toast",
       "skeleton": "Loading placeholders",
-      "empty": "Empty state"
+      "empty": "Empty state",
+      "overlays": "Sheets and dialogs",
+      "forms": "Forms"
     },
     "sample": {
       "weight": "Weight",
@@ -131,7 +145,50 @@
       "undo": "Undo",
       "emptyTitle": "No plans yet",
       "emptyText": "Create your first plan or let the AI coach suggest one.",
-      "emptyAction": "Create plan"
+      "emptyAction": "Create plan",
+      "plan": "Plan",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "share": "Share",
+      "export": "Export",
+      "openPlanMenu": "Open plan menu",
+      "openNutrition": "Add entry",
+      "nutritionTitle": "Log a meal",
+      "meal": "Meal",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack",
+      "food": "Food",
+      "calories": "Energy",
+      "time": "Time",
+      "save": "Save",
+      "finishTitle": "Finish workout?",
+      "finishMessage": "Still open: 2 exercises with 7 sets.",
+      "finishConfirm": "Save workout",
+      "deleteAccountTitle": "Delete account",
+      "deleteAccountMessage": "All plans, workouts and entries will be deleted permanently.",
+      "deleteAccountConfirm": "Delete permanently",
+      "deleteWord": "DELETE",
+      "deleted": "Deleted.",
+      "cancelled": "Cancelled.",
+      "name": "Display name",
+      "nameHint": "This is how rivals see you.",
+      "note": "Note",
+      "goal": "Goal",
+      "goalStrength": "Build strength",
+      "goalFitness": "Get fitter",
+      "reminders": "Reminders",
+      "remindersHint": "On training days at 6 pm",
+      "unit": "Unit",
+      "trainingDays": "Training days",
+      "period": "Period",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "more": "More actions",
+      "tooltip": "Volume = weight × reps, across all sets",
+      "tooltipTrigger": "What is volume?"
     }
   }
 }

@@ -1,0 +1,24 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gp-space-1);
+}
+
+/* Sieben Tage passen ab 320 px nebeneinander; jede Fläche ist 48 px hoch und mindestens 40 px breit */
+.day {
+  min-width: 0;
+  min-height: var(--gp-touch-min);
+  padding: 0;
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-s);
+  background: transparent;
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+
+  &[aria-pressed='true'] {
+    border-color: var(--gp-color-action);
+    background: var(--gp-color-action);
+    color: var(--gp-color-on-action);
+  }
+}

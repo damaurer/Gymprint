@@ -116,6 +116,115 @@
           <gp-skeleton shape="card" />
         </div>
 
+        <h3>{{ 'devUi.section.overlays' | translate }}</h3>
+        <div class="row">
+          <button gpButton="secondary" type="button" (click)="openPlanMenu()">
+            {{ 'devUi.sample.openPlanMenu' | translate }}
+          </button>
+          <button gpButton="secondary" type="button" (click)="openNutrition()">
+            {{ 'devUi.sample.openNutrition' | translate }}
+          </button>
+          <button gpButton="secondary" type="button" (click)="confirmFinish()">
+            {{ 'devUi.sample.finishTitle' | translate }}
+          </button>
+          <button gpButton="danger" type="button" (click)="confirmDeleteAccount()">
+            {{ 'devUi.sample.deleteAccountTitle' | translate }}
+          </button>
+        </div>
+
+        <h3>{{ 'devUi.section.forms' | translate }}</h3>
+        <gp-card>
+          <gp-field
+            [label]="'devUi.sample.name' | translate"
+            [hint]="'devUi.sample.nameHint' | translate"
+            [required]="true"
+            [error]="name() ? null : ('error.field.notBlank' | translate)"
+          >
+            <input
+              gpInput
+              type="text"
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+            />
+          </gp-field>
+          <gp-field [label]="'devUi.sample.note' | translate">
+            <textarea gpInput rows="3"></textarea>
+          </gp-field>
+          <gp-field [label]="'devUi.sample.goal' | translate">
+            <select gpInput>
+              <option>{{ 'devUi.sample.goalStrength' | translate }}</option>
+              <option>{{ 'devUi.sample.goalFitness' | translate }}</option>
+            </select>
+          </gp-field>
+          <gp-field [label]="'devUi.sample.time' | translate">
+            <input gpInput type="time" value="18:00" />
+          </gp-field>
+          <gp-switch
+            [label]="'devUi.sample.reminders' | translate"
+            [hint]="'devUi.sample.remindersHint' | translate"
+            [(value)]="reminders"
+          />
+          <gp-segmented
+            [label]="'devUi.sample.unit' | translate"
+            [options]="[
+              { value: 'kg', label: 'kg' },
+              { value: 'lb', label: 'lb' },
+            ]"
+            [(value)]="unit"
+          />
+          <gp-weekdays [label]="'devUi.sample.trainingDays' | translate" [(value)]="days" />
+        </gp-card>
+
+        <gp-tabs
+          [label]="'devUi.sample.period' | translate"
+          [tabs]="[
+            { id: 'week', label: 'devUi.sample.week' | translate },
+            { id: 'month', label: 'devUi.sample.month' | translate },
+            { id: 'year', label: 'devUi.sample.year' | translate },
+          ]"
+          [(selected)]="tab"
+        >
+          <p gpTabPanel="week">
+            {{ 'devUi.sample.week' | translate }} · 4 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+          <p gpTabPanel="month">
+            {{ 'devUi.sample.month' | translate }} · 15 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+          <p gpTabPanel="year">
+            {{ 'devUi.sample.year' | translate }} · 160 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+        </gp-tabs>
+
+        <div class="row">
+          <button
+            gpButton="icon"
+            type="button"
+            [gpMenuTriggerFor]="menu"
+            [attr.aria-label]="'devUi.sample.more' | translate"
+          >
+            <gp-icon name="more-vertical" />
+          </button>
+          <ng-template #menu>
+            <div gpMenu>
+              <button gpMenuItem type="button" (triggered)="toastsShow('edit')">
+                <gp-icon name="edit" />{{ 'devUi.sample.edit' | translate }}
+              </button>
+              <button gpMenuItem type="button" (triggered)="toastsShow('duplicate')">
+                <gp-icon name="copy" />{{ 'devUi.sample.duplicate' | translate }}
+              </button>
+            </div>
+          </ng-template>
+          <button gpButton="text" type="button" [gpTooltip]="'devUi.sample.tooltip' | translate">
+            {{ 'devUi.sample.tooltipTrigger' | translate }}
+          </button>
+        </div>
+
+        @if (theme === 'dark') {
+          <gp-action-bar>
+            <button gpButton type="button">{{ 'devUi.sample.save' | translate }}</button>
+          </gp-action-bar>
+        }
+
         <h3>{{ 'devUi.section.empty' | translate }}</h3>
         <gp-card>
           <gp-empty-state

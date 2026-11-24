@@ -1,0 +1,27 @@
+@use 'breakpoints' as bp;
+
+:host {
+  position: fixed;
+  right: var(--gp-page-margin);
+  bottom: calc(var(--gp-nav-height) + var(--gp-space-5) + env(safe-area-inset-bottom));
+  left: var(--gp-page-margin);
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: var(--gp-space-2);
+  padding: var(--gp-space-2);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-glass);
+  backdrop-filter: blur(16px);
+
+  @include bp.from(bp.$large) {
+    position: static;
+    justify-content: flex-end;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+}
