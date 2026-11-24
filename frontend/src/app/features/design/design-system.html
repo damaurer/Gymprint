@@ -75,6 +75,24 @@
           }
         </ul>
 
+        <h3 class="section-title">{{ 'design.section.logo' | translate }}</h3>
+        <div class="logos">
+          <gp-logo class="logo-large" />
+          <gp-logo />
+          <gp-logo class="logo-small" [compact]="true" />
+          <span class="wordmark">GYMPRINT</span>
+        </div>
+
+        <h3 class="section-title">{{ 'design.section.icons' | translate }}</h3>
+        <ul class="icons" role="list">
+          @for (icon of icons; track icon) {
+            <li>
+              <gp-icon [name]="icon" />
+              <code>{{ icon }}</code>
+            </li>
+          }
+        </ul>
+
         <h3 class="section-title">{{ 'design.section.effects' | translate }}</h3>
         <div class="effects">
           <div class="effect-card gp-ring">

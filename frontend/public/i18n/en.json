@@ -39,7 +39,9 @@
       "typography": "Type",
       "spacing": "Spacing · multiples of 4",
       "radii": "Corner radii",
-      "effects": "Light and motion"
+      "effects": "Light and motion",
+      "logo": "Logo",
+      "icons": "Icons"
     },
     "color": {
       "ground": "App background",

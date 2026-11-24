@@ -3,15 +3,16 @@
   "version": "0.0.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
+    "start": "node tools/icons.mjs && ng serve",
+    "build": "node tools/icons.mjs && ng build",
+    "watch": "node tools/icons.mjs && ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "pnpm test:tokens && ng test --watch=false",
+    "test:ci": "pnpm test:tokens && pnpm test:icons && ng test --watch=false",
     "lint": "ng lint",
     "format": "prettier --write \"src/**/*.{ts,html,scss,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\"",
-    "test:tokens": "node --test tools/contrast.test.mjs"
+    "test:tokens": "node --test tools/contrast.test.mjs",
+    "test:icons": "node --test tools/icons.test.mjs tools/app-icons.test.mjs"
   },
   "private": true,
   "packageManager": "pnpm@10.34.9",

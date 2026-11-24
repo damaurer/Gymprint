@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 
+import { ICON_NAMES } from '../../shared/icon/icon-names';
 import { DesignSystem } from './design-system';
 
 describe('DesignSystem', () => {
@@ -23,6 +24,8 @@ describe('DesignSystem', () => {
       expect(panel.querySelectorAll('.type-sample').length).toBe(8);
       expect(panel.querySelectorAll('.radius').length).toBe(5);
       expect(panel.querySelector('.gp-ring')).not.toBeNull();
+      expect(panel.querySelectorAll('.icons gp-icon').length).toBe(ICON_NAMES.length);
+      expect(panel.querySelector('gp-logo')).not.toBeNull();
     }
   });
 

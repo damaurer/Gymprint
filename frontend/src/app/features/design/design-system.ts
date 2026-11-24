@@ -8,6 +8,10 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { Icon } from '../../shared/icon/icon';
+import { ICON_NAMES } from '../../shared/icon/icon-names';
+import { Logo } from '../../shared/logo/logo';
+
 type Theme = 'dark' | 'light';
 
 /** Farb-Tokens mit Verwendung, in der Reihenfolge des Artboards „Tokens“. */
@@ -44,12 +48,12 @@ const TYPOGRAPHY = [
 ] as const;
 
 /**
- * Musterseite des Designsystems (#32): zeigt alle Tokens nebeneinander in dunkel und hell.
+ * Musterseite des Designsystems (#32, #33): zeigt alle Tokens, Symbole und das Logo nebeneinander in dunkel und hell.
  * Jede Hälfte setzt data-theme selbst, die Werte kommen also aus derselben Token-Quelle wie die App.
  */
 @Component({
   selector: 'gp-design-system',
-  imports: [TranslatePipe],
+  imports: [Icon, Logo, TranslatePipe],
   templateUrl: './design-system.html',
   styleUrl: './design-system.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +64,7 @@ export class DesignSystem {
   protected readonly typography = TYPOGRAPHY;
   protected readonly spaces = [1, 2, 3, 4, 5, 6, 8] as const;
   protected readonly radii = ['s', 'm', 'l', 'xl', 'full'] as const;
+  protected readonly icons = ICON_NAMES;
 
   /** Tatsächliche Werte je Design, aus dem berechneten Stil gelesen (zeigt, was der Browser anwendet). */
   protected readonly values = signal<Record<Theme, Record<string, string>>>({

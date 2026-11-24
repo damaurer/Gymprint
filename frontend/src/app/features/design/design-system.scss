@@ -184,3 +184,48 @@ code {
   font: var(--gp-text-label);
   text-align: center;
 }
+
+.logos {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-6);
+  color: var(--gp-color-action-text);
+}
+
+.logo-large {
+  --gp-logo-size: 96px;
+}
+
+.logo-small {
+  --gp-logo-size: 16px;
+}
+
+.wordmark {
+  font: var(--gp-text-title-m);
+  letter-spacing: var(--gp-tracking-brand);
+  color: var(--gp-color-text);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    justify-items: center;
+    gap: var(--gp-space-1);
+    padding: var(--gp-space-3) var(--gp-space-1);
+    border-radius: var(--gp-radius-m);
+    background: var(--gp-color-surface);
+    color: var(--gp-color-text);
+  }
+
+  code {
+    font-size: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

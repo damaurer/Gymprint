@@ -19,3 +19,6 @@ Thumbs.db
 
 # Lokale Werte, Vorlage in .env.example
 .env
+
+# Symbol-Sprite, erzeugt von frontend/tools/icons.mjs (#33)
+frontend/public/icons/sprite.svg

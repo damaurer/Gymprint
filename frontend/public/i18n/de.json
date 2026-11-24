@@ -39,7 +39,9 @@
       "typography": "Schrift",
       "spacing": "Abstände · Vielfache von 4",
       "radii": "Rundungen",
-      "effects": "Licht und Bewegung"
+      "effects": "Licht und Bewegung",
+      "logo": "Logo",
+      "icons": "Symbole"
     },
     "color": {
       "ground": "Hintergrund der App",
