@@ -1,0 +1,203 @@
+# Realm gymprint als Code (#41, ADR 0015). Angewendet mit keycloak-config-cli, idempotent und ohne
+# den Realm zu löschen; gilt für den lokalen, den Test- und den zentralen Keycloak.
+# Werte aus Umgebungsvariablen (Syntax siehe docs/betrieb/keycloak.md); Geheimnisse nie im Repository.
+# Anleitung für den Betrieb: docs/betrieb/keycloak.md
+realm: gymprint
+enabled: true
+displayName: Gymprint
+sslRequired: $(env:GYMPRINT_KC_SSL_REQUIRED:-external)
+
+# Konten nur über Einladung (#46): keine Selbstregistrierung
+registrationAllowed: false
+registrationEmailAsUsername: false
+verifyEmail: true
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+resetPasswordAllowed: true
+editUsernameAllowed: false
+# Mindestens 12 Zeichen, nicht gleich Benutzername oder E-Mail
+passwordPolicy: length(12) and notUsername(undefined) and notEmail(undefined)
+
+# Brute-Force-Schutz: nach 5 Fehlversuchen wachsende Wartezeit bis 15 Minuten, keine Dauersperre
+bruteForceProtected: true
+permanentLockout: false
+failureFactor: 5
+waitIncrementSeconds: 60
+maxFailureWaitSeconds: 900
+maxDeltaTimeSeconds: 43200
+minimumQuickLoginWaitSeconds: 60
+quickLoginCheckMilliSeconds: 1000
+
+# „Angemeldet bleiben“ hält die Sitzung 30 Tage (FA-AUTH-09); Details zur Sitzung in #42
+rememberMe: true
+ssoSessionIdleTimeoutRememberMe: 2592000
+ssoSessionMaxLifespanRememberMe: 2592000
+# Links aus Einladungen und Admin-Aktionen gelten 7 Tage (E-42)
+actionTokenGeneratedByAdminLifespan: 604800
+
+# Erscheinungsbild folgt in #47; bis dahin das Standard-Theme
+loginTheme: $(env:GYMPRINT_KC_LOGIN_THEME:-keycloak.v2)
+emailTheme: $(env:GYMPRINT_KC_EMAIL_THEME:-keycloak)
+internationalizationEnabled: true
+supportedLocales: [de, en]
+defaultLocale: de
+
+smtpServer:
+  host: $(env:GYMPRINT_SMTP_HOST)
+  port: $(env:GYMPRINT_SMTP_PORT:-587)
+  from: $(env:GYMPRINT_SMTP_FROM)
+  fromDisplayName: Gymprint
+  auth: $(env:GYMPRINT_SMTP_AUTH:-true)
+  user: $(env:GYMPRINT_SMTP_USER:-)
+  password: $(env:GYMPRINT_SMTP_PASSWORD:-)
+  ssl: $(env:GYMPRINT_SMTP_SSL:-false)
+  starttls: $(env:GYMPRINT_SMTP_STARTTLS:-true)
+
+roles:
+  realm:
+    - name: ROLE_USER
+      description: Mitglied
+    - name: ROLE_ADMIN
+      description: Administration
+    # Standardrollen neuer Konten: ROLE_USER zusätzlich zu den Vorgaben von Keycloak
+    - name: default-roles-gymprint
+      description: Standardrollen neuer Konten
+      composite: true
+      composites:
+        realm: [offline_access, uma_authorization, ROLE_USER]
+        client:
+          account: [view-profile, manage-account]
+
+clients:
+  - clientId: gymprint-web
+    name: Gymprint
+    description: Backend-for-Frontend (Spring Boot), Authorization Code mit PKCE
+    enabled: true
+    protocol: openid-connect
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:GYMPRINT_OIDC_CLIENT_SECRET)
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    # Nur die eigene Adresse je Umgebung; GYMPRINT_DEV_URL lokal für ng serve, sonst gleich GYMPRINT_BASE_URL
+    redirectUris:
+      - $(env:GYMPRINT_BASE_URL)/login/oauth2/code/keycloak
+      - $(env:GYMPRINT_DEV_URL)/login/oauth2/code/keycloak
+    webOrigins:
+      - $(env:GYMPRINT_BASE_URL)
+      - $(env:GYMPRINT_DEV_URL)
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:GYMPRINT_BASE_URL)/*##$(env:GYMPRINT_DEV_URL)/*
+      backchannel.logout.url: $(env:GYMPRINT_BACKCHANNEL_URL:-$(env:GYMPRINT_BASE_URL))/logout/connect/back-channel/keycloak
+      backchannel.logout.session.required: 'true'
+      backchannel.logout.revoke.offline.tokens: 'false'
+    protocolMappers:
+      - name: realm roles
+        protocol: openid-connect
+        protocolMapper: oidc-usermodel-realm-role-mapper
+        config:
+          multivalued: 'true'
+          claim.name: roles
+          jsonType.label: String
+          id.token.claim: 'true'
+          access.token.claim: 'true'
+          userinfo.token.claim: 'true'
+
+  # Nur für den Server: Einladungen (#46) und Kontolöschung (#52). Rechte siehe Service-Account unten.
+  - clientId: gymprint-admin-client
+    name: Gymprint Verwaltung
+    description: Service-Account des Monolithen für Benutzerverwaltung, keine Anmeldung
+    enabled: true
+    protocol: openid-connect
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:GYMPRINT_KC_ADMIN_CLIENT_SECRET)
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    frontchannelLogout: false
+
+users:
+  # Service-Account: Benutzer anlegen, lesen, suchen, Aktions-E-Mails auslösen und löschen; keine Realm-Einstellungen
+  - username: service-account-gymprint-admin-client
+    enabled: true
+    serviceAccountClientId: gymprint-admin-client
+    clientRoles:
+      realm-management: [manage-users, view-users, query-users]
+
+# Administratoren brauchen einen zweiten Faktor (TOTP): Browser-Ablauf mit bedingtem Schritt für ROLE_ADMIN.
+# Ist noch kein Faktor eingerichtet, verlangt Keycloak die Einrichtung bei der nächsten Anmeldung.
+browserFlow: gymprint-browser
+authenticationFlows:
+  - alias: gymprint-browser
+    description: Anmeldung im Browser; zweiter Faktor für Administratoren
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: auth-cookie
+        authenticatorFlow: false
+        requirement: ALTERNATIVE
+        priority: 10
+      - authenticator: identity-provider-redirector
+        authenticatorFlow: false
+        requirement: ALTERNATIVE
+        priority: 20
+      - flowAlias: gymprint-browser-forms
+        authenticatorFlow: true
+        requirement: ALTERNATIVE
+        priority: 30
+  - alias: gymprint-browser-forms
+    description: Benutzername oder E-Mail und Passwort, danach ggf. zweiter Faktor
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: auth-username-password-form
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 10
+      - flowAlias: gymprint-admin-second-factor
+        authenticatorFlow: true
+        requirement: CONDITIONAL
+        priority: 20
+  - alias: gymprint-admin-second-factor
+    description: Nur für ROLE_ADMIN
+    providerId: basic-flow
+    topLevel: false
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: conditional-user-role
+        authenticatorFlow: false
+        requirement: REQUIRED
+        authenticatorConfig: gymprint-admin-role
+        priority: 10
+      - authenticator: auth-otp-form
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 20
+authenticatorConfig:
+  - alias: gymprint-admin-role
+    config:
+      condUserRole: ROLE_ADMIN
+      negate: 'false'
+
+# Externe Anmeldung (FA-AUTH-05) vorbereitet, aber abgeschaltet; Einschalten nur nach Entscheidung
+identityProviders:
+  - alias: google
+    displayName: Google
+    providerId: google
+    enabled: false
+    trustEmail: false
+    storeToken: false
+    linkOnly: false
+    firstBrokerLoginFlowAlias: first broker login
+    config:
+      clientId: $(env:GYMPRINT_IDP_GOOGLE_CLIENT_ID:-nicht-eingerichtet)
+      clientSecret: $(env:GYMPRINT_IDP_GOOGLE_CLIENT_SECRET:-nicht-eingerichtet)
+      syncMode: IMPORT

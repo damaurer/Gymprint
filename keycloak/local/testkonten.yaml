@@ -1,0 +1,39 @@
+# Testkonten nur für die lokale Umgebung und Tests (#28, #41), nie auf dem zentralen Keycloak.
+# Die Passwörter entsprechen den Benutzernamen; deshalb gilt lokal keine Passwortrichtlinie.
+# Die Richtlinie des Realms (realm/gymprint.yaml) prüft KeycloakRealmIT ohne diese Datei.
+realm: gymprint
+passwordPolicy: ''
+users:
+  - username: sportler1
+    enabled: true
+    emailVerified: true
+    firstName: Sam
+    lastName: Sportler
+    email: sportler1@localhost.test
+    credentials:
+      - type: password
+        value: sportler1
+        temporary: false
+    realmRoles: [ROLE_USER]
+  - username: sportler2
+    enabled: true
+    emailVerified: true
+    firstName: Sina
+    lastName: Sportlerin
+    email: sportler2@localhost.test
+    credentials:
+      - type: password
+        value: sportler2
+        temporary: false
+    realmRoles: [ROLE_USER]
+  - username: admin
+    enabled: true
+    emailVerified: true
+    firstName: Ada
+    lastName: Admin
+    email: admin@localhost.test
+    credentials:
+      - type: password
+        value: admin
+        temporary: false
+    realmRoles: [ROLE_USER, ROLE_ADMIN]

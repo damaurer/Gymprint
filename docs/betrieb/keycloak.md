@@ -1,0 +1,59 @@
+# Keycloak für Gymprint betreiben
+
+Der Realm `gymprint` liegt als Code im Repository (`keycloak/realm/gymprint.yaml`, #41, ADR 0015). Er wird mit [keycloak-config-cli](https://github.com/adorsys/keycloak-config-cli) angewendet, lokal genauso wie auf dem zentralen Keycloak. Niemand klickt Einstellungen in der Konsole: Jede Änderung geht über einen Pull Request an dieser Datei.
+
+## Was angelegt wird
+
+| Bereich | Inhalt |
+|---|---|
+| Realm | Selbstregistrierung aus, E-Mail-Verifizierung an, Anmeldung auch per E-Mail, Brute-Force-Schutz (5 Fehlversuche, Wartezeit wachsend bis 15 Minuten), Passwortrichtlinie (mindestens 12 Zeichen, nicht gleich Benutzername oder E-Mail), „Angemeldet bleiben“ mit 30 Tagen, Admin-Aktionslinks 7 Tage gültig, Deutsch (Standard) und Englisch, SMTP aus Variablen |
+| Rollen | `ROLE_USER` (Standardrolle neuer Konten), `ROLE_ADMIN` |
+| Client `gymprint-web` | Vertraulich, Authorization Code mit PKCE S256, kein Direct Access Grant, kein Implicit Flow, Redirect nur auf `<Adresse>/login/oauth2/code/keycloak`, Back-Channel-Logout auf Gymprint, Front-Channel-Logout aus, Mapper `roles` (Realm-Rollen) in ID- und Access-Token |
+| Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`. Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
+| Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort; für `ROLE_ADMIN` zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung einrichten |
+| Externe Anbieter | Google vorbereitet, aber abgeschaltet (FA-AUTH-05) |
+
+Nicht im Realm-Code: Benutzer (sie entstehen über Einladungen, #46) und der erste Administrator (B3 Schritt 9 im Betriebshandbuch).
+
+## Anwenden
+
+keycloak-config-cli läuft als einmaliger Container. Es braucht einen Administrator des Master-Realms oder einen Client mit Rechten zum Anlegen und Ändern von Realms.
+
+```bash
+docker run --rm \
+  -e KEYCLOAK_URL=https://login.example.org \
+  -e KEYCLOAK_USER=… -e KEYCLOAK_PASSWORD=… \
+  -e IMPORT_VARSUBSTITUTION_ENABLED=true \
+  -e IMPORT_FILES_LOCATIONS='file:/config/realm/*.yaml' \
+  --env-file gymprint-keycloak.env \
+  -v "$PWD/keycloak/realm:/config/realm:ro" \
+  adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274
+```
+
+- **Ziel:** Nur `keycloak/realm/`, nie `keycloak/local/`, denn dort liegen die Testkonten.
+- **Wirkung:** Der Lauf legt den Realm an oder gleicht ihn an. Er löscht den Realm nie. Er entfernt nur Clients, Rollen und Abläufe, die er selbst angelegt hat und die aus der Datei verschwunden sind.
+- **Zweiter Lauf:** Ohne Änderung an der Datei bleibt alles unverändert. Das prüft der Test `KeycloakRealmIT`.
+- **Version:** Das Image gehört zur Keycloak-Version (Kennung nach dem Bindestrich). Beim Update von Keycloak passende Version wählen und per Digest festhalten.
+
+## Variablen
+
+Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-Wert)`. Fehlt eine Variable ohne Vorgabe, bricht der Lauf ab.
+
+| Variable | Pflicht | Bedeutung |
+|---|---|---|
+| `GYMPRINT_BASE_URL` | ja | Adresse von Gymprint, z. B. `https://gymprint.example.org` |
+| `GYMPRINT_DEV_URL` | ja | Zweite erlaubte Adresse; im Betrieb gleich `GYMPRINT_BASE_URL`, lokal `http://localhost:4200` |
+| `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL` |
+| `GYMPRINT_OIDC_CLIENT_SECRET` | ja | Secret von `gymprint-web`; derselbe Wert geht an Gymprint |
+| `GYMPRINT_KC_ADMIN_CLIENT_SECRET` | ja | Secret von `gymprint-admin-client`; derselbe Wert geht an Gymprint (ab #46) |
+| `GYMPRINT_SMTP_HOST`, `GYMPRINT_SMTP_FROM` | ja | Mailserver und Absender |
+| `GYMPRINT_SMTP_PORT`, `…_AUTH`, `…_USER`, `…_PASSWORD`, `…_SSL`, `…_STARTTLS` | nein | Vorgaben 587, Anmeldung an, STARTTLS an |
+| `GYMPRINT_KC_SSL_REQUIRED` | nein | Vorgabe `external` |
+| `GYMPRINT_KC_LOGIN_THEME`, `GYMPRINT_KC_EMAIL_THEME` | nein | Bis #47 die Standard-Themes |
+| `GYMPRINT_IDP_GOOGLE_CLIENT_ID`, `…_SECRET` | nein | Nur, wenn der Anbieter eingeschaltet wird |
+
+Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerhalb des Repositories. Erzeugen etwa mit `openssl rand -base64 32`.
+
+## Lokal
+
+`docker compose up -d` startet Keycloak und danach den Dienst `keycloak-config`, der `keycloak/realm/` und `keycloak/local/` (Testkonten) anwendet. Lokal gilt keine Passwortrichtlinie, weil die Testpasswörter den Benutzernamen entsprechen. `admin` muss bei der ersten Anmeldung TOTP einrichten, z. B. mit einer Authenticator-App. Nach `docker compose down -v` beginnt das von vorn.
