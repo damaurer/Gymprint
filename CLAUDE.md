@@ -11,6 +11,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `src/main/docker/keycloak` | Lokaler Realm `gymprint` (Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin`), auch für den Keycloak-Testcontainer |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.css`) |
+| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
@@ -40,6 +41,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Frontend-Abhängigkeiten nur mit exakter Version und über pnpm; die Lockdatei wird mitgeliefert.
 - Neue Pakete nur nach Prüfung von Lizenz, Pflegezustand und Größe; kein `pnpm add` ohne Begründung im PR. Installationsskripte werden in `frontend/pnpm-workspace.yaml` (`allowBuilds`) einzeln freigegeben oder abgelehnt, Audit-Ausnahmen nur mit Begründung und Ablaufdatum (ADR 0002).
 - Backend-Abhängigkeiten ohne Versionsbereiche, `LATEST` oder `RELEASE`; Konflikte über `dependencyManagement` auflösen (Enforcer). Trivy-Ausnahmen nur in `.trivyignore.yaml` mit `statement` und `expired_at` (ADR 0003). Basis-Images immer per Digest.
+- GitHub Actions nur per Commit-SHA mit Versionskommentar, `permissions` je Job minimal (Standard `contents: read`), kein `pull_request_target` (ADR 0004).
 
 ## Feste Regeln
 
