@@ -4,5 +4,26 @@
     "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
     "signedIn": "Angemeldet als {{name}}.",
     "login": "Anmelden"
+  },
+  "error": {
+    "validation": "Bitte prüfe die markierten Angaben.",
+    "notFound": "Nicht gefunden.",
+    "conflict": "Das wurde inzwischen an anderer Stelle geändert. Bitte lade neu und versuche es noch einmal.",
+    "unauthorized": "Bitte melde dich an.",
+    "forbidden": "Dafür fehlt dir die Berechtigung.",
+    "tooManyRequests": "Zu viele Anfragen. Bitte warte einen Moment.",
+    "badRequest": "Die Anfrage war ungültig.",
+    "internal": "Da ist etwas schiefgelaufen. Bitte versuche es später noch einmal.",
+    "field": {
+      "notBlank": "Bitte ausfüllen.",
+      "notNull": "Bitte angeben.",
+      "size": "Die Länge passt nicht.",
+      "positiveOrZero": "Bitte eine Zahl ab 0.",
+      "positive": "Bitte eine Zahl größer als 0.",
+      "min": "Der Wert ist zu klein.",
+      "max": "Der Wert ist zu groß.",
+      "email": "Bitte eine gültige E-Mail-Adresse.",
+      "invalid": "Ungültige Angabe."
+    }
   }
 }

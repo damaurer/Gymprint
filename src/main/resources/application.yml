@@ -52,7 +52,8 @@ management:
     web:
       base-path: /management
       exposure:
-        include: health, info, prometheus
+        # loggers: Log-Level zur Laufzeit ändern (nur ROLE_ADMIN, SecurityConfiguration)
+        include: health, info, prometheus, loggers
   endpoint:
     health:
       probes:
@@ -68,7 +69,12 @@ gymprint:
     client-id: ${GYMPRINT_OIDC_CLIENT_ID:gymprint-web}
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:}
 
+# Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
+# Im Profil dev lesbare Textzeilen.
 logging:
+  structured:
+    format:
+      console: ecs
   level:
     root: INFO
     app.gymprint: INFO

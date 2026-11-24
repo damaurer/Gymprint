@@ -4,7 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -89,7 +89,7 @@ class GymprintApplicationIT {
 
     @Test
     void appRoutesAreForwardedToIndex() throws Exception {
-        mockMvc.perform(get("/plans/42")).andExpect(forwardedUrl("/index.html"));
+        mockMvc.perform(get("/plans/42")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("<gp-root")));
     }
 
     @Test

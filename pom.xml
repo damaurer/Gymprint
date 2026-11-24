@@ -24,6 +24,7 @@
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <archunit.version>1.5.0</archunit.version>
         <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
+        <bucket4j.version>8.22.0</bucket4j.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
         <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
@@ -78,6 +79,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Ratenbegrenzung (Token-Bucket) mit lokalem Speicher, ADR 0006 -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>

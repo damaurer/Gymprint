@@ -8,3 +8,8 @@ gymprint:
   oidc:
     # Geheimnis des lokalen Clients aus src/main/docker/keycloak/gymprint-realm.json; gilt nur für den lokalen Keycloak
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:gymprint-local-dev-only}
+logging:
+  structured:
+    format:
+      # Lesbare Zeilen statt JSON beim Entwickeln
+      console: ''
