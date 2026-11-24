@@ -10,6 +10,7 @@ class FakeWorker extends EventTarget {
 class FakeRegistration extends EventTarget {
   waiting: FakeWorker | null = null;
   installing: FakeWorker | null = null;
+  active: FakeWorker | null = new FakeWorker();
   readonly update = vi.fn(async () => undefined);
 
   /** Simuliert eine neue Version, die installiert wird und dann wartet. */
@@ -57,7 +58,7 @@ describe('PwaUpdateService', () => {
 
   it('registers /sw.js without HTTP cache and stays silent on the first install', async () => {
     const updates = setup();
-    container.controller = null;
+    container.registration.active = null;
     await updates.start();
     expect(container.register).toHaveBeenCalledWith('/sw.js', {
       scope: '/',

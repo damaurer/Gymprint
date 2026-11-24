@@ -28,12 +28,15 @@ describe('StatusBar', () => {
 
   it('offers a reload when an update is available', async () => {
     const update = vi.fn();
-    await render(StatusBar, {
+    const { container } = await render(StatusBar, {
       inputs: { updateAvailable: true },
       on: { update },
       providers: [provideTestTranslations()],
     });
+    // Ohne Offline, Änderungen oder Konflikte gibt es keinen leeren Detail-Knopf
+    expect(screen.getAllByRole('button').length).toBe(1);
     fireEvent.click(screen.getByRole('button', { name: 'Neu laden' }));
     expect(update).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(container);
   });
 });

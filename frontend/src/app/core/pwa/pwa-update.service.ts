@@ -123,10 +123,10 @@ export class PwaUpdateService {
   }
 
   private watch(registration: ServiceWorkerRegistration): void {
-    const container = this.container;
     const markIfWaiting = () => {
-      // Ohne steuernden Worker ist es die erste Installation, kein Update.
-      if (registration.waiting && container?.controller) this.available.set(true);
+      // Ohne aktive Version ist es die erste Installation, kein Update. Nicht auf `controller`
+      // verlassen: WebKit meldet ihn beim ersten Besuch teils schon vor der Aktivierung.
+      if (registration.waiting && registration.active) this.available.set(true);
     };
     markIfWaiting();
     registration.addEventListener('updatefound', () => {
