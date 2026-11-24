@@ -1,0 +1,149 @@
+// Licht und Bewegung aus dem Artboard „Stil“: Lichtring um die eine Aktion, Atmen, Lichtfluss, Puls.
+// Dauer und Takt kommen aus --gp-motion-*, Farben aus den Tokens. Bei „Bewegung reduzieren“
+// werden die Tokens zu none (tokens.scss); zusätzlich hält die Regel unten jede Animation an.
+
+@property --gp-ring-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes gp-spin {
+  to {
+    --gp-ring-angle: 360deg;
+  }
+}
+
+@keyframes gp-breathe {
+  0%,
+  100% {
+    box-shadow: var(--gp-glow-action-soft);
+  }
+
+  50% {
+    box-shadow: var(--gp-glow-action-strong);
+  }
+}
+
+@keyframes gp-breathe-ai {
+  0%,
+  100% {
+    box-shadow: var(--gp-glow-ai-soft);
+  }
+
+  50% {
+    box-shadow: var(--gp-glow-ai-strong);
+  }
+}
+
+@keyframes gp-flow {
+  from {
+    background-position: 0% 0;
+  }
+
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes gp-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Lichtring: ein Lichtpunkt wandert um die Karte, deren Aktion jetzt dran ist. */
+.gp-ring {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--gp-ring-angle),
+      transparent 0deg,
+      transparent 200deg,
+      var(--gp-color-action) 290deg,
+      var(--gp-color-ai) 335deg,
+      transparent 360deg
+    );
+    mask:
+      linear-gradient(var(--gp-mask-opaque) 0 0) content-box,
+      linear-gradient(var(--gp-mask-opaque) 0 0);
+    mask-composite: exclude;
+    animation: gp-spin var(--gp-motion-ring);
+    pointer-events: none;
+  }
+}
+
+/* Atmendes Leuchten: die eine Aktion (Cyan) und der KI-Trainer (Violett) */
+.gp-glow {
+  box-shadow: var(--gp-glow-action-soft);
+  animation: gp-breathe var(--gp-motion-breathe);
+}
+
+.gp-glow-ai {
+  box-shadow: var(--gp-glow-ai-soft);
+  animation: gp-breathe-ai var(--gp-motion-breathe);
+}
+
+/* Lichtfluss durch Schaltflächen und Fortschritt */
+.gp-flow {
+  background-image: var(--gp-flow-gradient);
+  background-size: 200% 100%;
+  animation: gp-flow var(--gp-motion-flow);
+}
+
+/* Puls: Gymprint hört zu */
+.gp-pulse {
+  animation: gp-pulse var(--gp-motion-pulse);
+}
+
+/* Punktraster im Hintergrund */
+.gp-dots {
+  background-image: radial-gradient(var(--gp-dots) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Tabellarische Ziffern für Timer, Gewichte und Wiederholungen */
+.gp-num {
+  font-variant-numeric: var(--gp-font-numeric);
+}
+
+/* Nur für Screenreader sichtbar */
+.gp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Statt Leuchten eine statische Farbmarkierung (docs/04 §3) */
+  .gp-glow {
+    outline: 2px solid var(--gp-color-action);
+  }
+
+  .gp-glow-ai {
+    outline: 2px solid var(--gp-color-ai);
+  }
+}

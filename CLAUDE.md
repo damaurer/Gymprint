@@ -10,7 +10,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
 | `src/main/docker/keycloak` | Lokaler Realm `gymprint` (Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin`), auch für den Keycloak-Testcontainer |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
-| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.css`) |
+| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
@@ -26,7 +26,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Lokale Dienste starten · stoppen · zurücksetzen | `docker compose up -d` · `docker compose stop` · `docker compose down -v` |
 | Backend starten (Profil `dev`, startet die Compose-Dienste mit) | `./mvnw spring-boot:run -Dskip.frontend` |
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
-| Frontend-Tests / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+| Frontend-Tests (mit Kontrasttest der Tokens) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
 | Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
 | Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
@@ -63,7 +63,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 - Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).
 - Keine generischen CRUD-Ressourcen nach außen; Benutzer nur in Keycloak (FA-ADM-06).
-- Design-Tokens statt Farbwerten (`--gp-*`, docs/04).
+- Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`).
 - Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6).
 - Spring-Profile: `dev` gegen die Compose-Dienste, `test` gegen Testcontainers (kein H2). Entwicklungsdaten nur unter `db/changelog/dev/` (Liquibase-Kontext `dev`). Integrationstests importieren `PostgresTestcontainer` und bei Bedarf `KeycloakTestcontainer`.
 - Keine Trainings-, Ernährungs-, Chat- oder Standortinhalte in Logs (TNFA-05). Keine Geheimnisse im Repository; das Client-Geheimnis kommt aus `GYMPRINT_OIDC_CLIENT_SECRET`.

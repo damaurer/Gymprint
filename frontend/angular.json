@@ -31,15 +31,29 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "inter-{latin,latin-ext}-wght-normal.woff2",
+                "input": "node_modules/@fontsource-variable/inter/files",
+                "output": "fonts"
+              },
+              {
+                "glob": "space-grotesk-{latin,latin-ext}-wght-normal.woff2",
+                "input": "node_modules/@fontsource-variable/space-grotesk/files",
+                "output": "fonts"
               }
             ],
             "styles": [
-              "src/styles/tokens.css",
               "src/styles.scss"
             ],
             "outputPath": {
               "base": "../target/classes/static",
               "browser": ""
+            },
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/styles"
+              ]
             }
           },
           "configurations": {

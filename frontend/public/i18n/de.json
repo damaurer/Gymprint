@@ -25,5 +25,53 @@
       "email": "Bitte eine gültige E-Mail-Adresse.",
       "invalid": "Ungültige Angabe."
     }
+  },
+  "design": {
+    "eyebrow": "Gymprint · Designsystem",
+    "title": "Neon Flow",
+    "intro": "Alle Design-Tokens aus einer Quelle, links dunkel und rechts hell. Bei „Bewegung reduzieren“ steht alles Licht still.",
+    "theme": {
+      "dark": "Dunkel",
+      "light": "Hell"
+    },
+    "section": {
+      "colors": "Farben",
+      "typography": "Schrift",
+      "spacing": "Abstände · Vielfache von 4",
+      "radii": "Rundungen",
+      "effects": "Licht und Bewegung"
+    },
+    "color": {
+      "ground": "Hintergrund der App",
+      "surface": "Karten, Sheets",
+      "surface-alt": "Abwechselnd getönte Listeneinträge",
+      "control": "Plus/Minus, Balkenspur",
+      "text": "Text und Kennzahlen",
+      "text-strong": "Kennzahlen im Training",
+      "text-secondary": "Erläuterungen",
+      "text-muted": "Beschriftungen, Einheiten",
+      "action": "Die eine Aktion (Fläche)",
+      "action-text": "Aktion als Text und Symbol",
+      "on-action": "Text auf der Aktionsfläche",
+      "ai": "KI-Trainer (Licht, Fläche)",
+      "ai-text": "KI-Trainer als Text",
+      "ai-working": "KI arbeitet",
+      "notice": "Hinweis (Fläche)",
+      "notice-text": "Hinweis, Bestleistung",
+      "error": "Fehler, immer mit Text",
+      "error-text": "Fehler als Text"
+    },
+    "sample": {
+      "text-body": "Fließtext in Inter, mindestens 16 px.",
+      "text-body-s": "Kleiner Text für Erläuterungen.",
+      "text-label": "Beschriftung"
+    },
+    "effect": {
+      "ring": "Lichtring: die eine Aktion",
+      "glow": "Leuchten: Aktion",
+      "glowAi": "Leuchten: KI-Trainer",
+      "flow": "Lichtfluss: Fortschritt",
+      "listening": "hört zu"
+    }
   }
 }

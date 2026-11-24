@@ -33,7 +33,7 @@ Die Planung sah einen JHipster-Monolithen vor. Ein erster Versuch mit JHipster 9
 | Datenbank | PostgreSQL, Liquibase (`db/changelog/db.changelog-master.yaml`, Ausgangs-Changeset ohne Tabellen), `ddl-auto: validate`, `open-in-view` aus. |
 | Cache | Caffeine. |
 | Übersetzung | ngx-translate mit `frontend/public/i18n/de.json` und `en.json`; Deutsch ist Standard, sonst die Browsersprache, wenn unterstützt. |
-| Design | `frontend/src/styles/tokens.css` ist die Token-Datei aus dem Designentwurf; Stile nutzen nur `--gp-*`. Ausbau in #32. |
+| Design | `frontend/src/styles/tokens.scss` ist die Token-Quelle aus dem Designentwurf; Stile nutzen nur `--gp-*`. Ausbau in #32 (ADR 0007). |
 
 Bewusst noch nicht enthalten (eigene Aufgaben im Fahrplan): pnpm-Härtung #26, SBOM und Container-Image #27, ausgebaute lokale Umgebung #28, CI #29, Domänenbasis #30, Fehlerformat/Logging/Ratenbegrenzung #31, PWA #38, End-to-End-Tests #39, Sitzungsdauer und Token-Erneuerung #42.
 
