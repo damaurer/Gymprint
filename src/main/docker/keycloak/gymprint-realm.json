@@ -6,10 +6,25 @@
   "resetPasswordAllowed": true,
   "loginWithEmailAllowed": true,
   "sslRequired": "external",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "keycloak@gymprint.localhost",
+    "fromDisplayName": "Gymprint (lokal)",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
+  },
   "roles": {
     "realm": [
-      { "name": "ROLE_USER", "description": "Mitglied" },
-      { "name": "ROLE_ADMIN", "description": "Administration" }
+      {
+        "name": "ROLE_USER",
+        "description": "Mitglied"
+      },
+      {
+        "name": "ROLE_ADMIN",
+        "description": "Administration"
+      }
     ]
   },
   "clients": [
@@ -47,24 +62,52 @@
   ],
   "users": [
     {
+      "username": "sportler1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sam",
+      "lastName": "Sportler",
+      "email": "sportler1@localhost.test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sportler1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ROLE_USER"]
+    },
+    {
+      "username": "sportler2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sina",
+      "lastName": "Sportlerin",
+      "email": "sportler2@localhost.test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sportler2",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ROLE_USER"]
+    },
+    {
       "username": "admin",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Ada",
       "lastName": "Admin",
       "email": "admin@localhost.test",
-      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
       "realmRoles": ["ROLE_USER", "ROLE_ADMIN"]
-    },
-    {
-      "username": "user",
-      "enabled": true,
-      "emailVerified": true,
-      "firstName": "Uli",
-      "lastName": "User",
-      "email": "user@localhost.test",
-      "credentials": [{ "type": "password", "value": "user", "temporary": false }],
-      "realmRoles": ["ROLE_USER"]
     }
   ]
 }

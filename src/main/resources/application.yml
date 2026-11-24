@@ -18,6 +18,8 @@ spring:
       hibernate.jdbc.time_zone: UTC
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    # Ohne Angabe würde Liquibase alle Kontexte ausführen, also auch die Entwicklungsdaten (dev)
+    contexts: prod
   cache:
     type: caffeine
     caffeine:
@@ -27,8 +29,9 @@ spring:
       enabled: true
   docker:
     compose:
-      # Lokal startet ./mvnw spring-boot:run die Dienste aus compose.yaml (PostgreSQL, Keycloak)
+      # Lokal startet ./mvnw spring-boot:run die Dienste aus compose.yaml (PostgreSQL, Keycloak, Mailpit)
       file: compose.yaml
+      # Spring Boot wartet, bis die Healthchecks (u. a. Keycloak) grün sind
       lifecycle-management: start-only
 
 server:

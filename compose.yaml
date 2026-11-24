@@ -1,5 +1,13 @@
-# Lokale Entwicklungsumgebung: PostgreSQL und ein lokaler Keycloak, der den zentralen ersetzt.
-# Start: docker compose up -d (oder automatisch über ./mvnw spring-boot:run). Ausbau in #28.
+# Lokale Entwicklungsumgebung (#28): PostgreSQL, ein lokaler Keycloak als Ersatz für den zentralen
+# und Mailpit als Mail-Fänger. Alle Images mit fester Version und für amd64 und arm64 verfügbar.
+#
+# Start:        docker compose up -d   (oder automatisch über ./mvnw spring-boot:run)
+# Stopp:        docker compose stop
+# Zurücksetzen: docker compose down -v (löscht Datenbank und Keycloak-Daten; der Realm wird beim
+#               nächsten Start neu aus src/main/docker/keycloak importiert)
+#
+# Testkonten im Realm gymprint: sportler1/sportler1, sportler2/sportler2 (ROLE_USER), admin/admin (ROLE_ADMIN).
+# Keycloak-Verwaltung: http://localhost:9080/admin (admin/admin) · Mailpit: http://localhost:8025
 name: gymprint
 services:
   postgresql:
@@ -8,6 +16,8 @@ services:
       POSTGRES_DB: gymprint
       POSTGRES_USER: gymprint
       POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgresql-data:/var/lib/postgresql
     ports:
       - '127.0.0.1:5432:5432'
     healthcheck:
@@ -21,10 +31,35 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: 'true'
     volumes:
       - ./src/main/docker/keycloak:/opt/keycloak/data/import:ro
     ports:
       - '127.0.0.1:9080:9080'
+    depends_on:
+      mailpit:
+        condition: service_started
+    healthcheck:
+      # Das Image hat weder curl noch wget; Abfrage des Management-Ports über die Bash
+      test:
+        [
+          'CMD-SHELL',
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
     labels:
       # Keine Service-Connection für Spring Boot; die Adresse steht in gymprint.oidc.issuer-uri
       org.springframework.boot.ignore: 'true'
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - '127.0.0.1:8025:8025' # Weboberfläche
+      - '127.0.0.1:1025:1025' # SMTP
+    labels:
+      org.springframework.boot.ignore: 'true'
+
+volumes:
+  postgresql-data:

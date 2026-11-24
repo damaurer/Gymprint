@@ -23,8 +23,11 @@
         <pnpm.version>10.34.9</pnpm.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <archunit.version>1.5.0</archunit.version>
+        <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
+        <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
+        <spring-boot.run.profiles>dev</spring-boot.run.profiles>
 
         <!-- Lieferkette Backend und Image (#27, ADR 0003) -->
         <!-- Reproduzierbare Archive; wird bei einem Release auf den Zeitpunkt des Release-Commits gesetzt -->
@@ -131,6 +134,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>com.github.dasniko</groupId>
+            <artifactId>testcontainers-keycloak</artifactId>
+            <version>${testcontainers-keycloak.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
             <version>${archunit.version}</version>
@@ -156,6 +165,16 @@
     </dependencyManagement>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- Derselbe Realm wie in compose.yaml, für den Keycloak-Testcontainer (KeycloakTestcontainer) -->
+            <testResource>
+                <directory>src/main/docker/keycloak</directory>
+                <targetPath>keycloak</targetPath>
+            </testResource>
+        </testResources>
         <pluginManagement>
             <plugins>
                 <!-- Nicht vom Spring-Boot-Parent verwaltet; nötig für requirePluginVersions -->
