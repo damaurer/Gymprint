@@ -112,7 +112,7 @@ Repository, Build, Lieferkette, Designsystem, App-Rahmen, PWA, Whisper-Spike.
 | 4 | [#27](https://github.com/damaurer/Gymprint/issues/27) | Maven-Lieferkette, SBOM und Container-Image (Jib) | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 5 | [#28](https://github.com/damaurer/Gymprint/issues/28) | Lokale Entwicklungsumgebung mit Docker Compose und Testcontainers | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 6 | [#29](https://github.com/damaurer/Gymprint/issues/29) | CI/CD mit GitHub Actions | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
-| 7 | [#30](https://github.com/damaurer/Gymprint/issues/30) | Domänenbasis sowie JDL- und Liquibase-Konventionen | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
+| 7 | [#30](https://github.com/damaurer/Gymprint/issues/30) | Domänenbasis sowie Modul- und Liquibase-Konventionen | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 8 | [#31](https://github.com/damaurer/Gymprint/issues/31) | Backend-Querschnitt: Fehlerformat, Logging, Sicherheitsheader, Ratenbegrenzung, ArchUnit | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 9 | [#32](https://github.com/damaurer/Gymprint/issues/32) | Design-Tokens, Schriften und Themes | [#4](https://github.com/damaurer/Gymprint/issues/4) Designsystem |
 | 10 | [#33](https://github.com/damaurer/Gymprint/issues/33) | Symbole, Logo und App-Icons | [#4](https://github.com/damaurer/Gymprint/issues/4) Designsystem |
