@@ -1,0 +1,4 @@
+# Liquibase-Hauptdatei. Konventionen für Changelogs je Modul folgen in #30.
+databaseChangeLog:
+  - include:
+      file: db/changelog/0001-baseline.yaml

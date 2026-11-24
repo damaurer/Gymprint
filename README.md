@@ -5,7 +5,7 @@
 [![Klickdummy](https://img.shields.io/badge/Klickdummy-GitHub%20Pages-B65CFF)](https://damaurer.github.io/Gymprint/)
 
 > [!IMPORTANT]
-> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Lauffähigen Anwendungscode gibt es noch nicht; die Umsetzung beginnt mit Schritt 1 des Fahrplans (siehe unten).
+> **Dieses Repository ist ein Konzept.** Es enthält die vollständige Planung, den Designentwurf und einen klickbaren Prototyp. Das Projektgerüst (Spring Boot und Angular) steht; die fachliche Umsetzung folgt Schritt für Schritt nach dem Fahrplan (siehe unten).
 
 **Klickdummy ansehen:** <https://damaurer.github.io/Gymprint/>
 
@@ -26,7 +26,7 @@ Die wichtigsten Ideen:
 
 | Bereich | Entscheidung |
 |---|---|
-| Anwendung | JHipster-Monolith (Spring Boot), liefert eine Angular-PWA aus |
+| Anwendung | Spring-Boot-Monolith, liefert eine Angular-PWA aus |
 | Daten | PostgreSQL, im Browser IndexedDB mit Synchronisationswarteschlange |
 | Anmeldung | OAuth 2.0 / OpenID Connect mit Keycloak, Registrierung nur per Einladung |
 | KI | Agent auf dem Server mit Spring AI, externes Top-Modell, Daten anonymisiert |
@@ -42,6 +42,19 @@ Der Klickdummy unter [`klickdummy/`](klickdummy/) zeigt alle **88 Screens** des 
 - **Bedienung:** Die Schaltflächen führen zum passenden nächsten Screen, zum Beispiel Anmelden → Datenschutz → Erstgespräch → Planvorschlag oder Workout starten → Satz abschließen → Pause → Training beenden → Ergebnis. Die Leiste oben wechselt Format und Thema, blättert mit ‹ › (oder den Pfeiltasten) durch alle Screens und markiert unter „Klickbereiche“, wo es weitergeht.
 - **Lokal öffnen:** `python3 -m http.server -d klickdummy 8000` und <http://localhost:8000> aufrufen.
 - **Aktualisieren:** Die Screens kommen aus dem Design-Canvas. Nach Änderungen dort die Dateien `project/*.dc.html` exportieren und `python3 klickdummy/tools/build.py <export-ordner> <design/screens.md>` ausführen. Die Klickpfade stehen in [`klickdummy/assets/klickdummy.js`](klickdummy/assets/klickdummy.js).
+
+## Entwicklung
+
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
+
+```bash
+docker compose up -d                          # PostgreSQL und lokaler Keycloak (Realm gymprint)
+export GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only
+./mvnw spring-boot:run -Dskip.frontend        # Backend auf http://localhost:8080
+cd frontend && pnpm install && pnpm start     # Frontend mit Live-Reload auf http://localhost:4200
+```
+
+Lokale Testkonten: `user` / `user` und `admin` / `admin`. Tests: `./mvnw verify` baut Backend und Frontend und führt alle Tests aus (Integrationstests mit Testcontainers). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
 
 ## Planungsdokumente
 
@@ -94,12 +107,12 @@ Repository, Build, Lieferkette, Designsystem, App-Rahmen, PWA, Whisper-Spike.
 | Schritt | Issue | Aufgabe | Epic |
 |---|---|---|---|
 | 1 | [#24](https://github.com/damaurer/Gymprint/issues/24) | Repository vorbereiten: Branches, Vorlagen, Design-Quellen und CLAUDE.md | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
-| 2 | [#25](https://github.com/damaurer/Gymprint/issues/25) | JHipster-Monolith erzeugen und Versionen festschreiben | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
+| 2 | [#25](https://github.com/damaurer/Gymprint/issues/25) | Projektgerüst mit Spring Boot und Angular aufsetzen und Versionen festschreiben | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 3 | [#26](https://github.com/damaurer/Gymprint/issues/26) | pnpm sicher konfigurieren (Frontend-Lieferkette) | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 4 | [#27](https://github.com/damaurer/Gymprint/issues/27) | Maven-Lieferkette, SBOM und Container-Image (Jib) | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 5 | [#28](https://github.com/damaurer/Gymprint/issues/28) | Lokale Entwicklungsumgebung mit Docker Compose und Testcontainers | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 6 | [#29](https://github.com/damaurer/Gymprint/issues/29) | CI/CD mit GitHub Actions | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
-| 7 | [#30](https://github.com/damaurer/Gymprint/issues/30) | Domänenbasis sowie JDL- und Liquibase-Konventionen | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
+| 7 | [#30](https://github.com/damaurer/Gymprint/issues/30) | Domänenbasis sowie Modul- und Liquibase-Konventionen | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 8 | [#31](https://github.com/damaurer/Gymprint/issues/31) | Backend-Querschnitt: Fehlerformat, Logging, Sicherheitsheader, Ratenbegrenzung, ArchUnit | [#3](https://github.com/damaurer/Gymprint/issues/3) Fundament |
 | 9 | [#32](https://github.com/damaurer/Gymprint/issues/32) | Design-Tokens, Schriften und Themes | [#4](https://github.com/damaurer/Gymprint/issues/4) Designsystem |
 | 10 | [#33](https://github.com/damaurer/Gymprint/issues/33) | Symbole, Logo und App-Icons | [#4](https://github.com/damaurer/Gymprint/issues/4) Designsystem |
@@ -300,4 +313,4 @@ Herstellerdaten, Herstellerabfrage, Vorlagen.
 | Design „Neon Flow“ | 88 Screens in 6 Fassungen, Durchsicht steht aus |
 | Klickdummy | veröffentlicht über GitHub Pages |
 | Umsetzungsplan | als Issues angelegt ([#2](https://github.com/damaurer/Gymprint/issues/2) bis [#138](https://github.com/damaurer/Gymprint/issues/138)) |
-| Anwendungscode | noch nicht begonnen |
+| Anwendungscode | Projektgerüst steht (Spring Boot 4.1.1, Angular 22.3.0), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |

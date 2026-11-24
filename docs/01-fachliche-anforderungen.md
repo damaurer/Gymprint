@@ -24,7 +24,7 @@ LOCALlift ist eine rein clientseitige PWA für strukturiertes Krafttraining. All
 
 Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt ihn in eine serverbasierte Anwendung:
 
-- Ein **JHipster-Monolith** liefert eine **Angular-PWA** aus und stellt die Fach-API bereit.
+- Ein **Spring-Boot-Monolith** liefert eine **Angular-PWA** aus und stellt die Fach-API bereit.
 - Die Daten werden zentral in **PostgreSQL** gespeichert und sind damit geräteübergreifend verfügbar.
 - Die Anmeldung erfolgt über **OAuth 2.0 / OpenID Connect mit einem zentralen Keycloak**. Eine Registrierung ist **nur auf Einladung** möglich.
 - Der **KI-Agent läuft auf dem Server** (Spring AI) und nutzt ein **leistungsstarkes Sprachmodell eines externen Anbieters**. An den Anbieter gehen nur **anonymisierte** Daten. Das Endgerät muss kein Modell mehr laden.
@@ -397,7 +397,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-ADM-01 | Pflege der globalen Übungsbibliothek inklusive Import einer versionierten Übungsdatei. | M | N (ersetzt `exercises.json`) |
 | FA-ADM-02 | Konfiguration des KI-Trainers: Modell-Endpunkt, Modellname, Kontingente, Debug-Freigabe. Änderungen wirken ohne Neuauslieferung. | M | N (ersetzt `model.json`) |
 | FA-ADM-03 | Pflege der Datenschutzhinweise mit Versionsnummer. | M | N |
-| FA-ADM-04 | Betriebsansichten von JHipster: Gesundheit, Metriken, Konfiguration, Log-Level. | M | N |
+| FA-ADM-04 | Betriebsansichten: Gesundheit, Metriken, Konfiguration, Log-Level (Spring Boot Actuator). | M | N |
 | FA-ADM-05 | Übersicht über anonymisierte Kennzahlen (Anzahl aktiver Konten, KI-Anfragen pro Tag, Fehlerquote). Keine personenbezogenen Trainingsdaten. | S | N |
 | FA-ADM-06 | Benutzerverwaltung (Sperren, Rollen) erfolgt in Keycloak, nicht in Gymprint. | M | N |
 | FA-ADM-07 | Pflege des globalen Gerätekatalogs (Gerätetypen, Equipment-Klasse, Eigenschaften) und der globalen Zuordnung von Übungen zu Gerätetypen. | M | N |

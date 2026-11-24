@@ -1,0 +1,14 @@
+<main class="home">
+  <h1>{{ 'home.title' | translate }}</h1>
+  <p>{{ 'home.subtitle' | translate }}</p>
+
+  @if (accountService.account(); as account) {
+    <p data-testid="signed-in">
+      {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
+    </p>
+  } @else {
+    <button type="button" class="action" (click)="accountService.login()">
+      {{ 'home.login' | translate }}
+    </button>
+  }
+</main>

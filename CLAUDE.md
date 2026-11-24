@@ -1,0 +1,48 @@
+# CLAUDE.md – Arbeitsregeln für Gymprint
+
+Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith, der eine Angular-PWA ausliefert, PostgreSQL, Anmeldung über Keycloak (OAuth 2.0 / OIDC, Backend-for-Frontend), KI-Agent auf dem Server mit Spring AI. Kein JHipster (E-72, ADR 0001).
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `pom.xml`, `src/main/java/app/gymprint` | Backend; Schichten und Fachmodule siehe ADR 0001 |
+| `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
+| `src/main/docker/keycloak` | Lokaler Realm `gymprint` (Testkonten `user`/`user`, `admin`/`admin`) |
+| `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak |
+| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.css`) |
+| `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
+| `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
+
+## Befehle
+
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
+
+| Zweck | Befehl |
+|---|---|
+| Alles bauen und testen (Frontend über pnpm, Backend mit Testcontainers) | `./mvnw verify` |
+| Nur Backend-Tests | `./mvnw verify -Dskip.frontend` |
+| Lokale Dienste | `docker compose up -d` |
+| Backend starten | `GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only ./mvnw spring-boot:run -Dskip.frontend` |
+| Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
+| Frontend-Tests / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+
+## Arbeitsregeln
+
+- Umsetzung nach Fahrplan #2: die offene Aufgabe mit der kleinsten Nummer ist dran (Schritt n = Issue #(23+n)). Ein Issue ist ein Pull Request gegen `develop`, der PR schließt das Issue mit `Closes #…`.
+- Conventional Commits mit Issue-Nummer, z. B. `feat(#54): …`.
+- Definition of Done siehe #2 (Tests grün, i18n, Barrierefreiheit, Offline-Verhalten, Eigentümerprinzip, keine Inhalte in Logs, ADR bei Abweichungen).
+- Sprachen: Dokumentation, Issues und Commit-Texte Deutsch; Code und Bezeichner Englisch; Oberflächentexte nur über Übersetzungsdateien (de, en).
+- Frontend-Abhängigkeiten nur mit exakter Version und über pnpm; die Lockdatei wird mitgeliefert.
+
+## Feste Regeln
+
+- Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).
+- Keine generischen CRUD-Ressourcen nach außen; Benutzer nur in Keycloak (FA-ADM-06).
+- Design-Tokens statt Farbwerten (`--gp-*`, docs/04).
+- Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6).
+- Keine Trainings-, Ernährungs-, Chat- oder Standortinhalte in Logs (TNFA-05). Keine Geheimnisse im Repository; das Client-Geheimnis kommt aus `GYMPRINT_OIDC_CLIENT_SECRET`.
+
+## Verweise
+
+docs/01 fachlich · docs/02 technisch · docs/03 Betrieb · docs/04 Responsive/Mobile First · docs/05 Entscheidungen · docs/06 Übungs-Grundbestand · Fahrplan #2 · ADRs unter `docs/adr/`

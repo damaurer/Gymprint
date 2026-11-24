@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0001-baseline
+      author: gymprint
+      comment: Ausgangspunkt der Schemaverwaltung, noch ohne Tabellen.
+      changes:
+        - tagDatabase:
+            tag: baseline

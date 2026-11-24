@@ -1,0 +1,23 @@
+.home {
+  padding: var(--gp-space-4);
+  max-width: 40rem;
+  margin: 0 auto;
+
+  h1 {
+    font: var(--gp-text-title-l);
+  }
+}
+
+/* Trefferfläche mindestens 48 × 48 px (Definition of Done, #2) */
+.action {
+  min-height: var(--gp-touch-min);
+  min-width: var(--gp-touch-min);
+  padding: 0 var(--gp-space-6);
+  border: 0;
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-action);
+  color: var(--gp-color-on-action);
+  font: var(--gp-text-body);
+  font-weight: 600;
+  cursor: pointer;
+}
