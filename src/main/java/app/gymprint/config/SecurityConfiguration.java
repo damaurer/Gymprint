@@ -4,6 +4,7 @@ import app.gymprint.security.AuthoritiesConstants;
 import app.gymprint.security.ContentSecurityPolicyHeaderWriter;
 import app.gymprint.security.KeycloakAuthoritiesMapper;
 import app.gymprint.web.filter.SpaWebFilter;
+import app.gymprint.web.filter.StaticCacheFilter;
 import app.gymprint.web.rest.errors.ProblemResponseWriter;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
@@ -75,6 +76,8 @@ public class SecurityConfiguration {
                     // Kamera (Scannen), Mikrofon (Sprache) und Standort (Gyms) nur für die eigene Seite
                     .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", PERMISSIONS_POLICY))
             )
+            // Cache-Header der App-Dateien vor der Vorgabe von Spring Security (no-store), ADR 0013
+            .addFilterBefore(new StaticCacheFilter(), BasicAuthenticationFilter.class)
             .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class);
         return http.build();
     }

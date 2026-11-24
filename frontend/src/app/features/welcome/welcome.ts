@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
+import { InstallHint } from '../../shared/install/install-hint';
 import { Logo } from '../../shared/logo/logo';
 import { Button } from '../../shared/ui/button/button';
 
 /** Öffentliche Startseite ohne Rahmen (Platzhalter bis #42). */
 @Component({
   selector: 'gp-welcome',
-  imports: [Button, Logo, TranslatePipe],
+  imports: [Button, InstallHint, Logo, TranslatePipe],
   template: `
     <main class="welcome">
       <gp-logo class="logo" />
@@ -17,6 +18,7 @@ import { Button } from '../../shared/ui/button/button';
       <button gpButton type="button" (click)="account.login()">
         {{ 'home.login' | translate }}
       </button>
+      <gp-install-hint class="install" />
     </main>
   `,
   styles: `
@@ -39,6 +41,11 @@ import { Button } from '../../shared/ui/button/button';
 
     .title {
       font: var(--gp-text-title-l);
+    }
+
+    .install {
+      justify-self: stretch;
+      margin-top: var(--gp-space-4);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

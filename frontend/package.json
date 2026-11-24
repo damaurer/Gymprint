@@ -4,16 +4,17 @@
   "scripts": {
     "ng": "ng",
     "start": "node tools/icons.mjs && ng serve",
-    "build": "node tools/icons.mjs && ng build",
+    "build": "node tools/icons.mjs && ng build && node tools/sw-build.mjs",
     "watch": "node tools/icons.mjs && ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "pnpm test:tokens && pnpm test:icons && pnpm test:i18n && ng test --watch=false",
+    "test:ci": "pnpm test:tokens && pnpm test:icons && pnpm test:i18n && pnpm test:pwa && ng test --watch=false",
     "lint": "ng lint",
     "format": "prettier --write \"src/**/*.{ts,html,scss,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\"",
     "test:tokens": "node --test tools/contrast.test.mjs",
     "test:icons": "node --test tools/icons.test.mjs tools/app-icons.test.mjs",
-    "test:i18n": "node --test tools/i18n-check.test.mjs"
+    "test:i18n": "node --test tools/i18n-check.test.mjs",
+    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs"
   },
   "private": true,
   "packageManager": "pnpm@10.34.9",

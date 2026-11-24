@@ -1,11 +1,13 @@
-import { Injectable, TemplateRef, signal } from '@angular/core';
+import { Injectable, TemplateRef, inject, signal } from '@angular/core';
+
+import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 
 /** Zustand der KI-Schaltfläche (docs/04 §4.1, §8). */
 export type AiState = 'ready' | 'working' | 'action' | 'error';
 
 /**
  * Zustand des App-Rahmens, den Fachbereiche setzen. Die Werte sind hier Platzhalter und werden
- * gefüllt von: KI-Store (#101), Kontrahenten (#115 ff.), Synchronisation (#50), Service Worker (#38).
+ * gefüllt von: KI-Store (#101), Kontrahenten (#115 ff.), Synchronisation (#50).
  */
 @Injectable({ providedIn: 'root' })
 export class ShellStateService {
@@ -20,7 +22,8 @@ export class ShellStateService {
   readonly offline = signal(false);
   readonly pendingChanges = signal(0);
   readonly conflicts = signal(0);
-  readonly updateAvailable = signal(false);
+  /** Neue Version wartet auf Bestätigung (Service Worker, #38). */
+  readonly updateAvailable = inject(PwaUpdateService).available;
 
   /** Höchstens eine kontextbezogene Aktion rechts in der Kopfzeile (gpHeaderAction). */
   readonly headerAction = signal<TemplateRef<unknown> | null>(null);

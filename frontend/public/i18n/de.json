@@ -292,5 +292,21 @@
       "confirm": "Verlassen",
       "cancel": "Weiter trainieren"
     }
+  },
+  "pwa": {
+    "update": {
+      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen."
+    },
+    "install": {
+      "title": "App installieren",
+      "benefit": "Gymprint startet dann wie eine App vom Home-Bildschirm, auch ohne Netz.",
+      "action": "Installieren",
+      "iosShare": "Tippe in Safari unten auf „Teilen“",
+      "iosShareIcon": "Teilen-Symbol",
+      "iosAdd": "Wähle „Zum Home-Bildschirm“.",
+      "iosConfirm": "Tippe auf „Hinzufügen“.",
+      "installed": "Gymprint ist auf diesem Gerät installiert.",
+      "browser": "Dein Browser bietet die Installation über sein Menü an, z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“."
+    }
   }
 }
