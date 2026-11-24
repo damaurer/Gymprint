@@ -1,0 +1,41 @@
+@use 'breakpoints' as bp;
+
+.region {
+  position: fixed;
+  right: var(--gp-page-margin);
+  bottom: calc(var(--gp-nav-height) + var(--gp-space-5) + env(safe-area-inset-bottom));
+  left: var(--gp-page-margin);
+  z-index: 100;
+  display: grid;
+  gap: var(--gp-space-2);
+  pointer-events: none;
+
+  @include bp.from(bp.$xlarge) {
+    bottom: var(--gp-space-8);
+    left: auto;
+    width: 400px;
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  min-height: var(--gp-touch-min);
+  padding: var(--gp-space-1) var(--gp-space-1) var(--gp-space-1) var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-glass);
+  backdrop-filter: blur(16px);
+  color: var(--gp-color-text);
+  pointer-events: auto;
+}
+
+.message {
+  flex: 1;
+  font: var(--gp-text-body-s);
+}
+
+.close {
+  background: transparent;
+}

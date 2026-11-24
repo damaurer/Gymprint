@@ -148,6 +148,10 @@
   --gp-page-margin: 16px; /* ab 600 px: 24px, ab 1200 px: 32px */
   --gp-content-max: 1440px;
   --gp-touch-min: 48px;
+  --gp-touch-training: 56px; /* Trefferfläche im aktiven Training */
+  --gp-stepper-size: 64px; /* Plus/Minus der großen Zahleneingabe (Artboard „Training“) */
+  --gp-chip-height: 32px; /* sichtbar; Trefferfläche bleibt 48 px */
+  --gp-nav-height: 72px; /* Bottom-Navigation, Abstand für Toasts und schwebende Leisten */
   --gp-mic-min: 64px;
 
   /* Rundungen */
