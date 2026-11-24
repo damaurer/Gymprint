@@ -10,7 +10,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
 | `src/main/docker/keycloak` | Lokaler Realm `gymprint` (Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin`), auch für den Keycloak-Testcontainer |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
-| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
+| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
@@ -66,6 +66,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`).
 - Bausteine aus `frontend/src/app/shared/ui/` (ADR 0009) statt eigener Varianten; Referenz unter `/dev/ui` (nur `pnpm start`). Komponententests mit Testing Library über Rollen und Namen und `expectNoA11yViolations()` (axe) aus `src/testing/a11y.ts`.
 - Overlays und Formulare (ADR 0010): Rückfragen über `ConfirmService`, Erfassungsmasken und Aktionslisten über `SheetService` (Bottom Sheet, ab 900 px Dialog, Zurück-Geste über `BackStackService`), Felder als `gp-field` mit `[gpInput]`; kein eigenes Overlay neben Angular CDK.
+- App-Rahmen (ADR 0011): neue Bereiche als `features/<bereich>/<bereich>.routes.ts` per `loadChildren`, Titel und Zurück-Ziel über `data` (`PageData`), Seiteninhalt beginnt bei `h2`; Kopfzeilenaktion über `*gpHeaderAction`; Tastaturkürzel nur über `ShortcutService.register`, nie über eigene `keydown`-Listener am Dokument.
 - Symbole nur über `<gp-icon name="…">` aus `frontend/src/icons/` (ADR 0008); neues Symbol als SVG auf 24 × 24 ablegen, dann `node tools/icons.mjs`. Symbolschaltflächen brauchen einen Namen (`aria-label` oder `label`). Logo über `<gp-logo>`; App-Icons nach Änderung der Marke mit `node tools/app-icons.mjs` neu erzeugen.
 - Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6).
 - Spring-Profile: `dev` gegen die Compose-Dienste, `test` gegen Testcontainers (kein H2). Entwicklungsdaten nur unter `db/changelog/dev/` (Liquibase-Kontext `dev`). Integrationstests importieren `PostgresTestcontainer` und bei Bedarf `KeycloakTestcontainer`.

@@ -1,5 +1,5 @@
-<main class="home">
-  <h1>{{ 'home.title' | translate }}</h1>
+<section class="home">
+  <h2 class="title">{{ 'home.title' | translate }}</h2>
   <p>{{ 'home.subtitle' | translate }}</p>
 
   @if (accountService.account(); as account) {
@@ -7,8 +7,8 @@
       {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
     </p>
   } @else {
-    <button type="button" class="action" (click)="accountService.login()">
+    <button gpButton type="button" (click)="accountService.login()">
       {{ 'home.login' | translate }}
     </button>
   }
-</main>
+</section>

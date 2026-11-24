@@ -1,0 +1,116 @@
+// KI-Schaltfläche: farbiger Ring um einen dunklen Kern. Bereit: Verlauf der KI-Farben, der kreist;
+// arbeitet: blau; Aktion nötig: gelb; Fehler: rot. Der Zustand steht immer auch im Text.
+
+:host {
+  --gp-ai-ring: conic-gradient(
+    from var(--gp-ring-angle),
+    var(--gp-color-ai-working),
+    var(--gp-color-ai),
+    var(--gp-color-action),
+    var(--gp-color-ai-working)
+  );
+  --gp-ai-shadow: var(--gp-glow-ai-soft);
+
+  display: inline-flex;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gp-space-3);
+  border-radius: inherit;
+  color: var(--gp-color-text);
+  text-decoration: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+:host(.state-working) {
+  --gp-ai-ring: var(--gp-color-ai-working);
+  --gp-ai-shadow: 0 0 22px color-mix(in srgb, var(--gp-color-ai-working) 55%, transparent);
+}
+
+:host(.state-action) {
+  --gp-ai-ring: var(--gp-color-notice);
+  --gp-ai-shadow: 0 0 22px color-mix(in srgb, var(--gp-color-notice) 50%, transparent);
+}
+
+:host(.state-error) {
+  --gp-ai-ring: var(--gp-color-error);
+  --gp-ai-shadow: 0 0 22px color-mix(in srgb, var(--gp-color-error) 50%, transparent);
+}
+
+.orb {
+  display: grid;
+  flex: none;
+  width: var(--gp-ai-button-size);
+  height: var(--gp-ai-button-size);
+  padding: 2px;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-ai-ring);
+  box-shadow: var(--gp-ai-shadow);
+  animation: gp-spin var(--gp-motion-ring);
+}
+
+.core {
+  display: grid;
+  place-items: center;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-surface);
+  --gp-icon-size: 26px;
+}
+
+:host(.gp-ai-fab) {
+  border-radius: var(--gp-radius-full);
+}
+
+:host(.gp-ai-entry) .link {
+  min-height: var(--gp-touch-min);
+  padding: var(--gp-space-3);
+  border-radius: var(--gp-radius-m);
+  background: linear-gradient(160deg, var(--gp-color-ai-tint), var(--gp-color-surface) 70%);
+  box-shadow: inset 0 0 0 1px var(--gp-color-outline);
+
+  .orb {
+    width: 38px;
+    height: 38px;
+  }
+
+  &[aria-current='page'] {
+    box-shadow: inset 0 0 0 1px var(--gp-color-ai);
+  }
+}
+
+:host(.gp-ai-entry) {
+  display: flex;
+  border-radius: var(--gp-radius-m);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+}
+
+.name {
+  font: var(--gp-text-body);
+  font-weight: 700;
+}
+
+.status {
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  color: var(--gp-color-ai-text);
+}
+
+:host(.state-action) .status {
+  color: var(--gp-color-notice-text);
+}
+
+:host(.state-error) .status {
+  color: var(--gp-color-error-text);
+}
+
+:host(.state-working) .status {
+  color: var(--gp-color-text-secondary);
+}

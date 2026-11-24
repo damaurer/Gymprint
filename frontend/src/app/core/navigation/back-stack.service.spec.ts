@@ -45,3 +45,44 @@ describe('BackStackService', () => {
     expect(service.size).toBe(0);
   });
 });
+
+describe('BackStackService.intercept', () => {
+  let service: BackStackService;
+  let back: ReturnType<typeof vi.spyOn>;
+  let go: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    service = TestBed.inject(BackStackService);
+    back = vi
+      .spyOn(window.history, 'back')
+      .mockImplementation(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    go = vi.spyOn(window.history, 'go').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    back.mockRestore();
+    go.mockRestore();
+  });
+
+  it('asks instead of leaving and stays armed', () => {
+    const onBack = vi.fn();
+    service.intercept(onBack);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(onBack).toHaveBeenCalledTimes(2);
+    expect(service.size).toBe(1);
+  });
+
+  it('leaves behind its own entry on request', async () => {
+    const intercept = service.intercept(vi.fn());
+    await intercept.leave();
+    expect(go).toHaveBeenCalledWith(-2);
+    expect(service.size).toBe(0);
+  });
+
+  it('can be disposed without touching the history', () => {
+    service.intercept(vi.fn()).dispose();
+    expect(back).not.toHaveBeenCalled();
+    expect(service.size).toBe(0);
+  });
+});

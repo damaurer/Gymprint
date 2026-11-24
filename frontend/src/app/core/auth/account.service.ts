@@ -16,6 +16,17 @@ export class AccountService {
   readonly account = this.accountState.asReadonly();
   readonly authenticated = computed(() => this.accountState() !== null);
 
+  private pending?: Promise<Account | null>;
+
+  /** Lädt die Person einmal je Sitzung; weitere Aufrufe teilen sich die Anfrage. */
+  ensureLoaded(): Promise<Account | null> {
+    this.pending ??= this.load().catch((error: unknown) => {
+      this.pending = undefined;
+      throw error;
+    });
+    return this.pending;
+  }
+
   /** Lädt die Person; 401 bedeutet „nicht angemeldet“. */
   async load(): Promise<Account | null> {
     try {

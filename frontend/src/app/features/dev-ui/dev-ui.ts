@@ -13,6 +13,8 @@ import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Tooltip } from '../../shared/ui/tooltip/tooltip';
 import { DevNutritionEntry, DevPlanMenu } from './dev-sheets';
+import { AiButton } from '../../layout/ai-button';
+import { StatusBar } from '../../layout/status-bar';
 import { Avatar } from '../../shared/ui/avatar/avatar';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
@@ -32,6 +34,8 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
   selector: 'gp-dev-ui',
   imports: [
     ActionBar,
+    AiButton,
+    StatusBar,
     Field,
     Input,
     Menu,
@@ -66,6 +70,7 @@ export class DevUi {
   protected readonly reps = signal(9);
   protected readonly selectedChip = signal('push');
 
+  protected readonly aiStates = ['ready', 'working', 'action', 'error'] as const;
   protected readonly reminders = signal(true);
   protected readonly unit = signal<string | null>('kg');
   protected readonly days = signal<readonly IsoWeekday[]>([1, 3, 5]);

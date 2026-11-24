@@ -116,7 +116,8 @@
       "skeleton": "Platzhalter beim Laden",
       "empty": "Leerer Zustand",
       "overlays": "Sheets und Dialoge",
-      "forms": "Formulare"
+      "forms": "Formulare",
+      "frame": "Rahmen"
     },
     "sample": {
       "weight": "Gewicht",
@@ -188,7 +189,108 @@
       "year": "Jahr",
       "more": "Weitere Aktionen",
       "tooltip": "Volumen = Gewicht × Wiederholungen, über alle Sätze",
-      "tooltipTrigger": "Was ist Volumen?"
+      "tooltipTrigger": "Was ist Volumen?",
+      "planProposal": "Planvorschlag"
+    }
+  },
+  "app": {
+    "name": "Gymprint"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "home": "Home",
+    "homeBrand": "Gymprint, zur Startseite",
+    "plans": "Pläne",
+    "statistics": "Statistik",
+    "rivals": "Kontrahenten",
+    "nutrition": "Ernährung",
+    "settings": "Einstellungen",
+    "logout": "Abmelden",
+    "account": "Konto",
+    "rivalsUnread": "neue Mitteilungen von Kontrahenten",
+    "rivalsUnreadCount": "{{count}} neue Mitteilungen"
+  },
+  "shell": {
+    "skip": "Zum Inhalt springen",
+    "back": "Zurück",
+    "loading": "Wird geladen …",
+    "list": "Liste",
+    "detail": "Detail",
+    "ai": {
+      "name": "KI-Trainer",
+      "state": {
+        "ready": "bereit",
+        "working": "arbeitet",
+        "action": "Aktion nötig",
+        "error": "Fehler"
+      }
+    },
+    "status": {
+      "offline": "Offline – alles außer KI verfügbar",
+      "pendingOne": "{{count}} Änderung nicht übertragen",
+      "pendingOther": "{{count}} Änderungen nicht übertragen",
+      "conflictOne": "{{count}} Konflikt",
+      "conflictOther": "{{count}} Konflikte",
+      "update": "Neue Version verfügbar",
+      "reload": "Neu laden"
+    },
+    "placeholder": {
+      "text": "Dieser Bereich entsteht gerade.",
+      "example": "Beispieleintrag"
+    }
+  },
+  "shortcuts": {
+    "title": "Tastaturkürzel",
+    "group": {
+      "global": "Überall"
+    },
+    "global": {
+      "search": "Suchen",
+      "help": "Diese Übersicht"
+    },
+    "key": {
+      "ctrl": "Strg",
+      "alt": "Alt",
+      "shift": "Umschalt",
+      "space": "Leertaste",
+      "enter": "Enter",
+      "pageUp": "Bild ↑",
+      "pageDown": "Bild ↓",
+      "escape": "Esc"
+    }
+  },
+  "area": {
+    "plans": {
+      "new": "Neuer Plan",
+      "edit": "Plan bearbeiten",
+      "exercise": "Übung einstellen"
+    },
+    "history": "Historie",
+    "historyDetail": "Einheit",
+    "exercises": "Übungsbibliothek",
+    "share": "Geteilter Plan",
+    "program": "Mein Programm",
+    "programProposal": "Planvorschlag",
+    "programHistory": "Versionsverlauf",
+    "profile": "Fitnessprofil",
+    "onboarding": "Erstgespräch",
+    "gyms": "Gyms",
+    "gym": "Gym",
+    "gymNew": "Gym anlegen",
+    "gymEdit": "Geräte pflegen",
+    "gymHistory": "Änderungsverlauf",
+    "rivalsConnect": "Kontrahent hinzufügen",
+    "rival": "Kontrahent",
+    "admin": "Administration",
+    "welcome": "Willkommen"
+  },
+  "workout": {
+    "title": "Training",
+    "leave": {
+      "title": "Training verlassen?",
+      "message": "Das Training bleibt gespeichert und läuft weiter. Du kannst später zurückkehren.",
+      "confirm": "Verlassen",
+      "cancel": "Weiter trainieren"
     }
   }
 }

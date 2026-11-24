@@ -1,0 +1,156 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Route, Router, TitleStrategy, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Title } from '@angular/platform-browser';
+import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
+
+import { routes } from '../app.routes';
+import { expectNoA11yViolations } from '../../testing/a11y';
+import { provideTestTranslations } from '../../testing/translations';
+import { ShellStateService } from './shell-state.service';
+import { TranslatedTitleStrategy } from './title-strategy';
+
+/** Alle Routen aus docs/02 §4.3 (mit Beispielwerten für Parameter) und ihr Seitentitel. */
+const DOCUMENTED: readonly [string, string][] = [
+  ['/', 'Home'],
+  ['/plans', 'Pläne'],
+  ['/plans/new', 'Neuer Plan'],
+  ['/plans/p1', 'Plan bearbeiten'],
+  ['/plans/p1/exercise/e1', 'Übung einstellen'],
+  ['/workout', 'Training'],
+  ['/history', 'Historie'],
+  ['/history/h1', 'Einheit'],
+  ['/nutrition', 'Ernährung'],
+  ['/coach', 'KI-Trainer'],
+  ['/exercises', 'Übungsbibliothek'],
+  ['/settings', 'Einstellungen'],
+  ['/share/token', 'Geteilter Plan'],
+  ['/program', 'Mein Programm'],
+  ['/program/proposal', 'Planvorschlag'],
+  ['/program/history', 'Versionsverlauf'],
+  ['/profile', 'Fitnessprofil'],
+  ['/onboarding', 'Erstgespräch'],
+  ['/gyms', 'Gyms'],
+  ['/gyms/new', 'Gym anlegen'],
+  ['/gyms/g1', 'Gym'],
+  ['/gyms/g1/edit', 'Geräte pflegen'],
+  ['/gyms/g1/history', 'Änderungsverlauf'],
+  ['/rivals', 'Kontrahenten'],
+  ['/rivals/connect', 'Kontrahent hinzufügen'],
+  ['/rivals/r1', 'Kontrahent'],
+  ['/admin', 'Administration'],
+  ['/welcome', 'Gymprint'],
+  ['/statistics', 'Statistik'],
+];
+
+function stubWidth(width: number) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity) <= width,
+    media: query,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+}
+
+describe('Shell', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestTranslations(),
+        { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
+      ],
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('loads every documented area lazily and names it in the heading', async () => {
+    const shellChildren = routes.find((route) => route.children)?.children ?? [];
+    const areas = shellChildren.filter((route: Route) => route.path !== '');
+    expect(areas.every((route) => route.loadChildren && !route.component)).toBe(true);
+
+    const harness = await RouterTestingHarness.create();
+    for (const [url, title] of DOCUMENTED) {
+      await harness.navigateByUrl(url);
+      const heading = harness.routeNativeElement?.ownerDocument.querySelector('h1');
+      expect(heading?.textContent?.trim(), url).toBe(title);
+    }
+  });
+
+  it('shows the frame with landmarks and the bottom navigation on a phone', async () => {
+    const harness = await RouterTestingHarness.create('/plans');
+    expect(screen.getByRole('banner')).toBeTruthy();
+    expect(screen.getByRole('main')).toBeTruthy();
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const links = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('aria-label') ?? link.textContent?.trim());
+    expect(links).toEqual(['Home', 'Pläne', 'KI-Trainer, bereit', 'Ernährung', 'Einstellungen']);
+    expect(within(nav).getByRole('link', { name: 'Pläne' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(TestBed.inject(Title).getTitle()).toBe('Pläne · Gymprint');
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
+
+  it('shows the full sidebar with statistics and rivals on a desktop', async () => {
+    stubWidth(1440);
+    const state = TestBed.inject(ShellStateService);
+    state.rivalsEnabled.set(true);
+    state.rivalsUnread.set(2);
+    state.aiState.set('action');
+    const harness = await RouterTestingHarness.create('/');
+    harness.detectChanges();
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    expect(within(nav).getByRole('link', { name: 'Statistik' })).toBeTruthy();
+    expect(
+      within(nav).getByRole('link', { name: /^Kontrahenten.*2 neue Mitteilungen$/ }),
+    ).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'KI-Trainer, Aktion nötig' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull();
+  });
+
+  it('uses the rail on a tablet and shows the list next to the detail', async () => {
+    stubWidth(1024);
+    await RouterTestingHarness.create('/history/h1');
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    expect(within(nav).queryByRole('link', { name: 'Statistik' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/history');
+    // jsdom wertet keine Medienabfragen aus; die Sichtbarkeit ab 900 px prüft die Sichtprüfung.
+    expect(document.querySelector('section[aria-label="Liste"]')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Detail' })).toBeTruthy();
+  });
+
+  it('shows the workout without the frame', async () => {
+    await RouterTestingHarness.create('/workout');
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('main')).toBeTruthy();
+  });
+
+  it('opens the shortcut overview with ? and searches with /', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const harness = await RouterTestingHarness.create('/plans');
+    fireEvent.keyDown(document.body, { key: '?', shiftKey: true });
+    const dialog = await screen.findByRole('dialog', { name: 'Tastaturkürzel' });
+    expect(within(dialog).getByText('Diese Übersicht')).toBeTruthy();
+    fireEvent.keyDown(dialog, { key: 'Escape', keyCode: 27 });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.keyDown(document.body, { key: '/' });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/exercises');
+  });
+});
