@@ -16,7 +16,7 @@
 | **Frontend** | `pnpm install --frozen-lockfile`, Lint, Prettier, Unit-Tests, Build mit Größenbericht (Datei, Größe, gzip) in der Job-Zusammenfassung; die Budgets in `angular.json` brechen den Build ab. |
 | **Sicherheit** | `pnpm audit --audit-level=high`, die Negativtests aus ADR 0002 und 0003, `./mvnw verify -Pimage` (Trivy über `pom.xml`, `pnpm-lock.yaml` und das Image), SBOMs als Artefakt. |
 | **Abhängigkeitsprüfung** | `dependency-review-action` (Schwere `high`) für neue Abhängigkeiten im PR. |
-| **End-to-End** | angelegt, aber aus (`if: false`); wird in #39 mit Playwright und axe eingeschaltet. |
+| **End-to-End** | Playwright mit axe und Ladezeitmessung gegen die gebaute App mit den Compose-Diensten (seit #39, ADR 0014). |
 
 Die Jobs laufen parallel. Ein neuer Push auf denselben Branch bricht den laufenden Lauf ab.
 

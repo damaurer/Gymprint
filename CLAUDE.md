@@ -27,6 +27,8 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Backend starten (Profil `dev`, startet die Compose-Dienste mit) | `./mvnw spring-boot:run -Dskip.frontend` |
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
 | Frontend-Tests (mit Kontrast-, Symbol-, Übersetzungs- und PWA-Prüfung) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+| End-to-End-Tests gegen die gebaute App (Backend läuft oder wird gestartet) | `cd frontend && pnpm build && pnpm e2e` (einzelnes Gerät: `pnpm e2e --project=phone-chromium`) |
+| Leistungsbudget prüfen (initiales JS ≤ 250 KB gzip) | `cd frontend && pnpm budget` |
 | Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
 | Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
@@ -64,7 +66,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).
 - Keine generischen CRUD-Ressourcen nach außen; Benutzer nur in Keycloak (FA-ADM-06).
 - Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`).
-- Bausteine aus `frontend/src/app/shared/ui/` (ADR 0009) statt eigener Varianten; Referenz unter `/dev/ui` (nur `pnpm start`). Komponententests mit Testing Library über Rollen und Namen und `expectNoA11yViolations()` (axe) aus `src/testing/a11y.ts`.
+- Bausteine aus `frontend/src/app/shared/ui/` (ADR 0009) statt eigener Varianten; Referenz unter `/dev/ui` (nur `pnpm start`). Komponententests mit Testing Library über Rollen und Namen und `expectNoA11yViolations()` (axe) aus `src/testing/a11y.ts`. Neue Bildschirme bekommen einen E2E-Test unter `frontend/e2e/<bereich>.e2e.ts` mit `test` aus `e2e/fixtures.ts`; axe prüft dort automatisch hell und dunkel (ADR 0014).
 - Overlays und Formulare (ADR 0010): Rückfragen über `ConfirmService`, Erfassungsmasken und Aktionslisten über `SheetService` (Bottom Sheet, ab 900 px Dialog, Zurück-Geste über `BackStackService`), Felder als `gp-field` mit `[gpInput]`; kein eigenes Overlay neben Angular CDK.
 - App-Rahmen (ADR 0011): neue Bereiche als `features/<bereich>/<bereich>.routes.ts` per `loadChildren`, Titel und Zurück-Ziel über `data` (`PageData`), Seiteninhalt beginnt bei `h2`; Kopfzeilenaktion über `*gpHeaderAction`; Tastaturkürzel nur über `ShortcutService.register`, nie über eigene `keydown`-Listener am Dokument.
 - Sprache und Formate (ADR 0012): Übersetzungen eines Bereichs unter `public/i18n/<bereich>/de.json` und `en.json`, angemeldet per `canMatch: [withAreaTranslations('<bereich>')]`; Schlüssel `bereich.bildschirm.element`. Zahlen, Gewichte, Dauer, Distanz und Daten nur über `FormatService` bzw. die Pipes aus `core/format`; Gewichte immer in kg mit einer Nachkommastelle speichern (`normalizeKg`, `unitToKg`). Sprache, Einheit und Design über `PreferencesService`.

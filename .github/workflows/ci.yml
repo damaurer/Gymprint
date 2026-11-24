@@ -88,17 +88,9 @@ jobs:
         run: pnpm test:ci
       - name: Build
         run: pnpm build
-      - name: Größenbericht
-        run: |
-          {
-            echo "## Größe des Frontend-Builds"
-            echo
-            echo "| Datei | Größe | gzip |"
-            echo "|---|---:|---:|"
-            find ../target/classes/static -type f \( -name '*.js' -o -name '*.css' \) -print0 | sort -z | while IFS= read -r -d '' file; do
-              printf '| `%s` | %s B | %s B |\n' "${file#../target/classes/static/}" "$(stat -c %s "$file")" "$(gzip -9c "$file" | wc -c)"
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
+      # Initiales JavaScript höchstens 250 KB gzip; Bericht je Chunk in der Zusammenfassung (#39)
+      - name: Leistungsbudget
+        run: pnpm budget
 
   security:
     name: Sicherheit
@@ -160,7 +152,78 @@ jobs:
     name: End-to-End
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # Wird in #39 mit Playwright und axe eingeschaltet.
-    if: ${{ false }}
+    # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014)
+    env:
+      CI: 'true'
     steps:
-      - run: echo "Folgt in #39"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/package.json
+      - name: pnpm über Corepack
+        working-directory: frontend
+        run: |
+          corepack enable
+          pnpm --version
+          echo "PNPM_STORE=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PNPM_STORE }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - name: Dienste starten
+        run: docker compose up -d --wait
+      # Frontend (mit Service Worker) und Jar bauen; Unit-Tests laufen in den Jobs Backend und Frontend
+      - name: Frontend bauen
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: App bauen
+        run: ./mvnw -B package -DskipTests -Dskip.frontend -Dskip.trivy
+      - name: App starten
+        run: |
+          nohup java -jar target/gymprint-*.jar --spring.profiles.active=dev --spring.docker.compose.enabled=false > target/app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/management/health > /dev/null && exit 0
+            sleep 2
+          done
+          cat target/app.log
+          exit 1
+      - name: Browser installieren
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: End-to-End-Tests
+        working-directory: frontend
+        run: pnpm e2e
+      - name: Leistung zusammenfassen
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f target/e2e/performance.json ]; then
+            {
+              echo "## Ladezeit (Smartphone, 4× CPU, 1,6 Mbit/s, 150 ms)"
+              echo
+              echo '```json'
+              cat target/e2e/performance.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Berichte ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-berichte
+          # Traces, Videos und Screenshots entstehen nur bei Fehlern
+          path: |
+            target/e2e/
+            !target/e2e/.auth/
+            target/app.log
+          retention-days: 14
+          if-no-files-found: ignore

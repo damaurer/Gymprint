@@ -113,7 +113,7 @@ describe('Shell', () => {
     expect(
       within(nav).getByRole('link', { name: /^Kontrahenten.*2 neue Mitteilungen$/ }),
     ).toBeTruthy();
-    expect(within(nav).getByRole('link', { name: 'KI-Trainer, Aktion nötig' })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'KI-Trainer Aktion nötig' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull();
   });
 

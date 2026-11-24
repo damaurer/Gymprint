@@ -50,7 +50,8 @@ const STATES: readonly AiState[] = ['ready', 'working', 'action', 'error'];
       @if (variant() === 'entry') {
         <span class="text" aria-hidden="true">
           <span class="name">{{ texts()['shell.ai.name'] }}</span>
-          <span class="status">{{ status() }}</span>
+          <!-- Leerzeichen als Textknoten: sichtbarer Text „KI-Trainer bereit“ entspricht dem Namen -->
+          {{ ' ' }}<span class="status">{{ status() }}</span>
         </span>
       }
     </a>
@@ -84,10 +85,15 @@ export class AiButton {
     return detail ? `${state}: ${detail}` : state;
   });
 
-  /** Zugänglicher Name: „KI-Trainer, bereit“ – der Zustand nie nur über Farbe. */
-  protected readonly label = computed(
-    () => `${this.texts()['shell.ai.name'] ?? ''}, ${this.status()}`,
-  );
+  /**
+   * Zugänglicher Name: „KI-Trainer, bereit“ – der Zustand nie nur über Farbe. Im Eintrag der
+   * Seitenleiste genau der sichtbare Text („KI-Trainer bereit“), damit Sprachsteuerung ihn findet
+   * (WCAG 2.5.3, axe label-content-name-mismatch).
+   */
+  protected readonly label = computed(() => {
+    const name = this.texts()['shell.ai.name'] ?? '';
+    return this.variant() === 'entry' ? `${name} ${this.status()}` : `${name}, ${this.status()}`;
+  });
   private timer?: ReturnType<typeof setTimeout>;
   private longPressed = false;
 
