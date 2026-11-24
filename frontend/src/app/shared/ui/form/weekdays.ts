@@ -7,11 +7,9 @@ import {
   input,
   model,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateService } from '@ngx-translate/core';
-import { map } from 'rxjs';
 
+import { LocaleService } from '../../../core/i18n/locale.service';
 import { ModelValueAccessor } from './value-accessor';
 
 /** ISO-Wochentage 1 (Montag) bis 7 (Sonntag). */
@@ -49,13 +47,7 @@ export class Weekdays extends ModelValueAccessor<readonly IsoWeekday[]> {
   readonly label = input.required<string>();
   readonly value = model<readonly IsoWeekday[]>([]);
 
-  private readonly translate = inject(TranslateService);
-  private readonly language = toSignal(
-    this.translate.onLangChange.pipe(map((event) => event.lang)),
-    {
-      initialValue: this.translate.getCurrentLang() ?? 'de',
-    },
-  );
+  private readonly language = inject(LocaleService).language;
 
   protected readonly days = computed(() => {
     const short = new Intl.DateTimeFormat(this.language(), { weekday: 'short', timeZone: 'UTC' });
