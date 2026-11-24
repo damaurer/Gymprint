@@ -313,4 +313,4 @@ Herstellerdaten, Herstellerabfrage, Vorlagen.
 | Design „Neon Flow“ | 88 Screens in 6 Fassungen, Durchsicht steht aus |
 | Klickdummy | veröffentlicht über GitHub Pages |
 | Umsetzungsplan | als Issues angelegt ([#2](https://github.com/damaurer/Gymprint/issues/2) bis [#138](https://github.com/damaurer/Gymprint/issues/138)) |
-| Anwendungscode | Projektgerüst steht (Spring Boot 4.1.1, Angular 22.3.0), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |
+| Anwendungscode | Projektgerüst steht (Spring Boot 4.1.2, Angular 22.3.0), siehe [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md) |

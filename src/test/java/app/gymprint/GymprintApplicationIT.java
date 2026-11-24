@@ -13,6 +13,7 @@ import app.gymprint.config.PostgresTestcontainer;
 import app.gymprint.security.AuthoritiesConstants;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
@@ -28,6 +29,9 @@ class GymprintApplicationIT {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private BuildProperties buildProperties;
 
     @Test
     void healthIsPublicAndUp() throws Exception {
@@ -52,7 +56,17 @@ class GymprintApplicationIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.login").value("anna"))
             .andExpect(jsonPath("$.name").value("Anna Test"))
-            .andExpect(jsonPath("$.authorities[0]").value(AuthoritiesConstants.USER));
+            .andExpect(jsonPath("$.authorities[0]").value(AuthoritiesConstants.USER))
+            .andExpect(jsonPath("$.appVersion").value(buildProperties.getVersion()));
+    }
+
+    @Test
+    void infoShowsVersionAndCommit() throws Exception {
+        mockMvc
+            .perform(get("/management/info"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.build.version").value(buildProperties.getVersion()))
+            .andExpect(jsonPath("$.git.commit.id").isNotEmpty());
     }
 
     @Test

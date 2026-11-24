@@ -41,9 +41,9 @@ Bewusst noch nicht enthalten (eigene Aufgaben im Fahrplan): pnpm-Härtung #26, S
 
 | Baustein | Version | Festgeschrieben in |
 |---|---|---|
-| Spring Boot | 4.1.1 | `pom.xml` (Parent) |
+| Spring Boot | 4.1.2 (seit #27, ADR 0003) | `pom.xml` (Parent) |
 | Java | 21 (LTS) | `pom.xml` (`java.version`, Enforcer) |
-| Maven | 3.9.16 | `.mvn/wrapper/maven-wrapper.properties` |
+| Maven | 3.9.16 | `.mvn/wrapper/maven-wrapper.properties` (mit SHA-256 seit #27) |
 | Angular | 22.3.0 | `frontend/package.json` (exakte Versionen, `.npmrc` `save-exact`) |
 | TypeScript | 6.0.3 | `frontend/package.json` |
 | Node | 24.21.0 | `pom.xml` (`node.version`), `frontend/package.json` (`engines`) |

@@ -4,4 +4,6 @@ export interface Account {
   name: string | null;
   email: string | null;
   authorities: string[];
+  /** Version der laufenden App; fehlt bei Builds ohne Maven. */
+  appVersion: string | null;
 }
