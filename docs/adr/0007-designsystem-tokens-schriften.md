@@ -66,4 +66,4 @@ Bewusst nicht als Paar geprüft, weil die Verwendung das nicht verlangt:
 
 ### Stylelint
 
-Die Regel gegen feste Farbwerte außerhalb von `tokens.scss` kommt mit `stylelint` 18.0.0 in einem eigenen Commit. Die erste Installation scheiterte an der Wartezeit aus ADR 0002, weil pnpm dabei die gemeinsame Abhängigkeit `@csstools/css-calc` 3.4.4 aus der Lockdatei neu prüft. Sie ist ab dem 24.11.2026, 12:50 UTC, alt genug.
+`stylelint` 18.0.0 mit `postcss-scss` 4.0.9 (MIT, aktiv gepflegt, nur Entwicklungsabhängigkeit) verbietet feste Farbwerte außerhalb von `tokens.scss`: `color-no-hex`, `color-named: never` und `function-disallowed-list` für `rgb`, `rgba`, `hsl`, `hsla`, `hwb`, `lab`, `lch`, `oklab`, `oklch` und `color`. `color-mix()` bleibt erlaubt, solange es nur Tokens mischt. `pnpm lint` ruft `pnpm lint:styles` für alle SCSS-Dateien auf; `tools/stylelint.test.mjs` (in `pnpm test:tokens`) prüft, dass die Regeln greifen, und wendet sie zusätzlich auf die Inline-Stile der Komponenten an. Die erste Installation scheiterte an der Wartezeit aus ADR 0002 (`@csstools/css-calc` 3.4.4), deshalb kam die Regel einen Tag später ohne Ausnahme hinzu.
