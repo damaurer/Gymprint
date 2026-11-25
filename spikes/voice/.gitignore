@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Modelle und Aufnahmen bleiben lokal (pnpm fetch-models, Aufnahmen über die Seite)
+models/
+recordings/
+certs/

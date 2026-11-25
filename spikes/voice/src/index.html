@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gymprint · Sprach-Spike #40</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Sprach-Spike #40</h1>
+      <p>Whisper im Browser: Laufzeit und Modell wählen, Testkatalog aufnehmen oder einlesen, auswerten, Ergebnis exportieren. Aufnahmen bleiben auf dem Gerät.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="device-title">
+        <h2 id="device-title">Gerät</h2>
+        <label>Gerätename für die Messtabelle <input id="device-name" placeholder="z. B. Pixel 7a, iPhone 13, Desktop" /></label>
+        <dl id="device-info"></dl>
+        <button id="persist" type="button">Speicher dauerhaft anfordern</button>
+      </section>
+
+      <section aria-labelledby="engine-title">
+        <h2 id="engine-title">Laufzeit und Modell</h2>
+        <div class="grid">
+          <label>Laufzeit
+            <select id="runtime">
+              <option value="tjs-webgpu">transformers.js · WebGPU</option>
+              <option value="tjs-wasm">transformers.js · WASM</option>
+              <option value="whispercpp">whisper.cpp · WASM</option>
+            </select>
+          </label>
+          <label>Modell
+            <select id="model">
+              <option value="tiny">tiny</option>
+              <option value="base">base</option>
+            </select>
+          </label>
+          <label>Quantisierung
+            <select id="dtype"></select>
+          </label>
+          <label>Quelle
+            <select id="source">
+              <option value="remote">Hugging Face</option>
+              <option value="local">Eigener Server (/models/)</option>
+            </select>
+          </label>
+          <label>Sprache
+            <select id="lang">
+              <option value="de">Deutsch</option>
+              <option value="en">Englisch</option>
+              <option value="catalog">wie im Katalog</option>
+            </select>
+          </label>
+          <label class="check"><input id="context" type="checkbox" /> Anfangskontext (Befehle, Einheiten, Übungen; experimentell, nur transformers.js)</label>
+        </div>
+        <button id="load" type="button">Modell laden</button>
+        <p id="engine-status" role="status">Kein Modell geladen.</p>
+      </section>
+
+      <section aria-labelledby="catalog-title">
+        <h2 id="catalog-title">Testkatalog</h2>
+        <p>Aufnehmen: Satz vorlesen, Taste gedrückt halten oder zweimal tippen. Alternativ fertige Aufnahmen (<code>&lt;id&gt;.wav</code>, <code>.webm</code>, <code>.m4a</code>) einlesen.</p>
+        <div class="recorder">
+          <p class="prompt"><span id="rec-id"></span> <strong id="rec-text"></strong></p>
+          <button id="rec" type="button" aria-pressed="false">Aufnahme starten</button>
+          <button id="rec-prev" type="button">Zurück</button>
+          <button id="rec-next" type="button">Weiter</button>
+          <span id="rec-count"></span>
+        </div>
+        <div class="grid">
+          <label>Aufnahmen einlesen <input id="files" type="file" accept="audio/*" multiple /></label>
+          <label>Studiolärm (Musik, Gewichte, Gespräche) <input id="noise" type="file" accept="audio/*" /></label>
+          <label>Lärmabstand
+            <select id="snr">
+              <option value="">ohne künstlichen Lärm</option>
+              <option value="10">10 dB</option>
+              <option value="5">5 dB</option>
+              <option value="0">0 dB</option>
+            </select>
+          </label>
+          <label class="check"><input id="all-snr" type="checkbox" /> alle Pegel nacheinander</label>
+        </div>
+        <button id="run" type="button">Katalog auswerten</button>
+        <button id="clear-recordings" type="button">Aufnahmen auf dem Gerät löschen</button>
+        <p id="run-status" role="status"></p>
+        <div class="table"><table id="results"><thead><tr><th>ID</th><th>Lärm</th><th>Erwartet</th><th>Erkannt</th><th>Zahlen</th><th>Befehle</th><th>ms</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section aria-labelledby="live-title">
+        <h2 id="live-title">Zuhören wie im Training</h2>
+        <p>Silero VAD erkennt das Sprechende, danach läuft die Erkennung. Gemessen wird die Zeit vom erkannten Sprechende bis zum Text.</p>
+        <div class="grid">
+          <label>Wartezeit nach Sprechende (ms) <input id="redemption" type="number" value="400" min="100" max="2000" step="50" /></label>
+          <label>VAD-Modell
+            <select id="vad-model"><option value="v5">Silero v5</option><option value="legacy">Silero legacy</option></select>
+          </label>
+        </div>
+        <button id="listen" type="button" aria-pressed="false">Zuhören starten</button>
+        <button id="beep" type="button">Signalton abspielen</button>
+        <button id="endurance" type="button" aria-pressed="false">Dauertest 10 Minuten</button>
+        <p id="live-status" role="status"></p>
+        <ol id="live-log" class="log"></ol>
+      </section>
+
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title">Messungen</h2>
+        <div class="table"><table id="runs"><thead><tr><th>Gerät</th><th>Laufzeit</th><th>Modell</th><th>Lärm</th><th>Quote</th><th>Zahlen</th><th>Befehle</th><th>Median ms</th><th>p90 ms</th><th>Laden s</th><th>Download MB</th><th>Speicher MB</th></tr></thead><tbody></tbody></table></div>
+        <button id="export-json" type="button">Als JSON exportieren</button>
+        <button id="export-csv" type="button">Als CSV exportieren</button>
+      </section>
+
+      <section aria-labelledby="log-title">
+        <h2 id="log-title">Protokoll</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </main>
+  </body>
+</html>
