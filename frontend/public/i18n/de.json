@@ -32,6 +32,13 @@
       "consentOutdated": "In der Zwischenzeit gibt es eine neue Fassung der Datenschutzhinweise.",
       "noticeLocked": "Aktive Datenschutzhinweise lassen sich nicht mehr ändern.",
       "draftExists": "Es gibt schon einen Entwurf. Aktiviere ihn, bevor du die nächste Fassung anlegst."
+    },
+    "invitation": {
+      "accountExists": "Zu dieser E-Mail-Adresse gibt es schon ein Konto.",
+      "pending": "Diese Person ist schon eingeladen. Sende die Einladung bei Bedarf erneut.",
+      "closed": "Die Einladung ist schon angenommen oder widerrufen.",
+      "quotaExceeded": "Dein Kontingent für Einladungen ist ausgeschöpft.",
+      "keycloakUnavailable": "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
     }
   },
   "design": {
@@ -331,5 +338,30 @@
     "subtitle": "Dein Training, deine Pläne, dein KI-Trainer. Melde dich an, um loszulegen.",
     "login": "Anmelden",
     "invite": "Konten gibt es nur auf Einladung."
+  },
+  "invitations": {
+    "status": {
+      "OPEN": "Offen",
+      "ACCEPTED": "Angenommen",
+      "EXPIRED": "Abgelaufen",
+      "REVOKED": "Widerrufen"
+    },
+    "sheet": {
+      "title": "Person einladen",
+      "description": "Die Person bekommt eine E-Mail mit einem Link, über den sie ihr Passwort festlegt. Der Link ist 7 Tage gültig und nur einmal verwendbar.",
+      "email": "E-Mail-Adresse",
+      "send": "Einladung senden",
+      "cancel": "Abbrechen"
+    },
+    "resend": "Erneut senden",
+    "revoke": "Widerrufen",
+    "revokeTitle": "Einladung widerrufen?",
+    "revokeMessage": "Der Link an {{email}} funktioniert danach nicht mehr.",
+    "closed": "Angenommene und widerrufene Einladungen lassen sich nicht mehr ändern.",
+    "sent": "Einladung gesendet.",
+    "resent": "Einladung erneut gesendet, wieder 7 Tage gültig.",
+    "revoked": "Einladung widerrufen.",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "offline": "Einladungen gehen nur mit Verbindung."
   }
 }

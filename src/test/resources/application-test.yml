@@ -17,7 +17,19 @@ gymprint:
     issuer-uri: http://localhost:9080/realms/gymprint
     client-id: gymprint-web
     client-secret: gymprint-local-dev-only
+  keycloak-admin:
+    client-secret: gymprint-admin-local-dev-only
+  invitations:
+    # Tests rufen den Lauf selbst auf, mit verstellter Uhr
+    cleanup-cron: "-"
   rate-limits:
+    # Viele Einladungen in InvitationIT; die Begrenzung selbst prüft CrossCuttingIT
+    invitations:
+      capacity: 1000
+      period: 1m
+    member-invitations:
+      capacity: 1000
+      period: 1m
     # Testroute /api/example-notes/limited (CrossCuttingIT)
     example:
       capacity: 2

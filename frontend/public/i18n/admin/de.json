@@ -113,6 +113,26 @@
       "saved": "Entwurf gespeichert.",
       "activated": "Fassung aktiviert.",
       "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+    },
+    "invitations": {
+      "title": "Einladungen",
+      "description": "Registrierung nur auf Einladung. Die Person setzt ihr Passwort über einen Link von Keycloak; abgelaufene und widerrufene Einladungen hinterlassen kein Konto.",
+      "invite": "Person einladen",
+      "filter": "Status",
+      "all": "Alle",
+      "list": "Einladungen",
+      "email": "E-Mail",
+      "status": "Status",
+      "invitedBy": "Eingeladen von",
+      "byAdmin": "Administration ({{name}})",
+      "sentAt": "Gesendet",
+      "expiresAt": "Gültig bis",
+      "empty": "Keine Einladungen.",
+      "quotaTitle": "Einladungen durch Mitglieder",
+      "quota": "Kontingent je Mitglied",
+      "quotaHint": "Offene und angenommene Einladungen zählen; 0 schaltet Einladungen durch Mitglieder ab.",
+      "saveQuota": "Kontingent speichern",
+      "quotaSaved": "Kontingent gespeichert."
     }
   }
 }

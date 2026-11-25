@@ -1,0 +1,36 @@
+# Einstellungen für Einladungen, die die Administration ändert (#46, FA-AUTH-10). Höchstens eine Zeile.
+databaseChangeLog:
+  - changeSet:
+      id: account-0006-invitation-policy
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: invitation_policy
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_invitation_policy
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: member_quota
+                  type: integer
+                  constraints:
+                    nullable: false

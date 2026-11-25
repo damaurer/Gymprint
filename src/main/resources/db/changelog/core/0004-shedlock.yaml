@@ -1,0 +1,32 @@
+# Sperren für geplante Aufgaben (ShedLock, #46, ADR 0021): je Aufgabe eine Zeile; nur die Instanz mit der Sperre läuft.
+# Spaltennamen gibt ShedLock vor.
+databaseChangeLog:
+  - changeSet:
+      id: core-0004-shedlock
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: shedlock
+            columns:
+              - column:
+                  name: name
+                  type: varchar(64)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_shedlock
+                    nullable: false
+              - column:
+                  name: lock_until
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locked_by
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

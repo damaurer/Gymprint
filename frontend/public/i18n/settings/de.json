@@ -24,6 +24,15 @@
       "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Noch nicht übertragene Daten bleiben auf dem Gerät.",
       "logout": "Abmelden",
       "admin": "Administration"
+    },
+    "invitations": {
+      "title": "Einladungen",
+      "quota": "{{used}} von {{quota}} Einladungen verwendet.",
+      "invite": "Person einladen",
+      "list": "Deine Einladungen",
+      "sentAt": "Gesendet am {{date}}",
+      "resendFor": "Einladung an {{email}} erneut senden",
+      "revokeFor": "Einladung an {{email}} widerrufen"
     }
   }
 }

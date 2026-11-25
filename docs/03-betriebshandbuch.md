@@ -604,7 +604,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Datenbank | Pool-Größe | Startwert 20 |
 | OIDC | Issuer-URI | Realm-URL von Keycloak |
 | OIDC | Client-ID, Client-Secret | `gymprint-web`; dasselbe Secret erhält keycloak-config-cli (B3, [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)) |
-| Keycloak-Admin | Client-ID, Client-Secret | `gymprint-admin-client` für Kontolöschung |
+| Keycloak-Admin | Client-ID, Client-Secret | `gymprint-admin-client` für Einladungen und Kontolöschung: `GYMPRINT_KC_ADMIN_CLIENT_ID` (Vorgabe `gymprint-admin-client`), `GYMPRINT_KC_ADMIN_CLIENT_SECRET` (gleicher Wert wie für keycloak-config-cli) |
+| Einladungen | Adresse, Gültigkeit, Kontingent, Aufräumlauf | `GYMPRINT_BASE_URL` (Ziel nach dem Passwort setzen: `<Adresse>/welcome`), `GYMPRINT_INVITATION_VALIDITY` (7d), `GYMPRINT_INVITATION_MEMBER_QUOTA` (Standard 0, danach in der Administration), `GYMPRINT_INVITATION_CLEANUP_CRON` (täglich 03:15 UTC; Sperre über ShedLock, ADR 0021) |
 | Sitzung | Lebensdauer | an Keycloak-SSO angelehnt, z. B. 30 Tage bei „Angemeldet bleiben" |
 | KI | Endpunkt, Modell | Startwerte; danach über Admin-Bereich änderbar |
 | KI | Parallelität | gleichzeitige Agentenläufe gesamt |

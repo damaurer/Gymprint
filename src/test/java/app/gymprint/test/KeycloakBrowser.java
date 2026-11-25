@@ -23,6 +23,9 @@ public final class KeycloakBrowser {
 
     private static final Pattern FORM_ACTION = Pattern.compile("<form[^>]*action=\"([^\"]+)\"");
 
+    /** „Klicken Sie hier, um fortzufahren“ auf der Hinweisseite eines Aktions-Links. */
+    private static final Pattern PROCEED_LINK = Pattern.compile("href=\"([^\"]*/login-actions/action-token[^\"]*)\"");
+
     private final String app;
     private final String keycloak;
     private final InsecureLocalCookies cookies = new InsecureLocalCookies();
@@ -77,6 +80,51 @@ public final class KeycloakBrowser {
                 .POST(HttpRequest.BodyPublishers.ofString("_csrf=" + encode(mask(token))))
                 .build()
         );
+    }
+
+    /**
+     * Folgt einem Aktions-Link aus einer Keycloak-E-Mail wie eine Person: Hinweisseite bestätigen, neues Passwort
+     * setzen, fehlende Profilangaben ergänzen (#46). Liefert die letzte Seite, z. B. „Konto aktualisiert“.
+     */
+    public HttpResponse<String> completeActions(String link, String email, String password, String firstName, String lastName) throws IOException, InterruptedException {
+        HttpResponse<String> page = get(link);
+        for (int step = 0; step < 12; step++) {
+            if (page.statusCode() == 302 || page.statusCode() == 303) {
+                String target = location(page);
+                if (!target.startsWith(keycloak)) {
+                    // Zurück zur App (redirect_uri): fertig
+                    return page;
+                }
+                page = get(target);
+                continue;
+            }
+            Matcher form = FORM_ACTION.matcher(page.body());
+            if (form.find()) {
+                String body;
+                if (page.body().contains("name=\"password-new\"")) {
+                    body = "password-new=" + encode(password) + "&password-confirm=" + encode(password);
+                } else if (page.body().contains("name=\"firstName\"")) {
+                    // Keycloak verlangt die übrigen Felder des Profils mit
+                    body = "username=" + encode(email) + "&email=" + encode(email) + "&firstName=" + encode(firstName) + "&lastName=" + encode(lastName);
+                } else {
+                    return page;
+                }
+                page = send(
+                    HttpRequest.newBuilder(URI.create(form.group(1).replace("&amp;", "&")))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .build()
+                );
+                continue;
+            }
+            Matcher proceed = PROCEED_LINK.matcher(page.body());
+            if (proceed.find()) {
+                page = get(proceed.group(1).replace("&amp;", "&"));
+                continue;
+            }
+            return page;
+        }
+        throw new AssertionError("Aktions-Link nicht in 12 Schritten abgeschlossen");
     }
 
     public HttpResponse<String> get(String path) throws IOException, InterruptedException {

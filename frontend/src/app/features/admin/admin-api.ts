@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { Invitation } from '../../core/invitations/invitation';
+
 /** Bereich mit offenen Punkten (Prüflisten-Zähler, GET /api/admin/overview). */
 export interface AdminArea {
   readonly key: string;
@@ -137,6 +139,32 @@ export class AdminApi {
   activatePrivacyNotice(id: string): Promise<AdminPrivacyNotice> {
     return firstValueFrom(
       this.http.post<AdminPrivacyNotice>(`/api/admin/privacy-notices/${id}/activate`, {}),
+    );
+  }
+
+  invitations(): Promise<Invitation[]> {
+    return firstValueFrom(this.http.get<Invitation[]>('/api/admin/invitations'));
+  }
+
+  invite(email: string): Promise<Invitation> {
+    return firstValueFrom(this.http.post<Invitation>('/api/admin/invitations', { email }));
+  }
+
+  resendInvitation(id: string): Promise<Invitation> {
+    return firstValueFrom(this.http.post<Invitation>(`/api/admin/invitations/${id}/resend`, null));
+  }
+
+  revokeInvitation(id: string): Promise<Invitation> {
+    return firstValueFrom(this.http.post<Invitation>(`/api/admin/invitations/${id}/revoke`, null));
+  }
+
+  invitationPolicy(): Promise<{ memberQuota: number }> {
+    return firstValueFrom(this.http.get<{ memberQuota: number }>('/api/admin/invitations/policy'));
+  }
+
+  changeInvitationPolicy(memberQuota: number): Promise<{ memberQuota: number }> {
+    return firstValueFrom(
+      this.http.put<{ memberQuota: number }>('/api/admin/invitations/policy', { memberQuota }),
     );
   }
 }

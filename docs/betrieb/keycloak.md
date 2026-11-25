@@ -45,7 +45,7 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 | `GYMPRINT_DEV_URL` | ja | Zweite erlaubte Adresse; im Betrieb gleich `GYMPRINT_BASE_URL`, lokal `http://localhost:4200` |
 | `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL`. Keycloak meldet dort beendete Sitzungen (Back-Channel-Logout, #42, ADR 0017); lokal `http://host.docker.internal:8080` |
 | `GYMPRINT_OIDC_CLIENT_SECRET` | ja | Secret von `gymprint-web`; derselbe Wert geht an Gymprint |
-| `GYMPRINT_KC_ADMIN_CLIENT_SECRET` | ja | Secret von `gymprint-admin-client`; derselbe Wert geht an Gymprint (ab #46) |
+| `GYMPRINT_KC_ADMIN_CLIENT_SECRET` | ja | Secret von `gymprint-admin-client`; derselbe Wert geht an Gymprint für Einladungen (#46, ADR 0021) |
 | `GYMPRINT_SMTP_HOST`, `GYMPRINT_SMTP_FROM` | ja | Mailserver und Absender |
 | `GYMPRINT_SMTP_PORT`, `…_AUTH`, `…_USER`, `…_PASSWORD`, `…_SSL`, `…_STARTTLS` | nein | Vorgaben 587, Anmeldung an, STARTTLS an |
 | `GYMPRINT_KC_SSL_REQUIRED` | nein | Vorgabe `external` |
@@ -53,6 +53,10 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 | `GYMPRINT_IDP_GOOGLE_CLIENT_ID`, `…_SECRET` | nein | Nur, wenn der Anbieter eingeschaltet wird |
 
 Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerhalb des Repositories. Erzeugen etwa mit `openssl rand -base64 32`.
+
+### Einladungen
+
+Gymprint lädt über den Service-Account `gymprint-admin-client` ein (ADR 0021). Keycloak verschickt die E-Mail „Konto aktualisieren“ mit dem Link zum Passwort setzen über den SMTP-Server des Realms; danach führt der Link auf `GYMPRINT_BASE_URL/welcome`, das deshalb als Redirect-URI von `gymprint-web` eingetragen ist. Kommt eine Einladung nicht an, zuerst den SMTP-Server des Realms prüfen (Realm-Einstellungen, E-Mail, Test senden).
 
 ### Absprung aus der Administration
 

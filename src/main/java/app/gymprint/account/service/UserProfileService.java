@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,14 +21,17 @@ public class UserProfileService {
     private static final Logger LOG = LoggerFactory.getLogger(UserProfileService.class);
 
     private final UserProfileRepository profiles;
+    private final ApplicationEventPublisher events;
 
-    public UserProfileService(UserProfileRepository profiles) {
+    public UserProfileService(UserProfileRepository profiles, ApplicationEventPublisher events) {
         this.profiles = profiles;
+        this.events = events;
     }
 
     /**
      * Legt das Profil bei der ersten Anmeldung an und übernimmt Name, E-Mail und Sprache aus dem ID-Token
-     * (FA-AUTH-04). Läuft bei jeder Anmeldung; ein zweiter Aufruf ohne Änderung schreibt nichts.
+     * (FA-AUTH-04). Läuft bei jeder Anmeldung; ein zweiter Aufruf ohne Änderung schreibt nichts. Danach folgt
+     * {@link ProfileSignedInEvent}, z. B. für die Einladung (#46).
      */
     @Transactional
     public UserProfile syncFromIdToken(OidcUser user) {
@@ -37,6 +41,7 @@ public class UserProfileService {
             // Nur die ID, nie Name oder E-Mail (TNFA-05)
             LOG.info("Profil {} aus Keycloak abgeglichen", profile.getId());
         }
+        events.publishEvent(new ProfileSignedInEvent(profile.getId(), user.getSubject()));
         return profile;
     }
 
