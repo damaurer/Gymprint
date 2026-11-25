@@ -1,0 +1,8 @@
+{
+  "themes": [
+    {
+      "name": "gymprint",
+      "types": ["login", "email"]
+    }
+  ]
+}

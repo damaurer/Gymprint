@@ -37,6 +37,9 @@ services:
       KC_HEALTH_ENABLED: 'true'
     ports:
       - '127.0.0.1:9080:9080'
+    # Theme „gymprint“ direkt aus dem Repository (#47); start-dev lädt Änderungen ohne Neustart
+    volumes:
+      - ./keycloak/theme/src/main/resources/theme/gymprint:/opt/keycloak/themes/gymprint:ro
     # Back-Channel-Logout an die App auf dem Rechner (#42)
     extra_hosts:
       - 'host.docker.internal:host-gateway'

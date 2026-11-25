@@ -35,9 +35,9 @@ ssoSessionMaxLifespanRememberMe: 2592000
 # Links aus Einladungen und Admin-Aktionen gelten 7 Tage (E-42)
 actionTokenGeneratedByAdminLifespan: 604800
 
-# Erscheinungsbild folgt in #47; bis dahin das Standard-Theme
-loginTheme: $(env:GYMPRINT_KC_LOGIN_THEME:-keycloak.v2)
-emailTheme: $(env:GYMPRINT_KC_EMAIL_THEME:-keycloak)
+# Theme „gymprint“ für Anmeldung und E-Mails (#47, ADR 0022); muss im Keycloak installiert sein
+loginTheme: $(env:GYMPRINT_KC_LOGIN_THEME:-gymprint)
+emailTheme: $(env:GYMPRINT_KC_EMAIL_THEME:-gymprint)
 internationalizationEnabled: true
 supportedLocales: [de, en]
 defaultLocale: de

@@ -35,8 +35,15 @@ public final class Mailpit {
     }
 
     /** Aktions-Link aus der neuesten E-Mail an die Adresse; wartet bis zu 15 Sekunden, bis sie da ist. */
-    @SuppressWarnings("unchecked")
     public static String latestActionLinkTo(String email, int expectedCount) throws IOException, InterruptedException {
+        Matcher link = ACTION_LINK.matcher(latestMessageTo(email, expectedCount).text());
+        assertThat(link.find()).as("Aktions-Link in der E-Mail").isTrue();
+        return link.group(1);
+    }
+
+    /** Neueste E-Mail an die Adresse mit Betreff, HTML und Text; wartet bis zu 15 Sekunden, bis sie da ist (#47). */
+    @SuppressWarnings("unchecked")
+    public static Message latestMessageTo(String email, int expectedCount) throws IOException, InterruptedException {
         Instant deadline = Instant.now().plus(Duration.ofSeconds(15));
         while (countTo(email) < expectedCount) {
             assertThat(Instant.now()).as("E-Mail an die Einladung kommt an").isBefore(deadline);
@@ -44,10 +51,10 @@ public final class Mailpit {
         }
         List<Map<String, Object>> messages = (List<Map<String, Object>>) search(email).get("messages");
         Map<String, Object> message = JsonSerialization.readValue(get("/api/v1/message/" + messages.getFirst().get("ID")), Map.class);
-        Matcher link = ACTION_LINK.matcher((String) message.get("Text"));
-        assertThat(link.find()).as("Aktions-Link in der E-Mail").isTrue();
-        return link.group(1);
+        return new Message((String) message.get("Subject"), (String) message.get("HTML"), (String) message.get("Text"));
     }
+
+    public record Message(String subject, String html, String text) {}
 
     private static Map<?, ?> search(String email) throws IOException, InterruptedException {
         return JsonSerialization.readValue(get("/api/v1/search?query=" + URLEncoder.encode("to:" + email, StandardCharsets.UTF_8)), Map.class);

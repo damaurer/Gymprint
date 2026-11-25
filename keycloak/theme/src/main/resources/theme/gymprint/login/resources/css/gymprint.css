@@ -1,0 +1,423 @@
+/*
+ * Gymprint-Stil für die Keycloak-Seiten (#47, ADR 0022, Artboard „Keycloak“, docs/04 §5.1).
+ * Liegt über keycloak.v2 (PatternFly 5) und ändert nur das Aussehen. Werte nur über var(--gp-*) aus tokens.css;
+ * hell und dunkel folgen prefers-color-scheme wie in der App. Trefferflächen mindestens 48 px, Grundschrift 16 px.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+/* PatternFly auf die Tokens abbilden; html.login-pf schlägt :root und :where(.pf-v5-theme-dark) */
+html.login-pf {
+  --pf-v5-global--FontFamily--text: var(--gp-font-text);
+  --pf-v5-global--FontFamily--heading: var(--gp-font-display);
+  --pf-v5-global--FontFamily--redhat-updated--heading: var(--gp-font-display);
+  --pf-v5-global--FontFamily--redhat-updated--text: var(--gp-font-text);
+  --pf-v5-global--FontSize--md: 16px;
+  --pf-v5-global--Color--100: var(--gp-color-text);
+  --pf-v5-global--Color--200: var(--gp-color-text-secondary);
+  --pf-v5-global--BackgroundColor--100: var(--gp-color-surface);
+  --pf-v5-global--BackgroundColor--200: var(--gp-color-ground);
+  --pf-v5-global--BorderColor--100: var(--gp-color-outline);
+  --pf-v5-global--primary-color--100: var(--gp-color-action);
+  --pf-v5-global--link--Color: var(--gp-color-action-text);
+  --pf-v5-global--link--Color--hover: var(--gp-color-action-text);
+  --pf-v5-global--danger-color--100: var(--gp-color-error-text);
+  --pf-v5-global--danger-color--200: var(--gp-color-error-text);
+
+  background-color: var(--gp-color-ground);
+}
+
+.login-pf body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--gp-color-text);
+  font: var(--gp-text-body);
+  background-color: var(--gp-color-ground);
+  background-image:
+    radial-gradient(circle at 0 0, var(--gp-color-action-tint), transparent 42rem),
+    radial-gradient(circle at 100% 100%, var(--gp-color-ai-tint), transparent 44rem),
+    radial-gradient(var(--gp-dots) 1px, transparent 1.5px);
+  background-size:
+    auto,
+    auto,
+    22px 22px;
+  background-attachment: fixed;
+}
+
+/* Rahmen: eine Spalte, Karte mittig, auf dem Smartphone mit Seitenrand */
+.login-pf .pf-v5-c-login {
+  min-height: 100vh;
+  padding: var(--gp-space-6) var(--gp-page-margin);
+  box-sizing: border-box;
+  background: none;
+}
+
+.login-pf .pf-v5-c-login__container {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gp-space-4);
+  padding: 0;
+}
+
+/* Kopf: Bildmarke und Wortmarke wie in der App */
+.login-pf .pf-v5-c-login__header {
+  padding: 0;
+  margin: 0;
+}
+
+.login-pf #kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--gp-space-3);
+  padding: 0;
+  color: var(--gp-color-text) !important;
+  font: 700 19px / 1.2 var(--gp-font-display);
+  letter-spacing: var(--gp-tracking-brand);
+  text-transform: uppercase;
+  text-align: start;
+}
+
+.login-pf #kc-header-wrapper::before {
+  content: '';
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background-color: var(--gp-color-action);
+  mask: url('../img/logo.svg') center / contain no-repeat;
+  filter: drop-shadow(var(--gp-glow-text));
+}
+
+/* Karte */
+.login-pf .pf-v5-c-login__main {
+  margin: 0;
+  padding: var(--gp-space-6) var(--gp-space-5);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-xl);
+  color: var(--gp-color-text);
+  background: var(--gp-glass);
+  box-shadow: var(--gp-glow-action-soft);
+  backdrop-filter: blur(14px);
+}
+
+.login-pf .pf-v5-c-login__main-header,
+.login-pf .pf-v5-c-login__main-body,
+.login-pf .pf-v5-c-login__main-footer {
+  padding-inline: 0;
+  border: 0;
+}
+
+.login-pf .pf-v5-c-login__main-header {
+  padding-block: 0 var(--gp-space-4);
+  row-gap: var(--gp-space-3);
+}
+
+.login-pf .pf-v5-c-login__main-body {
+  padding-block: 0;
+}
+
+.login-pf .pf-v5-c-login__main-footer {
+  padding-block: 0;
+}
+
+.login-pf .pf-v5-c-title,
+.login-pf #kc-page-title {
+  margin: 0;
+  color: var(--gp-color-text);
+  font: var(--gp-text-title-l);
+}
+
+@media (min-width: 600px) {
+  .login-pf .pf-v5-c-login {
+    padding-block: var(--gp-space-8);
+  }
+
+  .login-pf .pf-v5-c-login__main {
+    padding: var(--gp-space-8);
+  }
+
+  .login-pf #kc-page-title {
+    font-size: 32px;
+  }
+}
+
+/* Texte */
+.login-pf .pf-v5-c-login__main p,
+.login-pf .pf-v5-c-login__main li,
+.login-pf #kc-info-message,
+.login-pf .instruction {
+  color: var(--gp-color-text-secondary);
+}
+
+.login-pf a,
+.login-pf .pf-v5-c-button.pf-m-link {
+  color: var(--gp-color-action-text);
+  font-weight: 600;
+}
+
+.login-pf a:hover,
+.login-pf a:focus-visible {
+  color: var(--gp-color-action-text);
+  text-decoration: underline;
+}
+
+.login-pf :focus-visible {
+  outline: 2px solid var(--gp-color-action);
+  outline-offset: 2px;
+}
+
+/* Felder */
+.login-pf .pf-v5-c-form {
+  gap: var(--gp-space-4);
+}
+
+.login-pf .pf-v5-c-form__label,
+.login-pf .pf-v5-c-form__label-text {
+  color: var(--gp-color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-pf .pf-v5-c-form-control {
+  min-height: 52px;
+  border-radius: var(--gp-radius-m);
+  color: var(--gp-color-text);
+  background-color: var(--gp-color-ground);
+  box-shadow: inset 0 0 0 1px var(--gp-color-outline);
+  transition: box-shadow var(--gp-motion-transition);
+}
+
+.login-pf .pf-v5-c-form-control::before,
+.login-pf .pf-v5-c-form-control::after {
+  border: 0;
+}
+
+.login-pf .pf-v5-c-form-control > input,
+.login-pf .pf-v5-c-form-control > select,
+.login-pf .pf-v5-c-form-control > textarea {
+  min-height: 52px;
+  padding-inline: var(--gp-space-4);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body);
+  background: transparent;
+}
+
+/* Den Fokus zeigt der Rahmen des Felds, nicht ein zweiter Umriss am Eingabeelement */
+.login-pf .pf-v5-c-form-control > input:focus-visible,
+.login-pf .pf-v5-c-form-control > select:focus-visible {
+  outline: none;
+}
+
+.login-pf .pf-v5-c-form-control:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--gp-color-action),
+    var(--gp-glow-action-soft);
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-error {
+  box-shadow: inset 0 0 0 1px var(--gp-color-error);
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-readonly {
+  background-color: var(--gp-color-control);
+}
+
+.login-pf .pf-v5-c-helper-text__item-text,
+.login-pf .pf-v5-c-form__helper-text {
+  color: var(--gp-color-text-muted);
+  font-size: 14px;
+}
+
+.login-pf .pf-v5-c-helper-text__item-text.pf-m-error,
+.login-pf .kc-feedback-text.pf-m-error,
+.login-pf .pf-v5-c-form-control__icon.pf-m-status {
+  color: var(--gp-color-error-text);
+}
+
+/* Passwort zeigen, Anmeldung neu starten: Symbolschaltflächen mit 48 px */
+.login-pf .pf-v5-c-button.pf-m-control {
+  min-width: var(--gp-touch-min);
+  min-height: 52px;
+  border-radius: var(--gp-radius-m);
+  color: var(--gp-color-text-secondary);
+  background-color: var(--gp-color-control);
+}
+
+.login-pf .pf-v5-c-button.pf-m-control::after {
+  border: 0;
+}
+
+/* „Angemeldet bleiben“ und weitere Kontrollkästchen: ganze Zeile als Trefferfläche */
+.login-pf .pf-v5-c-check {
+  display: flex;
+  min-height: var(--gp-touch-min);
+  align-items: center;
+  column-gap: var(--gp-space-3);
+}
+
+.login-pf .pf-v5-c-check__input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gp-color-action);
+}
+
+.login-pf .pf-v5-c-check__label {
+  padding-block: var(--gp-space-3);
+  color: var(--gp-color-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Passwort vergessen, Zurück zur Anmeldung und andere Textverweise: 48 px hoch */
+.login-pf .pf-v5-c-login__main a:not(.pf-v5-c-button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--gp-touch-min);
+}
+
+/* Schaltflächen */
+.login-pf .pf-v5-c-button {
+  min-height: var(--gp-touch-min);
+  border-radius: var(--gp-radius-l);
+  font-family: var(--gp-font-display);
+  font-weight: 700;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary {
+  min-height: 60px;
+  border: 0;
+  color: var(--gp-color-on-action);
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--gp-flow-gradient);
+  background-size: 200% 100%;
+  box-shadow: var(--gp-glow-action);
+  animation: gp-flow var(--gp-motion-flow);
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary:hover,
+.login-pf .pf-v5-c-button.pf-m-primary:focus-visible {
+  color: var(--gp-color-on-action);
+  box-shadow: var(--gp-glow-action-strong);
+}
+
+.login-pf .pf-v5-c-button.pf-m-secondary {
+  color: var(--gp-color-action-text);
+  background-color: transparent;
+}
+
+.login-pf .pf-v5-c-button.pf-m-secondary::after {
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-l);
+}
+
+.login-pf .pf-v5-c-button.pf-m-secondary:hover {
+  background-color: var(--gp-color-action-tint);
+}
+
+.login-pf .pf-v5-c-button::after {
+  border-radius: var(--gp-radius-l);
+}
+
+.login-pf .pf-v5-c-form__actions {
+  flex-direction: column;
+  gap: var(--gp-space-3);
+  margin: var(--gp-space-2) 0 0;
+}
+
+.login-pf .pf-v5-c-form__actions > * {
+  width: 100%;
+  margin: 0;
+}
+
+@keyframes gp-flow {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Hinweise und Fehler */
+.login-pf .pf-v5-c-alert {
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+
+  border-inline-start: 4px solid var(--gp-color-action);
+  border-radius: var(--gp-radius-m);
+  color: var(--gp-color-text);
+  background-color: var(--gp-color-surface-alt);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-danger {
+  border-inline-start-color: var(--gp-color-error);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-warning {
+  border-inline-start-color: var(--gp-color-notice);
+}
+
+.login-pf .pf-v5-c-alert__title,
+.login-pf .pf-v5-c-alert__icon {
+  color: var(--gp-color-text);
+  font-weight: 600;
+}
+
+.login-pf .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: var(--gp-color-error-text);
+}
+
+/* Sprachwahl im Kopf der Karte */
+.login-pf .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  min-height: var(--gp-touch-min);
+}
+
+.login-pf .pf-v5-c-login__main-header-utilities select {
+  min-height: var(--gp-touch-min);
+}
+
+/* Zweiter Faktor: QR-Code (Bild mit eigenem hellem Grund) abrunden, Schlüssel umbrechen */
+.login-pf #kc-totp-secret-qr-code {
+  border-radius: var(--gp-radius-m);
+}
+
+.login-pf #kc-totp-secret-key {
+  overflow-wrap: anywhere;
+  font-family: var(--gp-font-display);
+}
+
+/* Fußzeile unter der Karte */
+.login-pf .gp-footer-hint {
+  margin: var(--gp-space-4) 0 0;
+  color: var(--gp-color-text-muted);
+  font: var(--gp-text-body-s);
+  text-align: center;
+}
+
+/* Verweise im Stil einer Schaltfläche (z. B. „Zurück zur Anmeldung“) mittig */
+.login-pf a.pf-v5-c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

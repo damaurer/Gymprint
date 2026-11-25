@@ -88,11 +88,13 @@ jobs:
           subject-digest: ${{ env.DIGEST }}
           sbom-path: target/sbom/frontend.cdx.json
           push-to-registry: true
-      - name: Release mit SBOMs anlegen
+      # Keycloak-Theme als JAR für /opt/keycloak/providers (#47, ADR 0022)
+      - name: Release mit SBOMs und Keycloak-Theme anlegen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp target/classes/META-INF/sbom/application.cdx.json "target/gymprint-$VERSION-backend.cdx.json"
           cp target/sbom/frontend.cdx.json "target/gymprint-$VERSION-frontend.cdx.json"
           gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
-            "target/gymprint-$VERSION-backend.cdx.json" "target/gymprint-$VERSION-frontend.cdx.json"
+            "target/gymprint-$VERSION-backend.cdx.json" "target/gymprint-$VERSION-frontend.cdx.json" \
+            "target/gymprint-$VERSION-keycloak-theme.jar"

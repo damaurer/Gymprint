@@ -100,6 +100,12 @@ class InvitationIT extends AbstractRepositoryIT {
         KeycloakBrowser stranger = new KeycloakBrowser(port, keycloak.getAuthServerUrl());
         assertThat(stranger.submitLogin(stranger.loginPage().body(), email, "").statusCode()).isEqualTo(200);
 
+        // E-Mail im Gymprint-Stil auf Deutsch mit Gültigkeit (#47)
+        Mailpit.Message mail = Mailpit.latestMessageTo(email, 1);
+        assertThat(mail.subject()).isEqualTo("Deine Einladung zu Gymprint");
+        assertThat(mail.text()).contains("Du bist zu Gymprint eingeladen.", "Der Link gilt 7 Tage");
+        assertThat(mail.html()).contains("GYMPRINT", "Passwort setzen</a>", "<strong>7 Tage</strong>");
+
         String link = Mailpit.latestActionLinkTo(email, 1);
         KeycloakBrowser invited = new KeycloakBrowser(port, keycloak.getAuthServerUrl());
         HttpResponse<String> done = invited.completeActions(link, email, PASSWORD, "Ina", "Eingeladen");
