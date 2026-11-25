@@ -26,9 +26,33 @@ describe('AccountService', () => {
       email: null,
       authorities: ['ROLE_USER'],
       appVersion: '0.0.1',
+      id: 'p1',
+      language: 'de',
+      timeZone: 'Europe/Berlin',
     });
     await expect(result).resolves.toMatchObject({ login: 'anna' });
     expect(service.authenticated()).toBe(true);
+  });
+
+  it('sets the time zone of the device once when the profile has none', async () => {
+    const result = service.load();
+    http.expectOne('/api/account').flush({
+      id: 'p1',
+      login: 'anna',
+      name: 'Anna',
+      email: null,
+      language: 'de',
+      timeZone: null,
+      authorities: ['ROLE_USER'],
+      appVersion: null,
+    });
+    await result;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const update = http.expectOne('/api/account/time-zone');
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body).toEqual({ timeZone: zone });
+    update.flush({ ...service.account(), timeZone: zone });
+    expect(service.account()?.timeZone).toBe(zone);
   });
 
   it('treats 401 as signed out', async () => {

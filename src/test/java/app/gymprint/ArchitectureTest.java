@@ -38,4 +38,13 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule noFieldInjection = ArchitectureRules.NO_FIELD_INJECTION;
+
+    @ArchTest
+    static final ArchRule ownedEntityRepositoriesExtendOwnedRepository = ArchitectureRules.OWNED_ENTITY_REPOSITORIES_EXTEND_OWNED_REPOSITORY;
+
+    @ArchTest
+    static final ArchRule ownedRepositoryMethodsAreOwnerBound = ArchitectureRules.OWNED_REPOSITORY_METHODS_ARE_OWNER_BOUND;
+
+    @ArchTest
+    static final ArchRule ownedEntitiesExtendOwnedEntity = ArchitectureRules.OWNED_ENTITIES_EXTEND_OWNED_ENTITY;
 }

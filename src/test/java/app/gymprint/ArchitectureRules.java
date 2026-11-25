@@ -1,21 +1,39 @@
 package app.gymprint;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import app.gymprint.domain.AbstractEntity;
+import app.gymprint.domain.OwnedEntity;
+import app.gymprint.repository.OwnedRepository;
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
+import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
 /** Architekturregeln aus ADR 0001, ADR 0005 und docs/02 §3.1; geprüft in {@link ArchitectureTest}. */
 final class ArchitectureRules {
 
     /** Fachmodule aus docs/02 §3.1. */
     static final String[] MODULES = {
+        "account",
         "admin",
         "ai",
         "catalog",
@@ -106,5 +124,91 @@ final class ArchitectureRules {
         .dependOnClassesThat()
         .haveFullyQualifiedName("org.springframework.beans.factory.annotation.Autowired")
         .because("Abhängigkeiten über den Konstruktor")
+        .allowEmptyShould(true);
+
+    // --- Eigentümerprinzip (#43, docs/02 §3.2) ---
+
+    /**
+     * Methoden ohne Eigentümer, die trotzdem gebunden sind: Speichern einer Entität, die schon eine ownerId trägt, und
+     * {@code existsById} für den Import (liefert keine Daten, siehe {@link OwnedRepository}).
+     */
+    private static final Set<String> SAVE_METHODS = Set.of("save", "saveAndFlush", "saveAll", "saveAllAndFlush", "flush", "existsById");
+
+    /** {@code …OwnerIdOrName…} höbe die Einschränkung auf; {@code OrderBy} ist erlaubt. */
+    private static final Pattern OR_CLAUSE = Pattern.compile("Or[A-Z]");
+
+    private static final DescribedPredicate<JavaClass> MANAGE_OWNED_ENTITIES = new DescribedPredicate<>("verwalten Entitäten mit Eigentümer") {
+        @Override
+        public boolean test(JavaClass repository) {
+            return repository.getInterfaces().stream().anyMatch(ArchitectureRules::isRepositoryOfOwnedEntity);
+        }
+    };
+
+    private static boolean isRepositoryOfOwnedEntity(JavaType type) {
+        if (!(type instanceof JavaParameterizedType parameterized) || !parameterized.toErasure().isAssignableTo(Repository.class)) {
+            return false;
+        }
+        var arguments = parameterized.getActualTypeArguments();
+        return !arguments.isEmpty() && arguments.getFirst().toErasure().isAssignableTo(OwnedEntity.class);
+    }
+
+    static final ArchRule OWNED_ENTITY_REPOSITORIES_EXTEND_OWNED_REPOSITORY = classes()
+        .that()
+        .resideInAPackage("..repository..")
+        .and()
+        .areInterfaces()
+        .and(MANAGE_OWNED_ENTITIES)
+        .should()
+        .beAssignableTo(OwnedRepository.class)
+        .because("Repositories von Entitäten mit Eigentümer bieten nur eigentümergebundene Methoden (docs/02 §3.2)")
+        .allowEmptyShould(true);
+
+    private static final ArchCondition<JavaMethod> BE_OWNER_BOUND = new ArchCondition<>("auf den Eigentümer eingeschränkt sein") {
+        @Override
+        public void check(JavaMethod method, ConditionEvents events) {
+            boolean bound;
+            if (!method.getModifiers().contains(JavaModifier.ABSTRACT) || SAVE_METHODS.contains(method.getName())) {
+                // default-Methoden rufen nur die übrigen, selbst geprüften Methoden auf
+                bound = true;
+            } else if (method.isAnnotatedWith(Query.class)) {
+                bound = method
+                    .getParameters()
+                    .stream()
+                    .anyMatch(parameter -> parameter.tryGetAnnotationOfType(Param.class).map(param -> "ownerId".equals(param.value())).orElse(false));
+            } else {
+                bound = method.getName().contains("OwnerId") && !OR_CLAUSE.matcher(method.getName()).find();
+            }
+            if (!bound) {
+                events.add(
+                    SimpleConditionEvent.violated(method, method.getFullName() + " ist nicht auf den Eigentümer eingeschränkt (…ByOwnerId… oder @Param(\"ownerId\"))")
+                );
+            }
+        }
+    };
+
+    static final ArchRule OWNED_REPOSITORY_METHODS_ARE_OWNER_BOUND = methods()
+        .that()
+        .areDeclaredInClassesThat()
+        .areAssignableTo(OwnedRepository.class)
+        .should(BE_OWNER_BOUND)
+        .because("ein freies findById oder findAll gäbe fremde Daten preis (docs/02 §3.2)")
+        .allowEmptyShould(true);
+
+    private static final ArchCondition<JavaClass> DECLARE_OWNER_ID = new ArchCondition<>("ein eigenes Feld ownerId deklarieren") {
+        @Override
+        public void check(JavaClass entity, ConditionEvents events) {
+            entity
+                .getFields()
+                .stream()
+                .filter(field -> field.getName().equals("ownerId"))
+                .forEach(field -> events.add(SimpleConditionEvent.satisfied(field, entity.getName() + " deklariert ownerId selbst statt OwnedEntity zu erben")));
+        }
+    };
+
+    static final ArchRule OWNED_ENTITIES_EXTEND_OWNED_ENTITY = noClasses()
+        .that()
+        .areAnnotatedWith(Entity.class)
+        .should(DECLARE_OWNER_ID)
+        .because("der Eigentümer kommt einheitlich aus OwnedEntity (#43)")
         .allowEmptyShould(true);
 }

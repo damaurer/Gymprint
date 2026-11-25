@@ -55,3 +55,4 @@ Die Vorlage ist das Beispielmodul `app.gymprint.example` im Testbaum (Entität, 
 
 - Jedes neue Modul folgt der Vorlage; Abweichungen brauchen einen Grund im PR.
 - Die Prüfung, dass Repositories nur eigentümergebundene Methoden anbieten, ist heute eine Regel im Review; ArchUnit-Regeln dazu kommen in #31.
+- Nachtrag #43 (ADR 0018): Entitäten mit Eigentümer erben von `OwnedEntity`, ihre Repositories von `OwnedRepository`; ArchUnit prüft beides und jede Methode auf Eigentümerbindung.

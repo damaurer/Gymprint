@@ -23,6 +23,9 @@
       "max": "The value is too large.",
       "email": "Please enter a valid email address.",
       "invalid": "Invalid value."
+    },
+    "account": {
+      "invalidTimeZone": "Gymprint does not know this time zone."
     }
   },
   "design": {

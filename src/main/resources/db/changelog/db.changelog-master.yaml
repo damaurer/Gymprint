@@ -4,9 +4,9 @@
 databaseChangeLog:
   - includeAll:
       path: db/changelog/core/
-  # Fachmodule hier ergänzen, z. B.:
-  # - includeAll:
-  #     path: db/changelog/profile/
+  # Fachmodule in der Reihenfolge ihres Entstehens
+  - includeAll:
+      path: db/changelog/account/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml

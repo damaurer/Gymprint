@@ -1,0 +1,51 @@
+# Gymprint-Profil je Person (#43, docs/02 §3.3). Eigentümer aller Fachdaten: Tabellen mit owner_id verweisen
+# mit fk_<tabelle>_user_profile hierher. Name, E-Mail und Sprache kommen bei jeder Anmeldung aus Keycloak.
+databaseChangeLog:
+  - changeSet:
+      id: account-0001-user-profile
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: user_profile
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_profile
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: keycloak_subject
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: ux_user_profile_keycloak_subject
+              - column:
+                  name: display_name
+                  type: varchar(255)
+              - column:
+                  name: email
+                  type: varchar(320)
+              - column:
+                  name: language
+                  type: varchar(16)
+              - column:
+                  name: time_zone
+                  type: varchar(64)

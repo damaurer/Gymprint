@@ -27,6 +27,9 @@ describe('auth guards', () => {
     email: null,
     authorities: ['ROLE_USER'],
     appVersion: null,
+    id: 'p1',
+    language: 'de',
+    timeZone: 'Europe/Berlin',
   };
   const url = (result: boolean | UrlTree) =>
     result instanceof UrlTree ? TestBed.inject(Router).serializeUrl(result) : result;

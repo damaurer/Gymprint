@@ -1,5 +1,6 @@
 package app.gymprint.example.web.rest;
 
+import app.gymprint.account.service.CurrentUserService;
 import app.gymprint.example.service.ExampleNoteDto;
 import app.gymprint.example.service.ExampleNoteService;
 import app.gymprint.web.ratelimit.RateLimitKey;
@@ -11,8 +12,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,16 +23,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Fachlicher Endpunkt von Hand. Fremde oder unbekannte IDs ergeben 404, nie 403 (docs/02 §3.2); Fehler als
- * Problem Details (ADR 0006). Der Eigentümer ist das {@code sub} der Anmeldung; ab #43 liefert ihn eine gemeinsame Hilfe.
+ * Problem Details (ADR 0006). Der Eigentümer kommt immer aus {@link CurrentUserService}, nie aus Pfad oder Inhalt (#43).
  */
 @RestController
 @RequestMapping("/api/example-notes")
 public class ExampleNoteResource {
 
     private final ExampleNoteService service;
+    private final CurrentUserService currentUser;
 
-    public ExampleNoteResource(ExampleNoteService service) {
+    public ExampleNoteResource(ExampleNoteService service, CurrentUserService currentUser) {
         this.service = service;
+        this.currentUser = currentUser;
     }
 
     public record CreateRequest(UUID id, @NotBlank @Size(max = 500) String text) {}
@@ -42,18 +43,18 @@ public class ExampleNoteResource {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ExampleNoteDto create(@AuthenticationPrincipal OidcUser user, @Valid @RequestBody CreateRequest request) {
-        return service.create(owner(user), request.id(), request.text());
+    public ExampleNoteDto create(@Valid @RequestBody CreateRequest request) {
+        return service.create(currentUser.ownerId(), request.id(), request.text());
     }
 
     @GetMapping("/{id}")
-    public ExampleNoteDto get(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id) {
-        return service.find(owner(user), id).orElseThrow(NotFoundException::new);
+    public ExampleNoteDto get(@PathVariable UUID id) {
+        return service.find(currentUser.ownerId(), id).orElseThrow(NotFoundException::new);
     }
 
     @PutMapping("/{id}")
-    public ExampleNoteDto change(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id, @Valid @RequestBody ChangeRequest request) {
-        return service.changeText(owner(user), id, request.version(), request.text()).orElseThrow(NotFoundException::new);
+    public ExampleNoteDto change(@PathVariable UUID id, @Valid @RequestBody ChangeRequest request) {
+        return service.changeText(currentUser.ownerId(), id, request.version(), request.text()).orElseThrow(NotFoundException::new);
     }
 
     /** Testroute für die Ratenbegrenzung (gymprint.rate-limits.example im Profil test). */
@@ -61,9 +62,5 @@ public class ExampleNoteResource {
     @GetMapping("/limited")
     public String limited() {
         return "ok";
-    }
-
-    private static UUID owner(OidcUser user) {
-        return UUID.fromString(user.getSubject());
     }
 }
