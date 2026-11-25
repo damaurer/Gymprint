@@ -67,6 +67,9 @@ test.describe('Administration als Mitglied', () => {
 
 test.describe('Administration als Admin', () => {
   test.use(signedIn);
+  // Sobald der Service Worker die Seite steuert, sieht page.route() in WebKit ihre Anfragen nicht mehr;
+  // ohne Service Worker gelten die vorgespielten Antworten in allen Browsern.
+  test.use({ serviceWorkers: 'block' });
 
   test('zeigt Bereiche, Gesundheit mit Details und das Log-Level', async ({ page }) => {
     await actAsAdmin(page);
