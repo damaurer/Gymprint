@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 
 import { routes } from '../app.routes';
 import { AccountService } from '../core/auth/account.service';
+import { PrivacyService } from '../core/privacy/privacy.service';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
 import { ShellStateService } from './shell-state.service';
@@ -68,6 +69,13 @@ describe('Shell', () => {
       id: 'p1',
       language: 'de',
       timeZone: 'Europe/Berlin',
+    });
+    // … und die Einwilligung in die aktuellen Datenschutzhinweise (consentGuard, #45)
+    vi.spyOn(PrivacyService.prototype, 'ensureStatus').mockResolvedValue({
+      currentVersion: 1,
+      acceptedVersion: 1,
+      acceptedAt: '2026-11-20T08:00:00Z',
+      required: false,
     });
     TestBed.configureTestingModule({
       providers: [
@@ -154,6 +162,20 @@ describe('Shell', () => {
   it('skips the welcome page when signed in', async () => {
     await RouterTestingHarness.create('/welcome');
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('asks for consent to the current privacy notice before the app and the workout', async () => {
+    vi.spyOn(PrivacyService.prototype, 'ensureStatus').mockResolvedValue({
+      currentVersion: 2,
+      acceptedVersion: 1,
+      acceptedAt: '2026-11-20T08:00:00Z',
+      required: true,
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/plans').catch(() => undefined);
+    await waitFor(() => expect(TestBed.inject(Router).url).toBe('/consent?returnUrl=%2Fplans'));
+    await harness.navigateByUrl('/workout').catch(() => undefined);
+    await waitFor(() => expect(TestBed.inject(Router).url).toBe('/consent?returnUrl=%2Fworkout'));
   });
 
   it('asks to sign in again when the session expired, without leaving the page', async () => {

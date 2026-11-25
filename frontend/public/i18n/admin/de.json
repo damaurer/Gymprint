@@ -80,6 +80,39 @@
       "newWindow": "(öffnet in neuem Fenster)",
       "notConfigured": "Die Adresse der Keycloak-Konsole ist nicht eingerichtet (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
       "notPublic": "Die Konsole soll nicht öffentlich erreichbar sein, sondern nur aus dem internen Netz oder über VPN."
+    },
+    "privacy": {
+      "title": "Datenschutzhinweise",
+      "description": "Fassungen auf Deutsch und Englisch als Markdown. Eine aktivierte Fassung gilt sofort und lässt sich nicht mehr ändern; alle müssen beim nächsten Start mit Verbindung erneut zustimmen.",
+      "new": "Neue Fassung",
+      "draftExists": "Es gibt einen offenen Entwurf. Aktiviere ihn, bevor du die nächste Fassung anlegst.",
+      "versions": "Fassungen",
+      "version": "Version",
+      "state": "Status",
+      "validFrom": "Gültig ab",
+      "states": {
+        "draft": "Entwurf",
+        "current": "Aktuell",
+        "replaced": "Abgelöst"
+      },
+      "detailTitle": "Version {{version}}",
+      "textDe": "Text Deutsch",
+      "textEn": "Text Englisch",
+      "markdownHint": "Markdown: # Überschrift, - Liste, **fett**, [Link](https://…). HTML wird nicht ausgeführt.",
+      "save": "Entwurf speichern",
+      "saveFirst": "Speichere den Entwurf, bevor du ihn aktivierst.",
+      "activate": "Aktivieren",
+      "activateTitle": "Version {{version}} aktivieren?",
+      "activateMessage": "Alle müssen erneut zustimmen. Die Fassung lässt sich danach nicht mehr ändern.",
+      "locked": "Aktivierte Fassungen sind unveränderlich. Für Änderungen eine neue Fassung anlegen.",
+      "preview": "Vorschau",
+      "previewLanguage": "Sprache der Vorschau",
+      "german": "Deutsch",
+      "english": "Englisch",
+      "created": "Entwurf angelegt.",
+      "saved": "Entwurf gespeichert.",
+      "activated": "Fassung aktiviert.",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
     }
   }
 }

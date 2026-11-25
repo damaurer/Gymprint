@@ -56,6 +56,17 @@ export interface Loggers {
   readonly loggers: Record<string, LoggerLevels>;
 }
 
+/** Fassung der Datenschutzhinweise in der Administration (#45); `validFrom` ist bei Entwürfen `null`. */
+export interface AdminPrivacyNotice {
+  readonly id: string;
+  /** Stand für optimistisches Sperren. */
+  readonly version: number;
+  readonly noticeVersion: number;
+  readonly textDe: string;
+  readonly textEn: string;
+  readonly validFrom: string | null;
+}
+
 /**
  * Daten der Administration (#44). Die Betriebsansichten lesen die Actuator-Endpunkte direkt; der Server
  * erlaubt sie nur ROLE_ADMIN und maskiert Geheimnisse. Keine Zwischenspeicherung: Betriebsdaten sind
@@ -95,6 +106,37 @@ export class AdminApi {
       this.http.post(`/management/loggers/${encodeURIComponent(name)}`, {
         configuredLevel: level,
       }),
+    );
+  }
+
+  privacyNotices(): Promise<AdminPrivacyNotice[]> {
+    return firstValueFrom(this.http.get<AdminPrivacyNotice[]>('/api/admin/privacy-notices'));
+  }
+
+  createPrivacyDraft(textDe: string, textEn: string): Promise<AdminPrivacyNotice> {
+    return firstValueFrom(
+      this.http.post<AdminPrivacyNotice>('/api/admin/privacy-notices', { textDe, textEn }),
+    );
+  }
+
+  changePrivacyDraft(
+    notice: AdminPrivacyNotice,
+    textDe: string,
+    textEn: string,
+  ): Promise<AdminPrivacyNotice> {
+    return firstValueFrom(
+      this.http.put<AdminPrivacyNotice>(`/api/admin/privacy-notices/${notice.id}`, {
+        version: notice.version,
+        textDe,
+        textEn,
+      }),
+    );
+  }
+
+  /** Ab sofort aktuell; alle müssen beim nächsten Online-Start erneut zustimmen. */
+  activatePrivacyNotice(id: string): Promise<AdminPrivacyNotice> {
+    return firstValueFrom(
+      this.http.post<AdminPrivacyNotice>(`/api/admin/privacy-notices/${id}/activate`, {}),
     );
   }
 }

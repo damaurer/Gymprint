@@ -1,0 +1,65 @@
+# Bestätigungen der Datenschutzhinweise je Person (#45, FA-AUTH-06, docs/02 §3.3).
+databaseChangeLog:
+  - changeSet:
+      id: account-0003-consent-record
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: consent_record
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_consent_record
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_consent_record_user_profile
+                    references: user_profile(id)
+              - column:
+                  name: notice_version
+                  type: integer
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_consent_record_privacy_notice_version
+                    references: privacy_notice_version(notice_version)
+              - column:
+                  name: accepted
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: decided_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: consent_record
+            indexName: ix_consent_record_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - addUniqueConstraint:
+            tableName: consent_record
+            constraintName: ux_consent_record_owner_id_notice_version
+            columnNames: owner_id, notice_version

@@ -9,5 +9,8 @@ public final class UserDataOrder {
     /** Das Profil selbst: Alle anderen Daten verweisen darauf. */
     public static final int PROFILE = 0;
 
+    /** Bestätigte Datenschutzhinweise (#45); hängen nur am Profil. */
+    public static final int CONSENT = 10;
+
     private UserDataOrder() {}
 }

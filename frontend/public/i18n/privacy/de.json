@@ -1,0 +1,47 @@
+{
+  "privacy": {
+    "consent": {
+      "title": "Deine Daten bei Gymprint",
+      "renewalTitle": "Neue Datenschutzhinweise",
+      "renewalHint": "Die Datenschutzhinweise haben sich geändert. Bitte lies die neue Fassung (Version {{version}}) und bestätige sie.",
+      "points": {
+        "storage": {
+          "title": "Speicherung auf dem Server",
+          "text": "Pläne, Trainings und Profil liegen auf einem Server in Deutschland."
+        },
+        "ai": {
+          "title": "KI-Verarbeitung auf dem Server",
+          "text": "Der Trainer arbeitet auf dem Server. An das Sprachmodell gehen nur anonymisierte Angaben."
+        },
+        "sharing": {
+          "title": "Keine Weitergabe an Dritte",
+          "text": "Andere Mitglieder sehen dich nicht. Geteilt wird nur, was du per Link teilst."
+        },
+        "reminders": {
+          "title": "Erinnerungen sind optional",
+          "text": "Du entscheidest später, ob und wann Gymprint dich erinnert."
+        }
+      },
+      "readNotice": "Datenschutzhinweise lesen",
+      "noticeLabel": "Datenschutzhinweise",
+      "closeNotice": "Zurück zur Bestätigung",
+      "agree": "Ich habe die Datenschutzhinweise gelesen und stimme zu.",
+      "decline": "Ablehnen",
+      "confirm": "Bestätigen & fortfahren",
+      "declineTitle": "Ohne Zustimmung abmelden?",
+      "declineMessage": "Ohne Zustimmung kannst du Gymprint nicht nutzen. Du kannst dich jederzeit wieder anmelden und zustimmen.",
+      "declineConfirm": "Abmelden",
+      "declineCancel": "Zurück",
+      "loadFailed": "Die Datenschutzhinweise konnten nicht geladen werden.",
+      "retry": "Erneut laden",
+      "offline": "Für die Bestätigung braucht Gymprint eine Verbindung. Bitte versuche es gleich noch einmal.",
+      "outdated": "In der Zwischenzeit gibt es eine neue Fassung. Bitte lies sie und bestätige erneut.",
+      "failed": "Die Bestätigung hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "notice": {
+      "version": "Version {{version}} · gültig ab {{date}}",
+      "offline": "Ohne Verbindung: Du siehst die auf diesem Gerät gespeicherte Fassung.",
+      "unavailable": "Die Datenschutzhinweise sind auf diesem Gerät noch nicht gespeichert. Öffne die Seite einmal mit Verbindung."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# Erstfassung der Datenschutzhinweise nach FA-AUTH-07 (#45), in allen Umgebungen und sofort aktiv: Ohne aktive
+# Fassung könnte niemand zustimmen. Die endgültige Fassung legt die Administration als Version 2 an (#129).
+databaseChangeLog:
+  - changeSet:
+      id: account-0004-privacy-notice-initial
+      author: gymprint
+      changes:
+        - insert:
+            tableName: privacy_notice_version
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "'6f1d3c1e-45a0-4c3b-9d5e-000000000001'::uuid"
+              - column:
+                  name: version
+                  valueNumeric: 0
+              - column:
+                  name: created_at
+                  valueComputed: now()
+              - column:
+                  name: updated_at
+                  valueComputed: now()
+              - column:
+                  name: notice_version
+                  valueNumeric: 1
+              - column:
+                  name: text_de
+                  valueClobFile: data/privacy-notice-1.de.md
+                  encoding: UTF-8
+              - column:
+                  name: text_en
+                  valueClobFile: data/privacy-notice-1.en.md
+                  encoding: UTF-8
+              - column:
+                  name: valid_from
+                  valueComputed: now()

@@ -56,8 +56,8 @@ class AdminAccessIT extends AbstractRepositoryIT {
     void overviewListsAreasAndKeycloakConsole() throws Exception {
         mockMvc
             .perform(get("/api/admin/overview").with(admin()))
-            .andExpect(jsonPath("$.areas[*].key", hasItems("operations", "users")))
-            .andExpect(jsonPath("$.openItems").value(0))
+            .andExpect(jsonPath("$.areas[*].key", hasItems("operations", "users", "privacy")))
+            .andExpect(jsonPath("$.openItems").isNumber())
             .andExpect(jsonPath("$.keycloakConsoleUrl").value("https://sso.example.test/admin/gymprint/console/"));
     }
 

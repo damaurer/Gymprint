@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 
-import { FormatService } from './format.service';
+import { DateStyle, FormatService } from './format.service';
 import { WeightUnit } from './weight';
 
 // Die Pipes sind nicht „pure“, damit Sprache und Einheit sofort wirken. Der Aufwand bleibt klein,
@@ -55,10 +55,7 @@ export class RelativeTimePipe implements PipeTransform {
 @Pipe({ name: 'gpDate', pure: false })
 export class DatePipe implements PipeTransform {
   private readonly format = inject(FormatService);
-  transform(
-    value: Date | string | number | null | undefined,
-    style: 'short' | 'long' | 'weekday' | 'time' = 'short',
-  ): string {
+  transform(value: Date | string | number | null | undefined, style: DateStyle = 'short'): string {
     return value == null ? '' : this.format.date(value, style);
   }
 }

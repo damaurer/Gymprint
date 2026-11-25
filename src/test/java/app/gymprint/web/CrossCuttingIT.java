@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.TestIds;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -30,8 +29,9 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @ExtendWith(OutputCaptureExtension.class)
 class CrossCuttingIT extends AbstractRepositoryIT {
 
-    private static RequestPostProcessor user(UUID sub) {
-        return oidcLogin().idToken(token -> token.subject(sub.toString()));
+    /** Neue Person mit Profil und Einwilligung (#45), sonst lehnt der Server Fachendpunkte ab. */
+    private RequestPostProcessor user() {
+        return newUser().login();
     }
 
     @Test
@@ -39,7 +39,7 @@ class CrossCuttingIT extends AbstractRepositoryIT {
         mockMvc
             .perform(
                 post("/api/example-notes")
-                    .with(user(TestIds.owner()))
+                    .with(user())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"text\": \"\"}")
@@ -56,22 +56,22 @@ class CrossCuttingIT extends AbstractRepositoryIT {
 
     @Test
     void notFoundConflictAndUnauthorizedAreProblemDetails() throws Exception {
-        UUID owner = TestIds.owner();
+        RequestPostProcessor owner = user();
         mockMvc
-            .perform(get("/api/example-notes/{id}", TestIds.id()).with(user(owner)))
+            .perform(get("/api/example-notes/{id}", TestIds.id()).with(owner))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.type").value("/problems/not-found"))
             .andExpect(jsonPath("$.errorKey").value("error.notFound"));
 
         MvcResult created = mockMvc
-            .perform(post("/api/example-notes").with(user(owner)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"text\": \"Plan A\"}"))
+            .perform(post("/api/example-notes").with(owner).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"text\": \"Plan A\"}"))
             .andExpect(status().isCreated())
             .andReturn();
         String id = com.jayway.jsonpath.JsonPath.read(created.getResponse().getContentAsString(), "$.id");
         mockMvc
             .perform(
                 put("/api/example-notes/{id}", id)
-                    .with(user(owner))
+                    .with(owner)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"version\": 7, \"text\": \"Plan B\"}")
@@ -92,7 +92,7 @@ class CrossCuttingIT extends AbstractRepositoryIT {
         mockMvc
             .perform(
                 post("/api/example-notes?token=GEHEIMES-TOKEN&lat=52.5208&lon=13.4094&page=2")
-                    .with(user(TestIds.owner()))
+                    .with(user())
                     .with(csrf())
                     .header("X-Request-Id", "test-korrelation-1234")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -144,17 +144,17 @@ class CrossCuttingIT extends AbstractRepositoryIT {
 
     @Test
     void rateLimitedRouteAnswers429WithRetryAfter() throws Exception {
-        UUID owner = TestIds.owner();
-        mockMvc.perform(get("/api/example-notes/limited").with(user(owner))).andExpect(status().isOk());
-        mockMvc.perform(get("/api/example-notes/limited").with(user(owner))).andExpect(status().isOk());
+        RequestPostProcessor owner = user();
+        mockMvc.perform(get("/api/example-notes/limited").with(owner)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/example-notes/limited").with(owner)).andExpect(status().isOk());
         mockMvc
-            .perform(get("/api/example-notes/limited").with(user(owner)))
+            .perform(get("/api/example-notes/limited").with(owner))
             .andExpect(status().isTooManyRequests())
             .andExpect(header().string("Retry-After", matchesPattern("[1-9][0-9]*")))
             .andExpect(jsonPath("$.type").value("/problems/too-many-requests"))
             .andExpect(jsonPath("$.errorKey").value("error.tooManyRequests"));
         // Andere Personen haben eigene Zähler
-        mockMvc.perform(get("/api/example-notes/limited").with(user(TestIds.owner()))).andExpect(status().isOk());
+        mockMvc.perform(get("/api/example-notes/limited").with(user())).andExpect(status().isOk());
     }
 
     @Test

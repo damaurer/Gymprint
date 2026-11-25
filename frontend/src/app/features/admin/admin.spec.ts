@@ -23,6 +23,7 @@ const ADMIN = {
 
 const OVERVIEW = {
   areas: [
+    { key: 'privacy', openItems: 0 },
     { key: 'operations', openItems: 0 },
     { key: 'users', openItems: 2 },
   ],
@@ -88,6 +89,7 @@ describe('Administration', () => {
       .getAllByRole('link')
       .map((link) => link.textContent?.replace(/\s+/g, ' ').trim());
     expect(links).toEqual([
+      'Datenschutzhinweise',
       'Gesundheit',
       'Metriken',
       'Konfiguration',
@@ -174,5 +176,69 @@ describe('Administration', () => {
       'http.server.requests',
       'jvm.memory.used',
     ]);
+  });
+
+  it('maintains privacy notices as drafts and activates them after confirmation', async () => {
+    vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    const active = {
+      id: 'n1',
+      version: 0,
+      noticeVersion: 1,
+      textDe: '# Datenschutzhinweise\n\nErstfassung',
+      textEn: '# Privacy notice\n\nFirst version',
+      validFrom: '2026-11-20T08:00:00Z',
+    };
+    const draft = { ...active, id: 'n2', noticeVersion: 2, validFrom: null };
+    const harness = await open('/admin/privacy');
+    await waitFor(() => backend.expectOne('/api/admin/privacy-notices').flush([active]));
+    harness.detectChanges();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Datenschutzhinweise' }),
+    ).toBeTruthy();
+
+    // Aktive Fassung: nur Vorschau, unveränderlich
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    harness.detectChanges();
+    expect(screen.getByText(/Aktivierte Fassungen sind unveränderlich/)).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: /Text Deutsch/ })).toBeNull();
+    expect(screen.getByRole('heading', { level: 4, name: 'Datenschutzhinweise' })).toBeTruthy();
+
+    // Neue Fassung, vorbelegt mit der aktuellen
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Fassung' }));
+    const create = backend.expectOne({ method: 'POST', url: '/api/admin/privacy-notices' });
+    expect(create.request.body).toEqual({ textDe: active.textDe, textEn: active.textEn });
+    create.flush(draft);
+    await waitFor(() => backend.expectOne('/api/admin/privacy-notices').flush([draft, active]));
+    backend.match('/api/admin/overview').forEach((request) => request.flush(OVERVIEW));
+    harness.detectChanges();
+
+    const textDe = await screen.findByRole('textbox', { name: /Text Deutsch/ });
+    fireEvent.input(textDe, { target: { value: '# Datenschutzhinweise\n\nZweite Fassung' } });
+    harness.detectChanges();
+    expect(screen.getByRole('button', { name: 'Aktivieren' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Entwurf speichern' }));
+    const change = backend.expectOne({ method: 'PUT', url: '/api/admin/privacy-notices/n2' });
+    expect(change.request.body).toMatchObject({
+      version: 0,
+      textDe: '# Datenschutzhinweise\n\nZweite Fassung',
+    });
+    change.flush({ ...draft, version: 1, textDe: '# Datenschutzhinweise\n\nZweite Fassung' });
+    harness.detectChanges();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Aktivieren' }).hasAttribute('disabled')).toBe(
+        false,
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Aktivieren' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Version 2 aktivieren?' });
+    expect(within(dialog).getByText(/Alle müssen erneut zustimmen/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aktivieren' }));
+    await waitFor(() =>
+      backend
+        .expectOne({ method: 'POST', url: '/api/admin/privacy-notices/n2/activate' })
+        .flush({ ...draft, version: 2, validFrom: '2026-11-25T08:00:00Z' }),
+    );
   });
 });

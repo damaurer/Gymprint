@@ -4,6 +4,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.gymprint.account.service.ConsentService;
+import app.gymprint.account.service.PrivacyNoticeService;
 import app.gymprint.account.service.UserProfileService;
 import app.gymprint.config.PostgresTestcontainer;
 import jakarta.persistence.EntityManagerFactory;
@@ -51,13 +53,32 @@ public abstract class AbstractRepositoryIT {
     @Autowired
     private UserProfileService profiles;
 
+    @Autowired
+    private PrivacyNoticeService privacyNotices;
+
+    @Autowired
+    private ConsentService consents;
+
     /** Hibernate-Statistik (im Profil test eingeschaltet), z. B. um die Zahl der SQL-Anweisungen zu prüfen. */
     protected Statistics statistics() {
         return entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
     }
 
-    /** Neue Person mit Profil, wie nach der ersten Anmeldung. */
+    /**
+     * Neue Person mit Profil, die den aktuellen Datenschutzhinweisen zugestimmt hat (#45), wie nach der ersten
+     * Anmeldung und Bestätigung. Ohne Zustimmung: {@link #newUserWithoutConsent()}.
+     */
     protected TestUser newUser() {
+        TestUser user = newUserWithoutConsent();
+        Integer current = privacyNotices.currentVersion();
+        if (current != null) {
+            consents.accept(user.ownerId(), current);
+        }
+        return user;
+    }
+
+    /** Neue Person mit Profil, aber ohne Einwilligung; Fachendpunkte antworten ihr mit 403 {@code consent-required}. */
+    protected TestUser newUserWithoutConsent() {
         String subject = UUID.randomUUID().toString();
         OidcIdToken token = OidcIdToken.withTokenValue("test-token")
             .subject(subject)

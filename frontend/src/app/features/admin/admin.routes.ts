@@ -38,6 +38,11 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'privacy',
+        loadComponent: () => import('./privacy').then((m) => m.AdminPrivacy),
+        data: page,
+      },
+      {
         path: 'users',
         loadComponent: () => import('./users').then((m) => m.AdminUsers),
         data: page,

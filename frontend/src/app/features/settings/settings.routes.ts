@@ -7,8 +7,16 @@ import { Settings } from './settings';
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     canMatch: [withAreaTranslations('settings')],
     component: Settings,
     data: { title: 'nav.settings' } satisfies PageData,
+  },
+  {
+    // Volltext der Datenschutzhinweise, auch offline (FA-SET-11, #45)
+    path: 'privacy',
+    canMatch: [withAreaTranslations('privacy')],
+    loadComponent: () => import('../privacy/privacy-page').then((m) => m.PrivacyPage),
+    data: { title: 'area.privacyNotice', back: '/settings' } satisfies PageData,
   },
 ];

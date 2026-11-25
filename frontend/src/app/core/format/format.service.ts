@@ -16,6 +16,8 @@ const RELATIVE_STEPS: readonly [number, number, Intl.RelativeTimeFormatUnit][] =
   [7 * DAY, DAY, 'day'],
 ];
 
+export type DateStyle = 'short' | 'long' | 'year' | 'weekday' | 'time';
+
 /**
  * Einheitliche Formate (#37) für Zahlen, Gewichte, Dauer, Distanz, Datum und relative Zeit.
  * Folgt Sprache und Gewichtseinheit sofort; alle Werte gehen über Intl, nie über eigene Trennzeichen.
@@ -41,6 +43,7 @@ export class FormatService {
       relative: new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' }),
       dateShort: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }),
       dateLong: new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }),
+      dateYear: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }),
       weekday: new Intl.DateTimeFormat(lang, { weekday: 'short' }),
       time: new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }),
     };
@@ -93,15 +96,16 @@ export class FormatService {
     return this.date(then);
   }
 
-  /** Datum: `short` „12. Nov.“, `long` „Donnerstag, 12. November“, `weekday` „Do“, `time` „18:42“. */
-  date(
-    date: Date | string | number,
-    style: 'short' | 'long' | 'weekday' | 'time' = 'short',
-  ): string {
+  /**
+   * Datum: `short` „12. Nov.“, `long` „Donnerstag, 12. November“, `year` „12. November 2026“ (z. B. Stand von
+   * Hinweisen), `weekday` „Do“, `time` „18:42“.
+   */
+  date(date: Date | string | number, style: DateStyle = 'short'): string {
     const formats = this.formats();
     const format = {
       short: formats.dateShort,
       long: formats.dateLong,
+      year: formats.dateYear,
       weekday: formats.weekday,
       time: formats.time,
     }[style];

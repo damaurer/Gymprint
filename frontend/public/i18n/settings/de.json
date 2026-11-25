@@ -13,6 +13,11 @@
       "example": "Beispiel",
       "exampleText": "{{weight}} · {{duration}} · {{date}}"
     },
+    "privacy": {
+      "title": "Datenschutz",
+      "accepted": "Zugestimmt am {{date}} (Version {{version}}).",
+      "read": "Datenschutzhinweise lesen"
+    },
     "account": {
       "title": "Konto",
       "signedInAs": "Angemeldet als {{name}}.",

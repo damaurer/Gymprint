@@ -80,6 +80,39 @@
       "newWindow": "(opens in a new window)",
       "notConfigured": "The address of the Keycloak console is not set up (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
       "notPublic": "The console should not be publicly reachable, only from the internal network or via VPN."
+    },
+    "privacy": {
+      "title": "Privacy notice",
+      "description": "Versions in German and English as Markdown. An activated version applies immediately and can no longer be changed; everyone has to agree again the next time they start online.",
+      "new": "New version",
+      "draftExists": "There is an open draft. Activate it before creating the next version.",
+      "versions": "Versions",
+      "version": "Version",
+      "state": "Status",
+      "validFrom": "Valid from",
+      "states": {
+        "draft": "Draft",
+        "current": "Current",
+        "replaced": "Replaced"
+      },
+      "detailTitle": "Version {{version}}",
+      "textDe": "German text",
+      "textEn": "English text",
+      "markdownHint": "Markdown: # heading, - list, **bold**, [link](https://…). HTML is not executed.",
+      "save": "Save draft",
+      "saveFirst": "Save the draft before activating it.",
+      "activate": "Activate",
+      "activateTitle": "Activate version {{version}}?",
+      "activateMessage": "Everyone has to agree again. The version can no longer be changed afterwards.",
+      "locked": "Activated versions are immutable. Create a new version to make changes.",
+      "preview": "Preview",
+      "previewLanguage": "Preview language",
+      "german": "German",
+      "english": "English",
+      "created": "Draft created.",
+      "saved": "Draft saved.",
+      "activated": "Version activated.",
+      "failed": "That did not work. Please try again."
     }
   }
 }

@@ -122,8 +122,8 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 |---|---|---|
 | UserProfile | Keycloak-Subject, Anzeigename, E-Mail, Sprache, Zeitzone, Erstellungszeit | 1:1 zu UserSettings, 1:n zu allen Fachdaten |
 | UserSettings | Gewichtseinheit, Design, KI aktiviert, Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) | gehört zu UserProfile |
-| ConsentRecord | Version, Zeitpunkt, akzeptiert | n:1 UserProfile |
-| PrivacyNoticeVersion | Version, Text (de, en), gültig ab | global |
+| ConsentRecord | Version (`notice_version`), Zeitpunkt (`decided_at`), akzeptiert; je Bestätigung ein Datensatz (ADR 0020) | n:1 UserProfile, n:1 PrivacyNoticeVersion |
+| PrivacyNoticeVersion | Version (`notice_version`), Text (de, en) als Markdown, gültig ab (leer bei Entwürfen; aktivierte Fassungen sind unveränderlich, ADR 0020) | global |
 | Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
 | WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
 | PlanExercise | Reihenfolge, Erfassungsart (optional, sonst aus Übungseinstellungen bzw. Übung), Parameter der Erfassungsart als JSON (z. B. Arbeitszeit, Pausenzeit, Runden), Gruppe für Supersatz bzw. Zirkel | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |

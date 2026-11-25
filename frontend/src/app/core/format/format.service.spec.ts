@@ -68,11 +68,12 @@ describe('FormatService', () => {
   });
 
   it.each([
-    ['de', 'Donnerstag, 12. November', 'Do'],
-    ['en', 'Thursday, November 12', 'Thu'],
-  ] as const)('formats dates and weekdays in %s', (lang, long, weekday) => {
+    ['de', 'Donnerstag, 12. November', '12. November 2026', 'Do'],
+    ['en', 'Thursday, November 12', 'November 12, 2026', 'Thu'],
+  ] as const)('formats dates and weekdays in %s', (lang, long, year, weekday) => {
     inLanguage(lang);
     expect(format.date(now, 'long')).toBe(long);
+    expect(format.date(now, 'year')).toBe(year);
     expect(format.date(now, 'weekday')).toBe(weekday);
   });
 });

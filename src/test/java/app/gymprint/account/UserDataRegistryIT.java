@@ -67,18 +67,19 @@ class UserDataRegistryIT extends AbstractRepositoryIT {
         notes.create(owner, null, "Kreuzheben");
         notes.create(other, null, "Fremd");
 
-        assertThat(registry.count(owner)).containsEntry("profile", 1L).containsEntry("example", 2L);
+        assertThat(registry.count(owner)).containsEntry("profile", 1L).containsEntry("consent", 1L).containsEntry("example", 2L);
 
         UserDataDocument export = registry.export(owner);
         assertThat(export.records("profile", "profile")).singleElement().satisfies(node -> {
             assertThat(node.get("id").asString()).isEqualTo(owner.toString());
             assertThat(node.has("keycloakSubject")).isFalse();
         });
+        assertThat(export.records("consent", "privacyNotice")).singleElement().satisfies(node -> assertThat(node.get("accepted").asBoolean()).isTrue());
         assertThat(export.records("example", "note")).extracting(node -> node.get("text").asString()).containsExactly("Kniebeugen", "Kreuzheben");
 
         // Abhängige Daten zuerst, das Profil zuletzt; sonst scheiterte der Fremdschlüssel owner_id
         registry.deleteAll(owner);
-        assertThat(registry.count(owner)).containsEntry("profile", 0L).containsEntry("example", 0L);
+        assertThat(registry.count(owner)).containsEntry("profile", 0L).containsEntry("consent", 0L).containsEntry("example", 0L);
         assertThat(profiles.findById(owner)).isEmpty();
         assertThat(registry.count(other)).containsEntry("profile", 1L).containsEntry("example", 1L);
     }
