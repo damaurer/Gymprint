@@ -6,18 +6,22 @@ import { InstallHint } from '../../shared/install/install-hint';
 import { Logo } from '../../shared/logo/logo';
 import { Button } from '../../shared/ui/button/button';
 
-/** Öffentliche Startseite ohne Rahmen (Platzhalter bis #42). */
+/**
+ * Öffentliche Startseite ohne Rahmen (#42): Ziel für alle ohne Sitzung und nach dem Abmelden. Angemeldete
+ * leitet der guestGuard ins Dashboard. Gestaltung und Einladungsablauf folgen mit #46 und #47.
+ */
 @Component({
   selector: 'gp-welcome',
   imports: [Button, InstallHint, Logo, TranslatePipe],
   template: `
     <main class="welcome">
       <gp-logo class="logo" />
-      <h1 class="title">{{ 'home.title' | translate }}</h1>
-      <p>{{ 'home.subtitle' | translate }}</p>
+      <h1 class="title">{{ 'welcome.title' | translate }}</h1>
+      <p>{{ 'welcome.subtitle' | translate }}</p>
       <button gpButton type="button" (click)="account.login()">
-        {{ 'home.login' | translate }}
+        {{ 'welcome.login' | translate }}
       </button>
+      <p class="hint">{{ 'welcome.invite' | translate }}</p>
       <gp-install-hint class="install" />
     </main>
   `,
@@ -41,6 +45,11 @@ import { Button } from '../../shared/ui/button/button';
 
     .title {
       font: var(--gp-text-title-l);
+    }
+
+    .hint {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
     }
 
     .install {

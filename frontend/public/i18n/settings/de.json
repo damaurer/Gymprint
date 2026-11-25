@@ -12,6 +12,12 @@
       "themeHint": "„System“ folgt der Einstellung des Geräts, auch bei „Bewegung reduzieren“.",
       "example": "Beispiel",
       "exampleText": "{{weight}} · {{duration}} · {{date}}"
+    },
+    "account": {
+      "title": "Konto",
+      "signedInAs": "Angemeldet als {{name}}.",
+      "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Noch nicht übertragene Daten bleiben auf dem Gerät.",
+      "logout": "Abmelden"
     }
   }
 }

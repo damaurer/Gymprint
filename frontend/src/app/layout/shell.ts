@@ -108,10 +108,10 @@ export class Shell {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private helpOpen = false;
 
+  protected readonly account = inject(AccountService);
+
   constructor() {
-    inject(AccountService)
-      .ensureLoaded()
-      .catch(() => undefined);
+    this.account.ensureLoaded().catch(() => undefined);
     let first = true;
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof RouteConfigLoadStart) this.loading.set(true);

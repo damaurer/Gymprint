@@ -24,6 +24,13 @@ spring:
     type: caffeine
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=1h
+  # Sitzungen in PostgreSQL (#42, ADR 0017); Schema über Liquibase, nicht über Spring Session
+  session:
+    jdbc:
+      table-name: http_session
+      initialize-schema: never
+    # Höchstens 30 Tage ohne Nutzung („Angemeldet bleiben“); vorher endet sie, wenn Keycloak den Refresh ablehnt
+    timeout: 30d
   mvc:
     problemdetails:
       enabled: true
@@ -49,6 +56,8 @@ server:
   servlet:
     session:
       cookie:
+        # Bleibt über Browser-Neustarts (installierte PWA); gültig ist die Sitzung nur, solange Keycloak sie trägt
+        max-age: 30d
         http-only: true
         same-site: lax
         secure: ${GYMPRINT_SECURE_COOKIES:false}

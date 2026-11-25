@@ -43,7 +43,7 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 |---|---|---|
 | `GYMPRINT_BASE_URL` | ja | Adresse von Gymprint, z. B. `https://gymprint.example.org` |
 | `GYMPRINT_DEV_URL` | ja | Zweite erlaubte Adresse; im Betrieb gleich `GYMPRINT_BASE_URL`, lokal `http://localhost:4200` |
-| `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL` |
+| `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL`. Keycloak meldet dort beendete Sitzungen (Back-Channel-Logout, #42, ADR 0017); lokal `http://host.docker.internal:8080` |
 | `GYMPRINT_OIDC_CLIENT_SECRET` | ja | Secret von `gymprint-web`; derselbe Wert geht an Gymprint |
 | `GYMPRINT_KC_ADMIN_CLIENT_SECRET` | ja | Secret von `gymprint-admin-client`; derselbe Wert geht an Gymprint (ab #46) |
 | `GYMPRINT_SMTP_HOST`, `GYMPRINT_SMTP_FROM` | ja | Mailserver und Absender |

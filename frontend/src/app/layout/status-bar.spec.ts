@@ -39,4 +39,17 @@ describe('StatusBar', () => {
     expect(update).toHaveBeenCalledTimes(1);
     await expectNoA11yViolations(container);
   });
+
+  it('asks to sign in again when the session expired', async () => {
+    const signIn = vi.fn();
+    const { container } = await render(StatusBar, {
+      inputs: { signedOut: true },
+      on: { signIn },
+      providers: [provideTestTranslations()],
+    });
+    expect(screen.getByRole('status').textContent).toContain('deine Daten bleiben auf dem Gerät');
+    fireEvent.click(screen.getByRole('button', { name: 'Erneut anmelden' }));
+    expect(signIn).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(container);
+  });
 });

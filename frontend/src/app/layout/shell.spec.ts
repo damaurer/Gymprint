@@ -7,6 +7,7 @@ import { Title } from '@angular/platform-browser';
 import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 
 import { routes } from '../app.routes';
+import { AccountService } from '../core/auth/account.service';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
 import { ShellStateService } from './shell-state.service';
@@ -41,7 +42,6 @@ const DOCUMENTED: readonly [string, string][] = [
   ['/rivals/connect', 'Kontrahent hinzufügen'],
   ['/rivals/r1', 'Kontrahent'],
   ['/admin', 'Administration'],
-  ['/welcome', 'Gymprint'],
   ['/statistics', 'Statistik'],
 ];
 
@@ -58,6 +58,14 @@ function stubWidth(width: number) {
 
 describe('Shell', () => {
   beforeEach(() => {
+    // Der Rahmen ist nur angemeldet erreichbar (signedInGuard, #42)
+    vi.spyOn(AccountService.prototype, 'ensureLoaded').mockResolvedValue({
+      login: 'sportler1',
+      name: 'Sportler Eins',
+      email: null,
+      authorities: ['ROLE_USER'],
+      appVersion: null,
+    });
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -69,7 +77,10 @@ describe('Shell', () => {
     });
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it('loads every documented area lazily and names it in the heading', async () => {
     const shellChildren = routes.find((route) => route.children)?.children ?? [];
@@ -126,6 +137,34 @@ describe('Shell', () => {
     // jsdom wertet keine Medienabfragen aus; die Sichtbarkeit ab 900 px prüft die Sichtprüfung.
     expect(document.querySelector('section[aria-label="Liste"]')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Detail' })).toBeTruthy();
+  });
+
+  it('sends signed-out people to the welcome page and back', async () => {
+    vi.mocked(AccountService.prototype.ensureLoaded).mockResolvedValue(null);
+    const harness = await RouterTestingHarness.create('/plans');
+    expect(TestBed.inject(Router).url).toBe('/welcome');
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Anmelden' })).toBeTruthy();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
+
+  it('skips the welcome page when signed in', async () => {
+    await RouterTestingHarness.create('/welcome');
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('asks to sign in again when the session expired, without leaving the page', async () => {
+    const harness = await RouterTestingHarness.create('/plans');
+    const account = TestBed.inject(AccountService);
+    const login = vi.spyOn(account, 'login').mockImplementation(() => undefined);
+    vi.spyOn(account, 'authenticated').mockReturnValue(true);
+    account.markSessionExpired();
+    harness.detectChanges();
+    expect(screen.getByRole('status').textContent).toContain('Sitzung abgelaufen');
+    fireEvent.click(screen.getByRole('button', { name: 'Erneut anmelden' }));
+    expect(login).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(Router).url).toBe('/plans');
+    await expectNoA11yViolations(harness.fixture.nativeElement);
   });
 
   it('shows the workout without the frame', async () => {

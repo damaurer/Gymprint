@@ -4,10 +4,16 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
+import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 import { provideI18n } from './core/i18n/i18n.config';
 import { PreferencesService } from './core/preferences/preferences.service';
 import { InstallService } from './core/pwa/install.service';
@@ -22,6 +28,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withFetch(),
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+      // 401 = Sitzung abgelaufen: Hinweis zeigen, lokale Daten behalten (#42)
+      withInterceptors([unauthorizedInterceptor]),
     ),
     provideI18n(),
     // Sprache, Einheit und Design vor dem ersten Bild setzen (gespeicherte Wahl, sonst Browser)

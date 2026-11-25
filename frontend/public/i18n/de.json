@@ -2,8 +2,7 @@
   "home": {
     "title": "Gymprint",
     "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
-    "signedIn": "Angemeldet als {{name}}.",
-    "login": "Anmelden"
+    "signedIn": "Angemeldet als {{name}}."
   },
   "error": {
     "validation": "Bitte prüfe die markierten Angaben.",
@@ -232,7 +231,9 @@
       "conflictOne": "{{count}} Konflikt",
       "conflictOther": "{{count}} Konflikte",
       "update": "Neue Version verfügbar",
-      "reload": "Neu laden"
+      "reload": "Neu laden",
+      "signedOut": "Sitzung abgelaufen – deine Daten bleiben auf dem Gerät",
+      "signIn": "Erneut anmelden"
     },
     "placeholder": {
       "text": "Dieser Bereich entsteht gerade.",
@@ -308,5 +309,11 @@
       "installed": "Gymprint ist auf diesem Gerät installiert.",
       "browser": "Dein Browser bietet die Installation über sein Menü an, z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“."
     }
+  },
+  "welcome": {
+    "title": "Gymprint",
+    "subtitle": "Dein Training, deine Pläne, dein KI-Trainer. Melde dich an, um loszulegen.",
+    "login": "Anmelden",
+    "invite": "Konten gibt es nur auf Einladung."
   }
 }

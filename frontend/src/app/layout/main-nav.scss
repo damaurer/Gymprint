@@ -233,7 +233,11 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--gp-touch-min);
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--gp-color-text-muted);
-    text-decoration: none;
+    font: inherit;
+    text-align: left;
   }
 }

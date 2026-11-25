@@ -3,6 +3,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { Account } from './account';
+import { CSRF_FIELD, maskCsrfToken, readCsrfCookie } from './csrf';
+import { storeCsrfToken } from './csrf-store';
+
+/** Seiten des Servers für Anmeldung und Abmeldung (Spring Security, #42). */
+export const LOGIN_URL = '/oauth2/authorization/keycloak';
+export const LOGOUT_URL = '/logout';
 
 /**
  * Hält die angemeldete Person. Die Anmeldung läuft vollständig über den Server
@@ -12,9 +18,15 @@ import { Account } from './account';
 export class AccountService {
   private readonly http = inject(HttpClient);
   private readonly accountState = signal<Account | null>(null);
+  private readonly expired = signal(false);
 
   readonly account = this.accountState.asReadonly();
   readonly authenticated = computed(() => this.accountState() !== null);
+  /**
+   * Die Sitzung ist abgelaufen, während die App lief (401 auf einen API-Aufruf). Die Person und alle lokalen
+   * Daten bleiben erhalten; die App bittet nur um eine erneute Anmeldung (docs/02 §3.1).
+   */
+  readonly sessionExpired = this.expired.asReadonly();
 
   private pending?: Promise<Account | null>;
 
@@ -27,11 +39,13 @@ export class AccountService {
     return this.pending;
   }
 
-  /** Lädt die Person; 401 bedeutet „nicht angemeldet“. */
+  /** Lädt die Person; 401 bedeutet „nicht angemeldet“. Netzfehler (offline) werden weitergereicht. */
   async load(): Promise<Account | null> {
     try {
       const account = await firstValueFrom(this.http.get<Account>('/api/account'));
       this.accountState.set(account);
+      this.expired.set(false);
+      this.rememberCsrfToken();
       return account;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {
@@ -42,8 +56,39 @@ export class AccountService {
     }
   }
 
+  /** Vom Interceptor: ein API-Aufruf kam mit 401 zurück. */
+  markSessionExpired(): void {
+    if (this.authenticated()) this.expired.set(true);
+  }
+
   /** Startet die Anmeldung bei Keycloak. */
   login(): void {
-    globalThis.location.assign('/oauth2/authorization/keycloak');
+    globalThis.location.assign(LOGIN_URL);
+  }
+
+  /**
+   * Meldet per Formular-POST mit CSRF-Token ab. Der Server beendet die Sitzung, meldet bei Keycloak ab
+   * (RP-initiiert) und Keycloak leitet zur Willkommensseite zurück.
+   */
+  logout(): void {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = LOGOUT_URL;
+    const token = readCsrfCookie();
+    if (token) {
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = CSRF_FIELD;
+      field.value = maskCsrfToken(token);
+      form.append(field);
+    }
+    document.body.append(form);
+    form.submit();
+  }
+
+  private rememberCsrfToken(): void {
+    const token = readCsrfCookie();
+    if (token && typeof indexedDB !== 'undefined')
+      void storeCsrfToken(token).catch(() => undefined);
   }
 }

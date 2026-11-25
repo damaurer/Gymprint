@@ -1,17 +1,19 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 
+import { guestGuard, signedInGuard } from './core/auth/auth.guard';
 import { PageData } from './layout/page';
 
 /**
  * Routen nach docs/02 §4.3. Jeder Bereich ist eine eigene Routendatei und wird erst beim Aufruf
- * geladen (docs/04 §9); bis dahin zeigt der Rahmen ein Skeleton. Guards (angemeldet, Einwilligung,
- * Kontrahenten-Modus, Gym-Pflege, Admin) ergänzen #42, #45, #115 und #44.
+ * geladen (docs/04 §9); bis dahin zeigt der Rahmen ein Skeleton. Alles im Rahmen verlangt eine Anmeldung
+ * (#42); weitere Guards (Einwilligung, Kontrahenten-Modus, Gym-Pflege, Admin) ergänzen #45, #115 und #44.
  */
 export const routes: Routes = [
   {
     // Aktives Training im Vollbild, ohne Kopfzeile und Navigation
     path: 'workout',
+    canMatch: [signedInGuard],
     loadComponent: () =>
       import('./features/workout/workout-placeholder').then((m) => m.WorkoutPlaceholder),
     data: { title: 'workout.title' } satisfies PageData,
@@ -19,6 +21,7 @@ export const routes: Routes = [
   {
     // Öffentliche Startseite mit Login (#42), ohne Rahmen
     path: 'welcome',
+    canMatch: [guestGuard],
     loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
     data: { title: 'area.welcome' } satisfies PageData,
   },
@@ -38,6 +41,7 @@ export const routes: Routes = [
   {
     // Der Rahmen ist selbst nachgeladen: Training und Willkommensseite brauchen ihn nicht.
     path: '',
+    canMatch: [signedInGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       {

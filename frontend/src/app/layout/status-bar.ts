@@ -6,7 +6,7 @@ import { Icon } from '../shared/icon/icon';
 /**
  * Statuszeile unter der Kopfzeile (docs/04 §4.1): nur bei Bedarf, schmal, gedämpft, antippbar für
  * Details. Der Live-Bereich steht immer im DOM, damit neue Hinweise angesagt werden.
- * Gefüllt von der Synchronisation (#50) und vom Service Worker (#38).
+ * Gefüllt von der Synchronisation (#50), vom Service Worker (#38) und von der Anmeldung (#42).
  */
 @Component({
   selector: 'gp-status-bar',
@@ -41,6 +41,15 @@ import { Icon } from '../shared/icon/icon';
                   }}
                 </span>
               }
+            </button>
+          }
+          @if (signedOut()) {
+            <span class="item signed-out">
+              <gp-icon name="warning" />
+              {{ 'shell.status.signedOut' | translate }}
+            </span>
+            <button type="button" class="reload" (click)="signIn.emit()">
+              {{ 'shell.status.signIn' | translate }}
             </button>
           }
           @if (updateAvailable()) {
@@ -87,7 +96,8 @@ import { Icon } from '../shared/icon/icon';
       --gp-icon-size: 18px;
     }
 
-    .conflict {
+    .conflict,
+    .signed-out {
       color: var(--gp-color-notice-text);
     }
 
@@ -109,12 +119,21 @@ export class StatusBar {
   readonly pending = input(0);
   readonly conflicts = input(0);
   readonly updateAvailable = input(false);
+  /** Sitzung abgelaufen (#42): lokale Daten bleiben, nur erneut anmelden. */
+  readonly signedOut = input(false);
   /** Antippen der Hinweise: Details zu Synchronisation und Konflikten (#50). */
   readonly details = output<void>();
   /** Neue Version laden (#38). */
   readonly update = output<void>();
+  /** Erneut anmelden (#42). */
+  readonly signIn = output<void>();
 
   protected readonly visible = computed(
-    () => this.offline() || this.pending() > 0 || this.conflicts() > 0 || this.updateAvailable(),
+    () =>
+      this.offline() ||
+      this.pending() > 0 ||
+      this.conflicts() > 0 ||
+      this.updateAvailable() ||
+      this.signedOut(),
   );
 }

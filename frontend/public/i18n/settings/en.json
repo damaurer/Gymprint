@@ -12,6 +12,12 @@
       "themeHint": "“System” follows your device settings, including “Reduce motion”.",
       "example": "Example",
       "exampleText": "{{weight}} · {{duration}} · {{date}}"
+    },
+    "account": {
+      "title": "Account",
+      "signedInAs": "Signed in as {{name}}.",
+      "logoutHint": "Signing out ends the session on this device and with the sign-in service. Data not yet synced stays on this device.",
+      "logout": "Sign out"
     }
   }
 }

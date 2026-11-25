@@ -37,6 +37,9 @@ services:
       KC_HEALTH_ENABLED: 'true'
     ports:
       - '127.0.0.1:9080:9080'
+    # Back-Channel-Logout an die App auf dem Rechner (#42)
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     depends_on:
       mailpit:
         condition: service_started
@@ -65,6 +68,8 @@ services:
       IMPORT_FILES_LOCATIONS: file:/config/realm/*.yaml,file:/config/local/*.yaml
       GYMPRINT_BASE_URL: http://localhost:8080
       GYMPRINT_DEV_URL: http://localhost:4200
+      # Keycloak meldet beendete Sitzungen an die App auf dem Rechner, nicht an localhost im Container
+      GYMPRINT_BACKCHANNEL_URL: http://host.docker.internal:8080
       # Nur lokal gültige Geheimnisse; im Betrieb aus dem Secret-Speicher (docs/betrieb/keycloak.md)
       GYMPRINT_OIDC_CLIENT_SECRET: gymprint-local-dev-only
       GYMPRINT_KC_ADMIN_CLIENT_SECRET: gymprint-admin-local-dev-only

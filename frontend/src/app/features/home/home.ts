@@ -2,12 +2,11 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
-import { Button } from '../../shared/ui/button/button';
 
 /** Platzhalter des Dashboards im Rahmen (#76). */
 @Component({
   selector: 'gp-home',
-  imports: [Button, TranslatePipe],
+  imports: [TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

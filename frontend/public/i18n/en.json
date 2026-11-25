@@ -2,8 +2,7 @@
   "home": {
     "title": "Gymprint",
     "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
-    "signedIn": "Signed in as {{name}}.",
-    "login": "Sign in"
+    "signedIn": "Signed in as {{name}}."
   },
   "error": {
     "validation": "Please check the highlighted fields.",
@@ -232,7 +231,9 @@
       "conflictOne": "{{count}} conflict",
       "conflictOther": "{{count}} conflicts",
       "update": "New version available",
-      "reload": "Reload"
+      "reload": "Reload",
+      "signedOut": "Session expired – your data stays on this device",
+      "signIn": "Sign in again"
     },
     "placeholder": {
       "text": "This area is being built.",
@@ -308,5 +309,11 @@
       "installed": "Gymprint is installed on this device.",
       "browser": "Your browser offers installation in its menu, e.g. “Install app” or “Add to Home screen”."
     }
+  },
+  "welcome": {
+    "title": "Gymprint",
+    "subtitle": "Your training, your plans, your AI coach. Sign in to get started.",
+    "login": "Sign in",
+    "invite": "Accounts are by invitation only."
   }
 }

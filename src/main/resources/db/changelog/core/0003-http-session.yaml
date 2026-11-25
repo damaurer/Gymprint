@@ -1,0 +1,95 @@
+# Sitzungen der Backend-for-Frontend-Anmeldung (Spring Session JDBC, #42, ADR 0017).
+# Spalten und der Name der Attributtabelle (<tabelle>_attributes) gibt Spring Session vor; die Tabelle heißt
+# http_session statt SPRING_SESSION (spring.session.jdbc.table-name). Zeitpunkte sind dort Millisekunden (bigint).
+databaseChangeLog:
+  - changeSet:
+      id: core-0003-http-session
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: http_session
+            columns:
+              - column:
+                  name: primary_id
+                  type: char(36)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_http_session
+                    nullable: false
+              - column:
+                  name: session_id
+                  type: char(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: creation_time
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_access_time
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_inactive_interval
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expiry_time
+                  type: bigint
+                  constraints:
+                    nullable: false
+              # Keycloak-Subject (sub), für den Back-Channel-Logout
+              - column:
+                  name: principal_name
+                  type: varchar(100)
+        - createIndex:
+            tableName: http_session
+            indexName: ux_http_session_session_id
+            unique: true
+            columns:
+              - column:
+                  name: session_id
+        - createIndex:
+            tableName: http_session
+            indexName: ix_http_session_expiry_time
+            columns:
+              - column:
+                  name: expiry_time
+        - createIndex:
+            tableName: http_session
+            indexName: ix_http_session_principal_name
+            columns:
+              - column:
+                  name: principal_name
+        - createTable:
+            tableName: http_session_attributes
+            columns:
+              - column:
+                  name: session_primary_id
+                  type: char(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attribute_name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attribute_bytes
+                  type: bytea
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: http_session_attributes
+            columnNames: session_primary_id, attribute_name
+            constraintName: pk_http_session_attributes
+        - addForeignKeyConstraint:
+            baseTableName: http_session_attributes
+            baseColumnNames: session_primary_id
+            referencedTableName: http_session
+            referencedColumnNames: primary_id
+            constraintName: fk_http_session_attributes_http_session
+            onDelete: CASCADE

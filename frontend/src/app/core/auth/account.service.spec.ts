@@ -38,3 +38,30 @@ describe('AccountService', () => {
     expect(service.authenticated()).toBe(false);
   });
 });
+
+describe('AccountService.logout', () => {
+  afterEach(() => {
+    document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    vi.restoreAllMocks();
+  });
+
+  it('posts a form with the masked CSRF token', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    document.cookie = 'XSRF-TOKEN=abc-123; path=/';
+    const submit = vi
+      .spyOn(HTMLFormElement.prototype, 'submit')
+      .mockImplementation(() => undefined);
+
+    TestBed.inject(AccountService).logout();
+
+    const form = submit.mock.contexts[0] as HTMLFormElement;
+    expect(form.method).toBe('post');
+    expect(new URL(form.action).pathname).toBe('/logout');
+    const field = form.querySelector<HTMLInputElement>('input[name="_csrf"]');
+    expect(field?.type).toBe('hidden');
+    expect(field?.value).not.toBe('abc-123');
+    expect(field?.value.length).toBeGreaterThan(0);
+  });
+});

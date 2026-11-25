@@ -13,7 +13,7 @@ describe('Home', () => {
     });
   });
 
-  it('shows the sign-in button when nobody is signed in', async () => {
+  it('offers no sign-in inside the app (the guard sends signed-out people to /welcome)', async () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
@@ -21,7 +21,7 @@ describe('Home', () => {
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('button')).not.toBeNull();
+    expect(element.querySelector('button')).toBeNull();
     expect(element.querySelector('[data-testid="signed-in"]')).toBeNull();
   });
 

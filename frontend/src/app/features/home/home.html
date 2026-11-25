@@ -6,9 +6,5 @@
     <p data-testid="signed-in">
       {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
     </p>
-  } @else {
-    <button gpButton type="button" (click)="accountService.login()">
-      {{ 'home.login' | translate }}
-    </button>
   }
 </section>

@@ -78,7 +78,9 @@
     <div class="account">
       @if (account.account(); as person) {
         <span class="person">{{ person.name ?? person.login }}</span>
-        <a class="logout" href="/logout">{{ 'nav.logout' | translate }}</a>
+        <button type="button" class="logout" (click)="account.logout()">
+          {{ 'nav.logout' | translate }}
+        </button>
       } @else {
         <span class="person">{{ 'nav.account' | translate }}</span>
       }

@@ -42,7 +42,9 @@
     [pending]="state.pendingChanges()"
     [conflicts]="state.conflicts()"
     [updateAvailable]="state.updateAvailable()"
+    [signedOut]="account.sessionExpired()"
     (update)="applyUpdate()"
+    (signIn)="account.login()"
   />
 
   <main id="main" class="main" tabindex="-1" [attr.aria-busy]="loading() || null">
