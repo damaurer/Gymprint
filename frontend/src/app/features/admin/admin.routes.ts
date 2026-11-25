@@ -1,13 +1,47 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { adminGuard } from '../../core/auth/auth.guard';
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { PageData } from '../../layout/page';
+import { AdminLayout } from './admin-layout';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/** Titel im Rahmen bleibt „Administration“; die Seite nennt sich in ihrer Überschrift (h2). */
+const page: PageData = { title: 'area.admin' };
+
+/** Administration nur mit ROLE_ADMIN (#44); der Server prüft jeden Aufruf selbst. */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
-    data: { title: 'area.admin', icon: 'shield-check' } satisfies PageData,
+    canMatch: [adminGuard, withAreaTranslations('admin')],
+    component: AdminLayout,
+    data: page,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'health' },
+      {
+        path: 'health',
+        loadComponent: () => import('./health').then((m) => m.AdminHealth),
+        data: page,
+      },
+      {
+        path: 'metrics',
+        loadComponent: () => import('./metrics').then((m) => m.AdminMetrics),
+        data: page,
+      },
+      {
+        path: 'config',
+        loadComponent: () => import('./config').then((m) => m.AdminConfig),
+        data: page,
+      },
+      {
+        path: 'loggers',
+        loadComponent: () => import('./loggers').then((m) => m.AdminLoggers),
+        data: page,
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./users').then((m) => m.AdminUsers),
+        data: page,
+      },
+    ],
   },
 ];

@@ -17,7 +17,8 @@
       "title": "Account",
       "signedInAs": "Signed in as {{name}}.",
       "logoutHint": "Signing out ends the session on this device and with the sign-in service. Data not yet synced stays on this device.",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "admin": "Administration"
     }
   }
 }

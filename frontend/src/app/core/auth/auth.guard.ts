@@ -29,3 +29,20 @@ export const guestGuard: CanMatchFn = async () => {
     return true;
   }
 };
+
+/** Rolle für die Administration (Keycloak-Realmrolle, #41). */
+export const ADMIN_ROLE = 'ROLE_ADMIN';
+
+/**
+ * Administration nur mit ROLE_ADMIN (#44); alle anderen landen im Dashboard. Schützt nur die Oberfläche:
+ * Daten und Aktionen prüft der Server selbst (`/api/admin/**`, `/management/**`).
+ */
+export const adminGuard: CanMatchFn = async () => {
+  const router = inject(Router);
+  try {
+    const account = await inject(AccountService).ensureLoaded();
+    return account?.authorities.includes(ADMIN_ROLE) ? true : router.parseUrl('/');
+  } catch {
+    return router.parseUrl('/');
+  }
+};

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Route, Router, UrlTree } from '@angular/router';
 
-import { guestGuard, signedInGuard } from './auth.guard';
+import { adminGuard, guestGuard, signedInGuard } from './auth.guard';
 
 describe('auth guards', () => {
   let backend: HttpTestingController;
@@ -62,5 +62,19 @@ describe('auth guards', () => {
     const result = run(guestGuard);
     backend.expectOne('/api/account').flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(await result).toBe(true);
+  });
+
+  it('lets only admins into the administration', async () => {
+    const admin = run(adminGuard);
+    backend
+      .expectOne('/api/account')
+      .flush({ ...person, authorities: ['ROLE_ADMIN', 'ROLE_USER'] });
+    expect(await admin).toBe(true);
+  });
+
+  it('sends members from the administration to the dashboard', async () => {
+    const member = run(adminGuard);
+    backend.expectOne('/api/account').flush(person);
+    expect(url(await member)).toBe('/');
   });
 });

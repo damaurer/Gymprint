@@ -63,7 +63,7 @@ class GymprintApplicationIT {
     @Test
     void infoShowsVersionAndCommit() throws Exception {
         mockMvc
-            .perform(get("/management/info"))
+            .perform(get("/management/info").with(oidcLogin().authorities(new SimpleGrantedAuthority(AuthoritiesConstants.ADMIN))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.build.version").value(buildProperties.getVersion()))
             .andExpect(jsonPath("$.git.commit.id").isNotEmpty());

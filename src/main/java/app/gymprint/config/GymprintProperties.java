@@ -8,10 +8,11 @@ import org.springframework.validation.annotation.Validated;
  * Anwendungsspezifische Einstellungen unter {@code gymprint.*}.
  *
  * @param oidc Verbindung zum Keycloak-Realm (docs/02 §3.5)
+ * @param admin Administrationsbereich (#44)
  */
 @Validated
 @ConfigurationProperties(prefix = "gymprint")
-public record GymprintProperties(Oidc oidc) {
+public record GymprintProperties(Oidc oidc, Admin admin) {
 
     /**
      * OIDC-Client für die Anmeldung über Keycloak.
@@ -21,4 +22,11 @@ public record GymprintProperties(Oidc oidc) {
      * @param clientSecret Client-Geheimnis; kommt aus der Umgebung, nie aus dem Repository
      */
     public record Oidc(@NotBlank String issuerUri, @NotBlank String clientId, String clientSecret) {}
+
+    /**
+     * Administrationsbereich.
+     *
+     * @param keycloakConsoleUrl Benutzerverwaltung in der Keycloak-Konsole (Sperren, Rollen, Passwort, FA-ADM-06)
+     */
+    public record Admin(String keycloakConsoleUrl) {}
 }

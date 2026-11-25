@@ -1,0 +1,178 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
+
+import { AccountService } from '../../core/auth/account.service';
+import { expectNoA11yViolations } from '../../../testing/a11y';
+import { provideTestTranslations } from '../../../testing/translations';
+import { routes } from './admin.routes';
+
+const ADMIN = {
+  id: 'p1',
+  login: 'admin',
+  name: 'Ada Admin',
+  email: null,
+  language: 'de',
+  timeZone: 'Europe/Berlin',
+  authorities: ['ROLE_ADMIN', 'ROLE_USER'],
+  appVersion: null,
+};
+
+const OVERVIEW = {
+  areas: [
+    { key: 'operations', openItems: 0 },
+    { key: 'users', openItems: 2 },
+  ],
+  openItems: 2,
+  keycloakConsoleUrl: 'https://sso.example.test/admin/gymprint/console/',
+};
+
+function stubWidth(width: number) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity) <= width,
+    media: query,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+}
+
+describe('Administration', () => {
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    stubWidth(1280);
+    vi.spyOn(AccountService.prototype, 'ensureLoaded').mockResolvedValue(ADMIN);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'admin', children: routes },
+          { path: '', children: [] },
+        ]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestTranslations(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** Lädt die Seite; die Übersetzungsdatei des Bereichs liefern die Testübersetzungen schon mit. */
+  async function open(url: string): Promise<RouterTestingHarness> {
+    const harness = RouterTestingHarness.create();
+    await waitFor(() => backend.match('/i18n/admin/de.json').forEach((r) => r.flush({})));
+    const ready = await harness;
+    await ready.navigateByUrl(url).catch(() => undefined);
+    backend.match('/i18n/admin/de.json').forEach((r) => r.flush({}));
+    backend.match('/i18n/admin/en.json').forEach((r) => r.flush({}));
+    await waitFor(() => backend.expectOne('/api/admin/overview').flush(OVERVIEW));
+    return ready;
+  }
+
+  it('shows only the areas the server reports, with open items', async () => {
+    const harness = await open('/admin');
+    await waitFor(() => backend.expectOne('/management/health').flush({ status: 'UP' }));
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/admin/health');
+    const nav = screen.getByRole('navigation', { name: 'Bereiche der Administration' });
+    const links = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.textContent?.replace(/\s+/g, ' ').trim());
+    expect(links).toEqual([
+      'Gesundheit',
+      'Metriken',
+      'Konfiguration',
+      'Log-Level',
+      'Benutzer · 2 offene Punkte',
+    ]);
+    await waitFor(() =>
+      expect(
+        within(nav).getByRole('link', { name: 'Gesundheit' }).getAttribute('aria-current'),
+      ).toBe('page'),
+    );
+  });
+
+  it('shows health per service with details', async () => {
+    const harness = await open('/admin/health');
+    await waitFor(() =>
+      backend.expectOne('/management/health').flush({
+        status: 'UP',
+        components: {
+          db: { status: 'UP', details: { database: 'PostgreSQL' } },
+          mail: { status: 'DOWN', details: { error: 'Verbindung abgelehnt' } },
+        },
+      }),
+    );
+    harness.detectChanges();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Gesundheit' })).toBeTruthy();
+    const table = screen.getByRole('table', { name: 'Dienste' });
+    expect(within(table).getByText('Gestört')).toBeTruthy();
+    fireEvent.click(within(table).getByRole('button', { name: 'mail' }));
+    harness.detectChanges();
+    const detail = screen.getByRole('complementary', { name: 'Details' });
+    expect(within(detail).getByText('Verbindung abgelehnt')).toBeTruthy();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
+
+  it('changes a log level at once', async () => {
+    const harness = await open('/admin/loggers');
+    const loggers = {
+      levels: ['OFF', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'],
+      loggers: {
+        ROOT: { configuredLevel: 'INFO', effectiveLevel: 'INFO' },
+        'app.gymprint': { configuredLevel: null, effectiveLevel: 'INFO' },
+      },
+    };
+    await waitFor(() => backend.expectOne('/management/loggers').flush(loggers));
+    harness.detectChanges();
+    // Ohne Filter nur die eingestellten Logger
+    expect(screen.queryByRole('rowheader', { name: 'app.gymprint' })).toBeNull();
+    fireEvent.input(screen.getByRole('searchbox', { name: 'Filtern' }), {
+      target: { value: 'gymprint' },
+    });
+    harness.detectChanges();
+    const select = screen.getByRole('combobox', { name: 'Log-Level für app.gymprint' });
+    fireEvent.change(select, { target: { value: 'DEBUG' } });
+    const request = backend.expectOne('/management/loggers/app.gymprint');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ configuredLevel: 'DEBUG' });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await waitFor(() => backend.expectOne('/management/loggers').flush(loggers));
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
+
+  it('links to the Keycloak console for users', async () => {
+    const harness = await open('/admin/users');
+    harness.detectChanges();
+    const link = await screen.findByRole('link', { name: /Keycloak-Konsole öffnen/ });
+    expect(link.getAttribute('href')).toBe(OVERVIEW.keycloakConsoleUrl);
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(screen.getByText(/nicht öffentlich erreichbar/)).toBeTruthy();
+  });
+
+  it('shows rows as cards on a phone', async () => {
+    stubWidth(390);
+    const harness = await open('/admin/metrics');
+    await waitFor(() =>
+      backend
+        .expectOne('/management/metrics')
+        .flush({ names: ['jvm.memory.used', 'http.server.requests'] }),
+    );
+    harness.detectChanges();
+    expect(screen.queryByRole('table')).toBeNull();
+    const cards = within(screen.getByRole('list', { name: 'Metriken' })).getAllByRole('listitem');
+    expect(cards.map((card) => within(card).getByRole('button').textContent?.trim())).toEqual([
+      'http.server.requests',
+      'jvm.memory.used',
+    ]);
+  });
+});

@@ -119,7 +119,8 @@
       "empty": "Leerer Zustand",
       "overlays": "Sheets und Dialoge",
       "forms": "Formulare",
-      "frame": "Rahmen"
+      "frame": "Rahmen",
+      "table": "Tabelle"
     },
     "sample": {
       "weight": "Gewicht",
@@ -193,6 +194,10 @@
       "tooltip": "Volumen = Gewicht × Wiederholungen, über alle Sätze",
       "tooltipTrigger": "Was ist Volumen?",
       "planProposal": "Planvorschlag"
+    },
+    "table": {
+      "name": "Übung",
+      "sets": "Sätze"
     }
   },
   "app": {

@@ -119,7 +119,8 @@
       "empty": "Empty state",
       "overlays": "Sheets and dialogs",
       "forms": "Forms",
-      "frame": "Frame"
+      "frame": "Frame",
+      "table": "Table"
     },
     "sample": {
       "weight": "Weight",
@@ -193,6 +194,10 @@
       "tooltip": "Volume = weight × reps, across all sets",
       "tooltipTrigger": "What is volume?",
       "planProposal": "Plan proposal"
+    },
+    "table": {
+      "name": "Exercise",
+      "sets": "Sets"
     }
   },
   "app": {

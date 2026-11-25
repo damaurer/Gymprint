@@ -17,7 +17,8 @@
       "title": "Konto",
       "signedInAs": "Angemeldet als {{name}}.",
       "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Noch nicht übertragene Daten bleiben auf dem Gerät.",
-      "logout": "Abmelden"
+      "logout": "Abmelden",
+      "admin": "Administration"
     }
   }
 }

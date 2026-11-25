@@ -84,6 +84,17 @@
           </li>
         </ul>
 
+        <h3>{{ 'devUi.section.table' | translate }}</h3>
+        <gp-data-table
+          [caption]="'devUi.section.table' | translate"
+          [columns]="[
+            { key: 'name', label: 'devUi.table.name' | translate },
+            { key: 'sets', label: 'devUi.table.sets' | translate, numeric: true },
+          ]"
+          [rows]="tableRows"
+          [rowKey]="tableKey"
+        />
+
         <h3>{{ 'devUi.section.chips' | translate }}</h3>
         <div class="row">
           @for (chip of ['push', 'pull', 'legs']; track chip) {

@@ -63,7 +63,7 @@ describe('Shell', () => {
       login: 'sportler1',
       name: 'Sportler Eins',
       email: null,
-      authorities: ['ROLE_USER'],
+      authorities: ['ROLE_USER', 'ROLE_ADMIN'],
       appVersion: null,
       id: 'p1',
       language: 'de',
