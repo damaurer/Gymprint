@@ -12,5 +12,11 @@ public final class UserDataOrder {
     /** Bestätigte Datenschutzhinweise (#45); hängen nur am Profil. */
     public static final int CONSENT = 10;
 
+    /**
+     * Änderungsfolge und Idempotenzschlüssel der Synchronisation (#48). Verweisen nur auf das Profil, werden also kurz
+     * nach den Einwilligungen gelöscht; Fachmodule tragen sich darüber ein (größere Werte).
+     */
+    public static final int SYNC = 20;
+
     private UserDataOrder() {}
 }

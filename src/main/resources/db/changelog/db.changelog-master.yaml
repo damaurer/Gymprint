@@ -7,6 +7,8 @@ databaseChangeLog:
   # Fachmodule in der Reihenfolge ihres Entstehens
   - includeAll:
       path: db/changelog/account/
+  - includeAll:
+      path: db/changelog/sync/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml

@@ -115,7 +115,25 @@ gymprint:
     client-id: ${gymprint.oidc.client-id}
     # Täglich abgelaufene Einladungen aufräumen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_INVITATION_CLEANUP_CRON:0 15 3 * * *}
+  # Synchronisation der Offline-Kopie (#48, ADR 0023)
+  sync:
+    # So weit darf die Uhr eines Geräts vorgehen; spätere Zeitpunkte gelten als jetzt plus diese Spanne
+    max-clock-skew: 5m
+    changes-limit: 500
+    max-changes-limit: 1000
+    # Ergebnisse je Idempotenzschlüssel (docs/02 §3.3)
+    idempotency-retention: 30d
+    # Täglich alte Schlüssel entfernen (UTC); "-" schaltet den Lauf ab
+    cleanup-cron: ${GYMPRINT_SYNC_CLEANUP_CRON:0 45 3 * * *}
   rate-limits:
+    # Ein Gerät sendet gebündelt, nach jeder Änderung und beim Start; großzügig, aber nicht unbegrenzt
+    sync-push:
+      capacity: 120
+      period: 1m
+    # Erstbefüllung liest alle Daten der Person; nur nach Anmeldung oder bei verlorener Folge-Nummer
+    sync-snapshot:
+      capacity: 10
+      period: 1h
     # Jede Einladung verschickt eine E-Mail über den zentralen Keycloak
     invitations:
       capacity: 30

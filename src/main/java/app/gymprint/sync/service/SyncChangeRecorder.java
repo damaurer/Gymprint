@@ -1,0 +1,77 @@
+package app.gymprint.sync.service;
+
+import app.gymprint.sync.repository.SyncChangeStore;
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+/**
+ * Schreibt Änderungen in die Änderungsfolge, in derselben Transaktion wie die Änderung selbst (#48, ADR 0023). Jede
+ * Änderung an synchronisierten Daten meldet sich hier, auch solche, die nicht über die Warteschlange kommen (Agent,
+ * nächtliche Berechnung, Import).
+ *
+ * <p>Folge-Nummern werden erst unmittelbar vor dem Commit vergeben, unter einer Sperre je Person, die bis zum Commit
+ * hält. Damit kann eine kleinere Nummer nicht später sichtbar werden als eine größere: {@code changes} liefert
+ * lückenlos, ohne dass ein Gerät Änderungen überspringt.
+ */
+@Component
+public class SyncChangeRecorder {
+
+    private final SyncChangeStore store;
+    private final Clock clock;
+
+    public SyncChangeRecorder(SyncChangeStore store, Clock clock) {
+        this.store = store;
+        this.clock = clock;
+    }
+
+    /**
+     * Merkt eine Änderung für den Commit der laufenden Transaktion vor.
+     *
+     * @throws IllegalStateException ohne laufende Transaktion
+     */
+    public void record(UUID ownerId, String entity, UUID entityId, SyncChangeKind kind, long version) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive() || TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
+            throw new IllegalStateException("Änderungen an synchronisierten Daten nur in einer schreibenden Transaktion");
+        }
+        pending().add(new SyncChangeStore.Pending(ownerId, entity, entityId, kind.name(), version, clock.instant()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<SyncChangeStore.Pending> pending() {
+        Object existing = TransactionSynchronizationManager.getResource(this);
+        if (existing != null) {
+            return (List<SyncChangeStore.Pending>) existing;
+        }
+        List<SyncChangeStore.Pending> rows = new ArrayList<>();
+        TransactionSynchronizationManager.bindResource(this, rows);
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void beforeCommit(boolean readOnly) {
+                    writeAll(rows);
+                }
+
+                @Override
+                public void afterCompletion(int status) {
+                    TransactionSynchronizationManager.unbindResourceIfPossible(SyncChangeRecorder.this);
+                }
+            }
+        );
+        return rows;
+    }
+
+    private void writeAll(List<SyncChangeStore.Pending> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        // Sperren in fester Reihenfolge, damit sich zwei Transaktionen mit mehreren Personen nicht gegenseitig blockieren
+        rows.stream().map(SyncChangeStore.Pending::ownerId).distinct().sorted(Comparator.naturalOrder()).forEach(store::lockOwner);
+        store.insert(rows);
+    }
+}

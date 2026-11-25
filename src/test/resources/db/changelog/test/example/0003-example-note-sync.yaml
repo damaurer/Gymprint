@@ -1,0 +1,15 @@
+# Vorlage für eine synchronisierte Entität (#48): zweites Feld und Zeitpunkte je Feld für „neuester gewinnt“.
+databaseChangeLog:
+  - changeSet:
+      id: example-0003-example-note-sync
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: example_note
+            columns:
+              - column:
+                  name: color
+                  type: varchar(20)
+              - column:
+                  name: field_clock
+                  type: text

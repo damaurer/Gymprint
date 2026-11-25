@@ -15,6 +15,14 @@ public class ExampleNote extends OwnedEntity {
     @Column(name = "text", nullable = false, length = 500)
     private String text;
 
+    /** Zweites Feld für die Synchronisation (#48): zwei Geräte ändern verschiedene Felder. */
+    @Column(name = "color", length = 20)
+    private String color;
+
+    /** Zeitpunkte je Feld für „neuester gewinnt“ ({@code FieldClocks}). */
+    @Column(name = "field_clock")
+    private String fieldClock;
+
     protected ExampleNote() {}
 
     public ExampleNote(UUID id, UUID ownerId, String text) {
@@ -28,5 +36,21 @@ public class ExampleNote extends OwnedEntity {
 
     public void changeText(String text) {
         this.text = Objects.requireNonNull(text, "text");
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void changeColor(String color) {
+        this.color = color;
+    }
+
+    public String getFieldClock() {
+        return fieldClock;
+    }
+
+    public void changeFieldClock(String fieldClock) {
+        this.fieldClock = fieldClock;
     }
 }

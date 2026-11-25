@@ -1,0 +1,72 @@
+# Änderungsfolge (#48, docs/02 §3.3, ADR 0023): eine Zeile je Änderung an synchronisierten Daten, Grundlage für
+# „Änderungen seit“. Die Folge-Nummer vergibt SyncChangeRecorder kurz vor dem Commit aus sync_change_seq.
+databaseChangeLog:
+  - changeSet:
+      id: sync-0001-sync-change
+      author: gymprint
+      changes:
+        - createSequence:
+            sequenceName: sync_change_seq
+            startValue: 1
+            incrementBy: 1
+        - createTable:
+            tableName: sync_change
+            columns:
+              - column:
+                  name: seq
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_sync_change
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sync_change_user_profile
+                    references: user_profile(id)
+              - column:
+                  name: entity
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entity_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table sync_change add constraint ck_sync_change_kind check (kind in ('CREATED', 'UPDATED', 'DELETED'))
+        # changes: alle Änderungen einer Person ab einer Folge-Nummer
+        - createIndex:
+            tableName: sync_change
+            indexName: ix_sync_change_owner_id_seq
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: seq
+        # „Löschen gewinnt“: Wurde das Objekt der Person gelöscht?
+        - createIndex:
+            tableName: sync_change
+            indexName: ix_sync_change_owner_id_entity_id
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: entity_id
