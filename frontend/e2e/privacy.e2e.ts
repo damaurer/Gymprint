@@ -50,28 +50,33 @@ async function newVersionPending(page: Page): Promise<{ accepted: () => number |
 test.describe('Datenschutzhinweise', () => {
   test.use(signedIn);
 
-  test('fragt nach einer neuen Fassung vor der Nutzung und kehrt danach zum Ziel zurück', async ({
-    page,
-  }) => {
-    const consent = await newVersionPending(page);
-    await page.goto('/plans');
-    await expect(page).toHaveURL(/\/consent\?returnUrl=%2Fplans$/);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Neue Datenschutzhinweise' }),
-    ).toBeVisible();
+  test.describe('mit vorgespielter neuer Fassung', () => {
+    // Sobald der Service Worker die Seite steuert, sieht page.route() in WebKit ihre Anfragen nicht mehr
+    test.use({ serviceWorkers: 'block' });
 
-    const confirm = page.getByRole('button', { name: 'Bestätigen & fortfahren' });
-    await expect(confirm).toBeDisabled();
-    await page.getByRole('button', { name: 'Datenschutzhinweise lesen' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Datenschutzhinweise' });
-    await expect(sheet.getByText(/Server in Deutschland/).first()).toBeVisible();
-    await sheet.getByRole('button', { name: 'Zurück zur Bestätigung' }).click();
+    test('fragt nach einer neuen Fassung vor der Nutzung und kehrt danach zum Ziel zurück', async ({
+      page,
+    }) => {
+      const consent = await newVersionPending(page);
+      await page.goto('/plans');
+      await expect(page).toHaveURL(/\/consent\?returnUrl=%2Fplans$/);
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Neue Datenschutzhinweise' }),
+      ).toBeVisible();
 
-    await page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ }).check();
-    await expect(confirm).toBeEnabled();
-    await confirm.click();
-    await expect(page).toHaveURL(/\/plans$/);
-    expect(consent.accepted()).toBe(99);
+      const confirm = page.getByRole('button', { name: 'Bestätigen & fortfahren' });
+      await expect(confirm).toBeDisabled();
+      await page.getByRole('button', { name: 'Datenschutzhinweise lesen' }).click();
+      const sheet = page.getByRole('dialog', { name: 'Datenschutzhinweise' });
+      await expect(sheet.getByText(/Server in Deutschland/).first()).toBeVisible();
+      await sheet.getByRole('button', { name: 'Zurück zur Bestätigung' }).click();
+
+      await page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ }).check();
+      await expect(confirm).toBeEnabled();
+      await confirm.click();
+      await expect(page).toHaveURL(/\/plans$/);
+      expect(consent.accepted()).toBe(99);
+    });
   });
 
   test('sind in den Einstellungen jederzeit lesbar, auch im Flugmodus', async ({
