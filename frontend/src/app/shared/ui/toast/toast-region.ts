@@ -18,9 +18,9 @@ import { Toast, ToastService } from './toast.service';
         <div
           class="toast"
           (mouseenter)="pause(toast)"
-          (mouseleave)="resume(toast)"
+          (mouseleave)="onLeave(toast, $event)"
           (focusin)="pause(toast)"
-          (focusout)="resume(toast)"
+          (focusout)="onLeave(toast, $event)"
         >
           <span class="message">{{ toast.message }}</span>
           @if (toast.actionLabel && toast.action) {
@@ -76,6 +76,17 @@ export class ToastRegion {
   protected pause(toast: Toast): void {
     clearTimeout(this.timers.get(toast.id) ?? undefined);
     this.timers.set(toast.id, null);
+  }
+
+  /** Läuft erst weiter, wenn weder Zeiger noch Fokus auf dem Toast liegen. */
+  protected onLeave(toast: Toast, event: MouseEvent | FocusEvent): void {
+    const element = event.currentTarget as HTMLElement;
+    const focusInside =
+      event instanceof FocusEvent
+        ? element.contains(event.relatedTarget as Node | null)
+        : element.contains(document.activeElement);
+    const hovered = event instanceof FocusEvent && element.matches(':hover');
+    if (!focusInside && !hovered) this.resume(toast);
   }
 
   protected resume(toast: Toast): void {
