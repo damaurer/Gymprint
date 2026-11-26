@@ -19,7 +19,7 @@ export interface ConfirmOptions {
   readonly confirmLabel: string;
   /** Standard: „Abbrechen“. */
   readonly cancelLabel?: string;
-  /** Gefahraktion: rote Schaltfläche, Abbrechen steht vorn. */
+  /** Gefahraktion: Bestätigen erscheint als rote Gefahrschaltfläche. */
   readonly danger?: boolean;
   /** Doppelte Bestätigung: Bestätigen erst nach Eingabe dieses Worts (z. B. Kontolöschung). */
   readonly requireText?: string;
