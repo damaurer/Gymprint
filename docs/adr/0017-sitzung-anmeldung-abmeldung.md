@@ -25,8 +25,8 @@ Gymprint meldet über Keycloak an. Der Server ist vertraulicher OIDC-Client und 
 **Frontend:**
 - `signedInGuard` auf dem Rahmen und dem Training: ohne Sitzung zur Willkommensseite.
 - `guestGuard` auf `/welcome`: Angemeldete landen im Dashboard.
-- Ohne Verbindung lassen beide die App mit den lokalen Daten weiterlaufen (offline zuerst).
-- `unauthorizedInterceptor`: 401 auf einen API-Aufruf zeigt in der Statuszeile „Sitzung abgelaufen“ mit „Erneut anmelden“. Gelöscht wird nichts; gepufferte Daten gehen nach der erneuten Anmeldung hinaus.
+- Ohne Verbindung oder bei gestörtem Server (5xx) lassen beide die App mit den lokalen Daten weiterlaufen (offline zuerst); nur ein 401 auf `/api/account` gilt als „nicht angemeldet“.
+- `unauthorizedInterceptor`: 401 auf einen API-Aufruf zeigt in der Statuszeile „Sitzung abgelaufen“ mit „Erneut anmelden“, auch wenn die App offline gestartet ist und die Person noch nicht laden konnte. Gelöscht wird nichts; gepufferte Daten gehen nach der erneuten Anmeldung hinaus.
 - Das CSRF-Token liegt nach jedem Laden der Person zusätzlich in IndexedDB (`gymprint-session`), weil der Service Worker keine Cookies lesen kann (#126).
 
 ## Alternativen
