@@ -251,7 +251,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Benutzerabgleich | Bei jedem Login wird UserProfile aus dem ID-Token aktualisiert (Name, E-Mail, Sprache). |
 | Kontolöschung | Löscht alle Fachdaten in einer Transaktion und danach das Keycloak-Konto über die Admin-API mit einem eigenen Service-Account (`gymprint-admin-client`, nur Recht „manage-users"). |
 | Login-Design | Eigenes Keycloak-Theme im Gymprint-Design, mobil optimiert. |
-| Sicherheitsfunktionen | Brute-Force-Schutz, Passwortrichtlinie, E-Mail-Verifizierung, optional zweiter Faktor (TOTP oder Passkeys). |
+| Sicherheitsfunktionen | Brute-Force-Schutz, Passwortrichtlinie, E-Mail-Verifizierung, zweiter Faktor (TOTP) Pflicht für `ROLE_ADMIN`, Passkeys als Alternative noch offen (ADR 0015). |
 
 **Offline und Sitzung:** Läuft die Sitzung ab, während das Gerät offline ist, bleiben die gepufferten Trainingsdaten im Gerät. Nach erneutem Login wird die Warteschlange übertragen. Der Puffer ist an das Keycloak-Subject gebunden, damit bei Benutzerwechsel auf einem Gerät keine Daten vermischt werden.
 
