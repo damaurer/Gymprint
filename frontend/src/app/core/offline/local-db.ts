@@ -29,6 +29,14 @@ export interface OutboxEntry {
   lastError?: string;
 }
 
+/**
+ * Entitäten mit Versionsprüfung auf dem Server (`ConflictRule.VERSION_CHECK`, Pläne #58, später Programme). Ihre
+ * Änderungen beruhen auf einer `baseVersion`; damit ein Gerät nicht mit sich selbst in Konflikt gerät, fasst
+ * `LocalStore` noch nicht gesendete Änderungen am selben Objekt zusammen und `SyncService` sendet je Objekt nur eine
+ * Operation pro Stapel und setzt die Basis der nächsten nach der Quittung nach (ADR 0033).
+ */
+export const VERSION_CHECKED_ENTITIES: ReadonlySet<string> = new Set(['plan']);
+
 /** Ein Fachobjekt in seiner Tabelle: Felder flach, dazu Version und Feld-Uhren für die Konfliktregeln. */
 export interface LocalRecord {
   id: string;

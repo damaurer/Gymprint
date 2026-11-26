@@ -56,6 +56,9 @@
       "mergeTarget": "Mit dieser Übung lässt sich nicht zusammenführen.",
       "importInvalid": "Die Datei entspricht nicht dem Aufbau der Übungsdatei.",
       "importOutdated": "Die Bibliothek hat sich seit der Vorschau geändert. Bitte die Datei erneut hochladen."
+    },
+    "plan": {
+      "exerciseUnavailable": "Die Übung ist in diesem Plan nicht verfügbar."
     }
   },
   "design": {
@@ -443,6 +446,41 @@
       "title": "Der KI-Trainer ist ausgeschaltet",
       "text": "Solange er aus ist, gehen keine Daten an das Sprachmodell. Du kannst ihn jederzeit in den Einstellungen einschalten.",
       "action": "In den Einstellungen aktivieren"
+    }
+  },
+  "plan": {
+    "field": {
+      "name": "Name",
+      "description": "Beschreibung",
+      "tags": "Tags",
+      "origin": "Herkunft",
+      "archived": "Archiviert",
+      "exercises": "Übungen"
+    },
+    "tag": {
+      "strength": "Kraft",
+      "hypertrophy": "Hypertrophie",
+      "endurance": "Ausdauer",
+      "mobility": "Mobilität",
+      "full_body": "Ganzkörper",
+      "upper_body": "Oberkörper",
+      "lower_body": "Unterkörper",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Beine"
+    },
+    "origin": {
+      "own": "Eigener Plan",
+      "ai_plan": "KI Plan",
+      "ai_program": "KI-Programm",
+      "shared": "Geteilt",
+      "imported": "Importiert"
+    },
+    "conflict": {
+      "exercise": "{{name}} · Sätze: {{count}}",
+      "unknownExercise": "Unbekannte Übung",
+      "yes": "Ja",
+      "no": "Nein"
     }
   }
 }

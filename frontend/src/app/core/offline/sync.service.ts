@@ -16,7 +16,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
 import { ConnectivityService } from './connectivity.service';
-import type { ConflictEntry, LocalDb, LocalRecord, OutboxEntry } from './local-db';
+import {
+  type ConflictEntry,
+  type LocalDb,
+  type LocalRecord,
+  type OutboxEntry,
+  VERSION_CHECKED_ENTITIES,
+} from './local-db';
 import { LOCAL_NOW, LocalStore } from './local-store.service';
 
 /** Höchstens so viele Operationen je `POST /api/sync/push` (Grenze des Servers, ADR 0023). */
@@ -243,7 +249,8 @@ export class SyncService {
   /** Überträgt die Warteschlange in Reihenfolge, je Stapel höchstens 200 Operationen. */
   private async push(db: LocalDb): Promise<void> {
     for (;;) {
-      const batch = sendable(await db.outbox.orderBy('seq').toArray()).slice(0, PUSH_BATCH_SIZE);
+      const { entries, held } = sendable(await db.outbox.orderBy('seq').toArray());
+      const batch = entries.slice(0, PUSH_BATCH_SIZE);
       if (batch.length === 0) return;
       await db.outbox.bulkPut(
         batch.map((entry) => ({ ...entry, status: 'sending', attempts: entry.attempts + 1 })),
@@ -253,7 +260,8 @@ export class SyncService {
       );
       const retry = await this.applyResults(db, batch, response?.results ?? []);
       if (retry) throw new RetryLater();
-      if (batch.length < PUSH_BATCH_SIZE) return;
+      // Zurückgehaltene Änderungen versionsgeprüfter Objekte gehen im nächsten Stapel, auf der neuen Basis
+      if (batch.length < PUSH_BATCH_SIZE && !held) return;
     }
   }
 
@@ -290,6 +298,7 @@ export class SyncService {
         switch (result.status) {
           case 'APPLIED':
             await db.outbox.delete(entry.seq!);
+            if (VERSION_CHECKED_ENTITIES.has(entry.entity)) await rebase(db, entry, result);
             if (result.server) await this.applyServer(db, entry.entity, result.server);
             if (result.discardedFields?.length)
               await conflict({
@@ -299,11 +308,23 @@ export class SyncService {
                 server: result.server,
               });
             break;
-          case 'CONFLICT':
+          case 'CONFLICT': {
             await db.outbox.delete(entry.seq!);
+            // Spätere, nie gesendete Änderungen am selben Objekt gehören zur eigenen Fassung im Konflikt-Sheet
+            const later = VERSION_CHECKED_ENTITIES.has(entry.entity)
+              ? (await pendingFor(db, entry.entity, entry.id)).filter(
+                  (item) =>
+                    item.attempts === 0 && item.status === 'pending' && item.op === 'UPDATE',
+                )
+              : [];
+            const local = later.reduce((patch, item) => ({ ...patch, ...item.patch }), {
+              ...entry.patch,
+            });
+            await db.outbox.bulkDelete(later.map((item) => item.seq!));
             if (result.server) await this.applyServer(db, entry.entity, result.server);
-            await conflict({ kind: 'conflict', local: entry.patch, server: result.server });
+            await conflict({ kind: 'conflict', local, server: result.server });
             break;
+          }
           case 'DISCARDED':
             // Löschen gewinnt: Das Objekt ist auf dem Server gelöscht.
             await db.outbox.delete(entry.seq!);
@@ -453,16 +474,42 @@ function pendingFor(db: LocalDb, entity: string, id: string): Promise<OutboxEntr
   return db.outbox.where('[entity+id]').equals([entity, id]).toArray();
 }
 
-/** In Reihenfolge, aber nichts hinter einer abgelehnten Operation am selben Objekt. */
-function sendable(entries: OutboxEntry[]): OutboxEntry[] {
+/**
+ * In Reihenfolge, aber nichts hinter einer abgelehnten Operation am selben Objekt. Bei versionsgeprüften Objekten
+ * geht je Stapel nur die erste Operation; die nächste wartet auf deren Quittung und neue Basis (`held`).
+ */
+function sendable(entries: OutboxEntry[]): { entries: OutboxEntry[]; held: boolean } {
   const blocked = new Set<string>();
+  const sent = new Set<string>();
   const result: OutboxEntry[] = [];
+  let held = false;
   for (const entry of entries) {
     const object = `${entry.entity}/${entry.id}`;
     if (entry.status === 'failed') blocked.add(object);
-    if (!blocked.has(object)) result.push(entry);
+    if (blocked.has(object)) continue;
+    if (VERSION_CHECKED_ENTITIES.has(entry.entity)) {
+      if (sent.has(object)) {
+        held = true;
+        continue;
+      }
+      sent.add(object);
+    }
+    result.push(entry);
   }
-  return result;
+  return { entries: result, held };
+}
+
+/**
+ * Nach der Quittung einer versionsgeprüften Änderung: Hat der Server sie ohne fremde Änderungen dazwischen
+ * angewendet (neue Version = Basis + 1, beim Anlegen 0), beruhen die folgenden Änderungen dieses Geräts genau auf
+ * der neuen Version. Sonst behalten sie ihre Basis und der Server führt drei Wege zusammen.
+ */
+async function rebase(db: LocalDb, entry: OutboxEntry, result: PushResult): Promise<void> {
+  if (result.version === undefined || result.version !== (entry.baseVersion ?? -1) + 1) return;
+  const following = (await pendingFor(db, entry.entity, entry.id)).filter(
+    (item) => item.status === 'pending' && item.baseVersion === entry.baseVersion,
+  );
+  for (const item of following) await db.outbox.update(item.seq!, { baseVersion: result.version });
 }
 
 function toOperation(entry: OutboxEntry) {

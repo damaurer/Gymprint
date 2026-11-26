@@ -1,0 +1,261 @@
+# Trainingspläne (#58, ADR 0033): WorkoutPlan mit Tags, Planübungen und Satzvorlagen (docs/02 §3.3) sowie Fassungen
+# für die Drei-Wege-Zusammenführung beim Abgleich (E-45). Werte klein mit Unterstrich wie im Sync-Protokoll.
+databaseChangeLog:
+  - changeSet:
+      id: plan-0001-workout-plan
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: workout_plan
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_workout_plan
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_workout_plan_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(2000)
+              # FR-04, beim Speichern berechnet (PlanDuration)
+              - column:
+                  name: estimated_duration_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              # own, ai_plan, ai_program, shared, imported (FA-PLAN-11)
+              - column:
+                  name: origin
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: archived
+                  type: boolean
+                  constraints:
+                    nullable: false
+              # Prüfsumme des Inhalts; jede Änderung an Übungen oder Sätzen erhöht so die Version des Plans
+              - column:
+                  name: content_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: workout_plan
+            indexName: ix_workout_plan_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        # Tags aus der festen Liste (FA-PLAN-03)
+        - createTable:
+            tableName: workout_plan_tag
+            columns:
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_workout_plan_tag_workout_plan
+                    referencedTableName: workout_plan
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tag
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: workout_plan_tag
+            columnNames: plan_id, position
+            constraintName: pk_workout_plan_tag
+        # Planübungen; UUID vom Client, damit getrennte Änderungen zusammengeführt werden können (E-45)
+        - createTable:
+            tableName: plan_exercise
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_plan_exercise
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_exercise_workout_plan
+                    referencedTableName: workout_plan
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              # Kein Löschen der Übung, solange ein Plan sie nutzt (ExerciseUsage); Zusammenführen hängt um
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_exercise_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+              - column:
+                  name: tracking_type
+                  type: varchar(30)
+              # JSON-Objekt in kanonischer Form (sortierte Schlüssel)
+              - column:
+                  name: params
+                  type: varchar(2000)
+              - column:
+                  name: group_id
+                  type: uuid
+              - column:
+                  name: group_type
+                  type: varchar(20)
+              - column:
+                  name: group_params
+                  type: varchar(2000)
+        - createIndex:
+            tableName: plan_exercise
+            indexName: ix_plan_exercise_plan_id
+            columns:
+              - column:
+                  name: plan_id
+        - createIndex:
+            tableName: plan_exercise
+            indexName: ix_plan_exercise_exercise_id
+            columns:
+              - column:
+                  name: exercise_id
+        # Satzvorlagen; ungenutzte Felder bleiben leer (docs/02 §3.3)
+        - createTable:
+            tableName: plan_set_template
+            columns:
+              - column:
+                  name: plan_exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_set_template_plan_exercise
+                    referencedTableName: plan_exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: weight_kg
+                  type: numeric(5,1)
+              - column:
+                  name: reps
+                  type: integer
+              - column:
+                  name: duration_seconds
+                  type: integer
+              - column:
+                  name: distance_meters
+                  type: numeric(8,1)
+              - column:
+                  name: rounds
+                  type: integer
+              - column:
+                  name: intensity_value
+                  type: numeric(7,1)
+              - column:
+                  name: intensity_unit
+                  type: varchar(10)
+              - column:
+                  name: side
+                  type: varchar(10)
+              - column:
+                  name: rest_seconds
+                  type: integer
+        - addPrimaryKey:
+            tableName: plan_set_template
+            columnNames: plan_exercise_id, position
+            constraintName: pk_plan_set_template
+        # Fassungen eines Plans als Basis der Drei-Wege-Zusammenführung (ADR 0033); technisch, ohne eigenen Lebenszyklus,
+        # mit dem Plan gelöscht. Stand als JSON-Text wie im Sync-Protokoll.
+        - createTable:
+            tableName: workout_plan_revision
+            columns:
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_workout_plan_revision_workout_plan
+                    referencedTableName: workout_plan
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: state
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: workout_plan_revision
+            columnNames: plan_id, version
+            constraintName: pk_workout_plan_revision

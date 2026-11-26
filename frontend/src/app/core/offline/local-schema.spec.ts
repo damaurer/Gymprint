@@ -120,6 +120,19 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('exercise').get('o1')).toMatchObject({ nameDe: 'Eigene' });
     db.close();
   },
+  6: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(5));
+    await before.open();
+    await before.records('exercise').put({ id: 'o1', nameDe: 'Eigene', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(6));
+    await db.open();
+    expect(await db.records('exercise').count()).toBe(1);
+    await db.records('plan').put({ id: 'p1', name: 'Push', exercises: [], fieldClock: {} });
+    expect(await db.records('plan').get('p1')).toMatchObject({ name: 'Push' });
+    db.close();
+  },
 };
 
 describe('local schema', () => {

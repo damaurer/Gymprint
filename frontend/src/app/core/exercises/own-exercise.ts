@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 
 import type { LocalDb, LocalRecord } from '../offline/local-db';
 import type { LibraryExercise } from './exercise-library';
+import { planExerciseUsage } from '../plans/plan-usage';
 
 /** Name der Entität im Sync-Protokoll und der lokalen Tabelle (`ExerciseSyncHandler.ENTITY`, #56). */
 export const OWN_EXERCISE_ENTITY = 'exercise';
@@ -120,7 +121,7 @@ export interface ExerciseUse {
 }
 
 /**
- * Löschschutz im Client (FA-EXER-06): Jedes Modul mit Verweisen auf Übungen (Pläne ab #59) meldet aus seinen lokalen
+ * Löschschutz im Client (FA-EXER-06): Jedes Modul mit Verweisen auf Übungen (Pläne ab #58) meldet aus seinen lokalen
  * Tabellen, wo eine Übung steckt, auch offline. Der Server prüft dasselbe noch einmal (`ExerciseUsage`).
  */
 export interface LocalExerciseUsage {
@@ -128,5 +129,5 @@ export interface LocalExerciseUsage {
 }
 
 export const EXERCISE_USAGE = new InjectionToken<readonly LocalExerciseUsage[]>('EXERCISE_USAGE', {
-  factory: () => [],
+  factory: () => [planExerciseUsage],
 });

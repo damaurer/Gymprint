@@ -56,6 +56,9 @@
       "mergeTarget": "This exercise can't be used as merge target.",
       "importInvalid": "The file doesn't match the structure of the exercise file.",
       "importOutdated": "The library changed since the preview. Please upload the file again."
+    },
+    "plan": {
+      "exerciseUnavailable": "This exercise is not available for this plan."
     }
   },
   "design": {
@@ -443,6 +446,41 @@
       "title": "The AI coach is switched off",
       "text": "While it is off, no data is sent to the language model. You can switch it on in the settings at any time.",
       "action": "Switch on in settings"
+    }
+  },
+  "plan": {
+    "field": {
+      "name": "Name",
+      "description": "Description",
+      "tags": "Tags",
+      "origin": "Origin",
+      "archived": "Archived",
+      "exercises": "Exercises"
+    },
+    "tag": {
+      "strength": "Strength",
+      "hypertrophy": "Hypertrophy",
+      "endurance": "Endurance",
+      "mobility": "Mobility",
+      "full_body": "Full body",
+      "upper_body": "Upper body",
+      "lower_body": "Lower body",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs"
+    },
+    "origin": {
+      "own": "Own plan",
+      "ai_plan": "AI plan",
+      "ai_program": "AI program",
+      "shared": "Shared",
+      "imported": "Imported"
+    },
+    "conflict": {
+      "exercise": "{{name}} · sets: {{count}}",
+      "unknownExercise": "Unknown exercise",
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }
