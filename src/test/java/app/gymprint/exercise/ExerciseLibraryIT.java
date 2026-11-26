@@ -139,6 +139,20 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         });
     }
 
+    @Test
+    void sourcesMissingFromTheFileAreRemoved() throws Exception {
+        ExerciseLibraryFile.Source extra = new ExerciseLibraryFile.Source("test-source", "Testquelle", null, "CC0");
+        List<ExerciseLibraryFile.Source> withExtra = new ArrayList<>(file.sources());
+        withExtra.add(extra);
+        inRolledBackTransaction(connection -> {
+            new ExerciseLibraryImporter().importFile(connection, new ExerciseLibraryFile(file.version(), withExtra, file.exercises()));
+            assertThat(count(connection, "select count(*) from exercise_source")).isEqualTo(5);
+            new ExerciseLibraryImporter().importFile(connection, file);
+            assertThat(count(connection, "select count(*) from exercise_source")).isEqualTo(4);
+            assertThat(count(connection, "select count(*) from exercise_source where source = 'test-source'")).isZero();
+        });
+    }
+
     // --- Bibliotheksversion ---
 
     @Test
