@@ -3,6 +3,8 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 interface Entry {
   readonly id: number;
   readonly close: () => void;
+  /** Steht schon in der Browser-Historie (siehe push). */
+  inHistory: boolean;
 }
 
 /**
@@ -13,6 +15,11 @@ interface Entry {
  * nimmt ihn wieder heraus und schließt das oberste Element. Schließt sich das Element auf anderem
  * Weg (Esc, Griff, Schaltfläche), räumt `release` den Historieneintrag mit history.back() auf.
  * Der Router sieht dabei dieselbe URL und navigiert nicht.
+ *
+ * history.back() wirkt erst später (popstate). Öffnet sich direkt danach das nächste Element
+ * (Sheet schließt, Rückfrage öffnet), würde ein sofortiges pushState vor dem Zurückspringen landen
+ * und die Historie stünde danach ohne Eintrag für das neue Element da. Neue Einträge warten deshalb,
+ * bis alle eigenen history.back()-Aufrufe angekommen sind.
  */
 @Injectable({ providedIn: 'root' })
 export class BackStackService {
@@ -32,8 +39,9 @@ export class BackStackService {
 
   push(close: () => void): number {
     const id = this.nextId++;
-    this.window.history.pushState({ ...(this.window.history.state ?? {}), gpBackStack: id }, '');
-    this.entries.push({ id, close });
+    const entry: Entry = { id, close, inHistory: false };
+    this.entries.push(entry);
+    if (this.ownBacks === 0) this.pushHistory(entry);
     return id;
   }
 
@@ -45,8 +53,8 @@ export class BackStackService {
     const index = this.entries.findIndex((entry) => entry.id === id);
     if (index < 0) return;
     const isTop = index === this.entries.length - 1;
-    this.entries.splice(index, 1);
-    if (restoreHistory && isTop) {
+    const [entry] = this.entries.splice(index, 1);
+    if (restoreHistory && isTop && entry.inHistory) {
       this.ownBacks++;
       this.window.history.back();
     }
@@ -55,8 +63,18 @@ export class BackStackService {
   private onPopState(): void {
     if (this.ownBacks > 0) {
       this.ownBacks--;
+      if (this.ownBacks === 0)
+        this.entries.filter((e) => !e.inHistory).forEach((e) => this.pushHistory(e));
       return;
     }
     this.entries.pop()?.close();
+  }
+
+  private pushHistory(entry: Entry): void {
+    this.window.history.pushState(
+      { ...(this.window.history.state ?? {}), gpBackStack: entry.id },
+      '',
+    );
+    entry.inHistory = true;
   }
 }

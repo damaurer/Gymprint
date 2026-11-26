@@ -44,4 +44,36 @@ describe('BackStackService', () => {
     expect(back).not.toHaveBeenCalled();
     expect(service.size).toBe(0);
   });
+
+  it('waits for its own history.back() before adding the next entry (sheet closes, confirm opens)', async () => {
+    // Im Browser kommt popstate erst nach history.back(); ein sofortiges pushState käme davor.
+    back.mockImplementation(() => {
+      setTimeout(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    });
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const sheet = service.push(vi.fn());
+    service.release(sheet);
+    const confirm = vi.fn();
+    service.push(confirm);
+    expect(pushState).toHaveBeenCalledTimes(1);
+
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(pushState).toHaveBeenCalledTimes(2);
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(service.size).toBe(0);
+    pushState.mockRestore();
+  });
+
+  it('does not go back for an entry that never reached the history', async () => {
+    back.mockImplementation(() => {
+      setTimeout(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    });
+    service.release(service.push(vi.fn()));
+    service.release(service.push(vi.fn()));
+    expect(back).toHaveBeenCalledTimes(1);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(service.size).toBe(0);
+  });
 });
