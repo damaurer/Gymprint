@@ -86,6 +86,11 @@ check "current und previous unverändert" "[[ \$(state current) == $A && \$(stat
 check "Verlauf nennt Fehlschlag und Rücksprung" \
     "grep -q 'deploy-fehlgeschlagen $C' $HOME_DIR/state/history.log && grep -q 'auto-rollback $A' $HOME_DIR/state/history.log"
 
+# --- Laufendes Image erneut ausrollen, das nicht mehr bereit wird (z. B. nach geänderten Dateien)
+echo "$A" >> "$STUBS/unhealthy"
+check "erneutes Ausrollen des laufenden Images endet mit Fehler" "! run deploy $A && grep -q 'bereits das laufende Image' $WORK/out"
+check "previous bleibt für rollback erhalten" "[[ \$(state current) == $A && \$(state previous) == $B ]]"
+
 # --- Unsigniertes Image
 setup
 run deploy "$A"
