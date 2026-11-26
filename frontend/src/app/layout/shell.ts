@@ -6,6 +6,7 @@ import {
   DOCUMENT,
   DestroyRef,
   ElementRef,
+  Injector,
   computed,
   inject,
   signal,
@@ -69,6 +70,7 @@ export class Shell {
   protected readonly state = inject(ShellStateService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly translate = inject(TranslateService);
   private readonly updates = inject(PwaUpdateService);
   private readonly toasts = inject(ToastService);
