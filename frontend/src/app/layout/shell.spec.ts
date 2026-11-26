@@ -9,6 +9,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 import { routes } from '../app.routes';
 import { AccountService } from '../core/auth/account.service';
 import { PrivacyService } from '../core/privacy/privacy.service';
+import { registerHelpShortcut } from '../core/shortcuts/help-shortcut';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
 import { ShellStateService } from './shell-state.service';
@@ -206,15 +207,27 @@ describe('Shell', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));
+    TestBed.runInInjectionContext(() => registerHelpShortcut());
     const harness = await RouterTestingHarness.create('/plans');
     fireEvent.keyDown(document.body, { key: '?', shiftKey: true });
     const dialog = await screen.findByRole('dialog', { name: 'Tastaturkürzel' });
     expect(within(dialog).getByText('Diese Übersicht')).toBeTruthy();
+    // eine Gruppe „Global“ mit '/' aus dem Rahmen und '?' aus der App
+    expect(within(dialog).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    expect(within(dialog).getByText('Suchen')).toBeTruthy();
     fireEvent.keyDown(dialog, { key: 'Escape', keyCode: 27 });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     fireEvent.keyDown(document.body, { key: '/' });
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/exercises');
+  });
+
+  it('opens the shortcut overview with ? in the workout, which has no frame', async () => {
+    stubWidth(390);
+    TestBed.runInInjectionContext(() => registerHelpShortcut());
+    await RouterTestingHarness.create('/workout');
+    fireEvent.keyDown(document.body, { key: '?', shiftKey: true });
+    expect(await screen.findByRole('dialog', { name: 'Tastaturkürzel' })).toBeTruthy();
   });
 });
