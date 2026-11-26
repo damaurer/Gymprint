@@ -7,13 +7,15 @@ import { AUTH_FILE } from './paths';
  * Anmeldung (frische Datenbank, z. B. in der CI) und nach einer neuen Fassung bestätigt die Person die
  * Datenschutzhinweise über die echte Abfrage (#45).
  */
-setup('Anmeldung sportler1', async ({ page }) => {
+setup('Anmeldung sportler1', async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL ?? 'http://localhost:8080').origin;
   await page.goto('/oauth2/authorization/keycloak');
   await page.locator('#username').fill('sportler1');
   await page.locator('#password').fill('sportler1');
   await page.locator('#kc-login').click();
+  // Zurück in der App, nicht mehr auf der Anmeldeseite von Keycloak
   await page.waitForURL(
-    (url) => url.port === new URL(page.url()).port && !url.pathname.startsWith('/realms'),
+    (url) => url.origin === appOrigin && !/^\/(login|oauth2)\//.test(url.pathname),
   );
   const account = await page.request.get('/api/account');
   expect(account.ok()).toBe(true);
