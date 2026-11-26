@@ -86,7 +86,7 @@ public class ExerciseResource {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(CacheControl.noCache()).build();
         }
         Snapshot snapshot = library.snapshot();
-        boolean gzip = acceptEncoding != null && acceptEncoding.toLowerCase(Locale.ROOT).contains("gzip");
+        boolean gzip = acceptsGzip(acceptEncoding);
         ResponseEntity.BodyBuilder response = ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_JSON)
             .eTag("\"" + snapshot.version() + "\"")
@@ -96,6 +96,39 @@ public class ExerciseResource {
             return response.header(HttpHeaders.CONTENT_ENCODING, "gzip").body(snapshot.gzip());
         }
         return response.body(snapshot.json());
+    }
+
+    /**
+     * Nimmt der Client gzip an? {@code gzip} oder {@code *} mit einem Gewicht über 0 (RFC 9110 §12.5.3);
+     * {@code gzip;q=0} schließt gzip ausdrücklich aus.
+     */
+    static boolean acceptsGzip(String acceptEncoding) {
+        if (acceptEncoding == null) {
+            return false;
+        }
+        Boolean wildcard = null;
+        for (String part : acceptEncoding.split(",")) {
+            String[] fields = part.split(";");
+            String coding = fields[0].strip().toLowerCase(Locale.ROOT);
+            boolean accepted = true;
+            for (int i = 1; i < fields.length; i++) {
+                String parameter = fields[i].strip().toLowerCase(Locale.ROOT);
+                if (parameter.startsWith("q=")) {
+                    try {
+                        accepted = Double.parseDouble(parameter.substring(2).strip()) > 0;
+                    } catch (NumberFormatException e) {
+                        accepted = false;
+                    }
+                }
+            }
+            if (coding.equals("gzip") || coding.equals("x-gzip")) {
+                return accepted;
+            }
+            if (coding.equals("*")) {
+                wildcard = accepted;
+            }
+        }
+        return Boolean.TRUE.equals(wildcard);
     }
 
     /** Quellen und Lizenzen der Übungen für „Über Gymprint“ (E-55). */
