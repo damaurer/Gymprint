@@ -11,7 +11,8 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
-import org.hibernate.Hibernate;
+import org.hibernate.proxy.HibernateProxy;
+import org.hibernate.proxy.LazyInitializer;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.domain.Persistable;
@@ -88,20 +89,35 @@ public abstract class AbstractEntity implements Persistable<UUID> {
         isNew = false;
     }
 
+    /**
+     * Gleich bei gleicher Klasse und ID. Hibernate-Proxys werden dabei nicht geladen, auch nicht abgehängte: die Klasse
+     * kommt aus dem Proxy selbst ({@link #entityClass}), die ID über {@link #getId()}, weil diese finale Methode auch
+     * auf einem Proxy läuft, dessen eigene Felder leer sind.
+     */
     @Override
     public final boolean equals(Object other) {
         if (this == other) {
             return true;
         }
-        if (other == null || Hibernate.getClass(this) != Hibernate.getClass(other)) {
+        if (!(other instanceof AbstractEntity entity) || entityClass(this) != entityClass(other)) {
             return false;
         }
-        return id != null && id.equals(((AbstractEntity) other).getId());
+        UUID ownId = getId();
+        return ownId != null && ownId.equals(entity.getId());
     }
 
     @Override
     public final int hashCode() {
-        // Stabil über den ganzen Lebenszyklus, auch in Sets vor dem Speichern
-        return Hibernate.getClass(this).hashCode();
+        // Stabil über den ganzen Lebenszyklus, auch in Sets vor dem Speichern; lädt keinen Proxy
+        return entityClass(this).hashCode();
+    }
+
+    /**
+     * Entitätsklasse ohne Laden; {@code Hibernate.getClass} lädt den Proxy, {@code getClassLazy} braucht für nicht
+     * geladene Proxys eine offene Sitzung.
+     */
+    private static Class<?> entityClass(Object entity) {
+        LazyInitializer lazy = HibernateProxy.extractLazyInitializer(entity);
+        return lazy != null ? lazy.getPersistentClass() : entity.getClass();
     }
 }
