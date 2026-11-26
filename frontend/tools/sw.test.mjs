@@ -42,7 +42,8 @@ function fakeBuild() {
 function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windows = [], pushStatus = 200 } = {}) {
   const listeners = {};
   const stores = new Map();
-  const state = { online, skipWaiting: 0, claimed: 0, fetched: [], pushed: [] };
+  // `responses`: feste Antworten des Netzes je Pfad, z. B. eine index.html einer anderen Version
+  const state = { online, skipWaiting: 0, claimed: 0, fetched: [], pushed: [], responses: {} };
   const cacheFor = (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
@@ -65,6 +66,8 @@ function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windo
       state.pushed.push({ headers: init.headers, body: JSON.parse(init.body) });
       return new Response('[]', { status: pushStatus });
     }
+    const fixed = state.responses[new URL(url, ORIGIN).pathname];
+    if (fixed) return fixed();
     return new Response(`network ${url}`, { status: url.includes('missing') ? 404 : 200 });
   };
   const self = {
@@ -167,6 +170,35 @@ describe('Service Worker', () => {
     await worker.dispatch('install');
     const response = await worker.dispatch('fetch', { request: worker.request('/plans', 'navigate') });
     assert.equal(await response.text(), `network ${ORIGIN}/plans`);
+  });
+
+  it('startet die gespeicherte Shell, wenn der Server schon eine neuere Version liefert', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('install');
+    const html = (script) =>
+      new Response(`<!doctype html><base href="/"><link rel="modulepreload" href="${script}"><script src="${script}" type="module"></script>`, {
+        headers: { 'Content-Type': 'text/html;charset=UTF-8' },
+      });
+
+    worker.state.responses['/plans'] = () => html('main-NEUNEU12.js');
+    const newer = await worker.dispatch('fetch', { request: worker.request('/plans', 'navigate') });
+    assert.equal(await newer.text(), 'network /index.html');
+
+    worker.state.responses['/plans'] = () => html('main-XI23RQDE.js');
+    const same = await worker.dispatch('fetch', { request: worker.request('/plans', 'navigate') });
+    assert.match(await same.text(), /main-XI23RQDE\.js/);
+  });
+
+  it('startet die gespeicherte Shell bei Serverfehlern, leitet Anmeldungen aber weiter', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('install');
+    worker.state.responses['/'] = () => new Response('Bad Gateway', { status: 502 });
+    const failed = await worker.dispatch('fetch', { request: worker.request('/', 'navigate') });
+    assert.equal(await failed.text(), 'network /index.html');
+
+    worker.state.responses['/'] = () => new Response(null, { status: 302, headers: { Location: '/oauth2/authorization/keycloak' } });
+    const redirect = await worker.dispatch('fetch', { request: worker.request('/', 'navigate') });
+    assert.equal(redirect.status, 302);
   });
 
   it('liefert gespeicherte Dateien ohne Netz und lässt API, Anmeldung und fremde Ziele durch', async () => {
