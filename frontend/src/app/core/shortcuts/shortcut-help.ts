@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ShortcutService, parseKeys } from './shortcut.service';
+import { ShortcutGroup, ShortcutService, parseKeys } from './shortcut.service';
 
 /** Anzeige einer Taste: Pfeile als Zeichen, Namen übersetzt. */
 const KEY_LABELS: Record<string, string> = {
@@ -17,7 +17,7 @@ const KEY_LABELS: Record<string, string> = {
   imports: [TranslatePipe],
   template: `
     <h2 class="title">{{ 'shortcuts.title' | translate }}</h2>
-    @for (group of shortcuts.groups(); track group) {
+    @for (group of groups(); track group.title) {
       <section class="group">
         <h3 class="group-title">{{ group.title | translate }}</h3>
         <dl class="list">
@@ -95,7 +95,21 @@ const KEY_LABELS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShortcutHelp {
-  protected readonly shortcuts = inject(ShortcutService);
+  private readonly shortcuts = inject(ShortcutService);
+
+  /**
+   * Gruppen mit gleichem Titel erscheinen zusammen ('?' meldet die App an, '/' der Rahmen); bei
+   * gleicher Taste gilt wie beim Auslösen die zuletzt angemeldete Gruppe.
+   */
+  protected readonly groups = computed<ShortcutGroup[]>(() => {
+    const merged = new Map<string, Map<string, ShortcutGroup['shortcuts'][number]>>();
+    for (const group of this.shortcuts.groups()) {
+      const entries = merged.get(group.title) ?? new Map();
+      for (const shortcut of group.shortcuts) entries.set(shortcut.keys, shortcut);
+      merged.set(group.title, entries);
+    }
+    return [...merged].map(([title, entries]) => ({ title, shortcuts: [...entries.values()] }));
+  });
 
   protected parts(keys: string): { label: string; translate: boolean }[] {
     const parsed = parseKeys(keys);
