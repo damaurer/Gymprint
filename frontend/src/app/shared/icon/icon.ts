@@ -5,7 +5,7 @@ import { ICON_SPRITE_VERSION, IconName } from './icon-names';
 /**
  * Symbol aus dem lokalen Sprite (#33). Mit `label` ist es ein Bild mit Namen für Screenreader,
  * ohne `label` rein dekorativ (aria-hidden). Eine Schaltfläche nur mit Symbol braucht entweder
- * `label` hier oder aria-label an der Schaltfläche; tools/icon-buttons.test.mjs prüft das.
+ * `label` hier oder aria-label an der Schaltfläche; tools/icons.test.mjs prüft das.
  * Farbe über currentColor, Größe über --gp-icon-size, Strichstärke über --gp-icon-stroke.
  */
 @Component({
