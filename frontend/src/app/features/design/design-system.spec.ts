@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
 import { DesignSystem } from './design-system';
 
@@ -31,5 +31,15 @@ describe('DesignSystem', () => {
     await fixture.whenStable();
     const swatch = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.swatch');
     expect(swatch?.style.background).toBe('var(--gp-color-ground)');
+  });
+
+  it('takes every type sample from the translations', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { design: { sample: { 'text-metric-xl': '62.5' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(DesignSystem);
+    await fixture.whenStable();
+    const sample = (fixture.nativeElement as HTMLElement).querySelector('.type-sample');
+    expect(sample?.textContent?.trim()).toBe('62.5');
   });
 });
