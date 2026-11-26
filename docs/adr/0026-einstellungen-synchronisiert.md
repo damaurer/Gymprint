@@ -25,7 +25,7 @@ Die Offline-Kette (lokale Datenbank, Warteschlange, Abgleich, Server) stand bish
 
 ### Client
 
-- Lokale Tabelle `settings` (Schema Version 3). `SettingsService` liest sie über `LocalStore.live` und schreibt Änderungen über `LocalStore.write` (`CREATE`, solange lokal nichts liegt, sonst `UPDATE`; Änderungen nacheinander). Jeder neue Stand, auch einer vom Abgleich, geht über `PreferencesService.applySynced` in die Darstellung; leere Felder lassen den Wert des Geräts stehen.
+- Lokale Tabelle `settings` (Schema Version 3). `SettingsService` liest sie über `LocalStore.live` und schreibt Änderungen über `LocalStore.write` (`CREATE`, solange lokal nichts liegt, sonst `UPDATE`; Änderungen nacheinander). Die Profil-ID kommt aus dem Konto oder, wenn die App offline ohne Konto startet, aus der lokalen Datenbank (`LocalStore.profileId`, beim Öffnen in `meta` abgelegt). Jeder neue Stand, auch einer vom Abgleich, geht über `PreferencesService.applySynced` in die Darstellung; leere Felder lassen den Wert des Geräts stehen.
 - Der `PreferencesService` behält seinen Speicher im Browser nur als Startwert, damit die App vor dem Öffnen der Datenbank und vor der Anmeldung schon richtig aussieht. Wahrheit ist die Tabelle `settings`. Darstellungseinstellungen aus #37, die nur im Browser lagen, werden nicht automatisch hochgeladen; die nächste Änderung legt sie im Konto an.
 - „Bewegung reduzieren“ setzt `data-motion="reduce"` an `<html>`; Tokens und Effekte reagieren darauf wie auf `prefers-reduced-motion`.
 - Gerätebezogenes (`DeviceSettingsService`, nie übertragen): vorerst Vibration (FA-SET-04), später Standortzustimmung, Sprachmodell und „nur im WLAN laden“. Gespeichert im Browser des Geräts.
