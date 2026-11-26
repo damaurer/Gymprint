@@ -91,7 +91,8 @@ interface SentOperation {
 async function push(http: Http, answer: (ops: SentOperation[]) => PushResult[]) {
   const req = await request(http, 'POST', '/api/sync/push');
   const operations = (req.request.body as { operations: SentOperation[] }).operations;
-  req.flush(answer(operations));
+  // Wie der Server (`PushResponse`): Ergebnisse unter `results`
+  req.flush({ results: answer(operations) });
   return operations;
 }
 
@@ -391,9 +392,11 @@ describe('SyncService', () => {
     const req = await vi.waitFor(() => http.expectOne('/api/sync/push'), { timeout: 4_000 });
     const operations = (req.request.body as { operations: SentOperation[] }).operations;
     expect(operations).toHaveLength(2);
-    req.flush(
-      operations.map((op, index) => applied(op, { id: 'n1', version: index, text: 'B' }, index)),
-    );
+    req.flush({
+      results: operations.map((op, index) =>
+        applied(op, { id: 'n1', version: index, text: 'B' }, index),
+      ),
+    });
     await changes(http);
   });
 });

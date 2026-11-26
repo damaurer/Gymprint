@@ -51,6 +51,11 @@ export interface PushResult {
   errorKey?: string;
 }
 
+/** Antwort von `POST /api/sync/push` (`PushResponse`): ein Ergebnis je Operation, in derselben Reihenfolge. */
+interface PushResponse {
+  results: PushResult[];
+}
+
 interface ServerChange {
   seq: number;
   entity: string;
@@ -243,10 +248,10 @@ export class SyncService {
       await db.outbox.bulkPut(
         batch.map((entry) => ({ ...entry, status: 'sending', attempts: entry.attempts + 1 })),
       );
-      const results = await firstValueFrom(
-        this.http.post<PushResult[]>('/api/sync/push', { operations: batch.map(toOperation) }),
+      const response = await firstValueFrom(
+        this.http.post<PushResponse>('/api/sync/push', { operations: batch.map(toOperation) }),
       );
-      const retry = await this.applyResults(db, batch, results);
+      const retry = await this.applyResults(db, batch, response?.results ?? []);
       if (retry) throw new RetryLater();
       if (batch.length < PUSH_BATCH_SIZE) return;
     }
