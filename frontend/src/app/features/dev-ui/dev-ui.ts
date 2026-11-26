@@ -103,10 +103,8 @@ export class DevUi {
   }
 
   protected async openPlanMenu(): Promise<void> {
-    const choice = await this.sheets.open<string>(DevPlanMenu, {
-      label: 'Tag A · Push',
-      data: 'Tag A · Push',
-    }).result;
+    const plan = this.t('planName');
+    const choice = await this.sheets.open<string>(DevPlanMenu, { label: plan, data: plan }).result;
     if (choice) this.toasts.show(this.t(choice));
   }
 
