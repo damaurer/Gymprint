@@ -3,7 +3,7 @@
   <button
     type="button"
     class="step"
-    [disabled]="atMin()"
+    [attr.aria-disabled]="atMin()"
     [attr.aria-label]="
       'ui.numberInput.decrease' | translate: { label: label(), step: formattedStep(), unit: unit() }
     "
@@ -50,7 +50,7 @@
   <button
     type="button"
     class="step"
-    [disabled]="atMax()"
+    [attr.aria-disabled]="atMax()"
     [attr.aria-label]="
       'ui.numberInput.increase' | translate: { label: label(), step: formattedStep(), unit: unit() }
     "
