@@ -28,7 +28,9 @@ Alle späteren Admin-Funktionen (Einladungen, Datenschutzhinweise, Prüfliste, M
   - typische Schlüssel (`ifLikelySensitive`: Passwort, Geheimnis, Token, Schlüssel, Zugangsdaten, Adressen mit Zugangsdaten);
   - zusätzlich `secret`, `private`, `signature`, `vapid` und `api-key`.
   - Den Nachweis führt `AdminAccessIT`.
-- **Log-Level** ändert ein POST auf `/management/loggers/{name}` mit CSRF-Token. Die Änderung wirkt sofort und gilt bis zum Neustart.
+- **Log-Level** ändert ein POST auf `/management/loggers/{name}` mit CSRF-Token. Die Änderung wirkt sofort und gilt bis zum Neustart. `ROOT` kann nicht erben (Logback lehnt `null` ab, Actuator antwortet 500), deshalb fehlt dort die Auswahl „Erben“. Lehnt der Server eine Änderung ab, springt die Auswahl auf den alten Stand zurück.
+- **Gesundheit:** Ist ein Dienst gestört, antwortet `/management/health` mit 503 und trotzdem mit dem vollständigen Zustand. Der Client wertet diese Antwort aus, statt „Laden fehlgeschlagen“ zu zeigen.
+- Ein 401 aus `/management/**` setzt wie unter `/api/**` den Hinweis auf die abgelaufene Sitzung (ADR 0017).
 
 ### Bereiche und Prüflisten-Zähler
 
