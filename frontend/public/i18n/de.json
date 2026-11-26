@@ -66,6 +66,11 @@
       "error-text": "Fehler als Text"
     },
     "sample": {
+      "text-metric-xl": "62,5",
+      "text-metric-l": "120",
+      "text-metric-m": "18.640",
+      "text-title-l": "Tag B · Pull",
+      "text-title-m": "Tag B · Pull",
       "text-body": "Fließtext in Inter, mindestens 16 px.",
       "text-body-s": "Kleiner Text für Erläuterungen.",
       "text-label": "Beschriftung"
