@@ -24,6 +24,7 @@ docker run --rm \
   -e KEYCLOAK_URL=https://login.example.org \
   -e KEYCLOAK_USER=… -e KEYCLOAK_PASSWORD=… \
   -e IMPORT_VARSUBSTITUTION_ENABLED=true \
+  -e IMPORT_CACHE_ENABLED=false \
   -e IMPORT_FILES_LOCATIONS='file:/config/realm/*.yaml' \
   --env-file gymprint-keycloak.env \
   -v "$PWD/keycloak/realm:/config/realm:ro" \
@@ -33,6 +34,7 @@ docker run --rm \
 - **Ziel:** Nur `keycloak/realm/`, nie `keycloak/local/`, denn dort liegen die Testkonten.
 - **Wirkung:** Der Lauf legt den Realm an oder gleicht ihn an. Er löscht den Realm nie. Er entfernt nur Clients, Rollen und Abläufe, die er selbst angelegt hat und die aus der Datei verschwunden sind.
 - **Zweiter Lauf:** Ohne Änderung an der Datei bleibt alles unverändert. Das prüft der Test `KeycloakRealmIT`.
+- **Abweichungen zurücksetzen:** Wurde in der Konsole etwas verstellt, stellt ein erneuter Lauf den Stand der Datei wieder her. Dafür muss `IMPORT_CACHE_ENABLED=false` gesetzt sein: Sonst merkt sich das Werkzeug eine Prüfsumme der Datei und überspringt sie, solange sie sich nicht geändert hat, auch wenn der Realm inzwischen abweicht.
 - **Version:** Das Image gehört zur Keycloak-Version (Kennung nach dem Bindestrich). Beim Update von Keycloak passende Version wählen und per Digest festhalten.
 
 ## Variablen

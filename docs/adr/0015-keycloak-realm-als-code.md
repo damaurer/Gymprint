@@ -14,6 +14,7 @@
 - `keycloak/local/testkonten.yaml` ergänzt nur lokal und in Tests die Konten `sportler1`, `sportler2` und `admin`. Lokal gilt keine Passwortrichtlinie, weil die Testpasswörter den Benutzernamen entsprechen.
 - Der bisherige Import `src/main/docker/keycloak/gymprint-realm.json` (ADR 0001, #28) entfällt.
 - Angewendet wird mit `adorsys/keycloak-config-cli` 6.5.1 (Apache 2.0) als Container, gepinnt per Digest. Das Werkzeug ist idempotent: Ein zweiter Lauf ändert nichts. Es löscht nie den Realm, sondern nur Objekte, die es selbst angelegt hat (Remote State).
+- Angewendet wird immer vollständig (`IMPORT_CACHE_ENABLED=false`). Mit dem Cache des Werkzeugs würde eine unveränderte Datei übersprungen, und eine Änderung in der Konsole bliebe nach einem erneuten Lauf bestehen.
 - Geheimnisse und Adressen kommen als Umgebungsvariablen in die Datei. Fehlt eine Pflichtvariable, bricht der Lauf ab. So kann kein Client versehentlich ohne Secret oder mit fremder Redirect-Adresse entstehen.
 - Die Version des Images richtet sich nach Keycloak. Für 26.7 gibt es noch kein eigenes Build. 6.5.1 für 26.5 nutzt nur die Admin-API und läuft im Test gegen 26.7.4 fehlerfrei.
 
@@ -37,6 +38,8 @@ Passkeys als Alternative zu TOTP sind bewusst noch nicht drin. Mit zwei alternat
 - `KeycloakRealmIT` prüft gegen einen leeren Keycloak:
   - Realm-Einstellungen ohne Testkonten
   - Idempotenz: Ein zweiter Lauf ergibt einen identischen Export
+  - Eine Änderung in der Konsole (Registrierung eingeschaltet) setzt ein erneuter Lauf zurück
+  - Neue Konten erhalten `ROLE_USER` über die Standardrolle, Token von `admin` enthalten `ROLE_ADMIN`
   - Registrierung nicht erreichbar (400), kein Link auf der Anmeldeseite
   - `ROLE_USER` im Claim `roles` von ID- und Access-Token für `sportler1`, über einen echten Code-Flow mit PKCE
   - TOTP-Pflicht für `admin`
