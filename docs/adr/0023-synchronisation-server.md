@@ -18,7 +18,7 @@ Der Client arbeitet lokal und sendet Änderungen über eine Warteschlange. Der S
 |---|---|
 | `POST /api/sync/push` | Stapel von 1 bis 200 Operationen. Antwort: ein Ergebnis je Operation in derselben Reihenfolge. |
 | `GET /api/sync/changes?since=&limit=` | Änderungen mit Folge-Nummer größer `since`, aufsteigend, mit dem aktuellen Stand des Objekts (`data`, bei Löschen leer). Vorgabe 500, höchstens 1000; `next` und `more` für die nächste Seite. |
-| `GET /api/sync/snapshot` | `{"seq": n, "entities": {"<entity>": [ … ]}}`, gestreamt. Folge-Nummer und Daten stammen aus demselben Schnappschuss der Datenbank (`REPEATABLE READ`); danach holt das Gerät nur noch `changes` ab `seq`. |
+| `GET /api/sync/snapshot` | `{"seq": n, "entities": {"<entity>": [ … ]}}`, gestreamt. Folge-Nummer und Daten stammen aus demselben Schnappschuss der Datenbank (`REPEATABLE READ`); danach holt das Gerät nur noch `changes` ab `seq`. Geschrieben wird im Anfrage-Thread direkt in den Ausgabestrom, nicht über `StreamingResponseBody`: asynchron speicherte Spring Session eine neue Sitzung aus zwei Threads und scheiterte am doppelten Schlüssel. |
 
 - Alle drei verlangen Anmeldung und Einwilligung (ADR 0020). Der Eigentümer kommt aus der Anmeldung.
 - Grenzen: `sync-push` 120 je Minute, `sync-snapshot` 10 je Stunde.

@@ -2,11 +2,9 @@ package app.gymprint.sync;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.gymprint.example.domain.ExampleNote;
@@ -262,8 +260,9 @@ class SyncIT extends AbstractRepositoryIT {
         assertThat(rest.get("changes")).hasSize(1);
         assertThat(rest.get("more").asBoolean()).isFalse();
 
-        MvcResult started = mockMvc.perform(get("/api/sync/snapshot").with(user.login())).andExpect(request().asyncStarted()).andReturn();
-        String body = mockMvc.perform(asyncDispatch(started)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        MvcResult result = mockMvc.perform(get("/api/sync/snapshot").with(user.login())).andExpect(status().isOk()).andReturn();
+        assertThat(result.getRequest().isAsyncStarted()).isFalse();
+        String body = result.getResponse().getContentAsString();
         JsonNode snapshot = json.readTree(body);
         assertThat(snapshot.get("seq").asLong()).isEqualTo(rest.get("next").asLong());
         assertThat(snapshot.get("entities").get(NOTE)).hasSize(3);
