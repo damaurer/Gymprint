@@ -221,6 +221,8 @@ export class AdminInvitations {
   );
 
   protected readonly quotaChanged = computed(() => {
+    // Number('') wäre 0: ein geleertes Feld darf das Kontingent nicht abschalten
+    if (this.quota().trim() === '') return false;
     const value = Number(this.quota());
     return Number.isInteger(value) && value >= 0 && value <= 100 && value !== this.savedQuota();
   });
