@@ -11,6 +11,12 @@ gymprint:
   keycloak-admin:
     # Geheimnis des lokalen Admin-Clients (compose.yaml); gilt nur für den lokalen Keycloak
     client-secret: ${GYMPRINT_KC_ADMIN_CLIENT_SECRET:gymprint-admin-local-dev-only}
+  rate-limits:
+    # Jeder neue Browser lädt einmal den vollständigen Stand (#50). Beim Entwickeln und in den E2E-Tests startet
+    # fast jeder Test mit leerem IndexedDB; die Grenze aus application.yml (10 je Stunde) wäre sofort erreicht.
+    sync-snapshot:
+      capacity: 1000
+      period: 1h
 logging:
   structured:
     format:

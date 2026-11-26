@@ -23,3 +23,11 @@ a {
 ::selection {
   background-color: var(--gp-color-action-tint);
 }
+
+// Grund unter Schaltflächen, die nur online gehen (gpOnlineOnly, #50)
+.gp-online-only-hint {
+  display: block;
+  margin-top: var(--gp-space-1);
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}

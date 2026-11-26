@@ -123,6 +123,17 @@
       "required": "Pflichtfeld",
       "on": "An",
       "off": "Aus"
+    },
+    "onlineOnly": {
+      "reason": "Nur online verfügbar."
+    },
+    "conflict": {
+      "local": "Auf diesem Gerät",
+      "server": "Auf dem Server",
+      "keep": {
+        "local": "Diese Fassung behalten",
+        "server": "Diese Fassung übernehmen"
+      }
     }
   },
   "devUi": {
@@ -266,6 +277,29 @@
     "placeholder": {
       "text": "Dieser Bereich entsteht gerade.",
       "example": "Beispieleintrag"
+    },
+    "sync": {
+      "title": "Abgleich",
+      "offline": "Offline – alles außer KI verfügbar. Änderungen gehen raus, sobald du wieder online bist.",
+      "running": "Gleicht gerade ab …",
+      "last": "Zuletzt abgeglichen {{when}}.",
+      "never": "Noch nicht abgeglichen.",
+      "failed": "Der letzte Abgleich hat nicht geklappt. Gymprint versucht es mit wachsendem Abstand erneut, es geht nichts verloren.",
+      "pending": "Noch nicht übertragene Änderungen: {{count}}",
+      "noPending": "Alle Änderungen sind übertragen.",
+      "conflicts": "Braucht deine Entscheidung",
+      "choose": "Fassung wählen",
+      "dismiss": "Verstanden",
+      "now": "Jetzt abgleichen",
+      "offlineReason": "Abgleichen geht nur mit Verbindung.",
+      "conflictMessage": "Dieser Eintrag wurde auch auf einem anderen Gerät geändert. Welche Fassung soll gelten?",
+      "kind": {
+        "conflict": "Zwei Fassungen eines Eintrags",
+        "deleted": "Eine Änderung wurde verworfen, weil der Eintrag auf einem anderen Gerät gelöscht wurde.",
+        "olderFields": "Ein Teil einer Änderung wurde verworfen, weil auf einem anderen Gerät später geändert wurde.",
+        "rejected": "Eine Änderung wurde vom Server abgelehnt.",
+        "rejectedWith": "Eine Änderung wurde abgelehnt: {{reason}}"
+      }
     }
   },
   "shortcuts": {
@@ -380,6 +414,13 @@
       "deleteTitle": "Lokale Daten löschen?",
       "deleteMessage": "Alle Daten dieses Kontos auf diesem Gerät werden gelöscht. Auf dem Server bleibt alles erhalten.",
       "deleteConfirm": "Löschen und abmelden"
+    }
+  },
+  "coach": {
+    "offline": {
+      "title": "Der KI-Trainer braucht eine Verbindung",
+      "text": "Offline kannst du alles andere wie gewohnt nutzen. Sobald du wieder online bist, ist der Trainer zurück.",
+      "reason": "Der KI-Trainer geht nur online."
     }
   }
 }

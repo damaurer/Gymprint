@@ -43,6 +43,7 @@
     [conflicts]="state.conflicts()"
     [updateAvailable]="state.updateAvailable()"
     [signedOut]="account.sessionExpired()"
+    (details)="openSyncDetails()"
     (update)="applyUpdate()"
     (signIn)="account.login()"
   />

@@ -1,0 +1,483 @@
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import {
+  DOCUMENT,
+  DestroyRef,
+  Injectable,
+  InjectionToken,
+  Injector,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import type { Table } from 'dexie';
+import { firstValueFrom } from 'rxjs';
+
+import { AccountService } from '../auth/account.service';
+import { ConnectivityService } from './connectivity.service';
+import type { ConflictEntry, LocalDb, LocalRecord, OutboxEntry } from './local-db';
+import { LOCAL_NOW, LocalStore } from './local-store.service';
+
+/** Höchstens so viele Operationen je `POST /api/sync/push` (Grenze des Servers, ADR 0023). */
+export const PUSH_BATCH_SIZE = 200;
+/** Änderungen je Seite von `GET /api/sync/changes`. */
+export const CHANGES_PAGE_SIZE = 500;
+/** Lokale Änderungen werden gebündelt: Abgleich so lange nach der letzten. */
+export const SYNC_DEBOUNCE_MS = 2_000;
+/** Regelmäßiger Abgleich, solange die App im Vordergrund ist. */
+export const SYNC_INTERVAL_MS = 5 * 60_000;
+/** Wartezeit nach dem ersten Fehler; sie verdoppelt sich bis `RETRY_MAX_MS`. */
+export const RETRY_BASE_MS = 2_000;
+export const RETRY_MAX_MS = 5 * 60_000;
+/** Tag für Background Sync im Service Worker (sw.ts). */
+export const SYNC_TAG = 'gymprint-sync';
+
+/** Zufall für den Anteil an der Wartezeit; in Tests fest. */
+export const SYNC_RANDOM = new InjectionToken<() => number>('SYNC_RANDOM', {
+  factory: () => Math.random,
+});
+
+/** Ergebnis je Operation von `POST /api/sync/push` (`SyncResult`, ADR 0023). */
+export interface PushResult {
+  idempotencyKey: string;
+  status: 'APPLIED' | 'CONFLICT' | 'DISCARDED' | 'REJECTED' | 'FAILED';
+  entity: string;
+  id: string;
+  version?: number;
+  server?: Record<string, unknown>;
+  discardedFields?: string[];
+  type?: string;
+  errorKey?: string;
+}
+
+interface ServerChange {
+  seq: number;
+  entity: string;
+  id: string;
+  kind: 'CREATED' | 'UPDATED' | 'DELETED';
+  version: number;
+  data?: Record<string, unknown> | null;
+}
+
+interface ChangesPage {
+  changes: ServerChange[];
+  next: number;
+  more: boolean;
+}
+
+interface Snapshot {
+  seq: number;
+  entities: Record<string, Record<string, unknown>[]>;
+}
+
+/** Wahl im Konflikt-Sheet. */
+export type ConflictChoice = 'local' | 'server';
+
+/** Der Server hat mindestens eine Operation nicht verarbeiten können (`FAILED`); später erneut. */
+class RetryLater extends Error {}
+
+const SYNC_STATE_KEY = 'changes';
+/** Abhängige Operation hinter einer fehlgeschlagenen: beim nächsten Mal erneut, nicht als Ablehnung zeigen. */
+const DEPENDENCY_FAILED = 'error.sync.dependencyFailed';
+/** Felder, die der Speicher führt und die nie aus Serverdaten übernommen werden. */
+const LOCAL_ONLY = new Set(['fieldClock']);
+
+/**
+ * Abgleich mit dem Server (#50, docs/02 §3.6, ADR 0025): einmal ein vollständiger Stand, danach nur noch Änderungen
+ * seit der letzten Folge-Nummer; eigene Änderungen gehen in Reihenfolge und stapelweise aus der Warteschlange.
+ * Eingehende Daten überschreiben nie Felder, die auf diesem Gerät noch auf Übertragung warten.
+ */
+@Injectable({ providedIn: 'root' })
+export class SyncService {
+  private readonly http = inject(HttpClient);
+  private readonly store = inject(LocalStore);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly account = inject(AccountService);
+  private readonly now = inject(LOCAL_NOW);
+  private readonly random = inject(SYNC_RANDOM);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+
+  private readonly syncingState = signal(false);
+  private readonly lastSyncState = signal<Date | null>(null);
+  private readonly failedState = signal(false);
+  private readonly retryState = signal<number | null>(null);
+  private running: Promise<void> | null = null;
+  private again = false;
+  private failures = 0;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private debounceTimer?: ReturnType<typeof setTimeout>;
+  private started = false;
+
+  /** Ein Abgleich läuft. */
+  readonly syncing = this.syncingState.asReadonly();
+  /** Zeitpunkt des letzten vollständigen Abgleichs. */
+  readonly lastSync = this.lastSyncState.asReadonly();
+  /** Der letzte Versuch ist gescheitert; der nächste kommt mit wachsendem Abstand. */
+  readonly failed = this.failedState.asReadonly();
+  /** Wartezeit bis zum nächsten Versuch nach einem Fehler in Millisekunden; `null` ohne geplanten Versuch. */
+  readonly retryIn = this.retryState.asReadonly();
+  /** Konflikte, Verworfenes und Ablehnungen, älteste zuerst. */
+  readonly conflicts = this.store.live((db) => db.conflicts.orderBy('id').toArray(), []);
+  readonly conflictCount = computed(() => this.conflicts().length);
+
+  /**
+   * Startet die Auslöser: Öffnen der Datenbank und Wiederverbindung, 2 s nach der letzten lokalen Änderung, Rückkehr
+   * in den Vordergrund, alle 5 Minuten im Vordergrund und Nachrichten des Service Workers (Background Sync).
+   */
+  start(): void {
+    if (this.started) return;
+    this.started = true;
+    const view = this.document.defaultView;
+
+    effect(
+      () => {
+        if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
+          untracked(() => void this.sync());
+      },
+      { injector: this.injector },
+    );
+
+    const unsubscribe = this.store.onWrite(() => {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = setTimeout(() => void this.sync(), SYNC_DEBOUNCE_MS);
+      void this.registerBackgroundSync();
+    });
+
+    const onVisible = () => {
+      if (this.document.visibilityState === 'visible') void this.sync();
+    };
+    this.document.addEventListener('visibilitychange', onVisible);
+    const interval = setInterval(() => {
+      if (this.document.visibilityState === 'visible') void this.sync();
+    }, SYNC_INTERVAL_MS);
+    const onMessage = (event: MessageEvent) => {
+      if ((event.data as { type?: string } | null)?.type === 'SYNC') void this.sync();
+    };
+    view?.navigator.serviceWorker?.addEventListener('message', onMessage);
+
+    this.destroyRef.onDestroy(() => {
+      unsubscribe();
+      clearTimeout(this.debounceTimer);
+      clearTimeout(this.retryTimer);
+      clearInterval(interval);
+      this.document.removeEventListener('visibilitychange', onVisible);
+      view?.navigator.serviceWorker?.removeEventListener('message', onMessage);
+    });
+  }
+
+  /**
+   * Gleicht jetzt ab. Läuft schon einer, folgt direkt danach ein weiterer (Änderungen während des Laufs gehen
+   * nicht verloren). Fehler landen nicht beim Aufrufer, sondern in `failed` und im nächsten Versuch.
+   */
+  sync(): Promise<void> {
+    if (this.running) {
+      this.again = true;
+      return this.running;
+    }
+    this.running = this.run().finally(() => {
+      this.running = null;
+      if (this.again) {
+        this.again = false;
+        void this.sync();
+      }
+    });
+    return this.running;
+  }
+
+  private async run(): Promise<void> {
+    if (this.connectivity.offline() || this.account.sessionExpired() || !this.store.ready()) return;
+    const db = await this.store.database();
+    clearTimeout(this.retryTimer);
+    this.syncingState.set(true);
+    try {
+      const state = await db.syncState.get(SYNC_STATE_KEY);
+      const since = state ? state.seq : await this.loadSnapshot(db);
+      await this.push(db);
+      await this.pull(db, since);
+      this.connectivity.markReachable();
+      this.failures = 0;
+      this.failedState.set(false);
+      this.retryState.set(null);
+      this.lastSyncState.set(this.now());
+    } catch (error) {
+      this.onError(error);
+    } finally {
+      this.syncingState.set(false);
+    }
+  }
+
+  /** Erstbefüllung: vollständiger Stand und die Folge-Nummer, ab der danach nur noch Änderungen kommen. */
+  private async loadSnapshot(db: LocalDb): Promise<number> {
+    const snapshot = await firstValueFrom(this.http.get<Snapshot>('/api/sync/snapshot'));
+    const tables = Object.keys(snapshot.entities)
+      .filter((entity) => hasTable(db, entity))
+      .map((entity) => db.records(entity));
+    await db.transaction('rw', [...tables, db.outbox, db.syncState], async () => {
+      for (const table of tables) {
+        const records = snapshot.entities[table.name];
+        const ids = new Set(records.map((record) => String(record['id'])));
+        for (const record of records) await this.applyServer(db, table.name, record);
+        // Was lokal liegt, aber weder auf dem Server noch in der Warteschlange ist, ist woanders gelöscht.
+        for (const local of await table.toArray()) {
+          if (!ids.has(local.id) && (await pendingFor(db, table.name, local.id)).length === 0)
+            await table.delete(local.id);
+        }
+      }
+      await db.syncState.put({
+        key: SYNC_STATE_KEY,
+        seq: snapshot.seq,
+        at: this.now().toISOString(),
+      });
+    });
+    return snapshot.seq;
+  }
+
+  /** Überträgt die Warteschlange in Reihenfolge, je Stapel höchstens 200 Operationen. */
+  private async push(db: LocalDb): Promise<void> {
+    for (;;) {
+      const batch = sendable(await db.outbox.orderBy('seq').toArray()).slice(0, PUSH_BATCH_SIZE);
+      if (batch.length === 0) return;
+      await db.outbox.bulkPut(
+        batch.map((entry) => ({ ...entry, status: 'sending', attempts: entry.attempts + 1 })),
+      );
+      const results = await firstValueFrom(
+        this.http.post<PushResult[]>('/api/sync/push', { operations: batch.map(toOperation) }),
+      );
+      const retry = await this.applyResults(db, batch, results);
+      if (retry) throw new RetryLater();
+      if (batch.length < PUSH_BATCH_SIZE) return;
+    }
+  }
+
+  /** Verarbeitet die Antworten in einer Transaktion; `true`, wenn etwas später erneut gesendet werden muss. */
+  private async applyResults(
+    db: LocalDb,
+    batch: OutboxEntry[],
+    results: PushResult[],
+  ): Promise<boolean> {
+    const tables = [...new Set(batch.map((entry) => entry.entity))]
+      .filter((entity) => hasTable(db, entity))
+      .map((entity) => db.records(entity));
+    let retry = false;
+    await db.transaction('rw', [...tables, db.outbox, db.conflicts], async () => {
+      const at = this.now().toISOString();
+      for (const [index, entry] of batch.entries()) {
+        const result = results[index];
+        if (!result || result.idempotencyKey !== entry.idempotencyKey) {
+          // Antwort passt nicht zur Anfrage: nichts verwerfen, später erneut.
+          await db.outbox.update(entry.seq!, { status: 'pending' });
+          retry = true;
+          continue;
+        }
+        const conflict = (fields: Partial<ConflictEntry>): Promise<string> =>
+          db.conflicts.put({
+            id: entry.idempotencyKey,
+            entity: entry.entity,
+            objectId: entry.id,
+            op: entry.op,
+            at,
+            kind: 'conflict',
+            ...fields,
+          });
+        switch (result.status) {
+          case 'APPLIED':
+            await db.outbox.delete(entry.seq!);
+            if (result.server) await this.applyServer(db, entry.entity, result.server);
+            if (result.discardedFields?.length)
+              await conflict({
+                kind: 'discarded',
+                discardedFields: result.discardedFields,
+                local: pick(entry.patch, result.discardedFields),
+                server: result.server,
+              });
+            break;
+          case 'CONFLICT':
+            await db.outbox.delete(entry.seq!);
+            if (result.server) await this.applyServer(db, entry.entity, result.server);
+            await conflict({ kind: 'conflict', local: entry.patch, server: result.server });
+            break;
+          case 'DISCARDED':
+            // Löschen gewinnt: Das Objekt ist auf dem Server gelöscht.
+            await db.outbox.delete(entry.seq!);
+            if (hasTable(db, entry.entity)) await db.records(entry.entity).delete(entry.id);
+            await conflict({ kind: 'discarded', local: entry.patch, errorKey: result.errorKey });
+            break;
+          case 'REJECTED':
+            if (result.errorKey === DEPENDENCY_FAILED) {
+              await db.outbox.update(entry.seq!, { status: 'pending' });
+            } else {
+              await db.outbox.update(entry.seq!, { status: 'failed', lastError: result.errorKey });
+              await conflict({ kind: 'rejected', local: entry.patch, errorKey: result.errorKey });
+            }
+            break;
+          default:
+            // FAILED: nicht gespeichert, die Operation bleibt und geht beim nächsten Versuch erneut raus.
+            await db.outbox.update(entry.seq!, { status: 'pending' });
+            retry = true;
+        }
+      }
+    });
+    return retry;
+  }
+
+  /** Holt alle Änderungen seit `since` seitenweise und merkt sich nach jeder Seite die Folge-Nummer. */
+  private async pull(db: LocalDb, since: number): Promise<void> {
+    let seq = since;
+    for (;;) {
+      const params = new HttpParams().set('since', seq).set('limit', CHANGES_PAGE_SIZE);
+      const page = await firstValueFrom(
+        this.http.get<ChangesPage>('/api/sync/changes', { params }),
+      );
+      const tables = [...new Set(page.changes.map((change) => change.entity))]
+        .filter((entity) => hasTable(db, entity))
+        .map((entity) => db.records(entity));
+      await db.transaction('rw', [...tables, db.outbox, db.syncState], async () => {
+        for (const change of page.changes) {
+          if (!hasTable(db, change.entity)) continue;
+          if (change.kind === 'DELETED' || !change.data) {
+            // Löschen gewinnt, auch gegen eigene ausstehende Änderungen; der Server meldet die als verworfen.
+            await db.records(change.entity).delete(change.id);
+          } else {
+            await this.applyServer(db, change.entity, change.data);
+          }
+        }
+        await db.syncState.put({
+          key: SYNC_STATE_KEY,
+          seq: page.next,
+          at: this.now().toISOString(),
+        });
+      });
+      seq = page.next;
+      if (!page.more) return;
+    }
+  }
+
+  /**
+   * Übernimmt den Stand des Servers für ein Objekt. Felder, die hier noch in der Warteschlange stehen, behalten
+   * ihren lokalen Wert und ihre Feld-Uhr; ein lokal gelöschtes Objekt bleibt gelöscht.
+   */
+  private async applyServer(
+    db: LocalDb,
+    entity: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
+    if (!hasTable(db, entity)) return;
+    const table: Table<LocalRecord, string> = db.records(entity);
+    const id = String(data['id']);
+    const pending = await pendingFor(db, entity, id);
+    if (pending.some((entry) => entry.op === 'DELETE')) return;
+    const local = await table.get(id);
+    const record: LocalRecord = { id, fieldClock: {} };
+    for (const [field, value] of Object.entries(data)) {
+      if (!LOCAL_ONLY.has(field)) record[field] = value;
+    }
+    for (const field of new Set(pending.flatMap((entry) => Object.keys(entry.patch ?? {})))) {
+      if (local && field in local) record[field] = local[field];
+      const clock = local?.fieldClock[field];
+      if (clock) record.fieldClock[field] = clock;
+    }
+    await table.put(record);
+  }
+
+  /** Nach einem Fehler: offline merken, bei 401 auf die Anmeldung warten, sonst mit wachsendem Abstand erneut. */
+  private onError(error: unknown): void {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) this.connectivity.markUnreachable();
+      else this.connectivity.markReachable();
+      // 401 setzt der Interceptor als „Sitzung abgelaufen“; nach erneuter Anmeldung geht es weiter (#42).
+      // 403 consent-required führt der Interceptor zur Abfrage (#45).
+      if (error.status === 401 || error.status === 403) return;
+    }
+    this.failedState.set(true);
+    const delay = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** this.failures);
+    this.failures++;
+    // Zufallsanteil, damit nicht alle Geräte nach einem Ausfall gleichzeitig wiederkommen.
+    const wait = Math.round(delay * (0.5 + this.random() / 2));
+    this.retryState.set(wait);
+    clearTimeout(this.retryTimer);
+    this.retryTimer = setTimeout(() => void this.sync(), wait);
+  }
+
+  /**
+   * Löst einen Konflikt: `local` schreibt die eigene Fassung erneut (auf Basis des Serverstands), `server` behält
+   * den Stand des Servers. Verworfenes und Ablehnungen werden nur quittiert; eine abgelehnte Operation verlässt
+   * dabei die Warteschlange, damit spätere Änderungen am selben Objekt wieder durchgehen.
+   */
+  async resolve(conflictId: string, choice: ConflictChoice = 'server'): Promise<void> {
+    const db = await this.store.database();
+    const conflict = await db.conflicts.get(conflictId);
+    if (!conflict) return;
+    if (choice === 'local' && conflict.local && Object.keys(conflict.local).length > 0) {
+      const exists = hasTable(db, conflict.entity)
+        ? await db.records(conflict.entity).get(conflict.objectId)
+        : undefined;
+      await this.store.write({
+        entity: conflict.entity,
+        id: conflict.objectId,
+        op: exists ? 'UPDATE' : 'CREATE',
+        patch: conflict.local,
+      });
+    }
+    await db.transaction('rw', db.conflicts, db.outbox, async () => {
+      await db.conflicts.delete(conflictId);
+      await db.outbox.where('idempotencyKey').equals(conflictId).delete();
+    });
+  }
+
+  private async registerBackgroundSync(): Promise<void> {
+    try {
+      const registration =
+        await this.document.defaultView?.navigator.serviceWorker?.getRegistration();
+      const sync = (registration as { sync?: { register(tag: string): Promise<void> } } | undefined)
+        ?.sync;
+      await sync?.register(SYNC_TAG);
+    } catch {
+      // Ohne Background Sync (Safari, Firefox): beim nächsten Öffnen der App.
+    }
+  }
+}
+
+function hasTable(db: LocalDb, entity: string): boolean {
+  return db.tables.some((table) => table.name === entity);
+}
+
+function pendingFor(db: LocalDb, entity: string, id: string): Promise<OutboxEntry[]> {
+  return db.outbox.where('[entity+id]').equals([entity, id]).toArray();
+}
+
+/** In Reihenfolge, aber nichts hinter einer abgelehnten Operation am selben Objekt. */
+function sendable(entries: OutboxEntry[]): OutboxEntry[] {
+  const blocked = new Set<string>();
+  const result: OutboxEntry[] = [];
+  for (const entry of entries) {
+    const object = `${entry.entity}/${entry.id}`;
+    if (entry.status === 'failed') blocked.add(object);
+    if (!blocked.has(object)) result.push(entry);
+  }
+  return result;
+}
+
+function toOperation(entry: OutboxEntry) {
+  return {
+    idempotencyKey: entry.idempotencyKey,
+    entity: entry.entity,
+    id: entry.id,
+    baseVersion: entry.baseVersion,
+    op: entry.op,
+    patch: entry.patch,
+    fieldClock: entry.fieldClock,
+    clientTs: entry.clientTs,
+  };
+}
+
+function pick(
+  patch: Record<string, unknown> | undefined,
+  fields: string[],
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(patch ?? {}).filter(([field]) => fields.includes(field)),
+  );
+}

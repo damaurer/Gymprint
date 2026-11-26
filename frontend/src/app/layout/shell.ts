@@ -153,6 +153,17 @@ export class Shell {
     }
   }
 
+  /** Antippen der Statuszeile: Details zum Abgleich (#50), Sheet und Inhalt erst bei Bedarf geladen. */
+  protected async openSyncDetails(): Promise<void> {
+    const [{ SheetService }, { SyncDetails }] = await Promise.all([
+      import('../shared/ui/sheet/sheet.service'),
+      import('./sync-details'),
+    ]);
+    await this.injector.get(SheetService).open<void>(SyncDetails, {
+      label: this.translate.instant('shell.sync.title'),
+    }).result;
+  }
+
   /** Langes Drücken der KI-Schaltfläche: Spracheingabe, bis #114 nur der Chat. */
   protected onAiLongPress(): void {
     void this.router.navigateByUrl('/coach');

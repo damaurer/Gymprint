@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 
-import { expect, signedIn, test } from './fixtures';
+import { expect, signedIn, test, waitForServiceWorker } from './fixtures';
 
 test.use(signedIn);
 
@@ -77,5 +77,68 @@ test.describe('Lokale Datenhaltung', () => {
     await addPendingOperation(page, name, false);
     await page.reload();
     await expect(page.getByText('Alle Änderungen sind übertragen.')).toBeVisible();
+  });
+});
+
+/** Folge-Nummer des letzten Abgleichs aus der lokalen Datenbank, `null` vor der Erstbefüllung. */
+async function syncedSeq(page: Page): Promise<number | null> {
+  const [name] = await localDatabases(page);
+  if (!name) return null;
+  return page.evaluate(
+    (dbName) =>
+      new Promise<number | null>((resolve, reject) => {
+        const request = indexedDB.open(dbName);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('syncState')) {
+            db.close();
+            return resolve(null);
+          }
+          const get = db.transaction('syncState').objectStore('syncState').get('changes');
+          get.onsuccess = () => {
+            db.close();
+            resolve((get.result as { seq: number } | undefined)?.seq ?? null);
+          };
+        };
+      }),
+    name,
+  );
+}
+
+test.describe('Abgleich und Offline-Anzeige', () => {
+  test('befüllt nach der Anmeldung, zeigt offline den Zustand und sperrt Online-Funktionen', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('signed-in')).toBeVisible();
+    // Erstbefüllung: Danach steht die Folge-Nummer des Servers in der lokalen Datenbank
+    await expect.poll(() => syncedSeq(page)).not.toBeNull();
+    const status = page.getByRole('status').filter({ hasText: 'Offline' });
+    await expect(status).toHaveCount(0);
+    // Nachgeladene Teile (Sheet, KI-Trainer) kommen offline aus dem Vorab-Cache des Service Workers
+    await waitForServiceWorker(page);
+
+    await context.setOffline(true);
+    await expect(page.getByText('Offline – alles außer KI verfügbar')).toBeVisible();
+
+    await page.getByRole('button', { name: /Offline – alles außer KI verfügbar/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Abgleich' });
+    await expect(sheet.getByRole('button', { name: 'Jetzt abgleichen' })).toBeDisabled();
+    await expect(sheet.getByText('Abgleichen geht nur mit Verbindung.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+
+    await page.getByRole('link', { name: 'KI-Trainer' }).first().click();
+    await expect(
+      page.getByRole('heading', { name: 'Der KI-Trainer braucht eine Verbindung' }),
+    ).toBeVisible();
+
+    await context.setOffline(false);
+    await expect(page.getByText('Offline – alles außer KI verfügbar')).toBeHidden();
+    await expect(
+      page.getByRole('heading', { name: 'Der KI-Trainer braucht eine Verbindung' }),
+    ).toBeHidden();
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
- * mit Rückfall auf die App-Shell und Update nur auf Wunsch der Seite. Synchronisation (#50),
+ * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
  * Web Push und Share Target (#63) bauen hierauf auf.
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
@@ -115,5 +115,122 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
         reject(error instanceof Error ? error : new Error(String(error)));
       },
     );
+  });
+}
+
+// --- Background Sync (#50, ADR 0025) -------------------------------------------------------------------------------
+
+/** Tag aus `sync.service.ts`; die App meldet ihn nach jeder lokalen Änderung an. */
+const SYNC_TAG = 'gymprint-sync';
+/** Kleine Datenbank mit CSRF-Token und dem Namen der Datenbank der angemeldeten Person (`csrf-store.ts`). */
+const SESSION_DB = 'gymprint-session';
+const SESSION_STORE = 'csrf';
+const PUSH_BATCH_SIZE = 200;
+
+interface SyncEventLike extends ExtendableEvent {
+  readonly tag: string;
+}
+
+interface OutboxRow {
+  idempotencyKey: string;
+  entity: string;
+  id: string;
+  baseVersion?: number;
+  op: string;
+  patch?: unknown;
+  fieldClock?: unknown;
+  clientTs: string;
+  status: string;
+}
+
+sw.addEventListener('sync' as 'message', (event: Event) => {
+  const sync = event as unknown as SyncEventLike;
+  if (sync.tag === SYNC_TAG) sync.waitUntil(backgroundSync());
+});
+
+/**
+ * Ist die App offen, gleicht sie selbst ab. Sonst überträgt der Service Worker die Warteschlange; die Antworten
+ * wertet die App beim nächsten Öffnen aus, wenn sie dieselben Operationen erneut sendet und der Server die
+ * gespeicherten Ergebnisse wiederholt (Idempotenz, ADR 0023). Bei 5xx versucht es der Browser später erneut.
+ */
+async function backgroundSync(): Promise<void> {
+  const windows = await sw.clients.matchAll({ type: 'window' });
+  if (windows.length > 0) {
+    for (const client of windows) client.postMessage({ type: 'SYNC' });
+    return;
+  }
+  const session = await openExisting(SESSION_DB);
+  if (!session) return;
+  const [token, dataDb] = await Promise.all([
+    read<string>(session, SESSION_STORE, 'token'),
+    read<string>(session, SESSION_STORE, 'dataDb'),
+  ]).finally(() => session.close());
+  if (typeof token !== 'string' || typeof dataDb !== 'string') return;
+
+  const data = await openExisting(dataDb);
+  if (!data) return;
+  const rows = await readAll<OutboxRow>(data, 'outbox').finally(() => data.close());
+  const operations = sendable(rows)
+    .slice(0, PUSH_BATCH_SIZE)
+    .map(({ idempotencyKey, entity, id, baseVersion, op, patch, fieldClock, clientTs }) => ({
+      idempotencyKey,
+      entity,
+      id,
+      baseVersion,
+      op,
+      patch,
+      fieldClock,
+      clientTs,
+    }));
+  if (operations.length === 0) return;
+
+  const response = await fetch('/api/sync/push', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+    body: JSON.stringify({ operations }),
+  });
+  if (response.status >= 500) throw new Error(`push ${response.status}`);
+}
+
+/** In Reihenfolge, aber nichts hinter einer abgelehnten Operation am selben Objekt (wie in der App). */
+function sendable(rows: OutboxRow[]): OutboxRow[] {
+  const blocked = new Set<string>();
+  return rows.filter((row) => {
+    const object = row.entity + '/' + row.id;
+    if (row.status === 'failed') blocked.add(object);
+    return !blocked.has(object);
+  });
+}
+
+/** Öffnet eine vorhandene Datenbank, ohne sie anzulegen; `null`, wenn es sie nicht gibt. */
+function openExisting(name: string): Promise<IDBDatabase | null> {
+  return new Promise((resolve, reject) => {
+    let created = false;
+    const request = indexedDB.open(name);
+    request.onupgradeneeded = () => {
+      created = true;
+      request.transaction?.abort();
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => (created ? resolve(null) : reject(request.error));
+  });
+}
+
+function read<T>(db: IDBDatabase, store: string, key: string): Promise<T | undefined> {
+  return new Promise((resolve, reject) => {
+    if (!db.objectStoreNames.contains(store)) return resolve(undefined);
+    const request = db.transaction(store, 'readonly').objectStore(store).get(key);
+    request.onsuccess = () => resolve(request.result as T | undefined);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function readAll<T>(db: IDBDatabase, store: string): Promise<T[]> {
+  return new Promise((resolve, reject) => {
+    if (!db.objectStoreNames.contains(store)) return resolve([]);
+    const request = db.transaction(store, 'readonly').objectStore(store).getAll();
+    request.onsuccess = () => resolve(request.result as T[]);
+    request.onerror = () => reject(request.error);
   });
 }

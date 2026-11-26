@@ -54,6 +54,29 @@ export interface ReadCacheEntry {
   expiresAt: number;
 }
 
+/**
+ * Was der Abgleich der Person zeigen muss (#50): `conflict` (Versionsprüfung, zwei Fassungen zur Wahl),
+ * `discarded` (Objekt auf dem Server gelöscht oder Felder älter als dort) und `rejected` (abgelehnt).
+ */
+export type ConflictKind = 'conflict' | 'discarded' | 'rejected';
+
+export interface ConflictEntry {
+  /** Idempotenzschlüssel der betroffenen Operation. */
+  id: string;
+  kind: ConflictKind;
+  entity: string;
+  objectId: string;
+  op: OutboxOp;
+  /** Geänderte Felder dieses Geräts. */
+  local?: Record<string, unknown>;
+  /** Stand auf dem Server (bei Konflikt); fehlt, wenn das Objekt gelöscht ist. */
+  server?: Record<string, unknown>;
+  /** Felder, die der Server wegen eines jüngeren Stands nicht übernommen hat. */
+  discardedFields?: string[];
+  errorKey?: string;
+  at: string;
+}
+
 export interface MetaEntry {
   key: string;
   value: unknown;
@@ -71,6 +94,7 @@ export class LocalDb extends Dexie {
   declare syncState: Table<SyncStateEntry, string>;
   declare readCache: Table<ReadCacheEntry, string>;
   declare meta: Table<MetaEntry, string>;
+  declare conflicts: Table<ConflictEntry, string>;
 
   constructor(
     name: string,

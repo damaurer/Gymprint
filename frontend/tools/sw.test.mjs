@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
 
+import { IDBFactory } from 'fake-indexeddb';
+
 import { compileServiceWorker, injectManifest, precacheEntries } from './sw-build.mjs';
 
 const ORIGIN = 'https://gymprint.test';
@@ -37,10 +39,10 @@ function fakeBuild() {
 }
 
 /** Nachgebaute Service-Worker-Umgebung mit Cache API und steuerbarem Netz. */
-function runWorker(entries, { online = true } = {}) {
+function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windows = [], pushStatus = 200 } = {}) {
   const listeners = {};
   const stores = new Map();
-  const state = { online, skipWaiting: 0, claimed: 0, fetched: [] };
+  const state = { online, skipWaiting: 0, claimed: 0, fetched: [], pushed: [] };
   const cacheFor = (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
@@ -55,20 +57,24 @@ function runWorker(entries, { online = true } = {}) {
     delete: async (name) => stores.delete(name),
     match: async (url, { cacheName }) => (stores.has(cacheName) ? cacheFor(cacheName).match(url) : undefined),
   };
-  const fetch = async (input) => {
+  const fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
     state.fetched.push(url);
     if (!state.online) throw new TypeError('Failed to fetch');
+    if (url === '/api/sync/push') {
+      state.pushed.push({ headers: init.headers, body: JSON.parse(init.body) });
+      return new Response('[]', { status: pushStatus });
+    }
     return new Response(`network ${url}`, { status: url.includes('missing') ? 404 : 200 });
   };
   const self = {
     location: new URL(ORIGIN),
     addEventListener: (type, listener) => (listeners[type] = listener),
     skipWaiting: async () => state.skipWaiting++,
-    clients: { claim: async () => state.claimed++ },
+    clients: { claim: async () => state.claimed++, matchAll: async () => windows },
   };
   const { code, version } = injectManifest(COMPILED, entries);
-  vm.runInNewContext(code, { self, caches, fetch, URL, Response, Request, setTimeout, clearTimeout, Promise, Set, Error, String });
+  vm.runInNewContext(code, { self, caches, fetch, indexedDB, URL, Response, Request, setTimeout, clearTimeout, Promise, Set, Error, String, JSON });
 
   async function dispatch(type, init = {}) {
     let pending;
@@ -177,5 +183,75 @@ describe('Service Worker', () => {
     ]) {
       assert.equal(await worker.dispatch('fetch', { request }), undefined, request.url);
     }
+  });
+});
+
+/** Legt eine Datenbank mit Inhalt an, wie sie Dexie bzw. csrf-store.ts in der App anlegen. */
+function createDb(factory, name, stores) {
+  return new Promise((resolve, reject) => {
+    const request = factory.open(name, 1);
+    request.onupgradeneeded = () => {
+      for (const [store, { keyPath, rows }] of Object.entries(stores)) {
+        const created = request.result.createObjectStore(store, keyPath ? { keyPath, autoIncrement: true } : undefined);
+        for (const [key, value] of rows) keyPath ? created.add(value) : created.put(value, key);
+      }
+    };
+    request.onsuccess = () => {
+      request.result.close();
+      resolve();
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+const outboxRow = (seq, id, status = 'pending') => [
+  null,
+  { idempotencyKey: `k${seq}`, entity: 'example-note', id, op: 'UPDATE', patch: { text: `t${seq}` }, fieldClock: {}, clientTs: '2026-11-26T08:00:00Z', status, attempts: 0 },
+];
+
+async function signedInDevice(rows) {
+  const factory = new IDBFactory();
+  await createDb(factory, 'gymprint-session', {
+    csrf: { rows: [['token', 'csrf-123'], ['dataDb', 'gymprint-data-abc']] },
+  });
+  await createDb(factory, 'gymprint-data-abc', { outbox: { keyPath: 'seq', rows } });
+  return factory;
+}
+
+describe('Background Sync', () => {
+  it('überträgt die Warteschlange ohne offene App mit CSRF-Token und ohne Operationen hinter einer Ablehnung', async () => {
+    const indexedDB = await signedInDevice([outboxRow(1, 'n1', 'failed'), outboxRow(2, 'n1'), outboxRow(3, 'n2')]);
+    const worker = runWorker(ENTRIES, { indexedDB });
+    await worker.dispatch('sync', { tag: 'gymprint-sync' });
+    assert.equal(worker.state.pushed.length, 1);
+    assert.equal(worker.state.pushed[0].headers['X-XSRF-TOKEN'], 'csrf-123');
+    assert.deepEqual(
+      worker.state.pushed[0].body.operations.map((op) => [op.idempotencyKey, op.id]),
+      [['k3', 'n2']],
+    );
+    assert.equal(worker.state.pushed[0].body.operations[0].status, undefined);
+  });
+
+  it('überlässt den Abgleich der offenen App', async () => {
+    const messages = [];
+    const indexedDB = await signedInDevice([outboxRow(1, 'n1')]);
+    const worker = runWorker(ENTRIES, { indexedDB, windows: [{ postMessage: (data) => messages.push(data) }] });
+    await worker.dispatch('sync', { tag: 'gymprint-sync' });
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ type: 'SYNC' }]);
+    assert.equal(worker.state.pushed.length, 0);
+  });
+
+  it('tut nichts ohne Anmeldung und legt keine Datenbank an', async () => {
+    const indexedDB = new IDBFactory();
+    const worker = runWorker(ENTRIES, { indexedDB });
+    await worker.dispatch('sync', { tag: 'gymprint-sync' });
+    assert.equal(worker.state.pushed.length, 0);
+    assert.deepEqual(await indexedDB.databases(), []);
+  });
+
+  it('meldet Serverfehler, damit der Browser es später erneut versucht', async () => {
+    const indexedDB = await signedInDevice([outboxRow(1, 'n1')]);
+    const worker = runWorker(ENTRIES, { indexedDB, pushStatus: 503 });
+    await assert.rejects(worker.dispatch('sync', { tag: 'gymprint-sync' }), /push 503/);
   });
 });

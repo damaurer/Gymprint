@@ -12,6 +12,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { liveQuery } from 'dexie';
 import { from, of, switchMap } from 'rxjs';
 
+import { storeDataDbName } from '../auth/csrf-store';
 import { PAGE_RELOAD, PwaUpdateService } from '../pwa/pwa-update.service';
 import {
   type IndexedDbDependencies,
@@ -94,6 +95,7 @@ export class LocalStore {
   private waiters: ((db: LocalDb) => void)[] = [];
   private openRequest = 0;
   private readonly running = new Set<Promise<unknown>>();
+  private readonly writeListeners = new Set<() => void>();
 
   /** Die Datenbank der angemeldeten Person ist offen. */
   readonly ready = computed(() => this.current() !== null);
@@ -123,7 +125,10 @@ export class LocalStore {
       this.current.set(null);
       previous.close();
     }
-    if (name === null) return null;
+    if (name === null) {
+      this.rememberForServiceWorker(null);
+      return null;
+    }
 
     const db = new LocalDb(name, this.dependencies, this.migrations);
     // Eine neuere App-Version in einem anderen Tab will migrieren: Verbindung freigeben und neu laden, damit
@@ -148,6 +153,7 @@ export class LocalStore {
     await db.meta.put({ key: 'schemaVersion', value: LOCAL_SCHEMA_VERSION });
     await db.readCache.where('expiresAt').below(this.now().getTime()).delete();
     this.current.set(db);
+    this.rememberForServiceWorker(db.name);
     const waiting = this.waiters;
     this.waiters = [];
     for (const resolve of waiting) resolve(db);
@@ -167,7 +173,20 @@ export class LocalStore {
    * Feld-Uhren bekommen nur die geänderten Felder. Liefert den neuen Stand, beim Löschen `null`.
    */
   write(change: LocalChange): Promise<LocalRecord | null> {
-    return this.track(this.database().then((db) => this.writeIn(db, change)));
+    return this.track(
+      this.database()
+        .then((db) => this.writeIn(db, change))
+        .then((record) => {
+          for (const listener of this.writeListeners) listener();
+          return record;
+        }),
+    );
+  }
+
+  /** Meldet sich für jede erfolgreiche lokale Änderung an (Abgleich gebündelt danach, #50); Rückgabe meldet ab. */
+  onWrite(listener: () => void): () => void {
+    this.writeListeners.add(listener);
+    return () => this.writeListeners.delete(listener);
   }
 
   private writeIn(db: LocalDb, change: LocalChange): Promise<LocalRecord | null> {
@@ -244,6 +263,7 @@ export class LocalStore {
     if ((await db.outbox.count()) > 0) return false;
     this.current.set(null);
     this.openRequest++;
+    this.rememberForServiceWorker(null);
     await db.delete();
     return true;
   }
@@ -273,6 +293,11 @@ export class LocalStore {
   /** Wartet, bis alle angefangenen Schreibvorgänge abgeschlossen sind (erfolgreich oder nicht). */
   async settled(): Promise<void> {
     while (this.running.size > 0) await Promise.allSettled([...this.running]);
+  }
+
+  /** Nur im echten Browser; in Tests mit fake-indexeddb gibt es die globale IndexedDB nicht. */
+  private rememberForServiceWorker(name: string | null): void {
+    if (typeof indexedDB !== 'undefined') void storeDataDbName(name).catch(() => undefined);
   }
 
   private track<T>(work: Promise<T>): Promise<T> {

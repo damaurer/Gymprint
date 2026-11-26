@@ -16,6 +16,7 @@ import { routes } from './app.routes';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 import { provideI18n } from './core/i18n/i18n.config';
 import { provideLocalStore } from './core/offline/provide-local-store';
+import { provideSync } from './core/offline/provide-sync';
 import { consentInterceptor } from './core/privacy/consent.interceptor';
 import { PreferencesService } from './core/preferences/preferences.service';
 import { InstallService } from './core/pwa/install.service';
@@ -46,6 +47,8 @@ export const appConfig: ApplicationConfig = {
     }),
     // Lokale Datenbank der angemeldeten Person öffnen, Migrationen vor dem ersten Zugriff (#49)
     provideLocalStore(),
+    // Abgleich mit dem Server: Erstbefüllung, Warteschlange, Änderungen (#50)
+    provideSync(),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };
