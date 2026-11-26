@@ -36,7 +36,7 @@ Zusätzlich zu Java 21 und Maven 3.9:
 
 Trivy 0.76.2 läuft als Container (Image per Digest in `pom.xml`, `trivy.image`); Docker ist wegen Testcontainers ohnehin Voraussetzung. So muss niemand Trivy installieren, und die Version ist für alle gleich. Trivy statt OWASP Dependency-Check, weil es ohne NVD-Schlüssel auskommt, schneller ist und auch Lockdatei und Image prüft.
 
-- **`./mvnw verify`** (Ausführung `trivy-scan`, Phase `verify`): `trivy fs` über `pom.xml` und `frontend/pnpm-lock.yaml`. Einstellungen in `trivy.yaml`: Stufen `HIGH` und `CRITICAL` brechen ab. Abhängigkeiten kommen aus dem lokalen Maven-Repository (`offline-scan`, schreibgeschützt eingehängt); Maven Central drosselt sonst wiederholte Abfragen.
+- **`./mvnw verify`** (Ausführung `trivy-scan`, Phase `verify`): `trivy fs` über `pom.xml` und `frontend/pnpm-lock.yaml`. Einstellungen in `trivy.yaml`: Stufen `HIGH` und `CRITICAL` brechen ab. Abhängigkeiten kommen aus dem lokalen Maven-Repository (`scan.offline`, entspricht `--offline-scan`; schreibgeschützt eingehängt); Maven Central drosselt sonst wiederholte Abfragen. Trivy prüft nur ausgelieferte Abhängigkeiten: Maven-Testabhängigkeiten und pnpm-Entwicklungsabhängigkeiten bleiben außen vor (Standard von Trivy); Letztere deckt `pnpm audit` ab (ADR 0002).
 - **`./mvnw verify -Pimage`**: baut das Image mit `jib:buildTar` (ohne Docker-Daemon) und prüft es mit `trivy image`. Hier zählen nur Funde mit verfügbarer Korrektur (`--ignore-unfixed`): Lücken im Basis-Image ohne Debian-Korrektur können wir nicht beheben, und sie kämen sonst bei jedem Build zurück. Sobald es eine Korrektur gibt, schlägt der Build fehl, bis das Basis-Image angehoben ist.
 - **Ausnahmen** nur in `.trivyignore.yaml`, jeweils mit `statement` (Begründung) und `expired_at` (höchstens drei Monate). Trivy wertet das Ablaufdatum selbst aus. Die YAML-Form statt `.trivyignore`, weil nur sie Begründung und Ablaufdatum als Felder kennt.
 - **Abschalten:** `-Dskip.trivy` (z. B. offline). `-Dtrivy.docker.options=…` reicht zusätzliche Optionen an `docker run` weiter, etwa Netz und CA-Zertifikate hinter einem Proxy.
@@ -45,7 +45,7 @@ Trivy 0.76.2 läuft als Container (Image per Digest in `pom.xml`, `trivy.image`)
 ### SBOM
 
 - **Backend:** `cyclonedx-maven-plugin` mit der Konfiguration aus `spring-boot-starter-parent` nach `META-INF/sbom/application.cdx.json` im JAR (CycloneDX, Zeitstempel aus `project.build.outputTimestamp`).
-- **Frontend:** `trivy fs --format cyclonedx` über `frontend/` nach `target/sbom/frontend.cdx.json` (Phase `package`), nur Laufzeitabhängigkeiten. Kein zusätzliches npm-Paket wie `@cyclonedx/cdxgen` nötig, und pnpm 10 hat keinen eigenen SBOM-Befehl. Die Datei liegt bewusst nicht im JAR, weil sie Zeitstempel und Seriennummer enthält und das JAR sonst nicht reproduzierbar wäre.
+- **Frontend:** `trivy fs --format cyclonedx` über `frontend/` nach `target/sbom/frontend.cdx.json` (Phase `package`), nur Laufzeitabhängigkeiten. Die Datei entsteht aus der Standardausgabe von `docker run`; `docker run --quiet` unterdrückt die Meldungen beim ersten Herunterladen des Trivy-Images, die sonst in der Datei landen (exec-maven-plugin schreibt stdout und stderr in dieselbe Datei). Kein zusätzliches npm-Paket wie `@cyclonedx/cdxgen` nötig, und pnpm 10 hat keinen eigenen SBOM-Befehl. Die Datei liegt bewusst nicht im JAR, weil sie Zeitstempel und Seriennummer enthält und das JAR sonst nicht reproduzierbar wäre.
 - Beide SBOMs legt die Release-Pipeline (#29) als Artefakt ab.
 
 ### Container-Image mit Jib
