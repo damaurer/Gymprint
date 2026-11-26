@@ -83,8 +83,10 @@ export class UserDataService {
         this.download(exportFileName(exported.exportedAt), text);
         return 'server';
       } catch (error) {
-        // Keine Antwort: wie ohne Verbindung weiter; alles andere (z. B. 429) meldet die Seite
-        if (!(error instanceof HttpErrorResponse && error.status === 0)) throw error;
+        // Server nicht erreichbar (keine Antwort oder 5xx, z. B. 502 vom Proxy, wenn die App neu startet): wie
+        // ohne Verbindung weiter; alles andere (z. B. 429, 401) meldet die Seite
+        if (!(error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)))
+          throw error;
       }
     }
     return this.exportFromDevice();
@@ -150,9 +152,13 @@ export class UserDataService {
     if (!second) return false;
 
     await firstValueFrom(this.http.delete<void>(ACCOUNT_URL));
-    await this.store.discardLocalData();
-    await clearSessionStore();
-    await clearPersonalCaches();
+    // Ab hier gibt es das Konto nicht mehr: Aufräumen darf scheitern, die App verlässt die Sitzung trotzdem
+    for (const cleanup of [
+      () => this.store.discardLocalData(),
+      clearSessionStore,
+      clearPersonalCaches,
+    ])
+      await cleanup().catch(() => undefined);
     this.leave();
     return true;
   }

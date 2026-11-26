@@ -23,7 +23,7 @@ Jede Person soll alle eigenen Daten als Datei bekommen und ihr Konto samt allen 
 
 - Synchronisierte Abschnitte baut der Client aus IndexedDB (`LOCAL_EXPORT_SECTIONS`, zuerst `settings` mit denselben Feldern wie `UserSettingsDataContributor`, leere Felder als `null`).
 - Abschnitte, die es lokal nicht gibt (Profil, Einwilligungen, Einladungen), spiegelt der Client in `meta.exportMirror`: bei jedem Export mit Verbindung und beim Öffnen der Einstellungen, wenn der Spiegel älter als eine Stunde ist (`GET /api/account/export?exclude=settings`). Diese Daten lassen sich offline ohnehin nicht ändern.
-- Mit Verbindung gleicht der Client vorher die Warteschlange ab und lädt dann die Datei des Servers. Ohne Verbindung enthält die Datei auch Änderungen, die noch nicht übertragen sind. Ein Unit-Test und ein E2E-Test prüfen, dass beide Wege bis auf `exportedAt` dieselbe Datei ergeben. Fehlt der Spiegel (Gerät war nie online in den Einstellungen), sagt ein Hinweis, dass Profil und Einwilligungen fehlen.
+- Mit Verbindung gleicht der Client vorher die Warteschlange ab und lädt dann die Datei des Servers; antwortet der Server nicht oder mit 5xx (z. B. 502 vom Proxy beim Neustart), entsteht die Datei wie ohne Verbindung. Ohne Verbindung enthält die Datei auch Änderungen, die noch nicht übertragen sind. Ein Unit-Test und ein E2E-Test prüfen, dass beide Wege bis auf `exportedAt` dieselbe Datei ergeben. Fehlt der Spiegel (Gerät war nie online in den Einstellungen), sagt ein Hinweis, dass Profil und Einwilligungen fehlen.
 - Neue Module mit lokaler Tabelle ergänzen ihren Abschnitt in `LOCAL_EXPORT_SECTIONS`; alle anderen sind über den Spiegel automatisch dabei.
 
 ### Kontolöschung
