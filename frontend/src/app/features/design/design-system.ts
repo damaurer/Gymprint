@@ -36,15 +36,16 @@ const COLORS = [
   'error-text',
 ] as const;
 
+/** Schriftproben; die Texte stehen unter design.sample.<token> (Zahlen je Sprache formatiert). */
 const TYPOGRAPHY = [
-  { token: 'text-metric-xl', sample: '62,5', numeric: true },
-  { token: 'text-metric-l', sample: '120', numeric: true },
-  { token: 'text-metric-m', sample: '18.640', numeric: true },
-  { token: 'text-title-l', sample: 'Tag B · Pull', numeric: false },
-  { token: 'text-title-m', sample: 'Tag B · Pull', numeric: false },
-  { token: 'text-body', sample: null, numeric: false },
-  { token: 'text-body-s', sample: null, numeric: false },
-  { token: 'text-label', sample: null, numeric: false },
+  { token: 'text-metric-xl', numeric: true },
+  { token: 'text-metric-l', numeric: true },
+  { token: 'text-metric-m', numeric: true },
+  { token: 'text-title-l', numeric: false },
+  { token: 'text-title-m', numeric: false },
+  { token: 'text-body', numeric: false },
+  { token: 'text-body-s', numeric: false },
+  { token: 'text-label', numeric: false },
 ] as const;
 
 /**
