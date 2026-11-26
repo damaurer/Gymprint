@@ -14,14 +14,12 @@ const PAGES = ['/welcome', '/'];
 const REPORT = join(__dirname, '../../target/e2e/performance.json');
 
 test.describe('Leistung', () => {
-  test.skip(
-    ({ browserName, isMobile }) => browserName !== 'chromium' || !isMobile,
-    'nur Smartphone-Chromium (CDP)',
-  );
   // Jede Seite wie beim ersten Besuch: ohne Service Worker und ohne HTTP-Cache
   test.use({ a11yAfterEach: false, serviceWorkers: 'block' });
 
   test('LCP und Blockierzeit beim ersten Besuch', async ({ page, context }) => {
+    // Nur ein Projekt misst und schreibt den Bericht; `isMobile` gilt auch für die Tablets.
+    test.skip(test.info().project.name !== 'phone-chromium', 'nur Smartphone-Chromium (CDP)');
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await cdp.send('Network.enable');
