@@ -1,6 +1,7 @@
 package app.gymprint.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
@@ -21,13 +22,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** Akzeptanzkriterien aus #31: Problem Details, Logs, Sicherheitsheader, Ratenbegrenzung. */
 @ExtendWith(OutputCaptureExtension.class)
 class CrossCuttingIT extends AbstractRepositoryIT {
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     /** Neue Person mit Profil und Einwilligung (#45), sonst lehnt der Server Fachendpunkte ab. */
     private RequestPostProcessor user() {
@@ -166,5 +172,25 @@ class CrossCuttingIT extends AbstractRepositoryIT {
             .perform(get("/management/loggers").with(oidcLogin().authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.levels", org.hamcrest.Matchers.hasItems("INFO", "DEBUG")));
+    }
+
+    @Test
+    void databaseErrorsDoNotCarryValues(CapturedOutput output) {
+        // Eigene Tabelle statt temporärer: Jeder Aufruf kann eine andere Verbindung aus dem Pool nutzen
+        jdbc.execute("create table cross_cutting_secret (text varchar(100) constraint ux_cross_cutting_secret_text unique)");
+        try {
+            jdbc.update("insert into cross_cutting_secret (text) values (?)", "Mein geheimes Gewicht 140 kg");
+            assertThatThrownBy(() -> jdbc.update("insert into cross_cutting_secret (text) values (?)", "Mein geheimes Gewicht 140 kg"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasStackTraceContaining("ux_cross_cutting_secret_text")
+                .satisfies(exception -> {
+                    for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+                        assertThat(String.valueOf(cause.getMessage())).doesNotContain("geheimes Gewicht");
+                    }
+                });
+        } finally {
+            jdbc.execute("drop table cross_cutting_secret");
+        }
+        assertThat(output.getAll()).doesNotContain("geheimes Gewicht");
     }
 }

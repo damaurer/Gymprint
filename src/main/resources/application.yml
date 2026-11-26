@@ -10,6 +10,11 @@ spring:
     url: ${GYMPRINT_DB_URL:jdbc:postgresql://localhost:5432/gymprint}
     username: ${GYMPRINT_DB_USERNAME:gymprint}
     password: ${GYMPRINT_DB_PASSWORD:}
+    hikari:
+      data-source-properties:
+        # PostgreSQL hängt sonst die Werte aus der Fehlermeldung an (z. B. "Key (text)=(…) already exists"), und
+        # Hibernate protokolliert sie; keine Inhalte in Logs (TNFA-05, ADR 0006)
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
