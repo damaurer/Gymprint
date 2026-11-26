@@ -37,4 +37,8 @@ trustPolicy: no-downgrade
 engineStrict: true
 
 # Strikte Auflösung: jedes Paket sieht nur seine deklarierten Abhängigkeiten.
+# hoist: false verhindert zusätzlich, dass pnpm alle Pakete in das verborgene
+# node_modules/.pnpm/node_modules anhebt (Standard hoistPattern: *), über das
+# Pakete sonst nicht deklarierte Abhängigkeiten finden.
 nodeLinker: isolated
+hoist: false
