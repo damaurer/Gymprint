@@ -27,6 +27,7 @@ Alle Fehler unter `/api/**` sind Problem Details (RFC 9457, `application/problem
 - JSON im Elastic Common Schema (`logging.structured.format.console: ecs`); im Profil `dev` lesbare Zeilen.
 - `CorrelationIdFilter` (vor allen anderen Filtern): übernimmt eine harmlose `X-Request-Id` (8 bis 64 Zeichen, Buchstaben, Ziffern, Bindestrich) vom Reverse Proxy oder erzeugt eine UUID; steht im MDC (`correlationId`), im Antwort-Header und in Problem Details.
 - `RequestLoggingFilter`: eine Zeile je Anfrage an `/api`, Anmeldung und Abmeldung mit Methode, Pfad, Status und Dauer. Anfrage- und Antwortinhalte nie. Werte von Abfrageparametern nur für eine Positivliste (`page`, `size`, `sort`, `since`, `lang`); alles andere, darunter `token`, `lat`, `lon` und die OAuth-Parameter `code` und `state`, als `***`. Positivliste statt Sperrliste, damit neue Parameter von selbst maskiert sind.
+- PostgreSQL-Fehlermeldungen ohne Werte (`logServerErrorDetail=false` in `spring.datasource.hikari.data-source-properties`): Sonst stünde z. B. bei einer verletzten Eindeutigkeit `Key (text)=(…)` in der Ausnahme und im Log von Hibernate.
 - Log-Level zur Laufzeit über `/management/loggers` (nur `ROLE_ADMIN`).
 
 ### Sicherheitsheader
@@ -44,7 +45,7 @@ Alle Fehler unter `/api/**` sind Problem Details (RFC 9457, `application/problem
 
 ### Ratenbegrenzung
 
-`@RateLimited(name = "…", key = USER | IP | GLOBAL)` an Controller-Methoden oder -Klassen; `RateLimitInterceptor` (Pfade `/api/**`) zählt mit Bucket4j 8.22 (Token-Bucket, gleichmäßiges Auffüllen) im Speicher. Ein Monolith braucht keinen verteilten Speicher; die Zähler liegen in einem Caffeine-Cache (höchstens 100.000 Schlüssel, nach 2 Stunden ohne Zugriff verworfen). Grenzen unter `gymprint.rate-limits.<name>` mit `capacity` und `period`; fehlt die Konfiguration für einen Namen, schlägt der Aufruf laut fehl statt unbegrenzt zu bleiben. `USER` zählt je `sub`, ohne Anmeldung je Adresse.
+`@RateLimited(name = "…", key = USER | IP | GLOBAL)` an Controller-Methoden oder -Klassen; `RateLimitInterceptor` (Pfade `/api/**`) zählt mit Bucket4j 8.22 (Token-Bucket, gleichmäßiges Auffüllen) im Speicher. Ein Monolith braucht keinen verteilten Speicher; die Zähler liegen in einem Caffeine-Cache (höchstens 100.000 Schlüssel, ohne Zugriff verworfen nach dem längsten konfigurierten Zeitraum, mindestens nach 2 Stunden; sonst wäre eine Grenze mit längerem Zeitraum nach einer Pause von selbst wieder voll). Grenzen unter `gymprint.rate-limits.<name>` mit `capacity` und `period`; fehlt die Konfiguration für einen Namen, schlägt der Aufruf laut fehl statt unbegrenzt zu bleiben. `USER` zählt je `sub`, ohne Anmeldung je Adresse.
 
 ### Actuator
 
@@ -62,7 +63,7 @@ Alle Fehler unter `/api/**` sind Problem Details (RFC 9457, `application/problem
 - Entitäten erben von `AbstractEntity` und liegen in `..domain..`.
 - Keine Feldinjektion.
 
-Die Modulregeln greifen, sobald die Pakete Klassen enthalten (`allowEmptyShould`). `ArchitectureRulesDetectViolationsTest` belegt mit absichtlichen Verstößen im Testpaket `archfixture`, dass die Regeln anschlagen.
+Die Modulregeln greifen, sobald die Pakete Klassen enthalten (`allowEmptyShould`). `ArchitectureRulesDetectViolationsTest` belegt mit absichtlichen Verstößen im Testpaket `archfixture` (und für die Regeln zu `ai` in `app.gymprint.ai.archfixture`), dass die Regeln anschlagen; eigene Repositories von `ai` sind erlaubt.
 
 ## Folgen
 
