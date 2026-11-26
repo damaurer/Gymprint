@@ -1,0 +1,122 @@
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+
+import { LocalDb } from './local-db';
+import { LOCAL_MIGRATIONS, LOCAL_SCHEMA_VERSION, type LocalMigration } from './local-schema';
+
+const deps = () => ({ indexedDB: new IDBFactory(), IDBKeyRange });
+
+/** Schema bis einschließlich `version`. */
+const upTo = (version: number) => LOCAL_MIGRATIONS.filter((m) => m.version <= version);
+
+/**
+ * Ein Test je Migration (Regel in local-schema.ts): Er legt Daten mit dem Stand davor an, öffnet mit der Migration
+ * und prüft, dass nichts verloren geht. Fehlt hier eine Version, bricht der erste Test.
+ */
+const MIGRATION_TESTS: Record<
+  number,
+  (factory: { indexedDB: IDBFactory; IDBKeyRange: typeof IDBKeyRange }) => Promise<void>
+> = {
+  1: async (dependencies) => {
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(1));
+    await db.open();
+    expect(db.tables.map((t) => t.name).sort()).toEqual([
+      'meta',
+      'outbox',
+      'readCache',
+      'syncState',
+    ]);
+    await db.outbox.add({
+      idempotencyKey: 'k1',
+      entity: 'example-note',
+      id: 'n1',
+      op: 'CREATE',
+      clientTs: '2026-11-26T08:00:00Z',
+      status: 'pending',
+      attempts: 0,
+    });
+    await expect(
+      db.outbox.add({
+        idempotencyKey: 'k1',
+        entity: 'example-note',
+        id: 'n2',
+        op: 'CREATE',
+        clientTs: '2026-11-26T08:00:00Z',
+        status: 'pending',
+        attempts: 0,
+      }),
+    ).rejects.toThrow();
+    expect(await db.outbox.where('[entity+id]').equals(['example-note', 'n1']).count()).toBe(1);
+    db.close();
+  },
+};
+
+describe('local schema', () => {
+  it('has one test per migration and strictly increasing versions', () => {
+    const versions = LOCAL_MIGRATIONS.map((m) => m.version);
+    expect(versions).toEqual([...versions].sort((a, b) => a - b));
+    expect(new Set(versions).size).toBe(versions.length);
+    expect(Object.keys(MIGRATION_TESTS).map(Number)).toEqual(versions);
+    expect(LOCAL_SCHEMA_VERSION).toBe(versions.at(-1));
+  });
+
+  for (const migration of LOCAL_MIGRATIONS) {
+    it(`migration ${migration.version}: ${migration.description}`, async () => {
+      await MIGRATION_TESTS[migration.version](deps());
+    });
+  }
+
+  it('runs pending migrations on open before any access and keeps all data', async () => {
+    const dependencies = deps();
+    const v1: LocalMigration[] = [
+      ...LOCAL_MIGRATIONS,
+      { version: 100, description: 'Notizen', stores: { 'example-note': 'id' } },
+    ];
+    const before = new LocalDb('gymprint-data-test', dependencies, v1);
+    await before.open();
+    await before.records('example-note').bulkPut([
+      { id: 'n1', text: 'Kniebeuge', fieldClock: {} },
+      { id: 'n2', text: 'Kreuzheben', fieldClock: {} },
+    ]);
+    await before.outbox.add({
+      idempotencyKey: 'k1',
+      entity: 'example-note',
+      id: 'n1',
+      op: 'UPDATE',
+      patch: { text: 'Kniebeuge' },
+      clientTs: '2026-11-26T08:00:00Z',
+      status: 'pending',
+      attempts: 0,
+    });
+    before.close();
+
+    // Neue App-Version: Feld umbenannt, neuer Index; der Umbau läuft beim Öffnen, bevor die Abfrage durchkommt.
+    const v2: LocalMigration[] = [
+      ...v1,
+      {
+        version: 101,
+        description: 'text heißt title',
+        stores: { 'example-note': 'id, title' },
+        upgrade: (tx) =>
+          tx
+            .table('example-note')
+            .toCollection()
+            .modify((note: Record<string, unknown>) => {
+              note['title'] = note['text'];
+              delete note['text'];
+            }),
+      },
+    ];
+    const after = new LocalDb('gymprint-data-test', dependencies, v2);
+    await after.open();
+
+    expect(after.verno).toBe(101);
+    expect(await after.records('example-note').where('title').equals('Kreuzheben').count()).toBe(1);
+    expect(await after.records('example-note').get('n1')).toEqual({
+      id: 'n1',
+      title: 'Kniebeuge',
+      fieldClock: {},
+    });
+    expect(await after.outbox.count()).toBe(1);
+    after.close();
+  });
+});

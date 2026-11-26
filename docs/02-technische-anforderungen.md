@@ -284,7 +284,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Gym-Daten (Community) | Jede Änderung ist eine eigene Operation und wird in Eingangsreihenfolge angewendet und im Verlauf protokolliert; Rückgängig bleibt möglich. |
 | Löschen gegen Ändern | Löschen gewinnt, die Änderung wird der Person als verworfen angezeigt. |
 
-**Speicher:** Beim ersten Start wird dauerhafter Speicher angefordert (wie in LOCALlift). Die lokale Kopie ist an das Keycloak-Subject gebunden und wird beim Abmelden auf Wunsch gelöscht.
+**Speicher:** Beim ersten Start wird dauerhafter Speicher angefordert (wie in LOCALlift). Die lokale Kopie ist an das Keycloak-Subject gebunden (eine Datenbank je Person, benannt nach einem Hash der Profil-ID) und wird beim Abmelden auf Wunsch gelöscht, aber nur, wenn die Warteschlange leer ist; sonst warnt die App mit der Anzahl nicht übertragener Änderungen. Umsetzung mit Dexie, Objekt und Operation entstehen in einer Transaktion (ADR 0024).
 
 **Lehre aus LOCALlift:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert; Schemaänderungen der lokalen Datenbank werden als Migration ausgeführt, bevor die neue Version arbeitet.
 

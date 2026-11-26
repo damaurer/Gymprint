@@ -370,5 +370,16 @@
     "revoked": "Einladung widerrufen.",
     "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
     "offline": "Einladungen gehen nur mit Verbindung."
+  },
+  "offline": {
+    "signOut": {
+      "pendingTitle": "Noch nicht alles übertragen",
+      "pendingMessage": "Noch nicht übertragene Änderungen: {{count}}. Sie bleiben auf diesem Gerät und gehen nach der nächsten Anmeldung raus. Löschst du vorher die Browserdaten, sind sie verloren.",
+      "pendingKeepMessage": "Noch nicht übertragene Änderungen: {{count}}. Deshalb bleiben die lokalen Daten auf diesem Gerät und werden nicht gelöscht. Löschst du vorher die Browserdaten, sind die Änderungen verloren.",
+      "pendingConfirm": "Trotzdem abmelden",
+      "deleteTitle": "Lokale Daten löschen?",
+      "deleteMessage": "Alle Daten dieses Kontos auf diesem Gerät werden gelöscht. Auf dem Server bleibt alles erhalten.",
+      "deleteConfirm": "Löschen und abmelden"
+    }
   }
 }

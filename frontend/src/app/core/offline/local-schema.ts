@@ -1,0 +1,39 @@
+import type { Transaction } from 'dexie';
+
+/**
+ * Eine Version des lokalen Schemas (#49, ADR 0024). Dexie führt beim Öffnen alle noch nicht gelaufenen
+ * Versionen der Reihe nach aus, bevor irgendein Zugriff durchkommt.
+ *
+ * Regeln:
+ * - Bestehende Einträge nie ändern; jede Änderung ist eine neue Version mit höherer Nummer.
+ * - `stores` nennt nur die Tabellen, die sich ändern (neu, andere Indizes, `null` = löschen).
+ * - Datenumbau gehört in `upgrade`; er läuft in derselben Transaktion wie der Schemawechsel.
+ * - Jede Version bekommt einen Test in `local-schema.spec.ts` (`MIGRATION_TESTS`).
+ */
+export interface LocalMigration {
+  readonly version: number;
+  readonly description: string;
+  readonly stores: Readonly<Record<string, string | null>>;
+  readonly upgrade?: (tx: Transaction) => PromiseLike<unknown> | void;
+}
+
+/**
+ * Fachtabellen heißen wie die Entität im Sync-Protokoll (`SyncHandler.entity()`, z. B. `exercise`) und haben
+ * den Primärschlüssel `id`. Module ergänzen sie hier als neue Version.
+ */
+export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
+  {
+    version: 1,
+    description: 'Warteschlange, Sync-Stand, Lese-Cache und Metadaten',
+    stores: {
+      // ++seq: Reihenfolge der Operationen; &idempotencyKey: dieselbe Operation nie zweimal
+      outbox: '++seq, &idempotencyKey, status, [entity+id]',
+      syncState: 'key',
+      readCache: 'key, expiresAt',
+      meta: 'key',
+    },
+  },
+];
+
+/** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */
+export const LOCAL_SCHEMA_VERSION = Math.max(...LOCAL_MIGRATIONS.map((m) => m.version));

@@ -21,9 +21,12 @@
     "account": {
       "title": "Account",
       "signedInAs": "Signed in as {{name}}.",
-      "logoutHint": "Signing out ends the session on this device and with the sign-in service. Data not yet synced stays on this device.",
+      "logoutHint": "Signing out ends the session on this device and at the sign-in service. Your data stays on the device unless you choose to delete it.",
       "logout": "Sign out",
-      "admin": "Administration"
+      "admin": "Administration",
+      "deleteLocalData": "Delete local data when signing out",
+      "deleteLocalDataHint": "Useful on shared or borrowed devices. The next time you sign in, the app loads everything from the server again.",
+      "deleteLocalDataPending": "Changes not sent yet: {{count}}. Deleting is only possible once they have reached the server."
     },
     "invitations": {
       "title": "Invitations",
@@ -33,6 +36,15 @@
       "sentAt": "Sent on {{date}}",
       "resendFor": "Resend invitation to {{email}}",
       "revokeFor": "Revoke invitation to {{email}}"
+    },
+    "storage": {
+      "title": "Storage on this device",
+      "usage": "Used: {{used}} MB of {{quota}} MB",
+      "persisted": "Persistent storage is on. The browser will not delete your data on its own.",
+      "notPersisted": "The browser has not granted persistent storage. When space runs low, it may delete data that has not been sent yet.",
+      "unknown": "The browser does not report how much space is used.",
+      "pending": "Changes not sent yet: {{count}}",
+      "noPending": "All changes have been sent."
     }
   }
 }

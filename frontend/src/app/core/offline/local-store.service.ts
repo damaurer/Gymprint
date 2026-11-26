@@ -1,0 +1,303 @@
+import {
+  DOCUMENT,
+  Injectable,
+  InjectionToken,
+  Injector,
+  Signal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { liveQuery } from 'dexie';
+import { from, of, switchMap } from 'rxjs';
+
+import { PAGE_RELOAD, PwaUpdateService } from '../pwa/pwa-update.service';
+import {
+  type IndexedDbDependencies,
+  LocalDb,
+  type LocalRecord,
+  type OutboxEntry,
+  type OutboxOp,
+  localDbName,
+} from './local-db';
+import { LOCAL_MIGRATIONS, LOCAL_SCHEMA_VERSION, type LocalMigration } from './local-schema';
+
+/** IndexedDB des Browsers; `null`, wo es keine gibt (z. B. Vorab-Rendern). Tests setzen `fake-indexeddb`. */
+export const INDEXED_DB = new InjectionToken<IndexedDbDependencies | null>('INDEXED_DB', {
+  factory: () =>
+    typeof indexedDB === 'undefined' ? null : { indexedDB, IDBKeyRange: globalThis.IDBKeyRange },
+});
+
+/** Schemaversionen; nur Tests ersetzen sie, um Migrationen zu prüfen. */
+export const LOCAL_SCHEMA = new InjectionToken<readonly LocalMigration[]>('LOCAL_SCHEMA', {
+  factory: () => LOCAL_MIGRATIONS,
+});
+
+/** Speicherverwaltung des Browsers (`navigator.storage`), falls vorhanden. */
+export const STORAGE_MANAGER = new InjectionToken<StorageManager | null>('STORAGE_MANAGER', {
+  factory: () => inject(DOCUMENT).defaultView?.navigator.storage ?? null,
+});
+
+/** Uhr für Feld-Uhren und `clientTs`; in Tests fest. */
+export const LOCAL_NOW = new InjectionToken<() => Date>('LOCAL_NOW', {
+  factory: () => () => new Date(),
+});
+
+/** Eine Änderung an einem Fachobjekt; `patch` enthält nur die geänderten Felder. */
+export interface LocalChange {
+  readonly entity: string;
+  readonly id: string;
+  readonly op: OutboxOp;
+  readonly patch?: Readonly<Record<string, unknown>>;
+}
+
+/** Fehler einer lokalen Änderung (Programmierfehler im Aufrufer, keine Nutzereingabe). */
+export class LocalChangeError extends Error {
+  constructor(
+    readonly reason: 'exists' | 'missing' | 'reservedField',
+    change: LocalChange,
+  ) {
+    super(`${reason}: ${change.op} ${change.entity}`);
+    this.name = 'LocalChangeError';
+  }
+}
+
+export interface StorageEstimate {
+  /** Belegte Bytes aller Daten dieser Herkunft (IndexedDB, Cache des Service Workers). */
+  readonly usage: number | null;
+  readonly quota: number | null;
+  /** Der Browser räumt den Speicher nicht von selbst auf. */
+  readonly persisted: boolean;
+}
+
+/** Felder, die der Speicher selbst führt und die kein Patch setzen darf. */
+const RESERVED_FIELDS = new Set(['id', 'version', 'fieldClock']);
+
+/**
+ * Lokale Datenhaltung (#49, docs/02 §3.6, ADR 0024). Die App schreibt immer zuerst hierhin: jede Änderung und ihre
+ * Operation für die Warteschlange entstehen in einer IndexedDB-Transaktion, also entweder beide oder keine.
+ * Je Person gibt es eine eigene Datenbank; beim Kontowechsel wird nur umgeschaltet, nichts gelöscht.
+ */
+@Injectable({ providedIn: 'root' })
+export class LocalStore {
+  private readonly dependencies = inject(INDEXED_DB);
+  private readonly migrations = inject(LOCAL_SCHEMA);
+  private readonly storage = inject(STORAGE_MANAGER);
+  private readonly now = inject(LOCAL_NOW);
+  private readonly reload = inject(PAGE_RELOAD);
+  private readonly injector = inject(Injector);
+
+  private readonly current = signal<LocalDb | null>(null);
+  private readonly persistedState = signal(false);
+  private readonly unavailableState = signal(false);
+  private waiters: ((db: LocalDb) => void)[] = [];
+  private openRequest = 0;
+  private readonly running = new Set<Promise<unknown>>();
+
+  /** Die Datenbank der angemeldeten Person ist offen. */
+  readonly ready = computed(() => this.current() !== null);
+  /** IndexedDB ließ sich nicht öffnen (z. B. privater Modus mancher Browser, Speicher voll). */
+  readonly unavailable = this.unavailableState.asReadonly();
+  /** Der Browser hat dauerhaften Speicher zugesagt. */
+  readonly persisted = this.persistedState.asReadonly();
+  /** Anzahl der Operationen in der Warteschlange, live. */
+  readonly pendingChanges = this.live((db) => db.outbox.count(), 0, this.injector);
+
+  constructor() {
+    // Vor einem Update erst alle laufenden Schreibvorgänge abschließen; die neue Version migriert beim Öffnen.
+    inject(PwaUpdateService).beforeActivate(() => this.settled());
+  }
+
+  /**
+   * Öffnet die Datenbank der Person (Profil-ID) und führt dabei offene Migrationen aus; `null` schließt nur.
+   * Ein zweiter Aufruf für dieselbe Person ändert nichts.
+   */
+  async open(profileId: string | null): Promise<LocalDb | null> {
+    const request = ++this.openRequest;
+    if (!this.dependencies) return null;
+    const name = profileId === null ? null : await localDbName(profileId);
+    const previous = this.current();
+    if (previous && previous.name === name) return previous;
+    if (previous) {
+      this.current.set(null);
+      previous.close();
+    }
+    if (name === null) return null;
+
+    const db = new LocalDb(name, this.dependencies, this.migrations);
+    // Eine neuere App-Version in einem anderen Tab will migrieren: Verbindung freigeben und neu laden, damit
+    // dieser Tab nicht mit altem Schema weiterschreibt. Geschriebenes ist zu diesem Zeitpunkt gespeichert.
+    db.on('versionchange', () => {
+      db.close();
+      this.reload();
+      return false;
+    });
+    try {
+      await db.open();
+      this.unavailableState.set(false);
+    } catch (error) {
+      if (request === this.openRequest) this.unavailableState.set(true);
+      throw error;
+    }
+    if (request !== this.openRequest) {
+      // In der Zwischenzeit wurde eine andere Person geöffnet oder geschlossen.
+      db.close();
+      return this.current();
+    }
+    await db.meta.put({ key: 'schemaVersion', value: LOCAL_SCHEMA_VERSION });
+    await db.readCache.where('expiresAt').below(this.now().getTime()).delete();
+    this.current.set(db);
+    const waiting = this.waiters;
+    this.waiters = [];
+    for (const resolve of waiting) resolve(db);
+    await this.requestPersistence(db);
+    return db;
+  }
+
+  /** Die offene Datenbank; wartet, bis die Person bekannt ist. */
+  database(): Promise<LocalDb> {
+    const db = this.current();
+    if (db) return Promise.resolve(db);
+    return new Promise((resolve) => this.waiters.push(resolve));
+  }
+
+  /**
+   * Schreibt eine Änderung lokal und legt die Operation für die Warteschlange an, beides in einer Transaktion.
+   * Feld-Uhren bekommen nur die geänderten Felder. Liefert den neuen Stand, beim Löschen `null`.
+   */
+  write(change: LocalChange): Promise<LocalRecord | null> {
+    return this.track(this.database().then((db) => this.writeIn(db, change)));
+  }
+
+  private writeIn(db: LocalDb, change: LocalChange): Promise<LocalRecord | null> {
+    const patch = { ...change.patch };
+    if (Object.keys(patch).some((field) => RESERVED_FIELDS.has(field)))
+      return Promise.reject(new LocalChangeError('reservedField', change));
+    const table = db.records(change.entity);
+    return db.transaction('rw', table, db.outbox, async () => {
+      const at = this.now().toISOString();
+      const existing = await table.get(change.id);
+      if (change.op === 'CREATE' && existing) throw new LocalChangeError('exists', change);
+      if (change.op !== 'CREATE' && !existing) throw new LocalChangeError('missing', change);
+
+      const clocks = Object.fromEntries(Object.keys(patch).map((field) => [field, at]));
+      let record: LocalRecord | null = null;
+      if (change.op === 'DELETE') {
+        await table.delete(change.id);
+      } else {
+        record = {
+          ...existing,
+          ...patch,
+          id: change.id,
+          fieldClock: { ...existing?.fieldClock, ...clocks },
+        };
+        await table.put(record);
+      }
+      const entry: OutboxEntry = {
+        idempotencyKey: crypto.randomUUID(),
+        entity: change.entity,
+        id: change.id,
+        op: change.op,
+        clientTs: at,
+        status: 'pending',
+        attempts: 0,
+      };
+      if (existing?.version !== undefined) entry.baseVersion = existing.version;
+      if (change.op !== 'DELETE') {
+        entry.patch = patch;
+        entry.fieldClock = clocks;
+      }
+      await db.outbox.add(entry);
+      return record;
+    });
+  }
+
+  /**
+   * Abfrage als Signal, das sich bei jeder passenden Änderung neu berechnet (Dexie `liveQuery`), auch bei
+   * Änderungen aus anderen Tabs. Beim Kontowechsel läuft sie auf der neuen Datenbank weiter.
+   */
+  live<T>(query: (db: LocalDb) => Promise<T> | T, initial: T, injector?: Injector): Signal<T> {
+    const context = injector ?? inject(Injector);
+    return toSignal(
+      toObservable(this.current, { injector: context }).pipe(
+        switchMap((db) => (db ? from(liveQuery(() => query(db))) : of(initial))),
+      ),
+      { initialValue: initial, injector: context },
+    );
+  }
+
+  /** Anzahl nicht übertragener Operationen; ohne offene Datenbank 0. */
+  async pendingCount(): Promise<number> {
+    const db = this.current();
+    return db ? db.outbox.count() : 0;
+  }
+
+  /**
+   * Löscht die lokale Kopie der angemeldeten Person (beim Abmelden auf Wunsch). Nur mit leerer Warteschlange;
+   * sonst `false` und nichts passiert.
+   */
+  async deleteLocalData(): Promise<boolean> {
+    await this.settled();
+    const db = this.current();
+    if (!db) return true;
+    if ((await db.outbox.count()) > 0) return false;
+    this.current.set(null);
+    this.openRequest++;
+    await db.delete();
+    return true;
+  }
+
+  /** Wert aus dem Lese-Cache, solange er nicht abgelaufen ist. */
+  async cached<T>(key: string): Promise<T | undefined> {
+    const entry = await (await this.database()).readCache.get(key);
+    if (!entry || entry.expiresAt <= this.now().getTime()) return undefined;
+    return entry.value as T;
+  }
+
+  /** Legt gelesene Daten für `ttlMs` Millisekunden ab. */
+  async cache(key: string, value: unknown, ttlMs: number): Promise<void> {
+    const db = await this.database();
+    await db.readCache.put({ key, value, expiresAt: this.now().getTime() + ttlMs });
+  }
+
+  /** Speicherstand für die Einstellungen; `null`, wo der Browser ihn nicht kennt. */
+  async estimate(): Promise<StorageEstimate | null> {
+    if (!this.storage?.estimate) return null;
+    const { usage, quota } = await this.storage.estimate();
+    const persisted = (await this.storage.persisted?.()) ?? false;
+    this.persistedState.set(persisted);
+    return { usage: usage ?? null, quota: quota ?? null, persisted };
+  }
+
+  /** Wartet, bis alle angefangenen Schreibvorgänge abgeschlossen sind (erfolgreich oder nicht). */
+  async settled(): Promise<void> {
+    while (this.running.size > 0) await Promise.allSettled([...this.running]);
+  }
+
+  private track<T>(work: Promise<T>): Promise<T> {
+    this.running.add(work);
+    const done = () => this.running.delete(work);
+    work.then(done, done);
+    return work;
+  }
+
+  /**
+   * Dauerhaften Speicher einmal je Person anfordern (wie in LOCALlift). Ohne ihn darf der Browser IndexedDB bei
+   * Platzmangel leeren, samt nicht übertragener Änderungen.
+   */
+  private async requestPersistence(db: LocalDb): Promise<void> {
+    const storage = this.storage;
+    if (!storage?.persist) return;
+    try {
+      let persisted = (await storage.persisted?.()) ?? false;
+      if (!persisted && !(await db.meta.get('persistenceRequested'))) {
+        persisted = await storage.persist();
+        await db.meta.put({ key: 'persistenceRequested', value: this.now().toISOString() });
+      }
+      this.persistedState.set(persisted);
+    } catch {
+      // Ohne Zusage läuft die App weiter; die Einstellungen zeigen den Stand.
+    }
+  }
+}

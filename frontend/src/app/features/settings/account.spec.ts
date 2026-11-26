@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { AccountService } from '../../core/auth/account.service';
+import { SignOutService } from '../../core/offline/sign-out.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { AccountSettings } from './account';
@@ -27,11 +28,15 @@ describe('AccountSettings', () => {
       timeZone: 'Europe/Berlin',
     });
     await loaded;
-    const logout = vi.spyOn(account, 'logout').mockImplementation(() => undefined);
+    const signOut = vi.spyOn(TestBed.inject(SignOutService), 'signOut').mockResolvedValue(true);
 
     expect(await screen.findByText('Angemeldet als Sportler Eins.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
-    expect(logout).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledWith({ deleteLocalData: false });
+
+    fireEvent.click(screen.getByRole('switch', { name: /Lokale Daten beim Abmelden löschen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
+    expect(signOut).toHaveBeenLastCalledWith({ deleteLocalData: true });
     expect(screen.queryByRole('link', { name: 'Administration' })).toBeNull();
     await expectNoA11yViolations(container);
   });
