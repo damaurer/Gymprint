@@ -170,6 +170,7 @@
       "emptyText": "Create your first plan or let the AI coach suggest one.",
       "emptyAction": "Create plan",
       "plan": "Plan",
+      "planName": "Day A · Push",
       "edit": "Edit",
       "duplicate": "Duplicate",
       "share": "Share",
