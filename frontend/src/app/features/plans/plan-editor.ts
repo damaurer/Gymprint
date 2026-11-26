@@ -406,6 +406,17 @@ const SAVE_DELAY_MS = 600;
         @if (planId()) {
           <p class="hint autosave">{{ 'plans.edit.autosave' | translate }}</p>
           <gp-action-bar class="save">
+            @if (exercises().length > 0) {
+              <button
+                gpButton="secondary"
+                type="button"
+                data-testid="plan-start"
+                (click)="startWorkout()"
+              >
+                <gp-icon name="play" />
+                {{ 'plans.edit.start' | translate }}
+              </button>
+            }
             <button gpButton type="button" data-testid="plan-save" (click)="save()">
               {{ 'plans.edit.save' | translate }}
             </button>
@@ -984,6 +995,13 @@ export class PlanEditor {
     await this.flush();
     this.toasts.show(this.text('plans.edit.saved'));
     await this.router.navigate(['/plans']);
+  }
+
+  /** „Training starten“ (#65): erst den Stand speichern, dann mit diesem Plan ins Training. */
+  protected async startWorkout(): Promise<void> {
+    await this.flush();
+    const id = this.planId();
+    if (id) await this.router.navigate(['/workout'], { queryParams: { plan: id } });
   }
 
   /** Schreibt den aktuellen Stand sofort; ohne Namen bleibt der gespeicherte Name stehen. */

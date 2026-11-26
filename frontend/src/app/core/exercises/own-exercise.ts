@@ -3,6 +3,7 @@ import { InjectionToken } from '@angular/core';
 import type { LocalDb, LocalRecord } from '../offline/local-db';
 import type { LibraryExercise } from './exercise-library';
 import { planExerciseUsage } from '../plans/plan-usage';
+import { workoutExerciseUsage } from '../workout/workout-usage';
 
 /** Name der Entität im Sync-Protokoll und der lokalen Tabelle (`ExerciseSyncHandler.ENTITY`, #56). */
 export const OWN_EXERCISE_ENTITY = 'exercise';
@@ -129,5 +130,5 @@ export interface LocalExerciseUsage {
 }
 
 export const EXERCISE_USAGE = new InjectionToken<readonly LocalExerciseUsage[]>('EXERCISE_USAGE', {
-  factory: () => [planExerciseUsage],
+  factory: () => [planExerciseUsage, workoutExerciseUsage],
 });

@@ -49,6 +49,8 @@ export class NumberInput {
   readonly format = input<'number' | 'duration'>('number');
   /** Kompakt für Satzkarten (Artboard `Konfigurator`): Wert oben, Plus und Minus darunter, Beschriftung nur für Screenreader. */
   readonly compact = input(false, { transform: booleanAttribute });
+  /** Aktiver Satz im Training: Wert mindestens 48 px groß (docs/04 §7), aus etwa 1,5 m lesbar. */
+  readonly training = input(false, { transform: booleanAttribute });
 
   protected readonly id = `gp-number-input-${nextId++}`;
   protected readonly draft = signal<string | null>(null);

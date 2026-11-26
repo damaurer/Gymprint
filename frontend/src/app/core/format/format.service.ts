@@ -77,6 +77,15 @@ export class FormatService {
     return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
   }
 
+  /** Laufende Uhr (Gesamtzeit im Training): immer „m:ss“, ab einer Stunde „h:mm:ss“, also „0:05“ statt „5 s“. */
+  clock(totalSeconds: number): string {
+    const seconds = Math.max(0, Math.floor(totalSeconds));
+    if (seconds < HOUR) {
+      return `${Math.floor(seconds / MINUTE)}:${String(seconds % MINUTE).padStart(2, '0')}`;
+    }
+    return this.duration(seconds);
+  }
+
   /** Strecke: unter 1 km in Metern („850 m“), sonst in km mit einer Nachkommastelle („5,2 km“). */
   distance(meters: number): string {
     // Erst auf ganze Meter runden, damit 999,6 m nicht als „1.000 m“ erscheint

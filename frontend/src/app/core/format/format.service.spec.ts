@@ -43,6 +43,9 @@ describe('FormatService', () => {
       expect(format.duration(330)).toBe('5:30');
       expect(format.duration(3930)).toBe('1:05:30');
       expect(format.duration(-3)).toBe('0 s');
+      expect(format.clock(5.9)).toBe('0:05');
+      expect(format.clock(1421)).toBe('23:41');
+      expect(format.clock(3930)).toBe('1:05:30');
     }
   });
 

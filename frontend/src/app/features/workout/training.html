@@ -1,0 +1,259 @@
+<header class="top">
+  <div class="heading">
+    <h1 class="plan">{{ workout().planName ?? ('workout.freeWorkout' | translate) }}</h1>
+    <p class="sync" data-testid="workout-sync" [attr.data-state]="syncState()">
+      <gp-icon [name]="syncState() === 'offline' ? 'cloud-off' : 'cloud-check'" />
+      {{ 'workout.sync.' + syncState() | translate }}
+    </p>
+  </div>
+  <p class="clock gp-num" role="timer" [attr.aria-label]="'workout.elapsed' | translate">
+    {{ elapsed() }}
+  </p>
+  <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
+    {{ 'workout.end' | translate }}
+  </button>
+</header>
+
+<div
+  class="progress"
+  role="progressbar"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="progress().total"
+  [attr.aria-valuenow]="progress().done"
+  [attr.aria-valuetext]="
+    'workout.progress' | translate: { done: progress().done, total: progress().total }
+  "
+  [attr.aria-label]="'workout.progressLabel' | translate"
+>
+  <span class="bar gp-flow" [style.width.%]="percent()"></span>
+</div>
+
+<ng-template #setList let-exercise let-index="index" let-compact="compact">
+  <ol class="sets" role="list" [class.compact]="compact">
+    @for (set of exercise.loggedSets; track set.id; let n = $index) {
+      <li>
+        <button
+          type="button"
+          class="set logged"
+          [attr.data-set]="n + 1"
+          [attr.aria-label]="
+            'workout.set.editLabel' | translate: { number: n + 1, values: describe(set, exercise) }
+          "
+          (click)="edit(exercise, set, n + 1)"
+        >
+          <span class="set-number">{{ 'workout.set.number' | translate: { number: n + 1 } }}</span>
+          <span class="set-values gp-num">{{ describe(set, exercise) }}</span>
+          <span class="set-state done">
+            <gp-icon name="check" />
+            <span [class.gp-sr-only]="compact">{{ 'workout.set.done' | translate }}</span>
+          </span>
+        </button>
+      </li>
+    }
+    @if (active(); as active) {
+      @if (active.exerciseIndex === index) {
+        <li class="active-row" data-testid="active-set">
+          <p class="active-title">
+            {{
+              'workout.set.ofTotal'
+                | translate: { number: active.setIndex + 1, total: total(exercise) }
+            }}
+          </p>
+          <gp-active-set
+            [exercise]="exercise"
+            [values]="active.values"
+            [target]="active.target"
+            (valueChange)="change($event)"
+          />
+        </li>
+        @for (next of upcoming(exercise); track next.number) {
+          <li class="set upcoming">
+            <span class="set-number">{{
+              'workout.set.number' | translate: { number: next.number }
+            }}</span>
+            <span class="set-values gp-num">{{ next.text }}</span>
+            <span class="set-state">{{ 'workout.set.open' | translate }}</span>
+          </li>
+        }
+      }
+    }
+  </ol>
+</ng-template>
+
+<ng-template #thumb>
+  <div class="thumb">
+    <div class="band-region" role="status">
+      @if (band(); as band) {
+        <div class="band" data-testid="confirm-band">
+          <span class="band-text gp-num">{{ band.text }}</span>
+          <button
+            gpButton="secondary"
+            size="training"
+            type="button"
+            data-testid="undo"
+            (click)="undo()"
+          >
+            {{ 'workout.band.undo' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+    @if (phase() === 'finished') {
+      <button
+        gpButton
+        size="training"
+        type="button"
+        class="primary"
+        data-testid="finish"
+        (click)="end()"
+      >
+        {{ 'workout.finish' | translate }}
+      </button>
+    } @else {
+      <button
+        gpButton
+        size="training"
+        type="button"
+        class="primary"
+        data-testid="complete-set"
+        (click)="complete()"
+      >
+        {{ 'workout.complete' | translate }}
+      </button>
+    }
+  </div>
+</ng-template>
+
+@if (columns()) {
+  <div class="layout">
+    <nav class="list" [attr.aria-label]="'workout.exercises' | translate">
+      <ul role="list">
+        @for (exercise of state().exercises; track exercise.id; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="list-item"
+              [class.current]="i === state().currentIndex"
+              [attr.aria-current]="i === state().currentIndex ? 'step' : null"
+              (click)="select(i)"
+            >
+              <span class="name">{{ exercise.exerciseName }}</span>
+              <span class="count">
+                @if (done(exercise)) {
+                  <gp-icon name="check" />
+                }
+                {{
+                  'workout.exercise.count'
+                    | translate: { done: exercise.loggedSets.length, total: total(exercise) }
+                }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <section class="center" aria-labelledby="workout-current">
+      @if (current(); as exercise) {
+        <h2 id="workout-current" class="current-name">{{ exercise.exerciseName }}</h2>
+        @if (active(); as active) {
+          <p class="active-title">
+            {{
+              'workout.set.ofTotal'
+                | translate: { number: active.setIndex + 1, total: total(exercise) }
+            }}
+          </p>
+          <gp-active-set
+            data-testid="active-set"
+            [exercise]="exercise"
+            [values]="active.values"
+            [target]="active.target"
+            (valueChange)="change($event)"
+          />
+        } @else {
+          <p class="all-done">{{ 'workout.allDone' | translate }}</p>
+        }
+      }
+      <ng-container [ngTemplateOutlet]="thumb" />
+    </section>
+
+    <aside class="side" [attr.aria-label]="'workout.details' | translate">
+      @if (current(); as exercise) {
+        <section class="card">
+          <h3 class="card-title">{{ 'workout.thisWorkout' | translate }}</h3>
+          @if (exercise.loggedSets.length > 0) {
+            <ng-container
+              [ngTemplateOutlet]="setList"
+              [ngTemplateOutletContext]="{ $implicit: exercise, index: -1, compact: true }"
+            />
+          } @else {
+            <p class="muted">{{ 'workout.noSetsYet' | translate }}</p>
+          }
+        </section>
+        <section class="card">
+          <h3 class="card-title">{{ 'workout.lastTime' | translate }}</h3>
+          @if (exercise.previous.length > 0) {
+            <ol class="plain" role="list">
+              @for (values of exercise.previous; track $index) {
+                <li>
+                  <span>{{ 'workout.set.number' | translate: { number: $index + 1 } }}</span>
+                  <span class="gp-num">{{ describe(values, exercise) }}</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted">{{ 'workout.noHistory' | translate }}</p>
+          }
+        </section>
+        @if (description(); as description) {
+          <section class="card">
+            <h3 class="card-title">{{ 'workout.howTo' | translate }}</h3>
+            <p class="description">{{ description }}</p>
+          </section>
+        }
+      }
+    </aside>
+  </div>
+} @else {
+  <ol class="exercises" role="list">
+    @for (exercise of state().exercises; track exercise.id; let i = $index) {
+      <li
+        class="exercise"
+        [class.current]="i === state().currentIndex"
+        [class.gp-ring]="i === state().currentIndex && phase() !== 'finished'"
+        [class.done]="done(exercise)"
+        [attr.data-exercise]="i"
+      >
+        <h2 class="exercise-head">
+          <button
+            type="button"
+            class="toggle"
+            [attr.aria-expanded]="i === state().currentIndex"
+            [attr.aria-controls]="'workout-exercise-' + i"
+            (click)="select(i)"
+          >
+            @if (done(exercise)) {
+              <gp-icon name="check" class="done-icon" />
+            }
+            <span class="name">{{ exercise.exerciseName }}</span>
+            <span class="count gp-num">
+              {{
+                'workout.exercise.count'
+                  | translate: { done: exercise.loggedSets.length, total: total(exercise) }
+              }}
+            </span>
+          </button>
+        </h2>
+        @if (i === state().currentIndex) {
+          <div class="panel" [id]="'workout-exercise-' + i">
+            <ng-container
+              [ngTemplateOutlet]="setList"
+              [ngTemplateOutletContext]="{ $implicit: exercise, index: i }"
+            />
+          </div>
+        }
+      </li>
+    }
+  </ol>
+  <ng-container [ngTemplateOutlet]="thumb" />
+}

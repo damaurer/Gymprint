@@ -80,6 +80,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'shared-plan': 'id, planId',
     },
   },
+  {
+    version: 8,
+    description: 'Aktives Training und Einheiten (#65)',
+    stores: {
+      // Namen wie ActiveWorkoutSyncHandler.ENTITY und WorkoutSessionSyncHandler.ENTITY; Einheiten nach Ende für die
+      // Vorbelegung aus der Historie
+      'active-workout': 'id',
+      'workout-session': 'id, endedAt',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

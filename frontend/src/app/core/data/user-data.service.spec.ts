@@ -163,7 +163,12 @@ describe('UserDataService', () => {
 
     const refresh = service.refreshMirror();
     const request = await flushUntil(http, EXPORT_URL);
-    expect(request.request.params.getAll('exclude')).toEqual(['settings', 'exercises', 'plans']);
+    expect(request.request.params.getAll('exclude')).toEqual([
+      'settings',
+      'exercises',
+      'plans',
+      'workouts',
+    ]);
     const mirrored = serverExport('2026-11-26T09:00:00Z');
     const { profile, consent } = mirrored.sections;
     request.flush({ ...mirrored, sections: { profile, consent } });

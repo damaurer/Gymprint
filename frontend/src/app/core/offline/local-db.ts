@@ -37,6 +37,16 @@ export interface OutboxEntry {
  */
 export const VERSION_CHECKED_ENTITIES: ReadonlySet<string> = new Set(['plan']);
 
+/**
+ * Entitäten, deren noch nie gesendete Änderungen `LocalStore` zu einer Operation zusammenfasst: alle mit
+ * Versionsprüfung und das aktive Training (#65), das bei jedem Tippen seinen ganzen Stand schreibt. Für „neuester
+ * gewinnt“ je Feld ist das gleichwertig (spätere Feld-Uhren gewinnen ohnehin), hält die Warteschlange aber kurz.
+ */
+export const COALESCED_ENTITIES: ReadonlySet<string> = new Set([
+  ...VERSION_CHECKED_ENTITIES,
+  'active-workout',
+]);
+
 /** Ein Fachobjekt in seiner Tabelle: Felder flach, dazu Version und Feld-Uhren für die Konfliktregeln. */
 export interface LocalRecord {
   id: string;

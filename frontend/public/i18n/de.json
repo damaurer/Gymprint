@@ -384,6 +384,108 @@
       "message": "Das Training bleibt gespeichert und läuft weiter. Du kannst später zurückkehren.",
       "confirm": "Verlassen",
       "cancel": "Weiter trainieren"
+    },
+    "freeWorkout": "Freies Training",
+    "sync": {
+      "synced": "Alles übertragen",
+      "pending": "Gesichert, wird übertragen",
+      "offline": "Offline gesichert"
+    },
+    "elapsed": "Gesamtzeit",
+    "end": "Beenden",
+    "finish": "Training beenden",
+    "complete": "Satz abschließen",
+    "progress": "{{done}} von {{total}} Sätzen",
+    "progressLabel": "Fortschritt",
+    "exercises": "Übungen",
+    "details": "Verlauf und Ausführung",
+    "thisWorkout": "Dieses Training",
+    "lastTime": "Letztes Mal",
+    "noSetsYet": "Noch kein Satz erfasst.",
+    "noHistory": "Noch kein früheres Training mit dieser Übung.",
+    "howTo": "Ausführung",
+    "allDone": "Alle Sätze dieser Übung sind erledigt.",
+    "exercise": {
+      "count": "{{done}} von {{total}} Sätzen"
+    },
+    "set": {
+      "number": "Satz {{number}}",
+      "ofTotal": "Satz {{number}} von {{total}}",
+      "done": "erledigt",
+      "open": "offen",
+      "editLabel": "Satz {{number}}: {{values}}, korrigieren",
+      "target": "Ziel {{values}}",
+      "noTarget": "Kein Ziel im Plan",
+      "quick": "Wiederholungen schnell anpassen",
+      "quickReps": "{{delta}} Wdh."
+    },
+    "field": {
+      "weightKg": "Gewicht",
+      "reps": "Wiederholungen",
+      "durationSeconds": "Dauer",
+      "distanceMeters": "Distanz",
+      "rounds": "Runden",
+      "intensityValue": "Intensität"
+    },
+    "unit": {
+      "reps": "Wdh.",
+      "rounds": "Runden",
+      "level": "Stufe",
+      "watt": "W",
+      "kmh": "km/h"
+    },
+    "value": {
+      "weightReps": "{{weight}} × {{reps}}",
+      "reps": "{{count}} Wdh.",
+      "rounds": "{{count}} Runden"
+    },
+    "band": {
+      "logged": "Satz {{number}} · {{values}}",
+      "undo": "Rückgängig"
+    },
+    "edit": {
+      "title": "Satz {{number}} korrigieren",
+      "save": "Speichern",
+      "delete": "Satz löschen"
+    },
+    "resume": {
+      "title": "Es läuft schon ein Training",
+      "message": "„{{running}}“ läuft noch (erfasste Sätze: {{count}}). Möchtest du es fortsetzen oder verwerfen und „{{requested}}“ starten?",
+      "resume": "Laufendes fortsetzen",
+      "discard": "Verwerfen und neu starten"
+    },
+    "discard": {
+      "title": "Training verwerfen?",
+      "message": "Der Fortschritt des laufenden Trainings geht verloren, es wird keine Einheit gespeichert.",
+      "confirm": "Verwerfen",
+      "cancel": "Zurück"
+    },
+    "save": {
+      "title": "Training beenden?",
+      "message": "{{count}} Sätze in {{duration}}. Das Training wird als Einheit gespeichert.",
+      "messageOne": "1 Satz in {{duration}}. Das Training wird als Einheit gespeichert.",
+      "confirm": "Training speichern",
+      "cancel": "Weitertrainieren",
+      "done": "Training gespeichert"
+    },
+    "empty": {
+      "title": "Kein Training aktiv",
+      "text": "Starte ein Training aus einem deiner Pläne.",
+      "action": "Zu den Plänen"
+    },
+    "missing": {
+      "title": "Plan nicht gefunden",
+      "text": "Der Plan ist gelöscht oder noch nicht auf diesem Gerät."
+    },
+    "shortcuts": {
+      "title": "Training",
+      "complete": "Satz abschließen",
+      "weightDown": "Gewicht verringern",
+      "weightUp": "Gewicht erhöhen",
+      "repsUp": "Mehr Wiederholungen",
+      "repsDown": "Weniger Wiederholungen",
+      "next": "Nächste Übung",
+      "undo": "Rückgängig"
     }
   },
   "pwa": {

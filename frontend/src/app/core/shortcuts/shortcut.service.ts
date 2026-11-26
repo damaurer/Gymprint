@@ -11,6 +11,11 @@ export interface Shortcut {
   readonly run: (event: KeyboardEvent) => void;
   /** Auch in Eingabefeldern auslösen (z. B. Enter zum Senden im Chat). Standard: nein. */
   readonly inInputs?: boolean;
+  /**
+   * Nicht auf Schaltflächen und Links auslösen, damit Enter und Leertaste dort ihre eigene Aktion behalten (z. B.
+   * „Satz abschließen“ im Training nur, wenn kein Bedienelement den Fokus hat). Standard: nein.
+   */
+  readonly notOnControls?: boolean;
 }
 
 export interface ShortcutGroup {
@@ -57,6 +62,14 @@ export function isEditable(target: EventTarget | null): boolean {
   return target.getAttribute('role') === 'spinbutton' || target.getAttribute('role') === 'textbox';
 }
 
+/** Bedienelemente mit eigener Reaktion auf Enter und Leertaste. */
+export function isControl(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    !!target.closest('button, a[href], summary, [role="button"], [role="link"], input, select')
+  );
+}
+
 /**
  * Zentrale Tastaturkürzel (docs/04 §7, Klärung #23 Punkt 8). Bereiche melden ihre Kürzel beim
  * Erscheinen an und beim Verschwinden ab (Rückgabe von `register`). Gruppen, die später angemeldet
@@ -92,6 +105,7 @@ export class ShortcutService {
       for (const shortcut of groups[index].shortcuts) {
         if (!matches(parseKeys(shortcut.keys), event)) continue;
         if ((editable || inDialog) && !shortcut.inInputs) continue;
+        if (shortcut.notOnControls && isControl(event.target)) continue;
         event.preventDefault();
         shortcut.run(event);
         return;

@@ -144,7 +144,7 @@ export function planMinutes(plan: Pick<Plan, 'exercises'>): number {
                   }
                 </p>
               </div>
-              <!-- Startet ab #65 das Training mit diesem Plan -->
+              <!-- Startet das Training mit diesem Plan (#65) -->
               <a
                 class="start"
                 routerLink="/workout"
