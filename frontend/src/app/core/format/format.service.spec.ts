@@ -54,6 +54,7 @@ describe('FormatService', () => {
     expect(format.distance(850)).toBe(short);
     expect(format.distance(5240)).toBe(long);
     expect(format.distance(11_990)).toBe(round);
+    expect(format.distance(999.6)).toBe(lang === 'de' ? '1,0 km' : '1.0 km');
   });
 
   it.each([
