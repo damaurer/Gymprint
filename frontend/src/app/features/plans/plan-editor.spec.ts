@@ -121,9 +121,11 @@ describe('PlanEditor', () => {
     expect(list.textContent).toContain('1 × 45 s · 30 s Pause');
     // 2 × (45 + 60) + 3 × 45 + (45 + 30) = 420 s = 7 min
     expect(screen.getByTestId('plan-duration').textContent).toContain('ca. 7 Min');
-    expect(screen.getByRole('link', { name: 'Kniebeuge einstellen' }).getAttribute('href')).toBe(
-      '/plans/p1/exercise/x1',
-    );
+    expect(
+      screen
+        .getByRole('link', { name: /^Kniebeuge\s?2 × 12 · 1:00 Pause\s?einstellen$/ })
+        .getAttribute('href'),
+    ).toBe('/plans/p1/exercise/x1');
     await expectNoA11yViolations(container);
   });
 
@@ -143,7 +145,7 @@ describe('PlanEditor', () => {
       }),
     );
 
-    const plankRow = screen.getByRole('link', { name: 'Unterarmstütz einstellen' });
+    const plankRow = screen.getByRole('link', { name: /^Unterarmstütz.*einstellen$/ });
     fireEvent.keyDown(plankRow, { key: 'ArrowUp', altKey: true });
     await fixture.whenStable();
     expect(items()).toEqual(['Rudern am Kabel', 'Unterarmstütz', 'Kniebeuge']);

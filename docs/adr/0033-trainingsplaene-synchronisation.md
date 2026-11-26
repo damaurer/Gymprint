@@ -47,7 +47,7 @@ Pläne werden offline auf mehreren Geräten bearbeitet. Ändern zwei Geräte ver
 ### Geschätzte Dauer (FR-04)
 
 - Gleiche Rechnung in `PlanDuration` (Java) und `estimatePlanDuration` (TypeScript). Beide prüfen dieselben Fälle aus `src/test/resources/plan/duration-cases.json`.
-- Je Satz zählt die Ausführungszeit, Startwert 45 Sekunden, plus die Pause. **Ergänzung zu FR-04:** Hat ein Satz eine Dauer (Halten, Ausdauer, Intervall), zählt sie statt der festen Zeit, und Runden vervielfachen die Ausführungszeit. Mit der festen Zeit allein wären 30 Minuten Laufband 45 Sekunden.
+- Je Satz zählt die Ausführungszeit, Startwert 45 Sekunden, plus die Pause. **Ergänzung zu FR-04:** Hat ein Satz eine Dauer (Halten, Ausdauer, Intervall), zählt sie statt der festen Zeit, und Runden vervielfachen die Ausführungszeit. Mit der festen Zeit allein wären 30 Minuten Laufband 45 Sekunden. Korrigiert in ADR 0034: Runden wiederholen Ausführung und Pause.
 - „Konfigurierbar“ heißt hier ein Parameter der Funktion (Startwert `SECONDS_PER_SET`). Eine eigene Einstellung je Person käme mit dem Modul `settings` und müsste dann auf beiden Seiten verwendet werden.
 
 ### Verweise auf Übungen und Löschen

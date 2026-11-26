@@ -8,7 +8,7 @@ import java.util.List;
  * Fälle aus {@code src/test/resources/plan/duration-cases.json}.
  *
  * <p>Ergänzung für Zeitvorgaben (ADR 0033): Hat ein Satz eine Dauer (Halten, Ausdauer, Intervall), zählt sie statt der
- * festen Ausführungszeit; Runden vervielfachen die Ausführungszeit.
+ * festen Ausführungszeit. Runden wiederholen Ausführung und Pause (Intervall: Arbeits- und Pausenphase je Runde, #60).
  */
 public final class PlanDuration {
 
@@ -23,7 +23,7 @@ public final class PlanDuration {
             for (SetTemplateData set : exercise.sets()) {
                 long work = set.durationSeconds() != null ? set.durationSeconds() : secondsPerSet;
                 long rounds = set.rounds() != null && set.rounds() > 0 ? set.rounds() : 1;
-                total += work * rounds + (set.restSeconds() != null ? set.restSeconds() : 0);
+                total += (work + (set.restSeconds() != null ? set.restSeconds() : 0)) * rounds;
             }
         }
         return (int) Math.min(Integer.MAX_VALUE, total);

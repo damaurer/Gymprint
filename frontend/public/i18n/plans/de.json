@@ -60,7 +60,7 @@
       "remove": "{{name}} entfernen",
       "removed": "„{{name}}“ entfernt.",
       "undo": "Rückgängig",
-      "configure": "{{name}} einstellen",
+      "configure": "einstellen",
       "limit": "Ein Plan hat höchstens {{max}} Übungen.",
       "unknownExercise": "Unbekannte Übung",
       "sets": {
@@ -70,7 +70,8 @@
         "count": "{{sets}} Sätze",
         "countOne": "1 Satz",
         "none": "Keine Sätze",
-        "rest": "{{rest}} Pause"
+        "rest": "{{rest}} Pause",
+        "perSide": "je Seite"
       }
     },
     "picker": {
@@ -91,6 +92,135 @@
       "add": "{{count}} hinzufügen",
       "addOne": "1 hinzufügen",
       "done": "Fertig"
+    },
+    "config": {
+      "loading": "Übung wird geladen …",
+      "notFoundTitle": "Übung nicht im Plan",
+      "notFoundText": "Die Übung wurde aus dem Plan entfernt oder der Plan gehört nicht zu deinem Konto.",
+      "toPlan": "Zum Plan",
+      "tags": "Muskelgruppen und Equipment",
+      "type": "Erfassungsart:",
+      "perSide": "je Seite",
+      "typeChanged": "Erfassungsart: {{type}}",
+      "presets": "Vorlagen",
+      "preset": {
+        "tabata": "20/10 × 8",
+        "hiit": "40/20 × 10",
+        "minute": "1 Min an / 1 Min aus × 10"
+      },
+      "target": "Ziel",
+      "targetValue": {
+        "duration": "Dauer",
+        "distance": "Distanz",
+        "both": "Dauer und Distanz"
+      },
+      "intensityUnitLabel": "Intensität in",
+      "intensityUnit": {
+        "level": "Stufe",
+        "watt": "W",
+        "kmh": "km/h"
+      },
+      "intensityUnitName": {
+        "level": "Stufe",
+        "watt": "Watt",
+        "kmh": "km/h"
+      },
+      "restIntensity": "Intensität in der Pause",
+      "removeRestIntensity": "Entfernen",
+      "sets": "Sätze",
+      "duration": "Geschätzte Plandauer: ca. {{minutes}} Min",
+      "set": "Satz",
+      "side": "Seite",
+      "actions": "Aktionen",
+      "setNumber": "Satz {{number}}",
+      "sideValue": {
+        "left": "Links",
+        "right": "Rechts"
+      },
+      "copySet": "Satz {{number}} kopieren",
+      "removeSet": "Satz {{number}} entfernen",
+      "addSet": "Satz hinzufügen",
+      "added": "Satz {{number}} hinzugefügt.",
+      "copied": "Satz {{number}} kopiert, die Kopie ist Satz {{copy}}.",
+      "removed": "Satz {{number}} entfernt.",
+      "limit": "Höchstens {{max}} Sätze je Übung.",
+      "tableCaption": "Sätze mit Zielwerten; jede Zelle ist direkt bearbeitbar.",
+      "timeUnit": "m:ss",
+      "removeValue": "{{label}} entfernen",
+      "repsValue": "{{reps}} Wdh.",
+      "sideColumn": "Letztes Training und Ausführung",
+      "insight": "Letztes Training",
+      "insightEmpty": "Noch kein Training mit dieser Übung. Nach dem ersten Training siehst du hier dein letztes Gewicht, dein bestes Set und den Trend.",
+      "best": "Bestes Set: {{set}}",
+      "trend": {
+        "up": "steigend",
+        "same": "gleich",
+        "down": "fallend"
+      },
+      "description": "Ausführung",
+      "save": "Konfiguration speichern",
+      "saved": "Konfiguration gespeichert.",
+      "typeSheet": {
+        "title": "Erfassungsart",
+        "lead": "Welche Werte du bei {{name}} pro Satz erfasst.",
+        "unilateral": "Einseitig",
+        "unilateralHint": "Links und rechts getrennt, die Seite wechselt automatisch.",
+        "note": "Nur die für diese Übung erlaubten Arten werden angeboten. Die Wahl gilt für diese Übung in diesem Plan."
+      },
+      "typeBadge": {
+        "reps_weight": "kg",
+        "reps_bodyweight": "Wdh",
+        "reps_assisted": "−kg",
+        "hold_time": "⏱",
+        "interval": "↻",
+        "endurance": "km",
+        "weight_distance": "kg·m"
+      },
+      "typeHint": {
+        "reps_weight": "Gewicht und Wiederholungen je Satz, mit Pause.",
+        "reps_bodyweight": "Wiederholungen mit dem eigenen Körpergewicht, optional mit Zusatzgewicht.",
+        "reps_assisted": "Wiederholungen, das Gewicht zählt als Hilfe (z. B. Gegengewicht). Weniger ist Fortschritt.",
+        "hold_time": "Zielzeit je Satz, z. B. Plank oder Wandsitz, optional mit Zusatzgewicht.",
+        "interval": "Arbeitszeit, Pausenzeit und Runden, z. B. Tabata, optional mit Intensität je Phase.",
+        "endurance": "Dauer und/oder Distanz, optional mit Intensität, z. B. Laufband.",
+        "weight_distance": "Gewicht mit Distanz oder Zeit, z. B. Farmer's Walk oder Schlitten."
+      },
+      "label": {
+        "weightKg": {
+          "load": "Gewicht",
+          "added": "Zusatzgewicht",
+          "assist": "Unterstützung"
+        },
+        "reps": "Wiederholungen",
+        "durationSeconds": {
+          "hold_time": "Zielzeit",
+          "interval": "Arbeitszeit",
+          "endurance": "Dauer",
+          "weight_distance": "Zeit"
+        },
+        "distanceMeters": "Distanz",
+        "rounds": "Runden",
+        "intensityValue": "Intensität",
+        "restSeconds": {
+          "default": "Pause",
+          "interval": "Pausenzeit"
+        }
+      },
+      "short": {
+        "reps": "Wdh.",
+        "durationSeconds": {
+          "hold_time": "Halten",
+          "interval": "Arbeit",
+          "endurance": "Dauer",
+          "weight_distance": "Zeit"
+        },
+        "distanceMeters": "m",
+        "rounds": "Runden",
+        "restSeconds": {
+          "default": "Pause",
+          "interval": "Pause"
+        }
+      }
     }
   }
 }

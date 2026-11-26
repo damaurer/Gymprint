@@ -1,5 +1,5 @@
 {
-  "description": "Geschätzte Plandauer (FR-04, ADR 0033): gemeinsame Testfälle für PlanDuration (Java) und estimatePlanDuration (TypeScript). Ausführungszeit je Satz = durationSeconds, sonst secondsPerSet; mal rounds; plus restSeconds.",
+  "description": "Geschätzte Plandauer (FR-04, ADR 0033): gemeinsame Testfälle für PlanDuration (Java) und estimatePlanDuration (TypeScript). Je Satz (Ausführungszeit + restSeconds) × rounds; Ausführungszeit = durationSeconds, sonst secondsPerSet (Runden wiederholen Arbeit und Pause, #60).",
   "cases": [
     { "name": "leerer Plan", "secondsPerSet": 45, "exercises": [], "expected": 0 },
     { "name": "Übung ohne Sätze", "secondsPerSet": 45, "exercises": [{ "sets": [] }], "expected": 0 },
@@ -28,13 +28,13 @@
       "name": "Intervall mit Runden",
       "secondsPerSet": 45,
       "exercises": [{ "sets": [{ "durationSeconds": 20, "rounds": 8, "restSeconds": 10, "intensityValue": 8, "intensityUnit": "level" }] }],
-      "expected": 170
+      "expected": 240
     },
     {
       "name": "Runden ohne Dauer",
       "secondsPerSet": 45,
       "exercises": [{ "sets": [{ "reps": 10, "rounds": 3, "restSeconds": 60 }] }],
-      "expected": 195
+      "expected": 315
     },
     {
       "name": "Ausdauer 30 Minuten",
@@ -47,6 +47,12 @@
       "secondsPerSet": 30,
       "exercises": [{ "sets": [{ "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }] }],
       "expected": 360
+    },
+    {
+      "name": "Intervall 40/20 × 10 (Rudergerät)",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "durationSeconds": 40, "rounds": 10, "restSeconds": 20 }] }],
+      "expected": 600
     },
     {
       "name": "einseitig, je Seite ein Satz",

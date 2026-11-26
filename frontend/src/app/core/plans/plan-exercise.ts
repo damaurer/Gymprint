@@ -1,5 +1,6 @@
 import type { LibraryExercise } from '../exercises/exercise-library';
 import type { PlanExercise, SetTemplate } from './plan';
+import { TRACKING_SPECS, isTrackingType, isUnilateral, toRows, withSides } from './set-fields';
 
 /** Startsätze je Erfassungsart, bis der Konfigurator (#60) sie anpasst; nur Felder, die die Art braucht. */
 const STARTER_SETS: Readonly<Record<string, { count: number; set: SetTemplate }>> = {
@@ -12,16 +13,23 @@ const STARTER_SETS: Readonly<Record<string, { count: number; set: SetTemplate }>
   weight_distance: { count: 3, set: { distanceMeters: 20, restSeconds: 90 } },
 };
 
-/** Neue Planübung mit eigener UUID (E-45), der Standard-Erfassungsart der Übung und Startsätzen. */
+/**
+ * Neue Planübung mit eigener UUID (E-45), der Standard-Erfassungsart der Übung und Startsätzen. Einseitige Übungen
+ * (Kennzeichen der Bibliothek) beginnen mit Werten je Seite, wenn die Art das kennt (FA-TYPE-07).
+ */
 export function newPlanExercise(
-  exercise: Pick<LibraryExercise, 'id' | 'defaultTrackingType'>,
+  exercise: Pick<LibraryExercise, 'id' | 'defaultTrackingType'> &
+    Partial<Pick<LibraryExercise, 'unilateral'>>,
 ): PlanExercise {
   const starter = STARTER_SETS[exercise.defaultTrackingType] ?? STARTER_SETS['reps_weight']!;
+  const sets = Array.from({ length: starter.count }, () => ({ ...starter.set }));
+  const type = exercise.defaultTrackingType;
+  const sides = !!exercise.unilateral && isTrackingType(type) && TRACKING_SPECS[type].sides;
   return {
     id: crypto.randomUUID(),
     exerciseId: exercise.id,
     trackingType: exercise.defaultTrackingType,
-    sets: Array.from({ length: starter.count }, () => ({ ...starter.set })),
+    sets: sides ? withSides(sets, true) : sets,
   };
 }
 
@@ -36,9 +44,16 @@ export interface SetSummary {
   readonly rounds?: number;
   /** Gleiche Pause in allen Sätzen (Sekunden); fehlt bei unterschiedlichen Pausen. */
   readonly restSeconds?: number;
+  /** Werte je Seite: ein Satz ist ein Paar links/rechts, die Pause steht nach der rechten Seite. */
+  readonly perSide?: boolean;
 }
 
-export function summarizeSets(sets: readonly SetTemplate[]): SetSummary {
+export function summarizeSets(all: readonly SetTemplate[]): SetSummary {
+  const perSide = isUnilateral(all);
+  // Einseitig zählt das Paar als ein Satz: Werte der linken Seite, Pause nach der rechten
+  const sets = perSide
+    ? toRows(all).map((row) => ({ ...row.left, restSeconds: row.right?.restSeconds }))
+    : all;
   const same = <K extends keyof SetTemplate>(key: K): SetTemplate[K] | undefined => {
     const first = sets[0]?.[key];
     return first !== undefined && sets.every((set) => set[key] === first) ? first : undefined;
@@ -49,6 +64,7 @@ export function summarizeSets(sets: readonly SetTemplate[]): SetSummary {
     durationSeconds: same('durationSeconds'),
     rounds: same('rounds'),
     restSeconds: same('restSeconds'),
+    ...(perSide ? { perSide } : {}),
   };
 }
 
