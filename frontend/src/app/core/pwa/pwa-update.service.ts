@@ -43,6 +43,8 @@ export class PwaUpdateService {
   private readonly hooks = new Set<BeforeActivateHook>();
   private registration: ServiceWorkerRegistration | null = null;
   private activating = false;
+  /** Ein anderer Tab hat eine neue Version aktiviert; diese Seite läuft noch mit der alten. */
+  private switchedElsewhere = false;
 
   /** Eine neue Version ist installiert und wartet auf Bestätigung. */
   readonly available = signal(false);
@@ -67,9 +69,17 @@ export class PwaUpdateService {
       return;
     }
     this.watch(this.registration);
+    const initial = container.controller;
     container.addEventListener('controllerchange', () => {
       // Nur nach Bestätigung neu laden; die erste Installation übernimmt die Seite still.
-      if (this.activating) this.reload();
+      if (this.activating) {
+        this.reload();
+      } else if (initial && container.controller !== initial) {
+        // Ein anderer Tab hat gewechselt. Die alten Dateien sind aus dem Cache entfernt; der Hinweis bleibt, damit
+        // auch diese Seite nach ihren eigenen Sicherungen neu lädt.
+        this.switchedElsewhere = true;
+        this.available.set(true);
+      }
     });
 
     const view = this.document.defaultView;
@@ -110,15 +120,20 @@ export class PwaUpdateService {
    * `false`, wenn keine Version wartet oder ein Hook den Wechsel verhindert hat.
    */
   async activate(): Promise<boolean> {
-    const waiting = this.registration?.waiting;
-    if (!waiting) return false;
+    if (!this.registration?.waiting && !this.switchedElsewhere) return false;
     try {
       for (const hook of this.hooks) await hook();
     } catch {
       return false;
     }
-    this.activating = true;
-    waiting.postMessage({ type: 'SKIP_WAITING' });
+    // Erst nach den Hooks nachsehen: Währenddessen kann ein anderer Tab die Version aktiviert haben.
+    const waiting = this.registration?.waiting;
+    if (waiting) {
+      this.activating = true;
+      waiting.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      this.reload();
+    }
     return true;
   }
 
