@@ -40,7 +40,7 @@
                 [class.gp-num]="type.numeric"
                 [class.label]="type.token === 'text-label'"
                 [style.font]="'var(--gp-' + type.token + ')'"
-                >{{ type.sample ?? ('design.sample.' + type.token | translate) }}</span
+                >{{ 'design.sample.' + type.token | translate }}</span
               >
               <code>{{ type.token }}</code>
             </li>
