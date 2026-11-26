@@ -189,6 +189,42 @@ describe('UserDataService', () => {
     expect(offline).toMatchObject({ format: 'gymprint-export', schemaVersion: 1, sections: {} });
   });
 
+  it('falls back to the device when the server answers with a gateway error', async () => {
+    const { service, store, http, downloads } = setup();
+    await syncedSettings(store);
+
+    const result = service.exportData();
+    (await flushUntil(http, EXPORT_URL)).flush('', { status: 502, statusText: 'Bad Gateway' });
+
+    expect(await result).toBe('deviceWithoutMirror');
+    expect(Object.keys((JSON.parse(downloads[0].content) as UserDataExport).sections)).toEqual([
+      'settings',
+    ]);
+  });
+
+  it('reports other export errors to the page', async () => {
+    const { service, store, http, downloads } = setup();
+    await syncedSettings(store);
+
+    const result = service.exportData();
+    (await flushUntil(http, EXPORT_URL)).flush('', { status: 429, statusText: 'Too Many' });
+
+    await expect(result).rejects.toBeTruthy();
+    expect(downloads).toEqual([]);
+  });
+
+  it('leaves the app after the deletion even if clearing the device fails', async () => {
+    const { service, store, http, leave } = setup();
+    await syncedSettings(store);
+    vi.spyOn(store, 'discardLocalData').mockRejectedValue(new Error('blocked'));
+
+    const result = service.deleteAccount();
+    (await flushUntil(http, ACCOUNT_URL)).flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(await result).toBe(true);
+    expect(leave).toHaveBeenCalled();
+  });
+
   it('deletes the account after two confirmations and clears the device', async () => {
     const { service, store, http, confirm, leave } = setup();
     const db = await syncedSettings(store);
