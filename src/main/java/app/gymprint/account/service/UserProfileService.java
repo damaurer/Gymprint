@@ -41,7 +41,7 @@ public class UserProfileService {
     public UserProfile syncFromIdToken(OidcUser user) {
         requireNotBeingDeleted(user.getSubject());
         UserProfile profile = ensureProfile(user.getSubject());
-        if (profile.applyIdentity(user.getFullName(), user.getEmail(), language(user.getLocale()))) {
+        if (profile.applyIdentity(limit(user.getFullName(), UserProfile.DISPLAY_NAME_LENGTH), user.getEmail(), language(user.getLocale()))) {
             profile = profiles.saveAndFlush(profile);
             // Nur die ID, nie Name oder E-Mail (TNFA-05)
             LOG.info("Profil {} aus Keycloak abgeglichen", profile.getId());
@@ -83,11 +83,27 @@ public class UserProfileService {
             });
     }
 
-    /** Sprache als BCP-47-Kürzel ({@code de}, {@code en}); Keycloak liefert sie im Claim {@code locale}. */
+    /**
+     * Sprache als BCP-47-Kürzel ({@code de}, {@code en}); Keycloak liefert sie im Claim {@code locale}. Unlesbare oder
+     * zu lange Angaben gelten als „keine gewählt“, damit die Anmeldung nicht an der Spaltenlänge scheitert.
+     */
     private static String language(String locale) {
         if (locale == null || locale.isBlank()) {
             return null;
         }
-        return Locale.forLanguageTag(locale.replace('_', '-')).toLanguageTag();
+        String tag = Locale.forLanguageTag(locale.replace('_', '-')).toLanguageTag();
+        return "und".equals(tag) || tag.length() > UserProfile.LANGUAGE_LENGTH ? null : tag;
+    }
+
+    /**
+     * Keycloak erlaubt Vor- und Nachname mit je 255 Zeichen, der Claim {@code name} kann also länger sein als die
+     * Spalte. Gekürzt wird an einer Zeichengrenze, damit die Anmeldung nicht scheitert.
+     */
+    private static String limit(String value, int maxLength) {
+        if (value == null || value.length() <= maxLength) {
+            return value;
+        }
+        int end = Character.isHighSurrogate(value.charAt(maxLength - 1)) ? maxLength - 1 : maxLength;
+        return value.substring(0, end);
     }
 }
