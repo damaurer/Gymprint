@@ -190,6 +190,26 @@ describe('Training', () => {
     expect(save).toHaveBeenCalledTimes(1);
   });
 
+  it('führt von einer aufgeklappten erledigten Übung zur nächsten offenen statt ins Leere', async () => {
+    const { fixture, save } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    expect(screen.getByRole('button', { name: /Latzug/, expanded: true })).toBeTruthy();
+
+    // Erledigte Übung wieder aufklappen, um die Sätze anzusehen
+    fireEvent.click(screen.getByRole('button', { name: /Klimmzüge/ }));
+    fixture.detectChanges();
+    expect(screen.queryByRole('button', { name: 'Satz abschließen' })).toBeNull();
+    const calls = save.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Zur nächsten offenen Übung' }));
+    fixture.detectChanges();
+    expect(screen.getByRole('button', { name: /Latzug/, expanded: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Satz abschließen' })).toBeTruthy();
+    expect(save).toHaveBeenCalledTimes(calls + 1);
+    await expectNoA11yViolations(fixture.nativeElement);
+  });
+
   it('meldet „Beenden“ mit dem aktuellen Stand', async () => {
     const { finish } = await setup();
     fireEvent.click(screen.getByRole('button', { name: 'Beenden' }));

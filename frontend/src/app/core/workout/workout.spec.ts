@@ -212,6 +212,48 @@ describe('Ablauf des Trainings', () => {
     expect(completeSet(state(sides), 'a', AT)!.set.side).toBe('left');
   });
 
+  it('ergänzt beim Nachtragen einer Intensität die Einheit, damit der Server die Einheit annimmt', () => {
+    const intervals = exercise({
+      trackingType: 'interval',
+      targets: [{ durationSeconds: 20, rounds: 8 }],
+    });
+    const logged = completeSet(state(intervals), 'a', AT)!.state;
+    expect(logged.exercises[0]!.loggedSets[0]!.intensityValue).toBeUndefined();
+
+    const corrected = correctSet(logged, 'a', { intensityValue: 6 });
+    expect(corrected.exercises[0]!.loggedSets[0]).toMatchObject({
+      intensityValue: 6,
+      intensityUnit: 'level',
+    });
+    const workout: ActiveWorkout = {
+      id: 'w1',
+      startedAt: AT,
+      planId: null,
+      planName: null,
+      state: corrected,
+    };
+    const sets = (sessionPatch(workout, AT)['exercises'] as { sets: object[] }[])[0]!.sets;
+    expect(sets[0]).toMatchObject({ intensityValue: 6, intensityUnit: 'level' });
+
+    // Eine vorhandene Einheit bleibt
+    const watts = completeSet(
+      state(
+        exercise({
+          trackingType: 'interval',
+          targets: [{ rounds: 8, intensityValue: 200, intensityUnit: 'watt' }],
+        }),
+      ),
+      'b',
+      AT,
+    )!.state;
+    expect(
+      correctSet(watts, 'b', { intensityValue: 220 }).exercises[0]!.loggedSets[0],
+    ).toMatchObject({
+      intensityValue: 220,
+      intensityUnit: 'watt',
+    });
+  });
+
   it('liest unvollständige Stände von anderen Geräten ohne Fehler', () => {
     expect(readState(undefined)).toEqual({ exercises: [], currentIndex: 0 });
     expect(phaseOf(readState({}))).toBe('finished');

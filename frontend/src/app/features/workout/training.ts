@@ -36,6 +36,7 @@ import {
   deleteSet,
   isExerciseDone,
   neighbour,
+  nextOpen,
   phaseOf,
   pickValues,
   progressOf,
@@ -227,7 +228,13 @@ export class Training {
   /** Enter und Leertaste: Satz abschließen bzw. am Ende das Training beenden. */
   protected primary(): void {
     if (this.phase() === 'finished') this.finish.emit(this.state());
+    else if (!this.active()) this.toOpen();
     else this.complete();
+  }
+
+  /** Aufgeklappt ist eine erledigte Übung: zur nächsten offenen wechseln. */
+  protected toOpen(): void {
+    this.select(nextOpen(this.state(), this.state().currentIndex));
   }
 
   /** „Satz abschließen“ (FA-LOG-01): ein Tippen, sofort sichtbar bestätigt, danach gespeichert. */

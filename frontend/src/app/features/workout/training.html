@@ -109,6 +109,18 @@
       >
         {{ 'workout.finish' | translate }}
       </button>
+    } @else if (!active()) {
+      <!-- Eine erledigte Übung ist aufgeklappt: weiter zur nächsten offenen statt eines wirkungslosen „Satz abschließen“ -->
+      <button
+        gpButton
+        size="training"
+        type="button"
+        class="primary"
+        data-testid="to-open"
+        (click)="toOpen()"
+      >
+        {{ 'workout.toOpen' | translate }}
+      </button>
     } @else {
       <button
         gpButton

@@ -395,6 +395,7 @@
     "end": "Beenden",
     "finish": "Training beenden",
     "complete": "Satz abschließen",
+    "toOpen": "Zur nächsten offenen Übung",
     "progress": "{{done}} von {{total}} Sätzen",
     "progressLabel": "Fortschritt",
     "exercises": "Übungen",

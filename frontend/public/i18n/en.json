@@ -395,6 +395,7 @@
     "end": "End",
     "finish": "Finish workout",
     "complete": "Complete set",
+    "toOpen": "Go to next open exercise",
     "progress": "{{done}} of {{total}} sets",
     "progressLabel": "Progress",
     "exercises": "Exercises",

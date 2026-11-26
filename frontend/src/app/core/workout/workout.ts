@@ -281,13 +281,17 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
 
 /** Korrigiert die Werte eines erfassten Satzes (FA-LOG-03), auch nach dem Wechsel zur nächsten Übung. */
 export function correctSet(state: WorkoutState, setId: string, values: SetValues): WorkoutState {
-  return mapSet(state, setId, (set) =>
-    compact({
+  return mapSet(state, setId, (set) => {
+    const weightKg = values.weightKg === undefined ? set.weightKg : normalizeKg(values.weightKg);
+    const intensityValue = values.intensityValue ?? set.intensityValue;
+    return compact({
       ...set,
       ...values,
-      weightKg: values.weightKg === undefined ? set.weightKg : normalizeKg(values.weightKg),
-    }),
-  );
+      weightKg,
+      // Intensität nur mit Einheit (der Server lehnt sonst die ganze Einheit ab); nachgetragen gilt „Stufe“
+      intensityUnit: intensityValue === undefined ? undefined : (set.intensityUnit ?? 'level'),
+    });
+  });
 }
 
 /** Löscht einen erfassten Satz; eine schon fertige Übung ist danach wieder offen. */
