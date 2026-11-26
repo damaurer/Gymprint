@@ -12,6 +12,11 @@ export class ConnectivityService {
 
   readonly online = computed(() => this.browserOnline() && this.serverReachable());
   readonly offline = computed(() => !this.online());
+  /**
+   * Nur die Meldung des Browsers. Wer den Server prüft (Abgleich), fragt diese ab: Bei unerreichbarem Server ist
+   * der nächste Versuch die einzige Möglichkeit, das wieder aufzuheben.
+   */
+  readonly deviceOnline = this.browserOnline.asReadonly();
 
   constructor() {
     const view = this.view;
