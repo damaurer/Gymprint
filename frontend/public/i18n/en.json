@@ -66,6 +66,11 @@
       "error-text": "Error as text"
     },
     "sample": {
+      "text-metric-xl": "62.5",
+      "text-metric-l": "120",
+      "text-metric-m": "18,640",
+      "text-title-l": "Day B · Pull",
+      "text-title-m": "Day B · Pull",
       "text-body": "Body text in Inter, at least 16 px.",
       "text-body-s": "Small text for explanations.",
       "text-label": "Label"
