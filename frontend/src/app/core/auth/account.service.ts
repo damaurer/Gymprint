@@ -29,8 +29,12 @@ export class AccountService {
   readonly sessionExpired = this.expired.asReadonly();
 
   private pending?: Promise<Account | null>;
-  /** Die Person konnte nicht geladen werden (offline, Server gestört): Sitzung unbekannt, nicht abgemeldet. */
-  private unverified = false;
+  private readonly unverifiedState = signal(false);
+  /**
+   * Die Person konnte nicht geladen werden (offline, Server gestört): Sitzung unbekannt, nicht abgemeldet. Die App
+   * arbeitet dann mit der lokalen Kopie der zuletzt angemeldeten Person weiter (#49).
+   */
+  readonly unverified = this.unverifiedState.asReadonly();
 
   /** Lädt die Person einmal je Sitzung; weitere Aufrufe teilen sich die Anfrage. */
   ensureLoaded(): Promise<Account | null> {
@@ -46,7 +50,7 @@ export class AccountService {
     try {
       const account = await firstValueFrom(this.http.get<Account>('/api/account'));
       this.accountState.set(account);
-      this.unverified = false;
+      this.unverifiedState.set(false);
       this.expired.set(false);
       this.rememberCsrfToken();
       this.adoptDeviceTimeZone(account);
@@ -54,10 +58,10 @@ export class AccountService {
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {
         this.accountState.set(null);
-        this.unverified = false;
+        this.unverifiedState.set(false);
         return null;
       }
-      this.unverified = true;
+      this.unverifiedState.set(true);
       throw error;
     }
   }
@@ -67,7 +71,7 @@ export class AccountService {
    * Person noch nicht laden konnte; sonst schlügen Übertragungen nach dem Wiederverbinden still fehl.
    */
   markSessionExpired(): void {
-    if (this.authenticated() || this.unverified) this.expired.set(true);
+    if (this.authenticated() || this.unverified()) this.expired.set(true);
   }
 
   /** Startet die Anmeldung bei Keycloak. */
