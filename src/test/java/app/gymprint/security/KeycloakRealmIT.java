@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.keycloak.representations.idm.RealmRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.util.JsonSerialization;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.MountableFile;
@@ -109,6 +110,22 @@ class KeycloakRealmIT {
     }
 
     @Test
+    void reapplyingRevertsChangesMadeInTheConsole() {
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
+        try {
+            // Wie auf dem zentralen Keycloak: zweimal nur keycloak/realm/ mit unveränderter Datei, dazwischen eine Änderung
+            KeycloakRealmConfig.apply(KEYCLOAK, false, smtp());
+            RealmRepresentation drift = new RealmRepresentation();
+            drift.setRegistrationAllowed(true);
+            realm.update(drift);
+            KeycloakRealmConfig.apply(KEYCLOAK, false, smtp());
+            assertThat(realm.toRepresentation().isRegistrationAllowed()).isFalse();
+        } finally {
+            KeycloakRealmConfig.apply(KEYCLOAK, true, smtp());
+        }
+    }
+
+    @Test
     void realmSettingsMatchTheSecurityRules() {
         assertThat(centralRealm.isRegistrationAllowed()).isFalse();
         assertThat(centralRealm.isVerifyEmail()).isTrue();
@@ -169,6 +186,21 @@ class KeycloakRealmIT {
     }
 
     @Test
+    void tokenOfAdminCarriesRoleAdminInClaimRoles() throws Exception {
+        // Ohne zweiten Faktor ist keine echte Anmeldung möglich; Keycloak erzeugt das Token des Clients als Beispiel
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
+        String client = realm.clients().findByClientId("gymprint-web").getFirst().getId();
+        String user = realm.users().searchByUsername("admin", true).getFirst().getId();
+        String masterToken = KEYCLOAK.getKeycloakAdminClient().tokenManager().getAccessTokenString();
+        for (String kind : List.of("id", "access")) {
+            String url = adminUrl() + "/clients/" + client + "/evaluate-scopes/generate-example-" + kind + "-token?scope=openid&userId=" + user;
+            HttpResponse<String> example = admin("GET", url, masterToken, null);
+            assertThat(example.statusCode()).isEqualTo(200);
+            assertThat((List<Object>) JsonSerialization.readValue(example.body(), Map.class).get("roles")).contains("ROLE_USER", "ROLE_ADMIN");
+        }
+    }
+
+    @Test
     void adminMustSetUpSecondFactor() throws Exception {
         HttpResponse<String> afterLogin = signIn("admin", "admin");
         assertThat(afterLogin.statusCode()).isEqualTo(302);
@@ -205,6 +237,12 @@ class KeycloakRealmIT {
         String user = created.headers().firstValue("Location").orElseThrow();
         assertThat(admin("GET", user, token, null).statusCode()).isEqualTo(200);
         assertThat(admin("GET", users + "?email=" + encode(email), token, null).body()).contains(email);
+        // Neue Konten erhalten ROLE_USER über die Standardrolle, ohne eigene Zuweisung
+        String userId = user.substring(user.lastIndexOf('/') + 1);
+        assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).users().get(userId).roles().realmLevel().listEffective())
+            .extracting(RoleRepresentation::getName)
+            .contains("ROLE_USER")
+            .doesNotContain("ROLE_ADMIN");
         assertThat(admin("PUT", user + "/execute-actions-email", token, "[\"VERIFY_EMAIL\",\"UPDATE_PASSWORD\"]").statusCode()).isEqualTo(204);
         assertThat(mailpitMessagesTo(email)).isPositive();
         assertThat(admin("DELETE", user, token, null).statusCode()).isEqualTo(204);
