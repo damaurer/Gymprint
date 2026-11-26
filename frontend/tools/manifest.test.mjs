@@ -22,7 +22,7 @@ it('erfüllt die Voraussetzungen für die Installation', () => {
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.start_url, '/');
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.orientation, 'portrait');
+  assert.equal(manifest.orientation, 'any');
   for (const purpose of ['any', 'maskable']) {
     const sizes = manifest.icons.filter((icon) => icon.purpose === purpose).map((icon) => icon.sizes);
     assert.deepEqual(sizes, ['192x192', '512x512'], purpose);
