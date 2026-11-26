@@ -5,12 +5,18 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
 import { provideTestTranslations } from '../../../testing/translations';
 import { AccountService } from '../auth/account.service';
-import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/local-store.service';
+import {
+  INDEXED_DB,
+  LOCAL_NOW,
+  LocalChangeError,
+  LocalStore,
+  STORAGE_MANAGER,
+} from '../offline/local-store.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import { SETTINGS_ENTITY, SettingsService } from './settings.service';
 
-function setup() {
+function setup(account: { id: string } | null = { id: 'p1' }) {
   const factory = new IDBFactory();
   let clock = new Date('2026-11-26T08:00:00Z');
   // liveQuery fragt nur, wenn Dexie global eine IndexedDB kennt; jsdom hat keine.
@@ -23,7 +29,7 @@ function setup() {
       { provide: STORAGE_MANAGER, useValue: null },
       { provide: LOCAL_NOW, useValue: () => clock },
       { provide: PAGE_RELOAD, useValue: vi.fn() },
-      { provide: AccountService, useValue: { account: signal({ id: 'p1' }) } },
+      { provide: AccountService, useValue: { account: signal(account) } },
     ],
   });
   return {
@@ -94,5 +100,38 @@ describe('SettingsService', () => {
     expect(preferences.weekStart()).toBe(7);
     expect(preferences.theme()).toBe('system');
     expect(settings.logNote()).toBe(true);
+  });
+  it('keeps changes made offline before the account could be loaded', async () => {
+    // Offline gestartet: Die Datenbank der zuletzt angemeldeten Person ist offen, das Konto fehlt (#49)
+    const { store, settings } = setup(null);
+    const db = (await store.open('p1'))!;
+    settings.start();
+
+    await settings.update({ logEffort: true });
+
+    await until(() => settings.logEffort());
+    const outbox = await db.outbox.toArray();
+    expect(outbox.map(({ id, op, patch }) => ({ id, op, patch }))).toEqual([
+      { id: 'p1', op: 'CREATE', patch: { logEffort: true } },
+    ]);
+  });
+
+  it('changes instead of creating when the settings appeared in the meantime', async () => {
+    const { store, settings } = setup();
+    const db = (await store.open('p1'))!;
+    const write = store.write.bind(store);
+    // Der Abgleich legt den Stand zwischen Lesen und Schreiben an
+    vi.spyOn(store, 'write').mockImplementationOnce(async (change) => {
+      await db.records(SETTINGS_ENTITY).put({ id: 'p1', version: 1, fieldClock: {} });
+      throw new LocalChangeError('exists', change);
+    });
+    vi.mocked(store.write).mockImplementation(write);
+
+    await settings.update({ logNote: true });
+
+    const outbox = await db.outbox.toArray();
+    expect(outbox.map(({ op, patch }) => ({ op, patch }))).toEqual([
+      { op: 'UPDATE', patch: { logNote: true } },
+    ]);
   });
 });
