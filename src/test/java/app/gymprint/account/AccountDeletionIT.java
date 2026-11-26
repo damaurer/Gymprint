@@ -155,7 +155,7 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         exercise.changeDefaultTrackingType(TrackingType.REPS_WEIGHT);
         exercise.changeTrackingTypes(List.of(TrackingType.REPS_WEIGHT));
         if (propose) {
-            exercise.propose();
+            exercise.propose(java.time.Instant.now());
         }
         exercises.saveAndFlush(exercise);
     }

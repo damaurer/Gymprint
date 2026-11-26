@@ -134,6 +134,135 @@
       "quotaHint": "Open and accepted invitations count; 0 turns invitations by members off.",
       "saveQuota": "Save quota",
       "quotaSaved": "Quota saved."
+    },
+    "review": {
+      "title": "Review list",
+      "description": "Proposals from members and the coach. Until reviewed they can be used by everyone and are marked “unreviewed”. Frequently used ones come first.",
+      "kind": "Kind",
+      "kinds": {
+        "all": "All kinds",
+        "exercise": "Exercises"
+      },
+      "age": "Age",
+      "ages": {
+        "all": "All",
+        "day": "Older than a day",
+        "week": "Older than a week",
+        "month": "Older than a month"
+      },
+      "list": "Open entries",
+      "kindOf": {
+        "member": "Proposed for everyone",
+        "agent": "New exercise from the coach",
+        "library": "Base library exercise"
+      },
+      "uses": "Used: {{count}}",
+      "unused": "Not used yet",
+      "similar": "similar to {{names}}",
+      "approve": "Approve",
+      "correct": "Correct",
+      "merge": "Merge",
+      "reject": "Discard",
+      "approved": "Approved.",
+      "corrected": "Corrected and approved.",
+      "merged": "Merged. {{count}} references moved.",
+      "rejected": "Discarded.",
+      "failed": "That didn't work. The list has been reloaded.",
+      "empty": "No open entries.",
+      "rejectTitle": "Discard proposal?",
+      "rejectMessage": "“{{name}}” disappears for everyone else. The person who proposed it keeps it as their own exercise.",
+      "rejectOrphan": "“{{name}}” is deactivated for everyone. Plans and history keep showing it.",
+      "mergeTitle": "Merge with an existing exercise",
+      "mergeHint": "“{{name}}” is merged into the exercise you choose. All plans point to it afterwards; devices replace the old exercise on their next sync.",
+      "mergeSearch": "Search existing exercise",
+      "mergeChoose": "Choose",
+      "mergeNone": "No matching exercise.",
+      "mergeConfirmTitle": "Merge?",
+      "mergeConfirm": "Merge “{{source}}” into “{{target}}”? This cannot be undone."
+    },
+    "exercises": {
+      "title": "Exercise library",
+      "description": "Create, change and deactivate exercises for everyone (never delete: plans and history keep showing deactivated ones). Changes made here survive later imports of the exercise file.",
+      "new": "New exercise",
+      "search": "Search",
+      "status": "Status",
+      "statuses": {
+        "all": "All",
+        "active": "Active",
+        "inactive": "Not selectable"
+      },
+      "count": "{{shown}} of {{total}} exercises",
+      "list": "Exercises for everyone",
+      "name": "Name",
+      "origin": "Origin",
+      "state": "Status",
+      "states": {
+        "active": "Active",
+        "inactive": "Deactivated",
+        "merged": "Merged",
+        "rejected": "Discarded"
+      },
+      "change": "Change",
+      "deactivate": "Deactivate",
+      "activate": "Activate again",
+      "deactivateTitle": "Deactivate exercise?",
+      "deactivateMessage": "“{{name}}” can no longer be selected. Existing plans and history keep showing it.",
+      "created": "Exercise created.",
+      "changed": "Saved.",
+      "deactivated": "Deactivated.",
+      "activated": "Active again.",
+      "failed": "That didn't work.",
+      "edit": {
+        "create": "New exercise for everyone",
+        "change": "Change exercise",
+        "correct": "Correct proposal",
+        "nameDe": "Name (German)",
+        "nameEn": "Name (English)",
+        "aliases": "Other names",
+        "aliasesHint": "Separated by commas, at most ten.",
+        "none": "Not specified",
+        "trackingTypes": "Other tracking types",
+        "descriptionDe": "Description (German)",
+        "descriptionEn": "Description (English)",
+        "unchanged": "Nothing changed.",
+        "save": {
+          "create": "Create",
+          "change": "Save",
+          "correct": "Correct and approve"
+        }
+      },
+      "import": {
+        "title": "New version of the exercise file",
+        "description": "Upload a file in the format of docs/daten/uebungen-grundbestand.json. The preview shows what the import changes; only “Run import” writes.",
+        "file": "Exercise file (JSON)",
+        "preview": "Preview for version {{version}}",
+        "older": "This version is older than the current one ({{current}}).",
+        "counts": {
+          "created": "New",
+          "updated": "Changed",
+          "deactivated": "Deactivated",
+          "kept": "Changed by administration, kept",
+          "unchanged": "Unchanged"
+        },
+        "examples": "examples",
+        "execute": "Run import",
+        "discard": "Discard",
+        "confirmTitle": "Run import?",
+        "confirm": "Version {{version}}: {{created}} new, {{updated}} changed, {{deactivated}} deactivated. All devices reload the library afterwards.",
+        "done": "Import done.",
+        "log": "Import log",
+        "version": "Version",
+        "status": "Status",
+        "at": "Time",
+        "result": "Result",
+        "statuses": {
+          "previewed": "Preview",
+          "executed": "Done",
+          "discarded": "Discarded"
+        },
+        "summary": "{{created}} new, {{updated}} changed, {{deactivated}} deactivated, {{kept}} kept",
+        "empty": "No imports through the administration yet."
+      }
     }
   }
 }

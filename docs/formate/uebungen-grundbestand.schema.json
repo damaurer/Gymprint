@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/schemas/uebungen-grundbestand.schema.json",
+  "title": "Gymprint-Übungsdatei (Grundbestand)",
+  "description": "Aufbau von docs/daten/uebungen-grundbestand.json (docs/06 §2). Geprüft beim Start (Liquibase) und beim Import über die Administration (#57) von ExerciseLibraryFile; ExerciseLibraryFileTest hält die Werte mit den Enums im Modul exercise gleich. Zusätzliche Felder wie hinweis, anzahl oder nachQuelle sind erlaubt und werden nicht gelesen.",
+  "type": "object",
+  "required": [
+    "version",
+    "quellen",
+    "exercises"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Fassung der Datei, z. B. 2026-11-13; höchstens 20 Zeichen.",
+      "maxLength": 20,
+      "minLength": 1
+    },
+    "quellen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lizenz"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lizenz": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "nameDe",
+          "nameEn",
+          "category",
+          "movementPattern",
+          "equipment",
+          "muscleGroups",
+          "trackingType",
+          "allowedTrackingTypes",
+          "source",
+          "license",
+          "reviewStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ex-[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Slug-ID, eindeutig in der Datei."
+          },
+          "nameDe": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nameDeSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "uebersetzt, wenn der deutsche Name übersetzt ist."
+          },
+          "descriptionDe": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descriptionEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "category": {
+            "enum": [
+              "push",
+              "pull",
+              "legs",
+              "hinge",
+              "core",
+              "olympic",
+              "kettlebell",
+              "calisthenics",
+              "conditioning",
+              "mobility"
+            ]
+          },
+          "movementPattern": {
+            "enum": [
+              "horizontal_press",
+              "vertical_press",
+              "chest_fly",
+              "horizontal_pull",
+              "vertical_pull",
+              "shoulder_raise",
+              "elbow_flexion",
+              "elbow_extension",
+              "squat",
+              "lunge",
+              "hinge",
+              "knee_extension",
+              "knee_flexion",
+              "calf_raise",
+              "hip_abduction",
+              "hip_adduction",
+              "carry",
+              "rotation",
+              "core_flexion",
+              "anti_extension",
+              "anti_rotation",
+              "olympic_lift",
+              "jump",
+              "sprint",
+              "cardio",
+              "mobility"
+            ]
+          },
+          "equipment": {
+            "enum": [
+              "barbell",
+              "ez_bar",
+              "trap_bar",
+              "dumbbell",
+              "kettlebell",
+              "cable",
+              "machine",
+              "cardio_machine",
+              "bodyweight",
+              "pull_up_bar",
+              "rings",
+              "suspension_trainer",
+              "band",
+              "medicine_ball",
+              "exercise_ball",
+              "foam_roller",
+              "ab_wheel",
+              "box",
+              "rope",
+              "sled",
+              "strongman_implement",
+              "other"
+            ]
+          },
+          "muscleGroups": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "chest",
+                "upper_chest",
+                "lats",
+                "upper_back",
+                "traps",
+                "rear_delts",
+                "side_delts",
+                "front_delts",
+                "biceps",
+                "triceps",
+                "forearms",
+                "neck",
+                "quads",
+                "hamstrings",
+                "glutes",
+                "calves",
+                "adductors",
+                "abductors",
+                "core",
+                "obliques",
+                "hip_flexors",
+                "lower_back",
+                "full_body"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Die erste ist die Hauptmuskelgruppe."
+          },
+          "difficulty": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "expert",
+              null
+            ]
+          },
+          "trackingType": {
+            "enum": [
+              "reps_weight",
+              "reps_bodyweight",
+              "reps_assisted",
+              "hold_time",
+              "interval",
+              "endurance",
+              "weight_distance"
+            ],
+            "description": "Standard-Erfassungsart; muss in allowedTrackingTypes stehen."
+          },
+          "allowedTrackingTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "reps_weight",
+                "reps_bodyweight",
+                "reps_assisted",
+                "hold_time",
+                "interval",
+                "endurance",
+                "weight_distance"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "unilateral": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "description": "ID einer Quelle aus quellen."
+          },
+          "sourceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "licenseAuthor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewStatus": {
+            "enum": [
+              "geprueft",
+              "ungeprueft"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

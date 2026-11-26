@@ -134,6 +134,135 @@
       "quotaHint": "Offene und angenommene Einladungen zählen; 0 schaltet Einladungen durch Mitglieder ab.",
       "saveQuota": "Kontingent speichern",
       "quotaSaved": "Kontingent gespeichert."
+    },
+    "review": {
+      "title": "Prüfliste",
+      "description": "Vorschläge von Mitgliedern und vom Trainer. Bis zur Prüfung sind sie für alle nutzbar und tragen „ungeprüft“. Häufig verwendete stehen oben.",
+      "kind": "Art",
+      "kinds": {
+        "all": "Alle Arten",
+        "exercise": "Übungen"
+      },
+      "age": "Alter",
+      "ages": {
+        "all": "Alle",
+        "day": "Älter als ein Tag",
+        "week": "Älter als eine Woche",
+        "month": "Älter als ein Monat"
+      },
+      "list": "Offene Einträge",
+      "kindOf": {
+        "member": "Für alle vorgeschlagen",
+        "agent": "Neue Übung vom Trainer",
+        "library": "Übung des Grundbestands"
+      },
+      "uses": "Verwendet: {{count}}",
+      "unused": "Noch nicht verwendet",
+      "similar": "ähnelt {{names}}",
+      "approve": "Freigeben",
+      "correct": "Korrigieren",
+      "merge": "Zusammenführen",
+      "reject": "Verwerfen",
+      "approved": "Freigegeben.",
+      "corrected": "Korrigiert und freigegeben.",
+      "merged": "Zusammengeführt. {{count}} Verweise umgehängt.",
+      "rejected": "Verworfen.",
+      "failed": "Das hat nicht geklappt. Die Liste ist neu geladen.",
+      "empty": "Keine offenen Einträge.",
+      "rejectTitle": "Vorschlag verwerfen?",
+      "rejectMessage": "„{{name}}“ verschwindet für alle anderen. Für die Person, die sie vorgeschlagen hat, bleibt sie als eigene Übung erhalten.",
+      "rejectOrphan": "„{{name}}“ wird für alle deaktiviert. Pläne und Historien zeigen sie weiter an.",
+      "mergeTitle": "Mit vorhandener Übung zusammenführen",
+      "mergeHint": "„{{name}}“ geht in der gewählten Übung auf. Alle Pläne zeigen danach auf sie; Geräte ersetzen die alte Übung beim nächsten Abgleich.",
+      "mergeSearch": "Vorhandene Übung suchen",
+      "mergeChoose": "Diese wählen",
+      "mergeNone": "Keine passende Übung.",
+      "mergeConfirmTitle": "Zusammenführen?",
+      "mergeConfirm": "„{{source}}“ in „{{target}}“ zusammenführen? Das lässt sich nicht rückgängig machen."
+    },
+    "exercises": {
+      "title": "Übungsbibliothek",
+      "description": "Übungen für alle anlegen, ändern und deaktivieren (nie löschen: Pläne und Historien zeigen deaktivierte weiter an). Änderungen der Administration übersteht auch ein späterer Import der Übungsdatei.",
+      "new": "Neue Übung",
+      "search": "Suchen",
+      "status": "Status",
+      "statuses": {
+        "all": "Alle",
+        "active": "Aktiv",
+        "inactive": "Nicht auswählbar"
+      },
+      "count": "{{shown}} von {{total}} Übungen",
+      "list": "Übungen für alle",
+      "name": "Name",
+      "origin": "Herkunft",
+      "state": "Status",
+      "states": {
+        "active": "Aktiv",
+        "inactive": "Deaktiviert",
+        "merged": "Zusammengeführt",
+        "rejected": "Verworfen"
+      },
+      "change": "Ändern",
+      "deactivate": "Deaktivieren",
+      "activate": "Wieder aktivieren",
+      "deactivateTitle": "Übung deaktivieren?",
+      "deactivateMessage": "„{{name}}“ ist danach nicht mehr auswählbar. Bestehende Pläne und die Historie zeigen sie weiter an.",
+      "created": "Übung angelegt.",
+      "changed": "Gespeichert.",
+      "deactivated": "Deaktiviert.",
+      "activated": "Wieder aktiv.",
+      "failed": "Das hat nicht geklappt.",
+      "edit": {
+        "create": "Neue Übung für alle",
+        "change": "Übung ändern",
+        "correct": "Vorschlag korrigieren",
+        "nameDe": "Name (Deutsch)",
+        "nameEn": "Name (Englisch)",
+        "aliases": "Weitere Namen",
+        "aliasesHint": "Durch Komma getrennt, höchstens zehn.",
+        "none": "Keine Angabe",
+        "trackingTypes": "Weitere Erfassungsarten",
+        "descriptionDe": "Beschreibung (Deutsch)",
+        "descriptionEn": "Beschreibung (Englisch)",
+        "unchanged": "Nichts geändert.",
+        "save": {
+          "create": "Anlegen",
+          "change": "Speichern",
+          "correct": "Korrigieren und freigeben"
+        }
+      },
+      "import": {
+        "title": "Neue Fassung der Übungsdatei",
+        "description": "Datei im Format von docs/daten/uebungen-grundbestand.json hochladen. Die Vorschau zeigt, was der Import ändert; erst „Import ausführen“ schreibt.",
+        "file": "Übungsdatei (JSON)",
+        "preview": "Vorschau für Fassung {{version}}",
+        "older": "Diese Fassung ist älter als die aktuelle ({{current}}).",
+        "counts": {
+          "created": "Neu",
+          "updated": "Geändert",
+          "deactivated": "Deaktiviert",
+          "kept": "Von der Administration geändert, bleibt",
+          "unchanged": "Unverändert"
+        },
+        "examples": "Beispiele",
+        "execute": "Import ausführen",
+        "discard": "Verwerfen",
+        "confirmTitle": "Import ausführen?",
+        "confirm": "Fassung {{version}}: {{created}} neu, {{updated}} geändert, {{deactivated}} deaktiviert. Alle Geräte laden die Bibliothek danach neu.",
+        "done": "Import ausgeführt.",
+        "log": "Protokoll der Imports",
+        "version": "Fassung",
+        "status": "Status",
+        "at": "Zeitpunkt",
+        "result": "Ergebnis",
+        "statuses": {
+          "previewed": "Vorschau",
+          "executed": "Ausgeführt",
+          "discarded": "Verworfen"
+        },
+        "summary": "{{created}} neu, {{updated}} geändert, {{deactivated}} deaktiviert, {{kept}} behalten",
+        "empty": "Noch keine Imports über die Administration."
+      }
     }
   }
 }

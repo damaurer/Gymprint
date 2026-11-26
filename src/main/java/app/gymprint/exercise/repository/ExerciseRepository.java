@@ -24,6 +24,33 @@ public interface ExerciseRepository extends Repository<Exercise, UUID> {
 
     Optional<Exercise> findByIdAndOwnerId(UUID id, UUID ownerId);
 
+    /**
+     * Prüfliste der Administration (#57): Vorschläge von Mitgliedern und vom Agenten, für alle, ungeprüft. Die
+     * Reihenfolge nach Nutzung bestimmt der Dienst.
+     */
+    @Query(
+        "select e from Exercise e where e.visibility = app.gymprint.exercise.domain.ExerciseVisibility.PUBLIC" +
+        " and e.reviewStatus = app.gymprint.exercise.domain.ReviewStatus.UNREVIEWED" +
+        " and e.origin <> app.gymprint.exercise.domain.ExerciseOrigin.LIBRARY order by e.proposedAt desc nulls last, e.id"
+    )
+    List<Exercise> findAwaitingReview(org.springframework.data.domain.Limit limit);
+
+    /** Offene Punkte der Prüfliste (Zähler in der Navigation). */
+    @Query(
+        "select count(e) from Exercise e where e.visibility = app.gymprint.exercise.domain.ExerciseVisibility.PUBLIC" +
+        " and e.reviewStatus = app.gymprint.exercise.domain.ReviewStatus.UNREVIEWED" +
+        " and e.origin <> app.gymprint.exercise.domain.ExerciseOrigin.LIBRARY"
+    )
+    long countAwaitingReview();
+
+    /**
+     * Zusammenführen (#57): Übungen, die schon in {@code from} zusammengeführt waren, zeigen danach direkt auf
+     * {@code to}, damit der Client nie einer Kette folgen muss.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Exercise e set e.mergedIntoId = :to, e.version = e.version + 1 where e.mergedIntoId = :from")
+    int repointMerged(@Param("from") UUID from, @Param("to") UUID to);
+
     /** Ist die ID schon vergeben, auch im Grundbestand oder bei einer anderen Person? Dringt nie nach außen. */
     boolean existsById(UUID id);
 

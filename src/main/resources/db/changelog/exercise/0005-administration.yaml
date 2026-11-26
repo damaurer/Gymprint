@@ -1,0 +1,146 @@
+# Administration der Übungsbibliothek (#57, ADR 0032).
+# proposed_at: Zeitpunkt des Vorschlags für alle (Alter in der Prüfliste). curated_at: Die Administration hat die
+# Übung angelegt, korrigiert, deaktiviert oder wieder aktiviert; ein späterer Import der Übungsdatei lässt sie dann
+# unverändert (Korrekturen überstehen den Import). exercise_import hält hochgeladene Fassungen der Übungsdatei mit
+# Vorschau und Ergebnis (Protokoll des Imports); den Inhalt nur, bis der Import ausgeführt oder verworfen ist.
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0005-administration
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: exercise
+            columns:
+              - column:
+                  name: proposed_at
+                  type: timestamp with time zone
+              - column:
+                  name: curated_at
+                  type: timestamp with time zone
+        - sql:
+            sql: update exercise set proposed_at = updated_at where origin <> 'library' and visibility = 'public'
+        - createIndex:
+            tableName: exercise
+            indexName: ix_exercise_review_status_proposed_at
+            columns:
+              - column:
+                  name: review_status
+              - column:
+                  name: proposed_at
+        - createTable:
+            tableName: exercise_import
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exercise_import
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # previewed, executed, discarded
+              - column:
+                  name: status
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_version
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sha256
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              # Datei, solange die Vorschau offen ist; danach leer
+              - column:
+                  name: content
+                  type: bytea
+              # Profil-ID der Administratorin bzw. des Administrators; kein Fremdschlüssel, das Protokoll bleibt
+              - column:
+                  name: previewed_by
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: executed_by
+                  type: uuid
+              - column:
+                  name: executed_at
+                  type: timestamp with time zone
+              - column:
+                  name: preview_created
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preview_updated
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preview_deactivated
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preview_unchanged
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preview_kept
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: result_created
+                  type: integer
+              - column:
+                  name: result_updated
+                  type: integer
+              - column:
+                  name: result_deactivated
+                  type: integer
+              - column:
+                  name: result_unchanged
+                  type: integer
+              - column:
+                  name: result_kept
+                  type: integer
+        - sql:
+            sql: alter table exercise_import add constraint ck_exercise_import_status check (status in ('previewed', 'executed', 'discarded'))
+        - createIndex:
+            tableName: exercise_import
+            indexName: ix_exercise_import_created_at
+            columns:
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: exercise_import
+        - dropIndex:
+            tableName: exercise
+            indexName: ix_exercise_review_status_proposed_at
+        - dropColumn:
+            tableName: exercise
+            columnName: curated_at
+        - dropColumn:
+            tableName: exercise
+            columnName: proposed_at

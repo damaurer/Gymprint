@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import type { ExerciseDraft } from '../../core/exercises/own-exercise';
 import { Invitation } from '../../core/invitations/invitation';
 
 /** Bereich mit offenen Punkten (Prüflisten-Zähler, GET /api/admin/overview). */
@@ -68,6 +70,78 @@ export interface AdminPrivacyNotice {
   readonly textEn: string;
   readonly validFrom: string | null;
 }
+
+/** Übung für alle in der Administration (#57); wer sie vorgeschlagen hat, steht nie darin. */
+export interface AdminExercise {
+  readonly exercise: LibraryExercise;
+  /** Stand für optimistisches Sperren. */
+  readonly version: number;
+  /** Von der Administration angelegt oder geändert; ein späterer Import der Übungsdatei lässt sie unverändert. */
+  readonly curated: boolean;
+  readonly proposedAt: string | null;
+  /** Gehört noch der Person, die sie vorgeschlagen hat (Ablehnen lässt sie ihr als eigene Übung). */
+  readonly memberOwned: boolean;
+  /** Verwendungen über alle Personen (Pläne, Trainings …). */
+  readonly uses: number;
+}
+
+/** Ähnliche Übung für alle im Eintrag der Prüfliste (`ExerciseSummaryDto`). */
+export type SimilarExercise = Pick<
+  LibraryExercise,
+  'id' | 'slug' | 'nameDe' | 'nameEn' | 'origin' | 'reviewStatus' | 'visibility'
+>;
+
+/** Eintrag der Prüfliste; Art zunächst nur `exercise`, später Geräte, Gym-Meldungen, Herstellerzuordnungen. */
+export interface ReviewItem {
+  readonly kind: 'exercise';
+  readonly item: AdminExercise;
+  readonly similar: readonly SimilarExercise[];
+}
+
+export interface MergeResult {
+  readonly merged: AdminExercise;
+  readonly target: AdminExercise;
+  readonly reassigned: number;
+}
+
+/** Zählungen einer Vorschau bzw. eines Imports der Übungsdatei. */
+export interface ImportCounts {
+  readonly created: number;
+  readonly updated: number;
+  readonly deactivated: number;
+  readonly unchanged: number;
+  /** Von der Administration geändert; der Import lässt sie unverändert. */
+  readonly kept: number;
+}
+
+export interface ImportSample {
+  readonly slug: string;
+  readonly nameDe: string;
+  readonly nameEn: string;
+}
+
+/** Import einer Fassung der Übungsdatei (#57): Vorschau, ausgeführt oder verworfen. */
+export interface ExerciseImport {
+  readonly id: string;
+  readonly status: 'previewed' | 'executed' | 'discarded';
+  readonly dataVersion: string;
+  readonly currentDataVersion: string;
+  readonly olderThanCurrent: boolean;
+  readonly previewedAt: string;
+  readonly executedAt: string | null;
+  readonly preview: ImportCounts;
+  readonly result: ImportCounts | null;
+  /** Beispiele je Art (höchstens 50), nur direkt nach dem Hochladen. */
+  readonly samples: {
+    readonly created: readonly ImportSample[];
+    readonly updated: readonly ImportSample[];
+    readonly deactivated: readonly ImportSample[];
+    readonly kept: readonly ImportSample[];
+  } | null;
+}
+
+/** Felder wie im Sync-Protokoll eigener Übungen. */
+export type ExerciseFields = Partial<ExerciseDraft>;
 
 /**
  * Daten der Administration (#44). Die Betriebsansichten lesen die Actuator-Endpunkte direkt; der Server
@@ -165,6 +239,89 @@ export class AdminApi {
   changeInvitationPolicy(memberQuota: number): Promise<{ memberQuota: number }> {
     return firstValueFrom(
       this.http.put<{ memberQuota: number }>('/api/admin/invitations/policy', { memberQuota }),
+    );
+  }
+
+  // --- Übungsbibliothek (#57) ---
+
+  reviewList(): Promise<ReviewItem[]> {
+    return firstValueFrom(this.http.get<ReviewItem[]>('/api/admin/exercises/review'));
+  }
+
+  adminExercise(id: string): Promise<AdminExercise> {
+    return firstValueFrom(this.http.get<AdminExercise>(`/api/admin/exercises/${id}`));
+  }
+
+  createExercise(fields: ExerciseFields): Promise<AdminExercise> {
+    return firstValueFrom(this.http.post<AdminExercise>('/api/admin/exercises', { fields }));
+  }
+
+  /** Ändern bzw. korrigieren; mit `approve` danach freigeben. */
+  changeExercise(
+    exercise: AdminExercise,
+    fields: ExerciseFields,
+    approve = false,
+  ): Promise<AdminExercise> {
+    return firstValueFrom(
+      this.http.put<AdminExercise>(`/api/admin/exercises/${exercise.exercise.id}`, {
+        version: exercise.version,
+        fields,
+        approve,
+      }),
+    );
+  }
+
+  approveExercise(exercise: AdminExercise): Promise<AdminExercise> {
+    return this.exerciseAction(exercise, 'approve');
+  }
+
+  rejectExercise(exercise: AdminExercise): Promise<AdminExercise> {
+    return this.exerciseAction(exercise, 'reject');
+  }
+
+  setExerciseActive(exercise: AdminExercise, active: boolean): Promise<AdminExercise> {
+    return this.exerciseAction(exercise, active ? 'activate' : 'deactivate');
+  }
+
+  mergeExercise(exercise: AdminExercise, targetId: string): Promise<MergeResult> {
+    return firstValueFrom(
+      this.http.post<MergeResult>(`/api/admin/exercises/${exercise.exercise.id}/merge`, {
+        version: exercise.version,
+        targetId,
+      }),
+    );
+  }
+
+  /** Lädt eine Fassung der Übungsdatei hoch: Prüfung und Vorschau, die Bibliothek bleibt unverändert. */
+  previewImport(content: string): Promise<ExerciseImport> {
+    return firstValueFrom(
+      this.http.post<ExerciseImport>('/api/admin/exercises/imports', content, {
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+  }
+
+  executeImport(id: string): Promise<ExerciseImport> {
+    return firstValueFrom(
+      this.http.post<ExerciseImport>(`/api/admin/exercises/imports/${id}/execute`, null),
+    );
+  }
+
+  discardImport(id: string): Promise<ExerciseImport> {
+    return firstValueFrom(
+      this.http.post<ExerciseImport>(`/api/admin/exercises/imports/${id}/discard`, null),
+    );
+  }
+
+  imports(): Promise<ExerciseImport[]> {
+    return firstValueFrom(this.http.get<ExerciseImport[]>('/api/admin/exercises/imports'));
+  }
+
+  private exerciseAction(exercise: AdminExercise, action: string): Promise<AdminExercise> {
+    return firstValueFrom(
+      this.http.post<AdminExercise>(`/api/admin/exercises/${exercise.exercise.id}/${action}`, {
+        version: exercise.version,
+      }),
     );
   }
 }

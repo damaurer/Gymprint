@@ -24,6 +24,18 @@ public class FakeExerciseUsage implements ExerciseUsage {
         used.remove(exerciseId + "/" + ownerId);
     }
 
+    /** Nutzung über alle Personen, für die Reihenfolge der Prüfliste (#57). */
+    private final Map<UUID, Long> counts = new ConcurrentHashMap<>();
+
+    public void setCount(UUID exerciseId, long count) {
+        counts.put(exerciseId, count);
+    }
+
+    @Override
+    public long countUses(UUID exerciseId) {
+        return counts.getOrDefault(exerciseId, 0L);
+    }
+
     @Override
     public List<ExerciseUse> uses(UUID exerciseId, UUID ownerId) {
         ExerciseUse use = used.get(exerciseId + "/" + ownerId);

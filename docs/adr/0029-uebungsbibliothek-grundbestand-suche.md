@@ -60,3 +60,4 @@ Die Tabelle kennt Herkunft (`library`, `member`, `agent`) und Sichtbarkeit (`pub
 - #57 nutzt `ExerciseLibraryImporter` für den Import neuer Fassungen über die Oberfläche und regelt, wie Korrekturen der Administration einen späteren Dateiimport überstehen.
 - Eine neue Fassung der Datendatei wird beim nächsten Start automatisch abgeglichen; die Zahlen in docs/06 sind dann nachzuziehen.
 - Umgesetzt mit #56 in ADR 0031: `owner_id` nullbar mit Prüfregel, Slugs eigener Übungen `ex-<uuid>`.
+- Umgesetzt mit #57 in ADR 0032: Korrekturen der Administration markiert `curated_at`; der Import lässt solche Übungen unverändert und zählt sie als „behalten“. Import über die Oberfläche mit Vorschau nutzt denselben `ExerciseLibraryImporter`.

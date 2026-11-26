@@ -13,8 +13,10 @@ export interface AdminPage {
 }
 
 export const ADMIN_PAGES: readonly AdminPage[] = [
-  // Kommende Bereiche (Schlüssel und Namen unter admin.nav): review, moderation, exercises,
-  // ai, planUpdate, reactions, rivalReports, kpis
+  // Kommende Bereiche (Schlüssel und Namen unter admin.nav): moderation, ai, planUpdate,
+  // reactions, rivalReports, kpis
+  { path: 'review', label: 'admin.nav.review', area: 'review' },
+  { path: 'exercises', label: 'admin.nav.exercises', area: 'exercises' },
   { path: 'privacy', label: 'admin.nav.privacy', area: 'privacy' },
   { path: 'health', label: 'admin.nav.health', area: 'operations' },
   { path: 'metrics', label: 'admin.nav.metrics', area: 'operations' },

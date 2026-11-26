@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -36,12 +37,22 @@ public final class ExerciseLibraryImporter {
 
     private static final String LIBRARY = "library";
 
-    /** Anzahl je Ergebnis; {@code changed()} ist genau dann wahr, wenn sich eine Übung geändert hat. */
-    public record Result(int created, int updated, int deactivated, int unchanged) {
+    /**
+     * Anzahl je Ergebnis; {@code changed()} ist genau dann wahr, wenn sich eine Übung geändert hat. {@code kept} zählt
+     * Übungen, die die Administration angelegt oder korrigiert hat und die der Import deshalb nicht anfasst (#57).
+     */
+    public record Result(int created, int updated, int deactivated, int unchanged, int kept) {
+        public Result(int created, int updated, int deactivated, int unchanged) {
+            this(created, updated, deactivated, unchanged, 0);
+        }
+
         public boolean changed() {
             return created + updated + deactivated > 0;
         }
     }
+
+    /** Ergebnis mit den Slug-IDs je Art, für die Vorschau in der Administration (#57). */
+    public record Details(Result result, List<String> created, List<String> updated, List<String> deactivated, List<String> kept) {}
 
     /** Alles, was der Abgleich vergleicht; Zeitstempel und Version gehören nicht dazu. */
     private record Values(
@@ -96,12 +107,22 @@ public final class ExerciseLibraryImporter {
         }
     }
 
-    private record Existing(UUID id, Values values, String reviewStatus) {}
+    private record Existing(UUID id, Values values, String reviewStatus, boolean curated) {}
 
     public Result importFile(Connection connection, ExerciseLibraryFile file) throws SQLException {
+        return importWithDetails(connection, file).result();
+    }
+
+    /**
+     * Wie {@link #importFile}, mit den Slug-IDs je Art. Übungen, die die Administration angelegt oder korrigiert hat
+     * ({@code curated_at}), bleiben unverändert und werden auch nicht deaktiviert (ADR 0032).
+     */
+    public Details importWithDetails(Connection connection, ExerciseLibraryFile file) throws SQLException {
         Map<String, Existing> existing = loadLibrary(connection);
-        int created = 0;
-        int updated = 0;
+        List<String> createdSlugs = new ArrayList<>();
+        List<String> updatedSlugs = new ArrayList<>();
+        List<String> deactivatedSlugs = new ArrayList<>();
+        List<String> keptSlugs = new ArrayList<>();
         int unchanged = 0;
         Set<String> slugs = new HashSet<>();
         for (Entry entry : file.exercises()) {
@@ -112,7 +133,15 @@ public final class ExerciseLibraryImporter {
                 UUID id = Exercise.libraryId(entry.slug());
                 insert(connection, id, entry.slug(), values, entry.reviewStatus().wire());
                 insertLists(connection, id, values);
-                created++;
+                createdSlugs.add(entry.slug());
+                continue;
+            }
+            if (current.curated()) {
+                if (!current.values().equals(values)) {
+                    keptSlugs.add(entry.slug());
+                } else {
+                    unchanged++;
+                }
                 continue;
             }
             String reviewStatus = current.reviewStatus();
@@ -128,17 +157,19 @@ public final class ExerciseLibraryImporter {
                 deleteLists(connection, current.id());
                 insertLists(connection, current.id(), values);
             }
-            updated++;
+            updatedSlugs.add(entry.slug());
         }
-        int deactivated = 0;
-        for (Map.Entry<String, Existing> entry : existing.entrySet()) {
-            if (!slugs.contains(entry.getKey()) && entry.getValue().values().active()) {
-                deactivate(connection, entry.getValue().id());
-                deactivated++;
+        List<String> missing = existing.keySet().stream().filter(slug -> !slugs.contains(slug)).sorted().toList();
+        for (String slug : missing) {
+            Existing current = existing.get(slug);
+            if (current.curated() || !current.values().active()) {
+                continue;
             }
+            deactivate(connection, current.id());
+            deactivatedSlugs.add(slug);
         }
         upsertSources(connection, file.sources());
-        Result result = new Result(created, updated, deactivated, unchanged);
+        Result result = new Result(createdSlugs.size(), updatedSlugs.size(), deactivatedSlugs.size(), unchanged, keptSlugs.size());
         if (result.changed()) {
             // Die Zählung selbst übernehmen die Trigger (exercise-0002); hier nur die Fassung der Datei
             try (PreparedStatement statement = connection.prepareStatement("update exercise_library set data_version = ? where id = 1")) {
@@ -146,7 +177,7 @@ public final class ExerciseLibraryImporter {
                 statement.executeUpdate();
             }
         }
-        return result;
+        return new Details(result, List.copyOf(createdSlugs), List.copyOf(updatedSlugs), List.copyOf(deactivatedSlugs), List.copyOf(keptSlugs));
     }
 
     private static Map<String, Existing> loadLibrary(Connection connection) throws SQLException {
@@ -155,6 +186,8 @@ public final class ExerciseLibraryImporter {
             select e.id, e.slug, e.name_de, e.name_en, e.name_de_translated, e.description_de, e.description_en, e.category,
                    e.movement_pattern, e.equipment, e.difficulty, e.default_tracking_type, e.unilateral, e.source, e.source_ref,
                    e.license, e.license_author, e.search_text, e.active, e.review_status,
+                   -- curated_at kommt erst mit exercise-0005; beim ersten Start läuft der Import davor (ADR 0032)
+                   (to_jsonb(e) ->> 'curated_at') is not null,
                    array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position),
                    array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position),
                    array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position)
@@ -170,14 +203,14 @@ public final class ExerciseLibraryImporter {
                         rs.getBoolean(5),
                         rs.getString(6),
                         rs.getString(7),
-                        strings(rs.getArray(21)),
+                        strings(rs.getArray(22)),
                         rs.getString(8),
                         rs.getString(9),
                         rs.getString(10),
-                        strings(rs.getArray(22)),
+                        strings(rs.getArray(23)),
                         rs.getString(11),
                         rs.getString(12),
-                        strings(rs.getArray(23)),
+                        strings(rs.getArray(24)),
                         rs.getBoolean(13),
                         rs.getString(14),
                         rs.getString(15),
@@ -186,7 +219,7 @@ public final class ExerciseLibraryImporter {
                         rs.getString(18),
                         rs.getBoolean(19)
                     );
-                    rows.put(rs.getString(2), new Existing(rs.getObject(1, UUID.class), values, rs.getString(20)));
+                    rows.put(rs.getString(2), new Existing(rs.getObject(1, UUID.class), values, rs.getString(20), rs.getBoolean(21)));
                 }
             }
         }

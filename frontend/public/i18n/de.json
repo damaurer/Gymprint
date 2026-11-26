@@ -50,7 +50,12 @@
     "exercise": {
       "inUse": "Diese Übung wird verwendet und lässt sich nicht löschen.",
       "proposed": "Vorgeschlagene Übungen lassen sich nicht mehr ändern oder löschen.",
-      "similarExists": "Es gibt schon ähnliche Übungen für alle."
+      "similarExists": "Es gibt schon ähnliche Übungen für alle.",
+      "rejected": "Die Administration hat den Vorschlag verworfen. Du kannst die Übung weiter selbst nutzen, aber nicht erneut vorschlagen.",
+      "notReviewable": "Das passt nicht zum Stand der Übung. Bitte neu laden.",
+      "mergeTarget": "Mit dieser Übung lässt sich nicht zusammenführen.",
+      "importInvalid": "Die Datei entspricht nicht dem Aufbau der Übungsdatei.",
+      "importOutdated": "Die Bibliothek hat sich seit der Vorschau geändert. Bitte die Datei erneut hochladen."
     }
   },
   "design": {

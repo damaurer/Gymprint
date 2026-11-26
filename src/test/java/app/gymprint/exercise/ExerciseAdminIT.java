@@ -1,0 +1,486 @@
+package app.gymprint.exercise;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import app.gymprint.admin.service.AdminAuditService;
+import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.service.ExerciseLibraryService;
+import app.gymprint.exercise.service.ExerciseSyncHandler;
+import app.gymprint.security.AuthoritiesConstants;
+import app.gymprint.test.AbstractRepositoryIT;
+import app.gymprint.test.TestUser;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Akzeptanzkriterien aus #57 auf dem Server: Prüfliste mit Freigeben, Korrigieren, Zusammenführen und Ablehnen, Pflege
+ * der Übungen für alle und Import einer neuen Fassung der Übungsdatei mit Vorschau. Pläne gibt es erst mit #59; ihre
+ * Verweise spielt {@link FakeMergeParticipant}.
+ */
+class ExerciseAdminIT extends AbstractRepositoryIT {
+
+    private static final String BASE = "/api/admin/exercises";
+
+    @Autowired
+    private JsonMapper json;
+
+    @Autowired
+    private ExerciseLibraryService library;
+
+    @Autowired
+    private FakeExerciseUsage usage;
+
+    @Autowired
+    private FakeMergeParticipant plans;
+
+    @Autowired
+    private AdminAuditService audit;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void onlyAdminsReachTheExerciseAdministration() throws Exception {
+        TestUser user = newUser();
+        mockMvc.perform(get(BASE + "/review").with(user.login())).andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE + "/imports").with(user.login())).andExpect(status().isForbidden());
+        mockMvc
+            .perform(post(BASE + "/imports").with(user.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE + "/review")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/audit").with(user.login())).andExpect(status().isForbidden());
+
+        // Private Übungen sind auch für die Administration nicht erreichbar
+        UUID own = createOwn(user, "Privat " + UUID.randomUUID());
+        TestUser admin = newUser();
+        mockMvc.perform(get(BASE + "/{id}", own).with(admin(admin))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aProposalAppearsInTheReviewListAndCanBeApprovedAndCorrected() throws Exception {
+        TestUser sportler1 = newUser();
+        TestUser admin = newUser();
+        UUID rarely = propose(sportler1, "Selten " + UUID.randomUUID());
+        UUID often = propose(sportler1, "Oft " + UUID.randomUUID());
+        usage.setCount(often, 12);
+
+        JsonNode review = read(mockMvc.perform(get(BASE + "/review").with(admin(admin))).andExpect(status().isOk()));
+        List<String> ids = review.valueStream().map(item -> item.get("item").get("exercise").get("id").asString()).toList();
+        assertThat(ids).contains(rarely.toString(), often.toString());
+        assertThat(ids.indexOf(often.toString())).as("häufig verwendete zuerst").isLessThan(ids.indexOf(rarely.toString()));
+        JsonNode item = review.valueStream().filter(node -> node.get("item").get("exercise").get("id").asString().equals(often.toString())).findFirst().orElseThrow();
+        assertThat(item.get("kind").asString()).isEqualTo("exercise");
+        assertThat(item.get("item").get("uses").asLong()).isEqualTo(12);
+        assertThat(item.get("item").get("memberOwned").asBoolean()).isTrue();
+        assertThat(item.get("item").get("proposedAt").isNull()).isFalse();
+        assertThat(item.toString()).as("wer vorgeschlagen hat, steht nie darin").doesNotContain(sportler1.ownerId().toString());
+        mockMvc
+            .perform(get("/api/admin/overview").with(admin(admin)))
+            .andExpect(jsonPath("$.areas[?(@.key == 'review')]").exists())
+            .andExpect(jsonPath("$.areas[?(@.key == 'exercises')]").exists());
+        long open = read(mockMvc.perform(get("/api/admin/overview").with(admin(admin)))).get("areas").valueStream()
+            .filter(area -> area.get("key").asString().equals("review"))
+            .findFirst()
+            .orElseThrow()
+            .get("openItems")
+            .asLong();
+        assertThat(open).isGreaterThanOrEqualTo(2);
+
+        // Freigeben
+        String versionBefore = library.version().version();
+        long version = adminVersion(admin, rarely);
+        mockMvc
+            .perform(post(BASE + "/{id}/approve", rarely).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + version + "}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.exercise.reviewStatus").value("reviewed"));
+        assertThat(library.version().version()).isNotEqualTo(versionBefore);
+        assertThat(read(mockMvc.perform(get(BASE + "/review").with(admin(admin)))).toString()).doesNotContain(rarely.toString());
+        // Veralteter Stand
+        mockMvc
+            .perform(post(BASE + "/{id}/reject", rarely).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + version + "}"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.conflict"));
+
+        // Korrigieren und freigeben: die Person erfährt es auf ihren Geräten
+        version = adminVersion(admin, often);
+        Map<String, Object> correction = new LinkedHashMap<>();
+        correction.put("nameDe", "Korrigiert " + often);
+        correction.put("muscleGroups", List.of("lats", "upper_back"));
+        mockMvc
+            .perform(
+                put(BASE + "/{id}", often)
+                    .with(admin(admin))
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("version", version, "fields", correction, "approve", true)))
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.exercise.nameDe").value("Korrigiert " + often))
+            .andExpect(jsonPath("$.exercise.muscleGroups[0]").value("lats"))
+            .andExpect(jsonPath("$.exercise.reviewStatus").value("reviewed"))
+            .andExpect(jsonPath("$.curated").value(false));
+        JsonNode changes = read(mockMvc.perform(get("/api/sync/changes").param("since", "0").with(sportler1.login())));
+        assertThat(changes.get("changes").valueStream().filter(change -> change.get("id").asString().equals(often.toString())).toList())
+            .last()
+            .satisfies(change -> {
+                assertThat(change.get("data").get("nameDe").asString()).isEqualTo("Korrigiert " + often);
+                assertThat(change.get("data").get("reviewStatus").asString()).isEqualTo("reviewed");
+            });
+
+        // Ungültige Korrektur
+        mockMvc
+            .perform(
+                put(BASE + "/{id}", often)
+                    .with(admin(admin))
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("version", adminVersion(admin, often), "fields", Map.of("visibility", "private"))))
+            )
+            .andExpect(status().isBadRequest());
+
+        assertThat(audit.list(often, 10)).extracting(event -> event.action()).contains("exercise.correctAndApprove");
+        assertThat(audit.list(rarely, 10))
+            .singleElement()
+            .satisfies(event -> {
+                assertThat(event.action()).isEqualTo("exercise.approve");
+                assertThat(event.actorId()).isEqualTo(admin.ownerId());
+            });
+        usage.setCount(often, 0);
+    }
+
+    @Test
+    void mergingReassignsAllReferencesInOneTransactionAndLeavesTheOldExerciseReadable() throws Exception {
+        TestUser sportler1 = newUser();
+        TestUser admin = newUser();
+        UUID duplicate = propose(sportler1, "Doppelt " + UUID.randomUUID());
+        UUID older = propose(sportler1, "Älter " + UUID.randomUUID());
+        UUID target = Exercise.libraryId("ex-bench-press");
+        String planA = "plan-" + UUID.randomUUID();
+        String planB = "plan-" + UUID.randomUUID();
+        plans.reference(planA, duplicate);
+        plans.reference(planB, duplicate);
+
+        // Erst „older“ in „duplicate“, dann „duplicate“ in das Ziel: beide zeigen danach direkt auf das Ziel
+        merge(admin, older, duplicate).andExpect(status().isOk());
+
+        // Scheitert ein Modul, bleibt alles beim Alten
+        plans.failOn(duplicate);
+        merge(admin, duplicate, target).andExpect(status().isInternalServerError());
+        assertThat(plans.referenceOf(planA)).isEqualTo(duplicate);
+        mockMvc.perform(get(BASE + "/{id}", duplicate).with(admin(admin))).andExpect(jsonPath("$.exercise.reviewStatus").value("unreviewed"));
+
+        merge(admin, duplicate, target)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.merged.exercise.reviewStatus").value("merged"))
+            .andExpect(jsonPath("$.merged.exercise.mergedIntoId").value(target.toString()))
+            .andExpect(jsonPath("$.reassigned").value(2));
+        assertThat(plans.referenceOf(planA)).isEqualTo(target);
+        assertThat(plans.referenceOf(planB)).isEqualTo(target);
+
+        // Lesbar für Pläne und Historie, aber nicht mehr in der Suche; der Gesamtabzug nennt das Ziel
+        TestUser other = newUser();
+        mockMvc
+            .perform(get("/api/exercises/{id}", duplicate).with(other.login()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.mergedIntoId").value(target.toString()));
+        mockMvc
+            .perform(get("/api/exercises/{id}", older).with(other.login()))
+            .andExpect(jsonPath("$.mergedIntoId").value(target.toString()));
+        assertThat(read(mockMvc.perform(get("/api/exercises").param("q", "doppelt").with(other.login()))).toString()).doesNotContain(duplicate.toString());
+        String snapshot = new String(library.snapshot().json(), StandardCharsets.UTF_8);
+        assertThat(snapshot).contains(duplicate.toString());
+
+        // Nicht in sich selbst, nicht in eine zusammengeführte, nicht zweimal
+        merge(admin, target, target).andExpect(status().isConflict()).andExpect(jsonPath("$.errorKey").value("error.exercise.mergeTarget"));
+        UUID another = propose(sportler1, "Noch eine " + UUID.randomUUID());
+        merge(admin, another, duplicate).andExpect(status().isConflict()).andExpect(jsonPath("$.errorKey").value("error.exercise.mergeTarget"));
+        assertThat(audit.list(duplicate, 10)).extracting(event -> event.action()).containsExactly("exercise.merge");
+    }
+
+    @Test
+    void aRejectedProposalStaysWithItsCreatorOnly() throws Exception {
+        TestUser sportler1 = newUser();
+        TestUser admin = newUser();
+        UUID id = propose(sportler1, "Abgelehnt " + UUID.randomUUID());
+        long version = adminVersion(admin, id);
+        mockMvc
+            .perform(post(BASE + "/{id}/reject", id).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + version + "}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.exercise.reviewStatus").value("rejected"))
+            .andExpect(jsonPath("$.exercise.visibility").value("private"));
+
+        mockMvc
+            .perform(get("/api/exercises/{id}", id).with(sportler1.login()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.visibility").value("private"))
+            .andExpect(jsonPath("$.reviewStatus").value("rejected"));
+        expectNotFoundForOtherUser(get("/api/exercises/{id}", id));
+        assertThat(new String(library.snapshot().json(), StandardCharsets.UTF_8)).doesNotContain(id.toString());
+
+        // Als eigene Übung wieder änderbar, aber nicht noch einmal vorschlagbar
+        JsonNode changed = pushOne(sportler1, op(id, "UPDATE", Map.of("nameDe", "Meine Variante " + id), Instant.now()));
+        assertThat(changed.get("status").asString()).as(changed.toString()).isEqualTo("APPLIED");
+        mockMvc
+            .perform(post("/api/exercises/{id}/proposal", id).with(sportler1.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"ignoreSimilar\":true}"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.exercise.rejected"));
+        mockMvc.perform(get(BASE + "/{id}", id).with(admin(admin))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void globalExercisesAreCreatedChangedAndDeactivatedButStayReadable() throws Exception {
+        TestUser admin = newUser();
+        TestUser sportler = newUser();
+        String name = "Admin-Übung " + UUID.randomUUID();
+        JsonNode created = read(
+            mockMvc
+                .perform(
+                    post(BASE).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("fields", fields(name, "Admin exercise"))))
+                )
+                .andExpect(status().isCreated())
+        );
+        UUID id = UUID.fromString(created.get("exercise").get("id").asString());
+        try {
+            assertThat(created.get("exercise").get("origin").asString()).isEqualTo("library");
+            assertThat(created.get("exercise").get("reviewStatus").asString()).isEqualTo("reviewed");
+            assertThat(created.get("curated").asBoolean()).isTrue();
+            assertThat(read(mockMvc.perform(get("/api/exercises").param("q", name).with(sportler.login()))).toString()).contains(id.toString());
+
+            String before = library.version().version();
+            mockMvc
+                .perform(
+                    post(BASE + "/{id}/deactivate", id).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + adminVersion(admin, id) + "}")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercise.active").value(false));
+            assertThat(library.version().version()).isNotEqualTo(before);
+            assertThat(read(mockMvc.perform(get("/api/exercises").param("q", name).with(sportler.login()))).toString()).as("nicht mehr auswählbar").doesNotContain(id.toString());
+            mockMvc.perform(get("/api/exercises/{id}", id).with(sportler.login())).andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false));
+            assertThat(new String(library.snapshot().json(), StandardCharsets.UTF_8)).as("bleibt im Gesamtabzug für Pläne und Historie").contains(id.toString());
+
+            mockMvc
+                .perform(
+                    post(BASE + "/{id}/activate", id).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":" + adminVersion(admin, id) + "}")
+                )
+                .andExpect(jsonPath("$.exercise.active").value(true));
+            assertThat(audit.list(id, 10)).extracting(event -> event.action()).containsExactly("exercise.activate", "exercise.deactivate", "exercise.create");
+        } finally {
+            // Gemeinsamer Container: Zählungen des Grundbestands in ExerciseLibraryIT nicht verfälschen
+            jdbc.update("delete from exercise where id = ?", id);
+        }
+    }
+
+    @Test
+    void aNewVersionOfTheExerciseFileIsImportedWithAPreviewWhoseNumbersMatchTheResult() throws Exception {
+        TestUser admin = newUser();
+        byte[] original = Files.readAllBytes(Path.of("docs/daten/uebungen-grundbestand.json"));
+        ObjectNode file = (ObjectNode) json.readTree(original);
+        ArrayNode exercises = (ArrayNode) file.get("exercises");
+        UUID corrected = Exercise.libraryId("ex-arnold");
+        String addedSlug = "ex-test-admin-import-" + UUID.randomUUID().toString().substring(0, 8);
+        String removedSlug = exercises.get(exercises.size() - 1).get("id").asString();
+        try {
+            // Korrektur der Administration an einer Übung des Grundbestands: übersteht den Import
+            mockMvc
+                .perform(
+                    put(BASE + "/{id}", corrected)
+                        .with(admin(admin))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("version", adminVersion(admin, corrected), "fields", Map.of("nameDe", "Arnold Press (korrigiert)"))))
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.curated").value(true));
+
+            for (JsonNode node : exercises) {
+                if (node.get("id").asString().equals("ex-bench-press")) {
+                    ((ObjectNode) node).put("nameDe", "Bankdrücken mit der Langhantel");
+                }
+                if (node.get("id").asString().equals("ex-arnold")) {
+                    ((ObjectNode) node).put("nameDe", "Arnold-Drücken aus der Datei");
+                }
+            }
+            ObjectNode added = (ObjectNode) exercises.get(0).deepCopy();
+            added.put("id", addedSlug);
+            added.put("nameDe", "Neue Übung aus dem Import");
+            exercises.remove(exercises.size() - 1);
+            exercises.add(added);
+            file.put("version", "2026-12-01");
+
+            JsonNode preview = read(
+                mockMvc
+                    .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(file)))
+                    .andExpect(status().isCreated())
+            );
+            assertThat(preview.get("status").asString()).isEqualTo("previewed");
+            assertThat(preview.get("preview").get("created").asInt()).isEqualTo(1);
+            assertThat(preview.get("preview").get("updated").asInt()).isEqualTo(1);
+            assertThat(preview.get("preview").get("deactivated").asInt()).isEqualTo(1);
+            assertThat(preview.get("preview").get("kept").asInt()).isEqualTo(1);
+            assertThat(preview.get("samples").get("created").get(0).get("slug").asString()).isEqualTo(addedSlug);
+            assertThat(preview.get("samples").get("deactivated").get(0).get("slug").asString()).isEqualTo(removedSlug);
+            assertThat(preview.get("samples").get("kept").get(0).get("slug").asString()).isEqualTo("ex-arnold");
+            assertThat(library.version().dataVersion()).as("Vorschau schreibt nichts").isEqualTo("2026-11-13");
+            assertThat(jdbc.queryForObject("select count(*) from exercise where slug = ?", Long.class, addedSlug)).isZero();
+
+            String id = preview.get("id").asString();
+            JsonNode result = read(mockMvc.perform(post(BASE + "/imports/{id}/execute", id).with(admin(admin)).with(csrf())).andExpect(status().isOk()));
+            assertThat(result.get("status").asString()).isEqualTo("executed");
+            assertThat(result.get("result")).isEqualTo(preview.get("preview"));
+            assertThat(library.version().dataVersion()).isEqualTo("2026-12-01");
+            assertThat(jdbc.queryForObject("select name_de from exercise where slug = 'ex-bench-press'", String.class)).isEqualTo("Bankdrücken mit der Langhantel");
+            assertThat(jdbc.queryForObject("select name_de from exercise where id = ?", String.class, corrected)).as("Korrektur bleibt").isEqualTo("Arnold Press (korrigiert)");
+            assertThat(jdbc.queryForObject("select active from exercise where slug = ?", Boolean.class, removedSlug)).isFalse();
+            assertThat(jdbc.queryForObject("select content is null from exercise_import where id = ?::uuid", Boolean.class, id)).isTrue();
+
+            mockMvc.perform(post(BASE + "/imports/{id}/execute", id).with(admin(admin)).with(csrf())).andExpect(status().isConflict());
+            JsonNode log = read(mockMvc.perform(get(BASE + "/imports").with(admin(admin))));
+            assertThat(log.get(0).get("id").asString()).isEqualTo(id);
+            assertThat(log.get(0).get("executedBy").asString()).isEqualTo(admin.ownerId().toString());
+            assertThat(audit.list(UUID.fromString(id), 10)).extracting(event -> event.action()).containsExactly("exercise.import", "exercise.importPreview");
+
+            // Seit der Vorschau geändert: Ausführen lehnt ab, nichts wird geschrieben
+            JsonNode stale = read(
+                mockMvc
+                    .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(original))
+                    .andExpect(status().isCreated())
+            );
+            assertThat(stale.get("olderThanCurrent").asBoolean()).isTrue();
+            // Jemand aktiviert zwischendurch die entfernte Übung wieder: eine Aktualisierung weniger als in der Vorschau
+            jdbc.update("update exercise set active = true where slug = ?", removedSlug);
+            mockMvc
+                .perform(post(BASE + "/imports/{id}/execute", stale.get("id").asString()).with(admin(admin)).with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorKey").value("error.exercise.importOutdated"));
+            assertThat(library.version().dataVersion()).isEqualTo("2026-12-01");
+            mockMvc.perform(post(BASE + "/imports/{id}/discard", stale.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(jsonPath("$.status").value("discarded"));
+
+            // Ungültige Dateien
+            mockMvc
+                .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":\"x\",\"exercises\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorKey").value("error.exercise.importInvalid"));
+            mockMvc
+                .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("kein json"))
+                .andExpect(status().isBadRequest());
+        } finally {
+            // Gemeinsamer Container: Grundbestand wiederherstellen (die Korrektur zuerst freigeben, damit der Import sie zurücksetzt)
+            jdbc.update("update exercise set curated_at = null where id = ?", corrected);
+            JsonNode restore = read(
+                mockMvc.perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(original))
+            );
+            mockMvc.perform(post(BASE + "/imports/{id}/execute", restore.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(status().isOk());
+            jdbc.update("delete from exercise where slug = ?", addedSlug);
+            assertThat(library.version().dataVersion()).isEqualTo("2026-11-13");
+        }
+    }
+
+    // --- Hilfen ---
+
+    private static RequestPostProcessor admin(TestUser user) {
+        return oidcLogin()
+            .idToken(token -> token.subject(user.subject()).claim("preferred_username", "test-" + user.subject()))
+            .authorities(new SimpleGrantedAuthority(AuthoritiesConstants.USER), new SimpleGrantedAuthority(AuthoritiesConstants.ADMIN));
+    }
+
+    private ResultActions merge(TestUser admin, UUID id, UUID target) throws Exception {
+        long version = adminVersionOrZero(admin, id);
+        return mockMvc.perform(
+            post(BASE + "/{id}/merge", id)
+                .with(admin(admin))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("version", version, "targetId", target)))
+        );
+    }
+
+    private long adminVersion(TestUser admin, UUID id) throws Exception {
+        return read(mockMvc.perform(get(BASE + "/{id}", id).with(admin(admin))).andExpect(status().isOk())).get("version").asLong();
+    }
+
+    private long adminVersionOrZero(TestUser admin, UUID id) throws Exception {
+        JsonNode node = read(mockMvc.perform(get(BASE + "/{id}", id).with(admin(admin))));
+        return node.has("version") ? node.get("version").asLong() : 0;
+    }
+
+    private UUID createOwn(TestUser user, String name) throws Exception {
+        UUID id = UUID.randomUUID();
+        JsonNode created = pushOne(user, op(id, "CREATE", fields(name, name), Instant.now().minusSeconds(60)));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        return id;
+    }
+
+    /** Eigene Übung anlegen und für alle vorschlagen. */
+    private UUID propose(TestUser user, String name) throws Exception {
+        UUID id = createOwn(user, name);
+        mockMvc
+            .perform(post("/api/exercises/{id}/proposal", id).with(user.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"ignoreSimilar\":true}"))
+            .andExpect(status().isOk());
+        return id;
+    }
+
+    private JsonNode read(ResultActions result) throws Exception {
+        return json.readTree(result.andReturn().getResponse().getContentAsString());
+    }
+
+    private static Map<String, Object> fields(String nameDe, String nameEn) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("nameDe", nameDe);
+        fields.put("nameEn", nameEn);
+        fields.put("category", "pull");
+        fields.put("movementPattern", "horizontal_pull");
+        fields.put("equipment", "cable");
+        fields.put("muscleGroups", List.of("upper_back", "rear_delts"));
+        fields.put("defaultTrackingType", "reps_weight");
+        fields.put("trackingTypes", List.of("reps_weight"));
+        fields.put("unilateral", false);
+        return fields;
+    }
+
+    private static Map<String, Object> op(UUID id, String type, Map<String, Object> patch, Instant clientTs) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", ExerciseSyncHandler.ENTITY);
+        op.put("id", id);
+        op.put("op", type);
+        op.put("patch", patch);
+        op.put("clientTs", clientTs);
+        return op;
+    }
+
+    private JsonNode pushOne(TestUser user, Map<String, Object> operation) throws Exception {
+        String body = mockMvc
+            .perform(
+                post("/api/sync/push").with(user.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("operations", List.of(operation))))
+            )
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        return json.readTree(body).get("results").get(0);
+    }
+}

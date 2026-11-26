@@ -38,6 +38,18 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'review',
+        canMatch: [withAreaTranslations('exercises')],
+        loadComponent: () => import('./review').then((m) => m.AdminReview),
+        data: page,
+      },
+      {
+        path: 'exercises',
+        canMatch: [withAreaTranslations('exercises')],
+        loadComponent: () => import('./exercises').then((m) => m.AdminExercises),
+        data: page,
+      },
+      {
         path: 'privacy',
         loadComponent: () => import('./privacy').then((m) => m.AdminPrivacy),
         data: page,

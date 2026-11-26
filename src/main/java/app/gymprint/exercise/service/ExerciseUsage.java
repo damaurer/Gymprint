@@ -18,6 +18,14 @@ public interface ExerciseUsage {
     List<ExerciseUse> uses(UUID exerciseId, UUID ownerId);
 
     /**
+     * Wie oft die Übung über alle Personen verwendet wird (Pläne, Trainings …), nur als Zahl: Die Prüfliste der
+     * Administration zeigt häufig verwendete Vorschläge zuerst (#57), später auch #104. Ohne Angabe 0.
+     */
+    default long countUses(UUID exerciseId) {
+        return 0;
+    }
+
+    /**
      * Eine Verwendung: Bereich wie {@code plans} (Schlüssel {@code exercises.usage.<area>} im Client) und Namen der
      * Objekte, z. B. Planname. Namen gehen nur an die Person selbst, nie ins Protokoll.
      */

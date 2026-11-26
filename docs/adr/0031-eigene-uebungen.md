@@ -58,3 +58,4 @@ Sportler legen Übungen an, die im Grundbestand fehlen, oder kopieren eine vorha
 - #59 (Pläne), #62 (Training) und weitere Module melden Verwendungen über `ExerciseUsage` und `EXERCISE_USAGE` und verweisen auf eigene Übungen wie auf den Grundbestand.
 - #94 gleicht beim Import Verweise auf Übungen mit neuer ID ab.
 - #102 ergänzt „Beschreibung generieren“ im Formular und „Trainer fragen“ im leeren Zustand; Übungen des Agenten (Herkunft `agent`) nutzen dieselbe Tabelle.
+- Umgesetzt mit #57 in ADR 0032: Prüfliste, Ablehnen (für den Ersteller wieder privat, nicht erneut vorschlagbar, 409 `error.exercise.rejected`), Zusammenführen über `ExerciseMergeParticipant`, Zeitpunkt des Vorschlags `proposed_at`.

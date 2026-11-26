@@ -210,6 +210,27 @@ export function isListed(exercise: LibraryExercise): boolean {
 }
 
 /**
+ * Ziel einer zusammengeführten Übung (#57, FA-EXER-09): folgt `mergedIntoId`, bis eine Übung nicht mehr
+ * zusammengeführt ist. Der Server lässt jede zusammengeführte Übung direkt auf das Ziel zeigen; die Schleife schützt
+ * nur vor veralteten Spiegeln. Unbekannte IDs bleiben unverändert. Module mit Verweisen auf Übungen (Pläne ab #59)
+ * ersetzen damit eine alte ID beim nächsten Abgleich.
+ */
+export function resolveMergedId(
+  id: string,
+  byId: ReadonlyMap<string, Pick<LibraryExercise, 'id' | 'mergedIntoId' | 'reviewStatus'>>,
+): string {
+  let current = id;
+  const seen = new Set<string>();
+  for (;;) {
+    const exercise = byId.get(current);
+    if (!exercise || exercise.reviewStatus !== 'merged' || !exercise.mergedIntoId) return current;
+    if (seen.has(current)) return current;
+    seen.add(current);
+    current = exercise.mergedIntoId;
+  }
+}
+
+/**
  * Textkennzeichen der Herkunft (docs/04 §5.9): „geprüft“, „eigen“ (nur für dich, #56), „ungeprüft“ (Grundbestand),
  * „Mitglieder, ungeprüft“ oder „Trainer, ungeprüft“.
  */
