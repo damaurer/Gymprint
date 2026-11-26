@@ -57,6 +57,15 @@ class UserProfileIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void overlongNameAndUnreadableLanguageDoNotBreakTheSignIn() {
+        // Keycloak erlaubt je 255 Zeichen für Vor- und Nachname; der Claim name ist dann länger als die Spalte
+        String name = "V".repeat(255) + " " + "N".repeat(255);
+        UserProfile profile = service.syncFromIdToken(user(UUID.randomUUID().toString(), Map.of("name", name, "locale", "de-DE-u-co-phonebk-x-sehr-lang")));
+        assertThat(profile.getDisplayName()).hasSize(UserProfile.DISPLAY_NAME_LENGTH).isEqualTo(name.substring(0, UserProfile.DISPLAY_NAME_LENGTH));
+        assertThat(profile.getLanguage()).isNull();
+    }
+
+    @Test
     void profileIsCreatedOnlyOnceEvenWhenRequestsRace() {
         String subject = UUID.randomUUID().toString();
         Integer first = tx.execute(status -> profiles.insertIfAbsent(UUID.randomUUID(), subject));
