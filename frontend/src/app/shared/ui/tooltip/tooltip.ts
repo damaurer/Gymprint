@@ -8,7 +8,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  DOCUMENT,
   Directive,
   ElementRef,
   Injector,
@@ -53,23 +52,14 @@ export class Tooltip {
   protected readonly visible = signal(false);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly document = inject(DOCUMENT);
   private overlay?: OverlayRef;
   private panel?: TooltipPanel;
   private timer?: ReturnType<typeof setTimeout>;
-  /** Esc schließt zuerst nur den Hinweis, nicht zugleich ein Sheet darunter. */
-  private readonly onEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    this.hide(0);
-  };
-
   constructor() {
     // Ändert sich der Text, während der Hinweis offen ist, zieht er nach.
     effect(() => this.panel?.text.set(this.text()));
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.timer);
-      this.document.removeEventListener('keydown', this.onEscape, true);
       this.overlay?.dispose();
     });
   }
@@ -109,12 +99,16 @@ export class Tooltip {
       // Darüberfahren hält den Hinweis offen (WCAG 1.4.13); einmal je Overlay anmelden
       this.overlay.overlayElement.addEventListener('mouseenter', () => clearTimeout(this.timer));
       this.overlay.overlayElement.addEventListener('mouseleave', () => this.hide(100));
+      // Esc über den Tastaturverteiler des CDK: Er gibt die Taste nur an das oberste Overlay, ein
+      // offener Hinweis schließt also allein, auch wenn der Fokus nicht auf dem Auslöser liegt.
+      this.overlay.keydownEvents().subscribe((event) => {
+        if (event.key === 'Escape') this.hide(0);
+      });
     }
     if (!this.overlay.hasAttached()) {
       this.panel = this.overlay.attach(new ComponentPortal(TooltipPanel)).instance;
       this.panel.text.set(this.text());
       this.panel.id.set(this.id);
-      this.document.addEventListener('keydown', this.onEscape, true);
     }
     this.visible.set(true);
   }
@@ -122,7 +116,6 @@ export class Tooltip {
   private close(): void {
     this.overlay?.detach();
     this.panel = undefined;
-    this.document.removeEventListener('keydown', this.onEscape, true);
     this.visible.set(false);
   }
 }
