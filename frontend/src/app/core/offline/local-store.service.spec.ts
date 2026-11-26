@@ -340,6 +340,18 @@ describe('LocalStore', () => {
     expect(store.ready()).toBe(false);
   });
 
+  it('discards the local copy with its outbox after an account deletion', async () => {
+    const { store, factory, lastDb } = setup();
+    await store.open('profile-a');
+    await store.write({ entity: 'example-note', id: 'n1', op: 'CREATE', patch: { text: 'A' } });
+
+    await store.discardLocalData();
+
+    expect(store.ready()).toBe(false);
+    expect(await factory.databases()).toEqual([]);
+    expect(lastDb.getItem(LAST_DB_KEY)).toBeNull();
+  });
+
   it('forgets the last account when its local data is deleted', async () => {
     const { store, lastDb } = setup();
     await store.open('profile-a');
