@@ -128,7 +128,7 @@ describe('Administration', () => {
   });
 
   it('shows a disturbed service although Actuator answers with 503', async () => {
-    const harness = await open('/admin/health');
+    const harness = await open$('/admin/health');
     await waitFor(() =>
       backend.expectOne('/management/health').flush(
         {
@@ -148,7 +148,7 @@ describe('Administration', () => {
   });
 
   it('resets the selection when the server rejects a log level and offers no inherit for ROOT', async () => {
-    const harness = await open('/admin/loggers');
+    const harness = await open$('/admin/loggers');
     const loggers = {
       levels: ['OFF', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'],
       loggers: { ROOT: { configuredLevel: 'INFO', effectiveLevel: 'INFO' } },
