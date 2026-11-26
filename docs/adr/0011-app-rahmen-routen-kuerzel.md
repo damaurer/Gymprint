@@ -44,7 +44,7 @@ Gemessen in einem Produktionsbuild mit vierfach gedrosselter CPU und 40 ms Antwo
 
 ### Zurück-Geste im Training
 
-`BackStackService.intercept(onBack)` fängt die Zurück-Geste ab, solange eine Seite steht. Das Training fragt mit `ConfirmService` nach, statt unbemerkt zu verlassen; `leave()` geht danach wirklich zurück. Der Platzhalter von `/workout` nutzt das schon, #59 übernimmt es.
+`BackStackService.intercept(onBack)` fängt die Zurück-Geste ab, solange eine Seite steht. Das Training fragt mit `ConfirmService` nach, statt unbemerkt zu verlassen; `leave()` geht danach wirklich zurück. War die Seite der Einstieg in die App (Direktaufruf, Neuladen, PWA-Start), führt `leave()` zur Startseite, statt die App zu verlassen. Der Platzhalter von `/workout` nutzt das schon, #65 übernimmt es.
 
 ### Tastaturkürzel
 
@@ -54,7 +54,7 @@ Gemessen in einem Produktionsbuild mit vierfach gedrosselter CPU und 40 ms Antwo
 - In Eingabefeldern und hinter einem offenen Dialog lösen Kürzel nicht aus, außer mit `inInputs` (z. B. Enter im Chat).
 - `Ctrl` steht für Strg und ⌘.
 
-Global gelten `/` (Suche der Seite, sonst Übungsbibliothek) und `?` (Übersicht als Sheet, erst beim ersten Aufruf geladen). Die übrige Belegung aus Klärung #23 Punkt 8 melden die Bereiche selbst an: Training (#59), Chat (#101), Planvorschlag (#108), Plan bearbeiten (#65). Zahleneingaben haben ihre Tasten schon (ADR 0009).
+Global gelten `/` (Suche der Seite, sonst Übungsbibliothek; meldet der Rahmen an) und `?` (Übersicht als Sheet, erst beim ersten Aufruf geladen). `?` meldet die Wurzelkomponente an (`registerHelpShortcut`), damit die Übersicht auch im Training ohne Rahmen erreichbar ist; Gruppen mit gleichem Titel fasst die Übersicht zusammen. Die übrige Belegung aus Klärung #23 Punkt 8 melden die Bereiche selbst an: Training (#65), Chat (#101), Planvorschlag (#108), Plan bearbeiten (#59). Zahleneingaben haben ihre Tasten schon (ADR 0009).
 
 ## Folgen
 
