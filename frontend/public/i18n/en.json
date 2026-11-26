@@ -113,6 +113,7 @@
       "weight": "Weight",
       "kg": "kg",
       "reps": "Reps",
+      "minutes": "min",
       "repsUnit": "reps",
       "start": "Start workout",
       "secondary": "Later",
