@@ -157,6 +157,7 @@
       "emptyText": "Lege deinen ersten Plan an oder lass dir vom KI-Trainer einen vorschlagen.",
       "emptyAction": "Plan anlegen",
       "plan": "Plan",
+      "planName": "Tag A · Push",
       "edit": "Bearbeiten",
       "duplicate": "Duplizieren",
       "share": "Teilen",
