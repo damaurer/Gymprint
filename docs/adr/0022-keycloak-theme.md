@@ -19,7 +19,7 @@ Anmeldung, Passwort setzen und die Einladungs-E-Mail kommen von Keycloak. Sie so
   - `css/gymprint.css`: bildet die Variablen von PatternFly 5 auf die Gymprint-Tokens ab und gestaltet Karte, Felder, Schaltflächen, Hinweise, Kopf mit Bildmarke (CSS-Maske aus `img/logo.svg`).
   - `css/tokens.css`: die Tokens der App als reines CSS, dunkel als Grundzustand, hell über `prefers-color-scheme`.
   - `footer.ftl`: der von Keycloak vorgesehene Erweiterungspunkt; zeigt „Gymprint ist nur auf Einladung nutzbar“.
-  - `messages_de.properties`, `messages_en.properties`: Überschriften und Hinweise in der Du-Form der App.
+  - `messages_de.properties`, `messages_en.properties`: Überschriften und Hinweise in der Du-Form der App. Die deutschen Standardtexte von Keycloak siezen; jeder Text, der im Ablauf von Einladung, Passwort setzen und zweitem Faktor erscheint, wird deshalb überschrieben (`InvitationIT` prüft die Seiten der Einladung auf „Sie“/„Ihr“).
 - Schriften Inter und Space Grotesk (Latin, SIL OFL 1.1, Lizenztexte daneben) liegen im Theme. Keycloak liefert sie selbst aus; keine fremden Quellen, die CSP von Keycloak bleibt unverändert.
 
 ### Tokens aus einer Quelle
