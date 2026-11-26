@@ -59,6 +59,10 @@ Bewusst nicht als Paar geprüft, weil die Verwendung das nicht verlangt:
 - `color-action` als Fläche im hellen Design (2,2:1 zum Grund): Die Aktion trägt immer eine Beschriftung in `on-action` (8,0:1), ihre Fläche muss sich nach WCAG 1.4.11 nicht selbst abheben.
 - `chart-*` (hell 2,4:1): Diagramme haben laut Token-Datei immer Legende und Beschriftung.
 - `action-text` auf `control` im hellen Design (4,1:1): Das Design sieht diese Kombination nicht vor. Wird sie gebraucht, braucht es zuerst einen dunkleren Wert im Canvas.
+- `color-notice` als Fläche im hellen Design (1,5:1 zum Grund): wie `color-action` nur Fläche hinter `on-action` (11,8:1); als Text und Symbol dient `notice-text` (5,4:1).
+- `color-ai-working` im hellen Design (2,6:1 zum Grund): Der Zustand „KI arbeitet“ steht immer zusätzlich als Text da. Ein Symbol allein in dieser Farbe reicht nicht (WCAG 1.4.11); dafür braucht es zuerst einen dunkleren Wert im Canvas.
+
+Im dunklen Design erreichen alle Farben auf Grund, Fläche und Bedienfläche mindestens 3:1.
 
 ### Musterseite
 
