@@ -13,6 +13,7 @@ scan:
     - "**/node_modules"
     - target
     - klickdummy
-# Abhängigkeiten aus dem lokalen Maven-Repository auflösen, nicht von Maven Central nachladen
-# (Maven hat sie vorher heruntergeladen; Central drosselt sonst wiederholte Abfragen).
-offline-scan: true
+  # Abhängigkeiten aus dem lokalen Maven-Repository auflösen, nicht von Maven Central nachladen
+  # (Maven hat sie vorher heruntergeladen; Central drosselt sonst wiederholte Abfragen).
+  # Schlüssel scan.offline entspricht --offline-scan; ein Schlüssel offline-scan auf oberster Ebene wird ignoriert.
+  offline: true
