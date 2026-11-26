@@ -3,6 +3,8 @@ import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 interface Entry {
   readonly id: number;
   readonly close: () => void;
+  /** Der Historieneintrag steht; vorher gibt es nichts zurückzunehmen. */
+  pushed: boolean;
 }
 
 /** Abfangen der Zurück-Geste, z. B. im aktiven Training (#36). */
@@ -23,6 +25,10 @@ export interface BackIntercept {
  * nimmt ihn wieder heraus und schließt das oberste Element. Schließt sich das Element auf anderem
  * Weg (Esc, Griff, Schaltfläche), räumt `release` den Historieneintrag mit history.back() auf.
  * Der Router sieht dabei dieselbe URL und navigiert nicht.
+ *
+ * history.back() wirkt erst später (popstate). Öffnet sich direkt danach das nächste Element, z. B. die
+ * zweite Rückfrage der Kontolöschung (#52), legt `push` dessen Eintrag erst danach an; sonst nähme das
+ * verspätete back() den neuen Eintrag heraus und das nächste Schließen ginge eine Seite zu weit.
  */
 @Injectable({ providedIn: 'root' })
 export class BackStackService {
@@ -44,10 +50,14 @@ export class BackStackService {
   }
 
   push(close: () => void): number {
-    const id = this.nextId++;
-    this.window.history.pushState({ ...(this.window.history.state ?? {}), gpBackStack: id }, '');
-    this.entries.push({ id, close });
-    return id;
+    const entry: Entry = { id: this.nextId++, close, pushed: false };
+    this.entries.push(entry);
+    if (this.ownBacks === 0) this.pushHistory(entry);
+    else
+      void this.settled().then(() => {
+        if (this.entries.includes(entry)) this.pushHistory(entry);
+      });
+    return entry.id;
   }
 
   /**
@@ -58,8 +68,8 @@ export class BackStackService {
     const index = this.entries.findIndex((entry) => entry.id === id);
     if (index < 0) return;
     const isTop = index === this.entries.length - 1;
-    this.entries.splice(index, 1);
-    if (restoreHistory && isTop) {
+    const [entry] = this.entries.splice(index, 1);
+    if (restoreHistory && isTop && entry.pushed) {
       this.ownBacks++;
       this.window.history.back();
     }
@@ -93,6 +103,14 @@ export class BackStackService {
         this.release(id, { restoreHistory: false });
       },
     };
+  }
+
+  private pushHistory(entry: Entry): void {
+    this.window.history.pushState(
+      { ...(this.window.history.state ?? {}), gpBackStack: entry.id },
+      '',
+    );
+    entry.pushed = true;
   }
 
   /** Wartet, bis eigene history.back()-Aufrufe verarbeitet sind. */

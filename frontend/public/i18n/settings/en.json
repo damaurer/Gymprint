@@ -6,7 +6,8 @@
       "training": "Training",
       "app": "App and data",
       "account": "Account",
-      "help": "Help and legal"
+      "help": "Help and legal",
+      "danger": "Danger zone"
     },
     "statistics": {
       "workouts": "Sessions",
@@ -83,6 +84,31 @@
       "newWindow": "(opens in a new window)",
       "version": "App version",
       "versionUnknown": "unknown"
+    },
+    "data": {
+      "title": "Export data",
+      "hint": "Downloads all your data as a JSON file (data access request). You can import the file again later.",
+      "hintOffline": "Without a connection the file is built from the data on this device, in the same format.",
+      "export": "Export data",
+      "done": "Export downloaded.",
+      "doneOffline": "Export downloaded from the data on this device.",
+      "doneWithoutMirror": "Export downloaded from the data on this device. Profile and consents are missing because this device has never loaded them while online.",
+      "failed": "The export failed. Please try again later."
+    },
+    "danger": {
+      "title": "Delete account",
+      "hint": "After a double confirmation, irrevocably deletes all your data and your account at the sign-in service. Export your data first if you want to keep it.",
+      "action": "Delete account",
+      "offline": "Deleting the account needs a connection.",
+      "confirmTitle": "Really delete your account?",
+      "consequences": "All your workouts, plans, settings and consents are deleted, as is your account at the sign-in service. Gym data you maintained for everyone stays without your name. This cannot be undone.",
+      "pending": "{{count}} changes on this device are still waiting to be sent; they will be lost.",
+      "continue": "Continue",
+      "finalTitle": "Final confirmation",
+      "finalMessage": "Afterwards your account no longer exists, on your other devices too.",
+      "word": "DELETE",
+      "delete": "Delete for good",
+      "failed": "The account could not be deleted. Please try again later."
     }
   }
 }

@@ -11,6 +11,8 @@ import { Switch } from '../../shared/ui/form/switch';
 import { AccountSettings } from './account';
 import { AppearanceSettings } from './appearance';
 import { ChoiceOption, ChoiceRow } from './choice';
+import { DangerSettings } from './danger';
+import { DataSettings } from './data';
 import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
 import { StatisticsSettings } from './statistics';
@@ -18,9 +20,10 @@ import { StorageSettings } from './storage';
 
 /**
  * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
- * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten, Gym, Gefahrenbereich) kommen mit
- * ihrer Aufgabe dazu. Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen und
- * Kennzahlen geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte.
+ * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten, Gym) kommen mit ihrer Aufgabe dazu.
+ * Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen, Kennzahlen und Konto löschen
+ * geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte. Datenexport und
+ * Gefahrenbereich seit #52.
  */
 @Component({
   selector: 'gp-settings',
@@ -29,6 +32,8 @@ import { StorageSettings } from './storage';
     AppearanceSettings,
     Card,
     ChoiceRow,
+    DangerSettings,
+    DataSettings,
     HelpSettings,
     InstallHint,
     InvitationSettings,
@@ -98,6 +103,7 @@ import { StorageSettings } from './storage';
         <gp-appearance-settings />
         <gp-install-hint showStatus />
         <gp-storage-settings />
+        <gp-data-settings />
       </section>
 
       <section class="group" aria-labelledby="settings-account">
@@ -111,6 +117,13 @@ import { StorageSettings } from './storage';
       <section class="group" aria-labelledby="settings-help">
         <h2 id="settings-help" class="group-title">{{ 'settings.groups.help' | translate }}</h2>
         <gp-help-settings [appVersion]="appVersion()" />
+      </section>
+
+      <section class="group" aria-labelledby="settings-danger">
+        <h2 id="settings-danger" class="group-title danger">
+          {{ 'settings.groups.danger' | translate }}
+        </h2>
+        <gp-danger-settings />
       </section>
     </div>
   `,
@@ -150,6 +163,10 @@ import { StorageSettings } from './storage';
 
     .group-title.ai {
       color: var(--gp-color-ai-text);
+    }
+
+    .group-title.danger {
+      color: var(--gp-color-error-text);
     }
 
     .rows {

@@ -79,6 +79,7 @@
       "open": "Open Keycloak console",
       "newWindow": "(opens in a new window)",
       "notConfigured": "The address of the Keycloak console is not set up (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
+      "pendingDeletions": "Delayed account deletions: {{count}}. The data is deleted, only the account at the sign-in service could not be reached. Gymprint keeps retrying automatically; if the number stays, check Keycloak and the service account gymprint-admin-client.",
       "notPublic": "The console should not be publicly reachable, only from the internal network or via VPN."
     },
     "privacy": {

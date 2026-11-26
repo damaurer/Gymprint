@@ -38,6 +38,35 @@ describe('BackStackService', () => {
     expect(service.size).toBe(1);
   });
 
+  it('adds the entry of the next sheet only after its own back() has landed', async () => {
+    // Echtes Verhalten: back() wirkt erst später
+    const popped: (() => void)[] = [];
+    back.mockImplementation(() =>
+      popped.push(() => window.dispatchEvent(new PopStateEvent('popstate'))),
+    );
+    const push = vi.spyOn(window.history, 'pushState');
+    const first = service.push(vi.fn());
+    service.release(first);
+    const second = service.push(vi.fn());
+    expect(push).toHaveBeenCalledTimes(1);
+
+    popped.shift()!();
+    await Promise.resolve();
+    expect(push).toHaveBeenCalledTimes(2);
+    service.release(second);
+    expect(back).toHaveBeenCalledTimes(2);
+    push.mockRestore();
+  });
+
+  it('does not go back for an entry that was never added to the history', () => {
+    back.mockImplementation(() => undefined);
+    const first = service.push(vi.fn());
+    service.release(first);
+    const second = service.push(vi.fn());
+    service.release(second);
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it('can leave the history alone during a navigation', () => {
     const id = service.push(vi.fn());
     service.release(id, { restoreHistory: false });
