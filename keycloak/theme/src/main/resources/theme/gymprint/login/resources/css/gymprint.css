@@ -276,6 +276,8 @@ html.login-pf {
   width: 20px;
   height: 20px;
   margin: 0;
+  align-self: center;
+  transform: none;
   accent-color: var(--gp-color-action);
 }
 
