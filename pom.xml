@@ -296,9 +296,10 @@
                             <goal>exec</goal>
                         </goals>
                         <configuration>
-                            <!-- Ausgabe über stdout, damit die Datei dem aufrufenden Benutzer gehört und nicht root -->
+                            <!-- Ausgabe über stdout, damit die Datei dem aufrufenden Benutzer gehört und nicht root. outputFile nimmt
+                                 auch stderr auf: die Option quiet von docker run hält die Meldungen beim Herunterladen des Images heraus -->
                             <outputFile>${project.build.directory}/sbom/frontend.cdx.json</outputFile>
-                            <commandlineArgs>run --rm ${trivy.docker.options} -v ${project.basedir}/frontend:/src:ro -v gymprint-trivy-cache:/root/.cache/trivy -w /src ${trivy.image} fs --quiet --format cyclonedx --skip-dirs node_modules .</commandlineArgs>
+                            <commandlineArgs>run --rm --quiet ${trivy.docker.options} -v ${project.basedir}/frontend:/src:ro -v gymprint-trivy-cache:/root/.cache/trivy -w /src ${trivy.image} fs --quiet --format cyclonedx --skip-dirs node_modules .</commandlineArgs>
                         </configuration>
                     </execution>
                     <execution>
