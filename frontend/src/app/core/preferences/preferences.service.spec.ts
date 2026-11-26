@@ -36,7 +36,32 @@ describe('PreferencesService', () => {
       language: preferences.language(),
       weightUnit: 'lb',
       theme: 'dark',
+      reduceMotion: false,
+      weekStart: 1,
     });
+  });
+
+  it('takes chosen values from the synchronised settings and keeps the rest', () => {
+    const preferences = TestBed.inject(PreferencesService);
+    preferences.language.set('en');
+    preferences.applySynced({
+      language: null,
+      weightUnit: 'lb',
+      theme: 'dark',
+      reduceMotion: true,
+      weekStart: 7,
+    });
+    TestBed.tick();
+    expect(preferences.language()).toBe('en');
+    expect(preferences.weightUnit()).toBe('lb');
+    expect(preferences.weekStart()).toBe(7);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-motion')).toBe('reduce');
+
+    preferences.applySynced({ reduceMotion: false, theme: null });
+    TestBed.tick();
+    expect(document.documentElement.hasAttribute('data-motion')).toBe(false);
+    expect(preferences.theme()).toBe('dark');
   });
 
   it('starts from the stored choice and lets it win over account defaults', () => {

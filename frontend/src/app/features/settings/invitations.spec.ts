@@ -62,7 +62,7 @@ describe('InvitationSettings', () => {
     await view.fixture.whenStable();
     view.fixture.detectChanges();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Einladungen' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Einladungen' })).toBeTruthy();
     expect(screen.getByText('1 von 2 Einladungen verwendet.')).toBeTruthy();
     const list = screen.getByRole('list', { name: 'Deine Einladungen' });
     expect(within(list).getByText('freundin@example.org')).toBeTruthy();

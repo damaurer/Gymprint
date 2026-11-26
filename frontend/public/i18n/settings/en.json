@@ -1,32 +1,68 @@
 {
   "settings": {
+    "groups": {
+      "statistics": "Statistics",
+      "coach": "AI coach",
+      "training": "Training",
+      "app": "App and data",
+      "account": "Account",
+      "help": "Help and legal"
+    },
+    "statistics": {
+      "workouts": "Sessions",
+      "plans": "Plans",
+      "exercises": "Own exercises"
+    },
+    "coach": {
+      "enabled": "Use AI coach",
+      "enabledHint": "Off: no data is sent to the language model."
+    },
+    "training": {
+      "effort": "Effort per set",
+      "effortHint": "Record it with one tap on a scale.",
+      "note": "Note per set",
+      "undo": "Offer “Undo”",
+      "undoSeconds": "{{seconds}} seconds",
+      "vibration": "Vibration",
+      "vibrationHint": "Applies to this device only."
+    },
     "appearance": {
-      "title": "Appearance",
-      "hint": "Applies immediately; saved on this device.",
-      "language": "Language",
-      "weightUnit": "Weight unit",
       "theme": "Theme",
-      "themeSystem": "System",
-      "themeLight": "Light",
-      "themeDark": "Dark",
-      "themeHint": "“System” follows your device settings, including “Reduce motion”.",
+      "themeHint": "“Like system” follows the device setting.",
+      "theme_system": "Like system",
+      "theme_light": "Light",
+      "theme_dark": "Dark",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionHint": "Light effects stand still.",
+      "weightUnit": "Weight unit",
+      "unit_kg": "Kilograms (kg)",
+      "unit_lb": "Pounds (lb)",
+      "language": "Language",
+      "weekStart": "Week starts on",
       "example": "Example",
       "exampleText": "{{weight}} · {{duration}} · {{date}}"
     },
-    "privacy": {
-      "title": "Privacy",
-      "accepted": "Accepted on {{date}} (version {{version}}).",
-      "read": "Read privacy notice"
+    "choice": {
+      "selected": "selected"
+    },
+    "storage": {
+      "title": "Storage on this device",
+      "usage": "Used: {{used}} MB of {{quota}} MB",
+      "persisted": "Persistent storage is on. The browser will not delete your data on its own.",
+      "notPersisted": "The browser has not granted persistent storage. When space runs low, it may delete data that has not been sent yet.",
+      "unknown": "The browser does not report how much space is used.",
+      "pending": "Changes not sent yet: {{count}}",
+      "noPending": "All changes have been sent."
     },
     "account": {
-      "title": "Account",
       "signedInAs": "Signed in as {{name}}.",
       "logoutHint": "Signing out ends the session on this device and at the sign-in service. Your data stays on the device unless you choose to delete it.",
       "logout": "Sign out",
       "admin": "Administration",
       "deleteLocalData": "Delete local data when signing out",
       "deleteLocalDataHint": "Useful on shared or borrowed devices. The next time you sign in, the app loads everything from the server again.",
-      "deleteLocalDataPending": "Changes not sent yet: {{count}}. Deleting is only possible once they have reached the server."
+      "deleteLocalDataPending": "Changes not sent yet: {{count}}. Deleting is only possible once they have reached the server.",
+      "manage": "Manage sign-in account"
     },
     "invitations": {
       "title": "Invitations",
@@ -37,14 +73,16 @@
       "resendFor": "Resend invitation to {{email}}",
       "revokeFor": "Revoke invitation to {{email}}"
     },
-    "storage": {
-      "title": "Storage on this device",
-      "usage": "Used: {{used}} MB of {{quota}} MB",
-      "persisted": "Persistent storage is on. The browser will not delete your data on its own.",
-      "notPersisted": "The browser has not granted persistent storage. When space runs low, it may delete data that has not been sent yet.",
-      "unknown": "The browser does not report how much space is used.",
-      "pending": "Changes not sent yet: {{count}}",
-      "noPending": "All changes have been sent."
+    "privacy": {
+      "accepted": "Accepted on {{date}} (version {{version}}).",
+      "read": "Privacy notice"
+    },
+    "help": {
+      "feedback": "Feedback and bug reports",
+      "feedbackHint": "Opens the Gymprint feedback page on GitHub.",
+      "newWindow": "(opens in a new window)",
+      "version": "App version",
+      "versionUnknown": "unknown"
     }
   }
 }

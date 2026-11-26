@@ -100,6 +100,9 @@ gymprint:
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
+  help:
+    # Feedback und Fehlermeldungen (FA-SET-10); leer blendet den Link in den Einstellungen aus
+    feedback-url: ${GYMPRINT_FEEDBACK_URL:https://github.com/damaurer/Gymprint/issues}
   # Service-Account für Einladungen (#46); Adresse der Admin-API aus gymprint.oidc.issuer-uri
   keycloak-admin:
     client-id: ${GYMPRINT_KC_ADMIN_CLIENT_ID:gymprint-admin-client}

@@ -21,6 +21,7 @@ import { consentInterceptor } from './core/privacy/consent.interceptor';
 import { PreferencesService } from './core/preferences/preferences.service';
 import { InstallService } from './core/pwa/install.service';
 import { PwaUpdateService } from './core/pwa/pwa-update.service';
+import { provideSettings } from './core/settings/provide-settings';
 import { TranslatedTitleStrategy } from './layout/title-strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -49,6 +50,8 @@ export const appConfig: ApplicationConfig = {
     provideLocalStore(),
     // Abgleich mit dem Server: Erstbefüllung, Warteschlange, Änderungen (#50)
     provideSync(),
+    // Einstellungen aus dem Konto gelten auf allen Geräten (#51)
+    provideSettings(),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };

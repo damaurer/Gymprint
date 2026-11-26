@@ -1,17 +1,15 @@
 import { type Page } from '@playwright/test';
 
-import { expect, signedIn, test, waitForServiceWorker } from './fixtures';
+import {
+  expect,
+  localDatabases,
+  signedIn,
+  syncedSeq,
+  test,
+  waitForServiceWorker,
+} from './fixtures';
 
 test.use(signedIn);
-
-/** Name der lokalen Datenbank der angemeldeten Person (#49). */
-async function localDatabases(page: Page): Promise<string[]> {
-  return page.evaluate(async () =>
-    (await indexedDB.databases())
-      .map((db) => db.name ?? '')
-      .filter((name) => name.startsWith('gymprint-data-')),
-  );
-}
 
 /** Legt eine Operation direkt in der Warteschlange ab, wie sie eine Änderung offline hinterlässt. */
 async function addPendingOperation(page: Page, name: string, add: boolean): Promise<void> {
@@ -79,32 +77,6 @@ test.describe('Lokale Datenhaltung', () => {
     await expect(page.getByText('Alle Änderungen sind übertragen.')).toBeVisible();
   });
 });
-
-/** Folge-Nummer des letzten Abgleichs aus der lokalen Datenbank, `null` vor der Erstbefüllung. */
-async function syncedSeq(page: Page): Promise<number | null> {
-  const [name] = await localDatabases(page);
-  if (!name) return null;
-  return page.evaluate(
-    (dbName) =>
-      new Promise<number | null>((resolve, reject) => {
-        const request = indexedDB.open(dbName);
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains('syncState')) {
-            db.close();
-            return resolve(null);
-          }
-          const get = db.transaction('syncState').objectStore('syncState').get('changes');
-          get.onsuccess = () => {
-            db.close();
-            resolve((get.result as { seq: number } | undefined)?.seq ?? null);
-          };
-        };
-      }),
-    name,
-  );
-}
 
 test.describe('Abgleich und Offline-Anzeige', () => {
   test('befüllt nach der Anmeldung, zeigt offline den Zustand und sperrt Online-Funktionen', async ({

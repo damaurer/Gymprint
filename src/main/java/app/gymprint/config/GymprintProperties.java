@@ -9,10 +9,11 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param oidc Verbindung zum Keycloak-Realm (docs/02 §3.5)
  * @param admin Administrationsbereich (#44)
+ * @param help Hilfe und Rechtliches in den Einstellungen (#51)
  */
 @Validated
 @ConfigurationProperties(prefix = "gymprint")
-public record GymprintProperties(Oidc oidc, Admin admin) {
+public record GymprintProperties(Oidc oidc, Admin admin, Help help) {
 
     /**
      * OIDC-Client für die Anmeldung über Keycloak.
@@ -29,4 +30,11 @@ public record GymprintProperties(Oidc oidc, Admin admin) {
      * @param keycloakConsoleUrl Benutzerverwaltung in der Keycloak-Konsole (Sperren, Rollen, Passwort, FA-ADM-06)
      */
     public record Admin(String keycloakConsoleUrl) {}
+
+    /**
+     * Hilfe und Rechtliches.
+     *
+     * @param feedbackUrl Feedback und Fehlermeldungen (FA-SET-10), z. B. die GitHub-Issues; leer blendet den Link aus
+     */
+    public record Help(String feedbackUrl) {}
 }

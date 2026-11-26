@@ -13,4 +13,6 @@ export interface Account {
   authorities: string[];
   /** Version der laufenden App; fehlt bei Builds ohne Maven. */
   appVersion: string | null;
+  /** Links der Einstellungen (#51): Kontoseite von Keycloak, Feedback (fehlt, wenn nicht eingerichtet). */
+  links?: { account: string; feedback: string | null };
 }

@@ -1,32 +1,68 @@
 {
   "settings": {
+    "groups": {
+      "statistics": "Statistik",
+      "coach": "KI-Trainer",
+      "training": "Training",
+      "app": "App und Daten",
+      "account": "Konto",
+      "help": "Hilfe und Rechtliches"
+    },
+    "statistics": {
+      "workouts": "Einheiten",
+      "plans": "Pläne",
+      "exercises": "Eigene Übungen"
+    },
+    "coach": {
+      "enabled": "KI-Trainer verwenden",
+      "enabledHint": "Aus: Es gehen keine Daten an das Sprachmodell."
+    },
+    "training": {
+      "effort": "Anstrengung je Satz",
+      "effortHint": "Mit einem Tippen auf einer Skala erfassen.",
+      "note": "Notiz je Satz",
+      "undo": "„Rückgängig“ anbieten",
+      "undoSeconds": "{{seconds}} Sekunden",
+      "vibration": "Vibration",
+      "vibrationHint": "Gilt nur auf diesem Gerät."
+    },
     "appearance": {
-      "title": "Darstellung",
-      "hint": "Gilt sofort; gespeichert auf diesem Gerät.",
-      "language": "Sprache",
-      "weightUnit": "Gewichtseinheit",
       "theme": "Design",
-      "themeSystem": "System",
-      "themeLight": "Hell",
-      "themeDark": "Dunkel",
-      "themeHint": "„System“ folgt der Einstellung des Geräts, auch bei „Bewegung reduzieren“.",
+      "themeHint": "„Wie System“ folgt der Einstellung des Geräts.",
+      "theme_system": "Wie System",
+      "theme_light": "Hell",
+      "theme_dark": "Dunkel",
+      "reduceMotion": "Bewegung reduzieren",
+      "reduceMotionHint": "Lichteffekte stehen still.",
+      "weightUnit": "Gewichtseinheit",
+      "unit_kg": "Kilogramm (kg)",
+      "unit_lb": "Pfund (lb)",
+      "language": "Sprache",
+      "weekStart": "Wochenbeginn",
       "example": "Beispiel",
       "exampleText": "{{weight}} · {{duration}} · {{date}}"
     },
-    "privacy": {
-      "title": "Datenschutz",
-      "accepted": "Zugestimmt am {{date}} (Version {{version}}).",
-      "read": "Datenschutzhinweise lesen"
+    "choice": {
+      "selected": "ausgewählt"
+    },
+    "storage": {
+      "title": "Speicher auf diesem Gerät",
+      "usage": "Belegt: {{used}} MB von {{quota}} MB",
+      "persisted": "Dauerhafter Speicher ist aktiv. Der Browser löscht deine Daten nicht von selbst.",
+      "notPersisted": "Der Browser hat keinen dauerhaften Speicher zugesagt. Bei knappem Platz darf er Daten löschen, die noch nicht übertragen sind.",
+      "unknown": "Der Browser verrät nicht, wie viel Platz belegt ist.",
+      "pending": "Noch nicht übertragene Änderungen: {{count}}",
+      "noPending": "Alle Änderungen sind übertragen."
     },
     "account": {
-      "title": "Konto",
       "signedInAs": "Angemeldet als {{name}}.",
       "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Deine Daten bleiben auf dem Gerät, außer du lässt sie löschen.",
       "logout": "Abmelden",
       "admin": "Administration",
       "deleteLocalData": "Lokale Daten beim Abmelden löschen",
       "deleteLocalDataHint": "Sinnvoll auf fremden oder geteilten Geräten. Beim nächsten Anmelden lädt die App alles neu vom Server.",
-      "deleteLocalDataPending": "Noch nicht übertragene Änderungen: {{count}}. Löschen geht erst, wenn sie beim Server sind."
+      "deleteLocalDataPending": "Noch nicht übertragene Änderungen: {{count}}. Löschen geht erst, wenn sie beim Server sind.",
+      "manage": "Konto bei der Anmeldung verwalten"
     },
     "invitations": {
       "title": "Einladungen",
@@ -37,14 +73,16 @@
       "resendFor": "Einladung an {{email}} erneut senden",
       "revokeFor": "Einladung an {{email}} widerrufen"
     },
-    "storage": {
-      "title": "Speicher auf diesem Gerät",
-      "usage": "Belegt: {{used}} MB von {{quota}} MB",
-      "persisted": "Dauerhafter Speicher ist aktiv. Der Browser löscht deine Daten nicht von selbst.",
-      "notPersisted": "Der Browser hat keinen dauerhaften Speicher zugesagt. Bei knappem Platz darf er Daten löschen, die noch nicht übertragen sind.",
-      "unknown": "Der Browser verrät nicht, wie viel Platz belegt ist.",
-      "pending": "Noch nicht übertragene Änderungen: {{count}}",
-      "noPending": "Alle Änderungen sind übertragen."
+    "privacy": {
+      "accepted": "Zugestimmt am {{date}} (Version {{version}}).",
+      "read": "Datenschutzhinweise"
+    },
+    "help": {
+      "feedback": "Feedback und Fehler melden",
+      "feedbackHint": "Öffnet die Rückmeldungen zu Gymprint auf GitHub.",
+      "newWindow": "(öffnet in neuem Fenster)",
+      "version": "App-Version",
+      "versionUnknown": "unbekannt"
     }
   }
 }

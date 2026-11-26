@@ -1,5 +1,6 @@
 package app.gymprint.account.data;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.core.Ordered;
@@ -34,4 +35,12 @@ public interface UserDataContributor extends Ordered {
 
     /** Zahl der Datensätze der Person, z. B. für „Deine Daten“ in den Einstellungen. */
     long count(UUID ownerId);
+
+    /**
+     * Kennzahlen für die Einstellungen (FA-SET-08), z. B. {@code WORKOUTS → 12}; Module ohne passende Datensätze
+     * melden nichts. Die {@link UserDataRegistry} summiert über alle Beiträge.
+     */
+    default Map<UserDataStatistic, Long> statistics(UUID ownerId) {
+        return Map.of();
+    }
 }

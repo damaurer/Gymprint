@@ -1,37 +1,178 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { AccountService } from '../../core/auth/account.service';
+import { LocaleService } from '../../core/i18n/locale.service';
+import { DeviceSettingsService } from '../../core/settings/device-settings.service';
+import { SettingsService, UNDO_SECONDS, UndoSeconds } from '../../core/settings/settings.service';
 import { InstallHint } from '../../shared/install/install-hint';
+import { Card } from '../../shared/ui/card/card';
+import { Switch } from '../../shared/ui/form/switch';
 import { AccountSettings } from './account';
 import { AppearanceSettings } from './appearance';
+import { ChoiceOption, ChoiceRow } from './choice';
+import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
-import { PrivacySettings } from './privacy';
+import { StatisticsSettings } from './statistics';
 import { StorageSettings } from './storage';
 
-/** Einstellungen (docs/04 §5.12); weitere Teilansichten folgen mit #51. */
+/**
+ * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
+ * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten, Gym, Gefahrenbereich) kommen mit
+ * ihrer Aufgabe dazu. Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen und
+ * Kennzahlen geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte.
+ */
 @Component({
   selector: 'gp-settings',
   imports: [
     AccountSettings,
     AppearanceSettings,
+    Card,
+    ChoiceRow,
+    HelpSettings,
     InstallHint,
     InvitationSettings,
-    PrivacySettings,
+    StatisticsSettings,
     StorageSettings,
+    Switch,
+    TranslatePipe,
   ],
   template: `
-    <gp-appearance-settings />
-    <gp-install-hint showStatus />
-    <gp-privacy-settings />
-    <gp-invitation-settings />
-    <gp-storage-settings />
-    <gp-account-settings />
+    <div class="groups">
+      <section class="group" aria-labelledby="settings-statistics">
+        <h2 id="settings-statistics" class="gp-sr-only">
+          {{ 'settings.groups.statistics' | translate }}
+        </h2>
+        <gp-statistics-settings />
+      </section>
+
+      <section class="group" aria-labelledby="settings-coach">
+        <h2 id="settings-coach" class="group-title ai">
+          {{ 'settings.groups.coach' | translate }}
+        </h2>
+        <gp-card class="rows">
+          <gp-switch
+            data-testid="settings-ai"
+            [label]="'settings.coach.enabled' | translate"
+            [hint]="'settings.coach.enabledHint' | translate"
+            [value]="settings.aiEnabled()"
+            (valueChange)="settings.update({ aiEnabled: $event })"
+          />
+        </gp-card>
+      </section>
+
+      <section class="group" aria-labelledby="settings-training">
+        <h2 id="settings-training" class="group-title">
+          {{ 'settings.groups.training' | translate }}
+        </h2>
+        <gp-card class="rows">
+          <gp-switch
+            [label]="'settings.training.effort' | translate"
+            [hint]="'settings.training.effortHint' | translate"
+            [value]="settings.logEffort()"
+            (valueChange)="settings.update({ logEffort: $event })"
+          />
+          <gp-switch
+            [label]="'settings.training.note' | translate"
+            [value]="settings.logNote()"
+            (valueChange)="settings.update({ logNote: $event })"
+          />
+          <gp-choice-row
+            [label]="'settings.training.undo' | translate"
+            [options]="undoOptions()"
+            [value]="settings.undoSeconds()"
+            (valueChange)="settings.update({ undoSeconds: $event })"
+          />
+          <gp-switch
+            data-testid="settings-vibration"
+            [label]="'settings.training.vibration' | translate"
+            [hint]="'settings.training.vibrationHint' | translate"
+            [value]="device.vibration()"
+            (valueChange)="device.vibration.set($event)"
+          />
+        </gp-card>
+      </section>
+
+      <section class="group" aria-labelledby="settings-app">
+        <h2 id="settings-app" class="group-title">{{ 'settings.groups.app' | translate }}</h2>
+        <gp-appearance-settings />
+        <gp-install-hint showStatus />
+        <gp-storage-settings />
+      </section>
+
+      <section class="group" aria-labelledby="settings-account">
+        <h2 id="settings-account" class="group-title">
+          {{ 'settings.groups.account' | translate }}
+        </h2>
+        <gp-account-settings />
+        <gp-invitation-settings />
+      </section>
+
+      <section class="group" aria-labelledby="settings-help">
+        <h2 id="settings-help" class="group-title">{{ 'settings.groups.help' | translate }}</h2>
+        <gp-help-settings [appVersion]="appVersion()" />
+      </section>
+    </div>
   `,
   styles: `
-    :host {
+    @use 'breakpoints' as bp;
+
+    .groups {
+      columns: 1;
+      column-gap: var(--gp-space-6);
+    }
+
+    @include bp.from(bp.$large) {
+      .groups {
+        columns: 2;
+      }
+    }
+
+    @include bp.from(bp.$xlarge) {
+      .groups {
+        columns: 3;
+      }
+    }
+
+    .group {
       display: grid;
-      gap: var(--gp-space-4);
+      gap: var(--gp-space-3);
+      margin-block-end: var(--gp-space-6);
+      break-inside: avoid;
+    }
+
+    .group-title {
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+      color: var(--gp-color-text-muted);
+    }
+
+    .group-title.ai {
+      color: var(--gp-color-ai-text);
+    }
+
+    .rows {
+      display: grid;
+      gap: var(--gp-space-2);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Settings {}
+export class Settings {
+  protected readonly settings = inject(SettingsService);
+  protected readonly device = inject(DeviceSettingsService);
+  private readonly account = inject(AccountService);
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(LocaleService).language;
+
+  protected readonly appVersion = computed(() => this.account.account()?.appVersion ?? null);
+
+  protected readonly undoOptions = computed<readonly ChoiceOption<UndoSeconds>[]>(() => {
+    this.language();
+    return UNDO_SECONDS.map((seconds) => ({
+      value: seconds,
+      label: this.translate.instant('settings.training.undoSeconds', { seconds }) as string,
+    }));
+  });
+}

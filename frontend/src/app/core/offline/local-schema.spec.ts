@@ -70,6 +70,28 @@ const MIGRATION_TESTS: Record<
     ).toBe(1);
     db.close();
   },
+  3: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(2));
+    await before.open();
+    await before.outbox.add({
+      idempotencyKey: 'k1',
+      entity: 'settings',
+      id: 'p1',
+      op: 'CREATE',
+      patch: { theme: 'dark' },
+      clientTs: '2026-11-26T08:00:00Z',
+      status: 'pending',
+      attempts: 0,
+    });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(3));
+    await db.open();
+    expect(await db.outbox.count()).toBe(1);
+    await db.records('settings').put({ id: 'p1', theme: 'dark', fieldClock: {} });
+    expect(await db.records('settings').get('p1')).toMatchObject({ theme: 'dark' });
+    db.close();
+  },
 };
 
 describe('local schema', () => {

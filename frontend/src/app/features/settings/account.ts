@@ -11,15 +11,15 @@ import { Card } from '../../shared/ui/card/card';
 import { Switch } from '../../shared/ui/form/switch';
 
 /**
- * Konto in den Einstellungen (#42): angemeldete Person und Abmelden, auf Wunsch mit Löschen der lokalen Kopie
- * (#49, nur bei leerer Warteschlange). Profil und Daten folgen mit #51.
+ * Konto in den Einstellungen (#42, #51): angemeldete Person, Kontoseite von Keycloak (Passwort, Zwei-Faktor,
+ * Sitzungen; Benutzer bleiben in Keycloak), Administration nur mit ROLE_ADMIN und Abmelden, auf Wunsch mit
+ * Löschen der lokalen Kopie (#49, nur bei leerer Warteschlange).
  */
 @Component({
   selector: 'gp-account-settings',
   imports: [Button, Card, RouterLink, Switch, TranslatePipe],
   template: `
     <gp-card>
-      <h2 class="title">{{ 'settings.account.title' | translate }}</h2>
       @if (account.account(); as person) {
         <p>
           {{ 'settings.account.signedInAs' | translate: { name: person.name ?? person.login } }}
@@ -27,6 +27,18 @@ import { Switch } from '../../shared/ui/form/switch';
         @if (person.email) {
           <p class="email">{{ person.email }}</p>
         }
+      }
+      @if (account.account()?.links?.account; as accountUrl) {
+        <a
+          gpButton="secondary"
+          data-testid="settings-keycloak-account"
+          [href]="accountUrl"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ 'settings.account.manage' | translate }}
+          <span class="gp-sr-only">{{ 'settings.help.newWindow' | translate }}</span>
+        </a>
       }
       @if (isAdmin()) {
         <a gpButton="secondary" routerLink="/admin">
@@ -55,10 +67,6 @@ import { Switch } from '../../shared/ui/form/switch';
       display: grid;
       justify-items: start;
       gap: var(--gp-space-2);
-    }
-
-    .title {
-      font: var(--gp-text-title-m);
     }
 
     .delete {

@@ -1,79 +1,83 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
 import { WeightUnit } from '../../core/format/weight';
 import { LANGUAGES, Language } from '../../core/i18n/i18n.config';
-import { PreferencesService, ThemeChoice } from '../../core/preferences/preferences.service';
+import {
+  PreferencesService,
+  ThemeChoice,
+  WeekStart,
+} from '../../core/preferences/preferences.service';
+import { SettingsService } from '../../core/settings/settings.service';
 import { Card } from '../../shared/ui/card/card';
-import { Segmented } from '../../shared/ui/form/segmented';
+import { Switch } from '../../shared/ui/form/switch';
+import { ChoiceOption, ChoiceRow } from './choice';
 
-/** Einstellungen › Darstellung (docs/04 §5.12, FA-SET-01 bis 03): Sprache, Gewichtseinheit, Design. */
+/** Tage, mit denen eine Woche beginnen kann (E-39): Montag, Samstag, Sonntag. */
+const WEEK_STARTS: readonly WeekStart[] = [1, 6, 7];
+
+/**
+ * App und Daten › Darstellung (docs/04 §5.12, FA-SET-01 bis 03, E-39): Design, Bewegung, Gewichtseinheit,
+ * Sprache und Wochenbeginn. Wirkt sofort und gilt über das Konto auf allen Geräten (#51).
+ */
 @Component({
   selector: 'gp-appearance-settings',
-  imports: [Card, Segmented, TranslatePipe],
+  imports: [Card, ChoiceRow, Switch, TranslatePipe],
   template: `
-    <gp-card>
-      <h2 class="title">{{ 'settings.appearance.title' | translate }}</h2>
-      <p class="hint">{{ 'settings.appearance.hint' | translate }}</p>
-
-      <!-- Sichtbare Beschriftung; Screenreader lesen sie über [label] der Gruppe. -->
-      <span class="label" aria-hidden="true">{{ 'settings.appearance.language' | translate }}</span>
-      <gp-segmented
+    <gp-card class="rows">
+      <gp-choice-row
+        data-testid="settings-theme"
+        [label]="'settings.appearance.theme' | translate"
+        [hint]="'settings.appearance.themeHint' | translate"
+        [options]="themes()"
+        [value]="preferences.theme()"
+        (valueChange)="settings.update({ theme: $event })"
+      />
+      <gp-switch
+        [label]="'settings.appearance.reduceMotion' | translate"
+        [hint]="'settings.appearance.reduceMotionHint' | translate"
+        [value]="preferences.reduceMotion()"
+        (valueChange)="settings.update({ reduceMotion: $event })"
+      />
+      <gp-choice-row
+        data-testid="settings-weight-unit"
+        [label]="'settings.appearance.weightUnit' | translate"
+        [options]="units()"
+        [value]="preferences.weightUnit()"
+        (valueChange)="settings.update({ weightUnit: $event })"
+      />
+      <gp-choice-row
+        data-testid="settings-language"
         [label]="'settings.appearance.language' | translate"
         [options]="languages"
         [value]="preferences.language()"
-        (valueChange)="setLanguage($event)"
+        (valueChange)="settings.update({ language: $event })"
       />
-      <!-- Sichtbare Beschriftung; Screenreader lesen sie über [label] der Gruppe. -->
-      <span class="label" aria-hidden="true">{{
-        'settings.appearance.weightUnit' | translate
-      }}</span>
-      <gp-segmented
-        [label]="'settings.appearance.weightUnit' | translate"
-        [options]="units"
-        [value]="preferences.weightUnit()"
-        (valueChange)="setUnit($event)"
+      <gp-choice-row
+        [label]="'settings.appearance.weekStart' | translate"
+        [options]="weekStarts()"
+        [value]="preferences.weekStart()"
+        (valueChange)="settings.update({ weekStart: $event })"
       />
-      <!-- Sichtbare Beschriftung; Screenreader lesen sie über [label] der Gruppe. -->
-      <span class="label" aria-hidden="true">{{ 'settings.appearance.theme' | translate }}</span>
-      <gp-segmented
-        [label]="'settings.appearance.theme' | translate"
-        [options]="[
-          { value: 'system', label: 'settings.appearance.themeSystem' | translate },
-          { value: 'light', label: 'settings.appearance.themeLight' | translate },
-          { value: 'dark', label: 'settings.appearance.themeDark' | translate },
-        ]"
-        [value]="preferences.theme()"
-        (valueChange)="setTheme($event)"
-      />
-      <p class="hint">{{ 'settings.appearance.themeHint' | translate }}</p>
-
       <p class="example">
         <span class="label">{{ 'settings.appearance.example' | translate }}</span>
-        <span class="gp-num">{{ 'settings.appearance.exampleText' | translate: example() }}</span>
+        <span class="gp-num" data-testid="settings-example">{{
+          'settings.appearance.exampleText' | translate: example()
+        }}</span>
       </p>
     </gp-card>
   `,
   styles: `
-    gp-card {
+    .rows {
       display: grid;
-      gap: var(--gp-space-3);
-      max-width: 640px;
-    }
-
-    .title {
-      font: var(--gp-text-title-m);
-    }
-
-    .hint {
-      color: var(--gp-color-text-muted);
-      font: var(--gp-text-body-s);
+      gap: var(--gp-space-2);
     }
 
     .example {
       display: grid;
       gap: var(--gp-space-1);
+      padding-block-start: var(--gp-space-2);
     }
 
     .label {
@@ -87,14 +91,44 @@ import { Segmented } from '../../shared/ui/form/segmented';
 })
 export class AppearanceSettings {
   protected readonly preferences = inject(PreferencesService);
+  protected readonly settings = inject(SettingsService);
   private readonly format = inject(FormatService);
+  private readonly translate = inject(TranslateService);
 
   /** Sprachnamen stehen immer in der eigenen Sprache („English“ auch in der deutschen Oberfläche). */
-  protected readonly languages = LANGUAGES.map((value) => ({
+  protected readonly languages: readonly ChoiceOption<Language>[] = LANGUAGES.map((value) => ({
     value,
     label: value === 'de' ? 'Deutsch' : 'English',
   }));
-  protected readonly units = (['kg', 'lb'] as const).map((value) => ({ value, label: value }));
+
+  protected readonly themes = computed<readonly ChoiceOption<ThemeChoice>[]>(() => {
+    this.format.language();
+    return (['system', 'light', 'dark'] as const).map((value) => ({
+      value,
+      label: this.text(`settings.appearance.theme_${value}`),
+    }));
+  });
+
+  protected readonly units = computed<readonly ChoiceOption<WeightUnit>[]>(() => {
+    this.format.language();
+    return (['kg', 'lb'] as const).map((value) => ({
+      value,
+      label: this.text(`settings.appearance.unit_${value}`),
+    }));
+  });
+
+  /** Tagesnamen aus Intl in der gewählten Sprache. */
+  protected readonly weekStarts = computed<readonly ChoiceOption<WeekStart>[]>(() => {
+    const weekday = new Intl.DateTimeFormat(this.format.language(), {
+      weekday: 'long',
+      timeZone: 'UTC',
+    });
+    // 5. Januar 2026 ist ein Montag
+    return WEEK_STARTS.map((value) => ({
+      value,
+      label: weekday.format(new Date(Date.UTC(2026, 0, 4 + value))),
+    }));
+  });
 
   /** Beispielwerte, damit die Wirkung sofort sichtbar ist. */
   protected readonly example = computed(() => {
@@ -106,15 +140,7 @@ export class AppearanceSettings {
     };
   });
 
-  protected setLanguage(value: string | null): void {
-    if (value) this.preferences.language.set(value as Language);
-  }
-
-  protected setUnit(value: string | null): void {
-    if (value) this.preferences.weightUnit.set(value as WeightUnit);
-  }
-
-  protected setTheme(value: string | null): void {
-    if (value) this.preferences.theme.set(value as ThemeChoice);
+  private text(key: string): string {
+    return this.translate.instant(key) as string;
   }
 }

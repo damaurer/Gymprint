@@ -1,0 +1,76 @@
+# Einstellungen der Person (#51): 1:1 zum Profil, ID = Profil-ID. Leere Felder heißen „nicht gewählt“ (Standard bzw.
+# Systemeinstellung des Geräts); field_clock hält die Zeitpunkte je Feld für „neuester gewinnt“ (ADR 0023, ADR 0026).
+databaseChangeLog:
+  - changeSet:
+      id: settings-0001-user-settings
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: user_settings
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_settings
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_settings_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: weight_unit
+                  type: varchar(2)
+              - column:
+                  name: theme
+                  type: varchar(10)
+              - column:
+                  name: language
+                  type: varchar(5)
+              - column:
+                  name: reduce_motion
+                  type: boolean
+              - column:
+                  name: week_start
+                  type: integer
+              - column:
+                  name: ai_enabled
+                  type: boolean
+              - column:
+                  name: log_effort
+                  type: boolean
+              - column:
+                  name: log_note
+                  type: boolean
+              - column:
+                  name: undo_seconds
+                  type: integer
+              - column:
+                  name: field_clock
+                  type: text
+        # Je Person höchstens eine Zeile; der Index dient zugleich der Eigentümerabfrage
+        - addUniqueConstraint:
+            tableName: user_settings
+            columnNames: owner_id
+            constraintName: ux_user_settings_owner_id
+        - sql:
+            sql: alter table user_settings add constraint ck_user_settings_id_owner check (id = owner_id)

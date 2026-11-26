@@ -244,7 +244,7 @@ Diagramme sind auf dem Smartphone **eine Karte pro Diagramm**, untereinander, je
 ### 5.12 Einstellungen
 
 - **Smartphone:** Gruppierte Liste mit Überschriften: Statistik (drei Kennzahlen nebeneinander), Erinnerungen, Kontrahenten (Schalter für den Modus, Werte mitteilen, Ruhezeiten als Von-bis-Auswahl, Details verbergen, blockierte Personen, „Einwilligung widerrufen“ farblich abgesetzt mit Bestätigung, die die Folgen nennt), KI-Trainer, App & Daten, Konto, Hilfe & Rechtliches, Gefahrenbereich (Konto löschen, farblich abgesetzt am Ende). Schalter rechts in jeder Zeile, Auswahlen öffnen Bottom Sheets. Die Wochentage der Erinnerung als sieben runde Chips in einer Reihe.
-- **Größer:** Links die Gruppen als Navigation, rechts der Inhalt der gewählten Gruppe.
+- **Größer:** Wie in den Artboards alle Gruppen in Spalten (ab 900 px zwei, ab 1200 px drei), jede Gruppe zusammenhängend (ADR 0026).
 
 ### 5.13 Geteilter Plan
 

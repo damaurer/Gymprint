@@ -18,5 +18,8 @@ public final class UserDataOrder {
      */
     public static final int SYNC = 20;
 
+    /** Einstellungen (#51); hängen nur am Profil. */
+    public static final int SETTINGS = 30;
+
     private UserDataOrder() {}
 }

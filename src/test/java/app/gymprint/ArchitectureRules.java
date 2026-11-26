@@ -43,6 +43,7 @@ final class ArchitectureRules {
         "profile",
         "program",
         "rival",
+        "settings",
         "sync",
         "workout",
     };
