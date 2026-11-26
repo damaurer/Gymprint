@@ -40,6 +40,8 @@ public final class KeycloakRealmConfig {
         env.put("KEYCLOAK_AVAILABILITYCHECK_ENABLED", "true");
         env.put("KEYCLOAK_AVAILABILITYCHECK_TIMEOUT", "120s");
         env.put("IMPORT_VARSUBSTITUTION_ENABLED", "true");
+        // Immer vollständig anwenden: Mit Cache überspringt das Werkzeug unveränderte Dateien und setzt Abweichungen nicht zurück
+        env.put("IMPORT_CACHE_ENABLED", "false");
         env.put("IMPORT_FILES_LOCATIONS", testAccounts ? "file:/config/realm/*.yaml,file:/config/local/*.yaml" : "file:/config/realm/*.yaml");
         env.put("GYMPRINT_BASE_URL", "http://localhost:8080");
         env.put("GYMPRINT_DEV_URL", "http://localhost:4200");
