@@ -72,6 +72,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       plan: 'id',
     },
   },
+  {
+    version: 7,
+    description: 'Links auf geteilte Pläne (#62)',
+    stores: {
+      // Eigene Links; Name wie SharedPlanSyncHandler.ENTITY, Index für die Links eines Plans im Planmenü
+      'shared-plan': 'id, planId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

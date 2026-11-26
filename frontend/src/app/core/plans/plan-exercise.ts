@@ -77,3 +77,37 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   result.splice(target, 0, item!);
   return result;
 }
+
+/**
+ * Kurzinfo als Text: „3 × 10 · 1:30 Pause“, „3 × 30 s“, „8 Runden · 20 s“ oder „4 Sätze“ (Schlüssel
+ * `plans.edit.sets.*`). Übersetzen und Dauern formatieren übernimmt der Aufrufer.
+ */
+export function describeSets(
+  sets: readonly SetTemplate[],
+  text: (key: string, params?: Record<string, unknown>) => string,
+  duration: (seconds: number) => string,
+): string {
+  const s = summarizeSets(sets);
+  if (s.sets === 0) return text('plans.edit.sets.none');
+  let main: string;
+  if (s.rounds && s.rounds > 1 && s.durationSeconds !== undefined && s.sets === 1)
+    main = text('plans.edit.sets.rounds', {
+      rounds: s.rounds,
+      duration: duration(s.durationSeconds),
+    });
+  else if (s.reps !== undefined)
+    main = text('plans.edit.sets.reps', { sets: s.sets, reps: s.reps });
+  else if (s.durationSeconds !== undefined)
+    main = text('plans.edit.sets.duration', {
+      sets: s.sets,
+      duration: duration(s.durationSeconds),
+    });
+  else
+    main =
+      s.sets === 1
+        ? text('plans.edit.sets.countOne')
+        : text('plans.edit.sets.count', { sets: s.sets });
+  if (s.perSide) main = `${main} ${text('plans.edit.sets.perSide')}`;
+  if (!s.restSeconds) return main;
+  return `${main} · ${text('plans.edit.sets.rest', { rest: duration(s.restSeconds) })}`;
+}

@@ -59,6 +59,9 @@
     },
     "plan": {
       "exerciseUnavailable": "This exercise is not available for this plan."
+    },
+    "share": {
+      "unavailable": "This link is not valid. It has expired, was revoked or is wrong."
     }
   },
   "design": {

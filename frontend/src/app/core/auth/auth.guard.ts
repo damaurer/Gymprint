@@ -7,12 +7,17 @@ import { AccountService } from './account.service';
  * Nur angemeldet (#42): ohne Sitzung zur Willkommensseite. Ohne Verbindung oder bei gestörtem Server (5xx,
  * z. B. während eines Deployments) bleibt die App mit den lokalen Daten nutzbar (offline zuerst, docs/02 §3.6);
  * geprüft wird beim nächsten Seitenwechsel. Nur ein 401 (`load()` liefert dann `null`) führt zur Willkommensseite.
+ * Wartet ein Ziel von vor der Anmeldung (`AccountService.login(returnTo)`), geht es dorthin.
  */
 export const signedInGuard: CanMatchFn = async () => {
   const router = inject(Router);
   try {
-    const account = await inject(AccountService).ensureLoaded();
-    return account ? true : router.parseUrl('/welcome');
+    const service = inject(AccountService);
+    const account = await service.ensureLoaded();
+    if (!account) return router.parseUrl('/welcome');
+    // Zurück zum Ziel vor der Anmeldung, z. B. einem geteilten Plan (#62)
+    const target = service.takeLoginReturn();
+    return target ? router.parseUrl(target) : true;
   } catch {
     return true;
   }

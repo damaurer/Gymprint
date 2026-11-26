@@ -59,6 +59,9 @@
     },
     "plan": {
       "exerciseUnavailable": "Die Übung ist in diesem Plan nicht verfügbar."
+    },
+    "share": {
+      "unavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch."
     }
   },
   "design": {

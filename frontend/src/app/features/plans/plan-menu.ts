@@ -7,7 +7,9 @@ import { PLAN_LIMITS } from '../../core/plans/plan';
 import { PlanService } from '../../core/plans/plan.service';
 import { Icon } from '../../shared/icon/icon';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ShareSheet, type ShareSheetData } from './share-sheet';
 
 export interface PlanMenuData {
   readonly id: string;
@@ -16,8 +18,8 @@ export interface PlanMenuData {
 
 /**
  * Bildschirm `PlanMenue` (#59, docs/04 §5.4): Aktionen eines Plans als Sheet, ab 900 px als Dialog. Bearbeiten,
- * Duplizieren und Löschen (mit Rückfrage, FA-PLAN-07) gehen offline; Teilen (#62) und Exportieren (#63) kommen mit
- * ihren Aufgaben hinzu.
+ * Duplizieren, Teilen per Link (#62, mit Verwaltung der eigenen Links) und Löschen (mit Rückfrage, FA-PLAN-07) gehen
+ * offline; Exportieren (#63) kommt mit seiner Aufgabe hinzu.
  */
 @Component({
   selector: 'gp-plan-menu',
@@ -41,6 +43,12 @@ export interface PlanMenuData {
         >
           <span class="icon"><gp-icon name="copy" /></span>
           {{ 'plans.menu.duplicate' | translate }}
+        </button>
+      </li>
+      <li>
+        <button class="action" type="button" data-testid="plan-menu-share" (click)="share()">
+          <span class="icon"><gp-icon name="share" /></span>
+          {{ 'plans.menu.share' | translate }}
         </button>
       </li>
       <li>
@@ -129,6 +137,7 @@ export class PlanMenu {
   private readonly confirmService = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
+  private readonly sheets = inject(SheetService);
 
   protected edit(): void {
     void this.router.navigate(['/plans', this.data.id]);
@@ -142,6 +151,14 @@ export class PlanMenu {
     this.ref.close();
     await this.plans.duplicate(this.data.id, name);
     this.toasts.show(this.text('plans.menu.duplicated', { name }));
+  }
+
+  protected share(): void {
+    this.ref.close();
+    this.sheets.open<unknown, ShareSheetData>(ShareSheet, {
+      label: this.text('plans.share.title'),
+      data: { planId: this.data.id, name: this.data.name },
+    });
   }
 
   protected async remove(): Promise<void> {

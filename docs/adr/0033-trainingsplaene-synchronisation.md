@@ -32,7 +32,7 @@ Pläne werden offline auf mehreren Geräten bearbeitet. Ändern zwei Geräte ver
   - Ohne Konflikt speichert der Server den zusammengeführten Stand als neue Version und antwortet `APPLIED`. Bei Konflikt antwortet er `CONFLICT` mit dem Serverstand; das Konflikt-Sheet zeigt beide Fassungen. Wählt die Person ihre Fassung, schreibt der Client sie auf Basis der Serverversion erneut. Danach ist der Plan auf allen Geräten gleich.
   - Fehlt die Fassung der Basisversion (älter als 50 Versionen) oder fehlt `baseVersion`, ist es ebenfalls ein Konflikt.
 - Neue oder geänderte Übungs-IDs müssen für die Person verwendbar sein (`ExerciseService.referenceable`): Übungen für alle, auch deaktivierte, und eigene Übungen. Sonst `error.plan.exerciseUnavailable`. Eine zusammengeführte Übung wird durch ihr Ziel ersetzt. Eine UUID einer Planübung, die schon ein anderer Plan nutzt, ist ungültig.
-- Herkunft: Das Gerät legt Pläne nur als `own` oder `imported` an, danach ändert sie sich nicht. KI-Pläne, Programme und geteilte Pläne setzt der Server (#96 ff., #91).
+- Herkunft: Das Gerät legt Pläne nur als `own` oder `imported` an, danach ändert sie sich nicht. KI-Pläne und Programme (#96 ff.) und geteilte Pläne (#62, ADR 0036) setzt der Server.
 
 ### Client
 

@@ -154,7 +154,7 @@ class PlanDataContributor implements UserDataContributor {
     }
 
     /** Neue UUIDs für Planübungen und Gruppen, damit ein kopierter Plan nichts mit dem Original teilt. */
-    private static List<PlanExerciseData> renumbered(List<PlanExerciseData> exercises) {
+    static List<PlanExerciseData> renumbered(List<PlanExerciseData> exercises) {
         Map<UUID, UUID> groups = new LinkedHashMap<>();
         List<PlanExerciseData> copy = new ArrayList<>();
         for (PlanExerciseData exercise : exercises) {

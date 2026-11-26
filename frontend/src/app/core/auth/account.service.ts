@@ -9,6 +9,13 @@ import { storeCsrfToken } from './csrf-store';
 /** Seiten des Servers für Anmeldung und Abmeldung (Spring Security, #42). */
 export const LOGIN_URL = '/oauth2/authorization/keycloak';
 export const LOGOUT_URL = '/logout';
+/** Schlüssel im `sessionStorage` für das Ziel nach der Anmeldung. */
+export const LOGIN_RETURN_KEY = 'gymprint.loginReturn';
+
+/** Nur Pfade dieser App, nie eine fremde Adresse (`//host`, `https:`). */
+function isOwnPath(path: string): boolean {
+  return path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\');
+}
 
 /**
  * Hält die angemeldete Person. Die Anmeldung läuft vollständig über den Server
@@ -74,9 +81,30 @@ export class AccountService {
     if (this.authenticated() || this.unverified()) this.expired.set(true);
   }
 
-  /** Startet die Anmeldung bei Keycloak. */
-  login(): void {
+  /**
+   * Startet die Anmeldung bei Keycloak. Mit `returnTo` (eigener Pfad, z. B. ein geteilter Plan, #62) geht es nach der
+   * Anmeldung dorthin zurück: Der Server leitet immer auf `/`, `signedInGuard` holt das Ziel aus dem Tab-Speicher.
+   */
+  login(returnTo?: string): void {
+    if (returnTo && isOwnPath(returnTo)) {
+      try {
+        globalThis.sessionStorage.setItem(LOGIN_RETURN_KEY, returnTo);
+      } catch {
+        // Ohne Speicher (privater Modus mit Sperre): Anmeldung trotzdem, nur ohne Rückkehr
+      }
+    }
     globalThis.location.assign(LOGIN_URL);
+  }
+
+  /** Ziel nach der Anmeldung, einmalig; danach ist es gelöscht. */
+  takeLoginReturn(): string | null {
+    try {
+      const target = globalThis.sessionStorage.getItem(LOGIN_RETURN_KEY);
+      globalThis.sessionStorage.removeItem(LOGIN_RETURN_KEY);
+      return target && isOwnPath(target) ? target : null;
+    } catch {
+      return null;
+    }
   }
 
   /**

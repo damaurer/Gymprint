@@ -98,7 +98,29 @@ public class ExerciseSyncHandler extends EntitySyncHandler<Exercise> {
         return super.apply(ownerId, operation);
     }
 
-    /** Verwendungen der eigenen Übung über alle Module; leer heißt löschbar. */
+    /**
+     * Legt eine eigene Übung der Person aus einer Definition an (Felder wie im Patch, #62: Kopie aus einem geteilten
+     * Plan). Ungültige Werte ergeben dieselben Fehler wie im Abgleich. Die Meldung an die Änderungsfolge übernimmt der
+     * Aufrufer.
+     */
+    Exercise createOwn(UUID ownerId, UUID id, Map<String, Object> definition) {
+        Exercise exercise = newEntity(ownerId, id);
+        for (String field : FIELDS) {
+            if (definition.containsKey(field)) {
+                set(exercise, field, definition.get(field));
+            }
+        }
+        return save(exercise);
+    }
+
+    /** Nur die Felder, die eine Person selbst setzt; für die Momentaufnahme eines geteilten Plans (#62). */
+    static Map<String, Object> definitionOf(Exercise entity) {
+        Map<String, Object> fields = new LinkedHashMap<>(fieldsOfExercise(entity));
+        fields.keySet().retainAll(FIELDS);
+        return fields;
+    }
+
+    /** Verwendungen der eigenen Übung; leer heißt löschbar. */
     List<ExerciseUsage.ExerciseUse> usesOf(UUID exerciseId, UUID ownerId) {
         return usages.orderedStream().flatMap(usage -> usage.uses(exerciseId, ownerId).stream()).toList();
     }
