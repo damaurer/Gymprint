@@ -18,7 +18,10 @@ import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.TestIds;
 import app.gymprint.test.TestUser;
 import app.gymprint.web.rest.errors.NotFoundException;
+import jakarta.persistence.EntityManager;
+import java.util.Set;
 import java.util.UUID;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -33,6 +36,8 @@ class ExampleNoteIT extends AbstractRepositoryIT {
     @Autowired
     private ExampleNoteService service;
 
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void clientIdIsSavedWithExactlyOneInsert() {
@@ -123,5 +128,21 @@ class ExampleNoteIT extends AbstractRepositoryIT {
         UUID id = service.create(owner, null, "Notiz").id();
         assertThat(notes.requireOwned(id, owner).getText()).isEqualTo("Notiz");
         assertThatThrownBy(() -> notes.requireOwned(id, newOwner())).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void equalsAndHashCodeDoNotLoadProxies() {
+        UUID owner = newOwner();
+        UUID id = tx.execute(status -> notes.save(aNote().ownedBy(owner).build()).getId());
+        ExampleNote loaded = tx.execute(status -> notes.findByIdAndOwnerId(id, owner).orElseThrow());
+        // Nach dem Commit ist der Proxy abgehängt und nicht geladen; Laden würde jetzt scheitern
+        ExampleNote reference = tx.execute(status -> entityManager.getReference(ExampleNote.class, id));
+        assertThat(Hibernate.isInitialized(reference)).isFalse();
+
+        assertThat(reference).isEqualTo(loaded);
+        assertThat(loaded).isEqualTo(reference);
+        assertThat(Set.of(loaded)).contains(reference);
+        assertThat(reference).isNotEqualTo(aNote().ownedBy(owner).build());
+        assertThat(Hibernate.isInitialized(reference)).isFalse();
     }
 }
