@@ -65,6 +65,8 @@ services:
       KEYCLOAK_USER: admin
       KEYCLOAK_PASSWORD: admin
       IMPORT_VARSUBSTITUTION_ENABLED: 'true'
+      # Immer vollständig anwenden, auch wenn die Dateien unverändert sind (docs/betrieb/keycloak.md)
+      IMPORT_CACHE_ENABLED: 'false'
       IMPORT_FILES_LOCATIONS: file:/config/realm/*.yaml,file:/config/local/*.yaml
       GYMPRINT_BASE_URL: http://localhost:8080
       GYMPRINT_DEV_URL: http://localhost:4200
