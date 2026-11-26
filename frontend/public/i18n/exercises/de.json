@@ -16,13 +16,15 @@
       "missingTitle": "Bibliothek noch nicht geladen",
       "missingText": "Die Übungsbibliothek wird beim ersten Start mit Verbindung auf dieses Gerät geladen. Danach geht die Suche auch offline.",
       "retry": "Erneut versuchen",
-      "stale": "Die Bibliothek konnte nicht aktualisiert werden. Du siehst den Stand vom {{date}}."
+      "stale": "Die Bibliothek konnte nicht aktualisiert werden. Du siehst den Stand vom {{date}}.",
+      "new": "Neue Übung"
     },
     "empty": {
       "title": "Kein Treffer",
       "text": "Keine Übung gefunden für „{{query}}“.",
       "textFilters": "Keine Übung passt zu den gewählten Filtern.",
-      "reset": "Suche und Filter zurücksetzen"
+      "reset": "Suche und Filter zurücksetzen",
+      "createOwn": "Selbst anlegen"
     },
     "filter": {
       "title": "Filter",
@@ -37,7 +39,8 @@
       "reviewed": "geprüft",
       "unreviewed": "ungeprüft",
       "member": "Mitglieder, ungeprüft",
-      "agent": "Trainer, ungeprüft"
+      "agent": "Trainer, ungeprüft",
+      "own": "eigen"
     },
     "detail": {
       "notFound": "Diese Übung gibt es nicht oder nicht mehr.",
@@ -78,13 +81,24 @@
       "license": "Lizenz",
       "licenseAuthor": "Urheber: {{author}}",
       "licenseOwn": "Eigener Bestand von Gymprint",
-      "otherNames": "Auch bekannt als"
+      "otherNames": "Auch bekannt als",
+      "proposedByYou": "Du hast diese Übung für alle vorgeschlagen. Bis die Administration sie prüft, ist sie für alle als „Mitglieder, ungeprüft“ gekennzeichnet und lässt sich nicht mehr ändern.",
+      "inUse": "Diese Übung wird verwendet und lässt sich nicht löschen ({{uses}}).",
+      "edit": "Bearbeiten",
+      "propose": "Für alle vorschlagen",
+      "delete": "Löschen",
+      "copy": "Als eigene Variante kopieren",
+      "deleteTitle": "Übung löschen?",
+      "deleteText": "„{{name}}“ wird auf allen Geräten gelöscht.",
+      "deleted": "Übung gelöscht",
+      "licenseMember": "Beitrag eines Mitglieds"
     },
     "source": {
       "locallift": "LOCALlift (eigener Bestand)",
       "free-exercise-db": "free-exercise-db",
       "wger": "wger Workout Manager",
-      "gymprint": "Eigene Ergänzungen"
+      "gymprint": "Eigene Ergänzungen",
+      "member": "Mitglieder"
     },
     "muscleFilter": {
       "chest": "Brust",
@@ -201,6 +215,54 @@
         "endurance": "Ausdauer",
         "weight_distance": "Gewicht und Strecke"
       }
+    },
+    "usage": {
+      "plans": "Pläne",
+      "workouts": "Trainings",
+      "gyms": "Gyms",
+      "programs": "Programme"
+    },
+    "form": {
+      "titleNew": "Neue Übung",
+      "titleEdit": "Übung bearbeiten",
+      "titleCopy": "Als eigene Variante kopieren",
+      "name": "Name",
+      "nameHint": "So erscheint die Übung in deiner Bibliothek.",
+      "nameOther": "Name auf Englisch",
+      "nameOtherHint": "Optional; ohne Angabe gilt der Name oben.",
+      "category": "Kategorie",
+      "movementPattern": "Bewegungsmuster",
+      "choose": "Bitte wählen",
+      "muscles": "Muskelgruppen",
+      "required": "(Pflichtfeld)",
+      "primaryIs": "Hauptmuskel: {{name}}. Die zuerst gewählte Gruppe ist die Hauptmuskelgruppe.",
+      "musclesHint": "Die zuerst gewählte Gruppe ist die Hauptmuskelgruppe.",
+      "musclesMissing": "Bitte mindestens eine Muskelgruppe wählen.",
+      "equipment": "Equipment",
+      "difficulty": "Schwierigkeit",
+      "tracking": "Standard-Erfassungsart",
+      "unilateral": "Einseitig",
+      "unilateralHint": "Sätze werden je Seite erfasst.",
+      "description": "Beschreibung",
+      "saveFailed": "Die Übung konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
+      "save": "Übung speichern",
+      "cancel": "Abbrechen",
+      "similarTitle": "Meinst du …?",
+      "useThis": "Diese verwenden",
+      "notEditable": "Diese Übung kannst du nicht bearbeiten. Kopiere sie als eigene Variante.",
+      "created": "Übung angelegt",
+      "updated": "Übung gespeichert",
+      "variantSuffix": "Variante"
+    },
+    "propose": {
+      "title": "Für alle vorschlagen",
+      "text": "„{{name}}“ ist danach sofort für alle auffindbar, gekennzeichnet als „Mitglieder, ungeprüft“, bis die Administration sie prüft. Ändern oder löschen kannst du sie dann nicht mehr.",
+      "checking": "Prüfe auf ähnliche Übungen …",
+      "notSynced": "Die Übung ist noch nicht auf dem Server. Bitte warte den Abgleich ab und versuche es noch einmal.",
+      "failed": "Das hat nicht geklappt. Bitte versuche es später noch einmal.",
+      "anyway": "Trotzdem vorschlagen",
+      "confirm": "Vorschlagen",
+      "done": "Für alle vorgeschlagen"
     }
   }
 }

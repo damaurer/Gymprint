@@ -107,6 +107,19 @@ const MIGRATION_TESTS: Record<
     expect(await library.where('slug').equals('ex-squat').count()).toBe(1);
     db.close();
   },
+  5: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(4));
+    await before.open();
+    await before.table('exerciseLibrary').put({ id: 'e1', slug: 'ex-squat', nameDe: 'Kniebeuge' });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(5));
+    await db.open();
+    expect(await db.table('exerciseLibrary').count()).toBe(1);
+    await db.records('exercise').put({ id: 'o1', nameDe: 'Eigene', fieldClock: {} });
+    expect(await db.records('exercise').get('o1')).toMatchObject({ nameDe: 'Eigene' });
+    db.close();
+  },
 };
 
 describe('local schema', () => {

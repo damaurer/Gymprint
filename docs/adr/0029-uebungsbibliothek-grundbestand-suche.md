@@ -59,3 +59,4 @@ Die Tabelle kennt Herkunft (`library`, `member`, `agent`) und Sichtbarkeit (`pub
 - #56 ergänzt `owner_id` samt Contributor und Sync-Handler, nimmt eigene Übungen in Suche und Detail auf (`expectNotFoundForOtherUser`) und entscheidet über Slugs eigener Übungen (eindeutig über alle).
 - #57 nutzt `ExerciseLibraryImporter` für den Import neuer Fassungen über die Oberfläche und regelt, wie Korrekturen der Administration einen späteren Dateiimport überstehen.
 - Eine neue Fassung der Datendatei wird beim nächsten Start automatisch abgeglichen; die Zahlen in docs/06 sind dann nachzuziehen.
+- Umgesetzt mit #56 in ADR 0031: `owner_id` nullbar mit Prüfregel, Slugs eigener Übungen `ex-<uuid>`.

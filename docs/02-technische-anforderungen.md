@@ -93,7 +93,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `ai` | Agent, Werkzeuge, Prompt-Bausteine, Planerzeugung, LLM-Client, Agentenlauf-Verwaltung |
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `settings` | Einstellungen der Person (`UserSettings`, über alle Geräte synchronisiert), Kennzahlen der Einstellungen (ADR 0026) |
-| `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen und Vorschläge ab #56 |
+| `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen (Eigentümer nullbar, Sync-Handler, Datenauskunft), Vorschlag für alle und Duplikatprüfung (ADR 0031) |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
 | `gym` | Gyms, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen und Bestätigungen, Wirksamkeit von Meldungen, Änderungsverlauf, Rückgängig, Dublettenerkennung, Vorlagen, Moderation |
@@ -585,6 +585,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - Der Client spiegelt die Bibliothek nur neu, wenn sich die Version geändert hat.
 - Umsetzung (#54, ADR 0029): Import als Liquibase-`customChange` mit der Prüfsumme der Datei und `runOnChange`, eine neue Fassung wird also beim nächsten Start abgeglichen. Version = Fassung der Datei plus Zähler, den Trigger bei jeder Änderung an Übungen für alle erhöhen. Suche über einen in Java normalisierten Suchtext (Umlaute als `ae` und `a`) mit GIN-Trigramm-Index. Endpunkte: `GET /api/exercises` (Suche und Filter), `/api/exercises/{id}`, `/api/exercises/library-version`, `/api/exercises/library` (Gesamtabzug mit `ETag`, gzip), `/api/exercises/sources`.
 - Client (#55, ADR 0030): Spiegel in der lokalen Tabelle `exerciseLibrary`, neu geladen nur bei geänderter Version und in einer Transaktion ersetzt; Offline-Suche über einen eigenen Index im Speicher (gleiche Normalisierung wie der Server, Präfix, Teilwort, Tippfehler), unter 30 ms je Eingabe. „Über Gymprint“ zeigt Quellen und Lizenzen auch offline.
+- Eigene Übungen (#56, ADR 0031): in derselben Tabelle mit nullbarem `owner_id` (Herkunft `member`, privat, Slug `ex-<uuid>`), synchronisiert über `ExerciseSyncHandler` (neuester gewinnt je Feld) und im Client in der lokalen Tabelle `exercise`, die über den Spiegel gelegt wird. „Für alle vorschlagen“ (`POST /api/exercises/{id}/proposal`, nur online) macht die Übung öffentlich und ungeprüft; danach ist sie für die Person nicht mehr änderbar. Duplikatprüfung auf dem Gerät per Trigramm-Ähnlichkeit wie `pg_trgm`, auf dem Server über `GET /api/exercises/{id}/similar`. Löschen verhindert der Erweiterungspunkt `ExerciseUsage`, die Kontolöschung anonymisiert Vorschläge.
 
 ---
 
@@ -619,6 +620,7 @@ Es gibt keine generierten Entity-CRUD-Seiten; jede Oberfläche wird fachlich geb
 | `/nutrition` | Ernährung |
 | `/coach` | KI-Trainer-Chat |
 | `/exercises` | Übungsbibliothek |
+| `/exercises/new`, `/exercises/:id/edit` | Eigene Übung anlegen (auch als Kopie über `?copy=`) und bearbeiten |
 | `/settings` | Einstellungen |
 | `/share/:token` | Geteilten Plan ansehen und importieren |
 | `/program`, `/program/proposal`, `/program/history` | Mein Programm, offener Vorschlag mit Vergleich, Versionsverlauf |

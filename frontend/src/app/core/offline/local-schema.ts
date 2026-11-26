@@ -56,6 +56,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       exerciseLibrary: 'id, &slug',
     },
   },
+  {
+    version: 5,
+    description: 'Eigene Übungen (#56)',
+    stores: {
+      // Synchronisierte eigene Übungen der Person, auch vorgeschlagene; Name wie ExerciseSyncHandler.ENTITY
+      exercise: 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

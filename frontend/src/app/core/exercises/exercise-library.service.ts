@@ -1,5 +1,14 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Injectable, Injector, Signal, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Injectable,
+  Injector,
+  Signal,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
@@ -14,6 +23,7 @@ import {
   type LibrarySnapshot,
   type LibraryVersion,
 } from './exercise-library';
+import { OWN_EXERCISE_ENTITY, toLibraryExercise } from './own-exercise';
 
 /** Höchstens so oft fragt die App die Version ab (Start, Wiederverbindung, Aufruf der Bibliothek). */
 export const LIBRARY_CHECK_INTERVAL_MS = 5 * 60_000;
@@ -42,6 +52,8 @@ export class ExerciseLibraryService {
   private lastCheck = 0;
   private started = false;
   private exercisesSignal?: Signal<LibraryExercise[] | null>;
+  private mirroredSignal?: Signal<LibraryExercise[] | null>;
+  private ownSignal?: Signal<LibraryExercise[] | null>;
 
   /** Der Gesamtabzug wird gerade geladen (nicht die Versionsabfrage). */
   readonly loading = this.loadingState.asReadonly();
@@ -56,19 +68,32 @@ export class ExerciseLibraryService {
   );
 
   /**
-   * Alle gespiegelten Übungen (auch deaktivierte und zusammengeführte, auf die Pläne zeigen); `null`, bis die
+   * Alle Übungen: der Spiegel (auch deaktivierte und zusammengeführte, auf die Pläne zeigen) und die eigenen Übungen
+   * der Person (#56), die bei gleicher ID den Spiegel ersetzen (lokale Änderungen sind neuer). `null`, bis die
    * Datenbank gelesen ist. Erst beim ersten Zugriff abonniert, damit Bereiche ohne Bibliothek nichts laden.
    */
   exercises(): LibraryExercise[] | null {
     // Außerhalb des reaktiven Kontexts anlegen: Aufrufer lesen das Signal oft aus einem computed
-    this.exercisesSignal ??= untracked(() =>
-      this.store.live(
+    this.exercisesSignal ??= untracked(() => {
+      this.mirroredSignal = this.store.live(
         (db) => db.table<LibraryExercise, string>(EXERCISE_LIBRARY_TABLE).toArray(),
         null,
         this.injector,
-      ),
-    );
+      );
+      this.ownSignal = this.store.live(
+        async (db) => (await db.records(OWN_EXERCISE_ENTITY).toArray()).map(toLibraryExercise),
+        null,
+        this.injector,
+      );
+      return computed(() => merge(this.mirroredSignal!(), this.ownSignal!()));
+    });
     return this.exercisesSignal();
+  }
+
+  /** IDs der eigenen Übungen der Person, auch vorgeschlagener (sie stehen in ihrer Tabelle `exercise`). */
+  ownIds(): ReadonlySet<string> {
+    this.exercises();
+    return new Set((this.ownSignal!() ?? []).map((exercise) => exercise.id));
   }
 
   /** Prüft beim Öffnen der Datenbank und nach jeder Wiederverbindung. */
@@ -84,9 +109,11 @@ export class ExerciseLibraryService {
     );
   }
 
-  /** Eine Übung aus dem Spiegel; `undefined`, wenn sie dort fehlt. */
+  /** Eine eigene Übung oder eine aus dem Spiegel; `undefined`, wenn sie in beiden fehlt. */
   async find(id: string): Promise<LibraryExercise | undefined> {
     const db = await this.store.database();
+    const own = await db.records(OWN_EXERCISE_ENTITY).get(id);
+    if (own) return toLibraryExercise(own);
     return db.table<LibraryExercise, string>(EXERCISE_LIBRARY_TABLE).get(id);
   }
 
@@ -181,4 +208,15 @@ export class ExerciseLibraryService {
       this.loadingState.set(false);
     }
   }
+}
+
+/** Spiegel und eigene Übungen zusammen; eigene ersetzen den Spiegel bei gleicher ID. */
+function merge(
+  mirrored: LibraryExercise[] | null,
+  own: LibraryExercise[] | null,
+): LibraryExercise[] | null {
+  if (mirrored === null || own === null) return null;
+  if (own.length === 0) return mirrored;
+  const ids = new Set(own.map((exercise) => exercise.id));
+  return [...mirrored.filter((exercise) => !ids.has(exercise.id)), ...own];
 }

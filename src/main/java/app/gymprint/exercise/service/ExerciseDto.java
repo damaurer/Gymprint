@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Übung mit allen Angaben für Detail und Gesamtabzug (#54). Normierte Werte stehen als technische Werte
  * ({@code reps_weight}); die Anzeige übersetzt der Client. {@code licenseAuthor} ist bei CC-BY-SA zu nennen.
+ * {@code visibility} ist {@code private} nur bei eigenen Übungen, die allein ihr Eigentümer sieht (#56); wer sie
+ * angelegt hat, steht nie in der Antwort.
  */
 public record ExerciseDto(
     UUID id,
@@ -31,6 +33,7 @@ public record ExerciseDto(
     String imageUrl,
     boolean active,
     String origin,
+    String visibility,
     String reviewStatus,
     UUID mergedIntoId,
     String source,
@@ -60,6 +63,7 @@ public record ExerciseDto(
             row.imageUrl(),
             row.active(),
             row.origin(),
+            row.visibility(),
             row.reviewStatus(),
             row.mergedIntoId(),
             row.source(),
@@ -91,6 +95,7 @@ public record ExerciseDto(
             exercise.getImageUrl(),
             exercise.isActive(),
             exercise.getOrigin().wire(),
+            exercise.getVisibility().wire(),
             exercise.getReviewStatus().wire(),
             exercise.getMergedIntoId(),
             exercise.getSource(),

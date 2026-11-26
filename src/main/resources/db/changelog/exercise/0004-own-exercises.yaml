@@ -1,0 +1,46 @@
+# Eigene Übungen (#56, ADR 0031): Übungen mit Eigentümer in derselben Tabelle wie der Grundbestand. Eigene Übungen
+# (visibility private) gehören immer einer Person; vorgeschlagene (public, origin member) behalten den Eigentümer,
+# bis die Person ihr Konto löscht, dann wird er geleert (Klärung #23 Punkt 11). Der Grundbestand hat nie einen.
+# field_clock hält die Zeitpunkte je Feld für „neuester gewinnt“ (ADR 0023).
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0004-own-exercises
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: exercise
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_exercise_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: exercise
+            indexName: ix_exercise_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - sql:
+            sql: >-
+              alter table exercise
+                add constraint ck_exercise_owner check (
+                  (visibility <> 'private' or owner_id is not null) and (origin <> 'library' or owner_id is null)
+                )
+      rollback:
+        - sql:
+            sql: alter table exercise drop constraint if exists ck_exercise_owner
+        - dropIndex:
+            tableName: exercise
+            indexName: ix_exercise_owner_id
+        - dropColumn:
+            tableName: exercise
+            columnName: field_clock
+        - dropColumn:
+            tableName: exercise
+            columnName: owner_id

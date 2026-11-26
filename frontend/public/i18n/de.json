@@ -46,6 +46,11 @@
       "operationNotAllowed": "Diese Änderung ist hier nicht möglich.",
       "dependencyFailed": "Nicht übernommen, weil eine frühere Änderung daran gescheitert ist.",
       "deleted": "Nicht übernommen: Das wurde inzwischen auf einem anderen Gerät gelöscht."
+    },
+    "exercise": {
+      "inUse": "Diese Übung wird verwendet und lässt sich nicht löschen.",
+      "proposed": "Vorgeschlagene Übungen lassen sich nicht mehr ändern oder löschen.",
+      "similarExists": "Es gibt schon ähnliche Übungen für alle."
     }
   },
   "design": {

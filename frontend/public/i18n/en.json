@@ -46,6 +46,11 @@
       "operationNotAllowed": "This change is not possible here.",
       "dependencyFailed": "Not saved because an earlier change to it failed.",
       "deleted": "Not saved: this was deleted on another device in the meantime."
+    },
+    "exercise": {
+      "inUse": "This exercise is in use and cannot be deleted.",
+      "proposed": "Suggested exercises can no longer be changed or deleted.",
+      "similarExists": "There are already similar exercises for everyone."
     }
   },
   "design": {

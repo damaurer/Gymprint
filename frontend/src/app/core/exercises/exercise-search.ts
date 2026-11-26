@@ -66,6 +66,33 @@ function matchWord(token: string, word: string): number {
   return 0;
 }
 
+/**
+ * Trigramme wie `pg_trgm`: jedes Wort mit zwei Leerzeichen davor und einem danach, Dreiergruppen als Menge. Der Text
+ * ist schon normalisiert (`normalizeSearchText`).
+ */
+export function trigrams(text: string): Set<string> {
+  const result = new Set<string>();
+  for (const word of text.split(' ')) {
+    if (!word) continue;
+    const padded = `  ${word} `;
+    for (let i = 0; i + 3 <= padded.length; i++) result.add(padded.slice(i, i + 3));
+  }
+  return result;
+}
+
+/** Ähnlichkeit zweier normalisierter Texte wie `similarity()` in `pg_trgm`: gemeinsame durch alle Trigramme. */
+export function trigramSimilarity(a: string, b: string): number {
+  const left = trigrams(a);
+  const right = trigrams(b);
+  if (left.size === 0 || right.size === 0) return 0;
+  let shared = 0;
+  for (const gram of left) if (right.has(gram)) shared++;
+  return shared / (left.size + right.size - shared);
+}
+
+/** Ab dieser Ähnlichkeit fragt das Formular „Meinst du …?“ (FA-EXER-14, ADR 0031). */
+export const SIMILAR_THRESHOLD = 0.55;
+
 interface Entry {
   readonly exercise: LibraryExercise;
   /** Normalisierte Namen in Deutsch und Englisch für die Rangfolge. */
@@ -181,6 +208,41 @@ export class ExerciseSearchIndex {
         b.score - a.score || a.name.length - b.name.length || collator.compare(a.name, b.name),
     );
     return ranked.map(({ entry }) => entry.exercise);
+  }
+
+  /**
+   * Dublettenprüfung beim Anlegen (FA-EXER-14): Übungen, deren deutscher oder englischer Name oder ein Aliasname dem
+   * eingegebenen Namen gleicht oder ähnelt (Trigramm-Ähnlichkeit ab `SIMILAR_THRESHOLD`, Umlaute in beiden
+   * Schreibweisen). Kandidaten kommen aus der normalen Suche, damit nicht jede Übung verglichen wird; die ähnlichste
+   * zuerst.
+   */
+  similar(
+    names: readonly string[],
+    options: { lang: 'de' | 'en'; limit?: number; exclude?: ReadonlySet<string> },
+  ): LibraryExercise[] {
+    const limit = options.limit ?? 3;
+    const queries = [
+      ...new Set(names.map((name) => normalizeSearchText(name)).filter((name) => name.length >= 3)),
+    ];
+    const best = new Map<string, { exercise: LibraryExercise; score: number }>();
+    for (const query of queries) {
+      for (const exercise of this.search(query, { lang: options.lang }).slice(0, 50)) {
+        if (options.exclude?.has(exercise.id)) continue;
+        const score = Math.max(
+          ...[exercise.nameDe, exercise.nameEn, ...exercise.aliases].flatMap((name) => [
+            trigramSimilarity(query, normalizeSearchText(name)),
+            trigramSimilarity(query, normalizeSearchText(name, false)),
+          ]),
+        );
+        if (score < SIMILAR_THRESHOLD) continue;
+        const previous = best.get(exercise.id);
+        if (!previous || previous.score < score) best.set(exercise.id, { exercise, score });
+      }
+    }
+    return [...best.values()]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map(({ exercise }) => exercise);
   }
 
   private byName(lang: 'de' | 'en'): number[] {

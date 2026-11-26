@@ -19,8 +19,8 @@ import org.springframework.stereotype.Repository;
  * Lesende Abfragen der gemeinsamen Bibliothek über JDBC (#54, ADR 0029): Suche mit Trigramm-Index, Gesamtabzug,
  * Version und Quellen. Die Listen einer Übung kommen als Arrays in derselben Zeile, damit eine Seite eine Abfrage ist.
  *
- * <p>Gemeinsam sind Übungen mit {@code visibility = 'public'}. Eigene Übungen (#56) kommen über den Eigentümer dazu;
- * bis dahin gibt es keine.
+ * <p>Gemeinsam sind Übungen mit {@code visibility = 'public'}. Eigene Übungen (#56) findet nur ihr Eigentümer in der
+ * Suche; Gesamtabzug, Quellen und Dublettenprüfung kennen nur Übungen für alle.
  */
 @Repository
 public class ExerciseLibraryStore {
@@ -28,10 +28,16 @@ public class ExerciseLibraryStore {
     /** In Suche und Filtern sichtbar: für alle, aktiv, weder abgelehnt noch zusammengeführt. */
     private static final String LISTED = "e.visibility = 'public' and e.active and e.review_status in ('reviewed', 'unreviewed')";
 
+    /** Eigene, nicht vorgeschlagene Übungen der Person {@code :owner}. */
+    private static final String OWN = "e.visibility = 'private' and e.active and e.owner_id = :owner";
+
+    /** Mindestähnlichkeit für „Meinst du …?“ (strict_word_similarity, ADR 0031). */
+    public static final double SIMILAR_THRESHOLD = 0.6;
+
     private static final String COLUMNS = """
         e.id, e.slug, e.name_de, e.name_en, e.name_de_translated, e.description_de, e.description_en, e.category,
         e.movement_pattern, e.equipment, e.difficulty, e.default_tracking_type, e.unilateral, e.image_url, e.active,
-        e.origin, e.review_status, e.merged_into_id, e.source, e.source_ref, e.license, e.license_author, e.updated_at,
+        e.origin, e.visibility, e.review_status, e.merged_into_id, e.source, e.source_ref, e.license, e.license_author, e.updated_at,
         array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position) as aliases,
         array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position) as muscle_groups,
         array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position) as tracking_types
@@ -64,6 +70,7 @@ public class ExerciseLibraryStore {
         String imageUrl,
         boolean active,
         String origin,
+        String visibility,
         String reviewStatus,
         UUID mergedIntoId,
         String source,
@@ -86,7 +93,9 @@ public class ExerciseLibraryStore {
         List<String> trackingTypes,
         boolean sortByGermanName,
         int offset,
-        int limit
+        int limit,
+        /** Person, deren eigene Übungen dazukommen; {@code null} nur Übungen für alle. */
+        UUID ownerId
     ) {}
 
     public record Page(List<Row> rows, long total) {}
@@ -97,7 +106,13 @@ public class ExerciseLibraryStore {
 
     public Page search(Criteria criteria) {
         MapSqlParameterSource params = new MapSqlParameterSource();
-        StringBuilder where = new StringBuilder(LISTED);
+        StringBuilder where = new StringBuilder();
+        if (criteria.ownerId() == null) {
+            where.append(LISTED);
+        } else {
+            params.addValue("owner", criteria.ownerId());
+            where.append("((").append(LISTED).append(") or (").append(OWN).append("))");
+        }
         String order;
         String name = criteria.sortByGermanName() ? "e.name_de" : "e.name_en";
         if (!criteria.query().isEmpty()) {
@@ -140,6 +155,41 @@ public class ExerciseLibraryStore {
             params.addValue(name, values);
             where.append(" and ").append(condition);
         }
+    }
+
+    /**
+     * Übungen für alle mit ähnlichem Namen (FA-EXER-14): gleiche oder ähnliche Wörter in einem der Namen oder
+     * Aliasnamen, gemessen mit {@code strict_word_similarity} über dem Suchtext (Grenze {@link #SIMILAR_THRESHOLD}).
+     * Die Namen sind schon normalisiert ({@code ExerciseSearchText}); leere werden übergangen.
+     */
+    public List<Row> similar(List<String> names, UUID exclude, int limit) {
+        List<String> queries = names.stream().filter(name -> !name.isBlank()).distinct().toList();
+        if (queries.isEmpty()) {
+            return List.of();
+        }
+        MapSqlParameterSource params = new MapSqlParameterSource();
+        List<String> matches = new ArrayList<>();
+        List<String> scores = new ArrayList<>();
+        for (int i = 0; i < queries.size(); i++) {
+            params.addValue("q" + i, queries.get(i));
+            // <<% nutzt den GIN-Trigramm-Index (Schwelle pg_trgm.strict_word_similarity_threshold, 0,5)
+            matches.add(":q" + i + " <<% e.search_text");
+            scores.add("strict_word_similarity(:q" + i + ", e.search_text)");
+        }
+        String score = scores.size() == 1 ? scores.getFirst() : "greatest(" + String.join(", ", scores) + ")";
+        String excluded = "";
+        if (exclude != null) {
+            params.addValue("exclude", exclude);
+            excluded = " and e.id <> :exclude";
+        }
+        params.addValue("min", SIMILAR_THRESHOLD);
+        params.addValue("limit", limit);
+        return jdbc.query(
+            "select * from (select " + COLUMNS + ", " + score + " as score from exercise e where " + LISTED +
+            excluded + " and (" + String.join(" or ", matches) + ")) e where e.score >= :min order by e.score desc, e.name_de, e.slug limit :limit",
+            params,
+            ROW
+        );
     }
 
     /**
@@ -202,6 +252,7 @@ public class ExerciseLibraryStore {
             rs.getString("image_url"),
             rs.getBoolean("active"),
             rs.getString("origin"),
+            rs.getString("visibility"),
             rs.getString("review_status"),
             rs.getObject("merged_into_id", UUID.class),
             rs.getString("source"),

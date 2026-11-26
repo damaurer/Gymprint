@@ -6,6 +6,14 @@ import app.gymprint.account.service.ConsentService;
 import app.gymprint.account.service.PrivacyNoticeService;
 import app.gymprint.config.KeycloakTestcontainer;
 import app.gymprint.example.service.ExampleNoteService;
+import app.gymprint.exercise.domain.Category;
+import app.gymprint.exercise.domain.Equipment;
+import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.domain.ExerciseVisibility;
+import app.gymprint.exercise.domain.MovementPattern;
+import app.gymprint.exercise.domain.MuscleGroup;
+import app.gymprint.exercise.domain.TrackingType;
+import app.gymprint.exercise.repository.ExerciseRepository;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.KeycloakBrowser;
 import app.gymprint.test.TestIds;
@@ -65,6 +73,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
     @Autowired
     private ExampleNoteService notes;
 
+    @Autowired
+    private ExerciseRepository exercises;
+
     @BeforeEach
     void setUp() {
         KeycloakTestcontainer.allowRedirectsTo(keycloak, port);
@@ -88,6 +99,11 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("sync_change", () -> {});
         creators.put("idempotency_key", () -> {});
         creators.put("example_note", () -> notes.create(owner, null, "Kniebeugen"));
+        UUID proposed = TestIds.id();
+        creators.put("exercise", () -> {
+            saveExercise(owner, TestIds.id(), "Eigene Übung", false);
+            saveExercise(owner, proposed, "Vorgeschlagene Übung", true);
+        });
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");
         // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
@@ -123,6 +139,25 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         // Daten anderer Personen bleiben
         assertThat(rows("example_note", other.ownerId())).isOne();
         assertThat(rows("consent_record", other.ownerId())).isOne();
+        // Vorgeschlagene Übungen bleiben für alle, ohne Eigentümer (Klärung #23 Punkt 11)
+        assertThat(exercises.findByIdAndVisibility(proposed, ExerciseVisibility.PUBLIC))
+            .hasValueSatisfying(exercise -> assertThat(exercise.getOwnerId()).isNull());
+    }
+
+    private void saveExercise(UUID owner, UUID id, String name, boolean propose) {
+        Exercise exercise = Exercise.member(id, owner);
+        exercise.changeNameDe(name);
+        exercise.changeNameEn(name);
+        exercise.changeCategory(Category.PULL);
+        exercise.changeMovementPattern(MovementPattern.HORIZONTAL_PRESS);
+        exercise.changeEquipment(Equipment.BARBELL);
+        exercise.changeMuscleGroups(List.of(MuscleGroup.CHEST));
+        exercise.changeDefaultTrackingType(TrackingType.REPS_WEIGHT);
+        exercise.changeTrackingTypes(List.of(TrackingType.REPS_WEIGHT));
+        if (propose) {
+            exercise.propose();
+        }
+        exercises.saveAndFlush(exercise);
     }
 
     /** Über die App wie ein Gerät: legt user_settings, sync_change und idempotency_key an. */

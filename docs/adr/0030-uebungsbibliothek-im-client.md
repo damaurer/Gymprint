@@ -49,3 +49,4 @@ Die gemeinsame Bibliothek (1.520 Übungen) muss im Gerät liegen und offline wä
 - #59 und #60 nutzen `ExerciseLibraryService.exercises()` und `ExerciseSearchIndex` für die Übungsauswahl.
 - #71 und #79 füllen die vorgesehenen Plätze im Detail (Übungseinstellungen, Verlauf mit „Zuletzt“ und „Bestes Set“).
 - #102 ergänzt „Trainer fragen“ im leeren Zustand.
+- Umgesetzt mit #56 in ADR 0031: lokale Tabelle `exercise` (Schema-Version 5), Kennzeichen „eigen“, „Neue Übung“ und „Selbst anlegen“.

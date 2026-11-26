@@ -1,7 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
@@ -16,6 +16,7 @@ import { DatePipe, NumberPipe } from '../../core/format/format.pipes';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { ListDetail } from '../../layout/list-detail';
 import { Icon } from '../../shared/icon/icon';
+import { ActionBar } from '../../shared/ui/action-bar/action-bar';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
@@ -38,6 +39,7 @@ const ROW_HEIGHT = 76;
 @Component({
   selector: 'gp-exercise-library',
   imports: [
+    ActionBar,
     Button,
     Chip,
     DatePipe,
@@ -47,6 +49,7 @@ const ROW_HEIGHT = 76;
     NumberPipe,
     OnlineOnly,
     OriginBadge,
+    RouterLink,
     ScrollingModule,
     Skeleton,
     TranslatePipe,
@@ -56,6 +59,13 @@ const ROW_HEIGHT = 76;
       [listLabel]="'exercises.library.list' | translate"
       [detailLabel]="'exercises.library.detail' | translate"
     >
+      <!-- Smartphone: schwebend über der Navigation; ab Stufe L rechts über dem Suchfeld -->
+      <gp-action-bar class="new">
+        <a gpButton data-testid="exercise-new" routerLink="/exercises/new">
+          <gp-icon name="plus" />
+          {{ 'exercises.library.new' | translate }}
+        </a>
+      </gp-action-bar>
       <div class="tools">
         <label class="search">
           <gp-icon name="search" />
@@ -193,7 +203,17 @@ const ROW_HEIGHT = 76;
                     : ('exercises.empty.textFilters' | translate)
                 }}
               </p>
-              <!-- „Trainer fragen“ (#102) und „Selbst anlegen“ (#56) kommen hier als große Schaltflächen hinzu. -->
+              <!-- „Trainer fragen“ (#102) kommt hier als zweite große Schaltfläche hinzu. -->
+              <a
+                gpButton
+                class="big"
+                data-testid="exercise-create-own"
+                routerLink="/exercises/new"
+                [queryParams]="view.query().trim() ? { name: view.query().trim() } : {}"
+              >
+                <gp-icon name="plus" />
+                {{ 'exercises.empty.createOwn' | translate }}
+              </a>
               <button gpButton="secondary" type="button" (click)="view.reset()">
                 {{ 'exercises.empty.reset' | translate }}
               </button>
@@ -206,6 +226,8 @@ const ROW_HEIGHT = 76;
     </gp-list-detail>
   `,
   styles: `
+    @use 'breakpoints' as bp;
+
     .tools {
       display: grid;
       gap: var(--gp-space-3);
@@ -324,7 +346,27 @@ const ROW_HEIGHT = 76;
     .empty {
       display: grid;
       gap: var(--gp-space-4);
-      justify-items: start;
+      justify-items: stretch;
+    }
+
+    .big {
+      min-height: 64px;
+    }
+
+    /* Platz unter der Liste für die schwebende Schaltfläche „Neue Übung“ */
+    :host {
+      display: block;
+      padding-bottom: calc(var(--gp-space-8) * 2);
+    }
+
+    @include bp.from(bp.$large) {
+      :host {
+        padding-bottom: 0;
+      }
+
+      .new {
+        margin-bottom: var(--gp-space-3);
+      }
     }
 
     .empty-text {

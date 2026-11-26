@@ -9,7 +9,7 @@ import app.gymprint.account.data.UserDataDocument;
 import app.gymprint.account.data.UserDataRegistry;
 import app.gymprint.account.domain.UserProfile;
 import app.gymprint.account.repository.UserProfileRepository;
-import app.gymprint.domain.OwnedEntity;
+import app.gymprint.domain.Owned;
 import app.gymprint.example.service.ExampleNoteService;
 import app.gymprint.test.AbstractRepositoryIT;
 import jakarta.persistence.EntityManagerFactory;
@@ -44,7 +44,7 @@ class UserDataRegistryIT extends AbstractRepositoryIT {
             .getEntities()
             .stream()
             .map(EntityType::getJavaType)
-            .filter(type -> OwnedEntity.class.isAssignableFrom(type) || type == UserProfile.class)
+            .filter(type -> Owned.class.isAssignableFrom(type) || type == UserProfile.class)
             .collect(Collectors.toSet());
         Set<Class<?>> covered = registry.contributors().stream().flatMap(contributor -> contributor.entities().stream()).collect(Collectors.toSet());
 

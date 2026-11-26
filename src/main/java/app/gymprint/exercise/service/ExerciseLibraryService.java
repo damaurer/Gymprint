@@ -32,7 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Gemeinsame Übungsbibliothek (#54, ADR 0029): Suche, Detail, Bibliotheksversion, Gesamtabzug für die Spiegelung im
- * Client (#55) und Quellen für „Über Gymprint“. Sichtbar sind Übungen für alle; eigene Übungen kommen mit #56 dazu.
+ * Client (#55) und Quellen für „Über Gymprint“. Sichtbar sind Übungen für alle; eigene Übungen (#56) nur in Suche und
+ * Detail ihres Eigentümers, nie im Gesamtabzug, der für alle gleich ist.
  */
 @Service
 public class ExerciseLibraryService {
@@ -68,7 +69,9 @@ public class ExerciseLibraryService {
         List<String> trackingTypes,
         String language,
         int page,
-        int size
+        int size,
+        /** Person aus dem Sicherheitskontext; ihre eigenen Übungen kommen dazu. */
+        UUID ownerId
     ) {}
 
     public record ExercisePageDto(List<ExerciseSummaryDto> items, int page, int size, long total) {}
@@ -100,16 +103,20 @@ public class ExerciseLibraryService {
             wire(TrackingType.class, query.trackingTypes()),
             !"en".equals(query.language()),
             Math.multiplyExact(query.page(), query.size()),
-            query.size()
+            query.size(),
+            query.ownerId()
         );
         ExerciseLibraryStore.Page page = store.search(criteria);
         return new ExercisePageDto(page.rows().stream().map(ExerciseSummaryDto::of).toList(), query.page(), query.size(), page.total());
     }
 
-    /** Übung für alle, auch deaktiviert oder zusammengeführt (Pläne und Historien verweisen weiter auf sie). */
+    /**
+     * Übung für alle, auch deaktiviert oder zusammengeführt (Pläne und Historien verweisen weiter auf sie), oder eine
+     * eigene Übung von {@code ownerId}; eine fremde eigene Übung gibt es nicht (404).
+     */
     @Transactional(readOnly = true)
-    public Optional<ExerciseDto> find(UUID id) {
-        return exercises.findByIdAndVisibility(id, ExerciseVisibility.PUBLIC).map(ExerciseDto::of);
+    public Optional<ExerciseDto> find(UUID id, UUID ownerId) {
+        return exercises.findVisible(id, ownerId, ExerciseVisibility.PUBLIC).map(ExerciseDto::of);
     }
 
     @Transactional(readOnly = true)

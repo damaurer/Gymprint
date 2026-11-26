@@ -27,5 +27,11 @@ public final class UserDataOrder {
     /** Einstellungen (#51); hängen nur am Profil. */
     public static final int SETTINGS = 30;
 
+    /**
+     * Eigene Übungen (#56): vor Plänen, Einheiten und Gyms, die auf sie verweisen; beim Löschen also nach ihnen.
+     * Vorschläge für alle werden dabei anonymisiert statt gelöscht.
+     */
+    public static final int EXERCISES = 40;
+
     private UserDataOrder() {}
 }

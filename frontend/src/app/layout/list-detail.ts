@@ -45,9 +45,13 @@ import { RouterOutlet } from '@angular/router';
         display: block;
       }
 
+      /* Längere Details (z. B. Formulare) scrollen für sich; sonst bliebe ihr Ende neben einer langen Liste unerreichbar */
       .detail {
         position: sticky;
         top: var(--gp-space-4);
+        max-height: calc(100dvh - 2 * var(--gp-space-4));
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
   `,

@@ -1,4 +1,4 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,16 +9,24 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import type { ExerciseUse } from '../../core/exercises/own-exercise';
+import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
+import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { OnlineOnly } from '../../shared/ui/online-only/online-only';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ToastService } from '../../shared/ui/toast/toast.service';
 import { OriginBadge } from './origin-badge';
+import { ProposeSheet, type ProposeSheetData, type ProposeSheetResult } from './propose-sheet';
 
 /** Daten, wenn das Detail als Sheet geöffnet ist (Smartphone). */
 export interface ExerciseDetailData {
@@ -35,6 +43,8 @@ export function muscleText(translate: TranslateService, exercise: LibraryExercis
 
 /** Lizenzwert für eigenen Bestand in Datei und Datenbank. */
 const OWN_LICENSE = 'eigen';
+/** Quelle und Lizenz eigener Übungen und Vorschläge von Mitgliedern (#56). */
+const MEMBER_LICENSE = 'member';
 
 /**
  * Bildschirm `UebungDetail` (#55, docs/04 §5.9): Name, Kennzeichen, Ausführung in der App-Sprache mit Rückfall auf
@@ -44,7 +54,7 @@ const OWN_LICENSE = 'eigen';
  */
 @Component({
   selector: 'gp-exercise-detail',
-  imports: [Card, OriginBadge, RouterLink, Skeleton, TranslatePipe],
+  imports: [Button, Card, OnlineOnly, OriginBadge, RouterLink, Skeleton, TranslatePipe],
   template: `
     @if (exercise(); as e) {
       <article class="detail" data-testid="exercise-detail">
@@ -74,6 +84,34 @@ const OWN_LICENSE = 'eigen';
             }
           </p>
         }
+
+        @if (own() && e.visibility === 'public') {
+          <p class="notice" role="note" data-testid="exercise-proposed">
+            {{ 'exercises.detail.proposedByYou' | translate }}
+          </p>
+        }
+        @if (uses(); as list) {
+          <p class="notice" role="alert" data-testid="exercise-in-use">
+            {{ 'exercises.detail.inUse' | translate: { uses: usesText(list) } }}
+          </p>
+        }
+        <div class="actions" data-testid="exercise-actions">
+          @if (own() && e.visibility === 'private') {
+            <button gpButton="secondary" type="button" (click)="edit(e)">
+              {{ 'exercises.detail.edit' | translate }}
+            </button>
+            <button gpButton="secondary" gpOnlineOnly type="button" (click)="propose(e)">
+              {{ 'exercises.detail.propose' | translate }}
+            </button>
+            <button gpButton="danger" type="button" [disabled]="busy()" (click)="remove(e)">
+              {{ 'exercises.detail.delete' | translate }}
+            </button>
+          } @else {
+            <button gpButton="secondary" type="button" (click)="copy(e)">
+              {{ 'exercises.detail.copy' | translate }}
+            </button>
+          }
+        </div>
 
         <section class="section" aria-labelledby="exercise-description">
           <h3 id="exercise-description" class="label">
@@ -183,11 +221,13 @@ const OWN_LICENSE = 'eigen';
                 <div>
                   <dt>{{ 'exercises.detail.license' | translate }}</dt>
                   <dd>
-                    {{
-                      e.license === ownLicense
-                        ? ('exercises.detail.licenseOwn' | translate)
-                        : e.license
-                    }}
+                    @if (e.license === ownLicense) {
+                      {{ 'exercises.detail.licenseOwn' | translate }}
+                    } @else if (e.license === memberLicense) {
+                      {{ 'exercises.detail.licenseMember' | translate }}
+                    } @else {
+                      {{ e.license }}
+                    }
                     @if (e.licenseAuthor) {
                       <br />
                       {{
@@ -265,6 +305,12 @@ const OWN_LICENSE = 'eigen';
 
     .section {
       display: grid;
+      gap: var(--gp-space-2);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
       gap: var(--gp-space-2);
     }
 
@@ -350,10 +396,20 @@ export class ExerciseDetail {
   private readonly translate = inject(TranslateService);
   protected readonly lang = inject(PreferencesService).language;
   private readonly data = inject<ExerciseDetailData | null>(DIALOG_DATA, { optional: true });
+  private readonly sheetRef = inject(DialogRef, { optional: true });
+  private readonly own$ = inject(OwnExerciseService);
+  private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
+  private readonly sheets = inject(SheetService);
+  private readonly toasts = inject(ToastService);
 
   /** ID aus der Route (`/exercises/:id`); im Sheet kommt sie über die Daten. */
   readonly id = input<string>();
   protected readonly ownLicense = OWN_LICENSE;
+  protected readonly memberLicense = MEMBER_LICENSE;
+  protected readonly busy = signal(false);
+  /** Verwendungen nach einem abgewiesenen Löschen (FA-EXER-06). */
+  protected readonly uses = signal<readonly ExerciseUse[] | null>(null);
 
   private readonly exerciseId = computed(() => this.id() ?? this.data?.id ?? '');
   private readonly fetched = signal<LibraryExercise | null>(null);
@@ -368,6 +424,9 @@ export class ExerciseDetail {
     const fetched = this.fetched();
     return this.mirrored() ?? (fetched?.id === this.exerciseId() ? fetched : null);
   });
+
+  /** Eigene Übung der Person (auch vorgeschlagen): Sie steht in ihrer Tabelle `exercise`. */
+  protected readonly own = computed(() => this.library.ownIds().has(this.exerciseId()));
 
   protected readonly state = computed(() => {
     if (this.mirrored() === undefined || this.fetchState() === 'loading') return 'loading';
@@ -411,6 +470,65 @@ export class ExerciseDetail {
     }
     if (en) return { value: en, fallback: false, lang: 'en' };
     return de ? { value: de, fallback: true, lang: 'de' } : null;
+  }
+
+  protected usesText(uses: readonly ExerciseUse[]): string {
+    return uses
+      .map((use) => {
+        const area = this.translate.instant(`exercises.usage.${use.area}`) as string;
+        return use.names.length > 0 ? `${area}: ${use.names.join(', ')}` : area;
+      })
+      .join('; ');
+  }
+
+  protected edit(exercise: LibraryExercise): void {
+    this.go(['/exercises', exercise.id, 'edit']);
+  }
+
+  /** Als eigene Variante kopieren (FA-EXER-07): Formular mit allen Angaben vorbelegt. */
+  protected copy(exercise: LibraryExercise): void {
+    this.go(['/exercises', 'new'], { copy: exercise.id });
+  }
+
+  protected async remove(exercise: LibraryExercise): Promise<void> {
+    const confirmed = await this.confirm.confirm({
+      title: this.translate.instant('exercises.detail.deleteTitle'),
+      message: this.translate.instant('exercises.detail.deleteText', { name: this.name(exercise) }),
+      confirmLabel: this.translate.instant('exercises.detail.delete'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    this.busy.set(true);
+    try {
+      const result = await this.own$.remove(exercise.id);
+      if (!result.removed) {
+        this.uses.set(result.uses);
+        return;
+      }
+      this.toasts.show(this.translate.instant('exercises.detail.deleted'));
+      this.go(['/exercises']);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async propose(exercise: LibraryExercise): Promise<void> {
+    const handle = this.sheets.open<ProposeSheetResult, ProposeSheetData>(ProposeSheet, {
+      label: this.translate.instant('exercises.propose.title'),
+      data: { id: exercise.id, name: this.name(exercise) },
+    });
+    const result = await handle.result;
+    if (result?.kind === 'proposed') {
+      this.toasts.show(this.translate.instant('exercises.propose.done'));
+    } else if (result?.kind === 'use') {
+      this.go(['/exercises', result.id]);
+    }
+  }
+
+  /** Im Sheet (Smartphone) erst schließen, dann navigieren. */
+  private go(commands: unknown[], queryParams?: Record<string, string>): void {
+    this.sheetRef?.close();
+    void this.router.navigate(commands, { queryParams });
   }
 
   protected sourceName(source: string): string {

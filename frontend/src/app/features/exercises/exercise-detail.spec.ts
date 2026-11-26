@@ -1,11 +1,14 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -39,15 +42,29 @@ async function setup(
   {
     offline = false,
     fetch = vi.fn(),
-  }: { offline?: boolean; fetch?: ReturnType<typeof vi.fn> } = {},
+    own = [],
+    remove = vi.fn(),
+  }: {
+    offline?: boolean;
+    fetch?: ReturnType<typeof vi.fn>;
+    own?: string[];
+    remove?: ReturnType<typeof vi.fn>;
+  } = {},
 ) {
   return render(ExerciseDetail, {
     inputs: { id },
     providers: [
       provideTestTranslations(),
       provideRouter([]),
-      { provide: ExerciseLibraryService, useValue: { exercises: signal(exercises), fetch } },
-      { provide: ConnectivityService, useValue: { offline: signal(offline) } },
+      {
+        provide: ExerciseLibraryService,
+        useValue: { exercises: signal(exercises), fetch, ownIds: () => new Set(own) },
+      },
+      { provide: OwnExerciseService, useValue: { remove } },
+      {
+        provide: ConnectivityService,
+        useValue: { offline: signal(offline), online: signal(!offline) },
+      },
     ],
   });
 }
@@ -117,5 +134,58 @@ describe('ExerciseDetail', () => {
       'nach dem nächsten Abgleich',
     );
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('offers copying as an own variant for exercises of the library', async () => {
+    const { container } = await setup('w1', [WGER]);
+    const actions = screen.getByTestId('exercise-actions');
+    expect(actions.textContent).toContain('Als eigene Variante kopieren');
+    expect(actions.textContent).not.toContain('Bearbeiten');
+    await expectNoA11yViolations(container);
+  });
+
+  it('lets the person edit, propose and delete an own exercise and names its use', async () => {
+    const own = libraryExercise({
+      id: 'o1',
+      nameDe: 'Meine Kniebeuge',
+      origin: 'member',
+      visibility: 'private',
+      reviewStatus: 'unreviewed',
+      source: 'member',
+      license: 'member',
+    });
+    const remove = vi.fn().mockResolvedValue({
+      removed: false,
+      uses: [{ area: 'plans', names: ['Push A', 'Beine'] }],
+    });
+    const { container, fixture } = await setup('o1', [own], { own: ['o1'], remove });
+    expect(screen.getByText('eigen')).toBeTruthy();
+    expect(screen.getByText('Beitrag eines Mitglieds')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bearbeiten' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Für alle vorschlagen' })).toBeTruthy();
+
+    // Löschen trotz Verwendung: Hinweis nennt sie, nichts wird gelöscht
+    const confirm = TestBed.inject(ConfirmService);
+    vi.spyOn(confirm, 'confirm').mockResolvedValue(true);
+    screen.getByRole('button', { name: 'Löschen' }).click();
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('o1'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(screen.getByTestId('exercise-in-use').textContent).toContain('Pläne: Push A, Beine');
+    await expectNoA11yViolations(container);
+  });
+
+  it('shows that an own exercise was proposed and no longer offers editing', async () => {
+    const proposed = libraryExercise({
+      id: 'o2',
+      origin: 'member',
+      visibility: 'public',
+      reviewStatus: 'unreviewed',
+    });
+    await setup('o2', [proposed], { own: ['o2'] });
+    expect(screen.getByTestId('exercise-proposed').textContent).toContain('für alle vorgeschlagen');
+    expect(screen.getByText('Mitglieder, ungeprüft')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Als eigene Variante kopieren' })).toBeTruthy();
   });
 });

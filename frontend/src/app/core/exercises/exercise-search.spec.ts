@@ -1,6 +1,11 @@
 import grundbestand from '../../../../../docs/daten/uebungen-grundbestand.json';
 import type { LibraryExercise } from './exercise-library';
-import { ExerciseSearchIndex, editDistance, normalizeSearchText } from './exercise-search';
+import {
+  ExerciseSearchIndex,
+  editDistance,
+  normalizeSearchText,
+  trigramSimilarity,
+} from './exercise-search';
 
 interface FileExercise {
   id: string;
@@ -135,5 +140,33 @@ describe('ExerciseSearchIndex', () => {
       // Budget auf dem Mittelklasse-Smartphone 30 ms; der Testrechner ist schneller, daher ein Drittel davon
       expect(perQuery).toBeLessThan(10);
     });
+  });
+});
+
+describe('duplicate check (FA-EXER-14)', () => {
+  const index = new ExerciseSearchIndex(library);
+  const names = (exercises: LibraryExercise[]) => exercises.map((e) => e.nameDe);
+
+  it('measures similarity like pg_trgm', () => {
+    expect(trigramSimilarity('bankdruecken', 'bankdruecken')).toBe(1);
+    expect(trigramSimilarity('bankdruecken', 'bankdruecken lh')).toBeCloseTo(13 / 16);
+    expect(trigramSimilarity('bankdruecken', 'kniebeuge')).toBeLessThan(0.2);
+    expect(trigramSimilarity('', 'kniebeuge')).toBe(0);
+  });
+
+  it('suggests „Bankdrücken“ when the person types „Bankdruecken“', () => {
+    const similar = index.similar(['Bankdruecken'], { lang: 'de' });
+    expect(similar.length).toBeGreaterThan(0);
+    expect(similar.length).toBeLessThanOrEqual(3);
+    expect(names(similar)[0]).toMatch(/^Bankdrücken/);
+  });
+
+  it('finds the other language and aliases, but not loosely related exercises', () => {
+    expect(names(index.similar(['bench press'], { lang: 'de' }))).toContain('Bankdrücken LH');
+    expect(index.similar(['Meadows Ruder Spezial Quokka'], { lang: 'de' })).toEqual([]);
+    expect(index.similar(['ab'], { lang: 'de' })).toEqual([]);
+    const own = new ExerciseSearchIndex([exercise('o1', 'Mein Rudern', 'My row', ['Quokka-Zug'])]);
+    expect(own.similar(['Quokka Zug'], { lang: 'de' }).map((e) => e.id)).toEqual(['o1']);
+    expect(own.similar(['Quokka Zug'], { lang: 'de', exclude: new Set(['o1']) })).toEqual([]);
   });
 });
