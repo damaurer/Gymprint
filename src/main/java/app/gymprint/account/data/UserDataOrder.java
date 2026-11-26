@@ -34,7 +34,7 @@ public final class UserDataOrder {
     public static final int EXERCISES = 40;
 
     /**
-     * Trainingspläne (#58): verweisen auf Übungen, also nach ihnen exportiert und vor ihnen gelöscht. Einheiten (#61)
+     * Trainingspläne (#58): verweisen auf Übungen, also nach ihnen exportiert und vor ihnen gelöscht. Einheiten (#64)
      * verweisen auf Pläne und kommen danach.
      */
     public static final int PLANS = 50;

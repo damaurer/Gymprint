@@ -36,8 +36,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>Kanonische Form: eine Map mit den Feldern aus {@link #FIELDS} in fester Reihenfolge; Texte gekürzt, Tags in der
  * Reihenfolge der Liste, Übungen als {@link PlanExerciseData}. Gleiche Inhalte ergeben gleiche Werte, egal ob sie aus
- * einem Patch, einer gespeicherten Fassung oder der Datenbank kommen. Prüft Aufbau und Wertebereiche; ob eine Übung
- * verwendet werden darf, prüft {@link PlanSyncHandler}.
+ * einem Patch, einer gespeicherten Fassung oder der Datenbank kommen. Prüft Aufbau und Wertebereiche, auch der Gruppen
+ * ({@link PlanGroups}); ob eine Übung verwendet werden darf, prüft {@link PlanSyncHandler}.
  */
 @Component
 public class PlanCodec {
@@ -299,17 +299,24 @@ public class PlanCodec {
             }
             exercises.add(exercise);
         }
+        if (!PlanGroups.consistent(exercises)) {
+            throw PlanErrors.invalid();
+        }
         return List.copyOf(exercises);
     }
 
     private PlanExerciseData exercise(Object value) {
         Map<?, ?> map = object(value, EXERCISE_KEYS);
         UUID groupId = uuid(map.get("groupId"), false);
-        String groupType = map.get("groupType") == null ? null : wire(PlanGroupType.class, map.get("groupType")).wire();
-        String groupParams = map.get("groupParams") == null ? null : params(map.get("groupParams"));
-        if ((groupId == null) != (groupType == null) || (groupId == null && groupParams != null)) {
+        PlanGroupType type = map.get("groupType") == null ? null : wire(PlanGroupType.class, map.get("groupType"));
+        if ((groupId == null) != (type == null) || (groupId == null && map.get("groupParams") != null)) {
             throw PlanErrors.invalid();
         }
+        if (type != null) {
+            PlanGroups.checkParams(type, map.get("groupParams"));
+        }
+        String groupType = type == null ? null : type.wire();
+        String groupParams = type == null ? null : params(map.get("groupParams"));
         Object rawSets = map.get("sets");
         if (rawSets != null && !(rawSets instanceof List<?>)) {
             throw PlanErrors.invalid();

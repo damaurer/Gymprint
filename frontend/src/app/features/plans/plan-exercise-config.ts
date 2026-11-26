@@ -28,6 +28,7 @@ import {
   type HistorySet,
 } from '../../core/history/exercise-insight';
 import type { IntensityUnit, Plan, PlanExercise, SetTemplate } from '../../core/plans/plan';
+import { groupParam, withoutGroup } from '../../core/plans/plan-groups';
 import { PlanService, normalizeDraft } from '../../core/plans/plan.service';
 import {
   INTENSITY_UNITS,
@@ -76,6 +77,18 @@ const SAVE_DELAY_MS = 600;
 
 /** Ab Tablet (Stufe M) Seitenspalte und Tabelle (docs/04 §3, §5.6). */
 const WIDE_QUERY = '(min-width: 600px)';
+
+/** Planübung mit der Gruppe aus dem gespeicherten Stand (Gruppieren und Auflösen geschehen anderswo). */
+function withGroupOf(edited: PlanExercise, stored: PlanExercise): PlanExercise {
+  const next = withoutGroup(edited);
+  if (!stored.groupId) return next;
+  return {
+    ...next,
+    groupId: stored.groupId,
+    groupType: stored.groupType,
+    ...(stored.groupParams ? { groupParams: stored.groupParams } : {}),
+  };
+}
 
 /** Ziel bei Ausdauer (Dauer und/oder Distanz) und bei Gewicht und Strecke (Distanz oder Zeit). */
 type Target = 'duration' | 'distance' | 'both';
@@ -152,6 +165,18 @@ type Target = 'duration' | 'distance' | 'both';
               </span>
               <gp-icon name="chevron-down" />
             </button>
+
+            @if (exercise()?.groupId; as groupId) {
+              <p class="group-note" data-testid="config-group">
+                <span>
+                  {{ 'plans.group.memberOf' | translate: { group: groupName() } }}
+                  {{ 'plans.group.targets.' + exercise()!.groupType | translate }}
+                </span>
+                <a gpButton="text" [routerLink]="['/plans', id(), 'group', groupId]">
+                  {{ 'plans.group.config.open' | translate }}
+                </a>
+              </p>
+            }
 
             @if (!wide()) {
               <ng-container [ngTemplateOutlet]="insightBlock" />
@@ -389,6 +414,23 @@ type Target = 'duration' | 'distance' | 'both';
       display: grid;
       gap: var(--gp-space-4);
       min-width: 0;
+    }
+
+    .group-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-2);
+      padding: var(--gp-space-3);
+      border-left: 3px solid var(--gp-color-action);
+      border-radius: var(--gp-radius-s);
+      background: var(--gp-color-surface);
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .group-note span {
+      flex: 1 1 240px;
     }
 
     .head {
@@ -646,8 +688,8 @@ export class PlanExerciseConfig {
   protected readonly state = signal<'loading' | 'missing' | 'ready'>('loading');
   protected readonly exercise = signal<PlanExercise | null>(null);
   protected readonly insight = signal<ExerciseInsight | null>(null);
-  /** Übrige Übungen des Plans für die geschätzte Dauer. */
-  private readonly others = signal<readonly PlanExercise[]>([]);
+  /** Alle Übungen des Plans (gespeicherter Stand) für die geschätzte Dauer; die eigene wird ersetzt. */
+  private readonly planExercises = signal<readonly PlanExercise[]>([]);
 
   protected readonly backLink = computed(() => ['/plans', this.id()]);
   protected readonly libraryExercise = computed<LibraryExercise | undefined>(() => {
@@ -756,9 +798,27 @@ export class PlanExerciseConfig {
     );
   });
 
+  /** „Supersatz · 3 Runden“ usw. für den Hinweis bei Übungen in einer Gruppe (#61). */
+  protected readonly groupName = computed(() => {
+    const exercise = this.exercise();
+    const type = exercise?.groupType;
+    if (!type) return '';
+    const params = exercise.groupParams;
+    if (type === 'amrap')
+      return this.text('plans.group.title.amrap', {
+        minutes: this.format.number(groupParam(params, 'timeCapSeconds') / 60),
+      });
+    if (type === 'emom')
+      return this.text('plans.group.title.emom', { minutes: groupParam(params, 'minutes') });
+    return this.text(`plans.group.title.${type}`, { rounds: groupParam(params, 'rounds') });
+  });
+
   protected readonly minutes = computed(() => {
     const own = this.exercise();
-    return planMinutes({ exercises: own ? [...this.others(), own] : this.others() });
+    // Reihenfolge des Plans behalten, damit Gruppen zusammenhängen (#61)
+    return planMinutes({
+      exercises: this.planExercises().map((item) => (own && item.id === own.id ? own : item)),
+    });
   });
 
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -956,7 +1016,10 @@ export class PlanExerciseConfig {
           description: plan.description,
           tags: plan.tags,
           archived: plan.archived,
-          exercises: plan.exercises.map((item) => (item.id === exercise.id ? exercise : item)),
+          // Gruppe gehört dem Plan bzw. Gruppen-Konfigurator (#61): aus dem aktuellen Stand übernehmen
+          exercises: plan.exercises.map((item) =>
+            item.id === exercise.id ? withGroupOf(exercise, item) : item,
+          ),
         });
       })
       .catch(() => undefined)
@@ -1012,14 +1075,14 @@ export class PlanExerciseConfig {
       if (this.saveTimer === null && this.writes === 0) this.state.set('missing');
       return;
     }
-    this.others.set(stored.exercises.filter((item) => item.id !== exercise.id));
+    this.planExercises.set(stored.exercises);
     const pending = this.saveTimer !== null || this.writes > 0;
     if (!pending) this.exercise.set(exercise);
   }
 
   private apply(plan: Plan, exercise: PlanExercise): void {
     this.lastStored = JSON.stringify(normalizeDraft(plan));
-    this.others.set(plan.exercises.filter((item) => item.id !== exercise.id));
+    this.planExercises.set(plan.exercises);
     this.exercise.set(exercise);
   }
 

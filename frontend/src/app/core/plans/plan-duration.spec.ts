@@ -1,11 +1,11 @@
 import cases from '../../../../../src/test/resources/plan/duration-cases.json';
-import type { SetTemplate } from './plan';
+import type { PlanExercise } from './plan';
 import { SECONDS_PER_SET, estimatePlanDuration } from './plan-duration';
 
 interface DurationCase {
   name: string;
   secondsPerSet: number;
-  exercises: { sets: SetTemplate[] }[];
+  exercises: Pick<PlanExercise, 'sets' | 'groupId' | 'groupType' | 'groupParams'>[];
   expected: number;
 }
 

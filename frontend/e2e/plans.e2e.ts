@@ -184,4 +184,80 @@ test.describe('Trainingspläne', () => {
     await page.reload();
     await expect(page.getByTestId('plan-exercise-list')).toContainText('10 Runden · 40 s');
   });
+  test('plant einen Supersatz, stellt ihn als AMRAP ein, sortiert per Tastatur und löst ihn auf (#61)', async ({
+    page,
+    browser,
+  }) => {
+    // Zwei Geräte und der Spiegel der Bibliothek brauchen mehr als die Standardzeit
+    test.slow();
+    const name = `Gruppen ${Date.now().toString(36)} ${test.info().project.name}`;
+    await mirrorLibrary(page);
+    await page.goto('/plans/new');
+    await page.getByTestId('plan-name').fill(name);
+    await page.getByTestId('plan-next').click();
+    await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}$/);
+    await pickExercises(page, ['Kniebeuge', 'Bankdrücken', 'Klimmzug']);
+    const planUrl = page.url();
+    const before = await exerciseNames(page).allTextContents();
+
+    // Zwei Übungen auswählen und als Supersatz gruppieren
+    await page.getByTestId('plan-select').click();
+    const list = page.getByTestId('plan-exercise-list');
+    await list.locator('button[aria-pressed]').filter({ hasText: before[0]! }).click();
+    await list.locator('button[aria-pressed]').filter({ hasText: before[1]! }).click();
+    await expect(page.getByText('2 Übungen ausgewählt')).toBeVisible();
+    await page.getByTestId('plan-group').click();
+    const sheet = page.getByRole('dialog', { name: 'Gruppe' });
+    await sheet.getByRole('button', { name: /^Supersatz/ }).click();
+    await expect(sheet).toBeHidden();
+    const head = page.getByTestId('plan-group-head');
+    await expect(head).toContainText('Supersatz · 3 Runden · 1:30 Pause danach');
+    await expectAccessible(page);
+
+    // Klimmzug per Tastatur in die Gruppe: am Rand erst eintreten
+    await page.getByRole('button', { name: /verschieben, Position 3 von 3/ }).focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(list.locator('.item.grouped')).toHaveCount(3);
+    await expect(exerciseNames(page)).toHaveText(before);
+
+    // Gruppen-Konfigurator: AMRAP mit 12 Minuten
+    await head.getByRole('link').click();
+    await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}\/group\/[0-9a-f-]{36}$/);
+    await page.getByTestId('group-type').click();
+    await page
+      .getByRole('dialog', { name: 'Gruppe' })
+      .getByRole('button', { name: /^AMRAP/ })
+      .click();
+    await expect(page.getByTestId('group-title')).toHaveText('AMRAP');
+    await expect(page.getByRole('spinbutton', { name: 'Zeitfenster' })).toHaveValue('12');
+    // 720 s + 90 s Pause danach
+    await expect(page.getByTestId('group-duration')).toContainText('ca. 14 Min');
+    await expectAccessible(page);
+    await page.getByTestId('group-save').click();
+    await expect(page).toHaveURL(planUrl);
+    await expect(head).toContainText('AMRAP 12 Min. · 1:30 Pause danach');
+    await expect(page.getByTestId('plan-duration')).toContainText('ca. 14 Min');
+
+    // Das zweite Gerät sieht die Gruppe
+    const deviceB = await secondDevice(browser);
+    const pageB = await deviceB.newPage();
+    await pageB.goto('/plans');
+    await pageB
+      .getByTestId('plan-list')
+      .getByRole('listitem')
+      .filter({ hasText: name })
+      .getByRole('link', { name: new RegExp(name) })
+      .first()
+      .click({ timeout: 30_000 });
+    await expect(pageB.getByTestId('plan-group-head')).toContainText('AMRAP 12 Min.');
+    await deviceB.close();
+
+    // Auflösen behält alle Übungen und Sätze
+    await page.getByTestId('plan-group-dissolve').click();
+    await expect(head).toHaveCount(0);
+    await expect(exerciseNames(page)).toHaveText(before);
+    await page.reload();
+    await expect(page.getByTestId('plan-group-head')).toHaveCount(0);
+    await expect(list).toContainText('3 × 10');
+  });
 });

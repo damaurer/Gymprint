@@ -363,4 +363,32 @@ describe('PlanExerciseConfig', () => {
     expect(screen.getByText('Übung nicht im Plan')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Zum Plan' }).getAttribute('href')).toBe('/plans/p1');
   });
+  it('names the group of a grouped exercise, links it and keeps the group when saving (#61)', async () => {
+    const group = {
+      groupId: 'g1',
+      groupType: 'superset' as const,
+      groupParams: { rounds: 2, restAfterSeconds: 60 },
+    };
+    const plank: PlanExercise = {
+      id: 'x2',
+      exerciseId: 'e3',
+      trackingType: 'hold_time',
+      ...group,
+      sets: [{ durationSeconds: 30, restSeconds: 30 }],
+    };
+    const { container, saved } = await setup({ exercises: [{ ...LAT_SETS, ...group }, plank] });
+    const note = screen.getByTestId('config-group');
+    expect(note.textContent).toContain('Teil von Supersatz · 2 Runden.');
+    expect(within(note).getByRole('link', { name: 'Gruppe einstellen' }).getAttribute('href')).toBe(
+      '/plans/p1/group/g1',
+    );
+    // je Runde 45 + 30 + 60 = 135 s, 2 Runden = 270 s ≈ 5 Min
+    expect(duration()).toContain('ca. 5 Min');
+    await expectNoA11yViolations(container);
+    fireEvent.click(screen.getByRole('button', { name: /Satz hinzufügen/ }));
+    const exercises = await saved();
+    expect(exercises?.[0]).toMatchObject(group);
+    expect(exercises?.[0]?.sets).toHaveLength(3);
+    expect(exercises?.[1]).toEqual(plank);
+  });
 });

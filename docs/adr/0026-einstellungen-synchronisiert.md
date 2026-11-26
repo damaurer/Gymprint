@@ -20,7 +20,7 @@ Die Offline-Kette (lokale Datenbank, Warteschlange, Abgleich, Server) stand bish
 - `UserSettingsSyncHandler` auf Basis von `EntitySyncHandler`, Konfliktregel „neuester gewinnt“ je Feld. Ein Gerät ohne Serverstand sendet `CREATE`; gibt es die Einstellungen schon, wirkt es als Änderung. `DELETE` ist nicht erlaubt (`error.sync.operationNotAllowed`), zurücksetzen heißt `null`.
 - `UserSettingsDataContributor` (Reihenfolge `UserDataOrder.SETTINGS = 30`): Export ohne Eigentümer und Feld-Uhren, Import nur, wenn es noch keine Einstellungen gibt.
 - `UserSettingsService.aiEnabled(ownerId)` ist die Abfrage für das Modul `ai`: Ist der KI-Trainer aus, startet kein Agentenlauf und nichts geht an ein Sprachmodell (umgesetzt in #96 und #98).
-- Kennzahlen (FA-SET-08) über den Datenvertrag: `UserDataContributor.statistics()` meldet `WORKOUTS`, `PLANS`, `EXERCISES`; `UserDataRegistry.statistics()` summiert, `GET /api/settings/statistics` liefert sie. Module ohne solche Daten melden nichts; bis #55, #57 und #61 sind alle Werte 0.
+- Kennzahlen (FA-SET-08) über den Datenvertrag: `UserDataContributor.statistics()` meldet `WORKOUTS`, `PLANS`, `EXERCISES`; `UserDataRegistry.statistics()` summiert, `GET /api/settings/statistics` liefert sie. Module ohne solche Daten melden nichts; bis #55, #57 und #64 sind alle Werte 0.
 - `GET /api/account` liefert zusätzlich `links.account` (Kontoseite des Realms, aus `gymprint.oidc.issuer-uri`) und `links.feedback` (`gymprint.help.feedback-url`, Umgebung `GYMPRINT_FEEDBACK_URL`, Standard die GitHub-Issues; leer blendet den Link aus).
 
 ### Client
