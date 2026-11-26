@@ -1,6 +1,7 @@
 // Kontrasttest der Design-Tokens (#32, NFA-07): läuft mit `pnpm test:tokens` im Maven-Build und in der CI.
 // Die Paare bilden die Verwendung aus dem Artboard „Tokens“ ab. Ein neues Text- oder Flächen-Token
 // gehört hier mit seinem Hintergrund dazu.
+// Bewusst nicht geprüfte Paare (helles action, notice, ai-working, chart-*) begründet ADR 0007.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
