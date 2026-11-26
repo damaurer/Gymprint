@@ -49,16 +49,16 @@ Vor der ersten Nutzung bestätigt jede Person die aktuellen Datenschutzhinweise.
   - `/api/public/**`.
   - `/api/admin/**`: globale Daten, eigene Rolle. So kann eine Administratorin auch eine fehlerhafte Fassung korrigieren. In der Oberfläche liegt die Administration trotzdem hinter der Abfrage.
 - **Kosten je Anfrage:**
-  - Die aktuelle Nummer hält `PrivacyNoticeService` 30 Sekunden im Speicher. Nach einer Aktivierung auf demselben Knoten gilt sie sofort; Gymprint läuft als ein Knoten.
+  - Die aktuelle Nummer hält `PrivacyNoticeService` 30 Sekunden im Speicher. Nach einer Aktivierung auf demselben Knoten gilt sie sofort (der Speicher wird auch nach dem Commit geleert, damit eine gleichzeitige Anfrage nicht die alte Fassung festhält); Gymprint läuft als ein Knoten.
   - Die bestätigte Nummer merkt sich die Sitzung. Erst wenn beide nicht mehr übereinstimmen, fragt der Interceptor die Datenbank.
 
 ### Client
 
 - **`consentGuard`** (`canMatch`) vor dem Rahmen und vor `/workout`, nach `signedInGuard`.
   - Mit `required` leitet er auf `/consent?returnUrl=…` um.
-  - Ohne Verbindung (Status 0) lässt er durch: Offline gilt die zuletzt bestätigte Fassung weiter, und die neue wird beim nächsten Start mit Verbindung abgefragt.
+  - Ohne Verbindung (Status 0) oder bei gestörtem Server (5xx, z. B. während eines Deployments) lässt er durch, wie `signedInGuard`: Offline gilt die zuletzt bestätigte Fassung weiter, und die neue wird beim nächsten Start mit Verbindung abgefragt. Fachdaten schützt der Server ohnehin selbst.
   - Der Stand wird einmal je App-Start geladen.
-- **`consentInterceptor`**: Ein 403 `consent-required` während der Nutzung, etwa nach einer Aktivierung, führt zur Abfrage und danach zurück. Nichts wird verworfen. Die Offline-Warteschlange (#50) wiederholt abgelehnte Aufrufe später.
+- **`consentInterceptor`**: Ein 403 `consent-required` während der Nutzung, etwa nach einer Aktivierung, führt zur Abfrage und danach zurück. Nichts wird verworfen. Im aktiven Training (`/workout`) merkt er sich nur den Stand; gefragt wird beim Verlassen, wenn `consentGuard` den Rahmen prüft. Die Offline-Warteschlange (#50) wiederholt abgelehnte Aufrufe später.
 - **Abfrage `/consent`** (docs/04 §5.2) ohne Rahmen:
   - vier Punkte und der Volltext im Sheet;
   - „Bestätigen & fortfahren“ erst nach dem Häkchen;
