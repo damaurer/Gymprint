@@ -37,8 +37,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -81,6 +84,9 @@ class SyncIT extends AbstractRepositoryIT {
     @Autowired
     private SyncFeedService feed;
 
+    @Autowired
+    private PlatformTransactionManager transactions;
+
     @Test
     void theSameBatchTwiceTakesEffectOnceAndAnswersIdentically() throws Exception {
         TestUser user = newUser();
@@ -97,6 +103,7 @@ class SyncIT extends AbstractRepositoryIT {
         assertThat(second).isEqualTo(first);
         JsonNode results = json.readTree(first).get("results");
         assertThat(results.get(0).get("status").asString()).isEqualTo("APPLIED");
+        assertThat(results.get(0).has("version")).as("Version 0 fehlt nicht in der Antwort").isTrue();
         assertThat(results.get(1).get("version").asLong()).isEqualTo(1);
         ExampleNote note = notes.findByIdAndOwnerId(id, user.ownerId()).orElseThrow();
         assertThat(note.getVersion()).as("zweiter Stapel ändert nichts").isEqualTo(1);
@@ -321,6 +328,33 @@ class SyncIT extends AbstractRepositoryIT {
         feed.changes(owner, cursor, null).changes().forEach(change -> seen.add(change.id()));
 
         assertThat(seen).containsExactly(slow, fast);
+    }
+
+    /**
+     * Eine eigene Transaktion innerhalb einer anderen (REQUIRES_NEW, z. B. ein Protokoll oder ein Teilschritt) meldet
+     * ihre Änderungen mit ihrem eigenen Commit, nicht mit dem der äußeren: Rollt die äußere zurück, bleibt die innere
+     * Änderung in der Folge; rollt die innere zurück, erscheint sie nicht.
+     */
+    @Test
+    void nestedTransactionsRecordTheirChangesWithTheirOwnCommit() {
+        UUID owner = newOwner();
+        UUID outer = TestIds.id();
+        UUID inner = TestIds.id();
+        UUID innerRolledBack = TestIds.id();
+        TransactionTemplate requiresNew = new TransactionTemplate(transactions);
+        requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        tx.executeWithoutResult(status -> {
+            recorder.record(owner, NOTE, outer, SyncChangeKind.CREATED, 0);
+            requiresNew.executeWithoutResult(nested -> recorder.record(owner, NOTE, inner, SyncChangeKind.CREATED, 0));
+            requiresNew.executeWithoutResult(nested -> {
+                recorder.record(owner, NOTE, innerRolledBack, SyncChangeKind.CREATED, 0);
+                nested.setRollbackOnly();
+            });
+            status.setRollbackOnly();
+        });
+
+        assertThat(feed.changes(owner, 0, null).changes()).extracting(SyncFeedService.ChangeDto::id).containsExactly(inner);
     }
 
     private static void sleep(long millis) {
