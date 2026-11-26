@@ -436,6 +436,6 @@ Die Systembenachrichtigung ist nicht frei gestaltbar, ihr Inhalt wird aber festg
 |---|---|
 | Manuelle Prüfung jedes Bildschirms | 320, 360, 390, 414 px (hochkant), 740 px (quer), 768, 1024, 1280, 1440 px |
 | Reale Geräte | ein aktuelles Android-Gerät, ein aktuelles iPhone, ein iPad, ein Desktop-Browser |
-| Automatisch | End-to-End-Tests mit Geräteemulation für Smartphone und Desktop, Barrierefreiheitsprüfung, Lighthouse-Prüfung der PWA |
+| Automatisch | End-to-End-Tests mit Geräteemulation für Smartphone und Desktop, Barrierefreiheitsprüfung (axe, hell und dunkel), Ladezeitmessung mit Mittelklasse-Drosselung (LCP, Total Blocking Time) und Bundle-Budget (ADR 0014) |
 | Studio-Test | Training mit einer Hand, im Flugmodus, bei hellem Licht und mit Handschuhen bzw. feuchten Fingern |
 | Kontrahenten | Verbinden zweier echter Telefone (Android und iPhone) im Studio bei schlechtem Licht und Spiegelung, Zahlencode als Ersatz, Reaktion aus der Benachrichtigung bei gesperrtem Bildschirm, Benachrichtigung mit verborgenen Details |
