@@ -46,4 +46,16 @@ describe('Tooltip', () => {
     fixture.detectChanges();
     await expectNoA11yViolations(document.body);
   });
+
+  it('hides on Escape while only hovered', async () => {
+    const { trigger, fixture } = await setup();
+    fireEvent.mouseEnter(trigger);
+    vi.advanceTimersByTime(300);
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    vi.advanceTimersByTime(0);
+    fixture.detectChanges();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
 });
