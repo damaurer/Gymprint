@@ -109,12 +109,32 @@ describe('PwaUpdateService', () => {
     expect(worker.postMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('does not reload when another tab activated the version unasked', async () => {
+  it('does not reload when another tab activated the version, but offers the reload after the own hooks', async () => {
     const updates = setup();
     await updates.start();
+    const saved: string[] = [];
+    updates.beforeActivate(() => {
+      saved.push('queue');
+    });
+    container.controller = {};
     container.dispatchEvent(new Event('controllerchange'));
     expect(reload).not.toHaveBeenCalled();
+    expect(updates.available()).toBe(true);
+
+    expect(await updates.activate()).toBe(true);
+    expect(saved).toEqual(['queue']);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays silent when the first install takes over the page', async () => {
+    const updates = setup();
+    container.controller = null;
+    await updates.start();
+    container.controller = {};
+    container.dispatchEvent(new Event('controllerchange'));
+    expect(updates.available()).toBe(false);
     expect(await updates.activate()).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it('checks for updates when the app returns to the foreground and every hour', async () => {
