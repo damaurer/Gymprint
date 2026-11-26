@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -30,6 +31,9 @@ public final class KeycloakBrowser {
     private final String keycloak;
     private final InsecureLocalCookies cookies = new InsecureLocalCookies();
     private final HttpClient http;
+
+    /** Seiten, die {@link #completeActions} gezeigt bekam, z. B. für Prüfungen der Texte (#47). */
+    private final List<String> actionPages = new ArrayList<>();
 
     public KeycloakBrowser(int port, String keycloakUrl) {
         this.app = "http://localhost:" + port;
@@ -98,6 +102,7 @@ public final class KeycloakBrowser {
                 page = get(target);
                 continue;
             }
+            actionPages.add(page.body());
             Matcher form = FORM_ACTION.matcher(page.body());
             if (form.find()) {
                 String body;
@@ -138,6 +143,11 @@ public final class KeycloakBrowser {
         return send(
             HttpRequest.newBuilder(URI.create(app + path)).header("X-XSRF-TOKEN", token).header("Content-Type", "application/json").method(method, body).build()
         );
+    }
+
+    /** Alle Seiten aus Keycloak, die {@link #completeActions} bisher angezeigt bekam (ohne Weiterleitungen). */
+    public List<String> actionPages() {
+        return List.copyOf(actionPages);
     }
 
     public HttpResponse<String> get(String path) throws IOException, InterruptedException {
