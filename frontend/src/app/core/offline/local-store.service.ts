@@ -41,6 +41,23 @@ export const STORAGE_MANAGER = new InjectionToken<StorageManager | null>('STORAG
   factory: () => inject(DOCUMENT).defaultView?.navigator.storage ?? null,
 });
 
+/**
+ * Merkt sich auf dem Gerät, wessen Datenbank zuletzt offen war (nur der Name, also der Hash). Startet die App
+ * offline oder bei gestörtem Server, kennt sie die Person nicht und öffnet darüber die zuletzt genutzte Kopie.
+ */
+export const LAST_DB_STORAGE = new InjectionToken<Storage | null>('LAST_DB_STORAGE', {
+  factory: () => {
+    try {
+      return inject(DOCUMENT).defaultView?.localStorage ?? null;
+    } catch {
+      return null;
+    }
+  },
+});
+
+/** Schlüssel in `LAST_DB_STORAGE`. */
+export const LAST_DB_KEY = 'gymprint.lastDataDb';
+
 /** Uhr für Feld-Uhren und `clientTs`; in Tests fest. */
 export const LOCAL_NOW = new InjectionToken<() => Date>('LOCAL_NOW', {
   factory: () => () => new Date(),
@@ -88,12 +105,13 @@ export class LocalStore {
   private readonly storage = inject(STORAGE_MANAGER);
   private readonly now = inject(LOCAL_NOW);
   private readonly reload = inject(PAGE_RELOAD);
+  private readonly lastDb = inject(LAST_DB_STORAGE);
   private readonly injector = inject(Injector);
 
   private readonly current = signal<LocalDb | null>(null);
   private readonly persistedState = signal(false);
   private readonly unavailableState = signal(false);
-  private waiters: ((db: LocalDb) => void)[] = [];
+  private waiters: { resolve: (db: LocalDb) => void; reject: (error: unknown) => void }[] = [];
   private openRequest = 0;
   private readonly running = new Set<Promise<unknown>>();
   private readonly writeListeners = new Set<() => void>();
@@ -120,6 +138,29 @@ export class LocalStore {
     const request = ++this.openRequest;
     if (!this.dependencies) return null;
     const name = profileId === null ? null : await localDbName(profileId);
+    const db = await this.openNamed(name, request);
+    if (db && request === this.openRequest) this.remember(db.name);
+    return db;
+  }
+
+  /**
+   * Öffnet die Datenbank der zuletzt angemeldeten Person, wenn die App sie nicht laden kann (offline, Server
+   * gestört). Ohne gemerkte Person oder nach dem Abmelden bleibt alles zu.
+   */
+  async openLastUsed(): Promise<LocalDb | null> {
+    if (!this.dependencies) return null;
+    const name = this.remembered();
+    if (name === null) return this.current();
+    return this.openNamed(name, ++this.openRequest);
+  }
+
+  /** Vergisst die zuletzt genutzte Datenbank (beim Abmelden); die Daten bleiben. */
+  forgetLastUsed(): void {
+    this.remember(null);
+  }
+
+  private async openNamed(name: string | null, request: number): Promise<LocalDb | null> {
+    if (!this.dependencies) return null;
     const previous = this.current();
     if (previous && previous.name === name) return previous;
     if (previous) {
@@ -141,9 +182,17 @@ export class LocalStore {
     });
     try {
       await db.open();
-      this.unavailableState.set(false);
+      await db.meta.put({ key: 'schemaVersion', value: LOCAL_SCHEMA_VERSION });
+      await db.readCache.where('expiresAt').below(this.now().getTime()).delete();
     } catch (error) {
-      if (request === this.openRequest) this.unavailableState.set(true);
+      db.close();
+      if (request === this.openRequest) {
+        this.unavailableState.set(true);
+        // Wer auf die Datenbank wartet, bekommt den Fehler, statt ewig zu warten (sonst hinge z. B. das Abmelden).
+        const waiting = this.waiters;
+        this.waiters = [];
+        for (const { reject } of waiting) reject(error);
+      }
       throw error;
     }
     if (request !== this.openRequest) {
@@ -151,13 +200,12 @@ export class LocalStore {
       db.close();
       return this.current();
     }
-    await db.meta.put({ key: 'schemaVersion', value: LOCAL_SCHEMA_VERSION });
-    await db.readCache.where('expiresAt').below(this.now().getTime()).delete();
+    this.unavailableState.set(false);
     this.current.set(db);
     this.rememberForServiceWorker(db.name);
     const waiting = this.waiters;
     this.waiters = [];
-    for (const resolve of waiting) resolve(db);
+    for (const { resolve } of waiting) resolve(db);
     await this.requestPersistence(db);
     return db;
   }
@@ -166,7 +214,7 @@ export class LocalStore {
   database(): Promise<LocalDb> {
     const db = this.current();
     if (db) return Promise.resolve(db);
-    return new Promise((resolve) => this.waiters.push(resolve));
+    return new Promise((resolve, reject) => this.waiters.push({ resolve, reject }));
   }
 
   /**
@@ -174,14 +222,18 @@ export class LocalStore {
    * Feld-Uhren bekommen nur die geänderten Felder. Liefert den neuen Stand, beim Löschen `null`.
    */
   write(change: LocalChange): Promise<LocalRecord | null> {
-    return this.track(
-      this.database()
-        .then((db) => this.writeIn(db, change))
-        .then((record) => {
+    const run = (db: LocalDb) =>
+      this.track(
+        this.writeIn(db, change).then((record) => {
           for (const listener of this.writeListeners) listener();
           return record;
         }),
-    );
+      );
+    // Erst ab der offenen Datenbank zählt der Vorgang als laufend; vorher ist nichts geschrieben, und `settled()`
+    // (Abmelden, Update) darf nicht auf eine Person warten, die vielleicht nie kommt.
+    const db = this.current();
+    if (db) return run(db);
+    return this.database().then(run);
   }
 
   /** Meldet sich für jede erfolgreiche lokale Änderung an (Abgleich gebündelt danach, #50); Rückgabe meldet ab. */
@@ -282,6 +334,7 @@ export class LocalStore {
     if ((await db.outbox.count()) > 0) return false;
     this.current.set(null);
     this.openRequest++;
+    this.remember(null);
     this.rememberForServiceWorker(null);
     await db.delete();
     return true;
@@ -331,6 +384,23 @@ export class LocalStore {
   /** Nur im echten Browser; in Tests mit fake-indexeddb gibt es die globale IndexedDB nicht. */
   private rememberForServiceWorker(name: string | null): void {
     if (typeof indexedDB !== 'undefined') void storeDataDbName(name).catch(() => undefined);
+  }
+
+  private remembered(): string | null {
+    try {
+      return this.lastDb?.getItem(LAST_DB_KEY) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private remember(name: string | null): void {
+    try {
+      if (name === null) this.lastDb?.removeItem(LAST_DB_KEY);
+      else this.lastDb?.setItem(LAST_DB_KEY, name);
+    } catch {
+      // Ohne Merken öffnet die App die Kopie erst, wenn die Person wieder geladen ist.
+    }
   }
 
   private track<T>(work: Promise<T>): Promise<T> {
