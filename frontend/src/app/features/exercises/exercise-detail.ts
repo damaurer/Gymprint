@@ -1,4 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -542,10 +543,16 @@ export class ExerciseDetail {
     }
     this.fetchState.set('loading');
     try {
-      this.fetched.set(await this.library.fetch(id));
+      const exercise = await this.library.fetch(id);
+      if (id !== untracked(this.exerciseId)) return;
+      this.fetched.set(exercise);
       this.fetchState.set('idle');
-    } catch {
-      this.fetchState.set('missing');
+    } catch (error) {
+      if (id !== untracked(this.exerciseId)) return;
+      // Nur 404 heißt „gibt es nicht“; Netz- oder Serverfehler wie offline behandeln
+      this.fetchState.set(
+        error instanceof HttpErrorResponse && error.status === 404 ? 'missing' : 'failed',
+      );
     }
   }
 }
