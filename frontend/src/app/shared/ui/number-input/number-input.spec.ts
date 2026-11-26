@@ -80,12 +80,31 @@ describe('NumberInput', () => {
     }
   });
 
-  it('disables the step at the limit', async () => {
-    await setup(100);
-    expect(screen.getByRole('button', { name: 'Gewicht um 2,5 kg erhöhen' })).toHaveProperty(
-      'disabled',
-      true,
-    );
+  it('marks the step at the limit as unavailable and keeps the focus there', async () => {
+    const { changes } = await setup(97.5);
+    const plus = screen.getByRole('button', { name: 'Gewicht um 2,5 kg erhöhen' });
+    plus.focus();
+    fireEvent.click(plus);
+    expect(plus.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(plus);
+    fireEvent.click(plus);
+    expect(changes).toEqual([100]);
+  });
+
+  it('stops repeating at the limit even without pointerup', async () => {
+    vi.useFakeTimers();
+    try {
+      const { changes, fixture } = await setup(95);
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Gewicht um 2,5 kg erhöhen' }), {
+        button: 0,
+      });
+      vi.advanceTimersByTime(450 + 10 * 90);
+      fixture.componentRef.setInput('value', 50);
+      vi.advanceTimersByTime(10 * 90);
+      expect(changes).toEqual([97.5, 100]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('has no accessibility violations', async () => {
