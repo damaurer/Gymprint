@@ -43,7 +43,10 @@ export class ExerciseLibraryService {
   private started = false;
   private exercisesSignal?: Signal<LibraryExercise[] | null>;
 
-  /** Der Gesamtabzug wird gerade geladen (nicht die Versionsabfrage). */
+  /**
+   * Der Gesamtabzug wird gerade geladen; bei leerem Spiegel schon während der Versionsabfrage, damit die Bibliothek
+   * beim ersten Start nicht kurz „nicht geladen“ zeigt.
+   */
   readonly loading = this.loadingState.asReadonly();
   /** Die letzte Prüfung ist gescheitert; die gespiegelte Fassung bleibt nutzbar. */
   readonly failed = this.failedState.asReadonly();
@@ -112,15 +115,16 @@ export class ExerciseLibraryService {
   }
 
   private async run(): Promise<LibraryRefresh> {
-    const db = await this.store.database();
     this.lastCheck = this.now().getTime();
     try {
+      const db = await this.store.database();
+      const mirrored = (await db.meta.get(EXERCISE_LIBRARY_META))?.value as
+        LibraryMirrorState | undefined;
+      if (!mirrored || mirrored.count === 0) this.loadingState.set(true);
       const current = await firstValueFrom(
         this.http.get<LibraryVersion>('/api/exercises/library-version'),
       );
       this.connectivity.markReachable();
-      const mirrored = (await db.meta.get(EXERCISE_LIBRARY_META))?.value as
-        LibraryMirrorState | undefined;
       const checkedAt = this.now().toISOString();
       if (mirrored?.version === current.version && mirrored.count > 0) {
         await db.meta.put({ key: EXERCISE_LIBRARY_META, value: { ...mirrored, checkedAt } });
@@ -135,6 +139,8 @@ export class ExerciseLibraryService {
         this.connectivity.markUnreachable();
       this.failedState.set(true);
       return 'failed';
+    } finally {
+      this.loadingState.set(false);
     }
   }
 
