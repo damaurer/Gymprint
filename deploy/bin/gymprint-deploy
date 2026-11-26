@@ -138,6 +138,11 @@ deploy() {
         fi
         fail "$ref nicht gestartet und Rücksprung auf $old ebenfalls nicht bereit, bitte von Hand prüfen"
     fi
+    if [[ "$old" == "$digest" ]]; then
+        # Erneutes Ausrollen des laufenden Images (z. B. nach geänderten Dateien): kein anderes Image, auf das
+        # das Skript selbst zurückspringen könnte; state/previous bleibt für rollback erhalten
+        fail "$ref nicht bereit; es war bereits das laufende Image, kein automatischer Rücksprung (rollback von Hand)"
+    fi
     fail "$ref nicht gestartet, kein vorheriges Image vorhanden"
 }
 
