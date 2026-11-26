@@ -95,6 +95,13 @@ import { StorageSettings } from './storage';
             [value]="device.vibration()"
             (valueChange)="device.vibration.set($event)"
           />
+          <gp-switch
+            data-testid="settings-rest-sound"
+            [label]="'settings.training.restSound' | translate"
+            [hint]="'settings.training.restSoundHint' | translate"
+            [value]="device.restSound()"
+            (valueChange)="device.restSound.set($event)"
+          />
         </gp-card>
       </section>
 

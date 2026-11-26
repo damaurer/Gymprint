@@ -281,6 +281,23 @@ export class LocalStore {
     return this.database().then(run);
   }
 
+  /**
+   * Liest ein Objekt neu, das außerhalb dieser Seite geändert wurde (der Service Worker schreibt einen Satz aus der
+   * Pausen-Benachrichtigung direkt in IndexedDB, #66), und meldet es den Abfragen von `live`. Dexie sieht fremde
+   * Schreibvorgänge sonst nicht. Schreibt nichts in die Warteschlange.
+   */
+  async refresh(entity: string, id: string): Promise<void> {
+    const db = this.current();
+    if (!db) return;
+    const table = db.records(entity);
+    await this.track(
+      db.transaction('rw', table, async () => {
+        const record = await table.get(id);
+        if (record) await table.put(record);
+      }),
+    );
+  }
+
   /** Meldet sich für jede erfolgreiche lokale Änderung an (Abgleich gebündelt danach, #50); Rückgabe meldet ab. */
   onWrite(listener: () => void): () => void {
     this.writeListeners.add(listener);

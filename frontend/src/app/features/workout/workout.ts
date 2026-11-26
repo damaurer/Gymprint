@@ -16,7 +16,14 @@ import { map } from 'rxjs';
 import { FormatService } from '../../core/format/format.service';
 import { type BackIntercept, BackStackService } from '../../core/navigation/back-stack.service';
 import { PlanService } from '../../core/plans/plan.service';
-import { type WorkoutState, progressOf } from '../../core/workout/workout';
+import { RestNotificationService } from '../../core/workout/rest-notification.service';
+import {
+  type ActiveWorkout,
+  type WorkoutState,
+  progressOf,
+  suggestedEnd,
+  summarize,
+} from '../../core/workout/workout';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Button } from '../../shared/ui/button/button';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
@@ -24,6 +31,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { type FinishChoice, FinishSheet, type FinishSheetData } from './finish-sheet';
 import { ResumeSheet, type ResumeChoice, type ResumeSheetData } from './resume-sheet';
 import { Training } from './training';
 
@@ -100,6 +108,7 @@ export class Workout {
   private readonly format = inject(FormatService);
   private readonly router = inject(Router);
   private readonly backStack = inject(BackStackService);
+  private readonly notifications = inject(RestNotificationService);
   /** Fängt die Zurück-Geste ab, sobald das Training steht (erst nach dem Start, sonst führte Zurück erneut dorthin). */
   private intercept: BackIntercept | null = null;
   private finished = false;
@@ -189,32 +198,70 @@ export class Workout {
   }
 
   /**
-   * „Beenden“ bzw. „Training beenden“ (FA-WORK-09): Rückfrage mit kurzer Zusammenfassung, dann wird die Einheit
-   * gespeichert. Das Sheet mit Zusammenfassung, Weitertrainieren und Abbrechen folgt mit #66.
+   * „Beenden“ bzw. „Training beenden“ (FA-WORK-09): Sheet mit Zusammenfassung; „Training speichern“ legt die Einheit
+   * an (aktive Zeit und Pausenzeit rechnet der Server nach FR-28), „Training abbrechen“ fragt mit Warnung nach und
+   * speichert nichts (FR-02). Ein vergessenes Ende schlägt das Sheet zur Korrektur vor (FA-RES-01).
    */
   protected async finish(state: WorkoutState): Promise<void> {
     const workout = this.workouts.active();
     if (!workout) return;
-    const { done } = progressOf(state);
-    const save = await this.confirm.confirm({
-      title: this.t('workout.save.title'),
-      message: this.t(done === 1 ? 'workout.save.messageOne' : 'workout.save.message', {
-        count: done,
-        duration: this.format.duration((Date.now() - Date.parse(workout.startedAt)) / 1000),
-      }),
-      confirmLabel: this.t('workout.save.confirm'),
-      cancelLabel: this.t('workout.save.cancel'),
-    });
-    if (!save) return;
+    const shown: ActiveWorkout = { ...workout, state };
+    const now = Date.now();
+    const suggested = suggestedEnd(shown, now);
+    const choice = await this.sheets.open<FinishChoice, FinishSheetData>(FinishSheet, {
+      label: this.t('workout.finishSheet.title'),
+      data: {
+        summary: summarize(shown, new Date(now).toISOString()),
+        correction: suggested ? { endedAt: suggested, summary: summarize(shown, suggested) } : null,
+      },
+    }).result;
+    if (!choice) return;
+    if (choice.action === 'discard') {
+      await this.abort(shown);
+      return;
+    }
     // Der neueste Stand ist schon unterwegs; die Einheit nimmt ihn mit
     await this.workouts.settled();
-    const current = (await this.workouts.current()) ?? workout;
-    await this.workouts.finish({ ...current, state });
-    this.finished = true;
-    this.intercept?.dispose();
+    const current = { ...((await this.workouts.current()) ?? workout), state };
+    const sessionId = await this.workouts.finish(current, choice.correctedEnd);
+    this.left();
+    const summary = summarize(current, choice.correctedEnd ?? new Date().toISOString());
+    const text = this.t(summary.sets === 1 ? 'workout.saved.bodyOne' : 'workout.saved.body', {
+      duration: this.format.duration(summary.durationSeconds),
+      count: summary.sets,
+    });
+    const url = '/history/' + sessionId;
+    // Benachrichtigung mit Planname, Dauer und Sätzen (FA-WORK-12), dann die Detailansicht (Ergebnis mit #67)
+    void this.notifications.showSaved(current.planName ?? this.t('workout.freeWorkout'), text, url);
     this.toasts.show(this.t('workout.save.done'));
     await this.afterOverlay();
+    await this.router.navigateByUrl(url);
+  }
+
+  /** „Training abbrechen“: zweites Sheet mit Warnung, dann ohne Einheit verwerfen (FA-WORK-09, FR-02). */
+  private async abort(workout: ActiveWorkout): Promise<void> {
+    await this.afterOverlay();
+    const confirmed = await this.confirm.confirm({
+      title: this.t('workout.abort.title'),
+      message: this.t('workout.abort.message', { count: progressOf(workout.state).done }),
+      confirmLabel: this.t('workout.abort.confirm'),
+      cancelLabel: this.t('workout.abort.cancel'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    await this.workouts.settled();
+    await this.workouts.discard((await this.workouts.current()) ?? workout);
+    this.left();
+    this.toasts.show(this.t('workout.abort.done'));
+    await this.afterOverlay();
     await this.router.navigate(['/']);
+  }
+
+  /** Training ist vorbei: Zurück nicht mehr abfangen, Pausen-Benachrichtigung schließen. */
+  private left(): void {
+    this.finished = true;
+    this.intercept?.dispose();
+    void this.notifications.closeRest();
   }
 
   /**

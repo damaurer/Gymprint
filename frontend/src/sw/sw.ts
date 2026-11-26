@@ -1,7 +1,8 @@
 /**
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
  * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
- * Share Target für Plandateien (#63); Web Push baut hierauf auf.
+ * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66); Web Push baut
+ * hierauf auf.
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
  * Dateien des Builds und deren Version.
@@ -307,4 +308,199 @@ function readAll<T>(db: IDBDatabase, store: string): Promise<T[]> {
     request.onsuccess = () => resolve(request.result as T[]);
     request.onerror = () => reject(request.error);
   });
+}
+
+// --- Pausen-Benachrichtigung (#66, FA-LOG-07, E-32) ----------------------------------------------------------------
+
+/** Wie in `rest-notification.service.ts`. */
+const REST_TAG = 'gp-rest';
+const COMPLETE_SET_ACTION = 'complete-set';
+const ACTIVE_WORKOUT = 'active-workout';
+const WORKOUT_URL = '/workout';
+
+interface RestNotificationData {
+  kind: 'rest';
+  workoutId: string;
+  guard: { exerciseIndex: number; setIndex: number; restStartedAt: string };
+  setId: string;
+  state: WorkoutStateLike;
+  restSeconds: number;
+  language: string;
+  followUp: { title: string; body: string };
+}
+
+interface LoggedSetLike {
+  id: string;
+  completedAt?: string;
+  [field: string]: unknown;
+}
+
+interface WorkoutStateLike {
+  exercises: { id: string; loggedSets?: LoggedSetLike[]; [field: string]: unknown }[];
+  currentIndex: number;
+  rest?: { startedAt: string; endsAt: string; seconds: number };
+  lastInputAt?: string;
+}
+
+interface WorkoutRecord {
+  id: string;
+  version?: number;
+  fieldClock?: Record<string, string>;
+  state?: WorkoutStateLike;
+  [field: string]: unknown;
+}
+
+interface NotificationEventLike extends ExtendableEvent {
+  readonly action: string;
+  readonly notification: Notification;
+}
+
+sw.addEventListener('notificationclick' as 'message', (event: Event) => {
+  const click = event as unknown as NotificationEventLike;
+  const data = click.notification.data as
+    RestNotificationData | { kind?: string; url?: string } | null;
+  click.notification.close();
+  if (click.action === COMPLETE_SET_ACTION && data?.kind === 'rest') {
+    click.waitUntil(
+      completeFromNotification(data as RestNotificationData).then((done) =>
+        done ? undefined : openApp(WORKOUT_URL),
+      ),
+    );
+  } else {
+    const url = data && 'url' in data && typeof data.url === 'string' ? data.url : WORKOUT_URL;
+    click.waitUntil(openApp(url));
+  }
+});
+
+/** Holt ein offenes Fenster der App nach vorn oder öffnet eins. */
+async function openApp(url: string): Promise<void> {
+  const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const target = new URL(url, sw.location.origin).href;
+  const existing = windows[0] as WindowClient | undefined;
+  if (existing) {
+    const focused = await existing.focus().catch(() => existing);
+    if (focused.url !== target) await focused.navigate(target).catch(() => undefined);
+    return;
+  }
+  await sw.clients.openWindow(target);
+}
+
+/**
+ * „Satz abschließen“ aus der Benachrichtigung: Der nächste Stand kommt fertig aus der App (gleiche Fachlogik wie beim
+ * Tippen); hier wird nur geprüft, ob das Training noch in derselben Pause steht, dann werden Abschlusszeit, letzte
+ * Eingabe und die neue Pause gesetzt und Stand und Operation in einer Transaktion geschrieben, wie `LocalStore.write`
+ * es tut. Danach überträgt der Background Sync bzw. die offene App. `false`, wenn nicht geschrieben wurde.
+ */
+async function completeFromNotification(data: RestNotificationData): Promise<boolean> {
+  const session = await openExisting(SESSION_DB);
+  if (!session) return false;
+  const dataDb = await read<string>(session, SESSION_STORE, 'dataDb').finally(() =>
+    session.close(),
+  );
+  if (typeof dataDb !== 'string') return false;
+  const db = await openExisting(dataDb);
+  if (!db) return false;
+  if (!db.objectStoreNames.contains(ACTIVE_WORKOUT) || !db.objectStoreNames.contains('outbox')) {
+    db.close();
+    return false;
+  }
+
+  const at = new Date();
+  const now = at.toISOString();
+  const state = completedState(data, at);
+  const written = await new Promise<boolean>((resolve, reject) => {
+    const tx = db.transaction([ACTIVE_WORKOUT, 'outbox'], 'readwrite');
+    let ok = false;
+    const request = tx.objectStore(ACTIVE_WORKOUT).get(data.workoutId);
+    request.onsuccess = () => {
+      const record = request.result as WorkoutRecord | undefined;
+      if (!record || !stillResting(record.state, data)) {
+        tx.abort();
+        return;
+      }
+      const expandedExerciseId = state.exercises[state.currentIndex]?.id ?? null;
+      const clocks = { state: now, expandedExerciseId: now };
+      tx.objectStore(ACTIVE_WORKOUT).put({
+        ...record,
+        state,
+        expandedExerciseId,
+        fieldClock: { ...record.fieldClock, ...clocks },
+      });
+      const entry: Record<string, unknown> = {
+        idempotencyKey: crypto.randomUUID(),
+        entity: ACTIVE_WORKOUT,
+        id: data.workoutId,
+        op: 'UPDATE',
+        patch: { state, expandedExerciseId },
+        fieldClock: clocks,
+        clientTs: now,
+        status: 'pending',
+        attempts: 0,
+      };
+      if (record.version !== undefined) entry['baseVersion'] = record.version;
+      tx.objectStore('outbox').add(entry);
+      ok = true;
+    };
+    tx.oncomplete = () => resolve(ok);
+    tx.onabort = () => resolve(false);
+    tx.onerror = () => reject(tx.error);
+  }).finally(() => db.close());
+  if (!written) return false;
+
+  await sw.registration
+    .showNotification(data.followUp.title, {
+      tag: REST_TAG,
+      body: data.followUp.body.replace('{end}', clockTime(state.rest?.endsAt, data.language)),
+      icon: '/icons/icon-192.png',
+      silent: true,
+      data: { kind: 'open', url: WORKOUT_URL },
+    })
+    .catch(() => undefined);
+  const windows = await sw.clients.matchAll({ type: 'window' });
+  for (const client of windows) client.postMessage({ type: 'WORKOUT_CHANGED', id: data.workoutId });
+  await backgroundSync().catch(() => undefined);
+  return true;
+}
+
+/** Steht das Training noch in der Pause, für die die Benachrichtigung galt, und ist der Satz noch offen? */
+function stillResting(state: WorkoutStateLike | undefined, data: RestNotificationData): boolean {
+  const exercise = state?.exercises?.[data.guard.exerciseIndex];
+  const sets = exercise?.loggedSets ?? [];
+  return (
+    state?.rest?.startedAt === data.guard.restStartedAt &&
+    sets.length === data.guard.setIndex &&
+    !sets.some((set) => set.id === data.setId)
+  );
+}
+
+/** Der vorberechnete Stand mit den echten Zeitpunkten; Eingabeweg „Benachrichtigung“ setzt schon die App. */
+function completedState(data: RestNotificationData, at: Date): WorkoutStateLike {
+  const now = at.toISOString();
+  const exercises = data.state.exercises.map((exercise) => ({
+    ...exercise,
+    loggedSets: (exercise.loggedSets ?? []).map((set) =>
+      set.id === data.setId ? { ...set, completedAt: now } : set,
+    ),
+  }));
+  const state: WorkoutStateLike = { ...data.state, exercises, lastInputAt: now };
+  delete state.rest;
+  if (data.restSeconds > 0) {
+    state.rest = {
+      startedAt: now,
+      endsAt: new Date(at.getTime() + data.restSeconds * 1000).toISOString(),
+      seconds: data.restSeconds,
+    };
+  }
+  return state;
+}
+
+function clockTime(iso: string | undefined, language: string): string {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(
+      new Date(iso),
+    );
+  } catch {
+    return new Date(iso).toISOString().slice(11, 16);
+  }
 }

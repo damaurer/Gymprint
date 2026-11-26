@@ -12,6 +12,11 @@
   padding: calc(env(safe-area-inset-top) + var(--gp-space-3)) var(--gp-page-margin) 0;
 }
 
+/* Pause oben im Inhalt (#66) */
+:host(.resting) {
+  grid-template-rows: auto auto auto 1fr auto;
+}
+
 /* Tablet: Übungsliste, aktiver Satz, Verlauf und Beschreibung (Artboard `TabletTraining`) */
 :host(.columns) {
   grid-template-rows: auto auto 1fr;
@@ -359,4 +364,29 @@
   .band-text {
     font: var(--gp-text-title-l);
   }
+}
+
+/* Pause in der Daumenzone (#66, Artboard `Pause`) */
+.rest {
+  display: grid;
+  gap: var(--gp-space-3);
+  padding: var(--gp-space-3);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+}
+
+.ask {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.ask-text {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
 }

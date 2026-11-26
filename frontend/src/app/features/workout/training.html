@@ -80,8 +80,46 @@
   </ol>
 </ng-template>
 
+<ng-template #restBlock>
+  @if (resting() && restReady() && state().rest; as rest) {
+    <section class="rest" data-testid="rest" [attr.aria-label]="'workout.rest.title' | translate">
+      <gp-rest-timer
+        [rest]="rest"
+        [remaining]="restLeft()"
+        [next]="nextSet()"
+        (skip)="skipRest()"
+        (extend)="extendRest()"
+      />
+      @if (askNotifications()) {
+        <div class="ask" data-testid="notification-ask">
+          <p class="ask-text">{{ 'workout.notification.ask' | translate }}</p>
+          <div class="ask-actions">
+            <button
+              gpButton
+              type="button"
+              data-testid="notification-allow"
+              (click)="allowNotifications()"
+            >
+              {{ 'workout.notification.allow' | translate }}
+            </button>
+            <button
+              gpButton="text"
+              type="button"
+              data-testid="notification-decline"
+              (click)="notifications.decline()"
+            >
+              {{ 'workout.notification.notNow' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</ng-template>
+
 <ng-template #thumb>
   <div class="thumb">
+    <p class="gp-sr-only" aria-live="polite" data-testid="rest-status">{{ restStatus() }}</p>
     <div class="band-region" role="status">
       @if (band(); as band) {
         <div class="band" data-testid="confirm-band">
@@ -186,6 +224,7 @@
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
         }
       }
+      <ng-container [ngTemplateOutlet]="restBlock" />
       <ng-container [ngTemplateOutlet]="thumb" />
     </section>
 
@@ -227,6 +266,8 @@
     </aside>
   </div>
 } @else {
+  <!-- Pause oben im Inhalt wie im Artboard `Pause`; die Daumenzone bleibt klein -->
+  <ng-container [ngTemplateOutlet]="restBlock" />
   <ol class="exercises" role="list">
     @for (exercise of state().exercises; track exercise.id; let i = $index) {
       <li
