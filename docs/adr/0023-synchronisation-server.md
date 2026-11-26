@@ -50,6 +50,7 @@ Operation: `idempotencyKey`, `entity`, `id`, `baseVersion`, `op` (`CREATE`, `UPD
 - Falle: Bei parallelen Transaktionen kann eine kleinere Folge-Nummer später sichtbar werden als eine größere. Ein Gerät, das schon die größere gesehen hat, würde die kleinere sonst dauerhaft überspringen.
 - Lösung: Der Recorder vergibt die Nummern erst unmittelbar vor dem Commit (`beforeCommit`), unter `pg_advisory_xact_lock` je Person. Die Sperre hält bis zum Commit. Eine zweite Transaktion derselben Person vergibt ihre Nummern also erst, wenn die erste sichtbar ist; damit erscheinen Nummern in Commit-Reihenfolge.
 - Betrifft eine Transaktion mehrere Personen, sperrt sie in fester Reihenfolge. Die Sperre gilt nur für den kurzen Schritt vor dem Commit.
+- Eine innere Transaktion (`REQUIRES_NEW`) meldet ihre Änderungen mit ihrem eigenen Commit: Der Recorder löst seine Liste beim Aussetzen der äußeren Transaktion und bindet sie danach wieder.
 - Verworfen: Filter über `pg_snapshot_xmin` und eine `xid8`-Spalte. Die Transaktions-ID entsteht beim ersten Schreiben, nicht beim Vergeben der Nummer, und lässt deshalb Lücken zu, wenn die Reihenfolge beider abweicht.
 - `SyncIT` prüft das mit einer absichtlich verzögerten Transaktion. Ohne die Sperre schlägt der Test fehl.
 
