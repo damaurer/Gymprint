@@ -22,6 +22,7 @@ Jede benutzerbezogene Ressource soll technisch erzwungen genau einer Person geh�
   - Übernommen werden Name, E-Mail und Sprache (`locale`) aus dem ID-Token (FA-AUTH-04).
   - Ohne Änderung wird nichts geschrieben.
   - Ins Log kommt nur die Profil-ID.
+  - Ein Name über 255 Zeichen (Keycloak erlaubt je 255 für Vor- und Nachname) wird gekürzt, eine unlesbare oder zu lange Sprache gilt als nicht gewählt, damit die Anmeldung nicht an der Spaltenlänge scheitert.
 - **Anlegen ohne Wettlauf.** `insertIfAbsent` (`insert … on conflict (keycloak_subject) do nothing`) verhindert, dass gleichzeitige erste Anfragen am eindeutigen Index scheitern.
 - **Sitzungen von vor dem Profil.** Für sie legt `CurrentUserService` das Profil beim ersten API-Aufruf an.
 - **Zeitzone.** Sie kommt vom Gerät: Der Client setzt sie mit `PUT /api/account/time-zone`, solange das Profil keine hat. Später ist sie über denselben Endpunkt änderbar. Unbekannte Zonen ergeben 400 mit `error.account.invalidTimeZone`.
@@ -38,7 +39,7 @@ Jede benutzerbezogene Ressource soll technisch erzwungen genau einer Person geh�
 
 - `OWNED_ENTITY_REPOSITORIES_EXTEND_OWNED_REPOSITORY`: Ein Repository, dessen Domänentyp eine `OwnedEntity` ist, erweitert `OwnedRepository`.
 - `OWNED_REPOSITORY_METHODS_ARE_OWNER_BOUND`: Jede abstrakte Methode eines solchen Repositorys ist eigentümergebunden. Das heißt:
-  - Abgeleitete Namen enthalten `OwnerId` und kein `Or…`; `OrderBy` ist erlaubt.
+  - Abgeleitete Namen haben vor einem `OrderBy` eine mit `And` verknüpfte Bedingung, die genau Gleichheit auf `OwnerId` verlangt (`OwnerId`, `OwnerIdIs`, `OwnerIdEquals`), und kein `Or…`. `OwnerIdNot`, `OwnerIdIn`, `OwnerIdIsNotNull` oder `OwnerId` nur in der Sortierung gelten als ungebunden (Review 26.11.2026).
   - `@Query`-Methoden haben einen Parameter `@Param("ownerId")`.
   - Erlaubt sind außerdem nur die Speichermethoden und `existsById`.
   - `default`-Methoden rufen nur die übrigen, selbst geprüften Methoden auf.
