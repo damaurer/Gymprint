@@ -4,7 +4,8 @@
 // Aufruf: node tools/icons.mjs (bauen) · node tools/icons.mjs --check (nur prüfen, ob icon-names.ts passt)
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const SOURCE = new URL('src/icons/', root);
@@ -66,7 +67,8 @@ export const ICON_SPRITE_VERSION = '${version}';
 `;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Vergleich über Dateipfade: import.meta.url ist URL-kodiert (Leerzeichen, Windows-Laufwerke).
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const icons = loadIcons();
   const spriteContent = sprite(icons);
   const names = namesModule(icons, spriteContent);
