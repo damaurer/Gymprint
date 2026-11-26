@@ -331,6 +331,7 @@ export class LocalStore {
     if (!db) return;
     this.current.set(null);
     this.openRequest++;
+    this.remember(null);
     this.rememberForServiceWorker(null);
     await db.delete();
   }
