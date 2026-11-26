@@ -66,4 +66,25 @@ describe('unauthorizedInterceptor', () => {
     await expect(foreign).rejects.toBeTruthy();
     expect(account.sessionExpired()).toBe(false);
   });
+
+  it('shows the hint after an offline start when the session turns out to be gone', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([unauthorizedInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    account = TestBed.inject(AccountService);
+    const offline = account.load();
+    backend.expectOne('/api/account').error(new ProgressEvent('error'), { status: 0 });
+    await expect(offline).rejects.toBeTruthy();
+
+    const request = firstValueFrom(http.post('/api/sync', {}));
+    backend.expectOne('/api/sync').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await expect(request).rejects.toBeTruthy();
+    expect(account.sessionExpired()).toBe(true);
+  });
 });
