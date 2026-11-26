@@ -32,11 +32,12 @@
   --gp-icon-stroke: 2.2;
   transition: background-color var(--gp-motion-transition);
 
-  &:active:not(:disabled) {
+  &:active:not([aria-disabled='true']) {
     background: var(--gp-color-action-tint);
   }
 
-  &:disabled {
+  /* aria-disabled statt disabled: Der Fokus bleibt an der Grenze auf der Schaltfläche */
+  &[aria-disabled='true'] {
     color: var(--gp-color-text-muted);
     cursor: not-allowed;
   }
