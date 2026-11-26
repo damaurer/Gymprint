@@ -107,6 +107,11 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         UUID planId = UUID.randomUUID();
         creators.put("workout_plan", () -> pushPlan(browser, planId));
         creators.put("shared_plan", () -> pushSharedPlan(browser, planId));
+        creators.put("active_workout", () -> pushWorkout(browser, "active-workout", Map.of("startedAt", Instant.now().toString(), "planId", planId.toString(), "state", Map.of())));
+        creators.put("workout_session", () -> pushWorkout(browser, "workout-session", session(planId)));
+        // Sätze hängen an der Einheit, Ereignisse (Outbox) entstehen mit Start und Abschluss
+        creators.put("logged_set", () -> {});
+        creators.put("domain_event", () -> {});
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");
         // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
@@ -198,6 +203,43 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         op.put("id", UUID.randomUUID());
         op.put("op", "CREATE");
         op.put("patch", Map.of("planId", planId.toString(), "tokenHash", "a".repeat(48) + TestIds.id().toString().replace("-", "").substring(0, 16)));
+        op.put("clientTs", Instant.now());
+        try {
+            var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            assertThat(response.body()).contains("APPLIED");
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Einheit mit einer Übung und einem Satz (#64). */
+    private static Map<String, Object> session(UUID planId) {
+        Map<String, Object> set = Map.of("id", UUID.randomUUID().toString(), "weightKg", 60, "reps", 8);
+        Map<String, Object> exercise = Map.of(
+            "id",
+            UUID.randomUUID().toString(),
+            "exerciseId",
+            Exercise.libraryId("ex-bench-press").toString(),
+            "exerciseName",
+            "Bankdrücken",
+            "trackingType",
+            "reps_weight",
+            "sets",
+            List.of(set)
+        );
+        Instant start = Instant.now().minusSeconds(3600);
+        return Map.of("planId", planId.toString(), "planName", "Push", "startedAt", start.toString(), "endedAt", start.plusSeconds(1800).toString(), "exercises", List.of(exercise));
+    }
+
+    /** Aktives Training bzw. Einheit über die Synchronisation (#64). */
+    private void pushWorkout(KeycloakBrowser browser, String entity, Map<String, Object> patch) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", entity);
+        op.put("id", UUID.randomUUID());
+        op.put("op", "CREATE");
+        op.put("patch", patch);
         op.put("clientTs", Instant.now());
         try {
             var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));

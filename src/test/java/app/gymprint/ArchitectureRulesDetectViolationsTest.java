@@ -93,6 +93,14 @@ class ArchitectureRulesDetectViolationsTest {
     }
 
     @Test
+    void anyModuleUsingAForeignRepositoryIsDetected() {
+        JavaClasses foreign = new ClassFileImporter().importClasses(AiUsesForeignRepository.class, ExampleNoteRepository.class);
+        assertThat(ArchitectureRules.MODULES_USE_ONLY_OWN_REPOSITORIES.evaluate(foreign).hasViolation()).isTrue();
+        JavaClasses own = new ClassFileImporter().importClasses(AiUsesOwnRepository.class, AiOwnRepositoryFixture.class);
+        assertThat(ArchitectureRules.MODULES_USE_ONLY_OWN_REPOSITORIES.evaluate(own).hasViolation()).isFalse();
+    }
+
+    @Test
     void aiUsingRivalIsDetected() {
         JavaClasses classes = new ClassFileImporter().importClasses(AiUsesRival.class, RivalFixture.class);
         assertThat(ArchitectureRules.AI_DOES_NOT_ACCESS_RIVAL.evaluate(classes).hasViolation()).isTrue();

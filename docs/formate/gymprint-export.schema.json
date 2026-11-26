@@ -72,6 +72,15 @@
           "properties": {
             "sharedPlan": { "type": "array", "items": { "$ref": "#/$defs/sharedPlan" } }
           }
+        },
+        "workouts": {
+          "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "activeWorkout": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/activeWorkout" } },
+            "session": { "type": "array", "items": { "$ref": "#/$defs/workoutSession" } }
+          }
         }
       }
     }
@@ -231,6 +240,97 @@
         "intensityUnit": { "enum": ["level", "watt", "kmh"] },
         "side": { "enum": ["left", "right"] },
         "restSeconds": { "type": "integer", "minimum": 0, "maximum": 3600 }
+      }
+    },
+    "activeWorkout": {
+      "type": "object",
+      "description": "Stand des Clients (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, ersetzte Übungen) in state",
+      "required": ["id", "startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym", "lastUpdatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "planId": { "type": ["string", "null"], "format": "uuid" },
+        "planName": { "$ref": "#/$defs/nullableString" },
+        "state": { "type": "object" },
+        "expandedExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "deviceId": { "$ref": "#/$defs/nullableString" },
+        "gymId": { "type": ["string", "null"], "format": "uuid" },
+        "withoutGym": { "type": "boolean" },
+        "lastUpdatedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "workoutSession": {
+      "type": "object",
+      "description": "Abgeschlossene Einheit; Kennzahlen berechnet der Server, der Import ignoriert sie",
+      "required": ["id", "startedAt", "endedAt", "exercises"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "planId": { "type": ["string", "null"], "format": "uuid" },
+        "planName": { "$ref": "#/$defs/nullableString" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "endCorrected": { "type": "boolean" },
+        "rating": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+        "note": { "$ref": "#/$defs/nullableString" },
+        "programDayId": { "type": ["string", "null"], "format": "uuid" },
+        "plannedFor": { "type": ["string", "null"], "format": "date" },
+        "gymId": { "type": ["string", "null"], "format": "uuid" },
+        "gymSource": { "enum": ["location", "chosen", "fixed", "none", null] },
+        "durationSeconds": { "type": "integer", "minimum": 0 },
+        "activeSeconds": { "type": "integer", "minimum": 0 },
+        "pauseSeconds": { "type": "integer", "minimum": 0 },
+        "setCount": { "type": "integer", "minimum": 0 },
+        "volumeKg": { "type": "number", "minimum": 0 },
+        "workSeconds": { "type": "integer", "minimum": 0 },
+        "distanceMeters": { "type": "number", "minimum": 0 },
+        "personalRecordCount": { "type": "integer", "minimum": 0 },
+        "revisedAt": { "$ref": "#/$defs/nullableTime" },
+        "exercises": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/sessionExercise" } }
+      }
+    },
+    "sessionExercise": {
+      "type": "object",
+      "required": ["id", "exerciseId", "exerciseName", "trackingType", "sets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "exerciseName": { "type": "string", "maxLength": 200 },
+        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
+        "params": { "oneOf": [{ "$ref": "#/$defs/planParams" }, { "type": "null" }] },
+        "groupId": { "type": ["string", "null"], "format": "uuid" },
+        "groupType": { "enum": ["superset", "circuit", "amrap", "emom", null] },
+        "planExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "sets": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/loggedSet" } }
+      }
+    },
+    "loggedSet": {
+      "type": "object",
+      "description": "Protokollierter Satz bzw. Runde; ungenutzte Felder sind null, Gewicht in kg mit einer Nachkommastelle",
+      "required": ["id", "position", "setType", "inputMethod"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "sessionExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "position": { "type": "integer", "minimum": 0 },
+        "setType": { "enum": ["normal", "warmup", "drop", "failure"] },
+        "weightKg": { "type": ["number", "null"], "minimum": 0 },
+        "reps": { "type": ["integer", "null"], "minimum": 0 },
+        "durationSeconds": { "type": ["integer", "null"], "minimum": 0 },
+        "distanceMeters": { "type": ["number", "null"], "minimum": 0 },
+        "rounds": { "type": ["integer", "null"], "minimum": 0 },
+        "intensityValue": { "type": ["number", "null"], "minimum": 0 },
+        "intensityUnit": { "enum": ["level", "watt", "kmh", null] },
+        "side": { "enum": ["left", "right", null] },
+        "effort": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+        "note": { "$ref": "#/$defs/nullableString" },
+        "inputMethod": { "enum": ["tap", "voice", "notification"] },
+        "startedAt": { "$ref": "#/$defs/nullableTime" },
+        "completedAt": { "$ref": "#/$defs/nullableTime" },
+        "calories": { "type": ["integer", "null"], "minimum": 0 },
+        "heartRate": { "type": ["integer", "null"], "minimum": 0 }
       }
     }
   }

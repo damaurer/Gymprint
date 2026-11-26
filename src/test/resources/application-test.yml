@@ -24,6 +24,10 @@ gymprint:
     cleanup-cron: "-"
   sync:
     cleanup-cron: "-"
+  events:
+    # Tests rufen den Nachhol-Lauf selbst auf (OutboxIT); sofort nach dem Commit wird trotzdem zugestellt
+    retry-cron: "-"
+    cleanup-cron: "-"
   account-deletion:
     # Tests rufen den Lauf selbst auf, mit verstellter Uhr
     retry-cron: "-"

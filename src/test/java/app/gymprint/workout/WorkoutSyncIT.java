@@ -1,0 +1,584 @@
+package app.gymprint.workout;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import app.gymprint.account.data.ImportMode;
+import app.gymprint.account.data.ImportResult;
+import app.gymprint.account.data.UserDataDocument;
+import app.gymprint.account.data.UserDataRegistry;
+import app.gymprint.account.data.UserDataStatistic;
+import app.gymprint.event.OutboxDispatcher;
+import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.service.ExerciseMergeParticipant;
+import app.gymprint.exercise.service.ExerciseUsage;
+import app.gymprint.test.AbstractRepositoryIT;
+import app.gymprint.test.TestUser;
+import app.gymprint.workout.event.PersonalRecordAchieved;
+import app.gymprint.workout.event.SessionCompleted;
+import app.gymprint.workout.event.SessionCorrected;
+import app.gymprint.workout.event.SessionDeleted;
+import app.gymprint.workout.event.WorkoutStarted;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.event.ApplicationEventMulticaster;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Akzeptanzkriterien aus #64 auf dem Server: Training aller Erfassungsarten anlegen, abschließen und unverändert
+ * lesen; FR-01 und FR-02; jedes Ereignis genau einmal, auch nach einem Neustart; Eigentümerprinzip; gelöschter Plan
+ * entfernt keine Trainings (ADR 0033); Korrekturen je Satz; Verweise auf Übungen; Datenvertrag.
+ */
+class WorkoutSyncIT extends AbstractRepositoryIT {
+
+    private static final UUID BENCH = Exercise.libraryId("ex-bench-press");
+    private static final UUID SQUAT = Exercise.libraryId("ex-squat");
+    private static final UUID ROW = Exercise.libraryId("ex-row");
+    private static final UUID PLANK = Exercise.libraryId("ex-plank");
+    private static final UUID SIT_UP = Exercise.libraryId("ex-3-4-sit-up");
+    private static final UUID ASSISTED = Exercise.libraryId("ex-assisted-chin-ups");
+    private static final UUID BIKE = Exercise.libraryId("ex-assault-bike-intervals");
+    private static final UUID TREADMILL = Exercise.libraryId("ex-assault-bike");
+    private static final UUID FARMER = Exercise.libraryId("ex-atlas-stones");
+
+    @Autowired
+    private JsonMapper json;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private ConfigurableApplicationContext context;
+
+    @Autowired
+    private ApplicationEventMulticaster multicaster;
+
+    @Autowired
+    private OutboxDispatcher dispatcher;
+
+    @Autowired
+    private List<ExerciseUsage> usages;
+
+    @Autowired
+    private List<ExerciseMergeParticipant> participants;
+
+    @Autowired
+    private UserDataRegistry registry;
+
+    private final List<EventRecorder> recorders = new ArrayList<>();
+
+    @AfterEach
+    void removeRecorders() {
+        recorders.forEach(multicaster::removeApplicationListener);
+    }
+
+    private EventRecorder record(TestUser user) {
+        EventRecorder recorder = new EventRecorder(user.ownerId());
+        context.addApplicationListener(recorder);
+        recorders.add(recorder);
+        return recorder;
+    }
+
+    @Test
+    void aCompleteWorkoutWithEveryTrackingTypeIsStoredAndReadBackUnchanged() throws Exception {
+        TestUser user = newUser();
+        EventRecorder events = record(user);
+        UUID planId = pushPlan(user, "Alles");
+        UUID workoutId = UUID.randomUUID();
+        Instant start = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(3600);
+
+        Map<String, Object> state = Map.of("exercises", List.of(Map.of("id", "a", "exerciseId", BENCH.toString(), "loggedSets", List.of())), "currentIndex", 0);
+        JsonNode started = push(user, op("active-workout", workoutId, "CREATE", activeWorkout(start, planId, state)));
+        assertThat(started.get("status").asString()).as(started.toString()).isEqualTo("APPLIED");
+        assertThat(started.get("server").get("state").get("currentIndex").asInt()).isZero();
+        assertThat(started.get("server").get("planName").asString()).isEqualTo("Alles");
+
+        UUID sessionId = UUID.randomUUID();
+        List<Map<String, Object>> exercises = List.of(
+            exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 80, "reps", 8, "setType", "warmup")), set(Map.of("weightKg", 100, "reps", 5, "effort", 8.5, "note", "schwer"))),
+            exercise(SIT_UP, "Sit-up", "reps_bodyweight", set(Map.of("reps", 20, "weightKg", 5, "inputMethod", "voice"))),
+            exercise(ASSISTED, "Klimmzug unterstützt", "reps_assisted", set(Map.of("weightKg", 20, "reps", 8))),
+            exercise(ROW, "Rudern einarmig", "reps_weight", set(Map.of("weightKg", 30, "reps", 10, "side", "left")), set(Map.of("weightKg", 30, "reps", 9, "side", "right"))),
+            exercise(PLANK, "Plank", "hold_time", set(Map.of("durationSeconds", 60, "inputMethod", "notification"))),
+            exercise(BIKE, "Intervalle", "interval", set(Map.of("rounds", 8, "durationSeconds", 160, "intensityValue", 250, "intensityUnit", "watt"))),
+            exercise(TREADMILL, "Ausdauer", "endurance", set(Map.of("durationSeconds", 1200, "distanceMeters", 4200.5, "intensityValue", 12, "intensityUnit", "kmh", "calories", 310, "heartRate", 150))),
+            exercise(FARMER, "Gewicht und Strecke", "weight_distance", set(Map.of("weightKg", 40, "distanceMeters", 30, "durationSeconds", 25)))
+        );
+        Map<String, Object> patch = new LinkedHashMap<>(session(start, planId, "Alles", exercises));
+        patch.put("activeWorkoutId", workoutId.toString());
+        patch.put("rating", 4);
+        patch.put("note", "Gut");
+        patch.put("gymSource", "none");
+        patch.put("plannedFor", start.toString().substring(0, 10));
+        JsonNode completed = push(user, op("workout-session", sessionId, "CREATE", patch));
+        assertThat(completed.get("status").asString()).as(completed.toString()).isEqualTo("APPLIED");
+
+        // Unverändert wieder gelesen: über die Erstbefüllung wie ein zweites Gerät
+        JsonNode snapshot = getJson(user, "/api/sync/snapshot");
+        assertThat(entities(snapshot, "active-workout")).as("aktives Training endet mit dem Abschluss").isEmpty();
+        JsonNode stored = snapshot.get("entities").get("workout-session").get(0);
+        assertThat(stored.get("id").asString()).isEqualTo(sessionId.toString());
+        assertThat(stored.get("planId").asString()).isEqualTo(planId.toString());
+        assertThat(stored.get("rating").asInt()).isEqualTo(4);
+        assertThat(stored.get("exercises")).hasSize(exercises.size());
+        for (int i = 0; i < exercises.size(); i++) {
+            Map<String, Object> sent = exercises.get(i);
+            JsonNode exercise = stored.get("exercises").get(i);
+            assertThat(exercise.get("id").asString()).isEqualTo(sent.get("id"));
+            assertThat(exercise.get("trackingType").asString()).isEqualTo(sent.get("trackingType"));
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> sentSets = (List<Map<String, Object>>) sent.get("sets");
+            assertThat(exercise.get("sets")).hasSize(sentSets.size());
+            for (int s = 0; s < sentSets.size(); s++) {
+                JsonNode storedSet = exercise.get("sets").get(s);
+                for (Map.Entry<String, Object> field : sentSets.get(s).entrySet()) {
+                    JsonNode value = storedSet.get(field.getKey());
+                    if (field.getValue() instanceof Number number) {
+                        assertThat(value.decimalValue()).as("%s.%s", sent.get("exerciseName"), field.getKey()).isEqualByComparingTo(new BigDecimal(number.toString()));
+                    } else {
+                        assertThat(value.asString()).as("%s.%s", sent.get("exerciseName"), field.getKey()).isEqualTo(field.getValue().toString());
+                    }
+                }
+            }
+        }
+        // Kennzahlen: Volumen ohne Aufwärmsatz, Arbeitszeit und Distanz der Zeit- und Streckenarten
+        assertThat(stored.get("durationSeconds").asInt()).isEqualTo(2700);
+        assertThat(stored.get("setCount").asInt()).isEqualTo(10);
+        assertThat(stored.get("volumeKg").decimalValue()).isEqualByComparingTo("1070");
+        assertThat(stored.get("workSeconds").asInt()).isEqualTo(60 + 160 + 1200 + 25);
+        assertThat(stored.get("distanceMeters").decimalValue()).isEqualByComparingTo("4230.5");
+        assertThat(stored.get("activeSeconds").asInt() + stored.get("pauseSeconds").asInt()).isEqualTo(2700);
+
+        // Ein zweites Anlegen (verlorene Quittung) ändert nichts und meldet nichts
+        JsonNode again = push(user, op("workout-session", sessionId, "CREATE", patch));
+        assertThat(again.get("status").asString()).isEqualTo("APPLIED");
+        assertThat(again.get("version").asLong()).isEqualTo(completed.get("version").asLong());
+        assertThat(events.of(WorkoutStarted.class)).singleElement().satisfies(event -> assertThat(event.exerciseCount()).isOne());
+        assertThat(events.of(SessionCompleted.class)).singleElement().satisfies(event -> assertThat(event.sessionId()).isEqualTo(sessionId));
+        assertThat(registry.statistics(user.ownerId()).get(UserDataStatistic.WORKOUTS)).isEqualTo(1L);
+    }
+
+    @Test
+    void onlyOneActiveWorkoutAndACancelledWorkoutLeavesNoSession() throws Exception {
+        TestUser user = newUser();
+        UUID first = UUID.randomUUID();
+        Instant start = Instant.now().minusSeconds(600);
+        assertThat(push(user, op("active-workout", first, "CREATE", activeWorkout(start, null, Map.of()))).get("status").asString()).isEqualTo("APPLIED");
+
+        // FR-01: ein zweites Gerät startet ein anderes Training
+        JsonNode second = push(user, op("active-workout", UUID.randomUUID(), "CREATE", activeWorkout(start, null, Map.of())));
+        assertThat(second.get("status").asString()).isEqualTo("REJECTED");
+        assertThat(second.get("errorKey").asString()).isEqualTo("error.workout.alreadyActive");
+
+        // Fortsetzen auf einem anderen Gerät: neuester gewinnt je Feld, ältere Stände werden verworfen
+        Map<String, Object> newer = op("active-workout", first, "UPDATE", Map.of("deviceId", "tablet", "expandedExerciseId", UUID.randomUUID().toString()));
+        newer.put("clientTs", Instant.now());
+        assertThat(push(user, newer).get("server").get("deviceId").asString()).isEqualTo("tablet");
+        Map<String, Object> older = op("active-workout", first, "UPDATE", Map.of("deviceId", "phone"));
+        older.put("clientTs", Instant.now().minusSeconds(60));
+        JsonNode discarded = push(user, older);
+        assertThat(discarded.get("discardedFields").get(0).asString()).isEqualTo("deviceId");
+        assertThat(discarded.get("server").get("deviceId").asString()).isEqualTo("tablet");
+
+        // FR-02: Abbrechen löscht das Training ohne Einheit; danach ist ein neuer Start möglich
+        assertThat(push(user, op("active-workout", first, "DELETE", null)).get("status").asString()).isEqualTo("APPLIED");
+        assertThat(jdbc.queryForObject("select count(*) from workout_session where owner_id = ?", Long.class, user.ownerId())).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from active_workout where owner_id = ?", Long.class, user.ownerId())).isZero();
+        assertThat(push(user, op("active-workout", UUID.randomUUID(), "CREATE", activeWorkout(start, null, Map.of()))).get("status").asString()).isEqualTo("APPLIED");
+    }
+
+    @Test
+    void everyEventIsDeliveredExactlyOnce() throws Exception {
+        TestUser user = newUser();
+        EventRecorder events = record(user);
+        Instant first = Instant.now().minus(2, ChronoUnit.DAYS);
+
+        UUID workoutId = UUID.randomUUID();
+        push(user, op("active-workout", workoutId, "CREATE", activeWorkout(first, null, Map.of())));
+        UUID earlier = UUID.randomUUID();
+        push(user, op("workout-session", earlier, "CREATE", with(session(first, null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 100, "reps", 5))))), "activeWorkoutId", workoutId.toString())));
+
+        // Zweite Einheit: schwerer als bisher, also eine Bestleistung; der Aufwärmsatz zählt nicht
+        UUID sessionId = UUID.randomUUID();
+        Map<String, Object> heavySet = set(Map.of("weightKg", 105, "reps", 3));
+        JsonNode created = push(user, op("workout-session", sessionId, "CREATE", session(first.plus(1, ChronoUnit.DAYS), null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 120, "reps", 5, "setType", "warmup")), heavySet)))));
+        assertThat(created.get("server").get("personalRecordCount").asInt()).isOne();
+
+        // Korrektur je Satz, dann Löschen der Einheit
+        Map<String, Object> correction = op("logged-set", UUID.fromString((String) heavySet.get("id")), "UPDATE", Map.of("reps", 4));
+        correction.put("clientTs", Instant.now());
+        assertThat(push(user, correction).get("status").asString()).isEqualTo("APPLIED");
+        assertThat(push(user, op("workout-session", sessionId, "DELETE", null)).get("status").asString()).isEqualTo("APPLIED");
+
+        assertThat(events.of(WorkoutStarted.class)).hasSize(1);
+        assertThat(events.of(SessionCompleted.class)).extracting(SessionCompleted::sessionId).containsExactly(earlier, sessionId);
+        assertThat(events.of(PersonalRecordAchieved.class))
+            .singleElement()
+            .satisfies(record -> {
+                assertThat(record.sessionId()).isEqualTo(sessionId);
+                assertThat(record.kind()).isEqualTo("heaviest_weight");
+                assertThat(record.value()).isEqualByComparingTo("105");
+            });
+        assertThat(events.of(SessionCorrected.class)).extracting(SessionCorrected::sessionId).containsExactly(sessionId);
+        assertThat(events.of(SessionDeleted.class)).extracting(SessionDeleted::sessionId).containsExactly(sessionId);
+        assertThat(pendingEvents(user)).isZero();
+
+        // Ein weiterer Nachhol-Lauf stellt nichts erneut zu
+        dispatcher.deliverDue();
+        assertThat(events.all()).hasSize(6);
+    }
+
+    @Test
+    void eventsCommittedBeforeARestartAreDeliveredOnceAfterwardsAndFailuresAreRetried() throws Exception {
+        TestUser user = newUser();
+        EventRecorder events = record(user);
+
+        // Zustand nach einem Neustart zwischen Commit und Zustellung: Die Zeile steht in der Outbox, zugestellt ist nichts
+        UUID sessionId = UUID.randomUUID();
+        SessionDeleted lost = new SessionDeleted(user.ownerId(), sessionId);
+        jdbc.update(
+            "insert into domain_event (id, owner_id, event_type, payload, occurred_at, attempts, next_attempt_at) values (?, ?, ?, ?, now(), 0, now())",
+            UUID.randomUUID(),
+            user.ownerId(),
+            SessionDeleted.class.getName(),
+            json.writeValueAsString(lost)
+        );
+        assertThat(events.all()).isEmpty();
+        // Zwei Läufe gleichzeitig (z. B. zwei Instanzen nach dem Start): genau eine Zustellung
+        CompletableFuture<Integer> a = CompletableFuture.supplyAsync(dispatcher::deliverDue);
+        CompletableFuture<Integer> b = CompletableFuture.supplyAsync(dispatcher::deliverDue);
+        a.join();
+        b.join();
+        dispatcher.deliverDue();
+        assertThat(events.of(SessionDeleted.class)).containsExactly(lost);
+
+        // Ein Listener scheitert: Nichts ist zugestellt, später kommt das Ereignis genau einmal
+        events.failOnce(WorkoutStarted.class);
+        UUID workoutId = UUID.randomUUID();
+        assertThat(push(user, op("active-workout", workoutId, "CREATE", activeWorkout(Instant.now(), null, Map.of()))).get("status").asString()).isEqualTo("APPLIED");
+        assertThat(events.of(WorkoutStarted.class)).isEmpty();
+        assertThat(pendingEvents(user)).isOne();
+        assertThat(jdbc.queryForObject("select attempts from domain_event where owner_id = ? and delivered_at is null", Integer.class, user.ownerId())).isOne();
+        dispatcher.deliverDue();
+        assertThat(events.of(WorkoutStarted.class)).as("erst nach dem Abstand").isEmpty();
+        jdbc.update("update domain_event set next_attempt_at = now() where owner_id = ? and delivered_at is null", user.ownerId());
+        dispatcher.deliverDue();
+        assertThat(events.of(WorkoutStarted.class)).singleElement().satisfies(event -> assertThat(event.workoutId()).isEqualTo(workoutId));
+        assertThat(pendingEvents(user)).isZero();
+    }
+
+    @Test
+    void otherPeopleGetNotFoundForForeignSessionsSetsAndWorkouts() throws Exception {
+        TestUser owner = newUser();
+        UUID workoutId = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        Map<String, Object> theSet = set(Map.of("weightKg", 60, "reps", 8));
+        UUID exerciseId = UUID.randomUUID();
+        Map<String, Object> exercise = new LinkedHashMap<>(exercise(BENCH, "Bankdrücken", "reps_weight", theSet));
+        exercise.put("id", exerciseId.toString());
+        push(owner, op("active-workout", workoutId, "CREATE", activeWorkout(Instant.now(), null, Map.of())));
+        push(owner, op("workout-session", sessionId, "CREATE", session(Instant.now().minusSeconds(3600), null, null, List.of(exercise))));
+
+        TestUser other = newUser();
+        for (Map<String, Object> op : List.of(
+            op("workout-session", sessionId, "UPDATE", Map.of("note", "fremd")),
+            op("workout-session", sessionId, "DELETE", null),
+            op("logged-set", UUID.fromString((String) theSet.get("id")), "UPDATE", Map.of("reps", 1)),
+            op("logged-set", UUID.randomUUID(), "CREATE", Map.of("sessionExerciseId", exerciseId.toString(), "reps", 1)),
+            op("active-workout", workoutId, "UPDATE", Map.of("deviceId", "fremd")),
+            op("workout-session", sessionId, "CREATE", session(Instant.now().minusSeconds(60), null, null, List.of()))
+        )) {
+            JsonNode result = push(other, op);
+            assertThat(result.get("status").asString()).as(op.toString()).isEqualTo("REJECTED");
+            assertThat(result.get("errorKey").asString()).as(op.toString()).isEqualTo("error.notFound");
+        }
+        JsonNode snapshot = getJson(other, "/api/sync/snapshot");
+        assertThat(entities(snapshot, "workout-session")).isEmpty();
+        assertThat(jdbc.queryForObject("select note from workout_session where id = ?", String.class, sessionId)).isNull();
+    }
+
+    @Test
+    void aDeletedPlanRemovesNoWorkouts() throws Exception {
+        TestUser user = newUser();
+        UUID planId = pushPlan(user, "Push");
+        UUID workoutId = UUID.randomUUID();
+        Instant start = Instant.now().minusSeconds(3600);
+        push(user, op("active-workout", workoutId, "CREATE", activeWorkout(start, planId, Map.of())));
+        UUID sessionId = UUID.randomUUID();
+        push(user, op("workout-session", sessionId, "CREATE", session(start.minusSeconds(86_400), planId, "Push", List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 60, "reps", 8)))))));
+
+        assertThat(push(user, planOp(planId, "DELETE", null)).get("status").asString()).isEqualTo("APPLIED");
+
+        assertThat(jdbc.queryForObject("select count(*) from workout_plan where id = ?", Long.class, planId)).isZero();
+        Map<String, Object> session = jdbc.queryForMap("select plan_id, plan_name from workout_session where id = ?", sessionId);
+        assertThat(session.get("plan_id")).as("Verweis geleert").isNull();
+        assertThat(session.get("plan_name")).as("Name bleibt als Momentaufnahme").isEqualTo("Push");
+        assertThat(jdbc.queryForObject("select count(*) from logged_set l join session_exercise e on e.id = l.session_exercise_id where e.session_id = ?", Long.class, sessionId)).isOne();
+        assertThat(jdbc.queryForObject("select plan_id from active_workout where id = ?", UUID.class, workoutId)).as("Training läuft weiter").isNull();
+
+        // Abschluss eines offline gestarteten Trainings mit dem gelöschten Plan: Einheit ohne Verweis, mit Namen
+        JsonNode completed = push(user, op("workout-session", UUID.randomUUID(), "CREATE", with(session(start, planId, "Push", List.of()), "activeWorkoutId", workoutId.toString())));
+        assertThat(completed.get("status").asString()).as(completed.toString()).isEqualTo("APPLIED");
+        assertThat(completed.get("server").get("planId").isNull()).isTrue();
+        assertThat(completed.get("server").get("planName").asString()).isEqualTo("Push");
+    }
+
+    @Test
+    void correctionsPerSetFollowNewestWinsAndRecalculate() throws Exception {
+        TestUser user = newUser();
+        UUID sessionId = UUID.randomUUID();
+        UUID exerciseId = UUID.randomUUID();
+        Map<String, Object> theSet = set(Map.of("weightKg", 50, "reps", 10));
+        Map<String, Object> exercise = new LinkedHashMap<>(exercise(SQUAT, "Kniebeuge", "reps_weight", theSet));
+        exercise.put("id", exerciseId.toString());
+        Instant start = Instant.now().minusSeconds(7200);
+        JsonNode created = push(user, op("workout-session", sessionId, "CREATE", session(start, null, null, List.of(exercise))));
+        assertThat(created.get("server").get("volumeKg").decimalValue()).isEqualByComparingTo("500");
+        UUID setId = UUID.fromString((String) theSet.get("id"));
+
+        Map<String, Object> newer = op("logged-set", setId, "UPDATE", Map.of("weightKg", 60));
+        newer.put("clientTs", Instant.now());
+        assertThat(push(user, newer).get("server").get("weightKg").decimalValue()).isEqualByComparingTo("60");
+        Map<String, Object> older = op("logged-set", setId, "UPDATE", Map.of("weightKg", 55, "reps", 12));
+        older.put("clientTs", Instant.now().minusSeconds(30));
+        older.put("fieldClock", Map.of("weightKg", Instant.now().minusSeconds(30), "reps", Instant.now().plusSeconds(1)));
+        JsonNode mixed = push(user, older);
+        assertThat(mixed.get("discardedFields")).extracting(JsonNode::asString).containsExactly("weightKg");
+        assertThat(mixed.get("server").get("reps").asInt()).isEqualTo(12);
+
+        // Satz hinzufügen und löschen; jede Korrektur rechnet die Einheit neu und erhöht ihre Version
+        UUID added = UUID.randomUUID();
+        Map<String, Object> add = op("logged-set", added, "CREATE", Map.of("sessionExerciseId", exerciseId.toString(), "weightKg", 40, "reps", 5));
+        assertThat(push(user, add).get("server").get("position").asInt()).isOne();
+        JsonNode afterAdd = getJson(user, "/api/sync/snapshot").get("entities").get("workout-session").get(0);
+        assertThat(afterAdd.get("volumeKg").decimalValue()).isEqualByComparingTo(String.valueOf(60 * 12 + 40 * 5));
+        assertThat(afterAdd.get("version").asLong()).isGreaterThan(created.get("version").asLong());
+        assertThat(afterAdd.get("revisedAt").isNull()).isFalse();
+        assertThat(push(user, op("logged-set", added, "DELETE", null)).get("status").asString()).isEqualTo("APPLIED");
+        JsonNode afterDelete = getJson(user, "/api/sync/snapshot").get("entities").get("workout-session").get(0);
+        assertThat(afterDelete.get("setCount").asInt()).isOne();
+        assertThat(afterDelete.get("volumeKg").decimalValue()).isEqualByComparingTo("720");
+
+        // Ende korrigieren, Bewertung setzen; Übungen bleiben unveränderlich
+        Map<String, Object> end = op("workout-session", sessionId, "UPDATE", Map.of("endedAt", start.plusSeconds(3600).toString(), "endCorrected", true, "rating", 5));
+        end.put("clientTs", Instant.now());
+        JsonNode corrected = push(user, end);
+        assertThat(corrected.get("server").get("durationSeconds").asInt()).isEqualTo(3600);
+        assertThat(corrected.get("server").get("endCorrected").asBoolean()).isTrue();
+        Map<String, Object> rewrite = op("workout-session", sessionId, "UPDATE", Map.of("exercises", List.of()));
+        rewrite.put("clientTs", Instant.now());
+        assertThat(push(user, rewrite).get("errorKey").asString()).isEqualTo("error.sync.operationNotAllowed");
+
+        // Zeitpunkte aus der Zukunft gelten höchstens als jetzt plus erlaubte Abweichung
+        Map<String, Object> future = op("logged-set", setId, "UPDATE", Map.of("completedAt", Instant.now().plus(30, ChronoUnit.DAYS).toString()));
+        future.put("clientTs", Instant.now());
+        Instant completedAt = Instant.parse(push(user, future).get("server").get("completedAt").asString());
+        assertThat(completedAt).isBefore(Instant.now().plus(1, ChronoUnit.HOURS));
+    }
+
+    @Test
+    void exercisesUsedInWorkoutsCannotBeDeletedAndFollowMerges() throws Exception {
+        TestUser user = newUser();
+        UUID own = ownExercise(user);
+        UUID sessionId = UUID.randomUUID();
+        JsonNode created = push(user, op("workout-session", sessionId, "CREATE", session(Instant.now().minusSeconds(3600), null, "Rücken", List.of(exercise(own, "Eigene", "reps_weight", set(Map.of("weightKg", 20, "reps", 10)))))));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        UUID workoutId = UUID.randomUUID();
+        push(user, op("active-workout", workoutId, "CREATE", activeWorkout(Instant.now(), null, Map.of("exercises", List.of(Map.of("exerciseId", own.toString()))))));
+
+        JsonNode deleteExercise = push(user, exerciseOp(own, "DELETE"));
+        assertThat(deleteExercise.get("errorKey").asString()).isEqualTo("error.exercise.inUse");
+        assertThat(usages.stream().flatMap(usage -> usage.uses(own, user.ownerId()).stream()).toList())
+            .singleElement()
+            .satisfies(use -> {
+                assertThat(use.area()).isEqualTo("workouts");
+                assertThat(use.names()).containsExactly("Rücken", Instant.now().toString().substring(0, 10));
+            });
+        assertThat(usages.stream().mapToLong(usage -> usage.countUses(own)).sum()).isOne();
+
+        // Fremde eigene Übungen sind nicht verwendbar
+        TestUser other = newUser();
+        JsonNode foreign = push(other, op("workout-session", UUID.randomUUID(), "CREATE", session(Instant.now().minusSeconds(60), null, null, List.of(exercise(own, "Fremd", "reps_weight")))));
+        assertThat(foreign.get("errorKey").asString()).isEqualTo("error.workout.exerciseUnavailable");
+
+        long reassigned = tx.execute(status -> participants.stream().mapToLong(participant -> participant.reassign(own, ROW)).sum());
+        assertThat(reassigned).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select exercise_id from session_exercise where session_id = ?", UUID.class, sessionId)).isEqualTo(ROW);
+        assertThat(jdbc.queryForObject("select max(version) from sync_change where entity = 'workout-session' and entity_id = ?", Long.class, sessionId)).isGreaterThan(
+            created.get("version").asLong()
+        );
+        assertThat(jdbc.queryForObject("select state from active_workout where id = ?", String.class, workoutId)).contains(ROW.toString()).doesNotContain(own.toString());
+        assertThat(push(user, exerciseOp(own, "DELETE")).get("status").asString()).isEqualTo("APPLIED");
+    }
+
+    @Test
+    void workoutsArePartOfExportAndImport() throws Exception {
+        TestUser user = newUser();
+        UUID sessionId = UUID.randomUUID();
+        push(user, op("workout-session", sessionId, "CREATE", session(Instant.now().minusSeconds(3600), null, "Beine", List.of(exercise(SQUAT, "Kniebeuge", "reps_weight", set(Map.of("weightKg", 90, "reps", 5)))))));
+        push(user, op("active-workout", UUID.randomUUID(), "CREATE", activeWorkout(Instant.now(), null, Map.of())));
+
+        UserDataDocument export = registry.export(user.ownerId());
+        TestUser other = newUser();
+        EventRecorder events = record(other);
+        List<ImportResult> preview = registry.importData(other.ownerId(), export, ImportMode.PREVIEW);
+        assertThat(preview).filteredOn(result -> result.section().equals("workouts")).singleElement().satisfies(result -> assertThat(result.created()).isOne());
+        registry.importData(other.ownerId(), export, ImportMode.APPLY);
+
+        JsonNode copy = getJson(other, "/api/sync/snapshot").get("entities").get("workout-session").get(0);
+        assertThat(copy.get("id").asString()).as("vergebene ID wird ersetzt").isNotEqualTo(sessionId.toString());
+        assertThat(copy.get("planName").asString()).isEqualTo("Beine");
+        assertThat(copy.get("volumeKg").decimalValue()).isEqualByComparingTo("450");
+        assertThat(copy.get("exercises").get(0).get("sets")).hasSize(1);
+        assertThat(jdbc.queryForObject("select count(*) from active_workout where owner_id = ?", Long.class, other.ownerId())).isZero();
+        assertThat(events.all()).as("Import ist kein Training").isEmpty();
+
+        // Eigener Import: vorhanden, nichts doppelt
+        List<ImportResult> again = registry.importData(user.ownerId(), export, ImportMode.APPLY);
+        assertThat(again).filteredOn(result -> result.section().equals("workouts")).singleElement().satisfies(result -> assertThat(result.existing()).isOne());
+    }
+
+    // --- Hilfen ---
+
+    private static List<JsonNode> entities(JsonNode snapshot, String entity) {
+        List<JsonNode> list = new ArrayList<>();
+        JsonNode node = snapshot.get("entities").get(entity);
+        if (node != null) {
+            node.forEach(list::add);
+        }
+        return list;
+    }
+
+    private long pendingEvents(TestUser user) {
+        return jdbc.queryForObject("select count(*) from domain_event where owner_id = ? and delivered_at is null", Long.class, user.ownerId());
+    }
+
+    private UUID pushPlan(TestUser user, String name) throws Exception {
+        UUID id = UUID.randomUUID();
+        Map<String, Object> exercise = Map.of("id", UUID.randomUUID(), "exerciseId", BENCH, "sets", List.of(Map.of("weightKg", 60, "reps", 8)));
+        JsonNode result = push(user, planOp(id, "CREATE", Map.of("name", name, "exercises", List.of(exercise))));
+        assertThat(result.get("status").asString()).as(result.toString()).isEqualTo("APPLIED");
+        return id;
+    }
+
+    private UUID ownExercise(TestUser user) throws Exception {
+        UUID id = UUID.randomUUID();
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("nameDe", "Eigene Übung " + id);
+        fields.put("nameEn", "Own exercise " + id);
+        fields.put("category", "pull");
+        fields.put("movementPattern", "horizontal_pull");
+        fields.put("equipment", "cable");
+        fields.put("muscleGroups", List.of("upper_back"));
+        fields.put("defaultTrackingType", "reps_weight");
+        fields.put("trackingTypes", List.of("reps_weight"));
+        fields.put("unilateral", false);
+        Map<String, Object> op = exerciseOp(id, "CREATE");
+        op.put("patch", fields);
+        JsonNode result = push(user, op);
+        assertThat(result.get("status").asString()).as(result.toString()).isEqualTo("APPLIED");
+        return id;
+    }
+
+    private static Map<String, Object> exerciseOp(UUID id, String type) {
+        return op("exercise", id, type, null);
+    }
+
+    private static Map<String, Object> planOp(UUID id, String type, Map<String, Object> patch) {
+        return op("plan", id, type, patch);
+    }
+
+    private static Map<String, Object> op(String entity, UUID id, String type, Map<String, Object> patch) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", entity);
+        op.put("id", id);
+        op.put("op", type);
+        if (patch != null) {
+            op.put("patch", patch);
+        }
+        op.put("clientTs", Instant.now());
+        return op;
+    }
+
+    private static Map<String, Object> activeWorkout(Instant start, UUID planId, Map<String, Object> state) {
+        Map<String, Object> patch = new LinkedHashMap<>();
+        patch.put("startedAt", start.toString());
+        patch.put("planId", planId == null ? null : planId.toString());
+        patch.put("planName", planId == null ? null : "Alles");
+        patch.put("state", state);
+        patch.put("deviceId", "phone");
+        patch.put("withoutGym", true);
+        return patch;
+    }
+
+    private static Map<String, Object> session(Instant start, UUID planId, String planName, List<Map<String, Object>> exercises) {
+        Map<String, Object> patch = new LinkedHashMap<>();
+        patch.put("planId", planId == null ? null : planId.toString());
+        patch.put("planName", planName);
+        patch.put("startedAt", start.toString());
+        patch.put("endedAt", start.plusSeconds(2700).toString());
+        patch.put("exercises", exercises);
+        return patch;
+    }
+
+    @SafeVarargs
+    private static Map<String, Object> exercise(UUID exerciseId, String name, String trackingType, Map<String, Object>... sets) {
+        Map<String, Object> exercise = new LinkedHashMap<>();
+        exercise.put("id", UUID.randomUUID().toString());
+        exercise.put("exerciseId", exerciseId.toString());
+        exercise.put("exerciseName", name);
+        exercise.put("trackingType", trackingType);
+        exercise.put("sets", List.of(sets));
+        return exercise;
+    }
+
+    private static Map<String, Object> set(Map<String, Object> fields) {
+        Map<String, Object> set = new LinkedHashMap<>(fields);
+        set.put("id", UUID.randomUUID().toString());
+        return set;
+    }
+
+    private static Map<String, Object> with(Map<String, Object> fields, String field, Object value) {
+        Map<String, Object> copy = new LinkedHashMap<>(fields);
+        copy.put(field, value);
+        return copy;
+    }
+
+    private JsonNode push(TestUser user, Map<String, Object> operation) throws Exception {
+        String body = mockMvc
+            .perform(
+                post("/api/sync/push")
+                    .with(user.login())
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("operations", List.of(operation))))
+            )
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        return json.readTree(body).get("results").get(0);
+    }
+
+    private JsonNode getJson(TestUser user, String path) throws Exception {
+        return json.readTree(mockMvc.perform(get(path).with(user.login())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+}

@@ -31,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
 class AccountExportIT extends AbstractRepositoryIT {
 
     /** Abschnitte nur aus Tests (Beispielmodul) oder ohne Datensätze im Export. */
-    private static final Set<String> NOT_IN_SCHEMA = Set.of("example", "sync");
+    private static final Set<String> NOT_IN_SCHEMA = Set.of("example", "sync", "events");
 
     @Autowired
     private UserDataRegistry registry;

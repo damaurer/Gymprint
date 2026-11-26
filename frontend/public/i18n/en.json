@@ -60,6 +60,10 @@
     "plan": {
       "exerciseUnavailable": "This exercise is not available for this plan."
     },
+    "workout": {
+      "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",
+      "exerciseUnavailable": "This exercise is not available for this workout."
+    },
     "share": {
       "unavailable": "This link is not valid. It has expired, was revoked or is wrong."
     }
