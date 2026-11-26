@@ -1,4 +1,5 @@
 import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 interface Entry {
   readonly id: number;
@@ -7,9 +8,15 @@ interface Entry {
   inHistory: boolean;
 }
 
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
+
 /** Abfangen der Zurück-Geste, z. B. im aktiven Training (#36). */
 export interface BackIntercept {
-  /** Verlässt die Seite tatsächlich: geht hinter den abfangenden Eintrag zurück. */
+  /**
+   * Verlässt die Seite tatsächlich: geht hinter den abfangenden Eintrag zurück. War die Seite der
+   * Einstieg in die App (Direktaufruf, Neuladen, PWA-Start), führt der Weg stattdessen zur Startseite,
+   * statt die App zu verlassen oder stehen zu bleiben.
+   */
   leave(): Promise<void>;
   /** Hebt das Abfangen auf, z. B. beim Verlassen über einen Link. */
   dispose(): void;
@@ -34,6 +41,7 @@ export interface BackIntercept {
 @Injectable({ providedIn: 'root' })
 export class BackStackService {
   private readonly window = inject(DOCUMENT).defaultView!;
+  private readonly router = inject(Router);
   private readonly entries: Entry[] = [];
   private nextId = 0;
   /** Anzahl eigener history.back()-Aufrufe, deren popstate nichts schließen darf. */
@@ -91,10 +99,23 @@ export class BackStackService {
     return {
       leave: async () => {
         active = false;
+        // Eine eben geschlossene Rückfrage nimmt ihren Eintrag erst nach dem Ergebnis zurück.
+        await nextTask();
         await this.settled();
-        this.release(id, { restoreHistory: false });
-        // abfangender Eintrag und der Eintrag der Seite selbst
-        this.window.history.go(-2);
+        // Vor der Seite liegt nur dann ein Eintrag der App, wenn der Router schon vorher navigiert hat.
+        const hasPrevious = !!this.router.lastSuccessfulNavigation()?.previousNavigation;
+        if (hasPrevious) {
+          this.release(id, { restoreHistory: false });
+          // abfangender Eintrag und der Eintrag der Seite selbst
+          this.window.history.go(-2);
+          return;
+        }
+        // Abfangenden Eintrag zurücknehmen, dann den Eintrag der Seite durch die Startseite ersetzen.
+        this.release(id);
+        await this.settled();
+        // Der Router gleicht popstate erst im nächsten Task ab; sonst überholte das die Navigation.
+        await nextTask();
+        await this.router.navigateByUrl('/', { replaceUrl: true });
       },
       dispose: () => {
         active = false;
