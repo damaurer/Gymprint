@@ -66,6 +66,14 @@ describe('privacy', () => {
       expect(await result).toBe(true);
     });
 
+    it('never blocks while the server is down, e.g. during a deployment', async () => {
+      const result = runGuard();
+      backend
+        .expectOne('/api/account/consent')
+        .flush(null, { status: 502, statusText: 'Bad Gateway' });
+      expect(await result).toBe(true);
+    });
+
     it('asks only once per start, until the server asks again', async () => {
       const first = runGuard();
       backend.expectOne('/api/account/consent').flush(accepted);
@@ -133,6 +141,23 @@ describe('privacy', () => {
         );
       await expect(request).rejects.toMatchObject({ status: 403 });
       expect(navigate).toHaveBeenCalledWith(['/consent'], expect.anything());
+      expect(TestBed.inject(PrivacyService).status()?.required).toBe(true);
+    });
+
+    it('never interrupts an active workout', async () => {
+      const router = TestBed.inject(Router);
+      vi.spyOn(router, 'url', 'get').mockReturnValue('/workout');
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      const request = firstValueFrom(TestBed.inject(HttpClient).post('/api/sync/push', {}));
+      backend
+        .expectOne('/api/sync/push')
+        .flush(
+          { type: '/problems/consent-required', errorKey: 'error.privacy.consentRequired' },
+          { status: 403, statusText: 'Forbidden' },
+        );
+      await expect(request).rejects.toMatchObject({ status: 403 });
+      expect(navigate).not.toHaveBeenCalled();
+      // Gefragt wird beim Verlassen des Trainings: Der Guard des Rahmens sieht den neuen Stand
       expect(TestBed.inject(PrivacyService).status()?.required).toBe(true);
     });
 

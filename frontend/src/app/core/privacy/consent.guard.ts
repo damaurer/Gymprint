@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { CanMatchFn, Router } from '@angular/router';
 
@@ -7,7 +6,7 @@ import { PrivacyService } from './privacy.service';
 
 /**
  * Einwilligung erteilt (#45, docs/02 §4.3): Ohne Bestätigung der aktuellen Hinweise geht es zur Abfrage, danach
- * zurück zum Ziel. Ohne Verbindung gilt die zuletzt bestätigte Fassung weiter, damit ein Training nie blockiert;
+ * zurück zum Ziel. Ohne Verbindung oder bei gestörtem Server gilt die zuletzt bestätigte Fassung weiter, damit ein Training nie blockiert;
  * gefragt wird beim nächsten Start mit Verbindung. Ohne Sitzung entscheidet `signedInGuard`.
  */
 export const consentGuard: CanMatchFn = async () => {
@@ -19,8 +18,9 @@ export const consentGuard: CanMatchFn = async () => {
     return router.createUrlTree([CONSENT_ROUTE], {
       queryParams: target && target !== '/' ? { returnUrl: target } : {},
     });
-  } catch (error) {
-    if (error instanceof HttpErrorResponse && [0, 401].includes(error.status)) return true;
-    throw error;
+  } catch {
+    // Ohne Verbindung, bei gestörtem Server (5xx, z. B. während eines Deployments) oder ohne Sitzung (401) nie
+    // blockieren, wie `signedInGuard`: Fachdaten schützt der Server selbst (403 consent-required).
+    return true;
   }
 };
