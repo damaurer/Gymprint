@@ -99,4 +99,16 @@ describe('RestNotificationService', () => {
     expect(granted.getNotifications).toHaveBeenCalledWith({ tag: REST_NOTIFICATION_TAG });
     expect(granted.close).toHaveBeenCalled();
   });
+
+  it('lässt beim Schließen nach einer Änderung im Hintergrund die Bestätigung des Service Workers stehen', async () => {
+    const { service, getNotifications } = setup('granted');
+    const rest = { data: DATA, close: vi.fn() };
+    const confirmation = { data: { kind: 'open', url: '/workout' }, close: vi.fn() };
+    getNotifications.mockResolvedValue([rest, confirmation]);
+    await service.closeRest(true);
+    expect(rest.close).toHaveBeenCalled();
+    expect(confirmation.close).not.toHaveBeenCalled();
+    await service.closeRest();
+    expect(confirmation.close).toHaveBeenCalled();
+  });
 });

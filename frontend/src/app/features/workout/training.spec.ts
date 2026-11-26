@@ -404,4 +404,75 @@ describe('Training', () => {
     await fixture.whenStable();
     expect(notifications.closeRest).toHaveBeenCalled();
   });
+
+  it('meldet nach einem Satz ohne Pause den nächsten Satz, nicht „Alle Sätze erfasst“', async () => {
+    // Satz 2 hat im Plan keine Pause (wie die linke Seite einseitiger Sätze)
+    const workout: ActiveWorkout = {
+      ...WORKOUT,
+      state: {
+        ...WORKOUT.state,
+        exercises: [
+          exercise('a', 'Klimmzüge', {
+            targets: [
+              { weightKg: 60, reps: 10, restSeconds: 90 },
+              { weightKg: 60, reps: 10, restSeconds: 0 },
+              { weightKg: 60, reps: 10, restSeconds: 90 },
+            ],
+          }),
+          WORKOUT.state.exercises[1]!,
+        ],
+      },
+    };
+    const { fixture, notifications } = await setup(workout);
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      const notice = notifications.showRest.mock.calls[0]![0];
+      expect(notice.data.restSeconds).toBe(0);
+      expect(notice.data.followUp.body).toBe('Nächster Satz: Klimmzüge · Satz 3 · 60 kg × 10');
+    } finally {
+      visibility.mockRestore();
+    }
+  });
+
+  it('erneuert die Benachrichtigung im Hintergrund, wenn sich der Stand anderswo ändert', async () => {
+    const { fixture, notifications } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(notifications.showRest).toHaveBeenCalledTimes(1);
+
+      // Anderes Gerät ändert das Gewicht des nächsten Satzes; die Pause läuft weiter
+      const state = fixture.componentInstance['state']();
+      const [first, second] = state.exercises;
+      fixture.componentRef.setInput('workout', {
+        ...WORKOUT,
+        state: { ...state, exercises: [{ ...first!, draft: { weightKg: 65 } }, second!] },
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(notifications.showRest).toHaveBeenCalledTimes(2);
+      const notice = notifications.showRest.mock.calls[1]![0];
+      expect(notice.data.state.exercises[0].loggedSets[1].weightKg).toBe(65);
+
+      // Satz aus der Benachrichtigung ohne weitere Pause (Service Worker): dessen Bestätigung bleibt stehen
+      notifications.closeRest.mockClear();
+      const withoutRest = { ...state };
+      delete (withoutRest as { rest?: unknown }).rest;
+      fixture.componentRef.setInput('workout', { ...WORKOUT, state: withoutRest });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(notifications.closeRest).toHaveBeenCalled();
+      expect(notifications.closeRest.mock.calls.every(([keep]) => keep === true)).toBe(true);
+    } finally {
+      visibility.mockRestore();
+    }
+  });
 });

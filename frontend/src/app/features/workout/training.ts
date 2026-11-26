@@ -436,9 +436,10 @@ export class Training {
     if (endsAt && left > 0) {
       this.restTimer = setTimeout(() => this.restEnded(), left);
     } else {
-      void this.notifications.closeRest();
+      // Die Bestätigung des Service Workers („Satz 2 erfasst“, „Alle Sätze erfasst“) bleibt stehen
+      void this.notifications.closeRest(true);
     }
-    void this.updateNotification();
+    void this.updateNotification(true);
   }
 
   /** Pause vorbei (FA-WORK-07): Vibration, Ton, Ansage; im Hintergrund eine zweite Benachrichtigung. */
@@ -451,15 +452,16 @@ export class Training {
 
   /**
    * Die Pausen-Benachrichtigung steht nur, solange die App nicht zu sehen ist (Bildschirm gesperrt, im Hintergrund);
-   * in der App zeigt die Pausenanzeige alles selbst.
+   * in der App zeigt die Pausenanzeige alles selbst. `keepConfirmation`: eine Bestätigung des Service Workers nach
+   * „Satz abschließen“ nicht mitschließen (nur wenn sich der Stand im Hintergrund geändert hat).
    */
-  private async updateNotification(): Promise<void> {
+  private async updateNotification(keepConfirmation = false): Promise<void> {
     if (
       this.document.visibilityState === 'hidden' &&
       restRemaining(this.state(), this.clock().getTime()) > 0
     )
       await this.showNotification(false);
-    else await this.notifications.closeRest();
+    else await this.notifications.closeRest(keepConfirmation);
   }
 
   private showNotification(alert: boolean): Promise<void> {
@@ -488,10 +490,6 @@ export class Training {
     const setId = crypto.randomUUID();
     const result = completeSet(state, setId, NOTIFICATION_PLACEHOLDER_AT, 'notification');
     if (!result) return { title, body, alert };
-    const following = activeSet(result.state);
-    const followingExercise = following
-      ? result.state.exercises[following.exerciseIndex]
-      : undefined;
     const logged = this.t('workout.notification.logged', {
       number: result.number,
       values: this.describe(result.set, exercise),
@@ -513,21 +511,27 @@ export class Training {
         state: result.state,
         restSeconds: result.restSeconds,
         language: this.language(),
-        followUp: {
-          title: logged,
-          body:
-            following && followingExercise && result.restSeconds > 0
-              ? this.t('workout.notification.followUp', {
-                  next: this.t('workout.notification.next', {
-                    exercise: followingExercise.exerciseName,
-                    number: following.setIndex + 1,
-                    values: this.describe(following.values, followingExercise),
-                  }),
-                })
-              : this.t('workout.notification.allDone'),
-        },
+        followUp: { title: logged, body: this.followUpBody(result.state, result.restSeconds) },
       },
     };
+  }
+
+  /**
+   * Text nach „Satz abschließen“ aus der Benachrichtigung: nächster Satz, mit Pausenende (`{end}` setzt der Service
+   * Worker), wenn eine Pause beginnt. Ohne Pause (linke Seite einseitiger Sätze, Pause 0 im Plan) nur der nächste
+   * Satz; „Alle Sätze erfasst“ erst, wenn wirklich kein Satz mehr offen ist.
+   */
+  private followUpBody(state: WorkoutState, restSeconds: number): string {
+    if (phaseOf(state) === 'finished') return this.t('workout.notification.allDone');
+    const following = activeSet(state);
+    const exercise = following ? state.exercises[following.exerciseIndex] : undefined;
+    if (!following || !exercise) return '';
+    const next = this.t('workout.notification.next', {
+      exercise: exercise.exerciseName,
+      number: following.setIndex + 1,
+      values: this.describe(following.values, exercise),
+    });
+    return restSeconds > 0 ? this.t('workout.notification.followUp', { next }) : next;
   }
 
   private t(key: string, params?: Record<string, unknown>): string {
@@ -554,7 +558,8 @@ export class Training {
 
   private adopt(workout: ActiveWorkout): void {
     const json = JSON.stringify(workout.state);
-    if (workout.id !== this.workoutId) {
+    const external = workout.id === this.workoutId;
+    if (!external) {
       this.workoutId = workout.id;
       this.hideBand();
     } else if (this.writes > 0 || json === this.lastStored) {
@@ -562,6 +567,8 @@ export class Training {
     }
     this.lastStored = json;
     this.state.set(workout.state);
+    // Anderes Gerät oder Service Worker: Die Benachrichtigung trägt sonst einen veralteten vorberechneten Stand
+    if (external && this.document.visibilityState === 'hidden') void this.updateNotification(true);
   }
 
   private async loadDescription(exerciseId: string, language: string): Promise<void> {

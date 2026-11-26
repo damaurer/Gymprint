@@ -107,8 +107,12 @@ export class RestNotificationService {
     return this.enqueue(() => this.doShowRest(notice));
   }
 
-  closeRest(): Promise<void> {
-    return this.enqueue(() => this.doCloseRest());
+  /**
+   * Schließt die Pausen-Benachrichtigung. `keepConfirmation`: die Bestätigung des Service Workers nach „Satz
+   * abschließen“ („Satz 2 erfasst“, „Alle Sätze erfasst“; `data.kind` `open`) stehen lassen.
+   */
+  closeRest(keepConfirmation = false): Promise<void> {
+    return this.enqueue(() => this.doCloseRest(keepConfirmation));
   }
 
   /** Nach dem Speichern (FA-WORK-12); ein Tippen öffnet `url`. */
@@ -146,12 +150,13 @@ export class RestNotificationService {
     await this.show(notice.title, options);
   }
 
-  private async doCloseRest(): Promise<void> {
+  private async doCloseRest(keepConfirmation = false): Promise<void> {
     const registration = await this.registration();
     if (!registration) return;
     try {
       for (const item of await registration.getNotifications({ tag: REST_NOTIFICATION_TAG }))
-        item.close();
+        if (!keepConfirmation || (item.data as { kind?: string } | null)?.kind !== 'open')
+          item.close();
     } catch {
       // Nichts zu schließen
     }
