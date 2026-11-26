@@ -6,7 +6,6 @@ import {
   DOCUMENT,
   DestroyRef,
   ElementRef,
-  Injector,
   computed,
   inject,
   signal,
@@ -23,7 +22,7 @@ import {
   RouterLink,
   RouterOutlet,
 } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
 import { AccountService } from '../core/auth/account.service';
@@ -68,8 +67,6 @@ export class Shell {
   protected readonly state = inject(ShellStateService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
-  private readonly translate = inject(TranslateService);
 
   private readonly breakpoints = toSignal(
     inject(BreakpointObserver)
@@ -102,7 +99,6 @@ export class Shell {
   protected readonly loading = signal(false);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  private helpOpen = false;
 
   constructor() {
     inject(AccountService)
@@ -130,8 +126,8 @@ export class Shell {
     const unregister = inject(ShortcutService).register({
       title: 'shortcuts.group.global',
       shortcuts: [
+        // '?' meldet die App selbst an, damit es auch im Training gilt (registerHelpShortcut).
         { keys: '/', description: 'shortcuts.global.search', run: () => this.search() },
-        { keys: '?', description: 'shortcuts.global.help', run: () => void this.openHelp() },
       ],
     });
     inject(DestroyRef).onDestroy(unregister);
@@ -154,22 +150,5 @@ export class Shell {
     );
     if (field) field.focus();
     else void this.router.navigateByUrl('/exercises');
-  }
-
-  /** Die Übersicht samt Sheet wird erst beim ersten '?' geladen und hält das Startpaket klein. */
-  private async openHelp(): Promise<void> {
-    if (this.helpOpen) return;
-    this.helpOpen = true;
-    try {
-      const [{ SheetService }, { ShortcutHelp }] = await Promise.all([
-        import('../shared/ui/sheet/sheet.service'),
-        import('../core/shortcuts/shortcut-help'),
-      ]);
-      await this.injector.get(SheetService).open<void>(ShortcutHelp, {
-        label: this.translate.instant('shortcuts.title'),
-      }).result;
-    } finally {
-      this.helpOpen = false;
-    }
   }
 }
