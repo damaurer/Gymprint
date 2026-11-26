@@ -34,7 +34,7 @@ Vorab gespeichert werden `index.html`, alle JS- und CSS-Dateien (also auch alle 
 
 | Anfrage | Verhalten |
 |---|---|
-| Navigation | Erst das Netz mit 3 s Zeitlimit, danach die gespeicherte `index.html`. Online gibt es so immer eine frische CSP-Nonce (ADR 0006). Offline läuft die gespeicherte Antwort mit ihrer eigenen, passenden Nonce. |
+| Navigation | Erst das Netz mit 3 s Zeitlimit, danach die gespeicherte `index.html`. Online gibt es so immer eine frische CSP-Nonce (ADR 0006). Offline läuft die gespeicherte Antwort mit ihrer eigenen, passenden Nonce. Die gespeicherte `index.html` startet auch bei Serverfehlern (5xx) und wenn die Antwort des Netzes Skripte oder Stile lädt, die nicht zur aktiven Version gehören (der Server hat schon eine neuere Version). Sonst liefe neuer Code mit den gespeicherten Übersetzungen und Symbolen der alten Version, und die neue Version wäre ohne Bestätigung aktiv. |
 | Gespeicherte Datei | Aus dem Cache der aktiven Version, sonst aus dem Netz |
 | `/api`, `/oauth2`, `/login`, `/logout`, `/management`, `/error`, fremde Ursprünge, alles außer GET | Nicht angefasst. API-Antworten speichert die lokale Datenhaltung (#49), nicht der Service Worker. |
 
@@ -47,13 +47,14 @@ Eine Installation, bei der eine Datei fehlt, bricht ab. Eine halbe Version wird 
 - Wartet eine neue Version, zeigt die Statuszeile „Neue Version verfügbar · Neu laden“.
 - „Neu laden“ führt zuerst alle Hooks aus `beforeActivate()` aus. #49 meldet dort an, dass die Warteschlange gesichert ist und Migrationen vorbereitet sind. Wirft ein Hook, bleibt die alte Version aktiv, und ein Hinweis bittet um einen neuen Versuch.
 - Erst danach aktiviert die Seite die neue Version und lädt neu.
-- Die Seite lädt nur nach eigener Bestätigung neu. Übernimmt der Service Worker die Seite beim ersten Besuch oder durch einen anderen Tab, lädt sie nicht neu.
+- Die Seite lädt nur nach eigener Bestätigung neu. Übernimmt der Service Worker die Seite beim ersten Besuch, bleibt sie still.
+- Aktiviert ein anderer Tab die neue Version, lädt die Seite ebenfalls nicht von selbst neu. Ihre alten Dateien sind dann aber aus dem Cache entfernt. Deshalb bleibt der Hinweis stehen, und „Neu laden“ führt die eigenen Hooks aus und lädt danach neu.
 
 ### Manifest und Installation
 
 - `public/manifest.webmanifest` enthält:
   - `id`, `scope` und `start_url` jeweils `/`
-  - `display: standalone` und `orientation: portrait`
+  - `display: standalone` und `orientation: any`. Das Issue nennt Hochformat als bevorzugt. Das Manifest kennt aber keine Vorliebe, sondern nur eine Sperre. Eine Sperre auf Hochformat schlösse in der installierten App das Querformat aus, das docs/04 für Smartphone und Tablet vorsieht (Training im Querformat, `TabletTraining`). Die Oberfläche ist deshalb für Hochformat gestaltet, dreht aber mit.
   - als Farben den Grund des dunklen Designs (Standard)
   - die Icons aus #33 als `any` und `maskable`
 - `tools/manifest.test.mjs` prüft Pflichtfelder, Farben gegen `tokens.scss` und die Größen der Icons.
@@ -83,6 +84,7 @@ Außerdem ist `webmanifest` als `application/manifest+json` eingetragen.
   - kein selbstständiges Aktivieren
   - Aufräumen alter Versionen
   - Start ohne Netz, auch bei tiefen Links
+  - gespeicherte Shell bei Serverfehlern und bei einer neueren Version auf dem Server
   - keine Eingriffe bei API und Anmeldung
 - `pwa-update.service.spec.ts` prüft den Update-Ablauf mit offener Warteschlange. Schlägt das Sichern fehl, bleibt die alte Version aktiv. Erst nach erfolgreicher Sicherung wird gewechselt.
 - `StaticCacheFilterTest` und `StaticFilesIT` prüfen die Header.

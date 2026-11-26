@@ -86,15 +86,41 @@ sw.addEventListener('fetch', (event) => {
   }
 });
 
-/** Netz zuerst (frische CSP-Nonce, neue Version), ohne Netz oder nach Zeitlimit die Shell. */
+/**
+ * Netz zuerst (frische CSP-Nonce), ohne Netz, nach Zeitlimit oder bei Serverfehlern die gespeicherte Shell.
+ * Gehört die Antwort des Netzes schon zu einer neueren Version, startet ebenfalls die gespeicherte Shell: Sonst liefe
+ * neuer Code mit den gespeicherten Übersetzungen und Symbolen der alten Version, und die neue Version wäre ohne
+ * Bestätigung und ohne die Sicherung aus `beforeActivate` aktiv (ADR 0013).
+ */
 async function navigate(request: Request): Promise<Response> {
   const network = fetch(request);
+  let response: Response;
   try {
-    return await withTimeout(network, NAVIGATION_TIMEOUT_MS);
+    response = await withTimeout(network, NAVIGATION_TIMEOUT_MS);
   } catch {
-    const shell = await caches.match(SHELL, { cacheName: CACHE_NAME });
-    return shell ?? network;
+    return (await cachedShell()) ?? network;
   }
+  if (response.status >= 500 || !(await belongsToThisVersion(response))) {
+    return (await cachedShell()) ?? response;
+  }
+  return response;
+}
+
+function cachedShell(): Promise<Response | undefined> {
+  return caches.match(SHELL, { cacheName: CACHE_NAME });
+}
+
+/** Ob alle Skripte und Stile, die eine HTML-Antwort lädt, zu dieser Version gehören. */
+async function belongsToThisVersion(response: Response): Promise<boolean> {
+  if (!response.ok || !(response.headers.get('Content-Type') ?? '').startsWith('text/html'))
+    return true;
+  const html = await response.clone().text();
+  // index.html hat `<base href="/">`; relative Pfade gelten deshalb ab der Wurzel.
+  const base = sw.location.origin + '/';
+  return [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:js|css))"/g)]
+    .map((match) => new URL(match[1], base))
+    .filter((url) => url.origin === sw.location.origin)
+    .every((url) => precached.has(url.pathname));
 }
 
 async function fromPrecache(request: Request, path: string): Promise<Response> {
