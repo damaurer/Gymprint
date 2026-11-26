@@ -83,8 +83,9 @@ public class KeycloakAdminClient {
             .queryParam("email", "{email}")
             .queryParam("exact", true)
             .queryParam("briefRepresentation", true)
-            .buildAndExpand(email)
+            // Vorlage zuerst kodieren, dann Werte streng: sonst bliebe „+“ stehen und Keycloak läse ein Leerzeichen
             .encode()
+            .buildAndExpand(email)
             .toUri();
         UserRepresentation[] users = call(() -> admin.get().uri(uri).retrieve().body(UserRepresentation[].class));
         if (users == null) {
@@ -142,8 +143,8 @@ public class KeycloakAdminClient {
             .queryParam("client_id", "{client}")
             .queryParam("redirect_uri", "{redirect}")
             .queryParam("lifespan", lifespan.toSeconds())
-            .buildAndExpand(userId, clientId, redirectUri)
             .encode()
+            .buildAndExpand(userId, clientId, redirectUri)
             .toUri();
         call(() -> admin.put().uri(uri).contentType(MediaType.APPLICATION_JSON).body(INVITATION_ACTIONS).retrieve().toBodilessEntity());
     }
