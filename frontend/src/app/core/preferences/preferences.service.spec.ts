@@ -27,6 +27,13 @@ describe('PreferencesService', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
+  it('uses the stored language before the first change detection', () => {
+    localStorage.setItem('gp.preferences', JSON.stringify({ language: 'en' }));
+    TestBed.inject(PreferencesService);
+    expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
   it('remembers the choice on this device', () => {
     const preferences = TestBed.inject(PreferencesService);
     preferences.weightUnit.set('lb');
