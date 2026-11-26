@@ -17,15 +17,32 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
  * Prüft {@link RateLimited} vor dem Aufruf des Controllers. Token-Bucket (Bucket4j) im Speicher dieses einen
- * Monolithen; Zähler leben in einem Caffeine-Cache, damit inaktive Schlüssel nach einer Weile verschwinden.
+ * Monolithen; Zähler leben in einem Caffeine-Cache, damit inaktive Schlüssel verschwinden, frühestens nach dem
+ * längsten konfigurierten Zeitraum.
  */
 public class RateLimitInterceptor implements HandlerInterceptor {
 
+    private static final Duration MIN_RETENTION = Duration.ofHours(2);
+
     private final RateLimitProperties properties;
-    private final Cache<String, Bucket> buckets = Caffeine.newBuilder().maximumSize(100_000).expireAfterAccess(Duration.ofHours(2)).build();
+    private final Cache<String, Bucket> buckets;
 
     public RateLimitInterceptor(RateLimitProperties properties) {
         this.properties = properties;
+        this.buckets = Caffeine.newBuilder().maximumSize(100_000).expireAfterAccess(retention(properties)).build();
+    }
+
+    /**
+     * Ein Zähler darf erst verschwinden, wenn er sich ohnehin ganz aufgefüllt hätte; sonst begänne eine Grenze mit
+     * längerem Zeitraum (z. B. 1 Tag) nach einer Pause von selbst wieder voll.
+     */
+    static Duration retention(RateLimitProperties properties) {
+        return properties
+            .rateLimits()
+            .values()
+            .stream()
+            .map(RateLimitProperties.Limit::period)
+            .reduce(MIN_RETENTION, (a, b) -> a.compareTo(b) >= 0 ? a : b);
     }
 
     @Override

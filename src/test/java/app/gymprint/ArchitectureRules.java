@@ -1,5 +1,7 @@
 package app.gymprint;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -53,9 +55,8 @@ final class ArchitectureRules {
         .that()
         .resideInAPackage("app.gymprint.ai..")
         .should()
-        .dependOnClassesThat()
-        .resideInAPackage("app.gymprint.(*).repository..")
-        .because("das Modul ai verändert Fachdaten nur über Dienste anderer Module")
+        .dependOnClassesThat(resideInAPackage("app.gymprint.(*).repository..").and(not(resideInAPackage("app.gymprint.ai.."))))
+        .because("das Modul ai verändert Fachdaten anderer Module nur über deren Dienste (eigene Repositories sind erlaubt)")
         .allowEmptyShould(true);
 
     static final ArchRule RIVAL_READS_WORKOUTS_ONLY_THROUGH_EVENTS = noClasses()
