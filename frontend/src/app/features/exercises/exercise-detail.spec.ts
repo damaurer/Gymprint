@@ -1,0 +1,121 @@
+import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { render, screen } from '@testing-library/angular';
+
+import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { PreferencesService } from '../../core/preferences/preferences.service';
+import { expectNoA11yViolations } from '../../../testing/a11y';
+import { libraryExercise } from '../../../testing/exercises';
+import { provideTestTranslations } from '../../../testing/translations';
+import { ExerciseDetail } from './exercise-detail';
+
+const WGER = libraryExercise({
+  id: 'w1',
+  slug: 'ex-rudern-kabel',
+  nameDe: 'Rudern am Kabel',
+  nameEn: 'Seated Cable Row',
+  aliases: ['Kabelrudern'],
+  descriptionDe: null,
+  descriptionEn: 'Sit upright, pull the handle to your belly.',
+  equipment: 'cable',
+  movementPattern: 'horizontal_pull',
+  category: 'pull',
+  muscleGroups: ['upper_back', 'biceps', 'rear_delts'],
+  difficulty: null,
+  defaultTrackingType: 'reps_weight',
+  trackingTypes: ['reps_weight', 'reps_bodyweight'],
+  unilateral: true,
+  reviewStatus: 'unreviewed',
+  source: 'wger',
+  license: 'CC-BY-SA 4.0',
+  licenseAuthor: 'Jane Doe',
+});
+
+async function setup(
+  id: string,
+  exercises: LibraryExercise[] | null,
+  {
+    offline = false,
+    fetch = vi.fn(),
+  }: { offline?: boolean; fetch?: ReturnType<typeof vi.fn> } = {},
+) {
+  return render(ExerciseDetail, {
+    inputs: { id },
+    providers: [
+      provideTestTranslations(),
+      provideRouter([]),
+      { provide: ExerciseLibraryService, useValue: { exercises: signal(exercises), fetch } },
+      { provide: ConnectivityService, useValue: { offline: signal(offline) } },
+    ],
+  });
+}
+
+describe('ExerciseDetail', () => {
+  it('shows all facts, the primary muscle and source with license and author', async () => {
+    const { container } = await setup('w1', [libraryExercise(), WGER]);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Rudern am Kabel' })).toBeTruthy();
+    expect(screen.getByText('oberer Rücken, Bizeps · Kabelzug')).toBeTruthy();
+    expect(screen.getByText(/Seated Cable Row, Kabelrudern/)).toBeTruthy();
+    // Beschreibung nur englisch: Rückfall mit Kennzeichnung und Sprache für Screenreader
+    expect(screen.getByText('Nur auf Englisch verfügbar.')).toBeTruthy();
+    expect(
+      screen.getByText('Sit upright, pull the handle to your belly.').getAttribute('lang'),
+    ).toBe('en');
+    const primary = screen.getByText(/oberer Rücken/, { selector: '.muscle' });
+    expect(primary.textContent).toContain('Hauptmuskel');
+    expect(screen.getByText('Horizontales Ziehen')).toBeTruthy();
+    expect(screen.getByText('nicht angegeben')).toBeTruthy();
+    expect(screen.getByText(/Wiederholungen und Gewicht \(Standard\)/)).toBeTruthy();
+    expect(screen.getByText('ja, je Seite')).toBeTruthy();
+    expect(screen.getByText(/Grundbestand · Noch nicht fachlich geprüft/)).toBeTruthy();
+    expect(screen.getByText('wger Workout Manager')).toBeTruthy();
+    expect(screen.getByText(/CC-BY-SA 4.0/).textContent).toContain('Urheber: Jane Doe');
+    expect(screen.getByText('ungeprüft')).toBeTruthy();
+    await expectNoA11yViolations(container);
+  });
+
+  it('shows the German description and own content in German', async () => {
+    await setup('e1', [libraryExercise()]);
+
+    expect(screen.getByText('Füße schulterbreit, Hüfte nach hinten unten.')).toBeTruthy();
+    expect(screen.queryByText('Nur auf Englisch verfügbar.')).toBeNull();
+    expect(screen.getByText('Eigener Bestand von Gymprint')).toBeTruthy();
+  });
+
+  it('follows the app language', async () => {
+    const { fixture } = await setup('w1', [WGER]);
+    fixture.debugElement.injector.get(PreferencesService).language.set('en');
+    fixture.detectChanges();
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Seated Cable Row' })).toBeTruthy();
+    expect(screen.queryByText('Nur auf Englisch verfügbar.')).toBeNull();
+  });
+
+  it('asks the server for an exercise that is not mirrored yet', async () => {
+    const fetch = vi.fn(() => Promise.resolve(WGER));
+    await setup('w1', [libraryExercise()], { fetch });
+
+    expect(await screen.findByRole('heading', { name: 'Rudern am Kabel' })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith('w1');
+  });
+
+  it('says so when the exercise is unknown or not on the device while offline', async () => {
+    const fetch = vi.fn(() => Promise.reject(new Error('404')));
+    await setup('x', [libraryExercise()], { fetch });
+    expect((await screen.findByTestId('exercise-missing')).textContent).toContain(
+      'Diese Übung gibt es nicht oder nicht mehr.',
+    );
+  });
+
+  it('explains a missing exercise offline without asking the server', async () => {
+    const fetch = vi.fn();
+    await setup('x', [libraryExercise()], { offline: true, fetch });
+    expect((await screen.findByTestId('exercise-missing')).textContent).toContain(
+      'nach dem nächsten Abgleich',
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

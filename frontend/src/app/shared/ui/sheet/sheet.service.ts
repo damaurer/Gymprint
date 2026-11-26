@@ -20,7 +20,7 @@ export interface SheetHandle<R> {
 }
 
 /** Ab Stufe L (docs/04 §3, §4.2) wird das Sheet ein zentrierter Dialog. */
-const DIALOG_QUERY = '(min-width: 900px)';
+export const DIALOG_QUERY = '(min-width: 900px)';
 
 /**
  * Öffnet Komponenten als Bottom Sheet bzw. ab 900 px als Dialog (#35). Inhalt bekommt die Daten über

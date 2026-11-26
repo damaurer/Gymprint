@@ -17,6 +17,10 @@ gymprint:
     sync-snapshot:
       capacity: 1000
       period: 1h
+    # Ebenso spiegelt jeder neue Browser einmal die Übungsbibliothek (#55); 30 je Stunde reichen dafür nicht.
+    exercise-library:
+      capacity: 1000
+      period: 1h
 logging:
   structured:
     format:

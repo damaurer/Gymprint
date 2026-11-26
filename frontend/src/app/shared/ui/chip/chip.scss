@@ -24,7 +24,10 @@
 
 :host(.selected) {
   border-color: var(--gp-color-action);
-  background: var(--gp-color-action-tint);
+  /* Tönung immer über der Fläche: direkt auf dem hellen Grund reicht der Kontrast nicht (4,5:1) */
+  background:
+    linear-gradient(var(--gp-color-action-tint), var(--gp-color-action-tint)),
+    var(--gp-color-surface);
   color: var(--gp-color-action-text);
 }
 

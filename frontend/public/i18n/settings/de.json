@@ -83,7 +83,9 @@
       "feedbackHint": "Öffnet die Rückmeldungen zu Gymprint auf GitHub.",
       "newWindow": "(öffnet in neuem Fenster)",
       "version": "App-Version",
-      "versionUnknown": "unbekannt"
+      "versionUnknown": "unbekannt",
+      "about": "Über Gymprint",
+      "aboutHint": "Quellen und Lizenzen der Übungen, Schriften und Symbole"
     },
     "data": {
       "title": "Daten exportieren",
@@ -109,6 +111,31 @@
       "word": "LÖSCHEN",
       "delete": "Endgültig löschen",
       "failed": "Das Konto ließ sich nicht löschen. Bitte versuche es später erneut."
+    },
+    "about": {
+      "title": "Über Gymprint",
+      "intro": "Gymprint steht auf den Schultern freier Sammlungen und Werkzeuge. Hier steht, woher Übungen, Schriften und Symbole stammen und unter welcher Lizenz sie stehen.",
+      "exercises": "Übungen",
+      "exercisesIntro": "Die gemeinsame Übungsbibliothek vereint eigene Inhalte und frei nutzbare Sammlungen. Bei Übungen mit Namensnennungspflicht steht der Urheber im Detail der Übung.",
+      "libraryVersion": "Stand der Bibliothek auf diesem Gerät: {{version}}",
+      "count": "{{count}} Übungen",
+      "countOne": "1 Übung",
+      "scope": {
+        "locallift": "Namen, deutsche Beschreibungen und Zuordnungen aus LOCALlift.",
+        "free-exercise-db": "Namen, englische Beschreibungen, Muskeln, Equipment und Niveau.",
+        "wger": "Nur Namen, Muskeln und Equipment; Beschreibungstexte wurden nicht übernommen. Lizenz und Urheber je Übung.",
+        "gymprint": "Namen und Zuordnungen, für Gymprint ergänzt."
+      },
+      "website": "Website von {{name}}",
+      "ownLicense": "eigener Bestand",
+      "sourcesOffline": "Die Quellen werden mit Verbindung geladen und danach auf diesem Gerät gespeichert.",
+      "fonts": "Schriften",
+      "fontInter": "Inter von Rasmus Andersson, SIL Open Font License 1.1",
+      "fontSpaceGrotesk": "Space Grotesk von Florian Karsten, SIL Open Font License 1.1",
+      "fontsHint": "Beide Schriften liefert Gymprint selbst aus (über Fontsource), es werden keine Schriften aus dem Netz nachgeladen.",
+      "icons": "Symbole und Logo",
+      "iconsText": "Symbole, Logo und App-Icons sind eine eigene Gestaltung für Gymprint.",
+      "licenseLink": "Lizenztext {{license}}"
     }
   }
 }

@@ -92,6 +92,21 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('settings').get('p1')).toMatchObject({ theme: 'dark' });
     db.close();
   },
+  4: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(3));
+    await before.open();
+    await before.records('settings').put({ id: 'p1', theme: 'dark', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(4));
+    await db.open();
+    expect(await db.records('settings').get('p1')).toMatchObject({ theme: 'dark' });
+    const library = db.table('exerciseLibrary');
+    await library.put({ id: 'e1', slug: 'ex-squat', nameDe: 'Kniebeuge' });
+    await expect(library.put({ id: 'e2', slug: 'ex-squat', nameDe: 'Doppelt' })).rejects.toThrow();
+    expect(await library.where('slug').equals('ex-squat').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

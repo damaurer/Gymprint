@@ -1,0 +1,184 @@
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { Injectable, Injector, Signal, effect, inject, signal, untracked } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { AccountService } from '../auth/account.service';
+import { ConnectivityService } from '../offline/connectivity.service';
+import type { LocalDb } from '../offline/local-db';
+import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
+import {
+  EXERCISE_LIBRARY_META,
+  EXERCISE_LIBRARY_TABLE,
+  type LibraryExercise,
+  type LibraryMirrorState,
+  type LibrarySnapshot,
+  type LibraryVersion,
+} from './exercise-library';
+
+/** Höchstens so oft fragt die App die Version ab (Start, Wiederverbindung, Aufruf der Bibliothek). */
+export const LIBRARY_CHECK_INTERVAL_MS = 5 * 60_000;
+
+/** Ergebnis einer Prüfung der Spiegelung. */
+export type LibraryRefresh = 'unchanged' | 'updated' | 'skipped' | 'failed';
+
+/**
+ * Spiegelung der gemeinsamen Übungsbibliothek im Gerät (#55, docs/02 §3.6, ADR 0030). Beim Start, nach
+ * Wiederverbindung und beim Aufruf der Bibliothek fragt sie die Version ab; nur wenn sie sich geändert hat, lädt sie
+ * den Gesamtabzug (gzip, `If-None-Match` mit der gespiegelten Version) und ersetzt die lokale Tabelle in einer
+ * Transaktion. Die Tabelle ist ein Lesespiegel des Servers: Sie läuft nicht über die Warteschlange.
+ */
+@Injectable({ providedIn: 'root' })
+export class ExerciseLibraryService {
+  private readonly http = inject(HttpClient);
+  private readonly store = inject(LocalStore);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly account = inject(AccountService);
+  private readonly now = inject(LOCAL_NOW);
+  private readonly injector = inject(Injector);
+
+  private readonly loadingState = signal(false);
+  private readonly failedState = signal(false);
+  private running: Promise<LibraryRefresh> | null = null;
+  private lastCheck = 0;
+  private started = false;
+  private exercisesSignal?: Signal<LibraryExercise[] | null>;
+
+  /** Der Gesamtabzug wird gerade geladen (nicht die Versionsabfrage). */
+  readonly loading = this.loadingState.asReadonly();
+  /** Die letzte Prüfung ist gescheitert; die gespiegelte Fassung bleibt nutzbar. */
+  readonly failed = this.failedState.asReadonly();
+  /** Stand der Spiegelung; `null`, solange nichts gespiegelt ist oder keine Datenbank offen ist. */
+  readonly mirror = this.store.live(
+    async (db) =>
+      ((await db.meta.get(EXERCISE_LIBRARY_META))?.value as LibraryMirrorState | undefined) ?? null,
+    null,
+    this.injector,
+  );
+
+  /**
+   * Alle gespiegelten Übungen (auch deaktivierte und zusammengeführte, auf die Pläne zeigen); `null`, bis die
+   * Datenbank gelesen ist. Erst beim ersten Zugriff abonniert, damit Bereiche ohne Bibliothek nichts laden.
+   */
+  exercises(): LibraryExercise[] | null {
+    // Außerhalb des reaktiven Kontexts anlegen: Aufrufer lesen das Signal oft aus einem computed
+    this.exercisesSignal ??= untracked(() =>
+      this.store.live(
+        (db) => db.table<LibraryExercise, string>(EXERCISE_LIBRARY_TABLE).toArray(),
+        null,
+        this.injector,
+      ),
+    );
+    return this.exercisesSignal();
+  }
+
+  /** Prüft beim Öffnen der Datenbank und nach jeder Wiederverbindung. */
+  start(): void {
+    if (this.started) return;
+    this.started = true;
+    effect(
+      () => {
+        if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
+          untracked(() => void this.refresh({ force: true }));
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Eine Übung aus dem Spiegel; `undefined`, wenn sie dort fehlt. */
+  async find(id: string): Promise<LibraryExercise | undefined> {
+    const db = await this.store.database();
+    return db.table<LibraryExercise, string>(EXERCISE_LIBRARY_TABLE).get(id);
+  }
+
+  /** Eine Übung vom Server, wenn sie (noch) nicht gespiegelt ist. */
+  fetch(id: string): Promise<LibraryExercise> {
+    return firstValueFrom(
+      this.http.get<LibraryExercise>(`/api/exercises/${encodeURIComponent(id)}`),
+    );
+  }
+
+  /**
+   * Gleicht die Spiegelung mit dem Server ab. Ohne `force` höchstens alle fünf Minuten; eine laufende Prüfung wird
+   * geteilt. Fehler landen nicht beim Aufrufer, sondern in `failed`.
+   */
+  refresh({ force = false }: { force?: boolean } = {}): Promise<LibraryRefresh> {
+    if (this.running) return this.running;
+    if (this.connectivity.offline() || this.account.sessionExpired() || !this.store.ready())
+      return Promise.resolve('skipped');
+    if (!force && this.now().getTime() - this.lastCheck < LIBRARY_CHECK_INTERVAL_MS)
+      return Promise.resolve('skipped');
+    this.running = this.run().finally(() => (this.running = null));
+    return this.running;
+  }
+
+  private async run(): Promise<LibraryRefresh> {
+    const db = await this.store.database();
+    this.lastCheck = this.now().getTime();
+    try {
+      const current = await firstValueFrom(
+        this.http.get<LibraryVersion>('/api/exercises/library-version'),
+      );
+      this.connectivity.markReachable();
+      const mirrored = (await db.meta.get(EXERCISE_LIBRARY_META))?.value as
+        LibraryMirrorState | undefined;
+      const checkedAt = this.now().toISOString();
+      if (mirrored?.version === current.version && mirrored.count > 0) {
+        await db.meta.put({ key: EXERCISE_LIBRARY_META, value: { ...mirrored, checkedAt } });
+        this.failedState.set(false);
+        return 'unchanged';
+      }
+      const result = await this.download(db, mirrored, checkedAt);
+      this.failedState.set(false);
+      return result;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 0)
+        this.connectivity.markUnreachable();
+      this.failedState.set(true);
+      return 'failed';
+    }
+  }
+
+  private async download(
+    db: LocalDb,
+    mirrored: LibraryMirrorState | undefined,
+    checkedAt: string,
+  ): Promise<LibraryRefresh> {
+    this.loadingState.set(true);
+    try {
+      // Den Abzug komprimiert der Browser selbst aus (Accept-Encoding setzt er, nicht die App).
+      const headers =
+        mirrored && mirrored.count > 0
+          ? new HttpHeaders({ 'If-None-Match': `"${mirrored.version}"` })
+          : undefined;
+      let snapshot: LibrarySnapshot;
+      try {
+        snapshot = await firstValueFrom(
+          this.http.get<LibrarySnapshot>('/api/exercises/library', { headers }),
+        );
+      } catch (error) {
+        // 304: Version wechselte zwischen beiden Abfragen zurück; die Spiegelung stimmt
+        if (error instanceof HttpErrorResponse && error.status === 304 && mirrored) {
+          await db.meta.put({ key: EXERCISE_LIBRARY_META, value: { ...mirrored, checkedAt } });
+          return 'unchanged';
+        }
+        throw error;
+      }
+      const table = db.table<LibraryExercise, string>(EXERCISE_LIBRARY_TABLE);
+      const state: LibraryMirrorState = {
+        version: snapshot.version,
+        dataVersion: snapshot.dataVersion,
+        checkedAt,
+        count: snapshot.exercises.length,
+      };
+      // Alles oder nichts: Suche und Pläne sehen nie eine halbe Bibliothek
+      await db.transaction('rw', table, db.meta, async () => {
+        await table.clear();
+        await table.bulkPut(snapshot.exercises);
+        await db.meta.put({ key: EXERCISE_LIBRARY_META, value: state });
+      });
+      return 'updated';
+    } finally {
+      this.loadingState.set(false);
+    }
+  }
+}
