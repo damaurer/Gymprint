@@ -336,6 +336,13 @@ public final class ExerciseLibraryImporter {
             }
             statement.executeBatch();
         }
+        // Quellen, die die Datei nicht mehr führt, verschwinden aus „Über Gymprint“; die Lizenz steht je Übung
+        try (
+            PreparedStatement statement = connection.prepareStatement("delete from exercise_source where not (source = any (?))")
+        ) {
+            statement.setArray(1, connection.createArrayOf("varchar", sources.stream().map(Source::source).toArray()));
+            statement.executeUpdate();
+        }
     }
 
     private static void setNullable(PreparedStatement statement, int index, String value) throws SQLException {
