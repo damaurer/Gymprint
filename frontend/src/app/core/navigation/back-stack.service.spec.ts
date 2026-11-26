@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Navigation, Router } from '@angular/router';
 
 import { BackStackService } from './back-stack.service';
 
@@ -78,6 +80,14 @@ describe('BackStackService', () => {
   });
 });
 
+/** Ersetzt die letzte Navigation des Routers: mit oder ohne Vorgänger in der App. */
+function previousNavigation(router: Router, previous: object | null): void {
+  Object.defineProperty(router, 'lastSuccessfulNavigation', {
+    configurable: true,
+    get: () => signal({ previousNavigation: previous } as Navigation),
+  });
+}
+
 describe('BackStackService.intercept', () => {
   let service: BackStackService;
   let back: ReturnType<typeof vi.spyOn>;
@@ -106,9 +116,23 @@ describe('BackStackService.intercept', () => {
   });
 
   it('leaves behind its own entry on request', async () => {
+    const router = TestBed.inject(Router);
+    previousNavigation(router, {});
     const intercept = service.intercept(vi.fn());
     await intercept.leave();
     expect(go).toHaveBeenCalledWith(-2);
+    expect(service.size).toBe(0);
+  });
+
+  it('goes to the start page instead of leaving the app when the page was the entry point', async () => {
+    const router = TestBed.inject(Router);
+    previousNavigation(router, null);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const intercept = service.intercept(vi.fn());
+    await intercept.leave();
+    expect(go).not.toHaveBeenCalled();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('/', { replaceUrl: true });
     expect(service.size).toBe(0);
   });
 
