@@ -331,6 +331,8 @@ describe('LocalStore', () => {
     const db = (await store.openLastUsed())!;
     expect(db.name).toBe(await localDbName('profile-a'));
     expect(await store.pendingCount()).toBe(1);
+    // Die Profil-ID kennt die Kopie selbst, z. B. für die Einstellungen (#51)
+    expect(await store.profileId()).toBe('profile-a');
     expect(await store.open('profile-a')).toBe(db);
 
     store.forgetLastUsed();
@@ -338,6 +340,7 @@ describe('LocalStore', () => {
     await store.open(null);
     expect(await store.openLastUsed()).toBeNull();
     expect(store.ready()).toBe(false);
+    expect(await store.profileId()).toBeNull();
   });
 
   it('forgets the last account when its local data is deleted', async () => {
