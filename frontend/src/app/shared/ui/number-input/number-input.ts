@@ -152,7 +152,10 @@ export class NumberInput {
   }
 
   private change(steps: number): void {
-    this.value.set(this.clamp(this.value() + steps * this.step()));
+    const next = this.clamp(this.value() + steps * this.step());
+    this.value.set(next);
+    // An der Grenze endet das Wiederholen, auch wenn pointerup ausbleibt
+    if (next === this.min() || next === this.max()) this.stopRepeat();
   }
 
   private clamp(value: number): number {

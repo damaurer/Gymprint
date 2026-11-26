@@ -47,6 +47,21 @@ describe('Toast', () => {
     expect(service.toasts()).toEqual([]);
   });
 
+  it('stays while focused even after the pointer leaves', async () => {
+    const { service, fixture } = await setup();
+    service.show('Plan gelöscht.', { actionLabel: 'Rückgängig', action: vi.fn() });
+    fixture.detectChanges();
+    const toast = screen.getByText('Plan gelöscht.').parentElement!;
+    fireEvent.mouseEnter(toast);
+    screen.getByRole('button', { name: 'Rückgängig' }).focus();
+    fireEvent.mouseLeave(toast);
+    vi.advanceTimersByTime(20_000);
+    expect(service.toasts()).toHaveLength(1);
+    screen.getByRole('button', { name: 'Rückgängig' }).blur();
+    vi.advanceTimersByTime(10_000);
+    expect(service.toasts()).toEqual([]);
+  });
+
   it('keeps at most three toasts', () => {
     const service = TestBed.inject(ToastService);
     ['1', '2', '3', '4'].forEach((message) => service.show(message));
