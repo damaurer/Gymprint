@@ -49,10 +49,11 @@ export const ICON_NAMES = [
   'trash',
   'trend-up',
   'trophy',
+  'upload',
   'warning',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = 'ee6ccd220cd6';
+export const ICON_SPRITE_VERSION = '368882d720a9';

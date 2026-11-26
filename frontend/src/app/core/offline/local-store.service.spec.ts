@@ -176,6 +176,30 @@ describe('LocalStore', () => {
     expect(await db.outbox.count()).toBe(1);
   });
 
+  it('writes several changes all together or not at all', async () => {
+    const { store } = setup();
+    const db = (await store.open('profile-a'))!;
+    await store.write({ entity: 'example-note', id: 'n1', op: 'CREATE', patch: { text: 'A' } });
+
+    // Die dritte Änderung ist ungültig (gibt es schon): Auch die ersten beiden bleiben ungeschrieben
+    await expect(
+      store.writeAll([
+        { entity: 'example-note', id: 'n2', op: 'CREATE', patch: { text: 'B' } },
+        { entity: 'example-note', id: 'n3', op: 'CREATE', patch: { text: 'C' } },
+        { entity: 'example-note', id: 'n1', op: 'CREATE', patch: { text: 'D' } },
+      ]),
+    ).rejects.toThrow(LocalChangeError);
+    expect((await db.records('example-note').toArray()).map((record) => record.id)).toEqual(['n1']);
+    expect(await db.outbox.count()).toBe(1);
+
+    const records = await store.writeAll([
+      { entity: 'example-note', id: 'n2', op: 'CREATE', patch: { text: 'B' } },
+      { entity: 'example-note', id: 'n3', op: 'CREATE', patch: { text: 'C' } },
+    ]);
+    expect(records.map((record) => record?.id)).toEqual(['n2', 'n3']);
+    expect((await db.outbox.toArray()).map((entry) => entry.id)).toEqual(['n1', 'n2', 'n3']);
+  });
+
   it('keeps the data of two accounts on one device apart', async () => {
     const { store, factory } = setup();
     await store.open('profile-a');

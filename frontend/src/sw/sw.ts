@@ -1,7 +1,7 @@
 /**
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
  * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
- * Web Push und Share Target (#63) bauen hierauf auf.
+ * Share Target für Plandateien (#63); Web Push baut hierauf auf.
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
  * Dateien des Builds und deren Version.
@@ -75,8 +75,16 @@ sw.addEventListener('message', (event) => {
 
 sw.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (
+    request.method === 'POST' &&
+    url.origin === sw.location.origin &&
+    url.pathname === SHARE_TARGET
+  ) {
+    event.respondWith(receiveSharedFile(request));
+    return;
+  }
+  if (request.method !== 'GET') return;
   if (url.origin !== sw.location.origin || isServerPath(url.pathname)) return;
 
   if (request.mode === 'navigate') {
@@ -142,6 +150,46 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       },
     );
   });
+}
+
+// --- Share Target (#63) -------------------------------------------------------------------------------------------
+
+/** `share_target.action` im Manifest. */
+const SHARE_TARGET = '/share-target';
+/** Eigener Cache für die übergebene Datei; `PlanFileService.takeSharedFile` liest und leert ihn. */
+const SHARE_CACHE = 'gp-share-target';
+const SHARE_ENTRY = '/share-target/file';
+const SHARE_REDIRECT = '/plans?import=shared';
+/** Größer ist keine Plandatei (`PLAN_FILE_MAX_BYTES`). */
+const SHARE_MAX_BYTES = 1024 * 1024;
+
+/**
+ * „Teilen → Gymprint“: Das System schickt die Datei per POST (`multipart/form-data`, Feld `file`). Sie landet nur im
+ * Cache dieses Geräts, nie beim Server; dann öffnet die Planliste den Import-Dialog. Fehlt die Datei oder ist sie zu
+ * groß, bleibt der Cache leer und der Dialog meldet das.
+ */
+async function receiveSharedFile(request: Request): Promise<Response> {
+  const cache = await caches.open(SHARE_CACHE);
+  await cache.delete(SHARE_ENTRY);
+  try {
+    const form = await request.formData();
+    const file = form.get('file');
+    if (file instanceof Blob && typeof file !== 'string' && file.size <= SHARE_MAX_BYTES) {
+      const name = 'name' in file && typeof file.name === 'string' ? file.name : 'plan.json';
+      await cache.put(
+        SHARE_ENTRY,
+        new Response(file, {
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Gp-File-Name': encodeURIComponent(name),
+          },
+        }),
+      );
+    }
+  } catch {
+    // Kein lesbares Formular: Der Dialog meldet, dass keine Datei ankam
+  }
+  return Response.redirect(new URL(SHARE_REDIRECT, sw.location.origin).href, 303);
 }
 
 // --- Background Sync (#50, ADR 0025) -------------------------------------------------------------------------------

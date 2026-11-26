@@ -573,7 +573,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - **Export:** `GET /api/account/export` streamt das Format `gymprint-export` (Schema `docs/formate/gymprint-export.schema.json`, ADR 0027); ohne Verbindung erzeugt der Client dieselbe Datei aus IndexedDB und gespiegelten Abschnitten. Alle Daten der Person als JSON mit Schemaversion, inklusive Einstellungen, Einwilligungen, Konversationen, Fitnessprofil, eigenen Homegyms, Programmversionen und Planvorschlägen mit Erklärungen, sowie Kontrahentenprofil, Kontrahenten (nur deren Namen), eigene Mitteilungen und Reaktionen. Mitteilungen anderer Personen sind nicht Teil des Exports. Ein Import stellt keine Kontrahenten-Verbindungen her, weil diese nur persönlich entstehen dürfen. Wird synchron erzeugt, bei großen Datenmengen als Download nach Fertigstellung.
 - **Import Gymprint:** Gleiche Struktur, Abgleich über UUIDs.
 - **Import LOCALlift:** Ein eigener Adapter liest das Exportformat aus LOCALlift (Pläne, Sessions, Übungen; Ernährung, sofern enthalten). Übungen werden über die ID auf die globale Bibliothek abgebildet, unbekannte als eigene Übungen angelegt. Die alten Muskelgruppen (chest, back, shoulders, biceps, triceps, abs, legs, glutes sowie deutsche Bezeichnungen) werden auf die normierten Werte abgebildet. LOCALlift-IDs, die keine UUIDs sind, werden deterministisch in UUIDs überführt (namensbasierte UUID), damit ein erneuter Import keine Duplikate erzeugt.
-- **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen.
+- **Plan-Datei:** Format `localift-plan` Version 1 wird gelesen, Gymprint schreibt ein eigenes Format `gymprint-plan` Version 1 mit gleicher Struktur und mehrsprachigen Übungsnamen. Umsetzung (#63, ADR 0037): Schema `docs/formate/gymprint-plan.schema.json`, globale Übungen nur per Slug-ID, eigene mit Definition, keine UUIDs; Export und Import ganz auf dem Gerät (offline), Import vollständig oder gar nicht, neue eigene Übungen und Plan in einer Transaktion (`LocalStore.writeAll`), Abgleich der Übungen über Slug-ID bzw. LOCALlift-ID, sonst gleichen Namen, sonst neue eigene Übung.
 - **Vorschau:** Jeder Import wird zuerst trocken ausgeführt und liefert die Mengen und Konflikte.
 
 ### 3.10 Übungsbibliothek
@@ -664,7 +664,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 ### 4.4 PWA
 
 - Web-App-Manifest mit Name „Gymprint", Standalone-Anzeige, Hochformat bevorzugt, Themen- und Hintergrundfarbe aus den Design-Tokens, Icons inklusive maskierbarer Variante und Apple-Touch-Icon.
-- Share Target für Plandateien (JSON), wie in LOCALlift über einen Zwischenspeicher im Service Worker an die App übergeben.
+- Share Target für Plandateien (JSON): `POST /share-target`, der Service Worker legt die Datei im Cache `gp-share-target` ab und leitet auf `/plans?import=shared`, wo der Import-Dialog sie liest und den Cache leert (#63, ADR 0037). Ohne Service Worker leitet der Server nur weiter.
 - Update-Hinweis mit Bestätigung, regelmäßige Prüfung auf neue Versionen.
 - Installationshinweis für Android (beforeinstallprompt) und iOS (Anleitung).
 - Standortabfrage über die Geolocation-Schnittstelle nur nach Zustimmung in der App und Freigabe im Browser, nur im Vordergrund.

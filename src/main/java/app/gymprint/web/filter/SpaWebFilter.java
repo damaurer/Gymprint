@@ -18,7 +18,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Liefert {@code index.html} für die Startseite und alle Pfade der Angular-App (ohne Dateiendung, nicht API, nicht
  * Anmeldung, nicht Betrieb), damit der Angular-Router echte Pfade wie {@code /plans/42} bedienen kann. Dabei ersetzt
- * der Filter den Platzhalter {@link CspNonce#PLACEHOLDER} durch die Nonce der Anfrage (ADR 0006).
+ * der Filter den Platzhalter {@link CspNonce#PLACEHOLDER} durch die Nonce der Anfrage (ADR 0006). Ein POST auf das
+ * Share Target ohne Service Worker leitet er auf die Planliste weiter (#63).
  */
 public class SpaWebFilter extends OncePerRequestFilter {
 
@@ -26,11 +27,25 @@ public class SpaWebFilter extends OncePerRequestFilter {
 
     private static final String INDEX = "static/index.html";
 
+    /** {@code share_target.action} im Web-App-Manifest (#63). */
+    static final String SHARE_TARGET = "/share-target";
+
+    /** Dort meldet der Import-Dialog, dass keine Datei ankam. */
+    static final String SHARE_TARGET_REDIRECT = "/plans?import=shared";
+
     private volatile String indexHtml;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws ServletException, IOException {
+        if (isShareTarget(request)) {
+            // Normalfall übernimmt der Service Worker; ohne ihn (erster Start, gelöschte Daten) kommt die Datei nicht an
+            // und wird hier weder gelesen noch gespeichert.
+            response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+            response.setHeader(HttpHeaders.LOCATION, request.getContextPath() + SHARE_TARGET_REDIRECT);
+            response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue());
+            return;
+        }
         String html = isIndexRequest(request) || isAppRoute(request) ? indexHtml() : null;
         if (html == null) {
             chain.doFilter(request, response);
@@ -48,6 +63,10 @@ public class SpaWebFilter extends OncePerRequestFilter {
     static boolean isIndexRequest(HttpServletRequest request) {
         String path = path(request);
         return "GET".equals(request.getMethod()) && (path.isEmpty() || "/".equals(path) || "/index.html".equals(path));
+    }
+
+    static boolean isShareTarget(HttpServletRequest request) {
+        return "POST".equals(request.getMethod()) && SHARE_TARGET.equals(path(request));
     }
 
     static boolean isAppRoute(HttpServletRequest request) {

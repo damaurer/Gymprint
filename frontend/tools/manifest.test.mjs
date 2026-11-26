@@ -24,7 +24,9 @@ it('erfüllt die Voraussetzungen für die Installation', () => {
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.orientation, 'any');
   for (const purpose of ['any', 'maskable']) {
-    const sizes = manifest.icons.filter((icon) => icon.purpose === purpose).map((icon) => icon.sizes);
+    const sizes = manifest.icons
+      .filter((icon) => icon.purpose === purpose)
+      .map((icon) => icon.sizes);
     assert.deepEqual(sizes, ['192x192', '512x512'], purpose);
   }
 });
@@ -39,4 +41,14 @@ it('verweist nur auf vorhandene Symbole in der angegebenen Größe', () => {
   for (const icon of manifest.icons) {
     assert.equal(pngSize(join(root, 'public', icon.src)), icon.sizes, icon.src);
   }
+});
+
+it('nimmt Plandateien über das Teilen-Menü an (Share Target, #63)', () => {
+  const target = manifest.share_target;
+  assert.equal(target.action, '/share-target');
+  assert.equal(target.method, 'POST');
+  assert.equal(target.enctype, 'multipart/form-data');
+  assert.deepEqual(target.params.files, [
+    { name: 'file', accept: ['application/json', '.gymprint', '.localift', '.json'] },
+  ]);
 });

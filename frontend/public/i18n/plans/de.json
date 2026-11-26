@@ -17,7 +17,8 @@
       "emptyText": "Lege deinen ersten Plan an. Er wird sofort auf diesem Gerät gespeichert, auch ohne Verbindung.",
       "emptyAction": "Ersten Plan erstellen",
       "noResults": "Kein Plan gefunden für „{{query}}“.",
-      "resetSearch": "Suche zurücksetzen"
+      "resetSearch": "Suche zurücksetzen",
+      "import": "Importieren"
     },
     "menu": {
       "label": "Plan",
@@ -30,7 +31,10 @@
       "deleteTitle": "Plan löschen?",
       "deleteMessage": "„{{name}}“ wird auf allen deinen Geräten gelöscht. Abgeschlossene Trainings bleiben in der Historie.",
       "deleteConfirm": "Plan löschen",
-      "deleted": "Plan gelöscht."
+      "deleted": "Plan gelöscht.",
+      "export": "Als Datei exportieren",
+      "exported": "„{{file}}“ gespeichert.",
+      "exportFailed": "Die Plandatei konnte nicht erstellt werden."
     },
     "edit": {
       "titleNew": "Neuer Plan",
@@ -356,6 +360,31 @@
       "accept": "Plan übernehmen",
       "accepted": "Plan übernommen.",
       "acceptFailed": "Der Plan konnte nicht übernommen werden. Bitte versuche es noch einmal."
+    },
+    "import": {
+      "title": "Plan importieren",
+      "reading": "Datei wird gelesen …",
+      "fromLocalift": "Aus LOCALlift",
+      "nameTaken": "Du hast schon einen Plan „{{name}}“. Der Import legt einen weiteren an.",
+      "newExercises": "Neu als eigene Übungen angelegt",
+      "matchedExercises": "Vorhandenen Übungen zugeordnet",
+      "copyHint": "Der Plan wird als unabhängige Kopie mit der Herkunft „importiert“ gespeichert, auch ohne Verbindung.",
+      "confirm": "Importieren",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "done": "Plan importiert.",
+      "error": {
+        "noFile": "Es kam keine Datei an. Teile die Plandatei noch einmal oder wähle sie über „Importieren“ aus.",
+        "tooLarge": "Die Datei ist zu groß für eine Plandatei.",
+        "notJson": "Die Datei ist keine Plandatei (kein gültiges JSON).",
+        "unknownFormat": "Die Datei ist keine Plandatei von Gymprint oder LOCALlift.",
+        "unsupportedVersion": "Diese Version des Plandatei-Formats kennt Gymprint noch nicht.",
+        "invalid": "Die Plandatei ist unvollständig oder beschädigt. Es wurde nichts importiert.",
+        "tooManyExercises": "Der Plan hat mehr als 50 Übungen. Es wurde nichts importiert.",
+        "unknownExercise": "Der Plan verwendet Übungen, die es in deiner Bibliothek nicht gibt. Es wurde nichts importiert.",
+        "libraryMissing": "Die Übungsbibliothek ist auf diesem Gerät noch nicht geladen. Öffne die App einmal mit Verbindung und versuche es dann erneut.",
+        "failed": "Der Import ist fehlgeschlagen. Es wurde nichts importiert."
+      }
     }
   }
 }

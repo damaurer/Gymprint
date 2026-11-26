@@ -17,7 +17,8 @@
       "emptyText": "Create your first plan. It is saved on this device right away, even without a connection.",
       "emptyAction": "Create first plan",
       "noResults": "No plan found for “{{query}}”.",
-      "resetSearch": "Clear search"
+      "resetSearch": "Clear search",
+      "import": "Import"
     },
     "menu": {
       "label": "Plan",
@@ -30,7 +31,10 @@
       "deleteTitle": "Delete plan?",
       "deleteMessage": "“{{name}}” will be deleted on all your devices. Completed workouts stay in your history.",
       "deleteConfirm": "Delete plan",
-      "deleted": "Plan deleted."
+      "deleted": "Plan deleted.",
+      "export": "Export as file",
+      "exported": "“{{file}}” saved.",
+      "exportFailed": "The plan file could not be created."
     },
     "edit": {
       "titleNew": "New plan",
@@ -356,6 +360,31 @@
       "accept": "Take over plan",
       "accepted": "Plan taken over.",
       "acceptFailed": "The plan could not be taken over. Please try again."
+    },
+    "import": {
+      "title": "Import plan",
+      "reading": "Reading file …",
+      "fromLocalift": "From LOCALlift",
+      "nameTaken": "You already have a plan “{{name}}”. The import adds another one.",
+      "newExercises": "Created as your own exercises",
+      "matchedExercises": "Matched to existing exercises",
+      "copyHint": "The plan is saved as an independent copy marked “imported”, even without a connection.",
+      "confirm": "Import",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Plan imported.",
+      "error": {
+        "noFile": "No file arrived. Share the plan file again or choose it via “Import”.",
+        "tooLarge": "The file is too large for a plan file.",
+        "notJson": "The file is not a plan file (not valid JSON).",
+        "unknownFormat": "The file is not a Gymprint or LOCALlift plan file.",
+        "unsupportedVersion": "Gymprint does not know this version of the plan file format yet.",
+        "invalid": "The plan file is incomplete or damaged. Nothing was imported.",
+        "tooManyExercises": "The plan has more than 50 exercises. Nothing was imported.",
+        "unknownExercise": "The plan uses exercises that are not in your library. Nothing was imported.",
+        "libraryMissing": "The exercise library has not been loaded on this device yet. Open the app once with a connection, then try again.",
+        "failed": "The import failed. Nothing was imported."
+      }
     }
   }
 }

@@ -1,9 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { PLAN_LIMITS } from '../../core/plans/plan';
+import { PlanFileService } from '../../core/plans/plan-file.service';
 import { PlanService } from '../../core/plans/plan.service';
 import { Icon } from '../../shared/icon/icon';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
@@ -18,8 +20,8 @@ export interface PlanMenuData {
 
 /**
  * Bildschirm `PlanMenue` (#59, docs/04 §5.4): Aktionen eines Plans als Sheet, ab 900 px als Dialog. Bearbeiten,
- * Duplizieren, Teilen per Link (#62, mit Verwaltung der eigenen Links) und Löschen (mit Rückfrage, FA-PLAN-07) gehen
- * offline; Exportieren (#63) kommt mit seiner Aufgabe hinzu.
+ * Duplizieren, Teilen per Link (#62, mit Verwaltung der eigenen Links), Exportieren als Plandatei (#63) und Löschen
+ * (mit Rückfrage, FA-PLAN-07) gehen offline.
  */
 @Component({
   selector: 'gp-plan-menu',
@@ -49,6 +51,12 @@ export interface PlanMenuData {
         <button class="action" type="button" data-testid="plan-menu-share" (click)="share()">
           <span class="icon"><gp-icon name="share" /></span>
           {{ 'plans.menu.share' | translate }}
+        </button>
+      </li>
+      <li>
+        <button class="action" type="button" data-testid="plan-menu-export" (click)="export()">
+          <span class="icon"><gp-icon name="download" /></span>
+          {{ 'plans.menu.export' | translate }}
         </button>
       </li>
       <li>
@@ -138,6 +146,8 @@ export class PlanMenu {
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly sheets = inject(SheetService);
+  private readonly files = inject(PlanFileService);
+  private readonly document = inject(DOCUMENT);
 
   protected edit(): void {
     void this.router.navigate(['/plans', this.data.id]);
@@ -159,6 +169,40 @@ export class PlanMenu {
       label: this.text('plans.share.title'),
       data: { planId: this.data.id, name: this.data.name },
     });
+  }
+
+  /**
+   * Plandatei über das Teilen-Menü des Geräts (Web Share API mit Datei), sonst als Download. Abbrechen im Teilen-Menü
+   * lädt nichts herunter.
+   */
+  protected async export(): Promise<void> {
+    this.ref.close();
+    let file: File;
+    try {
+      file = await this.files.export(this.data.id);
+    } catch {
+      this.toasts.show(this.text('plans.menu.exportFailed'));
+      return;
+    }
+    const navigator = this.document.defaultView?.navigator;
+    if (navigator?.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: this.data.name });
+      } catch {
+        // Abgebrochen oder nicht erlaubt
+      }
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.hidden = true;
+    this.document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.toasts.show(this.text('plans.menu.exported', { file: file.name }));
   }
 
   protected async remove(): Promise<void> {
