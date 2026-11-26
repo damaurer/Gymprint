@@ -27,7 +27,7 @@ sudo chmod 600 .env gymprint.env
 - `.env`: Domain, Kontaktadresse für Let's Encrypt, Datenbank-Passwort (`openssl rand -base64 32`). `GYMPRINT_ROBOTS` bleibt `noindex, nofollow`.
 - `gymprint.env`: Issuer des Realms `gymprint-staging`, beide Client-Geheimnisse, Adresse der Keycloak-Konsole.
 - `deploy.env`: bleibt für die Testumgebung wie in der Vorlage (Signatur von `ci.yml` auf `develop`).
-- Ändern sich `compose.yaml`, `Caddyfile` oder das Skript im Repository, die Dateien auf dem Server von Hand nachziehen und `bin/gymprint-deploy deploy <laufender Digest>` aufrufen. Die CI überträgt nur Images, keine Dateien.
+- Ändern sich `compose.yaml`, `Caddyfile` oder das Skript im Repository, die Dateien auf dem Server von Hand nachziehen und `bin/gymprint-deploy deploy <laufender Digest>` aufrufen. Eine geänderte `Caddyfile` erkennt Compose dabei nicht (eingehängte Datei, Verwaltungs-API aus): danach zusätzlich `docker compose --env-file .env --env-file state/image.env restart caddy`. Die CI überträgt nur Images, keine Dateien.
 
 ### 3. Zugriff auf die Registry
 
