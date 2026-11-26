@@ -49,8 +49,12 @@ export function encodeWav(samples, sampleRate = SAMPLE_RATE) {
 }
 
 /** Dekodiert eine Audiodatei (WAV, WebM, M4A …) zu 16 kHz mono. Nur im Browser. */
+let decoder = null;
+
 export async function decodeTo16k(arrayBuffer) {
-  const decoded = await new AudioContext().decodeAudioData(arrayBuffer);
+  // Ein gemeinsamer Kontext: Safari erlaubt nur wenige AudioContexts gleichzeitig (41 Aufnahmen je Lauf)
+  decoder ??= new OfflineAudioContext(1, 1, 44_100);
+  const decoded = await decoder.decodeAudioData(arrayBuffer);
   const length = Math.ceil(decoded.duration * SAMPLE_RATE);
   const offline = new OfflineAudioContext(1, length, SAMPLE_RATE);
   const source = offline.createBufferSource();

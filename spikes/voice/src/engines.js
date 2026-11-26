@@ -1,11 +1,11 @@
 // Gemeinsame Schnittstelle der Kandidaten (#40): load() und transcribe(Float32Array 16 kHz, Sprache).
-import { encodeWav } from './audio.js';
 import { downloadModel } from './storage.js';
 
 const GGML_REMOTE = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/';
 
 export const DTYPES = {
-  'tjs-webgpu': ['fp16', 'q4', 'q4f16', 'fp32'],
+  // q4f16 fehlt in onnx-community/whisper-tiny und -base (Stand 26.11.2026), daher nicht angeboten
+  'tjs-webgpu': ['fp16', 'q4', 'fp32'],
   'tjs-wasm': ['q8', 'q4', 'fp32'],
   whispercpp: ['q5_1', 'q8_0'],
 };
@@ -72,16 +72,25 @@ export class WhisperCppEngine {
     const [{ default: createModule }, { FileTranscriber }] = await Promise.all([import(moduleUrl), import('@transcribe/transcriber')]);
     const { file, bytes, resumed } = await downloadModel(this.url, this.file, onProgress);
     this.transcriber = new FileTranscriber({ createModule, model: file, print: () => {}, printErr: () => {} });
+    // transcribe.js dekodiert jede Datei über einen neuen AudioContext und schließt ihn nie. Safari erlaubt nur
+    // wenige gleichzeitig, und das Dekodieren fiele in die gemessene Zeit. Die Seite liefert schon 16 kHz mono.
+    this.transcriber._loadAudio = async (pcm) => pcm;
     await this.transcriber.init();
     await this.transcribe(new Float32Array(16_000), 'de');
     return { ms: performance.now() - start, bytes, resumed, simd };
   }
 
   // Anfangskontext: transcribe.js 3.0 reicht initial_prompt von whisper.cpp nicht durch, daher ohne Wirkung
-  async transcribe(audio, lang, _context = null) {
+  // transcribe.js kennt nur eine laufende Erkennung (ein Resolver); überlappende Aufrufe aus dem Zuhören nacheinander
+  transcribe(audio, lang, context = null) {
+    const run = (this.queue ?? Promise.resolve()).then(() => this.transcribeNow(audio, lang, context));
+    this.queue = run.catch(() => {});
+    return run;
+  }
+
+  async transcribeNow(audio, lang, _context) {
     const start = performance.now();
-    const wav = new File([encodeWav(audio)], 'audio.wav', { type: 'audio/wav' });
-    const raw = await this.transcriber.transcribe(wav, { lang, suppress_non_speech: true, token_timestamps: false });
+    const raw = await this.transcriber.transcribe(audio, { lang, suppress_non_speech: true, token_timestamps: false });
     const result = typeof raw === 'string' ? JSON.parse(raw) : raw;
     const text = (result.transcription ?? []).map((segment) => segment.text).join(' ').trim();
     return { text, ms: performance.now() - start };

@@ -49,6 +49,11 @@ export async function downloadModel(url, name, onProgress) {
 
   const headers = existing > 0 ? { Range: `bytes=${existing}-` } : {};
   const response = await fetch(url, { headers });
+  if (response.status === 416 && existing > 0) {
+    // Vorher vollständig geladen, aber vor dem Marker abgebrochen
+    await dir.getFileHandle(`${name}.done`, { create: true });
+    return { file: await handle.getFile(), bytes: 0, resumed: true, store: 'opfs' };
+  }
   if (!response.ok) throw new Error(`Modell nicht ladbar: ${response.status}`);
   const resumed = response.status === 206;
   if (!resumed) existing = 0;

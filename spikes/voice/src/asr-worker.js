@@ -7,7 +7,13 @@ let transcriber = null;
 // ONNX-Laufzeit vom eigenen Server statt vom CDN (CSP, offline)
 env.backends.onnx.wasm.wasmPaths = new URL('/ort/', self.location.href).href;
 
-self.onmessage = async ({ data }) => {
+// Nachrichten nacheinander abarbeiten: ONNX Runtime erlaubt keine überlappenden Läufe derselben Sitzung
+let queue = Promise.resolve();
+self.onmessage = ({ data }) => {
+  queue = queue.then(() => handle(data));
+};
+
+async function handle(data) {
   try {
     if (data.type === 'load') {
       await load(data);
@@ -24,7 +30,7 @@ self.onmessage = async ({ data }) => {
   } catch (error) {
     self.postMessage({ type: 'error', id: data.id, message: String(error?.message ?? error) });
   }
-};
+}
 
 /**
  * Anfangskontext (experimentell): transformers.js 4.3 reicht `prompt_ids` nicht an Whisper weiter, nimmt aber
@@ -32,16 +38,23 @@ self.onmessage = async ({ data }) => {
  */
 function contextTokens(context, lang) {
   const tokenizer = transcriber.tokenizer;
-  const startOfPrev = tokenizer.model.tokens_to_ids.get('<|startofprev|>');
+  const startOfPrev = tokenizer.convert_tokens_to_ids('<|startofprev|>');
   const prompt = tokenizer.encode(` ${context.trim()}`, { add_special_tokens: false });
   const init = transcriber.model._retrieve_init_tokens({ ...transcriber.model.generation_config, language: LANGUAGES[lang], task: 'transcribe', return_timestamps: false });
   return [startOfPrev, ...prompt, ...init];
 }
 
 async function load({ model, device, dtype, local }) {
+  // transformers.js fällt ohne WebGPU-Adapter nicht selbst auf WASM zurück; bewusst kein stiller Wechsel,
+  // damit die Messung nicht unter falscher Laufzeit landet
+  if (device === 'webgpu' && !(await navigator.gpu?.requestAdapter().catch(() => null))) {
+    throw new Error('Kein WebGPU-Adapter auf diesem Gerät. Bitte „transformers.js · WASM“ wählen.');
+  }
   env.allowRemoteModels = !local;
   env.allowLocalModels = local;
-  env.localModelPath = new URL('/models/transformers/', self.location.href).href;
+  // Pfad statt absoluter URL: transformers.js 4.3.2 prüft bei lokalen Modellen nur Pfade auf vorhandene Dateien
+  // (get_file_metadata); mit einer http-URL fände es preprocessor_config.json nicht und lüde keinen Feature Extractor.
+  env.localModelPath = '/models/transformers/';
   const files = new Map();
   const start = performance.now();
   transcriber = await pipeline('automatic-speech-recognition', `onnx-community/whisper-${model}`, {

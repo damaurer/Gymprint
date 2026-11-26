@@ -12,7 +12,8 @@ const sizes = process.argv.slice(2).length ? process.argv.slice(2) : ['tiny', 'b
 const HF = 'https://huggingface.co';
 
 // Dateiendungen von transformers.js je Quantisierung
-const SUFFIX = { fp32: '', fp16: '_fp16', q8: '_quantized', q4: '_q4', q4f16: '_q4f16' };
+// q4f16 gibt es für whisper-tiny und -base nicht
+const SUFFIX = { fp32: '', fp16: '_fp16', q8: '_quantized', q4: '_q4' };
 const CONFIG = ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json'];
 
 const jobs = [];

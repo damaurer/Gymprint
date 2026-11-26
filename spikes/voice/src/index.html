@@ -48,9 +48,9 @@
           </label>
           <label>Sprache
             <select id="lang">
+              <option value="catalog" selected>wie im Katalog (Auswertung), sonst Deutsch</option>
               <option value="de">Deutsch</option>
               <option value="en">Englisch</option>
-              <option value="catalog">wie im Katalog</option>
             </select>
           </label>
           <label class="check"><input id="context" type="checkbox" /> Anfangskontext (Befehle, Einheiten, Übungen; experimentell, nur transformers.js)</label>
@@ -61,7 +61,7 @@
 
       <section aria-labelledby="catalog-title">
         <h2 id="catalog-title">Testkatalog</h2>
-        <p>Aufnehmen: Satz vorlesen, Taste gedrückt halten oder zweimal tippen. Alternativ fertige Aufnahmen (<code>&lt;id&gt;.wav</code>, <code>.webm</code>, <code>.m4a</code>) einlesen.</p>
+        <p>Aufnehmen: „Aufnahme starten“ tippen, den Satz vorlesen, „Aufnahme beenden“ tippen; danach springt die Seite zum nächsten Satz. Alternativ fertige Aufnahmen (<code>&lt;id&gt;.wav</code>, <code>.webm</code>, <code>.m4a</code>) einlesen.</p>
         <div class="recorder">
           <p class="prompt"><span id="rec-id"></span> <strong id="rec-text"></strong></p>
           <button id="rec" type="button" aria-pressed="false">Aufnahme starten</button>

@@ -66,7 +66,7 @@ function handler(request, response) {
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
   if (range) {
     const start = Number(range[1]);
-    const end = range[2] ? Number(range[2]) : size - 1;
+    const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
     if (start >= size) {
       response.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
       return;
