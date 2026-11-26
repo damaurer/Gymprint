@@ -26,7 +26,8 @@ pnpm **10.34.9**, die neueste Version der Reihe 10 (veröffentlicht am 25.10.202
 | `blockExoticSubdeps` | `true` | Unterabhängigkeiten nur aus der Registry, nicht aus Git oder Tarball-URLs. |
 | `trustPolicy` | `no-downgrade` | Eine Version mit schwächerem Herkunftsnachweis als ihre Vorgänger (z. B. ohne Trusted Publishing) wird abgelehnt. Typisches Zeichen gekaperter Konten. |
 | `engineStrict` | `true` | `engines` (Node 24.21, pnpm 10.34.9) ist verbindlich. In `.npmrc` zusätzlich `engine-strict=true`. |
-| `nodeLinker` | `isolated` | Strikte Auflösung, kein Hoisting. Angular braucht keine Ausnahme (`ng build`, `ng test`, `ng lint` laufen ohne `public-hoist-pattern`). |
+| `nodeLinker` | `isolated` | Strikte Auflösung über `node_modules/.pnpm` statt eines flachen `node_modules`. |
+| `hoist` | `false` | Kein Hoisting, auch nicht in das verborgene `node_modules/.pnpm/node_modules` (pnpm hebt dort sonst mit `hoistPattern: *` alle Pakete an). Damit sieht jedes Paket nur seine deklarierten Abhängigkeiten. Angular braucht keine Ausnahme: Build, Lint, Tests und Playwright laufen ohne `hoistPattern` und `publicHoistPattern`. |
 
 ### Installationsskripte
 
@@ -56,5 +57,5 @@ Dependabot (`.github/dependabot.yml`) für `npm` (`/frontend`), `maven`, `github
 ## Folgen
 
 - `pnpm add` kann für ein paar Tage nach einer Veröffentlichung scheitern. Das ist gewollt. Für einen dringenden Sicherheitsfix darf eine einzelne Version mit Begründung in `minimumReleaseAgeExclude` (z. B. `"paket@1.2.3"`) stehen und wird danach wieder entfernt.
-- Angular 22.3.0 ist am 19.11.2026 erschienen und damit jünger als 7 Tage. Die Lockdatei ist davon nicht betroffen; eine vollständige Neuauflösung gelingt ab dem 26.11.2026.
+- Angular 22.3.0 ist am 18.11.2026 erschienen und war bei Annahme dieser ADR jünger als 7 Tage. Die Lockdatei ist davon nicht betroffen; eine vollständige Neuauflösung gelingt seit dem 25.11.2026 (geprüft am 26.11.2026).
 - Neue Pakete nur nach Prüfung von Lizenz, Pflegezustand und Größe und mit Begründung im PR (CLAUDE.md).
