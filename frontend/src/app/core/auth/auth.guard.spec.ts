@@ -49,6 +49,12 @@ describe('auth guards', () => {
     expect(await result).toBe(true);
   });
 
+  it('keeps the app usable while the server is down (5xx)', async () => {
+    const result = run(signedInGuard);
+    backend.expectOne('/api/account').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    expect(await result).toBe(true);
+  });
+
   it('skips the welcome page when signed in', async () => {
     const result = run(guestGuard);
     backend.expectOne('/api/account').flush(person);
