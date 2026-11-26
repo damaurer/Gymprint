@@ -3,10 +3,13 @@ import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
 import { PAGE_RELOAD, PwaUpdateService } from '../pwa/pwa-update.service';
+import { memoryStorage } from '../../../testing/storage';
 import { LocalDb, localDbName } from './local-db';
 import { LOCAL_MIGRATIONS, type LocalMigration } from './local-schema';
 import {
   INDEXED_DB,
+  LAST_DB_KEY,
+  LAST_DB_STORAGE,
   LOCAL_NOW,
   LOCAL_SCHEMA,
   LocalChangeError,
@@ -21,12 +24,20 @@ const TEST_SCHEMA: LocalMigration[] = [
 ];
 
 interface Setup {
-  factory?: IDBFactory;
+  factory?: IDBFactory | { open: () => never };
   storage?: Partial<StorageManager> | null;
   now?: Date;
+  lastDb?: Storage;
+  onNow?: () => void;
 }
 
-function setup({ factory = new IDBFactory(), storage = null, now }: Setup = {}) {
+function setup({
+  factory = new IDBFactory(),
+  storage = null,
+  now,
+  lastDb = memoryStorage(),
+  onNow,
+}: Setup = {}) {
   let clock = now ?? new Date('2026-11-26T08:00:00Z');
   const reload = vi.fn();
   // liveQuery fragt nur, wenn Dexie global eine IndexedDB kennt; jsdom hat keine.
@@ -36,13 +47,21 @@ function setup({ factory = new IDBFactory(), storage = null, now }: Setup = {}) 
       { provide: INDEXED_DB, useValue: { indexedDB: factory, IDBKeyRange } },
       { provide: LOCAL_SCHEMA, useValue: TEST_SCHEMA },
       { provide: STORAGE_MANAGER, useValue: storage },
-      { provide: LOCAL_NOW, useValue: () => clock },
+      { provide: LAST_DB_STORAGE, useValue: lastDb },
+      {
+        provide: LOCAL_NOW,
+        useValue: () => {
+          onNow?.();
+          return clock;
+        },
+      },
       { provide: PAGE_RELOAD, useValue: reload },
     ],
   });
   return {
     store: TestBed.inject(LocalStore),
-    factory,
+    factory: factory as IDBFactory,
+    lastDb,
     reload,
     advance: (ms: number) => (clock = new Date(clock.getTime() + ms)),
   };
@@ -292,5 +311,75 @@ describe('LocalStore', () => {
     expect(reload).toHaveBeenCalledTimes(1);
     expect(await newer.records('example-note').count()).toBe(0);
     newer.close();
+  });
+  it('opens the copy of the last account when the app starts without knowing the person', async () => {
+    const factory = new IDBFactory();
+    const lastDb = memoryStorage();
+    const first = setup({ factory, lastDb });
+    await first.store.open('profile-a');
+    await first.store.write({
+      entity: 'example-note',
+      id: 'n1',
+      op: 'CREATE',
+      patch: { text: 'A' },
+    });
+    expect(lastDb.getItem(LAST_DB_KEY)).toBe(await localDbName('profile-a'));
+    TestBed.resetTestingModule();
+
+    // Neuer Start, offline: Die Person ist unbekannt, die Kopie und ihre Warteschlange sind trotzdem da.
+    const { store } = setup({ factory, lastDb });
+    const db = (await store.openLastUsed())!;
+    expect(db.name).toBe(await localDbName('profile-a'));
+    expect(await store.pendingCount()).toBe(1);
+    expect(await store.open('profile-a')).toBe(db);
+
+    store.forgetLastUsed();
+    expect(lastDb.getItem(LAST_DB_KEY)).toBeNull();
+    await store.open(null);
+    expect(await store.openLastUsed()).toBeNull();
+    expect(store.ready()).toBe(false);
+  });
+
+  it('forgets the last account when its local data is deleted', async () => {
+    const { store, lastDb } = setup();
+    await store.open('profile-a');
+
+    expect(await store.deleteLocalData()).toBe(true);
+
+    expect(lastDb.getItem(LAST_DB_KEY)).toBeNull();
+  });
+
+  it('does not keep a database open that was closed while it was still opening', async () => {
+    let closing: Promise<unknown> | undefined;
+    // Die Uhr läuft nach dem Öffnen, aber bevor der Speicher die Datenbank übernimmt (Abmelden in dem Moment).
+    const { store } = setup({ onNow: () => (closing ??= store.open(null)) });
+
+    await store.open('profile-a');
+    await closing;
+
+    expect(store.ready()).toBe(false);
+  });
+
+  it('fails waiting writes instead of hanging when IndexedDB cannot be opened', async () => {
+    const broken = {
+      open: () => {
+        throw new DOMException('blocked', 'InvalidStateError');
+      },
+    };
+    const { store } = setup({ factory: broken });
+    const written = store.write({ entity: 'example-note', id: 'n1', op: 'CREATE', patch: {} });
+
+    await expect(store.open('profile-a')).rejects.toThrow();
+
+    await expect(written).rejects.toThrow();
+    expect(store.unavailable()).toBe(true);
+    await store.settled();
+  });
+
+  it('does not wait for a person who never signs in before an update activates', async () => {
+    const { store } = setup();
+    void store.write({ entity: 'example-note', id: 'n1', op: 'CREATE', patch: {} });
+
+    await expect(store.settled()).resolves.toBeUndefined();
   });
 });

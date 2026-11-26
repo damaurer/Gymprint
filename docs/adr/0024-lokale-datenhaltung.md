@@ -22,7 +22,8 @@ Die App arbeitet immer zuerst lokal. Jede Änderung muss zusammen mit ihrer Oper
 
 - Name `gymprint-data-<hash>`: die ersten 128 Bit von SHA-256 über die Profil-ID. Die Profil-ID hängt 1:1 am Keycloak-Subject (ADR 0018); den Subject selbst sieht der Client nicht. Der Hash hält Kennungen aus den Entwicklerwerkzeugen heraus.
 - `provideLocalStore()` öffnet die Datenbank, sobald `GET /api/account` die Person liefert. Ein Kontowechsel schließt die alte und öffnet die andere; gelöscht wird dabei nichts.
-- Schreiben vor dem Öffnen wartet, bis die Person bekannt ist.
+- Schreiben vor dem Öffnen wartet, bis die Person bekannt ist. Lässt sich IndexedDB nicht öffnen, bekommen wartende Schreibvorgänge den Fehler; `settled()` wartet nur auf Schreibvorgänge mit offener Datenbank, damit Abmelden und Update nie hängen.
+- Startet die App ohne Verbindung oder bei gestörtem Server, kennt sie die Person nicht (`AccountService.unverified`). Damit sie trotzdem lokal arbeitet, merkt sich der Speicher in `localStorage` (`gymprint.lastDataDb`) den Namen der zuletzt geöffneten Datenbank, also nur den Hash, und öffnet diese (`openLastUsed`). Kommt die Person später doch, gilt ihre Datenbank. Abmelden über `SignOutService` und das Löschen der lokalen Daten vergessen den Namen, damit auf geteilten Geräten nach dem Abmelden kein Offline-Start die Kopie der vorigen Person öffnet. Ein 401 (ohne Sitzung) schließt die Datenbank, vergisst den Namen aber nicht (ADR 0017).
 
 ### Tabellen
 
