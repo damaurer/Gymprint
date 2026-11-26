@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Datenschutzhinweise lesen und versioniert pflegen (FA-AUTH-06, FA-ADM-03, #45). Es gibt höchstens einen Entwurf;
@@ -111,6 +113,15 @@ public class PrivacyNoticeService {
         draft.activate(clock.instant());
         PrivacyNoticeDto activated = PrivacyNoticeDto.of(notices.saveAndFlush(draft));
         cached = null;
+        // Eine Anfrage zwischen hier und dem Commit läse noch die alte Fassung und hielte sie bis CACHE_TTL
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    cached = null;
+                }
+            }
+        );
         LOG.info("Datenschutzhinweise {} aktiviert", activated.noticeVersion());
         return activated;
     }
