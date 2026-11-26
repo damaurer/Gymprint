@@ -91,36 +91,57 @@ public class InvitationService {
         return policies.saveAndFlush(policy).getMemberQuota();
     }
 
-    /** Lädt durch die Administration ein. */
-    @Transactional
+    /**
+     * Lädt durch die Administration ein. Ein schon eingelöster, überfälliger Link wird dabei als angenommen
+     * gespeichert, auch wenn danach 409 „Konto vorhanden“ folgt.
+     */
+    @Transactional(noRollbackFor = KeycloakUserExistsException.class)
     public InvitationDto inviteAsAdmin(UUID adminId, String email) {
         return invite(adminId, true, email);
     }
 
     /** Lädt als Mitglied ein, solange das Kontingent reicht. */
-    @Transactional
+    @Transactional(noRollbackFor = KeycloakUserExistsException.class)
     public InvitationDto inviteAsMember(UUID ownerId, String email) {
         requireQuota(ownerId);
         return invite(ownerId, false, email);
     }
 
-    /** Neuer Link mit neuer Frist; nach Ablauf wird der Benutzer neu angelegt. */
-    @Transactional
+    /**
+     * Neuer Link mit neuer Frist; nach Ablauf wird der Benutzer neu angelegt. Ist die Frist verstrichen und der Link
+     * schon eingelöst, ist die Einladung angenommen (gespeichert, dann 409 wie bei jeder abgeschlossenen).
+     */
+    @Transactional(noRollbackFor = InvitationClosedException.class)
     public InvitationDto resend(UUID id, UUID invitedBy) {
         Invitation invitation = find(id, invitedBy);
         Instant now = clock.instant();
-        InvitationStatus status = invitation.statusAt(now);
-        if (status != InvitationStatus.OPEN && status != InvitationStatus.EXPIRED) {
+        if (invitation.isOverdue(now)) {
+            closeOverdue(invitation, now);
+        }
+        if (invitation.getStatus() != InvitationStatus.OPEN && invitation.getStatus() != InvitationStatus.EXPIRED) {
             throw new InvitationClosedException();
         }
-        if (invitedBy != null && invitation.getStatus() == InvitationStatus.EXPIRED) {
-            requireQuota(invitedBy);
+        if (invitation.getStatus() == InvitationStatus.EXPIRED) {
+            // Inzwischen neu eingeladen: die offene Einladung erneut senden, nicht diese
+            if (invitations.findFirstByEmailAndStatus(invitation.getEmail(), InvitationStatus.OPEN).isPresent()) {
+                throw new InvitationPendingException();
+            }
+            if (invitedBy != null) {
+                requireQuota(invitedBy);
+            }
         }
-        String userId = Optional.ofNullable(invitation.getKeycloakUserId())
-            .filter(existing -> keycloak.findUser(existing).isPresent())
-            .orElseGet(() -> createUser(invitation.getEmail()));
+        Optional<String> existing = Optional.ofNullable(invitation.getKeycloakUserId()).filter(user -> keycloak.findUser(user).isPresent());
+        String userId = existing.orElseGet(() -> createUser(invitation.getEmail()));
+        try {
+            keycloak.sendInvitationEmail(userId, properties.clientId(), properties.redirectUri(), properties.validity());
+        } catch (RuntimeException failed) {
+            // Einen eben angelegten Benutzer nicht ohne Link zurücklassen
+            if (existing.isEmpty()) {
+                keycloak.deleteUser(userId);
+            }
+            throw failed;
+        }
         invitation.linkKeycloakUser(userId);
-        keycloak.sendInvitationEmail(userId, properties.clientId(), properties.redirectUri(), properties.validity());
         invitation.resent(now, now.plus(properties.validity()));
         LOG.info("Einladung {} erneut gesendet", invitation.getId());
         return toDto(invitations.saveAndFlush(invitation));
@@ -152,17 +173,29 @@ public class InvitationService {
         Instant now = clock.instant();
         int expired = 0;
         for (Invitation invitation : invitations.findAllByStatusAndExpiresAtLessThanEqual(InvitationStatus.OPEN, now)) {
-            Optional<KeycloakUser> user = Optional.ofNullable(invitation.getKeycloakUserId()).flatMap(keycloak::findUser);
-            if (user.isPresent() && user.get().completedInvitation()) {
-                invitation.accept(now);
-            } else {
-                user.ifPresent(found -> keycloak.deleteUser(found.id()));
-                invitation.expire(now);
+            if (closeOverdue(invitation, now) == InvitationStatus.EXPIRED) {
                 expired++;
             }
-            invitations.saveAndFlush(invitation);
         }
         return expired;
+    }
+
+    /**
+     * Schließt eine überfällige offene Einladung: eingelöster Link → angenommen, sonst Benutzer löschen und
+     * abgelaufen. Gilt für den täglichen Lauf und für Einladen oder erneut Senden vor dem Lauf, damit ein schon
+     * eingerichtetes Konto nie gelöscht oder erneut angeschrieben wird.
+     */
+    private InvitationStatus closeOverdue(Invitation invitation, Instant now) {
+        Optional<KeycloakUser> user = Optional.ofNullable(invitation.getKeycloakUserId()).flatMap(keycloak::findUser);
+        if (user.isPresent() && user.get().completedInvitation()) {
+            invitation.accept(now);
+            LOG.info("Einladung {} angenommen", invitation.getId());
+        } else {
+            user.ifPresent(found -> keycloak.deleteUser(found.id()));
+            invitation.expire(now);
+        }
+        invitations.saveAndFlush(invitation);
+        return invitation.getStatus();
     }
 
     /** Erste (oder jede weitere) Anmeldung nimmt eine offene Einladung an (FA-AUTH-09). */
@@ -188,10 +221,9 @@ public class InvitationService {
             if (!open.get().isOverdue(now)) {
                 throw new InvitationPendingException();
             }
-            // Frist verstrichen, aber der tägliche Lauf war noch nicht da: jetzt aufräumen
-            deleteUser(open.get());
-            open.get().expire(now);
-            invitations.saveAndFlush(open.get());
+            // Frist verstrichen, aber der tägliche Lauf war noch nicht da: jetzt aufräumen; ein eingelöster Link
+            // behält sein Konto, createUser meldet es dann als vorhanden
+            closeOverdue(open.get(), now);
         }
         String userId = createUser(email);
         try {

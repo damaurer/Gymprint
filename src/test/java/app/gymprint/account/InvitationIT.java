@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.gymprint.account.keycloak.KeycloakAdminClient;
 import app.gymprint.account.service.InvitationService;
 import app.gymprint.config.KeycloakTestcontainer;
 import app.gymprint.config.Mailpit;
@@ -71,6 +72,9 @@ class InvitationIT extends AbstractRepositoryIT {
 
     @Autowired
     private InvitationService invitations;
+
+    @Autowired
+    private KeycloakAdminClient keycloakAdmin;
 
     private TestUser admin;
 
@@ -192,6 +196,63 @@ class InvitationIT extends AbstractRepositoryIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("OPEN"));
         assertThat(keycloakUsers().searchByEmail(unused, true)).hasSize(1);
+    }
+
+    @Test
+    void redeemedInvitationPastItsDeadlineKeepsTheAccountBeforeTheDailyRun() throws Exception {
+        String email = email();
+        String id = invite(email);
+        new KeycloakBrowser(port, keycloak.getAuthServerUrl()).completeActions(Mailpit.latestActionLinkTo(email, 1), email, PASSWORD, "Rita", "Rechtzeitig");
+        clock.advance(Duration.ofDays(7).plusMinutes(1));
+
+        // Erneut einladen löscht das eingelöste Konto nicht, sondern meldet es
+        mockMvc.perform(invitation(email)).andExpect(status().isConflict()).andExpect(jsonPath("$.errorKey").value("error.invitation.accountExists"));
+        assertThat(keycloakUsers().searchByEmail(email, true)).singleElement().satisfies(user -> assertThat(user.isEmailVerified()).isTrue());
+        expectStatus(id, "ACCEPTED");
+
+        // Erneut senden schickt keinen neuen Link an ein fertiges Konto
+        mockMvc
+            .perform(post(ADMIN_API + "/{id}/resend", id).with(admin()).with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.invitation.closed"));
+        assertThat(Mailpit.countTo(email)).isEqualTo(1);
+    }
+
+    @Test
+    void redeemedInvitationPastItsDeadlineIsNotResentBeforeTheDailyRun() throws Exception {
+        String email = email();
+        String id = invite(email);
+        new KeycloakBrowser(port, keycloak.getAuthServerUrl()).completeActions(Mailpit.latestActionLinkTo(email, 1), email, PASSWORD, "Rita", "Rechtzeitig");
+        clock.advance(Duration.ofDays(7).plusMinutes(1));
+
+        mockMvc
+            .perform(post(ADMIN_API + "/{id}/resend", id).with(admin()).with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.invitation.closed"));
+        expectStatus(id, "ACCEPTED");
+        assertThat(Mailpit.countTo(email)).isEqualTo(1);
+    }
+
+    @Test
+    void resendingAnExpiredInvitationWhileANewerOneIsOpenReportsThePendingInvitation() throws Exception {
+        String email = email();
+        String expiredId = invite(email);
+        clock.advance(Duration.ofDays(7).plusMinutes(1));
+        invitations.expireOverdue();
+        invite(email);
+
+        mockMvc
+            .perform(post(ADMIN_API + "/{id}/resend", expiredId).with(admin()).with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.invitation.pending"));
+        expectStatus(expiredId, "EXPIRED");
+    }
+
+    @Test
+    void addressesWithAPlusAreFoundInKeycloak() throws Exception {
+        String email = "eingeladen+" + UUID.randomUUID() + "@localhost.test";
+        invite(email);
+        assertThat(keycloakAdmin.findUserIdByEmail(email)).isPresent();
     }
 
     @Test
