@@ -17,8 +17,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Datenvertrag der Einstellungen (#51): Export ohne Eigentümer und Feld-Uhren; der Import übernimmt nur Felder, die
- * hier noch nicht gewählt sind, damit eine alte Sicherung keine neueren Einstellungen überschreibt (#94).
+ * Datenvertrag der Einstellungen (#51): Export ohne Eigentümer und Feld-Uhren; der Import legt die Einstellungen nur an,
+ * wenn es noch keine gibt, damit eine alte Sicherung keine neueren Einstellungen überschreibt (#94, ADR 0026).
  */
 @Component
 class UserSettingsDataContributor implements UserDataContributor {

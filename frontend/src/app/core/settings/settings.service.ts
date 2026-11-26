@@ -3,7 +3,7 @@ import { Injectable, Injector, computed, effect, inject, untracked } from '@angu
 import { AccountService } from '../auth/account.service';
 import { WeightUnit } from '../format/weight';
 import { Language } from '../i18n/i18n.config';
-import { LocalStore } from '../offline/local-store.service';
+import { LocalChangeError, LocalStore } from '../offline/local-store.service';
 import {
   DEFAULT_WEEK_START,
   PreferencesService,
@@ -99,16 +99,19 @@ export class SettingsService {
   }
 
   private async write(patch: Partial<UserSettings>): Promise<void> {
-    const id = this.account.account()?.id;
-    if (!id) return;
     const db = await this.store.database();
+    // Offline gestartet fehlt das Konto; die lokale Datenbank kennt die Profil-ID trotzdem.
+    const id = this.account.account()?.id ?? (await this.store.profileId());
+    if (!id) return;
     const existing = await db.records(SETTINGS_ENTITY).get(id);
-    await this.store.write({
-      entity: SETTINGS_ENTITY,
-      id,
-      // Ohne lokalen Stand anlegen; gibt es ihn auf dem Server schon, gilt es dort als Änderung.
-      op: existing ? 'UPDATE' : 'CREATE',
-      patch,
-    });
+    // Ohne lokalen Stand anlegen; gibt es ihn auf dem Server schon, gilt es dort als Änderung.
+    const change = { entity: SETTINGS_ENTITY, id, patch };
+    try {
+      await this.store.write({ ...change, op: existing ? 'UPDATE' : 'CREATE' });
+    } catch (error) {
+      // Der Abgleich (oder ein anderer Tab) hat den Stand zwischen Lesen und Schreiben angelegt.
+      if (!(error instanceof LocalChangeError) || error.reason !== 'exists') throw error;
+      await this.store.write({ ...change, op: 'UPDATE' });
+    }
   }
 }
