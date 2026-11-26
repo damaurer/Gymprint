@@ -9,6 +9,8 @@ import adminDe from '../../public/i18n/admin/de.json';
 import adminEn from '../../public/i18n/admin/en.json';
 import exercisesDe from '../../public/i18n/exercises/de.json';
 import exercisesEn from '../../public/i18n/exercises/en.json';
+import plansDe from '../../public/i18n/plans/de.json';
+import plansEn from '../../public/i18n/plans/en.json';
 import privacyDe from '../../public/i18n/privacy/de.json';
 import privacyEn from '../../public/i18n/privacy/en.json';
 import settingsDe from '../../public/i18n/settings/de.json';
@@ -31,6 +33,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...adminDe,
         ...privacyDe,
         ...exercisesDe,
+        ...plansDe,
       });
       translate.setTranslation('en', {
         ...en,
@@ -38,6 +41,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...adminEn,
         ...privacyEn,
         ...exercisesEn,
+        ...plansEn,
       });
       // jsdom meldet en-US; Tests laufen unabhängig davon auf Deutsch.
       if (forceGerman) inject(PreferencesService).language.set('de');

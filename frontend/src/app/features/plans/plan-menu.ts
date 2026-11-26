@@ -1,0 +1,163 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import { PLAN_LIMITS } from '../../core/plans/plan';
+import { PlanService } from '../../core/plans/plan.service';
+import { Icon } from '../../shared/icon/icon';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+
+export interface PlanMenuData {
+  readonly id: string;
+  readonly name: string;
+}
+
+/**
+ * Bildschirm `PlanMenue` (#59, docs/04 §5.4): Aktionen eines Plans als Sheet, ab 900 px als Dialog. Bearbeiten,
+ * Duplizieren und Löschen (mit Rückfrage, FA-PLAN-07) gehen offline; Teilen (#62) und Exportieren (#63) kommen mit
+ * ihren Aufgaben hinzu.
+ */
+@Component({
+  selector: 'gp-plan-menu',
+  imports: [Icon, TranslatePipe],
+  template: `
+    <p class="eyebrow">{{ 'plans.menu.label' | translate }}</p>
+    <h2 class="title">{{ data.name }}</h2>
+    <ul class="actions" role="list">
+      <li>
+        <button class="action" type="button" data-testid="plan-menu-edit" (click)="edit()">
+          <span class="icon"><gp-icon name="edit" /></span>
+          {{ 'plans.menu.edit' | translate }}
+        </button>
+      </li>
+      <li>
+        <button
+          class="action"
+          type="button"
+          data-testid="plan-menu-duplicate"
+          (click)="duplicate()"
+        >
+          <span class="icon"><gp-icon name="copy" /></span>
+          {{ 'plans.menu.duplicate' | translate }}
+        </button>
+      </li>
+      <li>
+        <button
+          class="action danger"
+          type="button"
+          data-testid="plan-menu-delete"
+          (click)="remove()"
+        >
+          <span class="icon"><gp-icon name="trash" /></span>
+          {{ 'plans.menu.delete' | translate }}
+        </button>
+      </li>
+    </ul>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--gp-space-2);
+    }
+
+    .eyebrow {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin-bottom: var(--gp-space-2);
+      font: var(--gp-text-title-l);
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: grid;
+      gap: var(--gp-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .action {
+      display: flex;
+      align-items: center;
+      gap: var(--gp-space-3);
+      width: 100%;
+      min-height: var(--gp-touch-min);
+      padding: var(--gp-space-2) var(--gp-space-3);
+      border: 0;
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+      color: var(--gp-color-text);
+      font: var(--gp-text-body);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .action:hover {
+      background:
+        linear-gradient(var(--gp-color-action-tint), var(--gp-color-action-tint)),
+        var(--gp-color-surface-alt);
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--gp-radius-s);
+      background: var(--gp-color-surface);
+      --gp-icon-size: 18px;
+    }
+
+    .danger {
+      color: var(--gp-color-error-text);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PlanMenu {
+  protected readonly data = inject<PlanMenuData>(DIALOG_DATA);
+  private readonly ref = inject(DialogRef);
+  private readonly plans = inject(PlanService);
+  private readonly router = inject(Router);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly toasts = inject(ToastService);
+  private readonly translate = inject(TranslateService);
+
+  protected edit(): void {
+    void this.router.navigate(['/plans', this.data.id]);
+  }
+
+  protected async duplicate(): Promise<void> {
+    const name = this.text('plans.menu.copyName', { name: this.data.name }).slice(
+      0,
+      PLAN_LIMITS.name,
+    );
+    this.ref.close();
+    await this.plans.duplicate(this.data.id, name);
+    this.toasts.show(this.text('plans.menu.duplicated', { name }));
+  }
+
+  protected async remove(): Promise<void> {
+    this.ref.close();
+    const confirmed = await this.confirmService.confirm({
+      title: this.text('plans.menu.deleteTitle'),
+      message: this.text('plans.menu.deleteMessage', { name: this.data.name }),
+      confirmLabel: this.text('plans.menu.deleteConfirm'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    await this.plans.remove(this.data.id);
+    this.toasts.show(this.text('plans.menu.deleted'));
+  }
+
+  private text(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
+}

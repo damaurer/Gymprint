@@ -186,7 +186,12 @@ describe('Shell', () => {
     vi.spyOn(account, 'authenticated').mockReturnValue(true);
     account.markSessionExpired();
     harness.detectChanges();
-    expect(screen.getByRole('status').textContent).toContain('Sitzung abgelaufen');
+    // Die Statuszeile ist nicht der einzige Live-Bereich (die Planübersicht meldet ihr Laden)
+    expect(
+      screen
+        .getAllByRole('status')
+        .some((status) => status.textContent?.includes('Sitzung abgelaufen')),
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Erneut anmelden' }));
     expect(login).toHaveBeenCalledTimes(1);
     expect(TestBed.inject(Router).url).toBe('/plans');

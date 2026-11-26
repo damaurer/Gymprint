@@ -38,8 +38,9 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Akzeptanzkriterien aus #57 auf dem Server: Prüfliste mit Freigeben, Korrigieren, Zusammenführen und Ablehnen, Pflege
- * der Übungen für alle und Import einer neuen Fassung der Übungsdatei mit Vorschau. Pläne gibt es erst mit #59; ihre
- * Verweise spielt {@link FakeMergeParticipant}.
+ * der Übungen für alle und Import einer neuen Fassung der Übungsdatei mit Vorschau. Das Umhängen prüft echte Pläne
+ * (Modul {@code plan}, #58/#59) über die Synchronisation; {@link FakeMergeParticipant} steht für ein weiteres Modul,
+ * dessen Umhängen scheitern kann.
  */
 class ExerciseAdminIT extends AbstractRepositoryIT {
 
@@ -183,23 +184,43 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
         String planB = "plan-" + UUID.randomUUID();
         plans.reference(planA, duplicate);
         plans.reference(planB, duplicate);
+        // Echter Plan über die Synchronisation: eine Planübung auf „duplicate“, eine auf „older“
+        UUID realPlan = UUID.randomUUID();
+        UUID onDuplicate = UUID.randomUUID();
+        UUID onOlder = UUID.randomUUID();
+        long createdVersion = pushPlan(sportler1, realPlan, Map.of(onDuplicate, duplicate, onOlder, older));
 
         // Erst „older“ in „duplicate“, dann „duplicate“ in das Ziel: beide zeigen danach direkt auf das Ziel
-        merge(admin, older, duplicate).andExpect(status().isOk());
+        merge(admin, older, duplicate).andExpect(status().isOk()).andExpect(jsonPath("$.reassigned").value(1));
+        assertThat(planExercise(onOlder)).isEqualTo(duplicate);
 
-        // Scheitert ein Modul, bleibt alles beim Alten
+        // Scheitert ein Modul, bleibt alles beim Alten, auch im echten Plan
+        long beforeFailure = planVersion(realPlan);
         plans.failOn(duplicate);
         merge(admin, duplicate, target).andExpect(status().isInternalServerError());
         assertThat(plans.referenceOf(planA)).isEqualTo(duplicate);
+        assertThat(planExercise(onDuplicate)).isEqualTo(duplicate);
+        assertThat(planExercise(onOlder)).isEqualTo(duplicate);
+        assertThat(planVersion(realPlan)).isEqualTo(beforeFailure);
         mockMvc.perform(get(BASE + "/{id}", duplicate).with(admin(admin))).andExpect(jsonPath("$.exercise.reviewStatus").value("unreviewed"));
 
         merge(admin, duplicate, target)
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.merged.exercise.reviewStatus").value("merged"))
             .andExpect(jsonPath("$.merged.exercise.mergedIntoId").value(target.toString()))
-            .andExpect(jsonPath("$.reassigned").value(2));
+            .andExpect(jsonPath("$.reassigned").value(4));
         assertThat(plans.referenceOf(planA)).isEqualTo(target);
         assertThat(plans.referenceOf(planB)).isEqualTo(target);
+
+        // Der echte Plan zeigt auf das Ziel, hat eine neue Version und kommt so über die Änderungsfolge auf alle Geräte
+        assertThat(planExercise(onDuplicate)).isEqualTo(target);
+        assertThat(planExercise(onOlder)).isEqualTo(target);
+        assertThat(planVersion(realPlan)).isGreaterThan(beforeFailure).isGreaterThan(createdVersion);
+        JsonNode synced = lastPlanChange(sportler1, realPlan);
+        assertThat(synced.get("data").get("version").asLong()).isEqualTo(planVersion(realPlan));
+        assertThat(synced.get("data").get("exercises"))
+            .extracting(exercise -> exercise.get("exerciseId").asString())
+            .containsOnly(target.toString());
 
         // Lesbar für Pläne und Historie, aber nicht mehr in der Suche; der Gesamtabzug nennt das Ziel
         TestUser other = newUser();
@@ -441,6 +462,61 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
             .perform(post("/api/exercises/{id}/proposal", id).with(user.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"ignoreSimilar\":true}"))
             .andExpect(status().isOk());
         return id;
+    }
+
+    // --- Pläne (#58) ---
+
+    /** Legt einen Plan über die Synchronisation an: je Planübung (UUID) die Übung; liefert die Version. */
+    private long pushPlan(TestUser user, UUID planId, Map<UUID, UUID> exercises) throws Exception {
+        List<Map<String, Object>> list = new java.util.ArrayList<>();
+        exercises.forEach((id, exerciseId) ->
+            list.add(Map.of("id", id, "exerciseId", exerciseId, "sets", List.of(Map.of("reps", 10, "restSeconds", 90))))
+        );
+        Map<String, Object> patch = new LinkedHashMap<>();
+        patch.put("name", "Plan " + planId);
+        patch.put("tags", List.of("pull"));
+        patch.put("exercises", list);
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", "plan");
+        op.put("id", planId);
+        op.put("baseVersion", null);
+        op.put("op", "CREATE");
+        op.put("patch", patch);
+        op.put("clientTs", Instant.now());
+        JsonNode result = read(
+            mockMvc
+                .perform(
+                    post("/api/sync/push")
+                        .with(user.login())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("operations", List.of(op))))
+                )
+                .andExpect(status().isOk())
+        ).get("results").get(0);
+        assertThat(result.get("status").asString()).as(result.toString()).isEqualTo("APPLIED");
+        return result.get("version").asLong();
+    }
+
+    private UUID planExercise(UUID planExerciseId) {
+        return jdbc.queryForObject("select exercise_id from plan_exercise where id = ?", UUID.class, planExerciseId);
+    }
+
+    private long planVersion(UUID planId) {
+        return jdbc.queryForObject("select version from workout_plan where id = ?", Long.class, planId);
+    }
+
+    private JsonNode lastPlanChange(TestUser user, UUID planId) throws Exception {
+        JsonNode changes = read(mockMvc.perform(get("/api/sync/changes").param("since", "0").with(user.login())).andExpect(status().isOk()));
+        JsonNode last = null;
+        for (JsonNode change : changes.get("changes")) {
+            if (change.get("entity").asString().equals("plan") && change.get("id").asString().equals(planId.toString())) {
+                last = change;
+            }
+        }
+        assertThat(last).as("Änderung des Plans in der Änderungsfolge").isNotNull();
+        return last;
     }
 
     private JsonNode read(ResultActions result) throws Exception {

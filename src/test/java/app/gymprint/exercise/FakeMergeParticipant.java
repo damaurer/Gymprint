@@ -8,8 +8,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * Verweise auf Übungen im Test, bis Pläne (#59) den ersten echten {@link ExerciseMergeParticipant} liefern: ein
- * „Plan“ je Schlüssel, der auf eine Übung zeigt. Beim Zusammenführen hängt er die Verweise um wie ein echtes Modul.
+ * Weiteres Modul mit Verweisen auf Übungen im Test, neben den echten Plänen ({@code PlanExerciseUsage}): ein Verweis je
+ * Schlüssel. Beim Zusammenführen hängt er die Verweise um wie ein echtes Modul; {@link #failOn} lässt das Umhängen
+ * scheitern, um die gemeinsame Transaktion zu prüfen.
  */
 @Component
 public class FakeMergeParticipant implements ExerciseMergeParticipant {
