@@ -46,6 +46,29 @@ describe('DangerSettings', () => {
     expect(userData.deleteAccount).not.toHaveBeenCalled();
   });
 
+  it('stays disabled when the connection drops during a failed deletion', async () => {
+    const { view, userData, online } = await setup(DangerSettings);
+    let fail!: (error: Error) => void;
+    userData.deleteAccount.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Konto löschen' }));
+    online.set(false);
+    view.fixture.detectChanges();
+    fail(new Error('offline'));
+    await vi.waitFor(() => {
+      view.fixture.detectChanges();
+      expect(screen.getByRole('button', { name: 'Konto löschen' }).hasAttribute('disabled')).toBe(
+        true,
+      );
+      expect(userData.deleteAccount).toHaveBeenCalledTimes(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+    view.fixture.detectChanges();
+    expect(screen.getByRole('button', { name: 'Konto löschen' }).hasAttribute('disabled')).toBe(
+      true,
+    );
+  });
+
   it('reports a failed deletion', async () => {
     const { userData, toasts } = await setup(DangerSettings);
     userData.deleteAccount.mockRejectedValue(new Error('503'));

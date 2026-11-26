@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { UserDataService } from '../../core/data/user-data.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
@@ -23,7 +24,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
         type="button"
         data-testid="settings-delete-account"
         gpOnlineOnly="settings.danger.offline"
-        [disabled]="busy()"
+        [disabled]="busy() || offline()"
         (click)="deleteAccount()"
       >
         {{ 'settings.danger.action' | translate }}
@@ -55,6 +56,8 @@ export class DangerSettings {
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   protected readonly busy = signal(false);
+  // Gehört mit in [disabled]: Sonst nähme das Zurücksetzen von busy das disabled-Attribut von gpOnlineOnly weg
+  protected readonly offline = inject(ConnectivityService).offline;
 
   protected async deleteAccount(): Promise<void> {
     this.busy.set(true);
