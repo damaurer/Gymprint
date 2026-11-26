@@ -22,3 +22,9 @@ Thumbs.db
 
 # Symbol-Sprite, erzeugt von frontend/tools/icons.mjs (#33)
 frontend/public/icons/sprite.svg
+
+# Betrieb auf dem Server (#53): echte Werte und Zustand nur dort
+deploy/gymprint.env
+deploy/deploy.env
+deploy/state/
+deploy/backups/

@@ -1,0 +1,82 @@
+# Betrieb von Gymprint auf einem Server in Deutschland mit Docker Compose (#53, ADR 0028).
+# Gilt zuerst für die Testumgebung staging; die Produktion (#123) nutzt dieselben Dateien mit eigener .env.
+#
+# Auf dem Server liegt dieses Verzeichnis unter /opt/gymprint (Anleitung: docs/betrieb/testumgebung.md).
+# Gestartet wird nie von Hand mit einem Tag, sondern über bin/gymprint-deploy: Das Skript prüft die Signatur
+# des Images, schreibt die Adresse mit Digest nach state/image.env und startet danach neu.
+#
+#   bin/gymprint-deploy deploy sha256:<digest>   neues Image ausrollen (ruft die CI über SSH auf)
+#   bin/gymprint-deploy rollback                 auf das vorherige Image zurück
+#   bin/gymprint-deploy status                   laufendes und vorheriges Image anzeigen
+#
+# Nur Caddy ist von außen erreichbar (80, 443). Gymprint lauscht zusätzlich auf 127.0.0.1:8080 für die
+# Gesundheitsprüfung des Skripts; PostgreSQL ist nur im internen Netz.
+name: gymprint
+services:
+  postgresql:
+    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gymprint
+      POSTGRES_USER: gymprint
+      POSTGRES_PASSWORD: ${GYMPRINT_DB_PASSWORD:?GYMPRINT_DB_PASSWORD fehlt in .env}
+    volumes:
+      - postgresql-data:/var/lib/postgresql
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gymprint -d gymprint']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gymprint:
+    # Immer mit Digest; kommt aus state/image.env (bin/gymprint-deploy), nie aus einem beweglichen Tag
+    image: ${GYMPRINT_IMAGE:?GYMPRINT_IMAGE fehlt, Start nur über bin/gymprint-deploy}
+    restart: unless-stopped
+    env_file:
+      - gymprint.env
+    environment:
+      GYMPRINT_DB_URL: jdbc:postgresql://postgresql:5432/gymprint
+      GYMPRINT_DB_USERNAME: gymprint
+      GYMPRINT_DB_PASSWORD: ${GYMPRINT_DB_PASSWORD}
+      GYMPRINT_BASE_URL: https://${GYMPRINT_DOMAIN:?GYMPRINT_DOMAIN fehlt in .env}
+      GYMPRINT_SECURE_COOKIES: 'true'
+    ports:
+      - '127.0.0.1:8080:8080'
+    networks: [internal, edge]
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    # Kein Healthcheck im Container: Das Distroless-Image hat keine Shell. bin/gymprint-deploy fragt
+    # /management/health/readiness über 127.0.0.1:8080 ab.
+    stop_grace_period: 30s
+
+  caddy:
+    image: caddy:2.11.2@sha256:25cdc846626b62d05f6b633b9b40c2c9f6ef89b515dc76133cefd920f7dbe562
+    restart: unless-stopped
+    environment:
+      GYMPRINT_DOMAIN: ${GYMPRINT_DOMAIN}
+      GYMPRINT_ACME_EMAIL: ${GYMPRINT_ACME_EMAIL:?GYMPRINT_ACME_EMAIL fehlt in .env}
+      GYMPRINT_ROBOTS: ${GYMPRINT_ROBOTS:-noindex, nofollow}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    depends_on:
+      - gymprint
+
+networks:
+  # Datenbank ohne Verbindung nach außen
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  postgresql-data:
+  caddy-data:
+  caddy-config:

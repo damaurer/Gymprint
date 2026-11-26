@@ -83,6 +83,31 @@ class KeycloakRealmIT {
         assertThat(snapshot()).isEqualTo(before);
     }
 
+    /** #53: Die Testumgebung bekommt einen eigenen Realm im selben Keycloak, ohne den Realm gymprint zu berühren. */
+    @Test
+    void stagingRealmLivesBesideTheCentralRealm() throws Exception {
+        String before = snapshot();
+        Map<String, String> staging = new java.util.HashMap<>(smtp());
+        staging.put("GYMPRINT_KC_REALM", "gymprint-staging");
+        staging.put("GYMPRINT_KC_DISPLAY_NAME", "Gymprint Test");
+        staging.put("GYMPRINT_BASE_URL", "https://staging.gymprint.example.org");
+        staging.put("GYMPRINT_DEV_URL", "https://staging.gymprint.example.org");
+        staging.put("GYMPRINT_OIDC_CLIENT_SECRET", "staging-web-secret");
+        staging.put("GYMPRINT_KC_ADMIN_CLIENT_SECRET", "staging-admin-secret");
+        KeycloakRealmConfig.apply(KEYCLOAK, false, staging);
+
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm("gymprint-staging");
+        assertThat(realm.toRepresentation().getDisplayName()).isEqualTo("Gymprint Test");
+        assertThat(realm.toRepresentation().isRegistrationAllowed()).isFalse();
+        var web = realm.clients().findByClientId("gymprint-web").getFirst();
+        assertThat(web.getRedirectUris()).contains("https://staging.gymprint.example.org/login/oauth2/code/keycloak");
+        assertThat(web.getRedirectUris()).noneMatch(uri -> uri.startsWith("http://localhost"));
+        assertThat(realm.clients().get(web.getId()).getSecret().getValue()).isEqualTo("staging-web-secret");
+        // Ohne Testkonten: Konten der Testumgebung kommen nur über Einladungen
+        assertThat(realm.users().search("sportler1", true)).isEmpty();
+        assertThat(snapshot()).isEqualTo(before);
+    }
+
     @Test
     void realmSettingsMatchTheSecurityRules() {
         assertThat(centralRealm.isRegistrationAllowed()).isFalse();

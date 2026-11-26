@@ -12,7 +12,8 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `keycloak/theme/` | Login- und E-Mail-Theme `gymprint` (nur Stil und Texte über `keycloak.v2`/`base`), gebaut als `target/gymprint-<version>-keycloak-theme.jar`; `tokens.css` und Schriften erzeugt `node tools/keycloak-theme.mjs` (ADR 0022) |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
-| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
+| `deploy/` | Betrieb auf dem Server (ADR 0028): `compose.yaml` (PostgreSQL, Gymprint per Digest, Caddy), `Caddyfile`, `bin/gymprint-deploy` (Signatur prüfen, sichern, ausrollen, Rücksprung), Vorlagen `*.example`; Prüfung `deploy/test/check.sh`; Anleitung `docs/betrieb/testumgebung.md` |
+| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung, End-to-End; auf `develop` danach Image signiert nach GHCR und Auslieferung auf staging), Release (`release.yml`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
@@ -33,6 +34,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
 | Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
+| Betriebsdateien prüfen (Skript-Tests, shellcheck, Caddyfile, Compose; Docker nötig) | `./deploy/test/check.sh` |
 | Lieferkettenhärtung prüfen (Docker und Netz nötig) | `./tools/check-build-hardening.sh` · `cd frontend && ./tools/check-pnpm-hardening.sh` |
 
 ## Arbeitsregeln
