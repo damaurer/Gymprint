@@ -22,7 +22,7 @@ Die Jobs laufen parallel. Ein neuer Push auf denselben Branch bricht den laufend
 
 ### `release.yml` (Tags `v*` auf `main`)
 
-1. Prüft, dass der Tag auf `main` liegt.
+1. Prüft, dass der Tag auf `main` liegt (`git merge-base` gegen `origin/main` aus dem vollständigen Checkout).
 2. Setzt die Version aus dem Tag (`versions:set`); damit greift `requireReleaseDeps`.
 3. `./mvnw verify jib:build -Pimage` in einem Lauf: alle Tests, Trivy über Abhängigkeiten und Image, danach Übertragung nach `ghcr.io/damaurer/gymprint:<version>`. `project.build.outputTimestamp` kommt aus dem Tag-Commit.
 4. Signiert das Image schlüssellos mit cosign (OIDC von GitHub, Sigstore).
@@ -34,10 +34,11 @@ Prüfung durch Betreiber: `cosign verify` und `gh attestation verify`, Befehle i
 ### Härtung
 
 - Alle Actions per Commit-SHA mit Versionskommentar; Dependabot (`github-actions`, ADR 0002) hebt SHA und Kommentar gemeinsam an. Auch `pages.yml` ist umgestellt.
-- Standardrechte `contents: read`. Schreibrechte nur im Release-Job, jedes mit Kommentar: `contents: write` (Release), `packages: write` (GHCR), `id-token: write` (cosign, Attestierung), `attestations: write`. `pages.yml` braucht `pages: write` und `id-token: write`.
+- Standardrechte `contents: read`. Schreibrechte nur im Release-Job, jedes mit Kommentar: `contents: write` (Release), `packages: write` (GHCR), `id-token: write` (cosign, Attestierung), `attestations: write`. `pages.yml` braucht im Job `pages: write` und `id-token: write`.
 - Kein `pull_request_target`; `actions/checkout` ohne gespeicherte Zugangsdaten (`persist-credentials: false`).
 - Caches nur für das Maven-Repository (`setup-java`) und den pnpm-Store (`actions/cache`). pnpm kommt über Corepack in der Version aus `packageManager`, ohne weitere Action.
 - Zeitlimit für jeden Job.
+- Abweichung von #29: Die Container-Images für Testcontainers (PostgreSQL, Keycloak) werden nicht zwischengespeichert, sondern je Lauf aus der Registry gezogen. Ein Docker-Cache widerspräche der Regel „Caches nur für Maven und pnpm“ und wäre bei der Größe des Keycloak-Images kaum schneller. Innerhalb eines Testlaufs teilen sich alle Tests einen PostgreSQL-Container (`PostgresTestcontainer`).
 
 ### Abdeckung
 
