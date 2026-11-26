@@ -1,0 +1,333 @@
+# Übungsbibliothek (#54, ADR 0029): gemeinsame Übungen mit normierten Stammdaten (docs/01 §5, §5a), Herkunft, Lizenz
+# und Prüfstatus. Technische Werte stehen klein mit Unterstrich wie in der API (z. B. reps_weight).
+# Eigene Übungen mit Eigentümer folgen in #56 (eigene Tabelle oder Spalte owner_id mit UserDataContributor).
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0001-exercise
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: exercise
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exercise
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # Fachlicher Schlüssel (ex-…), stabil über alle Versionen; Abgleich beim Import und mit LOCALlift-Sicherungen
+              - column:
+                  name: slug
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_de
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              # true: deutscher Name für Gymprint übersetzt, nicht aus der Quelle (Hinweis für die Prüfung)
+              - column:
+                  name: name_de_translated
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_de
+                  type: text
+              - column:
+                  name: description_en
+                  type: text
+              - column:
+                  name: category
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: movement_pattern
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: equipment
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              # Leer erlaubt (E-57: 645 Übungen ohne Angabe im Grundbestand)
+              - column:
+                  name: difficulty
+                  type: varchar(20)
+              - column:
+                  name: default_tracking_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unilateral
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: active
+                  type: boolean
+                  constraints:
+                    nullable: false
+              # library (Grundbestand), member, agent
+              - column:
+                  name: origin
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              # public (für alle), private (eigen)
+              - column:
+                  name: visibility
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              # reviewed, unreviewed, rejected, merged
+              - column:
+                  name: review_status
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: merged_into_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_exercise_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+              - column:
+                  name: source
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_ref
+                  type: varchar(100)
+              - column:
+                  name: license
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: license_author
+                  type: varchar(120)
+              # Namen beider Sprachen und Aliasnamen, klein, ohne Akzente, Umlaute doppelt (ae und a); ExerciseSearchText
+              - column:
+                  name: search_text
+                  type: text
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: exercise
+            columnNames: slug
+            constraintName: ux_exercise_slug
+        - sql:
+            sql: >-
+              alter table exercise
+                add constraint ck_exercise_merged check ((review_status = 'merged') = (merged_into_id is not null))
+        - sql:
+            comment: Suche während der Eingabe (docs/02 §3.10); trägt word_similarity (<%) und like '%…%'
+            sql: create index ix_exercise_search_text on exercise using gin (search_text gin_trgm_ops)
+        - createIndex:
+            tableName: exercise
+            indexName: ix_exercise_merged_into_id
+            columns:
+              - column:
+                  name: merged_into_id
+
+        # Aliasnamen in Reihenfolge der Datei
+        - createTable:
+            tableName: exercise_alias
+            columns:
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_alias_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: alias
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: exercise_alias
+            columnNames: exercise_id, position
+            constraintName: pk_exercise_alias
+
+        # Muskelgruppen; Position 0 ist die Hauptmuskelgruppe
+        - createTable:
+            tableName: exercise_muscle_group
+            columns:
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_muscle_group_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: muscle_group
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: exercise_muscle_group
+            columnNames: exercise_id, position
+            constraintName: pk_exercise_muscle_group
+        - createIndex:
+            tableName: exercise_muscle_group
+            indexName: ix_exercise_muscle_group_muscle_group
+            columns:
+              - column:
+                  name: muscle_group
+              - column:
+                  name: exercise_id
+
+        # Erlaubte Erfassungsarten; die Standard-Erfassungsart steht zusätzlich in exercise.default_tracking_type
+        - createTable:
+            tableName: exercise_tracking_type
+            columns:
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_tracking_type_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tracking_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: exercise_tracking_type
+            columnNames: exercise_id, position
+            constraintName: pk_exercise_tracking_type
+        - createIndex:
+            tableName: exercise_tracking_type
+            indexName: ix_exercise_tracking_type_tracking_type
+            columns:
+              - column:
+                  name: tracking_type
+              - column:
+                  name: exercise_id
+
+        # Quellen und Lizenzen für „Über Gymprint“ (Abschnitt quellen der Datendatei)
+        - createTable:
+            tableName: exercise_source
+            columns:
+              - column:
+                  name: source
+                  type: varchar(40)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exercise_source
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: varchar(500)
+              - column:
+                  name: license
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+
+        # Bibliotheksversion: genau eine Zeile; Version = data_version + "." + revision (ADR 0029)
+        - createTable:
+            tableName: exercise_library
+            columns:
+              - column:
+                  name: id
+                  type: integer
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exercise_library
+              - column:
+                  name: data_version
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revision
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table exercise_library add constraint ck_exercise_library_single check (id = 1)
+        - sql:
+            sql: insert into exercise_library (id, data_version, revision, updated_at) values (1, '0', 0, now())
+      rollback:
+        - dropTable:
+            tableName: exercise_library
+        - dropTable:
+            tableName: exercise_source
+        - dropTable:
+            tableName: exercise_tracking_type
+        - dropTable:
+            tableName: exercise_muscle_group
+        - dropTable:
+            tableName: exercise_alias
+        - dropTable:
+            tableName: exercise

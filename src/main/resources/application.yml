@@ -155,6 +155,10 @@ gymprint:
     member-invitations:
       capacity: 5
       period: 1d
+    # Gesamtabzug der Übungsbibliothek (#54); der Client holt ihn nur bei neuer Version, sonst 304 über ETag
+    exercise-library:
+      capacity: 30
+      period: 1h
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.

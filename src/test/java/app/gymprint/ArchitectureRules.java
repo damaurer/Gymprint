@@ -37,6 +37,7 @@ final class ArchitectureRules {
         "admin",
         "ai",
         "catalog",
+        "exercise",
         "gym",
         "importexport",
         "notification",

@@ -1,0 +1,31 @@
+package app.gymprint.exercise.domain;
+
+/** Bewegungsmuster (docs/01 §5). */
+public enum MovementPattern implements WireValue {
+    HORIZONTAL_PRESS,
+    VERTICAL_PRESS,
+    CHEST_FLY,
+    HORIZONTAL_PULL,
+    VERTICAL_PULL,
+    SHOULDER_RAISE,
+    ELBOW_FLEXION,
+    ELBOW_EXTENSION,
+    SQUAT,
+    LUNGE,
+    HINGE,
+    KNEE_EXTENSION,
+    KNEE_FLEXION,
+    CALF_RAISE,
+    HIP_ABDUCTION,
+    HIP_ADDUCTION,
+    CARRY,
+    ROTATION,
+    CORE_FLEXION,
+    ANTI_EXTENSION,
+    ANTI_ROTATION,
+    OLYMPIC_LIFT,
+    JUMP,
+    SPRINT,
+    CARDIO,
+    MOBILITY,
+}
