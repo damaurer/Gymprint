@@ -141,6 +141,17 @@ describe('ExerciseLibraryService', () => {
     expect(await db.table(EXERCISE_LIBRARY_TABLE).count()).toBe(1);
   });
 
+  it('counts as loading while the version is checked for an empty mirror', async () => {
+    const { store, library, http } = setup();
+    await store.open('p1');
+    const result = library.refresh({ force: true });
+    const version = await nextRequest(http, '/api/exercises/library-version');
+    expect(library.loading()).toBe(true);
+    version.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    expect(await result).toBe('failed');
+    expect(library.loading()).toBe(false);
+  });
+
   it('does nothing without a database', async () => {
     const { library, http } = setup();
     expect(await library.refresh({ force: true })).toBe('skipped');
