@@ -14,6 +14,12 @@ public interface LeakyRepository extends OwnedRepository<OwnedFixtureEntity> {
 
     List<OwnedFixtureEntity> findAllByOwnerIdOrName(UUID ownerId, String name);
 
+    /** Eigentümer im Namen, aber verneint: alle Datensätze der anderen. */
+    List<OwnedFixtureEntity> findAllByOwnerIdNot(UUID ownerId);
+
+    /** Eigentümer nur in der Sortierung: alle Datensätze. */
+    List<OwnedFixtureEntity> findTop10ByOrderByOwnerIdAsc();
+
     @Query("select e from OwnedFixtureEntity e where e.name = :name")
     List<OwnedFixtureEntity> byName(@Param("name") String name);
 }
