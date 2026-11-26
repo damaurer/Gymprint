@@ -57,6 +57,18 @@ public class SyncChangeRecorder {
                     writeAll(rows);
                 }
 
+                // Eine innere Transaktion (REQUIRES_NEW) setzt die äußere aus; ohne Lösen sammelte sie ihre
+                // Änderungen in der Liste der äußeren und schriebe sie erst mit deren Commit (oder nie)
+                @Override
+                public void suspend() {
+                    TransactionSynchronizationManager.unbindResourceIfPossible(SyncChangeRecorder.this);
+                }
+
+                @Override
+                public void resume() {
+                    TransactionSynchronizationManager.bindResource(SyncChangeRecorder.this, rows);
+                }
+
                 @Override
                 public void afterCompletion(int status) {
                     TransactionSynchronizationManager.unbindResourceIfPossible(SyncChangeRecorder.this);
