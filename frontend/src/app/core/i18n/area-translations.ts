@@ -2,44 +2,90 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { CanMatchFn } from '@angular/router';
 import { TranslateLoader, TranslateService, TranslationObject } from '@ngx-translate/core';
-import { Observable, catchError, firstValueFrom, forkJoin, map, of } from 'rxjs';
+import { Observable, catchError, finalize, firstValueFrom, forkJoin, map, of, tap } from 'rxjs';
 
 /**
  * Übersetzungen je Fachbereich (#37): `public/i18n/<sprache>.json` enthält, was überall gebraucht
  * wird (Rahmen, Bausteine, Fehler), `public/i18n/<bereich>/<sprache>.json` den Rest eines Bereichs.
  * Ein Bereich lädt seine Datei mit dem ersten Aufruf (`withAreaTranslations` in der Route); danach
  * gehört sie zu jeder Sprache, auch bei späterem Sprachwechsel.
+ *
+ * ngx-translate ersetzt beim Eintreffen einer Sprache alles, was für sie schon gesetzt war. Meldet
+ * sich ein Bereich, während die Sprache noch lädt (Direkteinstieg, Sprachwechsel), mischt
+ * `getTranslation` deshalb beim Abschluss alle bis dahin geladenen Bereichstexte wieder ein.
  */
 @Injectable({ providedIn: 'root' })
 export class AreaTranslationLoader implements TranslateLoader {
   private readonly http = inject(HttpClient);
-  private readonly areas = new Set<string>();
+  /** Angemeldete Bereiche; das Versprechen erfüllt sich, sobald ihre Texte geladen sind. */
+  private readonly areas = new Map<string, Promise<void>>();
+  /** Geladene Bereichstexte je Sprache und Bereich. */
+  private readonly loaded = new Map<string, Map<string, TranslationObject>>();
+  /** Sprachen, deren Grunddatei gerade lädt. */
+  private readonly pending = new Set<string>();
 
   getTranslation(lang: string): Observable<TranslationObject> {
+    this.pending.add(lang);
     return forkJoin([
       this.fetch(`/i18n/${lang}.json`),
-      ...[...this.areas].map((area) => this.fetch(`/i18n/${area}/${lang}.json`)),
-    ]).pipe(map((parts) => Object.assign({}, ...parts) as TranslationObject));
+      ...[...this.areas.keys()].map((area) => this.fetchArea(area, lang)),
+    ]).pipe(
+      map((parts): TranslationObject => {
+        const areas = [...(this.loaded.get(lang)?.values() ?? [])];
+        return Object.assign({}, ...parts, ...areas);
+      }),
+      finalize(() => this.pending.delete(lang)),
+    );
   }
 
-  /** Lädt einen Bereich für alle schon geladenen Sprachen nach. */
-  async register(area: string, translate: TranslateService): Promise<void> {
-    if (this.areas.has(area)) return;
-    this.areas.add(area);
+  /** Lädt einen Bereich für alle geladenen und gerade ladenden Sprachen nach. */
+  register(area: string, translate: TranslateService): Promise<void> {
+    let registered = this.areas.get(area);
+    if (!registered) {
+      registered = this.load(area, translate);
+      this.areas.set(area, registered);
+    }
+    return registered;
+  }
+
+  private async load(area: string, translate: TranslateService): Promise<void> {
     const languages = new Set(
-      [translate.getCurrentLang(), ...translate.getLangs()].filter(Boolean),
+      [
+        translate.getCurrentLang(),
+        translate.getFallbackLang(),
+        ...translate.getLangs(),
+        ...this.pending,
+      ].filter((lang): lang is string => !!lang),
     );
     await Promise.all(
       [...languages].map(async (lang) => {
-        const data = await firstValueFrom(this.fetch(`/i18n/${area}/${lang}.json`));
+        const data = await firstValueFrom(this.fetchArea(area, lang));
         translate.setTranslation(lang, data, true);
       }),
     );
   }
 
-  private fetch(url: string): Observable<TranslationObject> {
-    // Fehlt eine Datei (z. B. offline ohne Cache), bleiben die Schlüssel sichtbar statt eines Absturzes.
-    return this.http.get<TranslationObject>(url).pipe(catchError(() => of({})));
+  private fetchArea(area: string, lang: string): Observable<TranslationObject> {
+    const cached = this.loaded.get(lang)?.get(area);
+    if (cached) return of(cached);
+    return this.fetch(`/i18n/${area}/${lang}.json`, (data) => {
+      const areas = this.loaded.get(lang) ?? new Map<string, TranslationObject>();
+      this.loaded.set(lang, areas.set(area, data));
+    });
+  }
+
+  /**
+   * Fehlt eine Datei (z. B. offline ohne Cache), bleiben die Schlüssel sichtbar statt eines Absturzes;
+   * gemerkt wird nur Geladenes, damit der nächste Sprachwechsel es erneut versucht.
+   */
+  private fetch(
+    url: string,
+    remember?: (data: TranslationObject) => void,
+  ): Observable<TranslationObject> {
+    return this.http.get<TranslationObject>(url).pipe(
+      tap((data) => remember?.(data)),
+      catchError(() => of({})),
+    );
   }
 }
 
