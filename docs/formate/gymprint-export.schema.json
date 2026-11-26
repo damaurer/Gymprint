@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/formate/gymprint-export.schema.json",
+  "title": "Gymprint-Datenauskunft",
+  "description": "Alle Daten einer Person (FA-SET-06, #52); zugleich Importformat (#94). Server (GET /api/account/export) und Client ohne Verbindung erzeugen dieselbe Datei. Abschnitte ohne Datensätze fehlen. Neue Module ergänzen ihren Abschnitt hier.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "exportedAt", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "gymprint-export" },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Erhöht sich, wenn ein Abschnitt so geändert wird, dass ein älterer Import ihn falsch läse."
+    },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "description": "Profil (#43); das Keycloak-Subject bleibt intern.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "profile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/profile" } }
+          }
+        },
+        "consent": {
+          "description": "Bestätigte Datenschutzhinweise (#45), ganzer Verlauf.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "privacyNotice": { "type": "array", "items": { "$ref": "#/$defs/consent" } }
+          }
+        },
+        "invitations": {
+          "description": "Von der Person verschickte Einladungen (#46).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "invitation": { "type": "array", "items": { "$ref": "#/$defs/invitation" } }
+          }
+        },
+        "settings": {
+          "description": "Einstellungen (#51); null heißt „nicht gewählt“. Auf dem Gerät gespiegelt (IndexedDB-Tabelle settings).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "settings": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/settings" } }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nullableString": { "type": ["string", "null"] },
+    "nullableTime": { "type": ["string", "null"], "format": "date-time" },
+    "profile": {
+      "type": "object",
+      "required": ["id", "displayName", "email", "language", "timeZone", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "displayName": { "$ref": "#/$defs/nullableString" },
+        "email": { "$ref": "#/$defs/nullableString" },
+        "language": { "$ref": "#/$defs/nullableString" },
+        "timeZone": { "$ref": "#/$defs/nullableString" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": ["id", "noticeVersion", "accepted", "decidedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "noticeVersion": { "type": "integer", "minimum": 1 },
+        "accepted": { "type": "boolean" },
+        "decidedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "invitation": {
+      "type": "object",
+      "required": ["id", "email", "status", "sentAt", "expiresAt", "closedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "email": { "type": "string" },
+        "status": { "enum": ["OPEN", "ACCEPTED", "EXPIRED", "REVOKED"] },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": ["weightUnit", "theme", "language", "reduceMotion", "weekStart", "aiEnabled", "logEffort", "logNote", "undoSeconds"],
+      "additionalProperties": false,
+      "properties": {
+        "weightUnit": { "enum": ["kg", "lb", null] },
+        "theme": { "enum": ["system", "light", "dark", null] },
+        "language": { "enum": ["de", "en", null] },
+        "reduceMotion": { "type": ["boolean", "null"] },
+        "weekStart": { "type": ["integer", "null"], "minimum": 1, "maximum": 7 },
+        "aiEnabled": { "type": ["boolean", "null"] },
+        "logEffort": { "type": ["boolean", "null"] },
+        "logNote": { "type": ["boolean", "null"] },
+        "undoSeconds": { "enum": [5, 10, 20, null] }
+      }
+    }
+  }
+}

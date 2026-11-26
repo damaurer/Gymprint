@@ -13,6 +13,12 @@ public final class UserDataOrder {
     public static final int CONSENT = 10;
 
     /**
+     * Einladungen (#46, #52): verschickte Einladungen im Export; beim Löschen die eigene, angenommene Einladung. Die
+     * Verweise anderer Einladungen auf die Person leert der Fremdschlüssel mit dem Profil.
+     */
+    public static final int INVITATIONS = 15;
+
+    /**
      * Änderungsfolge und Idempotenzschlüssel der Synchronisation (#48). Verweisen nur auf das Profil, werden also kurz
      * nach den Einwilligungen gelöscht; Fachmodule tragen sich darüber ein (größere Werte).
      */

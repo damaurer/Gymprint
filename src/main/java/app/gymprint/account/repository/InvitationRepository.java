@@ -32,5 +32,13 @@ public interface InvitationRepository extends Repository<Invitation, UUID> {
 
     List<Invitation> findAllByStatusAndExpiresAtLessThanEqual(InvitationStatus status, Instant now);
 
+    /** Datenauskunft (#52): alle Einladungen, die die Person verschickt hat. */
+    List<Invitation> findAllByInvitedByOrderBySentAtAsc(UUID invitedBy);
+
+    long countByInvitedBy(UUID invitedBy);
+
+    /** Kontolöschung (#52): die Einladung, mit der die Person selbst gekommen ist (enthält ihre E-Mail). */
+    long deleteAllByKeycloakUserId(String keycloakUserId);
+
     long countByInvitedByAndByAdminFalseAndStatusIn(UUID invitedBy, Collection<InvitationStatus> statuses);
 }

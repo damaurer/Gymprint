@@ -1,6 +1,7 @@
 package app.gymprint.account.service;
 
 import app.gymprint.account.domain.UserProfile;
+import app.gymprint.account.repository.AccountDeletionRepository;
 import app.gymprint.account.repository.UserProfileRepository;
 import app.gymprint.web.rest.errors.NotFoundException;
 import java.time.ZoneId;
@@ -22,19 +23,23 @@ public class UserProfileService {
 
     private final UserProfileRepository profiles;
     private final ApplicationEventPublisher events;
+    private final AccountDeletionRepository deletions;
 
-    public UserProfileService(UserProfileRepository profiles, ApplicationEventPublisher events) {
+    public UserProfileService(UserProfileRepository profiles, ApplicationEventPublisher events, AccountDeletionRepository deletions) {
         this.profiles = profiles;
         this.events = events;
+        this.deletions = deletions;
     }
 
     /**
      * Legt das Profil bei der ersten Anmeldung an und übernimmt Name, E-Mail und Sprache aus dem ID-Token
      * (FA-AUTH-04). Läuft bei jeder Anmeldung; ein zweiter Aufruf ohne Änderung schreibt nichts. Danach folgt
-     * {@link ProfileSignedInEvent}, z. B. für die Einladung (#46).
+     * {@link ProfileSignedInEvent}, z. B. für die Einladung (#46). Während einer Kontolöschung (#52)
+     * {@link AccountDeletionPendingException}.
      */
     @Transactional
     public UserProfile syncFromIdToken(OidcUser user) {
+        requireNotBeingDeleted(user.getSubject());
         UserProfile profile = ensureProfile(user.getSubject());
         if (profile.applyIdentity(user.getFullName(), user.getEmail(), language(user.getLocale()))) {
             profile = profiles.saveAndFlush(profile);
@@ -48,6 +53,7 @@ public class UserProfileService {
     /** Profil-ID zum Keycloak-Subject; legt das Profil an, falls die Anmeldung älter ist als das Profil. */
     @Transactional
     public UUID profileIdFor(OidcUser user) {
+        requireNotBeingDeleted(user.getSubject());
         return profiles.findIdByKeycloakSubject(user.getSubject()).orElseGet(() -> syncFromIdToken(user).getId());
     }
 
@@ -60,6 +66,12 @@ public class UserProfileService {
         UserProfile profile = get(ownerId);
         profile.changeTimeZone(zone);
         return profiles.saveAndFlush(profile);
+    }
+
+    private void requireNotBeingDeleted(String subject) {
+        if (deletions.existsByKeycloakUserId(subject)) {
+            throw new AccountDeletionPendingException();
+        }
     }
 
     private UserProfile ensureProfile(String subject) {

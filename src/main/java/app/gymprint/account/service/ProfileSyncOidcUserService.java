@@ -4,6 +4,7 @@ import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 /**
@@ -27,7 +28,12 @@ public class ProfileSyncOidcUserService implements OAuth2UserService<OidcUserReq
     @Override
     public OidcUser loadUser(OidcUserRequest request) throws OAuth2AuthenticationException {
         OidcUser user = delegate.loadUser(request);
-        profiles.syncFromIdToken(user);
+        try {
+            profiles.syncFromIdToken(user);
+        } catch (AccountDeletionPendingException deleted) {
+            // Keycloak kennt die Person noch, Gymprint nicht mehr (#52): keine Anmeldung, kein neues Profil
+            throw new OAuth2AuthenticationException(new OAuth2Error("account_deleted"), deleted);
+        }
         return user;
     }
 }

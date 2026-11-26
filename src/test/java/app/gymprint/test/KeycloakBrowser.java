@@ -127,6 +127,19 @@ public final class KeycloakBrowser {
         throw new AssertionError("Aktions-Link nicht in 12 Schritten abgeschlossen");
     }
 
+    /**
+     * Aufruf wie die App: CSRF-Token unverändert im Header X-XSRF-TOKEN ({@code csrf.spa()}), Inhalt als JSON.
+     * Nicht nach MockMvc mit {@code csrf()} im selben Kontext verwenden: Das ersetzt das Token-Repository des Filters.
+     */
+    public HttpResponse<String> send(String method, String path, String json) throws IOException, InterruptedException {
+        String token = cookie("XSRF-TOKEN");
+        assertThat(token).as("CSRF-Cookie").isNotNull();
+        HttpRequest.BodyPublisher body = json == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json);
+        return send(
+            HttpRequest.newBuilder(URI.create(app + path)).header("X-XSRF-TOKEN", token).header("Content-Type", "application/json").method(method, body).build()
+        );
+    }
+
     public HttpResponse<String> get(String path) throws IOException, InterruptedException {
         return send(HttpRequest.newBuilder(URI.create(path.startsWith("http") ? path : app + path)).build());
     }

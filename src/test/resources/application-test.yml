@@ -24,6 +24,9 @@ gymprint:
     cleanup-cron: "-"
   sync:
     cleanup-cron: "-"
+  account-deletion:
+    # Tests rufen den Lauf selbst auf, mit verstellter Uhr
+    retry-cron: "-"
   rate-limits:
     # Viele Einladungen in InvitationIT; die Begrenzung selbst prüft CrossCuttingIT
     invitations:
@@ -37,6 +40,9 @@ gymprint:
       capacity: 1000
       period: 1m
     sync-snapshot:
+      capacity: 1000
+      period: 1m
+    account-export:
       capacity: 1000
       period: 1m
     # Testroute /api/example-notes/limited (CrossCuttingIT)
