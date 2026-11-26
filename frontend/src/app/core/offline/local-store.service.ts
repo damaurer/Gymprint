@@ -91,6 +91,9 @@ export interface StorageEstimate {
 }
 
 /** Felder, die der Speicher selbst führt und die kein Patch setzen darf. */
+/** Schlüssel in `meta`: Profil-ID der Person dieser Datenbank. */
+const PROFILE_ID_KEY = 'profileId';
+
 const RESERVED_FIELDS = new Set(['id', 'version', 'fieldClock']);
 
 /**
@@ -139,8 +142,23 @@ export class LocalStore {
     if (!this.dependencies) return null;
     const name = profileId === null ? null : await localDbName(profileId);
     const db = await this.openNamed(name, request);
-    if (db && request === this.openRequest) this.remember(db.name);
+    if (db && request === this.openRequest) {
+      this.remember(db.name);
+      // Offline geöffnet (openLastUsed) fehlt das Konto; Einstellungen brauchen die Profil-ID trotzdem (#51).
+      await db.meta.put({ key: PROFILE_ID_KEY, value: profileId });
+    }
     return db;
+  }
+
+  /**
+   * Profil-ID der Person, deren Datenbank offen ist, auch wenn sie offline über `openLastUsed` geöffnet wurde und
+   * das Konto nicht geladen werden konnte; `null` ohne offene Datenbank oder vor der ersten Anmeldung mit #51.
+   */
+  async profileId(): Promise<string | null> {
+    const db = this.current();
+    if (!db) return null;
+    const entry = await db.meta.get(PROFILE_ID_KEY);
+    return typeof entry?.value === 'string' ? entry.value : null;
   }
 
   /**
