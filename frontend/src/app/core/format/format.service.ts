@@ -76,8 +76,10 @@ export class FormatService {
 
   /** Strecke: unter 1 km in Metern („850 m“), sonst in km mit einer Nachkommastelle („5,2 km“). */
   distance(meters: number): string {
-    if (Math.abs(meters) < 1000) return `${this.formats().integer.format(meters)} m`;
-    return `${this.formats().fixedTenth.format(Math.round(meters / 100) / 10)} km`;
+    // Erst auf ganze Meter runden, damit 999,6 m nicht als „1.000 m“ erscheint
+    const rounded = Math.round(meters);
+    if (Math.abs(rounded) < 1000) return `${this.formats().integer.format(rounded)} m`;
+    return `${this.formats().fixedTenth.format(Math.round(rounded / 100) / 10)} km`;
   }
 
   /** Relativ zu jetzt: „vor 12 Min.“, „gestern“; ab einer Woche das Datum. */
