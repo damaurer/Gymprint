@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -120,10 +121,18 @@ describe('ExerciseDetail', () => {
   });
 
   it('says so when the exercise is unknown or not on the device while offline', async () => {
-    const fetch = vi.fn(() => Promise.reject(new Error('404')));
+    const fetch = vi.fn(() => Promise.reject(new HttpErrorResponse({ status: 404 })));
     await setup('x', [libraryExercise()], { fetch });
     expect((await screen.findByTestId('exercise-missing')).textContent).toContain(
       'Diese Übung gibt es nicht oder nicht mehr.',
+    );
+  });
+
+  it('does not call an exercise unknown when the server fails', async () => {
+    const fetch = vi.fn(() => Promise.reject(new HttpErrorResponse({ status: 503 })));
+    await setup('x', [libraryExercise()], { fetch });
+    expect((await screen.findByTestId('exercise-missing')).textContent).toContain(
+      'nach dem nächsten Abgleich',
     );
   });
 
