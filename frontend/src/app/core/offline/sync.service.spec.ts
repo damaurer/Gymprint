@@ -268,11 +268,33 @@ describe('SyncService', () => {
     });
     await running;
 
-    expect(TestBed.inject(ConnectivityService).offline()).toBe(true);
+    const connectivity = TestBed.inject(ConnectivityService);
+    expect(connectivity.offline()).toBe(true);
     expect(await db.outbox.count()).toBe(1);
-    // Offline kein weiterer Versuch über das Netz
-    await sync.sync();
-    http.expectNone('/api/sync/push');
+
+    // Der Browser meldet weiter eine Verbindung: Der nächste Versuch geht raus und hebt „offline“ wieder auf.
+    const again = sync.sync();
+    await push(http, (ops) => ops.map((op) => applied(op, { id: 'n1', version: 0, text: 'A' }, 0)));
+    await changes(http);
+    await again;
+    expect(connectivity.offline()).toBe(false);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('does not try the network while the browser reports no connection', async () => {
+    const { store, db, sync, http } = await setup();
+    await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    try {
+      await sync.sync();
+      http.expectNone('/api/sync/push');
+      expect(await db.outbox.count()).toBe(1);
+    } finally {
+      onLine.mockRestore();
+      window.dispatchEvent(new Event('online'));
+    }
   });
 
   it('stores conflicts and lets the person keep their version', async () => {

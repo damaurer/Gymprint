@@ -131,7 +131,11 @@ export class SyncService {
   /** Wartezeit bis zum nächsten Versuch nach einem Fehler in Millisekunden; `null` ohne geplanten Versuch. */
   readonly retryIn = this.retryState.asReadonly();
   /** Konflikte, Verworfenes und Ablehnungen, älteste zuerst. */
-  readonly conflicts = this.store.live((db) => db.conflicts.orderBy('id').toArray(), []);
+  readonly conflicts = this.store.live(
+    // `id` ist der zufällige Idempotenzschlüssel; die Reihenfolge ergibt der Zeitpunkt.
+    async (db) => (await db.conflicts.toArray()).sort((a, b) => a.at.localeCompare(b.at)),
+    [],
+  );
   readonly conflictCount = computed(() => this.conflicts().length);
 
   /**
@@ -145,7 +149,11 @@ export class SyncService {
 
     effect(
       () => {
-        if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
+        if (
+          this.store.ready() &&
+          this.connectivity.deviceOnline() &&
+          !this.account.sessionExpired()
+        )
           untracked(() => void this.sync());
       },
       { injector: this.injector },
@@ -199,7 +207,9 @@ export class SyncService {
   }
 
   private async run(): Promise<void> {
-    if (this.connectivity.offline() || this.account.sessionExpired() || !this.store.ready()) return;
+    // Nicht `offline()`: War nur der Server zuletzt unerreichbar, hebt erst ein erneuter Versuch das wieder auf.
+    if (!this.connectivity.deviceOnline() || this.account.sessionExpired() || !this.store.ready())
+      return;
     const db = await this.store.database();
     clearTimeout(this.retryTimer);
     this.syncingState.set(true);
