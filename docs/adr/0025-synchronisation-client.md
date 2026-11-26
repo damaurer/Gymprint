@@ -43,7 +43,7 @@ Läuft schon ein Abgleich, folgt direkt danach ein zweiter, damit Änderungen w�
 
 ### Fehler
 
-- Kein Netz (Status 0): Das Gerät gilt als offline (`ConnectivityService`). Der nächste Versuch kommt mit der Wiederverbindung.
+- Kein Netz (Status 0): Das Gerät gilt als offline (`ConnectivityService`). Meldet der Browser selbst keine Verbindung, kommt der nächste Versuch mit der Wiederverbindung. War nur der Server nicht erreichbar (WLAN ohne Internet, Neustart), versucht es der Abgleich mit wachsendem Abstand weiter, denn erst eine Antwort des Servers hebt „offline“ wieder auf.
 - 401: Die Statuszeile bietet „Erneut anmelden“ (#42), lokal bleibt alles. Danach geht es weiter.
 - 403 `consent-required`: Der Interceptor führt zur Einwilligung (#45).
 - Sonst (5xx, 429, `FAILED`): Die Wartezeit beginnt bei 2 s und verdoppelt sich je Fehler bis höchstens 5 Minuten. Davon wird zufällig 50 bis 100 % genommen, damit nach einem Ausfall nicht alle Geräte gleichzeitig kommen. Keine Operation verlässt die Warteschlange ohne Antwort des Servers.
