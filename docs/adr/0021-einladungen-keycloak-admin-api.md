@@ -28,9 +28,9 @@ docs/02 §3.5 sah bisher einen **deaktivierten** Benutzer vor, der mit der erste
 |---|---|
 | Einladen | Prüft offene Einladung (409 `error.invitation.pending`) und bestehendes Konto (409 `error.invitation.accountExists`), legt den Benutzer an, löst die E-Mail aus, speichert die Einladung als „offen“. Scheitert ein Schritt, wird der Benutzer wieder gelöscht. |
 | Erste Anmeldung | `UserProfileService` veröffentlicht `ProfileSignedInEvent`; offene Einladungen mit dieser Keycloak-ID werden „angenommen“. |
-| Frist verstrichen | Die Liste zeigt sofort „abgelaufen“. Der tägliche Lauf löscht den Benutzer und speichert „abgelaufen“. Wer den Link eingelöst, sich aber noch nicht in Gymprint angemeldet hat, behält sein Konto; die Einladung gilt dann als angenommen. |
+| Frist verstrichen | Die Liste zeigt sofort „abgelaufen“. Der tägliche Lauf löscht den Benutzer und speichert „abgelaufen“. Wer den Link eingelöst, sich aber noch nicht in Gymprint angemeldet hat, behält sein Konto; die Einladung gilt dann als angenommen. Dieselbe Prüfung läuft, wenn vor dem täglichen Lauf erneut eingeladen (409 `error.invitation.accountExists`) oder erneut gesendet wird (409 `error.invitation.closed`): Ein eingerichtetes Konto wird nie gelöscht oder erneut angeschrieben. |
 | Widerrufen | Löscht den Benutzer sofort; der Link führt danach ins Leere. |
-| Erneut senden | Neuer Link, neue Frist ab jetzt; nach Ablauf wird der Benutzer neu angelegt. Angenommene und widerrufene Einladungen sind abgeschlossen (409 `error.invitation.closed`). |
+| Erneut senden | Neuer Link, neue Frist ab jetzt; nach Ablauf wird der Benutzer neu angelegt. Angenommene und widerrufene Einladungen sind abgeschlossen (409 `error.invitation.closed`). Gibt es zur Adresse inzwischen eine neuere offene Einladung, meldet erneut Senden der alten 409 `error.invitation.pending`. |
 
 - E-Mail-Adressen werden kleingeschrieben gespeichert. Höchstens eine offene Einladung je Adresse sichert zusätzlich der Teilindex `ux_invitation_email_open`.
 - In Logs stehen nur IDs, nie Adressen (TNFA-05).
