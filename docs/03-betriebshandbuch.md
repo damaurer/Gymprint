@@ -582,7 +582,7 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 
 ## B3. Installation
 
-1. **Datenbank:** PostgreSQL bereitstellen, Datenbanken `gymprint` und `keycloak` mit je eigenem Benutzer anlegen. Die Erweiterung `pg_trgm` in `gymprint` aktivieren (wird auch von Liquibase angelegt, falls Rechte vorhanden).
+1. **Datenbank:** PostgreSQL bereitstellen, Datenbanken `gymprint` und `keycloak` mit je eigenem Benutzer anlegen. Die Erweiterungen `pg_trgm` und `unaccent` legt Liquibase beim ersten Start an; dafür muss der Benutzer von Gymprint Eigentümer der Datenbank `gymprint` sein oder dort das CREATE-Recht haben. Ohne dieses Recht beide vorab als Administrator anlegen (`CREATE EXTENSION pg_trgm; CREATE EXTENSION unaccent;`), sonst bricht der Start ab.
 2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` aus `keycloak/realm/` des Repositories mit keycloak-config-cli anwenden lassen; Ablauf, Variablen und Rechte stehen in [`docs/betrieb/keycloak.md`](betrieb/keycloak.md). Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz, zweiter Faktor für Administratoren.
 3. **Client-Geheimnisse:** Für beide Clients zufällige Secrets erzeugen, im Geheimnisspeicher ablegen und keycloak-config-cli sowie Gymprint als Variablen übergeben (siehe [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)).
 4. **E-Mail:** SMTP-Server als Variablen für keycloak-config-cli setzen (für Einladung, Verifizierung und Passwort vergessen).
