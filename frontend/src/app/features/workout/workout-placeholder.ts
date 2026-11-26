@@ -6,7 +6,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 
 /**
- * Aktives Training im Vollbild, ohne Rahmen (Platzhalter bis #59). Zeigt schon das Zurück-Verhalten
+ * Aktives Training im Vollbild, ohne Rahmen (Platzhalter bis #65). Zeigt schon das Zurück-Verhalten
  * (docs/04 §7): Die Zurück-Geste fragt nach, statt das Training unbemerkt zu verlassen.
  */
 @Component({

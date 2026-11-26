@@ -24,13 +24,13 @@ Für Rückfragen, Menüs, Erfassungsmasken und Einstellungen fehlten Bausteine m
 
 ### Zurück-Geste
 
-`BackStackService` (core/navigation) legt für jedes offene Sheet einen Historieneintrag mit derselben URL an. Die Zurück-Geste schließt das oberste Sheet statt die Seite zu wechseln (docs/04 §7). Schließt sich das Sheet anders, nimmt `history.back()` den Eintrag wieder heraus; der Router sieht dieselbe URL und navigiert nicht. Startet eine Navigation im Router, schließen offene Sheets ohne Eingriff in die Historie. #36 nutzt denselben Stapel für Detailbereich und Training.
+`BackStackService` (core/navigation) legt für jedes offene Sheet einen Historieneintrag mit derselben URL an. Die Zurück-Geste schließt das oberste Sheet statt die Seite zu wechseln (docs/04 §7). Schließt sich das Sheet anders, nimmt `history.back()` den Eintrag wieder heraus; der Router sieht dieselbe URL und navigiert nicht. Startet eine Navigation im Router, schließen offene Sheets ohne Eingriff in die Historie. Weil `history.back()` erst verzögert wirkt, legt der Stapel einen neuen Eintrag erst an, wenn das eigene Zurückspringen angekommen ist; sonst ginge die Zurück-Geste nach „Sheet schließt, Rückfrage öffnet“ (Training abbrechen, docs/04 §5) an der Rückfrage vorbei aus der Seite. #36 nutzt denselben Stapel für Detailbereich und Training.
 
 ### Aktionsleiste, Menü, Tooltip
 
 - `gp-action-bar`: auf dem Smartphone eine Glas-Pille 20 px über der Navigation, ab Stufe L statisch und rechtsbündig.
 - `[gpMenuTriggerFor]`, `[gpMenu]`, `[gpMenuItem]` umhüllen CDK Menu (Rollen, Pfeiltasten, Esc). Lange Aktionslisten auf dem Smartphone sind ein Sheet (Artboard `PlanMenue`), das Menü ist für kurze Listen und große Bildschirme.
-- `[gpTooltip]` erfüllt WCAG 1.4.13: erscheint nach 300 ms oder sofort beim Fokus, bleibt beim Darüberfahren, schließt mit Esc, `aria-describedby` nur solange sichtbar. Tooltips ergänzen nur, sie tragen nie die einzige Information.
+- `[gpTooltip]` erfüllt WCAG 1.4.13: erscheint nach 300 ms oder sofort beim Fokus, bleibt beim Darüberfahren, schließt mit Esc auch dann, wenn der Fokus woanders liegt (ein Esc schließt nur den Hinweis, nicht ein Sheet darunter), `aria-describedby` nur solange sichtbar. Tooltips ergänzen nur, sie tragen nie die einzige Information.
 
 ### Formulare
 
