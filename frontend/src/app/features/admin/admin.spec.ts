@@ -359,5 +359,20 @@ describe('Administration', () => {
     const policy = backend.expectOne({ method: 'PUT', url: '/api/admin/invitations/policy' });
     expect(policy.request.body).toEqual({ memberQuota: 3 });
     policy.flush({ memberQuota: 3 });
+    const save = () =>
+      screen.getByRole('button', { name: 'Kontingent speichern' }) as HTMLButtonElement;
+    await waitFor(() => {
+      harness.detectChanges();
+      expect(save().disabled).toBe(true);
+    });
+
+    // Ein geleertes Feld ist keine 0: nichts speichern
+    const quota = screen.getByRole('spinbutton', { name: /Kontingent je Mitglied/ });
+    fireEvent.input(quota, { target: { value: '5' } });
+    harness.detectChanges();
+    expect(save().disabled).toBe(false);
+    fireEvent.input(quota, { target: { value: '' } });
+    harness.detectChanges();
+    expect(save().disabled).toBe(true);
   });
 });
