@@ -17,6 +17,8 @@ interface LoggerRow {
 const LIMIT = 100;
 /** Auswahlwert für „vom übergeordneten Logger erben“ (configuredLevel null). */
 const INHERIT = '';
+/** Wurzel-Logger (LoggingSystem.ROOT_LOGGER_NAME). */
+const ROOT = 'ROOT';
 
 /**
  * Log-Level zur Laufzeit (FA-ADM-04) über /management/loggers. Eine Änderung wirkt sofort und gilt bis
@@ -67,12 +69,15 @@ const INHERIT = '';
             gpInput
             class="level"
             [attr.aria-label]="'admin.loggers.levelFor' | translate: { name: row.name }"
-            (change)="change(row.name, $any($event.target).value)"
+            (change)="change(row, $any($event.target))"
           >
             <!-- Auswahl über [selected], weil [value] am select vor den Optionen gesetzt würde -->
-            <option [value]="inherit" [selected]="row.configured === null">
-              {{ 'admin.loggers.inherit' | translate }}
-            </option>
+            <!-- ROOT hat keinen übergeordneten Logger; Logback lehnt dort null ab -->
+            @if (row.name !== root) {
+              <option [value]="inherit" [selected]="row.configured === null">
+                {{ 'admin.loggers.inherit' | translate }}
+              </option>
+            }
             @for (level of levels(); track level) {
               <option [value]="level" [selected]="level === row.configured">{{ level }}</option>
             }
@@ -103,6 +108,7 @@ export class AdminLoggers {
   protected readonly filter = signal('');
   protected readonly failed = signal(false);
   protected readonly inherit = INHERIT;
+  protected readonly root = ROOT;
   protected readonly key = (row: LoggerRow) => row.name;
   protected readonly levels = computed(() => this.data()?.levels ?? []);
 
@@ -134,13 +140,17 @@ export class AdminLoggers {
     }
   }
 
-  protected async change(name: string, level: string): Promise<void> {
+  protected async change(row: LoggerRow, select: HTMLSelectElement): Promise<void> {
+    const level = select.value;
+    const name = row.name;
     try {
       await this.api.setLogLevel(name, level === INHERIT ? null : level);
       this.toasts.show(this.translate.instant('admin.loggers.changed', { name }) as string);
       await this.load();
     } catch {
       this.toasts.show(this.translate.instant('admin.loggers.changeFailed') as string);
+      // Die Bindungen an [selected] ändern sich nicht, die Auswahl zeigte sonst weiter das abgelehnte Level
+      select.value = row.configured ?? INHERIT;
     }
   }
 }
