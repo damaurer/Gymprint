@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { unnamedIconControls, templates } from './icon-buttons.mjs';
-import { loadIcons, parseIcon } from './icons.mjs';
+import { loadIcons, namesModule, parseIcon, sprite } from './icons.mjs';
 
 describe('Symbolsatz', () => {
   const icons = loadIcons();
@@ -20,9 +20,10 @@ describe('Symbolsatz', () => {
     assert.throws(() => parseIcon('x', svg('<path d="M0 0"/>').replace('0 0 24 24', '0 0 28 28')), /Hülle/);
   });
 
-  it('ist mit icon-names.ts abgeglichen', () => {
+  it('ist mit icon-names.ts abgeglichen (Namen und Version)', () => {
+    // Gleicher Vergleich wie `node tools/icons.mjs --check`: findet fehlende, entfernte und geänderte Symbole.
     const names = readFileSync(new URL('../src/app/shared/icon/icon-names.ts', import.meta.url), 'utf8');
-    for (const { name } of icons) assert.ok(names.includes(`'${name}',`), `${name} fehlt in icon-names.ts`);
+    assert.equal(names, namesModule(icons, sprite(icons)), 'icon-names.ts veraltet: `node tools/icons.mjs` ausführen');
   });
 
   it('enthält jedes Symbol aus den Screens des Klickdummys', () => {
@@ -53,6 +54,28 @@ describe('Symbolsatz', () => {
       }
     }
     assert.deepEqual([...missing], []);
+  });
+});
+
+describe('Keine Symbolschrift und keine externen Symbolquellen', () => {
+  const frontend = new URL('../', import.meta.url);
+
+  it('bringt kein Paket für Symbolschriften oder fremde Symbolsätze mit', () => {
+    const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync(new URL('package.json', frontend), 'utf8'));
+    const ICON_PACKAGES = /icon|fontawesome|material-symbols|bootstrap-icons|lucide|heroicons|feather|remixicon/i;
+    assert.deepEqual(Object.keys({ ...dependencies, ...devDependencies }).filter((name) => ICON_PACKAGES.test(name)), []);
+  });
+
+  it('lädt Symbole und Icons nur aus dem eigenen Build', () => {
+    const index = readFileSync(new URL('src/index.html', frontend), 'utf8');
+    for (const [link] of index.matchAll(/<link\b[^>]*>/g)) {
+      assert.doesNotMatch(link, /href="(https?:)?\/\//, `externe Quelle in index.html: ${link}`);
+    }
+    for (const { path, template } of templates()) {
+      for (const [use] of template.matchAll(/<use\b[^>]*>/g)) {
+        assert.doesNotMatch(use, /href="(https?:)?\/\//, `externes Symbol in ${path}: ${use}`);
+      }
+    }
   });
 });
 
