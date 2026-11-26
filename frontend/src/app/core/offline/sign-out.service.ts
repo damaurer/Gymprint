@@ -48,6 +48,8 @@ export class SignOutService {
       // Kam in der Zwischenzeit doch eine Änderung dazu, bleibt alles stehen.
       if (!(await this.store.deleteLocalData())) return this.signOut({ deleteLocalData });
     }
+    // Nach dem Abmelden öffnet ein Start ohne Verbindung keine Kopie mehr von selbst (geteilte Geräte).
+    this.store.forgetLastUsed();
     this.account.logout();
     return true;
   }
