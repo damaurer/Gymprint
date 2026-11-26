@@ -57,6 +57,15 @@ describe('unauthorizedInterceptor', () => {
     expect(account.sessionExpired()).toBe(false);
   });
 
+  it('also marks the session as expired for the operations views of the administration', async () => {
+    const request = firstValueFrom(http.get('/management/loggers'));
+    backend
+      .expectOne('/management/loggers')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await expect(request).rejects.toBeTruthy();
+    expect(account.sessionExpired()).toBe(true);
+  });
+
   it('ignores other errors and foreign URLs', async () => {
     const offline = firstValueFrom(http.get('/api/plans'));
     backend.expectOne('/api/plans').error(new ProgressEvent('error'));

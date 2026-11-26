@@ -125,6 +125,44 @@ describe('Administration', () => {
     await expectNoA11yViolations(harness.fixture.nativeElement);
   });
 
+  it('shows a disturbed service although Actuator answers with 503', async () => {
+    const harness = await open('/admin/health');
+    await waitFor(() =>
+      backend.expectOne('/management/health').flush(
+        {
+          status: 'DOWN',
+          components: { db: { status: 'DOWN', details: { error: 'Verbindung abgelehnt' } } },
+        },
+        { status: 503, statusText: 'Service Unavailable' },
+      ),
+    );
+    harness.detectChanges();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { name: 'Dienste' })).getByText('Gestört'),
+      ).toBeTruthy(),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('resets the selection when the server rejects a log level and offers no inherit for ROOT', async () => {
+    const harness = await open('/admin/loggers');
+    const loggers = {
+      levels: ['OFF', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'],
+      loggers: { ROOT: { configuredLevel: 'INFO', effectiveLevel: 'INFO' } },
+    };
+    await waitFor(() => backend.expectOne('/management/loggers').flush(loggers));
+    harness.detectChanges();
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Log-Level für ROOT' });
+    expect(within(select).queryByRole('option', { name: 'Erben' })).toBeNull();
+    expect(Array.from(select.options).map((option) => option.value)).not.toContain('');
+    fireEvent.change(select, { target: { value: 'TRACE' } });
+    backend
+      .expectOne('/management/loggers/ROOT')
+      .flush(null, { status: 500, statusText: 'Internal Server Error' });
+    await waitFor(() => expect(select.value).toBe('INFO'));
+  });
+
   it('changes a log level at once', async () => {
     const harness = await open('/admin/loggers');
     const loggers = {

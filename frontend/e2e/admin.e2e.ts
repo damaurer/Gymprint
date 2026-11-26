@@ -28,10 +28,12 @@ async function actAsAdmin(page: Page): Promise<void> {
       },
     }),
   );
+  // Ist ein Dienst gestört, antwortet Actuator mit 503 und dem Gesamtzustand DOWN
   await page.route('/management/health', (route) =>
     route.fulfill({
+      status: 503,
       json: {
-        status: 'UP',
+        status: 'DOWN',
         components: {
           db: { status: 'UP', details: { database: 'PostgreSQL', validationQuery: 'isValid()' } },
           diskSpace: { status: 'UP', details: { total: 1000, free: 500, threshold: 10 } },

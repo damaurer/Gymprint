@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -80,8 +80,24 @@ export class AdminApi {
     return firstValueFrom(this.http.get<AdminOverview>('/api/admin/overview'));
   }
 
-  health(): Promise<HealthComponent> {
-    return firstValueFrom(this.http.get<HealthComponent>('/management/health'));
+  /**
+   * Ist ein Dienst gestört (DOWN, OUT_OF_SERVICE), antwortet Actuator mit 503, liefert aber denselben
+   * Inhalt. Genau dann braucht die Seite ihn; nur Antworten ohne Zustand gelten als Fehler.
+   */
+  async health(): Promise<HealthComponent> {
+    try {
+      return await firstValueFrom(this.http.get<HealthComponent>('/management/health'));
+    } catch (error) {
+      const body: unknown = error instanceof HttpErrorResponse ? error.error : null;
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 503 &&
+        typeof (body as HealthComponent | null)?.status === 'string'
+      ) {
+        return body as HealthComponent;
+      }
+      throw error;
+    }
   }
 
   metricNames(): Promise<MetricNames> {
