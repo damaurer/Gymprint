@@ -52,13 +52,29 @@ class ArchitectureRulesDetectViolationsTest {
     void repositoryMethodWithoutOwnerIsDetected() {
         JavaClasses classes = new ClassFileImporter().importClasses(LeakyRepository.class, GoodOwnedRepository.class, OwnedFixtureEntity.class);
         EvaluationResult result = ArchitectureRules.OWNED_REPOSITORY_METHODS_ARE_OWNER_BOUND.evaluate(classes);
-        // findById, …OwnerIdOrName und @Query ohne ownerId; die Methoden aus GoodOwnedRepository sind erlaubt
+        // findById, …OwnerIdOrName, …OwnerIdNot, OwnerId nur in OrderBy und @Query ohne ownerId; GoodOwnedRepository ist erlaubt
         assertThat(result.getFailureReport().getDetails())
-            .hasSize(3)
+            .hasSize(5)
+            .anySatisfy(detail -> assertThat(detail).contains("findAllByOwnerIdNot("))
+            .anySatisfy(detail -> assertThat(detail).contains("findTop10ByOrderByOwnerIdAsc("))
             .anySatisfy(detail -> assertThat(detail).contains("LeakyRepository.findById("))
             .anySatisfy(detail -> assertThat(detail).contains("findAllByOwnerIdOrName("))
             .anySatisfy(detail -> assertThat(detail).contains("byName("))
             .noneSatisfy(detail -> assertThat(detail).contains("GoodOwnedRepository"));
+    }
+
+    @Test
+    void derivedQueryNamesAreOwnerBoundOnlyWithEqualityOnOwnerId() {
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findByIdAndOwnerId")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findFirstByOwnerIdOrderByNoticeVersionDescDecidedAtDesc")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("deleteAllByOwnerIdAndVisibility")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("existsByOwnerIdIsAndName")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("countByOwnerIdNot")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOwnerIdIn")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOwnerIdIsNotNull")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByPreviousOwnerId")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOrderByOwnerId")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByNameOrOwnerId")).isFalse();
     }
 
     @Test

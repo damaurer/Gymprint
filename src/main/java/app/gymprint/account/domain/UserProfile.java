@@ -17,16 +17,19 @@ import java.util.UUID;
 @Table(name = "user_profile")
 public class UserProfile extends AbstractEntity {
 
+    public static final int DISPLAY_NAME_LENGTH = 255;
+    public static final int LANGUAGE_LENGTH = 16;
+
     @Column(name = "keycloak_subject", nullable = false, updatable = false, length = 255)
     private String keycloakSubject;
 
-    @Column(name = "display_name", length = 255)
+    @Column(name = "display_name", length = DISPLAY_NAME_LENGTH)
     private String displayName;
 
     @Column(name = "email", length = 320)
     private String email;
 
-    @Column(name = "language", length = 16)
+    @Column(name = "language", length = LANGUAGE_LENGTH)
     private String language;
 
     @Column(name = "time_zone", length = 64)

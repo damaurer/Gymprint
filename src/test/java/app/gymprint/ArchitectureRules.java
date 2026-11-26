@@ -22,7 +22,9 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.util.Arrays;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -141,6 +143,30 @@ final class ArchitectureRules {
     /** {@code …OwnerIdOrName…} höbe die Einschränkung auf; {@code OrderBy} ist erlaubt. */
     private static final Pattern OR_CLAUSE = Pattern.compile("Or[A-Z]");
 
+    /** Abgeleitete Abfrage: Präfix und Subjekt bis zum ersten {@code By}, danach die Bedingungen. */
+    private static final Pattern DERIVED_QUERY = Pattern.compile("^(?:find|read|get|query|search|stream|count|exists|delete|remove)[A-Za-z0-9]*?By(.*)$");
+
+    /**
+     * Gebunden ist ein abgeleiteter Name nur, wenn eine mit {@code And} verknüpfte Bedingung genau Gleichheit auf
+     * {@code OwnerId} verlangt. {@code OwnerIdNot}, {@code OwnerIdIn}, {@code OwnerIdIsNotNull} oder ein
+     * {@code OwnerId} nur hinter {@code OrderBy} gäben fremde Daten preis.
+     */
+    static boolean isOwnerBoundDerivedQuery(String name) {
+        Matcher matcher = DERIVED_QUERY.matcher(name);
+        if (!matcher.matches()) {
+            return false;
+        }
+        String criteria = matcher.group(1);
+        int orderBy = criteria.indexOf("OrderBy");
+        if (orderBy >= 0) {
+            criteria = criteria.substring(0, orderBy);
+        }
+        if (OR_CLAUSE.matcher(criteria).find()) {
+            return false;
+        }
+        return Arrays.stream(criteria.split("And(?=[A-Z])")).anyMatch(part -> part.equals("OwnerId") || part.equals("OwnerIdIs") || part.equals("OwnerIdEquals"));
+    }
+
     private static final DescribedPredicate<JavaClass> MANAGE_OWNED_ENTITIES = new DescribedPredicate<>("verwalten Entitäten mit Eigentümer") {
         @Override
         public boolean test(JavaClass repository) {
@@ -180,7 +206,7 @@ final class ArchitectureRules {
                     .stream()
                     .anyMatch(parameter -> parameter.tryGetAnnotationOfType(Param.class).map(param -> "ownerId".equals(param.value())).orElse(false));
             } else {
-                bound = method.getName().contains("OwnerId") && !OR_CLAUSE.matcher(method.getName()).find();
+                bound = isOwnerBoundDerivedQuery(method.getName());
             }
             if (!bound) {
                 events.add(
