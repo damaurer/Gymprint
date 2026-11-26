@@ -49,6 +49,11 @@ export class PreferencesService {
   readonly weekStart = signal<WeekStart>(this.stored.weekStart ?? DEFAULT_WEEK_START);
 
   constructor() {
+    // Sprache sofort setzen, nicht erst mit dem ersten Effektlauf: Sonst laden Bereichsrouten beim
+    // Direkteinstieg zuerst ohne aktuelle Sprache, und die Oberfläche blinkt kurz auf Deutsch auf.
+    this.document.documentElement.lang = this.language();
+    this.translate.use(this.language());
+
     effect(() => {
       const language = this.language();
       this.document.documentElement.lang = language;
