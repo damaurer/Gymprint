@@ -70,6 +70,8 @@ import {
   type WorkoutState,
   activeSet,
   addExercises,
+  keepDuplicates,
+  possibleDuplicates,
   adjust,
   canReplace,
   canSkip,
@@ -1214,6 +1216,17 @@ export class Training {
   }
 
   // --- Anderes Gerät (#72, FA-WORK-11) ---
+
+  /** Vielleicht doppelt erfasst (ADR 0045): Sätze, die zwei Geräte unabhängig voneinander erfasst haben. */
+  protected duplicates(exercise: WorkoutExercise): ReadonlySet<string> {
+    return possibleDuplicates(exercise);
+  }
+
+  /** „Beide behalten“: Die Sätze waren verschiedene; einen doppelten löscht die Person über den Satz selbst. */
+  protected keepBoth(index: number): void {
+    if (this.readOnly()) return;
+    this.apply(keepDuplicates(this.state(), index));
+  }
 
   /** „Zuletzt übertragen: 10:42“, sonst `null`. */
   protected readonly lastTransfer = computed(() => {

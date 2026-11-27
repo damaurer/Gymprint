@@ -1309,6 +1309,42 @@ describe('Training', () => {
       expect(screen.getAllByTestId('exercise-status').at(-1)!.textContent).toContain('hinzugefügt');
     });
 
+    it('kennzeichnet auf zwei Geräten erfasste Sätze; „Beide behalten“ nimmt das Kennzeichen weg (ADR 0045)', async () => {
+      const set = (id: string, minute: number) => ({
+        id,
+        setType: 'normal' as const,
+        inputMethod: 'tap' as const,
+        completedAt: `2026-11-26T08:${minute}:00.000Z`,
+        weightKg: 60,
+        reps: 10,
+      });
+      const merged: ActiveWorkout = {
+        ...WORKOUT,
+        state: {
+          ...WORKOUT.state,
+          exercises: [
+            exercise('a', 'Klimmzüge', {
+              targets: [{ reps: 10 }, { reps: 10 }, { reps: 10 }],
+              loggedSets: [set('p1', 10), set('t1', 12)],
+              possibleDuplicateSetIds: ['p1', 't1'],
+            }),
+            WORKOUT.state.exercises[1]!,
+          ],
+        },
+      };
+      const { container, fixture, save } = await setup(merged);
+      expect(screen.getByTestId('duplicates').textContent).toContain('Auf zwei Geräten erfasst');
+      expect(screen.getAllByTestId('set-duplicate')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: /Satz 1.*Doppelt\?/ })).toBeTruthy();
+      await expectNoA11yViolations(container);
+      fireEvent.click(screen.getByRole('button', { name: 'Beide behalten' }));
+      fixture.detectChanges();
+      expect(save.mock.calls.at(-1)![1].exercises[0].possibleDuplicateSetIds).toBeUndefined();
+      expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets).toHaveLength(2);
+      expect(screen.queryByTestId('duplicates')).toBeNull();
+      expect(screen.queryByTestId('set-duplicate')).toBeNull();
+    });
+
     it('zeigt auf einem anderen Gerät nur an und bietet „Hier fortsetzen“ (FA-WORK-11)', async () => {
       const elsewhere: ActiveWorkout = {
         ...WORKOUT,

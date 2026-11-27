@@ -273,6 +273,16 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
                 exercise.put("exerciseId", to.toString());
                 changed = true;
             }
+            // Nur heute ersetzt (#72): Auch die Übung aus dem Plan zeigt auf das Ziel, sonst landet in der Einheit der alte Verweis
+            if (
+                exercise.get("replacedFrom") instanceof Map<?, ?> origin &&
+                Objects.equals(String.valueOf(origin.get("exerciseId")), from.toString())
+            ) {
+                Map<String, Object> replaced = new LinkedHashMap<>((Map<String, Object>) origin);
+                replaced.put("exerciseId", to.toString());
+                exercise.put("replacedFrom", replaced);
+                changed = true;
+            }
             updated.add(exercise);
         }
         if (!changed) {

@@ -185,6 +185,11 @@ export interface WorkoutExercise {
   readonly replacedFrom?: ReplacedFrom;
   /** Spontan hinzugefügt (#72): steht in der Einheit, nicht im Plan, und zählt nicht zur Planerfüllung. */
   readonly added?: boolean;
+  /**
+   * Vielleicht doppelt (#72, ADR 0045): Sätze, die zwei Geräte unabhängig voneinander an dieser Übung erfasst haben;
+   * vom Server beim Zusammenführen gesetzt. Beide bleiben, bis die Person einen löscht oder beide behält.
+   */
+  readonly possibleDuplicateSetIds?: readonly string[];
 }
 
 /**
@@ -1249,10 +1254,12 @@ export function deleteSet(state: WorkoutState, setId: string): WorkoutState {
   );
   if (index < 0) return state;
   const exercise = state.exercises[index]!;
+  const loggedSets = exercise.loggedSets.filter((set) => set.id !== setId);
   const next = withoutTimer(
     replaceExercise(withRemoved(state, [setId]), index, {
       ...exercise,
-      loggedSets: exercise.loggedSets.filter((set) => set.id !== setId),
+      loggedSets,
+      possibleDuplicateSetIds: remainingDuplicates(exercise.possibleDuplicateSetIds, loggedSets),
     }),
     exercise.id,
   );
@@ -1566,6 +1573,31 @@ function withRemoved(state: WorkoutState, ids: readonly string[]): WorkoutState 
   if (ids.length === 0) return state;
   const removed = [...new Set([...(state.removedSetIds ?? []), ...ids])];
   return { ...state, removedSetIds: removed.slice(-MAX_REMOVED_SETS) };
+}
+
+/**
+ * Vielleicht doppelt erfasste Sätze einer Übung (#72): nur solche, die es noch gibt, und nur mit Gegenüber (mindestens
+ * zwei); sonst leer.
+ */
+export function possibleDuplicates(exercise: WorkoutExercise): ReadonlySet<string> {
+  return new Set(remainingDuplicates(exercise.possibleDuplicateSetIds, exercise.loggedSets) ?? []);
+}
+
+/** „Beide behalten“: Die gekennzeichneten Sätze waren wirklich verschiedene; das Kennzeichen entfällt. */
+export function keepDuplicates(state: WorkoutState, index: number): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise?.possibleDuplicateSetIds) return state;
+  return replaceExercise(state, index, { ...exercise, possibleDuplicateSetIds: undefined });
+}
+
+function remainingDuplicates(
+  ids: readonly string[] | undefined,
+  sets: readonly LoggedSet[],
+): readonly string[] | undefined {
+  if (!ids) return undefined;
+  const present = new Set(sets.map((set) => set.id));
+  const remaining = ids.filter((id) => present.has(id));
+  return remaining.length >= 2 ? remaining : undefined;
 }
 
 // --- Überspringen, Ersetzen, Hinzufügen (#72, FA-WORK-13) ---
