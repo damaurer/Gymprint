@@ -213,9 +213,13 @@ export class ChartCalendar extends ChartBase {
   }
 
   protected override onKeydown(event: KeyboardEvent): void {
-    if ((event.key === 'Enter' || event.key === ' ') && this.active() !== null) {
-      event.preventDefault();
-      this.daySelect.emit(this.dates()[this.active()!]);
+    const date = this.active() === null ? undefined : this.dates()[this.active()!];
+    if (event.key === 'Enter' || event.key === ' ') {
+      // Auswahl aus einem früheren, längeren Zeitraum meldet keinen Tag
+      if (date) {
+        event.preventDefault();
+        this.daySelect.emit(date);
+      }
       return;
     }
     super.onKeydown(event);

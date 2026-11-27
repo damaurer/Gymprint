@@ -1,4 +1,5 @@
 import {
+  allIntegers,
   bands,
   level,
   linear,
@@ -8,6 +9,7 @@ import {
   segments,
   spread,
   stack,
+  stepDecimals,
   thin,
   totals,
 } from './chart-scale';
@@ -48,6 +50,14 @@ describe('chart scale helpers', () => {
 
     it('avoids floating point noise in tick values', () => {
       expect(niceTicks(0, 0.3, 3).values).toEqual([0, 0.1, 0.2, 0.3]);
+    });
+
+    it('does not split counts finer than 1', () => {
+      expect(niceTicks(0, 1, 4).values).toEqual([0, 0.25, 0.5, 0.75, 1]);
+      expect(niceTicks(0, 1, 4, true, true)).toEqual({ min: 0, max: 1, step: 1, values: [0, 1] });
+      expect(niceTicks(0, 0, 4, true, true).values).toEqual([0, 1]);
+      expect(niceTicks(60, 61, 4, false, true).values).toEqual([60, 61]);
+      expect(niceTicks(0, 12, 4, true, true).step).toBe(5);
     });
 
     it('gives a single value or only zeros a range', () => {
@@ -169,5 +179,32 @@ describe('chart scale helpers', () => {
 
   it('has no level without a maximum', () => {
     expect(level(10, 0)).toBe(0);
+  });
+
+  describe('stepDecimals', () => {
+    it.each([
+      [1, 0],
+      [25, 0],
+      [0.5, 1],
+      [0.25, 2],
+      [0.1 + 0.2, 1],
+      [0.025, 3],
+      [1e-7, 7],
+    ])('step %d has %d decimals', (step, digits) => {
+      expect(stepDecimals(step)).toBe(digits);
+    });
+
+    it('treats invalid steps as whole numbers', () => {
+      expect(stepDecimals(0)).toBe(0);
+      expect(stepDecimals(NaN)).toBe(0);
+    });
+  });
+
+  describe('allIntegers', () => {
+    it('ignores missing values', () => {
+      expect(allIntegers([3, null, 0, undefined])).toBe(true);
+      expect(allIntegers([3, 2.5])).toBe(false);
+      expect(allIntegers([])).toBe(true);
+    });
   });
 });

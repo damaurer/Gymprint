@@ -15,16 +15,16 @@
     (pointercancel)="onPointerUp()"
   >
     <g aria-hidden="true">
-      @for (tick of yTicks().values; track tick) {
+      @for (tick of tickText(); track tick.value) {
         <line
           class="grid"
           [attr.x1]="left()"
           [attr.x2]="width()"
-          [attr.y1]="y()(tick)"
-          [attr.y2]="y()(tick)"
+          [attr.y1]="y()(tick.value)"
+          [attr.y2]="y()(tick.value)"
         />
-        <text class="tick" text-anchor="end" [attr.x]="left() - 6" [attr.y]="y()(tick) + 4">
-          {{ number()(tick) }}
+        <text class="tick" text-anchor="end" [attr.x]="left() - 6" [attr.y]="y()(tick.value) + 4">
+          {{ tick.text }}
         </text>
       }
     </g>

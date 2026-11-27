@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
 import { ChartFormat } from './chart';
-import { nearestIndex } from './chart-scale';
+import { nearestIndex, stepDecimals } from './chart-scale';
 
 /** Breite vor der ersten Messung und in Umgebungen ohne Layout (Tests): schmalstes Smartphone abzüglich Rand. */
 const FALLBACK_WIDTH = 320;
@@ -51,6 +51,15 @@ export abstract class ChartBase {
   protected readonly number = computed<ChartFormat>(
     () => this.format() ?? ((value: number) => this.formatService.number(value, 1)),
   );
+
+  /**
+   * Format der Achsenwerte bei Schrittweite `step`: das eigene Format, sonst so viele Nachkommastellen wie die
+   * Schrittweite hat (0,25 statt gerundet 0,3).
+   */
+  protected tickFormat(step: number): ChartFormat {
+    const digits = stepDecimals(step);
+    return this.format() ?? ((value: number) => this.formatService.number(value, digits));
+  }
 
   protected readonly category = computed(
     () => this.categoryLabel() ?? this.translate.instant('chart.category'),

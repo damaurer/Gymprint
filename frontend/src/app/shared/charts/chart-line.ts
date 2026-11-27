@@ -12,7 +12,7 @@ import { ChartEvent, ChartRow, ChartSeries, ChartTone, toneOf } from './chart';
 import { ChartBase } from './chart-base';
 import { ChartTick } from './chart-dates';
 import { ChartFrame } from './chart-frame';
-import { bands, linear, niceTicks, segments, thin } from './chart-scale';
+import { allIntegers, bands, linear, niceTicks, segments, thin } from './chart-scale';
 
 const PAD = { top: 22, right: 8, bottom: 22 } as const;
 /** Abstand der äußeren Punkte vom Rand, damit Markierungen nicht abgeschnitten werden. */
@@ -73,11 +73,19 @@ export class ChartLine extends ChartBase {
       Math.max(...values),
       Math.max(2, Math.floor(this.height() / 40)),
       this.zero(),
+      allIntegers(values),
     );
   });
 
+  /** Achsenwerte als Text, mit der Genauigkeit der Schrittweite. */
+  protected readonly tickText = computed(() => {
+    const format = this.tickFormat(this.yTicks().step);
+    return this.yTicks().values.map((value) => ({ value, text: format(value) }));
+  });
+
+  /** Breite der Wertebeschriftung links, geschätzt aus dem längsten Text. */
   protected readonly left = computed(
-    () => 8 + 6.5 * Math.max(...this.yTicks().values.map((v) => this.number()(v).length)),
+    () => 8 + 6.5 * Math.max(...this.tickText().map((tick) => tick.text.length)),
   );
   protected readonly bottom = computed(() => this.height() - PAD.bottom);
   protected readonly top = PAD.top;

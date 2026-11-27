@@ -14,7 +14,7 @@ import { ChartRow, ChartSeries, ChartTone, toneOf } from './chart';
 import { ChartBase } from './chart-base';
 import { ChartTick } from './chart-dates';
 import { ChartFrame } from './chart-frame';
-import { bands, linear, niceTicks, stack, thin, totals } from './chart-scale';
+import { allIntegers, bands, linear, niceTicks, stack, thin, totals } from './chart-scale';
 
 /** Abstände der Zeichenfläche in Bildpunkten (Platz für Achsenbeschriftung und Ziellinie). */
 const PAD = { top: 18, right: 4, bottom: 22 } as const;
@@ -76,12 +76,19 @@ export class ChartBars extends ChartBase {
 
   protected readonly yTicks = computed(() => {
     const max = Math.max(0, ...this.sums(), this.target() ?? 0);
-    return niceTicks(0, max, Math.max(2, Math.floor(this.height() / 40)));
+    const integer = allIntegers([...this.series().flatMap((s) => s.values), this.target()]);
+    return niceTicks(0, max, Math.max(2, Math.floor(this.height() / 40)), true, integer);
+  });
+
+  /** Achsenwerte als Text, mit der Genauigkeit der Schrittweite. */
+  protected readonly tickText = computed(() => {
+    const format = this.tickFormat(this.yTicks().step);
+    return this.yTicks().values.map((value) => ({ value, text: format(value) }));
   });
 
   /** Breite der Wertebeschriftung links, geschätzt aus dem längsten Text. */
   protected readonly left = computed(
-    () => 8 + 6.5 * Math.max(...this.yTicks().values.map((v) => this.number()(v).length)),
+    () => 8 + 6.5 * Math.max(...this.tickText().map((tick) => tick.text.length)),
   );
 
   protected readonly plotWidth = computed(() =>

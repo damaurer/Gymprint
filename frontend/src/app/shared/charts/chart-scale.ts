@@ -47,11 +47,31 @@ export function niceStep(range: number, count: number): number {
   return factor * power;
 }
 
+/** Nachkommastellen einer Schrittweite (0,25 → 2), damit Achsenwerte nicht gerundet doppelt erscheinen. */
+export function stepDecimals(step: number): number {
+  if (!(step > 0) || !Number.isFinite(step)) return 0;
+  const text = String(Number(step.toPrecision(12)));
+  if (text.includes('e-')) return Number(text.split('e-')[1]);
+  return text.includes('.') ? text.split('.')[1].length : 0;
+}
+
+/** Nur ganze Zahlen (Anzahlen wie Trainings je Woche): Die Achse teilt dann nicht feiner als 1. */
+export function allIntegers(values: readonly (number | null | undefined)[]): boolean {
+  return values.every((value) => value === null || value === undefined || Number.isInteger(value));
+}
+
 /**
  * Achsenteilung mit höchstens `count` Abschnitten. Mit `zero` beginnt die Achse bei 0 (Säulen), sonst nahe am
  * kleinsten Wert (Verlauf je Übung). Ein einzelner Wert oder lauter gleiche Werte bekommen trotzdem einen Bereich.
+ * Mit `integer` ist die Schrittweite mindestens 1 (keine Achsenwerte wie „0,25 Trainings“).
  */
-export function niceTicks(min: number, max: number, count = 4, zero = true): Ticks {
+export function niceTicks(
+  min: number,
+  max: number,
+  count = 4,
+  zero = true,
+  integer = false,
+): Ticks {
   let low = zero ? Math.min(0, min) : min;
   let high = zero ? Math.max(0, max) : max;
   if (!Number.isFinite(low) || !Number.isFinite(high)) {
@@ -63,7 +83,7 @@ export function niceTicks(min: number, max: number, count = 4, zero = true): Tic
     else if (zero || low <= 0) high = low + Math.abs(low);
     else low = 0;
   }
-  const step = niceStep(high - low, count);
+  const step = integer ? Math.max(1, niceStep(high - low, count)) : niceStep(high - low, count);
   const start = tidy(Math.floor(low / step + 1e-9) * step, step);
   const end = tidy(Math.ceil(high / step - 1e-9) * step, step);
   const values: number[] = [];

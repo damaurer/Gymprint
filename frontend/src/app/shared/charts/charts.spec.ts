@@ -123,7 +123,43 @@ class CalendarHost {
   readonly selected = signal<string | null>(null);
 }
 
+@Component({
+  imports: [ChartBars, ChartLine],
+  template: `
+    <gp-chart-bars
+      label="Häufigkeit"
+      summary="Wenige Trainings"
+      [labels]="labels"
+      [series]="counts"
+    />
+    <gp-chart-line
+      label="Anteil"
+      summary="Kleine Werte"
+      [labels]="labels"
+      [series]="shares"
+      [height]="160"
+      zero
+    />
+  `,
+})
+class SmallValuesHost {
+  readonly labels = WEEKS;
+  readonly counts: readonly ChartSeries[] = [
+    { key: 'count', label: 'Trainings', values: [0, 1, 1, 0] },
+  ];
+  readonly shares: readonly ChartSeries[] = [
+    { key: 'share', label: 'Anteil', values: [0.2, 0.9, 0.5, 0.7] },
+  ];
+}
+
 const providers = [provideTestTranslations()];
+
+function yTicks(chart: Element): string[] {
+  // Achsenwerte stehen in der ersten Gruppe des SVG, die Beschriftung der waagerechten Achse in der letzten
+  return [...chart.querySelectorAll('svg > g:first-of-type text.tick')].map(
+    (tick) => tick.textContent?.trim() ?? '',
+  );
+}
 
 function readout(container: Element): string {
   return container.querySelector('.readout')?.textContent?.trim() ?? '';
@@ -299,6 +335,20 @@ describe('chart components', () => {
     });
   });
 
+  describe('axis labels', () => {
+    it('labels counts in whole numbers and small values with the precision of the step', async () => {
+      const { container } = await render(SmallValuesHost, { providers });
+      expect(yTicks(container.querySelector('gp-chart-bars')!)).toEqual(['0', '1']);
+      expect(yTicks(container.querySelector('gp-chart-line')!)).toEqual([
+        '0',
+        '0,25',
+        '0,5',
+        '0,75',
+        '1',
+      ]);
+    });
+  });
+
   describe('ChartCalendar', () => {
     it('draws a month grid with four levels by training time', async () => {
       const { container } = await render(CalendarHost, { providers });
@@ -326,6 +376,14 @@ describe('chart components', () => {
       expect(readout(container)).toBe('Mittwoch, 4. November: 135 min');
       fireEvent.keyDown(chart, { key: 'Enter' });
       expect(fixture.componentInstance.selected()).toBe('2026-11-04');
+    });
+
+    it('does not open a day left over from a longer period', async () => {
+      const { fixture } = await render(CalendarHost, { providers });
+      const calendar = fixture.debugElement.children[0].componentInstance as ChartCalendar;
+      calendar.active.set(40);
+      fireEvent.keyDown(screen.getByRole('img'), { key: 'Enter' });
+      expect(fixture.componentInstance.selected()).toBeNull();
     });
 
     it('opens a tapped day', async () => {
