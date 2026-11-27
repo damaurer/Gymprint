@@ -118,6 +118,7 @@
   --gp-motion-breathe: none;
   --gp-motion-pulse: none;
   --gp-motion-drift: none;
+  --gp-motion-chart: none;
   --gp-motion-transition: 0ms;
 }
 
@@ -189,6 +190,7 @@
   --gp-motion-pulse: 2.2s ease-out infinite; /* Mikrofon hört zu */
   --gp-motion-drift: 14s ease-in-out infinite; /* Farbnebel im Hintergrund */
   --gp-motion-transition: 180ms ease-out; /* funktionale Übergänge */
+  --gp-motion-chart: 420ms ease-out both; /* Einblenden der Diagramme (#78) */
 
   @include bp.from(bp.$medium) {
     --gp-page-margin: 24px;

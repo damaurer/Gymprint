@@ -44,3 +44,19 @@ it('schlägt fehl, wenn das initiale JavaScript gzip über 250 KB liegt', () => 
   assert.equal(result.ok, false);
   assert.match(markdown(result), /❌/);
 });
+
+it('meldet die Chunks mit Diagrammbausteinen und akzeptiert sie nachgeladen', () => {
+  const dir = build('console.log(1);');
+  writeFileSync(join(dir, 'chunk-CCCCCCCC.js'), 'const s=[["gp-chart-bars"]];');
+  const result = report(dir);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.charts, [{ file: 'chunk-CCCCCCCC.js', initial: false }]);
+  assert.match(markdown(result), /✅ Diagrammbausteine nur nachgeladen: `chunk-CCCCCCCC.js`/);
+});
+
+it('schlägt fehl, wenn Diagrammbausteine initial geladen werden', () => {
+  const result = report(build('const s=[["gp-chart-line"]];'));
+  assert.equal(result.ok, false);
+  assert.equal(result.chartsLazy, false);
+  assert.match(markdown(result), /❌ Diagrammbausteine nur nachgeladen: `main-XI23RQDE.js` \(initial!\)/);
+});

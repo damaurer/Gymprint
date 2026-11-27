@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gp-space-2);
+  min-width: 0;
+}
+
+/* Wertanzeige über dem Diagramm, nicht unter dem Finger (docs/04 §5.8b); Höhe bleibt, damit nichts springt */
+.readout {
+  min-height: 1.45em;
+  margin: 0;
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-s);
+  font-variant-numeric: var(--gp-font-numeric);
+  font-weight: 600;
+}
+
+.plot {
+  min-width: 0;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2) var(--gp-space-4);
+  min-width: 0;
+}
+
+.toggle {
+  margin-inline-start: auto;
+}
+
+[hidden] {
+  display: none;
+}

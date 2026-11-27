@@ -245,7 +245,8 @@
       "overlays": "Sheets and dialogs",
       "forms": "Forms",
       "frame": "Frame",
-      "table": "Table"
+      "table": "Table",
+      "charts": "Charts"
     },
     "sample": {
       "weight": "Weight",
@@ -325,6 +326,39 @@
     "table": {
       "name": "Exercise",
       "sets": "Sets"
+    },
+    "chart": {
+      "frequency": "Frequency",
+      "frequencyStatement": "3.2 workouts per week, target 3",
+      "frequencySummary": "Bar chart: twelve weeks, two weeks below the target of three workouts",
+      "trainings": "Workouts",
+      "week": "Week",
+      "date": "Date",
+      "time": "Training time",
+      "timeSummary": "Stacked bars: training time per week, split into strength, interval and cardio",
+      "strength": "Strength",
+      "interval": "Interval",
+      "cardio": "Cardio",
+      "progress": "Progress · Wide lat pulldown",
+      "progressStatement": "Best weight +7.5 kg in nine weeks",
+      "progressSummary": "Line chart: best weight rises from 55 to 62.5 kilograms, three personal records, one program change",
+      "bestWeight": "Best weight",
+      "record": "Personal record",
+      "programChange": "Program change",
+      "program2": "Program 2",
+      "muscles": "Muscle groups",
+      "musclesSummary": "Sets per muscle group, chest most often, legs neglected",
+      "muscleGroup": "Muscle group",
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Shoulders",
+      "arms": "Arms",
+      "legs": "Legs",
+      "neglected": "Hardly trained for three weeks",
+      "calendar": "Calendar",
+      "calendarSummary": "Month grid: workout days this month, shaded by training time",
+      "calendarYear": "Calendar, year",
+      "calendarYearSummary": "Year grid: workout days of the last twelve months, shaded by training time"
     }
   },
   "app": {

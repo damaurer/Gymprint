@@ -1,0 +1,33 @@
+@use 'chart-svg';
+
+.bar {
+  fill: var(--gp-chart-tone);
+
+  // Einzelne Reihe: Säulen etwas ruhiger, laufender und gewählter Eintrag in voller Farbe (Artboard „Statistik“)
+  &.single {
+    fill: color-mix(in srgb, var(--gp-chart-tone) 72%, var(--gp-color-surface));
+  }
+
+  &.single.current,
+  &.single.active {
+    fill: var(--gp-chart-tone);
+  }
+
+  // Unter dem Ziel gedämpft; die Wertanzeige und die Tabelle sagen es zusätzlich als Text
+  &.muted,
+  &.single.muted {
+    fill: var(--gp-chart-muted);
+  }
+}
+
+.focus-ring {
+  fill: none;
+  stroke: var(--gp-color-text-secondary);
+  stroke-width: 1.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}

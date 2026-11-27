@@ -1,0 +1,65 @@
+@use 'chart-svg';
+
+.line {
+  fill: none;
+  stroke: var(--gp-chart-tone);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.point {
+  fill: var(--gp-chart-tone);
+
+  // Bestleistung: Ring in der Hinweisfarbe (Artboard „Statistik“), in Legende und Tabelle zusätzlich als Text
+  &.highlight {
+    fill: var(--gp-color-surface);
+    stroke: var(--gp-color-notice);
+    stroke-width: 2.5;
+  }
+
+  &.active {
+    stroke: var(--gp-color-text);
+    stroke-width: 2;
+  }
+
+  &.highlight.active {
+    stroke: var(--gp-color-notice);
+    stroke-width: 3.5;
+  }
+}
+
+.event {
+  stroke: var(--gp-color-ai);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.event-label {
+  fill: var(--gp-color-ai-text);
+  font-size: 11px;
+}
+
+.guide {
+  stroke: var(--gp-color-text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2) var(--gp-space-4);
+}
+
+.swatch-highlight {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--gp-color-notice);
+  border-radius: 50%;
+}
+
+.swatch-event {
+  width: 12px;
+  border-top: 1.5px dashed var(--gp-color-ai);
+}

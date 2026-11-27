@@ -1,0 +1,21 @@
+{
+  "chart": {
+    "category": "Eintrag",
+    "day": "Tag",
+    "value": "Wert",
+    "note": "Hinweis",
+    "total": "Gesamt",
+    "target": "Ziel {{value}}",
+    "belowTarget": "unter dem Ziel",
+    "noValue": "kein Wert",
+    "noTraining": "kein Training",
+    "showTable": "Als Tabelle",
+    "showChart": "Als Diagramm",
+    "hint": "Pfeiltasten wählen einen Wert, Esc hebt die Auswahl auf.",
+    "calendarHint": "Pfeiltasten wählen einen Tag, Eingabe öffnet ihn.",
+    "legend": "Anteile ein- und ausblenden",
+    "less": "weniger",
+    "more": "mehr",
+    "week": "KW {{week}}"
+  }
+}

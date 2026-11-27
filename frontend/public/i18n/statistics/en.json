@@ -1,0 +1,21 @@
+{
+  "chart": {
+    "category": "Entry",
+    "day": "Day",
+    "value": "Value",
+    "note": "Note",
+    "total": "Total",
+    "target": "Target {{value}}",
+    "belowTarget": "below target",
+    "noValue": "no value",
+    "noTraining": "no workout",
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "hint": "Arrow keys select a value, Escape clears the selection.",
+    "calendarHint": "Arrow keys select a day, Enter opens it.",
+    "legend": "Show or hide parts",
+    "less": "less",
+    "more": "more",
+    "week": "W{{week}}"
+  }
+}
