@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -88,11 +89,13 @@ public class EquipmentModel extends AbstractEntity {
     private String searchText;
 
     @ElementCollection
+    @BatchSize(size = 50)
     @CollectionTable(name = "equipment_model_adjustment", joinColumns = @JoinColumn(name = "equipment_model_id"))
     @OrderColumn(name = "position")
     private List<Adjustment> adjustments = new ArrayList<>();
 
     @ElementCollection
+    @BatchSize(size = 50)
     @CollectionTable(name = "equipment_model_exercise", joinColumns = @JoinColumn(name = "equipment_model_id"))
     @OrderBy("addedAt, exerciseId")
     private Set<ModelExercise> exercises = new LinkedHashSet<>();
