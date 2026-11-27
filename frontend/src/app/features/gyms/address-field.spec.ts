@@ -91,6 +91,20 @@ describe('AddressField', () => {
     backend.expectOne('/api/geo/suggest').flush({ suggestions: [STUDIO] });
   });
 
+  it('shows no late answer once the text is shorter than three characters', async () => {
+    const { field, backend, fixture } = await setup();
+
+    await type(field, 'Hohenzollernring');
+    const request = backend.expectOne('/api/geo/suggest');
+    await type(field, 'Ho', 0);
+    request.flush({ suggestions: [STUDIO] });
+    fixture.detectChanges();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    await vi.advanceTimersByTimeAsync(SUGGEST_DEBOUNCE_MS);
+    backend.expectNone('/api/geo/suggest');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
   it('chooses with the arrow keys, takes over with Enter and closes with Escape', async () => {
     const { field, backend, fixture, picked } = await setup();
     await type(field, 'Hohenzollern');

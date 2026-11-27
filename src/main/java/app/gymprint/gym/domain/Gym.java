@@ -177,6 +177,16 @@ public class Gym extends AbstractEntity {
         this.geocodeDueAt = next;
     }
 
+    /** Ermitteln nicht möglich (Dienst nicht erreichbar): später erneut, ohne einen Versuch zu verbrauchen. */
+    public void geocodingPostponed(Instant next) {
+        this.geocodeDueAt = next;
+    }
+
+    /** Kein Ermitteln mehr nötig oder möglich (keine Adresse, zusammengeführt). */
+    public void geocodingCancelled() {
+        this.geocodeDueAt = null;
+    }
+
     public CoordinatesSource getCoordinatesSource() {
         return coordinatesSource;
     }

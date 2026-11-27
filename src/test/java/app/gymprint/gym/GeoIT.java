@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.gym.service.GymGeocoding;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.TestUser;
 import java.time.Duration;
@@ -47,6 +48,9 @@ class GeoIT extends AbstractRepositoryIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private GymGeocoding gymGeocoding;
 
     @Test
     void suggestionsComeOnlyFromDachAndAreMappedToASlimAddress(CapturedOutput output) throws Exception {
@@ -203,6 +207,54 @@ class GeoIT extends AbstractRepositoryIT {
         Map<String, Object> device = jdbc.queryForMap("select coordinates_source, geocode_due_at from gym where id = ?", located);
         assertThat(device.get("coordinates_source")).isEqualTo("device");
         assertThat(device.get("geocode_due_at")).isNull();
+    }
+
+    @Test
+    void anOutageDoesNotUseUpAttemptsAndGymsWithoutAddressLeaveTheQueue() throws Exception {
+        TestUser user = newUser();
+        String token = UUID.randomUUID().toString().substring(0, 8);
+        String outage = PhotonStubTestcontainer.addMapping(
+            """
+            {"priority": 1, "request": {"method": "GET", "urlPath": "/api", "queryParameters": {"q": {"contains": "Ausfallgasse"}}},
+             "response": {"status": 500}}"""
+        );
+        UUID down = UUID.randomUUID();
+        try {
+            Map<String, Object> patch = new LinkedHashMap<>();
+            patch.put("name", "Ausfall Studio " + token);
+            patch.put("address", "Ausfallgasse 1");
+            patch.put("postalCode", "50672");
+            patch.put("city", "Köln");
+            patch.put("country", "DE");
+            patch.put("createDespiteDuplicates", true);
+            assertThat(push(user, community(down, patch)).get("status").asString()).isEqualTo("APPLIED");
+            // Der Versuch nach dem Commit erreicht Photon nicht: später erneut, ohne einen Versuch zu verbrauchen
+            Instant deadline = Instant.now().plus(Duration.ofSeconds(10));
+            Map<String, Object> row;
+            while (true) {
+                row = jdbc.queryForMap("select geocode_attempts, geocode_due_at from gym where id = ?", down);
+                if (((java.sql.Timestamp) row.get("geocode_due_at")).toInstant().isAfter(Instant.now().plus(Duration.ofMinutes(1)))) {
+                    break;
+                }
+                assertThat(Instant.now()).as("Versuch aus der Adresse").isBefore(deadline);
+                Thread.sleep(100);
+            }
+            assertThat((Integer) row.get("geocode_attempts")).isZero();
+        } finally {
+            PhotonStubTestcontainer.removeMapping(outage);
+        }
+
+        // Fällig, aber ohne Adresse (z. B. aus der Migration): verlässt die Warteliste, statt jeden Lauf zu belegen
+        UUID bare = UUID.randomUUID();
+        Map<String, Object> withoutAddress = new LinkedHashMap<>();
+        withoutAddress.put("name", "Ohne Adresse " + token);
+        withoutAddress.put("city", "Köln");
+        withoutAddress.put("country", "DE");
+        withoutAddress.put("createDespiteDuplicates", true);
+        assertThat(push(user, community(bare, withoutAddress)).get("status").asString()).isEqualTo("APPLIED");
+        jdbc.update("update gym set geocode_due_at = now() - interval '1 hour' where id = ?", bare);
+        assertThat(gymGeocoding.attempt(bare)).isEqualTo(GymGeocoding.Outcome.SKIPPED);
+        assertThat(jdbc.queryForObject("select geocode_due_at from gym where id = ?", java.sql.Timestamp.class, bare)).isNull();
     }
 
     private Map<String, Object> awaitAttempt(UUID id) throws InterruptedException {

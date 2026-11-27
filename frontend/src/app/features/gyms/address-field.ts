@@ -207,6 +207,9 @@ export class AddressField {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe((suggestions) => {
+        // Eine Antwort, die während der Entprellung eintrifft, gehört womöglich zu einem längeren, inzwischen
+        // gekürzten Text: unter drei Zeichen keine Vorschläge zeigen
+        if (this.value().trim().length < MIN_SUGGEST_LENGTH) suggestions = [];
         this.suggestions.set(suggestions);
         this.active.set(-1);
       });

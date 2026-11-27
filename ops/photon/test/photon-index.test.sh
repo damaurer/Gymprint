@@ -55,7 +55,8 @@ printf 'Teststraße 1, Köln|50672\nAndere Straße 2, Wien|1060\n' > "$STUBS/ind
 check "update baut den ersten Index und schaltet um" "run update && [[ \$(state) == index-* ]]"
 check "photon-next heißt erst nach der Stichprobe photon" "(( \$(line_of 'network connect --alias photon') > \$(line_of 'exec photon-next') ))"
 check "Import mit Ländern und Sprachen" "grep -q 'import -import-file - -data-dir /photon/index-.* -languages de,en,fr,it -country-codes de,at,ch' '$STUBS/calls'"
-check "photon-next wird danach entfernt" "(( \$(line_of 'rm -f photon-next') > \$(line_of 'run -d --name photon ') ))"
+check "kein zweiter Container auf demselben Index (Sperre der OpenSearch)" "! grep -q 'run -d --name photon ' '$STUBS/calls'"
+check "photon-next wird nach dem Entfernen des alten zu photon" "(( \$(line_of 'rename photon-next photon') > \$(line_of 'rm -f photon$') ))"
 
 # --- Zweiter Index: alter wird gelöscht
 mkdir -p "$STUBS/state" && echo "index-200001010000" > "$STUBS/state/photon-index"

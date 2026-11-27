@@ -150,6 +150,11 @@ public class GeocodingService {
             } catch (GeoUnavailableException e) {
                 breaker.onFailure();
                 throw e;
+            } catch (RuntimeException e) {
+                // Unerwartete Antwort: ebenfalls ein Fehlschlag, sonst bliebe die Probeanfrage offen und der
+                // Ausfallschutz lehnte im halboffenen Zustand für immer ab
+                breaker.onFailure();
+                throw new GeoUnavailableException("response");
             }
         } catch (GeoUnavailableException e) {
             outcome = e.reason();

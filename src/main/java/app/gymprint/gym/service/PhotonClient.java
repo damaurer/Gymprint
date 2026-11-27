@@ -115,11 +115,16 @@ public class PhotonClient {
         if (response.statusCode() != 200) {
             throw new GeoUnavailableException("status");
         }
+        JsonNode body;
         try {
-            return json.readTree(response.body());
+            body = json.readTree(response.body());
         } catch (JacksonException e) {
             throw new GeoUnavailableException("response");
         }
+        if (body == null || !body.isObject()) {
+            throw new GeoUnavailableException("response");
+        }
+        return body;
     }
 
     private static List<GeoAddress> features(JsonNode body) {

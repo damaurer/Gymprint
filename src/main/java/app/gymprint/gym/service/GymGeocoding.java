@@ -30,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Fehlende Koordinaten aus der Adresse nachtragen (#81, ADR 0054). Ein Gym, das ohne Koordinaten, aber mit Adresse
  * angelegt wird (typisch offline über die Warteschlange), bekommt sofort nach dem Commit einen Versuch; misslingt er
  * (Photon nicht erreichbar oder kein eindeutiger Treffer), versucht es der Hintergrundjob mit wachsendem Abstand
- * erneut, höchstens {@code backfill-max-attempts} Mal. Treffer werden als „aus Adresse ermittelt“ gekennzeichnet und
+ * erneut, höchstens {@code backfill-max-attempts} Mal. Ist Photon nicht erreichbar, zählt das nicht als Versuch. Treffer werden als „aus Adresse ermittelt“ gekennzeichnet und
  * als Änderung im Bereich des Gyms gemeldet, damit die Geräte sie beim nächsten Abgleich bekommen.
  *
  * <p>Die Anfrage an Photon läuft außerhalb jeder Transaktion; danach wird das Gym neu gelesen und nur geändert, wenn
@@ -118,15 +118,25 @@ public class GymGeocoding implements DisposableBean {
 
     /** Ein Versuch für ein Gym, unabhängig davon, ob er schon fällig ist. */
     public Outcome attempt(UUID gymId) {
-        Optional<Gym> loaded = transaction.execute(status -> gyms.findById(gymId).filter(GymGeocoding::needsCoordinates));
+        Optional<Gym> loaded = transaction.execute(status -> gyms.findById(gymId));
         if (loaded == null || loaded.isEmpty()) {
             return Outcome.SKIPPED;
         }
         Gym before = loaded.get();
+        if (!needsCoordinates(before)) {
+            // Fällig, aber nichts zu tun (ohne Adresse oder zusammengeführt): aus der Warteliste nehmen, sonst
+            // belegte es bei jedem Lauf wieder einen Platz im Stapel und verdrängte die übrigen
+            if (before.getGeocodeDueAt() != null) {
+                cancel(gymId);
+            }
+            return Outcome.SKIPPED;
+        }
         Optional<GeoAddress> hit;
         try {
             hit = geocoding.geocode(before.getAddress(), before.getPostalCode(), before.getCity(), before.getCountry());
         } catch (GeoUnavailableException e) {
+            // Photon nicht erreichbar: kein Versuch verbraucht, sonst blieben Gyms nach einem längeren Ausfall für
+            // immer ohne Koordinaten; der Job fragt nach dem ersten Abstand wieder
             hit = null;
         }
         Optional<GeoAddress> result = hit;
@@ -138,6 +148,23 @@ public class GymGeocoding implements DisposableBean {
         }
     }
 
+    private void cancel(UUID gymId) {
+        try {
+            transaction.executeWithoutResult(status ->
+                gyms
+                    .findById(gymId)
+                    .filter(gym -> !needsCoordinates(gym) && gym.getGeocodeDueAt() != null)
+                    .ifPresent(gym -> {
+                        gym.geocodingCancelled();
+                        gyms.saveAndFlush(gym);
+                    })
+            );
+        } catch (OptimisticLockingFailureException e) {
+            // Gleichzeitig geändert: der neue Stand gilt
+        }
+    }
+
+    /** {@code result} leer = kein passender Treffer, {@code null} = Photon nicht erreichbar. */
     private Outcome write(UUID gymId, Gym before, Optional<GeoAddress> result) {
         Outcome outcome = transaction.execute(status -> {
             Gym gym = gyms.findById(gymId).orElse(null);
@@ -150,7 +177,11 @@ public class GymGeocoding implements DisposableBean {
                 changes.recordScoped(GymService.scope(saved.getId()), GymService.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
                 return Outcome.FOUND;
             }
-            gym.geocodingFailed(nextAttempt(gym.getGeocodeAttempts() + 1));
+            if (result == null) {
+                gym.geocodingPostponed(clock.instant().plus(properties.backfillInitialDelay()));
+            } else {
+                gym.geocodingFailed(nextAttempt(gym.getGeocodeAttempts() + 1));
+            }
             gyms.saveAndFlush(gym);
             return Outcome.FAILED;
         });

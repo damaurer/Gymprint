@@ -7,8 +7,8 @@
 #   ops/photon/photon-index.sh status    aktiven Index und Container anzeigen
 #
 # Ablauf von update: Der neue Index entsteht im Volume neben dem laufenden. Ein zweiter Container photon-next
-# startet darauf und muss die Stichprobe (samples.txt) bestehen. Dann bekommt er im internen Netz zusätzlich den
-# Namen photon, der alte Container wird ersetzt, und photon-next fällt weg. Gymprint erreicht in jedem Moment einen
+# startet darauf und muss die Stichprobe (samples.txt) bestehen. Dann bekommt er im internen Netz den Namen photon,
+# der alte Container wird entfernt, und photon-next heißt fortan photon. Gymprint erreicht in jedem Moment einen
 # Container unter photon:2322. Scheitert etwas vor dem Umschalten, bleibt der alte Index aktiv und der neue wird
 # gelöscht. Kein Backup nötig: Der Index ist aus dem Auszug reproduzierbar (docs/03 B7).
 #
@@ -50,7 +50,7 @@ wait_healthy() {
         [[ "$health" == healthy ]] && return 0
         [[ "$health" == missing ]] && return 1
         sleep "$READY_INTERVAL"
-        waited=$((waited + 5))
+        waited=$((waited + (READY_INTERVAL > 0 ? READY_INTERVAL : 1)))
     done
     return 1
 }
@@ -132,15 +132,15 @@ cmd_update() {
     fi
 
     log "Umschalten auf $new"
-    # Ab hier antworten beide unter photon; dann den alten Container ersetzen
+    # photon-next bedient ab hier weiter und wird selbst zu photon: Ein zweiter Container auf demselben Index startete
+    # nicht, weil die eingebettete OpenSearch ihr Datenverzeichnis sperrt. Erst den Netzwerknamen photon dazu (beide
+    # antworten), dann den alten Container entfernen und photon-next umbenennen.
     $DOCKER network disconnect "$NETWORK" "$NEXT"
-    $DOCKER network connect --alias "$NAME" --alias "$NEXT" "$NETWORK" "$NEXT"
+    $DOCKER network connect --alias "$NAME" "$NETWORK" "$NEXT"
     $DOCKER rm -f "$NAME" > /dev/null 2>&1 || true
-    run_photon "$NAME" "$new" "$NAME"
+    $DOCKER rename "$NEXT" "$NAME"
     printf '%s\n' "$new" > "$STATE.tmp"
     mv "$STATE.tmp" "$STATE"
-    wait_healthy "$NAME" || fail "photon wird nicht gesund; photon-next bedient weiter, bitte prüfen"
-    $DOCKER rm -f "$NEXT" > /dev/null
 
     if [[ -n "$old" && "$old" != "$new" ]]; then
         log "Alten Index $old löschen"
