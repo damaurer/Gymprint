@@ -98,6 +98,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         tools.put("create_exercise", "{\"name\":\"Curl " + AiCanary.NAME + "\",\"description\":\"Mail an " + AiCanary.EMAIL + "\"}");
         tools.put("get_workout_history", "{}");
         tools.put("get_existing_plans", "{}");
+        tools.put("generate_workout_plan", "{\"goal\":\"Push-Tag für " + AiCanary.NAME + " mit Kurzhanteln\"}");
         tools.put("add_exercise_to_plan", "{\"planId\":\"" + AiCanary.PLAN_ID + "\",\"name\":\"Curl " + AiCanary.NAME + "\"}");
         tools.put("get_nutrition_summary", "{}");
         tools.put("get_gym_equipment", "{}");
@@ -120,6 +121,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
             "create_exercise",
             "get_workout_history",
             "get_existing_plans",
+            "generate_workout_plan",
             "add_exercise_to_plan",
             "get_nutrition_summary",
             "get_gym_equipment",

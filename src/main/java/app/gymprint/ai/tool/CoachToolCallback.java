@@ -22,13 +22,15 @@ final class CoachToolCallback implements ToolCallback {
     private final CoachTool tool;
     private final UUID ownerId;
     private final AiRun run;
+    private final ToolSession session;
     private final JsonMapper json;
     private final ToolDefinition definition;
 
-    CoachToolCallback(CoachTool tool, UUID ownerId, AiRun run, JsonMapper json) {
+    CoachToolCallback(CoachTool tool, UUID ownerId, AiRun run, ToolSession session, JsonMapper json) {
         this.tool = tool;
         this.ownerId = ownerId;
         this.run = run;
+        this.session = session;
         this.json = json;
         this.definition = DefaultToolDefinition.builder().name(tool.name()).description(tool.description()).inputSchema(tool.inputSchema()).build();
     }
@@ -43,7 +45,7 @@ final class CoachToolCallback implements ToolCallback {
         ToolResult result;
         try {
             ToolArguments arguments = new ToolArguments(json.readTree(toolInput == null || toolInput.isBlank() ? "{}" : toolInput));
-            result = tool.call(new ToolRequest(ownerId, run, arguments));
+            result = tool.call(new ToolRequest(ownerId, run, arguments, session));
         } catch (JacksonException e) {
             result = ToolResult.error("invalid_arguments", "Arguments must be a JSON object.");
         } catch (ToolArgumentException e) {

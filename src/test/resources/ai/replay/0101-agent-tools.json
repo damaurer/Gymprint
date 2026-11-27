@@ -10,7 +10,7 @@
 
     { "role": "user", "contains": "Pack Face Pulls in meinen Plan", "toolCalls": [{ "name": "get_existing_plans", "arguments": {} }] },
     { "role": "tool", "contains": "\"createdExercise\":true", "text": "Erledigt: Face Pulls am Seil stehen jetzt in P1." },
-    { "role": "tool", "contains": "\"planId\":\"P1\"", "toolCalls": [{ "name": "add_exercise_to_plan", "arguments": { "planId": "P1", "name": "Face Pulls am Seil", "muscleGroups": ["rear_delts"], "equipment": "cable" } }] },
+    { "role": "tool", "contains": "\"plans\":[{\"planId\":\"P1\"", "toolCalls": [{ "name": "add_exercise_to_plan", "arguments": { "planId": "P1", "name": "Face Pulls am Seil", "muscleGroups": ["rear_delts"], "equipment": "cable" } }] },
 
     { "role": "user", "contains": "Ernährung immer wieder", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 3 } }] },
     { "role": "tool", "contains": "\"days\":3", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 3 } }] },

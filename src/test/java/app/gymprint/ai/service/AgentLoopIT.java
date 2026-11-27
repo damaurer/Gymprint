@@ -227,6 +227,54 @@ class AgentLoopIT extends AbstractRepositoryIT {
 
     // --- Hilfen ------------------------------------------------------------------------------------------------------
 
+    // --- Planerzeugung (#100) ---------------------------------------------------------------------------------------
+
+    @Test
+    void acceptanceCriterionThreeRoutesThePlanRequestAndSavesAnAiPlan(CapturedOutput output) {
+        TestUser user = newUser();
+        long started = System.nanoTime();
+        Finished run = run(user, "Erstelle mir einen Push-Tag für Muskelaufbau mit Kurzhanteln");
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).as("NFA-03").isLessThan(Duration.ofSeconds(30));
+        assertThat(run.content).isEqualTo("Dein Push-Tag mit Kurzhanteln steht: fünf Übungen für Brust, Schultern und Trizeps.");
+        // Weiche: das Werkzeug läuft vor dem ersten Schritt, das Modell fasst nur noch zusammen
+        assertThat(run.run.getIterations()).isEqualTo(1);
+        assertThat(run.invocations).singleElement().satisfies(invocation -> {
+            assertThat(invocation.getToolName()).isEqualTo("generate_workout_plan");
+            assertThat(invocation.getArguments()).contains("Push-Tag für Muskelaufbau mit Kurzhanteln");
+            assertThat(invocation.isSuccess()).isTrue();
+        });
+        RunEvent finished = run.client.first(RunEvent.TOOL_FINISHED);
+        assertThat(finished.data()).containsEntry("name", "generate_workout_plan").containsEntry("label", "Trainingsplan erstellt").containsEntry("success", true);
+        CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).getFirst();
+        assertThat(finished.data()).as("Chip öffnet den Plan").containsEntry("planId", plan.id().toString());
+        assertThat(plan.name()).isEqualTo("Push mit Kurzhanteln");
+        assertThat(plan.origin()).isEqualTo("ai_plan");
+        assertThat(plan.exerciseIds()).containsExactly(
+            Exercise.libraryId("ex-incline"),
+            Exercise.libraryId("ex-arnold"),
+            Exercise.libraryId("ex-db-kickback"),
+            Exercise.libraryId("ex-fly"),
+            Exercise.libraryId("ex-lateral")
+        );
+        assertThat(output.getAll()).doesNotContain("Push-Tag für Muskelaufbau", "Push mit Kurzhanteln");
+    }
+
+    @Test
+    void severalSplitsLeaveTheDecisionToTheModelAndGiveOnePlanEach() {
+        TestUser user = newUser();
+        Finished run = run(user, "Bitte Push, Pull und Beine mit Kurzhanteln anlegen");
+        assertThat(run.content).isEqualTo("Drei Pläne sind gespeichert: Push, Pull und Beine.");
+        assertThat(run.invocations).extracting(ToolInvocation::getToolName).containsExactly("generate_workout_plan", "generate_workout_plan", "generate_workout_plan");
+        assertThat(run.invocations).allSatisfy(invocation -> assertThat(invocation.isSuccess()).as(invocation.getResult()).isTrue());
+        List<CoachPlanService.PlanOverview> saved = tx.execute(status -> plans.overview(user.ownerId()));
+        assertThat(saved).extracting(CoachPlanService.PlanOverview::name).containsExactlyInAnyOrder("KI-Plan: Brust, Schultern, Trizeps", "KI-Plan: Rücken, Bizeps", "KI-Plan: Beine, Gesäß");
+        assertThat(saved).allSatisfy(plan -> {
+            assertThat(plan.origin()).isEqualTo("ai_plan");
+            assertThat(plan.exerciseIds()).hasSize(5);
+        });
+        assertThat(run.client.all(RunEvent.TOOL_FINISHED)).allSatisfy(event -> assertThat(event.data()).containsKey("planId"));
+    }
+
     private record Finished(AgentRun run, ChatMessage message, String content, Collector client, List<ToolInvocation> invocations) {}
 
     private Finished run(TestUser user, String text) {

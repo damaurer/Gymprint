@@ -5,6 +5,9 @@ import app.gymprint.ai.domain.ToolInvocation;
 import app.gymprint.ai.repository.ToolInvocationRepository;
 import app.gymprint.ai.service.CoachPrompt.ToolMode;
 import app.gymprint.ai.tool.CoachTool;
+import app.gymprint.ai.tool.PlanRequests;
+import app.gymprint.ai.tool.ToolModel;
+import app.gymprint.ai.tool.ToolSession;
 import app.gymprint.ai.tool.ToolRegistry;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,6 +24,8 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.client.ChatClientAttributes;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -57,6 +62,8 @@ import tools.jackson.databind.json.JsonMapper;
  *       auf das Textprotokoll ({@link ToolCallText}) um.
  *   <li>Sichtbar wird nur Text ohne Aufrufmarkup; angefangene Markierungen hält der Strom zurück. Jeder Aufruf ergibt
  *       {@code tool_started}/{@code tool_finished} (Name, Anzeigetext, Erfolg) und einen {@link ToolInvocation}.
+ *   <li>Planwünsche (#100): Verlangt die Nachricht genau einen neuen Plan, ruft die Schleife {@code generate_workout_plan}
+ *       vor dem ersten Modellaufruf selbst auf ({@link PlanRequests}); {@code tool_finished} trägt dann {@code planId}.
  *   <li>Debug-Einträge (Rohantworten, Aufrufe, Ergebnisse, alle durch {@link AiRun#scrub}) gehen nur an den Lauf, nie
  *       zurück an das Modell.
  * </ol>
@@ -68,6 +75,9 @@ class AgentLoop {
 
     /** Etwa vier Zeichen je Token, wie bei den Anbietern. */
     static final int CHARS_PER_TOKEN = 4;
+
+    /** Werkzeug der Weiche für Planwünsche (#100). */
+    static final String PLAN_TOOL = "generate_workout_plan";
 
     private static final JsonMapper PLAIN = JsonMapper.builder().build();
 
@@ -134,14 +144,18 @@ class AgentLoop {
         long completionTokens;
         boolean wrote;
 
-        State(RunChannel channel, AiGateway.Client client, Output out, Instant deadline, java.time.Clock clock) {
+        final String userMessage;
+
+        State(RunChannel channel, AiGateway.Client client, Output out, Instant deadline, java.time.Clock clock, String userMessage) {
             this.channel = channel;
             this.client = client;
             this.run = client.run();
             this.out = out;
             this.deadline = deadline;
             this.clock = clock;
-            this.callbackList = client.tools(registry.callbacks(channel.ownerId(), run));
+            this.userMessage = userMessage;
+            ToolSession session = new ToolSession(userMessage, structured(client, this));
+            this.callbackList = client.tools(registry.callbacks(channel.ownerId(), run, session));
             callbackList.forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
         }
 
@@ -173,7 +187,9 @@ class AgentLoop {
 
     /** @param history Verlauf, älteste zuerst, mit der neuen Nachricht der Person am Ende */
     Result run(RunChannel channel, AiGateway.Client client, List<Message> history, Instant deadline, java.time.Clock clock, Output out) {
-        State state = new State(channel, client, out, deadline, clock);
+        Message last = history.isEmpty() ? null : history.getLast();
+        String userMessage = last instanceof UserMessage user && user.getText() != null ? user.getText() : "";
+        State state = new State(channel, client, out, deadline, clock, userMessage);
         List<CoachTool> tools = registry.tools();
         state.messages.add(new SystemMessage(CoachPrompt.system(state.run.language(), tools, state.mode)));
         state.messages.addAll(fit(state.messages.getFirst(), history, client.contextWindow()));
@@ -181,6 +197,7 @@ class AgentLoop {
         int budget = budget(client.contextWindow());
         Stop stop = Stop.DONE;
         String ending = null;
+        route(state);
         for (int iteration = 0; iteration < max; iteration++) {
             if (channel.cancelled()) {
                 stop = Stop.CANCELLED;
@@ -242,6 +259,73 @@ class AgentLoop {
             }
         }
         return new Result(stop, state.iterations, state.promptTokens, state.completionTokens, state.mode, List.copyOf(state.trace));
+    }
+
+    // --- Weiche für Planwünsche ------------------------------------------------------------------------------------
+
+    /**
+     * Deterministische Weiche (#100, docs/02 §3.7.3): Verlangt die neue Nachricht genau einen Plan, ruft die Schleife
+     * {@code generate_workout_plan} mit der Nachricht als Ziel selbst auf, bevor das Modell antwortet. Das Modell fasst
+     * danach nur noch zusammen; der Aufruf zählt nicht als Schritt, aber für die Erkennung von Wiederholungen.
+     */
+    private void route(State state) {
+        if (!state.callbacks.containsKey(PLAN_TOOL) || !PlanRequests.isPlanRequest(state.userMessage)) {
+            return;
+        }
+        String goal = state.userMessage.strip();
+        String arguments = json.writeValueAsString(Map.of("goal", goal.length() > 300 ? goal.substring(0, 300) : goal));
+        Step step = new Step(Step.Kind.TOOL, PLAN_TOOL, arguments, "route", "");
+        state.calls.merge(signature(step.name(), step.arguments()), 1, Integer::sum);
+        state.trace("route", "Plan request routed", PLAN_TOOL + " " + arguments);
+        appendExchange(state, step, execute(state, step), 0);
+    }
+
+    /** Planverweis eines Ergebnisses ({@code "planId": "P1"}) als ID für den Chip „Plan öffnen“ (nur für die Person). */
+    private static Optional<UUID> planId(State state, String result) {
+        try {
+            JsonNode node = PLAIN.readTree(result);
+            JsonNode planId = node == null ? null : node.get("planId");
+            return planId != null && planId.isString() ? state.run.resolve(app.gymprint.ai.anonymization.ReferenceKind.PLAN, planId.asString()) : Optional.empty();
+        } catch (JacksonException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Modellaufruf für Werkzeuge (#100): im Lauf des Clients (Anonymisierung, Ausfallschutz), ohne Werkzeuge, mit
+     * JSON-Schema als strukturierter Ausgabe; ohne Schema-Unterstützung des Anbieters hängt Spring AI den Formathinweis
+     * an. Tokens zählen zum Lauf; abgebrochene oder abgelaufene Läufe rufen nicht mehr auf.
+     */
+    private static ToolModel structured(AiGateway.Client client, State state) {
+        return request -> {
+            if (state.channel.cancelled() || !state.clock.instant().isBefore(state.deadline)) {
+                return Optional.empty();
+            }
+            ChatResponse response = client
+                .prompt()
+                .user(request.prompt())
+                .options(ChatOptions.builder().maxTokens(request.maxTokens()).temperature(request.temperature()))
+                .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+                .advisors(advisor ->
+                    advisor
+                        .param(ChatClientAttributes.STRUCTURED_OUTPUT_SCHEMA.getKey(), request.schema())
+                        .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
+                        .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), request.format())
+                )
+                .call()
+                .chatResponse();
+            if (response == null || response.getResult() == null || response.getResult().getOutput() == null) {
+                return Optional.empty();
+            }
+            Usage usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+            if (usage != null) {
+                state.promptTokens += usage.getPromptTokens() == null ? 0 : usage.getPromptTokens();
+                state.completionTokens += usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens();
+            }
+            String text = response.getResult().getOutput().getText();
+            state.trace("completion", "Raw plan completion", text == null ? "" : text);
+            return Optional.ofNullable(text);
+        };
     }
 
     // --- Ein Modellaufruf -------------------------------------------------------------------------------------------
@@ -407,7 +491,12 @@ class AgentLoop {
         boolean success = success(result);
         int duration = (int) Math.min(Integer.MAX_VALUE, Duration.ofNanos(System.nanoTime() - started).toMillis());
         record(state, step, result, success, duration);
-        state.channel.emit(RunEvent.TOOL_FINISHED, Map.of("name", step.name(), "label", label, "success", success), false);
+        Map<String, Object> finished = new LinkedHashMap<>();
+        finished.put("name", step.name());
+        finished.put("label", label);
+        finished.put("success", success);
+        planId(state, result).ifPresent(id -> finished.put("planId", id.toString()));
+        state.channel.emit(RunEvent.TOOL_FINISHED, finished, false);
         state.trace("tool_result", "Tool result for " + step.name(), result);
         return result;
     }

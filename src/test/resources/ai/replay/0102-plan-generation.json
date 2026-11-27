@@ -1,0 +1,16 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Ziel des Nutzers: Erstelle mir einen Push-Tag für Muskelaufbau mit Kurzhanteln",
+      "text": "{\"name\":\"Push mit Kurzhanteln\",\"description\":\"Brust, Schultern und Trizeps mit zwei Kurzhanteln.\",\"exercises\":{\"1_chest\":{\"exerciseId\":\"ex-incline\",\"sets\":4,\"reps\":8,\"restSeconds\":120},\"2_shoulders\":{\"exerciseId\":\"ex-arnold\",\"sets\":4,\"reps\":8,\"restSeconds\":120},\"3_triceps\":{\"exerciseId\":\"ex-db-kickback\",\"sets\":3,\"reps\":12,\"restSeconds\":60},\"4_chest\":{\"exerciseId\":\"ex-fly\",\"sets\":3,\"reps\":12,\"restSeconds\":75},\"5_shoulders\":{\"exerciseId\":\"ex-lateral\",\"sets\":3,\"reps\":12,\"restSeconds\":60}}}"
+    },
+    { "role": "user", "contains": "Positionen (Schlüssel = Zielmuskel", "text": "{}" },
+    { "role": "tool", "contains": "\"planName\":\"Push mit Kurzhanteln\"", "text": "Dein Push-Tag mit Kurzhanteln steht: fünf Übungen für Brust, Schultern und Trizeps." },
+
+    { "role": "user", "contains": "Push, Pull und Beine mit Kurzhanteln anlegen", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Push-Tag mit Kurzhanteln" } }] },
+    { "role": "tool", "contains": "\"planName\":\"KI-Plan: Brust, Schultern, Trizeps\"", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Pull-Tag mit Kurzhanteln" } }] },
+    { "role": "tool", "contains": "\"planName\":\"KI-Plan: Rücken, Bizeps\"", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Beintag mit Kurzhanteln" } }] },
+    { "role": "tool", "contains": "\"planName\":\"KI-Plan: Beine, Gesäß\"", "text": "Drei Pläne sind gespeichert: Push, Pull und Beine." }
+  ]
+}
