@@ -151,7 +151,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ToolInvocation | Werkzeugname, Argumente (JSON), Ergebnis (JSON, gekürzt), Erfolg, Dauer | n:1 ChatMessage |
 | AgentRun | Status (wartend, läuft, fertig, Fehler, abgebrochen), Start, Ende, Iterationen, Token-Zahlen, Fehlertext | n:1 ChatMessage |
 | AiUsage | Datum, Anzahl Läufe, Tokens | n:1 UserProfile, für Kontingente |
-| AiModelConfig | Anbieter, Modellname, Referenz auf API-Schlüssel im Geheimnisspeicher, Region, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Debug erlaubt, aktiv | global, genau eine aktiv |
+| AiModelConfig | Zweck (Chat, Sprache), Anbieter, Modellname, Referenz auf API-Schlüssel im Geheimnisspeicher (`GYMPRINT_AI_KEY_…`), Region, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug erlaubt, aktiv, bestandener Verbindungstest (Fingerabdruck) | global, je Zweck genau eine aktiv (ADR 0069) |
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
 | IdempotencyKey | Schlüssel, Ergebnis-Status, Zeitpunkt | n:1 UserProfile, Aufbewahrung 30 Tage |

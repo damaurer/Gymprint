@@ -49,6 +49,12 @@ public class AdminAuditService {
         return found.stream().map(AuditEventDto::of).toList();
     }
 
+    /** Neueste Einträge zu bestimmten Objektarten, z. B. {@code ai_model_config} und {@code ai_platform} (#96). */
+    @Transactional(readOnly = true)
+    public List<AuditEventDto> listByTargetTypes(java.util.Collection<String> targetTypes, int limit) {
+        return events.findAllByTargetTypeInOrderByCreatedAtDesc(targetTypes, Limit.of(Math.clamp(limit, 1, MAX_LIST))).stream().map(AuditEventDto::of).toList();
+    }
+
     /** Eintrag für die Administration; {@code actorId} ist die Profil-ID der handelnden Person. */
     public record AuditEventDto(UUID id, Instant at, UUID actorId, String action, String targetType, UUID targetId, String detail) {
         static AuditEventDto of(AdminAuditEvent event) {

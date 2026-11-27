@@ -1,0 +1,26 @@
+{
+  "description": "Aufzeichnungen für „Verbindung testen“ (#96, AiConnectionTest): Erreichbarkeit, Werkzeugaufruf, strukturierte Ausgabe",
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Gymprint connection test: reply with the single word OK.",
+      "text": "OK"
+    },
+    {
+      "role": "user",
+      "contains": "Gymprint connection test: call the tool gymprint_probe",
+      "text": "",
+      "toolCalls": [{ "name": "gymprint_probe", "arguments": { "code": "GP-4711" } }]
+    },
+    {
+      "role": "tool",
+      "contains": "received GP-4711",
+      "text": "received GP-4711"
+    },
+    {
+      "role": "user",
+      "contains": "Gymprint connection test: return the exercise \"squat\" with 3 sets as JSON.",
+      "text": "{\"exercise\":\"squat\",\"sets\":3}"
+    }
+  ]
+}

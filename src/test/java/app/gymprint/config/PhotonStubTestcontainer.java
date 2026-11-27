@@ -34,7 +34,11 @@ public class PhotonStubTestcontainer {
     @Bean
     DynamicPropertyRegistrar photonStubProperties() {
         STUB.start();
-        return registry -> registry.add("gymprint.geo.photon-url", PhotonStubTestcontainer::url);
+        return registry -> {
+            registry.add("gymprint.geo.photon-url", PhotonStubTestcontainer::url);
+            // Derselbe WireMock spielt in AiGatewayIT den KI-Anbieter (#96); Zuordnungen legt der Test selbst an
+            registry.add("gymprint.ai.regions.mistral.test", PhotonStubTestcontainer::url);
+        };
     }
 
     public static String url() {
@@ -58,6 +62,27 @@ public class PhotonStubTestcontainer {
             throw new IllegalStateException("WireMock: keine ID");
         }
         return id.group(1);
+    }
+
+    /** Anfragen an den Stub, deren Pfad {@code path} ist (seit Start des Containers; Tests vergleichen vorher und nachher). */
+    public static int countRequests(String path) throws IOException, InterruptedException {
+        HttpResponse<String> response = HTTP.send(
+            HttpRequest.newBuilder(URI.create(url() + "/__admin/requests/count"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"urlPath\":\"" + path + "\"}"))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        );
+        java.util.regex.Matcher count = java.util.regex.Pattern.compile("\"count\"\\s*:\\s*(\\d+)").matcher(response.body());
+        if (!count.find()) {
+            throw new IllegalStateException("WireMock: keine Zählung");
+        }
+        return Integer.parseInt(count.group(1));
+    }
+
+    /** Setzt alle Szenarien (zustandsabhängige Zuordnungen) auf {@code Started} zurück. */
+    public static void resetScenarios() throws IOException, InterruptedException {
+        HTTP.send(HttpRequest.newBuilder(URI.create(url() + "/__admin/scenarios/reset")).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.discarding());
     }
 
     public static void removeMapping(String id) throws IOException, InterruptedException {

@@ -248,7 +248,30 @@ gymprint:
     backfill-max-attempts: 10
     backfill-initial-delay: 5m
     backfill-max-delay: 1d
+  # KI-Plattform (#96, docs/03 B4 „KI“, ADR 0069). Modellkonfigurationen pflegt die Administration; hier stehen nur die
+  # freigegebenen Anbieter und ihre Adressen je Region (ausgehende Freigabeliste). API-Schlüssel nur im
+  # Geheimnisspeicher als GYMPRINT_AI_KEY_<NAME>; die Konfiguration nennt nur diesen Namen.
+  ai:
+    # Bis die Anonymisierung steht (#97), sind echte Anbieter gesperrt: nur Aufzeichnungen (ReplayChatModel)
+    allowed-providers: ${GYMPRINT_AI_ALLOWED_PROVIDERS:replay}
+    regions:
+      mistral:
+        eu: https://api.mistral.ai
+    connect-timeout: 5s
+    read-timeout: 60s
+    # Bei 429, 5xx und Netzfehlern: bis zu 3 Wiederholungen, Abstand ab 1 s verdoppelt, höchstens 10 s
+    max-retries: 3
+    initial-retry-delay: 1s
+    max-retry-delay: 10s
+    # Ausfallschutz je Zweck: nach 5 Fehlschlägen in Folge 30 s lang sofort ablehnen, dann eine Probeanfrage
+    failure-threshold: 5
+    open-duration: 30s
+    replay-fixtures: classpath*:ai/replay/*.json
   rate-limits:
+    # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
+    ai-connection-test:
+      capacity: 30
+      period: 1h
     # Adressvorschläge und Rückwärtssuche (#81); der Client entprellt die Eingabe (300 ms, ab 3 Zeichen)
     geo:
       capacity: 30

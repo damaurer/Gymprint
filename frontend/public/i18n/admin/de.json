@@ -411,6 +411,144 @@
       "edit": "Bearbeiten",
       "typeSaved": "Art gespeichert.",
       "failed": "Die Aktion ist fehlgeschlagen."
+    },
+    "ai": {
+      "title": "KI-Konfiguration",
+      "description": "Sprachmodelle für Trainer und Sprachbefehle. Anbieter und Modell lassen sich ohne neue Auslieferung wechseln; aktiv wird eine Konfiguration erst nach bestandenem Verbindungstest.",
+      "new": "Neue Konfiguration",
+      "configs": "Konfigurationen",
+      "none": "Für diesen Zweck gibt es noch keine Konfiguration. Ohne aktive Konfiguration ist der Zweck aus.",
+      "newTitle": "Neue Konfiguration",
+      "editTitle": "Konfiguration bearbeiten",
+      "anonymized": "Wird serverseitig verwendet, Nutzerdaten gehen nur anonymisiert hinaus.",
+      "coach": {
+        "label": "KI-Trainer für alle",
+        "hint": "Aus: Keine Anfrage verlässt den Server, für niemanden. Die übrige App bleibt nutzbar.",
+        "off": "Für alle ausschalten",
+        "offTitle": "KI-Trainer für alle ausschalten?",
+        "offMessage": "Trainer, Planerzeugung und Sprachbefehle über das Sprachmodell stehen dann niemandem zur Verfügung, bis du ihn wieder einschaltest.",
+        "enabled": "KI-Trainer für alle eingeschaltet.",
+        "disabled": "KI-Trainer für alle ausgeschaltet."
+      },
+      "purpose": {
+        "label": "Zweck",
+        "chat": "Trainer und Chat",
+        "voice": "Sprachbefehle",
+        "chatHint": "Hauptmodell für Pläne, Chat und Trainer. Je Zweck ist genau eine Konfiguration aktiv.",
+        "voiceHint": "Schnelles Modell für die Auswertung der Sprachbefehle, ohne Werkzeuge. Je Zweck ist genau eine Konfiguration aktiv."
+      },
+      "state": {
+        "label": "Status",
+        "active": "Aktiv",
+        "tested": "Getestet",
+        "untested": "Nicht getestet"
+      },
+      "field": {
+        "provider": "Anbieter",
+        "region": "Region",
+        "model": "Modell",
+        "apiKeyRef": "Schlüssel-Referenz",
+        "contextWindow": "Kontextgröße (Tokens)",
+        "temperature": "Temperatur",
+        "maxIterations": "Maximale Schritte je Lauf",
+        "dailyQuota": "Anfragen je Person und Tag",
+        "concurrency": "Gleichzeitige Anfragen",
+        "debugAllowed": "Debug-Ansicht erlaubt"
+      },
+      "hint": {
+        "model": "Name beim Anbieter, z. B. mistral-medium-3-5.",
+        "apiKeyRef": "Name der Variablen im Geheimnisspeicher, z. B. GYMPRINT_AI_KEY_MISTRAL. Der Schlüssel selbst steht nie hier.",
+        "keyPresent": "Im Geheimnisspeicher vorhanden.",
+        "keyMissing": "Im Geheimnisspeicher nicht gefunden; der Verbindungstest scheitert.",
+        "dailyQuota": "„Jetzt aktualisieren“ zeigt den Rest an.",
+        "temperature": "0 bis 2; niedrig für sachliche, gleichbleibende Antworten.",
+        "contextWindow": "Wie viel der Trainer auf einmal lesen kann.",
+        "maxIterations": "Höchstzahl der Werkzeugschritte eines Agentenlaufs.",
+        "concurrency": "Nach den Ratenlimits des Anbieters; weitere Anfragen warten.",
+        "debugAllowed": "Administratoren dürfen die Schritte eines Laufs einsehen, ohne Personendaten."
+      },
+      "provider": {
+        "mistral": "Mistral AI",
+        "replay": "Aufzeichnungen (ohne Netz)",
+        "blocked": "gesperrt",
+        "blockedHint": "Dieser Anbieter ist in dieser Umgebung gesperrt, bis die Anonymisierung steht. Speichern geht, Aktivieren nicht."
+      },
+      "region": {
+        "eu": "EU",
+        "local": "Lokal",
+        "test": "Test"
+      },
+      "invalid": {
+        "model": "Nur Buchstaben, Ziffern und . _ : / -",
+        "apiKeyRef": "Beginnt mit GYMPRINT_AI_KEY_, danach Großbuchstaben, Ziffern oder _.",
+        "range": "Zwischen {{min}} und {{max}}."
+      },
+      "testInvalidated": "Diese Änderung betrifft die Verbindung: Nach dem Speichern muss die Konfiguration erneut getestet werden.",
+      "discard": "Verwerfen",
+      "save": "Speichern",
+      "saved": "Konfiguration gespeichert.",
+      "saveFirst": "Erst speichern, dann testen oder aktivieren.",
+      "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+      "test": {
+        "title": "Verbindung",
+        "run": "Verbindung testen",
+        "running": "Teste …",
+        "required": "Vor dem Aktivieren muss der Verbindungstest für genau diesen Stand bestehen.",
+        "passedAt": "Test bestanden am {{date}}.",
+        "results": "Ergebnis des Verbindungstests",
+        "duration": "{{ms}} ms",
+        "passed": "Verbindungstest bestanden.",
+        "failed": "Verbindungstest nicht bestanden."
+      },
+      "check": {
+        "reachable": "Erreichbarkeit",
+        "tool_call": "Werkzeugaufruf",
+        "structured_output": "Strukturierte Ausgabe (JSON-Schema)",
+        "anonymization": "Anonymisierung"
+      },
+      "status": {
+        "passed": "Bestanden",
+        "failed": "Fehlgeschlagen",
+        "skipped": "Übersprungen",
+        "pending": "Folgt mit der Anonymisierung"
+      },
+      "activate": "Aktivieren",
+      "activateTitle": "Konfiguration aktivieren?",
+      "activateMessage": "Sie löst die bisher aktive Konfiguration für „{{purpose}}“ ab. Der nächste Aufruf nutzt sie; laufende Antworten enden mit der alten.",
+      "activateProviderMessage": "Sie löst die bisher aktive Konfiguration für „{{purpose}}“ ab und wechselt den Anbieter von {{from}} zu {{to}}. Die Datenschutzhinweise brauchen dafür eine neue Fassung.",
+      "activated": "Konfiguration aktiv.",
+      "deactivate": "Deaktivieren",
+      "deactivateTitle": "Konfiguration deaktivieren?",
+      "deactivateMessage": "Ohne aktive Konfiguration ist „{{purpose}}“ für alle aus.",
+      "deactivated": "Konfiguration deaktiviert.",
+      "delete": "Löschen",
+      "deleteTitle": "Konfiguration löschen?",
+      "deleteMessage": "Die Konfiguration mit dem Modell {{model}} wird gelöscht.",
+      "deleted": "Konfiguration gelöscht.",
+      "privacyHint": "Aktivieren wechselt den Anbieter von {{from}} zu {{to}}: Die Datenschutzhinweise brauchen eine neue Fassung.",
+      "privacyLink": "Zu den Datenschutzhinweisen",
+      "log": {
+        "title": "Änderungsprotokoll",
+        "empty": "Noch keine Änderungen.",
+        "action": {
+          "ai_config_create": "Konfiguration angelegt",
+          "ai_config_change": "Konfiguration geändert",
+          "ai_config_delete": "Konfiguration gelöscht",
+          "ai_config_test_passed": "Verbindungstest bestanden",
+          "ai_config_test_failed": "Verbindungstest nicht bestanden",
+          "ai_config_activate": "Konfiguration aktiviert",
+          "ai_config_deactivate": "Konfiguration deaktiviert",
+          "ai_coach_enable": "KI-Trainer für alle eingeschaltet",
+          "ai_coach_disable": "KI-Trainer für alle ausgeschaltet",
+          "other": "Änderung"
+        }
+      },
+      "usage": {
+        "title": "Auslastung heute",
+        "summary": "Anfragen · Fehler {{failures}} %",
+        "failing": "Der Anbieter antwortet gerade nicht; Anfragen werden kurz abgelehnt.",
+        "note": "Auf dieser Instanz seit Mitternacht."
+      }
     }
   }
 }

@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
@@ -26,6 +26,8 @@
         <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
         <bucket4j.version>8.22.0</bucket4j.version>
         <shedlock.version>7.11.0</shedlock.version>
+        <!-- KI-Anbindung (#96, ADR 0069): Spring AI 2.0.3 ist gegen Spring Boot 4.1.3 gebaut (2.1 verlangt Spring Framework 7.1) -->
+        <spring-ai.version>2.0.3</spring-ai.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
         <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
@@ -103,6 +105,16 @@
             <artifactId>shedlock-provider-jdbc-template</artifactId>
             <version>${shedlock.version}</version>
         </dependency>
+        <!-- KI (#96, ADR 0069): nur Chat-Client und der Anbieter Mistral AI (ohne Starter, keine Autokonfiguration);
+             Modelle baut ChatModelRegistry zur Laufzeit aus der aktiven AiModelConfig -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-mistral-ai</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
@@ -177,6 +189,13 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-collections4</artifactId>
                 <version>4.6.0</version>
@@ -185,6 +204,12 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-text</artifactId>
                 <version>1.15.0</version>
+            </dependency>
+            <dependency>
+                <!-- spring-data-jpa verlangt 4.13.2, spring-ai-model 4.13.1 (#96) -->
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-runtime</artifactId>
+                <version>4.13.2</version>
             </dependency>
             <dependency>
                 <!-- spring-session-core 4.1 verlangt 1.4.0, Spring Boot verwaltet 1.3.6 (#42) -->

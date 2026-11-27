@@ -1,0 +1,157 @@
+# KI-Plattform (#96, docs/02 §3.3 AiModelConfig, ADR 0069): Modellkonfigurationen je Zweck (Chat, Sprachbefehle), je
+# Zweck höchstens eine aktiv. Der API-Schlüssel steht nie hier, nur der Name der Umgebungsvariablen im
+# Geheimnisspeicher (api_key_ref). tested_fingerprint hält fest, für welchen Stand der Felder „Verbindung testen“
+# bestanden wurde; nur dann lässt sich aktivieren. Dazu der globale Schalter „Trainer für alle aus“ (eine Zeile).
+databaseChangeLog:
+  - changeSet:
+      id: ai-0001-ai-model-config
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: ai_model_config
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_ai_model_config
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # chat oder voice
+              - column:
+                  name: purpose
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              # Schlüssel des Anbieters, z. B. mistral oder replay (AiProviderFactory)
+              - column:
+                  name: provider
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: model
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              # Name der Umgebungsvariablen mit dem Schlüssel (GYMPRINT_AI_KEY_…), nie der Schlüssel selbst
+              - column:
+                  name: api_key_ref
+                  type: varchar(80)
+              # Region des Anbieters; bestimmt die Adresse aus gymprint.ai.providers (Freigabeliste)
+              - column:
+                  name: region
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: context_window
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: temperature
+                  type: numeric(3, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_iterations
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: daily_quota
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: concurrency
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: debug_allowed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tested_fingerprint
+                  type: varchar(64)
+              - column:
+                  name: tested_at
+                  type: timestamp with time zone
+        - sql:
+            comment: Je Zweck höchstens eine aktive Konfiguration
+            sql: CREATE UNIQUE INDEX ux_ai_model_config_purpose ON ai_model_config (purpose) WHERE active
+        - createTable:
+            tableName: ai_platform_setting
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_ai_platform_setting
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # „Trainer für alle aus“ = false
+              - column:
+                  name: coach_enabled
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: ai_platform_setting
+            columns:
+              - column:
+                  name: id
+                  value: 00000000-0000-0000-0000-0000000000a1
+              - column:
+                  name: version
+                  valueNumeric: 0
+              - column:
+                  name: created_at
+                  valueComputed: now()
+              - column:
+                  name: updated_at
+                  valueComputed: now()
+              - column:
+                  name: coach_enabled
+                  valueBoolean: true

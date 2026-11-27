@@ -181,6 +181,26 @@
       "unknownFormat": "Dieses Dateiformat kennt Gymprint nicht. Wähle eine Gymprint- oder LOCALlift-Sicherung (JSON).",
       "unsupportedVersion": "Die Sicherung stammt aus einer neueren App-Version. Bitte aktualisiere Gymprint.",
       "tooLarge": "Die Datei ist zu groß (höchstens {{maxMb}} MB)."
+    },
+    "ai": {
+      "unavailable": "Der KI-Trainer steht gerade nicht zur Verfügung.",
+      "providerBlocked": "Dieser Anbieter ist in dieser Umgebung gesperrt.",
+      "providerUnknown": "Diesen Anbieter gibt es nicht.",
+      "regionUnknown": "Für diese Region ist keine Adresse freigegeben.",
+      "keyMissing": "Der Schlüssel fehlt im Geheimnisspeicher.",
+      "keyReferenceInvalid": "Die Schlüssel-Referenz muss mit GYMPRINT_AI_KEY_ beginnen.",
+      "purposeUnknown": "Diesen Zweck gibt es nicht.",
+      "notTested": "Erst den Verbindungstest für diesen Stand bestehen, dann aktivieren.",
+      "activeNeedsTest": "Diese Änderung betrifft die Verbindung einer aktiven Konfiguration. Lege eine neue an, teste sie und aktiviere sie dann.",
+      "activeNotDeletable": "Eine aktive Konfiguration lässt sich nicht löschen.",
+      "check": {
+        "unexpected": "Antwort entsprach nicht der Erwartung.",
+        "unauthorized": "Schlüssel abgelehnt.",
+        "rejected": "Anfrage abgelehnt.",
+        "unavailable": "Anbieter überlastet oder gestört.",
+        "unreachable": "Anbieter nicht erreichbar.",
+        "failed": "Fehlgeschlagen."
+      }
     }
   },
   "design": {

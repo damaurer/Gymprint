@@ -411,6 +411,144 @@
       "edit": "Edit",
       "typeSaved": "Type saved.",
       "failed": "The action failed."
+    },
+    "ai": {
+      "title": "AI configuration",
+      "description": "Language models for the coach and voice commands. Provider and model can be switched without a new deployment; a configuration becomes active only after a passed connection test.",
+      "new": "New configuration",
+      "configs": "Configurations",
+      "none": "There is no configuration for this purpose yet. Without an active configuration the purpose is off.",
+      "newTitle": "New configuration",
+      "editTitle": "Edit configuration",
+      "anonymized": "Used on the server; user data only leaves anonymised.",
+      "coach": {
+        "label": "AI coach for everyone",
+        "hint": "Off: no request leaves the server, for anyone. The rest of the app stays usable.",
+        "off": "Switch off for everyone",
+        "offTitle": "Switch off the AI coach for everyone?",
+        "offMessage": "Coach, plan generation and voice commands via the language model will be unavailable to everyone until you switch it back on.",
+        "enabled": "AI coach switched on for everyone.",
+        "disabled": "AI coach switched off for everyone."
+      },
+      "purpose": {
+        "label": "Purpose",
+        "chat": "Coach and chat",
+        "voice": "Voice commands",
+        "chatHint": "Main model for plans, chat and coach. Exactly one configuration per purpose is active.",
+        "voiceHint": "Fast model for interpreting voice commands, without tools. Exactly one configuration per purpose is active."
+      },
+      "state": {
+        "label": "Status",
+        "active": "Active",
+        "tested": "Tested",
+        "untested": "Not tested"
+      },
+      "field": {
+        "provider": "Provider",
+        "region": "Region",
+        "model": "Model",
+        "apiKeyRef": "Key reference",
+        "contextWindow": "Context size (tokens)",
+        "temperature": "Temperature",
+        "maxIterations": "Maximum steps per run",
+        "dailyQuota": "Requests per person and day",
+        "concurrency": "Concurrent requests",
+        "debugAllowed": "Debug view allowed"
+      },
+      "hint": {
+        "model": "Name at the provider, e.g. mistral-medium-3-5.",
+        "apiKeyRef": "Name of the variable in the secret store, e.g. GYMPRINT_AI_KEY_MISTRAL. The key itself is never stored here.",
+        "keyPresent": "Present in the secret store.",
+        "keyMissing": "Not found in the secret store; the connection test will fail.",
+        "dailyQuota": "“Refresh now” shows what is left.",
+        "temperature": "0 to 2; low for factual, consistent answers.",
+        "contextWindow": "How much the coach can read at once.",
+        "maxIterations": "Maximum number of tool steps of an agent run.",
+        "concurrency": "According to the provider's rate limits; further requests wait.",
+        "debugAllowed": "Administrators may view the steps of a run, without personal data."
+      },
+      "provider": {
+        "mistral": "Mistral AI",
+        "replay": "Recordings (offline)",
+        "blocked": "blocked",
+        "blockedHint": "This provider is blocked in this environment until anonymisation is in place. You can save, but not activate."
+      },
+      "region": {
+        "eu": "EU",
+        "local": "Local",
+        "test": "Test"
+      },
+      "invalid": {
+        "model": "Only letters, digits and . _ : / -",
+        "apiKeyRef": "Starts with GYMPRINT_AI_KEY_, followed by capital letters, digits or _.",
+        "range": "Between {{min}} and {{max}}."
+      },
+      "testInvalidated": "This change affects the connection: after saving, the configuration must be tested again.",
+      "discard": "Discard",
+      "save": "Save",
+      "saved": "Configuration saved.",
+      "saveFirst": "Save first, then test or activate.",
+      "failed": "That didn't work. Please try again.",
+      "test": {
+        "title": "Connection",
+        "run": "Test connection",
+        "running": "Testing …",
+        "required": "Before activating, the connection test must pass for exactly this state.",
+        "passedAt": "Test passed on {{date}}.",
+        "results": "Connection test result",
+        "duration": "{{ms}} ms",
+        "passed": "Connection test passed.",
+        "failed": "Connection test failed."
+      },
+      "check": {
+        "reachable": "Reachability",
+        "tool_call": "Tool call",
+        "structured_output": "Structured output (JSON schema)",
+        "anonymization": "Anonymisation"
+      },
+      "status": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "pending": "Follows with anonymisation"
+      },
+      "activate": "Activate",
+      "activateTitle": "Activate configuration?",
+      "activateMessage": "It replaces the currently active configuration for “{{purpose}}”. The next call uses it; running answers finish with the old one.",
+      "activateProviderMessage": "It replaces the currently active configuration for “{{purpose}}” and switches the provider from {{from}} to {{to}}. The privacy notice needs a new version for this.",
+      "activated": "Configuration active.",
+      "deactivate": "Deactivate",
+      "deactivateTitle": "Deactivate configuration?",
+      "deactivateMessage": "Without an active configuration, “{{purpose}}” is off for everyone.",
+      "deactivated": "Configuration deactivated.",
+      "delete": "Delete",
+      "deleteTitle": "Delete configuration?",
+      "deleteMessage": "The configuration with model {{model}} will be deleted.",
+      "deleted": "Configuration deleted.",
+      "privacyHint": "Activating switches the provider from {{from}} to {{to}}: the privacy notice needs a new version.",
+      "privacyLink": "Go to the privacy notice",
+      "log": {
+        "title": "Change log",
+        "empty": "No changes yet.",
+        "action": {
+          "ai_config_create": "Configuration created",
+          "ai_config_change": "Configuration changed",
+          "ai_config_delete": "Configuration deleted",
+          "ai_config_test_passed": "Connection test passed",
+          "ai_config_test_failed": "Connection test failed",
+          "ai_config_activate": "Configuration activated",
+          "ai_config_deactivate": "Configuration deactivated",
+          "ai_coach_enable": "AI coach switched on for everyone",
+          "ai_coach_disable": "AI coach switched off for everyone",
+          "other": "Change"
+        }
+      },
+      "usage": {
+        "title": "Usage today",
+        "summary": "requests · errors {{failures}} %",
+        "failing": "The provider is not responding right now; requests are briefly rejected.",
+        "note": "On this instance since midnight."
+      }
     }
   }
 }

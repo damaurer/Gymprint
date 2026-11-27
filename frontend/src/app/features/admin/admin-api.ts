@@ -305,6 +305,90 @@ export type ExerciseFields = Partial<ExerciseDraft>;
  * erlaubt sie nur ROLE_ADMIN und maskiert Geheimnisse. Keine Zwischenspeicherung: Betriebsdaten sind
  * nur aktuell nützlich, und der Service Worker cacht keine API-Antworten.
  */
+/** Zweck einer KI-Modellkonfiguration (#96): Trainer und Chat oder schnelles Modell für Sprachbefehle. */
+export type AiPurpose = 'chat' | 'voice';
+
+/** Pflegbare Felder einer Modellkonfiguration; der Schlüssel nur als Referenz `GYMPRINT_AI_KEY_…`. */
+export interface AiConfigFields {
+  readonly provider: string;
+  readonly model: string;
+  readonly apiKeyRef: string | null;
+  readonly region: string;
+  readonly contextWindow: number;
+  readonly temperature: number;
+  readonly maxIterations: number;
+  readonly dailyQuota: number;
+  readonly concurrency: number;
+  readonly debugAllowed: boolean;
+}
+
+/** Modellkonfiguration (GET /api/admin/ai); `apiKeyPresent` sagt nur, ob der Geheimnisspeicher einen Wert hat. */
+export interface AiModelConfig extends AiConfigFields {
+  readonly id: string;
+  readonly version: number;
+  readonly purpose: AiPurpose;
+  readonly apiKeyPresent: boolean;
+  readonly active: boolean;
+  /** „Verbindung testen“ für genau diesen Stand bestanden; Voraussetzung fürs Aktivieren. */
+  readonly tested: boolean;
+  readonly testedAt: string | null;
+  /** Anbieter ist in dieser Umgebung freigegeben. */
+  readonly providerAllowed: boolean;
+  readonly updatedAt: string;
+}
+
+export interface AiProvider {
+  readonly key: string;
+  readonly allowed: boolean;
+  readonly needsApiKey: boolean;
+  readonly regions: readonly string[];
+  readonly defaultChatModel: string;
+  readonly defaultVoiceModel: string;
+}
+
+/** Aufrufe heute auf dieser Instanz; `failing` = Ausfallschutz offen. */
+export interface AiUsageToday {
+  readonly purpose: AiPurpose;
+  readonly calls: number;
+  readonly failures: number;
+  readonly failing: boolean;
+}
+
+/** Eintrag im Änderungsprotokoll der Administration (#57). */
+export interface AdminAuditEntry {
+  readonly id: string;
+  readonly at: string;
+  readonly actorId: string;
+  readonly action: string;
+  readonly targetType: string;
+  readonly targetId: string | null;
+  readonly detail: string | null;
+}
+
+export interface AiOverview {
+  readonly configs: readonly AiModelConfig[];
+  readonly providers: readonly AiProvider[];
+  readonly coachEnabled: boolean;
+  readonly today: readonly AiUsageToday[];
+  readonly log: readonly AdminAuditEntry[];
+}
+
+export type AiCheck = 'reachable' | 'tool_call' | 'structured_output' | 'anonymization';
+export type AiCheckStatus = 'passed' | 'failed' | 'skipped' | 'pending';
+
+export interface AiCheckResult {
+  readonly check: AiCheck;
+  readonly status: AiCheckStatus;
+  readonly durationMs: number;
+  readonly errorKey: string | null;
+}
+
+export interface AiTestResult {
+  readonly passed: boolean;
+  readonly checks: readonly AiCheckResult[];
+  readonly config: AiModelConfig;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
@@ -636,5 +720,60 @@ export class AdminApi {
         version: exercise.version,
       }),
     );
+  }
+
+  aiOverview(): Promise<AiOverview> {
+    return firstValueFrom(this.http.get<AiOverview>('/api/admin/ai'));
+  }
+
+  createAiConfig(purpose: AiPurpose, config: AiConfigFields): Promise<AiModelConfig> {
+    return firstValueFrom(
+      this.http.post<AiModelConfig>('/api/admin/ai/configs', { purpose, config }),
+    );
+  }
+
+  changeAiConfig(current: AiModelConfig, config: AiConfigFields): Promise<AiModelConfig> {
+    return firstValueFrom(
+      this.http.put<AiModelConfig>(`/api/admin/ai/configs/${current.id}`, {
+        version: current.version,
+        config,
+      }),
+    );
+  }
+
+  deleteAiConfig(config: AiModelConfig): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/admin/ai/configs/${config.id}`, {
+        params: { version: config.version },
+      }),
+    );
+  }
+
+  /** Ruft den Anbieter mehrmals auf; dauert je nach Anbieter einige Sekunden. */
+  testAiConfig(config: AiModelConfig): Promise<AiTestResult> {
+    return firstValueFrom(
+      this.http.post<AiTestResult>(`/api/admin/ai/configs/${config.id}/test`, {}),
+    );
+  }
+
+  activateAiConfig(config: AiModelConfig): Promise<AiModelConfig> {
+    return firstValueFrom(
+      this.http.post<AiModelConfig>(`/api/admin/ai/configs/${config.id}/activate`, {
+        version: config.version,
+      }),
+    );
+  }
+
+  deactivateAiConfig(config: AiModelConfig): Promise<AiModelConfig> {
+    return firstValueFrom(
+      this.http.post<AiModelConfig>(`/api/admin/ai/configs/${config.id}/deactivate`, {
+        version: config.version,
+      }),
+    );
+  }
+
+  /** `false` = „Trainer für alle aus“. */
+  changeAiCoach(enabled: boolean): Promise<{ enabled: boolean }> {
+    return firstValueFrom(this.http.put<{ enabled: boolean }>('/api/admin/ai/coach', { enabled }));
   }
 }
