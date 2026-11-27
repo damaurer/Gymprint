@@ -117,6 +117,24 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]").contains("vor 3 Tagen").contains("P1");
     }
 
+    /** {@code stream()} durchläuft nur Stream-Advisor: auch dort darf keine Markierung hinaus. */
+    @Test
+    void streamingRequestsAreAnonymizedToo() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "canary-stream-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
+
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            // Der falsche Anbieter antwortet nicht als Ereignisstrom; es zählt nur, was bei ihm ankam
+            client.prompt().system(profile(client.run())).user(AiCanary.prompt(client.run())).stream().content().onErrorResume(e -> reactor.core.publisher.Flux.empty()).blockLast();
+        }
+
+        List<String> sent = sentWith(model);
+        assertThat(sent).isNotEmpty();
+        assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
+        assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]");
+    }
+
     @Test
     void toolResultsAreAnonymizedAndPlaceholdersComeBackAsRealIds() throws Exception {
         UUID owner = canaryPerson();
@@ -170,7 +188,11 @@ class AnonymizationIT extends AbstractRepositoryIT {
                 "gym",
                 AiCanary.GYM + ", " + AiCanary.STREET,
                 "lastSession",
-                Instant.now().toString()
+                Instant.now().toString(),
+                "latitude",
+                Double.parseDouble(AiCanary.LATITUDE),
+                "longitude",
+                Double.parseDouble(AiCanary.LONGITUDE)
             );
         })
             .description("Looks up a plan.")

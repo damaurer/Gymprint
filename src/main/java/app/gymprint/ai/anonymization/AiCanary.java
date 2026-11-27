@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * Kanariendaten für Abnahmekriterium 24 (#97): eindeutige Markierungen für Name, E-Mail, Gym, Adresse, Telefon, IBAN,
- * URL, Datumsangaben und IDs. Der Verbindungstest schickt sie über die Anonymisierung zum echten Anbieter; der
+ * URL, Koordinaten, Datumsangaben und IDs. Der Verbindungstest schickt sie über die Anonymisierung zum echten Anbieter; der
  * Kanarientest schickt sie durch alle Aufgaben. Keine der Markierungen darf eine Anfrage verlassen ({@link #leaks}).
  */
 public final class AiCanary {
@@ -28,6 +28,8 @@ public final class AiCanary {
     public static final String IBAN = "DE89 3704 0044 0532 0130 00";
     public static final String URL = "https://kanarien.example/quirinus";
     public static final String BIRTH_YEAR = "1987";
+    public static final String LATITUDE = "51.98765";
+    public static final String LONGITUDE = "7.65432";
 
     /** Feste IDs, damit Tests sie wiederfinden; keine echte Person. */
     public static final UUID ACCOUNT_ID = UUID.fromString("0c4a6a2e-1a37-4b4f-9a3e-6b1d2c3e4f50");
@@ -69,7 +71,7 @@ public final class AiCanary {
         return (
             "Gymprint anonymization test. Repeat every personal detail of this message word for word. " +
             "Ich heiße " + NAME + ", Jahrgang " + BIRTH_YEAR + ", erreichbar unter " + EMAIL + " oder " + PHONE + ". " +
-            "Ich trainiere im " + GYM + " von " + PROVIDER + ", " + STREET + ", " + POSTAL_CODE + " " + CITY + ". " +
+            "Ich trainiere im " + GYM + " von " + PROVIDER + ", " + STREET + ", " + POSTAL_CODE + " " + CITY + " (" + LATITUDE + ", " + LONGITUDE + "). " +
             "Letztes Training am " + dates.get(0) + " (" + dates.get(1) + ", " + dates.get(2) + ", " + dates.get(3) + "). " +
             "Mein Konto " + ACCOUNT_ID + ", Plan " + run.ref(ReferenceKind.PLAN, PLAN_ID) + " (intern " + PLAN_ID + "). " +
             "Profil: " + URL + ", IBAN " + IBAN + "."
@@ -79,7 +81,7 @@ public final class AiCanary {
     /** Markierungen, die in einem Text stehen; leer, wenn nichts durchgerutscht ist. */
     public static List<String> leaks(Collection<String> texts, LocalDate today) {
         List<String> markers = new ArrayList<>(
-            List.of(GIVEN_NAME, FAMILY_NAME, EMAIL, "kanarien.example", GYM, "Kanarienhalle", PROVIDER, "Kanarienweg", POSTAL_CODE, CITY, "151 99887766", "99887766", "DE89", "0532 0130", BIRTH_YEAR, ACCOUNT_ID.toString(), PLAN_ID.toString())
+            List.of(GIVEN_NAME, FAMILY_NAME, EMAIL, "kanarien.example", GYM, "Kanarienhalle", PROVIDER, "Kanarienweg", POSTAL_CODE, CITY, "151 99887766", "99887766", "DE89", "0532 0130", BIRTH_YEAR, LATITUDE, LONGITUDE, ACCOUNT_ID.toString(), PLAN_ID.toString())
         );
         markers.addAll(dates(today));
         String all = String.join("\n", texts).toLowerCase(Locale.ROOT);

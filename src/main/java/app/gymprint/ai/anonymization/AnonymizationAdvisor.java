@@ -9,6 +9,7 @@ import java.util.Map;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -26,10 +27,13 @@ import reactor.core.publisher.Flux;
  * Werkzeugaufrufe und -ergebnisse). Ohne {@link AiRun} im Kontext, mit Ton oder Bildern oder mit Text aus dem
  * Kontrahenten-Modus geht nichts hinaus ({@link AiUnavailableException}, Grund {@code not_anonymized}). Sonst läuft
  * jede Nachricht durch {@link AiRun#scrub}; die gesendete Fassung behält der Lauf für Debug-Ansicht und
- * Verbindungstest. Gilt für {@code call()} und {@code stream()} gleich. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}), nie Inhalte.
+ * Verbindungstest. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}), nie Inhalte.
+ *
+ * <p>Auch {@link StreamAdvisor}: {@code ChatClient.stream()} durchläuft nur Stream-Advisor, ein reiner
+ * {@code CallAdvisor} würde dort übersprungen und die Anfrage ginge unverändert zum Anbieter.
  */
 @Component
-public class AnonymizationAdvisor implements AiRequestAdvisor {
+public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
 
     /** Nach dem Ausfallschutz ({@code AiResilienceAdvisor.ORDER}), vor dem Modell. */
     public static final int ORDER = org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2_000;
@@ -45,9 +49,9 @@ public class AnonymizationAdvisor implements AiRequestAdvisor {
         return chain.nextCall(anonymize(request));
     }
 
-    /** Wie {@link #adviseCall}, für Antworten als Strom (Chat, #98); die Prüfung läuft beim Abonnieren. */
     @Override
     public Flux<ChatClientResponse> adviseStream(ChatClientRequest request, StreamAdvisorChain chain) {
+        // Vor dem Abonnieren anonymisieren: ein Fehler bricht ab, bevor etwas gesendet wird
         return Flux.defer(() -> chain.nextStream(anonymize(request)));
     }
 

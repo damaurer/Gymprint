@@ -75,6 +75,12 @@ final class FreeTextMasker {
     /** Mit „+“ oder „0“ am Anfang, 7 bis 15 Ziffern, Gruppen mit Leerzeichen, „-“ oder „/“. */
     private static final Pattern PHONE = Pattern.compile("(?<![\\p{N}\\p{L}+])(?:\\+\\d{1,3}|0)[ \\-/]?(?:\\(0?\\d{1,5}\\)|\\d{2,5})(?:[ \\-/]?\\d{2,}){1,4}(?![\\p{N}])");
 
+    /** Koordinatenpaar „52.52001, 13.40495“ (mindestens vier Nachkommastellen, sonst wären es eher Mengen). */
+    private static final Pattern COORDINATE_PAIR = Pattern.compile("(?<![\\d.])(-?\\d{1,2}\\.\\d{4,})\\s*[,;/ ]\\s*(-?\\d{1,3}\\.\\d{4,})(?![\\d.])");
+
+    /** Benannte Koordinate, z. B. in Werkzeugergebnissen: {@code "latitude": 52.52} oder {@code lon=13.4}. */
+    private static final Pattern COORDINATE_FIELD = Pattern.compile("(?i)(\"?\\b(?:lat|latitude|lng|lon|longitude)\\b(\"?)\\s*[:=]\\s*)\"?-?\\d{1,3}(?:\\.\\d+)?\"?");
+
     /** Großgeschriebenes Wort, optional mit Bindestrich, z. B. als Nachname. */
     private static final String CAPITALIZED = "\\p{Lu}[\\p{Ll}ß]+(?:-\\p{Lu}[\\p{Ll}ß]+)?";
 
@@ -115,9 +121,13 @@ final class FreeTextMasker {
         return replace(result, IBAN, match -> mask(MaskKind.IBAN, counts));
     }
 
-    /** Adressen und Telefonnummern. */
+    /** Adressen, Koordinaten und Telefonnummern. */
     String maskAddresses(String text, Map<MaskKind, Integer> counts) {
-        String result = replace(text, STREET, match -> mask(MaskKind.ADDRESS, counts));
+        String result = replace(text, COORDINATE_FIELD, match -> match.group(1) + (match.group(2).isEmpty() ? "" : "\"") + mask(MaskKind.PLACE, counts) + (match.group(2).isEmpty() ? "" : "\""));
+        result = replace(result, COORDINATE_PAIR, match ->
+            Math.abs(Double.parseDouble(match.group(1))) <= 90 && Math.abs(Double.parseDouble(match.group(2))) <= 180 ? mask(MaskKind.PLACE, counts) : match.group()
+        );
+        result = replace(result, STREET, match -> mask(MaskKind.ADDRESS, counts));
         result = replace(result, STREET_PREPOSITION, match -> mask(MaskKind.ADDRESS, counts));
         result = replace(result, STREET_EN, match -> mask(MaskKind.ADDRESS, counts));
         result = replace(result, POSTAL_PLACE, match -> NOT_PLACES.contains(match.group(2).split("[\\s-]")[0]) ? match.group() : mask(MaskKind.ADDRESS, counts));

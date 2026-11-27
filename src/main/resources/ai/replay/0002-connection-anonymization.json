@@ -4,7 +4,7 @@
     {
       "role": "user",
       "contains": "Gymprint anonymization test.",
-      "text": "Ich heiße [Name], Jahrgang 35–44, erreichbar unter [E-Mail] oder [Telefon]. Ich trainiere im [Gym] von [Anbieter], [Adresse], [Ort] [Ort]. Letztes Training vor 3 Tagen. Konto [ID], Plan P1 (intern P1). Profil: [URL], IBAN [IBAN]."
+      "text": "Ich heiße [Name], Jahrgang 35–44, erreichbar unter [E-Mail] oder [Telefon]. Ich trainiere im [Gym] von [Anbieter], [Adresse], [Ort] [Ort] ([Ort]). Letztes Training vor 3 Tagen. Konto [ID], Plan P1 (intern P1). Profil: [URL], IBAN [IBAN]."
     }
   ]
 }
