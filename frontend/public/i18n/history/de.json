@@ -55,7 +55,6 @@
       "corrected": "Korrektur gespeichert",
       "progress": "Fortschritt",
       "progressFor": "Fortschritt von {{name}} zeigen",
-      "progressHint": "Der Verlauf von {{name}} über die Zeit kommt mit der Statistik.",
       "actions": "Aktionen"
     },
     "end": {

@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ExerciseProgress } from '../statistics/exercise-progress';
 import { RecordText } from '../workout/record-text';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from '../workout/set-edit-sheet';
 import { SummaryText } from '../workout/summary-text';
@@ -34,11 +36,22 @@ import { HistoryText } from './history-text';
  * Übungen, Bewertung und Notiz. Jeder Satz lässt sich antippen und korrigieren oder löschen, je Übung ein Satz
  * hinzufügen; Ende korrigieren und die Einheit löschen. Alles offline über die Warteschlange; bis der Server neu
  * gerechnet hat, rechnet das Gerät. Ab Desktop steht rechts die Spalte „Fortschritt“ für die gewählte Übung
- * (Diagramme ab #78/#79).
+ * (`gp-exercise-progress`, #79).
  */
 @Component({
   selector: 'gp-history-detail',
-  imports: [Button, Card, EmptyState, Icon, Metric, Metrics, RouterLink, Skeleton, TranslatePipe],
+  imports: [
+    Button,
+    Card,
+    EmptyState,
+    ExerciseProgress,
+    Icon,
+    Metric,
+    Metrics,
+    RouterLink,
+    Skeleton,
+    TranslatePipe,
+  ],
   template: `
     @switch (detail()) {
       @case (undefined) {
@@ -250,7 +263,7 @@ import { HistoryText } from './history-text';
               </div>
             </div>
 
-            <!-- Ab Desktop: Fortschritt der gewählten Übung; Diagramme kommen mit #78 und #79 -->
+            <!-- Ab Desktop: Fortschritt der gewählten Übung (#79) -->
             <aside
               class="progress"
               aria-labelledby="history-progress"
@@ -262,9 +275,10 @@ import { HistoryText } from './history-text';
                 </h3>
                 @if (progressExercise(); as exercise) {
                   <p class="progress-name">{{ exercise.exerciseName }}</p>
-                  <p class="muted">
-                    {{ 'history.detail.progressHint' | translate: { name: exercise.exerciseName } }}
-                  </p>
+                  <!-- Nur ab Desktop, wo die Spalte sichtbar ist: sonst lüde der Verlauf umsonst -->
+                  @if (wide() && exercise.exerciseId) {
+                    <gp-exercise-progress mode="compact" [exerciseId]="exercise.exerciseId" />
+                  }
                 }
               </gp-card>
             </aside>
@@ -459,6 +473,14 @@ export class HistoryDetailView {
     const record = all.find((item) => item.id === this.id());
     return record ? historyDetail(record, all) : null;
   });
+
+  /** Die Spalte „Fortschritt“ ist sichtbar (ab Desktop, wie `bp.$xlarge`). */
+  protected readonly wide = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1200px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
 
   private readonly chosenProgress = signal<string | null>(null);
   /** Übung der Spalte „Fortschritt“: gewählt, sonst die erste mit Sätzen. */

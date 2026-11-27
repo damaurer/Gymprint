@@ -10,7 +10,7 @@ import { PageData } from '../../layout/page';
 export const routes: Routes = [
   {
     path: '',
-    canMatch: [withAreaTranslations('history')],
+    canMatch: [withAreaTranslations('history'), withAreaTranslations('statistics')],
     loadComponent: () => import('./history-list').then((m) => m.HistoryList),
     data: { title: 'area.history' } satisfies PageData,
     children: [

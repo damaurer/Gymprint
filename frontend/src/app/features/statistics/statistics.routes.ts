@@ -1,16 +1,17 @@
 import { Routes } from '@angular/router';
 
 import { withAreaTranslations } from '../../core/i18n/area-translations';
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Statistik (#79, docs/02 §4.3): Zeitraum in der URL (`/statistics?period=3m`). Texte der Diagrammbausteine (#78)
+ * und der Statistik liegen im Bereich `statistics`, Namen der Muskelgruppen im Bereich `exercises`.
+ */
 export const routes: Routes = [
   {
     path: '',
-    // Texte der Diagrammbausteine (#78) liegen im Bereich, damit sie nur hier geladen werden
-    canMatch: [withAreaTranslations('statistics')],
-    component: AreaPlaceholder,
+    canMatch: [withAreaTranslations('statistics'), withAreaTranslations('exercises')],
+    loadComponent: () => import('./statistics').then((m) => m.Statistics),
     data: { title: 'nav.statistics', icon: 'statistics' } satisfies PageData,
   },
 ];
