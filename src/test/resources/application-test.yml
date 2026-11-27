@@ -77,11 +77,20 @@ gymprint:
     max-retry-delay: 50ms
     failure-threshold: 3
     open-duration: 1h
+    # Kurzes Zeitlimit für AgentRunIT; Aufbewahrung ruft der Test selbst auf
+    runs:
+      timeout: 3s
+      flush-interval: 100ms
+      heartbeat: 1s
+      cleanup-cron: "-"
   rate-limits:
     ai-connection-test:
       capacity: 1000
       period: 1m
     push-subscriptions:
+      capacity: 1000
+      period: 1m
+    ai-messages:
       capacity: 1000
       period: 1m
     push-test:

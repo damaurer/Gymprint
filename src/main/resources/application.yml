@@ -267,6 +267,16 @@ gymprint:
     failure-threshold: 5
     open-duration: 30s
     replay-fixtures: classpath*:ai/replay/*.json
+    # Agentenläufe des Trainers (#98, docs/02 §3.7.1): Zeitlimit je Lauf, Zwischenstand alle 500 ms, Kommentar alle
+    # 15 s gegen Proxy-Zeitlimits, Verbindung höchstens 5 min (der Client verbindet neu), Aufbewahrung 90 Tage
+    runs:
+      timeout: 120s
+      flush-interval: 500ms
+      heartbeat: 15s
+      stream-timeout: 5m
+      history-messages: 20
+      retention: 90d
+      cleanup-cron: ${GYMPRINT_AI_RUNS_CLEANUP_CRON:0 40 3 * * *}
   rate-limits:
     # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
     ai-connection-test:
@@ -329,6 +339,10 @@ gymprint:
       period: 1h
     # Anlegen und Erneuern von Push-Abonnements (#91): beim Öffnen der App und nach pushsubscriptionchange
     push-subscriptions:
+      capacity: 60
+      period: 1h
+    # Nachrichten an den KI-Trainer (#98); das Tageskontingent der Konfiguration begrenzt zusätzlich je Tag
+    ai-messages:
       capacity: 60
       period: 1h
     # „Test senden“ (#91); jede Anfrage geht an alle Geräte der Person

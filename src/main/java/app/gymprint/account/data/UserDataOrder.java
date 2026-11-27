@@ -77,5 +77,11 @@ public final class UserDataOrder {
      */
     public static final int WORKOUTS = 60;
 
+    /**
+     * KI-Trainer (#98): Konversationen, Nachrichten, Werkzeugaufrufe, Läufe und Tageszähler; hängen nur am Profil. Im
+     * Abschnitt kommen Konversationen vor ihren Nachrichten (beim Löschen danach).
+     */
+    public static final int COACH = 70;
+
     private UserDataOrder() {}
 }
