@@ -5,6 +5,9 @@ import app.gymprint.sync.service.EntitySyncHandler;
 import app.gymprint.sync.service.FieldClocks;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.sync.service.SyncErrors;
+import app.gymprint.sync.service.SyncOperation;
+import app.gymprint.sync.service.SyncOperationType;
+import app.gymprint.sync.service.SyncOutcome;
 import app.gymprint.sync.service.SyncProperties;
 import app.gymprint.web.rest.errors.NotFoundException;
 import app.gymprint.workout.domain.LoggedSet;
@@ -34,11 +37,13 @@ public class LoggedSetSyncHandler extends EntitySyncHandler<LoggedSet> {
 
     public static final String ENTITY = "logged-set";
 
+    private static final String SESSION_EXERCISE_ID = "sessionExerciseId";
+
     private static final Set<String> FIELDS;
 
     static {
         Set<String> fields = new HashSet<>(WorkoutCodec.SET_FIELDS);
-        fields.add("sessionExerciseId");
+        fields.add(SESSION_EXERCISE_ID);
         FIELDS = Set.copyOf(fields);
     }
 
@@ -73,6 +78,33 @@ public class LoggedSetSyncHandler extends EntitySyncHandler<LoggedSet> {
         return ConflictRule.FIELD_LATEST_WINS;
     }
 
+    /**
+     * {@code sessionExerciseId} zuerst: Es legt die Position hinten fest, eine mitgeschickte {@code position} gilt
+     * danach, gleich in welcher Reihenfolge das Gerät die Felder sendet.
+     */
+    @Override
+    public SyncOutcome apply(UUID ownerId, SyncOperation operation) {
+        if (operation.op() != SyncOperationType.CREATE || !operation.patchOrEmpty().containsKey(SESSION_EXERCISE_ID)) {
+            return super.apply(ownerId, operation);
+        }
+        Map<String, Object> patch = new LinkedHashMap<>();
+        patch.put(SESSION_EXERCISE_ID, operation.patch().get(SESSION_EXERCISE_ID));
+        patch.putAll(operation.patch());
+        return super.apply(
+            ownerId,
+            new SyncOperation(
+                operation.idempotencyKey(),
+                operation.entity(),
+                operation.id(),
+                operation.baseVersion(),
+                operation.op(),
+                patch,
+                operation.fieldClock(),
+                operation.clientTs()
+            )
+        );
+    }
+
     @Override
     protected Set<String> fields() {
         return FIELDS;
@@ -95,7 +127,7 @@ public class LoggedSetSyncHandler extends EntitySyncHandler<LoggedSet> {
 
     @Override
     protected void set(LoggedSet set, String field, Object value) {
-        if ("sessionExerciseId".equals(field)) {
+        if (SESSION_EXERCISE_ID.equals(field)) {
             UUID exerciseId = WorkoutCodec.uuid(value, true);
             if (!set.isNew()) {
                 if (!exerciseId.equals(set.getExercise().getId())) {
@@ -109,7 +141,8 @@ public class LoggedSetSyncHandler extends EntitySyncHandler<LoggedSet> {
             if (exercise.getSets().size() >= SessionExercise.MAX_SETS) {
                 throw WorkoutErrors.invalid();
             }
-            set.changePosition(exercise.getSets().size());
+            // Hinten anhängen: nach dem Satz mit der größten Position, auch wenn davor einer gelöscht wurde
+            set.changePosition(exercise.getSets().stream().mapToInt(LoggedSet::getPosition).max().orElse(-1) + 1);
             exercise.addSet(set);
             return;
         }
