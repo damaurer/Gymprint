@@ -51,6 +51,7 @@ const RESULT: SessionResult = {
       delta: -1,
     },
   ],
+  comparable: true,
   skipped: [],
   replaced: [],
   rating: null,
@@ -145,6 +146,7 @@ describe('Result', () => {
       },
       records: [],
       comparisons: null,
+      comparable: false,
       fromServer: false,
     });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Freies Training');
@@ -152,9 +154,34 @@ describe('Result', () => {
     expect(screen.getByTestId('result-distance').textContent?.trim()).toBe('5,0 km');
     expect(screen.queryByTestId('result-volume')).toBeNull();
     expect(screen.getByTestId('result-fulfillment').textContent?.trim()).toBe('ohne Plan');
-    expect(screen.getByTestId('result-first')).toBeTruthy();
+    // Ohne Plan kommt der Vergleich auch beim nächsten Mal nicht
+    expect(screen.getByTestId('result-free').textContent?.trim()).toBe(
+      'Ohne Plan gibt es keinen Vergleich mit dem letzten Mal.',
+    );
+    expect(screen.queryByTestId('result-first')).toBeNull();
     expect(screen.getByTestId('result-local')).toBeTruthy();
     await expectNoA11yViolations(container);
+  });
+
+  it('verspricht den Vergleich beim nächsten Mal nur mit Plan', async () => {
+    await setup({ ...RESULT, comparisons: null });
+    expect(screen.getByTestId('result-first')).toBeTruthy();
+    expect(screen.queryByTestId('result-free')).toBeNull();
+  });
+
+  it('speichert die Notiz beim Verlassen des Felds und danach mit „Fertig“ nur einmal', async () => {
+    const { saveNote, show, fixture } = await setup();
+    const router = fixture.debugElement.injector.get(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const note = screen.getByRole('textbox', { name: 'Notiz' });
+    fireEvent.input(note, { target: { value: 'Schulter frei ' } });
+    // Antippen von „Fertig“ verlässt zuerst das Feld; die lokale Einheit hat die Notiz da noch nicht
+    fireEvent.blur(note);
+    fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
+    await fixture.whenStable();
+    expect(saveNote).toHaveBeenCalledTimes(1);
+    expect(saveNote).toHaveBeenCalledWith('s1', 'Schulter frei');
+    expect(show).toHaveBeenCalledTimes(1);
   });
 
   it('meldet eine Einheit, die es nicht gibt (z. B. gelöscht)', async () => {

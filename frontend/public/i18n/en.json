@@ -568,6 +568,7 @@
       "records": "New personal bests",
       "comparison": "Compared with last time",
       "firstTime": "Your first workout with this plan: next time the comparison shows up here.",
+      "freeComparison": "Without a plan there is no comparison with last time.",
       "noComparison": "No exercise from last time repeated.",
       "same": "same",
       "more": "more",

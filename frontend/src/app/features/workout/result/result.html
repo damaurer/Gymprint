@@ -145,7 +145,11 @@
             <h2 id="result-comparison" class="card-title">
               {{ 'workout.result.comparison' | translate }}
             </h2>
-            @if (result.comparisons === null) {
+            @if (!result.comparable) {
+              <p class="muted" data-testid="result-free">
+                {{ 'workout.result.freeComparison' | translate }}
+              </p>
+            } @else if (result.comparisons === null) {
               <p class="muted" data-testid="result-first">
                 {{ 'workout.result.firstTime' | translate }}
               </p>

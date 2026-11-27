@@ -140,6 +140,10 @@ describe('sessionResult', () => {
     const other = session('c', { planId: 'pull', exercises: earlier['exercises'] });
     const result = sessionResult(current, [other, current]);
     expect(result.comparisons).toBeNull();
+    expect(result.comparable).toBe(true);
+    expect(sessionResult(session('f', { planId: null, planName: null }), []).comparable).toBe(
+      false,
+    );
     // Bestleistungen gelten über alle Pläne hinweg
     expect(result.records).toHaveLength(2);
     expect(sessionResult(earlier, [earlier]).records).toEqual([]);

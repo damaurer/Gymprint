@@ -55,6 +55,8 @@ export interface SessionResult {
   readonly records: readonly ResultRecord[];
   /** `null`, wenn es keine frühere Einheit desselben Plans bzw. Programmtags gibt. */
   readonly comparisons: readonly Comparison[] | null;
+  /** Mit Plan bzw. Programmtag gibt es (spätestens beim nächsten Mal) einen Vergleich; ein freies Training hat keinen. */
+  readonly comparable: boolean;
   readonly skipped: readonly string[];
   readonly replaced: readonly string[];
   readonly rating: number | null;
@@ -170,6 +172,7 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
     totals: sessionTotals,
     records,
     comparisons: previous ? compare(stored, exercises, metricsExercises(previous)) : null,
+    comparable: !!record['programDayId'] || !!record['planId'],
     skipped: stored
       .filter((exercise) => exercise.status === 'skipped')
       .map((exercise) => exercise.exerciseName ?? '?'),

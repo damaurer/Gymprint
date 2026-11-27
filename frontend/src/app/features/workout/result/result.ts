@@ -56,10 +56,14 @@ export class Result {
     this.note.set((event.target as HTMLTextAreaElement).value);
   }
 
+  /** Zuletzt gespeicherte Notiz; die lokale Einheit zeigt sie erst etwas später (Verlassen des Felds, dann „Fertig“). */
+  private savedNote: string | null = null;
+
   protected async saveNote(): Promise<void> {
     const result = this.result();
-    const note = this.note();
-    if (!result || note === null || note.trim() === result.note) return;
+    const note = this.note()?.trim();
+    if (!result || note === undefined || note === (this.savedNote ?? result.note)) return;
+    this.savedNote = note;
     await this.results.saveNote(this.id, note);
     this.toasts.show(this.translate.instant('workout.result.noteSaved') as string);
   }

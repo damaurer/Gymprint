@@ -289,6 +289,10 @@ public final class WorkoutMetrics {
         }
         long numerator = 10_000L * durationSeconds;
         long distance = tenths(distanceMeters);
+        if (distance <= 0) {
+            // Unter 0,05 m ist die Distanz in Zehnteln 0: kein Tempo statt Division durch null
+            return null;
+        }
         return (int) Math.floorDiv(2 * numerator + distance, 2 * distance);
     }
 

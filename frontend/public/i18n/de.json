@@ -568,6 +568,7 @@
       "records": "Neue Bestleistungen",
       "comparison": "Im Vergleich zum letzten Mal",
       "firstTime": "Das erste Training dieses Plans: Beim nächsten Mal steht hier der Vergleich.",
+      "freeComparison": "Ohne Plan gibt es keinen Vergleich mit dem letzten Mal.",
       "noComparison": "Keine Übung von damals wiederholt.",
       "same": "gleich",
       "more": "mehr",

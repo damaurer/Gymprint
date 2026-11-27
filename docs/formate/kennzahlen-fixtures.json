@@ -14,7 +14,8 @@
     { "durationSeconds": 61, "distanceMeters": 200, "expected": 305 },
     { "durationSeconds": 3, "distanceMeters": 2000, "expected": 2 },
     { "durationSeconds": 0, "distanceMeters": 2000, "expected": null },
-    { "durationSeconds": 600, "distanceMeters": 0, "expected": null }
+    { "durationSeconds": 600, "distanceMeters": 0, "expected": null },
+    { "durationSeconds": 600, "distanceMeters": 0.04, "expected": null }
   ],
   "sessions": [
     {

@@ -273,6 +273,8 @@ export function pace(
   if (!durationSeconds || durationSeconds <= 0 || !distanceMeters || distanceMeters <= 0)
     return null;
   const distance = tenths(distanceMeters);
+  // Unter 0,05 m ist die Distanz in Zehnteln 0: kein Tempo statt Division durch null
+  if (distance <= 0) return null;
   return Math.floor((2 * 10_000 * durationSeconds + distance) / (2 * distance));
 }
 
