@@ -685,6 +685,53 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void laterSessionsFollowWhenAnEarlierSessionArrivesChangesOrGoes() throws Exception {
+        // Zwei Geräte bzw. Sync in umgekehrter Zeitfolge: die spätere Einheit kommt zuerst an und hat noch keinen Vergleich
+        TestUser user = newUser();
+        EventRecorder events = record(user);
+        Instant first = Instant.now().minus(3, ChronoUnit.DAYS);
+        UUID later = UUID.randomUUID();
+        push(user, op("workout-session", later, "CREATE", session(first.plus(1, ChronoUnit.DAYS), null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 102.5, "reps", 5)))))));
+        assertThat(recordCount(user, later)).isZero();
+        long cursor = getJson(user, "/api/sync/changes?since=0").get("next").asLong();
+
+        UUID earlier = UUID.randomUUID();
+        Map<String, Object> earlierSet = set(Map.of("weightKg", 100, "reps", 5));
+        JsonNode created = push(user, op("workout-session", earlier, "CREATE", session(first, null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", earlierSet)))));
+        assertThat(created.get("server").get("personalRecordCount").asInt()).isZero();
+        assertThat(recordCount(user, later)).as("die spätere Einheit hat jetzt einen Vergleich").isEqualTo(2);
+        assertThat(weeklyRecordCount(user)).isEqualTo(2);
+        assertThat(getJson(user, "/api/sync/changes?since=" + cursor).get("changes").valueStream().map(change -> change.get("id").asString()))
+            .as("Geräte holen die neu berechnete Einheit ab")
+            .contains(later.toString());
+        assertThat(events.of(PersonalRecordAchieved.class)).as("Neuberechnung meldet keine Bestleistung").isEmpty();
+
+        // Korrektur der früheren Einheit über den späteren Wert: spätere Einheit ohne Bestleistung
+        Map<String, Object> correction = op("logged-set", UUID.fromString((String) earlierSet.get("id")), "UPDATE", Map.of("weightKg", 110));
+        correction.put("clientTs", Instant.now());
+        push(user, correction);
+        assertThat(recordCount(user, later)).isZero();
+        assertThat(weeklyRecordCount(user)).isZero();
+
+        // Löschen der früheren Einheit: wieder ohne Vergleich
+        Map<String, Object> back = op("logged-set", UUID.fromString((String) earlierSet.get("id")), "UPDATE", Map.of("weightKg", 100));
+        back.put("clientTs", Instant.now());
+        push(user, back);
+        assertThat(recordCount(user, later)).isEqualTo(2);
+        push(user, op("workout-session", earlier, "DELETE", null));
+        assertThat(recordCount(user, later)).isZero();
+        assertThat(weeklyRecordCount(user)).isZero();
+    }
+
+    private int recordCount(TestUser user, UUID sessionId) {
+        return jdbc.queryForObject("select personal_record_count from workout_session where owner_id = ? and id = ?", Integer.class, user.ownerId(), sessionId);
+    }
+
+    private int weeklyRecordCount(TestUser user) {
+        return jdbc.queryForObject("select coalesce(sum(personal_record_count), 0) from weekly_stat where owner_id = ?", Integer.class, user.ownerId());
+    }
+
+    @Test
     void lessAssistanceAndMoreAddedWeightArePersonalRecords() throws Exception {
         TestUser user = newUser();
         Instant first = Instant.now().minus(3, ChronoUnit.DAYS);

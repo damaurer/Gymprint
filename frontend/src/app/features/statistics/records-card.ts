@@ -38,7 +38,12 @@ interface RecordRow {
               role="group"
               [attr.aria-label]="'statistics.records.filter' | translate"
             >
-              <button gpChip type="button" [selected]="group() === null" (click)="group.set(null)">
+              <button
+                gpChip
+                type="button"
+                [selected]="group() === null"
+                (click)="chosenGroup.set(null)"
+              >
                 {{ 'statistics.records.all' | translate }}
               </button>
               @for (item of groups(); track item) {
@@ -46,7 +51,7 @@ interface RecordRow {
                   gpChip
                   type="button"
                   [selected]="group() === item"
-                  (click)="group.set(item)"
+                  (click)="chosenGroup.set(item)"
                 >
                   {{ groupName(item) }}
                 </button>
@@ -111,7 +116,7 @@ export class StatisticsRecordsCard {
   );
 
   /** Gewählte Hauptmuskelgruppe oder alle. */
-  protected readonly group = signal<string | null>(null);
+  protected readonly chosenGroup = signal<string | null>(null);
 
   protected readonly state = this.statistics.query<readonly RecordResponse[]>(() => ({
     key: 'statistics:records',
@@ -133,6 +138,14 @@ export class StatisticsRecordsCard {
       ),
     ].sort((a, b) => this.groupName(a).localeCompare(this.groupName(b))),
   );
+
+  /** Wirksamer Filter: eine Gruppe, die nach dem Neuladen fehlt (oder deren Chips verschwinden), filtert nicht mehr. */
+  protected readonly group = computed(() => {
+    const group = this.chosenGroup();
+    return group !== null && this.groups().length > 1 && this.groups().includes(group)
+      ? group
+      : null;
+  });
 
   private readonly names = computed(() => {
     const lang = this.lang();
@@ -156,7 +169,7 @@ export class StatisticsRecordsCard {
     return this.records()
       .filter((record) => group === null || record.muscleGroup === group)
       .map((record) => ({
-        key: `${record.exerciseId}:${record.kind}:${record.reps ?? ''}`,
+        key: `${record.exerciseId}:${record.trackingType}:${record.kind}:${record.reps ?? ''}`,
         exercise: this.names().get(record.exerciseId) ?? '–',
         record: this.text.describe({
           kind: record.kind,

@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -326,6 +327,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         WorkoutSession saved = sessions.saveAndFlush(session);
         personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
         weeklyStats.refresh(session);
+        recalculateLater(saved);
         if (completed) {
             compareClientMetrics(session);
             countInputs(session);
@@ -416,6 +418,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
         weeklyStats.refresh(session);
         changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        recalculateLater(saved);
         events.publish(new SessionCorrected(saved.getOwnerId(), saved.getId()));
     }
 
@@ -441,7 +444,40 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         sessions.deleteByIdAndOwnerId(session.getId(), session.getOwnerId());
         personalRecords.refresh(session.getOwnerId(), exerciseIds);
         weeklyStats.refresh(session);
+        recalculateLater(session);
         events.publish(new SessionDeleted(session.getOwnerId(), session.getId()));
+    }
+
+    /**
+     * Neue Bestleistungen einer Einheit gelten gegenüber den Sätzen früher begonnener Einheiten. Kommt eine frühere
+     * Einheit später an (zweites Gerät, Nachtrag, Sync in anderer Reihenfolge), wird eine korrigiert oder gelöscht,
+     * stimmen die Momentaufnahmen späterer Einheiten mit denselben Übungen nicht mehr; sie werden hier neu berechnet,
+     * mit neuer Version und Meldung an die Änderungsfolge, aber ohne Ereignis und ohne Korrekturzeitpunkt (wie
+     * {@link WorkoutRecalculation}). Die Wochenwerte ihrer Wochen folgen.
+     */
+    void recalculateLater(WorkoutSession changed) {
+        Set<UUID> exerciseIds = SessionCalculator.exerciseIds(changed);
+        if (exerciseIds.isEmpty()) {
+            return;
+        }
+        List<Instant> endedAts = new ArrayList<>();
+        for (WorkoutSession later : sessions.findAllByOwnerIdAndStartedAtGreaterThanEqualOrderByStartedAtAscIdAsc(changed.getOwnerId(), changed.getStartedAt())) {
+            if (later.getId().equals(changed.getId()) || Collections.disjoint(exerciseIds, SessionCalculator.exerciseIds(later))) {
+                continue;
+            }
+            String records = later.getPersonalRecords();
+            int count = later.getTotals().personalRecordCount();
+            calculator.calculate(later);
+            if (records.equals(later.getPersonalRecords()) && count == later.getTotals().personalRecordCount()) {
+                continue;
+            }
+            WorkoutSession saved = sessions.saveAndFlush(later);
+            changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+            endedAts.add(saved.getEndedAt());
+        }
+        if (!endedAts.isEmpty()) {
+            weeklyStats.refresh(changed.getOwnerId(), endedAts);
+        }
     }
 
     @Override

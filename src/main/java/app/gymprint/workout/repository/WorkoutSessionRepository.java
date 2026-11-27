@@ -14,6 +14,9 @@ import org.springframework.data.repository.query.Param;
 public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession> {
     List<WorkoutSession> findAllByOwnerIdOrderByStartedAtAscIdAsc(UUID ownerId);
 
+    /** Einheiten, die nicht vor {@code from} beginnen: ihre Bestleistungen hängen von früheren Sätzen ab. */
+    List<WorkoutSession> findAllByOwnerIdAndStartedAtGreaterThanEqualOrderByStartedAtAscIdAsc(UUID ownerId, Instant from);
+
     /** Einheiten, die in {@code [from, to)} enden: eine Woche der Statistik (#77). */
     List<WorkoutSession> findAllByOwnerIdAndEndedAtGreaterThanEqualAndEndedAtLessThanOrderByEndedAtAscIdAsc(UUID ownerId, Instant from, Instant to);
 
