@@ -4,6 +4,9 @@ import { provideTestTranslations } from '../../../testing/translations';
 import { PreferencesService } from '../preferences/preferences.service';
 import { FormatService } from './format.service';
 
+/** ICU setzt je Einheit mal ein normales, mal ein geschütztes Leerzeichen. */
+const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
+
 describe('FormatService', () => {
   let format: FormatService;
   const now = new Date('2026-11-12T12:00:00Z');
@@ -28,6 +31,17 @@ describe('FormatService', () => {
     expect(format.weight(82.5)).toBe(kg);
     expect(format.weight(82.5, 'lb')).toBe(lb);
     expect(format.weight(80)).toBe('80 kg');
+  });
+
+  it.each([
+    ['de', '2.500 kcal', '112,5 g', '750 ml', '1,5 l'],
+    ['en', '2,500 kcal', '112.5 g', '750 mL', '1.5 L'],
+  ] as const)('formats nutrition values in %s (#93)', (lang, kcal, grams, ml, liters) => {
+    inLanguage(lang);
+    expect(plain(format.kcal(2500))).toBe(kcal);
+    expect(plain(format.grams(112.5))).toBe(grams);
+    expect(plain(format.water(750))).toBe(ml);
+    expect(plain(format.water(1500))).toBe(liters);
   });
 
   it('follows the chosen weight unit immediately', () => {

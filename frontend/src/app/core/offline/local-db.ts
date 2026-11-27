@@ -212,6 +212,34 @@ export const COALESCED_ENTITIES: ReadonlySet<string> = new Set([
   'active-workout',
 ]);
 
+/**
+ * Zähler (#93, `ConflictRule.COUNTER`, ADR 0066): Je Entität Patch-Feld mit einer Differenz → Feld im Datensatz. An den
+ * Server geht nur die Differenz, er addiert; lokal steht der Wert. Übernimmt das Gerät einen Serverstand, rechnet es
+ * die noch nicht bestätigten Differenzen dazu (`SyncService.applyServer`). So gehen gleichzeitige Einträge auf zwei Geräten
+ * nicht verloren (Wasser).
+ */
+export const COUNTER_FIELDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'nutrition-day': { waterDeltaMl: 'waterMl' },
+};
+
+/** Wendet die Differenzen eines Patches auf `record` an und entfernt die Differenzfelder daraus. */
+export function applyCounters(
+  entity: string,
+  record: Record<string, unknown>,
+  base: Readonly<Record<string, unknown>> | undefined,
+  patch: Readonly<Record<string, unknown>>,
+): void {
+  const counters = COUNTER_FIELDS[entity];
+  if (!counters) return;
+  for (const [delta, target] of Object.entries(counters)) {
+    if (!(delta in patch)) continue;
+    delete record[delta];
+    const before = typeof base?.[target] === 'number' ? (base[target] as number) : 0;
+    const change = typeof patch[delta] === 'number' ? (patch[delta] as number) : 0;
+    record[target] = Math.max(0, before + change);
+  }
+}
+
 /** Ein Fachobjekt in seiner Tabelle: Felder flach, dazu Version und Feld-Uhren für die Konfliktregeln. */
 export interface LocalRecord {
   id: string;

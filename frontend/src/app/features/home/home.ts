@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -31,6 +32,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { GymChip } from '../gym-choice/gym-chip';
+import { NutritionToday } from './nutrition-today';
 
 /** Vor 11 Uhr „Guten Morgen“, vor 18 Uhr „Hallo“, danach „Guten Abend“. */
 export function greetingKey(now: Date): string {
@@ -64,14 +66,15 @@ interface Bar {
  * und Sätzen (Klärung #23 Punkt 9, Ausdauer getrennt nach FR-25), Wochen-Streak mit den Tagen der Woche (Punkt 10),
  * laufendes Training, Schnellstart mit vorgeladenen Gewichten, „Meine Pläne“ und die letzten Einheiten. Rechnet aus der
  * lokalen Kopie (`DashboardService`), steht also offline. Gym-Chip (#86) mit Gym-Auswahl. Plätze für „Heute fällig“ (#106),
- * Planvorschlag bzw. Programm (#108), Kontrahenten (#120) und Ernährung (#93) sind im Aufbau vorgesehen.
+ * Planvorschlag bzw. Programm (#108), Kontrahenten (#120) sind im Aufbau vorgesehen; auf dem Desktop
+ * zeigt `gp-nutrition-today` die Ernährung des Tages (#93).
  *
  * Smartphone eine Spalte; ab Stufe L (`MainTablet`) zwei, ab XL (`Desktop`) drei Spalten. Neue Konten ohne Plan und
  * ohne Training sehen den Leerzustand `DashboardLeer` (FA-DASH-08).
  */
 @Component({
   selector: 'gp-home',
-  imports: [Button, Card, GymChip, Icon, RouterLink, Skeleton, TranslatePipe],
+  imports: [Button, Card, GymChip, Icon, NutritionToday, RouterLink, Skeleton, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -155,6 +158,13 @@ export class Home implements OnInit {
     { initialValue: false },
   );
   private focusedQuickStart: HTMLElement | null = null;
+  /** Ab Stufe XL (Desktop) die kompakte Ernährungsübersicht (#93). */
+  protected readonly desktop = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1200px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
 
   constructor() {
     // Der Schnellstart kann neu entstehen, sobald der Vorschlag feststeht (Einheiten gelesen); dann erneut, solange

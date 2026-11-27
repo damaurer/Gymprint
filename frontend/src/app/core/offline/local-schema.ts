@@ -157,6 +157,17 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'gym-member': 'id, gymId',
     },
   },
+  {
+    version: 16,
+    description: 'Ernährung (#93)',
+    stores: {
+      // Namen wie NutritionDaySyncHandler (ID aus Person und Datum, Wasser als Zähler), FoodEntrySyncHandler und
+      // NutritionGoalsSyncHandler (genau ein Eintrag, ID = Profil-ID); Index für Tag und Einträge eines Datums
+      'nutrition-day': 'id, date',
+      'food-entry': 'id, date',
+      'nutrition-goals': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

@@ -72,7 +72,8 @@
       "reps": "reps",
       "rounds": "rounds",
       "perKm": "/km",
-      "sets": "sets"
+      "sets": "sets",
+      "kcal": "kcal"
     },
     "week": "Week",
     "frequency": {
@@ -146,6 +147,13 @@
       "date": "Date",
       "empty": "No personal records yet.",
       "offline": "Offline: personal records have not been loaded yet."
+    },
+    "nutrition": {
+      "title": "Nutrition",
+      "statement": "Avg. {{average}} on {{days}} days, {{inGoal}} of them within goal, avg. {{protein}} protein",
+      "summary": "Calories per day with entries, line: current daily goal",
+      "day": "Day",
+      "kcal": "Calories"
     }
   }
 }

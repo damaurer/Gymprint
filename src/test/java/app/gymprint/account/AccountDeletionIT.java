@@ -14,6 +14,7 @@ import app.gymprint.exercise.domain.MovementPattern;
 import app.gymprint.exercise.domain.MuscleGroup;
 import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.repository.ExerciseRepository;
+import app.gymprint.nutrition.service.NutritionIds;
 import app.gymprint.settings.service.ExerciseSettingIds;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.KeycloakBrowser;
@@ -22,6 +23,7 @@ import app.gymprint.test.TestUser;
 import dasniko.testcontainers.keycloak.KeycloakContainer;
 import jakarta.ws.rs.core.Response;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -142,6 +144,12 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 owner
             )
         );
+        // Ernährung (#93): Ziele, ein Eintrag (legt seinen Tag an) und Wasser am Tag
+        creators.put("nutrition_goals", () -> pushOperation(browser, "nutrition-goals", owner, Map.of("kcal", 2400)));
+        creators.put("food_entry", () ->
+            pushOperation(browser, "food-entry", UUID.randomUUID(), Map.of("date", "2026-11-27", "name", "Quark", "kcal", 150, "meal", "snack"))
+        );
+        creators.put("nutrition_day", () -> pushOperation(browser, "nutrition-day", NutritionIds.day(owner, LocalDate.of(2026, 11, 27)), Map.of("date", "2026-11-27", "waterDeltaMl", 250)));
         // Gyms (#80): angelegtes Gym (zählt für das Tageslimit), festes Gym als Vorliebe, Ausschluss von der Gym-Pflege
         UUID gymId = UUID.randomUUID();
         creators.put("gym_contribution_count", () -> pushCommunity(browser, gymId, Map.of("name", "Loeschgym " + username, "city", "Ort " + username, "country", "DE")));

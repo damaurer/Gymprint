@@ -72,7 +72,8 @@
       "reps": "Wdh.",
       "rounds": "Runden",
       "perKm": "/km",
-      "sets": "Sätze"
+      "sets": "Sätze",
+      "kcal": "kcal"
     },
     "week": "Woche",
     "frequency": {
@@ -146,6 +147,13 @@
       "date": "Datum",
       "empty": "Noch keine Bestleistungen.",
       "offline": "Offline: Die Bestleistungen sind noch nicht geladen."
+    },
+    "nutrition": {
+      "title": "Ernährung",
+      "statement": "Ø {{average}} an {{days}} Tagen, {{inGoal}} davon im Ziel, Ø {{protein}} Protein",
+      "summary": "Kalorien je Tag mit Einträgen, Linie: aktuelles Tagesziel",
+      "day": "Tag",
+      "kcal": "Kalorien"
     }
   }
 }

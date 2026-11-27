@@ -1,0 +1,340 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.page {
+  display: grid;
+  gap: var(--gp-space-3);
+  // Waagerechtes Wischen wechselt den Tag; senkrecht scrollt die Seite weiter
+  touch-action: pan-y;
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+}
+
+.day {
+  margin: 0;
+  font: var(--gp-text-title-m);
+  color: var(--gp-color-text-strong);
+  text-align: center;
+}
+
+.layout {
+  display: grid;
+  gap: var(--gp-space-3);
+}
+
+.col {
+  display: grid;
+  align-content: start;
+  gap: var(--gp-space-3);
+  min-width: 0;
+}
+
+.col-history {
+  display: none;
+}
+
+.label {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.hero {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.hero-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gp-space-2);
+  margin: 0;
+}
+
+.big {
+  font: var(--gp-text-metric-xl);
+  color: var(--gp-color-text-strong);
+}
+
+.unit {
+  font: var(--gp-text-body);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.bar {
+  height: 8px;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-chart-muted);
+  overflow: hidden;
+
+  &.thin {
+    height: 6px;
+  }
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-chart-1);
+
+  &.carbsG {
+    background: var(--gp-chart-2);
+  }
+
+  &.fatG {
+    background: var(--gp-chart-3);
+  }
+}
+
+.figures {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+  margin: 0;
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+
+  div {
+    display: flex;
+    gap: var(--gp-space-1);
+  }
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dd {
+    font-weight: 700;
+    color: var(--gp-color-text);
+  }
+}
+
+.macros {
+  display: grid;
+  gap: var(--gp-space-3);
+}
+
+.macro {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.macro-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+  font: var(--gp-text-body-s);
+}
+
+.macro-name {
+  font-weight: 600;
+  color: var(--gp-color-text);
+}
+
+.macro-value {
+  color: var(--gp-color-text-secondary);
+}
+
+.water {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.water-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+}
+
+.water-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gp-space-1);
+  margin: 0;
+}
+
+.water-amount {
+  font: var(--gp-text-metric-m);
+  color: var(--gp-color-text-strong);
+}
+
+.water-goal {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.water-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}
+
+.timeline,
+.frequent,
+.history {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.empty {
+  margin: 0;
+  font: var(--gp-text-body);
+  color: var(--gp-color-text-secondary);
+}
+
+.meal {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.meal-title {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.entries,
+.frequent-list,
+.history-list {
+  display: grid;
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-1);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-surface);
+}
+
+.entry-main,
+.frequent-item,
+.history-item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+  min-width: 0;
+  min-height: var(--gp-touch-training);
+  padding: var(--gp-space-2) var(--gp-space-3);
+  border: 0;
+  border-radius: var(--gp-radius-m);
+  background: transparent;
+  color: var(--gp-color-text);
+  font: var(--gp-text-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry-name,
+.frequent-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-kcal,
+.frequent-kcal,
+.history-kcal {
+  flex-shrink: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.star {
+  color: var(--gp-color-text-muted);
+
+  &.on {
+    color: var(--gp-color-notice);
+  }
+}
+
+.frequent-item {
+  justify-content: flex-start;
+  background: var(--gp-color-surface);
+
+  .frequent-name {
+    flex: 1;
+  }
+}
+
+.frequent-star {
+  color: var(--gp-color-notice);
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  background: var(--gp-color-surface);
+
+  &.current {
+    outline: 1px solid var(--gp-color-action);
+  }
+}
+
+.history-water {
+  grid-column: 1 / -1;
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.loading {
+  display: grid;
+  gap: var(--gp-space-3);
+}
+
+.block {
+  height: 160px;
+}
+
+/* Schwebend „Eintrag hinzufügen“, über der Navigation */
+.fab {
+  position: sticky;
+  bottom: var(--gp-space-4);
+  justify-self: end;
+  width: fit-content;
+  margin-top: var(--gp-space-3);
+  z-index: 1;
+}
+
+// Tablet: links Kennzahlen und Wasser, rechts die Timeline
+@include bp.from(bp.$medium) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+// Desktop: zusätzlich die letzten Tage als Liste (FA-NUTR-06)
+@include bp.from(bp.$xlarge) {
+  .layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .col-history {
+    display: grid;
+  }
+}

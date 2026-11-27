@@ -859,4 +859,82 @@ describe('SyncService', () => {
       });
     });
   });
+  it('adds water as a delta and keeps pending deltas on top of the server value (#93)', async () => {
+    const { store, db, sync, http } = await setup();
+    const DAY = 'nutrition-day';
+    // Gerät B hat schon 250 ml gemeldet, Gerät A trägt offline ebenfalls 250 ml ein
+    await store.write({
+      entity: DAY,
+      id: 'd1',
+      op: 'CREATE',
+      patch: { date: '2026-11-26', waterDeltaMl: 250 },
+    });
+    expect(await db.records(DAY).get('d1')).toMatchObject({ waterMl: 250, fieldClock: {} });
+    expect((await db.records(DAY).get('d1'))!['waterDeltaMl']).toBeUndefined();
+
+    const running = sync.sync();
+    // Erstbefüllung vor dem Senden: Serverstand von Gerät B plus die eigene, noch offene Differenz
+    await snapshot(
+      http,
+      { [DAY]: [{ id: 'd1', version: 0, date: '2026-11-26', waterMl: 250 }] },
+      3,
+    );
+    const sent = await push(http, (ops) => {
+      return ops.map((op) =>
+        applied(op, { id: 'd1', version: 1, date: '2026-11-26', waterMl: 500 }),
+      );
+    });
+    await changes(http, [], 3);
+    await running;
+
+    expect(sent.map((op) => [op.op, op.patch])).toEqual([
+      ['CREATE', { date: '2026-11-26', waterDeltaMl: 250 }],
+    ]);
+    expect(await db.records(DAY).get('d1')).toMatchObject({ version: 1, waterMl: 500 });
+  });
+
+  it('counts each pending water delta once when a server state arrives (#93)', async () => {
+    const { store, db, sync, http } = await setup();
+    const DAY = 'nutrition-day';
+    await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
+    await db
+      .records(DAY)
+      .put({ id: 'd1', version: 1, date: '2026-11-26', waterMl: 500, fieldClock: {} });
+    await store.write({ entity: DAY, id: 'd1', op: 'UPDATE', patch: { waterDeltaMl: 750 } });
+    await store.write({ entity: DAY, id: 'd1', op: 'UPDATE', patch: { waterDeltaMl: -750 } });
+    expect(await db.records(DAY).get('d1')).toMatchObject({ waterMl: 500 });
+    expect(await db.outbox.count()).toBe(2);
+
+    const running = sync.sync();
+    const sent = await push(http, (ops) =>
+      ops.map((op, index) =>
+        applied(
+          op,
+          { id: 'd1', version: 2 + index, date: '2026-11-26', waterMl: index === 0 ? 1500 : 750 },
+          2 + index,
+        ),
+      ),
+    );
+    // Gerät B hat inzwischen 250 ml dazugetan
+    await changes(
+      http,
+      [
+        {
+          seq: 4,
+          entity: DAY,
+          id: 'd1',
+          kind: 'UPDATED',
+          version: 4,
+          data: { id: 'd1', version: 4, date: '2026-11-26', waterMl: 750 },
+        },
+      ],
+      4,
+    );
+    await running;
+
+    expect(sent.map((op) => op.patch)).toEqual([{ waterDeltaMl: 750 }, { waterDeltaMl: -750 }]);
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.records(DAY).get('d1')).toMatchObject({ version: 4, waterMl: 750 });
+  });
 });

@@ -175,6 +175,7 @@ describe('UserDataService', () => {
       'exerciseSettings',
       'plans',
       'workouts',
+      'nutrition',
     ]);
     const mirrored = serverExport('2026-11-26T09:00:00Z');
     const { profile, consent } = mirrored.sections;

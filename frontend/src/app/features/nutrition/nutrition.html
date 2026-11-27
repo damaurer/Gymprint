@@ -1,0 +1,298 @@
+<button
+  *gpHeaderAction
+  gpButton="icon"
+  type="button"
+  data-testid="nutrition-goals"
+  [attr.aria-label]="'nutrition.goals.open' | translate"
+  (click)="openGoals()"
+>
+  <gp-icon name="target" />
+</button>
+
+<div class="page" (pointerdown)="swipeDown($event)" (pointerup)="swipeUp($event)">
+  <nav class="dates" [attr.aria-label]="'nutrition.page.dayNav' | translate">
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="nutrition-previous"
+      [attr.aria-label]="'nutrition.page.previous' | translate"
+      (click)="go(-1)"
+    >
+      <gp-icon name="chevron-left" />
+    </button>
+    <h2 class="day" aria-live="polite" data-testid="nutrition-day">{{ dayLabel() }}</h2>
+    <button
+      gpButton="icon"
+      type="button"
+      data-testid="nutrition-next"
+      [attr.aria-label]="'nutrition.page.next' | translate"
+      [disabled]="!canGoForward()"
+      (click)="go(1)"
+    >
+      <gp-icon name="chevron-right" />
+    </button>
+  </nav>
+
+  @if (loading()) {
+    <div class="loading" aria-busy="true">
+      <gp-skeleton class="block" />
+      <gp-skeleton class="block" />
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="col col-figures">
+        <gp-card>
+          <section class="hero" aria-labelledby="nutrition-remaining" data-testid="nutrition-hero">
+            <h3 class="label" id="nutrition-remaining">
+              {{
+                (remaining() >= 0 ? 'nutrition.hero.remaining' : 'nutrition.hero.over') | translate
+              }}
+            </h3>
+            <p class="hero-value">
+              <span class="big gp-num" data-testid="nutrition-remaining">{{
+                format.number(remaining() >= 0 ? remaining() : -remaining())
+              }}</span>
+              <span class="unit">{{ 'nutrition.unit.kcal' | translate }}</span>
+            </p>
+            <div
+              class="bar"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="'nutrition.hero.eatenLabel' | translate"
+              [attr.aria-valuenow]="kcalPercent()"
+            >
+              <span class="fill gp-flow" [style.width.%]="kcalPercent()"></span>
+            </div>
+            <dl class="figures gp-num">
+              <div>
+                <dt>{{ 'nutrition.hero.goal' | translate }}</dt>
+                <dd>{{ format.number(goals().kcal) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'nutrition.hero.eaten' | translate }}</dt>
+                <dd data-testid="nutrition-eaten">{{ format.number(eaten().kcal) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'nutrition.hero.left' | translate }}</dt>
+                <dd>{{ format.number(remaining()) }}</dd>
+              </div>
+            </dl>
+          </section>
+        </gp-card>
+
+        <gp-card>
+          <section class="macros" [attr.aria-label]="'nutrition.macros.title' | translate">
+            @for (macro of macros(); track macro.key) {
+              <div class="macro" [attr.data-testid]="'nutrition-macro-' + macro.key">
+                <div class="macro-head gp-num">
+                  <span class="macro-name">{{ 'nutrition.macros.' + macro.key | translate }}</span>
+                  <span class="macro-value">{{
+                    'nutrition.macros.of'
+                      | translate
+                        : { value: format.number(macro.value, 1), goal: format.grams(macro.goal) }
+                  }}</span>
+                </div>
+                <div
+                  class="bar thin"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'nutrition.macros.' + macro.key | translate"
+                  [attr.aria-valuenow]="macro.percent"
+                >
+                  <span class="fill" [class]="macro.key" [style.width.%]="macro.percent"></span>
+                </div>
+              </div>
+            }
+          </section>
+        </gp-card>
+
+        <gp-card>
+          <section class="water" aria-labelledby="nutrition-water" data-testid="nutrition-water">
+            <div class="water-head">
+              <h3 class="label" id="nutrition-water">{{ 'nutrition.water.title' | translate }}</h3>
+              <p class="water-value gp-num">
+                <span class="water-amount" data-testid="nutrition-water-amount">{{
+                  format.water(water())
+                }}</span>
+                <span class="water-goal">{{
+                  'nutrition.water.of' | translate: { goal: format.water(goals().waterMl) }
+                }}</span>
+              </p>
+            </div>
+            <div
+              class="bar thin"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="'nutrition.water.title' | translate"
+              [attr.aria-valuenow]="waterPercent()"
+            >
+              <span class="fill water-fill" [style.width.%]="waterPercent()"></span>
+            </div>
+            <div
+              class="water-actions"
+              role="group"
+              [attr.aria-label]="'nutrition.water.add' | translate"
+            >
+              @for (step of waterSteps; track step) {
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  class="gp-num"
+                  [attr.data-testid]="'nutrition-water-' + step"
+                  [attr.aria-label]="
+                    'nutrition.water.addAmount' | translate: { amount: format.water(step, 'ml') }
+                  "
+                  (click)="addWater(step)"
+                >
+                  +{{ format.water(step, 'ml') }}
+                </button>
+              }
+              @if (lastWater(); as last) {
+                <button
+                  gpButton="text"
+                  type="button"
+                  data-testid="nutrition-water-undo"
+                  [attr.aria-label]="
+                    'nutrition.water.undo' | translate: { amount: format.water(last.ml, 'ml') }
+                  "
+                  (click)="undoWater()"
+                >
+                  {{ 'nutrition.undo' | translate }}
+                </button>
+              }
+            </div>
+          </section>
+        </gp-card>
+      </div>
+
+      <div class="col col-timeline">
+        <section class="timeline" aria-labelledby="nutrition-timeline">
+          <h3 class="label" id="nutrition-timeline">
+            {{ 'nutrition.timeline.title' | translate }}
+          </h3>
+          @if (meals().length === 0) {
+            <p class="empty" data-testid="nutrition-empty">
+              {{ 'nutrition.timeline.empty' | translate }}
+            </p>
+          }
+          @for (group of meals(); track group.meal) {
+            <section class="meal" [attr.data-testid]="'nutrition-meal-' + group.meal">
+              <h4 class="meal-title">
+                {{ 'nutrition.meal.' + group.meal | translate }}
+                @if (mealTime(group.entries); as time) {
+                  <span class="meal-time gp-num"> · {{ time }}</span>
+                }
+              </h4>
+              <ul class="entries" role="list">
+                @for (entry of group.entries; track entry.id) {
+                  <li class="entry" data-testid="nutrition-entry">
+                    <button
+                      type="button"
+                      class="entry-main"
+                      [attr.aria-label]="
+                        'nutrition.timeline.edit'
+                          | translate: { name: entry.name, kcal: format.kcal(entry.kcal) }
+                      "
+                      (click)="edit(entry)"
+                    >
+                      <span class="entry-name">{{ entry.name }}</span>
+                      <span class="entry-kcal gp-num">{{ format.kcal(entry.kcal) }}</span>
+                    </button>
+                    <button
+                      gpButton="icon"
+                      type="button"
+                      class="star"
+                      [class.on]="entry.favorite"
+                      data-testid="nutrition-favorite"
+                      [attr.aria-pressed]="entry.favorite"
+                      [attr.aria-label]="
+                        'nutrition.timeline.favorite' | translate: { name: entry.name }
+                      "
+                      (click)="toggleFavorite(entry)"
+                    >
+                      <gp-icon name="star" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </section>
+
+        @if (frequent().length > 0) {
+          <section
+            class="frequent"
+            aria-labelledby="nutrition-frequent"
+            data-testid="nutrition-frequent"
+          >
+            <h3 class="label" id="nutrition-frequent">
+              {{ 'nutrition.frequent.title' | translate }}
+            </h3>
+            <ul class="frequent-list" role="list">
+              @for (food of frequent(); track food.key) {
+                <li>
+                  <button
+                    type="button"
+                    class="frequent-item"
+                    data-testid="nutrition-frequent-item"
+                    [attr.aria-label]="
+                      'nutrition.frequent.add'
+                        | translate
+                          : { name: food.template.name, kcal: format.kcal(food.template.kcal) }
+                    "
+                    (click)="repeat(food)"
+                  >
+                    @if (food.favorite) {
+                      <gp-icon name="star" class="frequent-star" />
+                    } @else {
+                      <gp-icon name="plus" />
+                    }
+                    <span class="frequent-name">{{ food.template.name }}</span>
+                    <span class="frequent-kcal gp-num">{{ format.kcal(food.template.kcal) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+
+      <div class="col col-history">
+        <section
+          class="history"
+          aria-labelledby="nutrition-history"
+          data-testid="nutrition-history"
+        >
+          <h3 class="label" id="nutrition-history">{{ 'nutrition.history.title' | translate }}</h3>
+          <ul class="history-list" role="list">
+            @for (day of history(); track day.date) {
+              <li>
+                <button
+                  type="button"
+                  class="history-item"
+                  [class.current]="day.date === date()"
+                  [attr.aria-current]="day.date === date() ? 'date' : null"
+                  (click)="show(day.date)"
+                >
+                  <span class="history-date">{{ historyLabel(day.date) }}</span>
+                  <span class="history-kcal gp-num">{{
+                    'nutrition.history.kcal'
+                      | translate: { value: format.number(day.kcal), goal: format.kcal(day.goal) }
+                  }}</span>
+                  <span class="history-water gp-num">{{ format.water(day.water) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  }
+
+  <button gpButton type="button" class="fab" data-testid="nutrition-add" (click)="add()">
+    <gp-icon name="plus" />{{ 'nutrition.entry.addTitle' | translate }}
+  </button>
+</div>

@@ -5,6 +5,7 @@ import { ownExerciseExportSection } from '../exercises/own-exercise-export';
 import { exerciseSettingsExportSection } from '../exercises/exercise-settings-export';
 import { settingsExportSection } from '../settings/settings-export';
 import { planExportSection } from '../plans/plan-usage';
+import { nutritionExportSection } from '../nutrition/nutrition-export';
 import { workoutExportSection } from '../workout/workout-usage';
 
 /** Dateiformat der Datenauskunft (#52); Schema: `docs/formate/gymprint-export.schema.json`. */
@@ -43,6 +44,7 @@ export const LOCAL_EXPORT_SECTIONS = new InjectionToken<readonly LocalExportSect
       exerciseSettingsExportSection,
       planExportSection,
       workoutExportSection,
+      nutritionExportSection,
     ],
   },
 );

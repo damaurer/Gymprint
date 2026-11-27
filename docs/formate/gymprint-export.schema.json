@@ -80,6 +80,16 @@
             "dispatch": { "type": "array", "items": { "$ref": "#/$defs/reminderDispatch" } }
           }
         },
+        "nutrition": {
+          "description": "Ernährung (#93, ADR 0066): Tagesziele, Tage (Wasser in ml und Momentaufnahme der Ziele am Tag, null = unbekannt) und Einträge. Das Datum ist der Kalendertag in der Zeitzone der Person. Auf dem Gerät gespiegelt (IndexedDB-Tabellen nutrition-goals, nutrition-day, food-entry). Der Import ergänzt nur: Ziele, wenn es keine gibt, Tage für Daten ohne Tag und Einträge mit unbekannter ID (eine fremde ID wird ersetzt).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "goals": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/nutritionGoals" } },
+            "day": { "type": "array", "items": { "$ref": "#/$defs/nutritionDay" } },
+            "entry": { "type": "array", "items": { "$ref": "#/$defs/foodEntry" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
           "type": "object",
@@ -361,6 +371,45 @@
         "notifyPlanProposal": { "type": ["boolean", "null"] },
         "notifyProposalExpiring": { "type": ["boolean", "null"] },
         "notifyCoachAnswer": { "type": ["boolean", "null"] }
+      }
+    },
+    "nutritionGoals": {
+      "type": "object",
+      "required": ["kcal", "proteinG", "carbsG", "fatG", "waterMl"],
+      "additionalProperties": false,
+      "properties": {
+        "kcal": { "type": "integer", "minimum": 500, "maximum": 10000 },
+        "proteinG": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "carbsG": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "fatG": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "waterMl": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "nutritionDay": {
+      "type": "object",
+      "required": ["date", "waterMl", "goals"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "waterMl": { "type": "integer", "minimum": 0, "maximum": 50000 },
+        "goals": { "oneOf": [{ "$ref": "#/$defs/nutritionGoals" }, { "type": "null" }] }
+      }
+    },
+    "foodEntry": {
+      "type": "object",
+      "required": ["id", "date", "name", "kcal", "proteinG", "carbsG", "fatG", "meal", "eatenAt", "favorite"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "date": { "type": "string", "format": "date" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kcal": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "proteinG": { "type": ["number", "null"], "minimum": 0, "maximum": 1000 },
+        "carbsG": { "type": ["number", "null"], "minimum": 0, "maximum": 1000 },
+        "fatG": { "type": ["number", "null"], "minimum": 0, "maximum": 1000 },
+        "meal": { "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "eatenAt": { "$ref": "#/$defs/nullableTime" },
+        "favorite": { "type": "boolean" }
       }
     },
     "reminderSchedule": {

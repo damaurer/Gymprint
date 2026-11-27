@@ -101,6 +101,34 @@ export interface CalendarResponseDay {
   readonly sessionIds: readonly string[];
 }
 
+/** Ziele der Ernährung in kcal, g und ml (#93). */
+export interface NutritionGoalsResponse {
+  readonly kcal: number;
+  readonly proteinG: number;
+  readonly carbsG: number;
+  readonly fatG: number;
+  readonly waterMl: number;
+}
+
+/** Ein Tag der Ernährung gegen das damals gültige Ziel (`GET /api/statistics/nutrition`, FA-STAT-12). */
+export interface NutritionResponseDay {
+  readonly date: string;
+  readonly kcal: number;
+  readonly proteinG: number;
+  readonly carbsG: number;
+  readonly fatG: number;
+  readonly waterMl: number;
+  readonly entries: number;
+  readonly goals: NutritionGoalsResponse;
+}
+
+export interface NutritionResponse {
+  readonly from: string;
+  readonly to: string;
+  readonly goals: NutritionGoalsResponse;
+  readonly days: readonly NutritionResponseDay[];
+}
+
 export interface CalendarResponse {
   readonly from: string;
   readonly to: string;

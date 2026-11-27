@@ -1,0 +1,92 @@
+{
+  "nutrition": {
+    "page": {
+      "dayNav": "Tag wählen",
+      "previous": "Vorheriger Tag",
+      "next": "Nächster Tag",
+      "today": "Heute · {{date}}",
+      "yesterday": "Gestern · {{date}}"
+    },
+    "hero": {
+      "remaining": "Noch übrig",
+      "over": "Über dem Ziel",
+      "eatenLabel": "Kalorien gegessen, Anteil am Ziel",
+      "goal": "Ziel",
+      "eaten": "Gegessen",
+      "left": "Übrig"
+    },
+    "macros": {
+      "title": "Makronährstoffe",
+      "proteinG": "Protein",
+      "carbsG": "Kohlenhydrate",
+      "fatG": "Fett",
+      "of": "{{value}} von {{goal}}"
+    },
+    "water": {
+      "title": "Wasser",
+      "of": "von {{goal}}",
+      "add": "Wasser hinzufügen",
+      "addAmount": "{{amount}} Wasser hinzufügen",
+      "undo": "{{amount}} Wasser zurücknehmen",
+      "undone": "{{amount}} Wasser zurückgenommen"
+    },
+    "timeline": {
+      "title": "Tag",
+      "empty": "Noch nichts eingetragen. Füge deine erste Mahlzeit hinzu.",
+      "edit": "{{name}}, {{kcal}}, bearbeiten",
+      "favorite": "{{name}} als Favorit"
+    },
+    "frequent": {
+      "title": "Häufig",
+      "add": "{{name}}, {{kcal}}, erneut eintragen"
+    },
+    "history": {
+      "title": "Letzte Tage",
+      "kcal": "{{value}} von {{goal}}"
+    },
+    "meal": {
+      "breakfast": "Frühstück",
+      "lunch": "Mittag",
+      "dinner": "Abend",
+      "snack": "Snack"
+    },
+    "entry": {
+      "addTitle": "Eintrag hinzufügen",
+      "editTitle": "Eintrag bearbeiten",
+      "meal": "Mahlzeit",
+      "name": "Was?",
+      "nameError": "Bitte eine Bezeichnung mit höchstens 80 Zeichen eingeben.",
+      "kcal": "Kalorien (kcal)",
+      "kcalError": "Bitte eine ganze Zahl von 0 bis 10.000 eingeben.",
+      "proteinG": "Protein (g)",
+      "carbsG": "Kohlenhydrate (g)",
+      "fatG": "Fett (g)",
+      "gramsError": "Bitte eine Zahl von 0 bis 1.000 eingeben oder leer lassen.",
+      "add": "Hinzufügen",
+      "save": "Speichern",
+      "delete": "Löschen",
+      "added": "„{{name}}“ eingetragen",
+      "deleted": "„{{name}}“ gelöscht"
+    },
+    "goals": {
+      "open": "Tagesziele",
+      "title": "Tagesziele",
+      "hint": "Neue Ziele gelten ab heute. Vergangene Tage behalten ihre Ziele.",
+      "kcal": "Kalorien",
+      "proteinG": "Protein",
+      "carbsG": "Kohlenhydrate",
+      "fatG": "Fett",
+      "waterMl": "Wasser",
+      "save": "Ziele speichern",
+      "saved": "Tagesziele gespeichert"
+    },
+    "unit": {
+      "kcal": "kcal",
+      "proteinG": "g",
+      "carbsG": "g",
+      "fatG": "g",
+      "waterMl": "ml"
+    },
+    "undo": "Rückgängig"
+  }
+}

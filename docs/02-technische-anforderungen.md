@@ -96,6 +96,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen (Eigentümer nullbar, Sync-Handler, Datenauskunft), Vorschlag für alle und Duplikatprüfung (ADR 0031); Administration: Prüfliste, Pflege, Zusammenführen und Import neuer Fassungen mit Vorschau (ADR 0032) |
 | `plan` | Trainingspläne mit Planübungen und Satzvorlagen, Synchronisation mit Versionsprüfung und Drei-Wege-Zusammenführung, geschätzte Dauer, Verwendung von Übungen (ADR 0033) |
 | `workout` | Aktives Training, abgeschlossene Einheiten mit Übungen und Sätzen, Korrekturen, Kennzahlen und Bestleistungen (ADR 0040), Domänenereignisse zu Start, Abschluss, Korrektur, Löschung und Bestleistung (ADR 0038) |
+| `nutrition` | Ernährungstage mit Wasser (Zähler) und Momentaufnahme der Ziele, Einträge, Tagesziele, Werte je Tag für die Statistik (ADR 0066) |
 | `event` | Domänenereignisse über eine Outbox-Tabelle, Zustellung genau einmal nach dem Commit, Nachholen nach Neustart (ADR 0038) |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
@@ -223,7 +224,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Dashboard | Kennzahlen für heute, Woche und Streak sowie nächster fälliger Trainingstag in einem Aufruf |
 | Wochenplan | Woche lesen (geplant, erledigt, verschoben, ausgelassen, außerplanmäßig), Trainingstag verschieben, tauschen, auslassen, Wochenplan dauerhaft ändern, nächsten fälligen Tag abfragen |
 | Statistik | Kennzahlen für Zeitraum mit Vorperiodenvergleich, Reihen je Woche (Häufigkeit, Zeit nach Art, Volumen nach Muskelgruppe, Planerfüllung), Muskelgruppen-Verteilung, Verlauf je Übung und Kennzahl, Aktivitätskalender, Bestleistungen, Körperdaten (nur mit Einwilligung); alle Antworten als Datenreihen, Darstellung im Client |
-| Ernährung | Tag lesen, Eintrag anlegen, ändern, löschen, Wasser setzen, Ziele lesen und ändern, Verlauf |
+| Ernährung | Tage, Einträge, Wasser und Ziele nur über die Synchronisation (`nutrition-day`, `food-entry`, `nutrition-goals`); Werte je Tag gegen das damals gültige Ziel unter `GET /api/statistics/nutrition` (ADR 0066) |
 | Synchronisation | Warteschlange annehmen (`POST /api/sync/push`, Stapel bis 200 Operationen mit Idempotenzschlüssel), Änderungen seit einer Änderungsfolge-Nummer abrufen (`GET /api/sync/changes?since=&limit=`), Erstbefüllung der lokalen Kopie (`GET /api/sync/snapshot`, gestreamt); Ablauf und Ergebnisarten in ADR 0023 |
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen (`GET /api/push/vapid-public-key`), Abonnement anlegen oder erneuern (`POST /api/push/subscriptions`, mit `id` oder `previousEndpoint`), eigene Geräte auflisten und einzeln entfernen (`GET`, `DELETE /api/push/subscriptions/{id}`), Testbenachrichtigung (`POST /api/push/test`); nur an freigegebene Push-Dienste (ADR 0064) |
@@ -284,6 +285,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Datenart | Regel |
 |---|---|
 | Aktives Training, Ernährungseinträge, Einstellungen, Übungseinstellungen | Je Feld „neuester gewinnt“ anhand des Änderungszeitpunkts. |
+| Wasser je Tag | Zähler: das Gerät sendet die Differenz, der Server addiert (genau einmal je Idempotenzschlüssel); kommt ein Serverstand an, rechnet das Gerät seine noch offenen Differenzen dazu (ADR 0066). |
 | Abgeschlossene Einheiten | Kein Konflikt beim Anlegen; Korrekturen nach „neuester gewinnt“ je Satz. |
 | Pläne und Programme | Versionsprüfung. Betreffen beide Änderungen unterschiedliche Teile (z. B. unterschiedliche Übungen), wird automatisch zusammengeführt; sonst zeigt die App beide Fassungen und lässt wählen (FA-PWA-05). Pläne: Drei-Wege-Vergleich gegen die gespeicherte Fassung der Basisversion, je Planfeld und je Planübung (UUID), Löschen gewinnt (ADR 0033). |
 | Gym-Daten (Community) | Jede Änderung ist eine eigene Operation und wird in Eingangsreihenfolge angewendet und im Verlauf protokolliert; Rückgängig bleibt möglich. |

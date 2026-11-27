@@ -278,7 +278,10 @@
               </ul>
             </section>
           }
-          <!-- Platz für die kompakte Ernährungsübersicht des Tages (#93, Desktop) -->
+          <!-- Kompakte Ernährungsübersicht des Tages (#93, nur Desktop) -->
+          @if (desktop()) {
+            <gp-nutrition-today />
+          }
         </div>
       </div>
     }
