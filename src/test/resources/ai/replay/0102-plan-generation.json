@@ -7,6 +7,8 @@
     },
     { "role": "user", "contains": "Positionen (Schlüssel = Zielmuskel", "text": "{}" },
     { "role": "tool", "contains": "\"planName\":\"Push mit Kurzhanteln\"", "text": "Dein Push-Tag mit Kurzhanteln steht: fünf Übungen für Brust, Schultern und Trizeps." },
+    { "role": "tool", "contains": "\"planName\":\"KI-Plan: Bauch\"", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Bauch-Workout" } }] },
+    { "role": "tool", "contains": "plan_already_created", "text": "Dein Bauch-Workout ist gespeichert." },
 
     { "role": "user", "contains": "Push, Pull und Beine mit Kurzhanteln anlegen", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Push-Tag mit Kurzhanteln" } }] },
     { "role": "tool", "contains": "\"planName\":\"KI-Plan: Brust, Schultern, Trizeps\"", "toolCalls": [{ "name": "generate_workout_plan", "arguments": { "goal": "Pull-Tag mit Kurzhanteln" } }] },

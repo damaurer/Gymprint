@@ -112,6 +112,15 @@ class PlanGeneratorTest {
     }
 
     @Test
+    void withSeveralSplitsFocusLevelAndEquipmentStillComeFromTheMessage() {
+        PlanGenerator.Resolved pull = resolve("Pull-Tag", "Erstelle mir Push, Pull und Beine für Kraft mit Kurzhanteln");
+        assertThat(pull.muscles()).containsExactly(TargetMuscle.BACK, TargetMuscle.BICEPS);
+        assertThat(pull.focus().key()).isEqualTo("strength");
+        assertThat(pull.equipment()).containsExactly("dumbbell");
+        assertThat(resolve("Beine", "Push, Pull und Beine für Anfänger").focus().key()).isEqualTo("beginner");
+    }
+
+    @Test
     void readsEquipmentAndCount() {
         assertThat(resolve("Beintag", "Ich trainiere zu Hause nur mit Kurzhanteln.").equipment()).containsExactly("dumbbell");
         assertThat(resolve("Push mit Langhantel und Kurzhanteln").equipment()).containsExactly("dumbbell", "barbell");

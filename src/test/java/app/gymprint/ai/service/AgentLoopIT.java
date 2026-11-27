@@ -260,6 +260,21 @@ class AgentLoopIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void afterTheRouteTheModelCannotCreateASecondPlan() {
+        TestUser user = newUser();
+        Finished run = run(user, "Mach mir ein Bauch-Workout");
+        assertThat(run.content).isEqualTo("Dein Bauch-Workout ist gespeichert.");
+        assertThat(run.invocations).extracting(ToolInvocation::getToolName).containsExactly("generate_workout_plan");
+        List<CoachPlanService.PlanOverview> saved = tx.execute(status -> plans.overview(user.ownerId()));
+        assertThat(saved).singleElement().satisfies(plan -> assertThat(plan.origin()).isEqualTo("ai_plan"));
+    }
+
+    @Test
+    void theRoutedCallHasAToolCallIdMistralAccepts() {
+        assertThat(AgentLoop.ROUTE_CALL_ID).matches("[a-zA-Z0-9]{9}");
+    }
+
+    @Test
     void severalSplitsLeaveTheDecisionToTheModelAndGiveOnePlanEach() {
         TestUser user = newUser();
         Finished run = run(user, "Bitte Push, Pull und Beine mit Kurzhanteln anlegen");

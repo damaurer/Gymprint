@@ -79,6 +79,12 @@ class AgentLoop {
     /** Werkzeug der Weiche für Planwünsche (#100). */
     static final String PLAN_TOOL = "generate_workout_plan";
 
+    /**
+     * Aufruf-ID des Aufrufs der Weiche: neun Zeichen aus Buchstaben und Ziffern, wie Mistral sie für {@code tool_call_id}
+     * verlangt (andere Anbieter nehmen jede Zeichenkette).
+     */
+    static final String ROUTE_CALL_ID = "gpRoute01";
+
     private static final JsonMapper PLAIN = JsonMapper.builder().build();
 
     private final ToolRegistry registry;
@@ -145,6 +151,9 @@ class AgentLoop {
         boolean wrote;
 
         final String userMessage;
+
+        /** Die Weiche hat schon einen Plan angelegt: weitere Planaufrufe dieses Laufs wären Dubletten. */
+        boolean routedPlan;
 
         State(RunChannel channel, AiGateway.Client client, Output out, Instant deadline, java.time.Clock clock, String userMessage) {
             this.channel = channel;
@@ -246,6 +255,8 @@ class AgentLoop {
                     )
                 );
                 state.trace("tool_result", "Guard result for " + step.name(), result);
+            } else if (state.routedPlan && PLAN_TOOL.equals(step.name())) {
+                result = duplicatePlan(state, step);
             } else {
                 result = execute(state, step);
             }
@@ -269,15 +280,31 @@ class AgentLoop {
      * danach nur noch zusammen; der Aufruf zählt nicht als Schritt, aber für die Erkennung von Wiederholungen.
      */
     private void route(State state) {
-        if (!state.callbacks.containsKey(PLAN_TOOL) || !PlanRequests.isPlanRequest(state.userMessage)) {
+        if (state.channel.cancelled() || !state.callbacks.containsKey(PLAN_TOOL) || !PlanRequests.isPlanRequest(state.userMessage)) {
             return;
         }
         String goal = state.userMessage.strip();
         String arguments = json.writeValueAsString(Map.of("goal", goal.length() > 300 ? goal.substring(0, 300) : goal));
-        Step step = new Step(Step.Kind.TOOL, PLAN_TOOL, arguments, "route", "");
+        Step step = new Step(Step.Kind.TOOL, PLAN_TOOL, arguments, ROUTE_CALL_ID, "");
         state.calls.merge(signature(step.name(), step.arguments()), 1, Integer::sum);
         state.trace("route", "Plan request routed", PLAN_TOOL + " " + arguments);
-        appendExchange(state, step, execute(state, step), 0);
+        String result = execute(state, step);
+        state.routedPlan = success(result);
+        appendExchange(state, step, result, 0);
+    }
+
+    /** Antwort auf einen weiteren Planaufruf, nachdem die Weiche den einen verlangten Plan schon angelegt hat. */
+    private String duplicatePlan(State state, Step step) {
+        String result = json.writeValueAsString(
+            Map.of(
+                "error",
+                "plan_already_created",
+                "hint",
+                "The requested plan was already created and saved in this turn. Do not create another one; summarize the earlier result."
+            )
+        );
+        state.trace("tool_result", "Guard result for " + step.name(), result);
+        return result;
     }
 
     /** Planverweis eines Ergebnisses ({@code "planId": "P1"}) als ID für den Chip „Plan öffnen“ (nur für die Person). */

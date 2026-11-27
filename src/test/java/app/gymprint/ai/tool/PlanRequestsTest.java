@@ -27,6 +27,9 @@ class PlanRequestsTest {
             "Build me a pull day",
             "Plan me a routine for my arms",
             "I'd like a chest workout",
+            "Erstelle mir einen Rückentag für Kraft",
+            "Kannst du mir einen Brust-Tag bauen?",
+            "Can you make me a push day?",
         }
     )
     void detectsAPlanRequest(String message) {
@@ -53,6 +56,20 @@ class PlanRequestsTest {
             "Give me a tip for leg day",
             "Create a push/pull/legs split",
             "Explain how to build a workout",
+            "Mach Bankdrücken in meinen Plan",
+            "Bau Kniebeugen in meinen Trainingsplan ein",
+            "Ich möchte meinen Plan ändern",
+            "Mach meinen Push-Plan leichter",
+            "Füge Dips zu meinem Push-Tag hinzu",
+            "Ersetze im Plan das Bankdrücken durch Dips",
+            "Wie mache ich einen guten Push-Tag?",
+            "Was macht einen guten Trainingsplan aus?",
+            "Erklär mir, wie man einen Trainingsplan macht",
+            "Add face pulls to my workout",
+            "Make my workout harder",
+            "I want to change my plan",
+            "What makes a good leg day?",
+            "Should I make a new plan?",
             "",
         }
     )

@@ -187,7 +187,10 @@ final class PlanGenerator {
         String goal = lower(request.goal());
         String message = lower(request.userMessage());
         boolean messageIsOnePlan = PlanRequests.splitCount(message) <= 1;
-        String text = (goal + " " + (messageIsOnePlan ? message : "")).strip();
+        // Muskeln nur aus der Nachricht, wenn sie genau einen Plan meint; Equipment, Niveau, Fokus und Anzahl immer
+        // (kleine Modelle lassen sie im Ziel weg, auch bei „Push, Pull und Beine für Kraft“)
+        String muscleText = (goal + " " + (messageIsOnePlan ? message : "")).strip();
+        String text = (goal + " " + message).strip();
 
         List<TargetMuscle> split = splitMuscles(goal);
         if (split.isEmpty() && messageIsOnePlan) {
@@ -195,13 +198,13 @@ final class PlanGenerator {
         }
         Set<TargetMuscle> named = new LinkedHashSet<>();
         for (Map.Entry<Pattern, TargetMuscle> entry : NAMED_MUSCLES) {
-            if (entry.getKey().matcher(text).find()) {
+            if (entry.getKey().matcher(muscleText).find()) {
                 named.add(entry.getValue());
             }
         }
         Set<TargetMuscle> chosen = new LinkedHashSet<>(split.isEmpty() ? request.muscles() : split);
         chosen.addAll(named);
-        List<TargetMuscle> muscles = FULL_BODY_WORDS.matcher(text).find() || chosen.isEmpty() ? FULL_BODY : List.copyOf(chosen);
+        List<TargetMuscle> muscles = FULL_BODY_WORDS.matcher(muscleText).find() || chosen.isEmpty() ? FULL_BODY : List.copyOf(chosen);
 
         Set<String> namedEquipment = new LinkedHashSet<>();
         for (Map.Entry<Pattern, String> entry : EQUIPMENT_WORDS) {
