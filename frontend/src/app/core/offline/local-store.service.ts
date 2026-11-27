@@ -71,6 +71,12 @@ export interface LocalChange {
   readonly id: string;
   readonly op: OutboxOp;
   readonly patch?: Readonly<Record<string, unknown>>;
+  /**
+   * Nur bei Gemeinschaftsoperationen, deren Patch eine Aktion beschreibt (Gym-Geräte, #84): Felder, die lokal statt
+   * `patch` in den Datensatz kommen (z. B. die Angaben des Gerätedatensatzes beim Übernehmen). An den Server geht
+   * weiterhin nur `patch`; seine Antwort ersetzt den Datensatz.
+   */
+  readonly record?: Readonly<Record<string, unknown>>;
   /** Bei eingebetteten Objekten (`NESTED_ENTITIES`, z. B. `logged-set`): ID des umgebenden Datensatzes. */
   readonly parentId?: string;
 }
@@ -331,7 +337,7 @@ export class LocalStore {
       } else {
         record = {
           ...existing,
-          ...patch,
+          ...(change.op === 'COMMUNITY' && change.record ? change.record : patch),
           id: change.id,
           fieldClock: { ...existing?.fieldClock, ...clocks },
         };

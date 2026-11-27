@@ -493,7 +493,11 @@
     "admin": "Administration",
     "welcome": "Willkommen",
     "privacy": "Datenschutz",
-    "privacyNotice": "Datenschutzhinweise"
+    "privacyNotice": "Datenschutzhinweise",
+    "gymSetup": "Gym einrichten",
+    "gymChecklist": "Gym einrichten",
+    "equipmentNew": "Neues Gerät",
+    "equipmentEdit": "Gerät bearbeiten"
   },
   "workout": {
     "title": "Training",

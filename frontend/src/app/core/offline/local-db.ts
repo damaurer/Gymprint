@@ -57,10 +57,15 @@ export const RETRY_LATER_ERRORS: Readonly<Record<string, (now: Date) => Date>> =
 /**
  * Operationen dieser Entitäten warten, solange eine frühere Operation einer genannten Entität noch nicht quittiert ist
  * oder an ihr ein Konflikt offen ist (#82): Festes Gym und Favoriten können auf ein offline angelegtes Gym zeigen, das
- * der Server erst kennt, wenn dessen Anlegen durch ist; sonst lehnte er den Verweis ab.
+ * der Server erst kennt, wenn dessen Anlegen durch ist; sonst lehnte er den Verweis ab. Ebenso Gerätedatensätze und
+ * Gym-Geräte (#84).
  */
 export const ENTITY_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
   'gym-preference': ['gym'],
+  // Gerätedatensätze können offline angelegte eigene Übungen nennen, Gym-Geräte offline angelegte Gyms und
+  // Datensätze (#84, ADR 0057)
+  'equipment-model': ['exercise'],
+  'gym-equipment': ['gym', 'equipment-model'],
 };
 
 /**
