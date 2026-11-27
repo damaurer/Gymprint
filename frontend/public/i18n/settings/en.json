@@ -124,6 +124,7 @@
       "nothing": "nothing new",
       "includeSettings": "Take over settings",
       "includeSettingsHint": "Only replaces your settings if you have not saved any here yet.",
+      "settingsKept": "The settings in the file are not taken over because you have already saved your own here.",
       "apply": "Import",
       "cancel": "Cancel",
       "done": "Imported: {{parts}}.",

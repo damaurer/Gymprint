@@ -124,6 +124,7 @@
       "nothing": "nichts Neues",
       "includeSettings": "Einstellungen übernehmen",
       "includeSettingsHint": "Ersetzt deine Einstellungen nur, wenn du hier noch keine gespeichert hast.",
+      "settingsKept": "Die Einstellungen aus der Datei werden nicht übernommen, weil du hier schon eigene gespeichert hast.",
       "apply": "Importieren",
       "cancel": "Abbrechen",
       "done": "Importiert: {{parts}}.",

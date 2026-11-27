@@ -20,6 +20,7 @@ function summary(overrides: Partial<ImportSummary> = {}): ImportSummary {
     format: 'gymprint',
     applied: false,
     settingsInFile: true,
+    settingsApplicable: true,
     settingsIncluded: false,
     plans: { created: 12, existing: 1, conflicts: 0 },
     workouts: { created: 340, existing: 0, conflicts: 2 },
@@ -93,6 +94,7 @@ describe('ImportSettings', () => {
     imports.preview.mockResolvedValue(
       summary({
         settingsInFile: false,
+        settingsApplicable: false,
         plans: { ...none, existing: 3 },
         workouts: none,
         exercises: none,
@@ -103,6 +105,27 @@ describe('ImportSettings', () => {
     view.fixture.detectChanges();
 
     expect(screen.getByTestId('settings-import-preview').textContent).toContain('nichts Neues');
+    expect(screen.getByRole('button', { name: 'Importieren' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('offers no settings switch when the own settings stay', async () => {
+    const { view, imports, component } = await setup();
+    imports.preview.mockResolvedValue(
+      summary({
+        settingsApplicable: false,
+        plans: none,
+        workouts: none,
+        exercises: none,
+        nutritionDays: none,
+      }),
+    );
+    await component.preview(file);
+    view.fixture.detectChanges();
+
+    expect(screen.queryByRole('switch', { name: /Einstellungen übernehmen/ })).toBeNull();
+    expect(screen.getByTestId('settings-import-settings-kept').textContent).toContain(
+      'schon eigene gespeichert',
+    );
     expect(screen.getByRole('button', { name: 'Importieren' }).hasAttribute('disabled')).toBe(true);
   });
 

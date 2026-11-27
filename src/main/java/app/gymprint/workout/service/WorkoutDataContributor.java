@@ -173,7 +173,7 @@ class WorkoutDataContributor implements UserDataContributor {
             }
             if (current.isPresent()) {
                 ids.map(id, current.get().getId());
-                if (comparable(WorkoutSessionSyncHandler.stateOf(current.get(), json)).equals(comparable(record))) {
+                if (comparable(WorkoutSessionSyncHandler.stateOf(current.get(), json)).equals(comparable(asStored(ownerId, record)))) {
                     existing++;
                 } else {
                     conflicts++;
@@ -220,6 +220,29 @@ class WorkoutDataContributor implements UserDataContributor {
         }
         session.markImported();
         return Optional.of(session);
+    }
+
+    /**
+     * Verweise auf Plan und Gym so, wie sie gespeichert würden: Ein gelöschter Plan oder ein Gym, das die Person nicht
+     * (mehr) lesen kann (etwa das Homegym einer anderen Person nach Ende der Mitnutzung), wird beim Anlegen leer. Ohne
+     * diesen Schritt zählte ein zweiter Import derselben Datei solche Einheiten als abweichend.
+     */
+    private Map<String, Object> asStored(UUID ownerId, Map<String, Object> record) {
+        Map<String, Object> copy = new LinkedHashMap<>(record);
+        WorkoutSession probe = new WorkoutSession(UUID.randomUUID(), ownerId);
+        try {
+            if (record.get("planId") != null) {
+                sessionHandler.set(probe, "planId", record.get("planId"));
+                copy.put("planId", probe.getPlanId());
+            }
+            if (record.get("gymId") != null) {
+                sessionHandler.set(probe, "gymId", record.get("gymId"));
+                copy.put("gymId", probe.getGymId());
+            }
+        } catch (GymprintException e) {
+            return record;
+        }
+        return copy;
     }
 
     /** Verweise auf Plan, Gym und Übungen mit den beim Import ersetzten IDs. */

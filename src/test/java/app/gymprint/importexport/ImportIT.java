@@ -73,6 +73,8 @@ class ImportIT extends AbstractRepositoryIT {
         assertThat(preview.get("consents").asLong()).isEqualTo(1);
         assertThat(preview.get("settingsInFile").asBoolean()).isTrue();
         assertThat(preview.get("settingsIncluded").asBoolean()).isFalse();
+        assertThat(preview.get("settingsApplicable").asBoolean()).as("target hat noch keine Einstellungen").isTrue();
+        assertThat(preview.get("sections").findValuesAsString("section")).as("ohne Wunsch nicht gezählt").doesNotContain("settings");
         assertThat(registry.count(target.ownerId())).as("Probelauf schreibt nichts").isEqualTo(before);
     }
 
@@ -128,6 +130,24 @@ class ImportIT extends AbstractRepositoryIT {
             assertThat(section.get("created").asLong()).as(section.toString()).isZero();
             assertThat(section.get("conflicts").asLong()).as(section.toString()).isZero();
         }
+    }
+
+    @Test
+    void sessionsWhosePlanOrGymCannotBeReferencedAreNotReportedAsDifferentOnTheSecondImport() throws Exception {
+        Fixture source = fixture();
+        // Gelöschter Plan bzw. ein Gym, das die Person nicht lesen kann (z. B. Homegym nach Ende der Mitnutzung)
+        ObjectNode export = (ObjectNode) json.readTree(export(source.user()));
+        ObjectNode session = (ObjectNode) export.get("sections").get("workouts").get("session").get(0);
+        session.put("planId", UUID.randomUUID().toString());
+        session.put("gymId", UUID.randomUUID().toString());
+        byte[] file = json.writeValueAsBytes(export);
+        TestUser target = newUser();
+        importFile(target, file, "/api/account/import", false).andExpect(status().isOk());
+
+        JsonNode again = read(importFile(target, file, "/api/account/import/preview", false).andExpect(status().isOk()));
+
+        assertThat(count(again, "workouts", "existing")).isEqualTo(1);
+        assertThat(count(again, "workouts", "conflicts")).isZero();
     }
 
     @Test
@@ -189,6 +209,10 @@ class ImportIT extends AbstractRepositoryIT {
         assertThat(skipped.get("sections").findValuesAsString("section")).doesNotContain("settings");
         assertThat(jdbc.queryForObject("select count(*) from user_settings where owner_id = ?", Long.class, without.ownerId())).isZero();
         assertThat(jdbc.queryForObject("select theme from user_settings where owner_id = ?", String.class, with.ownerId())).isEqualTo("dark");
+        // Wer schon Einstellungen hat, bekommt keine aus der Datei; die Vorschau sagt das vorher
+        JsonNode again = read(importFile(with, file, "/api/account/import/preview", false).andExpect(status().isOk()));
+        assertThat(again.get("settingsInFile").asBoolean()).isTrue();
+        assertThat(again.get("settingsApplicable").asBoolean()).isFalse();
     }
 
     @Test

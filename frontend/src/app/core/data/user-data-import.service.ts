@@ -20,6 +20,8 @@ export interface ImportSummary {
   readonly format: string;
   readonly applied: boolean;
   readonly settingsInFile: boolean;
+  /** Einstellungen würden übernommen (die Person hat noch keine). */
+  readonly settingsApplicable: boolean;
   readonly settingsIncluded: boolean;
   readonly plans: ImportCount;
   readonly workouts: ImportCount;

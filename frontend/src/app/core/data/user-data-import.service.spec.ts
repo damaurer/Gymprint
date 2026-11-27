@@ -19,6 +19,7 @@ const result: ImportSummary = {
   format: 'gymprint',
   applied: true,
   settingsInFile: false,
+  settingsApplicable: false,
   settingsIncluded: false,
   plans: { created: 2, existing: 0, conflicts: 0 },
   workouts: none,

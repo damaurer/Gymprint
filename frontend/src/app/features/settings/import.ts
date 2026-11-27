@@ -85,7 +85,7 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
                 {{ 'settings.import.notTransferredList' | translate }}
               </p>
             </div>
-            @if (preview.settingsInFile) {
+            @if (preview.settingsApplicable) {
               <gp-switch
                 data-testid="settings-import-settings"
                 [label]="'settings.import.includeSettings' | translate"
@@ -93,6 +93,10 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
                 [value]="includeSettings()"
                 (valueChange)="includeSettings.set($event)"
               />
+            } @else if (preview.settingsInFile) {
+              <p class="hint" data-testid="settings-import-settings-kept">
+                {{ 'settings.import.settingsKept' | translate }}
+              </p>
             }
             <div class="actions">
               <!-- Nur online; nicht über gpOnlineOnly, weil es „disabled“ selbst setzt -->
@@ -275,7 +279,7 @@ export class ImportSettings {
   protected hasChanges(summary: ImportSummary): boolean {
     return (
       importParts(summary, 'created').length > 0 ||
-      (summary.settingsInFile && this.includeSettings())
+      (summary.settingsApplicable && this.includeSettings())
     );
   }
 

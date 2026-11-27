@@ -30,7 +30,7 @@ Die Umsetzungsempfehlung nennt eine Prüfung gegen das JSON-Schema. Dafür bräu
 
 ### IDs: übernehmen, ableiten, auflösen
 
-- Gleiche ID bei der Person: „schon vorhanden“ bei gleichem Inhalt, sonst Konflikt; der vorhandene Stand bleibt immer.
+- Gleiche ID bei der Person: „schon vorhanden“ bei gleichem Inhalt, sonst Konflikt; der vorhandene Stand bleibt immer. Einheiten vergleichen dabei Plan und Gym so, wie sie gespeichert würden (ein gelöschter Plan oder ein nicht lesbares Gym wird leer), damit ein zweiter Import sie nicht als abweichend meldet.
 - Gehört die ID einer anderen Person (oder dem Grundbestand), wird sie nie übernommen. Der Ersatz ist aus Person und alter ID abgeleitet (`ImportIds.replacement`, UUID Version 3 über `gymprint/import/{Profil}/{ID}`). Ein zweiter Import derselben Datei findet diesen Ersatz und legt nichts doppelt an. Kind-IDs (Planübungen, Gruppen, Übungen und Sätze einer Einheit) werden ebenso abgeleitet; verglichen wird ohne IDs.
 - `ImportIds` gilt für einen Lauf und wird über `UserDataReader.ids()` an alle Beiträge gereicht. Wer eine ID ersetzt oder eine Dublette wiederverwendet, meldet das dort; spätere Beiträge lösen ihre Verweise darüber auf: Homegyms (Gyms vor Übungen) für Vorlieben, Geräteeinstellungen und Einheiten, eigene Übungen für Pläne, Geräteeinstellungen und Einheiten, Pläne für Einheiten.
 - Der Eigentümer kommt immer aus der Anmeldung.
@@ -51,7 +51,7 @@ Die Umsetzungsempfehlung nennt eine Prüfung gegen das JSON-Schema. Dafür bräu
 
 ### Oberfläche
 
-Einstellungen → App und Daten → „Daten importieren“ (`gp-import-settings`, Dienst `UserDataImportService` im Client): Datei wählen, Hochladen mit Fortschritt, Vorschau-Karte (übernommen, schon vorhanden, abweichend mit „dein Stand bleibt“, nicht übernommen: Kontrahenten-Verbindungen und Einwilligungen), Schalter „Einstellungen übernehmen“ (nur wenn die Datei welche enthält), „Importieren“, danach eine Zusammenfassung. Ohne Verbindung sind Dateiwahl und Import gesperrt und nennen den Grund. Ist nichts Neues dabei, bleibt „Importieren“ gesperrt.
+Einstellungen → App und Daten → „Daten importieren“ (`gp-import-settings`, Dienst `UserDataImportService` im Client): Datei wählen, Hochladen mit Fortschritt, Vorschau-Karte (übernommen, schon vorhanden, abweichend mit „dein Stand bleibt“, nicht übernommen: Kontrahenten-Verbindungen und Einwilligungen), Schalter „Einstellungen übernehmen“ (nur wenn die Datei welche enthält und die Person noch keine hat, `settingsApplicable`; der Probelauf nimmt die Einstellungen dafür immer mit, zählt sie aber nur auf Wunsch; sonst ein Hinweis, dass die eigenen bleiben), „Importieren“, danach eine Zusammenfassung. Ohne Verbindung sind Dateiwahl und Import gesperrt und nennen den Grund. Ist nichts Neues dabei, bleibt „Importieren“ gesperrt.
 
 ## Folgen
 

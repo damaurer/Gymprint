@@ -7,13 +7,14 @@ import java.util.List;
  * Vorschau bzw. Ergebnis eines Imports (#94, FA-SET-07). {@code applied}: übernommen (sonst Probelauf). Kennzahlen
  * für die Vorschau-Karte: Pläne, Einheiten, eigene Übungen, Ernährungstage und alles Übrige; {@code consents} zählt
  * die Einwilligungen in der Datei, die nie übernommen werden (ebenso Kontrahenten-Verbindungen, die eine Sicherung
- * nicht enthält). {@code settingsInFile} sagt, ob die Datei Einstellungen enthält; übernommen nur mit
- * {@code settingsIncluded}. {@code sections} listet alle Abschnitte einzeln.
+ * nicht enthält). {@code settingsInFile} sagt, ob die Datei Einstellungen enthält, {@code settingsApplicable}, ob sie
+ * übernommen würden (nur, wenn die Person noch keine hat); übernommen nur mit {@code settingsIncluded}. {@code sections} listet alle Abschnitte einzeln.
  */
 public record ImportSummaryDto(
     String format,
     boolean applied,
     boolean settingsInFile,
+    boolean settingsApplicable,
     boolean settingsIncluded,
     Count plans,
     Count workouts,

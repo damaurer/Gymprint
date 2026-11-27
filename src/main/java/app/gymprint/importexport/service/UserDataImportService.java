@@ -75,8 +75,13 @@ public class UserDataImportService {
             ImportFormat format = formats.stream().filter(candidate -> candidate.matches(head)).findFirst().orElseThrow(ImportErrors::unknownFormat);
             Function<String, UserDataReader> readers = format.open(file, properties);
             boolean settingsInFile = !readers.apply(SETTINGS).read(SETTINGS, Map.class).isEmpty();
-            List<ImportResult> results = registry.importData(ownerId, readers, section -> includeSettings || !SETTINGS.equals(section), mode);
-            ImportSummaryDto summary = summary(format.id(), mode == ImportMode.APPLY, settingsInFile, includeSettings, results);
+            // Der Probelauf nimmt die Einstellungen immer mit, damit er sagen kann, ob sie übernommen würden (nur ohne
+            // eigene); gezählt werden sie nur auf Wunsch
+            boolean withSettings = includeSettings || mode == ImportMode.PREVIEW;
+            List<ImportResult> all = registry.importData(ownerId, readers, section -> withSettings || !SETTINGS.equals(section), mode);
+            boolean settingsApplicable = all.stream().anyMatch(result -> SETTINGS.equals(result.section()) && result.created() > 0);
+            List<ImportResult> results = includeSettings ? all : all.stream().filter(result -> !SETTINGS.equals(result.section())).toList();
+            ImportSummaryDto summary = summary(format.id(), mode == ImportMode.APPLY, settingsInFile, settingsApplicable, includeSettings, results);
             LOG.info(
                 "Import format={} mode={} created={} existing={} conflicts={}",
                 format.id(),
@@ -157,7 +162,14 @@ public class UserDataImportService {
         return new ImportHead(values, fields);
     }
 
-    private static ImportSummaryDto summary(String format, boolean applied, boolean settingsInFile, boolean settingsIncluded, List<ImportResult> results) {
+    private static ImportSummaryDto summary(
+        String format,
+        boolean applied,
+        boolean settingsInFile,
+        boolean settingsApplicable,
+        boolean settingsIncluded,
+        List<ImportResult> results
+    ) {
         Map<String, ImportResult> bySection = new HashMap<>();
         results.forEach(result -> bySection.put(result.section(), result));
         Count plans = count(bySection, "plans");
@@ -176,7 +188,7 @@ public class UserDataImportService {
             .stream()
             .map(result -> new ImportSummaryDto.SectionDto(result.section(), result.created(), result.existing(), result.conflicts()))
             .toList();
-        return new ImportSummaryDto(format, applied, settingsInFile, settingsIncluded, plans, workouts, exercises, nutritionDays, other, consents, sections);
+        return new ImportSummaryDto(format, applied, settingsInFile, settingsApplicable, settingsIncluded, plans, workouts, exercises, nutritionDays, other, consents, sections);
     }
 
     private static Count count(Map<String, ImportResult> bySection, String section) {
