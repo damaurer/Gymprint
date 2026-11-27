@@ -122,6 +122,15 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("weekly_stat", () -> {});
         creators.put("session_exercise", () -> {});
         creators.put("domain_event", () -> {});
+        // Push-Abonnement eines Geräts (#91)
+        creators.put("push_subscription", () ->
+            jdbc.update(
+                "insert into push_subscription (id, version, created_at, updated_at, owner_id, endpoint, p256dh, auth) values (?, 0, now(), now(), ?, ?, 'p', 'a')",
+                UUID.randomUUID(),
+                owner,
+                "https://push.example.test/" + UUID.randomUUID()
+            )
+        );
         // Gyms (#80): angelegtes Gym (zählt für das Tageslimit), festes Gym als Vorliebe, Ausschluss von der Gym-Pflege
         UUID gymId = UUID.randomUUID();
         creators.put("gym_contribution_count", () -> pushCommunity(browser, gymId, Map.of("name", "Loeschgym " + username, "city", "Ort " + username, "country", "DE")));

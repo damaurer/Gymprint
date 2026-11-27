@@ -17,6 +17,7 @@ import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 import { provideExerciseLibrary } from './core/exercises/provide-exercise-library';
 import { provideI18n } from './core/i18n/i18n.config';
 import { provideLocalStore } from './core/offline/provide-local-store';
+import { PushService } from './core/notifications/push.service';
 import { provideSync } from './core/offline/provide-sync';
 import { consentInterceptor } from './core/privacy/consent.interceptor';
 import { PreferencesService } from './core/preferences/preferences.service';
@@ -55,6 +56,10 @@ export const appConfig: ApplicationConfig = {
     provideSettings(),
     // Übungsbibliothek offline: nur bei neuer Version den Gesamtabzug laden (#55)
     provideExerciseLibrary(),
+    // Web Push: Abonnement dieses Geräts beim Öffnen erneuern, im Hintergrund (#91)
+    provideAppInitializer(() => {
+      void inject(PushService).refresh();
+    }),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };

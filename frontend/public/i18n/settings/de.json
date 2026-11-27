@@ -56,7 +56,14 @@
       "notPersisted": "Der Browser hat keinen dauerhaften Speicher zugesagt. Bei knappem Platz darf er Daten löschen, die noch nicht übertragen sind.",
       "unknown": "Der Browser verrät nicht, wie viel Platz belegt ist.",
       "pending": "Noch nicht übertragene Änderungen: {{count}}",
-      "noPending": "Alle Änderungen sind übertragen."
+      "noPending": "Alle Änderungen sind übertragen.",
+      "persist": "Dauerhaft speichern",
+      "delete": "Offline-Daten löschen",
+      "deleteTitle": "Offline-Daten löschen?",
+      "deleteMessage": "Die Daten dieses Geräts werden gelöscht und danach neu vom Server geladen. Auf deinem Konto bleibt alles erhalten.",
+      "deleteConfirm": "Löschen",
+      "deletePendingMessage": "Noch {{count}} Änderungen sind nicht übertragen und gehen beim Löschen verloren. Warte besser, bis du wieder online bist.",
+      "deletePendingConfirm": "Trotzdem löschen"
     },
     "account": {
       "signedInAs": "Angemeldet als {{name}}.",
@@ -187,6 +194,88 @@
       "favorites": "{{count}} Favoriten",
       "questions": "Gym-Fragen nach dem Training",
       "questionsHint": "Höchstens eine Frage „Stimmt das noch?“ zu einem Gerät. Gilt nur auf diesem Gerät."
+    },
+    "devices": {
+      "title": "Geräte",
+      "rowOn": "Benachrichtigungen auf diesem Gerät an, Offline-Daten",
+      "rowOff": "Benachrichtigungen und Offline-Daten",
+      "failed": "Das hat nicht geklappt. Bitte später noch einmal versuchen.",
+      "groups": {
+        "push": "Benachrichtigungen",
+        "storage": "Offline-Daten"
+      },
+      "push": {
+        "title": "Dieses Gerät",
+        "on": "Benachrichtigungen sind auf diesem Gerät an.",
+        "explain": "Gymprint kann dich auch bei geschlossener App erinnern und Bescheid geben, z. B. zu Trainingserinnerungen, Planvorschlägen und Antworten des KI-Trainers. Was genau, legst du je Anlass fest. Dein Browser fragt gleich nach der Erlaubnis.",
+        "enable": "Benachrichtigungen aktivieren",
+        "enabled": "Benachrichtigungen sind an.",
+        "disable": "Auf diesem Gerät ausschalten",
+        "test": "Test senden",
+        "testSent": "Testbenachrichtigung an {{count}} Gerät(e) gesendet.",
+        "blocked": "Benachrichtigungen sind für Gymprint blockiert. So gibst du sie frei:",
+        "iosInstall": "Auf dem iPhone und iPad kommen Benachrichtigungen nur in der installierten App an. Installiere Gymprint auf dem Home-Bildschirm und öffne es von dort.",
+        "unavailable": "Benachrichtigungen sind auf diesem Server nicht eingerichtet.",
+        "unsupported": "Dieser Browser kann keine Benachrichtigungen vom Server empfangen."
+      },
+      "blocked": {
+        "chromeAndroid": {
+          "1": "Tippe in Chrome oben neben der Adresse auf das Symbol für die Website-Einstellungen.",
+          "2": "Wähle „Berechtigungen“ und dann „Benachrichtigungen“.",
+          "3": "Stelle auf „Zulassen“ und lade Gymprint neu."
+        },
+        "firefoxAndroid": {
+          "1": "Tippe in Firefox neben der Adresse auf das Schloss.",
+          "2": "Wähle „Benachrichtigungen“ und erlaube sie.",
+          "3": "Lade Gymprint neu."
+        },
+        "samsung": {
+          "1": "Öffne im Samsung Internet das Menü und dann „Einstellungen“ → „Websites und Downloads“.",
+          "2": "Wähle „Benachrichtigungen“ und erlaube sie für Gymprint.",
+          "3": "Lade Gymprint neu."
+        },
+        "iosApp": {
+          "1": "Öffne die Einstellungen des iPhone bzw. iPad.",
+          "2": "Wähle „Mitteilungen“ und dann „Gymprint“.",
+          "3": "Schalte „Mitteilungen erlauben“ ein und öffne Gymprint erneut."
+        },
+        "chromeDesktop": {
+          "1": "Klicke in Chrome links neben der Adresse auf das Symbol für die Website-Einstellungen.",
+          "2": "Stelle „Benachrichtigungen“ auf „Zulassen“.",
+          "3": "Lade Gymprint neu. Prüfe auch, ob dein Betriebssystem Mitteilungen von Chrome erlaubt."
+        },
+        "edge": {
+          "1": "Klicke in Edge links neben der Adresse auf das Schloss.",
+          "2": "Stelle unter „Berechtigungen für diese Website“ die Benachrichtigungen auf „Zulassen“.",
+          "3": "Lade Gymprint neu."
+        },
+        "firefox": {
+          "1": "Klicke in Firefox links neben der Adresse auf das Symbol für die Berechtigungen.",
+          "2": "Entferne die Sperre bei „Benachrichtigungen senden“.",
+          "3": "Lade Gymprint neu und aktiviere die Benachrichtigungen noch einmal."
+        },
+        "safariMac": {
+          "1": "Öffne in Safari „Einstellungen“ → „Websites“ → „Mitteilungen“.",
+          "2": "Stelle Gymprint auf „Erlauben“.",
+          "3": "Lade Gymprint neu."
+        },
+        "other": {
+          "1": "Öffne die Website-Einstellungen deines Browsers für Gymprint.",
+          "2": "Erlaube Benachrichtigungen.",
+          "3": "Lade Gymprint neu."
+        }
+      },
+      "list": {
+        "title": "Geräte mit Benachrichtigungen",
+        "current": "Dieses Gerät",
+        "unnamed": "Unbekanntes Gerät",
+        "lastDelivery": "Zuletzt zugestellt {{when}}",
+        "noDelivery": "Noch nichts zugestellt",
+        "remove": "{{device}} entfernen",
+        "empty": "Noch kein Gerät hat Benachrichtigungen aktiviert.",
+        "offline": "Die Liste der Geräte gibt es nur mit Verbindung.",
+        "failed": "Die Geräte konnten nicht geladen werden."
+      }
     }
   }
 }

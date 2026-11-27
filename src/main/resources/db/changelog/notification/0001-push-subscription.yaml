@@ -1,0 +1,79 @@
+# Web-Push-Abonnements (#91, docs/02 §3.3 PushSubscription, ADR 0064): je Gerät und Browser ein Abonnement, eindeutig
+# je Endpoint. Der Endpoint ist eine geheime Adresse des Push-Dienstes, p256dh und auth sind die Schlüssel des Geräts
+# für die Verschlüsselung der Nutzlast (RFC 8291). Gerätebezeichnung und Plattform nur zur Anzeige unter Einstellungen →
+# Geräte; language ist die Sprache der App beim letzten Abonnieren (Rückfall für Texte). last_success_at für „letzte
+# Zustellung“ und die Zustellquote; gelöscht wird bei 404/410 vom Push-Dienst, beim Entfernen und bei der Kontolöschung.
+databaseChangeLog:
+  - changeSet:
+      id: notification-0001-push-subscription
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: push_subscription
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_push_subscription
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_push_subscription_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: endpoint
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: p256dh
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: auth
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: device_label
+                  type: varchar(100)
+              - column:
+                  name: platform
+                  type: varchar(20)
+              - column:
+                  name: language
+                  type: varchar(10)
+              - column:
+                  name: last_success_at
+                  type: timestamp with time zone
+        - addUniqueConstraint:
+            tableName: push_subscription
+            columnNames: endpoint
+            constraintName: ux_push_subscription_endpoint
+        - createIndex:
+            tableName: push_subscription
+            indexName: ix_push_subscription_owner_id
+            columns:
+              - column:
+                  name: owner_id

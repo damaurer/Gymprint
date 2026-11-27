@@ -51,7 +51,7 @@ test.describe('Lokale Datenhaltung', () => {
     page,
   }) => {
     await page.goto('/settings');
-    await expect(page.getByRole('heading', { name: 'Speicher auf diesem Gerät' })).toBeVisible();
+    await expect(page.getByTestId('settings-devices')).toBeVisible();
     await expect(page.getByText('Alle Änderungen sind übertragen.')).toBeVisible();
 
     await expect.poll(() => localDatabases(page)).toHaveLength(1);

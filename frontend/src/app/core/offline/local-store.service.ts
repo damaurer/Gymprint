@@ -493,6 +493,17 @@ export class LocalStore {
     return { usage: usage ?? null, quota: quota ?? null, persisted };
   }
 
+  /** Dauerhaften Speicher auf Wunsch anfordern (Einstellungen → Geräte, #91); `true`, wenn der Browser zusagt. */
+  async requestPersistent(): Promise<boolean> {
+    try {
+      const persisted = (await this.storage?.persist?.()) ?? false;
+      this.persistedState.set(persisted);
+      return persisted;
+    } catch {
+      return false;
+    }
+  }
+
   /** Wartet, bis alle angefangenen Schreibvorgänge abgeschlossen sind (erfolgreich oder nicht). */
   async settled(): Promise<void> {
     while (this.running.size > 0) await Promise.allSettled([...this.running]);

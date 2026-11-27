@@ -1,8 +1,8 @@
 /**
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
  * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
- * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66); Web Push baut
- * hierauf auf.
+ * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66) und Web Push
+ * (#91, ADR 0064).
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
  * Dateien des Builds und deren Version.
@@ -402,6 +402,11 @@ sw.addEventListener('notificationclick' as 'message', (event: Event) => {
         done ? undefined : openApp(WORKOUT_URL),
       ),
     );
+  } else if (data?.kind === 'push') {
+    // Web Push (#91): Ziel der Aktion oder der Nachricht, nur interne Routen aus der Erlaubnisliste
+    const push = data as PushNotificationData;
+    const action = push.actions?.find((entry) => entry.action === click.action);
+    click.waitUntil(openApp(pushTarget(action?.url ?? push.url)));
   } else {
     const url = data && 'url' in data && typeof data.url === 'string' ? data.url : WORKOUT_URL;
     click.waitUntil(openApp(url));
@@ -539,4 +544,134 @@ function clockTime(iso: string | undefined, language: string): string {
   } catch {
     return new Date(iso).toISOString().slice(11, 16);
   }
+}
+
+// --- Web Push (#91, ADR 0064) --------------------------------------------------------------------------------------
+
+/** Wie `PUSH_ROUTES` in `core/notifications/push.ts`: Bereiche, die eine Benachrichtigung öffnen darf. */
+const PUSH_ROUTES = [
+  '',
+  'workout',
+  'history',
+  'coach',
+  'plans',
+  'program',
+  'rivals',
+  'statistics',
+  'gyms',
+  'settings',
+];
+
+interface PushPayload {
+  kind?: string;
+  title?: string;
+  body?: string;
+  url?: string;
+  tag?: string;
+  actions?: { action: string; title: string; url?: string | null }[];
+}
+
+interface PushNotificationData {
+  kind: 'push';
+  type: string;
+  url: string;
+  actions?: { action: string; url?: string | null }[];
+}
+
+interface PushEventLike extends ExtendableEvent {
+  readonly data: { json(): unknown; text(): string } | null;
+}
+
+interface PushSubscriptionChangeEventLike extends ExtendableEvent {
+  readonly oldSubscription: PushSubscription | null;
+  readonly newSubscription: PushSubscription | null;
+}
+
+/** Interne Route aus der Erlaubnisliste, sonst die Startseite (wie `pushTarget`). */
+function pushTarget(url: unknown): string {
+  if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//') || url.includes('\\'))
+    return '/';
+  const area = url.slice(1).split(/[/?#]/)[0];
+  return PUSH_ROUTES.includes(area) ? url : '/';
+}
+
+/**
+ * Eine Nachricht vom Server. Bei `userVisibleOnly` muss jede Nachricht eine Benachrichtigung zeigen; ist die Nutzlast
+ * unlesbar, erscheint deshalb ein allgemeiner Hinweis, der die App öffnet.
+ */
+sw.addEventListener('push' as 'message', (event: Event) => {
+  const push = event as unknown as PushEventLike;
+  push.waitUntil(showPush(readPush(push)));
+});
+
+function readPush(event: PushEventLike): PushPayload {
+  try {
+    const value = event.data?.json();
+    return value && typeof value === 'object' ? (value as PushPayload) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function showPush(payload: PushPayload): Promise<void> {
+  const options: NotificationOptions & { actions?: { action: string; title: string }[] } = {
+    body: typeof payload.body === 'string' ? payload.body : '',
+    tag: typeof payload.tag === 'string' ? payload.tag : 'gp-push',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-72.png',
+    data: {
+      kind: 'push',
+      type: typeof payload.kind === 'string' ? payload.kind : 'unknown',
+      url: pushTarget(payload.url),
+      actions: payload.actions?.map(({ action, url }) => ({ action, url })),
+    } satisfies PushNotificationData,
+  };
+  if (Array.isArray(payload.actions) && payload.actions.length > 0) {
+    options.actions = payload.actions.map(({ action, title }) => ({ action, title }));
+  }
+  await sw.registration.showNotification(
+    typeof payload.title === 'string' && payload.title ? payload.title : 'Gymprint',
+    options,
+  );
+}
+
+/**
+ * Der Browser hat das Abonnement erneuert oder verloren: neu abonnieren (gleicher VAPID-Schlüssel) und dem Server mit
+ * dem alten Endpoint melden, damit das Gerät seine Bezeichnung behält (CSRF aus `gymprint-session`, #42). Kennt der
+ * Server den alten Endpoint nicht mehr (Gerät entfernt), bleibt es abgemeldet.
+ */
+sw.addEventListener('pushsubscriptionchange' as 'message', (event: Event) => {
+  const change = event as unknown as PushSubscriptionChangeEventLike;
+  change.waitUntil(renewSubscription(change).catch(() => undefined));
+});
+
+async function renewSubscription(change: PushSubscriptionChangeEventLike): Promise<void> {
+  const previous = change.oldSubscription;
+  const key = previous?.options.applicationServerKey;
+  const renewed =
+    change.newSubscription ??
+    (key
+      ? await sw.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        })
+      : null);
+  if (!renewed || !previous) return;
+
+  const session = await openExisting(SESSION_DB);
+  if (!session) return;
+  const token = await read<string>(session, SESSION_STORE, 'token').finally(() => session.close());
+  if (typeof token !== 'string') return;
+  const keys = renewed.toJSON().keys ?? {};
+  const response = await fetch('/api/push/subscriptions', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+    body: JSON.stringify({
+      endpoint: renewed.endpoint,
+      keys: { p256dh: keys['p256dh'], auth: keys['auth'] },
+      previousEndpoint: previous.endpoint,
+    }),
+  });
+  if (response.status === 404) await renewed.unsubscribe();
 }

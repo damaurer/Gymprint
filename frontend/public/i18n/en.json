@@ -159,6 +159,12 @@
     },
     "settings": {
       "exerciseUnavailable": "This exercise is not available for exercise settings."
+    },
+    "push": {
+      "unavailable": "Notifications are not set up on this server.",
+      "endpointNotAllowed": "This push service is not supported.",
+      "invalidKeys": "This browser's subscription is invalid. Please turn notifications on again.",
+      "noDevices": "No device has turned on notifications yet."
     }
   },
   "design": {

@@ -159,6 +159,12 @@
     },
     "settings": {
       "exerciseUnavailable": "Die Übung ist für Übungseinstellungen nicht verfügbar."
+    },
+    "push": {
+      "unavailable": "Benachrichtigungen sind auf diesem Server nicht eingerichtet.",
+      "endpointNotAllowed": "Dieser Push-Dienst wird nicht unterstützt.",
+      "invalidKeys": "Das Abonnement dieses Browsers ist ungültig. Bitte noch einmal aktivieren.",
+      "noDevices": "Noch kein Gerät hat Benachrichtigungen aktiviert."
     }
   },
   "design": {
