@@ -6,4 +6,9 @@ import java.util.List;
 public interface UserDataReader {
     /** Alle Datensätze eines Typs; fehlt der Typ, eine leere Liste. */
     <T> List<T> read(String type, Class<T> recordType);
+
+    /** Ersetzte IDs dieses Importlaufs (#94), gemeinsam für alle Abschnitte. */
+    default ImportIds ids() {
+        return new ImportIds();
+    }
 }

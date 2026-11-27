@@ -12,6 +12,9 @@ spring:
     compose:
       enabled: false
 gymprint:
+  # Kleine Grenze (5 MB), damit der Test für zu große Dateien schnell ist (ImportIT)
+  import:
+    max-size: 5MB
   voice:
     # Kleiner Ordner statt echtem Modell (VoiceModelIT)
     model-location: classpath:/voice-model-test/
@@ -87,6 +90,9 @@ gymprint:
       capacity: 1000
       period: 1m
     account-export:
+      capacity: 1000
+      period: 1m
+    account-import:
       capacity: 1000
       period: 1m
     exercise-library:

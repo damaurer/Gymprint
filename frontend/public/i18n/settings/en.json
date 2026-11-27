@@ -109,6 +109,34 @@
       "doneWithoutMirror": "Export downloaded from the data on this device. Profile and consents are missing because this device has never loaded them while online.",
       "failed": "The export failed. Please try again later."
     },
+    "import": {
+      "title": "Import data",
+      "hint": "Restores a Gymprint backup, for example after switching accounts. A preview first shows what will be taken over; importing the same file again creates no duplicates.",
+      "choose": "Choose file",
+      "offline": "Importing needs a connection.",
+      "uploading": "Checking file …",
+      "importing": "Importing data …",
+      "created": "Will be taken over:",
+      "existing": "Already there:",
+      "conflicts": "Different, your version stays:",
+      "notTransferred": "Not taken over:",
+      "notTransferredList": "rival connections, consents",
+      "nothing": "nothing new",
+      "includeSettings": "Take over settings",
+      "includeSettingsHint": "Only replaces your settings if you have not saved any here yet.",
+      "apply": "Import",
+      "cancel": "Cancel",
+      "done": "Imported: {{parts}}.",
+      "toast": "Import complete.",
+      "failed": "The import failed. Please try again later.",
+      "category": {
+        "plans": "{{count}} plans",
+        "workouts": "{{count}} workouts",
+        "exercises": "{{count}} own exercises",
+        "nutritionDays": "{{count}} nutrition days",
+        "other": "{{count}} other records"
+      }
+    },
     "danger": {
       "title": "Delete account",
       "hint": "After a double confirmation, irrevocably deletes all your data and your account at the sign-in service. Export your data first if you want to keep it.",

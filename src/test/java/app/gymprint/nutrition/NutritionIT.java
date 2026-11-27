@@ -215,7 +215,7 @@ class NutritionIT extends AbstractRepositoryIT {
 
         UserDataDocument export = registry.export(source.ownerId());
         TestUser target = newUser();
-        assertThat(section(registry.importData(target.ownerId(), export, ImportMode.PREVIEW))).isEqualTo(new ImportResult("nutrition", 3, 0, 0));
+        assertThat(section(registry.importData(target.ownerId(), export, ImportMode.PREVIEW)).totals()).isEqualTo(new ImportResult("nutrition", 3, 0, 0));
         registry.importData(target.ownerId(), export, ImportMode.APPLY);
         assertThat(days.findByOwnerIdAndDate(target.ownerId(), date).orElseThrow().getWaterMl()).isEqualTo(750);
         // Die fremde ID des Eintrags wird ersetzt
@@ -224,7 +224,7 @@ class NutritionIT extends AbstractRepositoryIT {
             assertThat(entry.getName()).isEqualTo("Quark");
         });
         // Erneuter Import in dasselbe Konto: Ziele und Tag schon da, Eintrag mit eigener ID schon da
-        assertThat(section(registry.importData(source.ownerId(), export, ImportMode.APPLY))).isEqualTo(new ImportResult("nutrition", 0, 3, 0));
+        assertThat(section(registry.importData(source.ownerId(), export, ImportMode.APPLY)).totals()).isEqualTo(new ImportResult("nutrition", 0, 3, 0));
         assertThat(registry.count(source.ownerId())).containsEntry("nutrition", 3L);
         registry.deleteAll(source.ownerId());
         assertThat(registry.count(source.ownerId())).containsEntry("nutrition", 0L);

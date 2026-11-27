@@ -131,6 +131,10 @@ gymprint:
     client-id: ${gymprint.oidc.client-id}
     # Täglich abgelaufene Einladungen aufräumen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_INVITATION_CLEANUP_CRON:0 15 3 * * *}
+  # Import einer Sicherung (#94, ADR 0067): größte Datei und höchstens so viele Datensätze
+  import:
+    max-size: 50MB
+    max-records: 1000000
   # Kontolöschung (#52, docs/03 B8): Keycloak-Konto nachträglich löschen, wenn Keycloak nicht erreichbar war
   account-deletion:
     initial-retry-delay: 1m
@@ -260,6 +264,10 @@ gymprint:
     # Datenauskunft liest alle Daten der Person; der Client spiegelt damit auch Abschnitte für den Offline-Export
     account-export:
       capacity: 30
+      period: 1h
+    # Import einer Sicherung (#94): Vorschau und Ausführung lesen die ganze Datei (bis gymprint.import.max-size)
+    account-import:
+      capacity: 20
       period: 1h
     # Jede Einladung verschickt eine E-Mail über den zentralen Keycloak
     invitations:

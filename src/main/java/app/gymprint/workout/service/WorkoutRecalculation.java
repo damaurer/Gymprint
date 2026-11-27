@@ -1,9 +1,9 @@
 package app.gymprint.workout.service;
 
-import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.workout.domain.SessionTotals;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
+import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,14 +23,17 @@ public class WorkoutRecalculation {
     private final WorkoutSessionSyncHandler sessionHandler;
     private final PersonalRecordService personalRecords;
     private final WeeklyStatsService weeklyStats;
+    private final EntityManager entityManager;
 
     WorkoutRecalculation(
         WorkoutSessionRepository sessions,
         SessionCalculator calculator,
         WorkoutSessionSyncHandler sessionHandler,
         PersonalRecordService personalRecords,
-        WeeklyStatsService weeklyStats
+        WeeklyStatsService weeklyStats,
+        EntityManager entityManager
     ) {
+        this.entityManager = entityManager;
         this.weeklyStats = weeklyStats;
         this.sessions = sessions;
         this.calculator = calculator;
@@ -40,13 +43,20 @@ public class WorkoutRecalculation {
 
     @Transactional
     public void recalculate(UUID ownerId) {
-        for (WorkoutSession session : sessions.findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId)) {
+        // Einzeln laden und danach aus dem Persistenzkontext lösen: Bei Jahren an Einheiten (Import, #94) würde sonst
+        // jedes Flush alle bisher geladenen Einheiten mit ihren Sätzen prüfen
+        for (UUID id : sessions.findIdsByOwnerId(ownerId)) {
+            WorkoutSession session = sessions.findByIdAndOwnerId(id, ownerId).orElse(null);
+            if (session == null) {
+                continue;
+            }
             String records = session.getPersonalRecords();
             SessionTotals totals = session.getTotals();
             calculator.calculate(session);
             if (!records.equals(session.getPersonalRecords()) || !sameTotals(totals, session.getTotals())) {
-                sessionHandler.persist(session, SyncChangeKind.UPDATED);
+                sessionHandler.persistRecalculated(session);
             }
+            entityManager.detach(session);
         }
         personalRecords.rebuild(ownerId);
         weeklyStats.rebuild(ownerId);

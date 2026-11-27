@@ -109,6 +109,34 @@
       "doneWithoutMirror": "Export aus den Daten auf diesem Gerät heruntergeladen. Profil und Einwilligungen fehlen, weil dieses Gerät sie noch nie mit Verbindung geladen hat.",
       "failed": "Der Export ist fehlgeschlagen. Bitte versuche es später erneut."
     },
+    "import": {
+      "title": "Daten importieren",
+      "hint": "Spielt eine Gymprint-Sicherung wieder ein, etwa nach einem Kontowechsel. Vorher zeigt eine Vorschau, was übernommen wird; ein zweiter Import derselben Datei legt nichts doppelt an.",
+      "choose": "Datei wählen",
+      "offline": "Importieren geht nur mit Verbindung.",
+      "uploading": "Datei wird geprüft …",
+      "importing": "Daten werden importiert …",
+      "created": "Übernommen werden:",
+      "existing": "Schon vorhanden:",
+      "conflicts": "Abweichend, dein Stand bleibt:",
+      "notTransferred": "Nicht übernommen:",
+      "notTransferredList": "Kontrahenten-Verbindungen, Einwilligungen",
+      "nothing": "nichts Neues",
+      "includeSettings": "Einstellungen übernehmen",
+      "includeSettingsHint": "Ersetzt deine Einstellungen nur, wenn du hier noch keine gespeichert hast.",
+      "apply": "Importieren",
+      "cancel": "Abbrechen",
+      "done": "Importiert: {{parts}}.",
+      "toast": "Import abgeschlossen.",
+      "failed": "Der Import ist fehlgeschlagen. Bitte versuche es später erneut.",
+      "category": {
+        "plans": "{{count}} Pläne",
+        "workouts": "{{count}} Einheiten",
+        "exercises": "{{count}} eigene Übungen",
+        "nutritionDays": "{{count}} Ernährungstage",
+        "other": "{{count}} weitere Daten"
+      }
+    },
     "danger": {
       "title": "Konto löschen",
       "hint": "Löscht nach doppelter Bestätigung alle deine Daten und dein Konto beim Anmeldedienst unwiderruflich. Exportiere vorher deine Daten, wenn du sie behalten willst.",

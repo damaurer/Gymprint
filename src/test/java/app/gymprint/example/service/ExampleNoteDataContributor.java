@@ -70,11 +70,11 @@ class ExampleNoteDataContributor implements UserDataContributor {
                 continue;
             }
             created++;
-            if (mode == ImportMode.APPLY) {
-                // Gehört die ID schon jemand anderem, bekommt die Notiz eine neue
-                UUID id = notes.existsById(record.id()) ? UUID.randomUUID() : record.id();
-                notes.save(new ExampleNote(id, ownerId, record.text()));
-            }
+            // Probelauf und Ausführung schreiben gleich; den Probelauf rollt die Registry zurück (#94).
+            // Gehört die ID schon jemand anderem, bekommt die Notiz eine neue; Verweise folgen über ids()
+            UUID id = notes.existsById(record.id()) ? UUID.randomUUID() : record.id();
+            notes.save(new ExampleNote(id, ownerId, record.text()));
+            reader.ids().map(record.id(), id);
         }
         return new ImportResult(SECTION, created, existing, conflicts);
     }

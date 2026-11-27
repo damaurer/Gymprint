@@ -10,6 +10,7 @@ import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
+import app.gymprint.web.rest.errors.GymprintException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -118,31 +119,34 @@ class UserSettingsDataContributor implements UserDataContributor {
                 }
                 continue;
             }
-            created++;
-            if (mode == ImportMode.APPLY) {
-                UserSettings entity = new UserSettings(ownerId);
-                Map<String, Object> fields = new java.util.LinkedHashMap<>();
-                fields.put("weightUnit", record.weightUnit());
-                fields.put("theme", record.theme());
-                fields.put("language", record.language());
-                fields.put("reduceMotion", record.reduceMotion());
-                fields.put("weekStart", record.weekStart());
-                fields.put("aiEnabled", record.aiEnabled());
-                fields.put("logEffort", record.logEffort());
-                fields.put("logNote", record.logNote());
-                fields.put("undoSeconds", record.undoSeconds());
-                fields.put("reminderEnabled", record.reminderEnabled());
-                fields.put("reminderTime", record.reminderTime());
-                fields.put("reminderDays", record.reminderDays());
-                fields.put("notifyPlanProposal", record.notifyPlanProposal());
-                fields.put("notifyProposalExpiring", record.notifyProposalExpiring());
-                fields.put("notifyCoachAnswer", record.notifyCoachAnswer());
-                // Gleiche Prüfung wie bei der Synchronisation, damit keine ungültigen Werte aus Dateien kommen
+            UserSettings entity = new UserSettings(ownerId);
+            Map<String, Object> fields = new java.util.LinkedHashMap<>();
+            fields.put("weightUnit", record.weightUnit());
+            fields.put("theme", record.theme());
+            fields.put("language", record.language());
+            fields.put("reduceMotion", record.reduceMotion());
+            fields.put("weekStart", record.weekStart());
+            fields.put("aiEnabled", record.aiEnabled());
+            fields.put("logEffort", record.logEffort());
+            fields.put("logNote", record.logNote());
+            fields.put("undoSeconds", record.undoSeconds());
+            fields.put("reminderEnabled", record.reminderEnabled());
+            fields.put("reminderTime", record.reminderTime());
+            fields.put("reminderDays", record.reminderDays());
+            fields.put("notifyPlanProposal", record.notifyPlanProposal());
+            fields.put("notifyProposalExpiring", record.notifyProposalExpiring());
+            fields.put("notifyCoachAnswer", record.notifyCoachAnswer());
+            // Gleiche Prüfung wie bei der Synchronisation, damit keine ungültigen Werte aus Dateien kommen
+            try {
                 fields.entrySet().stream().filter(field -> Objects.nonNull(field.getValue())).forEach(field -> handler.set(entity, field.getKey(), field.getValue()));
-                UserSettings saved = settings.saveAndFlush(entity);
-                changes.record(ownerId, UserSettingsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
-                events.publishEvent(new UserSettingsChangedEvent(ownerId));
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
             }
+            UserSettings saved = settings.saveAndFlush(entity);
+            changes.record(ownerId, UserSettingsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+            events.publishEvent(new UserSettingsChangedEvent(ownerId));
+            created++;
         }
         return new ImportResult(SECTION, created, existing, conflicts);
     }

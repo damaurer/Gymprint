@@ -1,5 +1,6 @@
 package app.gymprint.workout.service;
 
+import app.gymprint.account.data.ImportIds;
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
@@ -12,19 +13,25 @@ import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.workout.domain.ActiveWorkout;
 import app.gymprint.workout.domain.LoggedSet;
 import app.gymprint.workout.domain.PersonalRecord;
+import app.gymprint.workout.domain.SessionOrigin;
 import app.gymprint.workout.domain.WeeklyStat;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.repository.ActiveWorkoutRepository;
 import app.gymprint.workout.repository.PersonalRecordRepository;
 import app.gymprint.workout.repository.WeeklyStatRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
+import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -52,6 +59,7 @@ class WorkoutDataContributor implements UserDataContributor {
     private final WeeklyStatRepository weeklyStats;
     private final WeeklyStatsService weeklyStatsService;
     private final JsonMapper json;
+    private final EntityManager entityManager;
 
     WorkoutDataContributor(
         WorkoutSessionRepository sessions,
@@ -62,8 +70,10 @@ class WorkoutDataContributor implements UserDataContributor {
         WorkoutRecalculation recalculation,
         WeeklyStatRepository weeklyStats,
         WeeklyStatsService weeklyStatsService,
-        JsonMapper json
+        JsonMapper json,
+        EntityManager entityManager
     ) {
+        this.entityManager = entityManager;
         this.weeklyStats = weeklyStats;
         this.weeklyStatsService = weeklyStatsService;
         this.records = records;
@@ -103,6 +113,7 @@ class WorkoutDataContributor implements UserDataContributor {
                 Map<String, Object> record = new LinkedHashMap<>();
                 record.put("id", session.getId());
                 record.putAll(WorkoutSessionSyncHandler.stateOf(session, json));
+                record.put("origin", session.getOrigin().wire());
                 writer.write(SESSION, record);
             });
         records
@@ -131,44 +142,61 @@ class WorkoutDataContributor implements UserDataContributor {
             });
     }
 
-    /** Gleiche ID bei der Person: schon vorhanden, nie überschrieben. Ungültige Einheiten zählen als Konflikt. */
+    /**
+     * Gleiche ID bei der Person: schon vorhanden (gleicher Inhalt) oder Konflikt, nie überschrieben. Neue Einheiten
+     * tragen die Herkunft {@link SessionOrigin#IMPORTED} und lösen keine Ereignisse aus (FA-RIVAL-10). Verweise auf
+     * Pläne, Gyms und Übungen folgen den beim Import ersetzten IDs ({@link app.gymprint.account.data.ImportIds}); ist
+     * die ID der Einheit oder eines Satzes vergeben, bekommen Einheit, Übungen und Sätze neue. Ungültige Einheiten
+     * zählen als Konflikt.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public ImportResult importData(UUID ownerId, UserDataReader reader, ImportMode mode) {
         long created = 0;
         long existing = 0;
         long conflicts = 0;
-        for (Map<String, Object> record : (List<Map<String, Object>>) (List<?>) reader.read(SESSION, Map.class)) {
+        ImportIds ids = reader.ids();
+        for (Map<String, Object> file : (List<Map<String, Object>>) (List<?>) reader.read(SESSION, Map.class)) {
             UUID id;
+            Map<String, Object> record;
             try {
-                id = WorkoutCodec.uuid(record.get("id"), false);
+                id = WorkoutCodec.uuid(file.get("id"), false);
+                record = resolved(file, ids);
             } catch (GymprintException e) {
                 conflicts++;
                 continue;
             }
-            if (id != null && sessions.existsByIdAndOwnerId(id, ownerId)) {
-                existing++;
+            Optional<WorkoutSession> current = id == null ? Optional.empty() : sessions.findByIdAndOwnerId(id, ownerId);
+            if (current.isEmpty() && id != null) {
+                // Schon einmal importiert, als die ID anderweitig vergeben war
+                current = sessions.findByIdAndOwnerId(ImportIds.replacement(ownerId, id), ownerId);
+            }
+            if (current.isPresent()) {
+                ids.map(id, current.get().getId());
+                if (comparable(WorkoutSessionSyncHandler.stateOf(current.get(), json)).equals(comparable(record))) {
+                    existing++;
+                } else {
+                    conflicts++;
+                }
                 continue;
             }
-            boolean fresh = id == null || sessions.existsById(id);
-            WorkoutSession session = new WorkoutSession(fresh ? UUID.randomUUID() : id, ownerId);
-            try {
-                for (String field : List.of("planId", "planName", "startedAt", "endedAt", "endCorrected", "rating", "note", "programDayId", "plannedFor", "gymId", "gymSource")) {
-                    if (record.get(field) != null) {
-                        sessionHandler.set(session, field, record.get(field));
-                    }
-                }
-                Object exercises = record.get("exercises") == null ? List.of() : renumbered(record.get("exercises"));
-                session.replaceExercises(sessionHandler.exercisesOf(ownerId, exercises));
-                WorkoutSessionSyncHandler.checkTimes(session);
-                if (mode == ImportMode.APPLY) {
-                    sessionHandler.persist(session, SyncChangeKind.CREATED);
-                }
-            } catch (GymprintException e) {
+            UUID target = id == null ? UUID.randomUUID() : !sessions.existsById(id) ? id : ImportIds.replacement(ownerId, id);
+            boolean replaced = !target.equals(id);
+            Optional<WorkoutSession> session = build(ownerId, target, record, replaced);
+            if (session.isEmpty() && !replaced) {
+                // Übungs- oder Satz-IDs anderweitig vergeben: wie eine Kopie mit abgeleiteten IDs
+                target = ImportIds.replacement(ownerId, id);
+                session = build(ownerId, target, record, true);
+            }
+            if (session.isEmpty() || (replaced && sessions.existsById(target))) {
                 conflicts++;
                 continue;
             }
+            WorkoutSession saved = sessionHandler.persistImported(session.get());
+            ids.map(id, saved.getId());
             created++;
+            // Große Sicherungen: der Persistenzkontext wüchse sonst mit jeder Einheit und jedes Flush würde langsamer
+            entityManager.detach(saved);
         }
         if (mode == ImportMode.APPLY && created > 0) {
             recalculation.recalculate(ownerId);
@@ -176,9 +204,72 @@ class WorkoutDataContributor implements UserDataContributor {
         return new ImportResult(SECTION, created, existing, conflicts);
     }
 
-    /** Neue UUIDs für Übungen und Sätze, damit eine importierte Einheit nichts mit vorhandenen teilt. */
+    private Optional<WorkoutSession> build(UUID ownerId, UUID id, Map<String, Object> record, boolean renumber) {
+        WorkoutSession session = new WorkoutSession(id, ownerId);
+        try {
+            for (String field : List.of("planId", "planName", "startedAt", "endedAt", "endCorrected", "rating", "note", "programDayId", "plannedFor", "gymId", "gymSource")) {
+                if (record.get(field) != null) {
+                    sessionHandler.set(session, field, record.get(field));
+                }
+            }
+            Object exercises = record.get("exercises") == null ? List.of() : renumbered(ownerId, record.get("exercises"), renumber);
+            session.replaceExercises(sessionHandler.exercisesOf(ownerId, exercises));
+            WorkoutSessionSyncHandler.checkTimes(session);
+        } catch (GymprintException e) {
+            return Optional.empty();
+        }
+        session.markImported();
+        return Optional.of(session);
+    }
+
+    /** Verweise auf Plan, Gym und Übungen mit den beim Import ersetzten IDs. */
     @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> renumbered(Object exercises) {
+    private static Map<String, Object> resolved(Map<String, Object> record, ImportIds ids) {
+        Map<String, Object> copy = new LinkedHashMap<>(record);
+        copy.computeIfPresent("planId", (key, value) -> ids.resolveWire(value));
+        copy.computeIfPresent("gymId", (key, value) -> ids.resolveWire(value));
+        if (copy.get("exercises") instanceof List<?> exercises) {
+            List<Object> resolved = new ArrayList<>();
+            for (Object item : exercises) {
+                if (item instanceof Map<?, ?> map) {
+                    Map<String, Object> exercise = new LinkedHashMap<>((Map<String, Object>) map);
+                    exercise.computeIfPresent("exerciseId", (key, value) -> ids.resolveWire(value));
+                    resolved.add(exercise);
+                } else {
+                    resolved.add(item);
+                }
+            }
+            copy.put("exercises", resolved);
+        }
+        return copy;
+    }
+
+    /** Felder, die beim Vergleich mit einer vorhandenen Einheit nicht zählen: IDs (ggf. ersetzt), Herkunft, Korrektur. */
+    private static final Set<String> NOT_COMPARED = Set.of("id", "sessionExerciseId", "setId", "sessionId", "planExerciseId", "origin", "revisedAt");
+
+    /** Inhalt ohne IDs, Herkunft und Korrekturzeitpunkt, als JSON normalisiert (Zahlen und Zeitpunkte gleich gelesen). */
+    private JsonNode comparable(Map<String, Object> state) {
+        JsonNode node = json.readTree(json.writeValueAsString(state));
+        strip(node);
+        return node;
+    }
+
+    private static void strip(JsonNode node) {
+        if (node instanceof ObjectNode object) {
+            object.remove(NOT_COMPARED);
+            object.forEach(WorkoutDataContributor::strip);
+        } else if (node instanceof ArrayNode array) {
+            array.forEach(WorkoutDataContributor::strip);
+        }
+    }
+
+    /**
+     * Übungen und Sätze für eine neue Einheit, ohne den Verweis der Sätze auf ihre Übung. Mit {@code renumber} bekommen
+     * sie aus Person und alter ID abgeleitete IDs ({@link ImportIds#replacement}), damit eine importierte Einheit nichts
+     * mit vorhandenen teilt und ein zweiter Import dieselben IDs ergibt.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> renumbered(UUID ownerId, Object exercises, boolean renumber) {
         if (!(exercises instanceof List<?> list)) {
             return List.of(Map.of("invalid", true));
         }
@@ -188,7 +279,9 @@ class WorkoutDataContributor implements UserDataContributor {
                 return List.of(Map.of("invalid", true));
             }
             Map<String, Object> exercise = new LinkedHashMap<>((Map<String, Object>) map);
-            exercise.put("id", UUID.randomUUID().toString());
+            if (renumber) {
+                exercise.put("id", newId(ownerId, exercise.get("id")));
+            }
             if (exercise.get("sets") instanceof List<?> sets) {
                 List<Map<String, Object>> setCopies = new ArrayList<>();
                 for (Object set : sets) {
@@ -196,7 +289,9 @@ class WorkoutDataContributor implements UserDataContributor {
                         return List.of(Map.of("invalid", true));
                     }
                     Map<String, Object> setCopy = new LinkedHashMap<>((Map<String, Object>) setMap);
-                    setCopy.put("id", UUID.randomUUID().toString());
+                    if (renumber) {
+                        setCopy.put("id", newId(ownerId, setCopy.get("id")));
+                    }
                     setCopy.remove("sessionExerciseId");
                     setCopies.add(setCopy);
                 }
@@ -205,6 +300,15 @@ class WorkoutDataContributor implements UserDataContributor {
             copy.add(exercise);
         }
         return copy;
+    }
+
+    private static String newId(UUID ownerId, Object original) {
+        try {
+            UUID id = original instanceof String text ? UUID.fromString(text) : null;
+            return (id == null ? UUID.randomUUID() : ImportIds.replacement(ownerId, id)).toString();
+        } catch (IllegalArgumentException e) {
+            return UUID.randomUUID().toString();
+        }
     }
 
     @Override

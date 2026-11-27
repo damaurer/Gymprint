@@ -2,6 +2,7 @@ package app.gymprint.workout.domain;
 
 import app.gymprint.domain.OwnedEntity;
 import app.gymprint.workout.domain.WorkoutConverters.GymSourceConverter;
+import app.gymprint.workout.domain.WorkoutConverters.SessionOriginConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -69,6 +70,11 @@ public class WorkoutSession extends OwnedEntity {
     @Convert(converter = GymSourceConverter.class)
     @Column(name = "gym_source")
     private GymSource gymSource;
+
+    /** Herkunft (#94); nur der Import setzt {@link SessionOrigin#IMPORTED}, nie die Synchronisation. */
+    @Convert(converter = SessionOriginConverter.class)
+    @Column(name = "origin", nullable = false)
+    private SessionOrigin origin = SessionOrigin.RECORDED;
 
     @Column(name = "duration_seconds", nullable = false)
     private int durationSeconds;
@@ -170,6 +176,15 @@ public class WorkoutSession extends OwnedEntity {
 
     public UUID getGymId() {
         return gymId;
+    }
+
+    public SessionOrigin getOrigin() {
+        return origin;
+    }
+
+    /** Für den Import (#94). */
+    public void markImported() {
+        this.origin = SessionOrigin.IMPORTED;
     }
 
     public GymSource getGymSource() {
