@@ -144,10 +144,10 @@ describe('Shell', () => {
 
   it('uses the rail on a tablet and shows the list next to the detail', async () => {
     stubWidth(1024);
-    await RouterTestingHarness.create('/history/h1');
+    await RouterTestingHarness.create('/rivals/r1');
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     expect(within(nav).queryByRole('link', { name: 'Statistik' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/history');
+    expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/rivals');
     // jsdom wertet keine Medienabfragen aus; die Sichtbarkeit ab 900 px prüft die Sichtprüfung.
     expect(document.querySelector('section[aria-label="Liste"]')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Detail' })).toBeTruthy();

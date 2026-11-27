@@ -2,7 +2,8 @@
   "home": {
     "title": "Gymprint",
     "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
-    "signedIn": "Signed in as {{name}}."
+    "signedIn": "Signed in as {{name}}.",
+    "history": "Workout history"
   },
   "error": {
     "validation": "Please check the highlighted fields.",
@@ -469,7 +470,8 @@
     "edit": {
       "title": "Correct {{label}}",
       "save": "Save",
-      "delete": "Delete set"
+      "delete": "Delete set",
+      "addTitle": "Add {{label}}"
     },
     "resume": {
       "title": "A workout is already running",

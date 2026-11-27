@@ -534,4 +534,69 @@ describe('SyncService', () => {
       expect(await db.records('plan').get('p1')).toMatchObject({ version: 7, name: 'Push B' });
     });
   });
+
+  it('keeps pending set corrections when their session arrives from the server (#75)', async () => {
+    const { store, db, sync, http } = await setup();
+    await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    const exercises = [{ id: 'e1', sets: [{ id: 'x1', reps: 10 }] }];
+    await db.records('workout-session').put({ id: 's1', version: 1, fieldClock: {}, exercises });
+    await store.write({
+      entity: 'logged-set',
+      id: 'x1',
+      op: 'UPDATE',
+      patch: { reps: 8 },
+      parentId: 's1',
+    });
+    await store.write({
+      entity: 'logged-set',
+      id: 'x2',
+      op: 'CREATE',
+      patch: { sessionExerciseId: 'e1', reps: 5 },
+      parentId: 's1',
+    });
+
+    // Der Server nimmt die Sätze diesmal nicht an (sie bleiben in der Warteschlange); danach kommt die Einheit neu
+    const running = sync.sync();
+    const sent = await push(http, (ops) =>
+      ops.map((op) => ({
+        idempotencyKey: op.idempotencyKey,
+        status: 'REJECTED',
+        entity: op.entity,
+        id: op.id,
+        errorKey: 'error.sync.dependencyFailed',
+      })),
+    );
+    expect(sent.map((op) => Object.keys(op))).not.toContainEqual(
+      expect.arrayContaining(['parentId']),
+    );
+    await changes(
+      http,
+      [
+        {
+          seq: 1,
+          entity: 'workout-session',
+          id: 's1',
+          kind: 'UPDATED',
+          version: 2,
+          data: { id: 's1', version: 2, note: 'fremd', volumeKg: 100, exercises },
+        },
+      ],
+      1,
+    );
+    await running;
+
+    const record = await db.records('workout-session').get('s1');
+    expect(record).toMatchObject({ version: 2, note: 'fremd' });
+    expect(record?.['exercises']).toEqual([
+      {
+        id: 'e1',
+        sets: [
+          { id: 'x1', reps: 8 },
+          { id: 'x2', reps: 5 },
+        ],
+      },
+    ]);
+    // Kennzahlen des Servers gelten erst, wenn er die Sätze kennt
+    expect(record).not.toHaveProperty('volumeKg');
+  });
 });

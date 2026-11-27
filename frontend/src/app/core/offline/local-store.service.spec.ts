@@ -421,4 +421,99 @@ describe('LocalStore', () => {
 
     await expect(store.settled()).resolves.toBeUndefined();
   });
+
+  describe('nested entities (#75)', () => {
+    const session = () => ({
+      id: 's1',
+      version: 3,
+      fieldClock: {},
+      startedAt: '2026-11-26T07:00:00Z',
+      volumeKg: 500,
+      personalRecords: [],
+      exercises: [
+        { id: 'e1', sets: [{ id: 'x1', weightKg: 50, reps: 10 }] },
+        { id: 'e2', sets: [] },
+      ],
+    });
+
+    it('changes a set inside its session and queues it as its own entity', async () => {
+      const { store } = setup();
+      const db = (await store.open('profile-a'))!;
+      await db.records('workout-session').put(session());
+
+      const record = await store.write({
+        entity: 'logged-set',
+        id: 'x1',
+        op: 'UPDATE',
+        patch: { reps: 8 },
+        parentId: 's1',
+      });
+
+      expect(record?.['exercises']).toEqual([
+        { id: 'e1', sets: [{ id: 'x1', weightKg: 50, reps: 8 }] },
+        { id: 'e2', sets: [] },
+      ]);
+      // Kennzahlen des Servers sind veraltet, Feld-Uhren der Einheit bleiben
+      expect(record).not.toHaveProperty('volumeKg');
+      expect(record).not.toHaveProperty('personalRecords');
+      expect(record?.fieldClock).toEqual({});
+      const [entry] = await db.outbox.toArray();
+      expect(entry).toMatchObject({
+        entity: 'logged-set',
+        id: 'x1',
+        op: 'UPDATE',
+        patch: { reps: 8 },
+        fieldClock: { reps: '2026-11-26T08:00:00.000Z' },
+        parentId: 's1',
+      });
+      expect(entry).not.toHaveProperty('baseVersion');
+    });
+
+    it('adds a set to the named exercise and deletes one', async () => {
+      const { store } = setup();
+      const db = (await store.open('profile-a'))!;
+      await db.records('workout-session').put(session());
+
+      await store.write({
+        entity: 'logged-set',
+        id: 'x2',
+        op: 'CREATE',
+        patch: { sessionExerciseId: 'e2', durationSeconds: 60 },
+        parentId: 's1',
+      });
+      await store.write({ entity: 'logged-set', id: 'x1', op: 'DELETE', parentId: 's1' });
+
+      expect((await db.records('workout-session').get('s1'))?.['exercises']).toEqual([
+        { id: 'e1', sets: [] },
+        { id: 'e2', sets: [{ id: 'x2', durationSeconds: 60 }] },
+      ]);
+      expect((await db.outbox.toArray()).map((entry) => [entry.op, entry.patch])).toEqual([
+        ['CREATE', { sessionExerciseId: 'e2', durationSeconds: 60 }],
+        ['DELETE', undefined],
+      ]);
+    });
+
+    it('rejects unknown sets, exercises and sessions without queueing anything', async () => {
+      const { store } = setup();
+      const db = (await store.open('profile-a'))!;
+      await db.records('workout-session').put(session());
+
+      await expect(
+        store.write({ entity: 'logged-set', id: 'nope', op: 'UPDATE', patch: {}, parentId: 's1' }),
+      ).rejects.toBeInstanceOf(LocalChangeError);
+      await expect(
+        store.write({
+          entity: 'logged-set',
+          id: 'x9',
+          op: 'CREATE',
+          patch: { sessionExerciseId: 'e9' },
+          parentId: 's1',
+        }),
+      ).rejects.toBeInstanceOf(LocalChangeError);
+      await expect(
+        store.write({ entity: 'logged-set', id: 'x1', op: 'DELETE', parentId: 's9' }),
+      ).rejects.toBeInstanceOf(LocalChangeError);
+      expect(await db.outbox.count()).toBe(0);
+    });
+  });
 });

@@ -1,0 +1,69 @@
+{
+  "history": {
+    "list": {
+      "list": "Einheiten",
+      "detail": "Einheit",
+      "pick": "Wähle links eine Einheit, um alle Sätze zu sehen.",
+      "count": "{{count}} Einheiten",
+      "countOne": "1 Einheit",
+      "minutes": "{{count}} Min.",
+      "hours": "{{hours}} Std. {{minutes}} Min.",
+      "sets": "{{count}} Sätze",
+      "setsOne": "1 Satz",
+      "work": "Arbeitszeit {{value}}",
+      "preview": "Vorschau",
+      "previewLabel": "Vorschau der Einheit vom {{date}}",
+      "open": "Ganze Einheit ansehen",
+      "more": "Ältere Einheiten laden ({{count}} weitere)",
+      "volume": "Volumen {{value}}",
+      "best": "Bestes Set {{values}}"
+    },
+    "empty": {
+      "title": "Noch keine Einheiten",
+      "text": "Nach deinem ersten Training steht es hier, mit allen Sätzen und Kennzahlen.",
+      "action": "Erstes Training starten"
+    },
+    "detail": {
+      "missingTitle": "Einheit nicht gefunden",
+      "missingText": "Sie wurde gelöscht oder gehört nicht zu deinem Konto.",
+      "back": "Zur Historie",
+      "when": "{{date}} · {{start}} bis {{end}}",
+      "duration": "Dauer",
+      "volume": "Volumen",
+      "work": "Arbeitszeit",
+      "distance": "Distanz",
+      "sets": "Sätze",
+      "records": "Neue Bestleistungen",
+      "exercises": "Übungen",
+      "setLabel": "Satz {{number}}",
+      "setButton": "{{label}} korrigieren: {{values}}",
+      "addSet": "Satz hinzufügen",
+      "noSets": "Keine Sätze erfasst",
+      "skipped": "Übersprungen",
+      "skippedReason": "Übersprungen: {{reason}}",
+      "replaced": "Statt {{name}}",
+      "added": "Hinzugefügt",
+      "rating": "Bewertung: {{value}} von 5",
+      "note": "Notiz",
+      "endCorrected": "Ende nachträglich korrigiert",
+      "correctEnd": "Ende korrigieren",
+      "delete": "Einheit löschen",
+      "deleteTitle": "Einheit löschen?",
+      "deleteMessage": "Die Einheit vom {{date}} wird mit allen Sätzen gelöscht. Bestleistungen und Statistik werden danach neu berechnet.",
+      "deleteConfirm": "Löschen",
+      "deleted": "Einheit gelöscht",
+      "corrected": "Korrektur gespeichert",
+      "progress": "Fortschritt",
+      "progressFor": "Fortschritt von {{name}} zeigen",
+      "progressHint": "Der Verlauf von {{name}} über die Zeit kommt mit der Statistik.",
+      "actions": "Aktionen"
+    },
+    "end": {
+      "title": "Ende korrigieren",
+      "label": "Ende",
+      "lastSet": "Nach dem letzten Satz ({{time}})",
+      "invalid": "Das Ende muss nach dem Start und nicht in der Zukunft liegen.",
+      "save": "Speichern"
+    }
+  }
+}

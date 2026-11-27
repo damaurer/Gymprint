@@ -7,4 +7,7 @@
       {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
     </p>
   }
+  <a gpButton="secondary" routerLink="/history" data-testid="home-history">{{
+    'home.history' | translate
+  }}</a>
 </section>

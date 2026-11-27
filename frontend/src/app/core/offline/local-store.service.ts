@@ -21,6 +21,8 @@ import {
   type OutboxEntry,
   type OutboxOp,
   COALESCED_ENTITIES,
+  NESTED_ENTITIES,
+  applyNested,
   localDbName,
 } from './local-db';
 import { LOCAL_MIGRATIONS, LOCAL_SCHEMA_VERSION, type LocalMigration } from './local-schema';
@@ -69,6 +71,8 @@ export interface LocalChange {
   readonly id: string;
   readonly op: OutboxOp;
   readonly patch?: Readonly<Record<string, unknown>>;
+  /** Bei eingebetteten Objekten (`NESTED_ENTITIES`, z. B. `logged-set`): ID des umgebenden Datensatzes. */
+  readonly parentId?: string;
 }
 
 /** Fehler einer lokalen Änderung (Programmierfehler im Aufrufer, keine Nutzereingabe). */
@@ -260,9 +264,11 @@ export class LocalStore {
    */
   writeAll(changes: readonly LocalChange[]): Promise<(LocalRecord | null)[]> {
     const run = (db: LocalDb) => {
-      const tables = [...new Set(changes.map((change) => change.entity))].map((entity) =>
-        db.records(entity),
-      );
+      const tables = [
+        ...new Set(
+          changes.map((change) => NESTED_ENTITIES[change.entity]?.parent ?? change.entity),
+        ),
+      ].map((entity) => db.records(entity));
       return this.track(
         db
           .transaction('rw', [...tables, db.outbox], async () => {
@@ -308,6 +314,7 @@ export class LocalStore {
     const patch = { ...change.patch };
     if (Object.keys(patch).some((field) => RESERVED_FIELDS.has(field)))
       return Promise.reject(new LocalChangeError('reservedField', change));
+    if (NESTED_ENTITIES[change.entity]) return this.writeNested(db, change, patch);
     const table = db.records(change.entity);
     return db.transaction('rw', table, db.outbox, async () => {
       const at = this.now().toISOString();
@@ -359,6 +366,45 @@ export class LocalStore {
       if (change.op !== 'DELETE') {
         entry.patch = patch;
         entry.fieldClock = clocks;
+      }
+      await db.outbox.add(entry);
+      return record;
+    });
+  }
+
+  /**
+   * Eingebettetes Objekt (#75): Die Änderung landet im umgebenden Datensatz, ohne dessen Feld-Uhren zu ändern, die
+   * Operation geht als eigene Entität an den Server. Liefert den neuen Stand des umgebenden Datensatzes.
+   */
+  private writeNested(
+    db: LocalDb,
+    change: LocalChange,
+    patch: Record<string, unknown>,
+  ): Promise<LocalRecord | null> {
+    const nested = NESTED_ENTITIES[change.entity]!;
+    const table = db.records(nested.parent);
+    return db.transaction('rw', table, db.outbox, async () => {
+      const at = this.now().toISOString();
+      const parent = change.parentId === undefined ? undefined : await table.get(change.parentId);
+      if (!parent) throw new LocalChangeError('missing', change);
+      const op = { id: change.id, op: change.op, patch };
+      const record = applyNested(nested, parent, op);
+      if (!record)
+        throw new LocalChangeError(change.op === 'CREATE' ? 'exists' : 'missing', change);
+      await table.put(record);
+      const entry: OutboxEntry = {
+        idempotencyKey: crypto.randomUUID(),
+        entity: change.entity,
+        id: change.id,
+        op: change.op,
+        clientTs: at,
+        status: 'pending',
+        attempts: 0,
+        parentId: parent.id,
+      };
+      if (change.op !== 'DELETE') {
+        entry.patch = patch;
+        entry.fieldClock = Object.fromEntries(Object.keys(patch).map((field) => [field, at]));
       }
       await db.outbox.add(entry);
       return record;

@@ -47,7 +47,7 @@ export class ValueInputs {
     }
   }
 
-  step(field: ValueField, exercise: WorkoutExercise): number {
+  step(field: ValueField, exercise: Pick<WorkoutExercise, 'equipment' | 'trackingType'>): number {
     if (field === 'weightKg') return weightStep(exercise.equipment, this.weightUnit());
     return LOG_ONLY[field]?.step ?? fieldStep(field as SetField, exercise.trackingType);
   }

@@ -169,8 +169,7 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
   const endedAt = String(record['endedAt']);
   const exercises = metricsExercises(record);
   const stored = storedExercises(record);
-  const fromServer =
-    typeof record['durationSeconds'] === 'number' && Array.isArray(record['personalRecords']);
+  const fromServer = serverMetrics(record);
   const names = new Map(stored.map((exercise) => [exercise.exerciseId ?? '', exercise]));
   const setWeights = new Map<string, number>();
   for (const exercise of exercises)
@@ -260,6 +259,19 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
     note: typeof record['note'] === 'string' ? record['note'] : '',
     fromServer,
   };
+}
+
+/**
+ * Kennzahlen und Bestleistungen des Servers gelten, solange keine lokale Korrektur aussteht (#75): Ein korrigierter
+ * Satz entfernt sie aus dem Datensatz (`NESTED_ENTITIES`), ein korrigiertes Ende hat eine eigene Feld-Uhr, bis der
+ * Server es bestätigt.
+ */
+export function serverMetrics(record: LocalRecord): boolean {
+  return (
+    typeof record['durationSeconds'] === 'number' &&
+    Array.isArray(record['personalRecords']) &&
+    !record.fieldClock?.['endedAt']
+  );
 }
 
 /**

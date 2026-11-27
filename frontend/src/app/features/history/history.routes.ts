@@ -1,23 +1,23 @@
 import { Routes } from '@angular/router';
 
-import { AreaListPlaceholder, AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Trainingshistorie (#75, docs/02 §4.3): Liste (`/history`) und Detail (`/history/:id`) als Kindroute, ab Stufe L
+ * nebeneinander. Das Korrektur-Sheet für Sätze stammt aus dem Training und nutzt dessen (globale) Texte.
+ */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaListPlaceholder,
-    data: { title: 'area.history', icon: 'statistics' } satisfies PageData,
+    canMatch: [withAreaTranslations('history')],
+    loadComponent: () => import('./history-list').then((m) => m.HistoryList),
+    data: { title: 'area.history' } satisfies PageData,
     children: [
       {
         path: ':id',
-        component: AreaPlaceholder,
-        data: {
-          title: 'area.historyDetail',
-          icon: 'statistics',
-          back: '/history',
-        } satisfies PageData,
+        loadComponent: () => import('./history-detail').then((m) => m.HistoryDetailView),
+        data: { title: 'area.historyDetail', back: '/history' } satisfies PageData,
       },
     ],
   },
