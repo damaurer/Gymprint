@@ -260,11 +260,17 @@ export class SyncService {
   private async push(db: LocalDb): Promise<void> {
     for (;;) {
       const { entries, held } = sendable(await db.outbox.orderBy('seq').toArray());
-      const batch = entries.slice(0, PUSH_BATCH_SIZE);
-      if (batch.length === 0) return;
-      await db.outbox.bulkPut(
-        batch.map((entry) => ({ ...entry, status: 'sending', attempts: entry.attempts + 1 })),
+      const chosen = entries.slice(0, PUSH_BATCH_SIZE);
+      if (chosen.length === 0) return;
+      // Nur Status und Versuche setzen und danach neu lesen: Eine lokale Änderung, die seit dem Lesen in eine noch
+      // nicht gesendete Operation zusammengefasst wurde, geht so mit hinaus, statt überschrieben zu werden; ab
+      // „sending“ legt jede weitere Änderung eine eigene Operation an.
+      for (const entry of chosen)
+        await db.outbox.update(entry.seq!, { status: 'sending', attempts: entry.attempts + 1 });
+      const batch = (await db.outbox.bulkGet(chosen.map((entry) => entry.seq!))).filter(
+        (entry): entry is OutboxEntry => entry !== undefined,
       );
+      if (batch.length === 0) return;
       const response = await firstValueFrom(
         this.http.post<PushResponse>('/api/sync/push', { operations: batch.map(toOperation) }),
       );

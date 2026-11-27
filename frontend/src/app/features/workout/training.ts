@@ -401,15 +401,17 @@ export class Training {
   /** Geplante Sätze nach dem aktiven (gedämpft, „offen“); einseitig je Paar mit den Werten der linken Seite. */
   protected upcoming(exercise: WorkoutExercise): { number: number; text: string }[] {
     const work = workSets(exercise).length;
+    // Ein Aufwärmsatz verbraucht keinen Zielsatz: Der nächste Arbeitssatz steht dann noch aus
+    const warmup = this.active()?.setType === 'warmup';
     if (!isSided(exercise)) {
-      const from = work + 1;
+      const from = warmup ? work : work + 1;
       return exercise.targets.slice(from).map((target, offset) => ({
         number: from + offset + 1,
         text: this.describe(target, exercise),
       }));
     }
     // Paare ab dem nächsten nach dem aktiven
-    const firstOpen = work + (work % 2 === 0 ? 2 : 1);
+    const firstOpen = warmup ? work + (work % 2) : work + (work % 2 === 0 ? 2 : 1);
     const result: { number: number; text: string }[] = [];
     for (let index = firstOpen; index < exercise.targets.length; index += 2)
       result.push({
@@ -713,11 +715,20 @@ export class Training {
     const current = this.state().exercises[index];
     if (current?.id !== exercise.id) return;
     this.hideBand();
-    this.apply(
-      changeExerciseType(this.state(), index, choice.type, choice.unilateral, crypto.randomUUID()),
+    const before = this.state();
+    const next = changeExerciseType(
+      before,
+      index,
+      choice.type,
+      choice.unilateral,
+      crypto.randomUUID(),
     );
+    this.apply(next);
+    // Ein angefangener einseitiger Satz bleibt in der bisherigen Art, die neue gilt ab dem nächsten
+    const afterSide =
+      next.exercises.length > before.exercises.length && next.currentIndex === index;
     this.restStatus.set(
-      this.t('workout.type.changed', {
+      this.t(afterSide ? 'workout.type.changedAfterSide' : 'workout.type.changed', {
         type: this.t(`exercises.value.trackingType.${choice.type}`),
       }),
     );

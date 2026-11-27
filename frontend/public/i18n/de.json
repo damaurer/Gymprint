@@ -663,7 +663,8 @@
       "change": "Erfassungsart ändern: {{type}}",
       "perSide": "je Seite",
       "note": "Die Wahl gilt für diese Übung in diesem Training. Bereits erfasste Sätze behalten ihre Art.",
-      "changed": "Erfassungsart: {{type}}"
+      "changed": "Erfassungsart: {{type}}",
+      "changedAfterSide": "Erst noch die rechte Seite, danach {{type}}"
     },
     "timer": {
       "start": "Start",
