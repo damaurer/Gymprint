@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -103,10 +110,8 @@ export class NutritionToday {
   private readonly nutrition = inject(NutritionService);
   protected readonly format = inject(FormatService);
 
-  private readonly today = computed(() => {
-    this.nutrition.entries();
-    return this.nutrition.today();
-  });
+  /** Heute; jede Minute neu bestimmt, damit die Übersicht nach Mitternacht den neuen Tag zeigt. */
+  private readonly today = signal(this.nutrition.today());
   protected readonly goals = computed(() => this.nutrition.goals());
   protected readonly eaten = computed(() => {
     this.nutrition.entries();
@@ -120,4 +125,9 @@ export class NutritionToday {
   protected readonly kcalPercent = computed(() =>
     Math.round(progress(this.eaten(), this.goals().kcal) * 100),
   );
+
+  constructor() {
+    const timer = setInterval(() => this.today.set(this.nutrition.today()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 }

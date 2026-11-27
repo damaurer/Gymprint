@@ -138,4 +138,21 @@ describe('NutritionService', () => {
       { entity: NUTRITION_GOALS_ENTITY, id: OWNER, op: 'UPDATE', patch: { waterMl: 2500 } },
     ]);
   });
+
+  it('sends only changed goals, so another device keeps its newer field', async () => {
+    const { store, nutrition } = setup();
+    const db = (await store.open(OWNER))!;
+    await nutrition.saveGoals({ kcal: 2200 });
+    await until(() => nutrition.goals().kcal === 2200);
+
+    // Das Sheet liefert alle Ziele; nur Wasser ist anders
+    await nutrition.saveGoals({ ...nutrition.goals(), waterMl: 2500 });
+    await nutrition.saveGoals({ ...DEFAULT_GOALS, kcal: 2200, waterMl: 2500 });
+
+    const outbox = await db.outbox.orderBy('seq').toArray();
+    expect(outbox.map(({ op, patch }) => ({ op, patch }))).toEqual([
+      { op: 'CREATE', patch: { ...DEFAULT_GOALS, kcal: 2200 } },
+      { op: 'UPDATE', patch: { waterMl: 2500 } },
+    ]);
+  });
 });

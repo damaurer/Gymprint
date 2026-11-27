@@ -22,7 +22,7 @@ const OWNER = '11111111-1111-4111-8111-111111111111';
 // 9 Uhr in Berlin, 8 Uhr UTC; der Test läuft in der Zeitzone des Rechners, Tage hier mittags
 const NOW = new Date('2026-11-27T12:00:00');
 
-async function setup() {
+async function setup(now: () => Date = () => NOW) {
   const factory = new IDBFactory();
   Object.assign(Dexie.dependencies, { indexedDB: factory, IDBKeyRange });
   const view = await render(Nutrition, {
@@ -31,7 +31,7 @@ async function setup() {
       provideRouter([]),
       { provide: INDEXED_DB, useValue: { indexedDB: factory, IDBKeyRange } },
       { provide: STORAGE_MANAGER, useValue: null },
-      { provide: LOCAL_NOW, useValue: () => NOW },
+      { provide: LOCAL_NOW, useValue: now },
       { provide: AccountService, useValue: { account: signal({ id: OWNER }) } },
     ],
   });
@@ -107,6 +107,22 @@ describe('Nutrition', () => {
     expect(screen.queryByTestId('nutrition-water-undo')).toBeNull();
     const days = await db.records(NUTRITION_DAY_ENTITY).toArray();
     expect(days).toEqual([expect.objectContaining({ date: '2026-11-27', waterMl: 3000 })]);
+  });
+
+  it('books water on the new day when the page stays open past midnight', async () => {
+    let now = new Date('2026-11-27T23:58:00');
+    const { db } = await setup(() => now);
+    await waitFor(() => expect(screen.getByTestId('nutrition-empty')).toBeTruthy());
+
+    now = new Date('2026-11-28T00:15:00');
+    fireEvent.click(screen.getByRole('button', { name: /^250.ml Wasser hinzufügen$/ }));
+    await waitFor(() =>
+      expect(screen.getByTestId('nutrition-water-amount').textContent).toMatch(/^250.ml$/),
+    );
+    expect(await db.records(NUTRITION_DAY_ENTITY).toArray()).toEqual([
+      expect.objectContaining({ date: '2026-11-28', waterMl: 250 }),
+    ]);
+    expect(screen.getByTestId('nutrition-day').textContent).toContain('Heute');
   });
 
   it('goes to earlier days and not past today', async () => {

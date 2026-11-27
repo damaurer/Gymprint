@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -40,6 +41,8 @@ import { NutritionGoalsSheet } from './goals-sheet';
 /** Wie weit ein waagerechtes Wischen gehen muss, damit der Tag wechselt (px); senkrecht darf es kaum abweichen. */
 const SWIPE_MIN = 60;
 const SWIPE_MAX_DRIFT = 40;
+/** Wie oft die Seite prüft, ob ein neuer Tag begonnen hat (ms). */
+const DAY_CHECK_MS = 60_000;
 /** Tage in der Spalte „Letzte Tage“ (Desktop, FA-NUTR-06). */
 const HISTORY_DAYS = 7;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -166,6 +169,9 @@ export class Nutrition {
   private swipeStart: { x: number; y: number } | null = null;
 
   constructor() {
+    // Bleibt die Seite über Mitternacht offen, zeigt und beschreibt sie danach den neuen Tag
+    const timer = setInterval(() => this.refreshToday(), DAY_CHECK_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
     // Rückgängig gilt nur für den Tag, an dem das Wasser dazukam
     effect(() => {
       const date = this.date();
@@ -173,6 +179,11 @@ export class Nutrition {
         if (this.lastWater()?.date !== date) this.lastWater.set(null);
       });
     });
+  }
+
+  /** Heute neu bestimmen (Signal meldet nur bei einem anderen Tag). */
+  private refreshToday(): void {
+    this.today.set(this.nutrition.today());
   }
 
   protected text(key: string, params?: Record<string, unknown>): string {
@@ -196,7 +207,7 @@ export class Nutrition {
   }
 
   protected show(date: string): void {
-    this.today.set(this.nutrition.today());
+    this.refreshToday();
     if (date > this.today()) return;
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -227,6 +238,7 @@ export class Nutrition {
   }
 
   protected async addWater(ml: number): Promise<void> {
+    this.refreshToday();
     const date = this.date();
     await this.nutrition.addWater(date, ml);
     this.lastWater.set({ date, ml });
@@ -255,6 +267,7 @@ export class Nutrition {
   protected async add(): Promise<void> {
     const result = await this.openEntry({ meal: mealForTime(this.now()) });
     if (result?.action !== 'save') return;
+    this.refreshToday();
     await this.nutrition.add(this.date(), result.input);
     this.toasts.show(this.text('nutrition.entry.added', { name: result.input.name.trim() }));
   }
@@ -275,6 +288,7 @@ export class Nutrition {
 
   protected async repeat(food: FrequentFood): Promise<void> {
     const { name, kcal, proteinG, carbsG, fatG } = food.template;
+    this.refreshToday();
     await this.nutrition.add(this.date(), {
       name,
       kcal,

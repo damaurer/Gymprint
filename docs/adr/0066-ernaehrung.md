@@ -32,7 +32,7 @@ Der Kalendertag eines Eintrags kommt vom Gerät, in dessen Zeitzone (`calendarDa
 
 ### Ziele als Momentaufnahme
 
-Ein neuer Tag bekommt beim Anlegen die aktuellen Ziele. Ändert die Person ihre Ziele, übernehmen der heutige und spätere Tage die neuen Werte (`NutritionDays.followGoals`), vergangene behalten ihre. Eine eigene Tabelle mit Zielversionen wäre genauer, bringt hier aber nichts: Jeder Tag mit Daten hat eine Zeile, auf der die Momentaufnahme stehen kann. Die Spalten schreibt nur der Server. Im Client gilt für Tage ohne Momentaufnahme und für heute und später das aktuelle Ziel (`goalsFor`).
+Ein neuer Tag bekommt beim Anlegen die aktuellen Ziele. Ändert die Person ihre Ziele, übernehmen der heutige und spätere Tage die neuen Werte (`NutritionDays.followGoals`), vergangene behalten ihre. Eine eigene Tabelle mit Zielversionen wäre genauer, bringt hier aber nichts: Jeder Tag mit Daten hat eine Zeile, auf der die Momentaufnahme stehen kann. Die Spalten schreibt nur der Server. Im Client gilt für Tage ohne Momentaufnahme und für heute und später das aktuelle Ziel (`goalsFor`). Das Gerät sendet beim Speichern nur die geänderten Ziele, sonst überschriebe ein unveränderter Wert die neuere Änderung eines anderen Geräts.
 
 ### Statistik und Dashboard
 
@@ -42,7 +42,7 @@ Ein neuer Tag bekommt beim Anlegen die aktuellen Ziele. Ändert die Person ihre 
 
 ### Oberfläche
 
-Bildschirm `/nutrition` (`features/nutrition`): Tag in der URL (`?day=`, nie nach heute), Pfeile und Wischen (nur Touch und Stift), übrige Kalorien als Hero-Kennzahl, Makros, Wasser mit den Schritten 250, 500, 750 und 1.000 ml (auch über das Ziel hinaus) und „Rückgängig“ für den letzten Schritt, Einträge nach Mahlzeit, „Häufig“ und „Eintrag hinzufügen“. Tablet zwei Spalten, Desktop zusätzlich „Letzte Tage“. Die Tagesziele öffnet ein Symbol in der Kopfzeile (`*gpHeaderAction`), denn die Seite hat sonst kein Menü.
+Bildschirm `/nutrition` (`features/nutrition`): Tag in der URL (`?day=`, nie nach heute; ohne `?day=` folgt die Seite nach Mitternacht dem neuen Tag), Pfeile und Wischen (nur Touch und Stift), übrige Kalorien als Hero-Kennzahl, Makros, Wasser mit den Schritten 250, 500, 750 und 1.000 ml (auch über das Ziel hinaus) und „Rückgängig“ für den letzten Schritt, Einträge nach Mahlzeit, „Häufig“ und „Eintrag hinzufügen“. Tablet zwei Spalten, Desktop zusätzlich „Letzte Tage“. Die Tagesziele öffnet ein Symbol in der Kopfzeile (`*gpHeaderAction`), denn die Seite hat sonst kein Menü.
 
 - Eintragen und Bearbeiten im Bottom Sheet `NutritionEntrySheet`. Die Mahlzeit ist nach Uhrzeit vorbelegt (`mealForTime`), Zahlenfelder nehmen Komma und Punkt.
 - Löschen zeigt eine Meldung mit „Rückgängig“. Das legt den Eintrag mit neuer ID wieder an, weil auf dem Server Löschen gewinnt.

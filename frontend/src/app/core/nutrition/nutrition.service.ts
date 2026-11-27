@@ -150,13 +150,20 @@ export class NutritionService {
       if (!id) return;
       const db = await this.store.database();
       const existing = await db.records(NUTRITION_GOALS_ENTITY).get(id);
-      const patch = existing ? goals : { ...DEFAULT_GOALS, ...goals };
+      // Nur geänderte Felder: „neuester gewinnt“ je Feld, ein unveränderter Wert würde sonst die Änderung eines
+      // anderen Geräts an diesem Feld überschreiben
+      const changed = existing ? changedGoals(existing, goals) : goals;
+      if (Object.keys(changed).length === 0) return;
+      const patch = existing ? changed : { ...DEFAULT_GOALS, ...goals };
       const change = { entity: NUTRITION_GOALS_ENTITY, id, patch };
       try {
         await this.store.write({ ...change, op: existing ? 'UPDATE' : 'CREATE' });
       } catch (error) {
         if (!(error instanceof LocalChangeError) || error.reason !== 'exists') throw error;
-        await this.store.write({ ...change, op: 'UPDATE', patch: goals });
+        const stored = await db.records(NUTRITION_GOALS_ENTITY).get(id);
+        const update = stored ? changedGoals(stored, goals) : goals;
+        if (Object.keys(update).length > 0)
+          await this.store.write({ ...change, op: 'UPDATE', patch: update });
       }
     });
   }
@@ -170,6 +177,15 @@ export class NutritionService {
     this.queue = result.catch(() => undefined);
     return result;
   }
+}
+
+function changedGoals(
+  stored: Readonly<Record<string, unknown>>,
+  goals: Partial<NutritionGoals>,
+): Partial<NutritionGoals> {
+  return Object.fromEntries(
+    Object.entries(goals).filter(([field, value]) => stored[field] !== value),
+  ) as Partial<NutritionGoals>;
 }
 
 function fields(input: FoodInput): Record<string, unknown> {
