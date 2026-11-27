@@ -2,18 +2,21 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import type { DuplicateCandidate, Gym, GymPreference } from '../../core/gyms/gym';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { GeocodingService } from '../../core/gyms/geocoding.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
 import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { ConflictChoiceService } from '../../layout/conflict-choice.service';
 import { LocalStore } from '../../core/offline/local-store.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
 import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
@@ -89,9 +92,26 @@ function fakeStore({
   return store;
 }
 
+/** Aktuelles Gym (#86) ohne IndexedDB und Standort. */
+function fakeCurrentGym({ consent = false, blocked = false } = {}) {
+  const on = signal(consent);
+  return {
+    consent: on,
+    blocked: signal(blocked),
+    setConsent: vi.fn(async (value: boolean) => on.set(value)),
+    takeHere: vi.fn((): unknown => null),
+    choose: vi.fn(async () => undefined),
+  };
+}
+
 function providers(
   store: ReturnType<typeof fakeStore>,
-  { offline = false, locate = vi.fn() } = {},
+  {
+    offline = false,
+    locate = vi.fn(),
+    currentGym = fakeCurrentGym(),
+    confirm = vi.fn(async () => true),
+  } = {},
 ) {
   const library = signal([PUSH_UP, SQUAT, OWN_PLANK]);
   return [
@@ -105,6 +125,8 @@ function providers(
       useValue: { offline: signal(offline), online: signal(!offline) },
     },
     { provide: CURRENT_LOCATION, useValue: locate },
+    { provide: CurrentGymService, useValue: currentGym },
+    { provide: ConfirmService, useValue: { confirm } },
     { provide: LocalStore, useValue: { database: vi.fn() } },
     { provide: ConflictChoiceService, useValue: { choose: vi.fn() } },
     {
@@ -341,6 +363,100 @@ describe('GymNew', () => {
     await vi.waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(['/gyms', 'new-id', 'setup'], { replaceUrl: true }),
     );
+  });
+});
+
+describe('GymNew aus „Gym hier anlegen“ (#86)', () => {
+  it('füllt die Adresse aus dem Standort der Bestimmung und setzt das neue Gym als aktuelles', async () => {
+    const store = fakeStore();
+    const currentGym = fakeCurrentGym();
+    const here = { latitude: 50.9401, longitude: 6.9402, accuracy: 20 };
+    currentGym.takeHere.mockReturnValue(here);
+    const locate = vi.fn();
+    const reverse = vi.fn(async () => ({
+      label: 'Hohenzollernring 2, 50672 Köln',
+      name: null,
+      street: 'Hohenzollernring',
+      houseNumber: '2',
+      postalCode: '50672',
+      city: 'Köln',
+      country: 'DE',
+      latitude: 50.94,
+      longitude: 6.94,
+    }));
+    const { fixture } = await render(GymNew, {
+      providers: [
+        ...providers(store, { currentGym, locate }),
+        { provide: GeocodingService, useValue: { reverse, search: vi.fn(async () => []) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({ here: '1' }) } },
+        },
+      ],
+    });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await vi.waitFor(() => expect(reverse).toHaveBeenCalledWith(here));
+    expect(locate).not.toHaveBeenCalled();
+    await fixture.whenStable();
+    expect((screen.getByRole('textbox', { name: /Ort/ }) as HTMLInputElement).value).toBe('Köln');
+
+    fireEvent.input(screen.getByRole('textbox', { name: /Name/ }), {
+      target: { value: 'Kraftraum Süd' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await vi.waitFor(() =>
+      expect(currentGym.choose).toHaveBeenCalledWith(
+        { id: 'new-id', name: 'Kraftraum Süd' },
+        'location',
+      ),
+    );
+  });
+});
+
+describe('MyGym: Gym-Erkennung (#86)', () => {
+  it('schaltet erst nach dem Erklärtext ein und bleibt nach „Abbrechen“ aus', async () => {
+    const store = fakeStore();
+    const currentGym = fakeCurrentGym();
+    const confirm = vi.fn(async () => false);
+    const { container, fixture } = await render(MyGym, {
+      providers: providers(store, { currentGym, confirm }),
+    });
+    const toggle = () =>
+      screen.getByRole('switch', { name: /Gym automatisch erkennen/ }) as HTMLInputElement;
+    expect(toggle().checked).toBe(false);
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(toggle());
+    await fixture.whenStable();
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Gym automatisch erkennen?', confirmLabel: 'Zustimmen' }),
+    );
+    expect(currentGym.setConsent).not.toHaveBeenCalled();
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(toggle().checked).toBe(false));
+
+    confirm.mockResolvedValue(true);
+    fireEvent.click(toggle());
+    await vi.waitFor(() => expect(currentGym.setConsent).toHaveBeenCalledWith(true));
+    fixture.detectChanges();
+    expect(toggle().checked).toBe(true);
+
+    // Widerruf wirkt sofort, ohne Rückfrage
+    confirm.mockClear();
+    fireEvent.click(toggle());
+    await vi.waitFor(() => expect(currentGym.setConsent).toHaveBeenLastCalledWith(false));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('erklärt eine abgelehnte Browserfreigabe', async () => {
+    const store = fakeStore();
+    const { container } = await render(MyGym, {
+      providers: providers(store, { currentGym: fakeCurrentGym({ consent: true, blocked: true }) }),
+    });
+    expect(screen.getByTestId('gym-detect-blocked').textContent).toContain(
+      'Standortfreigabe abgelehnt',
+    );
+    await expectNoA11yViolations(container);
   });
 });
 

@@ -241,6 +241,10 @@ gymprint:
     gym-nearby:
       capacity: 60
       period: 1h
+    # Zähler der Gym-Bestimmung (#86); höchstens eine je Öffnen der App
+    gym-detection:
+      capacity: 60
+      period: 1h
     # Vorschau und Übernahme geteilter Pläne (#62); bremst das Durchprobieren von Tokens
     shared-plans:
       capacity: 30

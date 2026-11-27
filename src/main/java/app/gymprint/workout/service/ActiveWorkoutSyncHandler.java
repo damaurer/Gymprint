@@ -2,6 +2,7 @@ package app.gymprint.workout.service;
 
 import app.gymprint.event.DomainEvents;
 import app.gymprint.exercise.service.ExerciseService;
+import app.gymprint.gym.service.GymReferences;
 import app.gymprint.plan.service.PlanReferences;
 import app.gymprint.sync.service.ConflictRule;
 import app.gymprint.sync.service.EntitySyncHandler;
@@ -10,6 +11,7 @@ import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.sync.service.SyncProperties;
 import app.gymprint.workout.domain.ActiveWorkout;
+import app.gymprint.workout.domain.GymSource;
 import app.gymprint.workout.event.WorkoutStarted;
 import app.gymprint.workout.repository.ActiveWorkoutRepository;
 import java.time.Clock;
@@ -37,6 +39,8 @@ import org.springframework.stereotype.Component;
  *   <li>Abbrechen ist {@code DELETE} und hinterlässt keine Einheit (FR-02); den Abschluss erledigt
  *       {@link WorkoutSessionSyncHandler} über {@code activeWorkoutId}.
  *   <li>Ein Plan, den die Person nicht (mehr) hat, wird als {@code null} gespeichert; der Planname bleibt.
+ *   <li>Gym (#86): Ein nicht lesbares oder unbekanntes Gym (z. B. offline angelegt und noch nicht übertragen) wird
+ *       {@code null}, ein zusammengeführtes zeigt auf sein Ziel; das Training scheitert daran nie.
  * </ul>
  */
 @Component
@@ -44,12 +48,13 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
 
     public static final String ENTITY = "active-workout";
 
-    static final Set<String> FIELDS = Set.of("startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym");
+    static final Set<String> FIELDS = Set.of("startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym", "gymSource");
 
     private final ActiveWorkoutRepository workouts;
     private final WorkoutCodec codec;
     private final ExerciseService exercises;
     private final PlanReferences plans;
+    private final GymReferences gyms;
     private final DomainEvents events;
     private final SyncChangeRecorder changes;
 
@@ -58,6 +63,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         WorkoutCodec codec,
         ExerciseService exercises,
         PlanReferences plans,
+        GymReferences gyms,
         DomainEvents events,
         SyncChangeRecorder changes,
         Clock clock,
@@ -68,6 +74,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         this.codec = codec;
         this.exercises = exercises;
         this.plans = plans;
+        this.gyms = gyms;
         this.events = events;
         this.changes = changes;
     }
@@ -117,8 +124,10 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
             case "state" -> workout.changeState(checkedState(workout.getOwnerId(), codec.state(value)));
             case "expandedExerciseId" -> workout.changeExpandedExerciseId(WorkoutCodec.uuid(value, false));
             case "deviceId" -> workout.changeDeviceId(WorkoutCodec.text(value, 100));
-            case "gymId" -> workout.changeGymId(WorkoutCodec.uuid(value, false));
+            // Ein Gym, das die Person nicht lesen darf oder (noch) nicht gibt, wird leer; ein zusammengeführtes zeigt auf sein Ziel
+            case "gymId" -> workout.changeGymId(gyms.target(workout.getOwnerId(), WorkoutCodec.uuid(value, false)).orElse(null));
             case "withoutGym" -> workout.changeWithoutGym(value != null && WorkoutCodec.bool(value));
+            case "gymSource" -> workout.changeGymSource(value == null ? null : WorkoutCodec.wire(GymSource.class, value));
             default -> throw WorkoutErrors.invalid();
         }
     }
@@ -198,6 +207,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         fields.put("deviceId", workout.getDeviceId());
         fields.put("gymId", workout.getGymId());
         fields.put("withoutGym", workout.isWithoutGym());
+        fields.put("gymSource", WorkoutCodec.wireOrNull(workout.getGymSource()));
         // Letzte Aktualisierung auf einem Gerät: jüngster Zeitpunkt eines übernommenen Felds
         fields.put("lastUpdatedAt", FieldClocks.parse(workout.getFieldClock()).asMap().values().stream().max(Instant::compareTo).orElse(null));
         return fields;

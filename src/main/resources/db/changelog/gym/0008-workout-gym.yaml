@@ -1,0 +1,38 @@
+# Gym an Training und Einheit (#86, ADR 0059, FA-GYM-28): Fremdschlüssel von active_workout.gym_id und
+# workout_session.gym_id auf gym, mit on delete set null (eine Einheit verliert nie ihre Sätze, weil ein Gym wegfällt).
+# Bis #86 schrieb kein Client ein Gym; Verweise auf unbekannte Gyms werden vorher geleert.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0008-workout-gym
+      author: gymprint
+      changes:
+        - sql:
+            sql: update active_workout set gym_id = null where gym_id is not null and gym_id not in (select id from gym)
+        - sql:
+            sql: update workout_session set gym_id = null where gym_id is not null and gym_id not in (select id from gym)
+        - addForeignKeyConstraint:
+            baseTableName: active_workout
+            baseColumnNames: gym_id
+            constraintName: fk_active_workout_gym
+            referencedTableName: gym
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: active_workout
+            indexName: ix_active_workout_gym_id
+            columns:
+              - column:
+                  name: gym_id
+        - addForeignKeyConstraint:
+            baseTableName: workout_session
+            baseColumnNames: gym_id
+            constraintName: fk_workout_session_gym
+            referencedTableName: gym
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_gym_id
+            columns:
+              - column:
+                  name: gym_id

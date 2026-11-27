@@ -44,7 +44,8 @@ export interface ExerciseSettingsOf {
 /**
  * Übungs- und Geräteeinstellungen der Person (#71, ADR 0044): lesen über `LocalStore.live`, schreiben über
  * `LocalStore.write` und die Warteschlange, „neuester gewinnt“ je Feld. Die IDs leitet jedes Gerät aus Person und
- * Übung ab; so führt der Server Änderungen zweier Geräte am selben Datensatz zusammen. Gym bis #80 „ohne Gym“.
+ * Übung ab; so führt der Server Änderungen zweier Geräte am selben Datensatz zusammen. Geräteeinstellungen gibt es je
+ * Gym (#86, E-34): Das Training liest die des Gyms mit Rückfall auf „ohne Gym“ und speichert für sein Gym.
  */
 @Injectable({ providedIn: 'root' })
 export class ExerciseSettingsService {
@@ -76,8 +77,14 @@ export class ExerciseSettingsService {
     new Map<string, EquipmentSetting>(),
   );
 
-  /** Liest den Stand für mehrere Übungen direkt (z. B. beim Start eines Trainings). */
-  async forExercises(exerciseIds: readonly string[]): Promise<Map<string, ExerciseSettingsOf>> {
+  /**
+   * Liest den Stand für mehrere Übungen direkt (z. B. beim Start eines Trainings). Geräteeinstellungen des Gyms gehen
+   * vor, sonst die „ohne Gym“ (#86).
+   */
+  async forExercises(
+    exerciseIds: readonly string[],
+    gymId: string | null = null,
+  ): Promise<Map<string, ExerciseSettingsOf>> {
     const db = await this.store.database();
     const ids = [...new Set(exerciseIds)];
     const settings = await db
@@ -95,10 +102,18 @@ export class ExerciseSettingsService {
       const setting = toExerciseSetting(record);
       result.set(setting.exerciseId, { ...result.get(setting.exerciseId), setting });
     }
+    const inGym = new Map<string, EquipmentSetting>();
+    const anywhere = new Map<string, EquipmentSetting>();
     for (const record of equipment) {
       const item = toEquipmentSetting(record);
-      if (item.gymId !== null) continue;
-      result.set(item.exerciseId, { ...result.get(item.exerciseId), equipment: item });
+      if (item.gymId === null) anywhere.set(item.exerciseId, item);
+      else if (item.gymId === gymId) inGym.set(item.exerciseId, item);
+    }
+    for (const exerciseId of ids) {
+      // Eintrag des Gyms gewinnt; eine leere Liste dort heißt „nichts eingestellt“, dann gilt „ohne Gym“
+      const own = inGym.get(exerciseId);
+      const item = own && own.entries.length > 0 ? own : (anywhere.get(exerciseId) ?? own);
+      if (item) result.set(exerciseId, { ...result.get(exerciseId), equipment: item });
     }
     return result;
   }
@@ -147,7 +162,11 @@ export class ExerciseSettingsService {
    * Operationen für die Warteschlange, ohne sie zu schreiben (das Training schreibt sie zusammen mit der Einheit in
    * einer Transaktion, docs/02 §4.3a). Leere Änderungen entfallen.
    */
-  async changes(updates: readonly SettingUpdate[], source: SettingSource): Promise<LocalChange[]> {
+  async changes(
+    updates: readonly SettingUpdate[],
+    source: SettingSource,
+    gymId: string | null = null,
+  ): Promise<LocalChange[]> {
     const db = await this.store.database();
     const owner = this.account.account()?.id ?? (await this.store.profileId());
     if (!owner) return [];
@@ -164,7 +183,7 @@ export class ExerciseSettingsService {
         });
       }
       if (update.entries !== undefined) {
-        const id = await equipmentSettingId(owner, update.exerciseId);
+        const id = await equipmentSettingId(owner, update.exerciseId, gymId);
         const entries = update.entries === null ? null : cleanEntries(update.entries);
         result.push({
           entity: EQUIPMENT_SETTING_ENTITY,
@@ -172,7 +191,7 @@ export class ExerciseSettingsService {
           op: (await exists(db, EQUIPMENT_SETTING_ENTITY, id)) ? 'UPDATE' : 'CREATE',
           patch: {
             exerciseId: update.exerciseId,
-            gymId: null,
+            gymId,
             entries: entries && entries.length > 0 ? entries : null,
             changedAt,
           },

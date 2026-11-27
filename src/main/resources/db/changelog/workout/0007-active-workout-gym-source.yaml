@@ -1,0 +1,13 @@
+# Art der Gym-Bestimmung am laufenden Training (#86, ADR 0059, FA-GYM-28): location, chosen, fixed, none. Geht beim
+# Abschluss an die Einheit (workout_session.gym_source). Der Fremdschlüssel auf gym folgt im Modul gym (gym-0008).
+databaseChangeLog:
+  - changeSet:
+      id: workout-0007-active-workout-gym-source
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: active_workout
+            columns:
+              - column:
+                  name: gym_source
+                  type: varchar(20)

@@ -546,7 +546,8 @@
       "quickReps": "{{delta}} Wdh.",
       "warmupTitle": "Aufwärmsatz",
       "addWeight": "+ Zusatzgewicht",
-      "perSide": "{{values}} je Seite"
+      "perSide": "{{values}} je Seite",
+      "deviceStep": "{{step}}-kg-Schritte · {{device}}"
     },
     "field": {
       "weightKg": "Gewicht",
@@ -1193,6 +1194,59 @@
       "message": "Ein Gym, das du ohne Verbindung angelegt hast, gibt es vermutlich schon. Übernimm das vorhandene; festes Gym und Favoriten zeigen dann darauf.",
       "local": "Trotzdem anlegen",
       "server": "Vorhandenes Gym übernehmen"
+    },
+    "chip": {
+      "label": "Gym: {{name}}, wechseln",
+      "labelNone": "Ohne Gym, Gym wählen",
+      "none": "Ohne Gym",
+      "unknown": "Gym"
+    },
+    "choice": {
+      "title": "Gym wählen",
+      "search": "Gym suchen",
+      "nearby": "In der Nähe",
+      "home": "Festes Gym",
+      "provider": "Standorte von {{provider}}",
+      "favorites": "Favoriten",
+      "results": "Treffer",
+      "empty": "Noch kein festes Gym und keine Favoriten. Suche dein Gym oder lege es an.",
+      "none": "Ohne Gym trainieren",
+      "create": "Gym anlegen"
+    },
+    "detect": {
+      "title": "Gym-Erkennung",
+      "switch": "Gym automatisch erkennen",
+      "hint": "Nur auf diesem Gerät. Beim Öffnen der App wird der Standort einmal abgefragt und nie gespeichert.",
+      "blocked": "Der Browser hat die Standortfreigabe abgelehnt. Erlaube den Standort für Gymprint in den Einstellungen des Browsers bzw. des Geräts; auf dem iPhone unter Einstellungen → Datenschutz → Ortungsdienste.",
+      "confirmTitle": "Gym automatisch erkennen?",
+      "confirmText": "Gymprint fragt beim Öffnen und nach längerer Pause einmal den Standort ab, um dein Gym zu erkennen. Der Standort wird nicht gespeichert und nur gerundet gesendet, wenn kein bekanntes Gym passt. Danach fragt der Browser nach der Freigabe. Du kannst das jederzeit ausschalten.",
+      "confirm": "Zustimmen",
+      "cancel": "Abbrechen",
+      "recognized": "Erkannt: {{name}}",
+      "change": "Ändern",
+      "several": "Mehrere Gyms in der Nähe.",
+      "choose": "Auswählen",
+      "nothing": "Kein bekanntes Gym in der Nähe.",
+      "createHere": "Gym hier anlegen"
+    },
+    "check": {
+      "missing": "{{count}} Übungen sind in diesem Gym nicht möglich",
+      "missingOne": "1 Übung ist in diesem Gym nicht möglich",
+      "review": "Ersatz ansehen",
+      "later": "Später",
+      "withoutTitle": "Ohne Gym: Ausführbarkeit nicht geprüft",
+      "withoutText": "Ob alle Übungen möglich sind, prüft Gymprint nur mit einem Gym.",
+      "chooseGym": "Gym wählen",
+      "understood": "Verstanden",
+      "badge": "In diesem Gym nicht möglich",
+      "sheetTitle": "Nicht möglich in diesem Gym",
+      "sheetLead": "In {{gym}} fehlt das Gerät dafür. Ersetzen gilt nur für heute, der Plan bleibt unverändert.",
+      "suggestion": "Vorschlag: {{name}}",
+      "noSuggestion": "Kein ausführbarer Ersatz bekannt",
+      "replace": "Ersetzen",
+      "replaceLabel": "{{name}} ersetzen",
+      "keep": "Trotzdem behalten",
+      "keepLabel": "{{name}} trotzdem behalten"
     }
   }
 }

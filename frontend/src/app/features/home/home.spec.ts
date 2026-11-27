@@ -9,6 +9,7 @@ import {
   type DashboardView,
   deviceZone,
 } from '../../core/dashboard/dashboard.service';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import type { ActiveWorkout } from '../../core/workout/workout';
@@ -102,8 +103,14 @@ async function setup(options: {
   plans?: Plan[];
   active?: ActiveWorkout | null;
   offline?: boolean;
+  gymName?: string | null;
 }) {
-  return render(Home, {
+  const currentGym = {
+    name: signal(options.gymName ?? null),
+    detecting: signal(false),
+    openChoice: vi.fn().mockResolvedValue(undefined),
+  };
+  const result = await render(Home, {
     providers: [
       provideTestTranslations(),
       provideRouter([]),
@@ -120,6 +127,7 @@ async function setup(options: {
         },
       },
       { provide: WorkoutService, useValue: { active: signal(options.active ?? null) } },
+      { provide: CurrentGymService, useValue: currentGym },
       { provide: ConnectivityService, useValue: { offline: signal(options.offline ?? false) } },
       {
         provide: AccountService,
@@ -130,6 +138,7 @@ async function setup(options: {
       },
     ],
   });
+  return { ...result, currentGym };
 }
 
 describe('Home (dashboard)', () => {
@@ -270,5 +279,20 @@ describe('Home (dashboard)', () => {
   it('shows a skeleton until the local copy is read', async () => {
     const rendered = await setup({ view: undefined });
     expect(rendered.container.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+
+  it('zeigt das aktuelle Gym als Chip und öffnet die Gym-Auswahl (#86)', async () => {
+    const { container, currentGym } = await setup({ gymName: 'Studio Mitte' });
+    const chip = screen.getByRole('button', { name: 'Gym: Studio Mitte, wechseln' });
+    await expectNoA11yViolations(container);
+    chip.click();
+    expect(currentGym.openChoice).toHaveBeenCalled();
+  });
+
+  it('zeigt ohne Gym „Ohne Gym“ im Chip (#86)', async () => {
+    await setup({});
+    expect(screen.getByRole('button', { name: 'Ohne Gym, Gym wählen' }).textContent).toContain(
+      'Ohne Gym',
+    );
   });
 });

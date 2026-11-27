@@ -1,7 +1,9 @@
 package app.gymprint.workout.domain;
 
 import app.gymprint.domain.OwnedEntity;
+import app.gymprint.workout.domain.WorkoutConverters.GymSourceConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -41,12 +43,17 @@ public class ActiveWorkout extends OwnedEntity {
     @Column(name = "device_id")
     private String deviceId;
 
-    /** Verweis auf das Gym; Fremdschlüssel kommt mit dem Modul {@code gym} (#80). */
+    /** Gym des Trainings (#86); Fremdschlüssel mit {@code on delete set null}. */
     @Column(name = "gym_id")
     private UUID gymId;
 
     @Column(name = "without_gym", nullable = false)
     private boolean withoutGym;
+
+    /** Wie das Gym bestimmt wurde (#86); geht beim Abschluss an die Einheit. */
+    @Convert(converter = GymSourceConverter.class)
+    @Column(name = "gym_source")
+    private GymSource gymSource;
 
     @Column(name = "field_clock", nullable = false)
     private String fieldClock = "";
@@ -90,6 +97,10 @@ public class ActiveWorkout extends OwnedEntity {
         return withoutGym;
     }
 
+    public GymSource getGymSource() {
+        return gymSource;
+    }
+
     public String getFieldClock() {
         return fieldClock;
     }
@@ -124,6 +135,10 @@ public class ActiveWorkout extends OwnedEntity {
 
     public void changeWithoutGym(boolean withoutGym) {
         this.withoutGym = withoutGym;
+    }
+
+    public void changeGymSource(GymSource gymSource) {
+        this.gymSource = gymSource;
     }
 
     public void changeFieldClock(String fieldClock) {

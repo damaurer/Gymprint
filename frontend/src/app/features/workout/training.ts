@@ -22,7 +22,10 @@ import {
   type EquipmentEntry,
 } from '../../core/exercises/exercise-settings';
 import { FormatService } from '../../core/format/format.service';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
+import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
+import { deviceStep } from '../../core/gyms/weight-steps';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { isTrackingType, type TrackingType } from '../../core/plans/set-fields';
@@ -138,6 +141,14 @@ import {
   workSets,
 } from '../../core/workout/workout';
 import { replacementCandidates } from '../../core/workout/replacements';
+import {
+  acknowledgeGymNotice,
+  gymNotice,
+  isUnexecutable,
+  keepInGym,
+  unexecutable,
+  withWeightSteps,
+} from '../../core/workout/workout-gym';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { SETTING_LIMITS } from '../../core/exercises/exercise-settings';
@@ -152,6 +163,8 @@ import {
 import { EquipmentSheet, type EquipmentSheetData } from '../exercises/equipment-sheet';
 import { ExercisePicker, type ExercisePickerData } from '../plans/exercise-picker';
 import { type ReplaceChoice, ReplaceSheet, type ReplaceSheetData } from './replace-sheet';
+import { type GymCheckChoice, GymCheckSheet, type GymCheckSheetData } from './gym-check-sheet';
+import { TrainingGym } from './training-gym';
 import { type SkipChoice, SkipSheet, type SkipSheetData } from './skip-sheet';
 import { ActiveSet, type ValueChange } from './active-set';
 import {
@@ -242,6 +255,7 @@ interface Band {
     NgTemplateOutlet,
     RestTimer,
     RoundPanel,
+    TrainingGym,
     TranslatePipe,
     VoiceIndicator,
     VoiceRow,
@@ -255,6 +269,8 @@ export class Training {
   private readonly workouts = inject(WorkoutService);
   private readonly library = inject(ExerciseLibraryService);
   private readonly executability = inject(ExecutabilityService);
+  private readonly equipment = inject(EquipmentStore);
+  protected readonly currentGym = inject(CurrentGymService);
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
   protected readonly format = inject(FormatService);
@@ -298,6 +314,40 @@ export class Training {
   protected readonly description = signal<string | null>(null);
 
   protected readonly phase = computed(() => phaseOf(this.state()));
+
+  // --- Gym im Training (#86, FA-GYM-26/27, FA-LOG-02) ---
+
+  /** Gym des Trainings; `null` ohne Gym bzw. bei Trainings von vor #86. */
+  private readonly gymId = computed(() => this.workout().gymId ?? null);
+  /** Name für den Gym-Chip; „Ohne Gym“ bei `null`. */
+  protected readonly gymName = computed(() => {
+    const id = this.gymId();
+    if (!id) return null;
+    return (
+      this.currentGym.known(id)?.name ??
+      (this.currentGym.current().gymId === id ? this.currentGym.name() : null) ??
+      this.t('gym.chip.unknown')
+    );
+  });
+  /** Bestand des Gyms aus dem lokalen Stand (ohne entfernte Geräte). */
+  private readonly gymEquipment = computed(() => {
+    const id = this.gymId();
+    return id ? this.equipment.inGym(id) : [];
+  });
+  /** Ausführbarkeit im Gym des Trainings; `null` ohne Gym oder ohne Geräte (dann wird nicht geprüft). */
+  private readonly gymExecutable = computed(() => {
+    const id = this.gymId();
+    if (!id || this.gymEquipment().length === 0) return null;
+    return this.executability.executableIn(id);
+  });
+  private readonly executableIds = computed<ReadonlySet<string> | null>(() => {
+    const result = this.gymExecutable();
+    return result === null ? null : new Set(result.map((item) => item.exerciseId));
+  });
+  /** Hinweis vor dem ersten Satz (`TrainingHinweis`); auf einem anderen Gerät keiner. */
+  protected readonly gymNotice = computed(() =>
+    this.readOnly() ? null : gymNotice(this.workout(), this.state(), this.executableIds()),
+  );
   /** Sprachbefehle (#73): Mikrofonfläche nur mit eingeschalteten Sprachbefehlen und auf dem Gerät des Trainings. */
   protected readonly voiceShown = computed(() => this.device.voiceEnabled() && !this.readOnly());
   /**
@@ -575,6 +625,35 @@ export class Training {
       const language = this.language();
       if (!this.columns() || !exercise) return;
       untracked(() => void this.loadDescription(exercise.exerciseId, language));
+    });
+
+    // Gym nicht gespiegelt (#86): Geräte und Anpassungen einmal laden und lokal zwischenspeichern
+    const loaded = new Set<string>();
+    effect(() => {
+      const id = this.gymId();
+      if (!id || loaded.has(id) || this.offline()) return;
+      loaded.add(id);
+      untracked(() => {
+        if (this.equipment.inGym(id).length > 0) return;
+        void Promise.all([this.equipment.refresh(id), this.executability.refresh(id)]).catch(
+          () => undefined,
+        );
+      });
+    });
+    // Gewichtsschritte vom Gerät im Gym (FA-LOG-02): bei Start, Gymwechsel und neuen Gerätedaten
+    effect(() => {
+      const executable = this.gymExecutable();
+      const items = this.gymEquipment();
+      const state = this.state();
+      if (this.readOnly() || state.exercises.length === 0) return;
+      const next = withWeightSteps(state, (exercise) =>
+        deviceStep(exercise.exerciseId, executable, items),
+      );
+      if (next !== state)
+        untracked(() => {
+          this.state.set(next);
+          this.persist();
+        });
     });
 
     // Übernimmt ein anderes Gerät (#72), endet hier die Pausen-Benachrichtigung; das Band gehört zu einer Eingabe hier
@@ -1213,7 +1292,10 @@ export class Training {
     if (exercise.skipped)
       return `${this.t('workout.exercise.skipped')} · ${this.t('workout.skip.reason.' + exercise.skipped.reason)}`;
     if (exercise.replacedFrom) return this.t('workout.exercise.replacedToday');
-    return exercise.added ? this.t('workout.exercise.added') : null;
+    if (exercise.added) return this.t('workout.exercise.added');
+    return isUnexecutable(this.workout(), exercise, this.executableIds())
+      ? this.t('gym.check.badge')
+      : null;
   }
 
   /** Sheet `TrainingUeberspringen`: Grund (Pflicht), Notiz (freiwillig); danach die nächste offene Übung. */
@@ -1270,7 +1352,7 @@ export class Training {
           all,
           inWorkout,
           (item) => this.libraryName(item),
-          this.executability.inMyGym() ?? undefined,
+          this.executableIds() ?? undefined,
         )
       : [];
     const choice = await this.sheets.open<ReplaceChoice, ReplaceSheetData>(ReplaceSheet, {
@@ -1287,7 +1369,7 @@ export class Training {
       exerciseId = picked?.[0];
     } else exerciseId = choice.exerciseId;
     if (!exerciseId) return;
-    const replacement = await this.workouts.replacement(exercise, exerciseId);
+    const replacement = await this.workouts.replacement(exercise, exerciseId, this.gymId());
     const at = this.state().exercises.findIndex((item) => item.id === exercise.id);
     if (!replacement || at < 0) return;
     this.hideBand();
@@ -1298,6 +1380,72 @@ export class Training {
         to: replacement.exerciseName,
       }),
     );
+  }
+
+  /**
+   * Gymwechsel im Training (#86): Gym-Auswahl ohne „Gym anlegen“; das neue Gym gilt für das Training und als aktuelles
+   * Gym. Danach wird erneut geprüft (der Hinweis richtet sich nach dem Gym).
+   */
+  protected async changeGym(): Promise<void> {
+    if (this.readOnly()) return;
+    const choice = await this.currentGym.openChoice(undefined, { withoutCreate: true });
+    if (!choice || 'create' in choice) return;
+    await this.workouts.changeGym(this.workout(), this.currentGym.current());
+  }
+
+  /** „Verstanden“ bzw. „Später“: Der Hinweis zu diesem Gym erscheint nicht wieder; die Markierungen bleiben. */
+  protected acknowledgeGym(): void {
+    if (this.readOnly()) return;
+    const next = acknowledgeGymNotice(this.workout(), this.state());
+    if (next === this.state()) return;
+    this.state.set(next);
+    this.persist();
+  }
+
+  /**
+   * „Ersatz ansehen“: je nicht ausführbarer Übung „Ersetzen“ (Vorschläge mit den im Gym ausführbaren zuerst) oder
+   * „Trotzdem behalten“; danach wieder die Liste, bis nichts mehr offen ist oder die Person schließt.
+   */
+  protected async reviewGym(): Promise<void> {
+    for (;;) {
+      const gymId = this.gymId();
+      const indices = unexecutable(this.workout(), this.state(), this.executableIds());
+      if (!gymId || indices.length === 0 || this.readOnly()) return;
+      const all = this.library.exercises() ?? [];
+      const executable = this.executableIds() ?? undefined;
+      const inWorkout = new Set(this.state().exercises.map((item) => item.exerciseId));
+      const items = await Promise.all(
+        indices.map(async (index) => {
+          const exercise = this.state().exercises[index]!;
+          const original = await this.library.find(exercise.exerciseId);
+          const best = original
+            ? replacementCandidates(
+                original,
+                all,
+                inWorkout,
+                (item) => this.libraryName(item),
+                executable,
+              ).find((item) => executable?.has(item.id))
+            : undefined;
+          return {
+            index,
+            name: exercise.exerciseName,
+            suggestion: best ? this.libraryName(best) : null,
+          };
+        }),
+      );
+      const choice = await this.sheets.open<GymCheckChoice, GymCheckSheetData>(GymCheckSheet, {
+        label: this.t('gym.check.sheetTitle'),
+        data: { gym: this.gymName() ?? '', items },
+      }).result;
+      if (!choice) return;
+      if (choice.action === 'keep') {
+        this.state.set(keepInGym(this.state(), choice.index, gymId));
+        this.persist();
+      } else {
+        await this.replace(choice.index);
+      }
+    }
   }
 
   /** „Übung hinzufügen“: Übungsauswahl aus #59; neue Übungen stehen in der Einheit, nicht im Plan. */
@@ -1311,7 +1459,7 @@ export class Training {
       },
     }).result;
     if (!picked?.length) return;
-    const added = await this.workouts.addedExercises(picked);
+    const added = await this.workouts.addedExercises(picked, this.gymId());
     if (added.length === 0) return;
     this.hideBand();
     this.apply(addExercises(this.state(), added, this.clock().toISOString()));

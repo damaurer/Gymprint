@@ -1,21 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import type { Gym } from '../../core/gyms/gym';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { GymStore } from '../../core/gyms/gym.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { Switch } from '../../shared/ui/form/switch';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { List } from '../../shared/ui/list/list';
 
 /**
  * Einstellungen → „Mein Gym“ (#82, FA-GYM-17): festes Gym bzw. Anbieter mit „Wechseln“ und „Entfernen“, Favoriten
- * mit „Entfernen“. Platz für den Schalter „Gym automatisch erkennen“ (#86). Geht offline; Änderungen laufen über die
- * Warteschlange auf alle Geräte.
+ * mit „Entfernen“, Schalter „Gym automatisch erkennen“ (#86, nur dieses Gerät). Geht offline; festes Gym und Favoriten
+ * laufen über die Warteschlange auf alle Geräte.
  */
 @Component({
   selector: 'gp-my-gym',
-  imports: [Button, Card, List, RouterLink, TranslatePipe],
+  imports: [Button, Card, List, RouterLink, Switch, TranslatePipe],
   template: `
     <section class="group" aria-labelledby="my-gym-home">
       <h2 id="my-gym-home" class="label">{{ 'gyms.mine.homeTitle' | translate }}</h2>
@@ -79,7 +82,27 @@ import { List } from '../../shared/ui/list/list';
         <p class="hint">{{ 'gyms.mine.noFavorites' | translate }}</p>
       }
     </section>
-    <!-- Hier kommt mit #86 der Schalter „Gym automatisch erkennen“ hin. -->
+    <section class="group" aria-labelledby="my-gym-detect">
+      <h2 id="my-gym-detect" class="label">{{ 'gym.detect.title' | translate }}</h2>
+      <gp-card class="card">
+        <!-- Zustimmung je Gerät (#86, FA-GYM-21, NFA-12): vor der Browserfrage ein Erklärtext -->
+        <!-- Nach „Abbrechen“ neu aufgebaut, damit der Schalter wieder aus steht -->
+        @for (revision of [revision()]; track revision) {
+          <gp-switch
+            data-testid="gym-detect"
+            [label]="'gym.detect.switch' | translate"
+            [hint]="'gym.detect.hint' | translate"
+            [value]="current.consent()"
+            (valueChange)="toggle($event)"
+          />
+        }
+        @if (current.consent() && current.blocked()) {
+          <p class="hint" role="status" data-testid="gym-detect-blocked">
+            {{ 'gym.detect.blocked' | translate }}
+          </p>
+        }
+      </gp-card>
+    </section>
   `,
   styles: `
     :host {
@@ -128,6 +151,10 @@ import { List } from '../../shared/ui/list/list';
 })
 export class MyGym {
   protected readonly store = inject(GymStore);
+  protected readonly current = inject(CurrentGymService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly translate = inject(TranslateService);
+  protected readonly revision = signal(0);
 
   protected readonly home = computed(() => {
     const id = this.store.homeGymId();
@@ -147,6 +174,29 @@ export class MyGym {
   protected readonly favorites = computed<readonly { id: string; gym: Gym | null }[]>(() =>
     this.store.favorites().map((id) => ({ id, gym: this.store.mirrored(id) })),
   );
+
+  /**
+   * Einschalten erst nach dem Erklärtext (vor der Browserfrage); Ausschalten sofort, danach keine Ortung mehr. Lehnt
+   * die Person ab, bleibt der Schalter aus.
+   */
+  protected async toggle(on: boolean): Promise<void> {
+    if (!on) {
+      await this.current.setConsent(false);
+      return;
+    }
+    const agreed = await this.confirm.confirm({
+      title: this.text('gym.detect.confirmTitle'),
+      message: this.text('gym.detect.confirmText'),
+      confirmLabel: this.text('gym.detect.confirm'),
+      cancelLabel: this.text('gym.detect.cancel'),
+    });
+    if (agreed) await this.current.setConsent(true);
+    else this.revision.update((value) => value + 1);
+  }
+
+  private text(key: string): string {
+    return this.translate.instant(key) as string;
+  }
 
   protected clear(): Promise<void> {
     return this.store.homeGymId() ? this.store.setHomeGym(null) : this.store.setProvider(null);

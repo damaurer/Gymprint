@@ -99,7 +99,7 @@
       "addOne": "Add 1",
       "done": "Done",
       "myGym": "Possible in my gym",
-      "noGym": "Set a home gym to filter by exercises possible there."
+      "noGym": "Choose a gym to filter by possible exercises."
     },
     "config": {
       "loading": "Loading exercise …",

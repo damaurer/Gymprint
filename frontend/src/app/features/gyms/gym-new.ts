@@ -19,7 +19,8 @@ import {
 } from '../../core/gyms/geocoding.service';
 import { type DuplicateCandidate, GYM_COUNTRIES } from '../../core/gyms/gym';
 import { GymStore } from '../../core/gyms/gym.service';
-import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
+import { CURRENT_LOCATION, LocationError, type OneTimeLocation } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -239,6 +240,9 @@ export class GymNew {
   private readonly store = inject(GymStore);
   private readonly geocoding = inject(GeocodingService);
   private readonly locate = inject(CURRENT_LOCATION);
+  private readonly currentGym = inject(CurrentGymService);
+  /** Aus „Gym hier anlegen“: Das neue Gym wird danach das aktuelle (per Standort). */
+  private fromHere = false;
   private readonly router = inject(Router);
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
@@ -270,8 +274,17 @@ export class GymNew {
 
   constructor() {
     // `?name=`: aus der Suche vorbelegt
-    const name = inject(ActivatedRoute).snapshot.queryParamMap.get('name');
+    const query = inject(ActivatedRoute).snapshot.queryParamMap;
+    const name = query.get('name');
     if (name) this.name.set(name);
+    // `?here=1` aus „Gym hier anlegen“ (#86, FA-GYM-25): Adresse aus dem Standort der Bestimmung, einmal
+    if (query.get('here')) {
+      const here = this.currentGym.takeHere();
+      if (here) {
+        this.fromHere = true;
+        void this.useLocation(here);
+      }
+    }
     // Ähnliche Gyms während der Eingabe (FA-GYM-02)
     effect(() => {
       const input = {
@@ -302,11 +315,11 @@ export class GymNew {
   }
 
   /** Adresse aus dem Standort (Rückwärtssuche, #81); der Standort geht gerundet an Gymprint und bleibt nicht. */
-  protected async useLocation(): Promise<void> {
+  protected async useLocation(known?: OneTimeLocation): Promise<void> {
     this.locating.set(true);
     this.locationNote.set(null);
     try {
-      const location = await this.locate();
+      const location = known ?? (await this.locate());
       const address = await this.geocoding.reverse(location);
       if (address) this.fill(address);
       else this.locationNote.set('gyms.new.locationNoAddress');
@@ -351,6 +364,7 @@ export class GymNew {
         // Gesehen und trotzdem weiter: der Server soll nicht erneut als Dublette ablehnen
         createDespiteDuplicates: this.candidates().length > 0,
       });
+      if (this.fromHere) await this.currentGym.choose({ id, name: this.name().trim() }, 'location');
       // Weiter zur Geräteliste („Schritt 2 von 2“, #84); Zurück führt nicht ins Formular zurück
       await this.router.navigate(['/gyms', id, 'setup'], { replaceUrl: true });
     } finally {

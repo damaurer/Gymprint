@@ -546,7 +546,8 @@
       "quickReps": "{{delta}} reps",
       "warmupTitle": "Warm-up set",
       "addWeight": "+ Added weight",
-      "perSide": "{{values}} per side"
+      "perSide": "{{values}} per side",
+      "deviceStep": "{{step}} kg steps · {{device}}"
     },
     "field": {
       "weightKg": "Weight",
@@ -1193,6 +1194,59 @@
       "message": "A gym you added offline probably exists already. Use the existing one; your fixed gym and favourites will then point to it.",
       "local": "Add anyway",
       "server": "Use existing gym"
+    },
+    "chip": {
+      "label": "Gym: {{name}}, change",
+      "labelNone": "No gym, choose a gym",
+      "none": "No gym",
+      "unknown": "Gym"
+    },
+    "choice": {
+      "title": "Choose gym",
+      "search": "Search gyms",
+      "nearby": "Nearby",
+      "home": "Home gym",
+      "provider": "{{provider}} locations",
+      "favorites": "Favorites",
+      "results": "Results",
+      "empty": "No home gym or favorites yet. Search for your gym or add it.",
+      "none": "Train without a gym",
+      "create": "Add gym"
+    },
+    "detect": {
+      "title": "Gym detection",
+      "switch": "Detect gym automatically",
+      "hint": "This device only. When you open the app, your location is requested once and never stored.",
+      "blocked": "The browser denied location access. Allow location for Gymprint in your browser or device settings; on iPhone under Settings → Privacy → Location Services.",
+      "confirmTitle": "Detect gym automatically?",
+      "confirmText": "When you open the app or return after a while, Gymprint requests your location once to recognize your gym. The location is not stored and is only sent, rounded, if no known gym matches. Your browser will then ask for permission. You can turn this off at any time.",
+      "confirm": "Agree",
+      "cancel": "Cancel",
+      "recognized": "Recognized: {{name}}",
+      "change": "Change",
+      "several": "Several gyms nearby.",
+      "choose": "Choose",
+      "nothing": "No known gym nearby.",
+      "createHere": "Add gym here"
+    },
+    "check": {
+      "missing": "{{count}} exercises aren't possible at this gym",
+      "missingOne": "1 exercise isn't possible at this gym",
+      "review": "See replacements",
+      "later": "Later",
+      "withoutTitle": "No gym: exercises not checked",
+      "withoutText": "Gymprint can only check whether all exercises are possible with a gym.",
+      "chooseGym": "Choose gym",
+      "understood": "Got it",
+      "badge": "Not possible at this gym",
+      "sheetTitle": "Not possible at this gym",
+      "sheetLead": "{{gym}} lacks the equipment. Replacing applies to today only; the plan stays unchanged.",
+      "suggestion": "Suggestion: {{name}}",
+      "noSuggestion": "No possible replacement known",
+      "replace": "Replace",
+      "replaceLabel": "Replace {{name}}",
+      "keep": "Keep anyway",
+      "keepLabel": "Keep {{name}} anyway"
     }
   }
 }

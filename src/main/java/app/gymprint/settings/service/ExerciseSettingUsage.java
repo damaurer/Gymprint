@@ -58,10 +58,12 @@ class ExerciseSettingUsage implements ExerciseMergeParticipant, ExerciseDeletion
                 exerciseHandler.remove(setting);
                 changed++;
             }
-            boolean targetHasEquipment = !equipmentSettings.findAllByOwnerIdAndExerciseId(ownerId, toExerciseId).isEmpty();
+            // Je Gym (#86): Die Einstellung zieht um, wenn das Ziel für dieses Gym noch keine hat
+            java.util.Set<UUID> targetGyms = new java.util.HashSet<>();
+            equipmentSettings.findAllByOwnerIdAndExerciseId(ownerId, toExerciseId).forEach(setting -> targetGyms.add(setting.getGymId()));
             for (UserEquipmentSetting setting : equipmentSettings.findAllByOwnerIdAndExerciseId(ownerId, fromExerciseId)) {
-                if (!targetHasEquipment) {
-                    equipmentHandler.create(ownerId, toExerciseId, equipmentHandler.fieldsOfSetting(setting), FieldClocks.parse(setting.getFieldClock()));
+                if (targetGyms.add(setting.getGymId())) {
+                    equipmentHandler.create(ownerId, toExerciseId, setting.getGymId(), equipmentHandler.fieldsOfSetting(setting), FieldClocks.parse(setting.getFieldClock()));
                 }
                 equipmentHandler.remove(setting);
                 changed++;

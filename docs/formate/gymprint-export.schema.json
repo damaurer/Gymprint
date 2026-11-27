@@ -464,7 +464,7 @@
       "additionalProperties": false,
       "properties": {
         "exerciseId": { "type": "string", "format": "uuid" },
-        "gymId": { "type": ["string", "null"], "format": "uuid", "description": "Bis #80 immer null („ohne Gym“)" },
+        "gymId": { "type": ["string", "null"], "format": "uuid", "description": "null = „ohne Gym“, sonst die Einstellung für dieses Gym (#86, E-34)" },
         "entries": {
           "type": "array",
           "maxItems": 20,
@@ -648,6 +648,7 @@
         "deviceId",
         "gymId",
         "withoutGym",
+        "gymSource",
         "lastUpdatedAt"
       ],
       "additionalProperties": false,
@@ -661,6 +662,7 @@
         "deviceId": { "$ref": "#/$defs/nullableString" },
         "gymId": { "type": ["string", "null"], "format": "uuid" },
         "withoutGym": { "type": "boolean" },
+        "gymSource": { "enum": ["location", "chosen", "fixed", "none", null], "description": "Wie das Gym bestimmt wurde (#86)" },
         "lastUpdatedAt": { "$ref": "#/$defs/nullableTime" }
       }
     },

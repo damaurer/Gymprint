@@ -53,6 +53,11 @@
   }
 }
 
+.gym {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .links {
   grid-column: 1 / -1;
   display: flex;

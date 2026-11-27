@@ -60,7 +60,7 @@ export interface EquipmentEntry {
   readonly value: string;
 }
 
-/** Geräteeinstellungen einer Übung im Gym (`UserEquipmentSetting`); bis #80 immer „ohne Gym“. */
+/** Geräteeinstellungen einer Übung im Gym (`UserEquipmentSetting`); `gymId` leer = „ohne Gym“ (#86). */
 export interface EquipmentSetting {
   readonly id: string;
   readonly exerciseId: string;

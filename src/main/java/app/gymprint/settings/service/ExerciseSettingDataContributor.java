@@ -16,6 +16,7 @@ import app.gymprint.web.rest.errors.GymprintException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -75,7 +76,7 @@ class ExerciseSettingDataContributor implements UserDataContributor {
         }
     }
 
-    /** Geräteeinstellungen im Export; das Gym bleibt bis #80 leer. */
+    /** Geräteeinstellungen im Export; Gym leer = „ohne Gym“, sonst je Gym (#86). */
     record EquipmentSettingRecord(UUID exerciseId, UUID gymId, List<Map<String, String>> entries, String changedAt) {}
 
     @Override
@@ -154,14 +155,14 @@ class ExerciseSettingDataContributor implements UserDataContributor {
             created++;
         }
         for (EquipmentSettingRecord record : reader.read(EQUIPMENT_TYPE, EquipmentSettingRecord.class)) {
-            if (record.gymId() != null || !usable(ownerId, record.exerciseId())) {
+            if (!usable(ownerId, record.exerciseId()) || (record.gymId() != null && !equipmentHandler.gymReadable(ownerId, record.gymId()))) {
                 conflicts++;
                 continue;
             }
             Optional<UserEquipmentSetting> current = equipmentSettings
                 .findAllByOwnerIdAndExerciseId(ownerId, record.exerciseId())
                 .stream()
-                .filter(setting -> setting.getGymId() == null)
+                .filter(setting -> Objects.equals(setting.getGymId(), record.gymId()))
                 .findFirst();
             if (current.isPresent()) {
                 if (equipmentRecord(current.get()).equals(record)) {
@@ -176,7 +177,7 @@ class ExerciseSettingDataContributor implements UserDataContributor {
                 fields.put("entries", record.entries());
                 fields.put("changedAt", record.changedAt());
                 try {
-                    equipmentHandler.create(ownerId, record.exerciseId(), fields, FieldClocks.empty());
+                    equipmentHandler.create(ownerId, record.exerciseId(), record.gymId(), fields, FieldClocks.empty());
                 } catch (GymprintException e) {
                     conflicts++;
                     continue;

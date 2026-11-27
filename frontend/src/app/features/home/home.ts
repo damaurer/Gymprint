@@ -10,6 +10,7 @@ import {
   deviceZone,
 } from '../../core/dashboard/dashboard.service';
 import { FormatService } from '../../core/format/format.service';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import { planMinutes } from '../../core/plans/plan-duration';
@@ -18,6 +19,7 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { GymChip } from '../gym-choice/gym-chip';
 
 /** Vor 11 Uhr „Guten Morgen“, vor 18 Uhr „Hallo“, danach „Guten Abend“. */
 export function greetingKey(now: Date): string {
@@ -50,7 +52,7 @@ interface Bar {
  * Dashboard `Main` (#76, docs/04 §5.3, FA-DASH-01 bis 08): Begrüßung mit Datum und Status, Volumen der Woche mit Dauer
  * und Sätzen (Klärung #23 Punkt 9, Ausdauer getrennt nach FR-25), Wochen-Streak mit den Tagen der Woche (Punkt 10),
  * laufendes Training, Schnellstart mit vorgeladenen Gewichten, „Meine Pläne“ und die letzten Einheiten. Rechnet aus der
- * lokalen Kopie (`DashboardService`), steht also offline. Plätze für Gym-Chip (#86), „Heute fällig“ (#106),
+ * lokalen Kopie (`DashboardService`), steht also offline. Gym-Chip (#86) mit Gym-Auswahl. Plätze für „Heute fällig“ (#106),
  * Planvorschlag bzw. Programm (#108), Kontrahenten (#120) und Ernährung (#93) sind im Aufbau vorgesehen.
  *
  * Smartphone eine Spalte; ab Stufe L (`MainTablet`) zwei, ab XL (`Desktop`) drei Spalten. Neue Konten ohne Plan und
@@ -58,7 +60,7 @@ interface Bar {
  */
 @Component({
   selector: 'gp-home',
-  imports: [Button, Card, Icon, RouterLink, Skeleton, TranslatePipe],
+  imports: [Button, Card, GymChip, Icon, RouterLink, Skeleton, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +72,7 @@ export class Home implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly connectivity = inject(ConnectivityService);
   private readonly workouts = inject(WorkoutService);
+  protected readonly currentGym = inject(CurrentGymService);
 
   protected readonly view = this.dashboard.view;
   protected readonly suggested = this.dashboard.suggested;
@@ -82,6 +85,11 @@ export class Home implements OnInit {
     const account = this.accountService.account();
     return account ? (account.name ?? account.login) : null;
   });
+
+  /** Gym-Chip: Gym-Auswahl (FA-GYM-24), Wahl gilt auf diesem Gerät. */
+  protected chooseGym(): void {
+    void this.currentGym.openChoice();
+  }
 
   /** Weder Training noch nutzbarer Plan: Leerzustand `DashboardLeer`. */
   protected readonly empty = computed(() => {

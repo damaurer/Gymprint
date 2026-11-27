@@ -1,6 +1,7 @@
 package app.gymprint.gym.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.gym.service.GymDetectionMetrics;
 import app.gymprint.gym.service.GymDtos.DuplicateCheckDto;
 import app.gymprint.gym.service.GymDtos.GymDto;
 import app.gymprint.gym.service.GymDtos.GymPageDto;
@@ -17,6 +18,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -41,12 +43,20 @@ public class GymResource {
     private final GymService gyms;
     private final GymMirror mirror;
     private final CurrentUserService currentUser;
+    private final GymDetectionMetrics detections;
 
-    public GymResource(GymService gyms, GymMirror mirror, CurrentUserService currentUser) {
+    public GymResource(GymService gyms, GymMirror mirror, CurrentUserService currentUser, GymDetectionMetrics detections) {
         this.gyms = gyms;
         this.mirror = mirror;
         this.currentUser = currentUser;
+        this.detections = detections;
     }
+
+    /** Ausgang einer Gym-Bestimmung auf dem Gerät (#86); nur Art des Ausgangs, kein Standort, kein Gym. */
+    public record DetectionRequest(
+        @NotNull @Pattern(regexp = "known|other|choice|none|timeout|denied|unavailable") String outcome,
+        @NotNull @Pattern(regexp = "local|server|none") String via
+    ) {}
 
     /** Angaben zum Anlegen und für die Dublettenprüfung; Längen prüft der Dienst nach dem Bereinigen erneut. */
     public record GymRequest(
@@ -138,6 +148,17 @@ public class GymResource {
     public NearbyDto nearby(@Valid @RequestBody NearbyRequest request) {
         return new NearbyDto(
             gyms.nearby(currentUser.ownerId(), request.latitude(), request.longitude(), request.accuracyMeters(), request.radiusMeters(), request.limit())
+        );
+    }
+
+    /** Zählt den Ausgang einer Gym-Bestimmung ohne Personenbezug (FR-21: an den Server gehen nur anonyme Zähler). */
+    @PostMapping("/detections")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RateLimited(name = "gym-detection", key = RateLimitKey.USER)
+    public void detection(@Valid @RequestBody DetectionRequest request) {
+        detections.record(
+            GymDetectionMetrics.Outcome.valueOf(request.outcome().toUpperCase(java.util.Locale.ROOT)),
+            GymDetectionMetrics.Via.valueOf(request.via().toUpperCase(java.util.Locale.ROOT))
         );
     }
 }

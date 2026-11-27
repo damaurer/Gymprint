@@ -1,6 +1,8 @@
 import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 
 import { ExerciseLibraryService } from '../exercises/exercise-library.service';
+import type { CurrentGym } from '../gyms/current-gym';
+import { GYM_ENTITY } from '../gyms/gym';
 import { resolveExercise } from '../exercises/exercise-settings';
 import {
   type ExerciseSettingsOf,
@@ -96,13 +98,14 @@ export class WorkoutService {
    * zuletzt erreichten Werten aus der lokalen Historie. Übungs- und Geräteeinstellungen (#71) kommen aus dem lokalen
    * Spiegel, Vorrang nach `resolveExercise`. Liefert das neue Training.
    */
-  async start(plan: Plan): Promise<ActiveWorkout> {
+  async start(plan: Plan, gym: CurrentGym | null = null): Promise<ActiveWorkout> {
     const lookups = await Promise.all(
       plan.exercises.map((item) => this.library.find(item.exerciseId)),
     );
     const ids = plan.exercises.map((item) => item.exerciseId);
     const previous = await this.history.lastValues(ids);
-    const settings = await this.exerciseSettings.forExercises(ids);
+    const gymId = gym?.gymId ?? null;
+    const settings = await this.exerciseSettings.forExercises(ids, await this.settingsGym(gymId));
     const blocks = planBlocks(plan.exercises);
     const position = new Map<string, { member: number; members: number }>();
     for (const block of blocks)
@@ -128,6 +131,7 @@ export class WorkoutService {
       planName: plan.name,
       state: { exercises, currentIndex: 0 },
       deviceId: this.deviceId,
+      ...gymFields(gym),
     };
     await this.enqueue(() =>
       this.store.write({
@@ -141,6 +145,7 @@ export class WorkoutService {
           state: workout.state,
           expandedExerciseId: exercises[0]?.id ?? null,
           deviceId: this.deviceId,
+          ...gymFields(gym),
         },
       }),
     );
@@ -162,6 +167,21 @@ export class WorkoutService {
           expandedExerciseId: state.exercises[state.currentIndex]?.id ?? null,
           ...(workout.deviceId ? {} : { deviceId: this.deviceId }),
         },
+      }),
+    );
+  }
+
+  /**
+   * Gymwechsel im Training (#86): neues Gym bzw. „ohne Gym“; die Prüfung der Übungen läuft danach erneut (der Hinweis
+   * richtet sich nach dem Gym).
+   */
+  changeGym(workout: ActiveWorkout, gym: CurrentGym): Promise<void> {
+    return this.enqueue(() =>
+      this.store.write({
+        entity: ACTIVE_WORKOUT_ENTITY,
+        id: workout.id,
+        op: 'UPDATE',
+        patch: gymFields(gym),
       }),
     );
   }
@@ -191,10 +211,16 @@ export class WorkoutService {
    * Spontan hinzugefügte Übungen (#72, FA-WORK-13): Sätze aus der Übungseinstellung (Satzzahl, Pause, Art und
    * Parameter), sonst die Standardwerte der Erfassungsart; zuletzt erreichte Werte aus der Historie.
    */
-  async addedExercises(exerciseIds: readonly string[]): Promise<WorkoutExercise[]> {
+  async addedExercises(
+    exerciseIds: readonly string[],
+    gymId: string | null = null,
+  ): Promise<WorkoutExercise[]> {
     const lookups = await Promise.all(exerciseIds.map((id) => this.library.find(id)));
     const previous = await this.history.lastValues(exerciseIds);
-    const settings = await this.exerciseSettings.forExercises(exerciseIds);
+    const settings = await this.exerciseSettings.forExercises(
+      exerciseIds,
+      await this.settingsGym(gymId),
+    );
     const result: WorkoutExercise[] = [];
     exerciseIds.forEach((exerciseId, index) => {
       const lookup = lookups[index];
@@ -222,11 +248,17 @@ export class WorkoutService {
    * Zielgewicht (es gehörte zur anderen Übung; vorbelegt wird aus der Historie der neuen), dazu Einstellungen und
    * Historie der neuen Übung.
    */
-  async replacement(exercise: WorkoutExercise, exerciseId: string): Promise<Replacement | null> {
+  async replacement(
+    exercise: WorkoutExercise,
+    exerciseId: string,
+    gymId: string | null = null,
+  ): Promise<Replacement | null> {
     const lookup = await this.library.find(exerciseId);
     if (!lookup) return null;
     const previous = await this.history.lastValues([exerciseId]);
-    const own = (await this.exerciseSettings.forExercises([exerciseId])).get(exerciseId);
+    const own = (
+      await this.exerciseSettings.forExercises([exerciseId], await this.settingsGym(gymId))
+    ).get(exerciseId);
     const type = isTrackingType(lookup.defaultTrackingType)
       ? lookup.defaultTrackingType
       : exercise.trackingType;
@@ -369,16 +401,30 @@ export class WorkoutService {
 
   /** Operationen für die im Training geänderten Übungs- und Geräteeinstellungen (`settingUpdates`). */
   private async settingChanges(workout: ActiveWorkout) {
+    const gymId = await this.settingsGym(workout.gymId ?? null);
     const stored = await this.exerciseSettings.forExercises(
       workout.state.exercises.map((exercise) => exercise.exerciseId),
+      gymId,
     );
+    // Geräteeinstellungen gelten für das Gym des Trainings (E-34)
     return this.exerciseSettings.changes(
       settingUpdates(
         workout,
         new Map([...stored].map(([exerciseId, own]) => [exerciseId, own.setting])),
       ),
       'workout',
+      gymId,
     );
+  }
+
+  /**
+   * Gym für Geräteeinstellungen: das Gym des Trainings, wenn der Server es kennt. Ein offline angelegtes, noch nicht
+   * übertragenes Gym lehnte er ab; dann gelten und entstehen Einstellungen „ohne Gym“.
+   */
+  private async settingsGym(gymId: string | null): Promise<string | null> {
+    if (!gymId) return null;
+    const local = await (await this.store.database()).records(GYM_ENTITY).get(gymId);
+    return local && local['version'] === undefined ? null : gymId;
   }
 
   /** Offene Rückfrage „Auch im Plan übernehmen?“ zu dieser Einheit. */
@@ -425,6 +471,15 @@ async function openWorkout(db: LocalDb): Promise<ActiveWorkout | null> {
     .map(toActiveWorkout)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   return workouts[0] ?? null;
+}
+
+/** Felder des aktiven Trainings zum Gym: Gym mit Art, „ohne Gym“ oder (ohne Angabe) nichts. */
+function gymFields(
+  gym: CurrentGym | null,
+): Partial<Pick<ActiveWorkout, 'gymId' | 'withoutGym' | 'gymSource'>> {
+  if (!gym) return {};
+  if (gym.gymId) return { gymId: gym.gymId, withoutGym: false, gymSource: gym.source };
+  return { gymId: null, withoutGym: true, gymSource: 'none' };
 }
 
 function compact<T extends object>(value: T): T {

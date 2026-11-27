@@ -24,6 +24,8 @@ import {
   type SetField,
   type TrackingType,
 } from '../plans/set-fields';
+import { GYM_SOURCES, type GymSource } from '../gyms/current-gym';
+import { roundToStep } from '../gyms/weight-steps';
 
 /** Namen im Sync-Protokoll und der lokalen Tabellen (`ActiveWorkoutSyncHandler`, `WorkoutSessionSyncHandler`). */
 export const ACTIVE_WORKOUT_ENTITY = 'active-workout';
@@ -195,6 +197,13 @@ export interface WorkoutExercise {
    * je Seite). Sie stehen nicht im Plan und zählen nicht zur Planerfüllung; vorbelegt mit dem letzten Satz.
    */
   readonly extraSets?: number;
+  /**
+   * „Trotzdem behalten“ (#86): Die Übung ist in diesem Gym nicht ausführbar, die Person trainiert sie trotzdem. Gilt
+   * nur für das genannte Gym; nach einem Gymwechsel wird erneut geprüft.
+   */
+  readonly gymKept?: string;
+  /** Gewichtsschritt vom Gerät im Gym des Trainings (#86, FA-LOG-02); fehlt = Standard der Equipment-Klasse. */
+  readonly weightStep?: { readonly kg: number; readonly device: string };
 }
 
 /**
@@ -245,6 +254,11 @@ export interface WorkoutState {
   readonly removedSetIds?: readonly string[];
   /** Zähler der Sprachbefehle ohne Personenbezug (#74); gehen beim Abschluss nur als Kennzahl an den Server. */
   readonly voiceStats?: VoiceStats;
+  /**
+   * Hinweis zum Gym gesehen (#86, `TrainingHinweis`): Gym-ID bzw. `none` beim Training ohne Gym (einmal je Training,
+   * FA-GYM-26). Nach einem Gymwechsel erscheint der Hinweis zum neuen Gym erneut.
+   */
+  readonly gymNotice?: string;
 }
 
 /** Sprachbefehle eines Trainings (docs/02 §4.3a Qualitätssicherung): ausgeführt, zurückgenommen, nicht verstanden. */
@@ -293,6 +307,11 @@ export interface ActiveWorkout {
   readonly deviceId?: string | null;
   /** Letzte übertragene Änderung (vom Server, ISO 8601); `null`, solange nichts übertragen ist. */
   readonly lastUpdatedAt?: string | null;
+  /** Gym des Trainings (#86, FA-GYM-27/28); leer mit `withoutGym` = ohne Gym, beides leer = von vor #86. */
+  readonly gymId?: string | null;
+  readonly withoutGym?: boolean;
+  /** Wie das Gym bestimmt wurde; geht an die Einheit. */
+  readonly gymSource?: GymSource | null;
 }
 
 export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
@@ -304,6 +323,11 @@ export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
     state: readState(record['state']),
     deviceId: typeof record['deviceId'] === 'string' ? record['deviceId'] : null,
     lastUpdatedAt: isInstant(record['lastUpdatedAt']) ? record['lastUpdatedAt'] : null,
+    gymId: typeof record['gymId'] === 'string' ? record['gymId'] : null,
+    withoutGym: record['withoutGym'] === true,
+    gymSource: GYM_SOURCES.includes(record['gymSource'] as GymSource)
+      ? (record['gymSource'] as GymSource)
+      : null,
   };
 }
 
@@ -333,6 +357,7 @@ export function readState(value: unknown): WorkoutState {
       ? state.removedSetIds.filter((id): id is string => typeof id === 'string')
       : undefined,
     voiceStats: readVoiceStats(state.voiceStats),
+    gymNotice: typeof state.gymNotice === 'string' ? state.gymNotice : undefined,
   });
 }
 
@@ -606,6 +631,8 @@ export interface PrefillSources {
   readonly target?: SetTemplate;
   /** Zuletzt erreichter Wert aus der lokalen Historie. */
   readonly previous?: SetValues;
+  /** Gewichtsschritt des Geräts (#86): Ziel- und Historienwerte werden darauf gerundet (FR-17). */
+  readonly stepKg?: number;
 }
 
 /**
@@ -617,13 +644,18 @@ export function prefill(type: TrackingType, sources: PrefillSources): SetValues 
   const spec = TRACKING_SPECS[type];
   const result: Record<string, number> = {};
   for (const field of valueFields(type)) {
+    const changed = sources.draft?.[field] ?? sources.carry?.[field];
     const value =
-      sources.draft?.[field] ??
-      sources.carry?.[field] ??
+      changed ??
       sources.target?.[field] ??
       sources.previous?.[field] ??
       (spec.required.includes(field) || field === 'weightKg' ? defaultFor(type, field) : undefined);
-    if (value !== undefined) result[field] = field === 'weightKg' ? normalizeKg(value) : value;
+    if (value === undefined) continue;
+    // Im Training geänderte Werte bleiben, wie sie sind; vorbelegte folgen den Schritten des Geräts
+    result[field] =
+      field === 'weightKg'
+        ? normalizeKg(changed === undefined ? roundToStep(value, sources.stepKg) : value)
+        : value;
   }
   for (const field of LOG_ONLY_FIELDS[type] ?? []) {
     const value = sources.draft?.[field];
@@ -781,6 +813,7 @@ export function activeSet(state: WorkoutState): ActiveSet | null {
     carry: exercise.carry,
     target,
     previous: exercise.previous[targetIndex] ?? (extra ? pickValues(extra) : undefined),
+    stepKg: exercise.weightStep?.kg,
   });
   const labels = setLabels(exercise);
   const number = pairedLeft
@@ -796,6 +829,7 @@ export function activeSet(state: WorkoutState): ActiveSet | null {
         carry: { ...exercise.carry, ...exercise.draft },
         target: right,
         previous: exercise.previous[setIndex + 1],
+        stepKg: exercise.weightStep?.kg,
       }),
       done: false,
     };
@@ -1532,6 +1566,13 @@ export function suggestedEnd(workout: ActiveWorkout, now: number): string | null
  * Die Einheit beim Beenden, wie `WorkoutSessionSyncHandler` sie anlegt (Übungen und Sätze in `exercises`).
  * `endCorrected` kennzeichnet ein nach FA-RES-01 vorverlegtes Ende.
  */
+/** Gym der Einheit aus dem Training: Gym mit Art, „ohne Gym“ oder (vor #86) nichts. */
+function gymOfSession(workout: ActiveWorkout): Record<string, unknown> {
+  if (workout.gymId) return { gymId: workout.gymId, gymSource: workout.gymSource ?? 'chosen' };
+  if (workout.withoutGym) return { gymId: null, gymSource: 'none' };
+  return {};
+}
+
 export function sessionPatch(
   workout: ActiveWorkout,
   endedAt: string,
@@ -1545,6 +1586,8 @@ export function sessionPatch(
     planName: workout.planName,
     startedAt: workout.startedAt,
     endedAt,
+    // Gym und Art der Bestimmung (#86, FA-GYM-28); Trainings von vor #86 bleiben ohne Angabe
+    ...gymOfSession(workout),
     ...(endCorrected ? { endCorrected: true } : {}),
     exercises: workout.state.exercises.map((exercise) =>
       compact({
@@ -1781,6 +1824,7 @@ export type Replacement = Pick<
   | 'equipmentSettings'
   | 'equipmentSettingsAtStart'
   | 'settingBase'
+  | 'weightStep'
 >;
 
 /**

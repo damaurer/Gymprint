@@ -261,8 +261,8 @@ export function matchesPreset(set: SetTemplate, preset: IntervalPreset): boolean
 export const INTENSITY_UNITS: readonly IntensityUnit[] = ['level', 'watt', 'kmh'];
 
 /**
- * Schrittweite der Gewichtseingabe je Equipment-Klasse, bis die Werte des Geräts im Gym kommen (#86). In lb gerundete
- * übliche Scheiben- und Hantelschritte.
+ * Schrittweite der Gewichtseingabe je Equipment-Klasse, wenn kein Gerät im Gym einen Schritt vorgibt (#86, `weight-steps.ts`). In lb
+ * gerundete übliche Scheiben- und Hantelschritte.
  */
 const WEIGHT_STEPS: Readonly<Record<string, Readonly<Record<WeightUnit, number>>>> = {
   barbell: { kg: 2.5, lb: 5 },

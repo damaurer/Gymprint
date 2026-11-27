@@ -14,7 +14,14 @@
       <span class="dot" aria-hidden="true"></span>
       {{ (offline() ? 'home.status.offline' : 'home.status.ready') | translate }}
     </span>
-    <!-- Platz für Gym-Chip (#86) und „Heute fällig“ bzw. „Nächster Trainingstag“ (#106) -->
+    <!-- Gym-Chip (#86): aktuelles Gym, Antippen öffnet die Gym-Auswahl -->
+    <gp-gym-chip
+      class="gym"
+      [name]="currentGym.name()"
+      [busy]="currentGym.detecting()"
+      (choose)="chooseGym()"
+    />
+    <!-- Platz für „Heute fällig“ bzw. „Nächster Trainingstag“ (#106) -->
     @if (!empty()) {
       <nav class="links" [attr.aria-label]="'home.links' | translate">
         <a routerLink="/statistics" data-testid="home-statistics">{{
