@@ -34,6 +34,19 @@
     <div class="action">
       <ng-container [ngTemplateOutlet]="state.headerAction()" />
     </div>
+    @if (mode() === 'sidebar' && !aiActive()) {
+      <button
+        gpButton="icon"
+        type="button"
+        class="panel-toggle"
+        data-testid="coach-panel-toggle"
+        [attr.aria-label]="'shell.ai.panel' | translate"
+        [attr.aria-expanded]="state.aiPanelOpen()"
+        (click)="togglePanel()"
+      >
+        <gp-icon name="ai" />
+      </button>
+    }
   </header>
 
   <gp-status-bar
@@ -63,8 +76,12 @@
   </main>
 </div>
 
-@if (mode() === 'sidebar' && state.aiPanelOpen()) {
-  <aside class="ai-panel" [attr.aria-label]="'shell.ai.name' | translate"></aside>
+@if (mode() === 'sidebar' && state.aiPanelOpen() && !aiActive()) {
+  <aside class="ai-panel" data-testid="coach-panel" [attr.aria-label]="'shell.ai.name' | translate">
+    @defer {
+      <gp-coach-chat variant="panel" (closePanel)="togglePanel()" />
+    }
+  </aside>
 }
 
 @if (mode() === 'bar') {

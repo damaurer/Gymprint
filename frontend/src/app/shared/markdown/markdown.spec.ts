@@ -39,6 +39,7 @@ describe('parseMarkdown', () => {
       {
         kind: 'link',
         href: 'https://example.org/hilfe',
+        internal: false,
         children: [{ kind: 'text', text: 'Hilfe' }],
       },
     ]);
@@ -58,6 +59,54 @@ describe('parseMarkdown', () => {
     ]);
     expect(parseInline('2 * 3 und **offen')).toEqual([{ kind: 'text', text: '2 * 3 und **offen' }]);
     expect(parseInline('\\*kein\\* Stern')).toEqual([{ kind: 'text', text: '*kein* Stern' }]);
+  });
+});
+
+describe('parseMarkdown for the coach (#101)', () => {
+  it('reads tables with a header and pads short rows', () => {
+    const blocks = parseMarkdown(
+      'Dein Plan:\n\n| Übung | Sätze |\n| --- | :---: |\n| **Bankdrücken** | 3 × 8 |\n| Rudern |\n\nViel Erfolg',
+      'coach',
+    );
+    expect(blocks.map((block) => block.kind)).toEqual(['paragraph', 'table', 'paragraph']);
+    expect(blocks[1]).toEqual({
+      kind: 'table',
+      head: [[{ kind: 'text', text: 'Übung' }], [{ kind: 'text', text: 'Sätze' }]],
+      rows: [
+        [
+          [{ kind: 'strong', children: [{ kind: 'text', text: 'Bankdrücken' }] }],
+          [{ kind: 'text', text: '3 × 8' }],
+        ],
+        [[{ kind: 'text', text: 'Rudern' }], []],
+      ],
+    });
+  });
+
+  it('keeps code blocks verbatim', () => {
+    expect(parseMarkdown('```\n**nicht fett**\n<b>\n```\nDanach', 'coach')).toEqual([
+      { kind: 'code', text: '**nicht fett**\n<b>' },
+      { kind: 'paragraph', children: [{ kind: 'text', text: 'Danach' }] },
+    ]);
+  });
+
+  it('allows only https and app routes and never loads images', () => {
+    expect(parseInline('[Plan](/plans/abc-1)', 'coach')).toEqual([
+      {
+        kind: 'link',
+        href: '/plans/abc-1',
+        internal: true,
+        children: [{ kind: 'text', text: 'Plan' }],
+      },
+    ]);
+    expect(parseInline('[Info](https://example.org)', 'coach')[0]).toMatchObject({
+      kind: 'link',
+      internal: false,
+    });
+    for (const href of ['http://example.org', 'mailto:a@b.de', '//evil.example', '/a/../b'])
+      expect(parseInline(`[x](${href})`, 'coach')).toEqual([{ kind: 'text', text: 'x' }]);
+    expect(parseInline('![Bild](https://example.org/a.png) da', 'coach')).toEqual([
+      { kind: 'text', text: 'Bild da' },
+    ]);
   });
 });
 

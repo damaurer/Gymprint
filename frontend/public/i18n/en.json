@@ -460,7 +460,8 @@
         "working": "working",
         "action": "action needed",
         "error": "error"
-      }
+      },
+      "panel": "AI coach as side panel"
     },
     "status": {
       "offline": "Offline – everything except AI available",
@@ -1213,14 +1214,114 @@
   },
   "coach": {
     "offline": {
-      "title": "The AI coach needs a connection",
-      "text": "Offline you can use everything else as usual. The coach is back as soon as you are online again.",
+      "title": "No connection",
+      "text": "The AI coach answers as soon as you are online. Training and logging carry on.",
       "reason": "The AI coach only works online."
     },
     "disabled": {
       "title": "The AI coach is switched off",
       "text": "While it is off, no data is sent to the language model. You can switch it on in the settings at any time.",
       "action": "Switch on in settings"
+    },
+    "status": {
+      "ready": "Ready",
+      "writing": "Writing …",
+      "queued": "Waiting, position {{position}}",
+      "offline": "Offline",
+      "disabled": "Turned off"
+    },
+    "menu": "Chat menu",
+    "history": "History",
+    "from": {
+      "me": "You:",
+      "coach": "Coach:"
+    },
+    "actions": "Coach actions",
+    "action": {
+      "failed": "failed",
+      "running": "running"
+    },
+    "tool": {
+      "get_exercise_library": "Searched exercise library",
+      "create_exercise": "Created exercise",
+      "get_workout_history": "Read workout history",
+      "get_existing_plans": "Read plans",
+      "generate_workout_plan": "Workout plan created",
+      "add_exercise_to_plan": "Added exercise to plan",
+      "get_nutrition_summary": "Read nutrition",
+      "get_gym_equipment": "Read gym equipment",
+      "get_statistics": "Read statistics",
+      "unknown": "Action performed"
+    },
+    "empty": {
+      "title": "What are we working on today?",
+      "text": "I know your plans, your recent workouts and the equipment in your gym. Ask me anything or pick a starting point."
+    },
+    "quick": {
+      "analyzePlan": {
+        "title": "Analyse plan",
+        "text": "Progress and plateaus",
+        "prompt": "Please analyse my current workout plan: where am I making progress, where am I stalling, and what should I change?"
+      },
+      "tip": {
+        "title": "Training tip",
+        "text": "Technique, sets, reps",
+        "prompt": "Give me a training tip that fits my current training."
+      },
+      "recovery": {
+        "title": "Recovery",
+        "text": "Rest, sleep, regeneration",
+        "prompt": "How can I best recover from my recent workouts?"
+      },
+      "newPlan": {
+        "title": "New plan",
+        "text": "matching goal and gym",
+        "prompt": "Create a new workout plan for me that fits my goal and the equipment in my gym."
+      }
+    },
+    "input": {
+      "label": "Message to the coach",
+      "placeholder": "Ask your coach",
+      "mic": "Voice input (coming soon)",
+      "send": "Send",
+      "stop": "Stop"
+    },
+    "live": {
+      "writing": "The coach is writing …"
+    },
+    "failure": {
+      "provider_error": "The coach could not answer. Please try again.",
+      "timeout": "The answer took too long and was stopped.",
+      "interrupted": "The answer was interrupted.",
+      "provider_failing": "The language model provider is currently having problems.",
+      "provider_blocked": "The coach is not available right now.",
+      "not_configured": "The coach has not been set up yet.",
+      "retry": "Send again"
+    },
+    "notice": {
+      "quota": "Your daily allowance for the AI coach is used up.",
+      "quotaUntil": "Available again from {{when}}.",
+      "busy": "The coach is still working. Wait until the answer is finished.",
+      "rateLimited": "Too many requests in a short time. Please wait a moment.",
+      "unavailable": "The AI coach is not available right now.",
+      "failed": "That did not work. Please try again.",
+      "dismiss": "Close notice"
+    },
+    "quota": {
+      "reason": "Daily allowance"
+    },
+    "clear": {
+      "action": "Clear chat",
+      "title": "Clear chat?",
+      "message": "The history is deleted on all your devices. This cannot be undone.",
+      "confirm": "Clear"
+    },
+    "toast": {
+      "answered": "AI coach replied",
+      "open": "Open chat"
+    },
+    "panel": {
+      "close": "Close side panel"
     }
   },
   "plan": {

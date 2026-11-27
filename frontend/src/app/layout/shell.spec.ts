@@ -12,6 +12,7 @@ import { PrivacyService } from '../core/privacy/privacy.service';
 import { registerHelpShortcut } from '../core/shortcuts/help-shortcut';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
+import { CoachService } from '../core/coach/coach.service';
 import { ShellStateService } from './shell-state.service';
 import { TranslatedTitleStrategy } from './title-strategy';
 
@@ -130,7 +131,11 @@ describe('Shell', () => {
     const state = TestBed.inject(ShellStateService);
     state.rivalsEnabled.set(true);
     state.rivalsUnread.set(2);
-    state.aiState.set('action');
+    // Den Zustand der KI-Schaltfläche führt der KI-Store (#101)
+    TestBed.inject(CoachService).requireAction('quota', {
+      reason: 'coach.quota.reason',
+      target: '/coach',
+    });
     const harness = await RouterTestingHarness.create('/');
     harness.detectChanges();
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
@@ -138,7 +143,9 @@ describe('Shell', () => {
     expect(
       within(nav).getByRole('link', { name: /^Kontrahenten.*2 neue Mitteilungen$/ }),
     ).toBeTruthy();
-    expect(within(nav).getByRole('link', { name: 'KI-Trainer Aktion nötig' })).toBeTruthy();
+    expect(
+      within(nav).getByRole('link', { name: 'KI-Trainer Aktion nötig: Tageskontingent' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull();
   });
 

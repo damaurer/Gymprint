@@ -30,6 +30,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
 import { AccountService } from '../core/auth/account.service';
+import { CoachService } from '../core/coach/coach.service';
+import { CoachChat } from '../features/coach/coach-chat';
 import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 import { ShortcutService } from '../core/shortcuts/shortcut.service';
 import { Icon } from '../shared/icon/icon';
@@ -55,6 +57,7 @@ const XLARGE = '(min-width: 1200px)';
   selector: 'gp-shell',
   imports: [
     Button,
+    CoachChat,
     Icon,
     Logo,
     MainNav,
@@ -122,6 +125,8 @@ export class Shell {
       .catch(() => undefined)
       .finally(() => currentGym.start());
     preloadWorkout();
+    // KI-Store (#101): laufende Antwort wieder aufnehmen, Zustand der KI-Schaltfläche, Toast
+    inject(CoachService).start();
     // Neue Zeitzone vom Gerät übernommen (Reise, #92): kurzer Hinweis
     effect(() => {
       const zone = this.account.timeZoneAdopted();
@@ -185,6 +190,11 @@ export class Shell {
   /** Langes Drücken der KI-Schaltfläche: Spracheingabe, bis #114 nur der Chat. */
   protected onAiLongPress(): void {
     void this.router.navigateByUrl('/coach');
+  }
+
+  /** Seitenpanel des KI-Trainers auf dem Desktop auf- und zuklappen (Zustand je Gerät). */
+  protected togglePanel(): void {
+    this.state.aiPanelOpen.update((open) => !open);
   }
 
   /** '/' setzt den Fokus in die Suche der Seite, sonst in die Übungsbibliothek. */

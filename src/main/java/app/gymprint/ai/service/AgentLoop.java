@@ -517,23 +517,27 @@ class AgentLoop {
         }
         boolean success = success(result);
         int duration = (int) Math.min(Integer.MAX_VALUE, Duration.ofNanos(System.nanoTime() - started).toMillis());
-        record(state, step, result, success, duration);
+        UUID planId = planId(state, result).orElse(null);
+        record(state, step, result, success, duration, planId);
         Map<String, Object> finished = new LinkedHashMap<>();
         finished.put("name", step.name());
         finished.put("label", label);
         finished.put("success", success);
-        planId(state, result).ifPresent(id -> finished.put("planId", id.toString()));
+        if (planId != null) {
+            finished.put("planId", planId.toString());
+        }
         state.channel.emit(RunEvent.TOOL_FINISHED, finished, false);
         state.trace("tool_result", "Tool result for " + step.name(), result);
         return result;
     }
 
-    private void record(State state, Step step, String result, boolean success, int duration) {
+    private void record(State state, Step step, String result, boolean success, int duration, UUID planId) {
         try {
             tx.executeWithoutResult(status -> {
                 ToolInvocation invocation = new ToolInvocation(UUID.randomUUID(), state.channel.ownerId(), state.channel.messageId(), step.name());
                 // Argumente und Ergebnis so, wie das Modell sie sieht (Platzhalter statt IDs)
                 invocation.record(step.arguments(), result, success, duration);
+                invocation.target(planId);
                 invocations.saveAndFlush(invocation);
             });
         } catch (RuntimeException e) {
