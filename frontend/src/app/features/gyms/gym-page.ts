@@ -1,0 +1,431 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { map } from 'rxjs';
+
+import { FormatService } from '../../core/format/format.service';
+import { type Gym, gymAddressLine } from '../../core/gyms/gym';
+import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { LocalStore } from '../../core/offline/local-store.service';
+import { ConflictChoiceService } from '../../layout/conflict-choice.service';
+import { Icon } from '../../shared/icon/icon';
+import { Button } from '../../shared/ui/button/button';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { type TabOption, TabPanel, Tabs } from '../../shared/ui/form/tabs';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { GymBadge } from './gym-badge';
+
+type Tab = 'equipment' | 'exercises';
+
+/**
+ * Bildschirm `Gym` (#82, docs/04 §5.18): Kopf mit Name, Anbieter, Adresse und „zuletzt aktualisiert vor …“, Zähler für
+ * Geräte und ausführbare Übungen, „Als festes Gym hinterlegen“ bzw. Kennzeichen „Festes Gym“, „Anbieter hinterlegen“
+ * (nur mit Anbieter) und Favorit. Darunter die Reiter „Geräte“ und „Ausführbare Übungen“, die sich mit #83 bis #85
+ * füllen; ab Tablet stehen beide nebeneinander. Gesperrte Gyms tragen ein Kennzeichen und bekommen keine
+ * Pflegeaktionen, zusammengeführte leiten auf ihr Ziel um. Offline aus dem Spiegel; offline angelegte Gyms zeigen,
+ * wo ihre Übertragung steht.
+ */
+@Component({
+  selector: 'gp-gym-page',
+  imports: [
+    Button,
+    EmptyState,
+    GymBadge,
+    Icon,
+    NgTemplateOutlet,
+    RouterLink,
+    Skeleton,
+    TabPanel,
+    Tabs,
+    TranslatePipe,
+  ],
+  template: `
+    @if (gym(); as g) {
+      <article class="page" data-testid="gym-page">
+        <header class="head">
+          <h2 class="name">{{ g.name }}</h2>
+          @if (g.status === 'blocked') {
+            <gp-gym-badge kind="blocked">{{ 'gyms.badge.blocked' | translate }}</gp-gym-badge>
+          }
+          <p class="sub">{{ subline(g) }}</p>
+          @if (g.updatedAt) {
+            <p class="updated">
+              {{ 'gyms.page.updated' | translate: { when: relative(g.updatedAt) } }}
+            </p>
+          }
+        </header>
+
+        @if (offer() === '1') {
+          <p class="notice" role="status">{{ 'gyms.page.offer' | translate }}</p>
+        }
+        @if (fromMirror() && offline()) {
+          <p class="hint" role="note">{{ 'gyms.page.offlineMirror' | translate }}</p>
+        }
+        @if (g.status === 'blocked') {
+          <p class="notice" role="note">{{ 'gyms.page.blocked' | translate }}</p>
+        }
+        @if (g.status === 'merged') {
+          <p class="notice" role="note">
+            {{ 'gyms.page.merged' | translate }}
+            @if (g.mergedIntoId) {
+              <a [routerLink]="['/gyms', g.mergedIntoId]">{{
+                'gyms.page.mergedLink' | translate
+              }}</a>
+            }
+          </p>
+        }
+        @if (local(); as state) {
+          <div class="notice local" role="status" data-testid="gym-local-state">
+            <p>{{ localText(state) }}</p>
+            @if (state.kind === 'duplicate' || state.kind === 'rejected') {
+              <button gpButton="secondary" type="button" (click)="clarify(state)">
+                {{ 'gyms.page.local.' + state.kind + 'Action' | translate }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (g.status !== 'merged') {
+          <div class="actions" data-testid="gym-actions">
+            @if (store.isHome(g)) {
+              <gp-gym-badge kind="home" data-testid="gym-is-home">
+                {{ 'gyms.page.isHome' | translate }}
+              </gp-gym-badge>
+            } @else {
+              <button gpButton="primary" type="button" (click)="setHome(g)">
+                <gp-icon name="home" />{{ 'gyms.page.setHome' | translate }}
+              </button>
+            }
+            @if (g.providerId) {
+              @if (store.isProvider(g)) {
+                <gp-gym-badge kind="provider">
+                  {{ 'gyms.page.providerSet' | translate: { provider: g.providerName } }}
+                </gp-gym-badge>
+              } @else {
+                <button gpButton="secondary" type="button" (click)="setProvider(g)">
+                  {{ 'gyms.page.setProvider' | translate }}
+                </button>
+              }
+            }
+            <button
+              gpButton="secondary"
+              type="button"
+              data-testid="gym-favorite"
+              [attr.aria-pressed]="store.isFavorite(g)"
+              (click)="toggleFavorite(g)"
+            >
+              <gp-icon name="star" />{{ 'gyms.page.favorite' | translate }}
+            </button>
+          </div>
+
+          <dl class="counts">
+            <div>
+              <dt>{{ 'gyms.page.equipmentCount' | translate }}</dt>
+              <dd>–</dd>
+            </div>
+            <div>
+              <dt>{{ 'gyms.page.exerciseCount' | translate }}</dt>
+              <dd>–</dd>
+            </div>
+          </dl>
+
+          @if (wide()) {
+            <div class="columns">
+              <section class="column" aria-labelledby="gym-equipment">
+                <h3 id="gym-equipment" class="label">{{ 'gyms.page.tabEquipment' | translate }}</h3>
+                <ng-container *ngTemplateOutlet="equipment" />
+              </section>
+              <section class="column" aria-labelledby="gym-exercises">
+                <h3 id="gym-exercises" class="label">{{ 'gyms.page.tabExercises' | translate }}</h3>
+                <ng-container *ngTemplateOutlet="exercises" />
+              </section>
+            </div>
+          } @else {
+            <gp-tabs [label]="'gyms.page.tabs' | translate" [tabs]="tabs()" [(selected)]="tab">
+              <section gpTabPanel="equipment">
+                <ng-container *ngTemplateOutlet="equipment" />
+              </section>
+              <section gpTabPanel="exercises">
+                <ng-container *ngTemplateOutlet="exercises" />
+              </section>
+            </gp-tabs>
+          }
+          <!-- Inhalte füllen sich mit den Geräten (#83, #84) und den ausführbaren Übungen (#85) -->
+          <ng-template #equipment>
+            <gp-empty-state
+              icon="location"
+              [title]="'gyms.page.equipmentEmptyTitle' | translate"
+              [text]="'gyms.page.equipmentEmpty' | translate"
+            />
+          </ng-template>
+          <ng-template #exercises>
+            <gp-empty-state
+              icon="plans"
+              [title]="'gyms.page.exercisesEmptyTitle' | translate"
+              [text]="'gyms.page.exercisesEmpty' | translate"
+            />
+          </ng-template>
+        }
+      </article>
+    } @else if (missing()) {
+      <gp-empty-state
+        icon="location"
+        [title]="'gyms.page.notFoundTitle' | translate"
+        [text]="'gyms.page.notFound' | translate"
+      >
+        <a gpButton="secondary" gpEmptyAction routerLink="/gyms">
+          {{ 'gyms.page.toSearch' | translate }}
+        </a>
+      </gp-empty-state>
+    } @else {
+      <gp-skeleton />
+    }
+  `,
+  styles: `
+    .page {
+      display: grid;
+      gap: var(--gp-space-4);
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-1) var(--gp-space-3);
+    }
+
+    .name {
+      font: var(--gp-text-title-l);
+      overflow-wrap: anywhere;
+    }
+
+    .sub,
+    .updated {
+      flex-basis: 100%;
+      color: var(--gp-color-text-secondary);
+    }
+
+    .updated {
+      color: var(--gp-color-text-muted);
+      font: var(--gp-text-body-s);
+    }
+
+    .notice {
+      color: var(--gp-color-notice-text);
+    }
+
+    .local {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-3);
+    }
+
+    .local p {
+      flex: 1;
+      min-width: 14rem;
+    }
+
+    .hint {
+      color: var(--gp-color-text-secondary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-3);
+    }
+
+    .counts {
+      display: flex;
+      gap: var(--gp-space-6);
+      margin: 0;
+    }
+
+    .counts div {
+      display: grid;
+    }
+
+    .counts dt {
+      order: 2;
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .counts dd {
+      order: 1;
+      margin: 0;
+      font: var(--gp-text-metric-m);
+    }
+
+    .label {
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+      color: var(--gp-color-text-muted);
+    }
+
+    /* Ab Tablet quer (wie bp.$large) Geräte und Übungen nebeneinander statt Reiter */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gp-space-6);
+    }
+
+    .column {
+      display: grid;
+      align-content: start;
+      gap: var(--gp-space-3);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class GymPage {
+  protected readonly store = inject(GymStore);
+  private readonly format = inject(FormatService);
+  private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly conflicts = inject(ConflictChoiceService);
+  private readonly localStore = inject(LocalStore);
+  private readonly connectivity = inject(ConnectivityService);
+
+  /** Geräte und Übungen nebeneinander (ab Tablet quer, wie `bp.$large`). */
+  protected readonly wide = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 900px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Routenparameter. */
+  readonly id = input<string>();
+  /** `?offer=1`: von „Das ist es“ beim Anlegen; bietet festes Gym und Favorit an. */
+  readonly offer = input<string | undefined>();
+
+  private readonly loaded = signal<{ id: string; gym: Gym; fromMirror: boolean } | null>(null);
+  protected readonly missing = signal(false);
+  protected readonly tab = signal<Tab>('equipment');
+  protected readonly offline = this.connectivity.offline;
+
+  protected readonly fromMirror = computed(() => this.loaded()?.fromMirror ?? false);
+
+  /** Aus dem Spiegel live (z. B. nach dem Abgleich eines offline angelegten Gyms), sonst wie geladen. */
+  protected readonly gym = computed(() => {
+    const loaded = this.loaded();
+    if (!loaded) return null;
+    return this.store.mirrored(loaded.gym.id) ?? loaded.gym;
+  });
+
+  protected readonly local = computed(() => {
+    const gym = this.gym();
+    return gym ? (this.store.localStates().get(gym.id) ?? null) : null;
+  });
+
+  protected readonly tabs = computed<readonly TabOption[]>(() => [
+    { id: 'equipment', label: this.text('gyms.page.tabEquipment') },
+    { id: 'exercises', label: this.text('gyms.page.tabExercises') },
+  ]);
+
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      if (id) untracked(() => void this.load(id));
+    });
+    // Nach „Vorhandenes Gym übernehmen“ verschwindet das lokale Gym: weiter zum vorhandenen
+    effect(() => {
+      const loaded = this.loaded();
+      const states = this.store.localStates();
+      if (!loaded || loaded.gym.version !== undefined || states.has(loaded.gym.id)) return;
+      if (this.store.mirrored(loaded.gym.id)) return;
+      untracked(() => void this.load(loaded.gym.id));
+    });
+  }
+
+  protected subline(gym: Gym): string {
+    const provider = gym.providerName ?? this.text('gyms.independent');
+    return [provider, gymAddressLine(gym)].filter(Boolean).join(' · ');
+  }
+
+  protected relative(at: string): string {
+    return this.format.relative(at);
+  }
+
+  protected localText(state: LocalGymState): string {
+    switch (state.kind) {
+      case 'later':
+        return this.text(
+          state.reason === 'error.gym.banned' ? 'gyms.page.local.banned' : 'gyms.page.local.later',
+          { when: this.format.relative(state.retryAt) },
+        );
+      case 'rejected':
+        return this.text('gyms.page.local.rejected');
+      default:
+        return this.text(`gyms.page.local.${state.kind}`);
+    }
+  }
+
+  protected async setHome(gym: Gym): Promise<void> {
+    await this.store.setHomeGym(gym.id);
+    this.toast.show(this.text('gyms.page.homeSet', { name: gym.name }));
+  }
+
+  protected async setProvider(gym: Gym): Promise<void> {
+    await this.store.setProvider(gym.providerId);
+    this.toast.show(this.text('gyms.page.providerSaved', { provider: gym.providerName }));
+  }
+
+  protected async toggleFavorite(gym: Gym): Promise<void> {
+    if (!(await this.store.toggleFavorite(gym.id)))
+      this.toast.show(this.text('gyms.page.favoriteLimit'));
+  }
+
+  /** Dublette: Konflikt-Sheet (vorhandenes übernehmen oder trotzdem anlegen); Ablehnung: verwerfen. */
+  protected async clarify(state: LocalGymState): Promise<void> {
+    if (state.kind === 'rejected') {
+      await this.store.resolveDuplicate(state.conflictId, 'server');
+      await this.router.navigate(['/gyms'], { replaceUrl: true });
+      return;
+    }
+    if (state.kind !== 'duplicate') return;
+    const conflict = await (await this.localStore.database()).conflicts.get(state.conflictId);
+    if (!conflict) return;
+    const choice = await this.conflicts.choose(conflict);
+    if (choice === 'server' && state.existingId)
+      await this.router.navigate(['/gyms', state.existingId], { replaceUrl: true });
+  }
+
+  private async load(id: string): Promise<void> {
+    this.missing.set(false);
+    const result = await this.store.load(id);
+    if (id !== this.id()) return;
+    if (!result) {
+      this.loaded.set(null);
+      this.missing.set(true);
+      return;
+    }
+    this.loaded.set({ id, ...result });
+    // Zusammengeführt: auf das Ziel umleiten (eigene Adresse, Zurück führt nicht zurück aufs alte)
+    if (result.gym.id !== id)
+      await this.router.navigate(['/gyms', result.gym.id], { replaceUrl: true });
+  }
+
+  private text(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
+}

@@ -211,6 +211,24 @@ const MIGRATION_TESTS: Record<
     expect(recent.map((week) => week.id)).toEqual(['w2']);
     db.close();
   },
+  11: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(10));
+    await before.open();
+    await before.records('weekly-stat').put({ id: 'w1', weekStart: '2026-11-16', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(11));
+    await db.open();
+    expect(await db.records('weekly-stat').count()).toBe(1);
+    await db.records('gym').bulkPut([
+      { id: 'g1', name: 'Studio Mitte', providerId: 'p1', fieldClock: {} },
+      { id: 'g2', name: 'Kraftraum Nord', providerId: null, fieldClock: {} },
+    ]);
+    await db.records('gym-preference').put({ id: 'me', favorites: ['g2'], fieldClock: {} });
+    expect(await db.records('gym').where('providerId').equals('p1').count()).toBe(1);
+    expect(await db.records('gym-preference').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

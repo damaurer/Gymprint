@@ -15,8 +15,11 @@ import {
   SYNC_RANDOM,
   SyncService,
 } from './sync.service';
+import { SYNC_FOLLOW_UPS } from './sync-hooks';
 
 const NOTE = 'example-note';
+/** Uhr der Tests; einzelne Tests stellen sie vor. */
+let now = new Date('2026-11-26T08:00:00Z');
 
 async function setup() {
   const factory = new IDBFactory();
@@ -33,7 +36,9 @@ async function setup() {
           { version: 100, description: 'Test', stores: { [NOTE]: 'id' } },
         ],
       },
-      { provide: LOCAL_NOW, useValue: () => new Date('2026-11-26T08:00:00Z') },
+      { provide: LOCAL_NOW, useValue: () => now },
+      // Folgearbeit (Gym-Spiegel) prüft gym-mirror.spec.ts
+      { provide: SYNC_FOLLOW_UPS, useValue: [] },
       // Kein Zufall: Wartezeit genau in der Mitte
       { provide: SYNC_RANDOM, useValue: () => 1 },
     ],
@@ -58,9 +63,21 @@ async function snapshot(http: Http, entities: Record<string, unknown[]> = {}, se
   (await request(http, 'GET', '/api/sync/snapshot')).flush({ seq, entities });
 }
 
-async function changes(http: Http, list: unknown[] = [], next = 0, more = false) {
+async function changes(
+  http: Http,
+  list: unknown[] = [],
+  next = 0,
+  more = false,
+  scope: { changes?: unknown[]; next?: number } = {},
+) {
   const req = await request(http, 'GET', '/api/sync/changes');
-  req.flush({ changes: list, next, more });
+  req.flush({
+    changes: list,
+    next,
+    more,
+    scopeChanges: scope.changes ?? [],
+    scopeNext: scope.next ?? Number(req.request.params.get('scopeSince') ?? 0),
+  });
   return req;
 }
 
@@ -100,6 +117,7 @@ describe('SyncService', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
     TestBed.resetTestingModule();
+    now = new Date('2026-11-26T08:00:00Z');
   });
 
   it('loads a snapshot first, then only changes since its sequence number', async () => {
@@ -149,6 +167,7 @@ describe('SyncService', () => {
   it('sends the outbox in order and takes over the server version', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
     await store.write({ entity: NOTE, id: 'n1', op: 'UPDATE', patch: { text: 'B' } });
 
@@ -177,6 +196,7 @@ describe('SyncService', () => {
   it('sends a change that was merged into the operation while the batch was read', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await db.records('plan').put({ id: 'p1', version: 1, name: 'Push', fieldClock: {} });
     await store.write({ entity: 'plan', id: 'p1', op: 'UPDATE', patch: { name: 'A' } });
     // Zwischen Lesen der Warteschlange und Markieren als „sending“ kommt die nächste Änderung (z. B. Rückgängig)
@@ -206,6 +226,7 @@ describe('SyncService', () => {
   it('never overwrites fields that are still waiting to be sent', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await db.records(NOTE).put({ id: 'n1', version: 1, text: 'A', color: 'blue', fieldClock: {} });
     await store.write({ entity: NOTE, id: 'n1', op: 'UPDATE', patch: { text: 'lokal' } });
 
@@ -241,6 +262,7 @@ describe('SyncService', () => {
   it('retries with growing waits after server errors and loses nothing', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
     const [entry] = await db.outbox.toArray();
 
@@ -274,6 +296,7 @@ describe('SyncService', () => {
   it('caps the wait', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
     for (let attempt = 0; attempt < 10; attempt++) {
       const running = sync.sync();
@@ -289,6 +312,7 @@ describe('SyncService', () => {
   it('marks the device offline when the server cannot be reached', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
 
     const running = sync.sync();
@@ -313,6 +337,7 @@ describe('SyncService', () => {
   it('does not try the network while the browser reports no connection', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     window.dispatchEvent(new Event('offline'));
@@ -329,6 +354,7 @@ describe('SyncService', () => {
   it('stores conflicts and lets the person keep their version', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await db.records(NOTE).put({ id: 'n1', version: 1, text: 'A', fieldClock: {} });
     await store.write({ entity: NOTE, id: 'n1', op: 'UPDATE', patch: { text: 'lokal' } });
 
@@ -361,6 +387,7 @@ describe('SyncService', () => {
   it('shows changes to deleted entries as discarded and removes the entry', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await db.records(NOTE).put({ id: 'n1', version: 1, text: 'A', fieldClock: {} });
     await store.write({ entity: NOTE, id: 'n1', op: 'UPDATE', patch: { text: 'B' } });
 
@@ -386,6 +413,7 @@ describe('SyncService', () => {
   it('holds back later changes to an entry whose change was rejected until the person dismisses it', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     await store.write({ entity: NOTE, id: 'n1', op: 'CREATE', patch: { text: 'A' } });
     await store.write({ entity: NOTE, id: 'n1', op: 'UPDATE', patch: { text: 'B' } });
     await store.write({ entity: NOTE, id: 'n2', op: 'CREATE', patch: { text: 'C' } });
@@ -434,6 +462,7 @@ describe('SyncService', () => {
   it('syncs when the database opens and two seconds after the last change', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     TestBed.runInInjectionContext(() => sync.start());
     TestBed.tick();
     await changes(http);
@@ -477,6 +506,7 @@ describe('SyncService', () => {
     it('sends one operation per plan and batch and rebases the next one after the receipt', async () => {
       const { db, sync, http } = await setup();
       await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await db.syncState.put({ key: 'scope', seq: 0, at: '2026-11-26T07:00:00Z' });
       await twoPendingUpdates(db);
 
       const running = sync.sync();
@@ -496,6 +526,7 @@ describe('SyncService', () => {
     it('keeps the old base when the server merged changes of another device', async () => {
       const { db, sync, http } = await setup();
       await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await db.syncState.put({ key: 'scope', seq: 0, at: '2026-11-26T07:00:00Z' });
       await twoPendingUpdates(db);
 
       const running = sync.sync();
@@ -509,6 +540,7 @@ describe('SyncService', () => {
     it('shows later unsent changes together with the conflicting one', async () => {
       const { db, sync, http } = await setup();
       await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await db.syncState.put({ key: 'scope', seq: 0, at: '2026-11-26T07:00:00Z' });
       await twoPendingUpdates(db);
 
       const running = sync.sync();
@@ -538,6 +570,7 @@ describe('SyncService', () => {
   it('keeps pending set corrections when their session arrives from the server (#75)', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.syncState.put({ key: 'scope', seq: 0, at: '' });
     const exercises = [{ id: 'e1', sets: [{ id: 'x1', reps: 10 }] }];
     await db.records('workout-session').put({ id: 's1', version: 1, fieldClock: {}, exercises });
     await store.write({
@@ -598,5 +631,232 @@ describe('SyncService', () => {
     ]);
     // Kennzahlen des Servers gelten erst, wenn er die Sätze kennt
     expect(record).not.toHaveProperty('volumeKg');
+  });
+
+  describe('shared data and community operations (#82)', () => {
+    const GYM = { name: 'Kraftraum Süd', city: 'Köln', country: 'DE' };
+
+    async function ready() {
+      const context = await setup();
+      await context.db.syncState.put({ key: 'changes', seq: 4, at: '' });
+      await context.db.syncState.put({ key: 'scope', seq: 10, at: '' });
+      return context;
+    }
+
+    it('pulls changes of mirrored gyms with their own sequence number', async () => {
+      const { db, sync, http } = await ready();
+
+      const running = sync.sync();
+      const pulled = await changes(http, [], 4, false, {
+        changes: [
+          {
+            seq: 11,
+            entity: 'gym',
+            id: 'g1',
+            kind: 'UPDATED',
+            version: 3,
+            data: { id: 'g1', version: 3, name: 'Studio Mitte', status: 'active' },
+          },
+        ],
+        next: 11,
+      });
+      await running;
+
+      expect(pulled.request.params.get('since')).toBe('4');
+      expect(pulled.request.params.get('scopeSince')).toBe('10');
+      expect(await db.records('gym').get('g1')).toMatchObject({ version: 3, name: 'Studio Mitte' });
+      expect(await db.syncState.get('scope')).toMatchObject({ seq: 11 });
+      expect(await db.syncState.get('changes')).toMatchObject({ seq: 4 });
+    });
+
+    it('loads the snapshot again on a device from before shared data, with the scope sequence', async () => {
+      const { db, sync, http } = await setup();
+      await db.syncState.put({ key: 'changes', seq: 4, at: '' });
+
+      const running = sync.sync();
+      (await request(http, 'GET', '/api/sync/snapshot')).flush({
+        seq: 5,
+        scopeSeq: 20,
+        entities: {
+          gym: [{ id: 'g1', version: 1, name: 'Studio Mitte' }],
+          'gym-preference': [{ id: 'me', version: 2, homeGymId: 'g1', favorites: [] }],
+        },
+      });
+      const pulled = await changes(http, [], 5);
+      await running;
+
+      expect(pulled.request.params.get('scopeSince')).toBe('20');
+      expect(await db.records('gym-preference').get('me')).toMatchObject({ homeGymId: 'g1' });
+      expect(await db.syncState.get('scope')).toMatchObject({ seq: 20 });
+    });
+
+    it('sends references to a new gym only after the gym itself went through', async () => {
+      const { store, db, sync, http } = await ready();
+      await store.write({ entity: 'gym', id: 'local', op: 'COMMUNITY', patch: GYM });
+      await store.write({
+        entity: 'gym-preference',
+        id: 'me',
+        op: 'CREATE',
+        patch: { homeGymId: 'local', providerId: null },
+      });
+
+      const running = sync.sync();
+      const first = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'local', version: 0, ...GYM }, 0)),
+      );
+      const second = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'me', version: 0, homeGymId: 'local' }, 0)),
+      );
+      await changes(http, [], 4);
+      await running;
+
+      expect(first.map((op) => [op.entity, op.op])).toEqual([['gym', 'COMMUNITY']]);
+      expect(second.map((op) => op.entity)).toEqual(['gym-preference']);
+      expect(await db.outbox.count()).toBe(0);
+    });
+
+    it('keeps a gym refused for the daily limit and sends it again the next day with a new key', async () => {
+      const { store, db, sync, http } = await ready();
+      await store.write({ entity: 'gym', id: 'local', op: 'COMMUNITY', patch: GYM });
+      await store.write({
+        entity: 'gym-preference',
+        id: 'me',
+        op: 'CREATE',
+        patch: { favorites: ['local'] },
+      });
+
+      const first = sync.sync();
+      const [refused] = await push(http, (ops) =>
+        ops.map((op) => ({
+          idempotencyKey: op.idempotencyKey,
+          status: 'REJECTED' as const,
+          entity: op.entity,
+          id: op.id,
+          errorKey: 'error.gym.dailyLimit',
+        })),
+      );
+      await changes(http, [], 4);
+      await first;
+
+      const [waiting] = await db.outbox.where('[entity+id]').equals(['gym', 'local']).toArray();
+      expect(waiting).toMatchObject({
+        status: 'pending',
+        lastError: 'error.gym.dailyLimit',
+        notBefore: '2026-11-27T00:00:00.000Z',
+      });
+      expect(waiting.idempotencyKey).not.toBe(refused.idempotencyKey);
+      expect(await db.conflicts.count()).toBe(0);
+      expect(await db.records('gym').get('local')).toMatchObject({ name: 'Kraftraum Süd' });
+
+      // Am selben Tag geht nichts raus, auch nicht der Favorit, der auf das Gym zeigt
+      const second = sync.sync();
+      await changes(http, [], 4);
+      await second;
+      http.expectNone('/api/sync/push');
+
+      now = new Date('2026-11-27T06:00:00Z');
+      const third = sync.sync();
+      const resent = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'local', version: 0, ...GYM }, 0)),
+      );
+      const favorites = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'me', version: 0, favorites: ['local'] }, 0)),
+      );
+      await changes(http, [], 4);
+      await third;
+      expect(resent[0].idempotencyKey).toBe(waiting.idempotencyKey);
+      expect(favorites[0].entity).toBe('gym-preference');
+    });
+
+    describe('duplicate of a gym created offline', () => {
+      async function conflicted() {
+        const context = await ready();
+        const { store, sync, http } = context;
+        await store.write({ entity: 'gym', id: 'local', op: 'COMMUNITY', patch: GYM });
+        await store.write({
+          entity: 'gym-preference',
+          id: 'me',
+          op: 'CREATE',
+          patch: { homeGymId: 'local', providerId: null, favorites: ['g9', 'local'] },
+        });
+        const running = sync.sync();
+        await push(http, ([op]) => [
+          {
+            idempotencyKey: op.idempotencyKey,
+            status: 'CONFLICT',
+            entity: 'gym',
+            id: 'local',
+            version: 4,
+            server: { id: 'g1', version: 4, name: 'Kraftraum Sued', city: 'Köln', country: 'DE' },
+          },
+        ]);
+        await changes(http, [], 4);
+        await running;
+        return context;
+      }
+
+      it('stores the conflict, keeps the operation and holds back references', async () => {
+        const { db } = await conflicted();
+
+        const [conflict] = await db.conflicts.toArray();
+        expect(conflict).toMatchObject({
+          kind: 'conflict',
+          entity: 'gym',
+          objectId: 'local',
+          op: 'COMMUNITY',
+          server: { id: 'g1' },
+        });
+        expect((await db.outbox.toArray()).map((entry) => [entry.entity, entry.status])).toEqual([
+          ['gym', 'failed'],
+          ['gym-preference', 'pending'],
+        ]);
+        // Das vorhandene Gym ist lokal lesbar
+        expect(await db.records('gym').get('g1')).toMatchObject({ name: 'Kraftraum Sued' });
+      });
+
+      it('takes over the existing gym and points the references at it', async () => {
+        const { db, sync, http } = await conflicted();
+        const [conflict] = await db.conflicts.toArray();
+
+        await sync.resolve(conflict.id, 'server');
+        expect(await db.records('gym').get('local')).toBeUndefined();
+        expect(await db.records('gym-preference').get('me')).toMatchObject({
+          homeGymId: 'g1',
+          favorites: ['g9', 'g1'],
+        });
+
+        const running = sync.sync();
+        const [sent] = await push(http, (ops) =>
+          ops.map((op) => applied(op, { id: 'me', version: 0, homeGymId: 'g1' }, 0)),
+        );
+        await changes(http, [], 4);
+        await running;
+        expect(sent.patch).toMatchObject({ homeGymId: 'g1', favorites: ['g9', 'g1'] });
+      });
+
+      it('creates it anyway with the operation at its old place', async () => {
+        const { db, sync, http } = await conflicted();
+        const [conflict] = await db.conflicts.toArray();
+
+        await sync.resolve(conflict.id, 'local');
+        const first = await push(http, (ops) =>
+          ops.map((op) => applied(op, { id: 'local', version: 0, ...GYM }, 0)),
+        );
+        const second = await push(http, (ops) =>
+          ops.map((op) => applied(op, { id: 'me', version: 0, homeGymId: 'local' }, 0)),
+        );
+        await changes(http, [], 4);
+        await sync.sync();
+
+        expect(first[0]).toMatchObject({
+          entity: 'gym',
+          op: 'COMMUNITY',
+          patch: { ...GYM, createDespiteDuplicates: true },
+        });
+        expect(first[0].idempotencyKey).not.toBe(conflict.id);
+        expect(second[0].entity).toBe('gym-preference');
+        expect(await db.conflicts.count()).toBe(0);
+      });
+    });
   });
 });

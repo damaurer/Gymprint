@@ -2,13 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../core/format/format.service';
-import { CONFLICT_PRESENTERS } from '../core/offline/conflict-presenter';
 import { ConnectivityService } from '../core/offline/connectivity.service';
 import type { ConflictEntry } from '../core/offline/local-db';
 import { LocalStore } from '../core/offline/local-store.service';
 import { SyncService } from '../core/offline/sync.service';
 import { Button } from '../shared/ui/button/button';
-import { ConflictService } from '../shared/ui/conflict/conflict';
+import { ConflictChoiceService } from './conflict-choice.service';
 import { List } from '../shared/ui/list/list';
 import { OnlineOnly } from '../shared/ui/online-only/online-only';
 
@@ -106,8 +105,7 @@ export class SyncDetails {
   protected readonly pending = inject(LocalStore).pendingChanges;
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
-  private readonly conflictSheet = inject(ConflictService);
-  private readonly presenters = inject(CONFLICT_PRESENTERS);
+  private readonly choice = inject(ConflictChoiceService);
 
   protected readonly lastSync = computed(() => {
     const last = this.sync.lastSync();
@@ -117,7 +115,7 @@ export class SyncDetails {
   protected describe(conflict: ConflictEntry): string {
     switch (conflict.kind) {
       case 'conflict':
-        return this.text('shell.sync.kind.conflict');
+        return this.choice.title(conflict);
       case 'discarded':
         return this.text(
           conflict.discardedFields?.length
@@ -134,18 +132,7 @@ export class SyncDetails {
   }
 
   protected async choose(conflict: ConflictEntry): Promise<void> {
-    const presenter = this.presenters.find((item) => item.entity === conflict.entity);
-    const fields = Object.keys(conflict.local ?? {}).map((field) => ({
-      label: presenter ? presenter.label(field) : field,
-      local: (presenter?.display ?? display)(field, conflict.local?.[field]),
-      server: (presenter?.display ?? display)(field, conflict.server?.[field]),
-    }));
-    const choice = await this.conflictSheet.choose({
-      title: this.text('shell.sync.kind.conflict'),
-      message: this.text('shell.sync.conflictMessage'),
-      fields,
-    });
-    if (choice) await this.sync.resolve(conflict.id, choice);
+    await this.choice.choose(conflict);
   }
 
   protected dismiss(conflict: ConflictEntry): Promise<void> {
@@ -155,9 +142,4 @@ export class SyncDetails {
   private text(key: string, params?: Record<string, unknown>): string {
     return this.translate.instant(key, params) as string;
   }
-}
-
-function display(_field: string, value: unknown): string {
-  if (value === undefined || value === null || value === '') return '–';
-  return typeof value === 'string' ? value : JSON.stringify(value);
 }

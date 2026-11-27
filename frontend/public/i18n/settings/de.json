@@ -7,7 +7,8 @@
       "app": "App und Daten",
       "account": "Konto",
       "help": "Hilfe und Rechtliches",
-      "danger": "Gefahrenbereich"
+      "danger": "Gefahrenbereich",
+      "gym": "Gym"
     },
     "statistics": {
       "workouts": "Einheiten",
@@ -177,6 +178,13 @@
       "askMessage": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB). Danach funktionieren sie auch ohne Internet.",
       "askMessageWifi": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB), nur im WLAN. Danach funktionieren sie auch ohne Internet.",
       "slow": "Dieses Gerät ist für Sprachbefehle zu langsam. Alles bleibt per Tippen bedienbar."
+    },
+    "gym": {
+      "mine": "Mein Gym",
+      "home": "Festes Gym",
+      "provider": "Anbieter",
+      "none": "Nicht hinterlegt",
+      "favorites": "{{count}} Favoriten"
     }
   }
 }

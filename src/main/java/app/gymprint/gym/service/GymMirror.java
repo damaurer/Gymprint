@@ -8,6 +8,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Spiegelungsumfang der Gyms einer Person (#80, docs/02 §3.6 „Öffentliche Gyms“, ADR 0053): festes Gym, alle Standorte
@@ -27,7 +28,8 @@ public class GymMirror implements SyncScopeProvider {
         this.policy = policy;
     }
 
-    /** IDs der gespiegelten Gyms, sortiert. */
+    /** IDs der gespiegelten Gyms, sortiert; eigene Transaktion, weil auch der Spiegel-Endpunkt sie liest (#82). */
+    @Transactional(readOnly = true)
     public Set<UUID> gymIds(UUID ownerId) {
         Set<UUID> ids = new TreeSet<>();
         preferences

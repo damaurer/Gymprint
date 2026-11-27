@@ -320,7 +320,9 @@ export class LocalStore {
       const at = this.now().toISOString();
       const existing = await table.get(change.id);
       if (change.op === 'CREATE' && existing) throw new LocalChangeError('exists', change);
-      if (change.op !== 'CREATE' && !existing) throw new LocalChangeError('missing', change);
+      // Gemeinschaftsoperationen (Gyms) legen an oder ändern; der Server entscheidet
+      if ((change.op === 'UPDATE' || change.op === 'DELETE') && !existing)
+        throw new LocalChangeError('missing', change);
 
       const clocks = Object.fromEntries(Object.keys(patch).map((field) => [field, at]));
       let record: LocalRecord | null = null;

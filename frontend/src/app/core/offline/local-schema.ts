@@ -108,6 +108,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'weekly-stat': 'id, weekStart',
     },
   },
+  {
+    version: 11,
+    description: 'Gespiegelte Gyms und Gym-Vorlieben (#82)',
+    stores: {
+      // Namen wie GymSyncHandler (gemeinsame Daten im Spiegelungsumfang, dazu offline angelegte) und
+      // GymPreferenceSyncHandler (genau ein Eintrag, ID = Profil-ID); Index für die Standorte eines Anbieters
+      gym: 'id, providerId',
+      'gym-preference': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

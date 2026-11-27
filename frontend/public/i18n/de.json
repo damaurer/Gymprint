@@ -1169,5 +1169,20 @@
       "yes": "Ja",
       "no": "Nein"
     }
+  },
+  "gym": {
+    "field": {
+      "name": "Name",
+      "address": "Adresse",
+      "postalCode": "Postleitzahl",
+      "city": "Ort",
+      "country": "Land"
+    },
+    "conflict": {
+      "title": "Gym gibt es schon",
+      "message": "Ein Gym, das du ohne Verbindung angelegt hast, gibt es vermutlich schon. Übernimm das vorhandene; festes Gym und Favoriten zeigen dann darauf.",
+      "local": "Trotzdem anlegen",
+      "server": "Vorhandenes Gym übernehmen"
+    }
   }
 }
