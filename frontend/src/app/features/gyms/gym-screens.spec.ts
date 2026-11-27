@@ -12,9 +12,11 @@ import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { GeocodingService } from '../../core/gyms/geocoding.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import { GymHistoryStore } from '../../core/gyms/gym-history.service';
 import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { ConflictChoiceService } from '../../layout/conflict-choice.service';
+import { ShellStateService } from '../../layout/shell-state.service';
 import { LocalStore } from '../../core/offline/local-store.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { expectNoA11yViolations } from '../../../testing/a11y';
@@ -139,6 +141,18 @@ function providers(
       },
     },
     { provide: ExerciseLibraryService, useValue: { exercises: library, refresh: vi.fn() } },
+    // Menü der Kopfzeile (#88)
+    { provide: ShellStateService, useValue: { headerAction: signal(null) } },
+    // Verlauf (#88) als dritte Spalte auf dem Desktop
+    {
+      provide: GymHistoryStore,
+      useValue: {
+        reverts: signal(new Map()),
+        inGym: () => [],
+        refresh: vi.fn(async () => null),
+        laterThan: () => [],
+      },
+    },
     provideFakeExecutability(fakeExecutability({ inGym: () => [], exercises: library })),
   ];
 }

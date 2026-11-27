@@ -129,25 +129,6 @@ public class EquipmentStore {
         );
     }
 
-    /** Ein Eintrag im Änderungsverlauf; alte und neue Werte als JSON-Text. */
-    public void insertChange(UUID gymId, UUID modelId, UUID equipmentId, UUID changedBy, Instant now, String kind, String oldValue, String newValue) {
-        jdbc.update(
-            """
-            insert into gym_change_log (id, gym_id, equipment_model_id, gym_equipment_id, changed_by, changed_at, kind, old_value, new_value)
-            values (:id, :gym, :model, :equipment, :by, :now, :kind, cast(:old as jsonb), cast(:new as jsonb))""",
-            new MapSqlParameterSource()
-                .addValue("id", UUID.randomUUID())
-                .addValue("gym", gymId)
-                .addValue("model", modelId)
-                .addValue("equipment", equipmentId)
-                .addValue("by", changedBy)
-                .addValue("now", Timestamp.from(now))
-                .addValue("kind", kind)
-                .addValue("old", oldValue)
-                .addValue("new", newValue)
-        );
-    }
-
     /**
      * Gibt geänderte Gewichtswerte des Datensatzes an alle Gym-Geräte weiter, deren Wert nicht abweichend ist (FR-19),
      * und erhöht bei allen Geräten des Datensatzes die Version (Bezeichnung und Übungen stehen in ihrem Stand).

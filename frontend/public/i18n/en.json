@@ -138,7 +138,10 @@
       "dailyLimit": "You have already made a lot of gym changes today. You can continue tomorrow.",
       "duplicate": "This gym may already exist. Check the suggestions or create it anyway.",
       "providerUnavailable": "This provider is no longer available.",
-      "notActive": "This gym is blocked or has been merged. Its equipment can no longer be changed."
+      "notActive": "This gym is blocked or has been merged. Its equipment can no longer be changed.",
+      "changeNotRevertible": "This change cannot be undone.",
+      "changeReverted": "This change has already been undone.",
+      "changeConflict": "The value has been changed again in the meantime."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",
@@ -1215,6 +1218,12 @@
       "message": "A gym you added offline probably exists already. Use the existing one; your fixed gym and favourites will then point to it.",
       "local": "Add anyway",
       "server": "Use existing gym"
+    },
+    "revertConflict": {
+      "title": "Value changed in the meantime",
+      "message": "Since the change you wanted to undo, someone changed the same value again. Undo it anyway?",
+      "local": "Undo anyway",
+      "server": "Keep as it is"
     },
     "chip": {
       "label": "Gym: {{name}}, change",

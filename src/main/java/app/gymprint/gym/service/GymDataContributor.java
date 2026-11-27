@@ -12,6 +12,7 @@ import app.gymprint.gym.domain.GymContributionBan;
 import app.gymprint.gym.domain.UserGymPreference;
 import app.gymprint.gym.repository.EquipmentModelRepository;
 import app.gymprint.gym.repository.EquipmentStore;
+import app.gymprint.gym.repository.GymChangeStore;
 import app.gymprint.gym.repository.GymContributionBanRepository;
 import app.gymprint.gym.repository.GymContributionCounter;
 import app.gymprint.gym.repository.GymRepository;
@@ -40,6 +41,7 @@ class GymDataContributor implements UserDataContributor {
     static final String CREATED_GYM = "createdGym";
     static final String BAN = "contributionBan";
     static final String CREATED_EQUIPMENT_MODEL = "createdEquipmentModel";
+    static final String ABUSE_REPORT = "gymAbuseReport";
 
     private final UserGymPreferenceRepository preferences;
     private final GymContributionBanRepository bans;
@@ -48,6 +50,7 @@ class GymDataContributor implements UserDataContributor {
     private final GymPreferenceSyncHandler handler;
     private final EquipmentModelRepository models;
     private final EquipmentStore equipment;
+    private final GymChangeStore history;
 
     GymDataContributor(
         UserGymPreferenceRepository preferences,
@@ -56,7 +59,8 @@ class GymDataContributor implements UserDataContributor {
         GymRepository gyms,
         GymPreferenceSyncHandler handler,
         EquipmentModelRepository models,
-        EquipmentStore equipment
+        EquipmentStore equipment,
+        GymChangeStore history
     ) {
         this.preferences = preferences;
         this.bans = bans;
@@ -65,6 +69,7 @@ class GymDataContributor implements UserDataContributor {
         this.handler = handler;
         this.models = models;
         this.equipment = equipment;
+        this.history = history;
     }
 
     /** Feldnamen wie im Sync-Protokoll; {@code lastUsed}: Anbieter-ID → Gym-ID. */
@@ -85,6 +90,9 @@ class GymDataContributor implements UserDataContributor {
 
     /** Von der Person erfasster Gerätedatensatz (#83); Beiträge bleiben bei der Kontolöschung ohne Personenbezug. */
     record CreatedEquipmentModelRecord(UUID id, String name, String typeId, Instant createdAt) {}
+
+    /** Missbrauchsmeldung der Person (#88); bleibt bei der Kontolöschung ohne Personenbezug für die Moderation. */
+    record AbuseReportRecord(UUID id, UUID gymId, UUID changeId, String reason, String text, String status, Instant createdAt) {}
 
     record ContributionBanRecord(String reason, Instant until, Instant createdAt) {}
 
@@ -111,6 +119,9 @@ class GymDataContributor implements UserDataContributor {
         }
         for (EquipmentModel model : models.findAllByCreatedByOrderByIdAsc(ownerId)) {
             writer.write(CREATED_EQUIPMENT_MODEL, new CreatedEquipmentModelRecord(model.getId(), model.getName(), model.getType().id(), model.getCreatedAt()));
+        }
+        for (GymChangeStore.AbuseReportRow report : history.abuseReportsBy(ownerId)) {
+            writer.write(ABUSE_REPORT, new AbuseReportRecord(report.id(), report.gymId(), report.changeId(), report.reason(), report.text(), report.status(), report.createdAt()));
         }
         for (GymContributionBan ban : bans.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             writer.write(BAN, new ContributionBanRecord(ban.getReason(), ban.getUntil(), ban.getCreatedAt()));
@@ -187,6 +198,7 @@ class GymDataContributor implements UserDataContributor {
     public void deleteAll(UUID ownerId) {
         gyms.anonymize(ownerId);
         equipment.anonymize(ownerId);
+        history.anonymize(ownerId);
         preferences.deleteAllByOwnerId(ownerId);
         bans.deleteAllByOwnerId(ownerId);
         counter.deleteAllByOwnerId(ownerId);

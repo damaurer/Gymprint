@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
+import { gymChangeCommunityRule } from '../gyms/gym-change-conflict';
 import { gymCommunityRule } from '../gyms/gym-community';
 import { gymMirrorFollowUp } from '../gyms/gym-mirror';
 import type { LocalDb } from './local-db';
@@ -22,7 +23,7 @@ export interface CommunityRule {
 }
 
 export const COMMUNITY_RULES = new InjectionToken<readonly CommunityRule[]>('COMMUNITY_RULES', {
-  factory: () => [gymCommunityRule],
+  factory: () => [gymCommunityRule, gymChangeCommunityRule],
 });
 
 /**

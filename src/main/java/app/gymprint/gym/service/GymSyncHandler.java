@@ -26,7 +26,8 @@ import org.springframework.stereotype.Component;
  * <p>Aus der Warteschlange kommt bisher nur das Anlegen, als Gemeinschaftsoperation ({@code op: community}) mit
  * der vom Gerät vergebenen ID. Der Handler prüft beim Eingang erneut auf Dubletten: Ein Treffer ist ein Konflikt mit
  * dem vorhandenen Gym ({@code server} = dessen Stand, andere ID), außer {@code createDespiteDuplicates} ist gesetzt.
- * Ändern der Stammdaten folgt mit Verlauf und Rückgängig (#88).
+ * Stammdaten ändern (#88): {@code action: update} mit den Feldern aus {@link GymService#MASTER_FIELDS} für ein
+ * vorhandenes Gym, in Eingangsreihenfolge (kein Versionsvergleich; der Verlauf hält jede Änderung fest).
  */
 @Component
 public class GymSyncHandler implements SyncHandler {
@@ -41,8 +42,12 @@ public class GymSyncHandler implements SyncHandler {
         "latitude",
         "longitude",
         "timeZone",
-        "createDespiteDuplicates"
+        "createDespiteDuplicates",
+        "action"
     );
+
+    /** {@code action} einer Gemeinschaftsoperation, die Stammdaten eines vorhandenen Gyms ändert (#88). */
+    static final String UPDATE = "update";
 
     private final GymService service;
     private final GymRepository gyms;
@@ -84,13 +89,22 @@ public class GymSyncHandler implements SyncHandler {
             if (!policy.canRead(ownerId, existing.get())) {
                 throw new NotFoundException();
             }
+            if (UPDATE.equals(patch.get("action"))) {
+                Map<String, Object> fields = new java.util.LinkedHashMap<>(patch);
+                fields.remove("action");
+                GymDto updated = service.update(ownerId, operation.id(), fields, null);
+                return SyncOutcome.applied(updated.version(), updated.state(), List.of());
+            }
             if (ownerId.equals(existing.get().getCreatedBy())) {
                 // Eigenes Anlegen kam schon an (Quittung verloren, neue Operation): nichts Neues
                 GymDto current = service.readable(ownerId, operation.id()).orElseThrow(NotFoundException::new);
                 return SyncOutcome.applied(current.version(), current.state(), List.of());
             }
-            // Stammdaten anderer Gyms ändern folgt mit #88
             throw SyncErrors.operationNotAllowed();
+        }
+        if (patch.containsKey("action")) {
+            // Ändern eines Gyms, das es (für diese Person) nicht gibt
+            throw new NotFoundException();
         }
         GymInput input = service.validatedForSync(ownerId, input(patch));
         if (!input.createDespiteDuplicates()) {

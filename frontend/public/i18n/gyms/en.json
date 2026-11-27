@@ -365,6 +365,104 @@
       "allowedToast": "{{name}} is allowed again.",
       "via": "via {{devices}}",
       "anywhere": "no equipment"
+    },
+    "history": {
+      "title": "History",
+      "eyebrow": "Gym",
+      "eyebrowOf": "{{name}}",
+      "offline": "Offline: showing the last loaded state.",
+      "filter": "Equipment",
+      "allDevices": "All equipment",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "byMember": "by a member",
+      "isRevert": "reverts a change",
+      "undone": "Reverted",
+      "sending": "Reverting …",
+      "conflict": "The value has changed again since.",
+      "revertAnyway": "Revert anyway",
+      "keep": "Don’t revert",
+      "dismiss": "Close",
+      "rejected": "This could not be reverted.",
+      "revert": "Revert",
+      "reportOf": "Report: {{what}}",
+      "emptyTitle": "No changes yet",
+      "empty": "Changes members make to this gym appear here.",
+      "more": "Load older",
+      "fromTo": "{{field}} {{from}} → {{to}}",
+      "exercise": "Exercise",
+      "changedTitle": "Changed since",
+      "changedMessage": "It was changed again afterwards: {{changes}}. Reset to the old value anyway?",
+      "reverting": "Reverting.",
+      "kind": {
+        "gym-created": "Gym created",
+        "gym-changed": "Details changed",
+        "equipment-model-created": "Equipment record created",
+        "equipment-model-changed": "Equipment record changed",
+        "equipment-model-exercises-added": "Exercises added to record",
+        "equipment-model-exercises-removed": "Exercises removed from record",
+        "equipment-added": "Equipment added",
+        "equipment-changed": "Equipment changed",
+        "equipment-removed": "Equipment removed",
+        "equipment-restored": "Equipment back",
+        "equipment-status-changed": "Status reported",
+        "exercise-override-set": "Exercise adjusted",
+        "exercise-override-cleared": "Adjustment cleared"
+      },
+      "field": {
+        "name": "Name",
+        "address": "Address",
+        "postalCode": "Postal code",
+        "city": "City",
+        "area": "Area",
+        "quantity": "Quantity",
+        "status": "Status",
+        "kind": "Adjustment",
+        "typeId": "Type",
+        "weightKind": "Weight type",
+        "weightMin": "Weight from",
+        "weightMax": "Weight to",
+        "weightStep": "Step",
+        "manufacturerText": "Manufacturer",
+        "modelText": "Model"
+      },
+      "override": {
+        "added": "possible here",
+        "excluded": "not possible here",
+        "none": "none"
+      }
+    },
+    "menu": {
+      "label": "Gym",
+      "history": "History",
+      "edit": "Edit details",
+      "report": "Report",
+      "open": "More actions"
+    },
+    "master": {
+      "title": "Edit details",
+      "hint": "Every change appears in the history and other members can revert it.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Details saved."
+    },
+    "report": {
+      "titleChange": "Report change",
+      "titleGym": "Report gym",
+      "reason": {
+        "label": "Reason",
+        "wrong_data": "Wrong data",
+        "vandalism": "Vandalism",
+        "not_existing": "Doesn’t exist",
+        "duplicate": "Duplicate",
+        "other": "Other"
+      },
+      "text": "Note (optional)",
+      "textHint": "Only moderators can see who reported.",
+      "send": "Report",
+      "cancel": "Cancel",
+      "sent": "Thanks, your report was received.",
+      "failed": "The report could not be sent."
     }
   }
 }

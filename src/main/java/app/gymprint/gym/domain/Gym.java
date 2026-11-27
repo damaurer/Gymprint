@@ -107,6 +107,16 @@ public class Gym extends AbstractEntity {
         return name;
     }
 
+    /** Stammdaten ändern (#88); danach {@link #indexSearch} aufrufen. */
+    public void changeName(String name) {
+        this.name = Objects.requireNonNull(name, "name");
+    }
+
+    /** Stammdaten ändern (#88); danach {@link #indexSearch} aufrufen. */
+    public void changeCity(String city) {
+        this.city = Objects.requireNonNull(city, "city");
+    }
+
     public UUID getProviderId() {
         return providerId;
     }

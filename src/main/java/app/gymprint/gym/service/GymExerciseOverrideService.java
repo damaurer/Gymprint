@@ -129,6 +129,12 @@ public class GymExerciseOverrideService {
      */
     @Transactional
     public OverrideDto apply(UUID viewer, UUID pathGymId, UUID id, Map<String, Object> body) {
+        return apply(viewer, pathGymId, id, body, null);
+    }
+
+    /** Wie {@link #apply(UUID, UUID, UUID, Map)}; {@code reverts} ist der Eintrag im Verlauf, den sie zurücknimmt (#88). */
+    @Transactional
+    public OverrideDto apply(UUID viewer, UUID pathGymId, UUID id, Map<String, Object> body, UUID reverts) {
         for (String field : body.keySet()) {
             if (!FIELDS.contains(field)) {
                 throw GymErrors.invalid();
@@ -190,7 +196,7 @@ public class GymExerciseOverrideService {
         newValue.put("kind", kind);
         history.record(
             viewer,
-            new GymChangeService.Change(gymId, null, equipmentId, kind == null ? GymChangeService.EXERCISE_OVERRIDE_CLEARED : GymChangeService.EXERCISE_OVERRIDE_SET, oldValue, newValue)
+            new GymChangeService.Change(gymId, null, equipmentId, kind == null ? GymChangeService.EXERCISE_OVERRIDE_CLEARED : GymChangeService.EXERCISE_OVERRIDE_SET, oldValue, newValue, reverts)
         );
         changes.recordScoped(GymService.scope(gymId), ENTITY, derived, existing.isEmpty() ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, version);
         executability.markDue(List.of(gymId));

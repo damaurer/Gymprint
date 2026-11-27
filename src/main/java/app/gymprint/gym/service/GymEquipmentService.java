@@ -81,6 +81,7 @@ public class GymEquipmentService {
     private final EquipmentReports reporting;
     private final EquipmentReportProperties reportProperties;
     private final MeterRegistry meters;
+    private final GymAnomalies anomalies;
     private final Clock clock;
 
     public GymEquipmentService(
@@ -98,6 +99,7 @@ public class GymEquipmentService {
         EquipmentReports reporting,
         EquipmentReportProperties reportProperties,
         MeterRegistry meters,
+        GymAnomalies anomalies,
         Clock clock
     ) {
         this.equipment = equipment;
@@ -114,6 +116,7 @@ public class GymEquipmentService {
         this.reporting = reporting;
         this.reportProperties = reportProperties;
         this.meters = meters;
+        this.anomalies = anomalies;
         this.clock = clock;
     }
 
@@ -265,6 +268,92 @@ public class GymEquipmentService {
         return new CopyResultDto(copied, new GymEquipmentListDto(gymId, group(dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId)))));
     }
 
+    // --- Rückgängig (#88) ---
+
+    /** Aktuelle Werte und Status eines Geräts für den Vergleich beim Rückgängig; unbekannt: leer. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    Optional<Map<String, Object>> currentValues(UUID equipmentId) {
+        return equipment
+            .findById(equipmentId)
+            .map(item -> {
+                Map<String, Object> values = values(item);
+                values.put("status", item.getStatus().wire());
+                return values;
+            });
+    }
+
+    /**
+     * Rückgängig eines Anlegens, Entfernens oder Wiederherstellens: setzt den Status für alle sofort ({@code removed}
+     * schließt offene Meldungen), schreibt {@code equipment-removed} bzw. {@code equipment-restored} mit Verweis auf den
+     * zurückgenommenen Eintrag und zählt für das Tageslimit. Der Aufrufer hat Gym und Konflikt geprüft.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    void revertStatus(UUID viewer, UUID equipmentId, EquipmentStatus target, UUID reverts) {
+        GymEquipment item = equipment.findById(equipmentId).orElseThrow(NotFoundException::new);
+        guard.count(viewer);
+        Instant now = clock.instant();
+        String old = item.getStatus().wire();
+        item.changeStatus(target, now);
+        if (target == EquipmentStatus.REMOVED) {
+            reports.findAllOpen(item.getId()).forEach(open -> open.close(now));
+        }
+        GymEquipment saved = equipment.saveAndFlush(item);
+        String kind = target == EquipmentStatus.REMOVED ? GymChangeService.EQUIPMENT_REMOVED : GymChangeService.EQUIPMENT_RESTORED;
+        history.record(viewer, new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), kind, Map.of("status", old), Map.of("status", target.wire()), reverts));
+        changes.recordScoped(GymService.scope(saved.getGymId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        executability.markDue(List.of(saved.getGymId()));
+    }
+
+    /**
+     * Rückgängig einer Wertänderung: stellt Anzahl, Bereich und Gewichtswerte aus {@code old} her (ein Gewicht ohne
+     * Kennzeichen „abweichend“ folgt wieder dem Datensatz), schreibt {@code equipment-changed} mit Verweis und zählt für
+     * das Tageslimit. Gilt nicht als Bestätigung.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    void revertValues(UUID viewer, UUID equipmentId, Map<String, Object> old, UUID reverts) {
+        GymEquipment item = equipment.findById(equipmentId).orElseThrow(NotFoundException::new);
+        EquipmentModel model = models.findById(item.getModelId()).orElseThrow();
+        Map<String, Object> before = values(item);
+        if (old.get("quantity") instanceof Number quantity) {
+            item.changeQuantity(quantity.intValue());
+        }
+        if (old.containsKey("area")) {
+            item.changeArea((String) old.get("area"));
+        }
+        restoreWeight(old, "weightMin", item.isWeightMinCustom(), item.getWeightMin(), value -> item.changeWeightMin(value, model));
+        restoreWeight(old, "weightMax", item.isWeightMaxCustom(), item.getWeightMax(), value -> item.changeWeightMax(value, model));
+        restoreWeight(old, "weightStep", item.isWeightStepCustom(), item.getWeightStep(), value -> item.changeWeightStep(value, model));
+        if (item.getWeightMin() != null && item.getWeightMax() != null && item.getWeightMin().compareTo(item.getWeightMax()) > 0) {
+            throw GymErrors.invalid();
+        }
+        Map<String, Object> after = values(item);
+        guard.count(viewer);
+        GymEquipment saved = equipment.saveAndFlush(item);
+        Map<String, Object> oldValue = new LinkedHashMap<>();
+        Map<String, Object> newValue = new LinkedHashMap<>();
+        before.forEach((key, value) -> {
+            if (!Objects.equals(value, after.get(key))) {
+                oldValue.put(key, value);
+                newValue.put(key, after.get(key));
+            }
+        });
+        history.record(viewer, new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), GymChangeService.EQUIPMENT_CHANGED, oldValue, newValue, reverts));
+        changes.recordScoped(GymService.scope(saved.getGymId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+    }
+
+    private static void restoreWeight(Map<String, Object> old, String field, boolean custom, java.math.BigDecimal current, Consumer<java.math.BigDecimal> change) {
+        if (!old.containsKey(field) && !old.containsKey(field + "Custom")) {
+            return;
+        }
+        boolean wasCustom = old.containsKey(field + "Custom") ? Boolean.TRUE.equals(old.get(field + "Custom")) : custom;
+        if (!wasCustom) {
+            change.accept(null);
+            return;
+        }
+        Object value = old.containsKey(field) ? old.get(field) : (current == null ? null : current.toPlainString());
+        change.accept(value == null ? null : new java.math.BigDecimal(value.toString()));
+    }
+
     // --- Aktionen ---
 
     private GymEquipmentDto adopt(UUID viewer, UUID pathGymId, EquipmentChange change) {
@@ -385,6 +474,8 @@ public class GymEquipmentService {
         guard.count(viewer);
         // Für die meldende Person sofort (ihr Stand zeigt die eigene Meldung), für alle nach E-18 (#87)
         GymEquipment saved = reporting.report(viewer, item, status, reportedAt, homegym);
+        // Viele Meldungen einer Person in kurzer Zeit ergeben einen Prüfpunkt (#88)
+        anomalies.afterReport(viewer, status.wire());
         return dtos(viewer, List.of(saved)).getFirst();
     }
 

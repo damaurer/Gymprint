@@ -64,14 +64,30 @@
           }
         },
         "gyms": {
-          "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten) und Ausschlüsse von der Gym-Pflege. Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
+          "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88) und Ausschlüsse von der Gym-Pflege. Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "gymPreference": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/gymPreference" } },
             "createdGym": { "type": "array", "items": { "$ref": "#/$defs/createdGym" } },
             "createdEquipmentModel": { "type": "array", "items": { "$ref": "#/$defs/createdEquipmentModel" } },
-            "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
+            "gymAbuseReport": { "type": "array", "items": { "$ref": "#/$defs/gymAbuseReport" } },
+            "gymAbuseReport": {
+      "description": "Missbrauchsmeldung der Person zu einem Gym oder einer Änderung (#88, FA-GYM-15). Nur Auskunft: Der Import legt keine an, bei der Kontolöschung bleibt sie ohne Personenbezug für die Moderation.",
+      "type": "object",
+      "required": ["id", "gymId", "changeId", "reason", "text", "status", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "gymId": { "type": "string", "format": "uuid" },
+        "changeId": { "type": ["string", "null"], "format": "uuid" },
+        "reason": { "type": "string", "enum": ["wrong_data", "vandalism", "not_existing", "duplicate", "other"] },
+        "text": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["open", "done"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
           }
         },
         "exercises": {

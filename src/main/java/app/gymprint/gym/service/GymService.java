@@ -1,5 +1,6 @@
 package app.gymprint.gym.service;
 
+import app.gymprint.gym.domain.CoordinatesSource;
 import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.GymSearchText;
 import app.gymprint.gym.domain.GymStatus;
@@ -20,6 +21,7 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -215,6 +217,100 @@ public class GymService {
     /** Auf {@code coordinate-decimals} Nachkommastellen gerundet (Client rundet schon, der Server noch einmal). */
     double round(double coordinate) {
         return BigDecimal.valueOf(coordinate).setScale(properties.coordinateDecimals(), RoundingMode.HALF_UP).doubleValue();
+    }
+
+    /** Stammdaten, die jedes Mitglied ändern kann (#88); Land, Koordinaten und Zeitzone nicht. */
+    static final List<String> MASTER_FIELDS = List.of("name", "providerId", "address", "postalCode", "city");
+
+    /**
+     * Ändert Stammdaten eines aktiven Gyms (#88, FA-GYM-14): angegebene Felder aus {@link #MASTER_FIELDS}; Name und Ort
+     * dürfen nicht leer werden. Schreibt den Verlauf ({@code reverts}: der Eintrag, den die Änderung zurücknimmt) und
+     * zählt für das Tageslimit; ohne tatsächliche Änderung zählt nichts. Ändert sich die Adresse eines Gyms, dessen
+     * Koordinaten nicht vom Gerät stammen, ermittelt der Server sie neu aus der Adresse (ADR 0054).
+     */
+    @Transactional
+    public GymDto update(UUID viewer, UUID gymId, Map<String, Object> fields, UUID reverts) {
+        Gym gym = gyms.findById(gymId).filter(found -> store.find(policy.visibleTo(viewer), found.getId()).isPresent()).orElseThrow(NotFoundException::new);
+        if (gym.getStatus() != GymStatus.ACTIVE) {
+            throw EquipmentErrors.gymNotActive();
+        }
+        for (String field : fields.keySet()) {
+            if (!MASTER_FIELDS.contains(field)) {
+                throw GymErrors.invalid();
+            }
+        }
+        guard.check(viewer);
+        Map<String, Object> before = master(gym);
+        GymInput current = new GymInput(
+            text(fields, "name", gym.getName()),
+            fields.containsKey("providerId") ? GymSyncHandler.uuid(fields.get("providerId")) : gym.getProviderId(),
+            text(fields, "address", gym.getAddress()),
+            text(fields, "postalCode", gym.getPostalCode()),
+            text(fields, "city", gym.getCity()),
+            gym.getCountry(),
+            null,
+            null,
+            gym.getTimeZone(),
+            false
+        ).validated();
+        Provider provider = Objects.equals(current.providerId(), gym.getProviderId()) && current.providerId() != null
+            ? providers.findById(current.providerId()).orElse(null)
+            : provider(current.providerId());
+        gym.changeName(current.name());
+        gym.changeProviderId(current.providerId());
+        gym.changeAddress(current.address());
+        gym.changePostalCode(current.postalCode());
+        gym.changeCity(current.city());
+        Map<String, Object> after = master(gym);
+        if (before.equals(after)) {
+            return store.find(policy.visibleTo(viewer), gymId).map(GymDto::of).orElseThrow();
+        }
+        guard.count(viewer);
+        gym.indexSearch(provider == null ? null : provider.getName());
+        boolean addressChanged = !Objects.equals(before.get("address"), after.get("address")) ||
+            !Objects.equals(before.get("postalCode"), after.get("postalCode")) ||
+            !Objects.equals(before.get("city"), after.get("city"));
+        boolean geocode = addressChanged && gym.getCoordinatesSource() != CoordinatesSource.DEVICE && gym.getAddress() != null;
+        if (geocode) {
+            gym.changeCoordinates(null, null, clock.instant());
+        }
+        Gym saved = gyms.saveAndFlush(gym);
+        changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        Map<String, Object> oldValue = new java.util.LinkedHashMap<>();
+        Map<String, Object> newValue = new java.util.LinkedHashMap<>();
+        before.forEach((key, value) -> {
+            if (!Objects.equals(value, after.get(key))) {
+                oldValue.put(key, value);
+                newValue.put(key, after.get(key));
+            }
+        });
+        history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CHANGED, oldValue, newValue, reverts));
+        if (geocode) {
+            geocoding.requestAfterCommit(saved.getId());
+        }
+        return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
+    }
+
+    /** Stammdaten für Vergleich und Verlauf (IDs als Text wie im JSON des Verlaufs). */
+    static Map<String, Object> master(Gym gym) {
+        Map<String, Object> values = new java.util.LinkedHashMap<>();
+        values.put("name", gym.getName());
+        values.put("providerId", gym.getProviderId() == null ? null : gym.getProviderId().toString());
+        values.put("address", gym.getAddress());
+        values.put("postalCode", gym.getPostalCode());
+        values.put("city", gym.getCity());
+        return values;
+    }
+
+    private static String text(Map<String, Object> fields, String field, String current) {
+        if (!fields.containsKey(field)) {
+            return current;
+        }
+        Object value = fields.get(field);
+        if (value == null || value instanceof String) {
+            return (String) value;
+        }
+        throw GymErrors.invalid();
     }
 
     private GymDto insert(UUID viewer, UUID id, GymInput input, Provider provider) {

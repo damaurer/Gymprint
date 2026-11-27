@@ -138,7 +138,10 @@
       "dailyLimit": "Du hast heute schon sehr viele Änderungen an Gyms gemacht. Morgen geht es weiter.",
       "duplicate": "Dieses Gym gibt es vielleicht schon. Prüfe die Vorschläge oder lege es trotzdem an.",
       "providerUnavailable": "Diesen Anbieter gibt es nicht mehr.",
-      "notActive": "Dieses Gym ist gesperrt oder zusammengeführt. Geräte lassen sich hier nicht mehr ändern."
+      "notActive": "Dieses Gym ist gesperrt oder zusammengeführt. Geräte lassen sich hier nicht mehr ändern.",
+      "changeNotRevertible": "Diese Änderung lässt sich nicht rückgängig machen.",
+      "changeReverted": "Diese Änderung wurde schon rückgängig gemacht.",
+      "changeConflict": "Der Wert wurde inzwischen erneut geändert."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
@@ -1215,6 +1218,12 @@
       "message": "Ein Gym, das du ohne Verbindung angelegt hast, gibt es vermutlich schon. Übernimm das vorhandene; festes Gym und Favoriten zeigen dann darauf.",
       "local": "Trotzdem anlegen",
       "server": "Vorhandenes Gym übernehmen"
+    },
+    "revertConflict": {
+      "title": "Wert inzwischen geändert",
+      "message": "Seit der Änderung, die du rückgängig machen wolltest, hat jemand denselben Wert erneut geändert. Soll sie trotzdem zurückgenommen werden?",
+      "local": "Trotzdem rückgängig machen",
+      "server": "Nicht rückgängig machen"
     },
     "chip": {
       "label": "Gym: {{name}}, wechseln",

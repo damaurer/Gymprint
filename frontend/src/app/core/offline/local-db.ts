@@ -68,6 +68,8 @@ export const ENTITY_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = 
   'gym-equipment': ['gym', 'equipment-model'],
   // Anpassungen je Gym nennen Gym, Gerät und vielleicht eine offline angelegte eigene Übung (#85, ADR 0058)
   'gym-exercise-override': ['gym', 'gym-equipment', 'exercise'],
+  // Rückgängig gilt in Eingangsreihenfolge nach den Änderungen davor (#88, ADR 0061)
+  'gym-change': ['gym', 'gym-equipment', 'gym-exercise-override'],
 };
 
 /**

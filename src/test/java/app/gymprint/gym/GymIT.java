@@ -265,7 +265,18 @@ class GymIT extends AbstractRepositoryIT {
         Map<String, Object> second = gym("Zweite Filiale " + token, "Neuort " + token, "DE");
         second.put("providerId", provider);
         UUID newBranch = UUID.fromString(createGym(newUser(), second).get("id").asString());
-        assertThat(ids(changes(user, delta.get("next").asLong(), delta.get("scopeNext").asLong()).get("scopeChanges"))).containsExactly(newBranch);
+        // Dazu kommt ihr Eintrag im Verlauf (gym-change, #88)
+        JsonNode scoped = changes(user, delta.get("next").asLong(), delta.get("scopeNext").asLong()).get("scopeChanges");
+        List<UUID> gymIds = new ArrayList<>();
+        List<String> entities = new ArrayList<>();
+        scoped.forEach(change -> {
+            entities.add(change.get("entity").asString());
+            if ("gym".equals(change.get("entity").asString())) {
+                gymIds.add(UUID.fromString(change.get("id").asString()));
+            }
+        });
+        assertThat(gymIds).containsExactly(newBranch);
+        assertThat(entities).containsExactlyInAnyOrder("gym", "gym-change");
 
         // Vorlieben anderer Personen gibt es nicht
         JsonNode foreign = push(newUser(), preference(user.ownerId(), "UPDATE", Map.of("favorites", List.of()), Instant.now()));
