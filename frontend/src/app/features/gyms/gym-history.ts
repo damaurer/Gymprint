@@ -12,6 +12,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { FormatService } from '../../core/format/format.service';
+import { canMaintainGym, isHomegym } from '../../core/gyms/gym';
 import { GymStore } from '../../core/gyms/gym.service';
 import {
   changedFields,
@@ -149,18 +150,20 @@ const WEIGHT_FIELDS = new Set(['weightMin', 'weightMax', 'weightStep']);
                     {{ 'gyms.history.revert' | translate }}
                   </button>
                 }
-                <button
-                  gpButton="icon"
-                  type="button"
-                  gpOnlineOnly
-                  data-testid="gym-history-report"
-                  [attr.aria-label]="
-                    'gyms.history.reportOf' | translate: { what: reportName(change) }
-                  "
-                  (click)="report(change)"
-                >
-                  <gp-icon name="flag" />
-                </button>
+                @if (!homegym()) {
+                  <button
+                    gpButton="icon"
+                    type="button"
+                    gpOnlineOnly
+                    data-testid="gym-history-report"
+                    [attr.aria-label]="
+                      'gyms.history.reportOf' | translate: { what: reportName(change) }
+                    "
+                    (click)="report(change)"
+                  >
+                    <gp-icon name="flag" />
+                  </button>
+                }
               </div>
             </li>
           }
@@ -303,6 +306,16 @@ export class GymHistory {
     return id ? this.gyms.mirrored(id) : null;
   });
 
+  /** Homegyms (#89): kein Melden; mit „Nur ansehen“ kein „Rückgängig“, auch auf der eigenen Seite. */
+  protected readonly homegym = computed(() => {
+    const gym = this.gym();
+    return gym !== null && isHomegym(gym);
+  });
+  private readonly maintainable = computed(() => {
+    const gym = this.gym();
+    return gym === null || canMaintainGym(gym);
+  });
+
   protected readonly eyebrow = computed(() => {
     const name = this.gym()?.name;
     return name ? this.text('gyms.history.eyebrowOf', { name }) : this.text('gyms.history.eyebrow');
@@ -370,7 +383,13 @@ export class GymHistory {
   }
 
   protected canRevert(change: GymChange): boolean {
-    return this.editable() && change.revertible && !change.undone && !this.pending(change);
+    return (
+      this.editable() &&
+      this.maintainable() &&
+      change.revertible &&
+      !change.undone &&
+      !this.pending(change)
+    );
   }
 
   protected laterOf(state: RevertState): readonly GymChange[] {

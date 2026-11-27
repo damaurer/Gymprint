@@ -15,6 +15,8 @@ import {
   skipTarget,
 } from './equipment-upkeep';
 import { ExecutabilityService } from './executability.service';
+import { canMaintainGym } from './gym';
+import { GymStore } from './gym.service';
 
 /** Schlüssel in `meta` (Datenbank je Person, nie synchronisiert). */
 const SNOOZE_KEY = 'gymQuestionSnooze';
@@ -55,6 +57,7 @@ export class EquipmentUpkeepService {
   private readonly executability = inject(ExecutabilityService);
   private readonly exerciseSettings = inject(ExerciseSettingsService);
   private readonly device = inject(DeviceSettingsService);
+  private readonly gyms = inject(GymStore);
   private readonly store = inject(LocalStore);
   private readonly now = inject(LOCAL_NOW);
 
@@ -69,7 +72,7 @@ export class EquipmentUpkeepService {
     reason: string,
   ): Promise<GymEquipment | 'ask' | 'none'> {
     const status = skipStatus(reason);
-    if (!gymId || !status) return 'none';
+    if (!gymId || !status || !this.allowed(gymId, status)) return 'none';
     const candidates = devicesFor(
       exerciseId,
       this.executability.executableIn(gymId),
@@ -102,7 +105,8 @@ export class EquipmentUpkeepService {
   private async next(gymId: string, session: UpkeepSession): Promise<UpkeepCard | null> {
     const which = this.skipQuestion(gymId, session);
     if (which) return { kind: 'which', question: which };
-    if (!this.device.gymQuestions()) return null;
+    // Mit „Nur ansehen“ (#89) keine Frage: „Stimmt“ und „Nicht mehr da“ wären Pflege
+    if (!this.device.gymQuestions() || this.viewOnly(gymId)) return null;
     const item = await this.equipment
       .question(gymId, session.exerciseIds, await this.snoozed(), this.now())
       .catch(() => null);
@@ -140,7 +144,7 @@ export class EquipmentUpkeepService {
     const items = this.equipment.items().filter((item) => item.gymId === gymId);
     for (const skip of session.equipmentSkips) {
       const status = skipStatus(skip.reason);
-      if (!status) continue;
+      if (!status || !this.allowed(gymId, status)) continue;
       const candidates = items.filter(
         (item) => item.status !== 'removed' && item.exerciseIds.includes(skip.exerciseId),
       );
@@ -149,6 +153,16 @@ export class EquipmentUpkeepService {
       return { skip, status, candidates };
     }
     return null;
+  }
+
+  /** Mitgenutztes Homegym mit „Nur ansehen“ (#89): nur „Defekt“ und „wieder verfügbar“ melden. */
+  private viewOnly(gymId: string): boolean {
+    const gym = this.gyms.mirrored(gymId);
+    return gym !== null && !canMaintainGym(gym);
+  }
+
+  private allowed(gymId: string, status: EquipmentStatus): boolean {
+    return status !== 'removed' || !this.viewOnly(gymId);
   }
 
   private async snoozeMap(): Promise<Record<string, number>> {

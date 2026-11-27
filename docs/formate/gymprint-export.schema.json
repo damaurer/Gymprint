@@ -75,22 +75,7 @@
             "homegym": { "type": "array", "items": { "$ref": "#/$defs/homegym" } },
             "homegymShare": { "type": "array", "items": { "$ref": "#/$defs/homegymShare" } },
             "homegymMembership": { "type": "array", "items": { "$ref": "#/$defs/homegymMembership" } },
-            "gymAbuseReport": {
-      "description": "Missbrauchsmeldung der Person zu einem Gym oder einer Änderung (#88, FA-GYM-15). Nur Auskunft: Der Import legt keine an, bei der Kontolöschung bleibt sie ohne Personenbezug für die Moderation.",
-      "type": "object",
-      "required": ["id", "gymId", "changeId", "reason", "text", "status", "createdAt"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "type": "string", "format": "uuid" },
-        "gymId": { "type": "string", "format": "uuid" },
-        "changeId": { "type": ["string", "null"], "format": "uuid" },
-        "reason": { "type": "string", "enum": ["wrong_data", "vandalism", "not_existing", "duplicate", "other"] },
-        "text": { "type": ["string", "null"] },
-        "status": { "type": "string", "enum": ["open", "done"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
+            "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
           }
         },
         "exercises": {
@@ -219,6 +204,21 @@
           "type": "object",
           "additionalProperties": { "type": "string", "format": "uuid" }
         }
+      }
+    },
+    "gymAbuseReport": {
+      "description": "Missbrauchsmeldung der Person zu einem Gym oder einer Änderung (#88, FA-GYM-15). Nur Auskunft: Der Import legt keine an, bei der Kontolöschung bleibt sie ohne Personenbezug für die Moderation.",
+      "type": "object",
+      "required": ["id", "gymId", "changeId", "reason", "text", "status", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "gymId": { "type": "string", "format": "uuid" },
+        "changeId": { "type": ["string", "null"], "format": "uuid" },
+        "reason": { "type": "string", "enum": ["wrong_data", "vandalism", "not_existing", "duplicate", "other"] },
+        "text": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["open", "done"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     },
     "homegym": {

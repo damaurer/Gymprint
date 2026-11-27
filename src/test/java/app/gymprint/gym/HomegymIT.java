@@ -114,6 +114,10 @@ class HomegymIT extends AbstractRepositoryIT {
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.errorKey").value("error.gym.readOnly"));
         perform(viewer, post("/api/gym-equipment/" + item + "/status"), Map.of("status", "removed")).andExpect(status().isForbidden());
+        // Keine Frage „Stimmt das noch?“ mit „Nur ansehen“: „Stimmt“ wäre Pflege
+        jdbc.update("update gym_equipment set last_confirmed_at = now() - interval '40 days' where gym_id = ?", gym);
+        perform(owner, post("/api/gyms/" + gym + "/confirmation-question"), Map.of("exerciseIds", List.of(ROW))).andExpect(status().isOk());
+        perform(viewer, post("/api/gyms/" + gym + "/confirmation-question"), Map.of("exerciseIds", List.of(ROW))).andExpect(status().isNoContent());
 
         // Mitpflegen: Änderungen wirken sofort
         String editToken = share(owner, gym, "edit", null);

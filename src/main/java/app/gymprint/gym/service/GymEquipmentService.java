@@ -216,8 +216,8 @@ public class GymEquipmentService {
     /**
      * Nächste offene Bestätigungsfrage nach einem Training (FA-GYM-11, docs/02 §3.4): höchstens ein Gerät nach
      * {@link ConfirmationQuestionRules}. {@code exerciseIds} sind die Übungen des Trainings, {@code excludedIds} Geräte,
-     * die die Person in den letzten 14 Tagen übersprungen hat (das weiß nur ihr Gerät). Leer, wenn nichts in Frage kommt
-     * oder das Gym nicht aktiv ist.
+     * die die Person in den letzten 14 Tagen übersprungen hat (das weiß nur ihr Gerät). Leer, wenn nichts in Frage kommt,
+     * das Gym nicht aktiv ist oder die Person ein Homegym nur ansehen darf (#89).
      */
     @Transactional(readOnly = true)
     public Optional<GymEquipmentDto> question(UUID viewer, UUID gymId, Collection<UUID> exerciseIds, Collection<UUID> excludedIds) {
@@ -225,7 +225,8 @@ public class GymEquipmentService {
         if (exerciseIds.size() > QUESTION_LIMIT || excludedIds.size() > QUESTION_LIMIT) {
             throw GymErrors.invalid();
         }
-        if (!GymStatus.ACTIVE.wire().equals(gym.status()) || exerciseIds.isEmpty()) {
+        if (!GymStatus.ACTIVE.wire().equals(gym.status()) || exerciseIds.isEmpty() || !GymAccessPolicy.canMaintain(gym)) {
+            // Mit „Nur ansehen“ (#89) keine Frage: „Stimmt“ und „Nicht mehr da“ wären Pflege
             return Optional.empty();
         }
         List<GymEquipmentDto> items = dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId));

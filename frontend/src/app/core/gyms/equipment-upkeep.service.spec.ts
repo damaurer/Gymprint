@@ -11,6 +11,8 @@ import type { GymEquipment } from './equipment';
 import { EquipmentStore } from './equipment.service';
 import { EquipmentUpkeepService, type UpkeepSession } from './equipment-upkeep.service';
 import { ExecutabilityService } from './executability.service';
+import type { Gym } from './gym';
+import { GymStore } from './gym.service';
 
 const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 
@@ -30,6 +32,7 @@ async function setup({
   lastUsed = null as string | null,
   questions = true,
   question = null as GymEquipment | null,
+  gym = null as Partial<Gym> | null,
 } = {}) {
   const factory = new IDBFactory();
   Object.assign(Dexie.dependencies, { indexedDB: factory, IDBKeyRange });
@@ -62,6 +65,7 @@ async function setup({
       },
       { provide: ExerciseSettingsService, useValue: settings },
       { provide: DeviceSettingsService, useValue: { gymQuestions: signal(questions) } },
+      { provide: GymStore, useValue: { mirrored: () => gym } },
     ],
   });
   await TestBed.inject(LocalStore).open('me');
@@ -126,6 +130,27 @@ describe('EquipmentUpkeepService', () => {
     expect(settings.linkEquipment).toHaveBeenCalledWith('lat', 'g1', 'e2');
     // Je Einheit nur einmal
     expect(await service.card(session)).toBeNull();
+  });
+
+  it('meldet mit „Nur ansehen“ nur „Defekt“ und fragt nicht „Stimmt das noch?“ (#89)', async () => {
+    const viewOnly = { id: 'g1', kind: 'home', access: 'view' } as const;
+    const { service, equipment } = await setup({ gym: viewOnly, question: device('e1') });
+    expect(await service.reportSkip('g1', 'lat', 'equipment_missing')).toBe('none');
+    expect(await service.reportSkip('g1', 'lat', 'equipment_broken')).toMatchObject({ id: 'e1' });
+    expect(equipment.report).toHaveBeenCalledTimes(1);
+    expect(
+      await service.card({
+        ...SESSION,
+        equipmentSkips: [
+          { exerciseId: 'lat', exerciseName: 'Latzug', reason: 'equipment_missing' },
+        ],
+      }),
+    ).toBeNull();
+    expect(equipment.question).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    const editing = await setup({ gym: { ...viewOnly, access: 'edit' }, question: device('e1') });
+    expect(await editing.service.card(SESSION)).toMatchObject({ kind: 'confirm' });
   });
 
   it('fragt „Stimmt das noch?“ nur mit Gym, eingeschaltet und einmal je Einheit', async () => {
