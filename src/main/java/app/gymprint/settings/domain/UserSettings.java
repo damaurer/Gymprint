@@ -24,6 +24,14 @@ public class UserSettings extends OwnedEntity {
     public static final boolean DEFAULT_AI_ENABLED = true;
     /** Dauer von „Rückgängig“ nach einer Erfassung (FA-LOG-03, FA-LOG-04). */
     public static final int DEFAULT_UNDO_SECONDS = 10;
+    /** Erinnerungen sind aus, bis die Person sie einschaltet (#92). */
+    public static final boolean DEFAULT_REMINDER_ENABLED = false;
+    /** Uhrzeit der Erinnerung als Ortszeit (FA-NOTI-01). */
+    public static final String DEFAULT_REMINDER_TIME = "18:00";
+    /** Montag, Mittwoch und Freitag (Bit 0 = Montag bis Bit 6 = Sonntag). */
+    public static final int DEFAULT_REMINDER_DAYS = 0b0010101;
+    /** Weitere Anlässe sind an, bis die Person sie abschaltet (#92). */
+    public static final boolean DEFAULT_NOTIFY = true;
 
     /** {@code kg} oder {@code lb}; gespeichert wird immer in kg (FA-SET-01). */
     @Column(name = "weight_unit", length = 2)
@@ -58,6 +66,30 @@ public class UserSettings extends OwnedEntity {
 
     @Column(name = "undo_seconds")
     private Integer undoSeconds;
+
+    /** An Trainingstagen erinnern (FA-NOTI-01). */
+    @Column(name = "reminder_enabled")
+    private Boolean reminderEnabled;
+
+    /** Ortszeit {@code HH:mm} in der Zeitzone des Profils (FA-NOTI-03). */
+    @Column(name = "reminder_time", length = 5)
+    private String reminderTime;
+
+    /** Wochentage als Bitmaske: Bit 0 = Montag bis Bit 6 = Sonntag. */
+    @Column(name = "reminder_days")
+    private Integer reminderDays;
+
+    /** Benachrichtigung „Neuer Planvorschlag“ (#108). */
+    @Column(name = "notify_plan_proposal")
+    private Boolean notifyPlanProposal;
+
+    /** Benachrichtigung „Vorschlag läuft bald ab“ (#109). */
+    @Column(name = "notify_proposal_expiring")
+    private Boolean notifyProposalExpiring;
+
+    /** Benachrichtigung „KI-Antwort fertig“ (#98). */
+    @Column(name = "notify_coach_answer")
+    private Boolean notifyCoachAnswer;
 
     /** Zeitpunkte je Feld für „neuester gewinnt“ ({@code FieldClocks}). */
     @Column(name = "field_clock")
@@ -139,6 +171,54 @@ public class UserSettings extends OwnedEntity {
 
     public void changeUndoSeconds(Integer undoSeconds) {
         this.undoSeconds = undoSeconds;
+    }
+
+    public Boolean getReminderEnabled() {
+        return reminderEnabled;
+    }
+
+    public void changeReminderEnabled(Boolean reminderEnabled) {
+        this.reminderEnabled = reminderEnabled;
+    }
+
+    public String getReminderTime() {
+        return reminderTime;
+    }
+
+    public void changeReminderTime(String reminderTime) {
+        this.reminderTime = reminderTime;
+    }
+
+    public Integer getReminderDays() {
+        return reminderDays;
+    }
+
+    public void changeReminderDays(Integer reminderDays) {
+        this.reminderDays = reminderDays;
+    }
+
+    public Boolean getNotifyPlanProposal() {
+        return notifyPlanProposal;
+    }
+
+    public void changeNotifyPlanProposal(Boolean notifyPlanProposal) {
+        this.notifyPlanProposal = notifyPlanProposal;
+    }
+
+    public Boolean getNotifyProposalExpiring() {
+        return notifyProposalExpiring;
+    }
+
+    public void changeNotifyProposalExpiring(Boolean notifyProposalExpiring) {
+        this.notifyProposalExpiring = notifyProposalExpiring;
+    }
+
+    public Boolean getNotifyCoachAnswer() {
+        return notifyCoachAnswer;
+    }
+
+    public void changeNotifyCoachAnswer(Boolean notifyCoachAnswer) {
+        this.notifyCoachAnswer = notifyCoachAnswer;
     }
 
     public String getFieldClock() {

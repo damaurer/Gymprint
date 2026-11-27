@@ -23,6 +23,7 @@ test.describe('Einstellungen', () => {
   test('zeigt die Gruppen des Artboards mit Statistik, Hilfe und Version', async ({ page }) => {
     await openSettings(page);
     for (const group of [
+      'Erinnerungen',
       'KI-Trainer',
       'Training',
       'App und Daten',
@@ -74,7 +75,11 @@ test.describe('Einstellungen', () => {
     await choose(page, unitA, target.option);
     await expect(page.getByTestId('settings-example')).toContainText(target.example);
     await page.getByRole('switch', { name: /Vibration/ }).uncheck();
-    await expect(page.getByText(/Noch nicht übertragene Änderungen: 1/).first()).toBeVisible();
+    // Weitere Benachrichtigungen (#92): Schalter je Anlass, synchronisiert wie alle Einstellungen
+    const coachAnswer = page.getByRole('switch', { name: /KI-Antwort fertig/ });
+    const coachAnswerOn = !(await coachAnswer.isChecked());
+    await coachAnswer.setChecked(coachAnswerOn);
+    await expect(page.getByText(/Noch nicht übertragene Änderungen: [12]/).first()).toBeVisible();
 
     // Gerät B ändert gleichzeitig eine andere Einstellung
     await pageB.getByRole('button', { name: /„Rückgängig“ anbieten/ }).click();
@@ -92,6 +97,9 @@ test.describe('Einstellungen', () => {
     await expect(pageB.getByTestId('settings-example')).toContainText(target.example);
     await expect(pageB.getByRole('button', { name: /„Rückgängig“ anbieten/ })).toContainText(undo);
     await expect(pageB.getByRole('switch', { name: /Vibration/ })).toBeChecked();
+    if (coachAnswerOn)
+      await expect(pageB.getByRole('switch', { name: /KI-Antwort fertig/ })).toBeChecked();
+    else await expect(pageB.getByRole('switch', { name: /KI-Antwort fertig/ })).not.toBeChecked();
     await expect(page.getByRole('switch', { name: /Vibration/ })).not.toBeChecked();
     await deviceB.close();
   });

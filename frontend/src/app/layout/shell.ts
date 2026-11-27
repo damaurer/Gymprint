@@ -9,8 +9,10 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -120,6 +122,14 @@ export class Shell {
       .catch(() => undefined)
       .finally(() => currentGym.start());
     preloadWorkout();
+    // Neue Zeitzone vom Gerät übernommen (Reise, #92): kurzer Hinweis
+    effect(() => {
+      const zone = this.account.timeZoneAdopted();
+      if (zone)
+        untracked(() =>
+          this.toasts.show(this.translate.instant('shell.timeZoneAdopted', { zone })),
+        );
+    });
     let first = true;
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof RouteConfigLoadStart) this.loading.set(true);

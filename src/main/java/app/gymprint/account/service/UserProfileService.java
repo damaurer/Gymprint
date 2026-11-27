@@ -57,6 +57,22 @@ public class UserProfileService {
         return profiles.findIdByKeycloakSubject(user.getSubject()).orElseGet(() -> syncFromIdToken(user).getId());
     }
 
+    /** Zeitzone des Profils; {@code null}, solange kein Gerät eine gemeldet hat. */
+    public ZoneId timeZone(UUID ownerId) {
+        return profiles
+            .findById(ownerId)
+            .map(UserProfile::getTimeZone)
+            .map(id -> {
+                try {
+                    return ZoneId.of(id);
+                } catch (java.time.DateTimeException e) {
+                    // Regeln einer älteren JDK-Version: Zone gibt es nicht mehr
+                    return null;
+                }
+            })
+            .orElse(null);
+    }
+
     public UserProfile get(UUID ownerId) {
         return profiles.findById(ownerId).orElseThrow(NotFoundException::new);
     }
@@ -65,7 +81,10 @@ public class UserProfileService {
     public UserProfile changeTimeZone(UUID ownerId, ZoneId zone) {
         UserProfile profile = get(ownerId);
         profile.changeTimeZone(zone);
-        return profiles.saveAndFlush(profile);
+        UserProfile saved = profiles.saveAndFlush(profile);
+        // Z. B. für den nächsten Erinnerungszeitpunkt (#92)
+        events.publishEvent(new TimeZoneChangedEvent(ownerId));
+        return saved;
     }
 
     private void requireNotBeingDeleted(String subject) {

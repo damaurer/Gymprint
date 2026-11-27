@@ -108,7 +108,7 @@ public class PushDispatcher {
         String topic,
         Function<Locale, PushMessage> message
     ) {
-        if (!vapid.enabled()) {
+        if (!vapid.enabled() || !enabled(ownerId, occasion)) {
             return CompletableFuture.completedFuture(Map.of());
         }
         Instant started = clock.instant();
@@ -129,6 +129,20 @@ public class PushDispatcher {
             });
             return result;
         });
+    }
+
+    /**
+     * Jeder Anlass ist einzeln abschaltbar (#92, docs/02 §3.8); ein abgeschalteter Anlass erzeugt keinen Versand. Der
+     * Test aus den Einstellungen geht immer; Kontrahenten haben eigene Regeln (#115 ff.).
+     */
+    boolean enabled(UUID ownerId, PushOccasion occasion) {
+        return switch (occasion) {
+            case TEST, RIVAL_STARTED, RIVAL_RECORD, RIVAL_REACTION -> true;
+            case REMINDER -> settings.notifications(ownerId).reminderEnabled();
+            case PLAN_PROPOSAL -> settings.notifications(ownerId).planProposal();
+            case PLAN_PROPOSAL_EXPIRING -> settings.notifications(ownerId).proposalExpiring();
+            case COACH_ANSWER -> settings.notifications(ownerId).coachAnswer();
+        };
     }
 
     /** Ein Gerät, vorbereitet im aufrufenden Thread (Entität nicht über Threads teilen). */

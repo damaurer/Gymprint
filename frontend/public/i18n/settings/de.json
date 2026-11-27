@@ -8,7 +8,8 @@
       "account": "Konto",
       "help": "Hilfe und Rechtliches",
       "danger": "Gefahrenbereich",
-      "gym": "Gym"
+      "gym": "Gym",
+      "reminders": "Erinnerungen"
     },
     "statistics": {
       "workouts": "Einheiten",
@@ -277,6 +278,23 @@
         "offline": "Die Liste der Geräte gibt es nur mit Verbindung.",
         "failed": "Die Geräte konnten nicht geladen werden."
       }
+    },
+    "reminders": {
+      "enabled": "An Trainingstage erinnern",
+      "enabledHint": "Kommt auch bei geschlossener App, in deiner Zeitzone, mit dem vorgeschlagenen Training.",
+      "days": "Wochentage",
+      "time": "Uhrzeit",
+      "timeHint": "Ortszeit in der gewählten Zeitzone.",
+      "zone": "Zeitzone",
+      "zoneHint": "Wechselt dein Gerät die Zeitzone, stellt Gymprint sie mit einem Hinweis um.",
+      "zoneOffline": "Zeitzone ändern geht nur mit Verbindung.",
+      "noDays": "Kein Wochentag gewählt: Es kommt keine Erinnerung.",
+      "noDevices": "Auf keinem Gerät sind Benachrichtigungen an. Erinnerungen können so nicht ankommen.",
+      "blocked": "Benachrichtigungen sind auf diesem Gerät blockiert und auf keinem anderen an. Erinnerungen können so nicht ankommen. Unter „Geräte“ steht, wie du sie freigibst.",
+      "more": "Weitere Benachrichtigungen",
+      "planProposal": "Neuer Planvorschlag",
+      "proposalExpiring": "Vorschlag läuft bald ab",
+      "coachAnswer": "KI-Antwort fertig"
     }
   }
 }

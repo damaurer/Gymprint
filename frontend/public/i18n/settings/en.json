@@ -8,7 +8,8 @@
       "account": "Account",
       "help": "Help and legal",
       "danger": "Danger zone",
-      "gym": "Gym"
+      "gym": "Gym",
+      "reminders": "Reminders"
     },
     "statistics": {
       "workouts": "Sessions",
@@ -277,6 +278,23 @@
         "offline": "The device list is only available online.",
         "failed": "The devices could not be loaded."
       }
+    },
+    "reminders": {
+      "enabled": "Remind me on training days",
+      "enabledHint": "Arrives even when the app is closed, in your time zone, with the suggested workout.",
+      "days": "Weekdays",
+      "time": "Time",
+      "timeHint": "Local time in the selected time zone.",
+      "zone": "Time zone",
+      "zoneHint": "If your device changes time zone, Gymprint switches with a short notice.",
+      "zoneOffline": "Changing the time zone needs a connection.",
+      "noDays": "No weekday selected: no reminder will arrive.",
+      "noDevices": "Notifications are not on for any device. Reminders cannot arrive.",
+      "blocked": "Notifications are blocked on this device and not on for any other. Reminders cannot arrive. “Devices” explains how to allow them.",
+      "more": "More notifications",
+      "planProposal": "New plan proposal",
+      "proposalExpiring": "Proposal expires soon",
+      "coachAnswer": "AI coach answer ready"
     }
   }
 }

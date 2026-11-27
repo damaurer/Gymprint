@@ -59,6 +59,10 @@ gymprint:
     max-attempts: 4
     initial-retry-delay: 20ms
     max-retry-delay: 3s
+  reminders:
+    # Tests rufen den Versand selbst auf, mit festen Zeitpunkten (ReminderIT)
+    cron: "-"
+    purge-cron: "-"
   rate-limits:
     push-subscriptions:
       capacity: 1000

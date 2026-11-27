@@ -36,6 +36,10 @@ public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession
     )
     List<SessionSummary> findSummariesEndedBetween(@Param("ownerId") UUID ownerId, @Param("from") Instant from, @Param("to") Instant to);
 
+    /** Letzter Beginn je Plan, für den vorgeschlagenen Plan (#92); Zeilen aus Plan-ID und Zeitpunkt. */
+    @Query("select s.planId, max(s.startedAt) from WorkoutSession s where s.ownerId = :ownerId and s.planId is not null group by s.planId")
+    List<Object[]> findLastStartPerPlan(@Param("ownerId") UUID ownerId);
+
     /** Kennzahlen einer Einheit (Projektion für {@link #findSummaries}). */
     interface SessionSummary {
         UUID getId();

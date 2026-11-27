@@ -131,6 +131,17 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 "https://push.example.test/" + UUID.randomUUID()
             )
         );
+        // Trainingserinnerung (#92): Plan und Protokoll
+        creators.put("reminder_schedule", () ->
+            jdbc.update("insert into reminder_schedule (owner_id, next_reminder_at, updated_at) values (?, now() + interval '1 day', now())", owner)
+        );
+        creators.put("reminder_dispatch", () ->
+            jdbc.update(
+                "insert into reminder_dispatch (id, owner_id, scheduled_at, created_at, outcome) values (?, ?, now(), now(), 'sent')",
+                UUID.randomUUID(),
+                owner
+            )
+        );
         // Gyms (#80): angelegtes Gym (zählt für das Tageslimit), festes Gym als Vorliebe, Ausschluss von der Gym-Pflege
         UUID gymId = UUID.randomUUID();
         creators.put("gym_contribution_count", () -> pushCommunity(browser, gymId, Map.of("name", "Loeschgym " + username, "city", "Ort " + username, "country", "DE")));

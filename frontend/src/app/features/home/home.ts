@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
@@ -134,6 +145,35 @@ export class Home implements OnInit {
     const seconds = (this.dashboard.now().getTime() - Date.parse(workout.startedAt)) / 1000;
     return Math.max(0, Math.floor(seconds / 60));
   });
+
+  private readonly quickStart = viewChild<string, ElementRef<HTMLElement>>('quickStart', {
+    read: ElementRef,
+  });
+  /** Aus einer Trainingserinnerung geöffnet (`/?start=quick`, #92, FA-NOTI-04): Fokus auf den Schnellstart. */
+  private readonly fromReminder = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('start') === 'quick')),
+    { initialValue: false },
+  );
+  private focusedQuickStart: HTMLElement | null = null;
+
+  constructor() {
+    // Der Schnellstart kann neu entstehen, sobald der Vorschlag feststeht (Einheiten gelesen); dann erneut, solange
+    // die Person nichts anderes fokussiert hat
+    effect(() => {
+      const button = this.quickStart()?.nativeElement;
+      if (!this.fromReminder() || !button || button === this.focusedQuickStart) return;
+      const active = button.ownerDocument.activeElement;
+      const free =
+        !active ||
+        active === button.ownerDocument.body ||
+        !active.isConnected ||
+        active === this.focusedQuickStart;
+      if (this.focusedQuickStart && !free) return;
+      this.focusedQuickStart = button;
+      button.focus();
+      button.scrollIntoView?.({ block: 'center' });
+    });
+  }
 
   ngOnInit(): void {
     this.accountService.ensureLoaded().catch(() => undefined);

@@ -484,7 +484,7 @@ Der KI-Trainer erhält keine Daten aus dem Kontrahenten-Modus.
 
 1. Einstellungen → „Erinnerungen". Beim ersten Mal „Benachrichtigungen aktivieren" und die Browser-Abfrage erlauben.
 2. Uhrzeit wählen und Wochentage (Mo bis So) markieren.
-3. Die Erinnerung kommt auch bei geschlossener App, in der eigenen Zeitzone. Antippen öffnet Gymprint.
+3. Die Erinnerung kommt auch bei geschlossener App, in der eigenen Zeitzone, und nennt den vorgeschlagenen Plan. Antippen öffnet die Startseite mit dem Schnellstart. Wechselt das Gerät die Zeitzone (Reise), stellt Gymprint mit kurzem Hinweis um; von Hand lässt sich die Zeitzone unter „Erinnerungen“ ändern.
 4. „Test senden" prüft die Zustellung.
 5. Ist die Erlaubnis blockiert, zeigt die App, wo sie in den Browser- bzw. Systemeinstellungen freigegeben wird.
 6. Unter „Einstellungen → Geräte" sind alle Geräte mit Benachrichtigungen aufgeführt und einzeln entfernbar; „Dieses Gerät" ist markiert. Dort stehen auch die Offline-Daten dieses Geräts (Größe, dauerhafter Speicher, Löschen).
@@ -622,6 +622,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI | Zeitlimit pro Lauf | Startwert 120 Sekunden |
 | KI | Tageskontingent | Läufe pro Person und Tag |
 | KI | API-Schlüssel | nur bei externem Anbieter, nach Freigabe |
+| Erinnerungen | Versand jede Minute (`GYMPRINT_REMINDERS_CRON`, `-` schaltet ab), Nachholfenster `gymprint.reminders.catch-up`, Aufbewahrung des Protokolls `gymprint.reminders.retention`, Zeitzone ohne Profilangabe `gymprint.reminders.default-zone` (ADR 0065) | jede Minute; 30 Minuten; 30 Tage; Europe/Berlin |
 | Push | VAPID-Schlüsselpaar `GYMPRINT_VAPID_PUBLIC_KEY` und `GYMPRINT_VAPID_PRIVATE_KEY` (Base64url, erzeugen mit `node frontend/tools/vapid-keys.mjs`, nur im Geheimnisspeicher), Kontakt `GYMPRINT_VAPID_SUBJECT`; Freigabeliste der Push-Dienste (`gymprint.push.allowed-hosts`), Wiederholungen bei 429 und 5xx (ADR 0064). Ohne Schlüssel bietet die App keine Benachrichtigungen vom Server an | Kontakt-Adresse des Betreibers (`mailto:`); Freigabe FCM, Apple, Mozilla, Windows; 5 Versuche ab 2 Sekunden, höchstens 5 Minuten Abstand |
 | Erinnerungen | Scheduler aktiv | auf genau einer Instanz oder mit Datenbanksperre |
 | Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
@@ -681,6 +682,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Photon | Gesundheitskomponente `photon` (`DEGRADED` bei Ausfall, nicht Teil der Readiness: Gymprint bleibt bereit), Metriken `gymprint_geo_available`, `gymprint_geo_requests_seconds` (Art, Ergebnis), `gymprint_geo_index_age_seconds` | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage (Alarme mit #124) |
 | Gym-Moderation | Alter der ältesten offenen Meldung `gymprint_gym_abuse_reports_oldest_age` (Sekunden), Moderationsaktionen `gymprint_gym_moderation_actions_total` (`action`, je Tag über die Rate) | älteste offene Meldung über 7 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
+| Erinnerungen | `gymprint.reminders` (Ergebnis: sent, failed, no-devices, missed), `gymprint.reminders.delay` | `missed` > 0 (Job ausgefallen) oder Verspätung über 2 Minuten |
 | Kontrahenten-Mitteilungen | Zeit vom Ereignis bis zum Versand, Rückstau der Outbox, Zustellquote, Fehlversuche bei Zahlencodes | p95 über 10 s, Outbox älter als 1 Minute, Zustellquote unter 90 %, auffällige Häufung von Fehlversuchen |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
@@ -741,7 +743,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Lange Wartezeiten beim Trainer | Ratenlimit des Anbieters erreicht, Parallelität zu gering | Ratenlimit beim Anbieter erhöhen lassen, Parallelität anpassen, Kontingente senken |
 | Einladung kommt nicht an | E-Mail-Versand des zentralen Keycloak, Spam-Filter, Adresse falsch | Status der Einladung prüfen, erneut senden, SMTP-Protokoll des zentralen Keycloak prüfen lassen |
 | Änderungen werden auf anderem Gerät nicht sichtbar | Gerät war offline, Abgleich fehlgeschlagen, Konflikt offen | Zähler nicht übertragener Änderungen prüfen, App öffnen und online gehen, offene Konfliktentscheidung treffen |
-| Keine Erinnerungen | Push-Erlaubnis fehlt, Abonnement abgelaufen, VAPID falsch, Scheduler inaktiv | Testbenachrichtigung, Logs des Versands, Scheduler-Status |
+| Keine Erinnerungen | Push-Erlaubnis fehlt, Abonnement abgelaufen, VAPID falsch, Scheduler inaktiv, Anlass abgeschaltet, falsche Zeitzone im Profil | Testbenachrichtigung, Tabelle `reminder_dispatch` (Ergebnis je Zeitpunkt), `reminder_schedule` (nächster Zeitpunkt), Sperre `reminder-dispatch` in `shedlock`, Metrik `gymprint.reminders` |
 | Erinnerung zur falschen Uhrzeit | Zeitzone im Profil falsch | Zeitzone in den Einstellungen der Person prüfen |
 | iOS erhält keine Push-Nachrichten | App nicht auf dem Home-Bildschirm installiert oder iOS zu alt | Installation über „Zum Home-Bildschirm", iOS 16.4 oder neuer |
 | „Nicht übertragene Änderungen" bleiben stehen | Sitzung abgelaufen oder Server lehnt Operation ab | Neu anmelden; bei Ablehnung Sync-Metriken und Logs (Korrelations-ID) prüfen |

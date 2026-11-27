@@ -36,6 +36,9 @@ public final class UserDataOrder {
     /** Push-Abonnements der Geräte (#91); hängen nur am Profil. */
     public static final int NOTIFICATIONS = 32;
 
+    /** Plan und Protokoll der Trainingserinnerungen (#92); nach den Einstellungen, aus denen der Plan entsteht. */
+    public static final int REMINDERS = 33;
+
     /**
      * Gyms (#80): Vorlieben (festes Gym, Anbieter, Favoriten), Ausschlüsse von der Gym-Pflege und Tageszähler. Die
      * angelegten Gyms selbst bleiben (FA-GYM-01); gelöscht wird nur der Personenbezug („angelegt von“).
