@@ -16,13 +16,15 @@ export interface DeviceSettings {
   readonly voiceWifiOnly: boolean;
   /** Ergebnis der Messung beim Laden: Gerät zu langsam für Sprachbefehle (FA-VOICE-06). */
   readonly voiceTooSlow: boolean;
+  /** „Gym-Fragen nach dem Training“ (FA-GYM-11, #87): Karte „Stimmt das noch?“ im Ergebnis. */
+  readonly gymQuestions: boolean;
 }
 
 const STORAGE_KEY = 'gp.device';
 
 /**
  * Gerätebezogene Einstellungen (#51): Vibration, Ton am Pausenende (#66), Sprachbefehle, Zuhören und „nur im WLAN laden“ (#73),
- * später Standortzustimmung. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
+ * Gym-Fragen nach dem Training (#87), später Standortzustimmung. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
  * (FA-SET-05).
  */
 @Injectable({ providedIn: 'root' })
@@ -37,6 +39,7 @@ export class DeviceSettingsService {
   readonly voiceListen = signal(this.stored.voiceListen ?? true);
   readonly voiceWifiOnly = signal(this.stored.voiceWifiOnly ?? true);
   readonly voiceTooSlow = signal(this.stored.voiceTooSlow ?? false);
+  readonly gymQuestions = signal(this.stored.gymQuestions ?? true);
 
   constructor() {
     effect(() => {
@@ -48,6 +51,7 @@ export class DeviceSettingsService {
         voiceListen: this.voiceListen(),
         voiceWifiOnly: this.voiceWifiOnly(),
         voiceTooSlow: this.voiceTooSlow(),
+        gymQuestions: this.gymQuestions(),
       };
       try {
         this.window?.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
@@ -78,6 +82,7 @@ function read(window: Window | null): Partial<DeviceSettings> {
       voiceListen: flag('voiceListen'),
       voiceWifiOnly: flag('voiceWifiOnly'),
       voiceTooSlow: flag('voiceTooSlow'),
+      gymQuestions: flag('gymQuestions'),
     };
   } catch {
     return {};

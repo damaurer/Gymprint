@@ -193,8 +193,8 @@
       },
       "reported": {
         "available": "{{name}} is working again.",
-        "defective": "{{name}} reported as out of order. It applies to you right away.",
-        "removed": "{{name}} reported as “no longer there”. It applies to you right away."
+        "defective": "{{name}} reported as broken. It applies to you right away and to everyone after a second report or 48 hours.",
+        "removed": "{{name}} reported as gone. It applies to you right away and to everyone after a second report or 48 hours."
       },
       "remove": "Remove from gym",
       "removed": "{{name}} is no longer in the gym.",
@@ -203,7 +203,8 @@
         "later": "waiting",
         "rejected": "rejected",
         "discard": "Discard"
-      }
+      },
+      "pendingBadge": "reported"
     },
     "add": {
       "title": "Add equipment",
@@ -282,7 +283,7 @@
       "deviatesUnknown": "record value",
       "restore": "Restore the record's value",
       "status": "Status",
-      "ownReport": "Your report applies to you right away, to everyone after a second confirmation.",
+      "ownReport": "Your report applies to you right away.",
       "exercises": "Exercises on this equipment · {{count}}",
       "exercisesMissing": "Exercises missing. Without exercises the equipment does not count towards possible exercises.",
       "addExercises": "Add exercises",
@@ -306,7 +307,16 @@
       "remove": "Remove",
       "removeLabel": "Remove {{name}}",
       "excludedToast": "{{name}} is excluded on this machine in this gym.",
-      "removedToast": "{{name}} removed."
+      "removedToast": "{{name}} removed.",
+      "ownReportUntil": "Your report applies to you right away and to everyone from {{date}} unless someone objects.",
+      "pending": {
+        "defective": "Reported: broken · applies to everyone from {{date}}",
+        "removed": "Reported: gone · applies to everyone from {{date}}"
+      },
+      "effective": {
+        "defective": "broken",
+        "removed": "gone"
+      }
     },
     "setup": {
       "count": "{{count}} pieces of equipment recorded",

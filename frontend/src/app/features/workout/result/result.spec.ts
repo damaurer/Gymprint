@@ -2,6 +2,11 @@ import { signal } from '@angular/core';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 
+import type { GymEquipment } from '../../../core/gyms/equipment';
+import {
+  EquipmentUpkeepService,
+  type UpkeepCard,
+} from '../../../core/gyms/equipment-upkeep.service';
 import { type SessionResult, WorkoutResults } from '../../../core/workout/workout-result';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../../testing/a11y';
@@ -100,10 +105,30 @@ const RESULT: SessionResult = {
   rating: null,
   note: '',
   fromServer: true,
+  gymId: null,
+  exerciseIds: ['pull', 'lunge'],
+  equipmentSkips: [],
 };
 
-async function setup(result: SessionResult | null | undefined = RESULT) {
+const DEVICE: GymEquipment = {
+  id: 'e1',
+  gymId: 'g1',
+  name: 'Latzug',
+  status: 'available',
+  exerciseIds: ['lat'],
+} as unknown as GymEquipment;
+
+async function setup(
+  result: SessionResult | null | undefined = RESULT,
+  card: UpkeepCard | null = null,
+) {
   const state = signal(result);
+  const upkeep = {
+    card: vi.fn().mockResolvedValue(card),
+    answer: vi.fn().mockResolvedValue(undefined),
+    skip: vi.fn().mockResolvedValue(undefined),
+    chooseSkipDevice: vi.fn().mockResolvedValue(undefined),
+  };
   const rate = vi.fn().mockResolvedValue(undefined);
   const saveNote = vi.fn().mockResolvedValue(undefined);
   const show = vi.fn();
@@ -113,13 +138,14 @@ async function setup(result: SessionResult | null | undefined = RESULT) {
       provideRouter([]),
       { provide: WorkoutResults, useValue: { result: () => state, rate, saveNote } },
       { provide: ToastService, useValue: { show } },
+      { provide: EquipmentUpkeepService, useValue: upkeep },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } },
       },
     ],
   });
-  return { ...view, state, rate, saveNote, show };
+  return { ...view, state, rate, saveNote, show, upkeep };
 }
 
 describe('Result', () => {
@@ -314,5 +340,83 @@ describe('Result', () => {
   it('meldet eine Einheit, die es nicht gibt (z. B. gelöscht)', async () => {
     await setup(null);
     expect(screen.getByText('Training nicht gefunden')).toBeTruthy();
+  });
+  it('fragt nach einem Training mit Gym höchstens einmal „Stimmt das noch?“ (#87)', async () => {
+    const { container, upkeep, fixture } = await setup(
+      { ...RESULT, gymId: 'g1' },
+      {
+        kind: 'confirm',
+        item: DEVICE,
+      },
+    );
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const card = await screen.findByTestId('gym-question');
+    expect(card.textContent).toContain('Stimmt das noch?');
+    expect(card.textContent).toContain('Latzug');
+    expect(
+      within(card)
+        .getAllByRole('button')
+        .map((b) => b.textContent?.trim()),
+    ).toEqual(['Ja', 'Defekt', 'Nicht mehr da', 'Überspringen']);
+    await expectNoA11yViolations(container);
+    fireEvent.click(within(card).getByRole('button', { name: 'Defekt: Latzug' }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(upkeep.answer).toHaveBeenCalledWith(DEVICE, 'defective');
+    expect(upkeep.card).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('gym-question')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain(
+      'Danke, deine Antwort zu Latzug ist gespeichert.',
+    );
+  });
+
+  it('bietet bei einem defekten Gerät „Ja, noch defekt“ und „Läuft wieder“ an; „Überspringen“ merkt es vor', async () => {
+    const item = { ...DEVICE, status: 'defective' } as GymEquipment;
+    const { upkeep, fixture } = await setup({ ...RESULT, gymId: 'g1' }, { kind: 'confirm', item });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const card = await screen.findByTestId('gym-question');
+    expect(card.textContent).toContain('als defekt gemeldet');
+    expect(within(card).getByRole('button', { name: 'Ja, noch defekt: Latzug' })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Läuft wieder: Latzug' })).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Überspringen' }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(upkeep.skip).toHaveBeenCalledWith(item);
+    expect(screen.queryByTestId('gym-question')).toBeNull();
+  });
+
+  it('fragt nach dem Überspringen mit „Gerät defekt“, welches Gerät gemeint war (#87)', async () => {
+    const second = { ...DEVICE, id: 'e2', name: 'Latzug Kabel' } as GymEquipment;
+    const question = {
+      skip: {
+        exerciseId: 'lat',
+        exerciseName: 'Latzug breit',
+        reason: 'equipment_broken' as const,
+      },
+      status: 'defective' as const,
+      candidates: [DEVICE, second],
+    };
+    const result = { ...RESULT, gymId: 'g1' };
+    const { container, upkeep, fixture } = await setup(result, { kind: 'which', question });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const card = await screen.findByTestId('gym-which');
+    expect(card.textContent).toContain('Welches Gerät war defekt?');
+    expect(card.textContent).toContain('Latzug breit');
+    await expectNoA11yViolations(container);
+    fireEvent.click(screen.getByTestId('gym-which-e2'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(upkeep.chooseSkipDevice).toHaveBeenCalledWith(result, question, second);
+    expect(screen.queryByTestId('gym-which')).toBeNull();
+  });
+
+  it('zeigt ohne Karte nichts zur Pflege', async () => {
+    const { fixture } = await setup();
+    await fixture.whenStable();
+    expect(screen.queryByTestId('gym-question')).toBeNull();
+    expect(screen.queryByTestId('gym-which')).toBeNull();
   });
 });

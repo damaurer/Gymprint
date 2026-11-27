@@ -118,6 +118,42 @@ export class ExerciseSettingsService {
     return result;
   }
 
+  /** Zuletzt genutztes Gerät einer Übung im Gym (#87) oder `null`. */
+  async lastUsedEquipment(exerciseId: string, gymId: string): Promise<string | null> {
+    const owner = this.account.account()?.id ?? (await this.store.profileId());
+    if (!owner) return null;
+    const db = await this.store.database();
+    const record = await db
+      .records(EQUIPMENT_SETTING_ENTITY)
+      .get(await equipmentSettingId(owner, exerciseId, gymId));
+    return record ? (toEquipmentSetting(record).gymEquipmentId ?? null) : null;
+  }
+
+  /**
+   * Merkt das Gerät, an dem die Übung im Gym zuletzt lief (#87): die Gerätemeldung beim Überspringen und die stille
+   * Bestätigung nach dem Training nehmen dann dieses, wenn mehrere passen.
+   */
+  linkEquipment(exerciseId: string, gymId: string, gymEquipmentId: string): Promise<void> {
+    const work = this.queue.then(async () => {
+      const owner = this.account.account()?.id ?? (await this.store.profileId());
+      if (!owner) return;
+      const db = await this.store.database();
+      const id = await equipmentSettingId(owner, exerciseId, gymId);
+      const existing = await db.records(EQUIPMENT_SETTING_ENTITY).get(id);
+      if (existing && existing['gymEquipmentId'] === gymEquipmentId) return;
+      await this.store.write({
+        entity: EQUIPMENT_SETTING_ENTITY,
+        id,
+        op: existing ? 'UPDATE' : 'CREATE',
+        patch: existing
+          ? { gymEquipmentId }
+          : { exerciseId, gymId, gymEquipmentId, changedAt: this.now().toISOString() },
+      });
+    });
+    this.queue = work.catch(() => undefined);
+    return work;
+  }
+
   /** Ändert eine Übungseinstellung (Konfigurator, Bibliothek); wirkt sofort und offline. */
   save(exerciseId: string, setting: ExerciseSettingPatch, source: SettingSource): Promise<void> {
     return this.apply([{ exerciseId, setting }], source);

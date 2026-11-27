@@ -87,7 +87,7 @@ interface ExerciseRow {
           <p class="label">{{ 'gyms.edit.label' | translate }}</p>
           <h2 class="name">{{ device.name }}</h2>
           <p class="origin">{{ origin(device) }}</p>
-          @if (device.unverified) {
+          @if (unchecked(device)) {
             <div class="unverified">
               <gp-gym-badge kind="warning">{{
                 'gyms.equipment.unverified' | translate
@@ -166,8 +166,8 @@ interface ExerciseRow {
               </button>
             }
           </div>
-          @if (device.ownReport) {
-            <p class="hint">{{ 'gyms.edit.ownReport' | translate }}</p>
+          @if (reportText(device); as text) {
+            <p class="hint" data-testid="equipment-report-state">{{ text }}</p>
           }
         </section>
 
@@ -486,6 +486,15 @@ export class EquipmentEdit {
           .catch(() => undefined);
       });
     });
+  }
+
+  protected unchecked(device: GymEquipment): boolean {
+    return this.text.unchecked(device);
+  }
+
+  /** Stand der Meldung (#87), unter den Status-Chips. */
+  protected reportText(device: GymEquipment): string | null {
+    return this.text.report(device);
   }
 
   protected origin(device: GymEquipment): string {

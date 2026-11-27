@@ -27,6 +27,7 @@ describe('DeviceSettingsService', () => {
       voiceListen: true,
       voiceWifiOnly: true,
       voiceTooSlow: false,
+      gymQuestions: true,
     });
   });
 

@@ -146,7 +146,7 @@ const SWIPE_DISTANCE = 56;
     }
 
     <ng-template #badges let-item>
-      @if (item.unverified) {
+      @if (text.unchecked(item)) {
         <gp-gym-badge kind="warning">{{ 'gyms.equipment.unverified' | translate }}</gp-gym-badge>
       }
       @if (item.exercisesMissing) {
@@ -157,6 +157,10 @@ const SWIPE_DISTANCE = 56;
       @if (item.status !== 'available') {
         <gp-gym-badge kind="blocked">{{
           'gyms.equipment.status.' + item.status | translate
+        }}</gp-gym-badge>
+      } @else if (item.pendingByOthers && item.pendingStatus) {
+        <gp-gym-badge kind="warning" [attr.title]="text.report(item)">{{
+          'gyms.equipment.pendingBadge' | translate
         }}</gp-gym-badge>
       }
       @if (states().get(item.id); as state) {
@@ -175,7 +179,7 @@ const SWIPE_DISTANCE = 56;
             </button>
           }
         }
-        @if (item.unverified) {
+        @if (text.unchecked(item)) {
           <button
             gpButton="secondary"
             type="button"

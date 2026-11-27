@@ -5,6 +5,7 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import type { GymEquipment } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { EquipmentUpkeepService } from '../../core/gyms/equipment-upkeep.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
@@ -112,6 +113,7 @@ async function setup(
   const release = vi.fn();
   const voice = fakeVoice();
   const feedback = { confirm: vi.fn(), ask: vi.fn() };
+  const upkeep = { reportSkip: vi.fn().mockResolvedValue('none') };
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
   const currentGym = {
     current: signal({ gymId: workout.gymId ?? null, source: workout.gymSource ?? 'none' }),
@@ -171,6 +173,7 @@ async function setup(
         },
       },
       { provide: CurrentGymService, useValue: currentGym },
+      { provide: EquipmentUpkeepService, useValue: upkeep },
       {
         provide: ExerciseLibraryService,
         useValue: {
@@ -210,6 +213,7 @@ async function setup(
     voice,
     currentGym,
     feedback,
+    upkeep,
   };
 }
 
@@ -1351,11 +1355,13 @@ describe('Training', () => {
 
   describe('Überspringen, Ersetzen, Hinzufügen und anderes Gerät (#72)', () => {
     it('überspringt eine Übung mit Grund über das Sheet und bietet „Doch trainieren“', async () => {
-      const { fixture, open, save } = await setup(WORKOUT, { reason: 'equipment_busy' });
+      const { fixture, open, save, upkeep } = await setup(WORKOUT, { reason: 'equipment_busy' });
       fireEvent.click(screen.getByRole('button', { name: 'Klimmzüge überspringen' }));
       await fixture.whenStable();
       fixture.detectChanges();
       expect(open.mock.calls[0]![1].data).toEqual({ name: 'Klimmzüge' });
+      // Den Grund prüft die Pflege nebenbei (#87): nur „defekt“ und „nicht vorhanden“ melden ein Gerät
+      expect(upkeep.reportSkip).toHaveBeenCalledWith(null, 'e-a', 'equipment_busy');
       const saved = save.mock.calls.at(-1)![1];
       expect(saved.exercises[0].skipped).toMatchObject({ reason: 'equipment_busy' });
       expect(saved.currentIndex).toBe(1);

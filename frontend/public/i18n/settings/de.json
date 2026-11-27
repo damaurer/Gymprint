@@ -184,7 +184,9 @@
       "home": "Festes Gym",
       "provider": "Anbieter",
       "none": "Nicht hinterlegt",
-      "favorites": "{{count}} Favoriten"
+      "favorites": "{{count}} Favoriten",
+      "questions": "Gym-Fragen nach dem Training",
+      "questionsHint": "Höchstens eine Frage „Stimmt das noch?“ zu einem Gerät. Gilt nur auf diesem Gerät."
     }
   }
 }

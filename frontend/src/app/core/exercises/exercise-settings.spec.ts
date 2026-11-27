@@ -156,6 +156,7 @@ describe('exercise settings', () => {
       exerciseId: 'e1',
       entries: [],
       gymId: null,
+      gymEquipmentId: null,
     });
   });
 });

@@ -17,6 +17,8 @@ const SUMMARY: WorkoutSummary = {
 };
 
 async function setup(data: FinishSheetData) {
+  // Einheit aus einem früheren Test (lb) nicht übernehmen
+  localStorage.clear();
   const close = vi.fn();
   const result = await render(FinishSheet, {
     providers: [

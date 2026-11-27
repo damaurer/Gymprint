@@ -24,6 +24,7 @@ import {
 import { FormatService } from '../../core/format/format.service';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { EquipmentUpkeepService } from '../../core/gyms/equipment-upkeep.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { deviceStep } from '../../core/gyms/weight-steps';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -139,6 +140,7 @@ import {
   undoSet,
   valueFields,
   workSets,
+  type SkipReason,
 } from '../../core/workout/workout';
 import { replacementCandidates } from '../../core/workout/replacements';
 import {
@@ -270,6 +272,7 @@ export class Training {
   private readonly library = inject(ExerciseLibraryService);
   private readonly executability = inject(ExecutabilityService);
   private readonly equipment = inject(EquipmentStore);
+  private readonly upkeep = inject(EquipmentUpkeepService);
   protected readonly currentGym = inject(CurrentGymService);
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
@@ -1312,6 +1315,16 @@ export class Training {
       skipExercise(this.state(), index, choice.reason, choice.note, this.clock().toISOString()),
     );
     this.restStatus.set(this.t('workout.skip.done', { name: exercise.exerciseName }));
+    this.reportSkip(exercise.exerciseId, choice.reason);
+  }
+
+  /**
+   * „Gerät defekt“ und „Nicht vorhanden“ melden ohne weiteren Schritt das Gerät im Gym des Trainings (FA-GYM-10,
+   * #87), auch offline; ohne Gym bleibt nur der Grund an der Einheit.
+   */
+  private reportSkip(exerciseId: string, reason: SkipReason): void {
+    if (this.readOnly()) return;
+    void this.upkeep.reportSkip(this.gymId(), exerciseId, reason).catch(() => undefined);
   }
 
   /** „Satz hinzufügen“ an einer fertigen Übung (#74); dieselbe Aktion wie „Noch ein Satz“ per Sprache. */
@@ -1592,6 +1605,7 @@ export class Training {
             this.clock().toISOString(),
           ),
         );
+        this.reportSkip(exercise.exerciseId, intent.reason);
         return this.voiceBand(
           `${this.t('workout.skip.done', { name: exercise.exerciseName })} · ${this.t('workout.skip.reason.' + intent.reason)}`,
           state,
