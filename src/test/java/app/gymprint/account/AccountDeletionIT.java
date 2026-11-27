@@ -118,6 +118,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("logged_set", () -> {});
         // Bestwerte (#67) entstehen mit dem Abschluss der Einheit
         creators.put("personal_record", () -> {});
+        // Wochenwerte (#77) und die Kopie der Person an den Übungen der Einheit entstehen mit dem Abschluss
+        creators.put("weekly_stat", () -> {});
+        creators.put("session_exercise", () -> {});
         creators.put("domain_event", () -> {});
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");

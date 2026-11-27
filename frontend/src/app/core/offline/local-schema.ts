@@ -100,6 +100,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'equipment-setting': 'id, exerciseId',
     },
   },
+  {
+    version: 10,
+    description: 'Gespiegelte Wochenwerte der Statistik (#77)',
+    stores: {
+      // Name wie WeeklyStatSyncHandler.ENTITY; nur vom Server geschrieben, Index für Zeiträume nach Wochenbeginn
+      'weekly-stat': 'id, weekStart',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

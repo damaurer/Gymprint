@@ -156,6 +156,11 @@ gymprint:
     retention: 7d
     # Täglich alte zugestellte Ereignisse entfernen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_EVENTS_CLEANUP_CRON:0 50 3 * * *}
+  # Statistik (#77, ADR 0050): Wochenwerte von Personen neu aufbauen, deren Werte fehlen oder nach älteren Regeln
+  # gerechnet sind (UTC); "-" schaltet den Lauf ab
+  statistics:
+    rebuild-cron: ${GYMPRINT_STATISTICS_REBUILD_CRON:0 */10 * * * *}
+    rebuild-batch-size: 50
   rate-limits:
     # Ein Gerät sendet gebündelt, nach jeder Änderung und beim Start; großzügig, aber nicht unbegrenzt
     sync-push:

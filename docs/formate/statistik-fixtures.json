@@ -1,0 +1,1461 @@
+{
+  "description": "Gemeinsame Fälle der Statistik (#77, ADR 0050): Zeiträume aus ganzen Wochen, Wochenreihen, Kennzahlen mit Vorperiode, Muskelgruppen-Verteilung und Wochen-Streak aus den Wochenwerten. Geprüft von StatisticsRulesTest (Server) und statistics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Die Wochenwerte selbst rechnet nur der Server (StatisticsRules.week).",
+  "cases": [
+    {
+      "name": "Ohne Daten, vier Wochen",
+      "period": "4w",
+      "today": "2026-11-26",
+      "weekStart": 1,
+      "defaultTarget": 1,
+      "weeks": [],
+      "expected": {
+        "range": {
+          "from": "2026-11-02",
+          "to": "2026-11-29",
+          "weeks": 4
+        },
+        "previousRange": {
+          "from": "2026-10-05",
+          "to": "2026-11-01",
+          "weeks": 4
+        },
+        "kpis": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "averageDurationSeconds": null,
+          "activeSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": null,
+          "longestStreakWeeks": 0
+        },
+        "previousKpis": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "averageDurationSeconds": null,
+          "activeSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": null,
+          "longestStreakWeeks": 0
+        },
+        "change": {
+          "sessionCount": null,
+          "durationSeconds": null,
+          "averageDurationSeconds": null,
+          "activeSeconds": null,
+          "setCount": null,
+          "volumeKg": null,
+          "distanceMeters": null,
+          "personalRecordCount": null,
+          "planFulfillmentPoints": null,
+          "adherencePoints": null,
+          "longestStreakWeeks": null
+        },
+        "streak": {
+          "weeks": 0,
+          "currentWeekCounted": false
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-11-02",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-09",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-16",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-23",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          }
+        ],
+        "muscles": []
+      }
+    },
+    {
+      "name": "Vier Wochen mit Vorperiode, vernachlässigte Muskelgruppe",
+      "period": "4w",
+      "today": "2026-11-26",
+      "weekStart": 1,
+      "defaultTarget": 1,
+      "weeks": [
+        {
+          "weekStart": "2026-10-12",
+          "sessionCount": 2,
+          "plannedCount": null,
+          "durationSeconds": 7200,
+          "strengthSeconds": 7200,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3600,
+          "setCount": 40,
+          "volumeKg": 6000.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 1,
+          "planFulfillmentSum": 180,
+          "planFulfillmentCount": 2,
+          "muscleGroups": [
+            {
+              "group": "chest",
+              "sets": 20,
+              "volumeKg": 3000.0
+            },
+            {
+              "group": "quads",
+              "sets": 12,
+              "volumeKg": 3000.0
+            },
+            {
+              "group": "lats",
+              "sets": 8,
+              "volumeKg": 0.0
+            }
+          ]
+        },
+        {
+          "weekStart": "2026-10-26",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3000,
+          "strengthSeconds": 2400,
+          "intervalSeconds": 600,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1500,
+          "setCount": 18,
+          "volumeKg": 2100.5,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 95,
+          "planFulfillmentCount": 1,
+          "muscleGroups": [
+            {
+              "group": "chest",
+              "sets": 10,
+              "volumeKg": 2100.5
+            },
+            {
+              "group": "lats",
+              "sets": 8,
+              "volumeKg": 0.0
+            }
+          ]
+        },
+        {
+          "weekStart": "2026-11-02",
+          "sessionCount": 3,
+          "plannedCount": null,
+          "durationSeconds": 10800,
+          "strengthSeconds": 9000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 1800,
+          "activeSeconds": 5400,
+          "setCount": 50,
+          "volumeKg": 7500.0,
+          "distanceMeters": 5000.0,
+          "personalRecordCount": 2,
+          "planFulfillmentSum": 270,
+          "planFulfillmentCount": 3,
+          "muscleGroups": [
+            {
+              "group": "chest",
+              "sets": 24,
+              "volumeKg": 4500.0
+            },
+            {
+              "group": "quads",
+              "sets": 20,
+              "volumeKg": 3000.0
+            },
+            {
+              "group": "lats",
+              "sets": 6,
+              "volumeKg": 0.0
+            }
+          ]
+        },
+        {
+          "weekStart": "2026-11-16",
+          "sessionCount": 2,
+          "plannedCount": null,
+          "durationSeconds": 6000,
+          "strengthSeconds": 5100,
+          "intervalSeconds": 900,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3000,
+          "setCount": 30,
+          "volumeKg": 4000.25,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 1,
+          "planFulfillmentSum": 165,
+          "planFulfillmentCount": 2,
+          "muscleGroups": [
+            {
+              "group": "chest",
+              "sets": 18,
+              "volumeKg": 4000.25
+            },
+            {
+              "group": "core",
+              "sets": 12,
+              "volumeKg": 0.0
+            }
+          ]
+        },
+        {
+          "weekStart": "2026-11-23",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3600,
+          "strengthSeconds": 3600,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 20,
+          "volumeKg": 2500.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 100,
+          "planFulfillmentCount": 1,
+          "muscleGroups": [
+            {
+              "group": "chest",
+              "sets": 20,
+              "volumeKg": 2500.0
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "range": {
+          "from": "2026-11-02",
+          "to": "2026-11-29",
+          "weeks": 4
+        },
+        "previousRange": {
+          "from": "2026-10-05",
+          "to": "2026-11-01",
+          "weeks": 4
+        },
+        "kpis": {
+          "sessionCount": 6,
+          "durationSeconds": 20400,
+          "averageDurationSeconds": 3400,
+          "activeSeconds": 10200,
+          "setCount": 100,
+          "volumeKg": 14000.3,
+          "distanceMeters": 5000.0,
+          "personalRecordCount": 3,
+          "planFulfillmentPercent": 91,
+          "adherencePercent": 75,
+          "longestStreakWeeks": 2
+        },
+        "previousKpis": {
+          "sessionCount": 3,
+          "durationSeconds": 10200,
+          "averageDurationSeconds": 3400,
+          "activeSeconds": 5100,
+          "setCount": 58,
+          "volumeKg": 8100.5,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 1,
+          "planFulfillmentPercent": 93,
+          "adherencePercent": 67,
+          "longestStreakWeeks": 1
+        },
+        "change": {
+          "sessionCount": 100,
+          "durationSeconds": 100,
+          "averageDurationSeconds": 0,
+          "activeSeconds": 100,
+          "setCount": 72,
+          "volumeKg": 73,
+          "distanceMeters": null,
+          "personalRecordCount": 200,
+          "planFulfillmentPoints": -2,
+          "adherencePoints": 8,
+          "longestStreakWeeks": 100
+        },
+        "streak": {
+          "weeks": 2,
+          "currentWeekCounted": true
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-11-02",
+            "sessionCount": 3,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 10800,
+            "strengthSeconds": 9000,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 1800,
+            "activeSeconds": 5400,
+            "setCount": 50,
+            "volumeKg": 7500.0,
+            "distanceMeters": 5000.0,
+            "personalRecordCount": 2,
+            "planFulfillmentPercent": 90,
+            "muscleGroups": [
+              {
+                "group": "chest",
+                "sets": 24,
+                "volumeKg": 4500.0
+              },
+              {
+                "group": "quads",
+                "sets": 20,
+                "volumeKg": 3000.0
+              },
+              {
+                "group": "lats",
+                "sets": 6,
+                "volumeKg": 0.0
+              }
+            ]
+          },
+          {
+            "weekStart": "2026-11-09",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-16",
+            "sessionCount": 2,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 6000,
+            "strengthSeconds": 5100,
+            "intervalSeconds": 900,
+            "enduranceSeconds": 0,
+            "activeSeconds": 3000,
+            "setCount": 30,
+            "volumeKg": 4000.3,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 1,
+            "planFulfillmentPercent": 83,
+            "muscleGroups": [
+              {
+                "group": "chest",
+                "sets": 18,
+                "volumeKg": 4000.25
+              },
+              {
+                "group": "core",
+                "sets": 12,
+                "volumeKg": 0.0
+              }
+            ]
+          },
+          {
+            "weekStart": "2026-11-23",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3600,
+            "strengthSeconds": 3600,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 20,
+            "volumeKg": 2500.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": 100,
+            "muscleGroups": [
+              {
+                "group": "chest",
+                "sets": 20,
+                "volumeKg": 2500.0
+              }
+            ]
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 62,
+            "volumeKg": 11000.3,
+            "neglected": false
+          },
+          {
+            "group": "quads",
+            "sets": 20,
+            "volumeKg": 3000.0,
+            "neglected": false
+          },
+          {
+            "group": "core",
+            "sets": 12,
+            "volumeKg": 0.0,
+            "neglected": false
+          },
+          {
+            "group": "lats",
+            "sets": 6,
+            "volumeKg": 0.0,
+            "neglected": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Programmziel je Woche, laufende Woche noch offen",
+      "period": "4w",
+      "today": "2026-11-26",
+      "weekStart": 1,
+      "defaultTarget": 1,
+      "weeks": [
+        {
+          "weekStart": "2026-11-02",
+          "sessionCount": 3,
+          "plannedCount": 3,
+          "durationSeconds": 9000,
+          "strengthSeconds": 9000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 4500,
+          "setCount": 45,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-09",
+          "sessionCount": 3,
+          "plannedCount": 3,
+          "durationSeconds": 9000,
+          "strengthSeconds": 9000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 4500,
+          "setCount": 45,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-16",
+          "sessionCount": 2,
+          "plannedCount": 3,
+          "durationSeconds": 6000,
+          "strengthSeconds": 6000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3000,
+          "setCount": 30,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-23",
+          "sessionCount": 2,
+          "plannedCount": 3,
+          "durationSeconds": 6000,
+          "strengthSeconds": 6000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3000,
+          "setCount": 30,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        }
+      ],
+      "expected": {
+        "range": {
+          "from": "2026-11-02",
+          "to": "2026-11-29",
+          "weeks": 4
+        },
+        "previousRange": {
+          "from": "2026-10-05",
+          "to": "2026-11-01",
+          "weeks": 4
+        },
+        "kpis": {
+          "sessionCount": 10,
+          "durationSeconds": 30000,
+          "averageDurationSeconds": 3000,
+          "activeSeconds": 15000,
+          "setCount": 150,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": 91,
+          "longestStreakWeeks": 2
+        },
+        "previousKpis": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "averageDurationSeconds": null,
+          "activeSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": null,
+          "longestStreakWeeks": 0
+        },
+        "change": {
+          "sessionCount": null,
+          "durationSeconds": null,
+          "averageDurationSeconds": null,
+          "activeSeconds": null,
+          "setCount": null,
+          "volumeKg": null,
+          "distanceMeters": null,
+          "personalRecordCount": null,
+          "planFulfillmentPoints": null,
+          "adherencePoints": null,
+          "longestStreakWeeks": null
+        },
+        "streak": {
+          "weeks": 0,
+          "currentWeekCounted": false
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-11-02",
+            "sessionCount": 3,
+            "target": 3,
+            "fulfilled": true,
+            "durationSeconds": 9000,
+            "strengthSeconds": 9000,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 4500,
+            "setCount": 45,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-09",
+            "sessionCount": 3,
+            "target": 3,
+            "fulfilled": true,
+            "durationSeconds": 9000,
+            "strengthSeconds": 9000,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 4500,
+            "setCount": 45,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-16",
+            "sessionCount": 2,
+            "target": 3,
+            "fulfilled": false,
+            "durationSeconds": 6000,
+            "strengthSeconds": 6000,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 3000,
+            "setCount": 30,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-23",
+            "sessionCount": 2,
+            "target": 3,
+            "fulfilled": false,
+            "durationSeconds": 6000,
+            "strengthSeconds": 6000,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 3000,
+            "setCount": 30,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          }
+        ],
+        "muscles": []
+      }
+    },
+    {
+      "name": "Streak über die laufende Woche hinweg",
+      "period": "3m",
+      "today": "2026-11-26",
+      "weekStart": 1,
+      "defaultTarget": 1,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3600,
+          "strengthSeconds": 3600,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-10-26",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3600,
+          "strengthSeconds": 3600,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-02",
+          "sessionCount": 2,
+          "plannedCount": null,
+          "durationSeconds": 7200,
+          "strengthSeconds": 7200,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3600,
+          "setCount": 20,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-09",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3600,
+          "strengthSeconds": 3600,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-16",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3600,
+          "strengthSeconds": 3600,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-23",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 3601,
+          "strengthSeconds": 3601,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1800,
+          "setCount": 11,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        }
+      ],
+      "expected": {
+        "range": {
+          "from": "2026-08-31",
+          "to": "2026-11-29",
+          "weeks": 13
+        },
+        "previousRange": {
+          "from": "2026-06-01",
+          "to": "2026-08-30",
+          "weeks": 13
+        },
+        "kpis": {
+          "sessionCount": 7,
+          "durationSeconds": 25201,
+          "averageDurationSeconds": 3600,
+          "activeSeconds": 12600,
+          "setCount": 71,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": 100,
+          "longestStreakWeeks": 6
+        },
+        "previousKpis": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "averageDurationSeconds": null,
+          "activeSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": null,
+          "longestStreakWeeks": 0
+        },
+        "change": {
+          "sessionCount": null,
+          "durationSeconds": null,
+          "averageDurationSeconds": null,
+          "activeSeconds": null,
+          "setCount": null,
+          "volumeKg": null,
+          "distanceMeters": null,
+          "personalRecordCount": null,
+          "planFulfillmentPoints": null,
+          "adherencePoints": null,
+          "longestStreakWeeks": null
+        },
+        "streak": {
+          "weeks": 6,
+          "currentWeekCounted": true
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-08-31",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-09-07",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-09-14",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-09-21",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-09-28",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-10-05",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-10-12",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-10-19",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3600,
+            "strengthSeconds": 3600,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 10,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-10-26",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3600,
+            "strengthSeconds": 3600,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 10,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-02",
+            "sessionCount": 2,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 7200,
+            "strengthSeconds": 7200,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 3600,
+            "setCount": 20,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-09",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3600,
+            "strengthSeconds": 3600,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 10,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-16",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3600,
+            "strengthSeconds": 3600,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 10,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-23",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 3601,
+            "strengthSeconds": 3601,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1800,
+            "setCount": 11,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          }
+        ],
+        "muscles": []
+      }
+    },
+    {
+      "name": "Gesamt ab der ersten Woche, Wochenbeginn Sonntag",
+      "period": "all",
+      "today": "2026-11-26",
+      "weekStart": 7,
+      "defaultTarget": 1,
+      "weeks": [
+        {
+          "weekStart": "2026-11-01",
+          "sessionCount": 1,
+          "plannedCount": null,
+          "durationSeconds": 2700,
+          "strengthSeconds": 2700,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 1350,
+          "setCount": 12,
+          "volumeKg": 1200.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": [
+            {
+              "group": "quads",
+              "sets": 12,
+              "volumeKg": 1200.0
+            }
+          ]
+        },
+        {
+          "weekStart": "2026-11-15",
+          "sessionCount": 2,
+          "plannedCount": null,
+          "durationSeconds": 5400,
+          "strengthSeconds": 5400,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 2700,
+          "setCount": 24,
+          "volumeKg": 2400.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": [
+            {
+              "group": "quads",
+              "sets": 12,
+              "volumeKg": 1200.0
+            },
+            {
+              "group": "hamstrings",
+              "sets": 12,
+              "volumeKg": 1200.0
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "range": {
+          "from": "2026-11-01",
+          "to": "2026-11-28",
+          "weeks": 4
+        },
+        "previousRange": null,
+        "kpis": {
+          "sessionCount": 3,
+          "durationSeconds": 8100,
+          "averageDurationSeconds": 2700,
+          "activeSeconds": 4050,
+          "setCount": 36,
+          "volumeKg": 3600.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": 67,
+          "longestStreakWeeks": 1
+        },
+        "previousKpis": null,
+        "change": null,
+        "streak": {
+          "weeks": 1,
+          "currentWeekCounted": false
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-11-01",
+            "sessionCount": 1,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 2700,
+            "strengthSeconds": 2700,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 1350,
+            "setCount": 12,
+            "volumeKg": 1200.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": [
+              {
+                "group": "quads",
+                "sets": 12,
+                "volumeKg": 1200.0
+              }
+            ]
+          },
+          {
+            "weekStart": "2026-11-08",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-15",
+            "sessionCount": 2,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 5400,
+            "strengthSeconds": 5400,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 2700,
+            "setCount": 24,
+            "volumeKg": 2400.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": [
+              {
+                "group": "quads",
+                "sets": 12,
+                "volumeKg": 1200.0
+              },
+              {
+                "group": "hamstrings",
+                "sets": 12,
+                "volumeKg": 1200.0
+              }
+            ]
+          },
+          {
+            "weekStart": "2026-11-22",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 24,
+            "volumeKg": 2400.0,
+            "neglected": false
+          },
+          {
+            "group": "hamstrings",
+            "sets": 12,
+            "volumeKg": 1200.0,
+            "neglected": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rückgang mit Rundung",
+      "period": "4w",
+      "today": "2026-11-30",
+      "weekStart": 1,
+      "defaultTarget": 1,
+      "weeks": [
+        {
+          "weekStart": "2026-10-05",
+          "sessionCount": 4,
+          "plannedCount": null,
+          "durationSeconds": 16000,
+          "strengthSeconds": 16000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 8000,
+          "setCount": 40,
+          "volumeKg": 1000.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 150,
+          "planFulfillmentCount": 2,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-10-12",
+          "sessionCount": 4,
+          "plannedCount": null,
+          "durationSeconds": 8000,
+          "strengthSeconds": 8000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 4000,
+          "setCount": 40,
+          "volumeKg": 1000.0,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-02",
+          "sessionCount": 3,
+          "plannedCount": null,
+          "durationSeconds": 7000,
+          "strengthSeconds": 7000,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 3500,
+          "setCount": 27,
+          "volumeKg": 666.7,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 75,
+          "planFulfillmentCount": 1,
+          "muscleGroups": []
+        },
+        {
+          "weekStart": "2026-11-23",
+          "sessionCount": 2,
+          "plannedCount": null,
+          "durationSeconds": 4001,
+          "strengthSeconds": 4001,
+          "intervalSeconds": 0,
+          "enduranceSeconds": 0,
+          "activeSeconds": 2000,
+          "setCount": 10,
+          "volumeKg": 333.3,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentSum": 0,
+          "planFulfillmentCount": 0,
+          "muscleGroups": []
+        }
+      ],
+      "expected": {
+        "range": {
+          "from": "2026-11-09",
+          "to": "2026-12-06",
+          "weeks": 4
+        },
+        "previousRange": {
+          "from": "2026-10-12",
+          "to": "2026-11-08",
+          "weeks": 4
+        },
+        "kpis": {
+          "sessionCount": 2,
+          "durationSeconds": 4001,
+          "averageDurationSeconds": 2001,
+          "activeSeconds": 2000,
+          "setCount": 10,
+          "volumeKg": 333.3,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": null,
+          "adherencePercent": 33,
+          "longestStreakWeeks": 1
+        },
+        "previousKpis": {
+          "sessionCount": 7,
+          "durationSeconds": 15000,
+          "averageDurationSeconds": 2143,
+          "activeSeconds": 7500,
+          "setCount": 67,
+          "volumeKg": 1666.7,
+          "distanceMeters": 0.0,
+          "personalRecordCount": 0,
+          "planFulfillmentPercent": 75,
+          "adherencePercent": 50,
+          "longestStreakWeeks": 1
+        },
+        "change": {
+          "sessionCount": -71,
+          "durationSeconds": -73,
+          "averageDurationSeconds": -7,
+          "activeSeconds": -73,
+          "setCount": -85,
+          "volumeKg": -80,
+          "distanceMeters": null,
+          "personalRecordCount": null,
+          "planFulfillmentPoints": null,
+          "adherencePoints": -17,
+          "longestStreakWeeks": 0
+        },
+        "streak": {
+          "weeks": 1,
+          "currentWeekCounted": false
+        },
+        "weeks": [
+          {
+            "weekStart": "2026-11-09",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-16",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-23",
+            "sessionCount": 2,
+            "target": 1,
+            "fulfilled": true,
+            "durationSeconds": 4001,
+            "strengthSeconds": 4001,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 2000,
+            "setCount": 10,
+            "volumeKg": 333.3,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          },
+          {
+            "weekStart": "2026-11-30",
+            "sessionCount": 0,
+            "target": 1,
+            "fulfilled": false,
+            "durationSeconds": 0,
+            "strengthSeconds": 0,
+            "intervalSeconds": 0,
+            "enduranceSeconds": 0,
+            "activeSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "distanceMeters": 0.0,
+            "personalRecordCount": 0,
+            "planFulfillmentPercent": null,
+            "muscleGroups": []
+          }
+        ],
+        "muscles": []
+      }
+    }
+  ]
+}

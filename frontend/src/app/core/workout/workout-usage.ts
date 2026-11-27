@@ -1,6 +1,7 @@
 import type { LocalExportSection } from '../data/user-data-export';
 import type { LocalExerciseUsage } from '../exercises/own-exercise';
 import type { LocalRecord } from '../offline/local-db';
+import { WEEKLY_STAT_ENTITY } from '../statistics/statistics';
 import { ACTIVE_WORKOUT_ENTITY, WORKOUT_SESSION_ENTITY } from './workout';
 
 /** Planname, sonst Startdatum (UTC) wie `WorkoutStore.sessionLabelsUsing` auf dem Server. */
@@ -59,6 +60,28 @@ const SESSION_FIELDS = [
   'exercises',
 ] as const;
 
+/** Wie `WeeklyStatsService.stateOf` (Export des Servers). */
+const WEEKLY_STAT_FIELDS = [
+  'weekStart',
+  'zone',
+  'weekStartDay',
+  'rulesVersion',
+  'sessionCount',
+  'plannedCount',
+  'durationSeconds',
+  'strengthSeconds',
+  'intervalSeconds',
+  'enduranceSeconds',
+  'activeSeconds',
+  'setCount',
+  'volumeKg',
+  'distanceMeters',
+  'personalRecordCount',
+  'planFulfillmentSum',
+  'planFulfillmentCount',
+  'muscleGroups',
+] as const;
+
 const ACTIVE_FIELDS = [
   'startedAt',
   'planId',
@@ -79,8 +102,9 @@ function pick(record: LocalRecord, fields: readonly string[]): Record<string, un
 
 /**
  * Trainings im Export ohne Server (#52): Abschnitt `workouts` wie `WorkoutDataContributor` mit `activeWorkout` und
- * `session` (nach Start sortiert). Kennzahlen nicht übertragener Einheiten fehlen (`null`), weil nur der Server sie
- * berechnet (ADR 0038).
+ * `session` (nach Start sortiert) sowie den gespiegelten Wochenwerten `weeklyStat` (#77, nach Wochenbeginn). Kennzahlen
+ * nicht übertragener Einheiten fehlen (`null`), weil nur der Server sie berechnet (ADR 0038); ihre Wochen zeigen den
+ * Stand vor der Einheit.
  */
 export const workoutExportSection: LocalExportSection = {
   section: 'workouts',
@@ -95,6 +119,9 @@ export const workoutExportSection: LocalExportSection = {
     );
     if (sessions.length > 0)
       result['session'] = sessions.map((record) => pick(record, SESSION_FIELDS));
+    const weeks = await db.records(WEEKLY_STAT_ENTITY).orderBy('weekStart').toArray();
+    if (weeks.length > 0)
+      result['weeklyStat'] = weeks.map((record) => pick(record, WEEKLY_STAT_FIELDS));
     return result;
   },
 };

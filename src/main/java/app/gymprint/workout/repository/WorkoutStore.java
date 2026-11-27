@@ -104,6 +104,66 @@ public class WorkoutStore {
         );
     }
 
+    /** Satz einer Übung für den Verlauf je Übung (#77), mit Ende und neuen Bestleistungen der Einheit; ohne Notizen. */
+    public record ProgressRow(
+        UUID sessionId,
+        Instant endedAt,
+        String personalRecords,
+        String trackingType,
+        UUID setId,
+        String setType,
+        BigDecimal weightKg,
+        Integer reps,
+        Integer durationSeconds,
+        BigDecimal distanceMeters,
+        Integer rounds
+    ) {}
+
+    /**
+     * Sätze der Person zu einer Übung aus Einheiten, die in {@code [from, to)} enden, ohne Aufwärmsätze, in zeitlicher
+     * Reihenfolge. Liest über den Index {@code (owner_id, exercise_id, performed_at)}; eine Einheit beginnt höchstens
+     * {@code maxDuration} vor ihrem Ende.
+     */
+    public List<ProgressRow> progressOf(UUID ownerId, UUID exerciseId, Instant from, Instant to, java.time.Duration maxDuration) {
+        return jdbc.query(
+            "select w.id, w.ended_at, w.personal_records, e.tracking_type, l.id, l.set_type, l.weight_kg, l.reps, l.duration_seconds, l.distance_meters, l.rounds " +
+                "from session_exercise e join workout_session w on w.id = e.session_id join logged_set l on l.session_exercise_id = e.id " +
+                "where e.owner_id = ? and e.exercise_id = ? and e.performed_at >= ? and e.performed_at < ? and w.ended_at >= ? and w.ended_at < ? " +
+                "and l.set_type <> 'warmup' order by w.ended_at, w.id, e.position, l.position",
+            (rs, row) ->
+                new ProgressRow(
+                    rs.getObject(1, UUID.class),
+                    rs.getTimestamp(2).toInstant(),
+                    rs.getString(3),
+                    rs.getString(4),
+                    rs.getObject(5, UUID.class),
+                    rs.getString(6),
+                    rs.getBigDecimal(7),
+                    rs.getObject(8, Integer.class),
+                    rs.getObject(9, Integer.class),
+                    rs.getBigDecimal(10),
+                    rs.getObject(11, Integer.class)
+                ),
+            ownerId,
+            exerciseId,
+            Timestamp.from(from.minus(maxDuration)),
+            Timestamp.from(to),
+            Timestamp.from(from),
+            Timestamp.from(to)
+        );
+    }
+
+    /** Personen mit Einheiten, deren Wochenwerte fehlen oder nach älteren Regeln gerechnet sind (#77); nur IDs. */
+    public List<UUID> ownersWithOutdatedWeeklyStats(int rulesVersion, int limit) {
+        return jdbc.queryForList(
+            "select distinct w.owner_id from workout_session w where not exists " +
+                "(select 1 from weekly_stat s where s.owner_id = w.owner_id and s.rules_version = ?) order by w.owner_id limit ?",
+            UUID.class,
+            rulesVersion,
+            limit
+        );
+    }
+
     /** Übungen, die die Person in Einheiten trainiert hat. */
     public List<UUID> exercisesOf(UUID ownerId) {
         return jdbc.queryForList(

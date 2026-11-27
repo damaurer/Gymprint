@@ -10,4 +10,6 @@ public enum ConflictRule {
     APPEND_ONLY,
     /** Gemeinschaftsoperationen in Eingangsreihenfolge, ohne Versionsprüfung (Gym-Daten). */
     COMMUNITY,
+    /** Nur der Server schreibt, Geräte spiegeln nur; jede Operation wird abgewiesen (Wochenwerte der Statistik, ADR 0050). */
+    SERVER_ONLY,
 }

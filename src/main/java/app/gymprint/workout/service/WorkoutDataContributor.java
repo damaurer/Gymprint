@@ -12,9 +12,11 @@ import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.workout.domain.ActiveWorkout;
 import app.gymprint.workout.domain.LoggedSet;
 import app.gymprint.workout.domain.PersonalRecord;
+import app.gymprint.workout.domain.WeeklyStat;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.repository.ActiveWorkoutRepository;
 import app.gymprint.workout.repository.PersonalRecordRepository;
+import app.gymprint.workout.repository.WeeklyStatRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,6 +41,7 @@ class WorkoutDataContributor implements UserDataContributor {
     static final String SESSION = "session";
     static final String ACTIVE = "activeWorkout";
     static final String RECORD = "personalRecord";
+    static final String WEEK = "weeklyStat";
 
     private final WorkoutSessionRepository sessions;
     private final ActiveWorkoutRepository activeWorkouts;
@@ -46,6 +49,8 @@ class WorkoutDataContributor implements UserDataContributor {
     private final ActiveWorkoutSyncHandler activeHandler;
     private final PersonalRecordRepository records;
     private final WorkoutRecalculation recalculation;
+    private final WeeklyStatRepository weeklyStats;
+    private final WeeklyStatsService weeklyStatsService;
     private final JsonMapper json;
 
     WorkoutDataContributor(
@@ -55,8 +60,12 @@ class WorkoutDataContributor implements UserDataContributor {
         ActiveWorkoutSyncHandler activeHandler,
         PersonalRecordRepository records,
         WorkoutRecalculation recalculation,
+        WeeklyStatRepository weeklyStats,
+        WeeklyStatsService weeklyStatsService,
         JsonMapper json
     ) {
+        this.weeklyStats = weeklyStats;
+        this.weeklyStatsService = weeklyStatsService;
         this.records = records;
         this.recalculation = recalculation;
         this.sessions = sessions;
@@ -78,7 +87,7 @@ class WorkoutDataContributor implements UserDataContributor {
 
     @Override
     public Set<Class<?>> entities() {
-        return Set.of(ActiveWorkout.class, WorkoutSession.class, LoggedSet.class, PersonalRecord.class);
+        return Set.of(ActiveWorkout.class, WorkoutSession.class, LoggedSet.class, PersonalRecord.class, WeeklyStat.class);
     }
 
     @Override
@@ -111,6 +120,14 @@ class WorkoutDataContributor implements UserDataContributor {
                 record.put("setId", best.getSetId());
                 record.put("achievedAt", best.getAchievedAt());
                 writer.write(RECORD, record);
+            });
+        weeklyStats
+            .findAllByOwnerIdOrderByWeekStartAsc(ownerId)
+            .forEach(week -> {
+                Map<String, Object> record = new LinkedHashMap<>();
+                record.put("id", week.getId());
+                record.putAll(weeklyStatsService.stateOf(week));
+                writer.write(WEEK, record);
             });
     }
 
@@ -194,12 +211,13 @@ class WorkoutDataContributor implements UserDataContributor {
     public void deleteAll(UUID ownerId) {
         activeWorkouts.deleteAllByOwnerId(ownerId);
         records.deleteAllByOwnerId(ownerId);
+        weeklyStats.deleteAllByOwnerId(ownerId);
         sessions.deleteAllByOwnerId(ownerId);
     }
 
     @Override
     public long count(UUID ownerId) {
-        return sessions.countByOwnerId(ownerId) + activeWorkouts.countByOwnerId(ownerId) + records.countByOwnerId(ownerId);
+        return sessions.countByOwnerId(ownerId) + activeWorkouts.countByOwnerId(ownerId) + records.countByOwnerId(ownerId) + weeklyStats.countByOwnerId(ownerId);
     }
 
     @Override

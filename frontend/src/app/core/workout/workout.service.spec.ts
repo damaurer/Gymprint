@@ -25,6 +25,7 @@ import {
   changeEquipmentSettings,
   completeSet,
 } from './workout';
+import { WEEKLY_STAT_ENTITY } from '../statistics/statistics';
 import { workoutExportSection } from './workout-usage';
 import { WorkoutService } from './workout.service';
 
@@ -223,6 +224,33 @@ describe('WorkoutService', () => {
     const exported = await workoutExportSection.build(db!);
     expect(exported['session']).toHaveLength(1);
     expect(exported['activeWorkout']).toBeUndefined();
+    expect(exported['weeklyStat']).toBeUndefined();
+
+    // Gespiegelte Wochenwerte (#77) gehen wie beim Server mit, nach Wochenbeginn
+    await db!.records(WEEKLY_STAT_ENTITY).bulkPut([
+      {
+        id: 'w2',
+        version: 0,
+        weekStart: '2026-11-23',
+        sessionCount: 1,
+        muscleGroups: [],
+        fieldClock: {},
+      },
+      {
+        id: 'w1',
+        version: 3,
+        weekStart: '2026-11-16',
+        sessionCount: 2,
+        muscleGroups: [],
+        fieldClock: {},
+      },
+    ]);
+    const withWeeks = await workoutExportSection.build(db!);
+    expect(withWeeks['weeklyStat']).toMatchObject([
+      { id: 'w1', weekStart: '2026-11-16', sessionCount: 2, plannedCount: null },
+      { id: 'w2', weekStart: '2026-11-23', sessionCount: 1 },
+    ]);
+    expect(withWeeks['weeklyStat']?.[0]).not.toHaveProperty('version');
   });
 
   it('beendet auch, wenn der Abgleich währenddessen eine Einstellung anlegt (Prüfung #71)', async () => {

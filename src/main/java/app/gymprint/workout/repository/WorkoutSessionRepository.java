@@ -14,6 +14,9 @@ import org.springframework.data.repository.query.Param;
 public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession> {
     List<WorkoutSession> findAllByOwnerIdOrderByStartedAtAscIdAsc(UUID ownerId);
 
+    /** Einheiten, die in {@code [from, to)} enden: eine Woche der Statistik (#77). */
+    List<WorkoutSession> findAllByOwnerIdAndEndedAtGreaterThanEqualAndEndedAtLessThanOrderByEndedAtAscIdAsc(UUID ownerId, Instant from, Instant to);
+
     /** Kennzahlen aller Einheiten ohne Übungen und Sätze, für das Dashboard (#76). */
     @Query(
         "select s.id as id, s.planName as planName, s.startedAt as startedAt, s.endedAt as endedAt, s.durationSeconds as durationSeconds,"
@@ -21,6 +24,14 @@ public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession
             + " from WorkoutSession s where s.ownerId = :ownerId"
     )
     List<SessionSummary> findSummaries(@Param("ownerId") UUID ownerId);
+
+    /** Kennzahlen der Einheiten, die in {@code [from, to)} enden, für den Aktivitätskalender (#77). */
+    @Query(
+        "select s.id as id, s.planName as planName, s.startedAt as startedAt, s.endedAt as endedAt, s.durationSeconds as durationSeconds,"
+            + " s.setCount as setCount, s.volumeKg as volumeKg, s.workSeconds as workSeconds, s.distanceMeters as distanceMeters"
+            + " from WorkoutSession s where s.ownerId = :ownerId and s.endedAt >= :from and s.endedAt < :to order by s.endedAt, s.id"
+    )
+    List<SessionSummary> findSummariesEndedBetween(@Param("ownerId") UUID ownerId, @Param("from") Instant from, @Param("to") Instant to);
 
     /** Kennzahlen einer Einheit (Projektion für {@link #findSummaries}). */
     interface SessionSummary {
