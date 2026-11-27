@@ -249,4 +249,16 @@ describe('VoicePackageStore (FA-VOICE-06a)', () => {
     caches.stores.get(VOICE_CACHE)!.delete('/voice/models/big.onnx');
     expect(await store.installed()).toBeNull();
   });
+
+  it('does not treat a package as installed once an aborted update replaced one of its files', async () => {
+    const { pkg } = await serverPackage();
+    await store.download(pkg, new AbortController().signal, () => undefined);
+    // Das Update hat das Modell unter derselben URL schon ersetzt, dann wurde abgebrochen
+    const done = caches.stores.get(VOICE_CACHE)!;
+    done.set(
+      '/voice/models/big.onnx',
+      new Response('neu', { headers: { 'X-Gp-Sha256': 'andere-fassung' } }),
+    );
+    expect(await store.installed()).toBeNull();
+  });
 });

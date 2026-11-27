@@ -151,6 +151,8 @@ export class VoiceRecognitionService {
 
   private load(pkg: VoicePackage): Promise<boolean> {
     this.worker?.terminate();
+    // Der Port des Mikrofons gehörte dem alten Worker: neu öffnen, damit der neue Worker Ton bekommt
+    void this.release();
     this.engine.set('loading');
     const worker = new Worker(pkg.worker, { type: 'module', name: 'gp-voice' });
     this.worker = worker;
@@ -214,8 +216,8 @@ export class VoiceRecognitionService {
       this.mic.set('error');
       return;
     }
-    // Inzwischen zu langsam gemessen, beendet oder geändert
-    if (this.request() !== request || !this.available()) return;
+    // Inzwischen zu langsam gemessen, beendet, geändert oder verborgen
+    if (this.request() !== request || !this.available() || !this.visible()) return;
     const pkg = this.packages.installed();
     if (!pkg) return;
     if (!this.capture) {
@@ -230,7 +232,8 @@ export class VoiceRecognitionService {
       }
     }
     if (this.request() !== request || !this.visible()) {
-      await this.stopCapture();
+      // Nicht `stopCapture`: das wartet auf `starting`, also auf diesen Lauf selbst, und gäbe das Mikrofon nie frei
+      await this.release();
       return;
     }
     const prompt = voicePrompt(request.context.language, request.context.exerciseNames);
@@ -271,6 +274,11 @@ export class VoiceRecognitionService {
 
   private async stopCapture(): Promise<void> {
     await this.starting;
+    await this.release();
+  }
+
+  /** Gibt das Mikrofon frei, ohne auf einen laufenden Start zu warten. */
+  private async release(): Promise<void> {
     if (this.activeMode?.mode === 'record' && !this.request()) this.pendingRecord = this.activeMode;
     this.activeMode = null;
     this.post({ type: 'stop' });

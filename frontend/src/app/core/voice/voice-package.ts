@@ -115,14 +115,18 @@ export class VoicePackageStore {
     return runtime && model ? combinePackage(runtime, model) : null;
   }
 
-  /** Das vollständig geladene Paket dieses Geräts, wenn alle Dateien noch da sind. */
+  /**
+   * Das vollständig geladene Paket dieses Geräts, wenn alle Dateien noch da sind und zu ihm gehören. Ein abgebrochenes
+   * Update hat Modelldateien unter derselben URL schon durch die neue Fassung ersetzt; ein solches Gemisch gilt nicht
+   * als installiert.
+   */
   async installed(): Promise<VoicePackage | null> {
     const cache = await this.storage.open(VOICE_CACHE);
     const response = await cache.match(INSTALLED_KEY);
     if (!response) return null;
     const pkg = (await response.json()) as VoicePackage;
     for (const file of pkg.files) {
-      if (!(await cache.match(file.url))) return null;
+      if (!(await this.isComplete(cache, file))) return null;
     }
     return pkg;
   }

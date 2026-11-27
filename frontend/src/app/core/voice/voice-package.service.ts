@@ -42,6 +42,8 @@ export class VoicePackageService {
   )?.connection;
   private readonly connectionType = signal(this.connection?.type);
   private abort: AbortController | null = null;
+  /** Laufender Download; Löschen wartet auf sein Ende, damit danach nichts mehr in die Ablage schreibt. */
+  private running: Promise<void> | null = null;
 
   readonly state = signal<VoicePackageState>('unknown');
   readonly progress = signal<VoiceProgress | null>(null);
@@ -122,8 +124,15 @@ export class VoicePackageService {
     this.state.set('downloading');
     const abort = new AbortController();
     this.abort = abort;
+    const run = this.run(this.store, abort);
+    this.running = run;
+    await run;
+    if (this.running === run) this.running = null;
+  }
+
+  private async run(store: VoicePackageStore, abort: AbortController): Promise<void> {
     try {
-      const remote = (await this.store.remote()) ?? null;
+      const remote = (await store.remote()) ?? null;
       this.remote.set(remote);
       if (!remote) {
         this.state.set('unavailable');
@@ -131,10 +140,14 @@ export class VoicePackageService {
       }
       // Dauerhafter Speicher, damit der Browser das Modell nicht bei Platzmangel löscht (docs/02 §4.3a)
       void this.window?.navigator.storage?.persist?.().catch(() => false);
-      await this.store.download(remote, abort.signal, (progress) => this.progress.set(progress));
+      await store.download(remote, abort.signal, (progress) => this.progress.set(progress));
       this.installed.set(remote);
+      // Neue Fassung, neue Messung: „zu langsam“ gilt nur für das Paket, mit dem gemessen wurde
+      this.device.voiceTooSlow.set(false);
       this.state.set('ready');
     } catch (error) {
+      // Ein abgebrochenes Update hat Dateien unter derselben URL womöglich schon ersetzt: Stand neu lesen
+      if (this.installed()) this.installed.set(await store.installed().catch(() => null));
       if (abort.signal.aborted) {
         this.state.set(this.installed() ? 'ready' : 'paused');
       } else {
@@ -159,7 +172,9 @@ export class VoicePackageService {
   /** Löscht Modell und Laufzeit von diesem Gerät. */
   async remove(): Promise<void> {
     this.abort?.abort();
+    await this.running;
     await this.store?.remove();
+    this.device.voiceTooSlow.set(false);
     this.installed.set(null);
     this.progress.set(null);
     this.state.set(this.remote() || this.connectivity.online() ? 'absent' : 'unavailable');

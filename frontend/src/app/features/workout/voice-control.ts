@@ -225,16 +225,23 @@ export class VoiceControl {
     effect(() => {
       const listen = this.active() && this.listenMode() && !this.voice.paused();
       const context = this.context();
+      const active = this.active();
       untracked(() => {
         if (listen) this.voice.listen(context);
-        else if (this.voice.mode() === 'listen') this.voice.stop();
+        // Außerhalb des Trainings (fertig) gibt auch eine offene Sprechtaste das Mikrofon frei
+        else if (this.voice.mode() === 'listen' || (!active && this.voice.mode()))
+          this.voice.stop();
       });
     });
     // Ohne Zuhören: erst beim Tippen laden dauert; der Worker startet deshalb schon mit dem Training
     effect(() => {
       if (this.active() && this.voice.available()) void untracked(() => this.voice.ensureEngine());
     });
-    inject(DestroyRef).onDestroy(() => this.voice.stop());
+    inject(DestroyRef).onDestroy(() => {
+      this.voice.stop();
+      // Der Text gehört zu diesem Training, nicht zum nächsten
+      this.voice.lastText.set(null);
+    });
   }
 
   protected toggle(): void {
