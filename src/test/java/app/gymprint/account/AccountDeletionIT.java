@@ -150,6 +150,40 @@ class AccountDeletionIT extends AbstractRepositoryIT {
             pushOperation(browser, "food-entry", UUID.randomUUID(), Map.of("date", "2026-11-27", "name", "Quark", "kcal", 150, "meal", "snack"))
         );
         creators.put("nutrition_day", () -> pushOperation(browser, "nutrition-day", NutritionIds.day(owner, LocalDate.of(2026, 11, 27)), Map.of("date", "2026-11-27", "waterDeltaMl", 250)));
+        // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
+        UUID conversationId = UUID.randomUUID();
+        UUID chatMessageId = UUID.randomUUID();
+        creators.put("conversation", () ->
+            jdbc.update("insert into conversation (id, version, created_at, updated_at, owner_id, last_activity_at) values (?, 0, now(), now(), ?, now())", conversationId, owner)
+        );
+        creators.put("chat_message", () ->
+            jdbc.update(
+                "insert into chat_message (id, version, created_at, updated_at, owner_id, conversation_id, role, content, sent_at, status) values (?, 0, now(), now(), ?, ?, 'assistant', 'Hallo', now(), 'done')",
+                chatMessageId,
+                owner,
+                conversationId
+            )
+        );
+        creators.put("tool_invocation", () ->
+            jdbc.update(
+                "insert into tool_invocation (id, version, created_at, updated_at, owner_id, message_id, tool_name, success) values (?, 0, now(), now(), ?, ?, 'get_plans', true)",
+                UUID.randomUUID(),
+                owner,
+                chatMessageId
+            )
+        );
+        creators.put("agent_run", () ->
+            jdbc.update(
+                "insert into agent_run (id, version, created_at, updated_at, owner_id, conversation_id, message_id, task, priority, status, queued_at) values (?, 0, now(), now(), ?, ?, ?, 'chat', 0, 'done', now())",
+                UUID.randomUUID(),
+                owner,
+                conversationId,
+                chatMessageId
+            )
+        );
+        creators.put("ai_usage_day", () ->
+            jdbc.update("insert into ai_usage_day (owner_id, usage_date, runs, updated_at) values (?, current_date, 1, now())", owner)
+        );
         // Gyms (#80): angelegtes Gym (zählt für das Tageslimit), festes Gym als Vorliebe, Ausschluss von der Gym-Pflege
         UUID gymId = UUID.randomUUID();
         creators.put("gym_contribution_count", () -> pushCommunity(browser, gymId, Map.of("name", "Loeschgym " + username, "city", "Ort " + username, "country", "DE")));

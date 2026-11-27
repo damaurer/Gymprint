@@ -74,6 +74,8 @@ class MistralProviderFactory implements AiProviderFactory {
             .baseUrl(baseUrl)
             .apiKey(apiKey)
             .restClientBuilder(RestClient.builder().requestFactory(requests))
+            // Strom (#98) über denselben JDK-Client: gleicher Proxy, gleiche Zeitlimits, kein Netty
+            .webClientBuilder(org.springframework.web.reactive.function.client.WebClient.builder().clientConnector(streaming(http, properties)))
             .responseErrorHandler(AiHttpErrors.INSTANCE)
             .build();
         MistralAiChatOptions options = MistralAiChatOptions.builder()
@@ -97,5 +99,11 @@ class MistralProviderFactory implements AiProviderFactory {
             .maxDelay(properties.maxRetryDelay())
             .build();
         return new RetryTemplate(policy);
+    }
+
+    private static org.springframework.http.client.reactive.JdkClientHttpConnector streaming(HttpClient http, AiProperties properties) {
+        org.springframework.http.client.reactive.JdkClientHttpConnector connector = new org.springframework.http.client.reactive.JdkClientHttpConnector(http);
+        connector.setReadTimeout(properties.readTimeout());
+        return connector;
     }
 }

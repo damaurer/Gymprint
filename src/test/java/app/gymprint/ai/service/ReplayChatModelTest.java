@@ -74,4 +74,13 @@ class ReplayChatModelTest {
         assertThat(AiSecrets.validReference("gymprint_ai_key_x")).isFalse();
         assertThat(AiSecrets.validReference(null)).isFalse();
     }
+
+    @Test
+    void streamsWordByWordWithTheTokensInTheLastPart() {
+        ReplayChatModel model = new ReplayChatModel(new ReplayFixtures(List.of(new ReplayFixtures.Fixture("user", "Strom", "Eins zwei drei.", List.of(), 1))), "fixtures");
+        List<org.springframework.ai.chat.model.ChatResponse> parts = model.stream(new org.springframework.ai.chat.prompt.Prompt("Strom bitte")).collectList().block();
+        assertThat(parts).extracting(part -> part.getResult().getOutput().getText()).containsExactly("Eins ", "zwei ", "drei.");
+        assertThat(parts.getLast().getMetadata().getUsage().getCompletionTokens()).isPositive();
+        assertThat(ReplayChatModel.words("")).isEmpty();
+    }
 }

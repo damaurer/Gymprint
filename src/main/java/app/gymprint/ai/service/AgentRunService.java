@@ -168,7 +168,7 @@ public class AgentRunService {
             throw e;
         }
         Instant now = clock.instant();
-        ZoneId zone = profiles.timeZone(ownerId);
+        ZoneId zone = zone(ownerId);
         LocalDate today = LocalDate.ofInstant(now, zone);
         StartedRun started;
         try {
@@ -453,7 +453,7 @@ public class AgentRunService {
                 Conversation saved = conversations.saveAndFlush(conversation);
                 changes.record(ownerId, ConversationSyncHandler.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
             });
-            LocalDate day = LocalDate.ofInstant(current.getQueuedAt(), profiles.timeZone(ownerId));
+            LocalDate day = LocalDate.ofInstant(current.getQueuedAt(), zone(ownerId));
             if (outcome.nothingSent()) {
                 usage.release(ownerId, day, now);
             } else if (outcome.promptTokens() > 0 || outcome.completionTokens() > 0) {
@@ -510,6 +510,12 @@ public class AgentRunService {
             case ERROR -> Optional.of(new RunEvent(0, RunEvent.ERROR, Map.of("reason", errorKey == null ? PROVIDER_ERROR : errorKey), false));
             case QUEUED, RUNNING -> Optional.empty();
         };
+    }
+
+    /** Tagesgrenze des Kontingents: Zeitzone der Person, ohne gemeldete Zeitzone Europe/Berlin. */
+    private ZoneId zone(UUID ownerId) {
+        ZoneId zone = profiles.timeZone(ownerId);
+        return zone == null ? AiUsage.ZONE : zone;
     }
 
     /** Parallelität der Läufe: {@code concurrency} der aktiven Chat-Konfiguration. */

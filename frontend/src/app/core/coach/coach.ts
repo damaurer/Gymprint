@@ -29,10 +29,15 @@ export interface ChatMessageRecord {
 
 /** Konversationen wie auf dem Server: zuletzt aktive zuerst, dann nach ID. */
 export function byLastActivity(a: ConversationRecord, b: ConversationRecord): number {
-  return b.lastActivityAt.localeCompare(a.lastActivityAt) || a.id.localeCompare(b.id);
+  return instant(b.lastActivityAt) - instant(a.lastActivityAt) || a.id.localeCompare(b.id);
 }
 
 /** Nachrichten wie auf dem Server: nach Zeitpunkt, dann nach ID. */
 export function bySentAt(a: ChatMessageRecord, b: ChatMessageRecord): number {
-  return a.sentAt.localeCompare(b.sentAt) || a.id.localeCompare(b.id);
+  return instant(a.sentAt) - instant(b.sentAt) || a.id.localeCompare(b.id);
+}
+
+/** Zeitpunkt als Zahl; Zeichenketten wie „…00Z“ und „…00.001Z“ lassen sich nicht als Text vergleichen. */
+function instant(value: string): number {
+  return Date.parse(value);
 }

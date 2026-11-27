@@ -90,6 +90,18 @@
             "entry": { "type": "array", "items": { "$ref": "#/$defs/foodEntry" } }
           }
         },
+        "coach": {
+          "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten, Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conversation": { "type": "array", "items": { "$ref": "#/$defs/coachConversation" } },
+            "message": { "type": "array", "items": { "$ref": "#/$defs/coachMessage" } },
+            "toolInvocation": { "type": "array", "items": { "$ref": "#/$defs/coachToolInvocation" } },
+            "run": { "type": "array", "items": { "$ref": "#/$defs/coachRun" } },
+            "usage": { "type": "array", "items": { "$ref": "#/$defs/coachUsage" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import (#94) legt die Vorlieben nur an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter; eigene Homegyms legt er neu an, wenn es keins mit dieser ID oder diesem Namen gibt, samt ihren Geräten.",
           "type": "object",
@@ -388,6 +400,75 @@
         "notifyPlanProposal": { "type": ["boolean", "null"] },
         "notifyProposalExpiring": { "type": ["boolean", "null"] },
         "notifyCoachAnswer": { "type": ["boolean", "null"] }
+      }
+    },
+    "coachConversation": {
+      "type": "object",
+      "required": ["id", "title", "lastActivityAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "title": { "type": ["string", "null"], "maxLength": 200 },
+        "lastActivityAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "coachMessage": {
+      "type": "object",
+      "required": ["id", "conversationId", "role", "content", "sentAt", "status", "errorKey"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "conversationId": { "type": "string", "format": "uuid" },
+        "role": { "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["streaming", "done", "error"] },
+        "errorKey": { "type": ["string", "null"] }
+      }
+    },
+    "coachToolInvocation": {
+      "type": "object",
+      "required": ["id", "messageId", "toolName", "arguments", "result", "success", "durationMs", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "messageId": { "type": "string", "format": "uuid" },
+        "toolName": { "type": "string" },
+        "arguments": { "type": ["string", "null"] },
+        "result": { "type": ["string", "null"] },
+        "success": { "type": "boolean" },
+        "durationMs": { "type": ["integer", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "coachRun": {
+      "type": "object",
+      "required": ["id", "messageId", "task", "status", "queuedAt", "startedAt", "finishedAt", "firstTokenMs", "iterations", "promptTokens", "completionTokens", "errorKey"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "messageId": { "type": "string", "format": "uuid" },
+        "task": { "type": "string" },
+        "status": { "enum": ["queued", "running", "done", "error", "cancelled"] },
+        "queuedAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": ["string", "null"], "format": "date-time" },
+        "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+        "firstTokenMs": { "type": ["integer", "null"] },
+        "iterations": { "type": "integer", "minimum": 0 },
+        "promptTokens": { "type": "integer", "minimum": 0 },
+        "completionTokens": { "type": "integer", "minimum": 0 },
+        "errorKey": { "type": ["string", "null"] }
+      }
+    },
+    "coachUsage": {
+      "type": "object",
+      "required": ["date", "runs", "promptTokens", "completionTokens"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "runs": { "type": "integer", "minimum": 0 },
+        "promptTokens": { "type": "integer", "minimum": 0 },
+        "completionTokens": { "type": "integer", "minimum": 0 }
       }
     },
     "nutritionGoals": {

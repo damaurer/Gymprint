@@ -60,6 +60,6 @@ ArchUnit (`AI_DOES_NOT_ACCESS_RIVAL`) verhindert, dass `ai` den Kontrahenten-Mod
 
 - Fachmodule bauen Prompts mit `run.ref` und den Vergröberungen und holen Ergebnisse mit `resolve`/`restore`; IDs gehen nie roh hinaus, auch nicht versehentlich (`scrub` ersetzt sie).
 - Der eigene Anzeigename wird überall maskiert, auch wenn er ein gewöhnliches Wort ist (z. B. „Test“); das ist gewollt.
-- Gestreamte Anfragen durchlaufen den Ausfallschutz aus #96 (`AiResilienceAdvisor`, nur `CallAdvisor`) bisher nicht; wer zuerst `stream()` nutzt (Chat mit Ereignisstrom), ergänzt dort Ausfallschutz, Parallelität und Kennzahlen.
+- Gestreamte Anfragen durchlaufen den Ausfallschutz aus #96 (`AiResilienceAdvisor`, nur `CallAdvisor`) bisher nicht; wer zuerst `stream()` nutzt (Chat mit Ereignisstrom), ergänzt dort Ausfallschutz, Parallelität und Kennzahlen. Erledigt mit #98 (ADR 0071).
 - Herstellernamen von Geräten maskiert `scrub` nicht allgemein; Werkzeuge geben Gerätebestand ohne Hersteller weiter (docs/02 §3.7.16 „soweit für die Aufgabe unnötig“).
 - Die Datenschutzhinweise (#45, Administration) brauchen bei der nächsten Fassung den Hinweis, dass freier Text vor dem Senden geprüft wird, ein Restrisiko bei frei formulierten Namen aber bleibt.
