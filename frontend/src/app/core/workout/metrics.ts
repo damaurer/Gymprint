@@ -269,7 +269,7 @@ export function planFulfillment(exercises: readonly MetricsExercise[]): number |
   let done = 0;
   const groups = groupsOf(exercises);
   for (const group of groups.values()) {
-    if (group.type !== 'amrap') continue;
+    if (!isRoundAmrap(group)) continue;
     const rounds = completedRounds(group.members);
     planned += Math.max(rounds.length, 1);
     for (const round of rounds)
@@ -287,7 +287,7 @@ export function planFulfillment(exercises: readonly MetricsExercise[]): number |
   }
   for (const exercise of exercises) {
     const group = exercise.group ? groups.get(exercise.group.id) : undefined;
-    if (group?.type === 'amrap') continue;
+    if (group && isRoundAmrap(group)) continue;
     const targets = exercise.targets ?? [];
     const interval = exercise.trackingType === 'interval';
     let exercisePlanned = 0;
@@ -300,11 +300,13 @@ export function planFulfillment(exercises: readonly MetricsExercise[]): number |
     }
     const normal = exercise.sets.filter((set) => !isWarmup(set));
     if (group?.type === 'emom' && normal.every((set) => set.round !== undefined)) {
-      // Je Minute: Minute m der Gruppe mit n Übungen ist die ⌊(m − 1) / n⌋-te Minute dieser Übung
+      // Je Minute: Minute m der Gruppe mit n Übungen ist die ⌊(m − 1) / n⌋-te Minute dieser Übung; einseitig hat jede
+      // Minute ein Zielpaar links/rechts
       const size = group.members.length;
       const seen = new Set<number>();
       for (const set of normal) {
-        const index = Math.floor((set.round! - 1) / size);
+        const minute = Math.floor((set.round! - 1) / size);
+        const index = set.side ? minute * 2 + (set.side === 'right' ? 1 : 0) : minute;
         if (index < 0 || index >= targets.length || seen.has(index)) continue;
         seen.add(index);
         done += fulfilled(exercise.trackingType, targets[index]!, set);
@@ -349,6 +351,23 @@ function groupsOf(exercises: readonly MetricsExercise[]): Map<string, GroupMembe
   return result;
 }
 
+/**
+ * AMRAP mit Runden (#70): mit Zeitfenster oder erfassten Runden. Einheiten vor #70 haben beides nicht; ihre Gruppen
+ * zählen wie bisher je Satz (ADR 0043).
+ */
+function isRoundAmrap(group: GroupMembers): boolean {
+  return group.type === 'amrap' && (group.timeCapSeconds > 0 || hasRounds(group));
+}
+
+/** EMOM mit Minuten (#70); Einheiten vor #70 bekommen keine Übersicht „Runden je Zeitfenster“. */
+function isRoundEmom(group: GroupMembers): boolean {
+  return group.type === 'emom' && (group.minutes > 0 || hasRounds(group));
+}
+
+function hasRounds(group: GroupMembers): boolean {
+  return group.members.some((member) => member.sets.some((set) => set.round !== undefined));
+}
+
 /** Abgeschlossene Runden eines AMRAP: Runden der Sätze ohne Aufwärmen und ohne angefangene Runde, aufsteigend. */
 function completedRounds(members: readonly MetricsExercise[]): number[] {
   const rounds = new Set<number>();
@@ -363,7 +382,7 @@ function completedRounds(members: readonly MetricsExercise[]): number[] {
 export function groupSummaries(exercises: readonly MetricsExercise[]): GroupSummary[] {
   const result: GroupSummary[] = [];
   for (const group of groupsOf(exercises).values()) {
-    if (group.type === 'amrap') {
+    if (isRoundAmrap(group)) {
       let partialReps = 0;
       for (const member of group.members)
         for (const set of member.sets)
@@ -375,7 +394,7 @@ export function groupSummaries(exercises: readonly MetricsExercise[]): GroupSumm
         partialReps,
         seconds: group.timeCapSeconds,
       });
-    } else if (group.type === 'emom') {
+    } else if (isRoundEmom(group)) {
       const minutes = new Set<number>();
       for (const member of group.members)
         for (const set of member.sets)

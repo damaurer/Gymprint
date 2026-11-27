@@ -200,16 +200,18 @@ function carryOver(updated: WorkoutExercise, before: WorkoutExercise): WorkoutEx
   return next;
 }
 
-/** EMOM: Index der Übung der laufenden Minute und der Zielsatz dieser Minute in ihr. */
+/**
+ * EMOM: Index der Übung der laufenden Minute und der Zielsatz dieser Minute in ihr. Einseitig ist eine Minute ein Paar
+ * links/rechts (`groupTargets`), `targetIndex` ist dann der linke Satz des Paars.
+ */
 export function minuteTask(
   state: WorkoutState,
   position: RoundPosition,
 ): { readonly index: number; readonly targetIndex: number } {
   const size = position.group.end - position.group.start;
-  return {
-    index: position.group.start + ((position.minute - 1) % size),
-    targetIndex: Math.floor((position.minute - 1) / size),
-  };
+  const index = position.group.start + ((position.minute - 1) % size);
+  const unit = Math.floor((position.minute - 1) / size);
+  return { index, targetIndex: isSided(state.exercises[index]!) ? unit * 2 : unit };
 }
 
 /** EMOM: Die laufende Minute ist schon erfasst. */
@@ -239,27 +241,44 @@ export function minuteActive(state: WorkoutState, now: number): ActiveSet | null
   };
 }
 
-/** EMOM „Minute erfasst“: ein Satz der Übung dieser Minute mit ihren (angepassten) Werten. */
+/**
+ * EMOM „Minute erfasst“: ein Satz der Übung dieser Minute mit ihren (angepassten) Werten, einseitig ein Paar links/rechts
+ * wie „Runde fertig“ im AMRAP.
+ */
 export function completeMinute(
   state: WorkoutState,
   at: string,
-  id: string = crypto.randomUUID(),
+  newId: string | (() => string) = () => crypto.randomUUID(),
 ): RoundCompletion | null {
   const now = Date.parse(at);
   const active = minuteActive(state, now);
   const position = roundPosition(state, now);
   if (!active || !position) return null;
   const exercise = state.exercises[active.exerciseIndex]!;
-  const set = loggedSet(id, exercise, active.values, active.target, position.minute, at);
+  const ids = typeof newId === 'string' ? [newId] : [];
+  const nextId = () => ids.shift() ?? (typeof newId === 'string' ? crypto.randomUUID() : newId());
+  const sets: LoggedSet[] = isSided(exercise)
+    ? (['left', 'right'] as const).map((side, offset) =>
+        loggedSet(
+          nextId(),
+          exercise,
+          offset === 0 ? active.values : roundValues(exercise, active.setIndex + 1),
+          exercise.targets[active.setIndex + offset],
+          position.minute,
+          at,
+          { side },
+        ),
+      )
+    : [loggedSet(nextId(), exercise, active.values, active.target, position.minute, at)];
   const exercises = state.exercises.slice();
   exercises[active.exerciseIndex] = carryOver(
-    { ...exercise, loggedSets: [...exercise.loggedSets, set] },
+    { ...exercise, loggedSets: [...exercise.loggedSets, ...sets] },
     exercise,
   );
   return {
     state: { ...state, exercises, currentIndex: active.exerciseIndex, lastInputAt: at },
     round: position.minute,
-    sets: [set],
+    sets,
   };
 }
 

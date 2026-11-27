@@ -739,6 +739,168 @@
         ],
         "records": []
       }
+    },
+    {
+      "name": "EMOM einseitig: je Minute ein Paar links/rechts gegen das Zielpaar dieser Minute",
+      "startedAt": "2026-11-27T09:00:00Z",
+      "endedAt": "2026-11-27T09:04:00Z",
+      "exercises": [
+        {
+          "key": "lunge",
+          "trackingType": "reps_weight",
+          "group": {
+            "id": "e2",
+            "type": "emom",
+            "minutes": 4
+          },
+          "targets": [
+            {
+              "reps": 6
+            },
+            {
+              "reps": 6
+            },
+            {
+              "reps": 4
+            },
+            {
+              "reps": 4
+            }
+          ],
+          "sets": [
+            {
+              "id": "k1",
+              "side": "left",
+              "weightKg": 10,
+              "reps": 6,
+              "round": 1
+            },
+            {
+              "id": "k2",
+              "side": "right",
+              "weightKg": 10,
+              "reps": 6,
+              "round": 1
+            },
+            {
+              "id": "k3",
+              "side": "left",
+              "weightKg": 10,
+              "reps": 4,
+              "round": 3
+            },
+            {
+              "id": "k4",
+              "side": "right",
+              "weightKg": 10,
+              "reps": 3,
+              "round": 3
+            }
+          ]
+        },
+        {
+          "key": "pushup",
+          "trackingType": "reps_bodyweight",
+          "group": {
+            "id": "e2",
+            "type": "emom",
+            "minutes": 4
+          },
+          "targets": [
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ],
+          "sets": [
+            {
+              "id": "w2",
+              "reps": 10,
+              "round": 2
+            }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 240,
+          "activeSeconds": 225,
+          "pauseSeconds": 15,
+          "setCount": 3,
+          "volumeKg": 190,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 67
+        },
+        "bestSets": [
+          "k1",
+          "w2"
+        ],
+        "groups": [
+          {
+            "id": "e2",
+            "type": "emom",
+            "rounds": 3,
+            "partialReps": 0,
+            "seconds": 240
+          }
+        ],
+        "records": []
+      }
+    },
+    {
+      "name": "AMRAP aus einer Einheit vor #70 (ohne Zeitfenster und Runden): Planerfüllung je Satz, keine Runden",
+      "startedAt": "2026-11-27T10:00:00Z",
+      "endedAt": "2026-11-27T10:05:00Z",
+      "exercises": [
+        {
+          "key": "burpee",
+          "trackingType": "reps_bodyweight",
+          "group": {
+            "id": "g0",
+            "type": "amrap"
+          },
+          "targets": [
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ],
+          "sets": [
+            {
+              "id": "o1",
+              "reps": 10
+            },
+            {
+              "id": "o2",
+              "reps": 8
+            }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 300,
+          "activeSeconds": 90,
+          "pauseSeconds": 210,
+          "setCount": 2,
+          "volumeKg": 0,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 50
+        },
+        "bestSets": [
+          "o1"
+        ],
+        "groups": [],
+        "records": []
+      }
     }
   ]
 }

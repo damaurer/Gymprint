@@ -285,7 +285,7 @@ public final class WorkoutMetrics {
         long done = 0;
         Map<String, GroupMembers> groups = groupsOf(exercises);
         for (GroupMembers group : groups.values()) {
-            if (!AMRAP.equals(group.type())) {
+            if (!roundAmrap(group)) {
                 continue;
             }
             List<Integer> rounds = completedRounds(group.members());
@@ -311,7 +311,7 @@ public final class WorkoutMetrics {
         }
         for (Exercise exercise : exercises) {
             GroupMembers group = exercise.group() == null ? null : groups.get(exercise.group().id());
-            if (group != null && AMRAP.equals(group.type())) {
+            if (group != null && roundAmrap(group)) {
                 continue;
             }
             boolean interval = exercise.trackingType() == TrackingType.INTERVAL;
@@ -329,11 +329,13 @@ public final class WorkoutMetrics {
             }
             List<Set> normal = exercise.sets().stream().filter(set -> !set.warmup()).toList();
             if (group != null && EMOM.equals(group.type()) && normal.stream().allMatch(set -> set.round() != null)) {
-                // Je Minute: Minute m der Gruppe mit n Übungen ist die ⌊(m − 1) / n⌋-te Minute dieser Übung
+                // Je Minute: Minute m der Gruppe mit n Übungen ist die ⌊(m − 1) / n⌋-te Minute dieser Übung; einseitig
+                // hat jede Minute ein Zielpaar links/rechts
                 int size = group.members().size();
                 java.util.Set<Integer> seen = new java.util.HashSet<>();
                 for (Set set : normal) {
-                    int index = Math.floorDiv(set.round() - 1, size);
+                    int minute = Math.floorDiv(set.round() - 1, size);
+                    int index = set.side() == null ? minute : minute * 2 + (set.side() == SetSide.RIGHT ? 1 : 0);
                     if (index < 0 || index >= exercise.targets().size() || !seen.add(index)) {
                         continue;
                     }
@@ -380,6 +382,23 @@ public final class WorkoutMetrics {
         return result;
     }
 
+    /**
+     * AMRAP mit Runden (#70): mit Zeitfenster oder erfassten Runden. Einheiten vor #70 haben beides nicht; ihre Gruppen
+     * zählen wie bisher je Satz (ADR 0043).
+     */
+    private static boolean roundAmrap(GroupMembers group) {
+        return AMRAP.equals(group.type()) && (group.timeCapSeconds() > 0 || hasRounds(group));
+    }
+
+    /** EMOM mit Minuten (#70); Einheiten vor #70 bekommen keine Übersicht „Runden je Zeitfenster“. */
+    private static boolean roundEmom(GroupMembers group) {
+        return EMOM.equals(group.type()) && (group.minutes() > 0 || hasRounds(group));
+    }
+
+    private static boolean hasRounds(GroupMembers group) {
+        return group.members().stream().anyMatch(member -> member.sets().stream().anyMatch(set -> set.round() != null));
+    }
+
     /** Abgeschlossene Runden eines AMRAP: Runden der Sätze ohne Aufwärmen und ohne angefangene Runde, aufsteigend. */
     private static List<Integer> completedRounds(List<Exercise> members) {
         java.util.TreeSet<Integer> rounds = new java.util.TreeSet<>();
@@ -397,7 +416,7 @@ public final class WorkoutMetrics {
     public static List<GroupSummary> groupSummaries(List<Exercise> exercises) {
         List<GroupSummary> result = new ArrayList<>();
         for (GroupMembers group : groupsOf(exercises).values()) {
-            if (AMRAP.equals(group.type())) {
+            if (roundAmrap(group)) {
                 int partialReps = 0;
                 for (Exercise member : group.members()) {
                     for (Set set : member.sets()) {
@@ -407,7 +426,7 @@ public final class WorkoutMetrics {
                     }
                 }
                 result.add(new GroupSummary(group.id(), group.type(), completedRounds(group.members()).size(), partialReps, group.timeCapSeconds()));
-            } else if (EMOM.equals(group.type())) {
+            } else if (roundEmom(group)) {
                 java.util.Set<Integer> minutes = new java.util.HashSet<>();
                 for (Exercise member : group.members()) {
                     for (Set set : member.sets()) {

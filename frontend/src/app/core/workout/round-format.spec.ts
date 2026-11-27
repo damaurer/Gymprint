@@ -19,6 +19,7 @@ import {
   metricsOf,
   readState,
   sessionPatch,
+  startTimer,
   undoSet,
 } from './workout';
 import { groupSummaries, planFulfillment } from './metrics';
@@ -202,6 +203,86 @@ describe('round formats (#70)', () => {
       { id: 'g', type: 'emom', rounds: 2, partialReps: 0, seconds: 240 },
     ]);
     expect(planFulfillment(metrics)).toBe(50);
+  });
+
+  it('logs a unilateral EMOM minute as a left/right pair against the pair of that minute', () => {
+    const params = { minutes: 4 };
+    const sided = [
+      { reps: 6, side: 'left' as const },
+      { reps: 6, side: 'right' as const },
+    ];
+    const targets = groupTargets(sided.concat(sided), 'emom', params, 0, 2);
+    let state: WorkoutState = {
+      exercises: [
+        member('a', 'emom', params, [
+          { ...targets[0]!, reps: 6 },
+          { ...targets[1]!, reps: 6 },
+          { ...targets[2]!, reps: 4 },
+          { ...targets[3]!, reps: 4 },
+        ]),
+        member('b', 'emom', params, [{ reps: 8 }, { reps: 6 }]),
+      ],
+      currentIndex: 0,
+    };
+    state = startRoundClock(state, 0, at(0));
+    state = completeMinute(state, at(20_000), newId)!.state;
+    // Minute 3 gehört dem zweiten Paar der ersten Übung, nicht der rechten Seite des ersten
+    expect(minuteActive(state, T0 + 125_000)).toEqual(
+      expect.objectContaining({
+        exerciseIndex: 0,
+        setIndex: 2,
+        values: expect.objectContaining({ reps: 4 }),
+      }),
+    );
+    state = completeMinute(state, at(130_000), newId)!.state;
+    expect(state.exercises[0]!.loggedSets.map((set) => [set.round, set.side, set.reps])).toEqual([
+      [1, 'left', 6],
+      [1, 'right', 6],
+      [3, 'left', 4],
+      [3, 'right', 4],
+    ]);
+    const finished = finishRoundFormat(state, at(240_000))!;
+    const metrics = metricsOf(finished.state.exercises);
+    // Übung a: beide Minuten mit beiden Seiten erfüllt (4 von 4), Übung b: keine Minute (0 von 2)
+    expect(planFulfillment(metrics)).toBe(67);
+    expect(groupSummaries(metrics)).toEqual([
+      { id: 'g', type: 'emom', rounds: 2, partialReps: 0, seconds: 240 },
+    ]);
+  });
+
+  it('starts no set timer while an AMRAP clock runs', () => {
+    const base = amrap();
+    const plank: WorkoutExercise = {
+      id: 'p',
+      exerciseId: 'e-p',
+      exerciseName: 'p',
+      trackingType: 'hold_time',
+      targets: [{ durationSeconds: 30 }],
+      previous: [],
+      loggedSets: [],
+    };
+    let state: WorkoutState = { ...base, exercises: [...base.exercises, plank] };
+    state = startRoundClock(state, 0, at(0));
+    const elsewhere = { ...state, currentIndex: 3 };
+    expect(startTimer(elsewhere, 't', at(10_000))).toBe(elsewhere);
+    // Nach dem Ende des Zeitfensters (noch nicht gespeichert) geht der Timer wieder
+    expect(startTimer(elsewhere, 't', at(721_000)).timer).toEqual(
+      expect.objectContaining({ exerciseId: 'p' }),
+    );
+  });
+
+  it('counts AMRAP groups of sessions before #70 (no time cap, no rounds) set by set', () => {
+    const metrics = metricsOf([
+      {
+        ...member('a', 'amrap', {}, [{ reps: 10 }, { reps: 10 }]),
+        loggedSets: [
+          { id: 'x1', reps: 10, setType: 'normal', inputMethod: 'tap', completedAt: at(0) },
+          { id: 'x2', reps: 10, setType: 'normal', inputMethod: 'tap', completedAt: at(60_000) },
+        ],
+      },
+    ]);
+    expect(planFulfillment(metrics)).toBe(100);
+    expect(groupSummaries(metrics)).toEqual([]);
   });
 
   it('ignores a clock of an unknown group when reading a stored state', () => {

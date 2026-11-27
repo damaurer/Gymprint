@@ -24,10 +24,10 @@ Seit #59 kann ein Plan Übungen zu Gruppen zusammenfassen (Supersatz, Zirkel, AM
 
 ### AMRAP und EMOM als Uhr der Gruppe
 
-- AMRAP und EMOM laufen als eine Uhr der Gruppe im Stand (`state.roundClock`: Gruppe, Beginn, vorzeitiges Ende, Wiederholungen der angefangenen Runde), wie Pause und Timer nur als Zeitstempel (`core/workout/round-format.ts`). Restzeit, Minute und Runde ergeben sich aus Uhr und erfassten Sätzen; Neuladen stellt alles wieder her. Verpasstes wird nachgeholt, nicht nachgespielt (über 2 s zurück: ohne Ton, ADR 0042). Neben der Uhr der Gruppe läuft kein Satz-Timer; „Start“ beendet eine laufende Pause.
+- AMRAP und EMOM laufen als eine Uhr der Gruppe im Stand (`state.roundClock`: Gruppe, Beginn, vorzeitiges Ende, Wiederholungen der angefangenen Runde), wie Pause und Timer nur als Zeitstempel (`core/workout/round-format.ts`). Restzeit, Minute und Runde ergeben sich aus Uhr und erfassten Sätzen; Neuladen stellt alles wieder her. Verpasstes wird nachgeholt, nicht nachgespielt (über 2 s zurück: ohne Ton, ADR 0042). Neben der Uhr der Gruppe läuft kein Satz-Timer, auch nicht bei einer Übung außerhalb der Gruppe (erst nach dem Ende des Zeitfensters wieder); „Start“ beendet eine laufende Pause.
 - Für Übungen eines Runden-Formats gibt es keinen aktiven Einzelsatz (`activeSet` ist `null`); die Daumenzone zeigt die Aktion der Gruppe. Enter und Leertaste lösen sie aus.
 - **AMRAP:** Vorher Zeitfenster und Übungen mit ihrem Ziel, „Start“. Laufend die Restzeit groß, „Runde n läuft“ bzw. die Zahl fertiger Runden und „Runde fertig“; das erfasst je Übung einen Satz mit den Zielwerten (einseitig ein Paar). Rückgängig nimmt die ganze letzte Runde zurück. Nach Ablauf (oder „Vorzeitig beenden“) fragt die App die Wiederholungen der angefangenen Runde je Übung ab; „Ergebnis speichern“ legt sie als Sätze mit `partial` an (Abschlusszeit = Ende des Zeitfensters), schließt die Gruppe ab (`groupDone`) und startet die Pause der Gruppe ab dem Ende des Zeitfensters.
-- **EMOM:** Jede Minute zeigt Minute, Übung und Aufgabe mit anpassbaren Wiederholungen; „Minute geschafft“ erfasst den Satz, danach ist der Rest der Minute Pause. Jeder Minutenwechsel wird mit Ton und Vibration und im Live-Bereich angesagt, 3 s vorher eine Ankündigung. Verpasste Minuten werden nicht erfasst. Nach der letzten Minute ist die Gruppe von selbst abgeschlossen.
+- **EMOM:** Jede Minute zeigt Minute, Übung und Aufgabe mit anpassbaren Wiederholungen; „Minute geschafft“ erfasst den Satz, danach ist der Rest der Minute Pause. Jeder Minutenwechsel wird mit Ton und Vibration und im Live-Bereich angesagt, 3 s vorher eine Ankündigung. Verpasste Minuten werden nicht erfasst. Einseitige Übungen erfassen je Minute ein Paar links/rechts gegen das Zielpaar dieser Minute (wie „Runde fertig“ im AMRAP). Nach der letzten Minute ist die Gruppe von selbst abgeschlossen.
 - Eine Übung eines Runden-Formats gilt erst als fertig, wenn das Zeitfenster abgeschlossen ist (`groupDone`), nicht nach Zahl der Sätze.
 
 ### Kennzahlen (Ergänzung zu ADR 0040)
@@ -42,6 +42,6 @@ Neue Fälle in `docs/formate/kennzahlen-fixtures.json`, gleich in `WorkoutMetric
 ## Folgen
 
 - Liquibase `workout/0004-group-rounds`: `session_exercise.group_params`, `logged_set.group_round`, `logged_set.partial_round`. Der Export beschreibt die Felder (`groupParams`, `round`, `partial`) und die neue Art `amrap_rounds`.
-- Einheiten vor #70 haben keine Runde; ihre Gruppen werden wie bisher je Satz gerechnet.
+- Einheiten vor #70 haben keine Runde und keine Gruppenparameter; ihre Gruppen werden wie bisher je Satz gerechnet und erscheinen nicht unter „Runden je Zeitfenster“ (ein AMRAP bzw. EMOM zählt nur mit Zeitfenster bzw. Minuten oder erfassten Runden als Runden-Format).
 - Ändert sich der Plan während des Trainings, bleiben die beim Start ausgerollten Ziele.
 - Ein Zirkel mit Zeit je Station (Intervall-Übungen) nutzt die Timer aus ADR 0042 je Satz; eine gemeinsame Stationsuhr gibt es nicht.

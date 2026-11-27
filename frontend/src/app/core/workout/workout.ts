@@ -244,6 +244,19 @@ function readRoundClock(
   });
 }
 
+/** Die Uhr eines AMRAP bzw. EMOM läuft zu diesem Zeitpunkt noch (weder abgelaufen noch vorzeitig beendet). */
+export function roundClockRunning(state: WorkoutState, at: string): boolean {
+  const clock = state.roundClock;
+  if (!clock || clock.endedAt) return false;
+  const member = state.exercises.find((exercise) => exercise.groupId === clock.groupId);
+  const params = member?.groupParams;
+  const seconds =
+    member?.groupType === 'amrap'
+      ? Math.max(params?.timeCapSeconds ?? 0, 0)
+      : Math.max(params?.minutes ?? 0, 0) * 60;
+  return Date.parse(at) < Date.parse(clock.startedAt) + seconds * 1000;
+}
+
 /** AMRAP und EMOM laufen auf einer Uhr der Gruppe; Supersatz und Zirkel Satz für Satz (#70). */
 export function isRoundFormat(type: PlanGroupType | undefined): boolean {
   return type === 'amrap' || type === 'emom';
@@ -826,6 +839,8 @@ export function startTimer(state: WorkoutState, setId: string, at: string): Work
   const active = activeSet(state);
   const exercise = active ? state.exercises[active.exerciseIndex] : undefined;
   if (!active || !exercise || !isTimed(exercise.trackingType) || state.timer) return state;
+  // Neben der laufenden Uhr eines AMRAP bzw. EMOM läuft kein Satz-Timer (ADR 0043)
+  if (roundClockRunning(state, at)) return state;
   const base = { exerciseId: exercise.id, setId, startedAt: at };
   let timer: SetTimer;
   switch (exercise.trackingType) {
