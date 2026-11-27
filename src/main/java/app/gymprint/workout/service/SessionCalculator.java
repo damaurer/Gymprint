@@ -68,7 +68,8 @@ public class SessionCalculator {
 
     /** Kennzahlen aus Zeiten und Sätzen; die Zahl der Bestleistungen bleibt, wie sie beim Abschluss ermittelt wurde. */
     public static SessionTotals totals(WorkoutSession session) {
-        int duration = (int) Math.max(0, Duration.between(session.getStartedAt(), session.getEndedAt()).toSeconds());
+        // Begrenzt auf int: Ein Start Jahrzehnte zurück (falsche Geräteuhr) ergäbe sonst negative Dauer und Pause
+        int duration = (int) Math.min(Integer.MAX_VALUE, Math.max(0, Duration.between(session.getStartedAt(), session.getEndedAt()).toSeconds()));
         long active = 0;
         int sets = 0;
         BigDecimal volume = BigDecimal.ZERO;
