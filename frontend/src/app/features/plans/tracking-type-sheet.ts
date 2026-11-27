@@ -1,5 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TRACKING_SPECS, type TrackingType } from '../../core/plans/set-fields';
@@ -15,17 +15,21 @@ export interface TrackingTypeSheetData {
   readonly unilateral: boolean;
   /** Übersetzungsschlüssel des Hinweises unten; ohne gilt die Wahl für die Planübung. */
   readonly note?: string;
+  /** Konfigurator (#71): Schalter „Als meine Übungseinstellung merken“ anbieten. */
+  readonly remember?: boolean;
 }
 
 export interface TrackingTypeChoice {
   readonly type: TrackingType;
   readonly unilateral: boolean;
+  /** Die Wahl soll auch als Übungseinstellung gelten (#71). */
+  readonly remember?: boolean;
 }
 
 /**
  * Bildschirm `Erfassungsart` (#60, docs/04 §5.6): nur die für die Übung erlaubten Arten, je mit einem Satz Erklärung;
  * darunter „Einseitig“ für Arten mit Werten je Seite. Die Wahl gilt für diese Planübung bzw. im Training (#68) für
- * dieses Training; die übungsweite Übernahme als Übungseinstellung folgt in #71.
+ * dieses Training; im Konfigurator auf Wunsch zusätzlich als Übungseinstellung (#71).
  */
 @Component({
   selector: 'gp-tracking-type-sheet',
@@ -66,6 +70,16 @@ export interface TrackingTypeChoice {
         [hint]="'plans.config.typeSheet.unilateralHint' | translate"
         [value]="data.unilateral"
         (valueChange)="toggleSides($event)"
+      />
+    }
+    @if (data.remember) {
+      <gp-switch
+        class="sides"
+        data-testid="tracking-remember"
+        [label]="'plans.config.typeSheet.remember' | translate"
+        [hint]="'plans.config.typeSheet.rememberHint' | translate"
+        [value]="remember()"
+        (valueChange)="remember.set($event)"
       />
     }
     <p class="note">{{ data.note ?? 'plans.config.typeSheet.note' | translate }}</p>
@@ -159,12 +173,19 @@ export class TrackingTypeSheet {
   private readonly ref = inject<DialogRef<TrackingTypeChoice>>(DialogRef);
 
   protected readonly sides = TRACKING_SPECS[this.data.current].sides;
+  protected readonly remember = signal(false);
 
   protected choose(type: TrackingType): void {
-    this.ref.close({ type, unilateral: this.data.unilateral && TRACKING_SPECS[type].sides });
+    this.ref.close(
+      this.choice({ type, unilateral: this.data.unilateral && TRACKING_SPECS[type].sides }),
+    );
   }
 
   protected toggleSides(unilateral: boolean): void {
-    this.ref.close({ type: this.data.current, unilateral });
+    this.ref.close(this.choice({ type: this.data.current, unilateral }));
+  }
+
+  private choice(choice: TrackingTypeChoice): TrackingTypeChoice {
+    return this.data.remember && this.remember() ? { ...choice, remember: true } : choice;
   }
 }

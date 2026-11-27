@@ -1,8 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { ExerciseLibraryService } from '../../../core/exercises/exercise-library.service';
 import { FormatService } from '../../../core/format/format.service';
+import { PlanService } from '../../../core/plans/plan.service';
+import { trackingTypeOf } from '../../../core/plans/set-fields';
+import { WorkoutService } from '../../../core/workout/workout.service';
+import { applyTargetChanges, type PlanProposal } from '../../../core/workout/workout-settings';
 import {
   WorkoutResults,
   type Comparison,
@@ -40,6 +52,9 @@ export class Result {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly toasts = inject(ToastService);
+  private readonly workouts = inject(WorkoutService);
+  private readonly plans = inject(PlanService);
+  private readonly library = inject(ExerciseLibraryService);
   protected readonly format = inject(FormatService);
   protected readonly records = inject(RecordText);
   protected readonly summaries = inject(SummaryText);
@@ -53,6 +68,56 @@ export class Result {
   protected readonly noteValue = computed(() => this.note() ?? this.result()?.note ?? '');
   /** Gesamtdauer als „58:24“ mit „Min.“, ab einer Stunde „1:05:30“ mit „Std.“. */
   protected readonly hours = computed(() => (this.result()?.totals.durationSeconds ?? 0) >= 3600);
+  /** „Auch im Plan übernehmen?“ (#71, E-35): nur bei geänderten Zielwerten, genau einmal. */
+  protected readonly proposal = signal<PlanProposal | null>(null);
+  protected readonly answering = signal(false);
+
+  constructor() {
+    void this.workouts.planProposal(this.id).then((proposal) => this.proposal.set(proposal));
+    // Wer die Seite ohne Antwort verlässt, wird nicht noch einmal gefragt; der Plan bleibt
+    inject(DestroyRef).onDestroy(() => {
+      if (this.proposal()) void this.workouts.clearPlanProposal();
+    });
+  }
+
+  /**
+   * „Ja“ übernimmt die geänderten Zielwerte in den Plan; „Nur für mich merken“ lässt ihn unverändert (die
+   * Übungseinstellungen sind schon gespeichert). Bei einem Programm des Agenten zählt „Ja“ als manuelle Anpassung
+   * (FA-PROG-19), wirksam ab #106.
+   */
+  protected async answer(apply: boolean): Promise<void> {
+    const proposal = this.proposal();
+    if (!proposal || this.answering()) return;
+    this.answering.set(true);
+    let key = 'workout.result.planProposal.kept';
+    try {
+      if (apply) {
+        const plan = await this.plans.get(proposal.planId);
+        const types = new Map<string, string | undefined>();
+        for (const change of proposal.changes)
+          types.set(
+            change.exerciseId,
+            (await this.library.find(change.exerciseId))?.defaultTrackingType,
+          );
+        const exercises = plan
+          ? applyTargetChanges(plan, proposal.changes, (item) =>
+              trackingTypeOf(item, types.get(item.exerciseId)),
+            )
+          : null;
+        if (plan && exercises) {
+          await this.plans.update(plan.id, { ...plan, exercises });
+          key = 'workout.result.planProposal.applied';
+        } else {
+          key = 'workout.result.planProposal.nothing';
+        }
+      }
+      await this.workouts.clearPlanProposal();
+      this.proposal.set(null);
+      this.toasts.show(this.translate.instant(key) as string);
+    } finally {
+      this.answering.set(false);
+    }
+  }
 
   protected rate(value: number): void {
     const current = this.result()?.rating ?? null;

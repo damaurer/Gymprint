@@ -171,7 +171,9 @@
         "lead": "Welche Werte du bei {{name}} pro Satz erfasst.",
         "unilateral": "Einseitig",
         "unilateralHint": "Links und rechts getrennt, die Seite wechselt automatisch.",
-        "note": "Nur die für diese Übung erlaubten Arten werden angeboten. Die Wahl gilt für diese Übung in diesem Plan."
+        "note": "Nur die für diese Übung erlaubten Arten werden angeboten. Die Wahl gilt für diese Übung in diesem Plan.",
+        "remember": "Als meine Übungseinstellung merken",
+        "rememberHint": "Gilt dann auch in anderen Plänen ohne eigene Erfassungsart."
       },
       "typeBadge": {
         "reps_weight": "kg",

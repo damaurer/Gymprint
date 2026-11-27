@@ -263,6 +263,61 @@
       "anyway": "Suggest anyway",
       "confirm": "Suggest",
       "done": "Suggested to everyone"
+    },
+    "equipment": {
+      "title": "Machine settings",
+      "lead": "How you set up the machine for {{name}}, e.g. “Seat 5”. Applies to this gym.",
+      "empty": "No machine settings yet.",
+      "name": "Setting",
+      "value": "Value",
+      "remove": "Remove setting {{index}}",
+      "changed": "changed",
+      "suggestions": "Suggestions",
+      "suggest": {
+        "seat": "Seat",
+        "backrest": "Backrest",
+        "grip": "Grip",
+        "cable": "Cable height",
+        "pad": "Pad"
+      },
+      "add": "Custom",
+      "save": "Apply",
+      "cancel": "Cancel"
+    },
+    "mySettings": {
+      "title": "My settings",
+      "lead": "Applies in all plans. Tracking parameters and machine settings come from here during a workout, target values from the plan.",
+      "empty": "Nothing set yet. What you change during a workout or here applies automatically next time.",
+      "type": "Tracking type",
+      "typeDefault": "As in the plan or the exercise default",
+      "changeType": "Change tracking type",
+      "perSide": "per side",
+      "interval": "Interval",
+      "intervalValue": "{{work}} work / {{rest}} rest × {{rounds}}",
+      "restIntensity": "Rest phase intensity",
+      "timerMode": "Timer",
+      "timer": {
+        "countdown": "Countdown",
+        "stopwatch": "Stopwatch"
+      },
+      "setCount": "Sets",
+      "restSeconds": "Rest",
+      "equipment": "Machine settings",
+      "equipmentNone": "None",
+      "editEquipment": "Edit machine settings",
+      "fromPlan": "Use the values from this plan",
+      "fromPlanDone": "Saved as your exercise setting.",
+      "reset": "Reset",
+      "resetTitle": "Reset settings?",
+      "resetMessage": "For {{name}} the plan and the exercise defaults apply again; the machine settings are removed too.",
+      "resetDone": "Settings reset.",
+      "saved": "Setting saved.",
+      "changed": "Last changed {{date}} ({{source}})",
+      "source": {
+        "workout": "during a workout",
+        "configurator": "in the configurator",
+        "agent": "by the AI coach"
+      }
     }
   }
 }

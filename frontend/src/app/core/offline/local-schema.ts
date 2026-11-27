@@ -90,6 +90,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'workout-session': 'id, endedAt',
     },
   },
+  {
+    version: 9,
+    description: 'Übungs- und Geräteeinstellungen (#71)',
+    stores: {
+      // Namen wie ExerciseSettingSyncHandler.ENTITY und EquipmentSettingSyncHandler.ENTITY; IDs aus Person und Übung
+      // abgeleitet, Index für die Einstellungen einer Übung
+      'exercise-setting': 'id, exerciseId',
+      'equipment-setting': 'id, exerciseId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

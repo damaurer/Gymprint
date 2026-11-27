@@ -132,6 +132,18 @@ const SIDES: readonly SetSide[] = ['left', 'right'];
                     }
             }}
           </p>
+          <gp-number-input
+            training
+            data-field="intervalRest"
+            [label]="'workout.field.intervalRest' | translate"
+            [unit]="inputs.unit('durationSeconds', undefined)"
+            format="duration"
+            [step]="5"
+            [min]="0"
+            [max]="3600"
+            [value]="intervalPlan().restSeconds"
+            (valueChange)="restChange.emit($event)"
+          />
         }
       }
       @case ('endurance') {
@@ -307,6 +319,8 @@ export class ActiveSet {
   readonly modeChange = output<TimerMode>();
   /** Intervall: Intensität der laufenden Phase (FA-TYPE-04). */
   readonly intensityChange = output<PhaseIntensityChange>();
+  /** Intervall: Pausenphase in Sekunden (#71). */
+  readonly restChange = output<number>();
 
   protected readonly quick = QUICK_REPS;
   protected readonly sides = SIDES;
@@ -336,7 +350,7 @@ export class ActiveSet {
   protected readonly logOnly = computed(() => LOG_ONLY_FIELDS[this.exercise().trackingType] ?? []);
   protected readonly mode = computed(() => timerModeOf(this.exercise(), this.active()));
   protected readonly previous = computed(() => this.exercise().previous[this.active().setIndex]);
-  protected readonly intervalPlan = computed(() => intervalPlanOf(this.active()));
+  protected readonly intervalPlan = computed(() => intervalPlanOf(this.active(), this.exercise()));
   protected readonly restIntensity = computed(() => {
     const value = this.exercise().params?.[REST_INTENSITY_PARAM];
     return typeof value === 'number' ? value : undefined;

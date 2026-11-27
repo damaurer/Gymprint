@@ -11,7 +11,8 @@ import { PageData } from '../../layout/page';
 export const routes: Routes = [
   {
     path: '',
-    canMatch: [withAreaTranslations('exercises')],
+    // „Meine Einstellungen“ (#71) nutzt das Sheet „Erfassungsart“ aus den Plänen
+    canMatch: [withAreaTranslations('exercises'), withAreaTranslations('plans')],
     loadComponent: () => import('./library').then((m) => m.ExerciseLibrary),
     data: { title: 'area.exercises' } satisfies PageData,
     children: [

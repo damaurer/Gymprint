@@ -166,6 +166,7 @@ describe('UserDataService', () => {
     expect(request.request.params.getAll('exclude')).toEqual([
       'settings',
       'exercises',
+      'exerciseSettings',
       'plans',
       'workouts',
     ]);

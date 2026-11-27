@@ -1,0 +1,155 @@
+# Übungseinstellungen (#71, docs/02 §3.3, ADR 0044): je Person und Übung (user_exercise_setting) bzw. je Person, Übung
+# und Gym (user_equipment_setting, Gym leer = „ohne Gym“ bis #80). Die ID leitet jedes Gerät aus Person, Übung und Gym
+# ab, damit zwei Geräte denselben Datensatz anlegen; die eindeutigen Schlüssel sichern das zusätzlich ab. field_clock
+# hält die Zeitpunkte je Feld für „neuester gewinnt“ (ADR 0023). Kein Fremdschlüssel auf die Übung: Beim Löschen
+# einer eigenen Übung und beim Zusammenführen räumt das Modul selbst auf und meldet es der Änderungsfolge.
+databaseChangeLog:
+  - changeSet:
+      id: settings-0002-exercise-settings
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: user_exercise_setting
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_exercise_setting
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_exercise_setting_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tracking_type
+                  type: varchar(30)
+              - column:
+                  name: params
+                  type: text
+              - column:
+                  name: set_count
+                  type: integer
+              - column:
+                  name: rest_seconds
+                  type: integer
+              - column:
+                  name: source
+                  type: varchar(20)
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+              - column:
+                  name: field_clock
+                  type: text
+        - addUniqueConstraint:
+            tableName: user_exercise_setting
+            columnNames: owner_id, exercise_id
+            constraintName: ux_user_exercise_setting_owner_id_exercise_id
+        - createIndex:
+            tableName: user_exercise_setting
+            indexName: ix_user_exercise_setting_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: user_exercise_setting
+            indexName: ix_user_exercise_setting_exercise_id
+            columns:
+              - column:
+                  name: exercise_id
+        - createTable:
+            tableName: user_equipment_setting
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_equipment_setting
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_equipment_setting_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              # Gym und Gerät des Gyms folgen mit #80 und #86; bis dahin leer („ohne Gym“)
+              - column:
+                  name: gym_id
+                  type: uuid
+              - column:
+                  name: gym_equipment_id
+                  type: uuid
+              # Liste aus Name und Wert als JSON, z. B. [{"name":"Sitz","value":"5"}]
+              - column:
+                  name: entries
+                  type: text
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+              - column:
+                  name: field_clock
+                  type: text
+        # Leeres Gym zählt als ein Wert („ohne Gym“), deshalb nulls not distinct
+        - sql:
+            sql: >-
+              alter table user_equipment_setting add constraint ux_user_equipment_setting_owner_id_exercise_id_gym_id
+              unique nulls not distinct (owner_id, exercise_id, gym_id)
+        - createIndex:
+            tableName: user_equipment_setting
+            indexName: ix_user_equipment_setting_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: user_equipment_setting
+            indexName: ix_user_equipment_setting_exercise_id
+            columns:
+              - column:
+                  name: exercise_id

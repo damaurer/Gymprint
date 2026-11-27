@@ -74,6 +74,15 @@
             }
           }
         },
+        "exerciseSettings": {
+          "description": "Übungs- und Geräteeinstellungen (#71, ADR 0044) ohne ID: Sie ergibt sich aus Person, Übung und Gym. Der Import legt sie nur an, wenn es für die Übung noch keine gibt. Auf dem Gerät gespiegelt (IndexedDB-Tabellen exercise-setting, equipment-setting).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exerciseSetting": { "type": "array", "items": { "$ref": "#/$defs/exerciseSetting" } },
+            "equipmentSetting": { "type": "array", "items": { "$ref": "#/$defs/equipmentSetting" } }
+          }
+        },
         "plans": {
           "description": "Trainingspläne (#58, ADR 0033) mit Planübungen und Satzvorlagen; Felder wie im Sync-Protokoll. Der Import legt fehlende Pläne an und überschreibt nie vorhandene; ist die ID vergeben, bekommen Plan und Planübungen neue. Auf dem Gerät gespiegelt (IndexedDB-Tabelle plan).",
           "type": "object",
@@ -364,6 +373,48 @@
         "reviewStatus": {
           "enum": ["reviewed", "unreviewed", "rejected", "merged"]
         }
+      }
+    },
+    "exerciseSetting": {
+      "type": "object",
+      "required": ["exerciseId", "trackingType", "params", "setCount", "restSeconds", "source", "changedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "trackingType": {
+          "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance", null]
+        },
+        "params": {
+          "description": "Parameter der Erfassungsart, z. B. unilateral, intervalWork, intervalRest, intervalRounds, restIntensity, timerMode",
+          "oneOf": [{ "$ref": "#/$defs/planParams" }, { "type": "null" }]
+        },
+        "setCount": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
+        "restSeconds": { "type": ["integer", "null"], "minimum": 0, "maximum": 3600 },
+        "source": { "enum": ["workout", "configurator", "agent", null] },
+        "changedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "equipmentSetting": {
+      "type": "object",
+      "required": ["exerciseId", "gymId", "entries", "changedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "gymId": { "type": ["string", "null"], "format": "uuid", "description": "Bis #80 immer null („ohne Gym“)" },
+        "entries": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "value": { "type": "string", "minLength": 1, "maxLength": 40 }
+            }
+          }
+        },
+        "changedAt": { "$ref": "#/$defs/nullableTime" }
       }
     },
     "plan": {

@@ -230,6 +230,7 @@ describe('PlanExerciseConfig', () => {
       types: ['endurance', 'interval'],
       current: 'endurance',
       unilateral: false,
+      remember: true,
     });
     await settle();
     expect(screen.getByTestId('config-type').textContent).toContain('Intervall');

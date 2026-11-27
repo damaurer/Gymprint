@@ -18,6 +18,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import type { SettingParams } from '../../core/exercises/exercise-settings';
+import { ExerciseSettingsService } from '../../core/exercises/exercise-settings.service';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { FormatService } from '../../core/format/format.service';
 import { NumberPipe } from '../../core/format/format.pipes';
@@ -60,6 +62,7 @@ import { Chip } from '../../shared/ui/chip/chip';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Segmented, type SegmentOption } from '../../shared/ui/form/segmented';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
+import { MySettings, type PlanSettingValues } from '../exercises/my-settings';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { planMinutes } from './plan-list';
@@ -111,6 +114,7 @@ type Target = 'duration' | 'distance' | 'both';
     Icon,
     NgTemplateOutlet,
     NumberInput,
+    MySettings,
     NumberPipe,
     RouterLink,
     Segmented,
@@ -330,6 +334,18 @@ type Target = 'duration' | 'distance' | 'both';
                 </button>
               }
             </section>
+
+            @if (libraryExercise(); as found) {
+              <gp-my-settings
+                [exercise]="{
+                  id: found.id,
+                  name: name(),
+                  defaultTrackingType: found.defaultTrackingType,
+                  trackingTypes: found.trackingTypes,
+                }"
+                [planValues]="planSettingValues()"
+              />
+            }
           </div>
 
           @if (wide()) {
@@ -664,6 +680,7 @@ export class PlanExerciseConfig {
   readonly planExerciseId = input('');
 
   private readonly plans = inject(PlanService);
+  private readonly exerciseSettings = inject(ExerciseSettingsService);
   private readonly library = inject(ExerciseLibraryService);
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
@@ -741,6 +758,30 @@ export class PlanExerciseConfig {
   protected readonly restIntensity = computed(() => {
     const value = this.exercise()?.params?.[REST_INTENSITY_PARAM];
     return typeof value === 'number' ? value : undefined;
+  });
+
+  /** Werte dieser Planübung für „Werte aus diesem Plan übernehmen“ (#71). */
+  protected readonly planSettingValues = computed<PlanSettingValues | null>(() => {
+    if (!this.exercise()) return null;
+    const type = this.type();
+    const first = this.sets()[0];
+    const params: Record<string, unknown> = {};
+    if (this.spec().sides) params['unilateral'] = this.unilateral();
+    if (type === 'interval' && first) {
+      params['intervalWork'] = first.durationSeconds;
+      params['intervalRest'] = first.restSeconds;
+      params['intervalRounds'] = first.rounds;
+    }
+    if (this.restIntensity() !== undefined) params['restIntensity'] = this.restIntensity();
+    const rest = this.rows().at(0)?.right?.restSeconds ?? first?.restSeconds;
+    return {
+      trackingType: type,
+      params: Object.fromEntries(
+        Object.entries(params).filter(([, value]) => value !== undefined),
+      ) as SettingParams,
+      setCount: Math.max(this.rows().length, 1),
+      restSeconds: type === 'interval' ? undefined : rest,
+    };
   });
 
   protected readonly context = computed<SetCardContext>(() => ({
@@ -881,10 +922,27 @@ export class PlanExerciseConfig {
     ];
     const handle = this.sheets.open<TrackingTypeChoice, TrackingTypeSheetData>(TrackingTypeSheet, {
       label: this.text('plans.config.typeSheet.title'),
-      data: { name: this.name(), types, current: this.type(), unilateral: this.unilateral() },
+      data: {
+        name: this.name(),
+        types,
+        current: this.type(),
+        unilateral: this.unilateral(),
+        remember: true,
+      },
     });
     const choice = await handle.result;
     if (!choice) return;
+    const exerciseId = this.exercise()?.exerciseId;
+    // „Als meine Übungseinstellung merken“ (#71): gilt dann auch in anderen Plänen ohne eigene Art
+    if (choice.remember && exerciseId)
+      void this.exerciseSettings.save(
+        exerciseId,
+        {
+          trackingType: choice.type,
+          params: TRACKING_SPECS[choice.type].sides ? { unilateral: choice.unilateral } : null,
+        },
+        'configurator',
+      );
     this.edit((exercise) => {
       let next =
         choice.type === this.type() && exercise.trackingType

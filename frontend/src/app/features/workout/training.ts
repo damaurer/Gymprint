@@ -15,6 +15,11 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import {
+  changedEntries,
+  equipmentText,
+  type EquipmentEntry,
+} from '../../core/exercises/exercise-settings';
 import { FormatService } from '../../core/format/format.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
@@ -65,7 +70,9 @@ import {
   type WorkoutState,
   activeSet,
   adjust,
+  adjustIntervalRest,
   adjustRestIntensity,
+  changeEquipmentSettings,
   cancelTimer,
   changeExerciseType,
   completeSet,
@@ -113,6 +120,7 @@ import {
   TrackingTypeSheet,
   type TrackingTypeSheetData,
 } from '../plans/tracking-type-sheet';
+import { EquipmentSheet, type EquipmentSheetData } from '../exercises/equipment-sheet';
 import { ActiveSet, type ValueChange } from './active-set';
 import {
   GroupBar,
@@ -792,6 +800,40 @@ export class Training {
   }
 
   /** Intervall: Intensität der laufenden Phase; Arbeit gilt als Wert des Satzes, Pause als Parameter. */
+  /** Intervall: Pausenphase im Training ändern (#71); wird beim Abschluss als Übungseinstellung gespeichert. */
+  protected intervalRest(seconds: number): void {
+    this.apply(adjustIntervalRest(this.state(), seconds));
+  }
+
+  // --- Geräteeinstellungen (#71, FA-SET-EX-02) ---
+
+  /** Einträge, die im Training geändert wurden („geändert“). */
+  protected equipmentChanged(exercise: WorkoutExercise): Set<string> {
+    return changedEntries(exercise.equipmentSettingsAtStart, exercise.equipmentSettings);
+  }
+
+  protected equipmentLabel(exercise: WorkoutExercise): string {
+    const entries = exercise.equipmentSettings ?? [];
+    return entries.length > 0
+      ? this.t('workout.equipment.label', { settings: equipmentText(entries) })
+      : this.t('workout.equipment.add');
+  }
+
+  /** Sheet „Geräteeinstellungen“: gilt sofort, gespeichert wird beim Abschluss (FA-SET-EX-03). */
+  protected async editEquipment(exercise: WorkoutExercise): Promise<void> {
+    const entries = await this.sheets.open<EquipmentEntry[], EquipmentSheetData>(EquipmentSheet, {
+      label: this.t('exercises.equipment.title'),
+      data: {
+        name: exercise.exerciseName,
+        entries: exercise.equipmentSettings ?? [],
+        base: exercise.equipmentSettingsAtStart ?? [],
+      },
+    }).result;
+    if (!entries) return;
+    this.apply(changeEquipmentSettings(this.state(), exercise.exerciseId, entries));
+    this.restStatus.set(this.t('workout.equipment.saved'));
+  }
+
   protected phaseIntensity(change: PhaseIntensityChange): void {
     this.apply(
       change.phase === 'work'
