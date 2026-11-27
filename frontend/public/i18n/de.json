@@ -137,7 +137,13 @@
       "banned": "Du bist zurzeit von der Pflege der Gyms ausgeschlossen.",
       "dailyLimit": "Du hast heute schon sehr viele Änderungen an Gyms gemacht. Morgen geht es weiter.",
       "duplicate": "Dieses Gym gibt es vielleicht schon. Prüfe die Vorschläge oder lege es trotzdem an.",
-      "providerUnavailable": "Diesen Anbieter gibt es nicht mehr."
+      "providerUnavailable": "Diesen Anbieter gibt es nicht mehr.",
+      "notActive": "Dieses Gym ist gesperrt oder zusammengeführt. Geräte lassen sich hier nicht mehr ändern."
+    },
+    "equipment": {
+      "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
+      "exerciseRejected": "Diese eigene Übung wurde für alle abgelehnt und kann keinem gemeinsamen Gerät zugeordnet werden.",
+      "gymNotEmpty": "Dieses Gym hat schon Geräte. Eine Kopie geht nur in ein Gym ohne Geräte."
     },
     "geo": {
       "unavailable": "Die Adressvorschläge sind gerade nicht verfügbar. Gib die Adresse von Hand ein."

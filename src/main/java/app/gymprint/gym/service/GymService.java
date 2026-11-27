@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,7 @@ public class GymService {
     private final SyncChangeRecorder changes;
     private final GymGeocoding geocoding;
     private final Clock clock;
+    private final GymChangeService history;
 
     public GymService(
         GymRepository gyms,
@@ -65,7 +67,8 @@ public class GymService {
         GymProperties properties,
         SyncChangeRecorder changes,
         GymGeocoding geocoding,
-        Clock clock
+        Clock clock,
+        GymChangeService history
     ) {
         this.gyms = gyms;
         this.providers = providers;
@@ -76,6 +79,7 @@ public class GymService {
         this.changes = changes;
         this.geocoding = geocoding;
         this.clock = clock;
+        this.history = history;
     }
 
     /** Bereich eines Gyms in der Änderungsfolge. */
@@ -232,6 +236,14 @@ public class GymService {
         gym.indexSearch(provider == null ? null : provider.getName());
         Gym saved = gyms.saveAndFlush(gym);
         changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        Map<String, Object> created = new java.util.LinkedHashMap<>();
+        created.put("name", saved.getName());
+        created.put("providerId", saved.getProviderId());
+        created.put("address", saved.getAddress());
+        created.put("postalCode", saved.getPostalCode());
+        created.put("city", saved.getCity());
+        created.put("country", saved.getCountry());
+        history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CREATED, null, created));
         if (geocode) {
             geocoding.requestAfterCommit(saved.getId());
         }

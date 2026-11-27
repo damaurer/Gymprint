@@ -70,6 +70,7 @@
           "properties": {
             "gymPreference": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/gymPreference" } },
             "createdGym": { "type": "array", "items": { "$ref": "#/$defs/createdGym" } },
+            "createdEquipmentModel": { "type": "array", "items": { "$ref": "#/$defs/createdEquipmentModel" } },
             "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
           }
         },
@@ -210,6 +211,18 @@
         "name": { "type": "string" },
         "city": { "type": "string" },
         "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "createdEquipmentModel": {
+      "description": "Von der Person erfasster Gerätedatensatz (#83). Nur Auskunft: Der Import legt keine an, bei der Kontolöschung bleibt er ohne Personenbezug.",
+      "type": "object",
+      "required": ["id", "name", "typeId", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string" },
+        "typeId": { "type": "string", "enum": ["eq-free-weight", "eq-machine", "eq-cable", "eq-cardio", "eq-other"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },

@@ -1,0 +1,150 @@
+# 0006-equipment (#83, docs/02 §3.3 EquipmentType bis GymChangeLog, ADR 0056)
+# - equipment_type: feste Auswahlliste der Art (fünf Einträge); die feinere, versionierte Gerätetypen-Datei folgt in #132.
+# - equipment_model: Gerätedatensatz, im MVP nur mit Herkunft „Mitglied“ (E-16). Hersteller und Modell sind freier Text;
+#   manufacturer_id, external_id und die Herstellertabellen kommen in Ausbaustufe 2 als neue Spalten und Tabellen hinzu.
+# - gym_equipment: Gerät im Gym. Die Gewichtswerte stehen hier wirksam; Werte ohne Kennzeichen *_custom übernimmt
+#   der Dienst bei jeder Änderung am Datensatz (FR-19).
+# - equipment_confirmation, equipment_status_report, gym_change_log: Personenbezug nur intern, bei Kontolöschung geleert.
+# - catalog_review_item: Prüfpunkte für Administratoren (mögliche Dubletten unter Gerätedatensätzen, Prüfliste in #90).
+databaseChangeLog:
+  - changeSet:
+      id: gym-0006-equipment
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table equipment_type (
+                id varchar(40) not null constraint pk_equipment_type primary key,
+                position int not null,
+                name_de varchar(100) not null,
+                name_en varchar(100) not null
+              );
+              insert into equipment_type (id, position, name_de, name_en) values
+                ('eq-free-weight', 1, 'Freigewicht', 'Free weight'),
+                ('eq-machine', 2, 'Maschine', 'Machine'),
+                ('eq-cable', 3, 'Kabelzug', 'Cable'),
+                ('eq-cardio', 4, 'Cardio', 'Cardio'),
+                ('eq-other', 5, 'Sonstiges', 'Other');
+
+              create table equipment_model (
+                id uuid not null constraint pk_equipment_model primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                name varchar(200) not null,
+                type_id varchar(40) not null constraint fk_equipment_model_type references equipment_type (id),
+                manufacturer_text varchar(200),
+                model_text varchar(200),
+                weight_kind varchar(16) constraint ck_equipment_model_weight_kind check (weight_kind in ('plates', 'stack', 'set', 'bodyweight')),
+                weight_min numeric(7, 2),
+                weight_max numeric(7, 2),
+                weight_step numeric(7, 2),
+                status varchar(16) not null default 'current' constraint ck_equipment_model_status check (status in ('current', 'discontinued')),
+                origin varchar(16) not null default 'member' constraint ck_equipment_model_origin check (origin in ('member', 'manufacturer')),
+                review_status varchar(16) not null default 'unreviewed' constraint ck_equipment_model_review_status check (review_status in ('unreviewed', 'reviewed')),
+                created_by uuid constraint fk_equipment_model_created_by references user_profile (id),
+                search_name text not null,
+                search_manufacturer text not null,
+                search_text text not null
+              );
+              create index ix_equipment_model_search_text on equipment_model using gin (search_text gin_trgm_ops);
+              create index ix_equipment_model_search_name on equipment_model using gin (search_name gin_trgm_ops);
+              create index ix_equipment_model_type_id on equipment_model (type_id);
+              create index ix_equipment_model_created_by on equipment_model (created_by);
+
+              create table equipment_model_adjustment (
+                equipment_model_id uuid not null constraint fk_equipment_model_adjustment_model references equipment_model (id) on delete cascade,
+                position int not null,
+                name varchar(100) not null,
+                steps varchar(100),
+                constraint pk_equipment_model_adjustment primary key (equipment_model_id, position)
+              );
+
+              create table equipment_model_exercise (
+                equipment_model_id uuid not null constraint fk_equipment_model_exercise_model references equipment_model (id) on delete cascade,
+                exercise_id uuid not null constraint fk_equipment_model_exercise_exercise references exercise (id),
+                origin varchar(16) not null default 'member' constraint ck_equipment_model_exercise_origin check (origin in ('member', 'manufacturer', 'auto', 'reviewed')),
+                added_at timestamp with time zone not null,
+                added_by uuid constraint fk_equipment_model_exercise_added_by references user_profile (id),
+                constraint pk_equipment_model_exercise primary key (equipment_model_id, exercise_id)
+              );
+              create index ix_equipment_model_exercise_exercise_id on equipment_model_exercise (exercise_id);
+              create index ix_equipment_model_exercise_added_by on equipment_model_exercise (added_by);
+
+              create table gym_equipment (
+                id uuid not null constraint pk_gym_equipment primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                gym_id uuid not null constraint fk_gym_equipment_gym references gym (id),
+                equipment_model_id uuid not null constraint fk_gym_equipment_model references equipment_model (id),
+                quantity int not null default 1 constraint ck_gym_equipment_quantity check (quantity between 1 and 999),
+                area varchar(100),
+                weight_min numeric(7, 2),
+                weight_max numeric(7, 2),
+                weight_step numeric(7, 2),
+                weight_min_custom boolean not null default false,
+                weight_max_custom boolean not null default false,
+                weight_step_custom boolean not null default false,
+                status varchar(16) not null default 'available' constraint ck_gym_equipment_status check (status in ('available', 'defective', 'removed')),
+                status_changed_at timestamp with time zone,
+                last_confirmed_at timestamp with time zone
+              );
+              create index ix_gym_equipment_gym_id on gym_equipment (gym_id);
+              create index ix_gym_equipment_model_id on gym_equipment (equipment_model_id);
+
+              create table equipment_confirmation (
+                id uuid not null constraint pk_equipment_confirmation primary key,
+                gym_equipment_id uuid not null constraint fk_equipment_confirmation_equipment references gym_equipment (id) on delete cascade,
+                confirmed_by uuid constraint fk_equipment_confirmation_confirmed_by references user_profile (id),
+                kind varchar(16) not null constraint ck_equipment_confirmation_kind check (kind in ('confirmed', 'derived')),
+                confirmed_at timestamp with time zone not null
+              );
+              create index ix_equipment_confirmation_equipment on equipment_confirmation (gym_equipment_id);
+              create index ix_equipment_confirmation_confirmed_by on equipment_confirmation (confirmed_by);
+
+              create table equipment_status_report (
+                id uuid not null constraint pk_equipment_status_report primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                gym_equipment_id uuid not null constraint fk_equipment_status_report_equipment references gym_equipment (id) on delete cascade,
+                reported_by uuid constraint fk_equipment_status_report_reported_by references user_profile (id),
+                reported_status varchar(16) not null constraint ck_equipment_status_report_status check (reported_status in ('defective', 'removed')),
+                reported_at timestamp with time zone not null,
+                effective_at timestamp with time zone,
+                confirmations int not null default 0,
+                disputed boolean not null default false,
+                closed_at timestamp with time zone
+              );
+              create index ix_equipment_status_report_equipment on equipment_status_report (gym_equipment_id);
+              create index ix_equipment_status_report_reported_by on equipment_status_report (reported_by);
+              create index ix_equipment_status_report_open on equipment_status_report (reported_at) where closed_at is null and effective_at is null;
+
+              create table gym_change_log (
+                id uuid not null constraint pk_gym_change_log primary key,
+                gym_id uuid constraint fk_gym_change_log_gym references gym (id),
+                equipment_model_id uuid constraint fk_gym_change_log_model references equipment_model (id),
+                gym_equipment_id uuid constraint fk_gym_change_log_equipment references gym_equipment (id),
+                changed_by uuid constraint fk_gym_change_log_changed_by references user_profile (id),
+                changed_at timestamp with time zone not null,
+                kind varchar(40) not null,
+                old_value jsonb,
+                new_value jsonb,
+                undone_by uuid constraint fk_gym_change_log_undone_by references gym_change_log (id),
+                constraint ck_gym_change_log_target check (gym_id is not null or equipment_model_id is not null)
+              );
+              create index ix_gym_change_log_gym on gym_change_log (gym_id, changed_at);
+              create index ix_gym_change_log_model on gym_change_log (equipment_model_id, changed_at);
+              create index ix_gym_change_log_changed_by on gym_change_log (changed_by);
+
+              create table catalog_review_item (
+                id uuid not null constraint pk_catalog_review_item primary key,
+                created_at timestamp with time zone not null,
+                kind varchar(32) not null constraint ck_catalog_review_item_kind check (kind in ('member-duplicate')),
+                equipment_model_id uuid not null constraint fk_catalog_review_item_model references equipment_model (id),
+                suggested_model_id uuid constraint fk_catalog_review_item_suggested references equipment_model (id),
+                status varchar(16) not null default 'open' constraint ck_catalog_review_item_status check (status in ('open', 'approved', 'dismissed'))
+              );
+              create index ix_catalog_review_item_open on catalog_review_item (created_at) where status = 'open';
+              create index ix_catalog_review_item_model on catalog_review_item (equipment_model_id);

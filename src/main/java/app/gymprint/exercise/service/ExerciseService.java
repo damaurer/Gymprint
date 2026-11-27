@@ -166,6 +166,38 @@ public class ExerciseService {
         return ExerciseDto.of(saved);
     }
 
+    /** Ergebnis von {@link #shareForEquipment}: Übung, auf die verwiesen wird, und ob sie dabei vorgeschlagen wurde. */
+    public record SharedUse(UUID exerciseId, boolean proposed, boolean rejected) {}
+
+    /**
+     * Übung für einen gemeinsamen Gerätedatensatz (#83, FA-EXER-10, FA-GYM-31): Übungen für alle bleiben, wie sie sind
+     * (zusammengeführte liefern ihr Ziel); eine eigene Übung der Person wird dabei automatisch für alle vorgeschlagen,
+     * ohne Rückfrage nach ähnlichen Übungen: Sie ist danach für alle auffindbar, „von Mitgliedern, ungeprüft“ und steht
+     * in der Prüfliste (#57). Eine abgelehnte eigene Übung bleibt privat ({@code rejected}). Leer bei fremden und
+     * unbekannten IDs.
+     */
+    @Transactional
+    public Optional<SharedUse> shareForEquipment(UUID ownerId, UUID exerciseId) {
+        Optional<Exercise> found = exercises.findVisible(exerciseId, ownerId, ExerciseVisibility.PUBLIC);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        Exercise exercise = found.get();
+        if (exercise.getMergedIntoId() != null) {
+            return Optional.of(new SharedUse(exercise.getMergedIntoId(), false, false));
+        }
+        if (!exercise.isPrivate()) {
+            return Optional.of(new SharedUse(exercise.getId(), false, false));
+        }
+        if (exercise.getReviewStatus() == ReviewStatus.REJECTED) {
+            return Optional.of(new SharedUse(exercise.getId(), false, true));
+        }
+        exercise.propose(clock.instant());
+        Exercise saved = exercises.saveAndFlush(exercise);
+        changes.record(ownerId, ExerciseSyncHandler.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        return Optional.of(new SharedUse(saved.getId(), true, false));
+    }
+
     private static String nameKey(String name) {
         return name == null ? "" : ExerciseSearchText.normalize(name);
     }

@@ -1,0 +1,247 @@
+package app.gymprint.gym.repository;
+
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Abfragen und Nebentabellen der Geräte (#83, ADR 0056): Gerätesuche mit Trigrammen und Verbreitung, Dublettenkandidaten,
+ * Weitergabe von Datensatzwerten an die Gym-Geräte, Bestätigungen, Änderungsverlauf, Prüfpunkte und das Umhängen von
+ * Übungen. JDBC statt JPA wegen Trigrammen, Sammel-Updates und {@code jsonb}.
+ *
+ * <p>Gerätedatensätze sind für alle Angemeldeten lesbar; die Verbreitung zählt nur Gyms, ohne zu sagen, welche.
+ */
+@Repository
+public class EquipmentStore {
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    public EquipmentStore(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Treffer der Gerätesuche. */
+    public record ModelHit(UUID id, int gymCount, boolean sameProvider) {}
+
+    /** Gym-Gerät nach einer Sammeländerung: neue Version für die Änderungsfolge. */
+    public record TouchedEquipment(UUID id, UUID gymId, long version) {}
+
+    /**
+     * Gerätesuche (FA-GYM-08): Jedes Wort der Anfrage muss ungefähr oder als Teilwort in Bezeichnung, Hersteller- oder
+     * Modelltext vorkommen. Rangfolge: erst Datensätze aus Gyms des Anbieters {@code providerId}, dann nach Verbreitung
+     * (Gyms mit dem Gerät, ohne entfernte), dann nach Ähnlichkeit und Name.
+     */
+    public List<ModelHit> search(String query, String typeId, UUID providerId, int offset, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("offset", offset).addValue("limit", limit).addValue("provider", providerId);
+        StringBuilder where = new StringBuilder("true");
+        String similarity = "0";
+        if (!query.isEmpty()) {
+            params.addValue("q", query);
+            String[] words = query.split(" ");
+            for (int i = 0; i < words.length && i < 10; i++) {
+                params.addValue("w" + i, words[i]).addValue("l" + i, "%" + words[i] + "%");
+                where.append(" and (:w").append(i).append(" <% m.search_text or m.search_text like :l").append(i).append(")");
+            }
+            similarity = "word_similarity(:q, m.search_text)";
+        }
+        if (typeId != null) {
+            params.addValue("type", typeId);
+            where.append(" and m.type_id = :type");
+        }
+        String sql =
+            """
+            select m.id,
+              (select count(distinct ge.gym_id) from gym_equipment ge where ge.equipment_model_id = m.id and ge.status <> 'removed') as gym_count,
+              (cast(:provider as uuid) is not null and exists (select 1 from gym_equipment ge join gym g on g.id = ge.gym_id
+                 where ge.equipment_model_id = m.id and ge.status <> 'removed' and g.provider_id = cast(:provider as uuid))) as same_provider,
+              %s as score, m.name
+            from equipment_model m where %s
+            order by same_provider desc, gym_count desc, score desc, m.name, m.id offset :offset limit :limit""".formatted(similarity, where);
+        return jdbc.query(sql, params, (rs, i) -> new ModelHit(rs.getObject("id", UUID.class), rs.getInt("gym_count"), rs.getBoolean("same_provider")));
+    }
+
+    /** Zahl der Gyms, in denen das Gerät steht (ohne entfernte). */
+    public Map<UUID, Integer> gymCounts(Collection<UUID> modelIds) {
+        Map<UUID, Integer> counts = new HashMap<>();
+        if (modelIds.isEmpty()) {
+            return counts;
+        }
+        jdbc.query(
+            "select equipment_model_id, count(distinct gym_id) as n from gym_equipment where equipment_model_id in (:ids) and status <> 'removed' group by equipment_model_id",
+            new MapSqlParameterSource("ids", modelIds),
+            rs -> {
+                counts.put(rs.getObject("equipment_model_id", UUID.class), rs.getInt("n"));
+            }
+        );
+        return counts;
+    }
+
+    /**
+     * Mögliche Dubletten eines Datensatzes: ähnliche Bezeichnung (Trigramme ab {@code threshold}), gleiche Art und
+     * gleicher Herstellertext (normalisiert, auch beide leer).
+     */
+    public List<UUID> duplicates(UUID modelId, String searchName, String typeId, String searchManufacturer, double threshold, int limit) {
+        return jdbc.queryForList(
+            """
+            select m.id from equipment_model m
+            where m.id <> :id and m.type_id = :type and m.search_manufacturer = :manufacturer and similarity(m.search_name, :name) >= :threshold
+            order by similarity(m.search_name, :name) desc, m.id limit :limit""",
+            new MapSqlParameterSource()
+                .addValue("id", modelId)
+                .addValue("type", typeId)
+                .addValue("manufacturer", searchManufacturer)
+                .addValue("name", searchName)
+                .addValue("threshold", threshold)
+                .addValue("limit", limit),
+            UUID.class
+        );
+    }
+
+    /** Prüfpunkt für Administratoren: mögliche Dublette unter den Mitgliederdatensätzen (Prüfliste in #90). */
+    public void insertDuplicateReview(UUID modelId, UUID suggestedId, Instant now) {
+        jdbc.update(
+            "insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_model_id, status) values (:id, :now, 'member-duplicate', :model, :suggested, 'open')",
+            new MapSqlParameterSource()
+                .addValue("id", UUID.randomUUID())
+                .addValue("now", Timestamp.from(now))
+                .addValue("model", modelId)
+                .addValue("suggested", suggestedId)
+        );
+    }
+
+    public void insertConfirmation(UUID equipmentId, UUID confirmedBy, String kind, Instant now) {
+        jdbc.update(
+            "insert into equipment_confirmation (id, gym_equipment_id, confirmed_by, kind, confirmed_at) values (:id, :equipment, :by, :kind, :now)",
+            new MapSqlParameterSource()
+                .addValue("id", UUID.randomUUID())
+                .addValue("equipment", equipmentId)
+                .addValue("by", confirmedBy)
+                .addValue("kind", kind)
+                .addValue("now", Timestamp.from(now))
+        );
+    }
+
+    /** Ein Eintrag im Änderungsverlauf; alte und neue Werte als JSON-Text. */
+    public void insertChange(UUID gymId, UUID modelId, UUID equipmentId, UUID changedBy, Instant now, String kind, String oldValue, String newValue) {
+        jdbc.update(
+            """
+            insert into gym_change_log (id, gym_id, equipment_model_id, gym_equipment_id, changed_by, changed_at, kind, old_value, new_value)
+            values (:id, :gym, :model, :equipment, :by, :now, :kind, cast(:old as jsonb), cast(:new as jsonb))""",
+            new MapSqlParameterSource()
+                .addValue("id", UUID.randomUUID())
+                .addValue("gym", gymId)
+                .addValue("model", modelId)
+                .addValue("equipment", equipmentId)
+                .addValue("by", changedBy)
+                .addValue("now", Timestamp.from(now))
+                .addValue("kind", kind)
+                .addValue("old", oldValue)
+                .addValue("new", newValue)
+        );
+    }
+
+    /**
+     * Gibt geänderte Gewichtswerte des Datensatzes an alle Gym-Geräte weiter, deren Wert nicht abweichend ist (FR-19),
+     * und erhöht bei allen Geräten des Datensatzes die Version (Bezeichnung und Übungen stehen in ihrem Stand).
+     */
+    public List<TouchedEquipment> propagate(UUID modelId, BigDecimal min, BigDecimal max, BigDecimal step, Instant now) {
+        return jdbc.query(
+            """
+            update gym_equipment set version = version + 1, updated_at = :now,
+              weight_min = case when weight_min_custom then weight_min else :min end,
+              weight_max = case when weight_max_custom then weight_max else :max end,
+              weight_step = case when weight_step_custom then weight_step else :step end
+            where equipment_model_id = :model returning id, gym_id, version""",
+            new MapSqlParameterSource()
+                .addValue("model", modelId)
+                .addValue("min", min, java.sql.Types.NUMERIC)
+                .addValue("max", max, java.sql.Types.NUMERIC)
+                .addValue("step", step, java.sql.Types.NUMERIC)
+                .addValue("now", Timestamp.from(now)),
+            (rs, i) -> new TouchedEquipment(rs.getObject("id", UUID.class), rs.getObject("gym_id", UUID.class), rs.getLong("version"))
+        );
+    }
+
+    /** Erhöht die Version aller Gym-Geräte der Datensätze, ohne Werte zu ändern (z. B. nach Umhängen von Übungen). */
+    public List<TouchedEquipment> touch(Collection<UUID> modelIds, Instant now) {
+        if (modelIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(
+            "update gym_equipment set version = version + 1, updated_at = :now where equipment_model_id in (:models) returning id, gym_id, version",
+            new MapSqlParameterSource().addValue("models", modelIds).addValue("now", Timestamp.from(now)),
+            (rs, i) -> new TouchedEquipment(rs.getObject("id", UUID.class), rs.getObject("gym_id", UUID.class), rs.getLong("version"))
+        );
+    }
+
+    /**
+     * Hängt eine Übung in allen Datensätzen um (Zusammenführen, FA-EXER-09). Hat ein Datensatz das Ziel schon, fällt
+     * der alte Verweis weg. Liefert die geänderten Datensätze; deren Version steigt.
+     */
+    public List<UUID> reassignExercise(UUID from, UUID to, Instant now) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("from", from).addValue("to", to).addValue("now", Timestamp.from(now));
+        List<UUID> models = jdbc.queryForList("select equipment_model_id from equipment_model_exercise where exercise_id = :from order by 1", params, UUID.class);
+        if (models.isEmpty()) {
+            return models;
+        }
+        jdbc.update(
+            """
+            delete from equipment_model_exercise e where e.exercise_id = :from
+              and exists (select 1 from equipment_model_exercise t where t.equipment_model_id = e.equipment_model_id and t.exercise_id = :to)""",
+            params
+        );
+        jdbc.update("update equipment_model_exercise set exercise_id = :to where exercise_id = :from", params);
+        jdbc.update("update equipment_model set version = version + 1, updated_at = :now where id in (:models)", params.addValue("models", models));
+        return models;
+    }
+
+    /** Bezeichnungen der Datensätze mit der Übung (Löschschutz) und ihre Zahl (Prüfliste). */
+    public List<String> modelNamesUsing(UUID exerciseId) {
+        return jdbc.queryForList(
+            "select m.name from equipment_model m join equipment_model_exercise e on e.equipment_model_id = m.id where e.exercise_id = :id order by m.name limit 20",
+            new MapSqlParameterSource("id", exerciseId),
+            String.class
+        );
+    }
+
+    public long countModelsUsing(UUID exerciseId) {
+        Long count = jdbc.queryForObject("select count(*) from equipment_model_exercise where exercise_id = :id", new MapSqlParameterSource("id", exerciseId), Long.class);
+        return count == null ? 0 : count;
+    }
+
+    /** Offene eigene Meldungen der Person zu diesen Geräten: Gerät → gemeldeter Status. */
+    public Map<UUID, String> openReports(UUID reporter, Collection<UUID> equipmentIds) {
+        Map<UUID, String> reports = new HashMap<>();
+        if (equipmentIds.isEmpty() || reporter == null) {
+            return reports;
+        }
+        jdbc.query(
+            """
+            select gym_equipment_id, reported_status from equipment_status_report
+            where reported_by = :reporter and gym_equipment_id in (:ids) and closed_at is null and effective_at is null""",
+            new MapSqlParameterSource().addValue("reporter", reporter).addValue("ids", equipmentIds),
+            rs -> {
+                reports.put(rs.getObject("gym_equipment_id", UUID.class), rs.getString("reported_status"));
+            }
+        );
+        return reports;
+    }
+
+    /** Kontolöschung: Beiträge bleiben, der Personenbezug geht (E-19). Ändert nichts Synchronisiertes. */
+    public void anonymize(UUID userId) {
+        MapSqlParameterSource params = new MapSqlParameterSource("user", userId);
+        jdbc.update("update equipment_model set created_by = null where created_by = :user", params);
+        jdbc.update("update equipment_model_exercise set added_by = null where added_by = :user", params);
+        jdbc.update("update equipment_confirmation set confirmed_by = null where confirmed_by = :user", params);
+        jdbc.update("update equipment_status_report set reported_by = null where reported_by = :user", params);
+        jdbc.update("update gym_change_log set changed_by = null where changed_by = :user", params);
+    }
+}
