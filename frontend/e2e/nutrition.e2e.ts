@@ -19,7 +19,7 @@ test.describe('Ernährung (#93)', () => {
     // Neuer Eintrag
     await page.getByTestId('nutrition-add').click();
     let sheet = page.getByRole('dialog', { name: 'Eintrag hinzufügen' });
-    await sheet.getByRole('button', { name: 'Mittag' }).click();
+    await sheet.getByRole('radio', { name: 'Mittag' }).click();
     await sheet.getByLabel('Was?').fill('Reis mit Huhn');
     await sheet.getByLabel('Kalorien (kcal)').fill('680');
     await sheet.getByLabel('Protein (g)').fill('45,5');
