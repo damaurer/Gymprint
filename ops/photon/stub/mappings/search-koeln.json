@@ -1,0 +1,19 @@
+{
+  "priority": 3,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api",
+    "queryParameters": {
+      "q": {
+        "matches": "(?is).*(k(ö|oe)ln|hohenzollern|kraftwerk).*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json;charset=utf-8"
+    },
+    "bodyFileName": "koeln.json"
+  }
+}

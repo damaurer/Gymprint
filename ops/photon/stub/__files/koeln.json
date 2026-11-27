@@ -1,0 +1,90 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.9395,
+          50.9381
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 1001,
+        "osm_key": "leisure",
+        "osm_value": "fitness_centre",
+        "type": "house",
+        "name": "Kraftwerk Fitness Köln",
+        "housenumber": "2",
+        "street": "Hohenzollernring",
+        "postcode": "50672",
+        "city": "Köln",
+        "district": "Neustadt-Nord",
+        "state": "Nordrhein-Westfalen",
+        "country": "Deutschland",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.9406,
+          50.9379
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 1002,
+        "osm_key": "place",
+        "osm_value": "house",
+        "type": "house",
+        "housenumber": "2",
+        "street": "Hohenzollernring",
+        "postcode": "50672",
+        "city": "Köln",
+        "state": "Nordrhein-Westfalen",
+        "country": "Deutschland",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.9583,
+          50.9385
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 1003,
+        "osm_key": "place",
+        "osm_value": "city",
+        "type": "city",
+        "name": "Köln",
+        "postcode": "50667",
+        "state": "Nordrhein-Westfalen",
+        "country": "Deutschland",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": []
+      },
+      "properties": {
+        "osm_id": 1004,
+        "type": "street",
+        "name": "Kölner Straße",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

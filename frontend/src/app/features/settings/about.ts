@@ -23,11 +23,13 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Unlicense (Public Domain)': 'https://unlicense.org/',
   OFL: 'https://openfontlicense.org/',
+  'ODbL 1.0': 'https://opendatacommons.org/licenses/odbl/1-0/',
 };
 
 /**
  * „Über Gymprint“ unter Einstellungen → Hilfe und Rechtliches (#55, E-55): Quellen und Lizenzen der Übungen mit
- * Anzahl je Lizenz (wger CC BY-SA mit Namensnennung, Urheber je Übung im Detail), Schriften und Symbole. Die Quellen
+ * Anzahl je Lizenz (wger CC BY-SA mit Namensnennung, Urheber je Übung im Detail), Adressdaten (OpenStreetMap,
+ * ODbL, #81), Schriften und Symbole. Die Quellen
  * kommen vom Server und liegen danach im Lese-Cache, damit die Seite auch offline vollständig ist.
  */
 @Component({
@@ -106,6 +108,19 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
           <p class="hint">{{ 'settings.about.fontsHint' | translate }}</p>
           <a class="link" [href]="oflUrl" target="_blank" rel="noopener">
             {{ 'settings.about.licenseLink' | translate: { license: 'SIL OFL 1.1' } }}
+            <gp-icon name="arrow-up" class="external" />
+            <span class="gp-sr-only">{{ 'settings.help.newWindow' | translate }}</span>
+          </a>
+        </gp-card>
+      </section>
+
+      <section class="group" aria-labelledby="about-maps">
+        <h2 id="about-maps" class="group-title">{{ 'settings.about.maps' | translate }}</h2>
+        <gp-card class="source">
+          <p>{{ 'settings.about.mapsText' | translate }}</p>
+          <p class="hint">{{ 'settings.about.mapsHint' | translate }}</p>
+          <a class="link" [href]="odblUrl" target="_blank" rel="noopener">
+            {{ 'settings.about.licenseLink' | translate: { license: 'ODbL 1.0' } }}
             <gp-icon name="arrow-up" class="external" />
             <span class="gp-sr-only">{{ 'settings.help.newWindow' | translate }}</span>
           </a>
@@ -191,6 +206,7 @@ export class About {
   protected readonly library = inject(ExerciseLibraryService);
   protected readonly sources = signal<ExerciseSource[] | null>(null);
   protected readonly oflUrl = LICENSE_URLS['OFL'];
+  protected readonly odblUrl = LICENSE_URLS['ODbL 1.0'];
 
   constructor() {
     this.load();

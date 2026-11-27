@@ -28,7 +28,8 @@
       "UP": "Running",
       "DOWN": "Down",
       "OUT_OF_SERVICE": "Out of service",
-      "UNKNOWN": "Unknown"
+      "UNKNOWN": "Unknown",
+      "DEGRADED": "Degraded"
     },
     "health": {
       "title": "Health",

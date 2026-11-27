@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.4115,
+          52.5389
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2001,
+        "osm_key": "highway",
+        "osm_value": "residential",
+        "type": "street",
+        "name": "Schönhauser Allee",
+        "postcode": "10439",
+        "city": "Berlin",
+        "district": "Prenzlauer Berg",
+        "state": "Berlin",
+        "country": "Deutschland",
+        "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.412,
+          52.5412
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2002,
+        "osm_key": "place",
+        "osm_value": "house",
+        "type": "house",
+        "housenumber": "80",
+        "street": "Schönhauser Allee",
+        "postcode": "10439",
+        "city": "Berlin",
+        "district": "Prenzlauer Berg",
+        "state": "Berlin",
+        "country": "Deutschland",
+        "countrycode": "DE"
+      }
+    }
+  ]
+}

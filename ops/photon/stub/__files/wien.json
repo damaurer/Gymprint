@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.35,
+          48.2002
+        ]
+      },
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 3001,
+        "osm_key": "place",
+        "osm_value": "house",
+        "type": "house",
+        "housenumber": "12",
+        "street": "Mariahilfer Straße",
+        "postcode": "1070",
+        "city": "Wien",
+        "state": "Wien",
+        "country": "Österreich",
+        "countrycode": "AT"
+      }
+    }
+  ]
+}

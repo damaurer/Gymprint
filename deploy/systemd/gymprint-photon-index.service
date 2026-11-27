@@ -1,0 +1,13 @@
+# Photon-Index monatlich mit einem neuen OpenStreetMap-Stand neu aufbauen und ohne Ausfall wechseln (#81, docs/03 B5).
+# Installation: docs/betrieb/testumgebung.md („Geokodierung mit Photon“)
+[Unit]
+Description=Gymprint Photon-Index aktualisieren
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=gymprint
+ExecStart=/opt/gymprint/photon/photon-index.sh update
+# Import und Prüfung brauchen für DACH etwa ein bis zwei Stunden
+TimeoutStartSec=6h

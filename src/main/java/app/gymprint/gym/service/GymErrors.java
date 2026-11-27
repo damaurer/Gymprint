@@ -7,13 +7,14 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
-/** Fachliche Fehler der Gyms (#80); Schlüssel unter {@code error.gym.*} in {@code public/i18n}. */
+/** Fachliche Fehler der Gyms (#80) und der Geokodierung (#81); Schlüssel unter {@code error.gym.*} und {@code error.geo.*}. */
 public final class GymErrors {
 
     public static final URI BANNED = ProblemTypes.type("gym-contribution-banned");
     public static final URI DAILY_LIMIT = ProblemTypes.type("gym-daily-limit");
     public static final URI DUPLICATE = ProblemTypes.type("gym-duplicate");
     public static final URI PROVIDER_UNAVAILABLE = ProblemTypes.type("gym-provider-unavailable");
+    public static final URI GEO_UNAVAILABLE = ProblemTypes.type("geo-unavailable");
 
     private GymErrors() {}
 

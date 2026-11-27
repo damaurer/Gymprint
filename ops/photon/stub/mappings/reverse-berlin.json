@@ -1,0 +1,22 @@
+{
+  "priority": 3,
+  "request": {
+    "method": "GET",
+    "urlPath": "/reverse",
+    "queryParameters": {
+      "lat": {
+        "matches": "52\\.5[0-9]*"
+      },
+      "lon": {
+        "matches": "13\\.4[0-9]*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json;charset=utf-8"
+    },
+    "bodyFileName": "reverse-berlin.json"
+  }
+}

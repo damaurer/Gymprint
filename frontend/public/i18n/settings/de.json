@@ -87,7 +87,7 @@
       "version": "App-Version",
       "versionUnknown": "unbekannt",
       "about": "Über Gymprint",
-      "aboutHint": "Quellen und Lizenzen der Übungen, Schriften und Symbole"
+      "aboutHint": "Quellen und Lizenzen der Übungen, Adressdaten, Schriften und Symbole"
     },
     "data": {
       "title": "Daten exportieren",
@@ -135,6 +135,9 @@
       "fontInter": "Inter von Rasmus Andersson, SIL Open Font License 1.1",
       "fontSpaceGrotesk": "Space Grotesk von Florian Karsten, SIL Open Font License 1.1",
       "fontsHint": "Beide Schriften liefert Gymprint selbst aus (über Fontsource), es werden keine Schriften aus dem Netz nachgeladen.",
+      "maps": "Adressen und Orte",
+      "mapsText": "Adressvorschläge beim Anlegen eines Gyms stammen aus OpenStreetMap. © OpenStreetMap-Mitwirkende, Daten unter der Open Database License (ODbL) 1.0.",
+      "mapsHint": "Gymprint betreibt den Suchdienst (Photon) selbst auf seinem Server in Deutschland. Eingaben und Standort gehen an keinen anderen Anbieter.",
       "icons": "Symbole und Logo",
       "iconsText": "Symbole, Logo und App-Icons sind eine eigene Gestaltung für Gymprint.",
       "licenseLink": "Lizenztext {{license}}"
