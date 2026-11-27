@@ -158,6 +158,26 @@ describe('setPatch', () => {
       setPatch('hold_time', null, { durationSeconds: 90, reps: 10 }, { setType: 'normal' }),
     ).toEqual({ setType: 'normal', durationSeconds: 90 });
   });
+
+  it('adds the intensity unit to a new intensity, the server rejects one without', () => {
+    const plain = { id: 'y', values: { durationSeconds: 1200 }, setType: 'normal' as const };
+    const mark = { setType: 'normal' as const };
+    expect(
+      setPatch('endurance', plain, { durationSeconds: 1200, intensityValue: 7 }, mark),
+    ).toEqual({ intensityValue: 7, intensityUnit: 'level' });
+    expect(
+      setPatch('endurance', null, { durationSeconds: 600, intensityValue: 8 }, mark, 'kmh'),
+    ).toMatchObject({ intensityValue: 8, intensityUnit: 'kmh' });
+    // Bestehende Einheit bleibt, es geht nur der Wert
+    expect(
+      setPatch(
+        'endurance',
+        { ...plain, values: { durationSeconds: 1200, intensityValue: 7 }, intensityUnit: 'kmh' },
+        { durationSeconds: 1200, intensityValue: 9 },
+        mark,
+      ),
+    ).toEqual({ intensityValue: 9 });
+  });
 });
 
 describe('SessionHistory', () => {

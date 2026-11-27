@@ -558,7 +558,7 @@ export class HistoryDetailView {
       },
     }).result;
     if (result?.action !== 'save') return;
-    await this.history.addSet(this.id(), exercise, result.values, result.mark);
+    await this.history.addSet(this.id(), exercise, result.values, result.mark, last?.intensityUnit);
     this.toasts.show(this.t('history.detail.corrected'));
   }
 

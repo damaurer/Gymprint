@@ -48,6 +48,11 @@ export interface NestedEntity {
   /** Feld der Operation, das beim Anlegen die Gruppe nennt (z. B. `sessionExerciseId`); wird nicht gespeichert. */
   readonly groupKey: string;
   /**
+   * Feld mit der Reihenfolge in der Gruppe (z. B. `position`). Beim Anlegen ohne dieses Feld vergibt der Server die
+   * Stelle nach dem letzten; lokal kommt das Objekt ebenso ans Ende, sobald die Gruppe Positionen trägt.
+   */
+  readonly order?: string;
+  /**
    * Vom Server berechnete Felder des Datensatzes, die eine lokale Änderung veraltet; sie fallen weg, bis der Server
    * neu gerechnet hat (z. B. Kennzahlen und Bestleistungen der Einheit).
    */
@@ -60,6 +65,7 @@ export const NESTED_ENTITIES: Readonly<Record<string, NestedEntity>> = {
     groups: 'exercises',
     children: 'sets',
     groupKey: 'sessionExerciseId',
+    order: 'position',
     derived: [
       'durationSeconds',
       'activeSeconds',
@@ -123,7 +129,7 @@ export function applyNested(
     ) as Group[];
     const changed =
       entry.op === 'CREATE'
-        ? [...children, { ...patch, id: entry.id }]
+        ? [...children, { ...patch, ...appended(nested, children, patch), id: entry.id }]
         : entry.op === 'DELETE'
           ? children.filter((child) => child.id !== entry.id)
           : children.map((child) => (child.id === entry.id ? { ...child, ...patch } : child));
@@ -132,6 +138,20 @@ export function applyNested(
   const result: LocalRecord = { ...record, [nested.groups]: groups };
   for (const field of nested.derived) delete result[field];
   return result;
+}
+
+/** Lokale Stelle eines neuen Objekts ohne eigene Reihenfolge: nach dem letzten der Gruppe (wie der Server). */
+function appended(
+  nested: NestedEntity,
+  children: readonly Group[],
+  patch: Record<string, unknown>,
+): Record<string, number> {
+  const order = nested.order;
+  if (!order || typeof patch[order] === 'number') return {};
+  const positions = children
+    .map((child) => child[order])
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+  return positions.length === 0 ? {} : { [order]: Math.max(...positions) + 1 };
 }
 
 /**

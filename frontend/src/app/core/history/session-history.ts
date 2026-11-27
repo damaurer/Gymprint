@@ -218,12 +218,14 @@ function totalsOf(record: LocalRecord): MetricsTotals {
 /**
  * Felder eines korrigierten Satzes für `logged-set` (#75): Werte der Erfassungsart, Satzart, Anstrengung und Notiz;
  * nur, was sich geändert hat (je Feld „neuester gewinnt“). Entfernte Anstrengung bzw. Notiz gehen als `null`.
+ * Eine neue Intensität ohne bisherige Einheit bekommt `intensityUnit` (vorgegeben, sonst „Stufe“).
  */
 export function setPatch(
   type: TrackingType,
   before: HistorySet | null,
   values: SetValues,
   mark: SetMark,
+  intensityUnit?: IntensityUnit,
 ): Record<string, unknown> {
   const patch: Record<string, unknown> = {};
   const old: Record<string, unknown> = before
@@ -248,6 +250,9 @@ export function setPatch(
     if (value === undefined && old[field] === undefined) continue;
     patch[field] = value ?? null;
   }
+  // Intensität nur mit Einheit, sonst lehnt der Server den Satz ab; nachgetragen gilt die bisherige bzw. „Stufe“
+  if (typeof patch['intensityValue'] === 'number' && !before?.intensityUnit)
+    patch['intensityUnit'] = intensityUnit ?? 'level';
   return patch;
 }
 
@@ -306,8 +311,9 @@ export class SessionHistory {
     exercise: Pick<HistoryExercise, 'id' | 'trackingType'>,
     values: SetValues,
     mark: SetMark,
+    intensityUnit?: IntensityUnit,
   ): Promise<unknown> {
-    const patch = setPatch(exercise.trackingType, null, values, mark);
+    const patch = setPatch(exercise.trackingType, null, values, mark, intensityUnit);
     for (const [field, value] of Object.entries(patch)) if (value === null) delete patch[field];
     return this.store.write({
       entity: LOGGED_SET_ENTITY,

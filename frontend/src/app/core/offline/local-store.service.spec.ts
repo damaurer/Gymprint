@@ -493,6 +493,38 @@ describe('LocalStore', () => {
       ]);
     });
 
+    it('puts a new set after the last one when the server numbered the sets', async () => {
+      const { store } = setup();
+      const db = (await store.open('profile-a'))!;
+      await db.records('workout-session').put({
+        ...session(),
+        exercises: [
+          {
+            id: 'e1',
+            sets: [
+              { id: 'x1', position: 0, reps: 10 },
+              { id: 'x3', position: 2, reps: 8 },
+            ],
+          },
+        ],
+      });
+
+      await store.write({
+        entity: 'logged-set',
+        id: 'x4',
+        op: 'CREATE',
+        patch: { sessionExerciseId: 'e1', reps: 6 },
+        parentId: 's1',
+      });
+
+      const sets = (await db.records('workout-session').get('s1'))?.['exercises'] as {
+        sets: { id: string; position?: number }[];
+      }[];
+      expect(sets[0]!.sets.at(-1)).toEqual({ id: 'x4', position: 3, reps: 6 });
+      // Die Stelle vergibt der Server; sie geht nicht mit hinaus
+      expect((await db.outbox.toArray())[0]?.patch).toEqual({ sessionExerciseId: 'e1', reps: 6 });
+    });
+
     it('rejects unknown sets, exercises and sessions without queueing anything', async () => {
       const { store } = setup();
       const db = (await store.open('profile-a'))!;

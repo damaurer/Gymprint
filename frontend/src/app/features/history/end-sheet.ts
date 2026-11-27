@@ -92,7 +92,17 @@ export class EndSheet {
   protected save(): void {
     const time = this.chosen();
     if (time === null || !this.valid()) return;
-    // Nicht vor den Start (gleiche Minute) und mit Sekunden aus dem bisherigen Ende, wenn die Minute gleich blieb
+    // Das Feld kennt nur Minuten: Steht dort die Minute des bisherigen Endes bzw. des letzten Satzes, gilt dieser
+    // Zeitpunkt sekundengenau (sonst wäre „Speichern“ ohne Änderung eine Korrektur und das Ende läge vor dem Satz).
+    for (const exact of [this.data.endedAt, this.data.lastSetEnd]) {
+      if (exact && this.value() === toLocalInput(exact)) {
+        this.ref.close(
+          new Date(Math.max(Date.parse(exact), Date.parse(this.data.startedAt))).toISOString(),
+        );
+        return;
+      }
+    }
+    // Nicht vor den Start (gleiche Minute)
     const end = Math.max(time, Date.parse(this.data.startedAt));
     this.ref.close(new Date(end).toISOString());
   }
