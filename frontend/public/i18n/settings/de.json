@@ -26,8 +26,8 @@
       "undoSeconds": "{{seconds}} Sekunden",
       "vibration": "Vibration",
       "vibrationHint": "Gilt nur auf diesem Gerät.",
-      "restSound": "Ton am Pausenende",
-      "restSoundHint": "Gilt nur auf diesem Gerät."
+      "restSound": "Töne bei Pausenende und Timern",
+      "restSoundHint": "Pausenende, Phasenwechsel im Intervall und Ende von Halten und Ausdauer. Gilt nur auf diesem Gerät."
     },
     "appearance": {
       "theme": "Design",

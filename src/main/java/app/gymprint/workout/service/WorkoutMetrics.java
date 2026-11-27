@@ -40,10 +40,13 @@ import java.util.Objects;
  *       übertrifft den besten Wert früherer Einheiten; ohne früheren Wert gibt es keine. Schwerstes Gewicht gilt je
  *       Wiederholungszahl: schwerer als alles, was früher mit mindestens so vielen Wiederholungen bewegt wurde (auch
  *       das Zusatzgewicht bei Körpergewicht). Geringste Unterstützung gilt ebenso je Wiederholungszahl: weniger als
- *       alles, was früher mit mindestens so vielen Wiederholungen nötig war. Beim Tempo (Sekunden je Kilometer) ist
- *       weniger besser.
- *   <li>Übersicht je Übung (#68): Sätze, Aufwärmsätze, Wiederholungen gesamt, Volumen, Arbeitszeit, Distanz, bestes
- *       Set und bei einseitigen Sätzen der Seitenvergleich (Wiederholungen und Zeit je Seite), ohne Aufwärmsätze.
+ *       alles, was früher mit mindestens so vielen Wiederholungen nötig war. Schnellstes Tempo gilt je Distanz in ganzen
+ *       Metern: schneller als alles, was früher über mindestens diese Distanz gelaufen wurde (#69); beim Tempo
+ *       (Sekunden je Kilometer) ist weniger besser. Der Zusatz (Wiederholungen bzw. Meter) steht in {@code reps}.
+ *   <li>Übersicht je Übung (#68, #69): Sätze, Aufwärmsätze, Wiederholungen gesamt, Volumen, Arbeitszeit, Distanz,
+ *       bestes Set und bei einseitigen Sätzen der Seitenvergleich (Wiederholungen und Zeit je Seite), ohne
+ *       Aufwärmsätze; dazu je Zeitart die längste Haltezeit, die Runden, das Tempo über alle Sätze mit Dauer und
+ *       Distanz sowie die Gesamtstrecke mit Last.
  * </ul>
  */
 public final class WorkoutMetrics {
@@ -137,7 +140,9 @@ public final class WorkoutMetrics {
 
     /**
      * Übersicht einer Übung der Einheit (#68) ohne Aufwärmsätze; {@code repsTotal} nur bei Arten mit Wiederholungen,
-     * {@code volumeKg} nur bei Wiederholungen mit Gewicht, {@code left}/{@code right} nur bei Sätzen mit Seite.
+     * {@code volumeKg} nur bei Wiederholungen mit Gewicht, {@code left}/{@code right} nur bei Sätzen mit Seite. Je
+     * Zeitart (#69, sonst {@code null}): {@code longestSeconds} bei Halten, {@code roundsTotal} beim Intervall,
+     * {@code paceSecondsPerKm} bei Ausdauer, {@code loadDistanceMeters} bei Gewicht und Strecke.
      */
     public record Summary(
         int setCount,
@@ -148,10 +153,17 @@ public final class WorkoutMetrics {
         BigDecimal distanceMeters,
         String bestSetId,
         SideTotals left,
-        SideTotals right
+        SideTotals right,
+        Integer longestSeconds,
+        Integer roundsTotal,
+        Integer paceSecondsPerKm,
+        BigDecimal loadDistanceMeters
     ) {}
 
-    /** Ein Wert, der eine Bestleistung sein kann; {@code reps} nur beim schwersten Gewicht und der Unterstützung. */
+    /**
+     * Ein Wert, der eine Bestleistung sein kann; {@code reps} beim schwersten Gewicht und der Unterstützung die
+     * Wiederholungen, beim Tempo die Distanz in ganzen Metern.
+     */
     public record Candidate(RecordKind kind, Integer reps, BigDecimal value) {}
 
     /** Neue Bestleistung einer Einheit. */
@@ -337,6 +349,11 @@ public final class WorkoutMetrics {
         long work = 0;
         long distanceTenths = 0;
         boolean sided = false;
+        int longest = 0;
+        long rounds = 0;
+        long paceSeconds = 0;
+        long paceTenths = 0;
+        long loadTenths = 0;
         int[] left = new int[2];
         int[] right = new int[2];
         Set before = null;
@@ -360,6 +377,19 @@ public final class WorkoutMetrics {
             if (set.distanceMeters() != null) {
                 distanceTenths += tenths(set.distanceMeters());
             }
+            if (set.durationSeconds() != null) {
+                longest = Math.max(longest, set.durationSeconds());
+            }
+            if (set.rounds() != null) {
+                rounds += set.rounds();
+            }
+            if (set.durationSeconds() != null && set.durationSeconds() > 0 && set.distanceMeters() != null && set.distanceMeters().signum() > 0) {
+                paceSeconds += set.durationSeconds();
+                paceTenths += tenths(set.distanceMeters());
+            }
+            if (set.weightKg() != null && set.weightKg().signum() > 0 && set.distanceMeters() != null) {
+                loadTenths += tenths(set.distanceMeters());
+            }
             if (set.side() != null) {
                 sided = true;
                 int[] side = set.side() == SetSide.LEFT ? left : right;
@@ -378,7 +408,11 @@ public final class WorkoutMetrics {
             BigDecimal.valueOf(distanceTenths, 1),
             best == null ? null : best.id(),
             sided ? new SideTotals(left[0], left[1]) : null,
-            sided ? new SideTotals(right[0], right[1]) : null
+            sided ? new SideTotals(right[0], right[1]) : null,
+            type == TrackingType.HOLD_TIME ? longest : null,
+            type == TrackingType.INTERVAL ? (int) Math.min(rounds, Integer.MAX_VALUE) : null,
+            type == TrackingType.ENDURANCE ? pace((int) Math.min(paceSeconds, Integer.MAX_VALUE), BigDecimal.valueOf(paceTenths, 1)) : null,
+            type == TrackingType.WEIGHT_DISTANCE ? BigDecimal.valueOf(loadTenths, 1) : null
         );
     }
 
@@ -457,7 +491,9 @@ public final class WorkoutMetrics {
                 }
                 Integer pace = type == TrackingType.ENDURANCE ? pace(set.durationSeconds(), set.distanceMeters()) : null;
                 if (pace != null) {
-                    result.add(new Candidate(RecordKind.FASTEST_PACE, null, BigDecimal.valueOf(pace)));
+                    // Tempo je Distanz (#69): ein Sprint über 400 m schlägt nicht das Tempo eines 10-km-Laufs
+                    int meters = (int) Math.floorDiv(tenths(set.distanceMeters()), 10);
+                    result.add(new Candidate(RecordKind.FASTEST_PACE, meters, BigDecimal.valueOf(pace)));
                 }
             }
             default -> {
@@ -468,22 +504,18 @@ public final class WorkoutMetrics {
     }
 
     /**
-     * Bisher beste Werte aus früheren Sätzen einer Übung und Erfassungsart: je Art ein Wert, beim schwersten Gewicht
-     * je Wiederholungszahl.
+     * Bisher beste Werte aus früheren Sätzen einer Übung und Erfassungsart: je Art ein Wert; schwerstes Gewicht und
+     * geringste Unterstützung je Wiederholungszahl, schnellstes Tempo je Distanz ({@link #qualified}).
      */
     public static final class Bests {
 
         private final Map<RecordKind, BigDecimal> values = new EnumMap<>(RecordKind.class);
-        private final Map<Integer, BigDecimal> heaviestByReps = new LinkedHashMap<>();
-        private final Map<Integer, BigDecimal> leastAssistByReps = new LinkedHashMap<>();
+        private final Map<RecordKind, Map<Integer, BigDecimal>> byQualifier = new EnumMap<>(RecordKind.class);
 
         public void add(Candidate candidate) {
-            if (candidate.kind() == RecordKind.HEAVIEST_WEIGHT) {
-                heaviestByReps.merge(candidate.reps(), candidate.value(), (a, b) -> a.max(b));
-                return;
-            }
-            if (candidate.kind() == RecordKind.LEAST_ASSISTANCE) {
-                leastAssistByReps.merge(candidate.reps(), candidate.value(), (a, b) -> a.min(b));
+            if (qualified(candidate.kind())) {
+                Map<Integer, BigDecimal> entries = byQualifier.computeIfAbsent(candidate.kind(), kind -> new LinkedHashMap<>());
+                entries.merge(qualifier(candidate), candidate.value(), (a, b) -> candidate.kind().better(b, a) ? b : a);
                 return;
             }
             BigDecimal current = values.get(candidate.kind());
@@ -492,22 +524,11 @@ public final class WorkoutMetrics {
             }
         }
 
-        /** Schwerstes Gewicht früherer Sätze mit mindestens {@code reps} Wiederholungen. */
-        BigDecimal heaviestAtLeast(int reps) {
+        /** Bester früherer Wert der Art mit mindestens {@code qualifier} Wiederholungen bzw. Metern. */
+        BigDecimal atLeast(RecordKind kind, int qualifier) {
             BigDecimal best = null;
-            for (Map.Entry<Integer, BigDecimal> entry : heaviestByReps.entrySet()) {
-                if (entry.getKey() >= reps && (best == null || entry.getValue().compareTo(best) > 0)) {
-                    best = entry.getValue();
-                }
-            }
-            return best;
-        }
-
-        /** Geringste Unterstützung früherer Sätze mit mindestens {@code reps} Wiederholungen. */
-        BigDecimal leastAssistAtLeast(int reps) {
-            BigDecimal best = null;
-            for (Map.Entry<Integer, BigDecimal> entry : leastAssistByReps.entrySet()) {
-                if (entry.getKey() >= reps && (best == null || entry.getValue().compareTo(best) < 0)) {
+            for (Map.Entry<Integer, BigDecimal> entry : byQualifier.getOrDefault(kind, Map.of()).entrySet()) {
+                if (entry.getKey() >= qualifier && (best == null || kind.better(entry.getValue(), best))) {
                     best = entry.getValue();
                 }
             }
@@ -517,6 +538,15 @@ public final class WorkoutMetrics {
         BigDecimal get(RecordKind kind) {
             return values.get(kind);
         }
+    }
+
+    /** Arten mit Zusatz in {@code reps}: Wiederholungen beim Gewicht und bei der Unterstützung, Meter beim Tempo. */
+    static boolean qualified(RecordKind kind) {
+        return kind == RecordKind.HEAVIEST_WEIGHT || kind == RecordKind.LEAST_ASSISTANCE || kind == RecordKind.FASTEST_PACE;
+    }
+
+    private static int qualifier(Candidate candidate) {
+        return candidate.reps() == null ? 0 : candidate.reps();
     }
 
     /** Schlüssel für frühere Bestwerte: Übung und Erfassungsart. */
@@ -572,13 +602,9 @@ public final class WorkoutMetrics {
     }
 
     private static boolean beats(Candidate candidate, Bests before) {
-        if (candidate.kind() == RecordKind.HEAVIEST_WEIGHT) {
-            BigDecimal heaviest = before.heaviestAtLeast(candidate.reps());
-            return heaviest != null && candidate.value().compareTo(heaviest) > 0;
-        }
-        if (candidate.kind() == RecordKind.LEAST_ASSISTANCE) {
-            BigDecimal least = before.leastAssistAtLeast(candidate.reps());
-            return least != null && candidate.value().compareTo(least) < 0;
+        if (qualified(candidate.kind())) {
+            BigDecimal value = before.atLeast(candidate.kind(), qualifier(candidate));
+            return value != null && candidate.kind().better(candidate.value(), value);
         }
         BigDecimal value = before.get(candidate.kind());
         return value != null && candidate.kind().better(candidate.value(), value);
@@ -586,14 +612,14 @@ public final class WorkoutMetrics {
 
     /**
      * Besser als die bisher gewählte Bestleistung der Einheit; bei Gewicht und Unterstützung bei Gleichstand mehr
-     * Wiederholungen.
+     * Wiederholungen, beim Tempo die längere Distanz.
      */
     private static boolean improves(Candidate candidate, Record current) {
         if (candidate.kind().better(candidate.value(), current.value())) {
             return true;
         }
         return (
-            (candidate.kind() == RecordKind.HEAVIEST_WEIGHT || candidate.kind() == RecordKind.LEAST_ASSISTANCE) &&
+            qualified(candidate.kind()) &&
             candidate.value().compareTo(current.value()) == 0 &&
             Objects.requireNonNullElse(candidate.reps(), 0) > Objects.requireNonNullElse(current.reps(), 0)
         );

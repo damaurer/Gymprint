@@ -645,3 +645,84 @@ test.describe('Erfassungsarten I (#68)', () => {
     await expect(page.getByTestId('result-sets')).toHaveText('4');
   });
 });
+
+test.describe('Erfassungsarten II (#69)', () => {
+  test('erfasst eine Plank mit Timer, ein Intervall mit Phasen über Neuladen und ein Laufband mit Dauer und Distanz', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    await page.clock.install();
+    const plan = await createPlan(page, [
+      'Hohe Planke',
+      'Rudergerät-Intervalle',
+      'Joggen auf dem Laufband',
+    ]);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    const active = page.getByTestId('active-set');
+    const status = page.getByTestId('rest-status');
+
+    // Halten auf Zeit (Abnahmekriterium 20): Countdown ab der Zielzeit, „Stopp“ erfasst die gehaltene Zeit
+    await expect(active.getByRole('button', { name: 'Countdown' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByTestId('timer-start').click();
+    await expect(status).toHaveText('Timer läuft');
+    await expect(page.getByTestId('hold-time')).toHaveText(/^0:(30|29)$/);
+    await page.clock.fastForward('00:12');
+    await expect(page.getByTestId('hold-time')).toHaveText(/^0:1[78]$/);
+    await page.getByTestId('timer-stop').click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 erfasst · 12 s');
+    await expect(page.getByTestId('rest')).toBeVisible();
+
+    // Intervall: Phasen mit Text, Wechsel angesagt; nach dem Neuladen an der richtigen Stelle
+    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await expect(active.getByTestId('interval-plan')).toHaveText(
+      /Arbeit 0:20 · Pause 0:10 · 8 Runden/,
+    );
+    await page.getByTestId('timer-start').click();
+    await expect(page.getByTestId('rest')).toBeHidden();
+    await expect(page.getByTestId('interval-phase')).toHaveText(/Arbeit/);
+    await expect(page.getByTestId('interval-round')).toHaveText('Runde 1 von 8');
+    await page.clock.fastForward('00:21');
+    await expect(page.getByTestId('interval-phase')).toHaveText(/Pause/);
+    await expect(status).toHaveText('Pause · Runde 1 von 8');
+    await page.reload();
+    await expect(page.getByTestId('interval-phase')).toHaveText(/Pause/);
+    await page.clock.fastForward('01:00');
+    await expect(page.getByTestId('interval-round')).toHaveText('Runde 3 von 8');
+    // Bis nach dem Ende (8 × 20 s + 7 × 10 s): Der Satz steht mit allen Runden
+    await page.clock.fastForward('03:00');
+    await expect(page.getByTestId('confirm-band')).toContainText('8 Runden · 20 s');
+
+    // Ausdauer: laufende Dauer groß, Distanz und Herzfrequenz eingeben, „Satz beenden“
+    await page.getByRole('button', { name: /Joggen auf dem Laufband/ }).click();
+    await page.getByTestId('timer-start').click();
+    await page.clock.fastForward('05:00');
+    await expect(page.getByTestId('endurance-time')).toHaveText(/^5:0[01]$/);
+    const distance = active.getByRole('spinbutton', { name: 'Distanz' });
+    await distance.fill('1100');
+    await distance.blur();
+    const pulse = active.getByRole('spinbutton', { name: 'Herzfrequenz' });
+    await pulse.fill('152');
+    await pulse.blur();
+    await page.getByRole('button', { name: 'Satz beenden' }).click();
+    await expect(page.getByTestId('confirm-band')).toContainText('1.100 m');
+
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await sheet.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+    const rows = page.getByTestId('result-exercise');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText('Längste Haltezeit 12 s');
+    await expect(rows.nth(1)).toContainText('8 Runden');
+    await expect(rows.nth(2)).toContainText(/1\.100 m · Tempo 4:3\d \/km/);
+    await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
+    await expect(rows.nth(1)).toContainText('8 Runden');
+  });
+});

@@ -29,18 +29,29 @@ import {
 } from '../../core/workout/rest-notification.service';
 import { type Bests, type PersonalRecord, personalRecords } from '../../core/workout/metrics';
 import { RestSignalService } from '../../core/workout/rest-signal.service';
+import {
+  type SetTimer,
+  type TimerMode,
+  intervalPosition,
+  isPaused,
+  isTimed,
+  timerDueAt,
+  timerElapsed,
+} from '../../core/workout/set-timer';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import {
   type ActiveWorkout,
   type LoggedSet,
+  type PlanValueField,
   type SetLabel,
   type SetMark,
   type SetValues,
-  type ValueField,
   type WorkoutExercise,
   type WorkoutState,
   activeSet,
   adjust,
+  adjustRestIntensity,
+  cancelTimer,
   changeExerciseType,
   completeSet,
   correctSet,
@@ -54,14 +65,20 @@ import {
   metricsOf,
   neighbour,
   nextOpen,
+  pauseTimer,
   phaseOf,
   pickValues,
   plannedCount,
   progressOf,
   restRemaining,
+  resumeTimer,
   selectExercise,
   setLabels,
+  setTimerMode,
   skipRest,
+  startTimer,
+  stopTimer,
+  timerExerciseIndex,
   touch,
   undoSet,
   valueFields,
@@ -82,6 +99,7 @@ import { RecordText } from './record-text';
 import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
 import { SetText } from './set-text';
+import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
 
 /** So lange steht das Bestätigungsband mit „Rückgängig“ (FA-LOG-03, docs/02 §4.3a). */
@@ -90,8 +108,16 @@ export const CONFIRM_BAND_MS = 5000;
 /** Platzhalter für die Abschlusszeit im vorberechneten Stand der Benachrichtigung; der Service Worker ersetzt ihn. */
 const NOTIFICATION_PLACEHOLDER_AT = new Date(0).toISOString();
 
-/** Takt während der Pause, damit der Countdown nie eine Sekunde hinterherläuft; sonst jede Sekunde. */
+/** Takt während der Pause und eines Timers, damit die Anzeige nie eine Sekunde hinterherläuft; sonst jede Sekunde. */
 const REST_TICK_MS = 250;
+
+/**
+ * Ein Phasenwechsel oder Ende, das länger zurückliegt (Bildschirmsperre, Hintergrund, Neuladen), wird still nachgeholt
+ * statt nachgespielt (#69).
+ */
+export const TIMER_CATCH_UP_MS = 2000;
+/** Ankündigung vor dem Phasenwechsel bzw. Ende (FA-TYPE-04). */
+export const TIMER_WARNING_MS = 3000;
 
 /** Nach dem nächsten gezeichneten Bild (ohne `requestAnimationFrame` sofort im nächsten Durchlauf). */
 function afterPaint(window: Window | null, run: () => void): void {
@@ -191,7 +217,23 @@ export class Training {
    * sichtbar bleibt (Abnahmekriterium 18).
    */
   protected readonly restReady = signal(true);
-  /** Live-Bereich nur für Start und Ende der Pause (docs/04 §8), nicht für den Countdown. */
+  /** Laufender Timer (Halten, Intervall, Ausdauer, #69); läuft er nicht pausiert, tickt die Anzeige schneller. */
+  protected readonly timer = computed(() => this.state().timer);
+  protected readonly timerRunning = computed(() => {
+    const timer = this.timer();
+    return !!timer && !isPaused(timer);
+  });
+  /** Der aktive Satz hat einen Timer (Start statt „Satz abschließen“). */
+  protected readonly timed = computed(() => {
+    const exercise = this.current();
+    return !!this.active() && !!exercise && isTimed(exercise.trackingType);
+  });
+  /** Timer der aktuellen Übung; läuft er bei einer anderen Übung, bleibt hier nur das Erfassen ohne Timer. */
+  protected readonly currentTimer = computed(() => {
+    const timer = this.timer();
+    return timer && timer.exerciseId === this.current()?.id ? timer : undefined;
+  });
+  /** Live-Bereich nur für Start und Ende der Pause und für Phasenwechsel (docs/04 §8), nicht für den Countdown. */
   protected readonly restStatus = signal('');
   /** Frage nach Benachrichtigungen beim ersten Training, während einer Pause (#66). */
   protected readonly askNotifications = computed(
@@ -223,6 +265,12 @@ export class Training {
   private restTimer: ReturnType<typeof setTimeout> | undefined;
   /** Pause, deren Ende schon gemeldet wurde (Endzeitpunkt), damit Neuladen nicht erneut vibriert. */
   private scheduledRest: string | null = null;
+  /** Zuletzt gesehene Phase des Timers (Satz und Phase), um Wechsel zu erkennen. */
+  private timerPhase: { setId: string; index: number } | null = null;
+  /** Schon angekündigter Wechsel (Satz und Phase), damit die Ankündigung nur einmal kommt. */
+  private timerWarned: string | null = null;
+  /** Ausdauer: Ziel erreicht schon gemeldet (Satz). */
+  private goalReached: string | null = null;
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -244,18 +292,28 @@ export class Training {
     });
 
     // Berechnet wird immer aus der Uhr; der Takt sorgt nur für das Neuzeichnen
-    const tick = setInterval(() => this.now.set(this.clock().getTime()), 1000);
+    const onTick = () => {
+      this.now.set(this.clock().getTime());
+      this.checkTimer();
+    };
+    const tick = setInterval(onTick, 1000);
     let fastTick: ReturnType<typeof setInterval> | undefined;
     effect(() => {
-      const resting = this.resting();
+      const fast = this.resting() || this.timerRunning();
       untracked(() => {
         clearInterval(fastTick);
-        fastTick = resting
-          ? setInterval(() => this.now.set(this.clock().getTime()), REST_TICK_MS)
-          : undefined;
+        fastTick = fast ? setInterval(onTick, REST_TICK_MS) : undefined;
       });
     });
-    const onVisibility = () => void this.updateNotification();
+    // Neuer oder übernommener Stand: verpasste Phasen und ein abgelaufener Timer still nachholen
+    effect(() => {
+      this.timer();
+      untracked(() => this.checkTimer());
+    });
+    const onVisibility = () => {
+      onTick();
+      void this.updateNotification();
+    };
     this.document.addEventListener('visibilitychange', onVisibility);
     const media = this.window?.matchMedia?.(COLUMNS_QUERY);
     const onMedia = () => this.columns.set(!!media?.matches);
@@ -410,10 +468,12 @@ export class Training {
 
   // --- Aktionen ---
 
-  /** Enter und Leertaste: Satz abschließen bzw. am Ende das Training beenden. */
+  /** Enter und Leertaste: Satz abschließen bzw. am Ende das Training beenden; mit Timer Start bzw. Stopp. */
   protected primary(): void {
-    if (this.phase() === 'finished') this.finish.emit(this.state());
+    if (this.phase() === 'finished') this.end();
     else if (!this.active()) this.toOpen();
+    else if (this.currentTimer()) this.stopSetTimer();
+    else if (this.timed() && !this.timer()) this.startSetTimer();
     else this.complete();
   }
 
@@ -462,6 +522,158 @@ export class Training {
 
   protected change(change: ValueChange): void {
     this.apply(adjust(this.state(), change.field, change.value));
+  }
+
+  // --- Timer von Halten, Intervall und Ausdauer (#69) ---
+
+  /** „Start“: Der Timer läuft ab jetzt; eine laufende Pause endet. */
+  protected startSetTimer(): void {
+    const now = this.clock();
+    const next = startTimer(this.state(), crypto.randomUUID(), now.toISOString());
+    if (next === this.state()) return;
+    // Im Rahmen des Tippens: iOS spielt Web Audio sonst nicht ab
+    this.signal.prime();
+    this.hideBand();
+    this.timerPhase = null;
+    this.state.set(next);
+    this.now.set(now.getTime());
+    this.signal.timerStarted();
+    this.restStatus.set(this.t('workout.timer.started'));
+    this.persist();
+  }
+
+  /** „Stopp“ bzw. „Beenden“: erfasst den Satz mit der gemessenen Zeit. */
+  protected stopSetTimer(): void {
+    this.finishTimer(this.clock().getTime(), false);
+  }
+
+  /** „Pause“ bzw. „Weiter“ im Intervall und bei Ausdauer. */
+  protected togglePause(): void {
+    const timer = this.timer();
+    if (!timer) return;
+    const at = this.clock().toISOString();
+    const paused = isPaused(timer);
+    this.state.set(paused ? resumeTimer(this.state(), at) : pauseTimer(this.state(), at));
+    this.now.set(this.clock().getTime());
+    this.restStatus.set(this.t(paused ? 'workout.timer.resumed' : 'workout.timer.pausedStatus'));
+    this.persist();
+  }
+
+  /** Halten: Countdown oder Stoppuhr für diese Übung (FA-TYPE-06). */
+  protected setMode(mode: TimerMode): void {
+    this.apply(setTimerMode(this.state(), this.state().currentIndex, mode));
+  }
+
+  /** Intervall: Intensität der laufenden Phase; Arbeit gilt als Wert des Satzes, Pause als Parameter. */
+  protected phaseIntensity(change: PhaseIntensityChange): void {
+    this.apply(
+      change.phase === 'work'
+        ? adjust(this.state(), 'intensityValue', change.value)
+        : adjustRestIntensity(this.state(), change.value),
+    );
+  }
+
+  /** Timer der Übung für den aktiven Satz. */
+  protected timerOf(exercise: WorkoutExercise): SetTimer | undefined {
+    const timer = this.timer();
+    return timer?.exerciseId === exercise.id ? timer : undefined;
+  }
+
+  /**
+   * Prüft den laufenden Timer bei jedem Takt: Ankündigung 3 Sekunden vor dem Wechsel bzw. Ende, Phasenwechsel mit Ton,
+   * Vibration und Text, Ende von selbst. Alles aus Zeitstempeln; was länger als `TIMER_CATCH_UP_MS` zurückliegt, wird
+   * still nachgeholt (FA-LOG-06, docs/02 §4.3a).
+   */
+  private checkTimer(): void {
+    const state = this.state();
+    const timer = state.timer;
+    if (!timer || isPaused(timer)) return;
+    const exercise = state.exercises[timerExerciseIndex(state)];
+    if (!exercise) return;
+    const now = this.clock().getTime();
+    const due = timerDueAt(timer);
+    if (due !== null && now >= due) {
+      this.finishTimer(due, now - due > TIMER_CATCH_UP_MS);
+      return;
+    }
+    if (due !== null && due - now <= TIMER_WARNING_MS)
+      this.warnOnce(`${timer.setId}:end`, due - now);
+    const elapsed = timerElapsed(timer, now);
+    if (timer.interval) {
+      const position = intervalPosition(timer.interval, elapsed);
+      const seen = this.timerPhase;
+      this.timerPhase = { setId: timer.setId, index: position.phaseIndex };
+      if (seen?.setId === timer.setId && seen.index !== position.phaseIndex) {
+        const since = position.phaseMs - position.phaseRemainingMs;
+        const phase = position.phase === 'rest' ? 'rest' : 'work';
+        if (since <= TIMER_CATCH_UP_MS) this.signal.phaseChanged(phase);
+        this.restStatus.set(
+          this.t('workout.timer.phaseStatus', {
+            phase: this.t(`workout.timer.phase.${phase}`),
+            round: position.round,
+            rounds: timer.interval.rounds,
+          }),
+        );
+      }
+      // Ankündigung vor dem Wechsel; vor dem Ende übernimmt das die Prüfung oben
+      if (position.totalRemainingMs > position.phaseRemainingMs)
+        this.warnOnce(`${timer.setId}:${position.phaseIndex}`, position.phaseRemainingMs);
+    } else if (
+      exercise.trackingType === 'endurance' &&
+      timer.targetSeconds &&
+      elapsed >= timer.targetSeconds * 1000 &&
+      this.goalReached !== timer.setId
+    ) {
+      this.goalReached = timer.setId;
+      if (elapsed - timer.targetSeconds * 1000 <= TIMER_CATCH_UP_MS) this.signal.timerEnded();
+      this.restStatus.set(this.t('workout.timer.goalReached'));
+    }
+  }
+
+  /** Einmal je Wechsel, und nur, wenn die Ankündigung noch rechtzeitig kommt (nicht nachgeholt). */
+  private warnOnce(key: string, remainingMs: number): void {
+    if (this.timerWarned === key || remainingMs <= TIMER_WARNING_MS - 1000) return;
+    this.timerWarned = key;
+    this.signal.phaseWarning();
+  }
+
+  /** Schließt den Satz des Timers zum Zeitpunkt `at` ab; `silent` beim Nachholen (kein Ton, keine Vibration). */
+  private finishTimer(at: number, silent: boolean): void {
+    const state = this.state();
+    const timer = state.timer;
+    if (!timer) return;
+    const result = stopTimer(state, new Date(at).toISOString());
+    this.timerPhase = null;
+    if (!result) {
+      // Nichts erreicht (keine Sekunde bzw. keine Runde): Der Timer wird nur verworfen
+      this.apply(cancelTimer(state, this.clock().toISOString()));
+      this.restStatus.set(this.t('workout.timer.discarded'));
+      return;
+    }
+    this.restReady.set(false);
+    afterPaint(this.window, () => this.restReady.set(true));
+    this.state.set(result.state);
+    this.now.set(this.clock().getTime());
+    const exercise = result.state.exercises[result.exerciseIndex]!;
+    const record = this.recordSets().get(result.set.id);
+    const text = this.loggedText(
+      { number: result.number, side: result.set.side, warmup: result.set.setType === 'warmup' },
+      result.set,
+      exercise,
+    );
+    this.showBand({
+      setId: result.set.id,
+      text,
+      record: record
+        ? this.t('workout.record.band', { text: this.recordText.describe(record) })
+        : undefined,
+    });
+    this.restStatus.set(text);
+    if (!silent) {
+      if (timerDueAt(timer) !== null && at === timerDueAt(timer)) this.signal.timerEnded();
+      else this.device.vibrate(result.advanced ? [40, 60, 40] : 40);
+    }
+    this.persist();
   }
 
   /** Satzart, Anstrengung oder Notiz des aktiven Satzes (FA-LOG-04, FA-LOG-05). */
@@ -565,12 +777,14 @@ export class Training {
     );
   }
 
+  /** „Beenden“ in der Kopfzeile: Ein laufender Timer erfasst vorher seinen Satz (die gemessene Zeit geht nicht verloren). */
   protected end(): void {
+    if (this.timer()) this.finishTimer(this.clock().getTime(), false);
     this.finish.emit(this.state());
   }
 
   /** Pfeiltasten: Gewicht um den Gewichtsschritt, Wiederholungen um eins. */
-  private step(field: ValueField, direction: 1 | -1): void {
+  private step(field: PlanValueField, direction: 1 | -1): void {
     const active = this.active();
     const exercise = this.current();
     if (!active || !exercise || !valueFields(exercise.trackingType).includes(field)) return;

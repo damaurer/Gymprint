@@ -26,8 +26,8 @@
       "undoSeconds": "{{seconds}} seconds",
       "vibration": "Vibration",
       "vibrationHint": "Applies to this device only.",
-      "restSound": "Sound when rest ends",
-      "restSoundHint": "Applies to this device only."
+      "restSound": "Sounds for rest end and timers",
+      "restSoundHint": "Rest end, interval phase changes and the end of holds and cardio. Applies to this device only."
     },
     "appearance": {
       "theme": "Theme",

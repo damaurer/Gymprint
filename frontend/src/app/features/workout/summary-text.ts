@@ -7,9 +7,10 @@ import type { ExerciseResult } from '../../core/workout/workout-result';
 import { SetText } from './set-text';
 
 /**
- * Kennzahlen einer Übung als Text für Ergebnis und Historie (#68, FA-TYPE-02): je Erfassungsart die passenden Werte
- * („38 Wdh. gesamt · Volumen 760 kg · Bestes Set 20 kg × 10“, „Arbeitszeit 1:45“), dazu Aufwärmsätze und bei
- * einseitigen Sätzen der Seitenvergleich („Links 20 Wdh. · Rechts 18 Wdh.“).
+ * Kennzahlen einer Übung als Text für Ergebnis und Historie (#68, #69, FA-TYPE-02): je Erfassungsart die passenden
+ * Werte („38 Wdh. gesamt · Volumen 760 kg · Bestes Set 20 kg × 10“, „Arbeitszeit 1:45 · Längste Haltezeit 1:15“,
+ * „10 Runden“, „5,4 km · Tempo 4:47 /km“, „25 m mit Last“), dazu Aufwärmsätze und bei einseitigen Sätzen der
+ * Seitenvergleich („Links 20 Wdh. · Rechts 18 Wdh.“).
  */
 @Injectable({ providedIn: 'root' })
 export class SummaryText {
@@ -33,7 +34,27 @@ export class SummaryText {
           value: this.format.duration(summary.workSeconds),
         }),
       );
-    if (summary.distanceMeters > 0) parts.push(this.format.distance(summary.distanceMeters));
+    if (summary.longestSeconds !== null && summary.longestSeconds > 0)
+      parts.push(
+        this.t('workout.result.exercise.longest', {
+          value: this.format.duration(summary.longestSeconds),
+        }),
+      );
+    if (summary.roundsTotal !== null && summary.roundsTotal > 0)
+      parts.push(this.t('workout.result.exercise.rounds', { count: summary.roundsTotal }));
+    if (summary.loadDistanceMeters !== null && summary.loadDistanceMeters > 0)
+      parts.push(
+        this.t('workout.result.exercise.loadDistance', {
+          value: this.format.distance(summary.loadDistanceMeters),
+        }),
+      );
+    else if (summary.distanceMeters > 0) parts.push(this.format.distance(summary.distanceMeters));
+    if (summary.paceSecondsPerKm !== null)
+      parts.push(
+        this.t('workout.result.exercise.pace', {
+          value: this.format.duration(summary.paceSecondsPerKm),
+        }),
+      );
     if (summary.volumeKg !== null && summary.volumeKg > 0)
       parts.push(
         this.t('workout.result.exercise.volume', { value: this.format.weight(summary.volumeKg) }),

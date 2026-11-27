@@ -48,6 +48,10 @@ const RESULT: SessionResult = {
         distanceMeters: 0,
         bestSetId: 'a2',
         sides: null,
+        longestSeconds: null,
+        roundsTotal: null,
+        paceSecondsPerKm: null,
+        loadDistanceMeters: null,
       },
       bestSet: { id: 'a2', weightKg: 22.5, reps: 8 },
     },
@@ -64,6 +68,10 @@ const RESULT: SessionResult = {
         distanceMeters: 0,
         bestSetId: 'l1',
         sides: { left: { reps: 20, durationSeconds: 0 }, right: { reps: 18, durationSeconds: 0 } },
+        longestSeconds: null,
+        roundsTotal: null,
+        paceSecondsPerKm: null,
+        loadDistanceMeters: null,
       },
       bestSet: { id: 'l1', weightKg: 20, reps: 10, side: 'left' },
     },
@@ -245,6 +253,61 @@ describe('Result', () => {
     const row = screen.getByTestId('result-comparison');
     expect(row.textContent).toContain('Klimmzug an der Maschine: besser, −2,5 kg Unterstützung');
     await expectNoA11yViolations(container);
+  });
+
+  it('zeigt Haltezeit, Runden, Tempo und Strecke mit Last der Zeitarten (#69)', async () => {
+    const summary = {
+      setCount: 1,
+      warmupCount: 0,
+      repsTotal: null,
+      volumeKg: null,
+      workSeconds: 0,
+      distanceMeters: 0,
+      bestSetId: null,
+      sides: null,
+      longestSeconds: null,
+      roundsTotal: null,
+      paceSecondsPerKm: null,
+      loadDistanceMeters: null,
+    };
+    await setup({
+      ...RESULT,
+      comparisons: [],
+      records: [],
+      exercises: [
+        {
+          exerciseId: 'plank',
+          exerciseName: 'Unterarmstütz',
+          trackingType: 'hold_time',
+          summary: { ...summary, setCount: 2, workSeconds: 105, longestSeconds: 75 },
+        },
+        {
+          exerciseId: 'row',
+          exerciseName: 'Rudergerät',
+          trackingType: 'interval',
+          summary: { ...summary, workSeconds: 400, roundsTotal: 10 },
+        },
+        {
+          exerciseId: 'run',
+          exerciseName: 'Laufband',
+          trackingType: 'endurance',
+          summary: { ...summary, workSeconds: 1550, distanceMeters: 5400, paceSecondsPerKm: 287 },
+        },
+        {
+          exerciseId: 'sled',
+          exerciseName: 'Schlitten',
+          trackingType: 'weight_distance',
+          summary: { ...summary, distanceMeters: 50, loadDistanceMeters: 25 },
+        },
+      ],
+    });
+    const [plank, row, run, sled] = screen
+      .getAllByTestId('result-exercise')
+      .map((item) => item.textContent?.replace(/\s+/g, ' '));
+    expect(plank).toContain('2 Sätze · Arbeitszeit 1:45 · Längste Haltezeit 1:15');
+    expect(row).toContain('1 Satz · Arbeitszeit 6:40 · 10 Runden');
+    expect(run).toContain('1 Satz · Arbeitszeit 25:50 · 5,4 km · Tempo 4:47 /km');
+    expect(sled).toContain('1 Satz · 25 m mit Last');
   });
 
   it('meldet eine Einheit, die es nicht gibt (z. B. gelöscht)', async () => {

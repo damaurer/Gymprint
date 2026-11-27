@@ -94,6 +94,10 @@ public class LoggedSet extends OwnedEntity {
     @Column(name = "heart_rate")
     private Integer heartRate;
 
+    /** Steigung in Prozent (Ausdauer, FA-TYPE-05, #69). */
+    @Column(name = "incline_percent", precision = 3, scale = 1)
+    private BigDecimal inclinePercent;
+
     @Column(name = "field_clock", nullable = false)
     private String fieldClock = "";
 
@@ -180,6 +184,10 @@ public class LoggedSet extends OwnedEntity {
         return heartRate;
     }
 
+    public BigDecimal getInclinePercent() {
+        return inclinePercent;
+    }
+
     public String getFieldClock() {
         return fieldClock;
     }
@@ -250,6 +258,10 @@ public class LoggedSet extends OwnedEntity {
 
     public void changeHeartRate(Integer heartRate) {
         this.heartRate = heartRate;
+    }
+
+    public void changeInclinePercent(BigDecimal inclinePercent) {
+        this.inclinePercent = inclinePercent;
     }
 
     public void changeFieldClock(String fieldClock) {

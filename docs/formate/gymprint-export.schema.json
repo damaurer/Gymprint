@@ -22,7 +22,11 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "profile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/profile" } }
+            "profile": {
+              "type": "array",
+              "maxItems": 1,
+              "items": { "$ref": "#/$defs/profile" }
+            }
           }
         },
         "consent": {
@@ -30,7 +34,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "privacyNotice": { "type": "array", "items": { "$ref": "#/$defs/consent" } }
+            "privacyNotice": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/consent" }
+            }
           }
         },
         "invitations": {
@@ -38,7 +45,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "invitation": { "type": "array", "items": { "$ref": "#/$defs/invitation" } }
+            "invitation": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/invitation" }
+            }
           }
         },
         "settings": {
@@ -46,7 +56,11 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "settings": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/settings" } }
+            "settings": {
+              "type": "array",
+              "maxItems": 1,
+              "items": { "$ref": "#/$defs/settings" }
+            }
           }
         },
         "exercises": {
@@ -54,7 +68,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "exercise": { "type": "array", "items": { "$ref": "#/$defs/exercise" } }
+            "exercise": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/exercise" }
+            }
           }
         },
         "plans": {
@@ -70,7 +87,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "sharedPlan": { "type": "array", "items": { "$ref": "#/$defs/sharedPlan" } }
+            "sharedPlan": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/sharedPlan" }
+            }
           }
         },
         "workouts": {
@@ -78,9 +98,19 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "activeWorkout": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/activeWorkout" } },
-            "session": { "type": "array", "items": { "$ref": "#/$defs/workoutSession" } },
-            "personalRecord": { "type": "array", "items": { "$ref": "#/$defs/personalRecord" } }
+            "activeWorkout": {
+              "type": "array",
+              "maxItems": 1,
+              "items": { "$ref": "#/$defs/activeWorkout" }
+            },
+            "session": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/workoutSession" }
+            },
+            "personalRecord": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/personalRecord" }
+            }
           }
         }
       }
@@ -91,7 +121,14 @@
     "nullableTime": { "type": ["string", "null"], "format": "date-time" },
     "profile": {
       "type": "object",
-      "required": ["id", "displayName", "email", "language", "timeZone", "createdAt"],
+      "required": [
+        "id",
+        "displayName",
+        "email",
+        "language",
+        "timeZone",
+        "createdAt"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -128,14 +165,28 @@
     },
     "settings": {
       "type": "object",
-      "required": ["weightUnit", "theme", "language", "reduceMotion", "weekStart", "aiEnabled", "logEffort", "logNote", "undoSeconds"],
+      "required": [
+        "weightUnit",
+        "theme",
+        "language",
+        "reduceMotion",
+        "weekStart",
+        "aiEnabled",
+        "logEffort",
+        "logNote",
+        "undoSeconds"
+      ],
       "additionalProperties": false,
       "properties": {
         "weightUnit": { "enum": ["kg", "lb", null] },
         "theme": { "enum": ["system", "light", "dark", null] },
         "language": { "enum": ["de", "en", null] },
         "reduceMotion": { "type": ["boolean", "null"] },
-        "weekStart": { "type": ["integer", "null"], "minimum": 1, "maximum": 7 },
+        "weekStart": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 7
+        },
         "aiEnabled": { "type": ["boolean", "null"] },
         "logEffort": { "type": ["boolean", "null"] },
         "logNote": { "type": ["boolean", "null"] },
@@ -144,7 +195,24 @@
     },
     "exercise": {
       "type": "object",
-      "required": ["id", "nameDe", "nameEn", "descriptionDe", "descriptionEn", "aliases", "category", "movementPattern", "equipment", "muscleGroups", "difficulty", "defaultTrackingType", "trackingTypes", "unilateral", "visibility", "reviewStatus"],
+      "required": [
+        "id",
+        "nameDe",
+        "nameEn",
+        "descriptionDe",
+        "descriptionEn",
+        "aliases",
+        "category",
+        "movementPattern",
+        "equipment",
+        "muscleGroups",
+        "difficulty",
+        "defaultTrackingType",
+        "trackingTypes",
+        "unilateral",
+        "visibility",
+        "reviewStatus"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -152,37 +220,214 @@
         "nameEn": { "type": "string", "maxLength": 120 },
         "descriptionDe": { "type": ["string", "null"], "maxLength": 4000 },
         "descriptionEn": { "type": ["string", "null"], "maxLength": 4000 },
-        "aliases": { "type": "array", "maxItems": 10, "items": { "type": "string" } },
-        "category": { "enum": ["push", "pull", "legs", "hinge", "core", "olympic", "kettlebell", "calisthenics", "conditioning", "mobility", null] },
-        "movementPattern": { "enum": ["horizontal_press", "vertical_press", "chest_fly", "horizontal_pull", "vertical_pull", "shoulder_raise", "elbow_flexion", "elbow_extension", "squat", "lunge", "hinge", "knee_extension", "knee_flexion", "calf_raise", "hip_abduction", "hip_adduction", "carry", "rotation", "core_flexion", "anti_extension", "anti_rotation", "olympic_lift", "jump", "sprint", "cardio", "mobility", null] },
-        "equipment": { "enum": ["barbell", "ez_bar", "trap_bar", "dumbbell", "kettlebell", "cable", "machine", "cardio_machine", "bodyweight", "pull_up_bar", "rings", "suspension_trainer", "band", "medicine_ball", "exercise_ball", "foam_roller", "ab_wheel", "box", "rope", "sled", "strongman_implement", "other", null] },
-        "muscleGroups": { "type": "array", "maxItems": 8, "description": "Primärer Muskel zuerst", "items": { "enum": ["chest", "upper_chest", "lats", "upper_back", "traps", "rear_delts", "side_delts", "front_delts", "biceps", "triceps", "forearms", "neck", "quads", "hamstrings", "glutes", "calves", "adductors", "abductors", "core", "obliques", "hip_flexors", "lower_back", "full_body"] } },
-        "difficulty": { "enum": ["beginner", "intermediate", "advanced", "expert", null] },
-        "defaultTrackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance", null] },
-        "trackingTypes": { "type": "array", "items": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] } },
+        "aliases": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" }
+        },
+        "category": {
+          "enum": [
+            "push",
+            "pull",
+            "legs",
+            "hinge",
+            "core",
+            "olympic",
+            "kettlebell",
+            "calisthenics",
+            "conditioning",
+            "mobility",
+            null
+          ]
+        },
+        "movementPattern": {
+          "enum": [
+            "horizontal_press",
+            "vertical_press",
+            "chest_fly",
+            "horizontal_pull",
+            "vertical_pull",
+            "shoulder_raise",
+            "elbow_flexion",
+            "elbow_extension",
+            "squat",
+            "lunge",
+            "hinge",
+            "knee_extension",
+            "knee_flexion",
+            "calf_raise",
+            "hip_abduction",
+            "hip_adduction",
+            "carry",
+            "rotation",
+            "core_flexion",
+            "anti_extension",
+            "anti_rotation",
+            "olympic_lift",
+            "jump",
+            "sprint",
+            "cardio",
+            "mobility",
+            null
+          ]
+        },
+        "equipment": {
+          "enum": [
+            "barbell",
+            "ez_bar",
+            "trap_bar",
+            "dumbbell",
+            "kettlebell",
+            "cable",
+            "machine",
+            "cardio_machine",
+            "bodyweight",
+            "pull_up_bar",
+            "rings",
+            "suspension_trainer",
+            "band",
+            "medicine_ball",
+            "exercise_ball",
+            "foam_roller",
+            "ab_wheel",
+            "box",
+            "rope",
+            "sled",
+            "strongman_implement",
+            "other",
+            null
+          ]
+        },
+        "muscleGroups": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Primärer Muskel zuerst",
+          "items": {
+            "enum": [
+              "chest",
+              "upper_chest",
+              "lats",
+              "upper_back",
+              "traps",
+              "rear_delts",
+              "side_delts",
+              "front_delts",
+              "biceps",
+              "triceps",
+              "forearms",
+              "neck",
+              "quads",
+              "hamstrings",
+              "glutes",
+              "calves",
+              "adductors",
+              "abductors",
+              "core",
+              "obliques",
+              "hip_flexors",
+              "lower_back",
+              "full_body"
+            ]
+          }
+        },
+        "difficulty": {
+          "enum": ["beginner", "intermediate", "advanced", "expert", null]
+        },
+        "defaultTrackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance",
+            null
+          ]
+        },
+        "trackingTypes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "reps_weight",
+              "reps_bodyweight",
+              "reps_assisted",
+              "hold_time",
+              "interval",
+              "endurance",
+              "weight_distance"
+            ]
+          }
+        },
         "unilateral": { "type": "boolean" },
         "visibility": { "enum": ["private", "public"] },
-        "reviewStatus": { "enum": ["reviewed", "unreviewed", "rejected", "merged"] }
+        "reviewStatus": {
+          "enum": ["reviewed", "unreviewed", "rejected", "merged"]
+        }
       }
     },
     "plan": {
       "type": "object",
-      "required": ["id", "name", "description", "tags", "origin", "archived", "estimatedDurationSeconds", "exercises"],
+      "required": [
+        "id",
+        "name",
+        "description",
+        "tags",
+        "origin",
+        "archived",
+        "estimatedDurationSeconds",
+        "exercises"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
         "name": { "type": "string", "minLength": 1, "maxLength": 100 },
         "description": { "type": ["string", "null"], "maxLength": 2000 },
-        "tags": { "type": "array", "uniqueItems": true, "items": { "enum": ["strength", "hypertrophy", "endurance", "mobility", "full_body", "upper_body", "lower_body", "push", "pull", "legs"] } },
-        "origin": { "enum": ["own", "ai_plan", "ai_program", "shared", "imported"] },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "strength",
+              "hypertrophy",
+              "endurance",
+              "mobility",
+              "full_body",
+              "upper_body",
+              "lower_body",
+              "push",
+              "pull",
+              "legs"
+            ]
+          }
+        },
+        "origin": {
+          "enum": ["own", "ai_plan", "ai_program", "shared", "imported"]
+        },
         "archived": { "type": "boolean" },
-        "estimatedDurationSeconds": { "type": "integer", "minimum": 0, "description": "FR-04; beim Import neu berechnet" },
-        "exercises": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/planExercise" } }
+        "estimatedDurationSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "FR-04; beim Import neu berechnet"
+        },
+        "exercises": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/planExercise" }
+        }
       }
     },
     "sharedPlan": {
       "type": "object",
-      "required": ["id", "planId", "note", "expiresAt", "revoked", "createdAt", "snapshot"],
+      "required": [
+        "id",
+        "planId",
+        "note",
+        "expiresAt",
+        "revoked",
+        "createdAt",
+        "snapshot"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -200,8 +445,14 @@
             "description": { "type": ["string", "null"] },
             "tags": { "type": "array", "items": { "type": "string" } },
             "estimatedDurationSeconds": { "type": "integer", "minimum": 0 },
-            "exercises": { "type": "array", "items": { "$ref": "#/$defs/planExercise" } },
-            "ownExercises": { "type": "object", "additionalProperties": { "type": "object" } }
+            "exercises": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/planExercise" }
+            },
+            "ownExercises": {
+              "type": "object",
+              "additionalProperties": { "type": "object" }
+            }
           }
         }
       }
@@ -212,13 +463,31 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
-        "exerciseId": { "type": "string", "format": "uuid", "description": "Übung für alle oder eigene Übung (Abschnitt exercises)" },
-        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
+        "exerciseId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Übung für alle oder eigene Übung (Abschnitt exercises)"
+        },
+        "trackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance"
+          ]
+        },
         "params": { "$ref": "#/$defs/planParams" },
         "groupId": { "type": "string", "format": "uuid" },
         "groupType": { "enum": ["superset", "circuit", "amrap", "emom"] },
         "groupParams": { "$ref": "#/$defs/planParams" },
-        "sets": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/setTemplate" } }
+        "sets": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "$ref": "#/$defs/setTemplate" }
+        }
       }
     },
     "planParams": {
@@ -234,8 +503,16 @@
       "properties": {
         "weightKg": { "type": "number", "minimum": 0, "maximum": 1000 },
         "reps": { "type": "integer", "minimum": 0, "maximum": 1000 },
-        "durationSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
-        "distanceMeters": { "type": "number", "minimum": 0, "maximum": 1000000 },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "distanceMeters": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
         "rounds": { "type": "integer", "minimum": 1, "maximum": 1000 },
         "intensityValue": { "type": "number", "minimum": 0 },
         "intensityUnit": { "enum": ["level", "watt", "kmh"] },
@@ -246,7 +523,18 @@
     "activeWorkout": {
       "type": "object",
       "description": "Stand des Clients (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, ersetzte Übungen) in state",
-      "required": ["id", "startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym", "lastUpdatedAt"],
+      "required": [
+        "id",
+        "startedAt",
+        "planId",
+        "planName",
+        "state",
+        "expandedExerciseId",
+        "deviceId",
+        "gymId",
+        "withoutGym",
+        "lastUpdatedAt"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -286,11 +574,22 @@
         "volumeKg": { "type": "number", "minimum": 0 },
         "workSeconds": { "type": "integer", "minimum": 0 },
         "distanceMeters": { "type": "number", "minimum": 0 },
-        "planFulfillmentPercent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "planFulfillmentPercent": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
         "personalRecordCount": { "type": "integer", "minimum": 0 },
-        "personalRecords": { "type": "array", "items": { "$ref": "#/$defs/sessionRecord" } },
+        "personalRecords": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sessionRecord" }
+        },
         "revisedAt": { "$ref": "#/$defs/nullableTime" },
-        "exercises": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/sessionExercise" } }
+        "exercises": {
+          "type": "array",
+          "maxItems": 60,
+          "items": { "$ref": "#/$defs/sessionExercise" }
+        }
       }
     },
     "sessionExercise": {
@@ -301,13 +600,33 @@
         "id": { "type": "string", "format": "uuid" },
         "exerciseId": { "type": "string", "format": "uuid" },
         "exerciseName": { "type": "string", "maxLength": 200 },
-        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
-        "params": { "oneOf": [{ "$ref": "#/$defs/planParams" }, { "type": "null" }] },
+        "trackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance"
+          ]
+        },
+        "params": {
+          "oneOf": [{ "$ref": "#/$defs/planParams" }, { "type": "null" }]
+        },
         "groupId": { "type": ["string", "null"], "format": "uuid" },
         "groupType": { "enum": ["superset", "circuit", "amrap", "emom", null] },
         "planExerciseId": { "type": ["string", "null"], "format": "uuid" },
-        "targets": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/setTarget" } },
-        "sets": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/loggedSet" } }
+        "targets": {
+          "type": "array",
+          "maxItems": 60,
+          "items": { "$ref": "#/$defs/setTarget" }
+        },
+        "sets": {
+          "type": "array",
+          "maxItems": 60,
+          "items": { "$ref": "#/$defs/loggedSet" }
+        }
       }
     },
     "setTarget": {
@@ -331,7 +650,17 @@
         "exerciseId": { "type": "string", "format": "uuid" },
         "sessionExerciseId": { "type": ["string", "null"], "format": "uuid" },
         "setId": { "type": "string", "format": "uuid" },
-        "kind": { "enum": ["heaviest_weight", "estimated_max", "most_reps", "longest_hold", "longest_distance", "fastest_pace", "most_rounds"] },
+        "kind": {
+          "enum": [
+            "heaviest_weight",
+            "estimated_max",
+            "most_reps",
+            "longest_hold",
+            "longest_distance",
+            "fastest_pace",
+            "most_rounds"
+          ]
+        },
         "reps": { "type": ["integer", "null"], "minimum": 1 },
         "value": { "type": "number", "minimum": 0 },
         "unit": { "enum": ["kg", "reps", "s", "m", "s_per_km", "rounds"] }
@@ -340,13 +669,43 @@
     "personalRecord": {
       "type": "object",
       "description": "Aktueller Bestwert je Übung, Erfassungsart und Art (#67); beim schwersten Gewicht je Wiederholungszahl. Abgeleitet, wird nicht importiert",
-      "required": ["id", "exerciseId", "trackingType", "kind", "value", "unit", "sessionId", "setId", "achievedAt"],
+      "required": [
+        "id",
+        "exerciseId",
+        "trackingType",
+        "kind",
+        "value",
+        "unit",
+        "sessionId",
+        "setId",
+        "achievedAt"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
         "exerciseId": { "type": "string", "format": "uuid" },
-        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
-        "kind": { "enum": ["heaviest_weight", "estimated_max", "most_reps", "longest_hold", "longest_distance", "fastest_pace", "most_rounds"] },
+        "trackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "heaviest_weight",
+            "estimated_max",
+            "most_reps",
+            "longest_hold",
+            "longest_distance",
+            "fastest_pace",
+            "most_rounds"
+          ]
+        },
         "reps": { "type": ["integer", "null"], "minimum": 1 },
         "value": { "type": "number", "minimum": 0 },
         "unit": { "enum": ["kg", "reps", "s", "m", "s_per_km", "rounds"] },
@@ -379,7 +738,12 @@
         "startedAt": { "$ref": "#/$defs/nullableTime" },
         "completedAt": { "$ref": "#/$defs/nullableTime" },
         "calories": { "type": ["integer", "null"], "minimum": 0 },
-        "heartRate": { "type": ["integer", "null"], "minimum": 0 }
+        "heartRate": { "type": ["integer", "null"], "minimum": 0 },
+        "inclinePercent": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 40
+        }
       }
     }
   }

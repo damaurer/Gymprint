@@ -1,5 +1,5 @@
 {
-  "description": "Gemeinsame Fälle der Kennzahlen, Übersichten je Übung und Bestleistungen einer Einheit (#67, #68, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
+  "description": "Gemeinsame Fälle der Kennzahlen, Übersichten je Übung und Bestleistungen einer Einheit (#67, #68, #69, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
   "estimatedMax": [
     { "weightKg": 100, "reps": 5, "expected": 116.7 },
     { "weightKg": 100, "reps": 1, "expected": 100 },
@@ -67,7 +67,11 @@
             "workSeconds": 0,
             "distanceMeters": 0,
             "bestSetId": "b2",
-            "sides": null
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
           }
         ],
         "records": [
@@ -121,7 +125,37 @@
           "planFulfillmentPercent": 70
         },
         "bestSets": [null, null],
-        "records": [{ "key": "plank", "setId": "h1", "kind": "longest_hold", "value": 55 }]
+        "records": [{ "key": "plank", "setId": "h1", "kind": "longest_hold", "value": 55 }],
+        "summaries": [
+          {
+            "setCount": 2,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 105,
+            "distanceMeters": 0,
+            "bestSetId": null,
+            "sides": null,
+            "longestSeconds": 55,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
+          },
+          {
+            "setCount": 1,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 120,
+            "distanceMeters": 0,
+            "bestSetId": null,
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": 6,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
+          }
+        ]
       }
     },
     {
@@ -187,7 +221,11 @@
         }
       ],
       "previous": [
-        { "key": "run", "trackingType": "endurance", "sets": [{ "id": "p1", "durationSeconds": 1560, "distanceMeters": 5000 }] }
+        {
+          "key": "run",
+          "trackingType": "endurance",
+          "sets": [{ "id": "p1", "durationSeconds": 1560, "distanceMeters": 5000 }]
+        }
       ],
       "expected": {
         "totals": {
@@ -201,7 +239,37 @@
           "planFulfillmentPercent": 100
         },
         "bestSets": [null, "f1"],
-        "records": [{ "key": "run", "setId": "r1", "kind": "fastest_pace", "value": 300 }]
+        "records": [{ "key": "run", "setId": "r1", "kind": "fastest_pace", "reps": 5000, "value": 300 }],
+        "summaries": [
+          {
+            "setCount": 1,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 1500,
+            "distanceMeters": 5000,
+            "bestSetId": null,
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": 300,
+            "loadDistanceMeters": null
+          },
+          {
+            "setCount": 1,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 25,
+            "distanceMeters": 30.5,
+            "bestSetId": "f1",
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": 30.5
+          }
+        ]
       }
     },
     {
@@ -249,11 +317,7 @@
             { "id": "s5", "weightKg": 80, "reps": 20 }
           ]
         },
-        {
-          "key": "squat",
-          "trackingType": "reps_weight",
-          "sets": [{ "id": "s4", "weightKg": 107, "reps": 1 }]
-        }
+        { "key": "squat", "trackingType": "reps_weight", "sets": [{ "id": "s4", "weightKg": 107, "reps": 1 }] }
       ],
       "previous": [
         {
@@ -359,7 +423,11 @@
             "workSeconds": 0,
             "distanceMeters": 0,
             "bestSetId": "a2",
-            "sides": null
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
           },
           {
             "setCount": 3,
@@ -369,7 +437,11 @@
             "workSeconds": 0,
             "distanceMeters": 0,
             "bestSetId": "d3",
-            "sides": null
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
           },
           {
             "setCount": 2,
@@ -379,12 +451,153 @@
             "workSeconds": 0,
             "distanceMeters": 0,
             "bestSetId": "l1",
-            "sides": { "left": { "reps": 20, "durationSeconds": 0 }, "right": { "reps": 18, "durationSeconds": 0 } }
+            "sides": { "left": { "reps": 20, "durationSeconds": 0 }, "right": { "reps": 18, "durationSeconds": 0 } },
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
           }
         ],
         "records": [
           { "key": "pullup", "setId": "a2", "kind": "least_assistance", "reps": 8, "value": 22.5 },
           { "key": "dips", "setId": "d3", "kind": "heaviest_weight", "reps": 9, "value": 10 }
+        ]
+      }
+    },
+    {
+      "name": "Zeitarten: Tempo je Distanz, Halten mit Zusatzgewicht, Gewicht und Strecke mit Last, meiste Runden",
+      "startedAt": "2026-11-27T07:00:00Z",
+      "endedAt": "2026-11-27T07:50:00Z",
+      "exercises": [
+        {
+          "key": "run",
+          "trackingType": "endurance",
+          "sets": [
+            { "id": "r1", "durationSeconds": 1450, "distanceMeters": 5000 },
+            { "id": "r2", "durationSeconds": 100, "distanceMeters": 400 }
+          ]
+        },
+        {
+          "key": "plank",
+          "trackingType": "hold_time",
+          "sets": [
+            { "id": "h0", "setType": "warmup", "durationSeconds": 30 },
+            { "id": "h1", "durationSeconds": 75, "weightKg": 10 }
+          ]
+        },
+        {
+          "key": "sled",
+          "trackingType": "weight_distance",
+          "sets": [
+            { "id": "s1", "weightKg": 80, "distanceMeters": 25 },
+            { "id": "s2", "distanceMeters": 25 }
+          ]
+        },
+        {
+          "key": "rower",
+          "trackingType": "interval",
+          "sets": [
+            {
+              "id": "i1",
+              "durationSeconds": 40,
+              "rounds": 10,
+              "startedAt": "2026-11-27T07:40:00Z",
+              "completedAt": "2026-11-27T07:49:40Z"
+            }
+          ]
+        }
+      ],
+      "previous": [
+        {
+          "key": "run",
+          "trackingType": "endurance",
+          "sets": [
+            { "id": "p1", "durationSeconds": 3000, "distanceMeters": 10000 },
+            { "id": "p2", "durationSeconds": 240, "distanceMeters": 1000 }
+          ]
+        },
+        { "key": "plank", "trackingType": "hold_time", "sets": [{ "id": "p3", "durationSeconds": 70 }] },
+        {
+          "key": "sled",
+          "trackingType": "weight_distance",
+          "sets": [{ "id": "p4", "weightKg": 60, "distanceMeters": 30 }]
+        },
+        { "key": "rower", "trackingType": "interval", "sets": [{ "id": "p5", "durationSeconds": 40, "rounds": 8 }] }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 3000,
+          "activeSeconds": 2325,
+          "pauseSeconds": 675,
+          "setCount": 7,
+          "volumeKg": 0,
+          "workSeconds": 2055,
+          "distanceMeters": 5450,
+          "planFulfillmentPercent": null
+        },
+        "bestSets": [null, "h1", "s1", null],
+        "summaries": [
+          {
+            "setCount": 2,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 1550,
+            "distanceMeters": 5400,
+            "bestSetId": null,
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": 287,
+            "loadDistanceMeters": null
+          },
+          {
+            "setCount": 1,
+            "warmupCount": 1,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 75,
+            "distanceMeters": 0,
+            "bestSetId": "h1",
+            "sides": null,
+            "longestSeconds": 75,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
+          },
+          {
+            "setCount": 2,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 0,
+            "distanceMeters": 50,
+            "bestSetId": "s1",
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": null,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": 25
+          },
+          {
+            "setCount": 1,
+            "warmupCount": 0,
+            "repsTotal": null,
+            "volumeKg": null,
+            "workSeconds": 400,
+            "distanceMeters": 0,
+            "bestSetId": null,
+            "sides": null,
+            "longestSeconds": null,
+            "roundsTotal": 10,
+            "paceSecondsPerKm": null,
+            "loadDistanceMeters": null
+          }
+        ],
+        "records": [
+          { "key": "run", "setId": "r1", "kind": "fastest_pace", "reps": 5000, "value": 290 },
+          { "key": "plank", "setId": "h1", "kind": "longest_hold", "value": 75 },
+          { "key": "rower", "setId": "i1", "kind": "most_rounds", "value": 10 }
         ]
       }
     }

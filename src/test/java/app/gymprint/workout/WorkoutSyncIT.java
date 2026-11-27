@@ -124,7 +124,7 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
             exercise(ROW, "Rudern einarmig", "reps_weight", set(Map.of("weightKg", 30, "reps", 10, "side", "left")), set(Map.of("weightKg", 30, "reps", 9, "side", "right"))),
             exercise(PLANK, "Plank", "hold_time", set(Map.of("durationSeconds", 60, "inputMethod", "notification"))),
             exercise(BIKE, "Intervalle", "interval", set(Map.of("rounds", 8, "durationSeconds", 20, "intensityValue", 250, "intensityUnit", "watt"))),
-            exercise(TREADMILL, "Ausdauer", "endurance", set(Map.of("durationSeconds", 1200, "distanceMeters", 4200.5, "intensityValue", 12, "intensityUnit", "kmh", "calories", 310, "heartRate", 150))),
+            exercise(TREADMILL, "Ausdauer", "endurance", set(Map.of("durationSeconds", 1200, "distanceMeters", 4200.5, "intensityValue", 12, "intensityUnit", "kmh", "calories", 310, "heartRate", 150, "inclinePercent", 2.5))),
             exercise(FARMER, "Gewicht und Strecke", "weight_distance", set(Map.of("weightKg", 40, "distanceMeters", 30, "durationSeconds", 25)))
         );
         Map<String, Object> patch = new LinkedHashMap<>(session(start, planId, "Alles", exercises));

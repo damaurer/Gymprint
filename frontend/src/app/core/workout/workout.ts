@@ -1,6 +1,16 @@
 import { normalizeKg } from '../format/weight';
 import { type MetricsExercise, type MetricsTarget, totals } from './metrics';
 import type { LocalRecord } from '../offline/local-db';
+import {
+  type IntervalPlan,
+  type SetTimer,
+  type TimerMode,
+  intervalPosition,
+  isTimed,
+  timerDueAt,
+  timerElapsed,
+  wholeSeconds,
+} from './set-timer';
 import type { IntensityUnit, PlanGroupType, SetSide, SetTemplate } from '../plans/plan';
 import {
   REST_INTENSITY_PARAM,
@@ -34,10 +44,24 @@ export interface SetValues {
   readonly distanceMeters?: number;
   readonly rounds?: number;
   readonly intensityValue?: number;
+  /** Ausdauer (FA-TYPE-05): Steigung in Prozent, Kalorien laut Gerät, Herzfrequenz (manuell). */
+  readonly inclinePercent?: number;
+  readonly calories?: number;
+  readonly heartRate?: number;
 }
 
 /** Felder aus `SetValues`, die die Erfassung im Training ändert. */
 export type ValueField = keyof SetValues;
+/** Felder, die es auch im Plan gibt (alle außer `LOG_ONLY_FIELDS`). */
+export type PlanValueField = ValueField & SetField;
+
+/**
+ * Felder, die es nur bei der Erfassung gibt, nicht im Plan (FA-TYPE-05): Sie werden nur im Training eingegeben, nie
+ * aus Plan, früheren Sätzen oder Standardwerten vorbelegt.
+ */
+export const LOG_ONLY_FIELDS: Readonly<Partial<Record<TrackingType, readonly ValueField[]>>> = {
+  endurance: ['inclinePercent', 'calories', 'heartRate'],
+};
 
 /** Ein erfasster Satz im Stand des aktiven Trainings. */
 export interface LoggedSet extends SetValues {
@@ -50,6 +74,8 @@ export interface LoggedSet extends SetValues {
   /** Kurze Notiz (FA-LOG-04), nur wenn in den Einstellungen eingeschaltet. */
   readonly note?: string;
   readonly inputMethod: InputMethod;
+  /** ISO 8601; Start des Timers bei Halten, Intervall und Ausdauer (#69), sonst leer. */
+  readonly startedAt?: string;
   /** ISO 8601. */
   readonly completedAt: string;
 }
@@ -85,6 +111,8 @@ export interface WorkoutExercise {
   readonly draft?: SetValues;
   /** Satzart, Anstrengung und Notiz des aktiven Satzes; gelten nur für ihn (anders als `draft`). */
   readonly mark?: SetMark;
+  /** Halten auf Zeit: Countdown oder Stoppuhr, gewählt in diesem Training (FA-TYPE-06). */
+  readonly timerMode?: TimerMode;
 }
 
 /**
@@ -110,6 +138,8 @@ export interface WorkoutState {
   readonly rest?: RestTimer;
   /** Letzte Eingabe (ISO 8601) für das vergessene Ende (FA-RES-01). */
   readonly lastInputAt?: string;
+  /** Laufender Timer eines Satzes (Halten, Intervall, Ausdauer, #69); höchstens einer im Training. */
+  readonly timer?: SetTimer;
 }
 
 /** Verlängerung der Pause mit „+30 s“ (FA-WORK-04). */
@@ -159,7 +189,44 @@ export function readState(value: unknown): WorkoutState {
     currentIndex: Math.min(Math.max(index, 0), Math.max(exercises.length - 1, 0)),
     rest: readRest(state.rest),
     lastInputAt: isInstant(state.lastInputAt) ? state.lastInputAt : undefined,
+    timer: readTimer(state.timer, exercises),
   });
+}
+
+function readTimer(value: unknown, exercises: readonly WorkoutExercise[]): SetTimer | undefined {
+  const timer = value as Partial<SetTimer> | undefined;
+  if (
+    !timer ||
+    typeof timer.setId !== 'string' ||
+    !isInstant(timer.startedAt) ||
+    !exercises.some((exercise) => exercise.id === timer.exerciseId)
+  )
+    return undefined;
+  return compact({
+    exerciseId: timer.exerciseId!,
+    setId: timer.setId,
+    startedAt: timer.startedAt,
+    pausedAt: isInstant(timer.pausedAt) ? timer.pausedAt : undefined,
+    pausedMs: typeof timer.pausedMs === 'number' && timer.pausedMs > 0 ? timer.pausedMs : undefined,
+    mode: timer.mode === 'countdown' || timer.mode === 'stopwatch' ? timer.mode : undefined,
+    targetSeconds:
+      typeof timer.targetSeconds === 'number' && timer.targetSeconds > 0
+        ? timer.targetSeconds
+        : undefined,
+    interval: readIntervalPlan(timer.interval),
+  });
+}
+
+function readIntervalPlan(value: unknown): IntervalPlan | undefined {
+  const plan = value as Partial<IntervalPlan> | undefined;
+  if (
+    !plan ||
+    typeof plan.workSeconds !== 'number' ||
+    typeof plan.restSeconds !== 'number' ||
+    typeof plan.rounds !== 'number'
+  )
+    return undefined;
+  return { workSeconds: plan.workSeconds, restSeconds: plan.restSeconds, rounds: plan.rounds };
 }
 
 function readRest(value: unknown): RestTimer | undefined {
@@ -174,9 +241,9 @@ function isInstant(value: unknown): value is string {
 }
 
 /** Felder, die der aktive Satz je Erfassungsart zeigt (ohne Pause); Gewicht zuerst wie im Artboard „Training“. */
-export function valueFields(type: TrackingType): ValueField[] {
+export function valueFields(type: TrackingType): PlanValueField[] {
   const fields = TRACKING_SPECS[type].fields.filter(
-    (field): field is ValueField & SetField => field !== 'restSeconds',
+    (field): field is PlanValueField => field !== 'restSeconds',
   );
   return [...fields].sort((a, b) => (a === 'weightKg' ? -1 : b === 'weightKg' ? 1 : 0));
 }
@@ -210,6 +277,10 @@ export function prefill(type: TrackingType, sources: PrefillSources): SetValues 
       (spec.required.includes(field) || field === 'weightKg' ? defaultFor(type, field) : undefined);
     if (value !== undefined) result[field] = field === 'weightKg' ? normalizeKg(value) : value;
   }
+  for (const field of LOG_ONLY_FIELDS[type] ?? []) {
+    const value = sources.draft?.[field];
+    if (value !== undefined) result[field] = value;
+  }
   return result;
 }
 
@@ -217,7 +288,7 @@ export function prefill(type: TrackingType, sources: PrefillSources): SetValues 
  * Standardwert; das Gewicht nur dort, wo es Last oder Unterstützung ist (bei Körpergewicht bleibt das Zusatzgewicht
  * leer, „+ Zusatzgewicht“).
  */
-function defaultFor(type: TrackingType, field: ValueField): number | undefined {
+function defaultFor(type: TrackingType, field: PlanValueField): number | undefined {
   const role = TRACKING_SPECS[type].weightRole;
   if (field === 'weightKg' && role !== 'load' && role !== 'assist') return undefined;
   return defaultValue(type, field);
@@ -418,6 +489,7 @@ export function completeSet(
   id: string,
   completedAt: string,
   inputMethod: InputMethod = 'tap',
+  measured?: { readonly values: SetValues; readonly startedAt: string },
 ): Completion | null {
   const active = activeSet(state);
   if (!active) return null;
@@ -425,6 +497,7 @@ export function completeSet(
   const set: LoggedSet = compact({
     id,
     ...active.values,
+    ...measured?.values,
     intensityUnit:
       active.values.intensityValue === undefined
         ? undefined
@@ -434,6 +507,7 @@ export function completeSet(
     effort: active.effort,
     note: active.note,
     inputMethod,
+    startedAt: measured?.startedAt,
     completedAt,
   });
   const updated: WorkoutExercise = {
@@ -443,7 +517,8 @@ export function completeSet(
     draft: undefined,
     mark: undefined,
   };
-  let next = replaceExercise(state, active.exerciseIndex, updated);
+  // Ein laufender Timer dieser Übung gehört zum eben erfassten Satz
+  let next = withoutTimer(replaceExercise(state, active.exerciseIndex, updated), exercise.id);
   const advanced = isExerciseDone(updated);
   if (advanced) next = { ...next, currentIndex: nextOpen(next, active.exerciseIndex) };
   const restSeconds =
@@ -514,6 +589,153 @@ export function extendRest(
   return { ...state, rest: next, lastInputAt: at };
 }
 
+// --- Timer des Satzes (#69) ---
+
+/** Ablauf des Intervalls für den aktiven Satz: Arbeitszeit und Runden wie vorbelegt, Pausenzeit aus dem Plan. */
+export function intervalPlanOf(active: ActiveSet): IntervalPlan {
+  return {
+    workSeconds: Math.max(
+      active.values.durationSeconds ?? defaultValue('interval', 'durationSeconds'),
+      1,
+    ),
+    restSeconds: Math.max(active.target?.restSeconds ?? defaultValue('interval', 'restSeconds'), 0),
+    rounds: Math.max(active.values.rounds ?? defaultValue('interval', 'rounds'), 1),
+  };
+}
+
+/** Halten auf Zeit: Countdown, wenn eine Zielzeit da ist, sonst Stoppuhr; die Wahl im Training gilt weiter. */
+export function timerModeOf(exercise: WorkoutExercise, active: ActiveSet | null): TimerMode {
+  return exercise.timerMode ?? (active?.values.durationSeconds ? 'countdown' : 'stopwatch');
+}
+
+/** Wechselt zwischen Countdown und Stoppuhr für die Übung (FA-TYPE-06), nur solange kein Timer läuft. */
+export function setTimerMode(state: WorkoutState, index: number, mode: TimerMode): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise || state.timer?.exerciseId === exercise.id) return state;
+  return replaceExercise(state, index, { ...exercise, timerMode: mode });
+}
+
+/**
+ * Startet den Timer des aktiven Satzes („Start“). Eine laufende Pause endet damit (der Satz beginnt). Nur bei Halten,
+ * Intervall und Ausdauer; ein schon laufender Timer bleibt.
+ */
+export function startTimer(state: WorkoutState, setId: string, at: string): WorkoutState {
+  const active = activeSet(state);
+  const exercise = active ? state.exercises[active.exerciseIndex] : undefined;
+  if (!active || !exercise || !isTimed(exercise.trackingType) || state.timer) return state;
+  const base = { exerciseId: exercise.id, setId, startedAt: at };
+  let timer: SetTimer;
+  switch (exercise.trackingType) {
+    case 'hold_time': {
+      const mode = timerModeOf(exercise, active);
+      timer = compact({
+        ...base,
+        mode,
+        targetSeconds: mode === 'countdown' ? active.values.durationSeconds : undefined,
+      });
+      break;
+    }
+    case 'interval':
+      timer = { ...base, interval: intervalPlanOf(active) };
+      break;
+    default:
+      timer = compact({ ...base, targetSeconds: active.target?.durationSeconds });
+  }
+  return { ...withRest(state, undefined), timer, lastInputAt: at };
+}
+
+/** „Pause“ im Intervall bzw. bei Ausdauer: Die Zeit steht, bis „Weiter“. */
+export function pauseTimer(state: WorkoutState, at: string): WorkoutState {
+  const timer = state.timer;
+  if (!timer || timer.pausedAt) return state;
+  return { ...state, timer: { ...timer, pausedAt: at }, lastInputAt: at };
+}
+
+export function resumeTimer(state: WorkoutState, at: string): WorkoutState {
+  const timer = state.timer;
+  if (!timer?.pausedAt) return state;
+  const paused = Math.max(0, Date.parse(at) - Date.parse(timer.pausedAt));
+  const next: SetTimer = { ...timer, pausedMs: (timer.pausedMs ?? 0) + paused };
+  delete (next as { pausedAt?: string }).pausedAt;
+  return { ...state, timer: next, lastInputAt: at };
+}
+
+/** Verwirft den Timer ohne Satz. */
+export function cancelTimer(state: WorkoutState, at: string): WorkoutState {
+  if (!state.timer) return state;
+  return { ...withoutTimer(state), lastInputAt: at };
+}
+
+/** Index der Übung des laufenden Timers; -1 ohne. */
+export function timerExerciseIndex(state: WorkoutState): number {
+  const timer = state.timer;
+  return timer ? state.exercises.findIndex((exercise) => exercise.id === timer.exerciseId) : -1;
+}
+
+/**
+ * Gemessene Werte zum Zeitpunkt `at`: Halten die gehaltene Zeit (rückwärts höchstens die Zielzeit), Intervall die
+ * Runden mit vollständiger Arbeitsphase und die Arbeitszeit je Runde, Ausdauer die Dauer.
+ */
+export function measuredValues(timer: SetTimer, type: TrackingType, at: number): SetValues {
+  const elapsed = timerElapsed(timer, at);
+  if (type === 'interval' && timer.interval) {
+    const position = intervalPosition(timer.interval, elapsed);
+    return { durationSeconds: timer.interval.workSeconds, rounds: position.completedRounds };
+  }
+  const seconds = wholeSeconds(elapsed);
+  if (type === 'hold_time' && timer.mode === 'countdown' && timer.targetSeconds)
+    return { durationSeconds: Math.min(seconds, timer.targetSeconds) };
+  return { durationSeconds: seconds };
+}
+
+/**
+ * „Stopp“ bzw. „Beenden“ oder das Ende von selbst: schließt den Satz des Timers mit den gemessenen Werten ab. `at` ist
+ * der Abschluss; endet der Timer von selbst, der berechnete Endzeitpunkt (auch wenn die App erst später wieder läuft).
+ * Ohne erreichte Zeit bzw. Runde wird der Timer nur verworfen (`null`).
+ */
+export function stopTimer(
+  state: WorkoutState,
+  at: string,
+  inputMethod: InputMethod = 'tap',
+): Completion | null {
+  const timer = state.timer;
+  const index = timerExerciseIndex(state);
+  const exercise = state.exercises[index];
+  if (!timer || !exercise) return null;
+  const due = timerDueAt(timer);
+  const end = due !== null ? Math.min(Date.parse(at), due) : Date.parse(at);
+  const values = measuredValues(timer, exercise.trackingType, end);
+  const reached =
+    exercise.trackingType === 'interval'
+      ? (values.rounds ?? 0) > 0
+      : (values.durationSeconds ?? 0) > 0;
+  if (!reached) return null;
+  const completedAt = new Date(end).toISOString();
+  return completeSet({ ...state, currentIndex: index }, timer.setId, completedAt, inputMethod, {
+    values,
+    startedAt: timer.startedAt,
+  });
+}
+
+/** Intensität der laufenden Pausenphase eines Intervalls (`params.restIntensity`), nur für dieses Training. */
+export function adjustRestIntensity(state: WorkoutState, value: number): WorkoutState {
+  const index = timerExerciseIndex(state);
+  const exercise = state.exercises[index];
+  if (!exercise) return state;
+  return replaceExercise(state, index, {
+    ...exercise,
+    params: { ...exercise.params, [REST_INTENSITY_PARAM]: value },
+  });
+}
+
+function withoutTimer(state: WorkoutState, exerciseId?: string): WorkoutState {
+  if (!state.timer || (exerciseId !== undefined && state.timer.exerciseId !== exerciseId))
+    return state;
+  const next: WorkoutState = { ...state };
+  delete (next as { timer?: SetTimer }).timer;
+  return next;
+}
+
 /** Merkt eine Eingabe (Wert, Wechsel der Übung, Korrektur) für das vergessene Ende (FA-RES-01). */
 export function touch(state: WorkoutState, at: string): WorkoutState {
   return { ...state, lastInputAt: at };
@@ -542,8 +764,8 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
     draft: pickValues(set),
     mark: markOf(set),
   });
-  // Die Pause gehörte zum zurückgenommenen Satz
-  return withRest({ ...restored, currentIndex: index }, undefined);
+  // Die Pause gehörte zum zurückgenommenen Satz; ein Timer dieser Übung gilt einem anderen Satz
+  return withRest(withoutTimer({ ...restored, currentIndex: index }, exercise.id), undefined);
 }
 
 /** Satzart, Anstrengung und Notiz eines erfassten Satzes (für Rückgängig und Korrektur). */
@@ -594,10 +816,13 @@ export function deleteSet(state: WorkoutState, setId: string): WorkoutState {
   );
   if (index < 0) return state;
   const exercise = state.exercises[index]!;
-  const next = replaceExercise(state, index, {
-    ...exercise,
-    loggedSets: exercise.loggedSets.filter((set) => set.id !== setId),
-  });
+  const next = withoutTimer(
+    replaceExercise(state, index, {
+      ...exercise,
+      loggedSets: exercise.loggedSets.filter((set) => set.id !== setId),
+    }),
+    exercise.id,
+  );
   // War alles erledigt, wird die wieder offene Übung aktuell
   const current = next.exercises[next.currentIndex];
   return current && isExerciseDone(current) ? { ...next, currentIndex: index } : next;
@@ -651,6 +876,9 @@ export function pickValues(set: SetValues): SetValues {
     distanceMeters: set.distanceMeters,
     rounds: set.rounds,
     intensityValue: set.intensityValue,
+    inclinePercent: set.inclinePercent,
+    calories: set.calories,
+    heartRate: set.heartRate,
   });
 }
 
@@ -700,6 +928,8 @@ export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercis
       id: set.id,
       setType: set.setType,
       ...(set.side ? { side: set.side } : {}),
+      // Mit Timer zählt die gemessene Zeit als aktive Zeit, wie auf dem Server (FR-28)
+      ...(set.startedAt ? { startedAt: set.startedAt, completedAt: set.completedAt } : {}),
     })),
   }));
 }
@@ -776,6 +1006,7 @@ export function sessionPatch(
             effort: set.effort,
             note: set.note,
             inputMethod: set.inputMethod,
+            startedAt: set.startedAt,
             completedAt: set.completedAt,
           }),
         ),
@@ -802,6 +1033,8 @@ export function changeExerciseType(
   if (!exercise) return state;
   const sides = unilateral && TRACKING_SPECS[type].sides;
   if (type === exercise.trackingType && sides === isSided(exercise)) return state;
+  // Ein laufender Timer passt nicht mehr zur neuen Art
+  state = withoutTimer(state, exercise.id);
   const work = workSets(exercise).length;
   const open = exercise.targets.slice(work);
   const shaped = (targets: readonly SetTemplate[]) => {
@@ -818,6 +1051,7 @@ export function changeExerciseType(
     carry: undefined,
     draft: undefined,
     mark: undefined,
+    timerMode: undefined,
   };
   if (exercise.loggedSets.length === 0)
     return replaceExercise(state, index, {

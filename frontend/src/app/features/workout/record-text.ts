@@ -9,6 +9,7 @@ import type { ComparisonField } from '../../core/workout/workout-result';
 export interface RecordValue {
   readonly kind: RecordKind;
   readonly value: number;
+  /** Wiederholungen beim Gewicht und bei der Unterstützung, Distanz in m beim Tempo. */
   readonly reps?: number;
 }
 
@@ -45,7 +46,13 @@ export class RecordText {
       case 'longest_distance':
         return this.format.distance(record.value);
       case 'fastest_pace':
-        return this.t('workout.record.pace', { time: this.format.duration(record.value) });
+        // Je Distanz (#69): „5:00 /km über 5,0 km“
+        return record.reps
+          ? this.t('workout.record.paceOver', {
+              time: this.format.duration(record.value),
+              distance: this.format.distance(record.reps),
+            })
+          : this.t('workout.record.pace', { time: this.format.duration(record.value) });
       case 'most_rounds':
         return this.t('workout.value.rounds', { count: record.value });
     }

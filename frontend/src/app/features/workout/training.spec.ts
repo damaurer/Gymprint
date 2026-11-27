@@ -61,7 +61,14 @@ async function setup(
   options: { logEffort?: boolean; logNote?: boolean; library?: unknown } = {},
 ) {
   const clock = { now: START_NOW };
-  const signals = { prime: vi.fn(), restEnded: vi.fn() };
+  const signals = {
+    prime: vi.fn(),
+    restEnded: vi.fn(),
+    timerStarted: vi.fn(),
+    phaseWarning: vi.fn(),
+    phaseChanged: vi.fn(),
+    timerEnded: vi.fn(),
+  };
   const notifications = {
     shouldAsk: vi.fn().mockReturnValue(false),
     request: vi.fn().mockResolvedValue(undefined),
@@ -695,6 +702,178 @@ describe('Training', () => {
       expect(
         within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Unterstützung' }),
       ).toBeTruthy();
+    });
+  });
+
+  describe('Timer von Halten, Intervall und Ausdauer (#69)', () => {
+    function timed(overrides: Partial<WorkoutExercise>): ActiveWorkout {
+      return {
+        ...WORKOUT,
+        startedAt: new Date(START_NOW - 60_000).toISOString(),
+        state: { exercises: [exercise('t', 'Zeitübung', overrides)], currentIndex: 0 },
+      };
+    }
+
+    /** Uhr vorstellen und wie nach dem Entsperren prüfen lassen (Sichtbarkeit wechselt). */
+    function advance(clock: { now: number }, fixture: { detectChanges(): void }, ms: number): void {
+      clock.now += ms;
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+    }
+
+    const INTERVAL = timed({
+      trackingType: 'interval',
+      targets: [{ durationSeconds: 40, restSeconds: 20, rounds: 10 }],
+    });
+
+    it('lässt ein Intervall 40/20 × 10 mit Phasen durchlaufen, auch über eine Bildschirmsperre', async () => {
+      const { fixture, clock, signals, save, container } = await setup(INTERVAL);
+      expect(screen.getByTestId('interval-plan').textContent).toContain(
+        'Arbeit 0:40 · Pause 0:20 · 10 Runden',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      expect(signals.prime).toHaveBeenCalled();
+      expect(signals.timerStarted).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('interval-phase').textContent).toContain('Arbeit');
+      expect(screen.getByTestId('interval-time').textContent?.trim()).toBe('0:40');
+      expect(screen.getByTestId('interval-round').textContent).toContain('Runde 1 von 10');
+      await expectNoA11yViolations(container);
+
+      // 3 Sekunden vor dem Wechsel die Ankündigung, dann der Wechsel mit Ton, Vibration und Text
+      advance(clock, fixture, 37_500);
+      expect(signals.phaseWarning).toHaveBeenCalledTimes(1);
+      advance(clock, fixture, 2_600);
+      expect(signals.phaseChanged).toHaveBeenCalledWith('rest');
+      expect(screen.getByTestId('interval-phase').textContent).toContain('Pause');
+      expect(screen.getByTestId('rest-status').textContent).toContain('Pause · Runde 1 von 10');
+
+      // Bildschirm gesperrt: verpasste Wechsel werden nachgeholt, nicht nachgespielt
+      advance(clock, fixture, 305_000 - 40_100);
+      expect(signals.phaseChanged).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('interval-round').textContent).toContain('Runde 6 von 10');
+      expect(screen.getByTestId('interval-phase').textContent).toContain('Arbeit');
+
+      // Lange nach dem Ende zurück: Der Satz steht mit allen Runden und dem berechneten Ende, ohne Signal
+      advance(clock, fixture, 600_000);
+      expect(signals.timerEnded).not.toHaveBeenCalled();
+      const state = save.mock.calls.at(-1)![1];
+      expect(state.timer).toBeUndefined();
+      expect(state.exercises[0].loggedSets).toEqual([
+        expect.objectContaining({
+          rounds: 10,
+          durationSeconds: 40,
+          startedAt: new Date(START_NOW).toISOString(),
+          completedAt: new Date(START_NOW + 580_000).toISOString(),
+        }),
+      ]);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('10 Runden · 40 s');
+    });
+
+    it('beendet ein Intervall vorzeitig mit den vollständigen Runden und kann pausieren', async () => {
+      const { fixture, clock, save } = await setup(INTERVAL);
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      advance(clock, fixture, 130_000); // Runde 3, Arbeit
+      fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('interval-phase').textContent).toContain('Angehalten');
+      advance(clock, fixture, 60_000); // Pausiert: Die Zeit steht
+      expect(screen.getByTestId('interval-round').textContent).toContain('Runde 3 von 10');
+      fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+      fixture.detectChanges();
+      advance(clock, fixture, 5_000);
+      fireEvent.click(screen.getByRole('button', { name: 'Satz beenden' }));
+      fixture.detectChanges();
+      const set = save.mock.calls.at(-1)![1].exercises[0].loggedSets[0];
+      expect(set).toEqual(expect.objectContaining({ rounds: 2, durationSeconds: 40 }));
+      expect(set.completedAt).toBe(new Date(START_NOW + 195_000).toISOString());
+    });
+
+    it('erfasst eine Plank als Halten auf Zeit mit Countdown, Ende von selbst und Pause danach', async () => {
+      const { fixture, clock, signals, save } = await setup(
+        timed({
+          trackingType: 'hold_time',
+          targets: [
+            { durationSeconds: 45, restSeconds: 60 },
+            { durationSeconds: 45, restSeconds: 60 },
+          ],
+          previous: [{ durationSeconds: 40 }],
+        }),
+      );
+      expect(screen.getByText('Letztes Mal 0:40')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Countdown' }).getAttribute('aria-pressed')).toBe(
+        'true',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('hold-time').textContent?.trim()).toBe('0:45');
+      advance(clock, fixture, 31_000);
+      expect(screen.getByTestId('hold-time').textContent?.trim()).toBe('0:14');
+      advance(clock, fixture, 14_100);
+      expect(signals.timerEnded).toHaveBeenCalledTimes(1);
+      const state = save.mock.calls.at(-1)![1];
+      expect(state.exercises[0].loggedSets[0]).toEqual(
+        expect.objectContaining({ durationSeconds: 45, setType: 'normal' }),
+      );
+      expect(state.rest.seconds).toBe(60);
+    });
+
+    it('hält mit der Stoppuhr bis „Stopp“', async () => {
+      const { fixture, clock, save } = await setup(
+        timed({ trackingType: 'hold_time', targets: [{ durationSeconds: 30 }] }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Stoppuhr' }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      advance(clock, fixture, 52_400);
+      expect(screen.getByTestId('hold-time').textContent?.trim()).toBe('0:52');
+      fireEvent.click(screen.getByRole('button', { name: 'Stopp' }));
+      fixture.detectChanges();
+      expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets[0].durationSeconds).toBe(52);
+    });
+
+    it('erfasst ein Laufband als Ausdauer mit Dauer, Distanz und Herzfrequenz', async () => {
+      const { fixture, clock, save, signals } = await setup(
+        timed({
+          trackingType: 'endurance',
+          targets: [{ durationSeconds: 600, distanceMeters: 2000 }],
+        }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      advance(clock, fixture, 600_500);
+      expect(screen.getByTestId('endurance-time').textContent?.trim()).toBe('10:00');
+      // Ziel erreicht: Signal, der Timer läuft weiter bis „Beenden“
+      expect(signals.timerEnded).toHaveBeenCalledTimes(1);
+      const active = screen.getByTestId('active-set');
+      const distance = within(active).getByRole('spinbutton', { name: 'Distanz' });
+      fireEvent.focus(distance);
+      fireEvent.input(distance, { target: { value: '2150' } });
+      fireEvent.blur(distance);
+      const pulse = within(active).getByRole('spinbutton', { name: 'Herzfrequenz' });
+      fireEvent.focus(pulse);
+      fireEvent.input(pulse, { target: { value: '148' } });
+      fireEvent.blur(pulse);
+      fixture.detectChanges();
+      advance(clock, fixture, 60_000);
+      fireEvent.click(screen.getByRole('button', { name: 'Satz beenden' }));
+      fixture.detectChanges();
+      expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets[0]).toEqual(
+        expect.objectContaining({ durationSeconds: 660, distanceMeters: 2150, heartRate: 148 }),
+      );
+    });
+
+    it('erfasst ohne Timer mit den vorbelegten Werten', async () => {
+      const { fixture, save } = await setup(
+        timed({ trackingType: 'hold_time', targets: [{ durationSeconds: 45 }] }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Ohne Timer erfassen' }));
+      fixture.detectChanges();
+      const set = save.mock.calls.at(-1)![1].exercises[0].loggedSets[0];
+      expect(set.durationSeconds).toBe(45);
+      expect(set.startedAt).toBeUndefined();
     });
   });
 });
