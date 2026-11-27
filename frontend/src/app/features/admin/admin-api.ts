@@ -91,11 +91,168 @@ export type SimilarExercise = Pick<
   'id' | 'slug' | 'nameDe' | 'nameEn' | 'origin' | 'reviewStatus' | 'visibility'
 >;
 
-/** Eintrag der Prüfliste; Art zunächst nur `exercise`, später Geräte, Gym-Meldungen, Herstellerzuordnungen. */
+/** Eintrag der Prüfliste: Übung (#57); Geräte stehen in `EquipmentReviewItem` (#90). */
 export interface ReviewItem {
   readonly kind: 'exercise';
   readonly item: AdminExercise;
   readonly similar: readonly SimilarExercise[];
+}
+
+// --- Gym-Moderation, Geräteprüfung, Gerätekatalog (#90) ---
+
+/** Gym in einem Eintrag der Moderation. */
+export interface ModerationGym {
+  readonly id: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly status: 'active' | 'blocked' | 'merged';
+}
+
+/** Person hinter einer Änderung, nur als Pseudonym (nie Name oder ID). */
+export interface ModerationSubject {
+  readonly pseudonym: string;
+  readonly otherChanges: number;
+  readonly banned: boolean;
+  /** Ende des geltenden Ausschlusses; `null` bei dauerhaftem oder keinem. */
+  readonly bannedUntil: string | null;
+}
+
+/** Eintrag im Verlauf, wie ihn `GET /api/gyms/{id}/changes` liefert. */
+export interface ModerationChange {
+  readonly id: string;
+  readonly gymId: string;
+  readonly equipmentId: string | null;
+  readonly equipmentName: string | null;
+  readonly kind: string;
+  readonly oldValue: Readonly<Record<string, unknown>> | null;
+  readonly newValue: Readonly<Record<string, unknown>> | null;
+  readonly changedAt: string;
+  readonly undone: boolean;
+  readonly revertible: boolean;
+}
+
+export interface ModerationReport {
+  readonly id: string;
+  readonly createdAt: string;
+  readonly gym: ModerationGym;
+  readonly reason: string;
+  readonly text: string | null;
+  readonly change: ModerationChange | null;
+  readonly subject: ModerationSubject | null;
+}
+
+export interface ModerationAnomaly {
+  readonly id: string;
+  readonly createdAt: string;
+  readonly kind: 'many_removals' | 'many_defects' | 'bulk_change' | 'flip_flop';
+  readonly gym: ModerationGym | null;
+  readonly equipmentId: string | null;
+  readonly equipmentName: string | null;
+  readonly detail: Readonly<Record<string, unknown>>;
+  readonly subject: ModerationSubject | null;
+}
+
+export interface ModerationQueue {
+  readonly reports: readonly ModerationReport[];
+  readonly anomalies: readonly ModerationAnomaly[];
+}
+
+export interface ContributionBan {
+  readonly id: string;
+  readonly pseudonym: string;
+  readonly reason: string;
+  /** `null` = dauerhaft. */
+  readonly until: string | null;
+  readonly createdAt: string;
+}
+
+/** Gym in der Suche der Moderation (Auszug aus `GymDto`). */
+export interface AdminGym {
+  readonly id: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly providerName: string | null;
+  readonly status: 'active' | 'blocked' | 'merged';
+}
+
+export interface GymMergeResult {
+  readonly movedEquipment: number;
+  readonly combinedEquipment: number;
+  readonly movedOverrides: number;
+  readonly reassigned: number;
+}
+
+/** Gerätedatensatz (`EquipmentModelDto`) im Auszug für die Administration. */
+export interface AdminEquipmentModelData {
+  readonly id: string;
+  readonly name: string;
+  readonly typeId: string;
+  readonly manufacturerText: string | null;
+  readonly modelText: string | null;
+  readonly weightKind: string | null;
+  readonly weightMin: number | null;
+  readonly weightMax: number | null;
+  readonly weightStep: number | null;
+  readonly exercises: readonly { exerciseId: string; origin: string }[];
+  readonly gymCount: number;
+}
+
+export interface AdminEquipmentModel {
+  readonly model: AdminEquipmentModelData;
+  /** Stand für optimistisches Sperren. */
+  readonly version: number;
+  readonly createdAt: string;
+  readonly reviewStatus: 'unreviewed' | 'reviewed' | 'discarded' | 'merged';
+  readonly mergedIntoId: string | null;
+  /** Gym-Geräte mit dem Datensatz, auch entfernte (Verwerfen nur ohne). */
+  readonly equipmentCount: number;
+}
+
+export interface SimilarEquipment {
+  readonly id: string;
+  readonly name: string;
+  readonly typeId: string;
+  readonly weightKind: string | null;
+  readonly weightMin: number | null;
+  readonly weightMax: number | null;
+  readonly rangeDiffers: boolean;
+}
+
+/** Eintrag „Neues Gerät · Studio Mitte · vor 3 Tagen“ der Prüfliste. */
+export interface EquipmentReviewItem {
+  readonly kind: 'equipment';
+  readonly item: AdminEquipmentModel;
+  readonly gym: { readonly id: string; readonly name: string; readonly city: string | null } | null;
+  readonly similar: readonly SimilarEquipment[];
+}
+
+export interface EquipmentModelPage {
+  readonly items: readonly AdminEquipmentModel[];
+  readonly page: number;
+  readonly size: number;
+}
+
+/** Felder wie beim Ergänzen eines Datensatzes (`EquipmentInput.model`). */
+export interface EquipmentModelFields {
+  readonly name?: string;
+  readonly typeId?: string;
+  readonly manufacturerText?: string | null;
+  readonly modelText?: string | null;
+  readonly weightKind?: string | null;
+  readonly weightMin?: number | null;
+  readonly weightMax?: number | null;
+  readonly weightStep?: number | null;
+}
+
+/** Art mit pflegbaren Angaben (`GET /api/admin/equipment-types`). */
+export interface AdminEquipmentType {
+  readonly id: string;
+  readonly libraryEquipment: readonly string[];
+  readonly weightKind: string | null;
+  readonly weightMin: number | null;
+  readonly weightMax: number | null;
+  readonly weightStep: number | null;
+  readonly version: number;
 }
 
 export interface MergeResult {
@@ -331,6 +488,146 @@ export class AdminApi {
 
   imports(): Promise<ExerciseImport[]> {
     return firstValueFrom(this.http.get<ExerciseImport[]>('/api/admin/exercises/imports'));
+  }
+
+  // --- Gym-Moderation (#90) ---
+
+  moderation(): Promise<ModerationQueue> {
+    return firstValueFrom(this.http.get<ModerationQueue>('/api/admin/gyms/moderation'));
+  }
+
+  /** „Rückgängig machen“; 409 `gym-change-conflict`, wenn sich der Wert seither geändert hat (dann mit `force`). */
+  revertReport(id: string, force = false): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/admin/gyms/reports/${id}/revert`, { force }));
+  }
+
+  keepReport(id: string): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/admin/gyms/reports/${id}/keep`, null));
+  }
+
+  closeAnomaly(id: string, dismissed: boolean): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/admin/gyms/anomalies/${id}/close`, { dismissed }));
+  }
+
+  searchGyms(q: string): Promise<{ items: AdminGym[] }> {
+    return firstValueFrom(
+      this.http.get<{ items: AdminGym[] }>('/api/admin/gyms', { params: { q, size: 20 } }),
+    );
+  }
+
+  blockGym(id: string, blocked: boolean, reportId?: string): Promise<ModerationGym> {
+    return firstValueFrom(
+      this.http.post<ModerationGym>(`/api/admin/gyms/${id}/block`, { blocked, reportId }),
+    );
+  }
+
+  /** Führt `sourceId` in `targetId` zusammen. */
+  mergeGyms(sourceId: string, targetId: string): Promise<GymMergeResult> {
+    return firstValueFrom(
+      this.http.post<GymMergeResult>(`/api/admin/gyms/${sourceId}/merge`, { targetId }),
+    );
+  }
+
+  bans(): Promise<ContributionBan[]> {
+    return firstValueFrom(this.http.get<ContributionBan[]>('/api/admin/gyms/bans'));
+  }
+
+  /** `until` leer = dauerhaft. */
+  ban(pseudonym: string, reason: string, until: string | null): Promise<ContributionBan> {
+    return firstValueFrom(
+      this.http.post<ContributionBan>('/api/admin/gyms/bans', { pseudonym, reason, until }),
+    );
+  }
+
+  liftBan(id: string): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/admin/gyms/bans/${id}/lift`, null));
+  }
+
+  // --- Geräteprüfung und Gerätekatalog (#90) ---
+
+  equipmentReview(): Promise<EquipmentReviewItem[]> {
+    return firstValueFrom(
+      this.http.get<EquipmentReviewItem[]>('/api/admin/equipment-models/review'),
+    );
+  }
+
+  equipmentModels(q: string, reviewStatus = 'all', page = 0): Promise<EquipmentModelPage> {
+    return firstValueFrom(
+      this.http.get<EquipmentModelPage>('/api/admin/equipment-models', {
+        params: { q, reviewStatus, page, size: 20 },
+      }),
+    );
+  }
+
+  approveEquipment(model: AdminEquipmentModel): Promise<AdminEquipmentModel> {
+    return this.equipmentAction(model, 'approve');
+  }
+
+  discardEquipment(model: AdminEquipmentModel): Promise<AdminEquipmentModel> {
+    return this.equipmentAction(model, 'discard');
+  }
+
+  /** Korrigieren; `removeExerciseIds` entfernt Übungen (nur Administration), mit `approve` danach freigeben. */
+  changeEquipment(
+    model: AdminEquipmentModel,
+    fields: EquipmentModelFields,
+    removeExerciseIds: readonly string[],
+    approve: boolean,
+  ): Promise<AdminEquipmentModel> {
+    return firstValueFrom(
+      this.http.put<AdminEquipmentModel>(`/api/admin/equipment-models/${model.model.id}`, {
+        version: model.version,
+        fields,
+        removeExerciseIds,
+        approve,
+      }),
+    );
+  }
+
+  mergeEquipment(
+    model: AdminEquipmentModel,
+    targetId: string,
+  ): Promise<{ merged: AdminEquipmentModel; target: AdminEquipmentModel; reassigned: number }> {
+    return firstValueFrom(
+      this.http.post<{
+        merged: AdminEquipmentModel;
+        target: AdminEquipmentModel;
+        reassigned: number;
+      }>(`/api/admin/equipment-models/${model.model.id}/merge`, {
+        version: model.version,
+        targetId,
+      }),
+    );
+  }
+
+  equipmentTypes(): Promise<AdminEquipmentType[]> {
+    return firstValueFrom(this.http.get<AdminEquipmentType[]>('/api/admin/equipment-types'));
+  }
+
+  changeEquipmentType(
+    type: AdminEquipmentType,
+    change: Omit<AdminEquipmentType, 'id' | 'version'>,
+  ): Promise<AdminEquipmentType> {
+    return firstValueFrom(
+      this.http.put<AdminEquipmentType>(`/api/admin/equipment-types/${type.id}`, {
+        version: type.version,
+        ...change,
+      }),
+    );
+  }
+
+  private equipmentAction(
+    model: AdminEquipmentModel,
+    action: string,
+  ): Promise<AdminEquipmentModel> {
+    return firstValueFrom(
+      this.http.post<AdminEquipmentModel>(
+        `/api/admin/equipment-models/${model.model.id}/${action}`,
+        {
+          version: model.version,
+        },
+      ),
+    );
   }
 
   private exerciseAction(exercise: AdminExercise, action: string): Promise<AdminExercise> {

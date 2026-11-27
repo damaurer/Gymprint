@@ -40,8 +40,23 @@ public class EquipmentStore {
      * (Gyms mit dem Gerät, ohne entfernte), dann nach Ähnlichkeit und Name.
      */
     public List<ModelHit> search(String query, String typeId, UUID providerId, int offset, int limit) {
+        return search(query, typeId, providerId, null, offset, limit);
+    }
+
+    /**
+     * Wie {@link #search(String, String, UUID, int, int)}; {@code reviewStatus} leer = ohne verworfene und
+     * zusammengeführte (Gerätesuche der Mitglieder), {@code all} = alle (Gerätekatalog der Administration, #90), sonst
+     * genau dieser Prüfstatus.
+     */
+    public List<ModelHit> search(String query, String typeId, UUID providerId, String reviewStatus, int offset, int limit) {
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("offset", offset).addValue("limit", limit).addValue("provider", providerId);
         StringBuilder where = new StringBuilder("true");
+        if (reviewStatus == null) {
+            where.append(" and m.review_status not in ('discarded', 'merged')");
+        } else if (!"all".equals(reviewStatus)) {
+            params.addValue("review", reviewStatus);
+            where.append(" and m.review_status = :review");
+        }
         String similarity = "0";
         if (!query.isEmpty()) {
             params.addValue("q", query);
@@ -92,7 +107,7 @@ public class EquipmentStore {
         return jdbc.queryForList(
             """
             select m.id from equipment_model m
-            where m.id <> :id and m.type_id = :type and m.search_manufacturer = :manufacturer and similarity(m.search_name, :name) >= :threshold
+            where m.id <> :id and m.review_status not in ('discarded', 'merged') and m.type_id = :type and m.search_manufacturer = :manufacturer and similarity(m.search_name, :name) >= :threshold
             order by similarity(m.search_name, :name) desc, m.id limit :limit""",
             new MapSqlParameterSource()
                 .addValue("id", modelId)
@@ -149,6 +164,94 @@ public class EquipmentStore {
                 .addValue("now", Timestamp.from(now)),
             (rs, i) -> new TouchedEquipment(rs.getObject("id", UUID.class), rs.getObject("gym_id", UUID.class), rs.getLong("version"))
         );
+    }
+
+    /**
+     * Zusammenführen zweier Datensätze (#90): alle Gym-Geräte von {@code sourceId} zeigen danach auf {@code targetId}.
+     * Ihre Gewichtswerte bleiben; wo sie vom Ziel abweichen, gelten sie danach als abweichend ({@code *_custom}).
+     */
+    public List<TouchedEquipment> repointModel(UUID sourceId, UUID targetId, BigDecimal min, BigDecimal max, BigDecimal step, Instant now) {
+        return jdbc.query(
+            """
+            update gym_equipment set version = version + 1, updated_at = :now, equipment_model_id = :target,
+              weight_min_custom = weight_min_custom or weight_min is distinct from cast(:min as numeric),
+              weight_max_custom = weight_max_custom or weight_max is distinct from cast(:max as numeric),
+              weight_step_custom = weight_step_custom or weight_step is distinct from cast(:step as numeric)
+            where equipment_model_id = :source returning id, gym_id, version""",
+            new MapSqlParameterSource()
+                .addValue("source", sourceId)
+                .addValue("target", targetId)
+                .addValue("min", min, java.sql.Types.NUMERIC)
+                .addValue("max", max, java.sql.Types.NUMERIC)
+                .addValue("step", step, java.sql.Types.NUMERIC)
+                .addValue("now", Timestamp.from(now)),
+            (rs, i) -> new TouchedEquipment(rs.getObject("id", UUID.class), rs.getObject("gym_id", UUID.class), rs.getLong("version"))
+        );
+    }
+
+    /** Gym-Geräte eines Datensatzes überhaupt, auch entfernte (Verwerfen nur ohne). */
+    public long countEquipmentOfModel(UUID modelId) {
+        Long count = jdbc.queryForObject("select count(*) from gym_equipment where equipment_model_id = :model", new MapSqlParameterSource("model", modelId), Long.class);
+        return count == null ? 0 : count;
+    }
+
+    /** Offene Prüfpunkte zu Datensätzen: Datensatz und vorgeschlagene Dublette. */
+    public record CatalogReviewRow(UUID id, UUID modelId, UUID suggestedId) {}
+
+    public List<CatalogReviewRow> openCatalogReviews(Collection<UUID> modelIds) {
+        if (modelIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(
+            "select id, equipment_model_id, suggested_model_id from catalog_review_item where status = 'open' and equipment_model_id in (:models) order by created_at, id",
+            new MapSqlParameterSource("models", modelIds),
+            (rs, i) -> new CatalogReviewRow(rs.getObject("id", UUID.class), rs.getObject("equipment_model_id", UUID.class), rs.getObject("suggested_model_id", UUID.class))
+        );
+    }
+
+    /** Schließt offene Prüfpunkte, in denen der Datensatz vorkommt ({@code approved} oder {@code dismissed}). */
+    public void closeCatalogReviews(UUID modelId, String status) {
+        jdbc.update(
+            "update catalog_review_item set status = :status where status = 'open' and (equipment_model_id = :model or suggested_model_id = :model)",
+            new MapSqlParameterSource().addValue("model", modelId).addValue("status", status)
+        );
+    }
+
+    /** Ungeprüfte Datensätze, neueste zuerst (Prüfliste, #90). */
+    public List<UUID> unreviewedModels(int limit) {
+        return jdbc.queryForList(
+            "select id from equipment_model where review_status = 'unreviewed' order by created_at desc, id limit :limit",
+            new MapSqlParameterSource("limit", limit),
+            UUID.class
+        );
+    }
+
+    public long countUnreviewedModels() {
+        Long count = jdbc.getJdbcTemplate().queryForObject("select count(*) from equipment_model where review_status = 'unreviewed'", Long.class);
+        return count == null ? 0 : count;
+    }
+
+    /** Öffentliches Gym, in dem der Datensatz zuerst erfasst wurde (Name und Ort; Homegyms nie). */
+    public record FirstGym(UUID modelId, UUID gymId, String name, String city) {}
+
+    public Map<UUID, FirstGym> firstPublicGyms(Collection<UUID> modelIds) {
+        Map<UUID, FirstGym> result = new java.util.HashMap<>();
+        if (modelIds.isEmpty()) {
+            return result;
+        }
+        jdbc.query(
+            """
+            select distinct on (ge.equipment_model_id) ge.equipment_model_id, g.id, g.name, g.city
+            from gym_equipment ge join gym g on g.id = ge.gym_id
+            where ge.equipment_model_id in (:models) and g.kind = 'public'
+            order by ge.equipment_model_id, ge.created_at, ge.id""",
+            new MapSqlParameterSource("models", modelIds),
+            rs -> {
+                UUID model = rs.getObject(1, UUID.class);
+                result.put(model, new FirstGym(model, rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4)));
+            }
+        );
+        return result;
     }
 
     /** Erhöht die Version aller Gym-Geräte der Datensätze, ohne Werte zu ändern (z. B. nach Umhängen von Übungen). */

@@ -32,14 +32,12 @@ import { Field, Input } from '../../shared/ui/form/field';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { changeValueText } from './gym-change-text';
 import {
   AbuseReportSheet,
   type AbuseReportData,
   type AbuseReportResult,
 } from './abuse-report-sheet';
-
-/** Felder mit Gewicht in kg (Text vom Server). */
-const WEIGHT_FIELDS = new Set(['weightMin', 'weightMax', 'weightStep']);
 
 /**
  * Bildschirm `GymVerlauf` (#88, FA-GYM-14, docs/04 §5.19): alle Änderungen eines Gyms nach Datum gruppiert, je Zeile
@@ -90,7 +88,9 @@ const WEIGHT_FIELDS = new Set(['weightMin', 'weightMax', 'weightStep']);
               </p>
               <p class="what">{{ describe(change) }}</p>
               <p class="by">
-                {{ 'gyms.history.byMember' | translate }}
+                {{
+                  (change.byAdmin ? 'gyms.history.byAdmin' : 'gyms.history.byMember') | translate
+                }}
                 @if (change.revertsId) {
                   · {{ 'gyms.history.isRevert' | translate }}
                 }
@@ -414,6 +414,13 @@ export class GymHistory {
 
   /** Was sich geändert hat, als ein Satz: Gegenstand und „alt → neu“ je Feld. */
   protected describe(change: GymChange): string {
+    if (change.kind === 'gym-merged') {
+      const name = String(change.newValue?.['name'] ?? '');
+      return this.text(
+        change.newValue?.['mergedFrom'] ? 'gyms.history.mergedFrom' : 'gyms.history.mergedInto',
+        { name },
+      );
+    }
     const subject = this.subject(change);
     const fields = changedFields(change).map((field) => {
       const before = this.value(field, change.oldValue?.[field]);
@@ -495,19 +502,7 @@ export class GymHistory {
   }
 
   private value(field: string, raw: unknown): string {
-    if (raw === undefined || raw === null || raw === '') {
-      if (field === 'area') return this.text('gyms.equipment.noArea');
-      if (field === 'kind') return this.text('gyms.history.override.none');
-      return '–';
-    }
-    if (WEIGHT_FIELDS.has(field) && !Number.isNaN(Number(raw)))
-      return this.format.weight(Number(raw));
-    if (field === 'quantity') return this.text('gyms.equipment.quantity', { count: raw });
-    if (field === 'status') return this.text(`gyms.equipment.status.${String(raw)}`);
-    if (field === 'kind') return this.text(`gyms.history.override.${String(raw)}`);
-    if (field === 'typeId') return this.text(`gyms.type.${String(raw)}`);
-    if (field === 'weightKind') return this.text(`gyms.weightKind.${String(raw)}`);
-    return String(raw);
+    return changeValueText(field, raw, (key, params) => this.text(key, params), this.format);
   }
 
   private text(key: string, params?: Record<string, unknown>): string {

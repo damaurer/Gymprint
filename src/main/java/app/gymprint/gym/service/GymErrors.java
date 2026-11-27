@@ -20,6 +20,10 @@ public final class GymErrors {
     public static final URI CHANGE_CONFLICT = ProblemTypes.type("gym-change-conflict");
     public static final URI READ_ONLY = ProblemTypes.type("gym-read-only");
     public static final URI SHARE_UNAVAILABLE = ProblemTypes.type("gym-share-unavailable");
+    public static final URI MODERATION_CLOSED = ProblemTypes.type("gym-moderation-closed");
+    public static final URI MERGE_TARGET = ProblemTypes.type("gym-merge-target");
+    public static final URI MODEL_IN_USE = ProblemTypes.type("equipment-model-in-use");
+    public static final URI MODEL_NOT_REVIEWABLE = ProblemTypes.type("equipment-model-not-reviewable");
 
     private GymErrors() {}
 
@@ -96,5 +100,25 @@ public final class GymErrors {
 
     static GymprintException invalid() {
         return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.VALIDATION, "error.validation");
+    }
+
+    /** Moderation (#90): Meldung oder Prüfpunkt ist schon erledigt (409). */
+    static GymprintException moderationClosed() {
+        return new GymprintException(HttpStatus.CONFLICT, MODERATION_CLOSED, "error.gym.moderationClosed");
+    }
+
+    /** Zusammenführen (#90): Ziel ungeeignet (dasselbe, Homegym, zusammengeführt) oder Quelle schon zusammengeführt. */
+    static GymprintException mergeTarget() {
+        return new GymprintException(HttpStatus.CONFLICT, MERGE_TARGET, "error.gym.mergeTarget");
+    }
+
+    /** Verwerfen (#90): Datensatz wird noch von Gym-Geräten genutzt; dann zusammenführen. */
+    static GymprintException modelInUse() {
+        return new GymprintException(HttpStatus.CONFLICT, MODEL_IN_USE, "error.equipment.modelInUse");
+    }
+
+    /** Geräteprüfung (#90): Datensatz ist verworfen oder zusammengeführt. */
+    static GymprintException modelNotReviewable() {
+        return new GymprintException(HttpStatus.CONFLICT, MODEL_NOT_REVIEWABLE, "error.equipment.modelNotReviewable");
     }
 }

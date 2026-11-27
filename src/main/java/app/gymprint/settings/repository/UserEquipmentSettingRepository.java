@@ -12,6 +12,9 @@ public interface UserEquipmentSettingRepository extends OwnedRepository<UserEqui
 
     List<UserEquipmentSetting> findAllByOwnerIdAndExerciseId(UUID ownerId, UUID exerciseId);
 
+    /** Einstellungen einer Person in einem Gym (#90, Zusammenführen). */
+    List<UserEquipmentSetting> findAllByOwnerIdAndGymId(UUID ownerId, UUID gymId);
+
     /** Einstellungen der Übungen in einem Gym (#87: verknüpftes Gerät). */
     List<UserEquipmentSetting> findAllByOwnerIdAndGymIdAndExerciseIdIn(UUID ownerId, UUID gymId, Collection<UUID> exerciseIds);
 }

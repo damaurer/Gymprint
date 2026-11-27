@@ -52,6 +52,15 @@ public class GymChangeService {
     /** Ein entferntes Gerät ist wieder da (Rückgängig eines Entfernens, #88). */
     public static final String EQUIPMENT_RESTORED = "equipment-restored";
     public static final String EQUIPMENT_STATUS_CHANGED = "equipment-status-changed";
+    /** Moderation (#90): Meldung zu einer Änderung geprüft, Wert bleibt („So lassen“). */
+    public static final String MODERATION_KEPT = "moderation-kept";
+    /** Moderation (#90): Gym gesperrt bzw. entsperrt. */
+    public static final String GYM_BLOCKED = "gym-blocked";
+    public static final String GYM_UNBLOCKED = "gym-unblocked";
+    /** Moderation (#90): ein anderes Gym wurde in dieses zusammengeführt bzw. dieses in ein anderes. */
+    public static final String GYM_MERGED = "gym-merged";
+    /** Moderation (#90): Gerätedatensatz in einen anderen zusammengeführt; das Gym-Gerät zeigt jetzt auf das Ziel. */
+    public static final String EQUIPMENT_MODEL_REPLACED = "equipment-model-replaced";
     /** Übung im Gym ergänzt oder ausgeschlossen (#85), alter und neuer Wert mit {@code kind}. */
     public static final String EXERCISE_OVERRIDE_SET = "exercise-override-set";
     /** Anpassung aufgehoben (#85). */
@@ -134,6 +143,7 @@ public class GymChangeService {
             throw new IllegalArgumentException("gymId or modelId");
         }
         UUID id = UUID.randomUUID();
+        boolean byAdmin = GymModerationScope.active();
         store.insert(
             id,
             change.gymId(),
@@ -144,7 +154,8 @@ public class GymChangeService {
             change.kind(),
             change.oldValue() == null ? null : json.writeValueAsString(change.oldValue()),
             change.newValue() == null ? null : json.writeValueAsString(change.newValue()),
-            change.reverts()
+            change.reverts(),
+            byAdmin
         );
         if (change.gymId() != null) {
             changes.recordScoped(GymService.scope(change.gymId()), ENTITY, id, SyncChangeKind.CREATED, 1);
@@ -157,7 +168,9 @@ public class GymChangeService {
                 .ifPresent(gymId -> changes.recordScoped(GymService.scope(gymId), ENTITY, change.reverts(), SyncChangeKind.UPDATED, version));
         }
         meters.counter(METER, "type", change.reverts() == null ? "change" : "revert").increment();
-        anomalies.afterChange(changedBy, change.gymId(), change.equipmentId(), change.kind());
+        if (!byAdmin) {
+            anomalies.afterChange(changedBy, change.gymId(), change.equipmentId(), change.kind());
+        }
         return id;
     }
 
@@ -178,7 +191,8 @@ public class GymChangeService {
         Instant changedAt,
         boolean undone,
         UUID revertsId,
-        boolean revertible
+        boolean revertible,
+        boolean byAdmin
     ) {
         /** Stand für Änderungsfolge und Warteschlange. */
         public Map<String, Object> state() {
@@ -195,6 +209,7 @@ public class GymChangeService {
             state.put("undone", undone);
             state.put("revertsId", revertsId);
             state.put("revertible", revertible);
+            state.put("byAdmin", byAdmin);
             return state;
         }
     }
@@ -258,7 +273,8 @@ public class GymChangeService {
             row.changedAt(),
             row.undoneBy() != null,
             row.revertsId(),
-            row.gymId() != null && REVERTIBLE.contains(row.kind())
+            row.gymId() != null && REVERTIBLE.contains(row.kind()),
+            row.byAdmin()
         );
     }
 

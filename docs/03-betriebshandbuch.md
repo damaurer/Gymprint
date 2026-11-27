@@ -678,6 +678,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Befehlsauswertung | Antwortzeit, Anteil Rückfall auf Grundbefehle, Aufrufe je Training, Kosten | Antwortzeit über 1,5 s im Mittel, Rückfallanteil über 20 % bei bestehender Verbindung |
 | Nächtliche Programmprüfung | Laufzeit, geprüfte Sportler, Entscheidungen (Vorschlag ja/nein), Fehler | Lauf nicht abgeschlossen, Fehlerquote über 5 % |
 | Photon | Gesundheitskomponente `photon` (`DEGRADED` bei Ausfall, nicht Teil der Readiness: Gymprint bleibt bereit), Metriken `gymprint_geo_available`, `gymprint_geo_requests_seconds` (Art, Ergebnis), `gymprint_geo_index_age_seconds` | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage (Alarme mit #124) |
+| Gym-Moderation | Alter der ältesten offenen Meldung `gymprint_gym_abuse_reports_oldest_age` (Sekunden), Moderationsaktionen `gymprint_gym_moderation_actions_total` (`action`, je Tag über die Rate) | älteste offene Meldung über 7 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Kontrahenten-Mitteilungen | Zeit vom Ereignis bis zum Versand, Rückstau der Outbox, Zustellquote, Fehlversuche bei Zahlencodes | p95 über 10 s, Outbox älter als 1 Minute, Zustellquote unter 90 %, auffällige Häufung von Fehlversuchen |
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |

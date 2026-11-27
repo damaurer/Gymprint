@@ -39,8 +39,20 @@ export const routes: Routes = [
       },
       {
         path: 'review',
-        canMatch: [withAreaTranslations('exercises')],
+        canMatch: [withAreaTranslations('exercises'), withAreaTranslations('gyms')],
         loadComponent: () => import('./review').then((m) => m.AdminReview),
+        data: page,
+      },
+      {
+        path: 'moderation',
+        canMatch: [withAreaTranslations('gyms')],
+        loadComponent: () => import('./moderation').then((m) => m.AdminModeration),
+        data: page,
+      },
+      {
+        path: 'catalog',
+        canMatch: [withAreaTranslations('exercises'), withAreaTranslations('gyms')],
+        loadComponent: () => import('./catalog').then((m) => m.AdminCatalog),
         data: page,
       },
       {

@@ -143,12 +143,16 @@
       "changeReverted": "This change has already been undone.",
       "changeConflict": "The value has been changed again in the meantime.",
       "readOnly": "You can only view this home gym. You can only report equipment as defective.",
-      "shareUnavailable": "This link is not valid. It has expired, been revoked or is incorrect."
+      "shareUnavailable": "This link is not valid. It has expired, been revoked or is incorrect.",
+      "moderationClosed": "This report has already been handled.",
+      "mergeTarget": "These two gyms cannot be merged."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",
       "exerciseRejected": "This own exercise was rejected for everyone and cannot be assigned to shared equipment.",
-      "gymNotEmpty": "This gym already has equipment. A copy only works for a gym without equipment."
+      "gymNotEmpty": "This gym already has equipment. A copy only works for a gym without equipment.",
+      "modelInUse": "This equipment is still used in gyms. Merge it with another one instead.",
+      "modelNotReviewable": "This equipment has already been discarded or merged."
     },
     "geo": {
       "unavailable": "Address suggestions are not available right now. Enter the address yourself."

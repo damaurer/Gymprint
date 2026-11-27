@@ -225,4 +225,21 @@ public class WorkoutStore {
             exerciseId.toString()
         );
     }
+
+    /** Einheiten und aktive Trainings aller Personen in einem Gym (#90, Zusammenführen). */
+    public List<Ref> sessionsAtGym(UUID gymId) {
+        return jdbc.query(
+            "select id, owner_id from workout_session where gym_id = ? order by id",
+            (rs, row) -> new Ref(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)),
+            gymId
+        );
+    }
+
+    public List<Ref> activeWorkoutsAtGym(UUID gymId) {
+        return jdbc.query(
+            "select id, owner_id from active_workout where gym_id = ? order by id",
+            (rs, row) -> new Ref(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)),
+            gymId
+        );
+    }
 }

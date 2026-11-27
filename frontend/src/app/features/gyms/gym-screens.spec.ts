@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -615,5 +615,28 @@ describe('MyGym', () => {
     expect(store.toggleFavorite).toHaveBeenCalledWith('g2');
     fireEvent.click(screen.getAllByRole('button', { name: 'Entfernen' })[0]);
     expect(store.setHomeGym).toHaveBeenCalledWith(null);
+  });
+
+  it('shows the own contribution online only (#90)', async () => {
+    const store = fakeStore({ preference: { homeGymId: 'g1', favorites: [] } });
+    const { fixture } = await render(MyGym, { providers: providers(store) });
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/account/gym-contribution')
+      .flush({ confirmed: 12, maintained: 3 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(screen.getByTestId('my-gym-contribution').textContent).toContain(
+      '12 Geräte bestätigt · 3 Geräte gepflegt',
+    );
+    expect(screen.getByText('Nur du siehst diese Zahlen.')).toBeTruthy();
+  });
+
+  it('explains that the contribution needs a connection (#90)', async () => {
+    const store = fakeStore({ preference: { homeGymId: null, favorites: [] } });
+    await render(MyGym, { providers: providers(store, { offline: true }) });
+    TestBed.inject(HttpTestingController).expectNone('/api/account/gym-contribution');
+    expect(screen.getByTestId('my-gym-contribution').textContent).toContain(
+      'nur mit Verbindung abrufbar',
+    );
   });
 });

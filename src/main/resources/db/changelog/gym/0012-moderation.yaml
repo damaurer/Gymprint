@@ -1,0 +1,79 @@
+# 0012-moderation (#90, ADR 0063, FA-ADM-07, FA-ADM-08, FA-GYM-15, FA-GYM-20)
+# - gym_change_log.by_admin: Eintrag stammt aus der Moderation („von der Administration“ im Verlauf).
+# - gym_abuse_report.resolution: wie die Moderation die Meldung erledigt hat (zurückgesetzt, so gelassen, Gym gesperrt,
+#   Gym zusammengeführt); gym_review_item.closed_at für erledigte und verworfene Prüfpunkte.
+# - gym_moderation_subject: stabiles Pseudonym je Person nur für die Moderation (zufällig, nicht aus der ID ableitbar);
+#   bei Kontolöschung gelöscht.
+# - equipment_model: Prüfstatus „verworfen“ und „zusammengeführt“ mit Ziel (merged_into_id).
+# - equipment_type: pflegbare Angaben der Arten (Equipment-Klassen der Bibliothek für die Vorsortierung, Gewichtsart,
+#   Standardbereich); bisher fest im Code (EquipmentType), jetzt mit Startwerten aus dem Code.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0012-moderation
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              alter table gym_change_log add column by_admin boolean not null default false;
+
+              alter table gym_abuse_report add column resolution varchar(16)
+                constraint ck_gym_abuse_report_resolution check (resolution in ('reverted', 'kept', 'blocked', 'merged'));
+              alter table gym_abuse_report add constraint ck_gym_abuse_report_closed
+                check ((status = 'open') = (resolution is null));
+
+              alter table gym_review_item add column closed_at timestamp with time zone;
+
+              create table gym_moderation_subject (
+                user_id uuid not null constraint pk_gym_moderation_subject primary key
+                  constraint fk_gym_moderation_subject_user references user_profile (id),
+                pseudonym varchar(16) not null constraint ux_gym_moderation_subject_pseudonym unique,
+                created_at timestamp with time zone not null
+              );
+
+              alter table equipment_model add column merged_into_id uuid
+                constraint fk_equipment_model_merged_into references equipment_model (id);
+              create index ix_equipment_model_merged_into_id on equipment_model (merged_into_id) where merged_into_id is not null;
+              create index ix_equipment_model_review_open on equipment_model (created_at) where review_status = 'unreviewed';
+              alter table equipment_model drop constraint ck_equipment_model_review_status;
+              alter table equipment_model add constraint ck_equipment_model_review_status
+                check (review_status in ('unreviewed', 'reviewed', 'discarded', 'merged'));
+              alter table equipment_model add constraint ck_equipment_model_merged
+                check ((review_status = 'merged') = (merged_into_id is not null));
+
+              alter table equipment_type add column version bigint not null default 1;
+              alter table equipment_type add column library_equipment varchar(500) not null default '';
+              alter table equipment_type add column weight_kind varchar(16)
+                constraint ck_equipment_type_weight_kind check (weight_kind in ('plates', 'stack', 'set', 'bodyweight'));
+              alter table equipment_type add column weight_min numeric(7, 2);
+              alter table equipment_type add column weight_max numeric(7, 2);
+              alter table equipment_type add column weight_step numeric(7, 2);
+              alter table equipment_type add constraint ck_equipment_type_weights
+                check (weight_min is null or weight_max is null or weight_min <= weight_max);
+
+              update equipment_type set library_equipment = 'barbell,ez_bar,trap_bar,dumbbell,kettlebell,bodyweight', weight_kind = 'plates'
+                where id = 'eq-free-weight';
+              update equipment_type set library_equipment = 'machine', weight_kind = 'stack' where id = 'eq-machine';
+              update equipment_type set library_equipment = 'cable', weight_kind = 'stack' where id = 'eq-cable';
+              update equipment_type set library_equipment = 'cardio_machine' where id = 'eq-cardio';
+              update equipment_type set library_equipment =
+                'pull_up_bar,rings,suspension_trainer,band,medicine_ball,exercise_ball,foam_roller,ab_wheel,box,rope,sled,strongman_implement,other'
+                where id = 'eq-other';
+      rollback:
+        - sql:
+            sql: >-
+              alter table equipment_type drop constraint ck_equipment_type_weights;
+              alter table equipment_type drop column weight_step, drop column weight_max, drop column weight_min,
+                drop column weight_kind, drop column library_equipment, drop column version;
+              alter table equipment_model drop constraint ck_equipment_model_merged;
+              alter table equipment_model drop constraint ck_equipment_model_review_status;
+              update equipment_model set review_status = 'unreviewed' where review_status in ('discarded', 'merged');
+              alter table equipment_model add constraint ck_equipment_model_review_status
+                check (review_status in ('unreviewed', 'reviewed'));
+              drop index ix_equipment_model_review_open;
+              drop index ix_equipment_model_merged_into_id;
+              alter table equipment_model drop column merged_into_id;
+              drop table gym_moderation_subject;
+              alter table gym_review_item drop column closed_at;
+              alter table gym_abuse_report drop constraint ck_gym_abuse_report_closed;
+              alter table gym_abuse_report drop column resolution;
+              alter table gym_change_log drop column by_admin;

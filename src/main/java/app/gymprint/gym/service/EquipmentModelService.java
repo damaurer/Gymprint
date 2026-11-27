@@ -90,19 +90,39 @@ public class EquipmentModelService {
         this.clock = clock;
     }
 
-    /** Die feste Auswahlliste der Arten mit der Zuordnung zu den Equipment-Werten der Bibliothek. */
+    /**
+     * Die feste Auswahlliste der Arten mit der Zuordnung zu den Equipment-Werten der Bibliothek, Gewichtsart und
+     * Standardbereich (gepflegt in der Administration, #90). Fehlt eine Zeile, gelten die Vorgaben aus {@link EquipmentType}.
+     */
     @Transactional(readOnly = true)
     public List<EquipmentTypeDto> types() {
-        Map<String, String[]> names = new LinkedHashMap<>();
+        Map<String, EquipmentTypeDto> rows = new LinkedHashMap<>();
         jdbc
             .getJdbcTemplate()
-            .query("select id, name_de, name_en from equipment_type order by position", rs -> {
-                names.put(rs.getString("id"), new String[] { rs.getString("name_de"), rs.getString("name_en") });
-            });
+            .query(
+                "select id, name_de, name_en, library_equipment, weight_kind, weight_min, weight_max, weight_step, version from equipment_type order by position",
+                rs -> {
+                    String library = rs.getString("library_equipment");
+                    rows.put(
+                        rs.getString("id"),
+                        new EquipmentTypeDto(
+                            rs.getString("id"),
+                            rs.getString("name_de"),
+                            rs.getString("name_en"),
+                            library == null || library.isBlank() ? List.of() : List.of(library.split(",")),
+                            rs.getString("weight_kind"),
+                            rs.getBigDecimal("weight_min"),
+                            rs.getBigDecimal("weight_max"),
+                            rs.getBigDecimal("weight_step"),
+                            rs.getLong("version")
+                        )
+                    );
+                }
+            );
         List<EquipmentTypeDto> types = new ArrayList<>();
         for (EquipmentType type : EquipmentType.values()) {
-            String[] name = names.getOrDefault(type.id(), new String[] { type.id(), type.id() });
-            types.add(EquipmentTypeDto.of(type, name[0], name[1]));
+            EquipmentTypeDto row = rows.get(type.id());
+            types.add(row != null ? row : new EquipmentTypeDto(type.id(), type.id(), type.id(), type.libraryEquipment(), null, null, null, null, 0));
         }
         return types;
     }

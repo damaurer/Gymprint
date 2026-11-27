@@ -143,12 +143,16 @@
       "changeReverted": "Diese Änderung wurde schon rückgängig gemacht.",
       "changeConflict": "Der Wert wurde inzwischen erneut geändert.",
       "readOnly": "Du nutzt dieses Homegym nur zum Ansehen mit. Melden kannst du nur „Defekt“.",
-      "shareUnavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch."
+      "shareUnavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch.",
+      "moderationClosed": "Diese Meldung wurde schon bearbeitet.",
+      "mergeTarget": "Diese beiden Gyms lassen sich nicht zusammenführen."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
       "exerciseRejected": "Diese eigene Übung wurde für alle abgelehnt und kann keinem gemeinsamen Gerät zugeordnet werden.",
-      "gymNotEmpty": "Dieses Gym hat schon Geräte. Eine Kopie geht nur in ein Gym ohne Geräte."
+      "gymNotEmpty": "Dieses Gym hat schon Geräte. Eine Kopie geht nur in ein Gym ohne Geräte.",
+      "modelInUse": "Dieses Gerät wird noch in Gyms genutzt. Führe es mit einem anderen zusammen.",
+      "modelNotReviewable": "Dieses Gerät wurde schon verworfen oder zusammengeführt."
     },
     "geo": {
       "unavailable": "Die Adressvorschläge sind gerade nicht verfügbar. Gib die Adresse von Hand ein."

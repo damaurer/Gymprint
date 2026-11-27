@@ -130,7 +130,13 @@
       "remove": "Entfernen",
       "removeFavorite": "{{name}} aus den Favoriten entfernen",
       "favoritesTitle": "Favoriten",
-      "noFavorites": "Noch keine Favoriten. Markiere Gyms auf ihrer Seite als Favorit."
+      "noFavorites": "Noch keine Favoriten. Markiere Gyms auf ihrer Seite als Favorit.",
+      "contributionTitle": "Meine Mitwirkung",
+      "contribution": "{{confirmed}} Geräte bestätigt · {{maintained}} Geräte gepflegt",
+      "contributionHint": "Nur du siehst diese Zahlen.",
+      "contributionOffline": "Deine Mitwirkung ist nur mit Verbindung abrufbar.",
+      "contributionFailed": "Deine Mitwirkung ließ sich gerade nicht laden.",
+      "contributionLoading": "Wird geladen …"
     },
     "type": {
       "eq-free-weight": "Freigewicht",
@@ -407,7 +413,12 @@
         "equipment-restored": "Gerät wieder da",
         "equipment-status-changed": "Status gemeldet",
         "exercise-override-set": "Übung angepasst",
-        "exercise-override-cleared": "Anpassung aufgehoben"
+        "exercise-override-cleared": "Anpassung aufgehoben",
+        "moderation-kept": "Meldung geprüft, bleibt so",
+        "gym-blocked": "Gym gesperrt",
+        "gym-unblocked": "Gym entsperrt",
+        "gym-merged": "Gyms zusammengeführt",
+        "equipment-model-replaced": "Gerätedatensatz zusammengeführt"
       },
       "field": {
         "name": "Name",
@@ -430,7 +441,10 @@
         "added": "hier möglich",
         "excluded": "hier nicht möglich",
         "none": "keine"
-      }
+      },
+      "byAdmin": "von der Administration",
+      "mergedFrom": "„{{name}}“ wurde mit diesem Gym zusammengeführt",
+      "mergedInto": "Zusammengeführt mit „{{name}}“"
     },
     "menu": {
       "label": "Gym",

@@ -22,7 +22,8 @@
       "metrics": "Metrics",
       "config": "Configuration",
       "loggers": "Log levels",
-      "users": "Users"
+      "users": "Users",
+      "catalog": "Equipment catalog"
     },
     "status": {
       "UP": "Running",
@@ -142,7 +143,8 @@
       "kind": "Kind",
       "kinds": {
         "all": "All kinds",
-        "exercise": "Exercises"
+        "exercise": "Exercises",
+        "equipment": "Devices"
       },
       "age": "Age",
       "ages": {
@@ -155,7 +157,8 @@
       "kindOf": {
         "member": "Proposed for everyone",
         "agent": "New exercise from the coach",
-        "library": "Base library exercise"
+        "library": "Base library exercise",
+        "equipment": "New device"
       },
       "uses": "Used: {{count}}",
       "unused": "Not used yet",
@@ -264,6 +267,150 @@
         "summary": "{{created}} new, {{updated}} changed, {{deactivated}} deactivated, {{kept}} kept",
         "empty": "No imports through the administration yet."
       }
+    },
+    "moderation": {
+      "title": "Moderation",
+      "description": "Reported changes to gym data, anomalies, blocked and duplicate gyms, and bans. People appear only as a pseudonym.",
+      "reports": "Reported changes",
+      "anomalies": "Anomalies",
+      "gyms": "Block and merge gyms",
+      "bans": "Bans",
+      "noReports": "No open reports.",
+      "noAnomalies": "No open anomalies.",
+      "noBans": "No active bans.",
+      "blocked": "Blocked",
+      "status": {
+        "active": "Active",
+        "blocked": "Blocked",
+        "merged": "Merged"
+      },
+      "diff": "Before and after",
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "undone": "The change has already been undone.",
+      "gymReported": "The gym as a whole is reported.",
+      "by": "By {{pseudonym}}",
+      "otherChanges": "{{count}} other changes",
+      "bannedUntil": "banned until {{date}}",
+      "bannedPermanent": "banned permanently",
+      "revert": "Undo change",
+      "keep": "Keep as is",
+      "block": "Block gym",
+      "unblock": "Unblock",
+      "banPerson": "Ban person",
+      "done": "Done",
+      "dismiss": "Dismiss",
+      "lift": "Lift",
+      "cancel": "Cancel",
+      "until": "until {{date}}",
+      "permanent": "permanent",
+      "gymSearch": "Search gyms",
+      "conflictTitle": "Changed since",
+      "conflictMessage": "The value was changed again after the reported change. Reset it to the state before the report anyway?",
+      "revertAnyway": "Reset anyway",
+      "reverted": "Change undone.",
+      "kept": "Report closed, the change stays.",
+      "closed": "Marked as done.",
+      "dismissed": "Hint dismissed.",
+      "blockTitle": "Block gym?",
+      "blockMessage": "“{{name}}” stays visible but can no longer be changed.",
+      "blockedDone": "Gym blocked.",
+      "unblockedDone": "Gym unblocked.",
+      "lifted": "Ban lifted.",
+      "failed": "The action failed.",
+      "anomaly": {
+        "many_removals": "{{count}} devices removed in {{windowMinutes}} minutes",
+        "many_defects": "{{count}} defects reported in {{windowMinutes}} minutes",
+        "bulk_change": "{{changed}} of {{total}} devices changed at once",
+        "flip_flop": "Device changed back and forth {{returns}} times"
+      },
+      "ban": {
+        "title": "Ban person",
+        "hint": "{{pseudonym}} cannot change gym data for the chosen period. Earlier changes stay.",
+        "reason": "Reason (administration only)",
+        "reasonMissing": "Please give a reason.",
+        "duration": "Duration",
+        "durations": {
+          "7": "7 days",
+          "30": "30 days",
+          "90": "90 days",
+          "permanent": "Permanent"
+        },
+        "save": "Ban",
+        "done": "Person banned."
+      },
+      "merge": {
+        "action": "Merge",
+        "title": "Merge with …",
+        "hint": "“{{name}}” is merged into the chosen gym: devices, fixed gym, favourites, sessions and device settings move, the old gym redirects.",
+        "search": "Search target",
+        "choose": "Choose",
+        "none": "No active gym found.",
+        "confirmTitle": "Merge gyms?",
+        "confirm": "“{{source}}” is merged into “{{target}}”. This cannot be undone.",
+        "done": "Merged: {{equipment}} devices, {{references}} references moved."
+      }
+    },
+    "equipment": {
+      "usage": "In {{gyms}} gyms · {{exercises}} exercises",
+      "discard": "Discard",
+      "discardTitle": "Discard record?",
+      "discardMessage": "“{{name}}” is discarded and no longer suggested.",
+      "discarded": "Record discarded.",
+      "approved": "Record approved.",
+      "saved": "Record saved.",
+      "edit": {
+        "title": "Correct device record",
+        "name": "Name",
+        "manufacturer": "Manufacturer",
+        "model": "Model",
+        "weightKind": "Weight kind",
+        "weightMin": "Lowest weight (kg)",
+        "weightMax": "Highest weight (kg)",
+        "weightStep": "Step (kg)",
+        "invalid": "Please enter a number of 0 or more.",
+        "range": "The lowest weight must not exceed the highest.",
+        "exercises": "Assigned exercises",
+        "exercisesHint": "Deselected exercises are removed from the record, in all gyms.",
+        "save": "Save",
+        "saveApprove": "Save and approve"
+      },
+      "merge": {
+        "title": "Merge with …",
+        "hint": "“{{name}}” is merged into the chosen record; gym devices follow it, differing weights stay on the device.",
+        "search": "Search record",
+        "choose": "Choose",
+        "none": "No matching record.",
+        "rangeDiffers": "different weight range",
+        "confirm": "“{{source}}” is merged into “{{target}}”. This applies in all gyms.",
+        "done": "Merged, {{count}} gym devices moved."
+      }
+    },
+    "catalog": {
+      "title": "Equipment catalog",
+      "description": "Types with their mapping to the exercise library and default range, plus the device records of members.",
+      "types": "Types",
+      "type": "Type",
+      "libraryEquipment": "Library equipment",
+      "weights": "Weight kind and default range",
+      "models": "Device records",
+      "search": "Search records",
+      "reviewStatus": "Review status",
+      "name": "Name",
+      "gyms": "Gyms",
+      "status": {
+        "all": "All",
+        "unreviewed": "Unreviewed",
+        "reviewed": "Reviewed",
+        "discarded": "Discarded",
+        "merged": "Merged"
+      },
+      "empty": "No records found.",
+      "usage": "In {{gyms}} gyms · {{exercises}} exercises",
+      "edit": "Edit",
+      "typeSaved": "Type saved.",
+      "failed": "The action failed."
     }
   }
 }

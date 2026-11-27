@@ -385,6 +385,10 @@ public class GymEquipmentService {
         }
         GymAccessPolicy.requireMaintain(activeGym(viewer, gymId));
         EquipmentModel model = models.findById(change.modelId()).orElseThrow(NotFoundException::new);
+        // Zusammengeführter Datensatz (#90): eine offline vorbereitete Übernahme nimmt das Ziel
+        for (int hop = 0; model.getMergedIntoId() != null && hop < 5; hop++) {
+            model = models.findById(model.getMergedIntoId()).orElseThrow(NotFoundException::new);
+        }
         if (change.id() != null) {
             Optional<GymEquipment> existing = equipment.findById(change.id());
             if (existing.isPresent()) {

@@ -130,7 +130,13 @@
       "remove": "Remove",
       "removeFavorite": "Remove {{name}} from favourites",
       "favoritesTitle": "Favourites",
-      "noFavorites": "No favourites yet. Mark gyms as favourite on their page."
+      "noFavorites": "No favourites yet. Mark gyms as favourite on their page.",
+      "contributionTitle": "My contribution",
+      "contribution": "{{confirmed}} devices confirmed · {{maintained}} devices maintained",
+      "contributionHint": "Only you can see these numbers.",
+      "contributionOffline": "Your contribution is only available online.",
+      "contributionFailed": "Your contribution could not be loaded right now.",
+      "contributionLoading": "Loading …"
     },
     "type": {
       "eq-free-weight": "Free weight",
@@ -407,7 +413,12 @@
         "equipment-restored": "Equipment back",
         "equipment-status-changed": "Status reported",
         "exercise-override-set": "Exercise adjusted",
-        "exercise-override-cleared": "Adjustment cleared"
+        "exercise-override-cleared": "Adjustment cleared",
+        "moderation-kept": "Report checked, stays as is",
+        "gym-blocked": "Gym blocked",
+        "gym-unblocked": "Gym unblocked",
+        "gym-merged": "Gyms merged",
+        "equipment-model-replaced": "Equipment record merged"
       },
       "field": {
         "name": "Name",
@@ -430,7 +441,10 @@
         "added": "possible here",
         "excluded": "not possible here",
         "none": "none"
-      }
+      },
+      "byAdmin": "by the administration",
+      "mergedFrom": "“{{name}}” was merged into this gym",
+      "mergedInto": "Merged into “{{name}}”"
     },
     "menu": {
       "label": "Gym",
