@@ -13,6 +13,8 @@ export interface TrackingTypeSheetData {
   readonly types: readonly TrackingType[];
   readonly current: TrackingType;
   readonly unilateral: boolean;
+  /** Übersetzungsschlüssel des Hinweises unten; ohne gilt die Wahl für die Planübung. */
+  readonly note?: string;
 }
 
 export interface TrackingTypeChoice {
@@ -22,8 +24,8 @@ export interface TrackingTypeChoice {
 
 /**
  * Bildschirm `Erfassungsart` (#60, docs/04 §5.6): nur die für die Übung erlaubten Arten, je mit einem Satz Erklärung;
- * darunter „Einseitig“ für Arten mit Werten je Seite. Die Wahl gilt für diese Planübung; die übungsweite Übernahme als
- * Übungseinstellung folgt in #71.
+ * darunter „Einseitig“ für Arten mit Werten je Seite. Die Wahl gilt für diese Planübung bzw. im Training (#68) für
+ * dieses Training; die übungsweite Übernahme als Übungseinstellung folgt in #71.
  */
 @Component({
   selector: 'gp-tracking-type-sheet',
@@ -66,7 +68,7 @@ export interface TrackingTypeChoice {
         (valueChange)="toggleSides($event)"
       />
     }
-    <p class="note">{{ 'plans.config.typeSheet.note' | translate }}</p>
+    <p class="note">{{ data.note ?? 'plans.config.typeSheet.note' | translate }}</p>
   `,
   styles: `
     :host {

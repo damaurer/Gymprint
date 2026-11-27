@@ -50,6 +50,7 @@ public class PersonalRecordService {
                 row.distanceMeters(),
                 row.rounds(),
                 null,
+                null,
                 null
             );
             for (WorkoutMetrics.Candidate candidate : WorkoutMetrics.candidates(type, set)) {

@@ -3,8 +3,12 @@ import { type MetricsExercise, type MetricsTarget, totals } from './metrics';
 import type { LocalRecord } from '../offline/local-db';
 import type { IntensityUnit, PlanGroupType, SetSide, SetTemplate } from '../plans/plan';
 import {
+  REST_INTENSITY_PARAM,
   TRACKING_SPECS,
+  convertSets,
   defaultValue,
+  isUnilateral,
+  withSides,
   type SetField,
   type TrackingType,
 } from '../plans/set-fields';
@@ -14,6 +18,12 @@ export const ACTIVE_WORKOUT_ENTITY = 'active-workout';
 export const WORKOUT_SESSION_ENTITY = 'workout-session';
 
 export type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
+/** Reihenfolge beim Umschalten mit einem Tippen (FA-LOG-05). */
+export const SET_TYPES: readonly SetType[] = ['normal', 'warmup', 'drop', 'failure'];
+/** Skala der Anstrengung (RPE, FA-LOG-04); Wiederholungen in Reserve = 10 − RPE. */
+export const EFFORT_SCALE: readonly number[] = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+/** Länge der Notiz je Satz wie `LoggedSet.MAX_NOTE` auf dem Server. */
+export const MAX_SET_NOTE = 500;
 export type InputMethod = 'tap' | 'voice' | 'notification';
 
 /** Werte eines Satzes, die erfasst werden (Felder wie `LoggedSet` auf dem Server); Gewicht in kg. */
@@ -35,9 +45,20 @@ export interface LoggedSet extends SetValues {
   readonly intensityUnit?: IntensityUnit;
   readonly side?: SetSide;
   readonly setType: SetType;
+  /** Anstrengung als RPE (FA-LOG-04), nur wenn in den Einstellungen eingeschaltet. */
+  readonly effort?: number;
+  /** Kurze Notiz (FA-LOG-04), nur wenn in den Einstellungen eingeschaltet. */
+  readonly note?: string;
   readonly inputMethod: InputMethod;
   /** ISO 8601. */
   readonly completedAt: string;
+}
+
+/** Kennzeichen des aktiven Satzes neben den Werten: Satzart, Anstrengung und Notiz (FA-LOG-04, FA-LOG-05). */
+export interface SetMark {
+  readonly setType?: SetType;
+  readonly effort?: number;
+  readonly note?: string;
 }
 
 /** Eine Übung des aktiven Trainings mit Zielsätzen aus dem Plan und den erfassten Sätzen. */
@@ -62,6 +83,8 @@ export interface WorkoutExercise {
   readonly carry?: SetValues;
   /** Für den aktiven Satz geänderte Werte, bis er abgeschlossen ist. */
   readonly draft?: SetValues;
+  /** Satzart, Anstrengung und Notiz des aktiven Satzes; gelten nur für ihn (anders als `draft`). */
+  readonly mark?: SetMark;
 }
 
 /**
@@ -190,23 +213,46 @@ export function prefill(type: TrackingType, sources: PrefillSources): SetValues 
   return result;
 }
 
-/** Standardwert; das Gewicht nur dort, wo es Last ist (bei Körpergewicht bleibt Zusatzgewicht leer). */
+/**
+ * Standardwert; das Gewicht nur dort, wo es Last oder Unterstützung ist (bei Körpergewicht bleibt das Zusatzgewicht
+ * leer, „+ Zusatzgewicht“).
+ */
 function defaultFor(type: TrackingType, field: ValueField): number | undefined {
-  if (field === 'weightKg' && TRACKING_SPECS[type].weightRole !== 'load') return undefined;
+  const role = TRACKING_SPECS[type].weightRole;
+  if (field === 'weightKg' && role !== 'load' && role !== 'assist') return undefined;
   return defaultValue(type, field);
 }
 
 /** Der Satz, der als Nächstes erfasst wird, mit seiner Vorbelegung. */
 export interface ActiveSet {
   readonly exerciseIndex: number;
-  /** Index des Satzes in der Übung (0-basiert). */
+  /** Index des Zielsatzes in der Übung (0-basiert): gezählt werden nur Arbeitssätze, keine Aufwärmsätze. */
   readonly setIndex: number;
+  /** Nummer des Satzes, wie die Person ihn sieht (1-basiert); einseitig zählt ein Paar als ein Satz. */
+  readonly number: number;
   readonly target?: SetTemplate;
   readonly values: SetValues;
+  readonly setType: SetType;
+  readonly effort?: number;
+  readonly note?: string;
+  /** Seite bei einseitigen Übungen (FA-TYPE-07). */
+  readonly side?: SetSide;
+  /** Die andere Seite desselben Satzes: links schon erfasst, rechts noch vorbelegt. */
+  readonly partner?: { readonly side: SetSide; readonly values: SetValues; readonly done: boolean };
+}
+
+/** Erfasste Arbeitssätze (ohne Aufwärmsätze); sie zählen gegen die Zielsätze. */
+export function workSets(exercise: WorkoutExercise): LoggedSet[] {
+  return exercise.loggedSets.filter((set) => set.setType !== 'warmup');
+}
+
+/** Einseitig: Sätze je Seite als Paare links/rechts (FA-TYPE-07). */
+export function isSided(exercise: WorkoutExercise): boolean {
+  return isUnilateral(exercise.targets) || exercise.loggedSets.some((set) => set.side);
 }
 
 export function isExerciseDone(exercise: WorkoutExercise): boolean {
-  return exercise.loggedSets.length >= Math.max(exercise.targets.length, 1);
+  return workSets(exercise).length >= Math.max(exercise.targets.length, 1);
 }
 
 export function phaseOf(state: WorkoutState): WorkoutPhase {
@@ -214,22 +260,128 @@ export function phaseOf(state: WorkoutState): WorkoutPhase {
   return state.exercises.some((exercise) => exercise.loggedSets.length > 0) ? 'set' : 'ready';
 }
 
+/** Beschriftung eines erfassten Satzes: Nummer (Aufwärmsätze ohne), Seite. */
+export interface SetLabel {
+  readonly number?: number;
+  readonly side?: SetSide;
+  readonly warmup: boolean;
+}
+
+/**
+ * Nummern der erfassten Sätze: Aufwärmsätze tragen keine, einseitig teilen sich linke und rechte Seite eine Nummer
+ * (wie `secondSide` in `metrics.ts`).
+ */
+export function setLabels(exercise: WorkoutExercise): SetLabel[] {
+  let number = 0;
+  let before: LoggedSet | undefined;
+  return exercise.loggedSets.map((set) => {
+    const warmup = set.setType === 'warmup';
+    const second = set.side === 'right' && before?.side === 'left';
+    before = set;
+    if (warmup) return compact({ side: set.side, warmup });
+    if (!second) number++;
+    return compact({ number, side: set.side, warmup });
+  });
+}
+
+/** Geplante Sätze, wie die Person sie zählt (einseitig Paare), mindestens die erfassten und mindestens einer. */
+export function plannedCount(exercise: WorkoutExercise): number {
+  const planned = isSided(exercise)
+    ? Math.ceil(exercise.targets.length / 2)
+    : exercise.targets.length;
+  return Math.max(planned, doneCount(exercise), 1);
+}
+
+/** Fertige Sätze, wie die Person sie zählt: einseitig erst, wenn beide Seiten erfasst sind. */
+export function doneCount(exercise: WorkoutExercise): number {
+  const work = workSets(exercise);
+  if (!isSided(exercise)) return work.length;
+  let done = 0;
+  for (let i = 0; i < work.length; i++) {
+    if (work[i]!.side === 'left' && work[i + 1]?.side === 'right') i++;
+    else if (work[i]!.side === 'left') continue;
+    done++;
+  }
+  return done;
+}
+
+/**
+ * Seite des nächsten Satzes einseitiger Übungen: nach einer linken Seite die rechte, sonst links. So bleiben auch
+ * Aufwärmsätze Paare, obwohl sie keinen Zielsatz verbrauchen.
+ */
+function nextSide(exercise: WorkoutExercise): SetSide | undefined {
+  if (!isSided(exercise)) return undefined;
+  const last = exercise.loggedSets.at(-1);
+  return last?.side === 'left' ? 'right' : 'left';
+}
+
 export function activeSet(state: WorkoutState): ActiveSet | null {
   const exercise = state.exercises[state.currentIndex];
   if (!exercise || isExerciseDone(exercise)) return null;
-  const setIndex = exercise.loggedSets.length;
-  const target = exercise.targets[setIndex];
-  return {
+  const setIndex = workSets(exercise).length;
+  const side = nextSide(exercise);
+  const last = exercise.loggedSets.at(-1);
+  // Die rechte Seite gehört zum Satz der linken und übernimmt deren Satzart
+  const pairedLeft = side === 'right' ? last : undefined;
+  const inherited = pairedLeft?.setType;
+  const setType = exercise.mark?.setType ?? inherited ?? 'normal';
+  // Aufwärmen links verbraucht keinen Zielsatz: rechts gilt dann der Zielsatz der rechten Seite des nächsten Paars
+  const targetIndex = pairedLeft?.setType === 'warmup' ? setIndex + 1 : setIndex;
+  const target = exercise.targets[targetIndex];
+  const values = prefill(exercise.trackingType, {
+    draft: exercise.draft,
+    carry: exercise.carry,
+    target,
+    previous: exercise.previous[targetIndex],
+  });
+  const labels = setLabels(exercise);
+  const number = pairedLeft
+    ? (labels.at(-1)?.number ?? doneCount(exercise) + 1)
+    : doneCount(exercise) + 1;
+  let partner: ActiveSet['partner'];
+  if (pairedLeft) partner = { side: 'left', values: pickValues(pairedLeft), done: true };
+  else if (side === 'left') {
+    const right = exercise.targets[setIndex + 1];
+    partner = {
+      side: 'right',
+      values: prefill(exercise.trackingType, {
+        carry: { ...exercise.carry, ...exercise.draft },
+        target: right,
+        previous: exercise.previous[setIndex + 1],
+      }),
+      done: false,
+    };
+  }
+  return compact({
     exerciseIndex: state.currentIndex,
     setIndex,
+    number,
     target,
-    values: prefill(exercise.trackingType, {
-      draft: exercise.draft,
-      carry: exercise.carry,
-      target,
-      previous: exercise.previous[setIndex],
-    }),
-  };
+    values,
+    setType,
+    effort: exercise.mark?.effort,
+    note: exercise.mark?.note,
+    side,
+    partner,
+  });
+}
+
+/** Ändert Satzart, Anstrengung oder Notiz des aktiven Satzes; `undefined` nimmt Anstrengung bzw. Notiz zurück. */
+export function markSet(state: WorkoutState, mark: SetMark): WorkoutState {
+  const exercise = state.exercises[state.currentIndex];
+  if (!exercise || isExerciseDone(exercise)) return state;
+  const next = { ...exercise.mark, ...mark };
+  for (const key of Object.keys(mark) as (keyof SetMark)[])
+    if (mark[key] === undefined) delete (next as Record<string, unknown>)[key];
+  const cleaned = compact(next);
+  const updated: WorkoutExercise = { ...exercise, mark: cleaned };
+  if (Object.keys(cleaned).length === 0) delete (updated as { mark?: SetMark }).mark;
+  return replaceExercise(state, state.currentIndex, updated);
+}
+
+/** Nächste Satzart beim Tippen (normal → Aufwärmen → Drop → Versagen → normal). */
+export function nextSetType(type: SetType): SetType {
+  return SET_TYPES[(SET_TYPES.indexOf(type) + 1) % SET_TYPES.length]!;
 }
 
 /** Ändert einen Wert des aktiven Satzes („im Training geänderter Wert“). */
@@ -248,7 +400,7 @@ export interface Completion {
   readonly state: WorkoutState;
   readonly set: LoggedSet;
   readonly exerciseIndex: number;
-  /** Nummer des Satzes in der Übung (1-basiert) für die Bestätigung. */
+  /** Nummer des Satzes in der Übung (1-basiert) für die Bestätigung; einseitig die Nummer des Paars. */
   readonly number: number;
   /** Die Übung ist fertig, die Anzeige ist zur nächsten gewechselt (FA-WORK-06). */
   readonly advanced: boolean;
@@ -277,8 +429,10 @@ export function completeSet(
       active.values.intensityValue === undefined
         ? undefined
         : (active.target?.intensityUnit ?? 'level'),
-    side: active.target?.side,
-    setType: 'normal',
+    side: active.side ?? active.target?.side,
+    setType: active.setType,
+    effort: active.effort,
+    note: active.note,
     inputMethod,
     completedAt,
   });
@@ -287,6 +441,7 @@ export function completeSet(
     loggedSets: [...exercise.loggedSets, set],
     carry: exercise.draft ? { ...exercise.carry, ...exercise.draft } : exercise.carry,
     draft: undefined,
+    mark: undefined,
   };
   let next = replaceExercise(state, active.exerciseIndex, updated);
   const advanced = isExerciseDone(updated);
@@ -301,7 +456,7 @@ export function completeSet(
     state: next,
     set,
     exerciseIndex: active.exerciseIndex,
-    number: active.setIndex + 1,
+    number: active.number,
     advanced,
     restSeconds,
   };
@@ -385,18 +540,45 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
     ...exercise,
     loggedSets: exercise.loggedSets.filter((item) => item.id !== setId),
     draft: pickValues(set),
+    mark: markOf(set),
   });
   // Die Pause gehörte zum zurückgenommenen Satz
   return withRest({ ...restored, currentIndex: index }, undefined);
 }
 
-/** Korrigiert die Werte eines erfassten Satzes (FA-LOG-03), auch nach dem Wechsel zur nächsten Übung. */
-export function correctSet(state: WorkoutState, setId: string, values: SetValues): WorkoutState {
+/** Satzart, Anstrengung und Notiz eines erfassten Satzes (für Rückgängig und Korrektur). */
+export function markOf(set: LoggedSet): SetMark | undefined {
+  const mark = compact({
+    setType: set.setType === 'normal' ? undefined : set.setType,
+    effort: set.effort,
+    note: set.note,
+  });
+  return Object.keys(mark).length > 0 ? mark : undefined;
+}
+
+/**
+ * Korrigiert die Werte eines erfassten Satzes (FA-LOG-03), auch nach dem Wechsel zur nächsten Übung. Mit `mark` auch
+ * Satzart, Anstrengung und Notiz; fehlen Anstrengung oder Notiz dort, werden sie entfernt.
+ */
+export function correctSet(
+  state: WorkoutState,
+  setId: string,
+  values: SetValues,
+  mark?: SetMark,
+): WorkoutState {
   return mapSet(state, setId, (set) => {
     const weightKg = values.weightKg === undefined ? set.weightKg : normalizeKg(values.weightKg);
     const intensityValue = values.intensityValue ?? set.intensityValue;
+    const marked: LoggedSet = mark
+      ? {
+          ...set,
+          setType: mark.setType ?? 'normal',
+          effort: mark.effort,
+          note: mark.note?.trim() || undefined,
+        }
+      : set;
     return compact({
-      ...set,
+      ...marked,
       ...values,
       weightKg,
       // Intensität nur mit Einheit (der Server lehnt sonst die ganze Einheit ab); nachgetragen gilt „Stufe“
@@ -443,7 +625,7 @@ export function neighbour(state: WorkoutState, direction: 1 | -1): number {
   return index < 0 || index >= state.exercises.length ? state.currentIndex : index;
 }
 
-/** Fortschritt über alle Übungen (FA-WORK-05): erfasste gegen geplante Sätze. */
+/** Fortschritt über alle Übungen (FA-WORK-05): fertige gegen geplante Sätze (einseitig Paare, ohne Aufwärmsätze). */
 export interface WorkoutProgress {
   readonly done: number;
   readonly total: number;
@@ -453,8 +635,9 @@ export function progressOf(state: WorkoutState): WorkoutProgress {
   let done = 0;
   let total = 0;
   for (const exercise of state.exercises) {
-    done += exercise.loggedSets.length;
-    total += Math.max(exercise.targets.length, exercise.loggedSets.length, 1);
+    // Wie die Person zählt: ohne Aufwärmsätze, einseitig ein Paar als ein Satz
+    done += doneCount(exercise);
+    total += plannedCount(exercise);
   }
   return { done, total };
 }
@@ -489,7 +672,7 @@ export function summarize(workout: ActiveWorkout, endedAt: string): WorkoutSumma
   let openExercises = 0;
   let openSets = 0;
   for (const exercise of workout.state.exercises) {
-    const open = Math.max(exercise.targets.length - exercise.loggedSets.length, 0);
+    const open = Math.max(plannedCount(exercise) - doneCount(exercise), 0);
     if (open > 0) {
       openExercises++;
       openSets += open;
@@ -516,6 +699,7 @@ export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercis
       ...pickValues(set),
       id: set.id,
       setType: set.setType,
+      ...(set.side ? { side: set.side } : {}),
     })),
   }));
 }
@@ -589,6 +773,8 @@ export function sessionPatch(
             ...pickValues(set),
             intensityUnit: set.intensityValue === undefined ? undefined : set.intensityUnit,
             side: set.side,
+            effort: set.effort,
+            note: set.note,
             inputMethod: set.inputMethod,
             completedAt: set.completedAt,
           }),
@@ -597,6 +783,66 @@ export function sessionPatch(
     ),
     clientMetrics,
   };
+}
+
+/**
+ * Wechselt die Erfassungsart einer Übung im Training (FA-TYPE-03), nur für dieses Training (die Übernahme als
+ * Übungseinstellung folgt mit #71). Ohne erfasste Sätze gilt die neue Art für die ganze Übung; sonst bleiben die
+ * erfassten Sätze in ihrer Art stehen und die offenen Zielsätze folgen als neue Übung derselben Übung in der neuen Art
+ * (eine Übung der Einheit hat genau eine Art). `unilateral` schaltet Werte je Seite (FA-TYPE-07).
+ */
+export function changeExerciseType(
+  state: WorkoutState,
+  index: number,
+  type: TrackingType,
+  unilateral: boolean,
+  newId: string,
+): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise) return state;
+  const sides = unilateral && TRACKING_SPECS[type].sides;
+  if (type === exercise.trackingType && sides === isSided(exercise)) return state;
+  const work = workSets(exercise).length;
+  const open = exercise.targets.slice(work);
+  const shaped = (targets: readonly SetTemplate[]) => {
+    const converted = convertSets(targets, type);
+    return isUnilateral(converted) === sides ? converted : withSides(converted, sides);
+  };
+  const params = { ...(exercise.params ?? {}) };
+  if (!TRACKING_SPECS[type].phaseIntensity) delete params[REST_INTENSITY_PARAM];
+  const base: WorkoutExercise = {
+    ...exercise,
+    trackingType: type,
+    params: Object.keys(params).length > 0 ? params : undefined,
+    previous: type === exercise.trackingType ? exercise.previous : [],
+    carry: undefined,
+    draft: undefined,
+    mark: undefined,
+  };
+  if (exercise.loggedSets.length === 0)
+    return replaceExercise(state, index, {
+      ...base,
+      targets: shaped(exercise.targets.length > 0 ? exercise.targets : []),
+    });
+  const exercises = state.exercises.slice();
+  exercises[index] = compact({
+    ...exercise,
+    targets: exercise.targets.slice(0, work),
+    draft: undefined,
+    mark: undefined,
+  });
+  exercises.splice(
+    index + 1,
+    0,
+    compact({
+      ...base,
+      id: newId,
+      targets: shaped(open),
+      previous: [],
+      loggedSets: [],
+    }),
+  );
+  return { ...state, exercises, currentIndex: index + 1 };
 }
 
 function mapSet(

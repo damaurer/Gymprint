@@ -34,6 +34,40 @@ const RESULT: SessionResult = {
       value: 62.5,
     },
   ],
+  exercises: [
+    {
+      exerciseId: 'pull',
+      exerciseName: 'Klimmzug an der Maschine',
+      trackingType: 'reps_assisted',
+      summary: {
+        setCount: 2,
+        warmupCount: 1,
+        repsTotal: 16,
+        volumeKg: null,
+        workSeconds: 0,
+        distanceMeters: 0,
+        bestSetId: 'a2',
+        sides: null,
+      },
+      bestSet: { id: 'a2', weightKg: 22.5, reps: 8 },
+    },
+    {
+      exerciseId: 'lunge',
+      exerciseName: 'Ausfallschritt',
+      trackingType: 'reps_weight',
+      summary: {
+        setCount: 2,
+        warmupCount: 0,
+        repsTotal: 38,
+        volumeKg: 760,
+        workSeconds: 0,
+        distanceMeters: 0,
+        bestSetId: 'l1',
+        sides: { left: { reps: 20, durationSeconds: 0 }, right: { reps: 18, durationSeconds: 0 } },
+      },
+      bestSet: { id: 'l1', weightKg: 20, reps: 10, side: 'left' },
+    },
+  ],
   comparisons: [
     {
       exerciseId: 'pull',
@@ -182,6 +216,35 @@ describe('Result', () => {
     expect(saveNote).toHaveBeenCalledTimes(1);
     expect(saveNote).toHaveBeenCalledWith('s1', 'Schulter frei');
     expect(show).toHaveBeenCalledTimes(1);
+  });
+
+  it('zeigt je Übung die Kennzahlen ihrer Erfassungsart mit Seitenvergleich (#68)', async () => {
+    const { container } = await setup({
+      ...RESULT,
+      comparisons: [
+        {
+          exerciseId: 'pull',
+          exerciseName: 'Klimmzug an der Maschine',
+          direction: 'up',
+          field: 'assistKg',
+          delta: -2.5,
+        },
+      ],
+    });
+    const [pull, lunge] = screen.getAllByTestId('result-exercise');
+    expect(pull!.textContent?.replace(/\s+/g, ' ')).toContain(
+      '2 Sätze · 16 Wdh. gesamt · Geringste Unterstützung 8 Wdh. · 22,5 kg Unterstützung · 1 Aufwärmsatz',
+    );
+    expect(lunge!.textContent?.replace(/\s+/g, ' ')).toContain(
+      '2 Sätze · 38 Wdh. gesamt · Volumen 760 kg · Bestes Set 20 kg × 10',
+    );
+    expect(screen.getByTestId('result-sides').textContent?.trim()).toBe(
+      'Links 20 Wdh. · Rechts 18 Wdh.',
+    );
+    // Weniger Unterstützung ist besser (FA-TYPE-09)
+    const row = screen.getByTestId('result-comparison');
+    expect(row.textContent).toContain('Klimmzug an der Maschine: besser, −2,5 kg Unterstützung');
+    await expectNoA11yViolations(container);
   });
 
   it('meldet eine Einheit, die es nicht gibt (z. B. gelöscht)', async () => {

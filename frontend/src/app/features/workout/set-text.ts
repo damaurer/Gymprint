@@ -3,12 +3,13 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
 import type { SetTemplate } from '../../core/plans/plan';
-import type { TrackingType } from '../../core/plans/set-fields';
+import { TRACKING_SPECS, type TrackingType } from '../../core/plans/set-fields';
 import { valueFields, type SetValues } from '../../core/workout/workout';
 
 /**
  * Satzwerte als kurzer Text für Satzliste, Bestätigungsband und Tablet-Spalten: „62,5 kg × 9“, „12 Wdh.“,
- * „0:45“, „8 Runden · 0:20“. Nur Felder der Erfassungsart; Formate über `FormatService`.
+ * „12 Wdh. + 10 kg“ (Zusatzgewicht), „8 Wdh. · 20 kg Unterstützung“, „0:45“, „8 Runden · 0:20“. Nur Felder der
+ * Erfassungsart; Formate über `FormatService`.
  */
 @Injectable({ providedIn: 'root' })
 export class SetText {
@@ -21,7 +22,17 @@ export class SetText {
     const parts: string[] = [];
     const weight = fields.includes('weightKg') ? values.weightKg : undefined;
     const reps = fields.includes('reps') ? values.reps : undefined;
-    if (weight !== undefined && reps !== undefined) {
+    const role = TRACKING_SPECS[type].weightRole;
+    if (role !== 'load' && reps !== undefined && weight !== undefined && weight > 0) {
+      parts.push(
+        this.t(role === 'assist' ? 'workout.value.repsAssisted' : 'workout.value.repsAdded', {
+          count: reps,
+          weight: this.format.weight(weight),
+        }),
+      );
+    } else if (role !== 'load' && reps !== undefined) {
+      parts.push(this.t('workout.value.reps', { count: reps }));
+    } else if (weight !== undefined && reps !== undefined) {
       parts.push(
         this.t('workout.value.weightReps', { weight: this.format.weight(weight), reps: reps }),
       );

@@ -1,3 +1,4 @@
+import type { SetSide } from '../plans/plan';
 import type { TrackingType } from '../plans/set-fields';
 import type { SetType } from './workout';
 
@@ -15,9 +16,13 @@ import type { SetType } from './workout';
  *   Ausdauer, Gewicht und Strecke; Distanz aller Sätze.
  * - Planerfüllung (FR-29): normale Sätze in Reihenfolge gegen die Zielsätze, erfüllt ab 90 % der Zielwiederholungen
  *   bzw. Zielzeit (und Zieldistanz), beim Intervall je Runde; ersetzte Übungen erfüllt, übersprungene nicht.
- * - Bestes Set (FR-05), geschätztes Maximum nach Epley bis 12 Wiederholungen (FR-30, E-38).
+ * - Einseitig zählt ein Paar aus linker und rechter Seite als ein Satz (FA-TYPE-07).
+ * - Bestes Set (FR-05) je Art: Gewicht (Körpergewicht: Zusatzgewicht), bei Unterstützung die geringste Unterstützung
+ *   (FA-TYPE-09); geschätztes Maximum nach Epley bis 12 Wiederholungen (FR-30, E-38).
  * - Bestleistungen (FA-RES-04) je Übung und Art höchstens eine, nur gegenüber einem früheren Wert; schwerstes Gewicht
- *   je Wiederholungszahl (schwerer als alles früher mit mindestens so vielen Wiederholungen), Tempo: weniger ist besser.
+ *   und geringste Unterstützung je Wiederholungszahl (gegen alles früher mit mindestens so vielen Wiederholungen),
+ *   Tempo: weniger ist besser.
+ * - Übersicht je Übung (#68) ohne Aufwärmsätze: Sätze, Wiederholungen gesamt, Volumen, bestes Set, Seitenvergleich.
  */
 
 /** Ausführungszeit eines Satzes ohne Zeitangaben (FR-28, wie `WorkoutMetrics.SECONDS_PER_SET`). */
@@ -29,6 +34,7 @@ export type ExerciseStatus = 'replaced' | 'skipped';
 export const RECORD_KINDS = [
   'heaviest_weight',
   'estimated_max',
+  'least_assistance',
   'most_reps',
   'longest_hold',
   'longest_distance',
@@ -40,6 +46,7 @@ export type RecordKind = (typeof RECORD_KINDS)[number];
 export const RECORD_UNITS: Readonly<Record<RecordKind, string>> = {
   heaviest_weight: 'kg',
   estimated_max: 'kg',
+  least_assistance: 'kg',
   most_reps: 'reps',
   longest_hold: 's',
   longest_distance: 'm',
@@ -47,7 +54,10 @@ export const RECORD_UNITS: Readonly<Record<RecordKind, string>> = {
   most_rounds: 'rounds',
 };
 
-const LOWER_IS_BETTER: ReadonlySet<RecordKind> = new Set(['fastest_pace']);
+const LOWER_IS_BETTER: ReadonlySet<RecordKind> = new Set(['fastest_pace', 'least_assistance']);
+
+/** Arten, die je Wiederholungszahl gelten (gegen alles früher mit mindestens so vielen Wiederholungen). */
+const BY_REPS: ReadonlySet<RecordKind> = new Set(['heaviest_weight', 'least_assistance']);
 
 export interface MetricsTarget {
   readonly reps?: number;
@@ -64,6 +74,7 @@ export interface MetricsSet {
   readonly durationSeconds?: number;
   readonly distanceMeters?: number;
   readonly rounds?: number;
+  readonly side?: SetSide | string;
   readonly startedAt?: string;
   readonly completedAt?: string;
 }
@@ -86,6 +97,27 @@ export interface MetricsTotals {
   readonly workSeconds: number;
   readonly distanceMeters: number;
   readonly planFulfillmentPercent: number | null;
+}
+
+/** Wiederholungen und Zeit einer Seite im Seitenvergleich. */
+export interface SideTotals {
+  readonly reps: number;
+  readonly durationSeconds: number;
+}
+
+/**
+ * Übersicht einer Übung der Einheit (#68) ohne Aufwärmsätze; `repsTotal` nur bei Arten mit Wiederholungen, `volumeKg`
+ * nur bei Wiederholungen mit Gewicht, Seiten nur bei Sätzen mit Seite.
+ */
+export interface ExerciseSummary {
+  readonly setCount: number;
+  readonly warmupCount: number;
+  readonly repsTotal: number | null;
+  readonly volumeKg: number | null;
+  readonly workSeconds: number;
+  readonly distanceMeters: number;
+  readonly bestSetId: string | null;
+  readonly sides: { readonly left: SideTotals; readonly right: SideTotals } | null;
 }
 
 export interface Candidate {
@@ -119,8 +151,10 @@ export function totals(
   let work = 0;
   let distanceTenths = 0;
   for (const exercise of exercises) {
+    let before: MetricsSet | undefined;
     for (const set of exercise.sets) {
-      setCount++;
+      if (!secondSide(before, set)) setCount++;
+      before = set;
       active += activeSeconds(exercise.trackingType, set);
       if (
         exercise.trackingType === 'reps_weight' &&
@@ -144,6 +178,11 @@ export function totals(
     distanceMeters: distanceTenths / 10,
     planFulfillmentPercent: planFulfillment(exercises),
   };
+}
+
+/** Rechte Seite direkt nach der linken: Beide zusammen sind ein Satz (FA-TYPE-07). */
+export function secondSide(before: MetricsSet | undefined, set: MetricsSet): boolean {
+  return set.side === 'right' && before?.side === 'left';
 }
 
 export function activeSeconds(type: TrackingType, set: MetricsSet): number {
@@ -232,19 +271,76 @@ function rounds(value: number | undefined): number {
 
 // --- Bestes Set, geschätztes Maximum, Tempo ---
 
-/** Bestes Set (FR-05) ohne Aufwärmsätze; `null` ohne Satz mit Gewicht. */
-export function bestSet<T extends MetricsSet>(sets: readonly T[]): T | null {
+/**
+ * Bestes Set (FR-05) ohne Aufwärmsätze je Erfassungsart: Körpergewicht nach Zusatzgewicht (fehlend 0), Unterstützung
+ * nach geringster Unterstützung (fehlend 0), sonst nach Gewicht (nur Sätze mit Gewicht); bei Gleichstand mehr
+ * Wiederholungen. `null`, wenn kein Satz zählt.
+ */
+export function bestSet<T extends MetricsSet>(
+  sets: readonly T[],
+  type: TrackingType = 'reps_weight',
+): T | null {
+  const bodyweight = type === 'reps_bodyweight' || type === 'reps_assisted';
   let best: T | null = null;
   for (const set of sets) {
-    if (isWarmup(set) || set.weightKg === undefined) continue;
-    if (
-      !best ||
-      tenths(set.weightKg) > tenths(best.weightKg!) ||
-      (tenths(set.weightKg) === tenths(best.weightKg!) && (set.reps ?? 0) > (best.reps ?? 0))
-    )
+    if (isWarmup(set) || (!bodyweight && set.weightKg === undefined)) continue;
+    if (!best) {
       best = set;
+      continue;
+    }
+    let compared = tenths(set.weightKg ?? 0) - tenths(best.weightKg ?? 0);
+    if (type === 'reps_assisted') compared = -compared;
+    if (compared > 0 || (compared === 0 && (set.reps ?? 0) > (best.reps ?? 0))) best = set;
   }
   return best;
+}
+
+/** Übersicht einer Übung der Einheit (#68). */
+export function exerciseSummary(type: TrackingType, sets: readonly MetricsSet[]): ExerciseSummary {
+  let setCount = 0;
+  let warmupCount = 0;
+  let reps = 0;
+  let anyReps = false;
+  let volumeTenths = 0;
+  let work = 0;
+  let distanceTenths = 0;
+  let sided = false;
+  const left = { reps: 0, durationSeconds: 0 };
+  const right = { reps: 0, durationSeconds: 0 };
+  let before: MetricsSet | undefined;
+  for (const set of sets) {
+    if (isWarmup(set)) {
+      warmupCount++;
+      continue;
+    }
+    if (!secondSide(before, set)) setCount++;
+    before = set;
+    if (set.reps !== undefined) {
+      reps += set.reps;
+      anyReps = true;
+    }
+    if (type === 'reps_weight' && set.weightKg !== undefined && set.reps !== undefined)
+      volumeTenths += tenths(set.weightKg) * set.reps;
+    work += workSeconds(type, set);
+    if (set.distanceMeters !== undefined) distanceTenths += tenths(set.distanceMeters);
+    if (set.side === 'left' || set.side === 'right') {
+      sided = true;
+      const side = set.side === 'left' ? left : right;
+      side.reps += set.reps ?? 0;
+      side.durationSeconds += set.durationSeconds ?? 0;
+    }
+  }
+  const withReps = type === 'reps_weight' || type === 'reps_bodyweight' || type === 'reps_assisted';
+  return {
+    setCount,
+    warmupCount,
+    repsTotal: withReps || anyReps ? reps : null,
+    volumeKg: type === 'reps_weight' ? volumeTenths / 10 : null,
+    workSeconds: work,
+    distanceMeters: distanceTenths / 10,
+    bestSetId: bestSet(sets, type)?.id ?? null,
+    sides: sided ? { left, right } : null,
+  };
 }
 
 /** Geschätztes Maximum nach Epley in kg (eine Nachkommastelle); `null` außerhalb 1 bis 12 Wiederholungen. */
@@ -297,8 +393,24 @@ export function candidates(type: TrackingType, set: MetricsSet): Candidate[] {
       }
       break;
     case 'reps_bodyweight':
-      if (set.reps !== undefined && set.reps > 0)
+      if (set.reps !== undefined && set.reps > 0) {
+        if (set.weightKg !== undefined && set.weightKg > 0)
+          result.push({
+            kind: 'heaviest_weight',
+            reps: set.reps,
+            value: tenths(set.weightKg) / 10,
+          });
         result.push({ kind: 'most_reps', value: set.reps });
+      }
+      break;
+    case 'reps_assisted':
+      // Fortschritt heißt weniger Unterstützung (FA-TYPE-09), je Wiederholungszahl; ohne Gewicht keine
+      if (set.reps !== undefined && set.reps > 0)
+        result.push({
+          kind: 'least_assistance',
+          reps: set.reps,
+          value: tenths(set.weightKg ?? 0) / 10,
+        });
       break;
     case 'hold_time':
       if (set.durationSeconds !== undefined && set.durationSeconds > 0)
@@ -317,7 +429,7 @@ export function candidates(type: TrackingType, set: MetricsSet): Candidate[] {
       break;
     }
     default:
-    // Unterstützung: weniger ist besser, das Gewicht allein ist keine Bestleistung
+    // Keine weiteren Arten
   }
   return result;
 }
@@ -326,11 +438,21 @@ export function candidates(type: TrackingType, set: MetricsSet): Candidate[] {
 export class Bests {
   private readonly values = new Map<RecordKind, number>();
   private readonly heaviestByReps = new Map<number, number>();
+  private readonly leastAssistByReps = new Map<number, number>();
 
   add(candidate: Candidate): void {
     if (candidate.kind === 'heaviest_weight') {
       const reps = candidate.reps!;
       this.heaviestByReps.set(reps, Math.max(this.heaviestByReps.get(reps) ?? 0, candidate.value));
+      return;
+    }
+    if (candidate.kind === 'least_assistance') {
+      const reps = candidate.reps!;
+      const current = this.leastAssistByReps.get(reps);
+      this.leastAssistByReps.set(
+        reps,
+        current === undefined ? candidate.value : Math.min(current, candidate.value),
+      );
       return;
     }
     const current = this.values.get(candidate.kind);
@@ -342,6 +464,13 @@ export class Bests {
     let best: number | undefined;
     for (const [count, weight] of this.heaviestByReps)
       if (count >= reps && (best === undefined || weight > best)) best = weight;
+    return best;
+  }
+
+  leastAssistAtLeast(reps: number): number | undefined {
+    let best: number | undefined;
+    for (const [count, weight] of this.leastAssistByReps)
+      if (count >= reps && (best === undefined || weight < best)) best = weight;
     return best;
   }
 
@@ -408,6 +537,10 @@ function beats(candidate: Candidate, before: Bests): boolean {
     const heaviest = before.heaviestAtLeast(candidate.reps!);
     return heaviest !== undefined && candidate.value > heaviest;
   }
+  if (candidate.kind === 'least_assistance') {
+    const least = before.leastAssistAtLeast(candidate.reps!);
+    return least !== undefined && candidate.value < least;
+  }
   const value = before.get(candidate.kind);
   return value !== undefined && better(candidate.kind, candidate.value, value);
 }
@@ -415,7 +548,7 @@ function beats(candidate: Candidate, before: Bests): boolean {
 function improves(candidate: Candidate, current: PersonalRecord): boolean {
   if (better(candidate.kind, candidate.value, current.value)) return true;
   return (
-    candidate.kind === 'heaviest_weight' &&
+    BY_REPS.has(candidate.kind) &&
     candidate.value === current.value &&
     (candidate.reps ?? 0) > (current.reps ?? 0)
   );

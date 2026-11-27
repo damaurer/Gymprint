@@ -30,19 +30,35 @@
 
 <ng-template #setList let-exercise let-index="index" let-compact="compact">
   <ol class="sets" role="list" [class.compact]="compact">
+    @let setNames = labels(exercise);
     @for (set of exercise.loggedSets; track set.id; let n = $index) {
+      @let name = labelText(setNames[n]);
       <li>
         <button
           type="button"
           class="set logged"
+          [class.warmup]="set.setType === 'warmup'"
           [attr.data-set]="n + 1"
+          [attr.data-type]="set.setType"
           [attr.aria-label]="
-            'workout.set.editLabel' | translate: { number: n + 1, values: describe(set, exercise) }
+            'workout.set.editLabel' | translate: { label: name, values: describe(set, exercise) }
           "
-          (click)="edit(exercise, set, n + 1)"
+          (click)="edit(exercise, set, name)"
         >
-          <span class="set-number">{{ 'workout.set.number' | translate: { number: n + 1 } }}</span>
-          <span class="set-values gp-num">{{ describe(set, exercise) }}</span>
+          <span class="set-number">{{ name }}</span>
+          <span class="set-values gp-num">
+            {{ describe(set, exercise) }}
+            @if (set.setType === 'drop' || set.setType === 'failure') {
+              <span class="set-kind" data-testid="set-kind">{{
+                'workout.setType.' + set.setType | translate
+              }}</span>
+            }
+            @if (set.effort !== undefined) {
+              <span class="set-kind">{{
+                'workout.effort.short' | translate: { value: format.number(set.effort, 1) }
+              }}</span>
+            }
+          </span>
           @if (recordSets().has(set.id)) {
             <span class="set-record" data-testid="set-record">
               <gp-icon name="trophy" />
@@ -59,17 +75,20 @@
     @if (active(); as active) {
       @if (active.exerciseIndex === index) {
         <li class="active-row" data-testid="active-set">
-          <p class="active-title">
-            {{
-              'workout.set.ofTotal'
-                | translate: { number: active.setIndex + 1, total: total(exercise) }
-            }}
-          </p>
+          <div class="active-head">
+            <p class="active-title">{{ activeTitle(exercise) }}</p>
+            <ng-container
+              [ngTemplateOutlet]="typeButton"
+              [ngTemplateOutletContext]="{ $implicit: exercise, index: index }"
+            />
+          </div>
           <gp-active-set
             [exercise]="exercise"
-            [values]="active.values"
-            [target]="active.target"
+            [active]="active"
+            [showEffort]="logEffort()"
+            [showNote]="logNote()"
             (valueChange)="change($event)"
+            (markChange)="mark($event)"
           />
         </li>
         @for (next of upcoming(exercise); track next.number) {
@@ -84,6 +103,20 @@
       }
     }
   </ol>
+</ng-template>
+
+<ng-template #typeButton let-exercise let-index="index">
+  <button
+    gpButton="text"
+    type="button"
+    class="type-button"
+    data-testid="change-type"
+    [attr.aria-label]="'workout.type.change' | translate: { type: typeName(exercise) }"
+    (click)="changeType(index)"
+  >
+    <gp-icon name="swap" />
+    {{ typeName(exercise) }}
+  </button>
 </ng-template>
 
 <ng-template #restBlock>
@@ -182,7 +215,7 @@
         data-testid="complete-set"
         (click)="complete()"
       >
-        {{ 'workout.complete' | translate }}
+        {{ completeLabel() | translate }}
       </button>
     }
   </div>
@@ -208,7 +241,7 @@
                 }
                 {{
                   'workout.exercise.count'
-                    | translate: { done: exercise.loggedSets.length, total: total(exercise) }
+                    | translate: { done: doneSets(exercise), total: total(exercise) }
                 }}
               </span>
             </button>
@@ -221,18 +254,21 @@
       @if (current(); as exercise) {
         <h2 id="workout-current" class="current-name">{{ exercise.exerciseName }}</h2>
         @if (active(); as active) {
-          <p class="active-title">
-            {{
-              'workout.set.ofTotal'
-                | translate: { number: active.setIndex + 1, total: total(exercise) }
-            }}
-          </p>
+          <div class="active-head">
+            <p class="active-title">{{ activeTitle(exercise) }}</p>
+            <ng-container
+              [ngTemplateOutlet]="typeButton"
+              [ngTemplateOutletContext]="{ $implicit: exercise, index: state().currentIndex }"
+            />
+          </div>
           <gp-active-set
             data-testid="active-set"
             [exercise]="exercise"
-            [values]="active.values"
-            [target]="active.target"
+            [active]="active"
+            [showEffort]="logEffort()"
+            [showNote]="logNote()"
             (valueChange)="change($event)"
+            (markChange)="mark($event)"
           />
         } @else {
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
@@ -306,7 +342,7 @@
             <span class="count gp-num">
               {{
                 'workout.exercise.count'
-                  | translate: { done: exercise.loggedSets.length, total: total(exercise) }
+                  | translate: { done: doneSets(exercise), total: total(exercise) }
               }}
             </span>
           </button>

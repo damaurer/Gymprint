@@ -414,11 +414,14 @@
       "ofTotal": "Set {{number}} of {{total}}",
       "done": "done",
       "open": "open",
-      "editLabel": "Set {{number}}: {{values}}, correct",
+      "editLabel": "{{label}}: {{values}}, correct",
       "target": "Target {{values}}",
       "noTarget": "No target in the plan",
       "quick": "Quickly adjust reps",
-      "quickReps": "{{delta}} reps"
+      "quickReps": "{{delta}} reps",
+      "warmupTitle": "Warm-up set",
+      "addWeight": "+ Added weight",
+      "perSide": "{{values}} per side"
     },
     "field": {
       "weightKg": "Weight",
@@ -426,7 +429,9 @@
       "durationSeconds": "Duration",
       "distanceMeters": "Distance",
       "rounds": "Rounds",
-      "intensityValue": "Intensity"
+      "intensityValue": "Intensity",
+      "addedWeight": "Added weight",
+      "assistWeight": "Assistance"
     },
     "unit": {
       "reps": "reps",
@@ -438,14 +443,17 @@
     "value": {
       "weightReps": "{{weight}} × {{reps}}",
       "reps": "{{count}} reps",
-      "rounds": "{{count}} rounds"
+      "rounds": "{{count}} rounds",
+      "repsAdded": "{{count}} reps + {{weight}}",
+      "repsAssisted": "{{count}} reps · {{weight}} assistance"
     },
     "band": {
       "logged": "Set {{number}} · {{values}}",
-      "undo": "Undo"
+      "undo": "Undo",
+      "loggedWarmup": "Warm-up set · {{values}}"
     },
     "edit": {
-      "title": "Correct set {{number}}",
+      "title": "Correct {{label}}",
       "save": "Save",
       "delete": "Delete set"
     },
@@ -539,6 +547,7 @@
       "kind": {
         "heaviest_weight": "Heaviest weight",
         "estimated_max": "Estimated max",
+        "least_assistance": "Least assistance",
         "most_reps": "Most reps",
         "longest_hold": "Longest hold",
         "longest_distance": "Longest distance",
@@ -578,7 +587,8 @@
         "reps": "{{value}} reps",
         "rounds": "{{value}} rounds",
         "durationSeconds": "{{value}}",
-        "distanceMeters": "{{value}}"
+        "distanceMeters": "{{value}}",
+        "assistKg": "{{value}} assistance"
       },
       "skipped": "Skipped: {{names}}",
       "replaced": "Replaced: {{names}}",
@@ -596,7 +606,52 @@
       "localValues": "Calculated on this device; the server checks again when syncing.",
       "done": "Done",
       "missingTitle": "Workout not found",
-      "missingText": "This session isn't (or is no longer) on this device."
+      "missingText": "This session isn't (or is no longer) on this device.",
+      "exercises": "Exercises",
+      "better": "better",
+      "worse": "worse",
+      "exercise": {
+        "sets": "{{count}} sets",
+        "setsOne": "1 set",
+        "reps": "{{count}} reps total",
+        "work": "Work time {{value}}",
+        "volume": "Volume {{value}}",
+        "best": "Best set {{values}}",
+        "leastAssist": "Least assistance {{values}}",
+        "warmups": "{{count}} warm-up sets",
+        "warmupOne": "1 warm-up set",
+        "sides": "Left {{left}} · Right {{right}}"
+      }
+    },
+    "completeSide": "Complete side",
+    "side": {
+      "left": "Left",
+      "right": "Right",
+      "active": "now"
+    },
+    "setType": {
+      "label": "Set type",
+      "toggle": "Set type: {{type}}. Tap to change it.",
+      "normal": "Normal",
+      "warmup": "Warm-up",
+      "drop": "Drop set",
+      "failure": "To failure"
+    },
+    "effort": {
+      "label": "Effort (RPE)",
+      "value": "RPE {{value}}",
+      "reserve": "{{count}} reps in reserve",
+      "short": "RPE {{value}}"
+    },
+    "note": {
+      "label": "Set note",
+      "placeholder": "e.g. narrower grip"
+    },
+    "type": {
+      "change": "Change tracking type: {{type}}",
+      "perSide": "per side",
+      "note": "This choice applies to this exercise in this workout. Sets already logged keep their type.",
+      "changed": "Tracking type: {{type}}"
     }
   },
   "pwa": {

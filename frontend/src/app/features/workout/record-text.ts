@@ -25,10 +25,11 @@ export class RecordText {
     return this.t(`workout.record.kind.${kind}`);
   }
 
-  /** Nur der Wert: „62,5 kg × 9“, „20 Wdh.“, „1:30“. */
+  /** Nur der Wert: „62,5 kg × 9“, „20 Wdh.“, „1:30“; Unterstützung „22,5 kg × 8“. */
   value(record: RecordValue): string {
     switch (record.kind) {
       case 'heaviest_weight':
+      case 'least_assistance':
         return record.reps === undefined
           ? this.format.weight(record.value)
           : this.t('workout.value.weightReps', {
@@ -63,7 +64,7 @@ export class RecordText {
     const sign = delta > 0 ? '+' : '−';
     const amount = Math.abs(delta);
     const value =
-      field === 'weightKg'
+      field === 'weightKg' || field === 'assistKg'
         ? this.format.weight(amount)
         : field === 'durationSeconds'
           ? this.format.duration(amount)

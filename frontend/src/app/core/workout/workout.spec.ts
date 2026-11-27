@@ -4,14 +4,20 @@ import {
   type WorkoutState,
   activeSet,
   adjust,
+  changeExerciseType,
   completeSet,
   correctSet,
   deleteSet,
+  doneCount,
   extendRest,
   isResting,
   lastInput,
+  markSet,
+  metricsOf,
   neighbour,
+  nextSetType,
   phaseOf,
+  plannedCount,
   prefill,
   progressOf,
   readState,
@@ -19,6 +25,7 @@ import {
   restRemaining,
   selectExercise,
   sessionPatch,
+  setLabels,
   skipRest,
   suggestedEnd,
   summarize,
@@ -92,6 +99,8 @@ describe('prefill (FR-26)', () => {
     expect(prefill('hold_time', { target: { durationSeconds: 45, reps: 3 } })).toEqual({
       durationSeconds: 45,
     });
+    // Unterstützung beginnt mit dem Standard der Art (#68)
+    expect(prefill('reps_assisted', { target: { reps: 8 } })).toEqual({ weightKg: 20, reps: 8 });
   });
 
   it('rundet Gewichte auf 0,1 kg', () => {
@@ -441,5 +450,157 @@ describe('Training beenden', () => {
   it('kennzeichnet ein korrigiertes Ende in der Einheit', () => {
     expect(sessionPatch(workout(), AT, true)).toMatchObject({ endedAt: AT, endCorrected: true });
     expect(sessionPatch(workout(), AT)).not.toHaveProperty('endCorrected');
+  });
+});
+
+describe('Satzart, Anstrengung und Notiz (FA-LOG-04, FA-LOG-05, #68)', () => {
+  it('schaltet die Satzart mit einem Tippen weiter und speichert sie mit Anstrengung und Notiz am Satz', () => {
+    expect(nextSetType('normal')).toBe('warmup');
+    expect(nextSetType('failure')).toBe('normal');
+    let current = markSet(state(exercise()), { setType: 'drop', effort: 8.5, note: 'Griff eng' });
+    expect(activeSet(current)).toMatchObject({ setType: 'drop', effort: 8.5, note: 'Griff eng' });
+    current = markSet(current, { effort: undefined });
+    expect(activeSet(current)!.effort).toBeUndefined();
+    const result = completeSet(current, 'a', AT)!;
+    expect(result.set).toMatchObject({ setType: 'drop', note: 'Griff eng' });
+    // Kennzeichen gelten nur für diesen Satz
+    expect(activeSet(result.state)).toMatchObject({ setType: 'normal' });
+    expect(result.state.exercises[0]!.mark).toBeUndefined();
+    // Rückgängig stellt sie wieder ein
+    expect(activeSet(undoSet(result.state, 'a'))).toMatchObject({
+      setType: 'drop',
+      note: 'Griff eng',
+    });
+  });
+
+  it('zählt Aufwärmsätze nicht gegen die Zielsätze: sie erscheinen in der Einheit ohne Nummer', () => {
+    let current = markSet(state(exercise()), { setType: 'warmup' });
+    current = completeSet(current, 'w', AT)!.state;
+    expect(activeSet(current)).toMatchObject({ setIndex: 0, number: 1, setType: 'normal' });
+    current = complete(current, 2);
+    const done = current.exercises[0]!;
+    expect(done.loggedSets).toHaveLength(3);
+    expect(phaseOf(current)).toBe('finished');
+    expect(setLabels(done)).toEqual([
+      { warmup: true },
+      { number: 1, warmup: false },
+      { number: 2, warmup: false },
+    ]);
+    expect(progressOf(current)).toEqual({ done: 2, total: 2 });
+    // Volumen ohne Aufwärmsatz (Rechenregeln aus metrics.ts)
+    expect(metricsOf(current.exercises)[0]!.sets[0]!.setType).toBe('warmup');
+  });
+
+  it('korrigiert Satzart, Anstrengung und Notiz eines erfassten Satzes', () => {
+    const current = complete(state(exercise()), 1);
+    const corrected = correctSet(current, 's0', { reps: 9 }, { setType: 'failure', effort: 9 });
+    expect(corrected.exercises[0]!.loggedSets[0]).toMatchObject({
+      reps: 9,
+      setType: 'failure',
+      effort: 9,
+    });
+    const cleared = correctSet(corrected, 's0', {}, { setType: 'normal' });
+    expect(cleared.exercises[0]!.loggedSets[0]!.effort).toBeUndefined();
+    expect(cleared.exercises[0]!.loggedSets[0]!.setType).toBe('normal');
+  });
+
+  it('schickt Anstrengung, Notiz und Seite mit der Einheit', () => {
+    const current = completeSet(
+      markSet(state(exercise()), { effort: 8, note: 'leicht' }),
+      'a',
+      AT,
+    )!.state;
+    const patch = sessionPatch(
+      { id: 'w', startedAt: AT, planId: null, planName: null, state: current },
+      AT,
+    );
+    const sets = (patch['exercises'] as { sets: Record<string, unknown>[] }[])[0]!.sets;
+    expect(sets[0]).toMatchObject({ setType: 'normal', effort: 8, note: 'leicht' });
+  });
+});
+
+describe('Einseitig (FA-TYPE-07, #68)', () => {
+  const lunge = () =>
+    exercise({
+      exerciseId: 'lunge',
+      targets: [
+        { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+        { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+        { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+        { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+      ],
+    });
+
+  it('erfasst je Seite: links ohne Pause, rechts schließt den Satz ab und startet die Pause', () => {
+    let current = state(lunge());
+    expect(activeSet(current)).toMatchObject({
+      side: 'left',
+      number: 1,
+      partner: { side: 'right', done: false, values: { weightKg: 20, reps: 10 } },
+    });
+    expect(plannedCount(current.exercises[0]!)).toBe(2);
+    current = adjust(current, 'reps', 9);
+    const left = completeSet(current, 'l1', AT)!;
+    expect(left.restSeconds).toBe(0);
+    expect(left.set.side).toBe('left');
+    expect(doneCount(left.state.exercises[0]!)).toBe(0);
+    // Rechts mit den links geänderten Werten, links als erledigt daneben
+    expect(activeSet(left.state)).toMatchObject({
+      side: 'right',
+      number: 1,
+      values: { weightKg: 20, reps: 9 },
+      partner: { side: 'left', done: true, values: { weightKg: 20, reps: 9 } },
+    });
+    const right = completeSet(left.state, 'r1', AT)!;
+    expect(right.number).toBe(1);
+    expect(right.restSeconds).toBe(90);
+    expect(doneCount(right.state.exercises[0]!)).toBe(1);
+    expect(activeSet(right.state)).toMatchObject({ side: 'left', number: 2 });
+    expect(setLabels(right.state.exercises[0]!)).toEqual([
+      { number: 1, side: 'left', warmup: false },
+      { number: 1, side: 'right', warmup: false },
+    ]);
+  });
+
+  it('hält auch Aufwärmsätze als Paar zusammen, ohne Zielsatz zu verbrauchen', () => {
+    let current = completeSet(markSet(state(lunge()), { setType: 'warmup' }), 'w1', AT)!.state;
+    // Die rechte Seite erbt die Satzart der linken
+    expect(activeSet(current)).toMatchObject({ side: 'right', setType: 'warmup', setIndex: 0 });
+    current = completeSet(current, 'w2', AT)!.state;
+    expect(activeSet(current)).toMatchObject({ side: 'left', setType: 'normal', setIndex: 0 });
+    expect(doneCount(current.exercises[0]!)).toBe(0);
+  });
+});
+
+describe('Erfassungsart im Training wechseln (FA-TYPE-03, #68)', () => {
+  it('stellt eine Übung ohne erfasste Sätze ganz auf die neue Art um', () => {
+    const next = changeExerciseType(
+      state(exercise({ previous: [{ weightKg: 50, reps: 8 }] })),
+      0,
+      'reps_assisted',
+      false,
+      'new',
+    );
+    expect(next.exercises).toHaveLength(1);
+    expect(next.exercises[0]).toMatchObject({ trackingType: 'reps_assisted', previous: [] });
+    expect(next.exercises[0]!.targets).toHaveLength(2);
+  });
+
+  it('lässt erfasste Sätze in ihrer Art stehen und führt die offenen als neue Übung fort', () => {
+    const current = complete(state(exercise()), 1);
+    const next = changeExerciseType(current, 0, 'reps_weight', true, 'new');
+    expect(next.exercises).toHaveLength(2);
+    expect(next.exercises[0]!.targets).toHaveLength(1);
+    expect(next.exercises[0]!.loggedSets).toHaveLength(1);
+    expect(next.exercises[1]).toMatchObject({ id: 'new', exerciseId: 'bench', loggedSets: [] });
+    // Der offene Satz wird ein Paar links/rechts
+    expect(next.exercises[1]!.targets.map((target) => target.side)).toEqual(['left', 'right']);
+    expect(next.currentIndex).toBe(1);
+    expect(activeSet(next)).toMatchObject({ side: 'left' });
+  });
+
+  it('ändert nichts bei gleicher Wahl', () => {
+    const current = state(exercise());
+    expect(changeExerciseType(current, 0, 'reps_weight', false, 'new')).toBe(current);
   });
 });

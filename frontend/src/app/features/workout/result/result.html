@@ -102,6 +102,26 @@
             </div>
           </dl>
 
+          @if (result.exercises.length > 0) {
+            <section class="card" aria-labelledby="result-exercises">
+              <h2 id="result-exercises" class="card-title">
+                {{ 'workout.result.exercises' | translate }}
+              </h2>
+              <ul class="exercise-list" role="list">
+                @for (exercise of result.exercises; track $index) {
+                  <li class="exercise" data-testid="result-exercise">
+                    <span class="exercise-name">{{ exercise.exerciseName }}</span>
+                    <span class="exercise-main gp-num">{{ summaries.main(exercise) }}</span>
+                    @if (summaries.sides(exercise); as sides) {
+                      <span class="exercise-sides gp-num" data-testid="result-sides">{{
+                        sides
+                      }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
           @if (result.skipped.length > 0 || result.replaced.length > 0) {
             <section class="card changes">
               @if (result.replaced.length > 0) {

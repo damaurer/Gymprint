@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.domain.WireValue;
+import app.gymprint.plan.domain.SetSide;
 import app.gymprint.workout.domain.SetType;
 import app.gymprint.workout.service.WorkoutMetrics;
 import java.math.BigDecimal;
@@ -78,12 +79,38 @@ class WorkoutMetricsTest {
         assertThat(totals.planFulfillmentPercent()).as("planFulfillmentPercent").isEqualTo(fulfillment.isNull() ? null : fulfillment.asInt());
 
         List<String> bestSets = exercises.stream().map(exercise -> {
-            WorkoutMetrics.Set best = WorkoutMetrics.bestSet(exercise.sets());
+            WorkoutMetrics.Set best = WorkoutMetrics.bestSet(exercise.trackingType(), exercise.sets());
             return best == null ? null : best.id();
         }).toList();
         List<String> expectedBest = new ArrayList<>();
         node.get("expected").get("bestSets").forEach(id -> expectedBest.add(id.isNull() ? null : id.asString()));
         assertThat(bestSets).as("bestSets").isEqualTo(expectedBest);
+
+        JsonNode summaries = node.get("expected").get("summaries");
+        if (summaries != null) {
+            assertThat(summaries.size()).as("summaries").isEqualTo(exercises.size());
+            for (int i = 0; i < exercises.size(); i++) {
+                WorkoutMetrics.Summary summary = WorkoutMetrics.summary(exercises.get(i).trackingType(), exercises.get(i).sets());
+                JsonNode want = summaries.get(i);
+                String label = "summary " + i;
+                assertThat(summary.setCount()).as(label + " setCount").isEqualTo(want.get("setCount").asInt());
+                assertThat(summary.warmupCount()).as(label + " warmupCount").isEqualTo(want.get("warmupCount").asInt());
+                assertThat(summary.repsTotal()).as(label + " repsTotal").isEqualTo(integer(want, "repsTotal"));
+                assertThat(summary.volumeKg() == null ? null : summary.volumeKg().stripTrailingZeros())
+                    .as(label + " volumeKg")
+                    .isEqualTo(decimal(want, "volumeKg") == null ? null : decimal(want, "volumeKg").stripTrailingZeros());
+                assertThat(summary.workSeconds()).as(label + " workSeconds").isEqualTo(want.get("workSeconds").asInt());
+                assertThat(summary.distanceMeters()).as(label + " distanceMeters").isEqualByComparingTo(want.get("distanceMeters").decimalValue());
+                assertThat(summary.bestSetId()).as(label + " bestSetId").isEqualTo(want.get("bestSetId").isNull() ? null : want.get("bestSetId").asString());
+                JsonNode sides = want.get("sides");
+                if (sides == null || sides.isNull()) {
+                    assertThat(summary.left()).as(label + " sides").isNull();
+                } else {
+                    assertThat(summary.left()).as(label + " left").isEqualTo(new WorkoutMetrics.SideTotals(sides.get("left").get("reps").asInt(), sides.get("left").get("durationSeconds").asInt()));
+                    assertThat(summary.right()).as(label + " right").isEqualTo(new WorkoutMetrics.SideTotals(sides.get("right").get("reps").asInt(), sides.get("right").get("durationSeconds").asInt()));
+                }
+            }
+        }
 
         List<WorkoutMetrics.Record> records = WorkoutMetrics.records(exercises, WorkoutMetrics.bests(exercises(node.get("previous"))));
         JsonNode expectedRecords = node.get("expected").get("records");
@@ -140,7 +167,8 @@ class WorkoutMetricsTest {
                         decimal(set, "distanceMeters"),
                         integer(set, "rounds"),
                         set.has("startedAt") ? Instant.parse(set.get("startedAt").asString()) : null,
-                        set.has("completedAt") ? Instant.parse(set.get("completedAt").asString()) : null
+                        set.has("completedAt") ? Instant.parse(set.get("completedAt").asString()) : null,
+                        set.has("side") ? WireValue.parse(SetSide.class, set.get("side").asString()) : null
                     )
                 );
             }

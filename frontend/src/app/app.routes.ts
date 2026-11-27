@@ -16,7 +16,13 @@ export const routes: Routes = [
   {
     // Aktives Training im Vollbild, ohne Kopfzeile und Navigation
     path: 'workout',
-    canMatch: [signedInGuard, consentGuard],
+    // Erfassungsart wechseln (#68) nutzt das Sheet und die Namen aus Plänen und Übungsbibliothek
+    canMatch: [
+      signedInGuard,
+      consentGuard,
+      withAreaTranslations('plans'),
+      withAreaTranslations('exercises'),
+    ],
     loadComponent: () => import('./features/workout/workout').then((m) => m.Workout),
     data: { title: 'workout.title' } satisfies PageData,
   },
