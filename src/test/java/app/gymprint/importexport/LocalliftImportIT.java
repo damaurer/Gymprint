@@ -276,6 +276,12 @@ class LocalliftImportIT extends AbstractRepositoryIT {
         expect(user, "{\"format\": \"localift-backup\", \"version\": \"2\", \"plans\": []}", "error.import.invalid");
         expect(user, "{\"exportDate\": \"2026-11-27T10:00:00Z\", \"plans\": {}}", "error.import.invalid");
         expect(user, "{\"exportDate\": \"2026-11-27T10:00:00Z\", \"workouts\": []}", "error.import.unknownFormat");
+        // Geteilter Plan aus LOCALlift (auch mit Übungen auf oberster Ebene) ist keine Sicherung
+        expect(
+            user,
+            "{\"type\": \"localift-plan\", \"version\": 1, \"plan\": {\"name\": \"Push\", \"exercises\": []}, \"exercises\": [{\"id\": \"x\", \"name\": \"Eigene\"}]}",
+            "error.import.unknownFormat"
+        );
     }
 
     private void expect(TestUser user, String body, String errorKey) throws Exception {

@@ -35,6 +35,12 @@ class LocalliftBackupFormat implements ImportFormat {
 
     /** Felder, an denen eine Sicherung der Fassung 1 zu erkennen ist (mindestens eines davon). */
     private static final Set<String> V1_FIELDS = Set.of("plans", "sessions", "exercises");
+    /**
+     * Kennungen anderer Dateien, die nie eine Sicherung der Fassung 1 sind: {@code schemaVersion} (Gymprint-Sicherung)
+     * und {@code type} (geteilter Plan aus LOCALlift {@code localift-plan} oder Gymprint, ebenfalls mit {@code exercises}
+     * auf oberster Ebene; sonst würden dessen Übungen still als eigene Übungen angelegt).
+     */
+    private static final Set<String> OTHER_FILE_FIELDS = Set.of("schemaVersion", "type");
 
     private final JsonMapper json;
     private final ExerciseService exercises;
@@ -54,7 +60,7 @@ class LocalliftBackupFormat implements ImportFormat {
         if (head.fields().contains("format")) {
             return FORMAT.equals(head.values().get("format"));
         }
-        return !head.fields().contains("schemaVersion") && head.fields().stream().anyMatch(V1_FIELDS::contains);
+        return isVersion1(head.fields());
     }
 
     @Override
@@ -110,10 +116,14 @@ class LocalliftBackupFormat implements ImportFormat {
         return root;
     }
 
+    private static boolean isVersion1(Set<String> fields) {
+        return fields.stream().noneMatch(OTHER_FILE_FIELDS::contains) && fields.stream().anyMatch(V1_FIELDS::contains);
+    }
+
     /** Fassung 1 ohne Kennung, sonst {@code version}; neuere Fassungen kennt Gymprint noch nicht. */
     private static int version(Map<String, Object> root) {
         if (!root.containsKey("format")) {
-            if (!root.keySet().stream().anyMatch(V1_FIELDS::contains)) {
+            if (!isVersion1(root.keySet())) {
                 throw ImportErrors.unknownFormat();
             }
             return 1;

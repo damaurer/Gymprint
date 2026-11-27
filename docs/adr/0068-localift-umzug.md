@@ -18,7 +18,7 @@ Wer LOCALlift nutzt, soll mit einer Sicherung umziehen: Pläne, Einheiten und Ü
 
 ### Adapter im Importrahmen
 
-- `LocalliftBackupFormat` ist ein weiteres `ImportFormat` (ADR 0067). Erkannt an `format: "localift-backup"` oder, ohne `format` und `schemaVersion`, an `plans`/`sessions`/`exercises` auf oberster Ebene (Fassung 1). Fassungen über 2 werden mit `import-version-unsupported` abgelehnt. Die Datei wird ganz gelesen (LOCALlift hält alle Daten im Speicher des Browsers, die Dateien sind klein); es gelten dieselbe Größen- und Datensatzgrenze.
+- `LocalliftBackupFormat` ist ein weiteres `ImportFormat` (ADR 0067). Erkannt an `format: "localift-backup"` oder, ohne `format`, `schemaVersion` und `type`, an `plans`/`sessions`/`exercises` auf oberster Ebene (Fassung 1). Ein geteilter Plan (`type: "localift-plan"` mit `exercises` auf oberster Ebene) ist keine Sicherung und wird als unbekanntes Format abgelehnt. Fassungen über 2 werden mit `import-version-unsupported` abgelehnt. Die Datei wird ganz gelesen (LOCALlift hält alle Daten im Speicher des Browsers, die Dateien sind klein); es gelten dieselbe Größen- und Datensatzgrenze.
 - `LocalliftBackupMapping` bildet die Datei auf die Abschnitte der Gymprint-Sicherung ab (`exercises`, `plans`, `workouts`, `nutrition`, `settings`), mit den Feldern des Exports. Die Beiträge aus #94 prüfen und schreiben unverändert; Vorschau = zurückgerollter Lauf, keine Ereignisse, `WorkoutRecalculation` danach.
 - Eine Ausnahme im Rahmen: Beim Vergleich mit einer vorhandenen Einheit zählen nur die Felder, die die Datei trägt (`WorkoutDataContributor.carried`). Eine LOCALlift-Datei kennt keine Kennzahlen und keine ungenutzten Satzfelder; ohne das zählte ein zweiter Import jede Einheit als abweichend. Eine Gymprint-Sicherung trägt alle Felder, für sie ändert sich nichts.
 
@@ -45,7 +45,7 @@ Gymprint speichert kg mit einer Nachkommastelle. Satzvorlagen nennen ihre Einhei
 
 ### Vorschau
 
-`ImportSummaryDto.source`: Fassung, fehlende Abschnitte (Fassung 1: `settings`, `nutrition`), Zahl der der Bibliothek zugeordneten Übungen, Gewichtseinheit und Hinweise. Der Client zeigt sie in `gp-import-settings` und fragt bei Pfund mit einer Auswahl kg/lb.
+`ImportSummaryDto.source`: Fassung, fehlende Abschnitte (Fassung 1: `settings`, `nutrition`), Zahl der der Bibliothek zugeordneten Übungen, Gewichtseinheit und Hinweise. Der Client zeigt sie in `gp-import-settings` und fragt bei Pfund mit einer Auswahl kg/lb; eine andere Antwort rechnet die Vorschau mit `weightUnit` neu, weil „schon vorhanden“ und „abweichend“ bei einem zweiten Import von der Einheit abhängen.
 
 ### Testdaten
 

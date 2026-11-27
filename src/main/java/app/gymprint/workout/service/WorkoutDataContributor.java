@@ -271,7 +271,6 @@ class WorkoutDataContributor implements UserDataContributor {
     /** Felder, die beim Vergleich mit einer vorhandenen Einheit nicht zählen: IDs (ggf. ersetzt), Herkunft, Korrektur. */
     private static final Set<String> NOT_COMPARED = Set.of("id", "sessionExerciseId", "setId", "sessionId", "planExerciseId", "origin", "revisedAt");
 
-    /** Inhalt ohne IDs, Herkunft und Korrekturzeitpunkt, als JSON normalisiert (Zahlen und Zeitpunkte gleich gelesen). */
     /**
      * Nur die Felder, die die Datei trägt (#95): Eine LOCALlift-Sicherung kennt weder Kennzahlen noch ungenutzte
      * Satzfelder; was fehlt, zählt beim Vergleich nicht. Eine Gymprint-Sicherung trägt alle Felder.
@@ -297,6 +296,7 @@ class WorkoutDataContributor implements UserDataContributor {
         return stored;
     }
 
+    /** Inhalt ohne IDs, Herkunft und Korrekturzeitpunkt, als JSON normalisiert (Zahlen und Zeitpunkte gleich gelesen). */
     private JsonNode comparable(Map<String, Object> state) {
         JsonNode node = json.readTree(json.writeValueAsString(state));
         strip(node);

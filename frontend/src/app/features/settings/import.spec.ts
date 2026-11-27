@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import {
+  type ImportOptions,
   type ImportSummary,
   UserDataImportService,
 } from '../../core/data/user-data-import.service';
@@ -140,7 +141,32 @@ describe('ImportSettings', () => {
     expect(pounds.getAttribute('aria-checked')).toBe('true');
     await expectNoA11yViolations(view.container);
 
+    // Eine andere Einheit rechnet die Vorschau neu (bei einem zweiten Import hängt „schon vorhanden“ davon ab)
+    const first = imports.preview.mock.calls.length;
+    imports.preview.mockImplementationOnce(async (_file: Blob, options: ImportOptions) =>
+      summary({
+        format: 'localift',
+        source: {
+          version: 1,
+          missing: ['settings', 'nutrition'],
+          libraryExercises: 120,
+          weightUnit: options.weightUnit ?? 'lb',
+          weightUnitQuestion: true,
+          notices: [],
+        },
+      }),
+    );
     fireEvent.click(screen.getByRole('radio', { name: 'kg' }));
+    await vi.waitFor(() => expect(imports.preview).toHaveBeenCalledTimes(first + 1));
+    expect(imports.preview).toHaveBeenLastCalledWith(
+      file,
+      { includeSettings: false, weightUnit: 'kg' },
+      expect.any(Function),
+    );
+    view.fixture.detectChanges();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'kg' }).getAttribute('aria-checked')).toBe('true'),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Importieren' }));
     await vi.waitFor(() =>
       expect(imports.apply).toHaveBeenCalledWith(

@@ -122,7 +122,7 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
                 [label]="'settings.import.weightUnit' | translate"
                 [options]="weightUnitOptions()"
                 [value]="weightUnit()"
-                (valueChange)="weightUnit.set($any($event) ?? preview.source.weightUnit)"
+                (valueChange)="changeWeightUnit($any($event))"
               />
               <p class="hint">{{ 'settings.import.weightUnitHint' | translate }}</p>
             }
@@ -277,18 +277,24 @@ export class ImportSettings {
     if (file) void this.preview(file);
   }
 
-  /** Lädt die Datei für die Vorschau hoch; derselbe Lauf wie der Import, nur zurückgerollt. */
-  async preview(file: File): Promise<void> {
+  /**
+   * Lädt die Datei für die Vorschau hoch; derselbe Lauf wie der Import, nur zurückgerollt. Mit `weightUnit` (andere
+   * Antwort auf die Frage nach der Einheit) läuft die Vorschau erneut, weil „schon vorhanden“ und „abweichend“ bei einem
+   * zweiten Import von der Einheit abhängen; der Schalter für die Einstellungen bleibt dann stehen.
+   */
+  async preview(file: File, weightUnit?: ImportWeightUnit): Promise<void> {
     this.file = file;
     this.error.set(null);
     this.summary.set(null);
-    this.includeSettings.set(false);
+    if (!weightUnit) this.includeSettings.set(false);
     this.weightUnit.set(null);
     this.progress.set(0);
     this.step.set('uploading');
     try {
-      const summary = await this.imports.preview(file, { includeSettings: false }, (share) =>
-        this.progress.set(Math.round(share * 100)),
+      const summary = await this.imports.preview(
+        file,
+        weightUnit ? { includeSettings: false, weightUnit } : { includeSettings: false },
+        (share) => this.progress.set(Math.round(share * 100)),
       );
       this.summary.set(summary);
       this.weightUnit.set(summary.source.weightUnitQuestion ? summary.source.weightUnit : null);
@@ -296,6 +302,11 @@ export class ImportSettings {
     } catch (error) {
       this.fail(error);
     }
+  }
+
+  protected changeWeightUnit(unit: ImportWeightUnit | null): void {
+    if (!unit || unit === this.weightUnit() || !this.file) return;
+    void this.preview(this.file, unit);
   }
 
   protected async apply(): Promise<void> {
