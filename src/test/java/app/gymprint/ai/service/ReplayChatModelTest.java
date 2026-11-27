@@ -49,19 +49,19 @@ class ReplayChatModelTest {
             java.time.Clock.systemUTC(),
             json,
             new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.observation.ObservationRegistry.class),
-            List.of()
+            List.of(new app.gymprint.ai.anonymization.AnonymizationAdvisor(new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class)))
         );
         AiModelConfig config = new AiModelConfig(
             UUID.randomUUID(),
             AiPurpose.CHAT,
             new AiModelConfig.Settings("replay", "fixtures", null, "local", 32_000, BigDecimal.ZERO, 8, 10, 1, false)
         );
-        List<AiConnectionTest.CheckResult> results = new AiConnectionTest(registry).run(config);
+        List<AiConnectionTest.CheckResult> results = new AiConnectionTest(registry, new app.gymprint.ai.anonymization.AiAnonymizer(List.of(), java.time.Clock.systemUTC(), json)).run(config);
         assertThat(results).extracting(AiConnectionTest.CheckResult::status).containsExactly(
             AiConnectionTest.Status.PASSED,
             AiConnectionTest.Status.PASSED,
             AiConnectionTest.Status.PASSED,
-            AiConnectionTest.Status.PENDING
+            AiConnectionTest.Status.PASSED
         );
         assertThat(AiConnectionTest.passed(results)).isTrue();
     }

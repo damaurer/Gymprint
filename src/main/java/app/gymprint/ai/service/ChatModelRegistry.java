@@ -1,5 +1,6 @@
 package app.gymprint.ai.service;
 
+import app.gymprint.ai.anonymization.AnonymizationAdvisor;
 import app.gymprint.ai.domain.AiModelConfig;
 import app.gymprint.ai.domain.AiPurpose;
 import io.micrometer.observation.ObservationRegistry;
@@ -30,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
  * der alten Konfiguration.
  *
  * <p>Jeder Client hat dieselbe Kette: Werkzeug-Advisor von Spring AI, {@link AiResilienceAdvisor} (Ausfallschutz,
- * Parallelität, Metriken), dann alle {@link AiRequestAdvisor} (Anonymisierung ab #97), dann das Modell.
+ * Parallelität, Metriken), dann alle {@link AiRequestAdvisor} (Pflicht: {@link AnonymizationAdvisor}, #97), dann das Modell.
  */
 @Component
 public class ChatModelRegistry {
@@ -114,6 +115,10 @@ public class ChatModelRegistry {
     private ChatClient build(AiModelConfig config, AiCircuitBreaker breaker) {
         if (!allowed(config.getProvider())) {
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_BLOCKED);
+        }
+        // Ohne Anonymisierung in der Kette verlässt keine Anfrage den Server (#97)
+        if (requestAdvisors.stream().noneMatch(AnonymizationAdvisor.class::isInstance)) {
+            throw new AiUnavailableException(AiUnavailableException.Reason.NOT_ANONYMIZED);
         }
         AiProviderFactory factory = factories.get(config.getProvider());
         if (!factory.regions().contains(config.getRegion())) {

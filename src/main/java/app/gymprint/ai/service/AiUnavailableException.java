@@ -42,5 +42,10 @@ public class AiUnavailableException extends GymprintException {
         PROVIDER_BLOCKED,
         /** Ausfallschutz offen oder Anbieter nicht erreichbar. */
         PROVIDER_FAILING,
+        /**
+         * Die Anfrage wäre nicht anonymisiert hinausgegangen (#97): ohne Anonymisierung in der Kette, ohne Lauf, mit
+         * Ton oder Bildern oder mit Text aus dem Kontrahenten-Modus.
+         */
+        NOT_ANONYMIZED,
     }
 }

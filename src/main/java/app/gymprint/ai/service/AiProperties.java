@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * KI-Plattform (#96, docs/03 B4 „KI“, ADR 0069).
  *
- * @param allowedProviders Anbieter, die Konfigurationen verwenden dürfen. Bis die Anonymisierung steht (#97), ist in
- *     Test- und Produktionsumgebung nur {@code replay} erlaubt; echte Anbieter erst danach freischalten.
+ * @param allowedProviders Anbieter, die Konfigurationen verwenden dürfen; seit der Anonymisierung (#97) {@code replay}
+ *     und {@code mistral}. Eine Umgebung kann echte Anbieter sperren, indem sie nur {@code replay} setzt.
  * @param regions Adressen je Anbieter und Region (Freigabeliste der ausgehenden Verbindungen): Konfigurationen wählen
  *     nur eine Region, nie eine Adresse
  * @param connectTimeout Zeitlimit für den Verbindungsaufbau
@@ -26,7 +26,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties(prefix = "gymprint.ai")
 public record AiProperties(
-    @DefaultValue("replay") List<String> allowedProviders,
+    @DefaultValue({ "replay", "mistral" }) List<String> allowedProviders,
     Map<String, Map<String, String>> regions,
     @DefaultValue("5s") Duration connectTimeout,
     @DefaultValue("60s") Duration readTimeout,

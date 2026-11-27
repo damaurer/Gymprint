@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import app.gymprint.ai.AiTestSupport;
 import app.gymprint.ai.domain.AiPurpose;
+import app.gymprint.ai.domain.AiTask;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.config.PhotonStubTestcontainer;
@@ -40,6 +41,9 @@ class AiGatewayIT extends AbstractRepositoryIT {
 
     @Autowired
     private AiGateway gateway;
+
+    @Autowired
+    private app.gymprint.account.service.UserProfileService profiles;
 
     @Autowired
     private AiModelConfigRepository configs;
@@ -105,9 +109,9 @@ class AiGatewayIT extends AbstractRepositoryIT {
         });
         int before = requests();
 
-        assertThatThrownBy(() -> gateway.client(owner, AiPurpose.CHAT))
+        assertThatThrownBy(() -> gateway.client(owner, AiTask.CHAT))
             .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.USER_DISABLED));
-        assertThatThrownBy(() -> gateway.client(owner, AiPurpose.VOICE)).isInstanceOf(AiUnavailableException.class);
+        assertThatThrownBy(() -> gateway.client(owner, AiTask.VOICE_COMMAND)).isInstanceOf(AiUnavailableException.class);
 
         assertThat(requests()).isEqualTo(before);
     }
@@ -119,7 +123,7 @@ class AiGatewayIT extends AbstractRepositoryIT {
         tx.executeWithoutResult(status -> platform.findById(app.gymprint.ai.domain.AiPlatformSetting.ID).orElseThrow().changeCoachEnabled(false));
         int before = requests();
 
-        assertThatThrownBy(() -> gateway.client(owner, AiPurpose.CHAT))
+        assertThatThrownBy(() -> gateway.client(owner, AiTask.CHAT))
             .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.GLOBALLY_DISABLED));
 
         assertThat(requests()).isEqualTo(before);
@@ -128,14 +132,25 @@ class AiGatewayIT extends AbstractRepositoryIT {
     @Test
     void withoutAnActiveConfigurationNothingIsSent() throws Exception {
         int before = requests();
-        assertThatThrownBy(() -> gateway.client(newOwner(), AiPurpose.VOICE))
+        assertThatThrownBy(() -> gateway.client(newOwner(), AiTask.VOICE_COMMAND))
             .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.NOT_CONFIGURED));
         assertThat(requests()).isEqualTo(before);
     }
 
     @Test
     void switchingTheConfigurationTakesEffectWithTheNextCall() throws Exception {
-        UUID owner = newOwner();
+        // Nicht „Test Person“: die Anonymisierung maskiert den eigenen Namen, auch „test“ im Prüftext der Aufzeichnung
+        UUID owner = profiles.profileIdFor(
+            new org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser(
+                List.of(),
+                org.springframework.security.oauth2.core.oidc.OidcIdToken.withTokenValue("t")
+                    .subject(UUID.randomUUID().toString())
+                    .claim("name", "Erika Mustermann")
+                    .issuedAt(java.time.Instant.now())
+                    .expiresAt(java.time.Instant.now().plusSeconds(60))
+                    .build()
+            )
+        );
         AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, AiTestSupport.replay());
         int before = requests();
         assertThat(ask(owner, "Gymprint connection test: reply with the single word OK.")).isEqualTo("OK");
@@ -155,7 +170,7 @@ class AiGatewayIT extends AbstractRepositoryIT {
         UUID owner = newOwner();
         AiTestSupport.activate(tx, entityManager, configs, AiPurpose.VOICE, AiTestSupport.mistral("retry-model"));
         int before = requests();
-        assertThat(ask(gateway.client(owner, AiPurpose.VOICE), "Satz fertig")).isEqualTo("nach Wiederholung");
+        assertThat(ask(gateway.client(owner, AiTask.VOICE_COMMAND), "Satz fertig")).isEqualTo("nach Wiederholung");
         assertThat(requests()).isEqualTo(before + 2);
     }
 
@@ -163,7 +178,7 @@ class AiGatewayIT extends AbstractRepositoryIT {
     void blockedProvidersAreNeverCalled() throws Exception {
         UUID owner = newOwner();
         AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, new app.gymprint.ai.domain.AiModelConfig.Settings("unknown", "m", null, "local", 1_000, java.math.BigDecimal.ONE, 1, 1, 1, false));
-        assertThatThrownBy(() -> gateway.client(owner, AiPurpose.CHAT))
+        assertThatThrownBy(() -> gateway.client(owner, AiTask.CHAT))
             .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.PROVIDER_BLOCKED));
     }
 
@@ -199,11 +214,13 @@ class AiGatewayIT extends AbstractRepositoryIT {
     }
 
     private String ask(UUID owner, String text) {
-        return ask(gateway.client(owner, AiPurpose.CHAT), text);
+        return ask(gateway.client(owner, AiTask.CHAT), text);
     }
 
     private static String ask(AiGateway.Client client, String text) {
-        return client.chat().prompt().user(text).call().content();
+        try (client) {
+            return client.prompt().user(text).call().content();
+        }
     }
 
     private static int requests() throws Exception {

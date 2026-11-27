@@ -176,7 +176,7 @@ describe('KI-Konfiguration (#96)', () => {
     const reference = await screen.findByRole('textbox', { name: /Schlüssel-Referenz/ });
     expect((reference as HTMLInputElement).value).toBe('GYMPRINT_AI_KEY_MISTRAL');
     expect(screen.getByText('Im Geheimnisspeicher vorhanden.')).toBeTruthy();
-    expect(screen.getByText(/Dieser Anbieter ist in dieser Umgebung gesperrt/)).toBeTruthy();
+    expect(screen.getByText(/Dieser Anbieter ist in dieser Umgebung nicht freigegeben/)).toBeTruthy();
     expect(
       screen.getByText(/wechselt den Anbieter von Aufzeichnungen \(ohne Netz\) zu Mistral AI/),
     ).toBeTruthy();
@@ -200,7 +200,7 @@ describe('KI-Konfiguration (#96)', () => {
         },
         { check: 'tool_call', status: 'skipped', durationMs: 0, errorKey: null },
         { check: 'structured_output', status: 'skipped', durationMs: 0, errorKey: null },
-        { check: 'anonymization', status: 'pending', durationMs: 0, errorKey: null },
+        { check: 'anonymization', status: 'skipped', durationMs: 0, errorKey: null },
       ],
     });
     await waitFor(() => backend.expectOne('/api/admin/ai').flush(overview()));
@@ -209,7 +209,8 @@ describe('KI-Konfiguration (#96)', () => {
     const results = screen.getByRole('list', { name: 'Ergebnis des Verbindungstests' });
     expect(within(results).getByText('Schlüssel abgelehnt.')).toBeTruthy();
     expect(within(results).getByText('120 ms')).toBeTruthy();
-    expect(within(results).getByText('Folgt mit der Anonymisierung')).toBeTruthy();
+    expect(within(results).getByText('Anonymisierung')).toBeTruthy();
+    expect(within(results).getAllByText('Übersprungen')).toHaveLength(3);
     await expectNoA11yViolations(harness.fixture.nativeElement);
   });
 

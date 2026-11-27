@@ -199,6 +199,7 @@
         "rejected": "Request rejected.",
         "unavailable": "Provider overloaded or disrupted.",
         "unreachable": "Provider not reachable.",
+        "leak": "Personal test data would have reached the provider. Do not activate.",
         "failed": "Failed."
       }
     }

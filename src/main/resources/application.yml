@@ -252,8 +252,8 @@ gymprint:
   # freigegebenen Anbieter und ihre Adressen je Region (ausgehende Freigabeliste). API-Schlüssel nur im
   # Geheimnisspeicher als GYMPRINT_AI_KEY_<NAME>; die Konfiguration nennt nur diesen Namen.
   ai:
-    # Bis die Anonymisierung steht (#97), sind echte Anbieter gesperrt: nur Aufzeichnungen (ReplayChatModel)
-    allowed-providers: ${GYMPRINT_AI_ALLOWED_PROVIDERS:replay}
+    # Seit der Anonymisierung (#97, ADR 0070) freigegeben; GYMPRINT_AI_ALLOWED_PROVIDERS=replay sperrt echte Anbieter
+    allowed-providers: ${GYMPRINT_AI_ALLOWED_PROVIDERS:replay,mistral}
     regions:
       mistral:
         eu: https://api.mistral.ai

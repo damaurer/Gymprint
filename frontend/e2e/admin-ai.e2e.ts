@@ -78,7 +78,7 @@ test.describe('KI-Konfiguration', () => {
             { check: 'reachable', status: 'passed', durationMs: 12, errorKey: null },
             { check: 'tool_call', status: 'passed', durationMs: 20, errorKey: null },
             { check: 'structured_output', status: 'passed', durationMs: 15, errorKey: null },
-            { check: 'anonymization', status: 'pending', durationMs: 0, errorKey: null },
+            { check: 'anonymization', status: 'passed', durationMs: 30, errorKey: null },
           ],
         },
       });
@@ -101,7 +101,7 @@ test.describe('KI-Konfiguration', () => {
     await page.getByRole('button', { name: 'Verbindung testen' }).click();
     const results = page.getByRole('list', { name: 'Ergebnis des Verbindungstests' });
     await expect(results.getByText('Werkzeugaufruf')).toBeVisible();
-    await expect(results.getByText('Folgt mit der Anonymisierung')).toBeVisible();
+    await expect(results.getByText('Anonymisierung')).toBeVisible();
     await expect(activate).toBeEnabled();
 
     await activate.click();

@@ -471,7 +471,7 @@
         "mistral": "Mistral AI",
         "replay": "Aufzeichnungen (ohne Netz)",
         "blocked": "gesperrt",
-        "blockedHint": "Dieser Anbieter ist in dieser Umgebung gesperrt, bis die Anonymisierung steht. Speichern geht, Aktivieren nicht."
+        "blockedHint": "Dieser Anbieter ist in dieser Umgebung nicht freigegeben (GYMPRINT_AI_ALLOWED_PROVIDERS). Speichern geht, Aktivieren nicht."
       },
       "region": {
         "eu": "EU",
@@ -509,8 +509,7 @@
       "status": {
         "passed": "Bestanden",
         "failed": "Fehlgeschlagen",
-        "skipped": "Übersprungen",
-        "pending": "Folgt mit der Anonymisierung"
+        "skipped": "Übersprungen"
       },
       "activate": "Aktivieren",
       "activateTitle": "Konfiguration aktivieren?",

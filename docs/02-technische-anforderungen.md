@@ -529,6 +529,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - **Prüfung:** Automatische Tests senden präparierte Daten durch den Advisor und prüfen, dass keine der verbotenen Angaben die Anfrage verlässt. Im Debug-Modus sieht der Administrator die anonymisierte Fassung, nicht die Originale.
 - **Anbieterwahl:** Da die übermittelten Daten anonymisiert und nicht zuordenbar sind, ist der Anbieter frei wählbar und über die Konfiguration austauschbar; Kriterien sind Qualität, Geschwindigkeit und Kosten. Die Anonymisierung ist deshalb die tragende Schutzmaßnahme und wird bei jedem Anbieter- oder Modellwechsel erneut geprüft. API-Schlüssel nur im Geheimnisspeicher.
 - **Audio:** Sprachaufnahmen gehen nicht an den LLM-Anbieter. Die Umwandlung erfolgt ausschließlich auf dem Gerät; nur der bestätigte, anonymisierte Text geht weiter.
+- **Umsetzung (#97, ADR 0070):** Jeder Lauf hat einen `AiRun` (nur im Speicher) mit Platzhaltern, Bezugstag und den Angaben zur Person, die entfernt werden müssen (`AiSubject` aus Konto und Gyms; weitere Module über `AiSubjectSource`). Der `AnonymizationAdvisor` ist Pflicht in jedem `ChatClient` und sitzt innerhalb der Werkzeugschleife; ohne Lauf, mit Ton oder Bildern oder mit Text aus dem Kontrahenten-Modus geht nichts hinaus. Der Kanarientest (`AnonymizationIT`) prüft Abnahmekriterium 24 für jede Aufgabe, „Verbindung testen“ dieselben Markierungen gegen den echten Anbieter.
 
 ### 3.8 Erinnerungen und Web Push
 

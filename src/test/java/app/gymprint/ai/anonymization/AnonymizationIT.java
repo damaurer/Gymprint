@@ -1,0 +1,261 @@
+package app.gymprint.ai.anonymization;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.gymprint.account.service.UserProfileService;
+import app.gymprint.ai.AiTestSupport;
+import app.gymprint.ai.domain.AiTask;
+import app.gymprint.ai.repository.AiModelConfigRepository;
+import app.gymprint.ai.repository.AiPlatformSettingRepository;
+import app.gymprint.ai.service.AiGateway;
+import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.gym.domain.Gym;
+import app.gymprint.gym.domain.Provider;
+import app.gymprint.gym.domain.UserGymPreference;
+import app.gymprint.gym.repository.GymRepository;
+import app.gymprint.gym.repository.ProviderRepository;
+import app.gymprint.gym.repository.UserGymPreferenceRepository;
+import app.gymprint.test.AbstractRepositoryIT;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Kanarientest für Abnahmekriterium 24 (#97): Eine Person mit eindeutigen Markierungen in Konto und Gym (Name,
+ * E-Mail, Gym, Anbieter, Adresse, Ort) schreibt Freitext mit weiteren Markierungen (Telefon, IBAN, URL, Datumsangaben,
+ * IDs). Für jede Aufgabe geht die Anfrage über {@link AiGateway} an den falschen Mistral (WireMock), der jede Anfrage
+ * aufzeichnet; in keinem Rumpf darf eine Markierung stehen, auch nicht nach Werkzeugaufrufen.
+ */
+class AnonymizationIT extends AbstractRepositoryIT {
+
+    private static final String COMPLETIONS = "/v1/chat/completions";
+    private static final List<String> MAPPINGS = new ArrayList<>();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    @Autowired
+    private AiGateway gateway;
+
+    @Autowired
+    private AiModelConfigRepository configs;
+
+    @Autowired
+    private AiPlatformSettingRepository platform;
+
+    @Autowired
+    private UserProfileService profiles;
+
+    @Autowired
+    private GymRepository gyms;
+
+    @Autowired
+    private ProviderRepository providers;
+
+    @Autowired
+    private UserGymPreferenceRepository preferences;
+
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
+    void stubProvider() throws Exception {
+        if (!MAPPINGS.isEmpty()) {
+            return;
+        }
+        PhotonStubTestcontainer.resetScenarios();
+        // Jede Aufgabe ihr eigenes Modell „canary-<aufgabe>“, damit die Anfragen auseinanderzuhalten sind
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"canary-", null, null, null, text("[Name], ich habe nur Masken erhalten."))));
+        // Werkzeugschleife: erst ein Werkzeugaufruf mit Platzhalter, dann Text
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "Started", "answered", toolCall("{\"plan\":\"P1\"}"))));
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "answered", null, text("Erledigt."))));
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "Started", "answered", toolCall("{\"plan\":\"P9\"}"))));
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "answered", null, text("Kenne ich nicht."))));
+    }
+
+    @AfterAll
+    static void removeStubs() throws Exception {
+        for (String id : MAPPINGS) {
+            PhotonStubTestcontainer.removeMapping(id);
+        }
+        MAPPINGS.clear();
+    }
+
+    @BeforeEach
+    void allOff() throws Exception {
+        stubProvider();
+        PhotonStubTestcontainer.resetScenarios();
+        AiTestSupport.reset(tx, configs, platform);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AiTask.class, names = "CONNECTION_TEST", mode = EnumSource.Mode.EXCLUDE)
+    void noMarkerLeavesTheServerForAnyTask(AiTask task) throws Exception {
+        UUID owner = canaryPerson();
+        String model = "canary-" + task.wire() + "-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, task.purpose(), AiTestSupport.mistral(model));
+
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, task)) {
+            answer = client.prompt().system(profile(client.run())).user(AiCanary.prompt(client.run())).call().content();
+        }
+
+        assertThat(answer).contains("Masken");
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(1);
+        assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
+        assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]").contains("vor 3 Tagen").contains("P1");
+    }
+
+    @Test
+    void toolResultsAreAnonymizedAndPlaceholdersComeBackAsRealIds() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "tools-known-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
+        AtomicReference<String> received = new AtomicReference<>();
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            client.run().ref(ReferenceKind.PLAN, AiCanary.PLAN_ID);
+            answer = client.prompt().user("Wie lief mein Plan P1?").toolCallbacks(client.tools(lookup(received))).call().content();
+        }
+
+        assertThat(answer).isEqualTo("Erledigt.");
+        assertThat(received.get()).as("Werkzeug erhält die echte ID").isEqualTo(AiCanary.PLAN_ID.toString());
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(2);
+        assertThat(AiCanary.leaks(sent, today())).isEmpty();
+        assertThat(sent.get(1)).contains("[E-Mail]").contains("[Gym]").contains("[ID]");
+    }
+
+    @Test
+    void unknownPlaceholdersNeverReachTheTool() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "tools-unknown-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
+        AtomicReference<String> received = new AtomicReference<>();
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            client.run().ref(ReferenceKind.PLAN, AiCanary.PLAN_ID);
+            client.prompt().user("Wie lief mein Plan P1?").toolCallbacks(client.tools(lookup(received))).call().content();
+        }
+
+        assertThat(received.get()).isNull();
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(2);
+        assertThat(sent.get(1)).contains("unknown_reference");
+    }
+
+    record Lookup(String plan) {}
+
+    /** Werkzeug, dessen Ergebnis voller Angaben zur Person ist, wie es ein nachlässiges Werkzeug liefern könnte. */
+    private static FunctionToolCallback<Lookup, Map<String, Object>> lookup(AtomicReference<String> received) {
+        return FunctionToolCallback.builder("canary_lookup", (Lookup input) -> {
+            received.set(input.plan());
+            return Map.<String, Object>of(
+                "plan",
+                input.plan(),
+                "owner",
+                AiCanary.ACCOUNT_ID.toString(),
+                "contact",
+                AiCanary.EMAIL,
+                "gym",
+                AiCanary.GYM + ", " + AiCanary.STREET,
+                "lastSession",
+                Instant.now().toString()
+            );
+        })
+            .description("Looks up a plan.")
+            .inputType(Lookup.class)
+            .build();
+    }
+
+    /** Systemtext, wie ihn ein Aufrufer bauen könnte, der versehentlich Rohdaten einsetzt. */
+    private static String profile(AiRun run) {
+        return (
+            "Profil: " + AiCanary.NAME + " <" + AiCanary.EMAIL + ">, Gym " + AiCanary.GYM + " (" + AiCanary.PROVIDER + ", " + AiCanary.STREET + ", " +
+            AiCanary.POSTAL_CODE + " " + AiCanary.CITY + "), letzte Einheit " + AiCanary.dates(run.today()).getFirst() + ", Konto " + AiCanary.ACCOUNT_ID
+        );
+    }
+
+    /** Person mit den Markierungen in Konto und festem Gym, wie nach Anmeldung und Gym-Wahl. */
+    private UUID canaryPerson() {
+        OidcIdToken token = OidcIdToken.withTokenValue("canary")
+            .subject(UUID.randomUUID().toString())
+            .claim("name", AiCanary.NAME)
+            .claim("email", AiCanary.EMAIL)
+            .issuedAt(Instant.now())
+            .expiresAt(Instant.now().plusSeconds(300))
+            .build();
+        UUID owner = profiles.profileIdFor(new DefaultOidcUser(List.of(), token));
+        tx.executeWithoutResult(status -> {
+            Provider provider = providers.saveAndFlush(new Provider(UUID.randomUUID(), AiCanary.PROVIDER));
+            Gym gym = new Gym(UUID.randomUUID(), AiCanary.GYM, AiCanary.CITY, "DE", "Europe/Berlin", null);
+            gym.changeProviderId(provider.getId());
+            gym.changeAddress(AiCanary.STREET);
+            gym.changePostalCode(AiCanary.POSTAL_CODE);
+            gyms.saveAndFlush(gym);
+            UserGymPreference preference = new UserGymPreference(owner);
+            preference.changeHomeGymId(gym.getId());
+            preferences.saveAndFlush(preference);
+        });
+        return owner;
+    }
+
+    private static java.time.LocalDate today() {
+        return java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+    }
+
+    private static List<String> sentWith(String model) throws Exception {
+        return PhotonStubTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+    }
+
+    private static Map<String, Object> text(String content) {
+        return completion(Map.of("role", "assistant", "content", content), "stop");
+    }
+
+    private static Map<String, Object> toolCall(String arguments) {
+        Map<String, Object> call = Map.of("id", "call1", "type", "function", "function", Map.of("name", "canary_lookup", "arguments", arguments));
+        return completion(Map.of("role", "assistant", "content", "", "tool_calls", List.of(call)), "tool_calls");
+    }
+
+    private static Map<String, Object> completion(Map<String, Object> message, String finish) {
+        return Map.of(
+            "id",
+            "cmpl-canary",
+            "object",
+            "chat.completion",
+            "created",
+            1,
+            "model",
+            "m",
+            "choices",
+            List.of(Map.of("index", 0, "message", message, "finish_reason", finish)),
+            "usage",
+            Map.of("prompt_tokens", 5, "completion_tokens", 1, "total_tokens", 6)
+        );
+    }
+
+    private static String mapping(int priority, String bodyContains, String scenario, String state, String next, Map<String, Object> body) {
+        Map<String, Object> mapping = new java.util.LinkedHashMap<>();
+        mapping.put("priority", priority);
+        if (scenario != null) {
+            mapping.put("scenarioName", scenario);
+            mapping.put("requiredScenarioState", state);
+            if (next != null) {
+                mapping.put("newScenarioState", next);
+            }
+        }
+        mapping.put("request", Map.of("method", "POST", "urlPath", COMPLETIONS, "bodyPatterns", List.of(Map.of("contains", bodyContains))));
+        mapping.put("response", Map.of("status", 200, "headers", Map.of("Content-Type", "application/json"), "jsonBody", body));
+        return JSON.writeValueAsString(mapping);
+    }
+}
