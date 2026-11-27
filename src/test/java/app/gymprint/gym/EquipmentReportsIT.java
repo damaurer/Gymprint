@@ -301,7 +301,10 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         UUID adductorA = device(user, gym, "Adduktor A " + token, ADDUCTOR);
         UUID adductorB = device(user, gym, "Adduktor B " + token, ADDUCTOR);
         jdbc.update("update gym_equipment set last_confirmed_at = now() - interval '200 days' where gym_id = ?", gym);
+        // Gemeldet vor dem Training (das Training widerspricht)
+        clock.advance(Duration.ofHours(-3));
         report(reporter, rowing, "defective");
+        clock.reset();
 
         Instant start = clock.instant().minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
         Map<String, Object> session = new LinkedHashMap<>();
@@ -333,15 +336,18 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         foreign.put("gymEquipmentId", UUID.randomUUID().toString());
         assertThat(push(user, op("equipment-setting", UUID.fromString(settingId), "UPDATE", foreign)).get("status").asString()).isNotEqualTo("APPLIED");
 
+        // Erneut gemeldet nach dem Ende des nächsten Trainings: das später ankommende Training widerspricht nicht
+        report(reporter, rowing, "defective");
         Map<String, Object> second = new LinkedHashMap<>(session);
         second.put("startedAt", start.plusSeconds(3000).toString());
         second.put("endedAt", start.plusSeconds(5000).toString());
-        second.put("exercises", List.of(exercise(ADDUCTOR, "Adduktoren")));
+        second.put("exercises", List.of(exercise(ADDUCTOR, "Adduktoren"), exercise(ROW, "Rudern")));
         push(user, op("workout-session", UUID.randomUUID(), "CREATE", second));
         dispatcher.deliverDue();
         JsonNode after = equipment(user, gym);
         assertThat(item(after, adductorB).get("stale").asBoolean()).isFalse();
         assertThat(item(after, adductorA).get("stale").asBoolean()).isTrue();
+        assertThat(item(after, rowing).get("pendingStatus").asString()).as("Meldung nach dem Training bleibt offen").isEqualTo("defective");
     }
 
     // --- Hilfen ---

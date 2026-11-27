@@ -107,7 +107,8 @@ public class EquipmentConfirmations {
         chosen.forEach((item, only) -> {
             store.insertConfirmation(item.getId(), ownerId, "derived", performedAt);
             boolean newer = item.confirmedAt(performedAt);
-            boolean disputed = only && !reports.findPending(item.getId()).isEmpty() && reporting.dispute(ownerId, item).isPresent();
+            // Nur Meldungen, die vor dem Ende des Trainings lagen; eine spätere Meldung bleibt offen
+            boolean disputed = only && !reports.findPending(item.getId()).isEmpty() && reporting.dispute(ownerId, item, performedAt).isPresent();
             if (newer && !disputed) {
                 GymEquipment saved = equipment.saveAndFlush(item);
                 changes.recordScoped(GymService.scope(gymId), GymEquipmentService.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());

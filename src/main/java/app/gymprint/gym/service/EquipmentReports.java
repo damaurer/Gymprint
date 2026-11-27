@@ -121,7 +121,21 @@ public class EquipmentReports {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<GymEquipment> dispute(UUID viewer, GymEquipment item) {
-        List<EquipmentStatusReport> open = reports.findPending(item.getId());
+        return dispute(viewer, item, null);
+    }
+
+    /**
+     * Wie {@link #dispute(UUID, GymEquipment)}, aber nur für Meldungen bis {@code observedAt} (Ende des Trainings, aus
+     * dem der Widerspruch folgt): Wer vor der Meldung am Gerät trainiert hat, widerspricht ihr nicht, auch wenn die
+     * Einheit erst danach ankommt. {@code null} heißt jetzt.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<GymEquipment> dispute(UUID viewer, GymEquipment item, Instant observedAt) {
+        List<EquipmentStatusReport> open = reports
+            .findPending(item.getId())
+            .stream()
+            .filter(report -> observedAt == null || !report.getReportedAt().isAfter(observedAt))
+            .toList();
         if (open.isEmpty()) {
             return Optional.empty();
         }
