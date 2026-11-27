@@ -835,7 +835,11 @@ export class PlanExerciseConfig {
     // Änderungen aus der Synchronisation übernehmen, solange hier nichts ungespeichert ist
     effect(() => {
       const stored = this.plans.plans()?.find((plan) => plan.id === this.id());
-      if (stored && this.state() === 'ready') untracked(() => this.adopt(stored));
+      const state = this.state();
+      if (!stored) return;
+      if (state === 'ready') untracked(() => this.adopt(stored));
+      // Gleich nach dem Hinzufügen geöffnet: Die Übung kommt mit dem nächsten gespeicherten Stand
+      else if (state === 'missing') untracked(() => this.recover(stored));
     });
     inject(DestroyRef).onDestroy(() => void this.flush());
     void this.library.refresh();
@@ -1059,10 +1063,23 @@ export class PlanExerciseConfig {
       this.state.set('missing');
       return;
     }
+    await this.show(plan, exercise);
+  }
+
+  private async show(plan: Plan, exercise: PlanExercise): Promise<void> {
     this.apply(plan, exercise);
     this.state.set('ready');
     const sessions = await this.history.sessions(exercise.exerciseId).catch(() => []);
     this.insight.set(this.calculator.insight(sessions));
+  }
+
+  /**
+   * Nicht gefunden, aber jetzt im gespeicherten Plan: Die Planübung war beim Öffnen noch nicht geschrieben (z. B. direkt
+   * nach dem Hinzufügen im Plan-Editor) oder kam per Abgleich.
+   */
+  private recover(stored: Plan): void {
+    const exercise = stored.exercises.find((item) => item.id === this.planExerciseId());
+    if (exercise) void this.show(stored, exercise);
   }
 
   private adopt(stored: Plan): void {

@@ -363,6 +363,17 @@ describe('PlanExerciseConfig', () => {
     expect(screen.getByText('Übung nicht im Plan')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Zum Plan' }).getAttribute('href')).toBe('/plans/p1');
   });
+  it('shows a plan exercise that is saved only after the screen opened', async () => {
+    const { plans, fixture } = await setup({ planExerciseId: 'x2' });
+    expect(screen.getByText('Übung nicht im Plan')).toBeTruthy();
+    // Der Plan-Editor schreibt die eben hinzugefügte Übung erst jetzt
+    plans.plans.set([plan([LAT_SETS, { ...LAT_SETS, id: 'x2' }])]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(screen.queryByText('Übung nicht im Plan')).toBeNull();
+    expect(screen.getByTestId('config-name')).toBeTruthy();
+  });
+
   it('names the group of a grouped exercise, links it and keeps the group when saving (#61)', async () => {
     const group = {
       groupId: 'g1',
