@@ -111,6 +111,15 @@ describe('prefilter (FA-VOICE-01a)', () => {
     expect(prefilter('Latzug', PLAN)).toBe('exercise');
   });
 
+  it('lets answers through only while a question waits (#74)', () => {
+    expect(prefilter('Ja', PLAN)).toBeNull();
+    expect(prefilter('Nein', PLAN)).toBeNull();
+    expect(prefilter('Ja', { ...PLAN, expectsAnswer: true })).toBe('command');
+    expect(prefilter('No', { ...PLAN, expectsAnswer: true })).toBe('command');
+    expect(prefilter('Gleich wie letztes Mal', PLAN)).toBe('command');
+    expect(prefilter('Same as last time', PLAN)).toBe('command');
+  });
+
   it('only counts exercise names of the current plan', () => {
     expect(prefilter('Kreuzheben', PLAN)).toBeNull();
     expect(prefilter('Kreuzheben', { exerciseNames: ['Kreuzheben'] })).toBe('exercise');

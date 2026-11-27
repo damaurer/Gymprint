@@ -20,7 +20,7 @@ export interface VoiceContext {
   readonly exerciseNames: readonly string[];
 }
 
-/** Ein erkannter Text; beim Zuhören nur, was der Vorfilter durchlässt. Die Auswertung folgt in #74. */
+/** Ein erkannter Text; beim Zuhören nur, was der Vorfilter durchlässt. Ausgewertet im Training (#74). */
 export interface VoiceText {
   readonly text: string;
   readonly source: 'listen' | 'record';
@@ -83,11 +83,13 @@ export class VoiceRecognitionService {
 
   /** Zuhören im Training per Tippen pausiert (gilt, bis wieder getippt wird). */
   readonly paused = signal(false);
+  /** Eine Rückfrage wartet auf „Ja“ oder „Nein“ (#74); der Vorfilter lässt Antworten dann durch. */
+  readonly expectsAnswer = signal(false);
   /** Was gerade gewünscht ist: Zuhören, Sprechtaste oder nichts. */
   readonly mode = computed(() => this.request()?.mode ?? null);
 
   private readonly textSubject = new Subject<VoiceText>();
-  /** Erkannte Texte (#74 wertet sie aus). */
+  /** Erkannte Texte (das Training wertet sie aus, #74). */
   readonly texts = this.textSubject.asObservable();
 
   private worker: Worker | null = null;
@@ -196,7 +198,11 @@ export class VoiceRecognitionService {
       this.speaking.set(event.active);
     } else if (event.type === 'text' && request) {
       // Zuhören: was kein möglicher Befehl ist, wird hier verworfen, ohne Anzeige und ohne Weitergabe
-      if (request.mode === 'listen' && !prefilter(event.text, request.context)) return;
+      if (
+        request.mode === 'listen' &&
+        !prefilter(event.text, { ...request.context, expectsAnswer: this.expectsAnswer() })
+      )
+        return;
       const text: VoiceText = { text: event.text, source: request.mode, ms: event.ms };
       this.lastText.set(text);
       this.textSubject.next(text);

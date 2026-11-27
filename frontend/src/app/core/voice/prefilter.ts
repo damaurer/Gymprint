@@ -9,6 +9,8 @@ import { normalizeSearchText } from '../exercises/exercise-search';
 export interface PrefilterContext {
   /** Übungsnamen des laufenden Trainings, in der Sprache der Oberfläche. */
   readonly exerciseNames: readonly string[];
+  /** Eine Rückfrage wartet (#74): dann sind auch „Ja“ und „Nein“ mögliche Befehle. */
+  readonly expectsAnswer?: boolean;
 }
 
 /** Grund, aus dem ein Text durchgelassen wurde; `null` heißt verworfen. */
@@ -185,6 +187,11 @@ const EN_NUMBER =
 
 const ADDRESS = new Set(['gymprint', 'trainer', 'coach']);
 
+/** Befehle aus zwei Wörtern, deren Einzelwörter im Gespräch zu häufig sind („Gleich wie letztes Mal“, #74). */
+const PHRASES = ['letztes mal', 'last time'];
+/** Antworten auf eine Rückfrage (#74); nur, solange eine wartet. */
+const ANSWERS = new Set(['ja', 'nein', 'yes', 'no', 'genau', 'richtig', 'nope', 'yeah', 'yep']);
+
 /** Ob ein Wort eine Zahl ist (Ziffern oder Zahlwort auf Deutsch oder Englisch). */
 export function isNumberWord(word: string): boolean {
   if (/\d/.test(word)) return true;
@@ -209,6 +216,8 @@ export function prefilter(text: string, context: PrefilterContext): PrefilterMat
   if (numbers.some(Boolean)) return 'number';
   if (words.some((word) => UNIT_WORDS.has(word))) return 'unit';
   if (words.some((word) => COMMAND_WORDS.has(word))) return 'command';
+  if (PHRASES.some((phrase) => ` ${normalized} `.includes(` ${phrase} `))) return 'command';
+  if (context.expectsAnswer && words.some((word) => ANSWERS.has(word))) return 'command';
   const padded = ` ${normalized} `;
   for (const name of context.exerciseNames) {
     const exercise = normalizeSearchText(name);

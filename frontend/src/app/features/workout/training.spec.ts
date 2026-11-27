@@ -9,12 +9,14 @@ import { SettingsService } from '../../core/settings/settings.service';
 import { RestNotificationService } from '../../core/workout/rest-notification.service';
 import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
-import type { ActiveWorkout, WorkoutExercise } from '../../core/workout/workout';
+import type { ActiveWorkout, WorkoutExercise, WorkoutState } from '../../core/workout/workout';
 import { type MetricsExercise, bests } from '../../core/workout/metrics';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { VoicePackageService } from '../../core/voice/voice-package.service';
 import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
+import { VoiceFeedbackService } from '../../core/voice/voice-feedback.service';
+import { Subject } from 'rxjs';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -91,6 +93,7 @@ async function setup(
   const acquire = vi.fn();
   const release = vi.fn();
   const voice = fakeVoice();
+  const feedback = { confirm: vi.fn(), ask: vi.fn() };
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
   // Mehrere Sheets nacheinander (Ersetzen, dann Übungsauswahl): je Aufruf das nächste Ergebnis
   for (const value of options.sheets ?? [])
@@ -116,6 +119,7 @@ async function setup(
         },
       },
       { provide: VoiceRecognitionService, useValue: voice },
+      { provide: VoiceFeedbackService, useValue: feedback },
       { provide: VoicePackageService, useValue: { installed: signal({ version: 'v1' }) } },
       { provide: RestSignalService, useValue: signals },
       { provide: RestNotificationService, useValue: notifications },
@@ -158,6 +162,7 @@ async function setup(
     signals,
     notifications,
     voice,
+    feedback,
   };
 }
 
@@ -172,7 +177,13 @@ function fakeVoice() {
     mode,
     speaking: signal(false),
     paused: signal(false),
+    expectsAnswer: signal(false),
     lastText: signal<{ text: string } | null>(null),
+    texts: new Subject<{ text: string; source: 'listen'; ms: number }>(),
+    /** Fake-Erkennung (#74): ein erkannter Text kommt an. */
+    say(text: string) {
+      this.texts.next({ text, source: 'listen', ms: 0 });
+    },
     available: signal(true),
     ensureEngine: vi.fn().mockResolvedValue(true),
     listen: vi.fn(() => {
@@ -1482,6 +1493,180 @@ describe('Training', () => {
       const { voice } = await setup(WORKOUT, undefined, [], { readOnly: true, voice: {} });
       expect(screen.queryByTestId('voice-mic')).toBeNull();
       expect(voice.listen).not.toHaveBeenCalled();
+    });
+  });
+  describe('Grundbefehle per Sprache (#74)', () => {
+    function lastSaved(save: ReturnType<typeof vi.fn>): WorkoutState {
+      return save.mock.calls.at(-1)![1] as WorkoutState;
+    }
+
+    it('schließt „acht mal achtzig“ ab, kennzeichnet den Satz als Sprache und sagt ihn an (FA-VOICE-03, -10)', async () => {
+      const { fixture, voice, save, feedback } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.say('Acht mal fünfundsechzig');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Satz 1 · 65 kg × 8');
+      expect(screen.getByTestId('undo')).toBeTruthy();
+      expect(feedback.confirm).toHaveBeenCalledWith('Satz 1, 65 kg mal 8', 'de');
+      const set = lastSaved(save).exercises[0]!.loggedSets[0]!;
+      expect(set).toMatchObject({ weightKg: 65, reps: 8, inputMethod: 'voice' });
+      expect(lastSaved(save).voiceStats).toEqual({ commands: 1, undone: 0, notUnderstood: 0 });
+
+      // „Rückgängig“ per Sprache nimmt ihn zurück und zählt
+      voice.say('Rückgängig');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Rückgängig gemacht');
+      expect(lastSaved(save).exercises[0]!.loggedSets).toHaveLength(0);
+      expect(lastSaved(save).voiceStats).toEqual({ commands: 2, undone: 1, notUnderstood: 0 });
+    });
+
+    it('fragt bei „800 Kilo“ nach 80 kg nach und speichert erst nach „Ja“ (FA-VOICE-04)', async () => {
+      const workout: ActiveWorkout = {
+        ...WORKOUT,
+        state: {
+          ...WORKOUT.state,
+          exercises: [
+            exercise('a', 'Kniebeuge', { previous: [{ weightKg: 80, reps: 8 }] }),
+            ...WORKOUT.state.exercises.slice(1),
+          ],
+        },
+      };
+      const { fixture, voice, save, feedback, container } = await setup(workout, undefined, [], {
+        voice: {},
+      });
+      const saves = save.mock.calls.length;
+      voice.say('Satz fertig, 800 Kilo, 8');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('800 kg?');
+      expect(feedback.ask).toHaveBeenCalledWith('800 kg?', 'de');
+      expect(
+        save.mock.calls
+          .slice(saves)
+          .every((call) => (call[1] as WorkoutState).exercises[0]!.loggedSets.length === 0),
+      ).toBe(true);
+      await expectNoA11yViolations(container);
+
+      voice.say('Nein');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Nicht gespeichert');
+
+      voice.say('Satz fertig, 800 Kilo, 8');
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Ja' }));
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({
+        weightKg: 800,
+        reps: 8,
+        inputMethod: 'voice',
+      });
+    });
+
+    it('ändert nur einen Wert, macht ihn rückgängig und versteht Pause und Übungswechsel', async () => {
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.say('Zweiundsechzig fünf');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Jetzt: 62,5 kg × 10');
+      expect(
+        within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Gewicht' }),
+      ).toHaveProperty('value', '62,5');
+      fireEvent.click(screen.getByTestId('undo'));
+      fixture.detectChanges();
+      expect(
+        within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Gewicht' }),
+      ).toHaveProperty('value', '60');
+
+      voice.say('Zwölf');
+      voice.say('Fertig');
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({ weightKg: 60, reps: 12 });
+      expect(lastSaved(save).rest).toBeTruthy();
+      voice.say('Dreißig Sekunden mehr');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Pause +');
+      voice.say('Pause überspringen');
+      fixture.detectChanges();
+      expect(lastSaved(save).rest).toBeUndefined();
+
+      voice.say('Nächste Übung');
+      fixture.detectChanges();
+      expect(lastSaved(save).currentIndex).toBe(1);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Latzug');
+      voice.say('Zurück');
+      fixture.detectChanges();
+      expect(lastSaved(save).currentIndex).toBe(0);
+    });
+
+    it('antwortet „Nicht verstanden“ mit Befehlsübersicht und zählt es', async () => {
+      const { fixture, voice, save, open } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.say('Kannst du mal kurz');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Nicht verstanden');
+      expect(lastSaved(save).voiceStats).toEqual({ commands: 0, undone: 0, notUnderstood: 1 });
+      fireEvent.click(screen.getByRole('button', { name: 'Befehle' }));
+      expect(open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ label: 'Sprachbefehle' }),
+      );
+    });
+
+    it('überspringt mit Grund, fügt einen Satz hinzu und korrigiert den letzten Satz', async () => {
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.say('Fertig');
+      voice.say('Fertig');
+      fixture.detectChanges();
+      expect(lastSaved(save).currentIndex).toBe(1);
+      // Latzug ist noch nicht begonnen: „Noch ein Satz“ gilt den Klimmzügen
+      voice.say('Noch ein Satz');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Satz 3 hinzugefügt');
+      expect(lastSaved(save).currentIndex).toBe(0);
+      voice.say('Fertig');
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[0]!.loggedSets).toHaveLength(3);
+      expect(progress()).toBe('3 von 4 Sätzen');
+
+      voice.say('Letzten Satz korrigieren auf acht');
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[0]!.loggedSets[2]).toMatchObject({ reps: 8, weightKg: 60 });
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Korrigiert: 60 kg × 8');
+
+      voice.say('Übung überspringen, Gerät belegt');
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[1]!.skipped?.reason).toBe('equipment_busy');
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'Latzug übersprungen · Gerät belegt',
+      );
+    });
+
+    it('beantwortet Abfragen als Anzeige und Ansage', async () => {
+      const { fixture, voice } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.say('Wie viele Sätze noch?');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Noch 2 Sätze, insgesamt 3');
+      voice.say('Was kommt als Nächstes?');
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'Klimmzüge · Satz 1 · 60 kg × 10',
+      );
+    });
+
+    it('wertet auf einem anderen Gerät nichts aus', async () => {
+      const other = await setup(WORKOUT, undefined, [], { voice: {}, readOnly: true });
+      other.voice.say('Fertig');
+      other.fixture.detectChanges();
+      expect(other.save).not.toHaveBeenCalled();
+    });
+
+    it('bietet an einer fertigen Übung „Satz hinzufügen“ per Tippen', async () => {
+      const { fixture, save } = await setup();
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: /Klimmzüge/ }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Satz zu Klimmzüge hinzufügen' }));
+      fixture.detectChanges();
+      expect(lastSaved(save).exercises[0]!.extraSets).toBe(1);
+      expect(progress()).toBe('2 von 4 Sätzen');
     });
   });
 });

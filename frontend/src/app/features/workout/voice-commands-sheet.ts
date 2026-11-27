@@ -23,7 +23,7 @@ export const VOICE_COMMANDS = [
 
 /**
  * Befehlsübersicht im Training (FA-VOICE-09, #73): über das Fragezeichen neben der Mikrofonfläche, mit einem Tippen.
- * Was man sagt und was passiert; ausgewertet werden die Befehle ab #74.
+ * Was man sagt und was passiert; ausgewertet von `parseCommand` (#74).
  */
 @Component({
   selector: 'gp-voice-commands-sheet',

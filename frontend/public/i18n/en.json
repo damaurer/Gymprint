@@ -781,7 +781,9 @@
       "replace": "Replace",
       "replaceLabel": "Replace {{name}} for today",
       "add": "Add exercise",
-      "unskip": "Do it after all"
+      "unskip": "Do it after all",
+      "addSet": "Add set",
+      "addSetLabel": "Add a set to {{name}}"
     },
     "skip": {
       "title": "Skip exercise",
@@ -913,6 +915,37 @@
           "say": "“End workout”",
           "does": "Asks to confirm"
         }
+      },
+      "yes": "Yes",
+      "no": "No",
+      "commandsButton": "Commands",
+      "question": "{{value}}?",
+      "changed": "Now: {{values}}",
+      "restExtended": "Rest + {{duration}}",
+      "setAdded": "Set {{number}} added",
+      "setAddedTo": "Set {{number}} added · {{name}}",
+      "undone": "Undone",
+      "corrected": "Corrected: {{values}}",
+      "equipment": "{{name}}: {{value}}",
+      "discarded": "Not saved",
+      "notUnderstood": "Not understood",
+      "times": "times",
+      "answer": {
+        "remaining": "{{count}} sets left, {{total}} in total",
+        "lastTime": "Last time: {{values}}",
+        "allDone": "All sets done"
+      },
+      "reject": {
+        "notPossible": "Not possible right now",
+        "noSet": "No set is open right now",
+        "noLastTime": "No values from last time",
+        "noSide": "This exercise has no sides",
+        "leftFirst": "The left side is up now",
+        "rightFirst": "The right side is up now",
+        "noRest": "No rest is running",
+        "noExercise": "No further exercise",
+        "nothing": "Nothing logged yet",
+        "range": "Value out of range"
       }
     },
     "duplicates": {

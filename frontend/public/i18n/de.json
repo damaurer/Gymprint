@@ -781,7 +781,9 @@
       "replace": "Ersetzen",
       "replaceLabel": "{{name}} für heute ersetzen",
       "add": "Übung hinzufügen",
-      "unskip": "Doch trainieren"
+      "unskip": "Doch trainieren",
+      "addSet": "Satz hinzufügen",
+      "addSetLabel": "Satz zu {{name}} hinzufügen"
     },
     "skip": {
       "title": "Übung überspringen",
@@ -913,6 +915,37 @@
           "say": "„Training beenden“",
           "does": "Fragt zur Sicherheit nach"
         }
+      },
+      "yes": "Ja",
+      "no": "Nein",
+      "commandsButton": "Befehle",
+      "question": "{{value}}?",
+      "changed": "Jetzt: {{values}}",
+      "restExtended": "Pause + {{duration}}",
+      "setAdded": "Satz {{number}} hinzugefügt",
+      "setAddedTo": "Satz {{number}} hinzugefügt · {{name}}",
+      "undone": "Rückgängig gemacht",
+      "corrected": "Korrigiert: {{values}}",
+      "equipment": "{{name}}: {{value}}",
+      "discarded": "Nicht gespeichert",
+      "notUnderstood": "Nicht verstanden",
+      "times": "mal",
+      "answer": {
+        "remaining": "Noch {{count}} Sätze, insgesamt {{total}}",
+        "lastTime": "Letztes Mal: {{values}}",
+        "allDone": "Alle Sätze erledigt"
+      },
+      "reject": {
+        "notPossible": "Geht gerade nicht",
+        "noSet": "Gerade ist kein Satz offen",
+        "noLastTime": "Keine Werte vom letzten Mal",
+        "noSide": "Diese Übung hat keine Seiten",
+        "leftFirst": "Jetzt ist die linke Seite dran",
+        "rightFirst": "Jetzt ist die rechte Seite dran",
+        "noRest": "Gerade läuft keine Pause",
+        "noExercise": "Keine weitere Übung",
+        "nothing": "Noch nichts erfasst",
+        "range": "Wert außerhalb des möglichen Bereichs"
       }
     },
     "duplicates": {
