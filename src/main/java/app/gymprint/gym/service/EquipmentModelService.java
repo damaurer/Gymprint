@@ -199,7 +199,7 @@ public class EquipmentModelService {
     @Transactional
     public ModelChangeDto patch(UUID viewer, UUID id, Map<String, Object> body) {
         ModelFields fields = EquipmentInput.model(body);
-        EquipmentModel model = model(id);
+        EquipmentModel model = writable(id);
         if ((fields.name().present() && fields.name().value() == null) || (fields.type().present() && fields.type().value() == null)) {
             throw GymErrors.invalid();
         }
@@ -233,6 +233,21 @@ public class EquipmentModelService {
         }
         propagate(saved);
         return new ModelChangeDto(dto(saved), proposed);
+    }
+
+    /**
+     * Datensatz zum Ändern (#90): ein zusammengeführter leitet auf sein Ziel um (eine offline vorbereitete Ergänzung
+     * landet dort, wo die Gym-Geräte jetzt hängen), ein verworfener ergibt 409 {@code equipment-model-not-reviewable}.
+     */
+    EquipmentModel writable(UUID id) {
+        EquipmentModel model = model(id);
+        for (int hop = 0; model.getMergedIntoId() != null && hop < 5; hop++) {
+            model = model(model.getMergedIntoId());
+        }
+        if (!model.isReviewable()) {
+            throw GymErrors.modelNotReviewable();
+        }
+        return model;
     }
 
     /** Aus der Warteschlange: unbekannte ID = erste Erfassung mit dieser ID, bekannte = Ergänzen. */

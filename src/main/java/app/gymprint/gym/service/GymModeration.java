@@ -141,7 +141,7 @@ public class GymModeration {
         return store.oldestOpenReport().map(oldest -> (double) Duration.between(oldest, clock.instant()).toSeconds()).orElse(0d);
     }
 
-    /** Offene Meldungen und Hinweise, neueste zuerst. */
+    /** Offene Meldungen und Hinweise, älteste zuerst (ADR 0063; alte Meldungen fallen nicht hinter die Grenze). */
     @Transactional
     public QueueDto queue() {
         List<ReportRow> reports = store.openReports(MAX_ITEMS);

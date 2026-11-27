@@ -57,16 +57,21 @@ public class GymMergeStore {
         return version == null ? 0 : version;
     }
 
-    /** Das doppelte Gerät bleibt im alten Gym als entfernt; Verweise darauf zeigen auf das Gerät im Ziel. */
-    public void retireDuplicate(UUID equipmentId, UUID targetEquipmentId, Instant now) {
+    /** Das doppelte Gerät bleibt im alten Gym als entfernt; Verweise darauf zeigen auf das Gerät im Ziel. Liefert seine neue Version. */
+    public long retireDuplicate(UUID equipmentId, UUID targetEquipmentId, Instant now) {
         MapSqlParameterSource params = new MapSqlParameterSource()
             .addValue("id", equipmentId)
             .addValue("target", targetEquipmentId)
             .addValue("now", Timestamp.from(now));
-        jdbc.update("update gym_equipment set status = 'removed', status_changed_at = :now, version = version + 1, updated_at = :now where id = :id", params);
+        Long version = jdbc.queryForObject(
+            "update gym_equipment set status = 'removed', status_changed_at = :now, version = version + 1, updated_at = :now where id = :id returning version",
+            params,
+            Long.class
+        );
         jdbc.update("update user_equipment_setting set gym_equipment_id = :target where gym_equipment_id = :id", params);
         jdbc.update("update gym_review_item set gym_equipment_id = :target where gym_equipment_id = :id", params);
         jdbc.update("update equipment_confirmation set gym_equipment_id = :target where gym_equipment_id = :id", params);
+        return version == null ? 0 : version;
     }
 
     /** Verlauf, Meldungen und Prüfpunkte gehören danach zum Ziel; liefert die umgehängten Verlaufseinträge. */

@@ -57,7 +57,7 @@ public class GymModerationResource {
 
     public record BanRequest(@NotBlank String pseudonym, @NotBlank String reason, Instant until) {}
 
-    /** Offene Meldungen und Hinweise auf Auffälligkeiten, neueste zuerst. */
+    /** Offene Meldungen und Hinweise auf Auffälligkeiten, älteste zuerst. */
     @GetMapping("/moderation")
     public QueueDto queue() {
         return moderation.queue();

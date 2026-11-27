@@ -117,8 +117,8 @@ public class GymMerge {
                 boolean available = !"removed".equals(row.status());
                 long version = store.combineEquipment(twin.id(), available ? row.quantity() : 0, available, now);
                 changes.recordScoped(GymService.scope(targetId), GymEquipmentService.ENTITY, twin.id(), SyncChangeKind.UPDATED, version);
-                store.retireDuplicate(row.id(), twin.id(), now);
-                changes.recordScoped(GymService.scope(sourceId), GymEquipmentService.ENTITY, row.id(), SyncChangeKind.DELETED, version);
+                long retired = store.retireDuplicate(row.id(), twin.id(), now);
+                changes.recordScoped(GymService.scope(sourceId), GymEquipmentService.ENTITY, row.id(), SyncChangeKind.DELETED, retired);
                 equipmentMap.put(row.id(), twin.id());
                 combined++;
             }

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -42,18 +41,15 @@ public class GymModerationStore {
             return existing.get();
         }
         for (int attempt = 0; attempt < 5; attempt++) {
-            String candidate = "P-" + randomCode();
-            try {
-                int inserted = jdbc.update(
-                    "insert into gym_moderation_subject (user_id, pseudonym, created_at) values (:user, :pseudonym, now()) on conflict (user_id) do nothing",
-                    new MapSqlParameterSource().addValue("user", person).addValue("pseudonym", candidate)
-                );
-                if (inserted == 1) {
-                    return candidate;
-                }
-                return findPseudonym(person).orElseThrow();
-            } catch (DuplicateKeyException taken) {
-                // Pseudonym schon vergeben: neu würfeln
+            // „on conflict do nothing“ ohne Ziel: Eine Kollision des Pseudonyms darf keinen Fehler werfen, sonst bricht
+            // PostgreSQL die ganze Transaktion der Moderation ab; danach neu würfeln
+            jdbc.update(
+                "insert into gym_moderation_subject (user_id, pseudonym, created_at) values (:user, :pseudonym, now()) on conflict do nothing",
+                new MapSqlParameterSource().addValue("user", person).addValue("pseudonym", "P-" + randomCode())
+            );
+            existing = findPseudonym(person);
+            if (existing.isPresent()) {
+                return existing.get();
             }
         }
         throw new IllegalStateException("pseudonym");
@@ -122,7 +118,7 @@ public class GymModerationStore {
 
     public List<ReportRow> openReports(int limit) {
         return jdbc.query(
-            REPORT_SELECT + " and r.status = 'open' order by r.created_at desc, r.id limit :limit",
+            REPORT_SELECT + " and r.status = 'open' order by r.created_at, r.id limit :limit",
             new MapSqlParameterSource("limit", limit),
             GymModerationStore::report
         );
@@ -197,9 +193,12 @@ public class GymModerationStore {
         return count == null ? 0 : count;
     }
 
-    /** Zeitpunkt der ältesten offenen Meldung (Metrik „Alter“). */
+    /** Zeitpunkt der ältesten offenen Meldung zu einem öffentlichen Gym (Metrik „Alter“, wie die Liste ohne Homegyms). */
     public Optional<Instant> oldestOpenReport() {
-        Timestamp oldest = jdbc.getJdbcTemplate().queryForObject("select min(created_at) from gym_abuse_report where status = 'open'", Timestamp.class);
+        Timestamp oldest = jdbc.getJdbcTemplate().queryForObject(
+                "select min(r.created_at) from gym_abuse_report r join gym g on g.id = r.gym_id where r.status = 'open' and g.kind = 'public'",
+                Timestamp.class
+            );
         return Optional.ofNullable(oldest).map(Timestamp::toInstant);
     }
 
@@ -228,7 +227,7 @@ public class GymModerationStore {
 
     public List<ReviewRow> openReviews(int limit) {
         return jdbc.query(
-            REVIEW_SELECT + " and i.status = 'open' order by i.created_at desc, i.id limit :limit",
+            REVIEW_SELECT + " and i.status = 'open' order by i.created_at, i.id limit :limit",
             new MapSqlParameterSource("limit", limit),
             GymModerationStore::review
         );

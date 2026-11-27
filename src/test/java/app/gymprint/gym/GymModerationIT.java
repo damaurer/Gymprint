@@ -335,6 +335,10 @@ class GymModerationIT extends AbstractRepositoryIT {
         assertThat(merged.get("target").get("model").get("exercises").toString()).as("Übungen des Datensatzes gehen mit").contains(ADDUCTOR.toString());
         JsonNode search = read(perform(member, get("/api/equipment-models?q=" + token), null).andExpect(status().isOk()));
         assertThat(search.toString()).doesNotContain(duplicate.toString());
+        // Offline vorbereitete Ergänzung am zusammengeführten Datensatz landet am Ziel
+        JsonNode redirected = read(perform(member, patch("/api/equipment-models/" + duplicate), Map.of("manufacturerText", "Neu " + token)).andExpect(status().isOk()));
+        assertThat(redirected.get("model").get("id").asString()).isEqualTo(original.toString());
+        assertThat(jdbc.queryForObject("select manufacturer_text from equipment_model where id = ?", String.class, original)).isEqualTo("Neu " + token);
 
         // Verwerfen nur ohne Verwendung
         perform(admin(admin), post("/api/admin/equipment-models/" + original + "/discard"), Map.of("version", version(admin, original)))
@@ -343,6 +347,10 @@ class GymModerationIT extends AbstractRepositoryIT {
         UUID unused = model(member, "Unbenutzt " + token, ROW);
         perform(admin(admin), post("/api/admin/equipment-models/" + unused + "/discard"), Map.of("version", version(admin, unused))).andExpect(status().isOk());
         assertThat(read(perform(member, get("/api/equipment-models?q=Unbenutzt " + token), null)).toString()).doesNotContain(unused.toString());
+        // Verworfene Datensätze lassen sich weder ergänzen noch in ein Gym übernehmen
+        perform(member, patch("/api/equipment-models/" + unused), Map.of("manufacturerText", "X")).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.errorKey").value("error.equipment.modelNotReviewable"));
+        perform(member, post("/api/gyms/" + gym + "/equipment"), Map.of("modelId", unused)).andExpect(status().isConflict());
         assertThat(audit("equipment-model.merge", duplicate)).isOne();
     }
 
