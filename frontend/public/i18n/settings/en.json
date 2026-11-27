@@ -59,6 +59,7 @@
       "noPending": "All changes have been sent.",
       "persist": "Keep data permanently",
       "delete": "Delete offline data",
+      "deleteOffline": "Online only: without a connection the app could not start afterwards.",
       "deleteTitle": "Delete offline data?",
       "deleteMessage": "This device's data will be deleted and then loaded again from the server. Everything in your account stays.",
       "deleteConfirm": "Delete",

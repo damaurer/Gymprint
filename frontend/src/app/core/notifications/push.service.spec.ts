@@ -257,6 +257,22 @@ describe('PushService', () => {
     expect(view.localStorage.getItem('gp.push')).toBeNull();
   });
 
+  it('keeps a device that was switched off switched off for the next sign-in', async () => {
+    view.localStorage.setItem(
+      'gp.push',
+      JSON.stringify({ account: 'p1', id: null, key: null, optOut: true }),
+    );
+    const service = setUp();
+
+    await service.beforeSignOut();
+    expect(JSON.parse(view.localStorage.getItem('gp.push') ?? 'null')).toEqual({
+      account: 'p1',
+      id: null,
+      key: null,
+      optOut: true,
+    });
+  });
+
   it('reports a server without VAPID key as unavailable', async () => {
     permission.set('granted');
     const service = setUp();

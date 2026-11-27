@@ -59,6 +59,7 @@
       "noPending": "Alle Änderungen sind übertragen.",
       "persist": "Dauerhaft speichern",
       "delete": "Offline-Daten löschen",
+      "deleteOffline": "Nur online: Ohne Verbindung könnte die App danach nicht mehr starten.",
       "deleteTitle": "Offline-Daten löschen?",
       "deleteMessage": "Die Daten dieses Geräts werden gelöscht und danach neu vom Server geladen. Auf deinem Konto bleibt alles erhalten.",
       "deleteConfirm": "Löschen",

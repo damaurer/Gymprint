@@ -171,7 +171,8 @@ export class PushService {
 
   /**
    * Vor dem Abmelden (#91): Abonnement dieses Geräts auf dem Server und im Browser entfernen. Offline entfernt
-   * zumindest der Browser es; der Push-Dienst meldet es dem Server danach als ungültig (410).
+   * zumindest der Browser es; der Push-Dienst meldet es dem Server danach als ungültig (410). Hatte die Person
+   * Benachrichtigungen auf diesem Gerät ausgeschaltet, bleibt das für ihre nächste Anmeldung vermerkt.
    */
   async beforeSignOut(): Promise<void> {
     const stored = this.stored();
@@ -186,7 +187,8 @@ export class PushService {
     } catch {
       // Abmelden geht immer vor
     }
-    this.write(null);
+    // Ausgeschaltet bleibt ausgeschaltet: Meldet sich dieselbe Person wieder an, abonniert das Gerät nicht von selbst
+    this.write(stored?.optOut ? { ...stored, id: null, key: null } : null);
   }
 
   private async sync(): Promise<void> {

@@ -7,17 +7,19 @@ import { PAGE_RELOAD } from '../../core/pwa/pwa-update.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 
 const MEGABYTE = 1_000_000;
 
 /**
  * Offline-Daten dieses Geräts (#49, unter Einstellungen → Geräte seit #91, FA-SET-09): belegter Platz, dauerhafter
  * Speicher (auf Wunsch anfordern), nicht übertragene Änderungen und „Offline-Daten löschen“. Das Löschen warnt vor
- * Änderungen in der Warteschlange; danach lädt die App die Daten neu vom Server.
+ * Änderungen in der Warteschlange; danach lädt die App die Daten neu vom Server. Deshalb nur online: Ohne Verbindung
+ * startet die App ohne lokale Kopie nicht mehr.
  */
 @Component({
   selector: 'gp-storage-settings',
-  imports: [Button, Card, TranslatePipe],
+  imports: [Button, Card, OnlineOnly, TranslatePipe],
   template: `
     <gp-card>
       <h3 class="title">{{ 'settings.storage.title' | translate }}</h3>
@@ -61,6 +63,7 @@ const MEGABYTE = 1_000_000;
         gpButton="danger"
         type="button"
         data-testid="settings-storage-delete"
+        gpOnlineOnly="settings.storage.deleteOffline"
         [disabled]="busy()"
         (click)="deleteLocal()"
       >

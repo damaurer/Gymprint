@@ -1,4 +1,7 @@
+import { computed, signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
+
+import { ConnectivityService } from '../../core/offline/connectivity.service';
 
 import { LocalStore, STORAGE_MANAGER } from '../../core/offline/local-store.service';
 import { PAGE_RELOAD } from '../../core/pwa/pwa-update.service';
@@ -81,5 +84,21 @@ describe('StorageSettings', () => {
       }),
     );
     expect(discard).toHaveBeenCalled();
+  });
+  it('deletes offline data only online, because the app would not start without a copy', async () => {
+    const online = signal(false);
+    await render(StorageSettings, {
+      providers: [
+        provideTestTranslations(),
+        { provide: STORAGE_MANAGER, useValue: null },
+        { provide: ConnectivityService, useValue: { online, offline: computed(() => !online()) } },
+      ],
+    });
+
+    const button = screen.getByRole('button', { name: 'Offline-Daten löschen' });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      await screen.findByText(/Ohne Verbindung könnte die App danach nicht mehr starten/),
+    ).toBeTruthy();
   });
 });
