@@ -18,7 +18,7 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { SetEditSheet } from './set-edit-sheet';
 import { TrackingTypeSheet } from '../plans/tracking-type-sheet';
-import { CONFIRM_BAND_MS, Training } from './training';
+import { CONFIRM_BAND_MS, Training, UNSAVED_STATE_KEY } from './training';
 
 function exercise(
   id: string,
@@ -222,6 +222,72 @@ describe('Training', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('Neuladen direkt nach einer Eingabe', () => {
+    const later = (state: ActiveWorkout['state'], lastInputAt: string) => ({
+      ...state,
+      lastInputAt,
+    });
+    beforeEach(() => sessionStorage.removeItem(UNSAVED_STATE_KEY));
+    afterEach(() => sessionStorage.removeItem(UNSAVED_STATE_KEY));
+
+    it('merkt beim Verlassen einen Stand, dessen Schreibvorgang noch läuft', async () => {
+      const { fixture, save } = await setup();
+      window.dispatchEvent(new Event('pagehide'));
+      // Alles geschrieben: nichts zu merken
+      expect(sessionStorage.getItem(UNSAVED_STATE_KEY)).toBeNull();
+      save.mockReturnValue(new Promise(() => undefined));
+      fireEvent.click(screen.getByRole('button', { name: '−1 Wdh.' }));
+      fixture.detectChanges();
+      window.dispatchEvent(new Event('pagehide'));
+      const stashed = JSON.parse(sessionStorage.getItem(UNSAVED_STATE_KEY)!);
+      expect(stashed.workoutId).toBe(WORKOUT.id);
+      expect(stashed.state.exercises[0].draft).toEqual({ reps: 9 });
+    });
+
+    it('übernimmt nach dem Neuladen den gemerkten neueren Stand und schreibt ihn', async () => {
+      sessionStorage.setItem(
+        UNSAVED_STATE_KEY,
+        JSON.stringify({
+          workoutId: WORKOUT.id,
+          state: later(
+            {
+              ...WORKOUT.state,
+              exercises: [
+                { ...WORKOUT.state.exercises[0]!, draft: { reps: 9 } },
+                WORKOUT.state.exercises[1]!,
+              ],
+            },
+            '2026-11-26T08:20:00.000Z',
+          ),
+        }),
+      );
+      const { save } = await setup();
+      const reps = within(screen.getByTestId('active-set')).getByRole('spinbutton', {
+        name: 'Wiederholungen',
+      });
+      expect(reps).toHaveProperty('value', '9');
+      expect(save.mock.calls.at(-1)![1].exercises[0].draft).toEqual({ reps: 9 });
+      expect(sessionStorage.getItem(UNSAVED_STATE_KEY)).toBeNull();
+    });
+
+    it('lässt einen inzwischen neueren gelesenen Stand stehen', async () => {
+      sessionStorage.setItem(
+        UNSAVED_STATE_KEY,
+        JSON.stringify({
+          workoutId: WORKOUT.id,
+          state: later(WORKOUT.state, '2026-11-26T08:10:00.000Z'),
+        }),
+      );
+      const { save } = await setup({
+        ...WORKOUT,
+        state: later({ ...WORKOUT.state, currentIndex: 1 }, '2026-11-26T08:20:00.000Z'),
+      });
+      expect(screen.getByRole('button', { name: /Latzug/, expanded: true })).toBeTruthy();
+      expect(save).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem(UNSAVED_STATE_KEY)).toBeNull();
+    });
   });
 
   it('übernimmt Schnellchips und wechselt nach dem letzten Satz mit Vibration zur nächsten Übung', async () => {
@@ -902,6 +968,28 @@ describe('Training', () => {
       expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets[0]).toEqual(
         expect.objectContaining({ durationSeconds: 660, distanceMeters: 2150, heartRate: 148 }),
       );
+    });
+
+    it('nimmt bei „Beenden“ den laufenden Timer als Satz mit, lässt ihn hier aber weiterlaufen', async () => {
+      const { fixture, clock, finish, save } = await setup(
+        timed({ trackingType: 'endurance', targets: [{ durationSeconds: 1800 }] }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      advance(clock, fixture, 300_000);
+      const saves = save.mock.calls.length;
+      fireEvent.click(screen.getByRole('button', { name: 'Beenden' }));
+      fixture.detectChanges();
+      const emitted = finish.mock.calls.at(-1)![0];
+      expect(emitted.timer).toBeUndefined();
+      expect(emitted.exercises[0].loggedSets).toEqual([
+        expect.objectContaining({ durationSeconds: 300 }),
+      ]);
+      // „Weiter trainieren“ im Dialog: Der Lauf geht weiter, nichts wurde hier schon erfasst
+      expect(save).toHaveBeenCalledTimes(saves);
+      advance(clock, fixture, 60_000);
+      expect(screen.getByTestId('endurance-time').textContent?.trim()).toBe('6:00');
+      expect(screen.getByRole('button', { name: 'Satz beenden' })).toBeTruthy();
     });
 
     it('erfasst ohne Timer mit den vorbelegten Werten', async () => {

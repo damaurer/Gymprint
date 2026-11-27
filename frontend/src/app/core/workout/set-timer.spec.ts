@@ -16,6 +16,8 @@ import {
   sessionPatch,
   startTimer,
   stopTimer,
+  activeSet,
+  selectExercise,
   undoSet,
 } from './workout';
 
@@ -171,6 +173,44 @@ describe('set timer (#69)', () => {
         heartRate: 151,
       }),
     );
+  });
+
+  it('stellt nach Rückgängig die Zielzeit und die Runden wieder her, nicht die gemessenen Werte', () => {
+    const hold = startTimer(state({}), 's1', AT);
+    const stopped = stopTimer(hold, iso(12_000))!;
+    expect(stopped.set.durationSeconds).toBe(12);
+    const undone = undoSet(stopped.state, 's1');
+    expect(activeSet(undone)!.values.durationSeconds).toBe(45);
+    // Auch die folgenden Sätze behalten die Zielzeit
+    const next = completeSet(undone, 's2', iso(20_000))!;
+    expect(activeSet(next.state)!.values.durationSeconds).toBe(45);
+
+    const interval = state({
+      trackingType: 'interval',
+      targets: [{ durationSeconds: 40, restSeconds: 20, rounds: 10 }],
+      draft: { durationSeconds: 30 },
+    });
+    const early = stopTimer(startTimer(interval, 'i1', AT), iso(130_000))!;
+    expect(early.set).toEqual(expect.objectContaining({ rounds: 3, durationSeconds: 30 }));
+    const back = activeSet(undoSet(early.state, 'i1'))!;
+    expect(back.values).toEqual(expect.objectContaining({ rounds: 10, durationSeconds: 30 }));
+  });
+
+  it('bleibt bei der offenen Übung, wenn der Timer einer anderen Übung endet', () => {
+    const two: WorkoutState = {
+      ...state({}),
+      exercises: [
+        ...state({}).exercises,
+        { ...state({}).exercises[0]!, id: 'x2', exerciseId: 'e2', exerciseName: 'Andere' },
+      ],
+    };
+    const started = startTimer(two, 's1', AT);
+    const elsewhere = selectExercise(started, 1);
+    const result = stopTimer(elsewhere, iso(90_000))!;
+    expect(result.state.exercises[0]!.loggedSets.map((set) => set.id)).toEqual(['s1']);
+    expect(result.state.currentIndex).toBe(1);
+    // Auf der Übung des Timers bleibt sie aktuell
+    expect(stopTimer(started, iso(90_000))!.state.currentIndex).toBe(0);
   });
 
   it('übersteht Neuladen und andere Geräte und verliert den Timer beim Rückgängig des Satzes davor', () => {
