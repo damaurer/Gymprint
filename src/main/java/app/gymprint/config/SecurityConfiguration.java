@@ -83,6 +83,10 @@ public class SecurityConfiguration {
                 )
             )
             .oauth2Client(Customizer.withDefaults())
+            // Neue Sitzung (neue Zeile in http_session) statt nur neuer ID: Spring Session JDBC schreibt beim Speichern
+            // die ID mit. Eine Anfrage mit dem Cookie der anonymen Sitzung, die vor dem Rückruf begann und danach endet
+            // (z. B. der Service Worker beim ersten Besuch), setzte sonst die angemeldete Sitzung auf die alte ID zurück.
+            .sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()))
             .logout(logout -> logout.logoutSuccessHandler(logoutSuccess))
             // Keycloak meldet beendete SSO-Sitzungen an /logout/connect/back-channel/keycloak
             .oidcLogout(logout -> logout.backChannel(backChannel -> backChannel.logoutHandler(new SessionBackChannelLogoutHandler(sessions))))

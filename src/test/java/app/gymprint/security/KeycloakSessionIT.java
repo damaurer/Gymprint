@@ -9,6 +9,8 @@ import app.gymprint.test.KeycloakBrowser;
 import dasniko.testcontainers.keycloak.KeycloakContainer;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +28,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
+import org.springframework.session.Session;
+import org.springframework.session.SessionRepository;
+import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -47,6 +52,9 @@ class KeycloakSessionIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private JdbcIndexedSessionRepository sessions;
 
     private KeycloakBrowser browser;
     private ClientRepresentation original;
@@ -88,6 +96,27 @@ class KeycloakSessionIT {
             subject
         );
         assertThat(attributes).contains("SPRING_SECURITY_CONTEXT", AUTHORIZED_CLIENTS);
+    }
+
+    /**
+     * Der Service Worker lädt beim ersten Besuch seine Dateien mit dem Cookie der noch anonymen Sitzung, auch während
+     * der Anmeldung. Eine solche Anfrage, die die Sitzung vor dem Rückruf geladen hat und erst danach speichert, darf
+     * die angemeldete Sitzung nicht zurück auf die alte ID setzen (sonst 401 direkt nach der Anmeldung).
+     */
+    @Test
+    void requestWithPreLoginSessionFinishingAfterCallbackKeepsLogin() throws Exception {
+        String loginPage = browser.loginPage().body();
+        String anonymousId = new String(Base64.getDecoder().decode(browser.cookie("SESSION")));
+        // Wie SessionRepositoryFilter: geladen beim Beginn der Anfrage, gespeichert an ihrem Ende
+        Runnable finishStaleRequest = staleRequest(sessions, anonymousId);
+
+        HttpResponse<String> callback = browser.submitLogin(loginPage, "sportler1", "sportler1");
+        assertThat(browser.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(KeycloakBrowser.location(callback))).build()).statusCode()).isEqualTo(302);
+        assertThat(browser.get("/api/account").statusCode()).isEqualTo(200);
+
+        finishStaleRequest.run();
+
+        assertThat(browser.get("/api/account").statusCode()).isEqualTo(200);
     }
 
     @Test
@@ -155,6 +184,16 @@ class KeycloakSessionIT {
         assertThat(afterSsoEnd.statusCode()).isEqualTo(401);
         assertThat(afterSsoEnd.body()).contains("\"errorKey\":\"error.unauthorized\"");
         assertThat(browser.get("/api/account").statusCode()).isEqualTo(401);
+    }
+
+    /** Lädt die Sitzung wie zu Beginn einer Anfrage; das Ergebnis speichert sie wie an deren Ende. */
+    private static <S extends Session> Runnable staleRequest(SessionRepository<S> repository, String id) {
+        S session = repository.findById(id);
+        assertThat(session).isNotNull();
+        return () -> {
+            session.setLastAccessedTime(Instant.now());
+            repository.save(session);
+        };
     }
 
     private int sessionsOfSportler1() {
