@@ -216,6 +216,7 @@ interface OutboxRow {
   fieldClock?: unknown;
   clientTs: string;
   status: string;
+  attempts?: number;
 }
 
 sw.addEventListener('sync' as 'message', (event: Event) => {
@@ -224,12 +225,14 @@ sw.addEventListener('sync' as 'message', (event: Event) => {
 });
 
 /**
- * Ist die App offen, gleicht sie selbst ab. Sonst überträgt der Service Worker die Warteschlange; die Antworten
- * wertet die App beim nächsten Öffnen aus, wenn sie dieselben Operationen erneut sendet und der Server die
- * gespeicherten Ergebnisse wiederholt (Idempotenz, ADR 0023). Bei 5xx versucht es der Browser später erneut.
+ * Ist die App offen, gleicht sie selbst ab, auch wenn dieser Service Worker sie (noch) nicht steuert. Sonst überträgt
+ * der Service Worker die Warteschlange und markiert die gesendeten Operationen wie die App als „sending“, damit die
+ * App spätere Änderungen nicht mehr in sie zusammenfasst (der Server wiederholt zu einem Schlüssel nur das gespeicherte
+ * Ergebnis, die zusammengefasste Änderung ginge verloren). Die Antworten wertet die App beim nächsten Öffnen aus, wenn
+ * sie dieselben Operationen erneut sendet (Idempotenz, ADR 0023). Bei 5xx versucht es der Browser später erneut.
  */
 async function backgroundSync(): Promise<void> {
-  const windows = await sw.clients.matchAll({ type: 'window' });
+  const windows = await sw.clients.matchAll({ type: 'window', includeUncontrolled: true });
   if (windows.length > 0) {
     for (const client of windows) client.postMessage({ type: 'SYNC' });
     return;
@@ -244,10 +247,9 @@ async function backgroundSync(): Promise<void> {
 
   const data = await openExisting(dataDb);
   if (!data) return;
-  const rows = await readAll<OutboxRow>(data, 'outbox').finally(() => data.close());
-  const operations = sendable(rows)
-    .slice(0, PUSH_BATCH_SIZE)
-    .map(({ idempotencyKey, entity, id, baseVersion, op, patch, fieldClock, clientTs }) => ({
+  const rows = await takeOutbox(data).finally(() => data.close());
+  const operations = rows.map(
+    ({ idempotencyKey, entity, id, baseVersion, op, patch, fieldClock, clientTs }) => ({
       idempotencyKey,
       entity,
       id,
@@ -256,7 +258,8 @@ async function backgroundSync(): Promise<void> {
       patch,
       fieldClock,
       clientTs,
-    }));
+    }),
+  );
   if (operations.length === 0) return;
 
   const response = await fetch('/api/sync/push', {
@@ -301,12 +304,25 @@ function read<T>(db: IDBDatabase, store: string, key: string): Promise<T | undef
   });
 }
 
-function readAll<T>(db: IDBDatabase, store: string): Promise<T[]> {
+/**
+ * Liest die nächsten Operationen der Warteschlange und markiert sie in derselben Transaktion als „sending“ mit einem
+ * Versuch mehr (wie `SyncService.push`), damit keine lokale Änderung dazwischen in sie zusammengefasst wird.
+ */
+function takeOutbox(db: IDBDatabase): Promise<OutboxRow[]> {
   return new Promise((resolve, reject) => {
-    if (!db.objectStoreNames.contains(store)) return resolve([]);
-    const request = db.transaction(store, 'readonly').objectStore(store).getAll();
-    request.onsuccess = () => resolve(request.result as T[]);
-    request.onerror = () => reject(request.error);
+    if (!db.objectStoreNames.contains('outbox')) return resolve([]);
+    const tx = db.transaction('outbox', 'readwrite');
+    const store = tx.objectStore('outbox');
+    let rows: OutboxRow[] = [];
+    const request = store.getAll();
+    request.onsuccess = () => {
+      rows = sendable(request.result as OutboxRow[]).slice(0, PUSH_BATCH_SIZE);
+      for (const row of rows)
+        store.put({ ...row, status: 'sending', attempts: (row.attempts ?? 0) + 1 });
+    };
+    tx.oncomplete = () => resolve(rows);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
   });
 }
 

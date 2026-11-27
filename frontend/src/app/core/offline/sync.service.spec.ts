@@ -174,6 +174,35 @@ describe('SyncService', () => {
     });
   });
 
+  it('sends a change that was merged into the operation while the batch was read', async () => {
+    const { store, db, sync, http } = await setup();
+    await db.syncState.put({ key: 'changes', seq: 0, at: '' });
+    await db.records('plan').put({ id: 'p1', version: 1, name: 'Push', fieldClock: {} });
+    await store.write({ entity: 'plan', id: 'p1', op: 'UPDATE', patch: { name: 'A' } });
+    // Zwischen Lesen der Warteschlange und Markieren als „sending“ kommt die nächste Änderung (z. B. Rückgängig)
+    const orderBy = db.outbox.orderBy.bind(db.outbox);
+    vi.spyOn(db.outbox, 'orderBy').mockImplementationOnce((index) => {
+      const collection = orderBy(index);
+      const read = collection.toArray.bind(collection);
+      collection.toArray = (async () => {
+        const entries = await read();
+        await store.write({ entity: 'plan', id: 'p1', op: 'UPDATE', patch: { name: 'B' } });
+        return entries;
+      }) as typeof collection.toArray;
+      return collection;
+    });
+
+    const running = sync.sync();
+    const sent = await push(http, (ops) =>
+      ops.map((op) => applied(op, { id: 'p1', version: 2, name: String(op.patch?.['name']) }, 2)),
+    );
+    await changes(http);
+    await running;
+
+    expect(sent.map((op) => op.patch)).toEqual([{ name: 'B' }]);
+    expect(await db.records('plan').get('p1')).toMatchObject({ version: 2, name: 'B' });
+  });
+
   it('never overwrites fields that are still waiting to be sent', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });
