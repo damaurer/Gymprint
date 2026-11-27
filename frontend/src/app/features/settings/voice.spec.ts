@@ -39,7 +39,7 @@ describe('VoiceSettings (FA-VOICE-06a, FA-VOICE-09)', () => {
   beforeEach(() => localStorage.clear());
 
   async function setup(packages: ReturnType<typeof fakePackages>, answer = true) {
-    const confirm = vi.fn(async (_options: object) => answer);
+    const confirm = vi.fn<(options: object) => Promise<boolean>>(async () => answer);
     const view = await render(VoiceSettings, {
       providers: [
         provideTestTranslations(),

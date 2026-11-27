@@ -627,7 +627,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
 | Programme | Entprellzeit für Auslöser | Startwert 24 Stunden |
 | Erstgespräch | Höchstzahl Rückfragen, Pflichtfelder | Startwerte 10; Ziel, Erfahrung, Tage pro Woche, Dauer |
-| Spracherkennung | Version und Download-Adresse des Whisper-Modells (wird als statische Ressource von Gymprint ausgeliefert), Sprachen | aktuelle freigegebene Version, Deutsch und Englisch |
+| Spracherkennung | Ordner mit Whisper und Silero VAD, den Gymprint unter `/voice/models/` ausliefert (`GYMPRINT_VOICE_MODEL_LOCATION`, z. B. `file:/srv/gymprint/voice/`). Anlegen bzw. aktualisieren einmalig mit `node frontend/tools/voice-model.mjs fetch <ordner>` (lädt von Hugging Face und schreibt `model.json` mit Prüfsummen); die Geräte laden nur vom eigenen Server (ADR 0046). Leer = keine Sprachbefehle | whisper-tiny q8 und Silero VAD v5, rund 46 MB; dazu die Laufzeit aus dem Build (rund 15 MB); Deutsch und Englisch |
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen, Tage bis „ungeprüft“, Tageslimit an Änderungen je Person | Startwerte 48 Stunden, 90 Tage, 100 |
 | Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
