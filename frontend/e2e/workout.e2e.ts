@@ -672,11 +672,11 @@ test.describe('Erfassungsarten II (#69)', () => {
     );
     await page.getByTestId('timer-start').click();
     await expect(status).toHaveText('Timer läuft');
-    await expect(page.getByTestId('hold-time')).toHaveText(/^0:(30|29)$/);
+    await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:(30|29)\s*$/);
     await page.clock.fastForward('00:12');
-    await expect(page.getByTestId('hold-time')).toHaveText(/^0:1[78]$/);
+    await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:1[78]\s*$/);
     await page.getByTestId('timer-stop').click();
-    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 erfasst · 12 s');
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 · 12 s');
     await expect(page.getByTestId('rest')).toBeVisible();
 
     // Intervall: Phasen mit Text, Wechsel angesagt; nach dem Neuladen an der richtigen Stelle
@@ -703,7 +703,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await page.getByRole('button', { name: /Joggen auf dem Laufband/ }).click();
     await page.getByTestId('timer-start').click();
     await page.clock.fastForward('05:00');
-    await expect(page.getByTestId('endurance-time')).toHaveText(/^5:0[01]$/);
+    await expect(page.getByTestId('endurance-time')).toHaveText(/^\s*5:0[01]\s*$/);
     const distance = active.getByRole('spinbutton', { name: 'Distanz' });
     await distance.fill('1100');
     await distance.blur();
@@ -711,7 +711,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await pulse.fill('152');
     await pulse.blur();
     await page.getByRole('button', { name: 'Satz beenden' }).click();
-    await expect(page.getByTestId('confirm-band')).toContainText('1.100 m');
+    await expect(page.getByTestId('confirm-band')).toContainText('5:00 · 1,1 km');
 
     await page.getByTestId('workout-end').click();
     const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
@@ -721,7 +721,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(rows).toHaveCount(3);
     await expect(rows.first()).toContainText('Längste Haltezeit 12 s');
     await expect(rows.nth(1)).toContainText('8 Runden');
-    await expect(rows.nth(2)).toContainText(/1\.100 m · Tempo 4:3\d \/km/);
+    await expect(rows.nth(2)).toContainText(/1,1 km · Tempo 4:3\d \/km/);
     await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
     await expect(rows.nth(1)).toContainText('8 Runden');
   });
