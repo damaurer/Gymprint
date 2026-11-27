@@ -102,6 +102,22 @@
             </div>
           </dl>
 
+          @if (result.groups.length > 0) {
+            <!-- Runden je Zeitfenster (#70): AMRAP mit angefangener Runde, EMOM mit erfassten Minuten -->
+            <section class="card" aria-labelledby="result-groups">
+              <h2 id="result-groups" class="card-title">
+                {{ 'workout.result.groups.title' | translate }}
+              </h2>
+              <ul class="exercise-list" role="list">
+                @for (group of result.groups; track $index) {
+                  <li class="exercise" data-testid="result-group">
+                    <span class="exercise-name">{{ group.exerciseNames.join(' · ') }}</span>
+                    <span class="exercise-main gp-num">{{ groupText(group) }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
           @if (result.exercises.length > 0) {
             <section class="card" aria-labelledby="result-exercises">
               <h2 id="result-exercises" class="card-title">

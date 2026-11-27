@@ -59,6 +59,10 @@ public class SessionExercise extends AbstractEntity {
     @Column(name = "group_type")
     private PlanGroupType groupType;
 
+    /** Parameter der Gruppe als JSON-Objekt in kanonischer Form wie in der Planübung (#70, ADR 0035). */
+    @Column(name = "group_params")
+    private String groupParams;
+
     /** Zielsätze aus dem Plan als JSON-Liste (#67, für die Planerfüllung FR-29); leer ohne Plan. */
     @Column(name = "targets")
     private String targets;
@@ -154,6 +158,14 @@ public class SessionExercise extends AbstractEntity {
     public void changeGroup(UUID groupId, PlanGroupType groupType) {
         this.groupId = groupId;
         this.groupType = groupType;
+    }
+
+    public String getGroupParams() {
+        return groupParams;
+    }
+
+    public void changeGroupParams(String groupParams) {
+        this.groupParams = groupParams;
     }
 
     public void changePlanExerciseId(UUID planExerciseId) {

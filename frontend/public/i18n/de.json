@@ -559,12 +559,14 @@
         "longest_hold": "Längste Haltezeit",
         "longest_distance": "Größte Distanz",
         "fastest_pace": "Schnellstes Tempo",
-        "most_rounds": "Meiste Runden"
+        "most_rounds": "Meiste Runden",
+        "amrap_rounds": "Meiste Runden (AMRAP)"
       },
       "text": "{{kind}}: {{value}}",
       "pace": "{{time}} /km",
       "estimateFrom": "{{value}} (aus {{set}})",
-      "paceOver": "{{time}} /km über {{distance}}"
+      "paceOver": "{{time}} /km über {{distance}}",
+      "roundsIn": "{{count}} Runden in {{time}}"
     },
     "result": {
       "title": "Ergebnis",
@@ -633,6 +635,12 @@
         "rounds": "{{count}} Runden",
         "pace": "Tempo {{value}} /km",
         "loadDistance": "{{value}} mit Last"
+      },
+      "groups": {
+        "title": "Runden je Zeitfenster",
+        "amrap": "AMRAP {{time}} · {{rounds}} Runden",
+        "amrapPartial": "AMRAP {{time}} · {{rounds}} Runden + {{reps}} Wdh.",
+        "emom": "EMOM {{minutes}} Min. · {{rounds}} Minuten erfasst"
       }
     },
     "completeSide": "Seite abschließen",
@@ -704,6 +712,42 @@
       "phaseStatus": "{{phase}} · Runde {{round}} von {{rounds}}",
       "goalReached": "Ziel erreicht",
       "discarded": "Timer verworfen, nichts erfasst"
+    },
+    "group": {
+      "members": "Übungen der Gruppe",
+      "roundTitle": "{{type}} · Runde {{round}} von {{rounds}}",
+      "amrapTitle": "{{type}} · {{time}}",
+      "emomTitle": "{{type}} · {{minutes}} Min.",
+      "minuteTitle": "{{type}} · Minute {{minute}} von {{minutes}}"
+    },
+    "round": {
+      "start": "Start",
+      "complete": "Runde fertig",
+      "minuteDone": "Minute geschafft",
+      "save": "Ergebnis speichern",
+      "endEarly": "Vorzeitig beenden",
+      "started": "Uhr läuft.",
+      "amrapReady": "So viele Runden wie möglich in {{time}}",
+      "amrapRunning": "Runde {{round}} läuft",
+      "emomReady": "Jede Minute eine Aufgabe · {{minutes}} Min.",
+      "roundsDone": "{{count}} Runden fertig",
+      "timeUp": "Zeit vorbei",
+      "timeUpStatus": "Zeit vorbei. Wiederholungen der angefangenen Runde eintragen und Ergebnis speichern.",
+      "partialHint": "Wiederholungen der angefangenen Runde",
+      "repsUnit": "Wdh.",
+      "remainingLabel": "Restzeit des Zeitfensters",
+      "minuteLabelClock": "Restzeit der Minute",
+      "minuteTask": "Aufgabe: {{values}}",
+      "minuteRest": "Erfasst · Pause bis zur nächsten Minute",
+      "minuteStatus": "Minute {{minute}} von {{minutes}}: {{exercise}}",
+      "roundLogged": "Runde {{round}} erfasst",
+      "minuteLogged": "Minute {{minute}} erfasst · {{values}}",
+      "amrapResult": "AMRAP gespeichert · {{rounds}} Runden",
+      "amrapResultPartial": "AMRAP gespeichert · {{rounds}} Runden + {{reps}} Wdh.",
+      "emomResult": "EMOM gespeichert · {{count}} von {{minutes}} Minuten",
+      "roundLabel": "Runde {{round}}",
+      "partialLabel": "Angefangene Runde",
+      "minuteLabel": "Minute {{minute}}"
     }
   },
   "pwa": {

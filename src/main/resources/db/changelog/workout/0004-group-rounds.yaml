@@ -1,0 +1,29 @@
+# Supersätze, Zirkel, AMRAP und EMOM im Training (#70, ADR 0043): Parameter der Gruppe als Momentaufnahme des Plans
+# (Runden, Zeitfenster, Minuten, Pause danach) und je Satz die Runde bzw. Minute in der Gruppe sowie die Kennzeichnung
+# der angefangenen Runde eines AMRAP. Grundlage für „Runden je Zeitfenster“, die Planerfüllung je Runde und die
+# Bestleistung „meiste Runden“.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0004-group-rounds
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: session_exercise
+            columns:
+              # JSON-Objekt in kanonischer Form wie groupParams der Planübung (ADR 0035); leer ohne Gruppe
+              - column:
+                  name: group_params
+                  type: text
+        - addColumn:
+            tableName: logged_set
+            columns:
+              # Runde (Supersatz, Zirkel, AMRAP) bzw. Minute (EMOM), 1-basiert; leer ohne Gruppe
+              - column:
+                  name: group_round
+                  type: integer
+              - column:
+                  name: partial_round
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

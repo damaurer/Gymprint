@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Kennzahlen und Bestleistungen (#67) mit denselben Fällen wie der Client ({@code metrics.spec.ts}): Ändert sich eine
+ * Kennzahlen und Bestleistungen (#67, Runden-Formate #70) mit denselben Fällen wie der Client ({@code metrics.spec.ts}): Ändert sich eine
  * Regel, ändern sich {@link WorkoutMetrics}, {@code metrics.ts} und {@code docs/formate/kennzahlen-fixtures.json}
  * gemeinsam.
  */
@@ -118,6 +118,23 @@ class WorkoutMetricsTest {
             }
         }
 
+        JsonNode groups = node.get("expected").get("groups");
+        if (groups != null) {
+            List<WorkoutMetrics.GroupSummary> want = new ArrayList<>();
+            groups.forEach(group ->
+                want.add(
+                    new WorkoutMetrics.GroupSummary(
+                        group.get("id").asString(),
+                        group.get("type").asString(),
+                        group.get("rounds").asInt(),
+                        group.get("partialReps").asInt(),
+                        group.get("seconds").asInt()
+                    )
+                )
+            );
+            assertThat(WorkoutMetrics.groupSummaries(exercises)).as("groups").isEqualTo(want);
+        }
+
         List<WorkoutMetrics.Record> records = WorkoutMetrics.records(exercises, WorkoutMetrics.bests(exercises(node.get("previous"))));
         JsonNode expectedRecords = node.get("expected").get("records");
         assertThat(records).as("records").hasSize(expectedRecords.size());
@@ -174,7 +191,9 @@ class WorkoutMetricsTest {
                         integer(set, "rounds"),
                         set.has("startedAt") ? Instant.parse(set.get("startedAt").asString()) : null,
                         set.has("completedAt") ? Instant.parse(set.get("completedAt").asString()) : null,
-                        set.has("side") ? WireValue.parse(SetSide.class, set.get("side").asString()) : null
+                        set.has("side") ? WireValue.parse(SetSide.class, set.get("side").asString()) : null,
+                        integer(set, "round"),
+                        set.has("partial") && set.get("partial").asBoolean()
                     )
                 );
             }
@@ -184,11 +203,19 @@ class WorkoutMetricsTest {
                     WireValue.parse(TrackingType.class, exercise.get("trackingType").asString()),
                     exercise.has("status") ? exercise.get("status").asString() : null,
                     targets,
-                    sets
+                    sets,
+                    group(exercise.get("group"))
                 )
             );
         }
         return result;
+    }
+
+    private static WorkoutMetrics.Group group(JsonNode group) {
+        if (group == null || group.isNull()) {
+            return null;
+        }
+        return new WorkoutMetrics.Group(group.get("id").asString(), group.get("type").asString(), integer(group, "timeCapSeconds"), integer(group, "minutes"));
     }
 
     private static Integer integer(JsonNode node, String field) {

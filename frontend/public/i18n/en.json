@@ -559,12 +559,14 @@
         "longest_hold": "Longest hold",
         "longest_distance": "Longest distance",
         "fastest_pace": "Fastest pace",
-        "most_rounds": "Most rounds"
+        "most_rounds": "Most rounds",
+        "amrap_rounds": "Most rounds (AMRAP)"
       },
       "text": "{{kind}}: {{value}}",
       "pace": "{{time}} /km",
       "estimateFrom": "{{value}} (from {{set}})",
-      "paceOver": "{{time}} /km over {{distance}}"
+      "paceOver": "{{time}} /km over {{distance}}",
+      "roundsIn": "{{count}} rounds in {{time}}"
     },
     "result": {
       "title": "Result",
@@ -633,6 +635,12 @@
         "rounds": "{{count}} rounds",
         "pace": "Pace {{value}} /km",
         "loadDistance": "{{value}} under load"
+      },
+      "groups": {
+        "title": "Rounds per time cap",
+        "amrap": "AMRAP {{time}} · {{rounds}} rounds",
+        "amrapPartial": "AMRAP {{time}} · {{rounds}} rounds + {{reps}} reps",
+        "emom": "EMOM {{minutes}} min · {{rounds}} minutes logged"
       }
     },
     "completeSide": "Complete side",
@@ -704,6 +712,42 @@
       "phaseStatus": "{{phase}} · round {{round}} of {{rounds}}",
       "goalReached": "Target reached",
       "discarded": "Timer discarded, nothing logged"
+    },
+    "group": {
+      "members": "Exercises in the group",
+      "roundTitle": "{{type}} · Round {{round}} of {{rounds}}",
+      "amrapTitle": "{{type}} · {{time}}",
+      "emomTitle": "{{type}} · {{minutes}} min",
+      "minuteTitle": "{{type}} · Minute {{minute}} of {{minutes}}"
+    },
+    "round": {
+      "start": "Start",
+      "complete": "Round done",
+      "minuteDone": "Minute done",
+      "save": "Save result",
+      "endEarly": "End early",
+      "started": "Clock running.",
+      "amrapReady": "As many rounds as possible in {{time}}",
+      "amrapRunning": "Round {{round}} in progress",
+      "emomReady": "One task every minute · {{minutes}} min",
+      "roundsDone": "{{count}} rounds done",
+      "timeUp": "Time is up",
+      "timeUpStatus": "Time is up. Enter the reps of the started round and save the result.",
+      "partialHint": "Reps of the started round",
+      "repsUnit": "reps",
+      "remainingLabel": "Time left in the time cap",
+      "minuteLabelClock": "Time left in the minute",
+      "minuteTask": "Task: {{values}}",
+      "minuteRest": "Logged · rest until the next minute",
+      "minuteStatus": "Minute {{minute}} of {{minutes}}: {{exercise}}",
+      "roundLogged": "Round {{round}} logged",
+      "minuteLogged": "Minute {{minute}} logged · {{values}}",
+      "amrapResult": "AMRAP saved · {{rounds}} rounds",
+      "amrapResultPartial": "AMRAP saved · {{rounds}} rounds + {{reps}} reps",
+      "emomResult": "EMOM saved · {{count}} of {{minutes}} minutes",
+      "roundLabel": "Round {{round}}",
+      "partialLabel": "Started round",
+      "minuteLabel": "Minute {{minute}}"
     }
   },
   "pwa": {

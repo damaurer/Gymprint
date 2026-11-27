@@ -6,12 +6,14 @@ import type { LocalDb } from '../offline/local-db';
 import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import type { Plan } from '../plans/plan';
+import { type GroupParams, planBlocks } from '../plans/plan-groups';
 import { trackingTypeOf } from '../plans/set-fields';
 import {
   ACTIVE_WORKOUT_ENTITY,
   WORKOUT_SESSION_ENTITY,
   type ActiveWorkout,
   type WorkoutExercise,
+  groupTargets,
   type WorkoutState,
   sessionPatch,
   toActiveWorkout,
@@ -74,6 +76,13 @@ export class WorkoutService {
       plan.exercises.map((item) => this.library.find(item.exerciseId)),
     );
     const previous = await this.history.lastValues(plan.exercises.map((item) => item.exerciseId));
+    const blocks = planBlocks(plan.exercises);
+    const position = new Map<string, { member: number; members: number }>();
+    for (const block of blocks)
+      if (block.kind === 'group')
+        block.members.forEach((member, at) =>
+          position.set(member.exercise.id, { member: at, members: block.members.length }),
+        );
     const exercises = plan.exercises.map((item, index): WorkoutExercise =>
       compact({
         id: crypto.randomUUID(),
@@ -83,9 +92,19 @@ export class WorkoutService {
         equipment: lookups[index]?.equipment,
         params: item.params,
         groupId: item.groupId,
-        groupType: item.groupType,
+        groupType: item.groupId ? item.groupType : undefined,
+        groupParams: item.groupId ? (item.groupParams as GroupParams | undefined) : undefined,
         planExerciseId: item.id,
-        targets: item.sets,
+        // Gruppen (#70): Zielsätze je Runde bzw. Minute nach ADR 0035
+        targets: item.groupId
+          ? groupTargets(
+              item.sets,
+              item.groupType ?? 'superset',
+              item.groupParams as GroupParams | undefined,
+              position.get(item.id)?.member ?? 0,
+              position.get(item.id)?.members ?? 1,
+            )
+          : item.sets,
         previous: previous.get(item.exerciseId) ?? [],
         loggedSets: [],
       }),

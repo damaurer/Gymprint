@@ -1,5 +1,5 @@
 import { normalizeKg } from '../format/weight';
-import { type MetricsExercise, type MetricsTarget, totals } from './metrics';
+import { type MetricsExercise, type MetricsGroup, type MetricsTarget, totals } from './metrics';
 import type { LocalRecord } from '../offline/local-db';
 import {
   type IntervalPlan,
@@ -12,6 +12,7 @@ import {
   wholeSeconds,
 } from './set-timer';
 import type { IntensityUnit, PlanGroupType, SetSide, SetTemplate } from '../plans/plan';
+import type { GroupParams } from '../plans/plan-groups';
 import {
   REST_INTENSITY_PARAM,
   TRACKING_SPECS,
@@ -78,6 +79,10 @@ export interface LoggedSet extends SetValues {
   readonly startedAt?: string;
   /** ISO 8601. */
   readonly completedAt: string;
+  /** Runde (Supersatz, Zirkel, AMRAP) bzw. Minute (EMOM) in einer Gruppe, 1-basiert (#70). */
+  readonly round?: number;
+  /** AMRAP: Satz der angefangenen Runde am Ende des Zeitfensters (#70). */
+  readonly partial?: boolean;
 }
 
 /** Kennzeichen des aktiven Satzes neben den Werten: Satzart, Anstrengung und Notiz (FA-LOG-04, FA-LOG-05). */
@@ -100,6 +105,10 @@ export interface WorkoutExercise {
   readonly params?: Readonly<Record<string, number | string | boolean>>;
   readonly groupId?: string;
   readonly groupType?: PlanGroupType;
+  /** Runden, Zeitfenster bzw. Minuten und Pause nach der Gruppe aus dem Plan (#70, ADR 0035). */
+  readonly groupParams?: GroupParams;
+  /** AMRAP und EMOM: Das Zeitfenster der Gruppe ist abgeschlossen (#70); erst dann ist die Übung fertig. */
+  readonly groupDone?: boolean;
   readonly planExerciseId?: string;
   readonly targets: readonly SetTemplate[];
   /** Zuletzt erreichte Werte je Satz aus der lokalen Historie, beim Start festgehalten (FR-26). */
@@ -140,6 +149,22 @@ export interface WorkoutState {
   readonly lastInputAt?: string;
   /** Laufender Timer eines Satzes (Halten, Intervall, Ausdauer, #69); höchstens einer im Training. */
   readonly timer?: SetTimer;
+  /** Uhr einer AMRAP- bzw. EMOM-Gruppe (#70); höchstens eine im Training. */
+  readonly roundClock?: RoundClock;
+}
+
+/**
+ * Uhr einer AMRAP- bzw. EMOM-Gruppe (#70, ADR 0043). Wie Pause und Timer nur Zeitstempel: Restzeit, Minute und Ende
+ * ergeben sich aus dem Start, der Länge des Zeitfensters und der Uhr.
+ */
+export interface RoundClock {
+  readonly groupId: string;
+  /** ISO 8601. */
+  readonly startedAt: string;
+  /** ISO 8601; „Vorzeitig beenden“ vor dem Ablauf. */
+  readonly endedAt?: string;
+  /** AMRAP: Wiederholungen der angefangenen Runde je Übung der Einheit (`WorkoutExercise.id`), nach dem Ende. */
+  readonly partialReps?: Readonly<Record<string, number>>;
 }
 
 /** Verlängerung der Pause mit „+30 s“ (FA-WORK-04). */
@@ -190,7 +215,120 @@ export function readState(value: unknown): WorkoutState {
     rest: readRest(state.rest),
     lastInputAt: isInstant(state.lastInputAt) ? state.lastInputAt : undefined,
     timer: readTimer(state.timer, exercises),
+    roundClock: readRoundClock(state.roundClock, exercises),
   });
+}
+
+function readRoundClock(
+  value: unknown,
+  exercises: readonly WorkoutExercise[],
+): RoundClock | undefined {
+  const clock = value as Partial<RoundClock> | undefined;
+  if (
+    !clock ||
+    typeof clock.groupId !== 'string' ||
+    !isInstant(clock.startedAt) ||
+    !exercises.some(
+      (exercise) => exercise.groupId === clock.groupId && isRoundFormat(exercise.groupType),
+    )
+  )
+    return undefined;
+  const partial: Record<string, number> = {};
+  for (const [id, reps] of Object.entries(clock.partialReps ?? {}))
+    if (typeof reps === 'number' && reps > 0) partial[id] = reps;
+  return compact({
+    groupId: clock.groupId,
+    startedAt: clock.startedAt,
+    endedAt: isInstant(clock.endedAt) ? clock.endedAt : undefined,
+    partialReps: Object.keys(partial).length > 0 ? partial : undefined,
+  });
+}
+
+/** AMRAP und EMOM laufen auf einer Uhr der Gruppe; Supersatz und Zirkel Satz für Satz (#70). */
+export function isRoundFormat(type: PlanGroupType | undefined): boolean {
+  return type === 'amrap' || type === 'emom';
+}
+
+/** Supersatz und Zirkel: nach jedem Satz die nächste Übung der Gruppe, Pause nach der Runde (FA-TYPE-11). */
+export function isAlternating(type: PlanGroupType | undefined): boolean {
+  return type === 'superset' || type === 'circuit';
+}
+
+/** Übungen einer Gruppe im Training: zusammenhängend wie im Plan (ADR 0035), `end` exklusiv. */
+export interface GroupRange {
+  readonly groupId: string;
+  readonly type: PlanGroupType;
+  readonly params: GroupParams;
+  readonly start: number;
+  readonly end: number;
+}
+
+export function groupRange(state: WorkoutState, index: number): GroupRange | null {
+  const exercise = state.exercises[index];
+  if (!exercise?.groupId) return null;
+  const id = exercise.groupId;
+  let start = index;
+  while (start > 0 && state.exercises[start - 1]!.groupId === id) start--;
+  let end = index + 1;
+  while (end < state.exercises.length && state.exercises[end]!.groupId === id) end++;
+  return {
+    groupId: id,
+    type: exercise.groupType ?? 'superset',
+    params: exercise.groupParams ?? {},
+    start,
+    end,
+  };
+}
+
+/** Gruppe mit dieser ID (erste zusammenhängende Folge). */
+export function groupById(state: WorkoutState, groupId: string): GroupRange | null {
+  const index = state.exercises.findIndex((exercise) => exercise.groupId === groupId);
+  return index < 0 ? null : groupRange(state, index);
+}
+
+/**
+ * Laufende Runde von Supersatz und Zirkel (1-basiert): eins mehr als die wenigsten fertigen Sätze einer Übung der
+ * Gruppe, höchstens die Rundenzahl.
+ */
+export function groupRound(state: WorkoutState, group: GroupRange): number {
+  const members = state.exercises.slice(group.start, group.end);
+  const least = Math.min(...members.map(doneCount));
+  const rounds = Math.max(...members.map(plannedCount));
+  return Math.min(least + 1, rounds);
+}
+
+/**
+ * Zielsätze einer Planübung im Training (#70, ADR 0035): Supersatz und Zirkel in Runde r den Satz r (sonst den
+ * letzten), AMRAP den ersten Satz als Ziel je Runde, EMOM je Minute dieser Übung (jede n-te Minute) den Satz ihrer
+ * Minute. Ein Satzpaar links/rechts zählt als ein Satz. Ohne Gruppe bleiben die Sätze, wie sie sind.
+ */
+export function groupTargets(
+  sets: readonly SetTemplate[],
+  type: PlanGroupType | undefined,
+  params: GroupParams | undefined,
+  member: number,
+  members: number,
+): SetTemplate[] {
+  if (!type || sets.length === 0) return sets.slice();
+  const sided = isUnilateral(sets);
+  const units: SetTemplate[][] = [];
+  for (let index = 0; index < sets.length; index += sided ? 2 : 1)
+    units.push(sets.slice(index, index + (sided ? 2 : 1)));
+  const pick = (index: number) => units[Math.min(index, units.length - 1)]!;
+  let count: number;
+  switch (type) {
+    case 'amrap':
+      count = 1;
+      break;
+    case 'emom': {
+      const minutes = Math.max(params?.minutes ?? 0, 1);
+      count = Math.max(Math.ceil((minutes - member) / Math.max(members, 1)), 0);
+      break;
+    }
+    default:
+      count = Math.max(params?.rounds ?? units.length, 1);
+  }
+  return Array.from({ length: count }, (_, index) => pick(index)).flat();
 }
 
 function readTimer(value: unknown, exercises: readonly WorkoutExercise[]): SetTimer | undefined {
@@ -323,6 +461,8 @@ export function isSided(exercise: WorkoutExercise): boolean {
 }
 
 export function isExerciseDone(exercise: WorkoutExercise): boolean {
+  // AMRAP und EMOM: fertig erst mit dem Ende des Zeitfensters, nicht nach einer bestimmten Zahl an Sätzen
+  if (isRoundFormat(exercise.groupType)) return exercise.groupDone === true;
   return workSets(exercise).length >= Math.max(exercise.targets.length, 1);
 }
 
@@ -336,6 +476,11 @@ export interface SetLabel {
   readonly number?: number;
   readonly side?: SetSide;
   readonly warmup: boolean;
+  /** AMRAP: Runde des Satzes, `partial` bei der angefangenen Runde (#70). */
+  readonly round?: number;
+  readonly partial?: boolean;
+  /** EMOM: Minute des Satzes (#70). */
+  readonly minute?: number;
 }
 
 /**
@@ -346,6 +491,10 @@ export function setLabels(exercise: WorkoutExercise): SetLabel[] {
   let number = 0;
   let before: LoggedSet | undefined;
   return exercise.loggedSets.map((set) => {
+    if (exercise.groupType === 'amrap' && set.round !== undefined)
+      return compact({ round: set.round, partial: set.partial, side: set.side, warmup: false });
+    if (exercise.groupType === 'emom' && set.round !== undefined)
+      return compact({ minute: set.round, side: set.side, warmup: false });
     const warmup = set.setType === 'warmup';
     const second = set.side === 'right' && before?.side === 'left';
     before = set;
@@ -388,7 +537,8 @@ function nextSide(exercise: WorkoutExercise): SetSide | undefined {
 
 export function activeSet(state: WorkoutState): ActiveSet | null {
   const exercise = state.exercises[state.currentIndex];
-  if (!exercise || isExerciseDone(exercise)) return null;
+  // AMRAP und EMOM erfassen über die Uhr der Gruppe (`round-format.ts`), nicht Satz für Satz
+  if (!exercise || isExerciseDone(exercise) || isRoundFormat(exercise.groupType)) return null;
   const setIndex = workSets(exercise).length;
   const side = nextSide(exercise);
   const last = exercise.loggedSets.at(-1);
@@ -494,6 +644,7 @@ export function completeSet(
   const active = activeSet(state);
   if (!active) return null;
   const exercise = state.exercises[active.exerciseIndex]!;
+  const alternating = isAlternating(exercise.groupType) && !!exercise.groupId;
   const set: LoggedSet = compact({
     id,
     ...active.values,
@@ -509,6 +660,8 @@ export function completeSet(
     inputMethod,
     startedAt: measured?.startedAt,
     completedAt,
+    // Supersatz und Zirkel: Runde = Nummer des Satzes (#70)
+    round: alternating && active.setType !== 'warmup' ? active.number : undefined,
   });
   const updated: WorkoutExercise = {
     ...exercise,
@@ -519,10 +672,25 @@ export function completeSet(
   };
   // Ein laufender Timer dieser Übung gehört zum eben erfassten Satz
   let next = withoutTimer(replaceExercise(state, active.exerciseIndex, updated), exercise.id);
-  const advanced = isExerciseDone(updated);
-  if (advanced) next = { ...next, currentIndex: nextOpen(next, active.exerciseIndex) };
-  const restSeconds =
-    phaseOf(next) === 'finished' ? 0 : restAfter(exercise.trackingType, active.target);
+  let advanced = isExerciseDone(updated);
+  let rest = restAfter(exercise.trackingType, active.target);
+  const group = alternating ? groupRange(next, active.exerciseIndex) : null;
+  if (group && doneCount(updated) > doneCount(exercise)) {
+    // Supersatz und Zirkel (FA-TYPE-11): weiter zur nächsten Übung der Gruppe, Pause erst nach der Runde
+    const following = nextInGroup(next, group, active.exerciseIndex);
+    if (following !== null) {
+      next = { ...next, currentIndex: following };
+      rest = 0;
+    } else {
+      next = {
+        ...next,
+        currentIndex: firstOpenInGroup(next, group) ?? nextOpen(next, group.end - 1),
+      };
+      rest = Math.max(0, Math.round(group.params.restAfterSeconds ?? 0));
+    }
+    advanced = next.currentIndex !== active.exerciseIndex;
+  } else if (advanced) next = { ...next, currentIndex: nextOpen(next, active.exerciseIndex) };
+  const restSeconds = phaseOf(next) === 'finished' ? 0 : rest;
   next = withRest(
     { ...next, lastInputAt: completedAt },
     restSeconds > 0 ? startRest(completedAt, restSeconds) : undefined,
@@ -535,6 +703,32 @@ export function completeSet(
     advanced,
     restSeconds,
   };
+}
+
+/**
+ * Nächste Übung der Gruppe in dieser Runde nach `index` (im Kreis): offen und mit weniger fertigen Sätzen als die eben
+ * erfasste. `null`, wenn die Runde fertig ist.
+ */
+function nextInGroup(state: WorkoutState, group: GroupRange, index: number): number | null {
+  const done = doneCount(state.exercises[index]!);
+  const size = group.end - group.start;
+  for (let step = 1; step < size; step++) {
+    const candidate = group.start + ((index - group.start + step) % size);
+    const exercise = state.exercises[candidate]!;
+    if (!isExerciseDone(exercise) && doneCount(exercise) < done) return candidate;
+  }
+  return null;
+}
+
+/** Erste offene Übung der Gruppe mit den wenigsten fertigen Sätzen (Beginn der nächsten Runde); `null` ohne. */
+function firstOpenInGroup(state: WorkoutState, group: GroupRange): number | null {
+  let best: number | null = null;
+  for (let index = group.start; index < group.end; index++) {
+    const exercise = state.exercises[index]!;
+    if (isExerciseDone(exercise)) continue;
+    if (best === null || doneCount(exercise) < doneCount(state.exercises[best]!)) best = index;
+  }
+  return best;
 }
 
 /**
@@ -758,6 +952,22 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
   if (index < 0) return state;
   const exercise = state.exercises[index]!;
   const set = exercise.loggedSets.find((item) => item.id === setId)!;
+  if (exercise.groupType === 'amrap' && set.round !== undefined && !set.partial) {
+    // „Runde fertig“ erfasst alle Übungen der Gruppe: Rückgängig nimmt die ganze Runde zurück (#70)
+    return {
+      ...state,
+      exercises: state.exercises.map((item) =>
+        item.groupId === exercise.groupId
+          ? {
+              ...item,
+              loggedSets: item.loggedSets.filter(
+                (logged) => logged.partial || logged.round !== set.round,
+              ),
+            }
+          : item,
+      ),
+    };
+  }
   const restored = replaceExercise(state, index, {
     ...exercise,
     loggedSets: exercise.loggedSets.filter((item) => item.id !== setId),
@@ -930,8 +1140,24 @@ export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercis
       ...(set.side ? { side: set.side } : {}),
       // Mit Timer zählt die gemessene Zeit als aktive Zeit, wie auf dem Server (FR-28)
       ...(set.startedAt ? { startedAt: set.startedAt, completedAt: set.completedAt } : {}),
+      ...(set.round !== undefined ? { round: set.round } : {}),
+      ...(set.partial ? { partial: true } : {}),
     })),
+    ...(exercise.groupId ? { group: metricsGroup(exercise) } : {}),
   }));
+}
+
+/** Gruppe einer Übung für die Rechenregeln (#70). */
+export function metricsGroup(
+  exercise: Pick<WorkoutExercise, 'groupId' | 'groupType' | 'groupParams'>,
+  prefix = '',
+): MetricsGroup {
+  return compact({
+    id: prefix + exercise.groupId,
+    type: exercise.groupType ?? 'superset',
+    timeCapSeconds: exercise.groupParams?.timeCapSeconds,
+    minutes: exercise.groupParams?.minutes,
+  });
 }
 
 /** Zielsatz als Momentaufnahme für die Einheit (#67): nur die Werte, die für die Planerfüllung zählen. */
@@ -993,6 +1219,10 @@ export function sessionPatch(
         params: exercise.params,
         groupId: exercise.groupId,
         groupType: exercise.groupType,
+        groupParams:
+          exercise.groupId && exercise.groupParams && Object.keys(exercise.groupParams).length > 0
+            ? exercise.groupParams
+            : undefined,
         planExerciseId: exercise.planExerciseId,
         targets: exercise.targets.length > 0 ? exercise.targets.map(targetOf) : undefined,
         sets: exercise.loggedSets.map((set, position) =>
@@ -1008,6 +1238,8 @@ export function sessionPatch(
             inputMethod: set.inputMethod,
             startedAt: set.startedAt,
             completedAt: set.completedAt,
+            round: set.round,
+            partial: set.partial ? true : undefined,
           }),
         ),
       }),

@@ -9,7 +9,7 @@ import type { ComparisonField } from '../../core/workout/workout-result';
 export interface RecordValue {
   readonly kind: RecordKind;
   readonly value: number;
-  /** Wiederholungen beim Gewicht und bei der Unterstützung, Distanz in m beim Tempo. */
+  /** Wiederholungen beim Gewicht und bei der Unterstützung, Distanz in m beim Tempo, Zeitfenster in s beim AMRAP. */
   readonly reps?: number;
 }
 
@@ -55,6 +55,12 @@ export class RecordText {
           : this.t('workout.record.pace', { time: this.format.duration(record.value) });
       case 'most_rounds':
         return this.t('workout.value.rounds', { count: record.value });
+      case 'amrap_rounds':
+        // Je Zeitfenster (#70): „5 Runden in 12:00“
+        return this.t('workout.record.roundsIn', {
+          count: record.value,
+          time: this.format.duration(record.reps ?? 0),
+        });
     }
   }
 

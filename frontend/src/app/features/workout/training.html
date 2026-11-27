@@ -123,6 +123,36 @@
   </button>
 </ng-template>
 
+<!-- Gruppenleiste (Supersatz, Zirkel, AMRAP, EMOM) und Uhr von AMRAP und EMOM (#70) -->
+<ng-template #groupBlock>
+  @if (group()) {
+    <gp-group-bar
+      data-testid="group-bar"
+      [title]="groupTitle()"
+      [members]="groupMembers()"
+      (selectMember)="select($event)"
+    />
+  }
+  @if (roundView(); as view) {
+    <gp-round-panel
+      data-testid="round-panel"
+      [status]="view.status"
+      [clock]="view.clock"
+      [clockLabel]="
+        roundGroup()?.type === 'emom'
+          ? 'workout.round.minuteLabelClock'
+          : 'workout.round.remainingLabel'
+      "
+      [headline]="view.headline"
+      [tasks]="view.tasks"
+      [partial]="view.partial"
+      [reps]="view.reps"
+      (partialChange)="partialChange($event)"
+      (repsChange)="minuteReps($event)"
+    />
+  }
+</ng-template>
+
 <ng-template #restBlock>
   @if (resting() && restReady() && state().rest; as rest) {
     <section class="rest" data-testid="rest" [attr.aria-label]="'workout.rest.title' | translate">
@@ -175,15 +205,17 @@
               </span>
             }
           </span>
-          <button
-            gpButton="secondary"
-            size="training"
-            type="button"
-            data-testid="undo"
-            (click)="undo()"
-          >
-            {{ 'workout.band.undo' | translate }}
-          </button>
+          @if (band.setId) {
+            <button
+              gpButton="secondary"
+              size="training"
+              type="button"
+              data-testid="undo"
+              (click)="undo()"
+            >
+              {{ 'workout.band.undo' | translate }}
+            </button>
+          }
         </div>
       }
     </div>
@@ -198,6 +230,65 @@
       >
         {{ 'workout.finish' | translate }}
       </button>
+    } @else if (roundAction(); as action) {
+      <!-- AMRAP und EMOM (#70): Start, „Runde fertig“ bzw. „Minute geschafft“, nach dem Ende „Ergebnis speichern“ -->
+      @switch (action) {
+        @case ('start') {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="round-start"
+            (click)="startRound()"
+          >
+            {{ 'workout.round.start' | translate }}
+          </button>
+        }
+        @case ('round') {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="round-complete"
+            (click)="completeRound()"
+          >
+            {{ 'workout.round.complete' | translate }}
+          </button>
+        }
+        @case ('minute') {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="minute-complete"
+            (click)="completeMinute()"
+          >
+            {{ 'workout.round.minuteDone' | translate }}
+          </button>
+        }
+        @case ('save') {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="round-save"
+            (click)="saveRound()"
+          >
+            {{ 'workout.round.save' | translate }}
+          </button>
+        }
+      }
+      @if (position(); as position) {
+        @if (!position.ended) {
+          <button gpButton="text" type="button" data-testid="round-end" (click)="endRound()">
+            {{ 'workout.round.endEarly' | translate }}
+          </button>
+        }
+      }
     } @else if (!active()) {
       <!-- Eine erledigte Übung ist aufgeklappt: weiter zur nächsten offenen statt eines wirkungslosen „Satz abschließen“ -->
       <button
@@ -311,6 +402,7 @@
     <section class="center" aria-labelledby="workout-current">
       @if (current(); as exercise) {
         <h2 id="workout-current" class="current-name">{{ exercise.exerciseName }}</h2>
+        <ng-container [ngTemplateOutlet]="groupBlock" />
         @if (active(); as active) {
           <div class="active-head">
             <p class="active-title">{{ activeTitle(exercise) }}</p>
@@ -332,7 +424,7 @@
             (modeChange)="setMode($event)"
             (intensityChange)="phaseIntensity($event)"
           />
-        } @else {
+        } @else if (!roundView()) {
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
         }
       }
@@ -411,6 +503,7 @@
         </h2>
         @if (i === state().currentIndex) {
           <div class="panel" [id]="'workout-exercise-' + i">
+            <ng-container [ngTemplateOutlet]="groupBlock" />
             <ng-container
               [ngTemplateOutlet]="setList"
               [ngTemplateOutletContext]="{ $implicit: exercise, index: i }"

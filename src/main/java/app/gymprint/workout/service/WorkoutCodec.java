@@ -57,7 +57,9 @@ public class WorkoutCodec {
         "completedAt",
         "calories",
         "heartRate",
-        "inclinePercent"
+        "inclinePercent",
+        "round",
+        "partial"
     );
 
     static final Set<String> EXERCISE_KEYS = Set.of(
@@ -68,6 +70,7 @@ public class WorkoutCodec {
         "params",
         "groupId",
         "groupType",
+        "groupParams",
         "planExerciseId",
         "targets",
         "sets"
@@ -115,6 +118,8 @@ public class WorkoutCodec {
             case "calories" -> set.changeCalories(integer(value, 0, 20_000));
             case "heartRate" -> set.changeHeartRate(integer(value, 0, 300));
             case "inclinePercent" -> set.changeInclinePercent(decimal(value, new BigDecimal("40")));
+            case "round" -> set.changeRound(integer(value, 1, 10_000));
+            case "partial" -> set.changePartial(value != null && bool(value));
             default -> throw WorkoutErrors.invalid();
         }
     }
@@ -152,6 +157,8 @@ public class WorkoutCodec {
         fields.put("calories", set.getCalories());
         fields.put("heartRate", set.getHeartRate());
         fields.put("inclinePercent", set.getInclinePercent());
+        fields.put("round", set.getRound());
+        fields.put("partial", set.isPartial());
         return fields;
     }
 
@@ -185,6 +192,10 @@ public class WorkoutCodec {
                 throw WorkoutErrors.invalid();
             }
             exercise.changeGroup(groupId, groupType);
+            if (map.get("groupParams") != null && groupId == null) {
+                throw WorkoutErrors.invalid();
+            }
+            exercise.changeGroupParams(groupParams(map.get("groupParams")));
             exercise.changePlanExerciseId(uuid(map.get("planExerciseId"), false));
             exercise.changeTargets(targets(map.get("targets")));
             Object sets = map.get("sets") == null ? List.of() : map.get("sets");
@@ -230,10 +241,40 @@ public class WorkoutCodec {
         fields.put("params", exercise.getParams() == null ? null : readObject(json, exercise.getParams()));
         fields.put("groupId", exercise.getGroupId());
         fields.put("groupType", wireOrNull(exercise.getGroupType()));
+        fields.put("groupParams", exercise.getGroupParams() == null ? null : readObject(json, exercise.getGroupParams()));
         fields.put("planExerciseId", exercise.getPlanExerciseId());
         fields.put("targets", jsonList(json, exercise.getTargets()));
         fields.put("sets", exercise.getSets().stream().map(WorkoutCodec::setToWire).toList());
         return fields;
+    }
+
+    /** Erlaubte Parameter einer Gruppe mit Grenzen wie {@code PlanGroups} (ADR 0035). */
+    private static final Map<String, int[]> GROUP_PARAM_RANGES = Map.of(
+        "rounds",
+        new int[] { 1, 50 },
+        "timeCapSeconds",
+        new int[] { 60, 7200 },
+        "minutes",
+        new int[] { 1, 120 },
+        "restAfterSeconds",
+        new int[] { 0, 3600 }
+    );
+
+    /**
+     * Parameter der Gruppe (#70) als JSON-Text in kanonischer Form: nur ganze Zahlen in den Grenzen der Planübung;
+     * {@code null} ohne. Die Art passt der Plan an (Momentaufnahme), hier zählt nur die Form.
+     */
+    String groupParams(Object value) {
+        if (value == null) {
+            return null;
+        }
+        Map<?, ?> map = object(value, GROUP_PARAM_RANGES.keySet());
+        Map<String, Object> result = new TreeMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            int[] range = GROUP_PARAM_RANGES.get((String) entry.getKey());
+            putIfPresent(result, (String) entry.getKey(), integer(entry.getValue(), range[0], range[1]));
+        }
+        return result.isEmpty() ? null : json.writeValueAsString(result);
     }
 
     /** Zielsätze als JSON-Text mit festen Schlüsseln; {@code null} ohne Zielsätze. */
