@@ -105,6 +105,14 @@ describe('ReminderSettings', () => {
     await vi.waitFor(() => expect(account.changeTimeZone).toHaveBeenCalledWith('America/New_York'));
   });
 
+  it('shows the stored time zone again when changing it fails', async () => {
+    const { account } = await setup({ enabled: true, status: 'on' });
+    account.changeTimeZone.mockReturnValueOnce(Promise.reject(new Error('offline')));
+    const zone = screen.getByLabelText('Zeitzone') as HTMLSelectElement;
+    fireEvent.change(zone, { target: { value: 'Asia/Tokyo' } });
+    await vi.waitFor(() => expect(zone.value).toBe('Europe/Berlin'));
+  });
+
   it('warns when no device can receive reminders', async () => {
     await setup({ enabled: true, status: 'off', devices: 0 });
     expect((await screen.findByTestId('reminders-warning')).textContent).toContain(

@@ -144,14 +144,31 @@ public class ReminderService {
     public CompletableFuture<Integer> dispatchDue(Instant now) {
         Set<UUID> seen = new HashSet<>();
         List<Claimed> claimed = new ArrayList<>();
+        int failures = 0;
+        Due from = null;
         while (true) {
-            List<Due> fresh = store.due(now, properties.batchSize()).stream().filter(due -> seen.add(due.ownerId())).toList();
-            if (fresh.isEmpty()) {
+            List<Due> page = store.due(now, from, properties.batchSize());
+            if (page.isEmpty()) {
                 break;
             }
-            for (Due due : fresh) {
-                transactions.executeWithoutResult(status -> claim(due, now).ifPresent(claimed::add));
+            from = page.getLast();
+            for (Due due : page) {
+                if (!seen.add(due.ownerId())) {
+                    continue;
+                }
+                try {
+                    // Erst nach dem Commit merken: Ein abgebrochener Commit hat nichts übernommen
+                    transactions.execute(status -> claim(due, now)).ifPresent(claimed::add);
+                } catch (RuntimeException e) {
+                    // Eine Person (z. B. Konto gerade gelöscht) hält die anderen nicht auf; übernommene Erinnerungen
+                    // sind schon festgeschrieben und müssen versendet werden
+                    failures++;
+                    LOG.warn("Erinnerung nicht übernommen: {}", e.getClass().getSimpleName());
+                }
             }
+        }
+        if (failures > 0) {
+            meters.counter("gymprint.reminders", "outcome", "claim-failed").increment(failures);
         }
         List<CompletableFuture<Void>> deliveries = claimed.stream().map(reminder -> send(reminder, now)).toList();
         if (!claimed.isEmpty()) {

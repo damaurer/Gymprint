@@ -85,7 +85,7 @@ function supportedZones(current: string | null): readonly string[] {
             gpInput
             data-testid="reminders-zone"
             [disabled]="offline() || busy()"
-            (change)="changeZone($any($event.target).value)"
+            (change)="changeZone($any($event.target))"
           >
             @for (zone of zones(); track zone) {
               <option [value]="zone" [selected]="zone === zone$()">{{ zone }}</option>
@@ -227,12 +227,15 @@ export class ReminderSettings {
       void this.settings.update({ reminderTime: value });
   }
 
-  protected async changeZone(zone: string): Promise<void> {
+  protected async changeZone(select: HTMLSelectElement): Promise<void> {
+    const zone = select.value;
     if (!zone || zone === this.zone$()) return;
     this.busy.set(true);
     try {
       await this.account.changeTimeZone(zone);
     } catch {
+      // Die Auswahl zeigt sonst eine Zeitzone, die nicht gespeichert ist
+      select.value = this.zone$() ?? '';
       this.toast('settings.devices.failed');
     } finally {
       this.busy.set(false);

@@ -63,6 +63,8 @@ gymprint:
     # Tests rufen den Versand selbst auf, mit festen Zeitpunkten (ReminderIT)
     cron: "-"
     purge-cron: "-"
+    # Eine Person je Seite: Die Tests teilen sich die Datenbank, so laufen alle Läufe über das Blättern
+    batch-size: 1
   rate-limits:
     push-subscriptions:
       capacity: 1000

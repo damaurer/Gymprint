@@ -53,12 +53,30 @@ public class ReminderStore {
         return next.isEmpty() ? null : next.getFirst();
     }
 
-    /** Fällige Erinnerungen, älteste zuerst (Index auf {@code next_reminder_at}). */
-    public List<Due> due(Instant now, int limit) {
+    /**
+     * Fällige Erinnerungen, älteste zuerst (Index auf {@code next_reminder_at}), seitenweise nach {@code (zeitpunkt,
+     * person)}: {@code from} ist die letzte Zeile der vorigen Seite, {@code null} für die erste. So kommen alle fälligen
+     * Personen dran, auch wenn Zeilen einer Seite fällig bleiben (z. B. nach dem Nachholfenster oder einem Fehler).
+     */
+    public List<Due> due(Instant now, Due from, int limit) {
+        if (from == null) {
+            return jdbc.query(
+                "select owner_id, next_reminder_at from reminder_schedule where next_reminder_at <= ? order by next_reminder_at, owner_id limit ?",
+                (rs, row) -> new Due(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant()),
+                Timestamp.from(now),
+                limit
+            );
+        }
         return jdbc.query(
-            "select owner_id, next_reminder_at from reminder_schedule where next_reminder_at <= ? order by next_reminder_at, owner_id limit ?",
+            """
+            select owner_id, next_reminder_at from reminder_schedule
+            where next_reminder_at <= ? and (next_reminder_at, owner_id) > (?, ?)
+            order by next_reminder_at, owner_id limit ?
+            """,
             (rs, row) -> new Due(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant()),
             Timestamp.from(now),
+            Timestamp.from(from.scheduledAt()),
+            from.ownerId(),
             limit
         );
     }
