@@ -36,10 +36,27 @@ public class SyncChangeRecorder {
      * @throws IllegalStateException ohne laufende Transaktion
      */
     public void record(UUID ownerId, String entity, UUID entityId, SyncChangeKind kind, long version) {
+        java.util.Objects.requireNonNull(ownerId, "ownerId");
+        requireWritingTransaction();
+        pending().add(new SyncChangeStore.Pending(ownerId, null, entity, entityId, kind.name(), version, clock.instant()));
+    }
+
+    /**
+     * Merkt eine Änderung an gemeinsamen Daten vor, die keiner Person gehören (#80, ADR 0053): Sie geht an alle Geräte,
+     * die den Bereich {@code scope} spiegeln (z. B. {@code gym:<id>}, {@link SyncScopeProvider}).
+     *
+     * @throws IllegalStateException ohne laufende Transaktion
+     */
+    public void recordScoped(String scope, String entity, UUID entityId, SyncChangeKind kind, long version) {
+        java.util.Objects.requireNonNull(scope, "scope");
+        requireWritingTransaction();
+        pending().add(new SyncChangeStore.Pending(null, scope, entity, entityId, kind.name(), version, clock.instant()));
+    }
+
+    private static void requireWritingTransaction() {
         if (!TransactionSynchronizationManager.isActualTransactionActive() || TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
             throw new IllegalStateException("Änderungen an synchronisierten Daten nur in einer schreibenden Transaktion");
         }
-        pending().add(new SyncChangeStore.Pending(ownerId, entity, entityId, kind.name(), version, clock.instant()));
     }
 
     @SuppressWarnings("unchecked")
@@ -83,7 +100,11 @@ public class SyncChangeRecorder {
             return;
         }
         // Sperren in fester Reihenfolge, damit sich zwei Transaktionen mit mehreren Personen nicht gegenseitig blockieren
-        rows.stream().map(SyncChangeStore.Pending::ownerId).distinct().sorted(Comparator.naturalOrder()).forEach(store::lockOwner);
+        rows.stream().map(SyncChangeStore.Pending::ownerId).filter(java.util.Objects::nonNull).distinct().sorted(Comparator.naturalOrder()).forEach(store::lockOwner);
+        // Bereiche immer nach den Personen, mit einer gemeinsamen Sperre
+        if (rows.stream().anyMatch(row -> row.scope() != null)) {
+            store.lockScopes();
+        }
         store.insert(rows);
     }
 }

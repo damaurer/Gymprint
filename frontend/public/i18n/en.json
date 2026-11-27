@@ -133,6 +133,12 @@
     "share": {
       "unavailable": "This link is not valid. It has expired, was revoked or is wrong."
     },
+    "gym": {
+      "banned": "You are currently excluded from maintaining gyms.",
+      "dailyLimit": "You have already made a lot of gym changes today. You can continue tomorrow.",
+      "duplicate": "This gym may already exist. Check the suggestions or create it anyway.",
+      "providerUnavailable": "This provider is no longer available."
+    },
     "settings": {
       "exerciseUnavailable": "This exercise is not available for exercise settings."
     }

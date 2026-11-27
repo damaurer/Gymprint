@@ -22,7 +22,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger("app.gymprint.request");
 
     /** Parameter, deren Werte keine Inhalte sein können. */
-    static final Set<String> VISIBLE_PARAMETERS = Set.of("page", "size", "sort", "since", "lang");
+    static final Set<String> VISIBLE_PARAMETERS = Set.of("page", "size", "sort", "since", "scopeSince", "lang");
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {

@@ -34,6 +34,12 @@ public final class UserDataOrder {
     public static final int SETTINGS = 30;
 
     /**
+     * Gyms (#80): Vorlieben (festes Gym, Anbieter, Favoriten), Ausschlüsse von der Gym-Pflege und Tageszähler. Die
+     * angelegten Gyms selbst bleiben (FA-GYM-01); gelöscht wird nur der Personenbezug („angelegt von“).
+     */
+    public static final int GYMS = 35;
+
+    /**
      * Eigene Übungen (#56): vor Plänen, Einheiten und Gyms, die auf sie verweisen; beim Löschen also nach ihnen.
      * Vorschläge für alle werden dabei anonymisiert statt gelöscht.
      */

@@ -54,12 +54,17 @@ public class SyncResource {
         return new PushResponse(sync.push(currentUser.ownerId(), request.operations()));
     }
 
+    /**
+     * Änderungen der Person seit {@code since}; mit {@code scopeSince} zusätzlich die Änderungen gemeinsamer Daten
+     * (Gyms) im Spiegelungsumfang der Person seit dieser Folge-Nummer (#80, ADR 0053).
+     */
     @GetMapping("/changes")
     public SyncFeedService.ChangesDto changes(
         @RequestParam(defaultValue = "0") @PositiveOrZero long since,
+        @RequestParam(required = false) @PositiveOrZero Long scopeSince,
         @RequestParam(required = false) @Min(1) @Max(1000) Integer limit
     ) {
-        return feed.changes(currentUser.ownerId(), since, limit);
+        return feed.changes(currentUser.ownerId(), since, scopeSince, limit);
     }
 
     /**

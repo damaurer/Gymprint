@@ -1,0 +1,169 @@
+package app.gymprint.gym.service;
+
+import app.gymprint.gym.repository.GymRepository;
+import app.gymprint.gym.repository.GymStore;
+import app.gymprint.gym.service.GymDtos.DuplicateCandidateDto;
+import app.gymprint.gym.service.GymDtos.GymDto;
+import app.gymprint.sync.service.ConflictRule;
+import app.gymprint.sync.service.SyncErrors;
+import app.gymprint.sync.service.SyncHandler;
+import app.gymprint.sync.service.SyncOperation;
+import app.gymprint.sync.service.SyncOperationType;
+import app.gymprint.sync.service.SyncOutcome;
+import app.gymprint.web.rest.errors.NotFoundException;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.springframework.stereotype.Component;
+
+/**
+ * Gyms in der Synchronisation (#80, ADR 0053). Gym-Daten sind gemeinsame Daten: Änderungen stehen mit dem Bereich
+ * {@code gym:<id>} in der Änderungsfolge, gespiegelt wird der Umfang aus {@link GymMirror}.
+ *
+ * <p>Aus der Warteschlange kommt bisher nur das Anlegen, als Gemeinschaftsoperation ({@code op: community}) mit
+ * der vom Gerät vergebenen ID. Der Handler prüft beim Eingang erneut auf Dubletten: Ein Treffer ist ein Konflikt mit
+ * dem vorhandenen Gym ({@code server} = dessen Stand, andere ID), außer {@code createDespiteDuplicates} ist gesetzt.
+ * Ändern der Stammdaten folgt mit Verlauf und Rückgängig (#88).
+ */
+@Component
+public class GymSyncHandler implements SyncHandler {
+
+    static final Set<String> FIELDS = Set.of(
+        "name",
+        "providerId",
+        "address",
+        "postalCode",
+        "city",
+        "country",
+        "latitude",
+        "longitude",
+        "timeZone",
+        "createDespiteDuplicates"
+    );
+
+    private final GymService service;
+    private final GymRepository gyms;
+    private final GymStore store;
+    private final GymAccessPolicy policy;
+    private final GymMirror mirror;
+
+    public GymSyncHandler(GymService service, GymRepository gyms, GymStore store, GymAccessPolicy policy, GymMirror mirror) {
+        this.service = service;
+        this.gyms = gyms;
+        this.store = store;
+        this.policy = policy;
+        this.mirror = mirror;
+    }
+
+    @Override
+    public String entity() {
+        return GymService.ENTITY;
+    }
+
+    @Override
+    public ConflictRule conflictRule() {
+        return ConflictRule.COMMUNITY;
+    }
+
+    @Override
+    public SyncOutcome apply(UUID ownerId, SyncOperation operation) {
+        if (operation.op() != SyncOperationType.COMMUNITY) {
+            throw SyncErrors.operationNotAllowed();
+        }
+        Map<String, Object> patch = operation.patchOrEmpty();
+        for (String field : patch.keySet()) {
+            if (!FIELDS.contains(field)) {
+                throw SyncErrors.unknownField();
+            }
+        }
+        var existing = gyms.findById(operation.id());
+        if (existing.isPresent()) {
+            if (!policy.canRead(ownerId, existing.get())) {
+                throw new NotFoundException();
+            }
+            if (ownerId.equals(existing.get().getCreatedBy())) {
+                // Eigenes Anlegen kam schon an (Quittung verloren, neue Operation): nichts Neues
+                GymDto current = service.readable(ownerId, operation.id()).orElseThrow(NotFoundException::new);
+                return SyncOutcome.applied(current.version(), current.state(), List.of());
+            }
+            // Stammdaten anderer Gyms ändern folgt mit #88
+            throw SyncErrors.operationNotAllowed();
+        }
+        GymInput input = service.validatedForSync(ownerId, input(patch));
+        if (!input.createDespiteDuplicates()) {
+            List<DuplicateCandidateDto> candidates = service.candidates(ownerId, input);
+            if (!candidates.isEmpty()) {
+                GymDto duplicate = candidates.getFirst().gym();
+                return SyncOutcome.conflict(duplicate.version(), duplicate.state());
+            }
+        }
+        GymDto created = service.insertFromSync(ownerId, operation.id(), input);
+        return SyncOutcome.applied(created.version(), created.state(), List.of());
+    }
+
+    @Override
+    public Optional<Map<String, Object>> read(UUID ownerId, UUID id) {
+        return service.readable(ownerId, id).map(GymDto::state);
+    }
+
+    @Override
+    public void snapshot(UUID ownerId, Consumer<Map<String, Object>> sink) {
+        store.findAll(policy.visibleTo(ownerId), mirror.gymIds(ownerId)).forEach(row -> sink.accept(GymDto.of(row).state()));
+    }
+
+    private static GymInput input(Map<String, Object> patch) {
+        return new GymInput(
+            text(patch.get("name")),
+            uuid(patch.get("providerId")),
+            text(patch.get("address")),
+            text(patch.get("postalCode")),
+            text(patch.get("city")),
+            text(patch.get("country")),
+            number(patch.get("latitude")),
+            number(patch.get("longitude")),
+            text(patch.get("timeZone")),
+            Boolean.TRUE.equals(flag(patch.get("createDespiteDuplicates")))
+        );
+    }
+
+    private static String text(Object value) {
+        if (value == null || value instanceof String) {
+            return (String) value;
+        }
+        throw GymErrors.invalid();
+    }
+
+    private static Double number(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        throw GymErrors.invalid();
+    }
+
+    private static Boolean flag(Object value) {
+        if (value == null || value instanceof Boolean) {
+            return (Boolean) value;
+        }
+        throw GymErrors.invalid();
+    }
+
+    static UUID uuid(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String text) {
+            try {
+                return UUID.fromString(text);
+            } catch (IllegalArgumentException e) {
+                throw GymErrors.invalid();
+            }
+        }
+        throw GymErrors.invalid();
+    }
+}

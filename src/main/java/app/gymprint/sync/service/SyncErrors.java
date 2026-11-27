@@ -20,7 +20,7 @@ public final class SyncErrors {
         return new GymprintException(HttpStatus.BAD_REQUEST, UNKNOWN_ENTITY, "error.sync.unknownEntity");
     }
 
-    static GymprintException unknownField() {
+    public static GymprintException unknownField() {
         return new GymprintException(HttpStatus.BAD_REQUEST, UNKNOWN_FIELD, "error.sync.unknownField");
     }
 

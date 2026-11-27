@@ -1,0 +1,215 @@
+# Gyms als gemeinsame Daten aller Mitglieder (#80, docs/02 §3.3, ADR 0053).
+# - provider: Anbieter (Kette), global. gym: Standort; „angelegt von“ (created_by) ist nur intern und wird bei der
+#   Kontolöschung geleert (FA-GYM-01, E-19). Homegyms (kind = 'home') folgen mit #89.
+# - Suchspalten search_* hält der Dienst über GymSearchText (klein, ohne Akzente, ohne Rechtsformen); der
+#   Trigramm-Index liegt direkt auf der Spalte, weil unaccent() nicht IMMUTABLE ist (wie bei Übungen, ADR 0029).
+# - Umkreis ohne PostGIS: Vorfilter über eine Bounding Box auf (latitude, longitude), dann Haversine.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0001-gym
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: provider
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_provider
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: website
+                  type: varchar(500)
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: search_name
+                  type: text
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: create index ix_provider_search_name on provider using gin (search_name gin_trgm_ops)
+        - createTable:
+            tableName: gym
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_gym
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: provider_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gym_provider
+                    referencedTableName: provider
+                    referencedColumnNames: id
+              - column:
+                  name: address
+                  type: varchar(300)
+              - column:
+                  name: postal_code
+                  type: varchar(20)
+              - column:
+                  name: city
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              # ISO 3166-1 alpha-2, groß
+              - column:
+                  name: country
+                  type: varchar(2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: latitude
+                  type: double precision
+              - column:
+                  name: longitude
+                  type: double precision
+              - column:
+                  name: time_zone
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  defaultValue: active
+                  constraints:
+                    nullable: false
+              - column:
+                  name: merged_into_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gym_merged_into
+                    referencedTableName: gym
+                    referencedColumnNames: id
+              - column:
+                  name: kind
+                  type: varchar(16)
+                  defaultValue: public
+                  constraints:
+                    nullable: false
+              # Nur intern (Missbrauchsschutz, Tageslimit); nie in einer Antwort, bei Kontolöschung geleert
+              - column:
+                  name: created_by
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gym_created_by
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: search_name
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: search_city
+                  type: text
+                  constraints:
+                    nullable: false
+              # Name, Anbieter und Ort zusammen für die Freitextsuche
+              - column:
+                  name: search_text
+                  type: text
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table gym add constraint ck_gym_status check (status in ('active', 'blocked', 'merged'))
+        - sql:
+            sql: alter table gym add constraint ck_gym_kind check (kind in ('public', 'home'))
+        - sql:
+            sql: alter table gym add constraint ck_gym_merged check ((status = 'merged') = (merged_into_id is not null))
+        - sql:
+            sql: >-
+              alter table gym add constraint ck_gym_coordinates check ((latitude is null) = (longitude is null)
+              and (latitude is null or (latitude between -90 and 90 and longitude between -180 and 180)))
+        - sql:
+            sql: create index ix_gym_search_text on gym using gin (search_text gin_trgm_ops)
+        - sql:
+            sql: create index ix_gym_search_name on gym using gin (search_name gin_trgm_ops)
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_search_city
+            columns:
+              - column:
+                  name: search_city
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_postal_code
+            columns:
+              - column:
+                  name: postal_code
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_latitude_longitude
+            columns:
+              - column:
+                  name: latitude
+              - column:
+                  name: longitude
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_provider_id
+            columns:
+              - column:
+                  name: provider_id
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_created_by
+            columns:
+              - column:
+                  name: created_by
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_merged_into_id
+            columns:
+              - column:
+                  name: merged_into_id

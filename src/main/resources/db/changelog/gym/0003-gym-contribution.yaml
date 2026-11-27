@@ -1,0 +1,80 @@
+# 0003-gym-contribution (#80, ADR 0053)
+databaseChangeLog:
+  - changeSet:
+      id: gym-0003-gym-contribution
+      author: gymprint
+      comment: >-
+        Ausschluss von der Gym-Pflege (Pflege durch Administratoren in #90) und Zähler der Gym-Änderungen je Person und
+        Tag (UTC) für das Tageslimit.
+      changes:
+        - createTable:
+            tableName: gym_contribution_ban
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_gym_contribution_ban
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_contribution_ban_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: reason
+                  type: varchar(500)
+              # Leer = unbefristet
+              - column:
+                  name: until
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: gym_contribution_ban
+            indexName: ix_gym_contribution_ban_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: gym_contribution_count
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_contribution_count_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: day
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changes
+                  type: integer
+                  constraints:
+                    nullable: false
+        # Der Primärschlüssel beginnt mit owner_id und deckt ix_<tabelle>_owner_id mit ab
+        - addPrimaryKey:
+            tableName: gym_contribution_count
+            columnNames: owner_id, day
+            constraintName: pk_gym_contribution_count

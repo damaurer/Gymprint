@@ -73,7 +73,7 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
         }
         Map<String, Object> patch = operation.patchOrEmpty();
         if (patch.get("gymId") != null || patch.get("gymEquipmentId") != null) {
-            // Gyms gibt es erst mit #80
+            // Gym und Gerät ordnet erst das Training zu (#86); der Fremdschlüssel auf gym besteht seit #80
             throw SettingValues.invalid();
         }
         if (operation.op() == SyncOperationType.CREATE && find(ownerId, operation.id()).isEmpty()) {
@@ -122,7 +122,7 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
                 }
                 entity.changeExerciseId(exercise);
             }
-            // Bis #80 nur leer erlaubt (geprüft in apply)
+            // Bis #86 nur leer erlaubt (geprüft in apply)
             case "gymId", "gymEquipmentId" -> {
                 if (value != null) {
                     throw SettingValues.invalid();
