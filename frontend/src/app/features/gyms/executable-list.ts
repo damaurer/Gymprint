@@ -83,7 +83,7 @@ interface Row {
                 <span class="name">{{ name(row.exercise) }}</span>
                 <span class="meta">{{ row.via }}</span>
               </span>
-              @if (editable()) {
+              @if (editable() && shared(row.exercise)) {
                 <button
                   gpButton="text"
                   type="button"
@@ -291,6 +291,14 @@ export class ExecutableList {
       .filter((item): item is LibraryExercise => item !== undefined && isListed(item))
       .sort((a, b) => this.name(a).localeCompare(this.name(b)));
   });
+
+  /**
+   * Nur Übungen für alle lassen sich im Gym ausschließen: Eine eigene, nicht vorgeschlagene Übung (z. B. Körpergewicht)
+   * sieht nur ihr Eigentümer, der Server lehnt eine Anpassung dafür ab (`equipment-exercise-unavailable`).
+   */
+  protected shared(exercise: LibraryExercise): boolean {
+    return exercise.visibility !== 'private';
+  }
 
   protected name(exercise: LibraryExercise): string {
     return (this.language() === 'de' ? exercise.nameDe : exercise.nameEn) || exercise.nameDe;
