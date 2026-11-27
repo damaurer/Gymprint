@@ -819,6 +819,101 @@
       "lastUpdate": "Zuletzt übertragen: {{time}}",
       "takeOver": "Hier fortsetzen",
       "takenOver": "Das Training geht hier weiter."
+    },
+    "voice": {
+      "mic": {
+        "listening": "hört zu",
+        "paused": "pausiert",
+        "talk": "Sprechen",
+        "recording": "Fertig",
+        "loading": "lädt …",
+        "missing": "kein Modell",
+        "slow": "zu langsam",
+        "denied": "gesperrt",
+        "unsupported": "nicht möglich",
+        "error": "Fehler"
+      },
+      "help": "Befehlsübersicht",
+      "indicator": {
+        "listening": "Hört zu, tippen zum Pausieren",
+        "paused": "Zuhören pausiert, tippen zum Fortsetzen"
+      },
+      "note": {
+        "basic": "Nur Grundbefehle",
+        "missing": "Sprachmodell unter „Einstellungen“ laden.",
+        "slow": "Gerät zu langsam für Sprachbefehle; Tippen geht wie immer.",
+        "denied": "Mikrofon nicht freigegeben. Freigabe in den Browsereinstellungen erteilen.",
+        "unsupported": "Dieser Browser unterstützt keine Spracherkennung.",
+        "error": "Spracherkennung nicht verfügbar; Tippen geht wie immer."
+      },
+      "commands": {
+        "title": "Sprachbefehle",
+        "lead": "Einfach sprechen, während die App zuhört. Gespräche und Geräusche verwirft sie auf dem Gerät.",
+        "complete": {
+          "say": "„Fertig“, „Satz fertig“, „Wie geplant“",
+          "does": "Satz mit den angezeigten Werten speichern"
+        },
+        "values": {
+          "say": "„Acht Wiederholungen mit achtzig Kilo“, „Acht mal achtzig“",
+          "does": "Satz mit diesen Werten speichern"
+        },
+        "value": {
+          "say": "„Zehn Wiederholungen“, „Zweiundachtzig fünf“, „Plus zweieinhalb“",
+          "does": "Nur diesen Wert ändern"
+        },
+        "last": {
+          "say": "„Gleich wie letztes Mal“",
+          "does": "Werte vom letzten Training übernehmen"
+        },
+        "rest": {
+          "say": "„Pause überspringen“, „Dreißig Sekunden mehr“",
+          "does": "Pause beenden oder verlängern"
+        },
+        "navigate": {
+          "say": "„Nächste Übung“, „Zurück“",
+          "does": "Übung wechseln"
+        },
+        "skip": {
+          "say": "„Übung überspringen, Gerät belegt“",
+          "does": "Übung überspringen"
+        },
+        "replace": {
+          "say": "„Ersatz vorschlagen“",
+          "does": "Ausführbare Ersatzübung anzeigen"
+        },
+        "add": {
+          "say": "„Noch ein Satz“",
+          "does": "Satz hinzufügen"
+        },
+        "undo": {
+          "say": "„Rückgängig“, „Letzten Satz korrigieren auf sieben“",
+          "does": "Letzte Erfassung zurücknehmen oder ändern"
+        },
+        "ask": {
+          "say": "„Wie viele Sätze noch?“, „Was kommt als Nächstes?“",
+          "does": "Antwort als Anzeige und Ansage"
+        },
+        "timer": {
+          "say": "„Start“, „Stopp“, „Runde fertig“",
+          "does": "Timer und Runden steuern"
+        },
+        "side": {
+          "say": "„Links zwölf“, „Rechts zehn“",
+          "does": "Werte je Seite"
+        },
+        "cardio": {
+          "say": "„Distanz fünfhundert Meter“, „Stufe acht“",
+          "does": "Ausdauer- und Intervallwerte setzen"
+        },
+        "setting": {
+          "say": "„Sitzhöhe fünf“",
+          "does": "Geräteeinstellung speichern"
+        },
+        "end": {
+          "say": "„Training beenden“",
+          "does": "Fragt zur Sicherheit nach"
+        }
+      }
     }
   },
   "pwa": {

@@ -615,3 +615,41 @@ describe('Pausen-Benachrichtigung', () => {
     assert.deepEqual(worker.state.opened, [ORIGIN + '/workout', ORIGIN + '/history/s1']);
   });
 });
+
+describe('Service Worker: Sprachpaket (#73)', () => {
+  it('liefert geladene Dateien des Sprachpakets aus der Ablage, auch offline', async () => {
+    const worker = runWorker(ENTRIES, { online: false });
+    await worker.dispatch('install').catch(() => undefined);
+    const voice = new Map([['/voice/models/a/onnx/model.onnx', new Response('modell')]]);
+    worker.stores.set('gp-voice', voice);
+    const response = await worker.dispatch('fetch', {
+      request: worker.request('/voice/models/a/onnx/model.onnx'),
+    });
+    assert.equal(await response.text(), 'modell');
+  });
+
+  it('lädt fehlende Dateien, Downloads mit Prüfsumme und die Listen vom Netz', async () => {
+    const worker = runWorker(ENTRIES);
+    worker.stores.set('gp-voice', new Map([['/voice/runtime/w.js', new Response('alt')]]));
+    const missing = await worker.dispatch('fetch', { request: worker.request('/voice/runtime/x.js') });
+    assert.equal(await missing.text(), `network ${ORIGIN}/voice/runtime/x.js`);
+    // Mit ?sha= lädt die Seite selbst, am Cache vorbei
+    assert.equal(
+      await worker.dispatch('fetch', { request: worker.request('/voice/runtime/w.js?sha=1') }),
+      undefined,
+    );
+    assert.equal(await worker.dispatch('fetch', { request: worker.request('/voice/runtime.json') }), undefined);
+    assert.equal(
+      await worker.dispatch('fetch', { request: worker.request('/voice/models/model.json') }),
+      undefined,
+    );
+  });
+
+  it('räumt beim Aktivieren das Sprachpaket nicht auf', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('install');
+    worker.stores.set('gp-voice', new Map());
+    await worker.dispatch('activate');
+    assert.ok(worker.stores.has('gp-voice'));
+  });
+});

@@ -25,8 +25,10 @@ export const ICON_NAMES = [
   'edit',
   'eye',
   'flag',
+  'help',
   'home',
   'location',
+  'mic-off',
   'mic',
   'minus',
   'more-horizontal',
@@ -57,4 +59,4 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = '42f918492f10';
+export const ICON_SPRITE_VERSION = '285eb44198c9';

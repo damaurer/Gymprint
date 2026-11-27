@@ -23,6 +23,12 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+  # Spracherkennung (#73, ADR 0046): @huggingface/transformers bringt für Node
+  # onnxruntime-node (Skript lädt rund 290 MB Binärdateien nach) und über
+  # onnx-proto protobufjs (Skript gibt nur Versionshinweise aus) mit. Die App
+  # nutzt nur die Browser-Ausgabe mit onnxruntime-web; beide Skripte entfallen.
+  onnxruntime-node: false
+  protobufjs: false
 
 # Unterabhängigkeiten dürfen nicht aus Git-Repositories oder beliebigen
 # Tarball-URLs kommen, nur aus der Registry.

@@ -145,6 +145,7 @@ import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-e
 import { SetText } from './set-text';
 import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
+import { VoiceIndicator, VoiceRow } from './voice-control';
 
 /** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */
 export const MAX_WORKOUT_EXERCISES = 60;
@@ -206,6 +207,8 @@ interface Band {
     RestTimer,
     RoundPanel,
     TranslatePipe,
+    VoiceIndicator,
+    VoiceRow,
   ],
   templateUrl: './training.html',
   styleUrl: './training.scss',
@@ -256,6 +259,13 @@ export class Training {
   protected readonly description = signal<string | null>(null);
 
   protected readonly phase = computed(() => phaseOf(this.state()));
+  /** Sprachbefehle (#73): Mikrofonfläche nur mit eingeschalteten Sprachbefehlen und auf dem Gerät des Trainings. */
+  protected readonly voiceShown = computed(() => this.device.voiceEnabled() && !this.readOnly());
+  protected readonly voiceActive = computed(() => !this.readOnly() && this.phase() !== 'finished');
+  protected readonly voiceNames = computed(
+    () => this.state().exercises.map((exercise) => exercise.exerciseName),
+    { equal: (a, b) => a.length === b.length && a.every((name, i) => name === b[i]) },
+  );
   protected readonly active = computed(() => (this.readOnly() ? null : activeSet(this.state())));
   protected readonly current = computed(
     () => this.state().exercises[this.state().currentIndex] ?? null,

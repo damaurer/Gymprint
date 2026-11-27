@@ -105,6 +105,10 @@ gymprint:
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
+  voice:
+    # Sprachmodell für Sprachbefehle (#73, docs/03 B4): Ordner aus `node frontend/tools/voice-model.mjs fetch <ordner>`,
+    # z. B. file:/srv/gymprint/voice/; leer = keine Sprachbefehle
+    model-location: ${GYMPRINT_VOICE_MODEL_LOCATION:}
   help:
     # Feedback und Fehlermeldungen (FA-SET-10); leer blendet den Link in den Einstellungen aus
     feedback-url: ${GYMPRINT_FEEDBACK_URL:https://github.com/damaurer/Gymprint/issues}

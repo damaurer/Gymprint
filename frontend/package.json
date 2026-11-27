@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "node tools/icons.mjs && ng serve",
-    "build": "node tools/icons.mjs && ng build && node tools/sw-build.mjs",
+    "build": "node tools/icons.mjs && ng build && node tools/voice-build.mjs && node tools/sw-build.mjs",
     "watch": "node tools/icons.mjs && ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "pnpm test:tokens && pnpm test:keycloak && pnpm test:icons && pnpm test:i18n && pnpm test:pwa && pnpm test:budget && ng test --watch=false",
@@ -16,7 +16,7 @@
     "test:icons": "node --test tools/icons.test.mjs tools/app-icons.test.mjs",
     "test:i18n": "node --test tools/i18n-check.test.mjs",
     "test:keycloak": "node --test tools/keycloak-theme.test.mjs",
-    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs",
+    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs",
     "test:budget": "node --test tools/bundle-budget.test.mjs",
     "budget": "node tools/bundle-budget.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts"
@@ -33,6 +33,7 @@
     "@angular/router": "22.3.0",
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
+    "@huggingface/transformers": "4.3.2",
     "@ngx-translate/core": "17.0.0",
     "dexie": "4.4.7",
     "rxjs": "7.8.2",
@@ -50,6 +51,7 @@
     "@testing-library/dom": "10.4.2",
     "angular-eslint": "22.8.0",
     "axe-core": "4.14.0",
+    "esbuild": "0.28.2",
     "eslint": "10.15.0",
     "fake-indexeddb": "6.2.8",
     "jsdom": "28.1.0",

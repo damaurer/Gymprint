@@ -88,7 +88,9 @@ sw.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (url.origin !== sw.location.origin || isServerPath(url.pathname)) return;
 
-  if (request.mode === 'navigate') {
+  if (isVoiceFile(url)) {
+    event.respondWith(fromVoiceCache(request, url.pathname));
+  } else if (request.mode === 'navigate') {
     event.respondWith(navigate(request));
   } else if (precached.has(url.pathname)) {
     event.respondWith(fromPrecache(request, url.pathname));
@@ -134,6 +136,24 @@ async function belongsToThisVersion(response: Response): Promise<boolean> {
 
 async function fromPrecache(request: Request, path: string): Promise<Response> {
   const cached = await caches.match(path, { cacheName: CACHE_NAME });
+  return cached ?? fetch(request);
+}
+
+// --- Sprachpaket (#73, ADR 0046) ------------------------------------------------------------------------------------
+
+/** Ablage des Sprachpakets; schreibt nur `VoicePackageStore` der Seite, die Aktivierung räumt sie nicht auf. */
+const VOICE_CACHE = 'gp-voice';
+/** Die Listen fragt die Seite immer beim Server ab (neue Fassung erkennen). */
+const VOICE_LISTS = new Set(['/voice/runtime.json', '/voice/models/model.json']);
+
+/** Dateien des Pakets ohne Abfrageteil; mit `?sha=` lädt die Seite selbst und geht am Cache vorbei. */
+function isVoiceFile(url: URL): boolean {
+  return url.pathname.startsWith('/voice/') && !url.search && !VOICE_LISTS.has(url.pathname);
+}
+
+/** Geladene Dateien aus der Ablage (offline), sonst vom Netz (Sprachpaket noch nicht oder nur teilweise geladen). */
+async function fromVoiceCache(request: Request, path: string): Promise<Response> {
+  const cached = await caches.match(path, { cacheName: VOICE_CACHE });
   return cached ?? fetch(request);
 }
 

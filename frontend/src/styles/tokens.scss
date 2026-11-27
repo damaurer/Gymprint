@@ -151,6 +151,7 @@
   --gp-content-max: 1440px;
   --gp-touch-min: 48px;
   --gp-touch-training: 56px; /* Trefferfläche im aktiven Training */
+  --gp-voice-mic-size: 72px; /* Mikrofonfläche im Training, mindestens 64 px (docs/04 §5.7 Punkt 3b) */
   --gp-stepper-size: 64px; /* Plus/Minus der großen Zahleneingabe (Artboard „Training“) */
   --gp-chip-height: 32px; /* sichtbar; Trefferfläche bleibt 48 px */
   --gp-nav-height: 72px; /* Bottom-Navigation, Abstand für Toasts und schwebende Leisten */

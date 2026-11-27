@@ -24,7 +24,7 @@ import { ModelValueAccessor } from './value-accessor';
         role="switch"
         class="input"
         [checked]="value()"
-        [disabled]="formDisabled()"
+        [disabled]="formDisabled() || disabled()"
         (change)="update($any($event.target).checked)"
         (blur)="onTouched()"
       />
@@ -39,6 +39,8 @@ export class Switch extends ModelValueAccessor<boolean> {
   readonly label = input.required<string>();
   readonly hint = input<string>();
   readonly value = model(false);
+  /** Gesperrt ohne Formular (z. B. solange eine Voraussetzung fehlt). */
+  readonly disabled = input(false);
 
   protected emptyValue(): boolean {
     return false;
