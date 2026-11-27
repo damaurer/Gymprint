@@ -555,6 +555,12 @@ describe('Training', () => {
       fixture.detectChanges();
       expect(toggle().textContent?.trim()).toBe('Aufwärmen');
       expect(screen.getByText('Aufwärmsatz')).toBeTruthy();
+      // Der Aufwärmsatz verbraucht keinen Zielsatz: Beide Arbeitssätze stehen noch als offen da
+      const upcoming = () =>
+        [...container.querySelectorAll('.set.upcoming .set-number')].map((item) =>
+          item.textContent?.trim(),
+        );
+      expect(upcoming()).toEqual(['Satz 1', 'Satz 2']);
       fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
       fixture.detectChanges();
       expect(screen.getByTestId('confirm-band').textContent).toContain('Aufwärmsatz · 60 kg × 10');
@@ -638,6 +644,39 @@ describe('Training', () => {
         screen.getByRole('button', { name: /^Satz 1 · Rechts: 20 kg × 10, korrigieren$/ }),
       ).toBeTruthy();
       await expectNoA11yViolations(container);
+    });
+
+    it('beendet beim Wechsel der Art nach der linken Seite erst den Satz in der bisherigen Art (FA-TYPE-03)', async () => {
+      const { fixture, save } = await setup(
+        single({
+          targets: [
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+          ],
+        }),
+        { type: 'reps_weight', unilateral: false },
+        [],
+        {
+          library: {
+            id: 'e-a',
+            defaultTrackingType: 'reps_weight',
+            trackingTypes: ['reps_weight'],
+          },
+        },
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Seite abschließen' }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByTestId('change-type'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const exercises = save.mock.calls.at(-1)![1].exercises;
+      expect(exercises).toHaveLength(2);
+      expect(exercises[1].targets).toEqual([{ weightKg: 20, reps: 10, restSeconds: 90 }]);
+      // Die rechte Seite ist weiter dran, die Ansage sagt, wann die neue Art gilt
+      expect(screen.getByText('Satz 1 von 1 · Rechts')).toBeTruthy();
+      expect(screen.getByText(/^Erst noch die rechte Seite, danach /)).toBeTruthy();
     });
 
     it('zeigt bei Körpergewicht Wiederholungen groß und das Zusatzgewicht eingeklappt, bei Unterstützung das Unterstützungsgewicht', async () => {

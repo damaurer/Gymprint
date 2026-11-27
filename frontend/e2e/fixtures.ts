@@ -102,6 +102,39 @@ export async function syncedSeq(page: Page): Promise<number | null> {
   );
 }
 
+/**
+ * Ein Datensatz aus der lokalen Datenbank (`table` = Entität), `null` ohne ihn. Lokale Änderungen schreibt die App
+ * asynchron; vor einem Neuladen damit warten, bis die letzte Änderung gespeichert ist.
+ */
+export async function localRecord(
+  page: Page,
+  table: string,
+  id: string,
+): Promise<Record<string, unknown> | null> {
+  const [name] = await localDatabases(page);
+  if (!name) return null;
+  return page.evaluate(
+    ({ dbName, store, key }) =>
+      new Promise<Record<string, unknown> | null>((resolve, reject) => {
+        const request = indexedDB.open(dbName);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(store)) {
+            db.close();
+            return resolve(null);
+          }
+          const get = db.transaction(store).objectStore(store).get(key);
+          get.onsuccess = () => {
+            db.close();
+            resolve((get.result as Record<string, unknown> | undefined) ?? null);
+          };
+        };
+      }),
+    { dbName: name, store: table, key: id },
+  );
+}
+
 /** Angemeldet als `sportler1`: `test.use(signedIn)` in einem `describe`. */
 export const signedIn = { storageState: AUTH_FILE };
 

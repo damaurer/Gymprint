@@ -3,6 +3,7 @@ import { type Page } from '@playwright/test';
 import {
   expect,
   expectAccessible,
+  localRecord,
   secondDevice,
   signedIn,
   test,
@@ -117,7 +118,13 @@ test.describe('Trainingspläne', () => {
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(exerciseNames(page)).toHaveText([before[1]!, before[2]!, before[0]!]);
 
-    // Reihenfolge bleibt nach dem Neuladen
+    // Reihenfolge bleibt nach dem Neuladen, sobald „Rückgängig“ gespeichert ist (die App schreibt asynchron)
+    const planId = new URL(page.url()).pathname.split('/').at(-1)!;
+    await expect
+      .poll(
+        async () => ((await localRecord(page, 'plan', planId))?.['exercises'] as unknown[])?.length,
+      )
+      .toBe(3);
     await page.reload();
     await expect(exerciseNames(page)).toHaveText([before[1]!, before[2]!, before[0]!]);
 

@@ -463,7 +463,16 @@ export function isSided(exercise: WorkoutExercise): boolean {
 export function isExerciseDone(exercise: WorkoutExercise): boolean {
   // AMRAP und EMOM: fertig erst mit dem Ende des Zeitfensters, nicht nach einer bestimmten Zahl an Sätzen
   if (isRoundFormat(exercise.groupType)) return exercise.groupDone === true;
-  return workSets(exercise).length >= Math.max(exercise.targets.length, 1);
+  return workSets(exercise).length >= requiredSets(exercise);
+}
+
+/**
+ * Mindestzahl der Arbeitssätze: die Zielsätze, sonst einer. Eine Übung ohne Zielsätze mit erfassten Sätzen entsteht nur
+ * beim Wechsel der Art nach reinen Aufwärmsätzen (`changeExerciseType`) und braucht keinen weiteren.
+ */
+function requiredSets(exercise: WorkoutExercise): number {
+  if (exercise.targets.length > 0) return exercise.targets.length;
+  return exercise.loggedSets.length > 0 ? 0 : 1;
 }
 
 export function phaseOf(state: WorkoutState): WorkoutPhase {
@@ -509,7 +518,7 @@ export function plannedCount(exercise: WorkoutExercise): number {
   const planned = isSided(exercise)
     ? Math.ceil(exercise.targets.length / 2)
     : exercise.targets.length;
-  return Math.max(planned, doneCount(exercise), 1);
+  return Math.max(planned, doneCount(exercise), Math.min(requiredSets(exercise), 1));
 }
 
 /** Fertige Sätze, wie die Person sie zählt: einseitig erst, wenn beide Seiten erfasst sind. */
@@ -1268,7 +1277,9 @@ export function changeExerciseType(
   // Ein laufender Timer passt nicht mehr zur neuen Art
   state = withoutTimer(state, exercise.id);
   const work = workSets(exercise).length;
-  const open = exercise.targets.slice(work);
+  // Ein angefangener einseitiger Satz (nur links erfasst) wird in der bisherigen Art beendet
+  const keep = work % 2 === 1 && isSided(exercise) ? work + 1 : work;
+  const open = exercise.targets.slice(keep);
   const shaped = (targets: readonly SetTemplate[]) => {
     const converted = convertSets(targets, type);
     return isUnilateral(converted) === sides ? converted : withSides(converted, sides);
@@ -1293,9 +1304,8 @@ export function changeExerciseType(
   const exercises = state.exercises.slice();
   exercises[index] = compact({
     ...exercise,
-    targets: exercise.targets.slice(0, work),
-    draft: undefined,
-    mark: undefined,
+    targets: exercise.targets.slice(0, keep),
+    ...(keep > work ? {} : { draft: undefined, mark: undefined }),
   });
   exercises.splice(
     index + 1,
@@ -1308,7 +1318,7 @@ export function changeExerciseType(
       loggedSets: [],
     }),
   );
-  return { ...state, exercises, currentIndex: index + 1 };
+  return { ...state, exercises, currentIndex: keep > work ? index : index + 1 };
 }
 
 function mapSet(

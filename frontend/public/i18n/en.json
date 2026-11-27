@@ -671,7 +671,8 @@
       "change": "Change tracking type: {{type}}",
       "perSide": "per side",
       "note": "This choice applies to this exercise in this workout. Sets already logged keep their type.",
-      "changed": "Tracking type: {{type}}"
+      "changed": "Tracking type: {{type}}",
+      "changedAfterSide": "Right side first, then {{type}}"
     },
     "timer": {
       "start": "Start",

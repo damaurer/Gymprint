@@ -55,6 +55,7 @@ function runWorker(
     responses: {},
     notifications: [],
     opened: [],
+    matchAll: [],
   };
   const cacheFor = (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -90,7 +91,10 @@ function runWorker(
     skipWaiting: async () => state.skipWaiting++,
     clients: {
       claim: async () => state.claimed++,
-      matchAll: async () => windows,
+      matchAll: async (options) => {
+        state.matchAll.push(options);
+        return windows;
+      },
       openWindow: async (url) => state.opened.push(url),
     },
     registration: {
@@ -291,6 +295,22 @@ function createDb(factory, name, stores) {
   });
 }
 
+function outboxOf(factory) {
+  return new Promise((resolve, reject) => {
+    const request = factory.open('gymprint-data-abc');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const all = db.transaction('outbox').objectStore('outbox').getAll();
+      all.onsuccess = () => {
+        db.close();
+        resolve(all.result);
+      };
+      all.onerror = () => reject(all.error);
+    };
+  });
+}
+
 const outboxRow = (seq, id, status = 'pending') => [
   null,
   {
@@ -377,6 +397,25 @@ describe('Background Sync', () => {
       [['k3', 'n2']],
     );
     assert.equal(worker.state.pushed[0].body.operations[0].status, undefined);
+    // Gesendet heißt „sending“: Die App fasst spätere Änderungen nicht mehr hinein (sonst gingen sie verloren)
+    const rows = await outboxOf(indexedDB);
+    assert.deepEqual(
+      rows.map((row) => [row.idempotencyKey, row.status, row.attempts]),
+      [
+        ['k1', 'failed', 0],
+        ['k2', 'pending', 0],
+        ['k3', 'sending', 1],
+      ],
+    );
+  });
+
+  it('überlässt den Abgleich auch einer App, die er noch nicht steuert', async () => {
+    const indexedDB = await signedInDevice([outboxRow(1, 'n1')]);
+    const worker = runWorker(ENTRIES, { indexedDB });
+    await worker.dispatch('sync', { tag: 'gymprint-sync' });
+    assert.deepEqual(JSON.parse(JSON.stringify(worker.state.matchAll)), [
+      { type: 'window', includeUncontrolled: true },
+    ]);
   });
 
   it('überlässt den Abgleich der offenen App', async () => {
@@ -526,10 +565,11 @@ describe('Pausen-Benachrichtigung', () => {
     assert.equal(entry.id, 'w1');
     assert.equal(entry.op, 'UPDATE');
     assert.equal(entry.baseVersion, 3);
-    assert.equal(entry.status, 'pending');
+    // Background Sync ohne offene App überträgt gleich und markiert die Operation als gesendet
+    assert.equal(entry.status, 'sending');
+    assert.equal(entry.attempts, 1);
     assert.deepEqual(entry.patch.state, record.state);
 
-    // Background Sync ohne offene App überträgt gleich
     assert.equal(worker.state.pushed.length, 1);
     assert.equal(worker.state.pushed[0].body.operations[0].id, 'w1');
     assert.equal(worker.state.notifications.length, 1);

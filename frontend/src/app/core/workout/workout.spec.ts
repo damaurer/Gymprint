@@ -10,6 +10,7 @@ import {
   deleteSet,
   doneCount,
   extendRest,
+  isExerciseDone,
   isResting,
   lastInput,
   markSet,
@@ -597,6 +598,49 @@ describe('Erfassungsart im Training wechseln (FA-TYPE-03, #68)', () => {
     expect(next.exercises[1]!.targets.map((target) => target.side)).toEqual(['left', 'right']);
     expect(next.currentIndex).toBe(1);
     expect(activeSet(next)).toMatchObject({ side: 'left' });
+  });
+
+  it('schließt eine Übung mit nur Aufwärmsätzen ab, statt sie offen zu lassen', () => {
+    const warmedUp = completeSet(
+      markSet(state(exercise()), { setType: 'warmup' }),
+      'w1',
+      AT,
+    )!.state;
+    const next = changeExerciseType(warmedUp, 0, 'reps_bodyweight', false, 'new');
+    expect(next.exercises).toHaveLength(2);
+    expect(next.exercises[0]!.loggedSets.map((set) => set.setType)).toEqual(['warmup']);
+    expect(isExerciseDone(next.exercises[0]!)).toBe(true);
+    expect(next.currentIndex).toBe(1);
+    // Fortschritt und Abschluss zählen nur die zwei offenen Sätze in der neuen Art
+    expect(progressOf(next)).toEqual({ done: 0, total: 2 });
+    expect(
+      summarize({ id: 'w', startedAt: AT, planId: null, planName: null, state: next }, AT),
+    ).toMatchObject({ openExercises: 1, openSets: 2 });
+  });
+
+  it('beendet einen angefangenen einseitigen Satz noch in der bisherigen Art', () => {
+    const lunge = exercise({
+      exerciseId: 'lunge',
+      targets: [
+        { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+        { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+        { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+        { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+      ],
+    });
+    const left = complete(state(lunge), 1);
+    const next = changeExerciseType(left, 0, 'reps_weight', false, 'new');
+    expect(next.exercises).toHaveLength(2);
+    // Die rechte Seite des ersten Satzes bleibt bei der bisherigen Übung und ist als Nächstes dran
+    expect(next.exercises[0]!.targets.map((target) => target.side)).toEqual(['left', 'right']);
+    expect(next.currentIndex).toBe(0);
+    expect(activeSet(next)).toMatchObject({ exerciseIndex: 0, side: 'right', number: 1 });
+    // Der zweite Satz folgt beidseitig in der neuen Übung
+    expect(next.exercises[1]!.targets).toEqual([{ weightKg: 20, reps: 10, restSeconds: 90 }]);
+    const done = completeSet(next, 'r1', AT)!;
+    expect(done.advanced).toBe(true);
+    expect(done.state.currentIndex).toBe(1);
+    expect(progressOf(done.state)).toEqual({ done: 1, total: 2 });
   });
 
   it('ändert nichts bei gleicher Wahl', () => {
