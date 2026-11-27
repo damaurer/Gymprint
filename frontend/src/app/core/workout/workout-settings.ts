@@ -58,39 +58,48 @@ const PARAM_KEYS = [
  * Was beim Abschluss als Übungseinstellung gespeichert wird (FA-SET-EX-03, docs/02 §4.3a): je Übung nur, was sich im
  * Training gegenüber dem Start geändert hat, also Erfassungsart, ihre Parameter und Geräteeinstellungen. Sind
  * Parameter geändert, gilt die Erfassungsart mit; die übrigen Parameter der Einstellung bleiben, wenn sie zur selben
- * Art gehören. Kommt eine Übung mehrfach vor (Wechsel der Art im Training), zählt ihr letzter Stand.
+ * Art gehören. Jede Übung des Trainings wird mit ihrem eigenen Ausgangsstand verglichen; kommt eine Übung mehrfach vor
+ * (im Plan mehrfach oder nach einem Wechsel der Art), zählt der letzte geänderte Stand. Unterschiedlich geplante
+ * Vorkommen allein sind keine Änderung.
  */
 export function settingUpdates(
   workout: ActiveWorkout,
   current: ReadonlyMap<string, ExerciseSetting | undefined> = new Map(),
 ): SettingUpdate[] {
-  const byExercise = new Map<string, { first: WorkoutExercise; last: WorkoutExercise }>();
+  const byExercise = new Map<
+    string,
+    { first: WorkoutExercise; last: WorkoutExercise; changed?: WorkoutExercise }
+  >();
   for (const exercise of workout.state.exercises) {
     const entry = byExercise.get(exercise.exerciseId);
-    byExercise.set(exercise.exerciseId, { first: entry?.first ?? exercise, last: exercise });
+    const base = exercise.settingBase;
+    const changed = base && !sameCandidate(base, candidateOf(exercise)) ? exercise : undefined;
+    byExercise.set(exercise.exerciseId, {
+      first: entry?.first ?? exercise,
+      last: exercise,
+      changed: changed ?? entry?.changed,
+    });
   }
   const updates: SettingUpdate[] = [];
-  for (const [exerciseId, { first, last }] of byExercise) {
-    const before = first.settingBase;
-    const after = candidateOf(last);
+  for (const [exerciseId, { first, last, changed: source }] of byExercise) {
     let setting: SettingUpdate['setting'];
-    if (before) {
+    if (source) {
+      const before = source.settingBase!;
+      const after = candidateOf(source);
       const typeChanged = before.trackingType !== after.trackingType;
       const changedParams = PARAM_KEYS.filter((key) => before[key] !== after[key]);
-      if (typeChanged || changedParams.length > 0) {
-        const stored = current.get(exerciseId);
-        const keep: SettingParams =
-          !typeChanged && stored?.trackingType === after.trackingType ? (stored.params ?? {}) : {};
-        const params: Record<string, unknown> = { ...keep };
-        // Nur Geändertes übernehmen; beim Wechsel der Art alle Parameter der neuen Art
-        for (const key of typeChanged ? PARAM_KEYS : changedParams)
-          if (after[key] !== undefined) params[key] = after[key];
-          else delete params[key];
-        setting = {
-          trackingType: after.trackingType,
-          params: Object.keys(params).length > 0 ? (params as SettingParams) : null,
-        };
-      }
+      const stored = current.get(exerciseId);
+      const keep: SettingParams =
+        !typeChanged && stored?.trackingType === after.trackingType ? (stored.params ?? {}) : {};
+      const params: Record<string, unknown> = { ...keep };
+      // Nur Geändertes übernehmen; beim Wechsel der Art alle Parameter der neuen Art
+      for (const key of typeChanged ? PARAM_KEYS : changedParams)
+        if (after[key] !== undefined) params[key] = after[key];
+        else delete params[key];
+      setting = {
+        trackingType: after.trackingType,
+        params: Object.keys(params).length > 0 ? (params as SettingParams) : null,
+      };
     }
     const entries = sameEntries(first.equipmentSettingsAtStart, last.equipmentSettings)
       ? undefined
@@ -182,6 +191,10 @@ export function applyTargetChanges(
     return { ...item, sets };
   });
   return changed ? exercises : null;
+}
+
+function sameCandidate(a: SettingCandidate, b: SettingCandidate): boolean {
+  return a.trackingType === b.trackingType && PARAM_KEYS.every((key) => a[key] === b[key]);
 }
 
 function compact<T extends object>(value: T): T {

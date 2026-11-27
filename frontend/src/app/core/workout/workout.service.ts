@@ -5,9 +5,11 @@ import { resolveExercise } from '../exercises/exercise-settings';
 import { ExerciseSettingsService } from '../exercises/exercise-settings.service';
 import type { LibraryExercise } from '../exercises/exercise-library';
 import type { LocalDb } from '../offline/local-db';
-import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
+import { LOCAL_NOW, LocalChangeError, LocalStore } from '../offline/local-store.service';
 import { PreferencesService } from '../preferences/preferences.service';
-import type { Plan } from '../plans/plan';
+import type { Plan, PlanExercise } from '../plans/plan';
+import { PlanService } from '../plans/plan.service';
+import { trackingTypeOf } from '../plans/set-fields';
 import { type GroupParams, planBlocks } from '../plans/plan-groups';
 import {
   ACTIVE_WORKOUT_ENTITY,
@@ -22,10 +24,12 @@ import {
 import { WorkoutHistory } from './workout-history';
 import {
   PLAN_PROPOSAL_KEY,
+  applyTargetChanges,
   candidateOf,
   settingUpdates,
   targetChanges,
   type PlanProposal,
+  type TargetChange,
 } from './workout-settings';
 
 /** Nachricht des Service Workers nach „Satz abschließen“ in der Benachrichtigung (`sw.ts`). */
@@ -43,6 +47,7 @@ export class WorkoutService {
   private readonly library = inject(ExerciseLibraryService);
   private readonly history = inject(WorkoutHistory);
   private readonly exerciseSettings = inject(ExerciseSettingsService);
+  private readonly plans = inject(PlanService);
   private readonly language = inject(PreferencesService).language;
   private readonly now = inject(LOCAL_NOW);
 
@@ -176,18 +181,10 @@ export class WorkoutService {
   async finish(workout: ActiveWorkout, correctedEnd?: string): Promise<string> {
     const id = crypto.randomUUID();
     const endedAt = correctedEnd ?? this.now().toISOString();
-    // Übungseinstellungen aktualisieren (FA-SET-EX-03): als eigene Operationen in derselben Transaktion wie die Einheit
-    const stored = await this.exerciseSettings.forExercises(
-      workout.state.exercises.map((exercise) => exercise.exerciseId),
-    );
-    const settingChanges = await this.exerciseSettings.changes(
-      settingUpdates(
-        workout,
-        new Map([...stored].map(([exerciseId, own]) => [exerciseId, own.setting])),
-      ),
-      'workout',
-    );
-    await this.enqueue(() =>
+    // Übungseinstellungen aktualisieren (FA-SET-EX-03): als eigene Operationen in derselben Transaktion wie die Einheit.
+    // Legt der Abgleich zwischen Lesen und Schreiben eine Einstellung an oder entfernt sie (anderes Gerät,
+    // Zusammenführen), schlägt die Transaktion fehl; dann einmal mit dem neuen Stand, damit das Beenden nicht scheitert.
+    const write = async () =>
       this.store.writeAll([
         {
           entity: WORKOUT_SESSION_ENTITY,
@@ -196,11 +193,18 @@ export class WorkoutService {
           patch: sessionPatch(workout, endedAt, correctedEnd !== undefined),
         },
         { entity: ACTIVE_WORKOUT_ENTITY, id: workout.id, op: 'DELETE' },
-        ...settingChanges,
-      ]),
-    );
-    // Rückfrage „Auch im Plan übernehmen?“ im Ergebnis, nur bei geänderten Zielwerten (E-35)
-    const changes = targetChanges(workout);
+        ...(await this.settingChanges(workout)),
+      ]);
+    await this.enqueue(async () => {
+      try {
+        await write();
+      } catch (error) {
+        if (!(error instanceof LocalChangeError) || error.reason === 'reservedField') throw error;
+        await write();
+      }
+    });
+    // Rückfrage „Auch im Plan übernehmen?“ im Ergebnis, nur bei geänderten Zielwerten, die „Ja“ übernehmen kann (E-35)
+    const changes = await this.applicableChanges(workout);
     const db = await this.store.database();
     if (changes.length > 0 && workout.planId) {
       const proposal: PlanProposal = { sessionId: id, planId: workout.planId, changes };
@@ -209,6 +213,39 @@ export class WorkoutService {
       await db.meta.delete(PLAN_PROPOSAL_KEY);
     }
     return id;
+  }
+
+  /**
+   * Geänderte Zielwerte, die sich in den Plan übernehmen lassen. Hat die Übungseinstellung Art oder Seiten gegenüber
+   * dem Plan geändert (ADR 0044), passen die Sätze des Trainings nicht zu denen des Plans; dann wird nicht gefragt.
+   */
+  private async applicableChanges(workout: ActiveWorkout): Promise<TargetChange[]> {
+    const changes = targetChanges(workout);
+    if (changes.length === 0 || !workout.planId) return [];
+    const plan = await this.plans.get(workout.planId);
+    if (!plan) return [];
+    const types = new Map<string, string | undefined>();
+    for (const change of changes)
+      types.set(
+        change.exerciseId,
+        (await this.library.find(change.exerciseId))?.defaultTrackingType,
+      );
+    const typeOf = (item: PlanExercise) => trackingTypeOf(item, types.get(item.exerciseId));
+    return changes.filter((change) => applyTargetChanges(plan, [change], typeOf) !== null);
+  }
+
+  /** Operationen für die im Training geänderten Übungs- und Geräteeinstellungen (`settingUpdates`). */
+  private async settingChanges(workout: ActiveWorkout) {
+    const stored = await this.exerciseSettings.forExercises(
+      workout.state.exercises.map((exercise) => exercise.exerciseId),
+    );
+    return this.exerciseSettings.changes(
+      settingUpdates(
+        workout,
+        new Map([...stored].map(([exerciseId, own]) => [exerciseId, own.setting])),
+      ),
+      'workout',
+    );
   }
 
   /** Offene Rückfrage „Auch im Plan übernehmen?“ zu dieser Einheit. */

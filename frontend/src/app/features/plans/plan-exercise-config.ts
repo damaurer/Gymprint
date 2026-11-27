@@ -934,15 +934,22 @@ export class PlanExerciseConfig {
     if (!choice) return;
     const exerciseId = this.exercise()?.exerciseId;
     // „Als meine Übungseinstellung merken“ (#71): gilt dann auch in anderen Plänen ohne eigene Art
-    if (choice.remember && exerciseId)
+    // Gespeicherte Parameter derselben Art (z. B. Intervall 30/30) bleiben, nur die Seiten ändern sich
+    if (choice.remember && exerciseId) {
+      const stored = this.exerciseSettings.settings().get(exerciseId);
+      const params: Record<string, unknown> =
+        stored?.trackingType === choice.type ? { ...stored.params } : {};
+      if (TRACKING_SPECS[choice.type].sides) params['unilateral'] = choice.unilateral;
+      else delete params['unilateral'];
       void this.exerciseSettings.save(
         exerciseId,
         {
           trackingType: choice.type,
-          params: TRACKING_SPECS[choice.type].sides ? { unilateral: choice.unilateral } : null,
+          params: Object.keys(params).length > 0 ? (params as SettingParams) : null,
         },
         'configurator',
       );
+    }
     this.edit((exercise) => {
       let next =
         choice.type === this.type() && exercise.trackingType

@@ -113,6 +113,27 @@ describe('workout settings (#71)', () => {
     ]);
   });
 
+  it('compares every occurrence with its own start, not differently planned occurrences', () => {
+    // Rudergerät zweimal im Plan: zum Aufwärmen 40/20, zum Schluss 30/30 (Prüfung #71)
+    const finisher = () =>
+      rower({
+        id: 'x3',
+        planExerciseId: 'pe3',
+        targets: [{ durationSeconds: 30, restSeconds: 30, rounds: 6 }],
+      });
+    const untouched: WorkoutState = {
+      exercises: [rower(), legPress(), finisher()],
+      currentIndex: 0,
+    };
+    expect(settingUpdates(workout(untouched))).toEqual([]);
+
+    // Geändert wird nur das erste Vorkommen: das zählt, auch wenn das letzte unverändert ist
+    const changed = adjustIntervalRest(untouched, 25);
+    expect(settingUpdates(workout(changed))).toEqual([
+      { exerciseId: 'rower', setting: { trackingType: 'interval', params: { intervalRest: 25 } } },
+    ]);
+  });
+
   it('records changed target values for the plan question only when they differ (E-35)', () => {
     let state: WorkoutState = { exercises: [legPress()], currentIndex: 0 };
     state = complete(state, 's1');

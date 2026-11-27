@@ -799,7 +799,6 @@ export class Training {
     this.apply(setTimerMode(this.state(), this.state().currentIndex, mode));
   }
 
-  /** Intervall: Intensität der laufenden Phase; Arbeit gilt als Wert des Satzes, Pause als Parameter. */
   /** Intervall: Pausenphase im Training ändern (#71); wird beim Abschluss als Übungseinstellung gespeichert. */
   protected intervalRest(seconds: number): void {
     this.apply(adjustIntervalRest(this.state(), seconds));
@@ -834,6 +833,7 @@ export class Training {
     this.restStatus.set(this.t('workout.equipment.saved'));
   }
 
+  /** Intervall: Intensität der laufenden Phase; Arbeit gilt als Wert des Satzes, Pause als Parameter. */
   protected phaseIntensity(change: PhaseIntensityChange): void {
     this.apply(
       change.phase === 'work'
