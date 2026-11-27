@@ -1,22 +1,176 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
+import { type DashboardDay, dayString, localDay } from '../../core/dashboard/dashboard';
+import {
+  DashboardService,
+  type RecentSession,
+  deviceZone,
+} from '../../core/dashboard/dashboard.service';
+import { FormatService } from '../../core/format/format.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import type { Plan } from '../../core/plans/plan';
+import { planMinutes } from '../../core/plans/plan-duration';
+import { WorkoutService } from '../../core/workout/workout.service';
+import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
+import { Card } from '../../shared/ui/card/card';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
-/** Platzhalter des Dashboards im Rahmen (#76); bis dahin mit dem Weg zur Historie (#75). */
+/** Vor 11 Uhr „Guten Morgen“, vor 18 Uhr „Hallo“, danach „Guten Abend“. */
+export function greetingKey(now: Date): string {
+  const hour = now.getHours();
+  if (hour < 11) return 'home.greeting.morning';
+  if (hour < 18) return 'home.greeting.day';
+  return 'home.greeting.evening';
+}
+
+/** Ein Balken der Woche: Höhe nach Trainingszeit des Tages im Verhältnis zum längsten Tag. */
+interface Bar {
+  readonly day: DashboardDay;
+  readonly label: string;
+  readonly long: string;
+  readonly percent: number;
+  readonly today: boolean;
+  readonly future: boolean;
+}
+
+/**
+ * Dashboard `Main` (#76, docs/04 §5.3, FA-DASH-01 bis 08): Begrüßung mit Datum und Status, Volumen der Woche mit Dauer
+ * und Sätzen (Klärung #23 Punkt 9, Ausdauer getrennt nach FR-25), Wochen-Streak mit den Tagen der Woche (Punkt 10),
+ * laufendes Training, Schnellstart mit vorgeladenen Gewichten, „Meine Pläne“ und die letzten Einheiten. Rechnet aus der
+ * lokalen Kopie (`DashboardService`), steht also offline. Plätze für Gym-Chip (#86), „Heute fällig“ (#106),
+ * Planvorschlag bzw. Programm (#108), Kontrahenten (#120) und Ernährung (#93) sind im Aufbau vorgesehen.
+ *
+ * Smartphone eine Spalte; ab Stufe L (`MainTablet`) zwei, ab XL (`Desktop`) drei Spalten. Neue Konten ohne Plan und
+ * ohne Training sehen den Leerzustand `DashboardLeer` (FA-DASH-08).
+ */
 @Component({
   selector: 'gp-home',
-  imports: [Button, RouterLink, TranslatePipe],
+  imports: [Button, Card, Icon, RouterLink, Skeleton, TranslatePipe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home implements OnInit {
   protected readonly accountService = inject(AccountService);
+  protected readonly dashboard = inject(DashboardService);
+  protected readonly format = inject(FormatService);
+  private readonly translate = inject(TranslateService);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly workouts = inject(WorkoutService);
+
+  protected readonly view = this.dashboard.view;
+  protected readonly suggested = this.dashboard.suggested;
+  protected readonly offline = this.connectivity.offline;
+  protected readonly active = this.workouts.active;
+
+  protected readonly greeting = computed(() => greetingKey(this.dashboard.now()));
+  protected readonly date = computed(() => this.format.date(this.dashboard.now(), 'long'));
+  protected readonly name = computed(() => {
+    const account = this.accountService.account();
+    return account ? (account.name ?? account.login) : null;
+  });
+
+  /** Weder Training noch nutzbarer Plan: Leerzustand `DashboardLeer`. */
+  protected readonly empty = computed(() => {
+    const view = this.view();
+    const suggested = this.suggested();
+    return view !== undefined && suggested === null && view.sessionCount === 0 && !this.active();
+  });
+
+  /** Weitere Pläne für „Meine Pläne“ (ohne den vorgeschlagenen, ohne archivierte). */
+  protected readonly otherPlans = computed(() => {
+    const suggested = this.suggested();
+    return (this.dashboard.plans() ?? []).filter(
+      (plan) => !plan.archived && plan.id !== suggested?.id,
+    );
+  });
+
+  protected readonly bars = computed<Bar[]>(() => {
+    const view = this.view();
+    if (!view) return [];
+    const longest = Math.max(1, ...view.days.map((day) => day.durationSeconds));
+    const today = dayString(localDay(this.dashboard.now(), deviceZone()));
+    return view.days.map((day) => {
+      // Mittag UTC, damit der Wochentag in keiner Zeitzone verrutscht
+      const date = `${day.date}T12:00:00Z`;
+      return {
+        day,
+        label: this.format.date(date, 'weekday'),
+        long: this.format.date(date, 'long'),
+        percent:
+          day.sessionCount > 0
+            ? Math.max(20, Math.round((day.durationSeconds / longest) * 100))
+            : 0,
+        today: day.date === today,
+        future: day.date > today,
+      };
+    });
+  });
+
+  /** Verstrichene Minuten des laufenden Trainings (FA-DASH-05). */
+  protected readonly elapsed = computed(() => {
+    const workout = this.active();
+    if (!workout) return 0;
+    const seconds = (this.dashboard.now().getTime() - Date.parse(workout.startedAt)) / 1000;
+    return Math.max(0, Math.floor(seconds / 60));
+  });
 
   ngOnInit(): void {
     this.accountService.ensureLoaded().catch(() => undefined);
+    this.dashboard.tick();
+  }
+
+  protected minutes(plan: Plan): number {
+    return planMinutes(plan);
+  }
+
+  protected volume(kg: number): string {
+    return this.format.weightValue(kg);
+  }
+
+  protected unit(): string {
+    return this.format.weightUnit();
+  }
+
+  protected hours(seconds: number): string {
+    const minutes = Math.round(seconds / 60);
+    return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+  }
+
+  /** „56 Min. · 24 Sätze“, bei Ausdauer zusätzlich Arbeitszeit und Strecke (FR-25). */
+  protected meta(session: RecentSession): string {
+    const totals = session.totals;
+    const parts = [
+      this.t('home.recent.minutes', { count: Math.round(totals.durationSeconds / 60) }),
+    ];
+    if (totals.workSeconds > 0)
+      parts.push(this.t('home.recent.work', { value: this.format.duration(totals.workSeconds) }));
+    if (totals.distanceMeters > 0) parts.push(this.format.distance(totals.distanceMeters));
+    parts.push(
+      totals.setCount === 1
+        ? this.t('home.recent.setsOne')
+        : this.t('home.recent.sets', { count: totals.setCount }),
+    );
+    return parts.join(' · ');
+  }
+
+  protected planName(name: string | null): string {
+    return name ?? this.t('home.freeWorkout');
+  }
+
+  protected barLabel(bar: Bar): string {
+    if (bar.day.sessionCount === 0) return this.t('home.streak.dayRest', { date: bar.long });
+    return this.t('home.streak.dayTrained', {
+      date: bar.long,
+      minutes: Math.round(bar.day.durationSeconds / 60),
+    });
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
   }
 }

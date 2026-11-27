@@ -1,9 +1,74 @@
 {
   "home": {
-    "title": "Gymprint",
-    "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
-    "signedIn": "Signed in as {{name}}.",
-    "history": "Workout history"
+    "greeting": {
+      "morning": "Good morning",
+      "day": "Hello",
+      "evening": "Good evening"
+    },
+    "welcome": "Welcome, {{name}}",
+    "status": {
+      "ready": "Ready",
+      "offline": "Offline"
+    },
+    "links": "More views",
+    "statistics": "Statistics",
+    "freeWorkout": "Free workout",
+    "empty": {
+      "eyebrow": "Let's go",
+      "title": "No plan yet. Let's change that.",
+      "text": "Create a plan yourself or let the AI coach suggest one after a few questions.",
+      "action": "Create your first plan",
+      "ai": "AI coach suggests a plan",
+      "later": "Metrics, streak and statistics appear after your first workout."
+    },
+    "week": {
+      "title": "Volume · Week",
+      "hours": "h",
+      "sets": "sets",
+      "setsOne": "set",
+      "sessions": "sessions",
+      "sessionsOne": "session",
+      "endurance": "Endurance:"
+    },
+    "streak": {
+      "title": "Streak",
+      "weeks": "{{count}} weeks",
+      "weeksOne": "1 week",
+      "days": "Days of this week",
+      "dayTrained": "{{date}}: trained, {{minutes}} min",
+      "dayRest": "{{date}}: no workout",
+      "ruleOne": "A week counts from one session.",
+      "rule": "A week counts from {{count}} sessions."
+    },
+    "active": {
+      "title": "Active workout",
+      "elapsed": "for {{minutes}} min",
+      "resume": "Resume"
+    },
+    "quick": {
+      "title": "Quick start",
+      "exercises": "{{count}} exercises",
+      "exercisesOne": "1 exercise",
+      "minutes": "approx. {{minutes}} min",
+      "preloaded": "last weights preloaded",
+      "start": "Start workout",
+      "other": "Start another plan",
+      "noPlan": "Create a plan, then start it here with one tap."
+    },
+    "plans": {
+      "title": "My plans",
+      "all": "Show all",
+      "minutes": "{{minutes}} min",
+      "start": "Start {{name}}"
+    },
+    "recent": {
+      "title": "Recent sessions",
+      "all": "History",
+      "minutes": "{{count}} min",
+      "work": "Work time {{value}}",
+      "sets": "{{count}} sets",
+      "setsOne": "1 set"
+    }
   },
   "error": {
     "validation": "Please check the highlighted fields.",

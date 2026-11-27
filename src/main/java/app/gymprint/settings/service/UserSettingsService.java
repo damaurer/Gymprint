@@ -33,6 +33,16 @@ public class UserSettingsService {
         return settings.findByIdAndOwnerId(ownerId, ownerId).map(UserSettings::aiEnabledOrDefault).orElse(UserSettings.DEFAULT_AI_ENABLED);
     }
 
+    /** Wochenbeginn (1 = Montag bis 7 = Sonntag, E-39), ohne gespeicherte Einstellung der Standard. */
+    @Transactional(readOnly = true)
+    public int weekStart(UUID ownerId) {
+        return settings
+            .findByIdAndOwnerId(ownerId, ownerId)
+            .map(UserSettings::getWeekStart)
+            .filter(day -> day >= 1 && day <= 7)
+            .orElse(UserSettings.DEFAULT_WEEK_START);
+    }
+
     /** Kennzahlen für die Einstellungen (FA-SET-08) über die Zählung der Module. */
     public StatisticsDto statistics(UUID ownerId) {
         Map<UserDataStatistic, Long> totals = registry.statistics(ownerId);

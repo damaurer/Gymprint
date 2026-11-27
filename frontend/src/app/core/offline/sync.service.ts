@@ -90,7 +90,7 @@ export type ConflictChoice = 'local' | 'server';
 /** Der Server hat mindestens eine Operation nicht verarbeiten können (`FAILED`); später erneut. */
 class RetryLater extends Error {}
 
-const SYNC_STATE_KEY = 'changes';
+export const SYNC_STATE_KEY = 'changes';
 /** Abhängige Operation hinter einer fehlgeschlagenen: beim nächsten Mal erneut, nicht als Ablehnung zeigen. */
 const DEPENDENCY_FAILED = 'error.sync.dependencyFailed';
 /** Felder, die der Speicher führt und die nie aus Serverdaten übernommen werden. */

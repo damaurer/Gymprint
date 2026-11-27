@@ -1,0 +1,540 @@
+{
+  "description": "Gemeinsame Fälle des Dashboards (#76, ADR 0049): Werte von heute und der Woche, Tage der Woche und Wochen-Streak (Klärung #23 Punkt 10). Geprüft von DashboardRulesTest (Server) und dashboard.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Eine Einheit zählt am Tag ihres Endes in der Zeitzone (FR-03).",
+  "cases": [
+    {
+      "name": "Ohne Einheiten",
+      "now": "2026-11-26T08:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "weeklyTarget": 1,
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-26",
+        "todayTotals": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "workSeconds": 0,
+          "distanceMeters": 0.0
+        },
+        "week": {
+          "from": "2026-11-23",
+          "to": "2026-11-29",
+          "totals": {
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "workSeconds": 0,
+            "distanceMeters": 0.0
+          }
+        },
+        "days": [
+          {
+            "date": "2026-11-23",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-24",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-25",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-26",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-27",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-28",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-29",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          }
+        ],
+        "streak": {
+          "weeks": 0,
+          "currentWeekCounted": false
+        }
+      }
+    },
+    {
+      "name": "Laufende Woche erfüllt, Lücke vor drei Wochen, Montag 0:30 Ortszeit zählt zur neuen Woche",
+      "now": "2026-11-26T08:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "weeklyTarget": 1,
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T18:00:00Z",
+          "durationSeconds": 3360,
+          "setCount": 24,
+          "volumeKg": 9820.0,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-25T17:00:00Z",
+          "durationSeconds": 3120,
+          "setCount": 22,
+          "volumeKg": 8820.5,
+          "workSeconds": 600,
+          "distanceMeters": 2000
+        },
+        {
+          "endedAt": "2026-11-22T23:30:00Z",
+          "durationSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 0,
+          "workSeconds": 1800,
+          "distanceMeters": 5000.5
+        },
+        {
+          "endedAt": "2026-11-26T07:00:00Z",
+          "durationSeconds": 1500,
+          "setCount": 6,
+          "volumeKg": 1200.3,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-18T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 7000,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-10T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 7000,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-10-28T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 7000,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        }
+      ],
+      "expected": {
+        "today": "2026-11-26",
+        "todayTotals": {
+          "sessionCount": 1,
+          "durationSeconds": 1500,
+          "setCount": 6,
+          "volumeKg": 1200.3,
+          "workSeconds": 0,
+          "distanceMeters": 0.0
+        },
+        "week": {
+          "from": "2026-11-23",
+          "to": "2026-11-29",
+          "totals": {
+            "sessionCount": 4,
+            "durationSeconds": 9780,
+            "setCount": 62,
+            "volumeKg": 19840.8,
+            "workSeconds": 2400,
+            "distanceMeters": 7000.5
+          }
+        },
+        "days": [
+          {
+            "date": "2026-11-23",
+            "sessionCount": 2,
+            "durationSeconds": 5160,
+            "volumeKg": 9820.0
+          },
+          {
+            "date": "2026-11-24",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-25",
+            "sessionCount": 1,
+            "durationSeconds": 3120,
+            "volumeKg": 8820.5
+          },
+          {
+            "date": "2026-11-26",
+            "sessionCount": 1,
+            "durationSeconds": 1500,
+            "volumeKg": 1200.3
+          },
+          {
+            "date": "2026-11-27",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-28",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-29",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          }
+        ],
+        "streak": {
+          "weeks": 3,
+          "currentWeekCounted": true
+        }
+      }
+    },
+    {
+      "name": "Laufende Woche noch offen unterbricht nicht",
+      "now": "2026-11-23T06:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "weeklyTarget": 1,
+      "sessions": [
+        {
+          "endedAt": "2026-11-22T22:30:00Z",
+          "durationSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 500,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-21T10:00:00Z",
+          "durationSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 500,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-12T10:00:00Z",
+          "durationSeconds": 1800,
+          "setCount": 10,
+          "volumeKg": 500,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        }
+      ],
+      "expected": {
+        "today": "2026-11-23",
+        "todayTotals": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "workSeconds": 0,
+          "distanceMeters": 0.0
+        },
+        "week": {
+          "from": "2026-11-23",
+          "to": "2026-11-29",
+          "totals": {
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "setCount": 0,
+            "volumeKg": 0.0,
+            "workSeconds": 0,
+            "distanceMeters": 0.0
+          }
+        },
+        "days": [
+          {
+            "date": "2026-11-23",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-24",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-25",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-26",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-27",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-28",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-29",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          }
+        ],
+        "streak": {
+          "weeks": 2,
+          "currentWeekCounted": false
+        }
+      }
+    },
+    {
+      "name": "Wochenbeginn Sonntag in New York",
+      "now": "2026-11-24T15:00:00Z",
+      "zone": "America/New_York",
+      "weekStart": 7,
+      "weeklyTarget": 1,
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T03:00:00Z",
+          "durationSeconds": 2400,
+          "setCount": 12,
+          "volumeKg": 3000.1,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-22T03:00:00Z",
+          "durationSeconds": 2400,
+          "setCount": 12,
+          "volumeKg": 3000.1,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-15T15:00:00Z",
+          "durationSeconds": 2400,
+          "setCount": 12,
+          "volumeKg": 3000.1,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        }
+      ],
+      "expected": {
+        "today": "2026-11-24",
+        "todayTotals": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "workSeconds": 0,
+          "distanceMeters": 0.0
+        },
+        "week": {
+          "from": "2026-11-22",
+          "to": "2026-11-28",
+          "totals": {
+            "sessionCount": 1,
+            "durationSeconds": 2400,
+            "setCount": 12,
+            "volumeKg": 3000.1,
+            "workSeconds": 0,
+            "distanceMeters": 0.0
+          }
+        },
+        "days": [
+          {
+            "date": "2026-11-22",
+            "sessionCount": 1,
+            "durationSeconds": 2400,
+            "volumeKg": 3000.1
+          },
+          {
+            "date": "2026-11-23",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-24",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-25",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-26",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-27",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-28",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          }
+        ],
+        "streak": {
+          "weeks": 2,
+          "currentWeekCounted": true
+        }
+      }
+    },
+    {
+      "name": "Zwei Einheiten je Woche geplant",
+      "now": "2026-11-26T08:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "weeklyTarget": 2,
+      "sessions": [
+        {
+          "endedAt": "2026-11-24T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 100,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-17T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 100,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-19T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 100,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        },
+        {
+          "endedAt": "2026-11-11T18:00:00Z",
+          "durationSeconds": 3000,
+          "setCount": 20,
+          "volumeKg": 100,
+          "workSeconds": 0,
+          "distanceMeters": 0
+        }
+      ],
+      "expected": {
+        "today": "2026-11-26",
+        "todayTotals": {
+          "sessionCount": 0,
+          "durationSeconds": 0,
+          "setCount": 0,
+          "volumeKg": 0.0,
+          "workSeconds": 0,
+          "distanceMeters": 0.0
+        },
+        "week": {
+          "from": "2026-11-23",
+          "to": "2026-11-29",
+          "totals": {
+            "sessionCount": 1,
+            "durationSeconds": 3000,
+            "setCount": 20,
+            "volumeKg": 100.0,
+            "workSeconds": 0,
+            "distanceMeters": 0.0
+          }
+        },
+        "days": [
+          {
+            "date": "2026-11-23",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-24",
+            "sessionCount": 1,
+            "durationSeconds": 3000,
+            "volumeKg": 100.0
+          },
+          {
+            "date": "2026-11-25",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-26",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-27",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-28",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          },
+          {
+            "date": "2026-11-29",
+            "sessionCount": 0,
+            "durationSeconds": 0,
+            "volumeKg": 0.0
+          }
+        ],
+        "streak": {
+          "weeks": 1,
+          "currentWeekCounted": false
+        }
+      }
+    }
+  ]
+}

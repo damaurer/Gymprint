@@ -1,9 +1,74 @@
 {
   "home": {
-    "title": "Gymprint",
-    "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
-    "signedIn": "Angemeldet als {{name}}.",
-    "history": "Trainingshistorie"
+    "greeting": {
+      "morning": "Guten Morgen",
+      "day": "Hallo",
+      "evening": "Guten Abend"
+    },
+    "welcome": "Willkommen, {{name}}",
+    "status": {
+      "ready": "Bereit",
+      "offline": "Offline"
+    },
+    "links": "Weitere Ansichten",
+    "statistics": "Statistik",
+    "freeWorkout": "Freies Training",
+    "empty": {
+      "eyebrow": "Los geht's",
+      "title": "Noch kein Plan. Das ändern wir.",
+      "text": "Leg selbst einen Plan an oder lass dir vom KI-Trainer in ein paar Fragen einen vorschlagen.",
+      "action": "Ersten Plan erstellen",
+      "ai": "KI-Trainer schlägt einen Plan vor",
+      "later": "Kennzahlen, Streak und Statistik erscheinen nach deinem ersten Training."
+    },
+    "week": {
+      "title": "Volumen · Woche",
+      "hours": "h",
+      "sets": "Sätze",
+      "setsOne": "Satz",
+      "sessions": "Einheiten",
+      "sessionsOne": "Einheit",
+      "endurance": "Ausdauer:"
+    },
+    "streak": {
+      "title": "Streak",
+      "weeks": "{{count}} Wochen",
+      "weeksOne": "1 Woche",
+      "days": "Tage dieser Woche",
+      "dayTrained": "{{date}}: trainiert, {{minutes}} Min.",
+      "dayRest": "{{date}}: kein Training",
+      "ruleOne": "Eine Woche zählt ab einer Einheit.",
+      "rule": "Eine Woche zählt ab {{count}} Einheiten."
+    },
+    "active": {
+      "title": "Aktives Training",
+      "elapsed": "seit {{minutes}} Min.",
+      "resume": "Fortsetzen"
+    },
+    "quick": {
+      "title": "Schnellstart",
+      "exercises": "{{count}} Übungen",
+      "exercisesOne": "1 Übung",
+      "minutes": "ca. {{minutes}} Min.",
+      "preloaded": "letzte Gewichte vorgeladen",
+      "start": "Workout starten",
+      "other": "Anderen Plan starten",
+      "noPlan": "Lege einen Plan an, dann startest du ihn hier mit einem Tippen."
+    },
+    "plans": {
+      "title": "Meine Pläne",
+      "all": "Alle anzeigen",
+      "minutes": "{{minutes}} Min.",
+      "start": "{{name}} starten"
+    },
+    "recent": {
+      "title": "Letzte Einheiten",
+      "all": "Verlauf",
+      "minutes": "{{count}} Min.",
+      "work": "Arbeitszeit {{value}}",
+      "sets": "{{count}} Sätze",
+      "setsOne": "1 Satz"
+    }
   },
   "error": {
     "validation": "Bitte prüfe die markierten Angaben.",

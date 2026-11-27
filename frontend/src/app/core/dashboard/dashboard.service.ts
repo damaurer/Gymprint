@@ -1,0 +1,238 @@
+import { HttpClient } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+
+import { SessionHistory, sessionTotals } from '../history/session-history';
+import type { LocalRecord } from '../offline/local-db';
+import { ConnectivityService } from '../offline/connectivity.service';
+import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
+import { SYNC_STATE_KEY } from '../offline/sync.service';
+import type { Plan } from '../plans/plan';
+import { PlanService } from '../plans/plan.service';
+import { PreferencesService } from '../preferences/preferences.service';
+import type { MetricsTotals } from '../workout/metrics';
+import {
+  DEFAULT_WEEKLY_TARGET,
+  type DashboardDay,
+  type DashboardStreak,
+  type DashboardSummary,
+  type DashboardTotals,
+  summarize,
+} from './dashboard';
+
+/** So viele letzte Einheiten zeigt das Dashboard (FA-DASH-06), wie `DashboardService.RECENT`. */
+export const RECENT_SESSIONS = 3;
+
+/** Neu rechnen, damit Datum, Woche und Begrüßung nach Mitternacht stimmen. */
+export const DASHBOARD_TICK_MS = 60_000;
+
+export interface RecentSession {
+  readonly id: string;
+  readonly startedAt: string;
+  readonly planName: string | null;
+  readonly totals: Pick<
+    MetricsTotals,
+    'durationSeconds' | 'setCount' | 'volumeKg' | 'workSeconds' | 'distanceMeters'
+  >;
+}
+
+/** Alles, was das Dashboard zeigt; `source` sagt, woher die Kennzahlen kommen. */
+export interface DashboardView extends DashboardSummary {
+  readonly source: 'local' | 'server';
+  readonly weeklyTarget: number;
+  readonly recent: readonly RecentSession[];
+  /** Die Person hat noch nie trainiert (lokal und, falls bekannt, auf dem Server). */
+  readonly sessionCount: number;
+}
+
+/** Antwort von `GET /api/dashboard` (docs/02 §3.4). */
+export interface DashboardResponse {
+  readonly zone: string;
+  readonly weekStart: number;
+  readonly today: string;
+  readonly todayTotals: DashboardTotals;
+  readonly week: { readonly from: string; readonly to: string; readonly totals: DashboardTotals };
+  readonly days: readonly DashboardDay[];
+  readonly streak: DashboardStreak & { readonly weeklyTarget: number };
+  readonly recent: readonly {
+    readonly id: string;
+    readonly planName: string | null;
+    readonly startedAt: string;
+    readonly endedAt: string;
+    readonly durationSeconds: number;
+    readonly setCount: number;
+    readonly volumeKg: number;
+    readonly workSeconds: number;
+    readonly distanceMeters: number;
+  }[];
+  readonly nextDue: unknown;
+}
+
+/** Zeitzone des Geräts; Tagesgrenzen liegen dort, wo die Person gerade ist. */
+export function deviceZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+/** Letzte Einheiten, neueste zuerst (Start, wie die Historie). */
+export function recentSessions(
+  records: readonly LocalRecord[],
+  count = RECENT_SESSIONS,
+): RecentSession[] {
+  return records
+    .filter(
+      (record) => typeof record['startedAt'] === 'string' && typeof record['endedAt'] === 'string',
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(String(b['startedAt'])) - Date.parse(String(a['startedAt'])) ||
+        (a.id < b.id ? 1 : -1),
+    )
+    .slice(0, count)
+    .map((record) => ({
+      id: record.id,
+      startedAt: String(record['startedAt']),
+      planName: typeof record['planName'] === 'string' ? record['planName'] : null,
+      totals: sessionTotals(record),
+    }));
+}
+
+/**
+ * Vorgeschlagener Plan für den Schnellstart (FA-DASH-04), solange es kein Programm gibt (#106 bringt den fälligen
+ * Trainingstag): von den schon trainierten Plänen der, der am längsten nicht dran war (so läuft eine Reihe A, B, C von
+ * selbst weiter); ohne trainierten Plan der erste. Archivierte und leere Pläne nie.
+ */
+export function suggestedPlan(
+  plans: readonly Plan[],
+  records: readonly LocalRecord[],
+): Plan | null {
+  const usable = plans.filter((plan) => !plan.archived && plan.exercises.length > 0);
+  if (usable.length === 0) return null;
+  const lastUse = new Map<string, number>();
+  for (const record of records) {
+    const planId = record['planId'];
+    if (typeof planId !== 'string') continue;
+    const at = Date.parse(String(record['startedAt']));
+    if (!Number.isFinite(at)) continue;
+    if (at > (lastUse.get(planId) ?? -Infinity)) lastUse.set(planId, at);
+  }
+  const used = usable.filter((plan) => lastUse.has(plan.id));
+  if (used.length === 0) return usable[0]!;
+  return used.reduce((best, plan) => (lastUse.get(plan.id)! < lastUse.get(best.id)! ? plan : best));
+}
+
+/**
+ * Dashboard (#76, docs/02 §3.4, ADR 0049): rechnet aus der lokalen Kopie, damit es offline sofort steht. Solange die
+ * Kopie noch nicht vollständig ist (Erstbefüllung läuft noch), gelten die Werte von `GET /api/dashboard`.
+ */
+@Injectable({ providedIn: 'root' })
+export class DashboardService {
+  private readonly http = inject(HttpClient);
+  private readonly store = inject(LocalStore);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly preferences = inject(PreferencesService);
+  private readonly clock = inject(LOCAL_NOW);
+
+  private readonly records = inject(SessionHistory).records();
+  readonly plans = inject(PlanService).plans;
+
+  /** Die lokale Kopie wurde schon einmal vollständig befüllt; `undefined`, solange unbekannt. */
+  private readonly complete = this.store.live<boolean | undefined>(
+    async (db) => (await db.syncState.get(SYNC_STATE_KEY)) !== undefined,
+    undefined,
+  );
+
+  private readonly server = signal<DashboardResponse | null>(null);
+  private loading = false;
+
+  /** Uhr des Dashboards; `tick()` stellt sie nach. */
+  readonly now = signal(this.clock());
+
+  readonly local = computed<DashboardView | undefined>(() => {
+    const records = this.records();
+    if (records === undefined) return undefined;
+    const zone = deviceZone();
+    const summary = summarize(
+      records
+        .filter((record) => typeof record['endedAt'] === 'string')
+        .map((record) => ({ endedAt: String(record['endedAt']), ...sessionTotals(record) })),
+      { now: this.now(), zone, weekStart: this.preferences.weekStart() },
+    );
+    return {
+      ...summary,
+      source: 'local',
+      weeklyTarget: DEFAULT_WEEKLY_TARGET,
+      recent: recentSessions(records),
+      sessionCount: records.length,
+    };
+  });
+
+  /** Was das Dashboard zeigt: lokal, außer die Kopie ist noch unvollständig und der Server hat schon geantwortet. */
+  readonly view = computed<DashboardView | undefined>(() => {
+    const local = this.local();
+    const server = this.server();
+    if (this.complete() === false && server) return fromServer(server);
+    return local;
+  });
+
+  /** Vorgeschlagener Plan für den Schnellstart; `undefined`, solange Pläne oder Einheiten nicht gelesen sind. */
+  readonly suggested = computed<Plan | null | undefined>(() => {
+    const plans = this.plans();
+    const records = this.records();
+    if (plans === null || records === undefined) return undefined;
+    return suggestedPlan(plans, records);
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.complete() === false && this.connectivity.online()) void this.load();
+    });
+    const timer = setInterval(() => this.tick(), DASHBOARD_TICK_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  tick(): void {
+    this.now.set(this.clock());
+  }
+
+  /** Werte des Servers (auch zur Gegenprobe); Fehler lassen die lokalen Werte stehen. */
+  fetch(): Promise<DashboardResponse> {
+    return new Promise((resolve, reject) =>
+      this.http
+        .get<DashboardResponse>('/api/dashboard', { params: { zone: deviceZone() } })
+        .subscribe({ next: resolve, error: reject }),
+    );
+  }
+
+  private async load(): Promise<void> {
+    if (this.loading || this.server()) return;
+    this.loading = true;
+    try {
+      this.server.set(await this.fetch());
+    } catch {
+      // Offline oder Fehler: Es bleibt bei der lokalen Kopie.
+    } finally {
+      this.loading = false;
+    }
+  }
+}
+
+function fromServer(response: DashboardResponse): DashboardView {
+  return {
+    today: response.today,
+    todayTotals: response.todayTotals,
+    week: response.week,
+    days: response.days,
+    streak: {
+      weeks: response.streak.weeks,
+      currentWeekCounted: response.streak.currentWeekCounted,
+    },
+    source: 'server',
+    weeklyTarget: response.streak.weeklyTarget,
+    recent: response.recent.map((item) => ({
+      id: item.id,
+      startedAt: item.startedAt,
+      planName: item.planName,
+      totals: item,
+    })),
+    sessionCount: response.recent.length,
+  };
+}
