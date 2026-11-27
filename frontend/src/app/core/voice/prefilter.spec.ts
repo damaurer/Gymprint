@@ -116,6 +116,9 @@ describe('prefilter (FA-VOICE-01a)', () => {
     expect(prefilter('Nein', PLAN)).toBeNull();
     expect(prefilter('Ja', { ...PLAN, expectsAnswer: true })).toBe('command');
     expect(prefilter('No', { ...PLAN, expectsAnswer: true })).toBe('command');
+    // Alle Antworten, die die Auswertung versteht (Prüfung #74)
+    for (const answer of ['Nee', 'Passt', 'Stimmt', 'Okay', 'Falsch', 'Korrekt', 'Jawohl'])
+      expect(prefilter(answer, { ...PLAN, expectsAnswer: true }), answer).toBe('command');
     expect(prefilter('Gleich wie letztes Mal', PLAN)).toBe('command');
     expect(prefilter('Same as last time', PLAN)).toBe('command');
   });
