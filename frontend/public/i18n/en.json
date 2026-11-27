@@ -531,6 +531,71 @@
     "saved": {
       "body": "{{duration}} · {{count}} sets",
       "bodyOne": "{{duration}} · 1 set"
+    },
+    "record": {
+      "badge": "Personal best",
+      "band": "New personal best · {{text}}",
+      "setLabel": "New personal best",
+      "kind": {
+        "heaviest_weight": "Heaviest weight",
+        "estimated_max": "Estimated max",
+        "most_reps": "Most reps",
+        "longest_hold": "Longest hold",
+        "longest_distance": "Longest distance",
+        "fastest_pace": "Fastest pace",
+        "most_rounds": "Most rounds"
+      },
+      "text": "{{kind}}: {{value}}",
+      "pace": "{{time}} /km",
+      "estimateFrom": "{{value}} (from {{set}})"
+    },
+    "result": {
+      "title": "Result",
+      "saved": "{{name}} · saved",
+      "durationLabel": "Total time",
+      "minutes": "min",
+      "hours": "h",
+      "active": "active",
+      "pause": "Rest",
+      "sets": "Sets",
+      "volume": "Volume",
+      "workTime": "Work time",
+      "distance": "Distance",
+      "fulfillment": "Plan done",
+      "fulfillmentLabel": "Plan {{percent}} % done",
+      "noPlan": "no plan",
+      "newRecord": "New personal best",
+      "records": "New personal bests",
+      "comparison": "Compared with last time",
+      "firstTime": "Your first workout with this plan: next time the comparison shows up here.",
+      "noComparison": "No exercise from last time repeated.",
+      "same": "same",
+      "more": "more",
+      "less": "less",
+      "delta": {
+        "weightKg": "{{value}}",
+        "reps": "{{value}} reps",
+        "rounds": "{{value}} rounds",
+        "durationSeconds": "{{value}}",
+        "distanceMeters": "{{value}}"
+      },
+      "skipped": "Skipped: {{names}}",
+      "replaced": "Replaced: {{names}}",
+      "rating": "How was the workout?",
+      "ratingValue": {
+        "1": "Very hard",
+        "2": "Hard",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Very good"
+      },
+      "note": "Note",
+      "notePlaceholder": "How did it go? (optional)",
+      "noteSaved": "Note saved.",
+      "localValues": "Calculated on this device; the server checks again when syncing.",
+      "done": "Done",
+      "missingTitle": "Workout not found",
+      "missingText": "This session isn't (or is no longer) on this device."
     }
   },
   "pwa": {

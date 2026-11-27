@@ -16,7 +16,6 @@ import app.gymprint.sync.service.SyncProperties;
 import app.gymprint.workout.domain.GymSource;
 import app.gymprint.workout.domain.LoggedSet;
 import app.gymprint.workout.domain.SessionExercise;
-import app.gymprint.workout.domain.SessionTotals;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.event.PersonalRecordAchieved;
 import app.gymprint.workout.event.SessionCompleted;
@@ -25,6 +24,9 @@ import app.gymprint.workout.event.SessionDeleted;
 import app.gymprint.workout.repository.LoggedSetRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
 import app.gymprint.workout.repository.WorkoutStore;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -45,8 +47,10 @@ import tools.jackson.databind.json.JsonMapper;
  * <ul>
  *   <li>Abschluss: {@code CREATE} mit allen Übungen und Sätzen. Es gibt keinen Konflikt beim Anlegen (FR-02); ein
  *       wiederholtes Anlegen nach verlorener Quittung ändert nichts. Mit {@code activeWorkoutId} endet das aktive
- *       Training in derselben Transaktion. Ein zweites Anlegen nach verlorener Quittung liefert den Serverstand. Danach berechnet der Server die Kennzahlen ({@link SessionCalculator}) und
- *       meldet {@link SessionCompleted} sowie je neuer Bestleistung {@link PersonalRecordAchieved}.
+ *       Training in derselben Transaktion. Ein zweites Anlegen nach verlorener Quittung liefert den Serverstand. Danach
+ *       berechnet der Server Kennzahlen und Bestleistungen ({@link SessionCalculator}, {@link PersonalRecordService}),
+ *       vergleicht mit den Kennzahlen des Geräts ({@code clientMetrics}) und meldet {@link SessionCompleted} sowie je
+ *       neuer Bestleistung {@link PersonalRecordAchieved}.
  *   <li>Korrekturen: Ende, Bewertung, Notiz und Gym über {@code UPDATE} nach „neuester gewinnt“ je Feld; einzelne
  *       Sätze über {@link LoggedSetSyncHandler}. Übungen, Start und Plan bleiben, wie sie angelegt wurden. Jede
  *       Korrektur berechnet neu und meldet {@link SessionCorrected}.
@@ -73,17 +77,32 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         "plannedFor",
         "gymId",
         "gymSource",
-        "exercises"
+        "exercises",
+        "clientMetrics"
     );
 
     /** Nur beim Anlegen; danach ist die Einheit in diesen Teilen unveränderlich. */
-    static final Set<String> CREATE_ONLY = Set.of("activeWorkoutId", "planId", "planName", "startedAt", "programDayId", "plannedFor", "exercises");
+    static final Set<String> CREATE_ONLY = Set.of("activeWorkoutId", "planId", "planName", "startedAt", "programDayId", "plannedFor", "exercises", "clientMetrics");
+
+    /** Kennzahlen, die das Gerät beim Abschluss selbst berechnet hat; nur für den Vergleich (#67). */
+    static final List<String> COMPARED_METRICS = List.of(
+        "durationSeconds",
+        "activeSeconds",
+        "pauseSeconds",
+        "setCount",
+        "volumeKg",
+        "workSeconds",
+        "distanceMeters",
+        "planFulfillmentPercent"
+    );
 
     private final WorkoutSessionRepository sessions;
     private final LoggedSetRepository sets;
     private final WorkoutStore store;
     private final WorkoutCodec codec;
     private final SessionCalculator calculator;
+    private final PersonalRecordService personalRecords;
+    private final MeterRegistry meters;
     private final ExerciseService exercises;
     private final PlanReferences plans;
     private final ActiveWorkoutSyncHandler activeWorkouts;
@@ -98,6 +117,8 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         WorkoutStore store,
         WorkoutCodec codec,
         SessionCalculator calculator,
+        PersonalRecordService personalRecords,
+        MeterRegistry meters,
         ExerciseService exercises,
         PlanReferences plans,
         ActiveWorkoutSyncHandler activeWorkouts,
@@ -113,6 +134,8 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         this.store = store;
         this.codec = codec;
         this.calculator = calculator;
+        this.personalRecords = personalRecords;
+        this.meters = meters;
         this.exercises = exercises;
         this.plans = plans;
         this.activeWorkouts = activeWorkouts;
@@ -189,6 +212,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
             case "gymId" -> session.changeGymId(WorkoutCodec.uuid(value, false));
             case "gymSource" -> session.changeGymSource(value == null ? null : WorkoutCodec.wire(GymSource.class, value));
             case "exercises" -> session.replaceExercises(exercisesOf(session.getOwnerId(), value));
+            case "clientMetrics" -> session.reportClientMetrics(value instanceof Map<?, ?> map ? map : null);
             default -> throw WorkoutErrors.invalid();
         }
     }
@@ -246,7 +270,9 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         fields.put("volumeKg", totals.volumeKg());
         fields.put("workSeconds", totals.workSeconds());
         fields.put("distanceMeters", totals.distanceMeters());
+        fields.put("planFulfillmentPercent", totals.planFulfillmentPercent());
         fields.put("personalRecordCount", totals.personalRecordCount());
+        fields.put("personalRecords", WorkoutCodec.jsonList(json, session.getPersonalRecords()));
         fields.put("revisedAt", session.getRevisedAt());
         fields.put("exercises", session.getExercises().stream().map(exercise -> WorkoutCodec.exerciseToWire(exercise, json)).toList());
         return fields;
@@ -286,25 +312,14 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     protected WorkoutSession save(WorkoutSession session) {
         checkTimes(session);
         boolean completed = session.isNew();
-        List<PersonalRecordAchieved> records = completed ? calculator.records(session) : List.of();
-        var totals = SessionCalculator.totals(session);
-        if (completed) {
-            totals = new SessionTotals(
-                totals.durationSeconds(),
-                totals.activeSeconds(),
-                totals.pauseSeconds(),
-                totals.setCount(),
-                totals.volumeKg(),
-                totals.workSeconds(),
-                totals.distanceMeters(),
-                records.size()
-            );
-        } else {
+        List<PersonalRecordAchieved> records = calculator.calculate(session);
+        if (!completed) {
             session.revise(clock.instant());
         }
-        session.changeTotals(totals);
         WorkoutSession saved = sessions.saveAndFlush(session);
+        personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
         if (completed) {
+            compareClientMetrics(session);
             saved.getCompletesActiveWorkoutId().ifPresent(id -> activeWorkouts.completed(saved.getOwnerId(), id));
             events.publish(new SessionCompleted(saved.getOwnerId(), saved.getId(), saved.getPlanId(), saved.getStartedAt(), saved.getEndedAt()));
             records.forEach(events::publish);
@@ -315,27 +330,63 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     }
 
     /**
-     * Nach einer Korrektur eines Satzes (über {@link LoggedSetSyncHandler}): Kennzahlen neu, neue Version der Einheit,
-     * Meldung an die Änderungsfolge und {@link SessionCorrected}.
+     * Der Server ist maßgeblich; weichen die Kennzahlen des Geräts ab, zählt das die Metrik
+     * {@code gymprint.workout.metrics} mit {@code result=mismatch} (sollte nie vorkommen, docs/02 §3.7.15). Nur Zahlen,
+     * nie Inhalte.
+     */
+    private void compareClientMetrics(WorkoutSession session) {
+        Map<?, ?> client = session.getClientMetrics();
+        if (client == null) {
+            return;
+        }
+        var totals = session.getTotals();
+        Map<String, Object> server = new LinkedHashMap<>();
+        server.put("durationSeconds", totals.durationSeconds());
+        server.put("activeSeconds", totals.activeSeconds());
+        server.put("pauseSeconds", totals.pauseSeconds());
+        server.put("setCount", totals.setCount());
+        server.put("volumeKg", totals.volumeKg());
+        server.put("workSeconds", totals.workSeconds());
+        server.put("distanceMeters", totals.distanceMeters());
+        server.put("planFulfillmentPercent", totals.planFulfillmentPercent());
+        boolean match = COMPARED_METRICS.stream().allMatch(key -> sameNumber(client.get(key), server.get(key)));
+        Counter.builder("gymprint.workout.metrics").tag("result", match ? "match" : "mismatch").register(meters).increment();
+    }
+
+    private static boolean sameNumber(Object client, Object server) {
+        if (client == null || server == null) {
+            return client == null && server == null;
+        }
+        if (!(client instanceof Number number) || !Double.isFinite(number.doubleValue())) {
+            return false;
+        }
+        return new BigDecimal(number.toString()).compareTo(new BigDecimal(server.toString())) == 0;
+    }
+
+    /**
+     * Nach einer Korrektur eines Satzes (über {@link LoggedSetSyncHandler}): Kennzahlen und Bestleistungen neu, neue
+     * Version der Einheit, Meldung an die Änderungsfolge und {@link SessionCorrected}.
      */
     void corrected(WorkoutSession session) {
-        session.changeTotals(SessionCalculator.totals(session));
+        calculator.calculate(session);
         session.revise(clock.instant());
         WorkoutSession saved = sessions.saveAndFlush(session);
+        personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
         changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         events.publish(new SessionCorrected(saved.getOwnerId(), saved.getId()));
     }
 
     /**
      * Speichert eine Einheit, die nicht aus der Warteschlange kommt (Import, Zusammenführen von Übungen), ohne
-     * Ereignis, und meldet sie an die Änderungsfolge.
+     * Ereignis, und meldet sie an die Änderungsfolge. Die Bestwerte berechnet der Aufrufer danach einmal für die
+     * Person neu ({@link WorkoutRecalculation}).
      */
     WorkoutSession persist(WorkoutSession session, SyncChangeKind kind) {
         checkTimes(session);
         if (kind == SyncChangeKind.UPDATED) {
             session.revise(clock.instant());
         }
-        session.changeTotals(SessionCalculator.totals(session));
+        calculator.calculate(session);
         WorkoutSession saved = sessions.saveAndFlush(session);
         changes.record(saved.getOwnerId(), ENTITY, saved.getId(), kind, saved.getVersion());
         return saved;
@@ -343,7 +394,9 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
 
     @Override
     protected void delete(WorkoutSession session) {
+        var exerciseIds = SessionCalculator.exerciseIds(session);
         sessions.deleteByIdAndOwnerId(session.getId(), session.getOwnerId());
+        personalRecords.refresh(session.getOwnerId(), exerciseIds);
         events.publish(new SessionDeleted(session.getOwnerId(), session.getId()));
     }
 

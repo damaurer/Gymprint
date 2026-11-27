@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
@@ -90,8 +91,15 @@ public class WorkoutSession extends OwnedEntity {
     @Column(name = "distance_meters", nullable = false, precision = 12, scale = 1)
     private BigDecimal distanceMeters = BigDecimal.ZERO;
 
+    @Column(name = "plan_fulfillment_percent")
+    private Integer planFulfillmentPercent;
+
     @Column(name = "personal_record_count", nullable = false)
     private int personalRecordCount;
+
+    /** Neue Bestleistungen der Einheit gegenüber früheren Einheiten als JSON-Liste (#67). */
+    @Column(name = "personal_records", nullable = false)
+    private String personalRecords = "[]";
 
     /** Letzte Änderung nach dem Abschluss (Korrektur, Zusammenführen von Übungen); erhöht die Version. */
     @Column(name = "revised_at")
@@ -108,6 +116,10 @@ public class WorkoutSession extends OwnedEntity {
     /** Nur beim Anlegen: aktives Training, das mit dieser Einheit endet. */
     @Transient
     private UUID completesActiveWorkoutId;
+
+    /** Nur beim Anlegen: Kennzahlen, die das Gerät berechnet hat (#67, nur zum Vergleich). */
+    @Transient
+    private Map<?, ?> clientMetrics;
 
     /** Nur für JPA. */
     protected WorkoutSession() {}
@@ -161,7 +173,17 @@ public class WorkoutSession extends OwnedEntity {
     }
 
     public SessionTotals getTotals() {
-        return new SessionTotals(durationSeconds, activeSeconds, pauseSeconds, setCount, volumeKg, workSeconds, distanceMeters, personalRecordCount);
+        return new SessionTotals(
+            durationSeconds,
+            activeSeconds,
+            pauseSeconds,
+            setCount,
+            volumeKg,
+            workSeconds,
+            distanceMeters,
+            planFulfillmentPercent,
+            personalRecordCount
+        );
     }
 
     public Instant getRevisedAt() {
@@ -236,7 +258,17 @@ public class WorkoutSession extends OwnedEntity {
         this.volumeKg = totals.volumeKg();
         this.workSeconds = totals.workSeconds();
         this.distanceMeters = totals.distanceMeters();
+        this.planFulfillmentPercent = totals.planFulfillmentPercent();
         this.personalRecordCount = totals.personalRecordCount();
+    }
+
+    public String getPersonalRecords() {
+        return personalRecords;
+    }
+
+    /** Neue Bestleistungen als JSON-Liste; ihre Zahl steht in den Kennzahlen. */
+    public void changePersonalRecords(String personalRecords) {
+        this.personalRecords = personalRecords;
     }
 
     public void revise(Instant at) {
@@ -245,6 +277,14 @@ public class WorkoutSession extends OwnedEntity {
 
     public void changeFieldClock(String fieldClock) {
         this.fieldClock = fieldClock;
+    }
+
+    public Map<?, ?> getClientMetrics() {
+        return clientMetrics;
+    }
+
+    public void reportClientMetrics(Map<?, ?> clientMetrics) {
+        this.clientMetrics = clientMetrics;
     }
 
     public void completesActiveWorkout(UUID activeWorkoutId) {

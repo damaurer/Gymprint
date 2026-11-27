@@ -43,6 +43,12 @@
         >
           <span class="set-number">{{ 'workout.set.number' | translate: { number: n + 1 } }}</span>
           <span class="set-values gp-num">{{ describe(set, exercise) }}</span>
+          @if (recordSets().has(set.id)) {
+            <span class="set-record" data-testid="set-record">
+              <gp-icon name="trophy" />
+              <span [class.gp-sr-only]="compact">{{ 'workout.record.badge' | translate }}</span>
+            </span>
+          }
           <span class="set-state done">
             <gp-icon name="check" />
             <span [class.gp-sr-only]="compact">{{ 'workout.set.done' | translate }}</span>
@@ -122,8 +128,16 @@
     <p class="gp-sr-only" aria-live="polite" data-testid="rest-status">{{ restStatus() }}</p>
     <div class="band-region" role="status">
       @if (band(); as band) {
-        <div class="band" data-testid="confirm-band">
-          <span class="band-text gp-num">{{ band.text }}</span>
+        <div class="band" data-testid="confirm-band" [class.record]="!!band.record">
+          <span class="band-text gp-num">
+            {{ band.text }}
+            @if (band.record) {
+              <span class="band-record" data-testid="record-band">
+                <gp-icon name="trophy" />
+                {{ band.record }}
+              </span>
+            }
+          </span>
           <button
             gpButton="secondary"
             size="training"

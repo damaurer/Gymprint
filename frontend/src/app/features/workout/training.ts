@@ -25,6 +25,7 @@ import {
   type RestNotice,
   RestNotificationService,
 } from '../../core/workout/rest-notification.service';
+import { type Bests, type PersonalRecord, personalRecords } from '../../core/workout/metrics';
 import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import {
@@ -41,6 +42,7 @@ import {
   deleteSet,
   extendRest,
   isExerciseDone,
+  metricsOf,
   neighbour,
   nextOpen,
   phaseOf,
@@ -53,11 +55,13 @@ import {
   undoSet,
   valueFields,
 } from '../../core/workout/workout';
+import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ActiveSet, type ValueChange } from './active-set';
+import { RecordText } from './record-text';
 import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
 import { SetText } from './set-text';
@@ -84,6 +88,8 @@ const COLUMNS_QUERY = '(min-width: 900px) and (max-width: 1199.98px)';
 interface Band {
   readonly setId: string;
   readonly text: string;
+  /** Der Satz ist eine neue Bestleistung (FA-RES-04): „Neue Bestleistung · Schwerstes Gewicht: 102,5 kg × 5“. */
+  readonly record?: string;
 }
 
 /**
@@ -115,6 +121,8 @@ export class Training {
   private readonly signal = inject(RestSignalService);
   protected readonly notifications = inject(RestNotificationService);
   protected readonly inputs = inject(ValueInputs);
+  private readonly history = inject(WorkoutHistory);
+  private readonly recordText = inject(RecordText);
 
   readonly workout = input.required<ActiveWorkout>();
   /** „Beenden“ bzw. „Training beenden“: Die Seite fragt nach und speichert (#66 bringt das Sheet). */
@@ -167,6 +175,20 @@ export class Training {
   protected readonly askNotifications = computed(
     () => this.resting() && this.notifications.shouldAsk(),
   );
+  /** Bisherige Bestwerte aus der lokalen Historie, geladen beim Übernehmen eines Trainings (#67). */
+  private readonly bests = signal<Map<string, Bests> | null>(null);
+  /**
+   * Sätze dieses Trainings, die eine neue Bestleistung sind, nach denselben Regeln wie im Ergebnis und auf dem Server
+   * (`metrics.ts`): je Übung und Art der beste Satz, wenn er den bisherigen Bestwert übertrifft.
+   */
+  protected readonly recordSets = computed(() => {
+    const bests = this.bests();
+    const result = new Map<string, PersonalRecord>();
+    if (!bests) return result;
+    for (const record of personalRecords(metricsOf(this.state().exercises), bests))
+      if (!result.has(record.setId)) result.set(record.setId, record);
+    return result;
+  });
   protected readonly syncState = computed(() =>
     this.offline() ? 'offline' : this.pending() > 0 ? 'pending' : 'synced',
   );
@@ -332,12 +354,18 @@ export class Training {
         }) as string,
       );
     const exercise = result.state.exercises[result.exerciseIndex]!;
+    const record = this.recordSets().get(result.set.id);
     this.showBand({
       setId: result.set.id,
       text: this.translate.instant('workout.band.logged', {
         number: result.number,
         values: this.describe(result.set, exercise),
       }) as string,
+      record: record
+        ? (this.translate.instant('workout.record.band', {
+            text: this.recordText.describe(record),
+          }) as string)
+        : undefined,
     });
     // Kurz bei jedem Satz, doppelt beim Wechsel zur nächsten Übung (FA-WORK-06, FA-WORK-07, abschaltbar)
     this.device.vibrate(result.advanced ? [40, 60, 40] : 40);
@@ -562,6 +590,14 @@ export class Training {
     if (!external) {
       this.workoutId = workout.id;
       this.hideBand();
+      this.bests.set(null);
+      // Ohne Historie (oder wenn sie nicht lesbar ist) gibt es nur keine Hervorhebung
+      void this.history
+        .bestsBefore(workout.startedAt)
+        .then((bests) => {
+          if (this.workoutId === workout.id) this.bests.set(bests);
+        })
+        .catch(() => undefined);
     } else if (this.writes > 0 || json === this.lastStored) {
       return;
     }

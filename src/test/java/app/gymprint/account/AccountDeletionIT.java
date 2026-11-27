@@ -111,6 +111,8 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("workout_session", () -> pushWorkout(browser, "workout-session", session(planId)));
         // Sätze hängen an der Einheit, Ereignisse (Outbox) entstehen mit Start und Abschluss
         creators.put("logged_set", () -> {});
+        // Bestwerte (#67) entstehen mit dem Abschluss der Einheit
+        creators.put("personal_record", () -> {});
         creators.put("domain_event", () -> {});
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");

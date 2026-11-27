@@ -1,0 +1,141 @@
+# Kennzahlen und Bestleistungen (#67, ADR 0040): Zielsätze je Übung der Einheit als Momentaufnahme des Plans (für die
+# Planerfüllung, FR-29), Planerfüllung und neue Bestleistungen der Einheit sowie die aktuellen Bestwerte je Person,
+# Übung, Erfassungsart und Art (PersonalRecord). Bestwerte sind abgeleitet und werden bei Abschluss, Korrektur,
+# Löschen, Import und Zusammenführen neu berechnet.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0002-metrics-records
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: session_exercise
+            columns:
+              # JSON-Liste der Zielsätze (Wiederholungen, Dauer, Distanz, Runden, Gewicht); leer ohne Plan
+              - column:
+                  name: targets
+                  type: text
+        - addColumn:
+            tableName: workout_session
+            columns:
+              # Prozent, leer ohne geplante Sätze
+              - column:
+                  name: plan_fulfillment_percent
+                  type: integer
+              # JSON-Liste der neuen Bestleistungen der Einheit gegenüber früheren Einheiten
+              - column:
+                  name: personal_records
+                  type: text
+                  defaultValue: '[]'
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: personal_record
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_personal_record
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_personal_record_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              # Kein Fremdschlüssel auf exercise: Zusammenführen und Löschen berechnen die Bestwerte neu
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tracking_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              # Wiederholungszahl beim schwersten Gewicht, sonst 0
+              - column:
+                  name: reps
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: numeric(12,1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: session_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_personal_record_workout_session
+                    referencedTableName: workout_session
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: set_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: achieved_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: personal_record
+            indexName: ix_personal_record_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: personal_record
+            indexName: ix_personal_record_session_id
+            columns:
+              - column:
+                  name: session_id
+        - createIndex:
+            tableName: personal_record
+            indexName: ux_personal_record_owner_id_exercise_id_tracking_type_kind_reps
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: exercise_id
+              - column:
+                  name: tracking_type
+              - column:
+                  name: kind
+              - column:
+                  name: reps

@@ -230,8 +230,8 @@ export class Workout {
       duration: this.format.duration(summary.durationSeconds),
       count: summary.sets,
     });
-    const url = '/history/' + sessionId;
-    // Benachrichtigung mit Planname, Dauer und Sätzen (FA-WORK-12), dann die Detailansicht (Ergebnis mit #67)
+    const url = '/result/' + sessionId;
+    // Benachrichtigung mit Planname, Dauer und Sätzen (FA-WORK-12), dann das Ergebnis (#67)
     void this.notifications.showSaved(current.planName ?? this.t('workout.freeWorkout'), text, url);
     this.toasts.show(this.t('workout.save.done'));
     await this.afterOverlay();

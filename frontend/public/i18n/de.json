@@ -531,6 +531,71 @@
     "saved": {
       "body": "{{duration}} · {{count}} Sätze",
       "bodyOne": "{{duration}} · 1 Satz"
+    },
+    "record": {
+      "badge": "Bestleistung",
+      "band": "Neue Bestleistung · {{text}}",
+      "setLabel": "Neue Bestleistung",
+      "kind": {
+        "heaviest_weight": "Schwerstes Gewicht",
+        "estimated_max": "Geschätztes Maximum",
+        "most_reps": "Meiste Wiederholungen",
+        "longest_hold": "Längste Haltezeit",
+        "longest_distance": "Größte Distanz",
+        "fastest_pace": "Schnellstes Tempo",
+        "most_rounds": "Meiste Runden"
+      },
+      "text": "{{kind}}: {{value}}",
+      "pace": "{{time}} /km",
+      "estimateFrom": "{{value}} (aus {{set}})"
+    },
+    "result": {
+      "title": "Ergebnis",
+      "saved": "{{name}} · gespeichert",
+      "durationLabel": "Gesamtdauer",
+      "minutes": "Min.",
+      "hours": "Std.",
+      "active": "aktiv",
+      "pause": "Pausen",
+      "sets": "Sätze",
+      "volume": "Volumen",
+      "workTime": "Arbeitszeit",
+      "distance": "Distanz",
+      "fulfillment": "Plan erfüllt",
+      "fulfillmentLabel": "Plan zu {{percent}} % erfüllt",
+      "noPlan": "ohne Plan",
+      "newRecord": "Neue Bestleistung",
+      "records": "Neue Bestleistungen",
+      "comparison": "Im Vergleich zum letzten Mal",
+      "firstTime": "Das erste Training dieses Plans: Beim nächsten Mal steht hier der Vergleich.",
+      "noComparison": "Keine Übung von damals wiederholt.",
+      "same": "gleich",
+      "more": "mehr",
+      "less": "weniger",
+      "delta": {
+        "weightKg": "{{value}}",
+        "reps": "{{value}} Wdh.",
+        "rounds": "{{value}} Runden",
+        "durationSeconds": "{{value}}",
+        "distanceMeters": "{{value}}"
+      },
+      "skipped": "Übersprungen: {{names}}",
+      "replaced": "Ersetzt: {{names}}",
+      "rating": "Wie war das Training?",
+      "ratingValue": {
+        "1": "Sehr schwer",
+        "2": "Schwer",
+        "3": "Okay",
+        "4": "Gut",
+        "5": "Sehr gut"
+      },
+      "note": "Notiz",
+      "notePlaceholder": "Wie lief es? (optional)",
+      "noteSaved": "Notiz gespeichert.",
+      "localValues": "Im Gerät berechnet; der Server prüft beim Abgleich nach.",
+      "done": "Fertig",
+      "missingTitle": "Training nicht gefunden",
+      "missingText": "Diese Einheit gibt es auf diesem Gerät nicht (mehr)."
     }
   },
   "pwa": {

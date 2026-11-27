@@ -170,6 +170,10 @@
   text-align: start;
 }
 
+.set:has(.set-record) {
+  grid-template-columns: auto 1fr auto auto;
+}
+
 .set.logged {
   cursor: pointer;
 
@@ -236,9 +240,27 @@
 }
 
 .band-text {
+  display: grid;
   flex: 1;
+  gap: var(--gp-space-1);
   color: var(--gp-color-text-strong);
   font: var(--gp-text-title-m);
+}
+
+/* Neue Bestleistung beim Satzabschluss (FA-RES-04, #67) */
+.band.record {
+  border-color: var(--gp-color-notice);
+  background: var(--gp-color-notice-tint);
+}
+
+.band-record,
+.set-record {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-1);
+  color: var(--gp-color-notice-text);
+  font: var(--gp-text-label);
+  --gp-icon-size: 16px;
 }
 
 .primary {

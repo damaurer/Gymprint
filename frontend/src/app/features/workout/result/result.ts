@@ -1,0 +1,95 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import { FormatService } from '../../../core/format/format.service';
+import { WorkoutResults, type Comparison } from '../../../core/workout/workout-result';
+import { Button } from '../../../shared/ui/button/button';
+import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
+import { Field, Input } from '../../../shared/ui/form/field';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { Icon } from '../../../shared/icon/icon';
+import type { IconName } from '../../../shared/icon/icon-names';
+import { RecordText } from '../record-text';
+
+const RATINGS = [1, 2, 3, 4, 5] as const;
+
+/**
+ * Ergebnis nach dem Training (Artboards `Ergebnis`, `ErgebnisTablet`, `ErgebnisDesktop`; docs/04 §5.8a, FA-RES-02
+ * bis FA-RES-05, #67). Vollbild nach dem Speichern: Gesamtdauer als Hero-Kennzahl, aktive Zeit und Pause, Kacheln
+ * mit Sätzen, Volumen bzw. Arbeitszeit und Distanz und der Planerfüllung, neue Bestleistungen als Karten, „Im
+ * Vergleich zum letzten Mal“ je Übung, Bewertung und Notiz; unten fest „Fertig“. Ab Tablet zweispaltig. Die Werte
+ * kommen aus der lokalen Einheit, also auch offline; nach dem Abgleich gelten die des Servers.
+ */
+@Component({
+  selector: 'gp-result',
+  imports: [Button, EmptyState, Field, Icon, Input, RouterLink, Skeleton, TranslatePipe],
+  templateUrl: './result.html',
+  styleUrl: './result.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Result {
+  private readonly results = inject(WorkoutResults);
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly toasts = inject(ToastService);
+  protected readonly format = inject(FormatService);
+  protected readonly records = inject(RecordText);
+  protected readonly ratings = RATINGS;
+
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  protected readonly result = this.results.result(this.id);
+  /** Notiz im Feld, gespeichert beim Verlassen des Felds und mit „Fertig“. */
+  protected readonly note = signal<string | null>(null);
+
+  protected readonly noteValue = computed(() => this.note() ?? this.result()?.note ?? '');
+  /** Gesamtdauer als „58:24“ mit „Min.“, ab einer Stunde „1:05:30“ mit „Std.“. */
+  protected readonly hours = computed(() => (this.result()?.totals.durationSeconds ?? 0) >= 3600);
+
+  protected rate(value: number): void {
+    const current = this.result()?.rating ?? null;
+    void this.results.rate(this.id, current === value ? null : value);
+  }
+
+  protected typed(event: Event): void {
+    this.note.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  protected async saveNote(): Promise<void> {
+    const result = this.result();
+    const note = this.note();
+    if (!result || note === null || note.trim() === result.note) return;
+    await this.results.saveNote(this.id, note);
+    this.toasts.show(this.translate.instant('workout.result.noteSaved') as string);
+  }
+
+  protected async done(): Promise<void> {
+    await this.saveNote();
+    await this.router.navigate(['/']);
+  }
+
+  protected comparisonText(comparison: Comparison): string {
+    if (comparison.direction === 'same' || !comparison.field || comparison.delta === undefined)
+      return this.translate.instant('workout.result.same') as string;
+    return this.records.delta(comparison.field, comparison.delta);
+  }
+
+  protected comparisonIcon(comparison: Comparison): IconName {
+    return comparison.direction === 'up'
+      ? 'arrow-up'
+      : comparison.direction === 'down'
+        ? 'arrow-down'
+        : 'arrow-right';
+  }
+
+  /** Für Screenreader: „mehr“, „gleich“, „weniger“ vor dem Wert, das Pfeilsymbol ist nur Schmuck. */
+  protected comparisonLabel(comparison: Comparison): string {
+    const word =
+      comparison.direction === 'up' ? 'more' : comparison.direction === 'down' ? 'less' : 'same';
+    const text = this.translate.instant(`workout.result.${word}`) as string;
+    return comparison.direction === 'same'
+      ? `${comparison.exerciseName}: ${text}`
+      : `${comparison.exerciseName}: ${text}, ${this.comparisonText(comparison)}`;
+  }
+}

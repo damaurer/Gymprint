@@ -2,6 +2,7 @@
 export const ICON_NAMES = [
   'ai',
   'alert',
+  'arrow-down',
   'arrow-right',
   'arrow-up',
   'backspace',
@@ -56,4 +57,4 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = '368882d720a9';
+export const ICON_SPRITE_VERSION = '42f918492f10';

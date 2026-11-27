@@ -68,8 +68,12 @@ public class WorkoutCodec {
         "groupId",
         "groupType",
         "planExerciseId",
+        "targets",
         "sets"
     );
+
+    /** Werte eines Zielsatzes aus dem Plan, die für die Planerfüllung zählen (#67). */
+    static final Set<String> TARGET_KEYS = Set.of("weightKg", "reps", "durationSeconds", "distanceMeters", "rounds");
 
     private static final int MAX_PARAMS = 20;
     private static final int MAX_PARAMS_JSON = 2000;
@@ -179,6 +183,7 @@ public class WorkoutCodec {
             }
             exercise.changeGroup(groupId, groupType);
             exercise.changePlanExerciseId(uuid(map.get("planExerciseId"), false));
+            exercise.changeTargets(targets(map.get("targets")));
             Object sets = map.get("sets") == null ? List.of() : map.get("sets");
             if (!(sets instanceof List<?> setList) || setList.size() > SessionExercise.MAX_SETS) {
                 throw WorkoutErrors.invalid();
@@ -223,8 +228,49 @@ public class WorkoutCodec {
         fields.put("groupId", exercise.getGroupId());
         fields.put("groupType", wireOrNull(exercise.getGroupType()));
         fields.put("planExerciseId", exercise.getPlanExerciseId());
+        fields.put("targets", jsonList(json, exercise.getTargets()));
         fields.put("sets", exercise.getSets().stream().map(WorkoutCodec::setToWire).toList());
         return fields;
+    }
+
+    /** Zielsätze als JSON-Text mit festen Schlüsseln; {@code null} ohne Zielsätze. */
+    String targets(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (!(value instanceof List<?> list) || list.size() > SessionExercise.MAX_SETS) {
+            throw WorkoutErrors.invalid();
+        }
+        java.util.ArrayList<Map<String, Object>> result = new java.util.ArrayList<>();
+        for (Object item : list) {
+            Map<?, ?> map = object(item, TARGET_KEYS);
+            Map<String, Object> target = new TreeMap<>();
+            putIfPresent(target, "weightKg", decimal(map.get("weightKg"), new BigDecimal("1000")));
+            putIfPresent(target, "reps", integer(map.get("reps"), 0, 1000));
+            putIfPresent(target, "durationSeconds", integer(map.get("durationSeconds"), 0, 86_400));
+            putIfPresent(target, "distanceMeters", decimal(map.get("distanceMeters"), new BigDecimal("1000000")));
+            putIfPresent(target, "rounds", integer(map.get("rounds"), 0, 1000));
+            result.add(target);
+        }
+        return result.isEmpty() ? null : json.writeValueAsString(result);
+    }
+
+    /** Gespeicherte JSON-Liste von Objekten (Zielsätze, Bestleistungen); leer ohne Text. */
+    public static List<Map<String, Object>> jsonList(JsonMapper json, String text) {
+        if (text == null) {
+            return List.of();
+        }
+        try {
+            return json.readValue(text, new TypeReference<List<Map<String, Object>>>() {});
+        } catch (JacksonException e) {
+            throw new IllegalStateException("JSON unreadable", e);
+        }
+    }
+
+    private static void putIfPresent(Map<String, Object> map, String key, Object value) {
+        if (value != null) {
+            map.put(key, value);
+        }
     }
 
     // --- Stand des aktiven Trainings ---

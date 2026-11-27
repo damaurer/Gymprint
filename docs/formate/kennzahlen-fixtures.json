@@ -1,0 +1,274 @@
+{
+  "description": "Gemeinsame Fälle der Kennzahlen und Bestleistungen einer Einheit (#67, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
+  "estimatedMax": [
+    { "weightKg": 100, "reps": 5, "expected": 116.7 },
+    { "weightKg": 100, "reps": 1, "expected": 100 },
+    { "weightKg": 60, "reps": 12, "expected": 84 },
+    { "weightKg": 52.5, "reps": 3, "expected": 57.8 },
+    { "weightKg": 60, "reps": 13, "expected": null },
+    { "weightKg": 60, "reps": 0, "expected": null }
+  ],
+  "pace": [
+    { "durationSeconds": 1500, "distanceMeters": 5000, "expected": 300 },
+    { "durationSeconds": 1000, "distanceMeters": 3000, "expected": 333 },
+    { "durationSeconds": 61, "distanceMeters": 200, "expected": 305 },
+    { "durationSeconds": 3, "distanceMeters": 2000, "expected": 2 },
+    { "durationSeconds": 0, "distanceMeters": 2000, "expected": null },
+    { "durationSeconds": 600, "distanceMeters": 0, "expected": null }
+  ],
+  "sessions": [
+    {
+      "name": "Kraft mit Aufwärmsatz, Planerfüllung unter 90 % und Bestleistungen",
+      "startedAt": "2026-11-20T10:00:00Z",
+      "endedAt": "2026-11-20T10:45:00Z",
+      "exercises": [
+        {
+          "key": "bench",
+          "trackingType": "reps_weight",
+          "targets": [{ "reps": 5 }, { "reps": 5 }, { "reps": 5 }],
+          "sets": [
+            { "id": "b1", "setType": "warmup", "weightKg": 60, "reps": 10 },
+            { "id": "b2", "weightKg": 100, "reps": 5 },
+            { "id": "b3", "weightKg": 100, "reps": 5 },
+            { "id": "b4", "weightKg": 100, "reps": 4 }
+          ]
+        }
+      ],
+      "previous": [
+        {
+          "key": "bench",
+          "trackingType": "reps_weight",
+          "sets": [
+            { "id": "p1", "weightKg": 95, "reps": 5 },
+            { "id": "p2", "weightKg": 110, "reps": 1 },
+            { "id": "p3", "setType": "warmup", "weightKg": 150, "reps": 5 }
+          ]
+        }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 2700,
+          "activeSeconds": 180,
+          "pauseSeconds": 2520,
+          "setCount": 4,
+          "volumeKg": 1400,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 67
+        },
+        "bestSets": ["b2"],
+        "records": [
+          { "key": "bench", "setId": "b2", "kind": "heaviest_weight", "reps": 5, "value": 100 },
+          { "key": "bench", "setId": "b2", "kind": "estimated_max", "value": 116.7 }
+        ]
+      }
+    },
+    {
+      "name": "Zeiten aus Start und Abschluss, Halten und Intervall je Runde",
+      "startedAt": "2026-11-21T08:00:00Z",
+      "endedAt": "2026-11-21T08:20:00Z",
+      "exercises": [
+        {
+          "key": "plank",
+          "trackingType": "hold_time",
+          "targets": [{ "durationSeconds": 60 }, { "durationSeconds": 60 }],
+          "sets": [
+            { "id": "h1", "durationSeconds": 55 },
+            { "id": "h2", "durationSeconds": 50 }
+          ]
+        },
+        {
+          "key": "bike",
+          "trackingType": "interval",
+          "targets": [{ "durationSeconds": 20, "rounds": 8 }],
+          "sets": [
+            {
+              "id": "i1",
+              "durationSeconds": 20,
+              "rounds": 6,
+              "startedAt": "2026-11-21T08:10:00Z",
+              "completedAt": "2026-11-21T08:14:30Z"
+            }
+          ]
+        }
+      ],
+      "previous": [
+        { "key": "plank", "trackingType": "hold_time", "sets": [{ "id": "p1", "durationSeconds": 52 }] },
+        { "key": "bike", "trackingType": "interval", "sets": [{ "id": "p2", "durationSeconds": 20, "rounds": 8 }] }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 1200,
+          "activeSeconds": 375,
+          "pauseSeconds": 825,
+          "setCount": 3,
+          "volumeKg": 0,
+          "workSeconds": 225,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 70
+        },
+        "bestSets": [null, null],
+        "records": [{ "key": "plank", "setId": "h1", "kind": "longest_hold", "value": 55 }]
+      }
+    },
+    {
+      "name": "Ersetzte Übung zählt als erfüllt, übersprungene nicht, Übung ohne Ziel gar nicht",
+      "startedAt": "2026-11-22T18:00:00Z",
+      "endedAt": "2026-11-22T18:30:00Z",
+      "exercises": [
+        {
+          "key": "press",
+          "trackingType": "reps_weight",
+          "status": "replaced",
+          "targets": [{ "reps": 10 }, { "reps": 10 }, { "reps": 10 }],
+          "sets": []
+        },
+        {
+          "key": "dips",
+          "trackingType": "reps_bodyweight",
+          "status": "skipped",
+          "targets": [{ "reps": 12 }, { "reps": 12 }],
+          "sets": []
+        },
+        {
+          "key": "pushup",
+          "trackingType": "reps_bodyweight",
+          "sets": [
+            { "id": "u1", "reps": 15 },
+            { "id": "u2", "setType": "failure", "reps": 20 }
+          ]
+        }
+      ],
+      "previous": [{ "key": "pushup", "trackingType": "reps_bodyweight", "sets": [{ "id": "p1", "reps": 18 }] }],
+      "expected": {
+        "totals": {
+          "durationSeconds": 1800,
+          "activeSeconds": 90,
+          "pauseSeconds": 1710,
+          "setCount": 2,
+          "volumeKg": 0,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 60
+        },
+        "bestSets": [null, null, null],
+        "records": [{ "key": "pushup", "setId": "u2", "kind": "most_reps", "value": 20 }]
+      }
+    },
+    {
+      "name": "Ausdauer mit Tempo, Gewicht und Strecke; aktive Zeit höchstens die Gesamtdauer",
+      "startedAt": "2026-11-23T07:00:00Z",
+      "endedAt": "2026-11-23T07:20:00Z",
+      "exercises": [
+        {
+          "key": "run",
+          "trackingType": "endurance",
+          "targets": [{ "durationSeconds": 1500, "distanceMeters": 5000 }],
+          "sets": [{ "id": "r1", "durationSeconds": 1500, "distanceMeters": 5000 }]
+        },
+        {
+          "key": "farmer",
+          "trackingType": "weight_distance",
+          "targets": [{ "distanceMeters": 30 }],
+          "sets": [{ "id": "f1", "weightKg": 40, "distanceMeters": 30.5, "durationSeconds": 25 }]
+        }
+      ],
+      "previous": [
+        { "key": "run", "trackingType": "endurance", "sets": [{ "id": "p1", "durationSeconds": 1560, "distanceMeters": 5000 }] }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 1200,
+          "activeSeconds": 1200,
+          "pauseSeconds": 0,
+          "setCount": 2,
+          "volumeKg": 0,
+          "workSeconds": 1525,
+          "distanceMeters": 5030.5,
+          "planFulfillmentPercent": 100
+        },
+        "bestSets": [null, "f1"],
+        "records": [{ "key": "run", "setId": "r1", "kind": "fastest_pace", "value": 300 }]
+      }
+    },
+    {
+      "name": "Ohne Plan und ohne frühere Einheit: keine Planerfüllung, keine Bestleistung, Volumen mit Nachkommastelle",
+      "startedAt": "2026-11-24T12:00:00Z",
+      "endedAt": "2026-11-24T12:10:00Z",
+      "exercises": [
+        {
+          "key": "curl",
+          "trackingType": "reps_weight",
+          "sets": [
+            { "id": "c1", "weightKg": 37.5, "reps": 8 },
+            { "id": "c2", "weightKg": 37.5, "reps": 7 }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 600,
+          "activeSeconds": 90,
+          "pauseSeconds": 510,
+          "setCount": 2,
+          "volumeKg": 562.5,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": null
+        },
+        "bestSets": ["c1"],
+        "records": []
+      }
+    },
+    {
+      "name": "Schwerstes Gewicht je Wiederholungszahl, geschätztes Maximum nur bis 12, Übung zweimal in der Einheit",
+      "startedAt": "2026-11-25T17:00:00Z",
+      "endedAt": "2026-11-25T18:00:00Z",
+      "exercises": [
+        {
+          "key": "squat",
+          "trackingType": "reps_weight",
+          "sets": [
+            { "id": "s1", "weightKg": 102.5, "reps": 4 },
+            { "id": "s2", "weightKg": 106, "reps": 1 },
+            { "id": "s3", "weightKg": 90, "reps": 10 },
+            { "id": "s5", "weightKg": 80, "reps": 20 }
+          ]
+        },
+        {
+          "key": "squat",
+          "trackingType": "reps_weight",
+          "sets": [{ "id": "s4", "weightKg": 107, "reps": 1 }]
+        }
+      ],
+      "previous": [
+        {
+          "key": "squat",
+          "trackingType": "reps_weight",
+          "sets": [
+            { "id": "p1", "weightKg": 100, "reps": 5 },
+            { "id": "p2", "weightKg": 105, "reps": 3 }
+          ]
+        }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 3600,
+          "activeSeconds": 225,
+          "pauseSeconds": 3375,
+          "setCount": 5,
+          "volumeKg": 3123,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": null
+        },
+        "bestSets": ["s2", "s4"],
+        "records": [
+          { "key": "squat", "setId": "s4", "kind": "heaviest_weight", "reps": 1, "value": 107 },
+          { "key": "squat", "setId": "s3", "kind": "estimated_max", "value": 120 }
+        ]
+      }
+    }
+  ]
+}

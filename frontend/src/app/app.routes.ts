@@ -21,6 +21,13 @@ export const routes: Routes = [
     data: { title: 'workout.title' } satisfies PageData,
   },
   {
+    // Ergebnis nach dem Training (#67) im Vollbild, wie das Training ohne Kopfzeile und Navigation
+    path: 'result/:id',
+    canMatch: [signedInGuard, consentGuard],
+    loadComponent: () => import('./features/workout/result/result').then((m) => m.Result),
+    data: { title: 'workout.result.title' } satisfies PageData,
+  },
+  {
     // Öffentliche Startseite mit Login (#42), ohne Rahmen
     path: 'welcome',
     canMatch: [guestGuard],

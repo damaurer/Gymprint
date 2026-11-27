@@ -59,6 +59,10 @@ public class SessionExercise extends AbstractEntity {
     @Column(name = "group_type")
     private PlanGroupType groupType;
 
+    /** Zielsätze aus dem Plan als JSON-Liste (#67, für die Planerfüllung FR-29); leer ohne Plan. */
+    @Column(name = "targets")
+    private String targets;
+
     /** Planübung, aus der die Übung kam; kein Fremdschlüssel, der Plan kann sich danach ändern. */
     @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
@@ -109,6 +113,14 @@ public class SessionExercise extends AbstractEntity {
 
     public PlanGroupType getGroupType() {
         return groupType;
+    }
+
+    public String getTargets() {
+        return targets;
+    }
+
+    public void changeTargets(String targets) {
+        this.targets = targets;
     }
 
     public UUID getPlanExerciseId() {
