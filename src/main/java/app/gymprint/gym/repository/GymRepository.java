@@ -28,6 +28,12 @@ public interface GymRepository extends Repository<Gym, UUID> {
 
     long countByCreatedBy(UUID createdBy);
 
+    /** Eigene, nicht gelöschte Homegyms (#89): Spiegel, Datenauskunft, Kontolöschung. */
+    @Query("select g.id from Gym g where g.homeOwnerId = :ownerId and g.deletedAt is null order by g.id")
+    List<UUID> findHomeIds(@Param("ownerId") UUID ownerId);
+
+    List<Gym> findAllByHomeOwnerIdOrderByIdAsc(UUID homeOwnerId);
+
     /** Kontolöschung: Gyms bleiben, der Personenbezug geht (E-19). Ändert keine Version, nichts Synchronisiertes. */
     @Modifying
     @Query("update Gym g set g.createdBy = null where g.createdBy = :ownerId")

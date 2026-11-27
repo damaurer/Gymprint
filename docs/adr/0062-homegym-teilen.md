@@ -1,0 +1,31 @@
+# ADR 0062: Homegym anlegen und teilen
+
+- Status: angenommen
+- Datum: 27.11.2026
+- Aufgabe: #89 (Schritt 66 von 115), Epic #11 Gyms und Geräte
+- Anforderungen: FA-GYM-18, FA-GYM-18a, FA-GYM-18b, FA-GYM-18c · docs/02 §3.2 (Gym-Daten), §3.7.13 · docs/04 §5.18 (`HomegymTeilen`, Gym)
+- Bezug: ADR 0053/0055 (Gyms, Spiegel) · ADR 0056/0057 (Geräte) · ADR 0061 (Verlauf) · ADR 0036 (Pläne teilen) · ADR 0027 (Datenauskunft, Kontolöschung) · ADR 0023/0025 (Synchronisation)
+
+## Kontext
+
+Homegyms sind Gyms der Art `home` (seit #80 im Schema), die nur ihrem Eigentümer gehören. Mit #89 kommen Anlegen, Teilen per Link, Mitnutzen, Beenden und Löschen dazu. Ein Homegym verrät, wo jemand trainiert. Deshalb gilt: keine Adresse, nie in einer Liste, und ohne Mitgliedschaft nicht lesbar.
+
+## Entscheidung
+
+- **Schema:** `gym.home_owner_id` (Eigentümer, getrennt von `created_by`) und `gym.deleted_at`. Ort und Land sind bei Homegyms leer (Prüfung `ck_gym_home`). Neue Tabellen `gym_share` (Links: Prüfsumme des Tokens, Berechtigung `view`/`edit`, Ablauf, widerrufen) und `gym_member` (Mitgliedschaft mit Berechtigung, je Person und Gym höchstens eine). Beide sind `OwnedEntity`, ein Link gehört dem Eigentümer, eine Mitgliedschaft der mitnutzenden Person.
+- **Sichtbarkeit:** `GymAccessPolicy.visibleTo` liest öffentliche Gyms und nicht gelöschte Homegyms, deren Eigentümer oder Mitglied die Person ist. Sonst 404. Suche, Dubletten, Umkreis und Anbieterlisten gehen über `GymAccessPolicy.listedFor` und zeigen nur öffentliche Gyms, auch dem Eigentümer nicht (er findet sein Homegym unter „Deine Gyms“). Jede Gym-Antwort trägt `access` (`owner`, `edit`, `view`, bei öffentlichen leer). Den Spiegel ergänzen eigene und mitgenutzte Homegyms (`GymMirror`).
+- **Anlegen:** über die Warteschlange (`gym`, `op: community`, `kind: home`) nur mit Name und Zeitzone. Keine Dublettenprüfung. Tageslimit und Ausschluss gelten wie bei jedem Gym (`GymWriteGuard`). Stammdaten eines Homegyms sind nur der Name.
+- **Pflegen:** Pflegen darf der Eigentümer und wer mit „Mitpflegen“ mitnutzt (`GymAccessPolicy.requireMaintain`, sonst 403 `gym-read-only`). Mit „Nur ansehen“ bleibt nur die Meldung „Defekt“ bzw. „wieder verfügbar“. Entfernen, Bestätigen, Ändern, Anpassungen und Rückgängig bleiben gesperrt. Änderungen wirken sofort (bei Homegyms gilt ohnehin die Regel aus ADR 0060). Als Quelle einer Kopie taugt ein Homegym nur für den Eigentümer.
+- **Teilen:** Wie bei Plänen (ADR 0036) erzeugt das Gerät des Eigentümers das Token (mindestens 128 Bit, Base64url). Der Link entsteht offline über die Warteschlange (`gym-share`, `CREATE`), der Server speichert nur die SHA-256-Prüfsumme. Nach dem Anlegen ändert sich nur noch `revoked`. Der Ablauf ist höchstens 366 Tage. Vorschau und Mitnutzen gehen nur online und angemeldet: `POST /api/gym-shares/preview` und `/join` mit dem Token im Body, Grenze `gym-shares`. Unbekannte, abgelaufene und widerrufene Links sowie gelöschte Homegyms ergeben dieselbe Antwort 404 `gym-share-unavailable`. Die Vorschau zeigt Name, Geräte nach Bereichen und die Berechtigung des Links, nie den Eigentümer. Ein Link mit „Mitpflegen“ hebt eine bestehende „Nur ansehen“ an, nie umgekehrt.
+- **Mitnutzende:** Der Eigentümer sieht nur die Anzahl (`GET /api/gyms/{id}/sharing`). „Zugriff für alle beenden“ (`POST /api/gyms/{id}/sharing/end`, nur online) widerruft alle Links und löscht alle Mitgliedschaften. „Nicht mehr mitnutzen“ ist ein `DELETE` auf `gym-member` über die Warteschlange. Endet eine Mitgliedschaft, vergessen die Vorlieben der Person das Gym (`GymPreferenceSyncHandler.forgetGym`: festes Gym, Favorit, zuletzt genutzt).
+- **Löschen:** Nur der Eigentümer (`gym`, `action: delete`). Es ist eine weiche Löschung (`deleted_at`): Die Zeile bleibt für Verweise aus Plänen, Trainings und Verlauf erhalten, ist aber für niemanden mehr lesbar. Wer mitnutzt, verliert den Zugriff wie beim Beenden.
+- **Ende auf dem Gerät der Mitnutzenden:** Die Änderungsfolge meldet die gelöschte Mitgliedschaft, danach lädt `gymMirrorFollowUp` den Spiegel neu. Fällt dabei ein mitgenutztes Homegym heraus, legt das Gerät seinen letzten Stand samt Geräten unter `meta.endedHomegyms` ab und löscht die lokalen Daten. Der Hinweis „Ausführbarkeit wird nicht mehr geprüft“ bietet „Eigenes Homegym als Kopie anlegen“. Dabei entstehen ein neues Homegym und dieselben Geräte über `EquipmentStore.adopt`, abweichende Gewichte gehen mit. Die Kopie entsteht auf dem Gerät, weil der Server den Zugriff schon beendet hat. Pläne und Trainings bleiben unverändert.
+- **Datenauskunft und Kontolöschung:** Der Abschnitt `gyms` enthält `homegym` (eigene, nicht gelöschte), `homegymShare` (ohne Prüfsumme) und `homegymMembership`. Bei der Kontolöschung werden eigene Homegyms weich gelöscht und auf den Namen „Homegym“ gesetzt, ihre Links gelöscht und ihre Mitgliedschaften beendet. Eigene Mitgliedschaften werden gelöscht. Beiträge zu öffentlichen Gyms bleiben anonym (ADR 0061).
+- **Verlauf:** Wer mitnutzt, sieht den Verlauf ohne Namen wie bei öffentlichen Gyms (ADR 0061).
+- **Oberfläche:** „Homegym anlegen“ in der Suche (nur ein Name, vorbelegt mit „Homegym“, danach die Geräteliste). Die Gym-Seite eines Homegyms zeigt statt Anbieter und Adresse „Homegym“ bzw. „Homegym, geteilt mit dir“. Der Eigentümer hat dort „Teilen“, im Menü „Teilen“ und „Homegym löschen“. Mitnutzende haben „Nicht mehr mitnutzen“, mit „Nur ansehen“ einen Hinweis und keine Pflegeaktionen (`gp-equipment-list` mit `reportOnly`). Das Sheet `HomegymTeilen` (`HomegymShareSheet`) und der Bildschirm `GeteiltesHomegym` (`/share/gym/:token`, ohne Rahmen) folgen dem Teilen von Plänen. Im Client laufen Teilen, Mitnutzen, Verlassen und Kopie nur über `HomegymShareService` (`core/gyms/homegym.service.ts`, Regeln in `core/gyms/homegym.ts`). Anlegen und Löschen laufen über `GymStore.createHome` und `deleteHome`.
+
+## Folgen
+
+- Ein offline gelöschtes Homegym verschwindet sofort lokal (`deletedLocally`). Für Mitnutzende endet der Zugriff erst mit dem Abgleich.
+- Wer ein Homegym offline verlässt, sieht keine Kopie-Angebote. Die Kopie gibt es nur, wenn der Zugriff von außen endete.
+- Die Moderation (#90) sieht Homegyms nicht in ihren Listen. Missbrauch melden gibt es dort nicht, das Menü bietet es bei Homegyms nicht an.

@@ -77,6 +77,9 @@ gymprint:
     shared-plans:
       capacity: 1000
       period: 1m
+    gym-shares:
+      capacity: 1000
+      period: 1m
     # Testroute /api/example-notes/limited (CrossCuttingIT)
     example:
       capacity: 2

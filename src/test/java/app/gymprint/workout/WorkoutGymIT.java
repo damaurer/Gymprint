@@ -157,7 +157,7 @@ class WorkoutGymIT extends AbstractRepositoryIT {
         UUID id = UUID.randomUUID();
         jdbc.update(
             """
-            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, created_by,
+            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, home_owner_id,
               search_name, search_city, search_text)
             values (?, 0, now(), now(), ?, 'Köln', 'DE', 'Europe/Berlin', 'home', ?, ?, ?, ?)""",
             id,

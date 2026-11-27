@@ -7,6 +7,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { LocalDb } from '../offline/local-db';
 import { INDEXED_DB, LocalStore } from '../offline/local-store.service';
 import { GYM_MIRROR_KEY, gymMirrorFollowUp } from './gym-mirror';
+import { ENDED_HOMEGYMS_KEY, type EndedHomegym } from './homegym';
 
 async function setup() {
   const factory = new IDBFactory();
@@ -59,7 +60,7 @@ describe('gymMirrorFollowUp', () => {
       'g2',
       'local',
     ]);
-    expect((await db.meta.get(GYM_MIRROR_KEY))?.value).toBe(3);
+    expect((await db.meta.get(GYM_MIRROR_KEY))?.value).toBe('3|');
 
     // Dieselbe Version: kein weiterer Abruf
     await followUp.afterSync(db);
@@ -91,5 +92,59 @@ describe('gymMirrorFollowUp', () => {
     await running;
     expect(await db.records('gym').count()).toBe(1);
     expect(await db.meta.get(GYM_MIRROR_KEY)).toBeUndefined();
+  });
+
+  it('keeps the last state of a shared home gym whose access ended (#89)', async () => {
+    const { db, followUp, http } = await setup();
+    // Mitgliedschaft schon gelöscht (Änderungsfolge), das Homegym und seine Geräte liegen noch da
+    await db.meta.put({ key: GYM_MIRROR_KEY, value: '|m1:1' });
+    await db.records('gym').bulkPut([
+      { id: 'h1', version: 2, name: 'Kellergym', kind: 'home', access: 'view', fieldClock: {} },
+      { id: 'own', version: 1, name: 'Garage', kind: 'home', access: 'owner', fieldClock: {} },
+    ]);
+    await db.records('gym-equipment').bulkPut([
+      {
+        id: 'e1',
+        gymId: 'h1',
+        modelId: 'm-bench',
+        name: 'Flachbank',
+        typeId: 'bench',
+        quantity: 2,
+        area: 'Keller',
+        status: 'available',
+        weightMin: null,
+        weightMax: null,
+        weightStep: null,
+        fieldClock: {},
+      },
+      {
+        id: 'e2',
+        gymId: 'h1',
+        modelId: 'm-x',
+        name: 'Weg',
+        typeId: 'rack',
+        status: 'removed',
+        fieldClock: {},
+      },
+    ]);
+
+    const running = followUp.afterSync(db);
+    await vi
+      .waitFor(() => http.expectOne('/api/gyms/mirror'))
+      .then((req) =>
+        req.flush({
+          gyms: [{ id: 'own', version: 1, name: 'Garage', kind: 'home', access: 'owner' }],
+        }),
+      );
+    await running;
+
+    expect((await db.records('gym').toArray()).map((gym) => gym.id)).toEqual(['own']);
+    expect(await db.records('gym-equipment').count()).toBe(0);
+    const ended = (await db.meta.get(ENDED_HOMEGYMS_KEY))?.value as EndedHomegym[];
+    expect(ended).toHaveLength(1);
+    expect(ended[0]).toMatchObject({ gymId: 'h1', name: 'Kellergym' });
+    expect(ended[0].devices).toEqual([
+      expect.objectContaining({ modelId: 'm-bench', quantity: 2, area: 'Keller' }),
+    ]);
   });
 });

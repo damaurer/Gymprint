@@ -17,7 +17,9 @@ public final class GymDtos {
      * Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein. {@code coordinatesSource} ist
      * {@code device} (vom Gerät), {@code address} (auf dem Server aus der Adresse ermittelt, #81) oder leer.
      * {@code mergedIntoId} nennt bei {@code status: merged} das Ziel (für die Umleitung gespiegelter Gyms, #82);
-     * {@code updatedAt} zeigt die Gym-Seite als „zuletzt aktualisiert vor …“.
+     * {@code updatedAt} zeigt die Gym-Seite als „zuletzt aktualisiert vor …“. {@code access} nur bei Homegyms (#89):
+     * {@code owner}, {@code edit} (mitpflegen) oder {@code view} (nur ansehen) für die abfragende Person; Eigentümer und
+     * andere Mitglieder stehen nirgends.
      */
     public record GymDto(
         UUID id,
@@ -36,7 +38,8 @@ public final class GymDtos {
         String status,
         UUID mergedIntoId,
         String kind,
-        Instant updatedAt
+        Instant updatedAt,
+        String access
     ) {
         static GymDto of(GymStore.GymRow row) {
             return new GymDto(
@@ -56,7 +59,8 @@ public final class GymDtos {
                 row.status(),
                 row.mergedIntoId(),
                 row.kind(),
-                row.updatedAt()
+                row.updatedAt(),
+                row.access()
             );
         }
 
@@ -80,6 +84,7 @@ public final class GymDtos {
             state.put("mergedIntoId", mergedIntoId);
             state.put("kind", kind);
             state.put("updatedAt", updatedAt);
+            state.put("access", access);
             return state;
         }
     }

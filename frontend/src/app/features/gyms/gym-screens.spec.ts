@@ -12,6 +12,8 @@ import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { GeocodingService } from '../../core/gyms/geocoding.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import type { EndedHomegym } from '../../core/gyms/homegym';
+import { HomegymShareService } from '../../core/gyms/homegym.service';
 import { GymHistoryStore } from '../../core/gyms/gym-history.service';
 import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -27,6 +29,9 @@ import { MyGym } from '../settings/my-gym';
 import { GymNew } from './gym-new';
 import { GymPage } from './gym-page';
 import { GymSearch } from './gym-search';
+import { HomegymNewSheet } from './homegym-new-sheet';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { DialogRef } from '@angular/cdk/dialog';
 
 const MITTE: Gym = {
   id: 'g1',
@@ -90,6 +95,8 @@ function fakeStore({
     ),
     toggleFavorite: vi.fn(async () => true),
     resolveDuplicate: vi.fn(),
+    createHome: vi.fn(async () => 'home-new'),
+    deleteHome: vi.fn(async () => undefined),
   };
   return store;
 }
@@ -106,6 +113,18 @@ function fakeCurrentGym({ consent = false, blocked = false } = {}) {
   };
 }
 
+/** Teilen und Mitnutzen (#89) ohne IndexedDB. */
+function fakeHomegyms(ended: EndedHomegym[] = []) {
+  return {
+    links: signal([]),
+    ended: signal(ended),
+    leave: vi.fn(async () => undefined),
+    copy: vi.fn(async () => 'copy-id'),
+    dismiss: vi.fn(async () => undefined),
+    memberCount: vi.fn(async () => 0),
+  };
+}
+
 function providers(
   store: ReturnType<typeof fakeStore>,
   {
@@ -113,6 +132,7 @@ function providers(
     locate = vi.fn(),
     currentGym = fakeCurrentGym(),
     confirm = vi.fn(async () => true),
+    homegyms = fakeHomegyms(),
   } = {},
 ) {
   const library = signal([PUSH_UP, SQUAT, OWN_PLANK]);
@@ -129,6 +149,7 @@ function providers(
     { provide: CURRENT_LOCATION, useValue: locate },
     { provide: CurrentGymService, useValue: currentGym },
     { provide: ConfirmService, useValue: { confirm } },
+    { provide: HomegymShareService, useValue: homegyms },
     { provide: LocalStore, useValue: { database: vi.fn() } },
     { provide: ConflictChoiceService, useValue: { choose: vi.fn() } },
     {
@@ -156,6 +177,24 @@ function providers(
     provideFakeExecutability(fakeExecutability({ inGym: () => [], exercises: library })),
   ];
 }
+
+/** Homegyms (#89): eigenes, mitgenutzt zum Ansehen. */
+const HOME: Gym = {
+  ...MITTE,
+  id: 'h1',
+  name: 'Garage',
+  kind: 'home',
+  access: 'owner',
+  providerId: null,
+  providerName: null,
+  address: null,
+  postalCode: null,
+  city: null,
+  country: null,
+  latitude: null,
+  longitude: null,
+};
+const SHARED_HOME: Gym = { ...HOME, id: 'h2', name: 'Kellergym', access: 'view' };
 
 const PUSH_UP = libraryExercise({ id: 'x-push', nameDe: 'Liegestütze', equipment: 'bodyweight' });
 const SQUAT = libraryExercise({ id: 'x-squat', nameDe: 'Kniebeuge' });
@@ -229,6 +268,93 @@ describe('GymSearch', () => {
     const store = fakeStore();
     await render(GymSearch, { providers: providers(store, { offline: true }) });
     expect(screen.getByTestId('gym-search-offline').textContent).toContain('Ohne Verbindung');
+  });
+});
+
+describe('Homegyms (#89)', () => {
+  it('lists own and shared home gyms, creates one by name and offers a copy of an ended one', async () => {
+    const store = fakeStore({ gyms: [HOME, SHARED_HOME, MITTE] });
+    const homegyms = fakeHomegyms([
+      { gymId: 'h3', name: 'Altes Kellergym', endedAt: '2026-11-26T10:00:00Z', devices: [] },
+    ]);
+    const { container } = await render(GymSearch, { providers: providers(store, { homegyms }) });
+    const mine = screen.getByTestId('gym-results');
+    expect(mine.textContent).toContain('Garage');
+    expect(mine.textContent).toContain('Homegym, geteilt mit dir');
+    expect(mine.textContent).not.toContain('Studio Mitte');
+    expect(screen.getByTestId('ended-homegym').textContent).toContain('Altes Kellergym');
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eigenes Homegym als Kopie anlegen' }));
+    await vi.waitFor(() => expect(homegyms.copy).toHaveBeenCalled());
+
+    const open = vi
+      .spyOn(TestBed.inject(SheetService), 'open')
+      .mockReturnValue({ result: Promise.resolve('Garage 2') } as never);
+    fireEvent.click(screen.getByRole('button', { name: 'Homegym anlegen' }));
+    expect(open).toHaveBeenCalledWith(HomegymNewSheet, expect.anything());
+    await vi.waitFor(() => expect(store.createHome).toHaveBeenCalledWith('Garage 2'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/gyms/home-new/setup'));
+  });
+
+  it('shows an own home gym without address and with “Teilen”', async () => {
+    const store = fakeStore({ gyms: [HOME] });
+    const { container, fixture } = await render(GymPage, {
+      inputs: { id: 'h1' },
+      providers: providers(store),
+    });
+    await fixture.whenStable();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Garage' })).toBeTruthy();
+    expect(screen.getByText('Homegym')).toBeTruthy();
+    expect(screen.getByTestId('gym-share')).toBeTruthy();
+    expect(screen.queryByTestId('gym-shared')).toBeNull();
+    expect(screen.getByTestId('equipment-add')).toBeTruthy();
+    await expectNoA11yViolations(container);
+  });
+
+  it('marks a view-only shared home gym and offers no maintenance', async () => {
+    const store = fakeStore({ gyms: [SHARED_HOME] });
+    const { container, fixture } = await render(GymPage, {
+      inputs: { id: 'h2' },
+      providers: providers(store),
+    });
+    await fixture.whenStable();
+    expect(await screen.findByTestId('gym-shared')).toBeTruthy();
+    expect(screen.getByText('Homegym, geteilt mit dir')).toBeTruthy();
+    expect(screen.getByTestId('gym-view-only')).toBeTruthy();
+    expect(screen.queryByTestId('gym-share')).toBeNull();
+    expect(screen.queryByTestId('equipment-add')).toBeNull();
+    await expectNoA11yViolations(container);
+  });
+
+  it('shows the ended notice instead of “not found” after access ended', async () => {
+    const homegyms = fakeHomegyms([
+      { gymId: 'h9', name: 'Kellergym', endedAt: '2026-11-26T10:00:00Z', devices: [] },
+    ]);
+    await render(GymPage, {
+      inputs: { id: 'h9' },
+      providers: providers(fakeStore(), { homegyms }),
+    });
+    expect(await screen.findByTestId('ended-homegym')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Gym nicht gefunden' })).toBeNull();
+  });
+});
+
+describe('HomegymNewSheet', () => {
+  it('suggests “Homegym” and returns the trimmed name', async () => {
+    const close = vi.fn();
+    const { container } = await render(HomegymNewSheet, {
+      providers: [provideTestTranslations(), { provide: DialogRef, useValue: { close } }],
+    });
+    const name = screen.getByRole('textbox', { name: /Name/ });
+    expect((name as HTMLInputElement).value).toBe('Homegym');
+    await expectNoA11yViolations(container);
+    fireEvent.input(name, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Anlegen und Geräte erfassen' }));
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.input(name, { target: { value: ' Garage ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Anlegen und Geräte erfassen' }));
+    expect(close).toHaveBeenCalledWith('Garage');
   });
 });
 

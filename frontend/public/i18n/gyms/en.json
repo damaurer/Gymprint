@@ -437,14 +437,18 @@
       "history": "History",
       "edit": "Edit details",
       "report": "Report",
-      "open": "More actions"
+      "open": "More actions",
+      "share": "Share",
+      "delete": "Delete home gym",
+      "leave": "Stop using"
     },
     "master": {
       "title": "Edit details",
       "hint": "Every change appears in the history and other members can revert it.",
       "save": "Save",
       "cancel": "Cancel",
-      "saved": "Details saved."
+      "saved": "Details saved.",
+      "homeHint": "A home gym only has a name, no address."
     },
     "report": {
       "titleChange": "Report change",
@@ -463,6 +467,107 @@
       "cancel": "Cancel",
       "sent": "Thanks, your report was received.",
       "failed": "The report could not be sent."
+    },
+    "home": {
+      "label": "Home gym",
+      "sharedWithYou": "Home gym, shared with you",
+      "sharedBadge": "Shared with you",
+      "viewOnly": "You can view this home gym. If equipment is broken, you can report it as defective.",
+      "defaultName": "Home gym",
+      "add": "Create home gym",
+      "newTitle": "Create home gym",
+      "newHint": "Just a name, no address. Your home gym never appears in any search; you can share it via link.",
+      "create": "Create and add equipment",
+      "share": "Share",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteText": "Everyone using it loses access. Plans and workouts are kept.",
+      "deleteConfirm": "Delete",
+      "deleted": "Home gym deleted.",
+      "leaveTitle": "Stop using “{{name}}”?",
+      "leaveText": "The home gym disappears from this device. Plans and workouts are kept; you need a new link to use it again.",
+      "leaveConfirm": "Stop using",
+      "left": "You no longer use this home gym."
+    },
+    "share": {
+      "title": "Share home gym",
+      "lead": "Share “{{name}}” via link. Whoever opens the link sees the equipment and can use it too.",
+      "permission": "Permission",
+      "permissionValue": {
+        "view": "View only",
+        "edit": "Can edit"
+      },
+      "permissionHint": {
+        "view": "Others see the equipment and can only report it as defective.",
+        "edit": "Others can add and change equipment; changes take effect immediately."
+      },
+      "expiry": "Valid for",
+      "expiryNever": "Unlimited",
+      "expiryDays": "{{days}} days",
+      "create": "Share link",
+      "createdTitle": "Your link",
+      "link": "Link",
+      "native": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "Copying did not work. Select the link and copy it yourself.",
+      "shareText": "Use my home gym “{{name}}” in Gymprint.",
+      "onceHint": "The link is only shown now. For later, simply create a new one.",
+      "offlineHint": "You are offline. The link works for others as soon as it has been transferred.",
+      "membersTitle": "People using it",
+      "members": "{{count}} people use it",
+      "membersNone": "Nobody uses it yet.",
+      "membersOffline": "The number is only available online.",
+      "linksTitle": "Your links",
+      "state": {
+        "pending": "Transferring",
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "createdAt": "Created on {{date}}",
+      "expiresAt": "Valid until {{date}}",
+      "noExpiry": "No expiry",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke link?",
+      "revokeMessage": "Nobody can start using it with this link any more. People already using it keep access.",
+      "revokeConfirm": "Revoke",
+      "revoked": "Link revoked.",
+      "endAll": "End access for everyone",
+      "endTitle": "End access for everyone?",
+      "endMessage": "All links are revoked and nobody uses it any more. Other people’s plans and workouts are kept.",
+      "endConfirm": "End",
+      "ended": "Access ended for everyone.",
+      "endFailed": "That did not work right now. Please try again shortly."
+    },
+    "shared": {
+      "eyebrow": "Shared home gym",
+      "loading": "Loading home gym …",
+      "signedOutTitle": "Sign in to use it",
+      "signedOutText": "After signing in you see the equipment and can use the home gym.",
+      "login": "Sign in",
+      "offlineTitle": "No connection",
+      "offlineText": "A shared home gym only opens with a connection.",
+      "retry": "Try again",
+      "unavailableTitle": "Link not valid",
+      "unavailableText": "This link has expired, been revoked or is incorrect.",
+      "toGyms": "To gyms",
+      "failedTitle": "That did not work",
+      "equipmentCount": "{{count}} pieces of equipment",
+      "noEquipment": "No equipment yet.",
+      "permission": {
+        "view": "You can view the equipment and report it as defective.",
+        "edit": "You can help maintain the equipment."
+      },
+      "join": "Use it",
+      "joined": "You now use this home gym.",
+      "joinFailed": "That did not work right now. Please try again shortly."
+    },
+    "ended": {
+      "title": "You no longer use “{{name}}”",
+      "text": "Access has ended. Your plans and workouts are kept, but Gymprint no longer checks which exercises work there.",
+      "copy": "Create own home gym as a copy",
+      "copied": "Copy created.",
+      "dismiss": "Dismiss"
     }
   }
 }

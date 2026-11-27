@@ -28,7 +28,9 @@ public class GymStore {
 
     private static final String COLUMNS = """
         g.id, g.version, g.name, g.provider_id, p.name as provider_name, g.address, g.postal_code, g.city, g.country,
-        g.latitude, g.longitude, g.coordinates_source, g.time_zone, g.status, g.merged_into_id, g.kind, g.updated_at""";
+        g.latitude, g.longitude, g.coordinates_source, g.time_zone, g.status, g.merged_into_id, g.kind, g.updated_at,
+        case when g.kind <> 'home' then null when g.home_owner_id = :gymViewer then 'owner'
+          else (select gm.permission from gym_member gm where gm.gym_id = g.id and gm.owner_id = :gymViewer) end as access""";
 
     private static final String FROM = " from gym g left join provider p on p.id = g.provider_id ";
 
@@ -42,7 +44,10 @@ public class GymStore {
         this.jdbc = jdbc;
     }
 
-    /** Sichtbarkeitsregel als SQL über dem Alias {@code g} und ihre Parameter (aus {@code GymAccessPolicy}). */
+    /**
+     * Sichtbarkeitsregel als SQL über dem Alias {@code g} und ihre Parameter (aus {@code GymAccessPolicy}); die
+     * Parameter enthalten immer {@code gymViewer}, aus dem die Spalte {@code access} entsteht.
+     */
     public record Visibility(String condition, MapSqlParameterSource parameters) {}
 
     /** Ein Gym mit dem Namen seines Anbieters. */
@@ -63,7 +68,9 @@ public class GymStore {
         String status,
         UUID mergedIntoId,
         String kind,
-        java.time.Instant updatedAt
+        java.time.Instant updatedAt,
+        /** Nur Homegyms (#89): {@code owner}, {@code edit} oder {@code view} für die abfragende Person; sonst leer. */
+        String access
     ) {}
 
     public record Page(List<GymRow> rows, long total) {}
@@ -270,7 +277,8 @@ public class GymStore {
             rs.getString("status"),
             rs.getObject("merged_into_id", UUID.class),
             rs.getString("kind"),
-            updatedAt(rs)
+            updatedAt(rs),
+            rs.getString("access")
         );
     }
 

@@ -10,13 +10,16 @@ export interface GymMenuData {
   readonly editable: boolean;
   /** Verlauf steht schon daneben (Desktop): „Verlauf“ entfällt. */
   readonly historyShown: boolean;
+  /** Homegym (#89): `owner` teilt und löscht, `member` kann aufhören mitzunutzen; Melden gibt es dort nicht. */
+  readonly home?: 'owner' | 'member' | null;
 }
 
 /** Gewählte Aktion. */
-export type GymMenuChoice = 'history' | 'edit' | 'report';
+export type GymMenuChoice = 'history' | 'edit' | 'report' | 'share' | 'delete' | 'leave';
 
 /**
- * Menü der Kopfzeile der Gym-Seite (#88, docs/04 §5.18): „Verlauf“, „Angaben ändern“ und „Melden“. Als Sheet, ab
+ * Menü der Kopfzeile der Gym-Seite (#88, docs/04 §5.18): „Verlauf“, „Angaben ändern“ und „Melden“; bei Homegyms
+ * (#89) statt „Melden“ „Teilen“ und „Homegym löschen“ (Eigentümer) bzw. „Nicht mehr mitnutzen“. Als Sheet, ab
  * 900 px als Dialog; die Seite führt die Wahl aus.
  */
 @Component({
@@ -52,17 +55,54 @@ export type GymMenuChoice = 'history' | 'edit' | 'report';
           </button>
         </li>
       }
-      <li>
-        <button
-          class="action"
-          type="button"
-          data-testid="gym-menu-report"
-          (click)="ref.close('report')"
-        >
-          <span class="icon"><gp-icon name="flag" /></span>
-          {{ 'gyms.menu.report' | translate }}
-        </button>
-      </li>
+      @if (data.home === 'owner') {
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-share"
+            (click)="ref.close('share')"
+          >
+            <span class="icon"><gp-icon name="share" /></span>
+            {{ 'gyms.menu.share' | translate }}
+          </button>
+        </li>
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-delete"
+            (click)="ref.close('delete')"
+          >
+            <span class="icon"><gp-icon name="trash" /></span>
+            {{ 'gyms.menu.delete' | translate }}
+          </button>
+        </li>
+      } @else if (data.home === 'member') {
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-leave"
+            (click)="ref.close('leave')"
+          >
+            <span class="icon"><gp-icon name="close" /></span>
+            {{ 'gyms.menu.leave' | translate }}
+          </button>
+        </li>
+      } @else {
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-report"
+            (click)="ref.close('report')"
+          >
+            <span class="icon"><gp-icon name="flag" /></span>
+            {{ 'gyms.menu.report' | translate }}
+          </button>
+        </li>
+      }
     </ul>
   `,
   styles: `

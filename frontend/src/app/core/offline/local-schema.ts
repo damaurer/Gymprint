@@ -147,6 +147,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'gym-change': 'id, gymId',
     },
   },
+  {
+    version: 15,
+    description: 'Homegyms teilen und mitnutzen (#89)',
+    stores: {
+      // Namen wie GymShareSyncHandler (eigene Teilen-Links, Token nur auf dem erzeugenden Gerät) und
+      // GymMemberSyncHandler (eigene Mitnutzungen fremder Homegyms); Index für die Links bzw. die Mitnutzung eines Gyms
+      'gym-share': 'id, gymId',
+      'gym-member': 'id, gymId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

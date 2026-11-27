@@ -141,7 +141,9 @@
       "notActive": "This gym is blocked or has been merged. Its equipment can no longer be changed.",
       "changeNotRevertible": "This change cannot be undone.",
       "changeReverted": "This change has already been undone.",
-      "changeConflict": "The value has been changed again in the meantime."
+      "changeConflict": "The value has been changed again in the meantime.",
+      "readOnly": "You can only view this home gym. You can only report equipment as defective.",
+      "shareUnavailable": "This link is not valid. It has expired, been revoked or is incorrect."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",
@@ -500,7 +502,8 @@
     "gymSetup": "Set up gym",
     "gymChecklist": "Set up gym",
     "equipmentNew": "New equipment",
-    "equipmentEdit": "Edit equipment"
+    "equipmentEdit": "Edit equipment",
+    "shareGym": "Shared home gym"
   },
   "workout": {
     "title": "Workout",

@@ -141,7 +141,9 @@
       "notActive": "Dieses Gym ist gesperrt oder zusammengeführt. Geräte lassen sich hier nicht mehr ändern.",
       "changeNotRevertible": "Diese Änderung lässt sich nicht rückgängig machen.",
       "changeReverted": "Diese Änderung wurde schon rückgängig gemacht.",
-      "changeConflict": "Der Wert wurde inzwischen erneut geändert."
+      "changeConflict": "Der Wert wurde inzwischen erneut geändert.",
+      "readOnly": "Du nutzt dieses Homegym nur zum Ansehen mit. Melden kannst du nur „Defekt“.",
+      "shareUnavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
@@ -500,7 +502,8 @@
     "gymSetup": "Gym einrichten",
     "gymChecklist": "Gym einrichten",
     "equipmentNew": "Neues Gerät",
-    "equipmentEdit": "Gerät bearbeiten"
+    "equipmentEdit": "Gerät bearbeiten",
+    "shareGym": "Geteiltes Homegym"
   },
   "workout": {
     "title": "Training",

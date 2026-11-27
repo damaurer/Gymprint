@@ -196,7 +196,7 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         UUID homegym = UUID.randomUUID();
         jdbc.update(
             """
-            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, created_by, search_name, search_city, search_text)
+            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, home_owner_id, search_name, search_city, search_text)
             values (?, 0, now(), now(), ?, 'Ort', 'DE', 'Europe/Berlin', 'home', ?, 'x', 'ort', 'x')""",
             homegym,
             "Keller " + token,
@@ -282,7 +282,7 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         UUID homegym = UUID.randomUUID();
         jdbc.update(
             """
-            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, created_by, search_name, search_city, search_text)
+            insert into gym (id, version, created_at, updated_at, name, city, country, time_zone, kind, home_owner_id, search_name, search_city, search_text)
             values (?, 0, now(), now(), ?, 'Ort', 'DE', 'Europe/Berlin', 'home', ?, 'x', 'ort', 'x')""",
             homegym,
             "Garage " + token,

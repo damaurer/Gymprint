@@ -134,6 +134,19 @@ public class GymEquipmentService {
         return new GymEquipmentListDto(gymId, group(items));
     }
 
+    /**
+     * Bestand eines geteilten Homegyms für die Vorschau eines Links (#89), ohne entfernte Geräte. Prüft bewusst nicht
+     * die Leseregel: Das hat {@code HomegymSharing} mit dem Token schon getan.
+     */
+    @Transactional(readOnly = true)
+    GymEquipmentListDto previewList(UUID viewer, UUID gymId) {
+        List<GymEquipmentDto> items = dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId))
+            .stream()
+            .filter(item -> !EquipmentStatus.REMOVED.wire().equals(item.effectiveStatus()))
+            .toList();
+        return new GymEquipmentListDto(gymId, group(items));
+    }
+
     /** Ein Gerät, wenn die Person sein Gym lesen darf (Warteschlange, Änderungsfolge). */
     @Transactional(readOnly = true)
     public Optional<GymEquipmentDto> readable(UUID viewer, UUID id) {
@@ -172,6 +185,10 @@ public class GymEquipmentService {
         GymStore.GymRow gym = activeGym(viewer, item.getGymId());
         if (change.gymId() != null && !change.gymId().equals(item.getGymId())) {
             throw GymErrors.invalid();
+        }
+        if (change.action() != Action.REPORT || change.status() == EquipmentStatus.REMOVED) {
+            // Mit „Nur ansehen“ bleibt nur die Meldung „Defekt“ bzw. „läuft wieder“ (FA-GYM-18b)
+            GymAccessPolicy.requireMaintain(gym);
         }
         EquipmentModel model = models.findById(item.getModelId()).orElseThrow();
         boolean homegym = GymKind.HOME.wire().equals(gym.kind());
@@ -240,8 +257,12 @@ public class GymEquipmentService {
      */
     @Transactional
     public CopyResultDto copy(UUID viewer, UUID gymId, UUID sourceId) {
-        activeGym(viewer, gymId);
-        readableGym(viewer, sourceId);
+        GymAccessPolicy.requireMaintain(activeGym(viewer, gymId));
+        GymStore.GymRow sourceGym = readableGym(viewer, sourceId);
+        if (GymKind.HOME.wire().equals(sourceGym.kind()) && !GymAccessPolicy.isOwner(sourceGym)) {
+            // Homegyms anderer sind nie Kopierquelle (#89); die Kopie nach Ende des Zugriffs entsteht auf dem Gerät
+            throw new NotFoundException();
+        }
         if (gymId.equals(sourceId)) {
             throw GymErrors.invalid();
         }
@@ -361,7 +382,7 @@ public class GymEquipmentService {
         if (gymId == null || change.modelId() == null || (pathGymId != null && !pathGymId.equals(gymId))) {
             throw GymErrors.invalid();
         }
-        activeGym(viewer, gymId);
+        GymAccessPolicy.requireMaintain(activeGym(viewer, gymId));
         EquipmentModel model = models.findById(change.modelId()).orElseThrow(NotFoundException::new);
         if (change.id() != null) {
             Optional<GymEquipment> existing = equipment.findById(change.id());
