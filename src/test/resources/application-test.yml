@@ -41,6 +41,9 @@ gymprint:
     executability:
       # Tests rufen die Neuberechnung selbst auf (ExecutabilityIT); Lesen rechnet fällige Gyms ohnehin vorher
       cron: "-"
+    reports:
+      # Tests rufen den Lauf selbst auf, mit verstellter Uhr (EquipmentReportsIT)
+      cron: "-"
   geo:
     # Ohne Stub keine Geokodierung; AbstractRepositoryIT setzt den WireMock-Stub (PhotonStubTestcontainer)
     photon-url: ""

@@ -8,6 +8,10 @@ import app.gymprint.sync.service.SyncHandler;
 import app.gymprint.sync.service.SyncOperation;
 import app.gymprint.sync.service.SyncOperationType;
 import app.gymprint.sync.service.SyncOutcome;
+import app.gymprint.sync.service.SyncProperties;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,15 +25,22 @@ import org.springframework.stereotype.Component;
  * Eingangsreihenfolge; {@code patch} ist ein Eintrag der Sammelpflege mit {@code action} ({@code adopt} mit
  * {@code gymId} und {@code modelId}, {@code update}, {@code confirm}, {@code remove}, {@code report} mit
  * {@code status}), die ID der Operation ist die des Geräts. Der Stand ist je Person: Ihre offene Meldung steht in
- * {@code status} und {@code ownReport}.
+ * {@code status} und {@code ownReport}. Meldungen zählen ab {@code clientTs} der Operation (begrenzt wie in #48).
  */
 @Component
 public class GymEquipmentSyncHandler implements SyncHandler {
 
-    private final GymEquipmentService service;
+    /** Ältester Meldezeitpunkt, den die Warteschlange übernimmt (#87). */
+    static final Duration MAX_REPORT_AGE = Duration.ofDays(30);
 
-    public GymEquipmentSyncHandler(GymEquipmentService service) {
+    private final GymEquipmentService service;
+    private final SyncProperties sync;
+    private final Clock clock;
+
+    public GymEquipmentSyncHandler(GymEquipmentService service, SyncProperties sync, Clock clock) {
         this.service = service;
+        this.sync = sync;
+        this.clock = clock;
     }
 
     @Override
@@ -48,7 +59,10 @@ public class GymEquipmentSyncHandler implements SyncHandler {
             throw SyncErrors.operationNotAllowed();
         }
         EquipmentChange change = EquipmentInput.equipment(operation.patchOrEmpty(), operation.id(), null);
-        GymEquipmentDto applied = service.apply(ownerId, null, change.forPath(operation.id(), change.action()));
+        // Offline gemeldet: die Meldung zählt ab dem Melden auf dem Gerät (#87)
+        Instant now = clock.instant();
+        change = change.forPath(operation.id(), change.action()).reportedAt(operation.clientTs(), now, sync.maxClockSkew(), now.minus(MAX_REPORT_AGE));
+        GymEquipmentDto applied = service.apply(ownerId, null, change);
         return SyncOutcome.applied(applied.version(), applied.state(), List.of());
     }
 

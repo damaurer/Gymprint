@@ -61,6 +61,9 @@ public class GymEquipment extends AbstractEntity {
     @Column(name = "last_confirmed_at")
     private Instant lastConfirmedAt;
 
+    @Column(name = "report_changed_at")
+    private Instant reportChangedAt;
+
     /** Nur für JPA. */
     protected GymEquipment() {}
 
@@ -173,8 +176,36 @@ public class GymEquipment extends AbstractEntity {
         this.lastConfirmedAt = now;
     }
 
-    /** Noch nie bestätigt (z. B. aus einer Kopie übernommen). */
+    /**
+     * Bestätigung zu einem früheren Zeitpunkt (aus einem Training abgeleitet, #87): „zuletzt bestätigt“ geht nie
+     * zurück. Liefert, ob sich der Wert geändert hat.
+     */
+    public boolean confirmedAt(Instant at) {
+        if (lastConfirmedAt != null && !at.isAfter(lastConfirmedAt)) {
+            return false;
+        }
+        this.lastConfirmedAt = at;
+        return true;
+    }
+
+    /** Noch nie bestätigt (z. B. aus einer Kopie übernommen); nur diese nimmt „Entfernen“ sofort heraus. */
     public boolean isUnverified() {
         return lastConfirmedAt == null;
+    }
+
+    /**
+     * „Ungeprüft“ beim Lesen (FA-GYM-12): noch nie oder vor mehr als {@code unverifiedAfter} zuletzt bestätigt.
+     */
+    public boolean isUnverified(Instant now, java.time.Duration unverifiedAfter) {
+        return lastConfirmedAt == null || lastConfirmedAt.isBefore(now.minus(unverifiedAfter));
+    }
+
+    /** Die offenen Meldungen haben sich geändert (#87): Version steigt, alle Mitglieder sehen den neuen Stand. */
+    public void reportsChanged(Instant now) {
+        this.reportChangedAt = now;
+    }
+
+    public Instant getReportChangedAt() {
+        return reportChangedAt;
     }
 }

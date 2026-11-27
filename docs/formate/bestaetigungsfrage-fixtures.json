@@ -1,0 +1,95 @@
+{
+  "description": "Gemeinsame Fälle der Bestätigungsfrage „Stimmt das noch?“ nach einem Training (#87, FA-GYM-11, ADR 0060). Geprüft von ConfirmationQuestionRulesTest (Server) und confirmation-question.spec.ts (Client); ändert sich die Regel, ändern sich beide Seiten und diese Datei gemeinsam. 'now' und 'questionAfterDays' gelten für alle Fälle. 'devices' sind die Geräte des Gyms, wie die Person sie sieht ('status' für die Person, 'ownReport' ihre offene Meldung, 'pendingByOthers' offene Meldung anderer, 'lastConfirmedAt' leer = nie bestätigt, 'exerciseIds' die Übungen des Geräts). 'sessionExercises' sind die Übungen des Trainings, 'excluded' die in den letzten 14 Tagen übersprungenen Geräte. 'expected' ist das gefragte Gerät oder null.",
+  "now": "2026-11-27T12:00:00Z",
+  "questionAfterDays": 30,
+  "cases": [
+    {
+      "name": "Ohne passende Übung keine Frage",
+      "devices": [
+        { "id": "rack", "name": "Rack", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["squat"] }
+      ],
+      "sessionExercises": ["curl"],
+      "excluded": [],
+      "expected": null
+    },
+    {
+      "name": "Nie bestätigtes Gerät vor lange nicht bestätigtem",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-09-01T10:00:00Z", "exerciseIds": ["leg-press"] },
+        { "id": "b", "name": "Kabelzug", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["row", "leg-press"] }
+      ],
+      "sessionExercises": ["leg-press"],
+      "excluded": [],
+      "expected": "b"
+    },
+    {
+      "name": "Am längsten nicht bestätigt zuerst",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-09-01T10:00:00Z", "exerciseIds": ["leg-press"] },
+        { "id": "b", "name": "Hackenschmidt", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-08-01T10:00:00Z", "exerciseIds": ["hack-squat"] }
+      ],
+      "sessionExercises": ["leg-press", "hack-squat"],
+      "excluded": [],
+      "expected": "b"
+    },
+    {
+      "name": "Kürzlich bestätigte Geräte werden nicht gefragt",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-11-20T10:00:00Z", "exerciseIds": ["leg-press"] }
+      ],
+      "sessionExercises": ["leg-press"],
+      "excluded": [],
+      "expected": null
+    },
+    {
+      "name": "Genau an der Schwelle kommt das Gerät in Frage",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-10-28T12:00:00Z", "exerciseIds": ["leg-press"] }
+      ],
+      "sessionExercises": ["leg-press"],
+      "excluded": [],
+      "expected": "a"
+    },
+    {
+      "name": "Offene Meldung anderer hat Vorrang, auch wenn kürzlich bestätigt",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["leg-press"] },
+        { "id": "b", "name": "Kabelzug", "status": "available", "ownReport": null, "pendingByOthers": true, "lastConfirmedAt": "2026-11-26T10:00:00Z", "exerciseIds": ["row"] }
+      ],
+      "sessionExercises": ["leg-press", "row"],
+      "excluded": [],
+      "expected": "b"
+    },
+    {
+      "name": "Eigene offene Meldung, entfernte und übersprungene Geräte fallen weg",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "defective", "ownReport": "defective", "pendingByOthers": true, "lastConfirmedAt": null, "exerciseIds": ["leg-press"] },
+        { "id": "b", "name": "Kabelzug", "status": "removed", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["row"] },
+        { "id": "c", "name": "Latzug", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["pulldown"] }
+      ],
+      "sessionExercises": ["leg-press", "row", "pulldown"],
+      "excluded": ["c"],
+      "expected": null
+    },
+    {
+      "name": "Als defekt geltendes Gerät wird gefragt (Antworten „Ja, noch defekt“, „Läuft wieder“)",
+      "devices": [
+        { "id": "a", "name": "Beinpresse", "status": "defective", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": "2026-08-01T10:00:00Z", "exerciseIds": ["leg-press"] }
+      ],
+      "sessionExercises": ["leg-press"],
+      "excluded": [],
+      "expected": "a"
+    },
+    {
+      "name": "Gleichstand: Name, dann ID",
+      "devices": [
+        { "id": "z", "name": "kabelzug", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["row"] },
+        { "id": "y", "name": "Kabelzug", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["row"] },
+        { "id": "x", "name": "Latzug", "status": "available", "ownReport": null, "pendingByOthers": false, "lastConfirmedAt": null, "exerciseIds": ["row"] }
+      ],
+      "sessionExercises": ["row"],
+      "excluded": [],
+      "expected": "y"
+    }
+  ]
+}

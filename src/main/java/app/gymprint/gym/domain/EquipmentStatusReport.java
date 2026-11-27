@@ -11,9 +11,11 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Meldung „defekt“ oder „nicht mehr da“ zu einem Gerät (#83, docs/02 §3.3 „EquipmentStatusReport“). Sie gilt für die
- * meldende Person sofort; wirksam für alle wird sie mit #87 (zweite Bestätigung, 48 Stunden ohne Widerspruch). Offen ist
- * sie, solange {@code effectiveAt} und {@code closedAt} leer sind. Die meldende Person ist nur intern bekannt.
+ * Meldung „defekt“ oder „nicht mehr da“ zu einem Gerät (#83, #87, docs/02 §3.3 „EquipmentStatusReport“, E-18). Sie gilt
+ * für die meldende Person sofort; wirksam für alle wird sie durch eine zweite Person oder nach der Wartezeit ohne
+ * Widerspruch ({@code EquipmentReports}). Zustände: offen ({@code effectiveAt} und {@code closedAt} leer), wirksam
+ * ({@code effectiveAt} gesetzt), widersprochen ({@code disputed}, geschlossen) und erledigt (geschlossen, etwa „wieder
+ * verfügbar“). Die meldende Person ist nur intern bekannt.
  */
 @Entity
 @Table(name = "equipment_status_report")
@@ -98,6 +100,23 @@ public class EquipmentStatusReport extends AbstractEntity {
 
     /** Erledigt, z. B. weil das Gerät „wieder verfügbar“ ist. */
     public void close(Instant now) {
+        this.closedAt = now;
+    }
+
+    /** Offen: weder wirksam noch geschlossen. */
+    public boolean isOpen() {
+        return effectiveAt == null && closedAt == null;
+    }
+
+    /** Wirksam für alle; {@code confirmations} = weitere Personen, die dasselbe gemeldet haben. */
+    public void effective(Instant now, int confirmations) {
+        this.effectiveAt = now;
+        this.confirmations = confirmations;
+    }
+
+    /** Eine andere Person hat innerhalb der Frist widersprochen („Ja“, „Läuft wieder“, erfolgreiche Übung). */
+    public void dispute(Instant now) {
+        this.disputed = true;
         this.closedAt = now;
     }
 }

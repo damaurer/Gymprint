@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,6 +67,21 @@ public class GymEquipmentResource {
     public CopyResultDto copy(@PathVariable UUID gymId, @PathVariable UUID sourceId) {
         return service.copy(currentUser.ownerId(), gymId, sourceId);
     }
+
+    /**
+     * Nächste offene Bestätigungsfrage nach einem Training (FA-GYM-11, #87): {@code {"exerciseIds": […],
+     * "excludedIds": […]}}. 200 mit dem Gerät oder 204, wenn nichts zu fragen ist. Die Übungen stehen im Body, damit sie
+     * in keinem Anfrageprotokoll landen.
+     */
+    @PostMapping("/api/gyms/{gymId}/confirmation-question")
+    public ResponseEntity<GymEquipmentDto> question(@PathVariable UUID gymId, @RequestBody QuestionRequest request) {
+        return service
+            .question(currentUser.ownerId(), gymId, request.exerciseIds() == null ? List.of() : request.exerciseIds(), request.excludedIds() == null ? List.of() : request.excludedIds())
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    public record QuestionRequest(List<UUID> exerciseIds, List<UUID> excludedIds) {}
 
     /** Anzahl, Bereich und Gewichtswerte; ein Gewichtswert {@code null} gilt wieder wie der Datensatz. */
     @PatchMapping("/api/gym-equipment/{id}")
