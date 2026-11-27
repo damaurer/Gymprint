@@ -53,7 +53,7 @@ databaseChangeLog:
               - column:
                   name: api_key_ref
                   type: varchar(80)
-              # Region des Anbieters; bestimmt die Adresse aus gymprint.ai.providers (Freigabeliste)
+              # Region des Anbieters; bestimmt die Adresse aus gymprint.ai.regions (Freigabeliste)
               - column:
                   name: region
                   type: varchar(20)

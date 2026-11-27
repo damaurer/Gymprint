@@ -70,7 +70,8 @@ final class AiResilienceAdvisor implements CallAdvisor {
                 tokens == null || tokens.getCompletionTokens() == null ? 0 : tokens.getCompletionTokens()
             );
             return response;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
+            // Auch bei Error: sonst bliebe eine Probeanfrage im halb offenen Zustand für immer hängen
             breaker.onFailure();
             usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
             throw e;

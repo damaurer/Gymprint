@@ -63,6 +63,13 @@ public class ChatModelRegistry {
         this.clock = clock;
         this.json = json;
         this.observations = observations;
+        for (AiRequestAdvisor advisor : requestAdvisors) {
+            // Innerhalb der Werkzeugschleife und nach dem Ausfallschutz: sonst gingen z. B. Werkzeugergebnisse an der
+            // Anonymisierung (#97) vorbei zum Anbieter
+            if (advisor.getOrder() <= AiResilienceAdvisor.ORDER) {
+                throw new IllegalStateException("AiRequestAdvisor " + advisor.getName() + " must have an order after " + AiResilienceAdvisor.ORDER);
+            }
+        }
         this.requestAdvisors = List.copyOf(requestAdvisors);
         for (AiPurpose purpose : AiPurpose.values()) {
             breakers.put(purpose, newBreaker());

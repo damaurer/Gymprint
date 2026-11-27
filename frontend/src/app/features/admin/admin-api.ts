@@ -300,11 +300,6 @@ export interface ExerciseImport {
 /** Felder wie im Sync-Protokoll eigener Übungen. */
 export type ExerciseFields = Partial<ExerciseDraft>;
 
-/**
- * Daten der Administration (#44). Die Betriebsansichten lesen die Actuator-Endpunkte direkt; der Server
- * erlaubt sie nur ROLE_ADMIN und maskiert Geheimnisse. Keine Zwischenspeicherung: Betriebsdaten sind
- * nur aktuell nützlich, und der Service Worker cacht keine API-Antworten.
- */
 /** Zweck einer KI-Modellkonfiguration (#96): Trainer und Chat oder schnelles Modell für Sprachbefehle. */
 export type AiPurpose = 'chat' | 'voice';
 
@@ -389,6 +384,11 @@ export interface AiTestResult {
   readonly config: AiModelConfig;
 }
 
+/**
+ * Daten der Administration (#44). Die Betriebsansichten lesen die Actuator-Endpunkte direkt; der Server
+ * erlaubt sie nur ROLE_ADMIN und maskiert Geheimnisse. Keine Zwischenspeicherung: Betriebsdaten sind
+ * nur aktuell nützlich, und der Service Worker cacht keine API-Antworten.
+ */
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
