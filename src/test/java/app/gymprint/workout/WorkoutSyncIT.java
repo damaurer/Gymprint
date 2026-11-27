@@ -401,6 +401,51 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aSetAddedAfterADeletionGoesToTheEndInAnyFieldOrder() throws Exception {
+        TestUser user = newUser();
+        UUID exerciseId = UUID.randomUUID();
+        Map<String, Object> first = set(Map.of("weightKg", 50, "reps", 10));
+        Map<String, Object> middle = set(Map.of("weightKg", 55, "reps", 8));
+        Map<String, Object> last = set(Map.of("weightKg", 60, "reps", 6));
+        Map<String, Object> exercise = new LinkedHashMap<>(exercise(SQUAT, "Kniebeuge", "reps_weight", first, middle, last));
+        exercise.put("id", exerciseId.toString());
+        push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(Instant.now().minusSeconds(7200), null, null, List.of(exercise))));
+        assertThat(push(user, op("logged-set", UUID.fromString((String) middle.get("id")), "DELETE", null)).get("status").asString()).isEqualTo("APPLIED");
+
+        // Positionen jetzt 0 und 2: Der neue Satz kommt nach 2, nicht auf die 2 (Zahl der Sätze)
+        UUID appended = UUID.randomUUID();
+        Map<String, Object> append = new LinkedHashMap<>();
+        append.put("weightKg", 40);
+        append.put("reps", 5);
+        append.put("sessionExerciseId", exerciseId.toString());
+        assertThat(push(user, op("logged-set", appended, "CREATE", append)).get("server").get("position").asInt()).isEqualTo(3);
+
+        // Eine mitgeschickte Position gilt, auch wenn sie vor sessionExerciseId steht
+        Map<String, Object> placed = new LinkedHashMap<>();
+        placed.put("position", 9);
+        placed.put("sessionExerciseId", exerciseId.toString());
+        placed.put("reps", 4);
+        assertThat(push(user, op("logged-set", UUID.randomUUID(), "CREATE", placed)).get("server").get("position").asInt()).isEqualTo(9);
+
+        JsonNode sets = getJson(user, "/api/sync/snapshot").get("entities").get("workout-session").get(0).get("exercises").get(0).get("sets");
+        assertThat(sets.valueStream().map(set -> set.get("position").asInt()).toList()).containsExactly(0, 2, 3, 9);
+        assertThat(sets.get(2).get("id").asString()).isEqualTo(appended.toString());
+    }
+
+    @Test
+    void aStartDecadesAgoGivesNoNegativeDuration() throws Exception {
+        TestUser user = newUser();
+        Map<String, Object> patch = with(
+            session(Instant.parse("1900-01-01T00:00:00Z"), null, null, List.of(exercise(PLANK, "Unterarmstütz", "hold_time", set(Map.of("durationSeconds", 60))))),
+            "endedAt",
+            Instant.now().toString()
+        );
+        JsonNode server = push(user, op("workout-session", UUID.randomUUID(), "CREATE", patch)).get("server");
+        assertThat(server.get("durationSeconds").asInt()).isEqualTo(Integer.MAX_VALUE);
+        assertThat(server.get("pauseSeconds").asInt()).isPositive();
+    }
+
+    @Test
     void exercisesUsedInWorkoutsCannotBeDeletedAndFollowMerges() throws Exception {
         TestUser user = newUser();
         UUID own = ownExercise(user);
