@@ -258,7 +258,10 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
 
     @Override
     protected Map<String, Object> fieldsOf(WorkoutSession session) {
-        return stateOf(session, json);
+        // Herkunft nur lesend: das Gerät gibt sie im Export ohne Verbindung wieder (ADR 0067)
+        Map<String, Object> fields = stateOf(session, json);
+        fields.put("origin", session.getOrigin().wire());
+        return fields;
     }
 
     /** Felder wie im Sync-Protokoll, mit Kennzahlen, Übungen und Sätzen; auch für den Export. */

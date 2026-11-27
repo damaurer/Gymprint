@@ -111,7 +111,7 @@
     },
     "import": {
       "title": "Daten importieren",
-      "hint": "Spielt eine Gymprint-Sicherung wieder ein, etwa nach einem Kontowechsel. Vorher zeigt eine Vorschau, was übernommen wird; ein zweiter Import derselben Datei legt nichts doppelt an.",
+      "hint": "Spielt eine Gymprint-Sicherung wieder ein, etwa nach einem Kontowechsel, oder zieht mit einer LOCALlift-Sicherung um. Vorher zeigt eine Vorschau, was übernommen wird; ein zweiter Import derselben Datei legt nichts doppelt an.",
       "choose": "Datei wählen",
       "offline": "Importieren geht nur mit Verbindung.",
       "uploading": "Datei wird geprüft …",
@@ -121,6 +121,25 @@
       "conflicts": "Abweichend, dein Stand bleibt:",
       "notTransferred": "Nicht übernommen:",
       "notTransferredList": "Kontrahenten-Verbindungen, Einwilligungen",
+      "localift": {
+        "source": "LOCALlift-Sicherung (Fassung {{version}}).",
+        "library": "{{count}} Übungen werden der Bibliothek zugeordnet."
+      },
+      "missing": "Nicht in dieser Sicherung:",
+      "missingHint": "Exportiere in einer aktuellen LOCALlift-Version neu, um sie mitzunehmen.",
+      "section": {
+        "settings": "Einstellungen",
+        "nutrition": "Ernährung"
+      },
+      "notice": {
+        "nutrition-utc-date": "Ernährungstage behalten das Datum aus LOCALlift. LOCALlift hat es nach UTC gespeichert, späte Einträge können deshalb am Folgetag stehen."
+      },
+      "weightUnit": "Gewichte ohne Einheit sind in",
+      "weightUnitHint": "Die Datei nennt Pfund. Gymprint rechnet alle Gewichte in kg um; Satzvorlagen mit eigener Einheit bleiben, wie sie sind.",
+      "unit": {
+        "kg": "kg",
+        "lb": "lb"
+      },
       "nothing": "nichts Neues",
       "includeSettings": "Einstellungen übernehmen",
       "includeSettingsHint": "Ersetzt deine Einstellungen nur, wenn du hier noch keine gespeichert hast.",

@@ -55,7 +55,9 @@ const SESSION_FIELDS = [
   'volumeKg',
   'workSeconds',
   'distanceMeters',
+  'planFulfillmentPercent',
   'personalRecordCount',
+  'personalRecords',
   'revisedAt',
   'exercises',
 ] as const;
@@ -108,6 +110,8 @@ function pick(record: LocalRecord, fields: readonly string[]): Record<string, un
  */
 export const workoutExportSection: LocalExportSection = {
   section: 'workouts',
+  // Bestleistungen rechnet nur der Server (ADR 0040); das Gerät führt keinen Spiegel davon.
+  mirrored: ['personalRecord'],
   async build(db): Promise<Record<string, unknown[]>> {
     const result: Record<string, unknown[]> = {};
     const active = await db.records(ACTIVE_WORKOUT_ENTITY).toArray();
@@ -118,7 +122,11 @@ export const workoutExportSection: LocalExportSection = {
         String(a['startedAt']).localeCompare(String(b['startedAt'])) || a.id.localeCompare(b.id),
     );
     if (sessions.length > 0)
-      result['session'] = sessions.map((record) => pick(record, SESSION_FIELDS));
+      result['session'] = sessions.map((record) => ({
+        ...pick(record, SESSION_FIELDS),
+        // Herkunft setzt der Server; eine noch nicht übertragene Einheit ist auf diesem Gerät erfasst
+        origin: record['origin'] ?? 'recorded',
+      }));
     const weeks = await db.records(WEEKLY_STAT_ENTITY).orderBy('weekStart').toArray();
     if (weeks.length > 0)
       result['weeklyStat'] = weeks.map((record) => pick(record, WEEKLY_STAT_FIELDS));

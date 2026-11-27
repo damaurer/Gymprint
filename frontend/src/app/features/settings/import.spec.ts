@@ -28,6 +28,14 @@ function summary(overrides: Partial<ImportSummary> = {}): ImportSummary {
     nutritionDays: { created: 120, existing: 0, conflicts: 0 },
     other: none,
     consents: 3,
+    source: {
+      version: 1,
+      missing: [],
+      libraryExercises: 0,
+      weightUnit: 'kg',
+      weightUnitQuestion: false,
+      notices: [],
+    },
     sections: [],
     ...overrides,
   };
@@ -59,7 +67,13 @@ describe('ImportSettings', () => {
     await component.preview(file);
     view.fixture.detectChanges();
 
-    expect(imports.preview).toHaveBeenCalledWith(file, false, expect.any(Function));
+    expect(imports.preview).toHaveBeenCalledWith(
+      file,
+      { includeSettings: false },
+      expect.any(Function),
+    );
+    expect(screen.queryByTestId('settings-import-source')).toBeNull();
+    expect(screen.queryByTestId('settings-import-weight-unit')).toBeNull();
     const preview = screen.getByTestId('settings-import-preview');
     expect(preview.textContent).toContain(
       '12 Pläne, 340 Einheiten, 25 eigene Übungen, 120 Ernährungstage',
@@ -85,8 +99,56 @@ describe('ImportSettings', () => {
         'Importiert: 12 Pläne',
       );
     });
-    expect(imports.apply).toHaveBeenCalledWith(file, true, expect.any(Function));
+    expect(imports.apply).toHaveBeenCalledWith(
+      file,
+      { includeSettings: true, weightUnit: undefined },
+      expect.any(Function),
+    );
     expect(show).toHaveBeenCalledWith('Import abgeschlossen.');
+  });
+
+  it('describes a LOCALlift backup and asks for the unit when it mentions pounds', async () => {
+    const { view, imports, component } = await setup();
+    imports.preview.mockResolvedValue(
+      summary({
+        format: 'localift',
+        settingsInFile: false,
+        settingsApplicable: false,
+        source: {
+          version: 1,
+          missing: ['settings', 'nutrition'],
+          libraryExercises: 120,
+          weightUnit: 'lb',
+          weightUnitQuestion: true,
+          notices: ['nutrition-utc-date'],
+        },
+      }),
+    );
+    await component.preview(file);
+    view.fixture.detectChanges();
+
+    expect(
+      screen.getByTestId('settings-import-source').textContent?.replace(/\s+/g, ' '),
+    ).toContain('LOCALlift-Sicherung (Fassung 1). 120 Übungen werden der Bibliothek zugeordnet.');
+    expect(screen.getByTestId('settings-import-missing').textContent).toContain(
+      'Einstellungen, Ernährung',
+    );
+    expect(screen.getByTestId('settings-import-notice-nutrition-utc-date').textContent).toContain(
+      'UTC',
+    );
+    const pounds = screen.getByRole('radio', { name: 'lb' });
+    expect(pounds.getAttribute('aria-checked')).toBe('true');
+    await expectNoA11yViolations(view.container);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'kg' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Importieren' }));
+    await vi.waitFor(() =>
+      expect(imports.apply).toHaveBeenCalledWith(
+        file,
+        { includeSettings: false, weightUnit: 'kg' },
+        expect.any(Function),
+      ),
+    );
   });
 
   it('cannot import when nothing would be taken over', async () => {

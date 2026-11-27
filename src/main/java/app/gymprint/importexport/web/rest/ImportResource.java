@@ -2,6 +2,7 @@ package app.gymprint.importexport.web.rest;
 
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.importexport.service.ImportOptions;
 import app.gymprint.importexport.service.ImportSummaryDto;
 import app.gymprint.importexport.service.UserDataImportService;
 import app.gymprint.web.ratelimit.RateLimited;
@@ -32,14 +33,22 @@ public class ImportResource {
     /** Probelauf: was übernommen würde, was schon vorhanden ist, was nicht übernommen wird; schreibt nichts. */
     @PostMapping("/preview")
     @RateLimited(name = "account-import")
-    public ImportSummaryDto preview(@RequestParam(name = "includeSettings", defaultValue = "false") boolean includeSettings, HttpServletRequest request) throws IOException {
-        return imports.run(currentUser.ownerId(), request.getInputStream(), request.getContentLengthLong(), includeSettings, ImportMode.PREVIEW);
+    public ImportSummaryDto preview(
+        @RequestParam(name = "includeSettings", defaultValue = "false") boolean includeSettings,
+        @RequestParam(name = "weightUnit", required = false) String weightUnit,
+        HttpServletRequest request
+    ) throws IOException {
+        return imports.run(currentUser.ownerId(), request.getInputStream(), request.getContentLengthLong(), new ImportOptions(includeSettings, weightUnit), ImportMode.PREVIEW);
     }
 
     /** Ausführung in einer Transaktion; ein zweiter Import derselben Datei legt nichts doppelt an. */
     @PostMapping
     @RateLimited(name = "account-import")
-    public ImportSummaryDto apply(@RequestParam(name = "includeSettings", defaultValue = "false") boolean includeSettings, HttpServletRequest request) throws IOException {
-        return imports.run(currentUser.ownerId(), request.getInputStream(), request.getContentLengthLong(), includeSettings, ImportMode.APPLY);
+    public ImportSummaryDto apply(
+        @RequestParam(name = "includeSettings", defaultValue = "false") boolean includeSettings,
+        @RequestParam(name = "weightUnit", required = false) String weightUnit,
+        HttpServletRequest request
+    ) throws IOException {
+        return imports.run(currentUser.ownerId(), request.getInputStream(), request.getContentLengthLong(), new ImportOptions(includeSettings, weightUnit), ImportMode.APPLY);
     }
 }

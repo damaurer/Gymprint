@@ -347,36 +347,97 @@ function parseDraft(item: Record<string, unknown>): ExerciseDraft {
 
 // --- LOCALlift -----------------------------------------------------------------------------------------------------
 
-/** Grobe Muskelgruppen aus LOCALlift (auch deutsch) auf normierte Werte (docs/02 §3.9). */
-const LOCALIFT_MUSCLES: Readonly<Record<string, string>> = {
+/**
+ * Muskelgruppen aus LOCALlift (englisch und deutsch aus `public/exercises.json`) auf normierte Werte (docs/02 §3.9),
+ * Schlüssel normalisiert wie die Suche ohne Leerzeichen. Gleiche Tabelle wie der Backup-Import auf dem Server (#95,
+ * `LocalliftMuscles`); beide prüfen gegen `docs/formate/localift-muskelgruppen.json`.
+ */
+export const LOCALIFT_MUSCLES: Readonly<Record<string, string>> = {
   chest: 'chest',
-  brust: 'chest',
   back: 'lats',
-  ruecken: 'lats',
   shoulders: 'side_delts',
-  schultern: 'side_delts',
   biceps: 'biceps',
-  bizeps: 'biceps',
   triceps: 'triceps',
-  trizeps: 'triceps',
   abs: 'core',
-  bauch: 'core',
   legs: 'quads',
-  beine: 'quads',
   glutes: 'glutes',
+  brust: 'chest',
+  oberebrust: 'upper_chest',
+  ruecken: 'lats',
+  untererruecken: 'lower_back',
+  wirbelsaeule: 'lower_back',
+  brustwirbelsaeule: 'upper_back',
+  trapez: 'traps',
+  schultern: 'side_delts',
+  seitlicheschultern: 'side_delts',
+  vordereschultern: 'front_delts',
+  hintereschultern: 'rear_delts',
+  rotatorenmanschette: 'rear_delts',
+  bizeps: 'biceps',
+  brachialis: 'biceps',
+  trizeps: 'triceps',
+  unterarme: 'forearms',
+  bauch: 'core',
+  bauchmuskulatur: 'core',
+  unterebauchmuskulatur: 'core',
+  core: 'core',
+  seitenrumpf: 'obliques',
+  hueftbeuger: 'hip_flexors',
+  beine: 'quads',
+  oberschenkel: 'quads',
+  vorderseiteoberschenkel: 'quads',
+  hamstrings: 'hamstrings',
+  innenoberschenkel: 'adductors',
   gesaess: 'glutes',
+  huefte: 'glutes',
+  piriformis: 'glutes',
+  waden: 'calves',
+  ganzkoerper: 'full_body',
 };
+
+/** Kategorien aus LOCALlift (deutsch); „Arme“, „Schultern“ und „Import“ folgen der Muskelgruppe. */
+export const LOCALIFT_CATEGORIES: Readonly<Record<string, string>> = {
+  druecken: 'push',
+  ziehen: 'pull',
+  beine: 'legs',
+  hinge: 'hinge',
+  core: 'core',
+  olympisch: 'olympic',
+  kettlebell: 'kettlebell',
+  calisthenics: 'calisthenics',
+  cardio: 'conditioning',
+  mobilitaet: 'mobility',
+};
+
+/** Normierte Muskelgruppe eines LOCALlift-Werts oder `undefined`. */
+export function localiftMuscle(value: string): string | undefined {
+  return LOCALIFT_MUSCLES[normalizeSearchText(value).replaceAll(' ', '')];
+}
 
 /** Kategorie und Bewegungsmuster einer neuen eigenen Übung aus der ersten Muskelgruppe; die Person kann beides ändern. */
 const BY_MUSCLE: Readonly<Record<string, readonly [string, string]>> = {
   chest: ['push', 'horizontal_press'],
+  upper_chest: ['push', 'horizontal_press'],
+  front_delts: ['push', 'vertical_press'],
   side_delts: ['push', 'vertical_press'],
   triceps: ['push', 'elbow_extension'],
+  rear_delts: ['pull', 'shoulder_raise'],
+  traps: ['pull', 'shoulder_raise'],
   lats: ['pull', 'horizontal_pull'],
+  upper_back: ['pull', 'horizontal_pull'],
   biceps: ['pull', 'elbow_flexion'],
+  forearms: ['pull', 'elbow_flexion'],
   quads: ['legs', 'squat'],
+  hamstrings: ['legs', 'knee_flexion'],
   glutes: ['legs', 'hinge'],
+  calves: ['legs', 'calf_raise'],
+  adductors: ['legs', 'hip_adduction'],
+  abductors: ['legs', 'hip_abduction'],
+  lower_back: ['hinge', 'hinge'],
   core: ['core', 'core_flexion'],
+  hip_flexors: ['core', 'core_flexion'],
+  obliques: ['core', 'rotation'],
+  full_body: ['conditioning', 'cardio'],
 };
 
 function parseLocalift(data: Record<string, unknown>): ParsedPlanFile {
@@ -443,17 +504,21 @@ function localiftDraft(item: Record<string, unknown>, name: string): ExerciseDra
     ...new Set(
       (Array.isArray(item['muscleGroups']) ? item['muscleGroups'] : [])
         .filter((value): value is string => typeof value === 'string')
-        .map((value) => LOCALIFT_MUSCLES[normalizeSearchText(value).replaceAll(' ', '')])
+        .map((value) => localiftMuscle(value))
         .filter((value): value is string => value !== undefined),
     ),
-  ];
+  ].slice(0, 8);
+  // Gymprint verlangt mindestens eine Muskelgruppe (wie der Backup-Import auf dem Server)
+  if (muscles.length === 0) muscles.push('full_body');
   const equipment = EQUIPMENT.includes(item['equipment'] as never)
     ? (item['equipment'] as string)
     : 'other';
   const rawCategory =
     typeof item['category'] === 'string' ? normalizeSearchText(item['category']) : '';
   const [muscleCategory, pattern] = BY_MUSCLE[muscles[0] ?? ''] ?? ['conditioning', 'mobility'];
-  const category = CATEGORIES.includes(rawCategory as never) ? rawCategory : muscleCategory;
+  const category = CATEGORIES.includes(rawCategory as never)
+    ? rawCategory
+    : (LOCALIFT_CATEGORIES[rawCategory.replaceAll(' ', '')] ?? muscleCategory);
   const descriptionText =
     typeof item['description'] === 'string' && item['description'].trim()
       ? item['description'].trim().slice(0, MAX_DESCRIPTION)

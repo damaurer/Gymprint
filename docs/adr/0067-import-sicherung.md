@@ -55,7 +55,7 @@ Einstellungen → App und Daten → „Daten importieren“ (`gp-import-settings
 
 ## Folgen
 
-- #95 ergänzt nur ein `ImportFormat` für LOCALlift; Abgleich, Vorschau und Oberfläche bleiben.
+- #95 ergänzt nur ein `ImportFormat` für LOCALlift; Abgleich, Vorschau und Oberfläche bleiben (umgesetzt in ADR 0068).
 - Erhöht ein Modul die Schemaversion, braucht es eine `GymprintExportMigration` von der alten Version.
 - Neue Beiträge mit Verweisen auf IDs anderer Abschnitte lösen sie über `reader.ids()` auf und melden eigene Ersetzungen dort.
 - Die Rundreise (Export, Import in ein leeres Konto, erneuter Export) ergibt dieselben Daten bis auf Zeitpunkt des Exports, Konto-Abschnitte, Herkunft der Einheit, IDs neu berechneter Bestwerte und Wochenwerte und die ID eines Homegyms, dessen alte ID am gelöschten Homegym bleibt (`ImportIT`).

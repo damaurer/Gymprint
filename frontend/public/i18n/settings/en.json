@@ -111,7 +111,7 @@
     },
     "import": {
       "title": "Import data",
-      "hint": "Restores a Gymprint backup, for example after switching accounts. A preview first shows what will be taken over; importing the same file again creates no duplicates.",
+      "hint": "Restores a Gymprint backup, for example after switching accounts, or moves over from a LOCALlift backup. A preview shows what will be taken over first; importing the same file again creates nothing twice.",
       "choose": "Choose file",
       "offline": "Importing needs a connection.",
       "uploading": "Checking file …",
@@ -121,6 +121,25 @@
       "conflicts": "Different, your version stays:",
       "notTransferred": "Not taken over:",
       "notTransferredList": "rival connections, consents",
+      "localift": {
+        "source": "LOCALlift backup (version {{version}}).",
+        "library": "{{count}} exercises are matched to the library."
+      },
+      "missing": "Not in this backup:",
+      "missingHint": "Export again from a current LOCALlift version to take them along.",
+      "section": {
+        "settings": "Settings",
+        "nutrition": "Nutrition"
+      },
+      "notice": {
+        "nutrition-utc-date": "Nutrition days keep their date from LOCALlift. LOCALlift stored it in UTC, so late entries may show up on the next day."
+      },
+      "weightUnit": "Weights without a unit are in",
+      "weightUnitHint": "The file mentions pounds. Gymprint converts all weights to kg; set templates with their own unit stay as they are.",
+      "unit": {
+        "kg": "kg",
+        "lb": "lb"
+      },
       "nothing": "nothing new",
       "includeSettings": "Take over settings",
       "includeSettingsHint": "Only replaces your settings if you have not saved any here yet.",

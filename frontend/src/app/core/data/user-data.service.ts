@@ -11,6 +11,7 @@ import { SyncService } from '../offline/sync.service';
 import {
   EXPORT_MIRROR_KEY,
   type ExportMirror,
+  type ExportSections,
   LOCAL_EXPORT_SECTIONS,
   type UserDataExport,
   buildLocalExport,
@@ -116,7 +117,7 @@ export class UserDataService {
           params: { exclude: this.locals.map((local) => local.section) },
         }),
       );
-      await this.storeMirror(exported);
+      await this.storeMirror(exported, false);
     } catch {
       // Ohne Spiegel fehlen nur Profil und Einwilligungen im Export ohne Verbindung.
     }
@@ -168,11 +169,23 @@ export class UserDataService {
     return (entry?.value as ExportMirror | undefined) ?? null;
   }
 
-  private async storeMirror(exported: UserDataExport): Promise<void> {
+  private async storeMirror(exported: UserDataExport, full = true): Promise<void> {
     const localNames = new Set(this.locals.map((local) => local.section));
-    const sections = Object.fromEntries(
+    const sections: ExportSections = Object.fromEntries(
       Object.entries(exported.sections).filter(([name]) => !localNames.has(name)),
     );
+    // Typen lokaler Abschnitte, die nur der Server führt: aus dem vollständigen Export, sonst der letzte Stand
+    const previous = full ? null : await this.mirror();
+    for (const local of this.locals) {
+      const source = full ? exported.sections : previous?.sections;
+      const kept = Object.fromEntries(
+        (local.mirrored ?? []).flatMap((type) => {
+          const records = source?.[local.section]?.[type];
+          return Array.isArray(records) && records.length > 0 ? [[type, records]] : [];
+        }),
+      );
+      if (Object.keys(kept).length > 0) sections[local.section] = kept;
+    }
     const mirror: ExportMirror = { at: this.now().toISOString(), sections };
     await (await this.store.database()).meta.put({ key: EXPORT_MIRROR_KEY, value: mirror });
   }

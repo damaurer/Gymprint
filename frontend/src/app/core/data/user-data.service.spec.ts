@@ -192,6 +192,36 @@ describe('UserDataService', () => {
     expect(Object.keys(offline.sections).sort()).toEqual(['consent', 'profile', 'settings']);
   });
 
+  it('keeps personal records, which only the server keeps, for the export offline', async () => {
+    const { service, store, http, online, downloads } = setup();
+    await syncedSettings(store);
+    const record = {
+      id: 'a185e92c-9e89-420d-be3a-6df934165d45',
+      exerciseId: '2601bf75-bb9f-3ea3-a1fa-1fb76f2d6249',
+      kind: 'estimated_max',
+      value: 77.5,
+    };
+    const base = serverExport('2026-11-26T09:29:00Z');
+    const fromServer = {
+      ...base,
+      sections: { ...base.sections, workouts: { personalRecord: [record] } },
+    };
+    const result = service.exportData();
+    (await flushUntil(http, EXPORT_URL)).flush(JSON.stringify(fromServer));
+    await result;
+
+    // Ein späterer Abgleich ohne lokale Abschnitte behält die Bestleistungen
+    const refresh = service.refreshMirror({ force: true });
+    const { profile, consent } = base.sections;
+    (await flushUntil(http, EXPORT_URL)).flush({ ...base, sections: { profile, consent } });
+    await refresh;
+
+    online.set(false);
+    await service.exportData();
+    const offline = JSON.parse(downloads[1].content) as UserDataExport;
+    expect(offline.sections['workouts']).toEqual({ personalRecord: [record] });
+  });
+
   it('exports offline without mirror and leaves out sections without records', async () => {
     const { service, store, online, downloads } = setup();
     await store.open(PROFILE_ID);

@@ -27,6 +27,14 @@ const result: ImportSummary = {
   nutritionDays: { created: 0, existing: 4, conflicts: 0 },
   other: none,
   consents: 1,
+  source: {
+    version: 1,
+    missing: [],
+    libraryExercises: 0,
+    weightUnit: 'kg',
+    weightUnitQuestion: false,
+    notices: [],
+  },
   sections: [],
 };
 
@@ -54,11 +62,12 @@ describe('UserDataImportService', () => {
     const { service, http, sync } = setup();
     const file = new Blob(['{}'], { type: 'application/json' });
 
-    const preview = service.preview(file, false);
+    const preview = service.preview(file, { includeSettings: false });
     const request = http.expectOne((req) => req.url === IMPORT_PREVIEW_URL);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBe(file);
     expect(request.request.params.get('includeSettings')).toBe('false');
+    expect(request.request.params.has('weightUnit')).toBe(false);
     request.flush({ ...result, applied: false });
 
     expect((await preview).applied).toBe(false);
@@ -68,9 +77,10 @@ describe('UserDataImportService', () => {
   it('imports and fetches the new data afterwards', async () => {
     const { service, http, sync, userData } = setup();
 
-    const applied = service.apply(new Blob(['{}']), true);
+    const applied = service.apply(new Blob(['{}']), { includeSettings: true, weightUnit: 'lb' });
     const request = http.expectOne((req) => req.url === IMPORT_URL);
     expect(request.request.params.get('includeSettings')).toBe('true');
+    expect(request.request.params.get('weightUnit')).toBe('lb');
     request.flush(result);
 
     expect((await applied).applied).toBe(true);

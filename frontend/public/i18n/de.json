@@ -176,9 +176,10 @@
       "noDevices": "Noch kein Gerät hat Benachrichtigungen aktiviert."
     },
     "import": {
-      "invalid": "Die Datei ist keine gültige Gymprint-Sicherung.",
-      "unknownFormat": "Dieses Dateiformat kennt Gymprint nicht. Wähle eine Gymprint-Sicherung (JSON).",
-      "unsupportedVersion": "Die Sicherung stammt aus einer neueren Gymprint-Version. Bitte aktualisiere die App.",
+      "invalid": "Die Datei ist keine gültige Gymprint- oder LOCALlift-Sicherung.",
+      "invalidOption": "Diese Auswahl für den Import ist ungültig.",
+      "unknownFormat": "Dieses Dateiformat kennt Gymprint nicht. Wähle eine Gymprint- oder LOCALlift-Sicherung (JSON).",
+      "unsupportedVersion": "Die Sicherung stammt aus einer neueren App-Version. Bitte aktualisiere Gymprint.",
       "tooLarge": "Die Datei ist zu groß (höchstens {{maxMb}} MB)."
     }
   },

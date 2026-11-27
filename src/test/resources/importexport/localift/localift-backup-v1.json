@@ -1,0 +1,368 @@
+{
+  "exportDate": "2026-11-27T12:00:00.000Z",
+  "plans": [
+    {
+      "id": "1732000000100-plana01",
+      "name": "Push Tag",
+      "description": "Brust und Schultern",
+      "tags": [
+        "Kraft",
+        "Oberkörper",
+        "Push",
+        "Eigenes Tag"
+      ],
+      "exercises": [
+        {
+          "id": "pe-a1",
+          "exerciseId": "ex-bench",
+          "order": 0,
+          "sets": [
+            {
+              "id": "s1",
+              "weight": 80,
+              "reps": 8,
+              "restSeconds": 90,
+              "weightUnit": "kg"
+            },
+            {
+              "id": "s2",
+              "weight": 80,
+              "reps": 8,
+              "restSeconds": 90,
+              "weightUnit": "kg"
+            },
+            {
+              "id": "s3",
+              "weight": 75,
+              "reps": 10,
+              "restSeconds": 120,
+              "weightUnit": "kg"
+            }
+          ]
+        },
+        {
+          "id": "pe-a2",
+          "exerciseId": "1732000000000-own0001",
+          "order": 1,
+          "sets": [
+            {
+              "id": "s4",
+              "weight": 20,
+              "reps": 12,
+              "restSeconds": 60,
+              "weightUnit": "kg"
+            }
+          ]
+        },
+        {
+          "id": "pe-a3",
+          "exerciseId": "1732000000000-own0002",
+          "order": 2,
+          "sets": [
+            {
+              "id": "s5",
+              "weight": 50,
+              "reps": 10,
+              "restSeconds": 90,
+              "weightUnit": "kg"
+            }
+          ]
+        }
+      ],
+      "estimatedDuration": 45,
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-02T08:00:00.000Z"
+    },
+    {
+      "id": "1732000000200-planb01",
+      "name": "Pull Tag (lbs)",
+      "description": "",
+      "tags": [
+        "Pull"
+      ],
+      "exercises": [
+        {
+          "id": "pe-b2",
+          "exerciseId": "1732000000000-ph00001",
+          "order": 1,
+          "sets": [
+            {
+              "id": "s7",
+              "weight": 30,
+              "reps": 12,
+              "restSeconds": 60,
+              "weightUnit": "lbs"
+            }
+          ]
+        },
+        {
+          "id": "pe-b1",
+          "exerciseId": "ex-row",
+          "order": 0,
+          "sets": [
+            {
+              "id": "s6",
+              "weight": 135,
+              "reps": 8,
+              "restSeconds": 90,
+              "weightUnit": "lbs"
+            },
+            {
+              "id": "s6b",
+              "weight": 135,
+              "reps": 8,
+              "restSeconds": 90,
+              "weightUnit": "lbs"
+            }
+          ]
+        },
+        {
+          "id": "pe-b3",
+          "exerciseId": "1732000000000-own0003",
+          "order": 2,
+          "sets": [
+            {
+              "id": "s8",
+              "weight": 25,
+              "reps": 10,
+              "restSeconds": 90,
+              "weightUnit": "lbs"
+            }
+          ]
+        }
+      ],
+      "estimatedDuration": 40,
+      "createdAt": "2026-10-03T08:00:00.000Z",
+      "updatedAt": "2026-10-03T08:00:00.000Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "1732000001000-sess001",
+      "planId": "1732000000100-plana01",
+      "planName": "Push Tag",
+      "startedAt": "2026-10-05T17:00:00.000Z",
+      "completedAt": "2026-10-05T17:50:00.000Z",
+      "durationSeconds": 3000,
+      "exercises": [
+        {
+          "exerciseId": "ex-bench",
+          "exerciseName": "Bench Press",
+          "loggedSets": [
+            {
+              "weight": 80,
+              "reps": 8,
+              "completedAt": "2026-10-05T17:05:00.000Z"
+            },
+            {
+              "weight": 80,
+              "reps": 7,
+              "completedAt": "2026-10-05T17:09:00.000Z"
+            },
+            {
+              "weight": 75,
+              "reps": 10,
+              "completedAt": "2026-10-05T17:14:00.000Z"
+            }
+          ]
+        },
+        {
+          "exerciseId": "1732000000000-own0001",
+          "exerciseName": "Kabelzug Hüftstrecker Spezial",
+          "loggedSets": [
+            {
+              "weight": 20,
+              "reps": 12,
+              "completedAt": "2026-10-05T17:25:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1732000002000-sess002",
+      "planId": "1732000000200-planb01",
+      "planName": "Pull Tag (lbs)",
+      "startedAt": "2026-10-07T17:00:00.000Z",
+      "completedAt": "2026-10-07T17:40:00.000Z",
+      "durationSeconds": 2400,
+      "exercises": [
+        {
+          "exerciseId": "ex-row",
+          "exerciseName": "Rudern mit Langhantel",
+          "loggedSets": [
+            {
+              "weight": 135,
+              "reps": 8,
+              "completedAt": "2026-10-07T17:06:00.000Z"
+            },
+            {
+              "weight": 135,
+              "reps": 8,
+              "completedAt": "2026-10-07T17:10:00.000Z"
+            }
+          ]
+        },
+        {
+          "exerciseId": "1732000000000-ph00001",
+          "exerciseName": "Zottman-Curl Spezial",
+          "loggedSets": [
+            {
+              "weight": 30,
+              "reps": 12,
+              "completedAt": "2026-10-07T17:20:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1732000003000-sess003",
+      "planId": "1732000000100-plana01",
+      "planName": "Push Tag",
+      "startedAt": "2026-10-09T17:00:00.000Z",
+      "exercises": [
+        {
+          "exerciseId": "ex-bench",
+          "exerciseName": "Bench Press",
+          "loggedSets": [
+            {
+              "weight": 82.5,
+              "reps": 8,
+              "completedAt": "2026-10-09T17:05:00.000Z"
+            },
+            {
+              "weight": 82.5,
+              "reps": 6,
+              "completedAt": "2026-10-09T17:12:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1732000004000-sess004",
+      "planId": "1732000000300-deleted",
+      "planName": "Alter Plan",
+      "startedAt": "2026-10-11T09:00:00.000Z",
+      "completedAt": "2026-10-11T09:20:00.000Z",
+      "durationSeconds": 1200,
+      "exercises": [
+        {
+          "exerciseId": "ex-crunch",
+          "exerciseName": "Crunch",
+          "loggedSets": [
+            {
+              "weight": 0,
+              "reps": 20,
+              "completedAt": "2026-10-11T09:05:00.000Z"
+            },
+            {
+              "weight": 0,
+              "reps": 18,
+              "completedAt": "2026-10-11T09:08:00.000Z"
+            }
+          ]
+        },
+        {
+          "exerciseId": "1732000000000-own0004",
+          "exerciseName": "Barbell squat",
+          "loggedSets": [
+            {
+              "weight": 100,
+              "reps": 5,
+              "completedAt": "2026-10-11T09:15:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ex-bench",
+      "name": "Bench Press",
+      "equipment": "barbell",
+      "muscleGroups": [
+        "Brust",
+        "Trizeps",
+        "Schultern"
+      ],
+      "category": "Drücken"
+    },
+    {
+      "id": "ex-row",
+      "name": "Rudern mit Langhantel",
+      "equipment": "barbell",
+      "muscleGroups": [
+        "Rücken",
+        "Bizeps",
+        "Trapez"
+      ],
+      "category": "Ziehen"
+    },
+    {
+      "id": "ex-crunch",
+      "name": "Crunch",
+      "equipment": "bodyweight",
+      "muscleGroups": [
+        "Bauchmuskulatur"
+      ],
+      "category": "Core"
+    },
+    {
+      "id": "1732000000000-own0001",
+      "name": "Kabelzug Hüftstrecker Spezial",
+      "equipment": "cable",
+      "muscleGroups": [
+        "Gesäß",
+        "Hintere Schultern",
+        "Unbekannt"
+      ],
+      "category": "Hinge",
+      "tags": [
+        "Eigene"
+      ],
+      "description": "Eigene Übung aus LOCALlift",
+      "imageUrl": null
+    },
+    {
+      "id": "1732000000000-own0002",
+      "name": "Brustpresse Spezial",
+      "equipment": "machine",
+      "muscleGroups": [
+        "chest",
+        "triceps"
+      ],
+      "category": "Custom"
+    },
+    {
+      "id": "1732000000000-own0003",
+      "name": "Hammer Curl",
+      "equipment": "dumbbell",
+      "muscleGroups": [
+        "Bizeps"
+      ],
+      "category": "Arme"
+    },
+    {
+      "id": "1732000000000-own0004",
+      "name": "Barbell squat",
+      "equipment": "barbell",
+      "muscleGroups": [
+        "Oberschenkel"
+      ],
+      "category": "Beine"
+    },
+    {
+      "id": "1732000000000-ph00001",
+      "name": "Importierte Übung",
+      "equipment": "other",
+      "muscleGroups": [],
+      "category": "Import",
+      "tags": [
+        "Import"
+      ]
+    }
+  ]
+}
