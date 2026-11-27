@@ -24,6 +24,8 @@ public class GymChangeService {
     public static final String MODEL_CREATED = "equipment-model-created";
     public static final String MODEL_CHANGED = "equipment-model-changed";
     public static final String MODEL_EXERCISES_ADDED = "equipment-model-exercises-added";
+    /** Übung fiel weg, weil die eigene Übung mit dem Konto gelöscht wurde (ohne Person). */
+    public static final String MODEL_EXERCISES_REMOVED = "equipment-model-exercises-removed";
     public static final String EQUIPMENT_ADDED = "equipment-added";
     public static final String EQUIPMENT_CHANGED = "equipment-changed";
     public static final String EQUIPMENT_REMOVED = "equipment-removed";

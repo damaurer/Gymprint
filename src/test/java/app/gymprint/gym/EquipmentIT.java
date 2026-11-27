@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.gymprint.account.data.UserDataRegistry;
 import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.service.ExerciseAdminService;
 import app.gymprint.gym.domain.EquipmentType;
 import app.gymprint.gym.domain.Provider;
 import app.gymprint.gym.repository.ProviderRepository;
@@ -51,6 +52,9 @@ class EquipmentIT extends AbstractRepositoryIT {
 
     @Autowired
     private UserDataRegistry registry;
+
+    @Autowired
+    private ExerciseAdminService exerciseAdmin;
 
     @Test
     void aNewDeviceIsFoundByEveryoneAndAdoptedIntoAnotherGymWithAllItsData() throws Exception {
@@ -193,6 +197,51 @@ class EquipmentIT extends AbstractRepositoryIT {
         // Prüfliste der Administration (#57): öffentliche, ungeprüfte Vorschläge
         assertThat(
             jdbc.queryForObject("select count(*) from exercise where id = ? and visibility = 'public' and review_status = 'unreviewed' and owner_id is not null", Long.class, own)
+        ).isOne();
+    }
+
+    @Test
+    void aRejectedOwnExerciseAtADeviceDoesNotBlockTheAccountDeletion() throws Exception {
+        TestUser user = newUser();
+        TestUser admin = newUser();
+        String token = token();
+        UUID own = UUID.randomUUID();
+        Map<String, Object> exercise = new LinkedHashMap<>();
+        exercise.put("nameDe", "Abgelehnt Spezial " + token);
+        exercise.put("nameEn", "Rejected special " + token);
+        exercise.put("category", "pull");
+        exercise.put("movementPattern", "horizontal_pull");
+        exercise.put("equipment", "cable");
+        exercise.put("muscleGroups", List.of("upper_back"));
+        exercise.put("difficulty", "intermediate");
+        exercise.put("defaultTrackingType", "reps_weight");
+        exercise.put("trackingTypes", List.of("reps_weight"));
+        exercise.put("unilateral", false);
+        assertThat(push(user, op("exercise", own, "CREATE", exercise)).get("status").asString()).isEqualTo("APPLIED");
+        UUID gym = gym(user, "Ablehnung " + token);
+        UUID model = id(createModel(user, with(model("Kabelstation " + token, "eq-cable"), "exerciseIds", List.of(own, ADDUCTOR))).get("model"));
+        UUID item = id(adopt(user, gym, model, Map.of()));
+        long itemVersion = jdbc.queryForObject("select version from gym_equipment where id = ?", Long.class, item);
+
+        // Die Administration lehnt den Vorschlag ab: für die Person wieder privat, am Datensatz steht er noch
+        long version = jdbc.queryForObject("select version from exercise where id = ?", Long.class, own);
+        tx.executeWithoutResult(status -> exerciseAdmin.reject(admin.ownerId(), own, version));
+        assertThat(jdbc.queryForObject("select visibility from exercise where id = ?", String.class, own)).isEqualTo("private");
+
+        tx.executeWithoutResult(status -> registry.deleteAll(user.ownerId()));
+        assertThat(jdbc.queryForObject("select count(*) from exercise where id = ?", Long.class, own)).isZero();
+        assertThat(jdbc.queryForList("select exercise_id from equipment_model_exercise where equipment_model_id = ?", UUID.class, model)).containsExactly(ADDUCTOR);
+        // Gym-Geräte des Datensatzes melden den neuen Stand, der Verlauf nennt die weggefallene Übung ohne Person
+        assertThat(jdbc.queryForObject("select version from gym_equipment where id = ?", Long.class, item)).isGreaterThan(itemVersion);
+        assertThat(
+            jdbc.queryForObject("select count(*) from sync_change where scope = ? and entity = 'gym-equipment' and entity_id = ? and version > ?", Long.class, "gym:" + gym, item, itemVersion)
+        ).isOne();
+        assertThat(
+            jdbc.queryForObject(
+                "select count(*) from gym_change_log where equipment_model_id = ? and kind = 'equipment-model-exercises-removed' and changed_by is null",
+                Long.class,
+                model
+            )
         ).isOne();
     }
 

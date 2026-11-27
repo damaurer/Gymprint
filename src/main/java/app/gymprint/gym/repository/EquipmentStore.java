@@ -203,6 +203,19 @@ public class EquipmentStore {
         return models;
     }
 
+    /**
+     * Entfernt eine Übung aus allen Datensätzen (vor dem Löschen einer eigenen Übung mit dem Konto). Liefert die
+     * geänderten Datensätze; deren Version steigt.
+     */
+    public List<UUID> removeExercise(UUID exerciseId, Instant now) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("id", exerciseId).addValue("now", Timestamp.from(now));
+        List<UUID> models = jdbc.queryForList("delete from equipment_model_exercise where exercise_id = :id returning equipment_model_id", params, UUID.class);
+        if (!models.isEmpty()) {
+            jdbc.update("update equipment_model set version = version + 1, updated_at = :now where id in (:models)", params.addValue("models", models));
+        }
+        return models.stream().sorted().toList();
+    }
+
     /** Bezeichnungen der Datensätze mit der Übung (Löschschutz) und ihre Zahl (Prüfliste). */
     public List<String> modelNamesUsing(UUID exerciseId) {
         return jdbc.queryForList(

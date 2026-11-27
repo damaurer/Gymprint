@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -35,11 +36,18 @@ class ExerciseDataContributor implements UserDataContributor {
     private final ExerciseRepository exercises;
     private final ExerciseSyncHandler handler;
     private final SyncChangeRecorder changes;
+    private final ObjectProvider<ExerciseDeletionListener> deletionListeners;
 
-    ExerciseDataContributor(ExerciseRepository exercises, ExerciseSyncHandler handler, SyncChangeRecorder changes) {
+    ExerciseDataContributor(
+        ExerciseRepository exercises,
+        ExerciseSyncHandler handler,
+        SyncChangeRecorder changes,
+        ObjectProvider<ExerciseDeletionListener> deletionListeners
+    ) {
         this.exercises = exercises;
         this.handler = handler;
         this.changes = changes;
+        this.deletionListeners = deletionListeners;
     }
 
     /** Format im Export; Feldnamen wie im Sync-Protokoll. */
@@ -162,6 +170,10 @@ class ExerciseDataContributor implements UserDataContributor {
     @Override
     public void deleteAll(UUID ownerId) {
         exercises.anonymize(ownerId, ExerciseVisibility.PUBLIC);
+        // Verweise anderer Module, die die Übung trotz Löschschutz noch halten (z. B. abgelehnte Vorschläge an
+        // gemeinsamen Geräten, #83), fallen vorher weg
+        List<UUID> own = exercises.findAllByOwnerIdOrderByIdAsc(ownerId).stream().filter(Exercise::isPrivate).map(Exercise::getId).toList();
+        own.forEach(id -> deletionListeners.orderedStream().forEach(listener -> listener.beforeDelete(ownerId, id)));
         exercises.deleteAllByOwnerIdAndVisibility(ownerId, ExerciseVisibility.PRIVATE);
     }
 
