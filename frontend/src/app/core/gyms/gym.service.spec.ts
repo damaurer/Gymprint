@@ -114,6 +114,21 @@ describe('GymStore', () => {
     expect(ops.at(-1)).toEqual(['UPDATE', { favorites: [] }]);
   });
 
+  it('keeps both of two quick favourite changes', async () => {
+    const { db, gyms } = await setup();
+    await gyms.toggleFavorite('g1');
+    await gyms.toggleFavorite('g2');
+    await vi.waitFor(() => expect(gyms.favorites()).toEqual(['g1', 'g2']));
+
+    // Zwei Taps, bevor das Signal den ersten Stand kennt
+    const first = gyms.toggleFavorite('g1');
+    const second = gyms.toggleFavorite('g2');
+    await Promise.all([first, second]);
+
+    expect(await db.records('gym-preference').get('me')).toMatchObject({ favorites: [] });
+    await vi.waitFor(() => expect(gyms.favorites()).toEqual([]));
+  });
+
   it('searches on the server and falls back to the mirror when it cannot be reached', async () => {
     const { db, gyms, http } = await setup();
     await db.records('gym').put(MIRRORED);

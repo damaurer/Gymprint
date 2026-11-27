@@ -268,16 +268,22 @@ export class GymStore {
     return this.writePreference({ providerId, homeGymId: null });
   }
 
-  /** Favorit an oder aus; `false`, wenn schon die Höchstzahl erreicht ist. */
-  async toggleFavorite(gymId: string): Promise<boolean> {
-    const favorites = this.favorites();
-    if (favorites.includes(gymId)) {
-      await this.writePreference({ favorites: favorites.filter((id) => id !== gymId) });
-      return true;
-    }
-    if (favorites.length >= MAX_FAVORITES) return false;
-    await this.writePreference({ favorites: [...favorites, gymId] });
-    return true;
+  /**
+   * Favorit an oder aus; `false`, wenn schon die Höchstzahl erreicht ist. Die Liste kommt aus dem gespeicherten Stand
+   * in der Reihe der Schreibvorgänge: Zwei schnelle Wechsel (z. B. zwei Favoriten entfernen) würden sonst beide vom
+   * selben Signal-Stand ausgehen, und der zweite höbe den ersten wieder auf.
+   */
+  toggleFavorite(gymId: string): Promise<boolean> {
+    let allowed = true;
+    return this.writePreference((current) => {
+      const favorites = current?.favorites ?? [];
+      if (favorites.includes(gymId)) return { favorites: favorites.filter((id) => id !== gymId) };
+      if (favorites.length >= MAX_FAVORITES) {
+        allowed = false;
+        return null;
+      }
+      return { favorites: [...favorites, gymId] };
+    }).then(() => allowed);
   }
 
   /** Klärt ein offline angelegtes Gym mit Dublette: `server` übernimmt das vorhandene, `local` legt trotzdem an. */
@@ -285,18 +291,27 @@ export class GymStore {
     return this.sync.resolve(conflictId, choice);
   }
 
-  private writePreference(patch: Partial<GymPreference>): Promise<void> {
+  private writePreference(
+    patch:
+      Partial<GymPreference> | ((current: GymPreference | null) => Partial<GymPreference> | null),
+  ): Promise<void> {
     const work = this.queue.then(() => this.write(patch));
     this.queue = work.catch(() => undefined);
     return work;
   }
 
-  private async write(patch: Partial<GymPreference>): Promise<void> {
+  private async write(
+    patch:
+      Partial<GymPreference> | ((current: GymPreference | null) => Partial<GymPreference> | null),
+  ): Promise<void> {
     const db = await this.store.database();
     const id = this.account.account()?.id ?? (await this.store.profileId());
     if (!id) return;
-    const existing = await db.records(GYM_PREFERENCE_ENTITY).get(id);
-    const change = { entity: GYM_PREFERENCE_ENTITY, id, patch };
+    const existing = (await db.records(GYM_PREFERENCE_ENTITY).get(id)) as unknown as
+      GymPreference | undefined;
+    const fields = typeof patch === 'function' ? patch(existing ?? null) : patch;
+    if (!fields) return;
+    const change = { entity: GYM_PREFERENCE_ENTITY, id, patch: fields };
     try {
       await this.store.write({ ...change, op: existing ? 'UPDATE' : 'CREATE' });
     } catch (error) {
