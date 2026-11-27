@@ -182,6 +182,8 @@ class GymChangeIT extends AbstractRepositoryIT {
         // Name darf nicht leer werden, Land nicht über die Stammdaten
         perform(second, patch("/api/gyms/" + gym), Map.of("name", " ")).andExpect(status().isBadRequest());
         perform(second, patch("/api/gyms/" + gym), Map.of("country", "AT")).andExpect(status().isBadRequest());
+        // Eine unbekannte Aktion ist auch für die Person, die angelegt hat, kein wiederholtes Anlegen, sondern ungültig
+        assertThat(push(first, op("gym", gym, Map.of("action", "rename", "name", "X " + token))).get("status").asString()).isEqualTo("REJECTED");
     }
 
     @Test

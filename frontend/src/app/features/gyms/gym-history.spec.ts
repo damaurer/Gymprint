@@ -205,6 +205,20 @@ describe('GymHistory', () => {
     await vi.waitFor(() => expect(history.resolve).toHaveBeenCalledWith('k1', 'server'));
   });
 
+  it('reloads the first page once a revert went through, so the revert itself shows up', async () => {
+    const history = fakeHistory();
+    history.reverts.set(new Map<string, RevertState>([['c1', { kind: 'sending' }]]));
+    const fixture = await render(GymHistory, {
+      providers: providers(history),
+      componentInputs: { id: 'g1' },
+    });
+    await vi.waitFor(() => expect(history.refresh).toHaveBeenCalledTimes(1));
+    history.reverts.set(new Map<string, RevertState>());
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(history.refresh).toHaveBeenCalledTimes(2));
+    expect(history.refresh).toHaveBeenLastCalledWith('g1');
+  });
+
   it('reports a single change', async () => {
     const open = vi.fn(() => ({ result: Promise.resolve('sent') }));
     await render(GymHistory, {

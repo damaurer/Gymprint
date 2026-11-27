@@ -186,7 +186,7 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     await b.page.goto(`/gyms/${gymB}`);
     await expect(b.page.getByTestId('gym-equipment-count')).toHaveText('1');
     // Auf dem Desktop steht der Name auch im Verlauf daneben
-    const row = b.page.getByTestId('gym-page').getByRole('link', { name: deviceName, exact: true });
+    const row = b.page.getByTestId('gym-page').getByRole('link', { name: deviceName });
     await expect(row).toBeVisible();
     await expectAccessible(b.page);
     await row.click();
@@ -301,7 +301,7 @@ test.describe('Verlauf, Rückgängig und Melden (#88)', () => {
     const history = b.page.getByTestId('gym-history');
     const entry = history
       .getByTestId('gym-history-entry')
-      .filter({ hasText: 'Angaben geändert' })
+      .filter({ hasText: 'Angaben geändert', hasNotText: 'nimmt eine Änderung zurück' })
       .first();
     await expect(entry).toContainText(`Name ${name} → ${name} falsch`);
     await expect(entry).toContainText('von einem Mitglied');
@@ -309,10 +309,7 @@ test.describe('Verlauf, Rückgängig und Melden (#88)', () => {
     await entry.getByTestId('gym-history-revert').click();
     await synced(b.page);
     await expect(entry).toContainText('Rückgängig gemacht');
-    await expect(
-      history.getByTestId('gym-history-entry').filter({ hasText: 'nimmt eine Änderung zurück' }),
-    ).toHaveCount(0);
-    await b.page.reload();
+    // Das Rückgängig steht selbst im Verlauf, ohne neu zu laden
     await expect(
       history.getByTestId('gym-history-entry').filter({ hasText: 'nimmt eine Änderung zurück' }),
     ).toHaveCount(1);

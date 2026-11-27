@@ -89,6 +89,9 @@ public class GymSyncHandler implements SyncHandler {
             if (!policy.canRead(ownerId, existing.get())) {
                 throw new NotFoundException();
             }
+            if (patch.containsKey("action") && !UPDATE.equals(patch.get("action"))) {
+                throw GymErrors.invalid();
+            }
             if (UPDATE.equals(patch.get("action"))) {
                 Map<String, Object> fields = new java.util.LinkedHashMap<>(patch);
                 fields.remove("action");
@@ -102,9 +105,12 @@ public class GymSyncHandler implements SyncHandler {
             }
             throw SyncErrors.operationNotAllowed();
         }
-        if (patch.containsKey("action")) {
+        if (UPDATE.equals(patch.get("action"))) {
             // Ändern eines Gyms, das es (für diese Person) nicht gibt
             throw new NotFoundException();
+        }
+        if (patch.containsKey("action")) {
+            throw GymErrors.invalid();
         }
         GymInput input = service.validatedForSync(ownerId, input(patch));
         if (!input.createDespiteDuplicates()) {

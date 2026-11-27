@@ -338,12 +338,32 @@ export class GymHistory {
     return names;
   });
 
+  /** Rückgängig, die beim letzten Blick noch in der Warteschlange standen. */
+  private waiting = new Set<string>();
+
   constructor() {
     effect(() => {
       const id = this.target();
       if (id) untracked(() => void this.load(id));
     });
+    // Ein übertragenes Rückgängig oder geänderte Stammdaten schreiben einen neuen Eintrag; gespiegelte Gyms bekommen
+    // ihn über die Bereichsänderungen, alle anderen erst beim nächsten Laden. Deshalb danach die erste Seite neu holen.
+    effect(() => {
+      const pending = this.history.reverts();
+      const version = this.gym()?.version;
+      const id = this.target();
+      const sent = [...this.waiting].some((key) => !pending.has(key));
+      this.waiting = new Set(pending.keys());
+      if (id && (sent || version !== this.seenVersion)) {
+        const first = this.seenVersion === undefined && !sent;
+        this.seenVersion = version;
+        if (!first) untracked(() => void this.history.refresh(id).catch(() => null));
+      }
+    });
   }
+
+  /** Version des Gyms beim letzten Laden (geänderte Stammdaten). */
+  private seenVersion: number | undefined;
 
   protected pending(change: GymChange): RevertState | null {
     return this.history.reverts().get(change.id) ?? null;

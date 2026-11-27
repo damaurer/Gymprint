@@ -14,7 +14,8 @@ export type GymMasterResult = 'saved' | 'unchanged';
 
 /**
  * Stammdaten eines Gyms ändern (#88, FA-GYM-14): Name, Adresse, Postleitzahl und Ort; jede Änderung steht im Verlauf
- * und kann von anderen zurückgenommen werden. Geht offline (Warteschlange). Land und Anbieter ändert die Moderation.
+ * und kann von anderen zurückgenommen werden. Geht offline (Warteschlange). Das Land ändert nur die Moderation; den
+ * Anbieter nimmt der Server an (`MASTER_FIELDS`), das Sheet bietet ihn nicht an.
  */
 @Component({
   selector: 'gp-gym-master-sheet',
