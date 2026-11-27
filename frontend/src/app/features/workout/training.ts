@@ -70,6 +70,7 @@ import {
   pickValues,
   plannedCount,
   progressOf,
+  readState,
   restRemaining,
   resumeTimer,
   selectExercise,
@@ -118,6 +119,12 @@ const REST_TICK_MS = 250;
 export const TIMER_CATCH_UP_MS = 2000;
 /** Ankündigung vor dem Phasenwechsel bzw. Ende (FA-TYPE-04). */
 export const TIMER_WARNING_MS = 3000;
+
+/**
+ * Stand, der beim Verlassen der Seite noch nicht in IndexedDB stand (Schreibvorgänge laufen nacheinander und brauchen
+ * unter Last etwas). `sessionStorage` schreibt sofort; nach dem Neuladen übernimmt das Training ihn.
+ */
+export const UNSAVED_STATE_KEY = 'gymprint.workout.unsaved';
 
 /** Nach dem nächsten gezeichneten Bild (ohne `requestAnimationFrame` sofort im nächsten Durchlauf). */
 function afterPaint(window: Window | null, run: () => void): void {
@@ -315,6 +322,9 @@ export class Training {
       void this.updateNotification();
     };
     this.document.addEventListener('visibilitychange', onVisibility);
+    // Neuladen oder Schließen direkt nach einer Eingabe: Was noch nicht geschrieben ist, geht nicht verloren
+    const onPageHide = () => this.stashUnsaved();
+    this.window?.addEventListener('pagehide', onPageHide);
     const media = this.window?.matchMedia?.(COLUMNS_QUERY);
     const onMedia = () => this.columns.set(!!media?.matches);
     onMedia();
@@ -371,6 +381,7 @@ export class Training {
       clearTimeout(this.bandTimer);
       clearTimeout(this.restTimer);
       this.document.removeEventListener('visibilitychange', onVisibility);
+      this.window?.removeEventListener('pagehide', onPageHide);
       void this.notifications.closeRest();
       media?.removeEventListener('change', onMedia);
       wakeLock.release();
@@ -788,10 +799,19 @@ export class Training {
     );
   }
 
-  /** „Beenden“ in der Kopfzeile: Ein laufender Timer erfasst vorher seinen Satz (die gemessene Zeit geht nicht verloren). */
+  /**
+   * „Beenden“ in der Kopfzeile: Ein laufender Timer geht als erfasster Satz in den Stand zum Speichern (die gemessene
+   * Zeit geht nicht verloren). Hier läuft er weiter, bis das Training wirklich endet: Wer im Beenden-Dialog
+   * „Weiter trainieren“ wählt, läuft bzw. hält weiter.
+   */
   protected end(): void {
-    if (this.timer()) this.finishTimer(this.clock().getTime(), false);
-    this.finish.emit(this.state());
+    const state = this.state();
+    if (!state.timer) {
+      this.finish.emit(state);
+      return;
+    }
+    const at = this.clock().toISOString();
+    this.finish.emit(stopTimer(state, at)?.state ?? cancelTimer(state, at));
   }
 
   /** Pfeiltasten: Gewicht um den Gewichtsschritt, Wiederholungen um eins. */
@@ -971,6 +991,12 @@ export class Training {
           if (this.workoutId === workout.id) this.bests.set(bests);
         })
         .catch(() => undefined);
+      const unsaved = this.takeUnsaved(workout);
+      if (unsaved) {
+        this.state.set(unsaved);
+        this.persist();
+        return;
+      }
     } else if (this.writes > 0 || json === this.lastStored) {
       return;
     }
@@ -978,6 +1004,41 @@ export class Training {
     this.state.set(workout.state);
     // Anderes Gerät oder Service Worker: Die Benachrichtigung trägt sonst einen veralteten vorberechneten Stand
     if (external && this.document.visibilityState === 'hidden') void this.updateNotification(true);
+  }
+
+  /** Beim Verlassen der Seite: den Stand merken, solange ein Schreibvorgang noch läuft. */
+  private stashUnsaved(): void {
+    try {
+      const storage = this.window?.sessionStorage;
+      if (!storage) return;
+      if (this.writes > 0 && this.workoutId)
+        storage.setItem(
+          UNSAVED_STATE_KEY,
+          JSON.stringify({ workoutId: this.workoutId, state: this.state() }),
+        );
+      else storage.removeItem(UNSAVED_STATE_KEY);
+    } catch {
+      // Ohne Speicher (privates Fenster, voll) bleibt es beim Schreiben in IndexedDB
+    }
+  }
+
+  /**
+   * Übernimmt einen beim Verlassen nicht mehr geschriebenen Stand desselben Trainings, wenn er neuer ist als der
+   * gelesene (letzte Eingabe später; ein inzwischen geschriebener oder auf einem anderen Gerät neuerer Stand gewinnt).
+   */
+  private takeUnsaved(workout: ActiveWorkout): WorkoutState | null {
+    try {
+      const storage = this.window?.sessionStorage;
+      const raw = storage?.getItem(UNSAVED_STATE_KEY);
+      if (!storage || raw === null || raw === undefined) return null;
+      storage.removeItem(UNSAVED_STATE_KEY);
+      const stashed = JSON.parse(raw) as { workoutId?: unknown; state?: unknown };
+      if (stashed.workoutId !== workout.id) return null;
+      const state = readState(stashed.state);
+      return (state.lastInputAt ?? '') > (workout.state.lastInputAt ?? '') ? state : null;
+    } catch {
+      return null;
+    }
   }
 
   private async loadDescription(exerciseId: string, language: string): Promise<void> {

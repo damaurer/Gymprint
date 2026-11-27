@@ -720,10 +720,16 @@ export function stopTimer(
       : (values.durationSeconds ?? 0) > 0;
   if (!reached) return null;
   const completedAt = new Date(end).toISOString();
-  return completeSet({ ...state, currentIndex: index }, timer.setId, completedAt, inputMethod, {
-    values,
-    startedAt: timer.startedAt,
-  });
+  const result = completeSet(
+    { ...state, currentIndex: index },
+    timer.setId,
+    completedAt,
+    inputMethod,
+    { values, startedAt: timer.startedAt },
+  );
+  // Endet der Timer, während eine andere Übung offen ist, bleibt sie offen (kein Sprung zur Übung des Timers)
+  if (!result || state.currentIndex === index) return result;
+  return { ...result, state: { ...result.state, currentIndex: state.currentIndex } };
 }
 
 /** Intensität der laufenden Pausenphase eines Intervalls (`params.restIntensity`), nur für dieses Training. */
@@ -770,11 +776,29 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
   const restored = replaceExercise(state, index, {
     ...exercise,
     loggedSets: exercise.loggedSets.filter((item) => item.id !== setId),
-    draft: pickValues(set),
+    draft: undoneDraft(exercise.trackingType, set),
     mark: markOf(set),
   });
   // Die Pause gehörte zum zurückgenommenen Satz; ein Timer dieser Übung gilt einem anderen Satz
   return withRest(withoutTimer({ ...restored, currentIndex: index }, exercise.id), undefined);
+}
+
+/** Werte, die ein Timer misst (`measuredValues`), je Erfassungsart. */
+const MEASURED_FIELDS: Readonly<Partial<Record<TrackingType, readonly ValueField[]>>> = {
+  hold_time: ['durationSeconds'],
+  interval: ['rounds'],
+  endurance: ['durationSeconds'],
+};
+
+/**
+ * Werte eines zurückgenommenen Satzes für den aktiven Satz. Mit Timer erfasst (#69) waren die gemessenen Werte keine
+ * Eingabe: Sie würden sonst die Zielzeit bzw. die Runden des nächsten Starts und als geänderte Werte auch die folgenden
+ * Sätze bestimmen (eine nach 12 s gestoppte Plank hätte danach 12 s als Ziel).
+ */
+function undoneDraft(type: TrackingType, set: LoggedSet): SetValues | undefined {
+  const values: Record<string, unknown> = { ...pickValues(set) };
+  if (set.startedAt) for (const field of MEASURED_FIELDS[type] ?? []) delete values[field];
+  return Object.keys(values).length > 0 ? (values as SetValues) : undefined;
 }
 
 /** Satzart, Anstrengung und Notiz eines erfassten Satzes (für Rückgängig und Korrektur). */

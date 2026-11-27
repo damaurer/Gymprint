@@ -34,7 +34,9 @@ Bis #68 erfassten Halten, Intervall und Ausdauer nur Zahlen, die man von Hand ei
 - `RestSignalService` hat unterscheidbare kurze Signale ohne Audiodatei: Start (ein Ton), Ankündigung (drei Klicks im Sekundenabstand), Arbeit beginnt (aufsteigend), Pause beginnt (absteigend), Ende bzw. Ziel erreicht (drei Töne). Web Audio folgt der Lautstärke des Geräts. Der Audio-Kontext wird beim Tippen auf „Start“ geweckt, damit iOS danach spielt. Ton und Vibration bleiben über die Geräteeinstellungen aus #66 abschaltbar (Text jetzt „Töne bei Pausenende und Timern“).
 - Der Live-Bereich meldet Start, Unterbrechung, Phasenwechsel („Pause · Runde 1 von 10“), Ziel erreicht und den erfassten Satz, nicht jede Sekunde (docs/04 §8). Die großen Zeiten sind `role="timer"` ohne Live-Ansage.
 - Eine Benachrichtigung je Phasenwechsel im Hintergrund gibt es nicht: Bei gesperrtem Bildschirm laufen Seiten meist gar nicht, und eine Benachrichtigung alle 20 Sekunden wäre störender als hilfreich. Die Pausen-Benachrichtigung aus #66 bleibt für die Satzpause.
-- „Beenden“ in der Kopfzeile erfasst einen laufenden Timer vorher als Satz, damit gemessene Zeit nicht verloren geht.
+- „Beenden“ in der Kopfzeile erfasst einen laufenden Timer als Satz, damit gemessene Zeit nicht verloren geht: Der Stand zum Speichern enthält ihn mit der Zeit des Tippens. Auf dem Gerät läuft der Timer weiter, bis das Training wirklich endet; „Weiter trainieren“ im Beenden-Dialog setzt ihn fort.
+- Rückgängig eines mit Timer erfassten Satzes stellt die Eingaben wieder her, nicht die gemessenen Werte (Haltezeit bzw. Dauer, Runden): Die Zielzeit bzw. die Runden des nächsten Starts bleiben wie vorher.
+- Endet ein Timer, während eine andere Übung offen ist, bleibt diese offen.
 
 ### Rechenregeln (Ergänzung zu ADR 0040 und 0041)
 
