@@ -340,11 +340,8 @@ export class EquipmentStore {
       (await this.onServer(gymId)) &&
       this.inGym(gymId).length === 0
     ) {
-      try {
-        return await this.copyOnline(gymId, sourceId, entries, keepUnchecked);
-      } catch (error) {
-        if (!unreachable(error) && !isConflict(error)) throw error;
-      }
+      const copied = await this.copyOnline(gymId, sourceId, entries, keepUnchecked);
+      if (copied) return copied;
     }
     await this.store.writeAll(
       checked.map((entry) =>
@@ -360,13 +357,21 @@ export class EquipmentStore {
     sourceId: string,
     entries: readonly ChecklistEntry[],
     keepUnchecked: boolean,
-  ): Promise<CopyResult> {
-    const copy = await firstValueFrom(
-      this.http.post<{ equipment: { areas: { items: Record<string, unknown>[] }[] } }>(
-        `/api/gyms/${encodeURIComponent(gymId)}/copy-from/${encodeURIComponent(sourceId)}`,
-        {},
-      ),
-    );
+  ): Promise<CopyResult | null> {
+    // Nur wenn die Kopie selbst nicht durchgeht (keine Verbindung, Gym inzwischen nicht mehr leer), übernimmt der
+    // Aufrufer über die Warteschlange; danach stehen die Kopien auf dem Server und dürfen nicht doppelt entstehen.
+    let copy: { equipment: { areas: { items: Record<string, unknown>[] }[] } };
+    try {
+      copy = await firstValueFrom(
+        this.http.post<typeof copy>(
+          `/api/gyms/${encodeURIComponent(gymId)}/copy-from/${encodeURIComponent(sourceId)}`,
+          {},
+        ),
+      );
+    } catch (error) {
+      if (unreachable(error) || isConflict(error)) return null;
+      throw error;
+    }
     const copied = copy.equipment.areas.flatMap((area) => area.items).map(toGymEquipment);
     await this.replaceGym(
       gymId,
@@ -383,38 +388,64 @@ export class EquipmentStore {
       const at = index >= 0 ? index : pool.findIndex((item) => item.modelId === entry.model.id);
       return at >= 0 ? pool.splice(at, 1)[0] : undefined;
     };
-    const items: Record<string, unknown>[] = [];
+    // Je Eintrag der Sammelpflege der lokale Stand, falls er doch über die Warteschlange gehen muss
+    const items: { patch: Record<string, unknown>; record: Record<string, unknown> }[] = [];
+    const confirmedRecord = () => ({
+      unverified: false,
+      lastConfirmedAt: new Date().toISOString(),
+    });
     let kept = 0;
     for (const entry of entries.filter((item) => item.fromSource)) {
       const target = take(entry);
       if (!target) continue;
       if (!entry.checked) {
         if (keepUnchecked) kept++;
-        else items.push({ action: 'remove', id: target.id });
+        else
+          items.push({ patch: { action: 'remove', id: target.id }, record: { status: 'removed' } });
       } else if (entry.values.quantity !== undefined && entry.values.quantity !== target.quantity) {
-        items.push({ action: 'update', id: target.id, quantity: entry.values.quantity });
+        items.push({
+          patch: { action: 'update', id: target.id, quantity: entry.values.quantity },
+          record: { unverified: false, quantity: entry.values.quantity },
+        });
       } else {
-        items.push({ action: 'confirm', id: target.id });
+        items.push({ patch: { action: 'confirm', id: target.id }, record: confirmedRecord() });
       }
     }
     for (const entry of entries.filter((item) => !item.fromSource && item.checked)) {
-      items.push({
-        action: 'adopt',
-        id: crypto.randomUUID(),
-        gymId,
-        modelId: entry.model.id,
-        ...valuesPatch(entry.model, entry.values),
-      });
+      const change = this.adoptChange(crypto.randomUUID(), gymId, entry.model, entry.values);
+      items.push({ patch: { ...change.patch, id: change.id }, record: change.record! });
     }
     let confirmed = 0;
     let failed = 0;
     for (let start = 0; start < items.length; start += EQUIPMENT_LIMITS.batch) {
       const chunk = items.slice(start, start + EQUIPMENT_LIMITS.batch);
-      const response = await firstValueFrom(
-        this.http.post<{
-          results: { status: string; equipment: Record<string, unknown> | null }[];
-        }>(`/api/gyms/${encodeURIComponent(gymId)}/equipment/batch`, { items: chunk }),
-      );
+      let response: { results: { status: string; equipment: Record<string, unknown> | null }[] };
+      try {
+        response = await firstValueFrom(
+          this.http.post<typeof response>(
+            `/api/gyms/${encodeURIComponent(gymId)}/equipment/batch`,
+            {
+              items: chunk.map((item) => item.patch),
+            },
+          ),
+        );
+      } catch (error) {
+        if (!unreachable(error)) throw error;
+        // Die Kopie steht schon auf dem Server: den Rest einzeln über die Warteschlange, nicht noch einmal übernehmen
+        const rest = items.slice(start);
+        await this.store.writeAll(
+          rest.map(({ patch: { id, ...patch }, record }) => ({
+            entity: GYM_EQUIPMENT_ENTITY,
+            id: String(id),
+            op: 'COMMUNITY' as const,
+            patch,
+            record,
+          })),
+        );
+        void this.sync.sync();
+        confirmed += rest.filter((item) => item.patch['action'] !== 'remove').length;
+        break;
+      }
       const applied: Record<string, unknown>[] = [];
       for (const result of response.results) {
         if (result.status === 'applied' && result.equipment) {

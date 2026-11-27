@@ -384,6 +384,74 @@ describe('EquipmentStore', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it('queues the remaining changes after the copy instead of adopting everything again when the batch fails', async () => {
+    const { db, store, http, sync } = await setup();
+    const entries: ChecklistEntry[] = [
+      {
+        key: 's1',
+        model: CABLE,
+        values: { quantity: 2, area: 'Kabel' },
+        checked: true,
+        fromSource: true,
+      },
+      {
+        key: 's2',
+        model: { ...CABLE, id: 'm2' },
+        values: { quantity: 3, area: 'Kabel' },
+        checked: true,
+        fromSource: true,
+      },
+      {
+        key: 's3',
+        model: { ...CABLE, id: 'm3' },
+        values: { quantity: 1, area: 'Kabel' },
+        checked: false,
+        fromSource: true,
+      },
+      { key: 'n1', model: { ...CABLE, id: 'm4' }, values: {}, checked: true, fromSource: false },
+    ];
+    const done = store.applyChecklist('g9', 'g1', entries, false);
+    (await vi.waitFor(() => http.expectOne('/api/gyms/g9/copy-from/g1'))).flush({
+      copied: 3,
+      equipment: {
+        gymId: 'g9',
+        areas: [
+          {
+            area: 'Kabel',
+            items: [
+              served('c1', 'g9', { unverified: true }),
+              served('c2', 'g9', { modelId: 'm2', quantity: 1, unverified: true }),
+              served('c3', 'g9', { modelId: 'm3', quantity: 1, unverified: true }),
+            ],
+          },
+        ],
+      },
+    });
+    (await vi.waitFor(() => http.expectOne('/api/gyms/g9/equipment/batch'))).error(
+      new ProgressEvent('error'),
+      { status: 0 },
+    );
+
+    expect(await done).toEqual({ kind: 'copied', confirmed: 3, kept: 0, failed: 0 });
+    const queued = await db.outbox.orderBy('seq').toArray();
+    expect(queued.map((entry) => [entry.id, entry.patch?.['action']])).toEqual([
+      ['c1', 'confirm'],
+      ['c2', 'update'],
+      ['c3', 'remove'],
+      [queued[3].id, 'adopt'],
+    ]);
+    expect(queued[3].patch).toMatchObject({ gymId: 'g9', modelId: 'm4' });
+    expect(queued.some((entry) => 'id' in (entry.patch ?? {}))).toBe(false);
+    const local = new Map(
+      (await db.records('gym-equipment').toArray()).map((raw) => [raw.id, toGymEquipment(raw)]),
+    );
+    expect(local.size).toBe(4);
+    expect(local.get('c1')?.unverified).toBe(false);
+    expect(local.get('c2')?.quantity).toBe(3);
+    expect(local.get('c3')?.status).toBe('removed');
+    expect(sync.sync).toHaveBeenCalled();
+  });
+
   it('copies through the queue when offline: only checked devices, as adoptions', async () => {
     const { db, store } = await setup({ online: false });
     const result = await store.applyChecklist(
