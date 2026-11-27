@@ -15,7 +15,7 @@ import type { ActiveWorkout } from '../../core/workout/workout';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
-import { Home, greetingKey } from './home';
+import { Home, calendarDate, greetingKey } from './home';
 
 const NOW = new Date('2026-11-26T08:00:00Z');
 
@@ -236,6 +236,30 @@ describe('Home (dashboard)', () => {
     expect(screen.getByTestId('home-no-sessions')).toBeTruthy();
     expect(screen.getByTestId('home-quick')).toBeTruthy();
     expect(screen.queryByTestId('home-week')).toBeNull();
+  });
+
+  it('keeps weekday labels on their calendar day east of UTC+12', async () => {
+    // Node übernimmt eine geänderte Zeitzone sofort für Date und Intl
+    const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } })
+      .process.env;
+    const zone = env['TZ'];
+    env['TZ'] = 'Pacific/Kiritimati';
+    try {
+      expect(calendarDate('2026-11-23').getDay()).toBe(1);
+      expect(calendarDate('2026-11-29').getDate()).toBe(29);
+      await setup({});
+      const labels = screen.getAllByTestId('home-day').map((bar) => bar.textContent ?? '');
+      const expected = days().map((day) =>
+        new Intl.DateTimeFormat('de', { weekday: 'short' }).format(calendarDate(day.date)),
+      );
+      expected.forEach((label, i) => expect(labels[i]).toContain(label));
+      expect(new Date(`${days()[0]!.date}T12:00:00Z`).getDay()).not.toBe(
+        calendarDate(days()[0]!.date).getDay(),
+      );
+    } finally {
+      if (zone === undefined) delete env['TZ'];
+      else env['TZ'] = zone;
+    }
   });
 
   it('shows the offline state in the greeting', async () => {

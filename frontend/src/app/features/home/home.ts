@@ -27,6 +27,15 @@ export function greetingKey(now: Date): string {
   return 'home.greeting.evening';
 }
 
+/**
+ * Kalendertag „2026-11-23“ als Zeitpunkt am lokalen Mittag, damit `Intl` (Gerätezeitzone) genau diesen Tag zeigt. Mittag
+ * UTC verrutscht ab UTC+12 (z. B. Neuseeland im Sommer) und ab UTC-12 auf den Nachbartag.
+ */
+export function calendarDate(date: string): Date {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year!, month! - 1, day!, 12);
+}
+
 /** Ein Balken der Woche: Höhe nach Trainingszeit des Tages im Verhältnis zum längsten Tag. */
 interface Bar {
   readonly day: DashboardDay;
@@ -95,8 +104,7 @@ export class Home implements OnInit {
     const longest = Math.max(1, ...view.days.map((day) => day.durationSeconds));
     const today = dayString(localDay(this.dashboard.now(), deviceZone()));
     return view.days.map((day) => {
-      // Mittag UTC, damit der Wochentag in keiner Zeitzone verrutscht
-      const date = `${day.date}T12:00:00Z`;
+      const date = calendarDate(day.date);
       return {
         day,
         label: this.format.date(date, 'weekday'),

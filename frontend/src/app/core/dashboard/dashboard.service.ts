@@ -141,7 +141,17 @@ export class DashboardService {
   );
 
   private readonly server = signal<DashboardResponse | null>(null);
+  /** `GET /api/dashboard` ist fehlgeschlagen; dann gelten die (noch unvollständigen) lokalen Werte. */
+  private readonly serverFailed = signal(false);
   private loading = false;
+
+  /**
+   * Die Erstbefüllung läuft noch und der Server ist erreichbar: Lokal fehlen womöglich Pläne und Einheiten, die es
+   * gibt. Leerzustand und „Ersten Plan erstellen“ wären dann falsch.
+   */
+  private readonly filling = computed(
+    () => this.complete() === false && this.connectivity.online(),
+  );
 
   /** Uhr des Dashboards; `tick()` stellt sie nach. */
   readonly now = signal(this.clock());
@@ -169,12 +179,20 @@ export class DashboardService {
   readonly view = computed<DashboardView | undefined>(() => {
     const local = this.local();
     const server = this.server();
-    if (this.complete() === false && server) return fromServer(server);
+    if (this.complete() === false) {
+      if (server) return fromServer(server);
+      // Bis der Server antwortet: Gerüst statt lokaler Nullwerte (Leerzustand bei bestehendem Konto)
+      if (this.filling() && !this.serverFailed()) return undefined;
+    }
     return local;
   });
 
-  /** Vorgeschlagener Plan für den Schnellstart; `undefined`, solange Pläne oder Einheiten nicht gelesen sind. */
+  /**
+   * Vorgeschlagener Plan für den Schnellstart; `undefined`, solange Pläne oder Einheiten nicht gelesen sind oder die
+   * Erstbefüllung sie noch bringt.
+   */
   readonly suggested = computed<Plan | null | undefined>(() => {
+    if (this.filling()) return undefined;
     const plans = this.plans();
     const records = this.records();
     if (plans === null || records === undefined) return undefined;
@@ -207,8 +225,10 @@ export class DashboardService {
     this.loading = true;
     try {
       this.server.set(await this.fetch());
+      this.serverFailed.set(false);
     } catch {
       // Offline oder Fehler: Es bleibt bei der lokalen Kopie.
+      this.serverFailed.set(true);
     } finally {
       this.loading = false;
     }

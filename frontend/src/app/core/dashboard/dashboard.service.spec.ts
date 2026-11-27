@@ -120,6 +120,21 @@ describe('DashboardService', () => {
     expect(view?.recent).toHaveLength(1);
   });
 
+  it('shows neither the empty state nor a plan suggestion before the server answers', async () => {
+    const service = setup(false);
+    records.set([]);
+    TestBed.tick();
+    expect(service.view()).toBeUndefined();
+    expect(service.suggested()).toBeUndefined();
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.url === '/api/dashboard')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(service.view()?.source).toBe('local');
+    expect(service.suggested()).toBeUndefined();
+  });
+
   it('uses the server while the first snapshot has not arrived', async () => {
     const service = setup(false);
     records.set([]);

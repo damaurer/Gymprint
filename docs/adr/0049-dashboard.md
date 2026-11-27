@@ -29,7 +29,7 @@ Das Dashboard ist der Startpunkt der App. Es soll offline sofort stehen und dies
 
 ### Client
 
-- `DashboardService` rechnet aus `SessionHistory.records()` mit `sessionTotals` (Serverkennzahlen, bei offener Korrektur im Gerät gerechnet). Solange die lokale Kopie noch nie vollständig befüllt war (kein Eintrag in `syncState`), zeigt es die Antwort von `GET /api/dashboard`, danach immer die lokalen Werte. Der E2E-Test vergleicht beide.
+- `DashboardService` rechnet aus `SessionHistory.records()` mit `sessionTotals` (Serverkennzahlen, bei offener Korrektur im Gerät gerechnet). Solange die lokale Kopie noch nie vollständig befüllt war (kein Eintrag in `syncState`), zeigt es die Antwort von `GET /api/dashboard`, danach immer die lokalen Werte. Bis die Antwort da ist, steht online das Gerüst (sonst sähe ein bestehendes Konto auf einem neuen Gerät kurz den Leerzustand); Schnellstart und „Ersten Plan erstellen“ warten auf die Erstbefüllung, weil die Pläne erst mit ihr kommen. Schlägt die Abfrage fehl, gelten die lokalen Werte. Der E2E-Test vergleicht beide.
 - Uhr mit Minutentakt, damit Datum, Begrüßung und Woche nach Mitternacht stimmen; Zeitzone des Geräts.
 - **Schnellstart** ohne Programm: von den schon trainierten Plänen der, der am längsten nicht dran war (eine Reihe A, B, C läuft so von selbst weiter); ohne trainierten Plan der erste der Liste; archivierte und leere Pläne nie. Start über `/workout?plan=…`; die letzten Gewichte setzt der Trainingsstart wie bisher aus der lokalen Historie (#65). Mit Programm schlägt #106 den fälligen Tag vor.
 - „Meine Pläne“: alle anderen nicht archivierten Pläne, auf dem Smartphone als wischbare Reihe, ab Stufe L als Liste. „Anderen Plan starten“ und „Alle anzeigen“ führen zur Planübersicht.
