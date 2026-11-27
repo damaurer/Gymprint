@@ -914,6 +914,12 @@
           "does": "Asks to confirm"
         }
       }
+    },
+    "duplicates": {
+      "badge": "Duplicate?",
+      "title": "Logged on two devices",
+      "text": "These sets came from two devices at the same time. If one is a duplicate, tap it and delete it.",
+      "keep": "Keep both"
     }
   },
   "pwa": {

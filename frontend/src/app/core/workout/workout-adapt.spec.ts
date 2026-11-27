@@ -14,8 +14,10 @@ import {
   groupRange,
   groupRound,
   isExerciseDone,
+  keepDuplicates,
   metricsOf,
   phaseOf,
+  possibleDuplicates,
   progressOf,
   readState,
   sessionPatch,
@@ -213,6 +215,55 @@ describe('Zurückgenommene Sätze für das Zusammenführen (#72)', () => {
     expect(read.deviceId).toBe('tablet');
     expect(read.lastUpdatedAt).toBe(AT);
     expect(toActiveWorkout({ id: 'w1', fieldClock: {}, startedAt: AT }).deviceId).toBeNull();
+  });
+});
+
+describe('Vielleicht doppelt erfasst (#72, ADR 0045)', () => {
+  const set = (id: string) =>
+    ({
+      id,
+      setType: 'normal',
+      inputMethod: 'tap',
+      completedAt: AT,
+      reps: 10,
+      weightKg: 60,
+    }) as const;
+  const merged = (): WorkoutState =>
+    readState({
+      exercises: [
+        exercise({
+          loggedSets: [set('s1'), set('p2'), set('t2')],
+          possibleDuplicateSetIds: ['p2', 't2'],
+        }),
+      ],
+      currentIndex: 0,
+    });
+
+  it('liest das Kennzeichen vom Server und zeigt nur Sätze mit Gegenüber', () => {
+    expect([...possibleDuplicates(merged().exercises[0]!)]).toEqual(['p2', 't2']);
+    expect(
+      possibleDuplicates(
+        exercise({ loggedSets: [set('p2')], possibleDuplicateSetIds: ['p2', 't2'] }),
+      ).size,
+    ).toBe(0);
+  });
+
+  it('Löschen eines der beiden nimmt das Kennzeichen weg; der Satz bleibt zurückgenommen', () => {
+    const deleted = deleteSet(merged(), 'p2');
+    expect(deleted.exercises[0]!.possibleDuplicateSetIds).toBeUndefined();
+    expect(deleted.exercises[0]!.loggedSets.map((item) => item.id)).toEqual(['s1', 't2']);
+    expect(deleted.removedSetIds).toEqual(['p2']);
+  });
+
+  it('„Beide behalten“ lässt alle Sätze stehen und nimmt nur das Kennzeichen weg', () => {
+    const kept = keepDuplicates(merged(), 0);
+    expect(kept.exercises[0]!.loggedSets).toHaveLength(3);
+    expect(kept.exercises[0]!.possibleDuplicateSetIds).toBeUndefined();
+    expect(JSON.stringify(kept)).not.toContain('possibleDuplicateSetIds');
+  });
+
+  it('geht nicht in die Einheit', () => {
+    expect(JSON.stringify(sessionPatch(workout(merged()), AT))).not.toContain('possibleDuplicate');
   });
 });
 

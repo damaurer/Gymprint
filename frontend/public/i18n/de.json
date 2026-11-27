@@ -914,6 +914,12 @@
           "does": "Fragt zur Sicherheit nach"
         }
       }
+    },
+    "duplicates": {
+      "badge": "Doppelt?",
+      "title": "Auf zwei Geräten erfasst",
+      "text": "Diese Sätze kamen gleichzeitig von zwei Geräten. Ist einer doppelt, tippe ihn an und lösche ihn.",
+      "keep": "Beide behalten"
     }
   },
   "pwa": {

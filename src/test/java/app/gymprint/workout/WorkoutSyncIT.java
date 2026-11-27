@@ -238,6 +238,10 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
         assertThat(merged.get("server").get("deviceId").asString()).isEqualTo("tablet");
         JsonNode sets = merged.get("server").get("state").get("exercises").get(0).get("loggedSets");
         assertThat(sets).extracting(set -> set.get("id").asString()).containsExactly("p1", "t1");
+        // Beide Geräte haben unabhängig erfasst: vielleicht derselbe Satz doppelt, die Person entscheidet
+        assertThat(merged.get("server").get("state").get("exercises").get(0).get("possibleDuplicateSetIds"))
+            .extracting(JsonNode::asString)
+            .containsExactly("p1", "t1");
 
         // Nimmt das Tablet den Satz des Telefons zurück, kommt er auch mit einem späten Stand des Telefons nicht zurück
         Map<String, Object> undone = new LinkedHashMap<>(activeState(exerciseId, loggedSet("t1", now.minusSeconds(40))));
@@ -495,7 +499,8 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
         JsonNode created = push(user, op("workout-session", sessionId, "CREATE", session(Instant.now().minusSeconds(3600), null, "Rücken", List.of(exercise(own, "Eigene", "reps_weight", set(Map.of("weightKg", 20, "reps", 10)))))));
         assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
         UUID workoutId = UUID.randomUUID();
-        push(user, op("active-workout", workoutId, "CREATE", activeWorkout(Instant.now(), null, Map.of("exercises", List.of(Map.of("exerciseId", own.toString()))))));
+        Map<String, Object> replacedToday = Map.of("exerciseId", SQUAT.toString(), "replacedFrom", Map.of("exerciseId", own.toString(), "exerciseName", "Eigene"));
+        push(user, op("active-workout", workoutId, "CREATE", activeWorkout(Instant.now(), null, Map.of("exercises", List.of(Map.of("exerciseId", own.toString()), replacedToday)))));
 
         JsonNode deleteExercise = push(user, exerciseOp(own, "DELETE"));
         assertThat(deleteExercise.get("errorKey").asString()).isEqualTo("error.exercise.inUse");

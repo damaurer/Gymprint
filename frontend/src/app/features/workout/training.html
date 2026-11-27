@@ -36,6 +36,7 @@
 <ng-template #setList let-exercise let-index="index" let-compact="compact">
   <ol class="sets" role="list" [class.compact]="compact">
     @let setNames = labels(exercise);
+    @let doubtful = duplicates(exercise);
     @for (set of exercise.loggedSets; track set.id; let n = $index) {
       @let name = labelText(setNames[n]);
       <li>
@@ -47,7 +48,9 @@
           [attr.data-type]="set.setType"
           [disabled]="readOnly()"
           [attr.aria-label]="
-            'workout.set.editLabel' | translate: { label: name, values: describe(set, exercise) }
+            ('workout.set.editLabel'
+              | translate: { label: name, values: describe(set, exercise) }) +
+            (doubtful.has(set.id) ? ', ' + ('workout.duplicates.badge' | translate) : '')
           "
           (click)="edit(exercise, set, name)"
         >
@@ -65,6 +68,11 @@
               }}</span>
             }
           </span>
+          @if (doubtful.has(set.id)) {
+            <span class="set-record" data-testid="set-duplicate">{{
+              'workout.duplicates.badge' | translate
+            }}</span>
+          }
           @if (recordSets().has(set.id)) {
             <span class="set-record" data-testid="set-record">
               <gp-icon name="trophy" />
@@ -150,6 +158,25 @@
 
 <!-- Überspringen, Ersetzen (#72): Aktionen der aufgeklappten Übung; übersprungen mit Grund und „Doch trainieren“ -->
 <ng-template #exerciseActions let-exercise let-index="index">
+  <!-- Zusammengeführt (ADR 0045): zwei Geräte haben unabhängig erfasst; die Person löscht einen oder behält beide -->
+  @if (duplicates(exercise).size > 0) {
+    <div class="elsewhere" role="note" data-testid="duplicates">
+      <p class="elsewhere-title">{{ 'workout.duplicates.title' | translate }}</p>
+      <p class="elsewhere-text">{{ 'workout.duplicates.text' | translate }}</p>
+    </div>
+    @if (!readOnly()) {
+      <div class="exercise-actions">
+        <button
+          gpButton="text"
+          type="button"
+          data-testid="keep-duplicates"
+          (click)="keepBoth(index)"
+        >
+          {{ 'workout.duplicates.keep' | translate }}
+        </button>
+      </div>
+    }
+  }
   @if (exercise.skipped) {
     <div class="exercise-actions">
       <p class="skipped-note" data-testid="skipped-note">
