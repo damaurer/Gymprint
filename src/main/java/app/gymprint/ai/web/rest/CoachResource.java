@@ -86,7 +86,13 @@ public class CoachResource {
             emitter.complete();
         });
         emitter.onError(error -> closed.run());
-        runs.subscribe(ownerId, runId, subscriber, parse(lastEventId));
+        try {
+            runs.subscribe(ownerId, runId, subscriber, parse(lastEventId));
+        } catch (RuntimeException e) {
+            // Fremder oder unbekannter Lauf (404): Schreib-Thread des Abonnenten nicht offen lassen
+            subscriber.close();
+            throw e;
+        }
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noCache())
             .header("X-Accel-Buffering", "no")

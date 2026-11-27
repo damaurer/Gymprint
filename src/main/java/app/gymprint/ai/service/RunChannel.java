@@ -140,7 +140,9 @@ final class RunChannel {
         subscribers.remove(subscriber);
     }
 
+    /** Mindestens eine Verbindung, die noch besteht (getrennte ohne Abmeldung zählen nicht). */
     boolean hasSubscribers() {
+        subscribers.removeIf(subscriber -> !subscriber.connected());
         return !subscribers.isEmpty();
     }
 

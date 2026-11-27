@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -272,15 +273,24 @@ public class AgentRunService {
     /** Führt einen Lauf aus (Worker der {@link AgentRunQueue}). */
     void execute(RunChannel channel) {
         Instant start = clock.instant();
+        AtomicReference<AgentRun> gone = new AtomicReference<>();
         AgentRun run = tx.execute(status -> {
             AgentRun current = runs.findByIdAndOwnerId(channel.runId(), channel.ownerId()).orElse(null);
             if (current == null || current.getStatus() != AgentRunStatus.QUEUED) {
+                gone.set(current);
                 return null;
             }
             current.start(start);
             return runs.saveAndFlush(current);
         });
         if (run == null) {
+            // Schon beendet (z. B. abgebrochen, bevor er eingereiht war) oder gelöscht: wer schon verbunden ist, erfährt
+            // den Endstand, statt bis zum Zeitlimit der Verbindung zu warten
+            AgentRun ended = gone.get();
+            RunEvent last = ended == null
+                ? new RunEvent(0, RunEvent.DONE, Map.of("status", "cancelled"), false)
+                : terminal(ended.getStatus(), ended.getErrorKey()).orElse(new RunEvent(0, RunEvent.ERROR, Map.of("reason", INTERRUPTED), false));
+            channel.emit(last.type(), last.data(), false);
             queue.forget(channel.runId());
             return;
         }
@@ -463,6 +473,8 @@ public class AgentRunService {
         });
         if (run == null) {
             if (channel != null) {
+                // Schon anderswo beendet oder gelöscht: verbundene Clients nicht hängen lassen
+                terminal(outcome.status(), outcome.errorKey()).ifPresent(last -> channel.emit(last.type(), last.data(), false));
                 queue.forget(runId);
             }
             return;
@@ -534,7 +546,8 @@ public class AgentRunService {
                 continue;
             }
             try {
-                finish(interrupted.ownerId(), interrupted.runId(), null, new Outcome(AgentRunStatus.ERROR, INTERRUPTED, null, 0, 0, 0, null, false));
+                // Ein noch wartender Lauf hat beim Anbieter nichts verbraucht: Kontingent zurück
+                finish(interrupted.ownerId(), interrupted.runId(), null, new Outcome(AgentRunStatus.ERROR, INTERRUPTED, null, 0, 0, 0, null, interrupted.queued()));
             } catch (RuntimeException e) {
                 LOG.warn("Unterbrochener Lauf {} nicht beendet ({})", interrupted.runId(), e.getClass().getSimpleName());
             }

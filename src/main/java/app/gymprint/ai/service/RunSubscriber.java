@@ -15,6 +15,14 @@ public interface RunSubscriber {
     /** Beendet die Verbindung nach dem letzten Ereignis. */
     void complete();
 
+    /**
+     * Die Verbindung besteht noch, soweit bekannt (z. B. kein Schreibfehler); entscheidet über den Push „Antwort ist
+     * fertig“, wenn der Client mitten im Strom verschwunden ist.
+     */
+    default boolean connected() {
+        return true;
+    }
+
     /** Sieht Debug-Ereignisse (Administrator). */
     boolean admin();
 }

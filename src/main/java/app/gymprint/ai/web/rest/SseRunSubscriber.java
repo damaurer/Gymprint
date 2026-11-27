@@ -51,6 +51,11 @@ final class SseRunSubscriber implements RunSubscriber {
     }
 
     @Override
+    public boolean connected() {
+        return open;
+    }
+
+    @Override
     public boolean admin() {
         return admin;
     }
@@ -59,10 +64,6 @@ final class SseRunSubscriber implements RunSubscriber {
     void close() {
         open = false;
         writer.interrupt();
-    }
-
-    boolean open() {
-        return open;
     }
 
     private boolean enqueue(Object item) {

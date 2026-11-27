@@ -40,6 +40,8 @@ import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -112,6 +114,12 @@ class AgentRunIT extends AbstractRepositoryIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private app.gymprint.ai.repository.AiUsageStore usage;
+
+    @Autowired
+    private app.gymprint.account.service.UserProfileService profiles;
 
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
@@ -272,6 +280,15 @@ class AgentRunIT extends AbstractRepositoryIT {
         await().atMost(Duration.ofSeconds(10)).until(client::completed);
         Thread.sleep(500);
         assertThat(PUSHES.get()).isEqualTo(before + 1);
+
+        // App mitten im Strom geschlossen (Verbindung weg, ohne Abmeldung): Lauf endet, Push kommt
+        AgentRunService.StartedRun closed = send(user, UUID.randomUUID(), SLOW);
+        Collector gone = new Collector(false);
+        service.subscribe(user.ownerId(), closed.runId(), gone, null);
+        await().atMost(Duration.ofSeconds(10)).until(() -> gone.tokens() >= 2);
+        gone.close();
+        await().atMost(Duration.ofSeconds(15)).until(() -> runStatus(user, closed.runId()) == AgentRunStatus.DONE);
+        await().atMost(Duration.ofSeconds(10)).until(() -> PUSHES.get() == before + 2);
     }
 
     // --- Grenzen -----------------------------------------------------------------------------------------------------
@@ -393,6 +410,25 @@ class AgentRunIT extends AbstractRepositoryIT {
         ChatMessage answer = tx.execute(status -> messages.requireOwned(waiting.assistantMessageId(), user.ownerId()));
         assertThat(answer.getStatus()).isEqualTo(ChatMessageStatus.ERROR);
         assertThat(answer.getErrorKey()).isEqualTo("cancelled");
+    }
+
+    @Test
+    void aRunEndedBeforeItStartsClosesTheStreamOfConnectedClients() {
+        activate(10, 1, false);
+        TestUser busy = newUser();
+        TestUser user = newUser();
+        AgentRunService.StartedRun running = send(busy, UUID.randomUUID(), SLOW);
+        AgentRunService.StartedRun waiting = send(user, UUID.randomUUID(), FAST);
+        Collector client = new Collector(false);
+        service.subscribe(user.ownerId(), waiting.runId(), client, null);
+        // Anderswo beendet, während er noch wartet (z. B. Abbruch zwischen Speichern und Einreihen)
+        jdbc.update("update agent_run set status = 'cancelled', finished_at = now() where id = ?", waiting.runId());
+
+        await().atMost(Duration.ofSeconds(20)).until(() -> runStatus(busy, running.runId()) == AgentRunStatus.DONE);
+        await().atMost(Duration.ofSeconds(5)).until(client::completed);
+
+        assertThat(client.types()).last().isEqualTo("done");
+        assertThat(client.events.getLast().data()).containsEntry("status", "cancelled");
     }
 
     // --- Anbieter, Schalter ------------------------------------------------------------------------------------------
@@ -563,6 +599,31 @@ class AgentRunIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aWaitingRunInterruptedByARestartReturnsTheQuota() {
+        UUID owner = newOwner();
+        UUID conversation = UUID.randomUUID();
+        UUID message = UUID.randomUUID();
+        UUID runId = UUID.randomUUID();
+        Instant queued = Instant.now();
+        tx.executeWithoutResult(status -> {
+            conversations.saveAndFlush(new Conversation(conversation, owner, queued));
+            ChatMessage answer = new ChatMessage(message, owner, conversation, ChatRole.ASSISTANT, queued);
+            answer.assignRun(runId);
+            messages.saveAndFlush(answer);
+            runs.saveAndFlush(new AgentRun(runId, owner, conversation, message, AiTask.CHAT, AgentRun.PRIORITY_CHAT, queued));
+        });
+        ZoneId zone = profiles.timeZone(owner) == null ? AiUsage.ZONE : profiles.timeZone(owner);
+        LocalDate day = LocalDate.ofInstant(queued, zone);
+        assertThat(usage.reserve(owner, day, 10, queued)).isTrue();
+
+        service.recoverInterrupted();
+
+        AgentRunStatus ended = tx.execute(status -> runs.requireOwned(runId, owner).getStatus());
+        assertThat(ended).isEqualTo(AgentRunStatus.ERROR);
+        assertThat(usage.runs(owner, day)).isZero();
+    }
+
+    @Test
     void otherPeopleGet404ForRunsAndConversations() throws Exception {
         TestUser user = newUser();
         AgentRunService.StartedRun started = send(user, UUID.randomUUID(), FAST);
@@ -675,6 +736,11 @@ class AgentRunIT extends AbstractRepositoryIT {
 
         @Override
         public boolean heartbeat() {
+            return open;
+        }
+
+        @Override
+        public boolean connected() {
             return open;
         }
 

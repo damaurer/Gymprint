@@ -20,14 +20,14 @@ public class AgentRunStore {
         this.jdbc = jdbc;
     }
 
-    /** Ein unterbrochener Lauf: Person, Lauf und Assistentennachricht. */
-    public record Interrupted(UUID ownerId, UUID runId, UUID messageId) {}
+    /** Ein unterbrochener Lauf: Person, Lauf, Assistentennachricht und ob er noch wartete (nicht gestartet). */
+    public record Interrupted(UUID ownerId, UUID runId, UUID messageId, boolean queued) {}
 
     /** Läufe, die beim Start dieser Instanz noch als wartend oder laufend gelten (im MVP gibt es eine Instanz). */
     public List<Interrupted> active() {
         return jdbc.query(
-            "select owner_id, id, message_id from agent_run where status in ('queued', 'running')",
-            (rs, row) -> new Interrupted(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class))
+            "select owner_id, id, message_id, status from agent_run where status in ('queued', 'running')",
+            (rs, row) -> new Interrupted(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), "queued".equals(rs.getString(4)))
         );
     }
 
