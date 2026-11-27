@@ -93,6 +93,15 @@ class AgentLoopIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aCodeBlockWithoutAToolIsPartOfTheNativeAnswer() {
+        Finished run = run(newUser(), "Wie sieht ein Satz als JSON aus?");
+        assertThat(run.content).isEqualTo("So könnte ein Satz aussehen:\n```json\n{\"reps\": 10, \"weightKg\": 60}\n```\nDanach 90 Sekunden Pause.");
+        assertThat(run.client.text()).isEqualTo(run.content);
+        assertThat(run.run.getIterations()).isEqualTo(1);
+        assertThat(run.invocations).isEmpty();
+    }
+
+    @Test
     void anEmptyHistoryIsReadAndNothingIsInvented(CapturedOutput output) {
         Finished run = run(newUser(), "Wie lief mein letztes Training?");
         assertThat(run.content).isEqualTo("Du hast noch kein Training abgeschlossen. Starte heute mit einer kurzen Einheit!");

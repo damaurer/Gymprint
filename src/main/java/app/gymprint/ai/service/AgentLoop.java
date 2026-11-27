@@ -261,6 +261,8 @@ class AgentLoop {
         Map<String, AssistantMessage.ToolCall> nativeCalls = new LinkedHashMap<>();
         int emitted = 0;
         int toolAt = -1;
+        // Ab hier wird nach einem Aufruf gesucht; davor liegt Text, der im nativen Modus zur Antwort gehört
+        int scanFrom = 0;
         boolean endOfTurn = false;
         long prompt = 0;
         long completion = 0;
@@ -281,7 +283,8 @@ class AgentLoop {
                 }
                 String raw = generated.toString();
                 if (toolAt < 0) {
-                    toolAt = ToolCallText.toolStart(raw);
+                    int found = ToolCallText.toolStart(raw.substring(scanFrom));
+                    toolAt = found < 0 ? -1 : scanFrom + found;
                 }
                 int imEnd = raw.indexOf(ToolCallText.IM_END);
                 if (imEnd >= 0 && (toolAt < 0 || imEnd < toolAt)) {
@@ -289,8 +292,14 @@ class AgentLoop {
                     break;
                 }
                 if (toolAt >= 0 && ToolCallText.complete(raw, toolAt)) {
-                    // Aufruf vollständig: der Rest der Antwort ist nicht für die Person
-                    break;
+                    if (state.mode == ToolMode.TEXT || knownCall(state, raw.substring(toolAt))) {
+                        // Aufruf vollständig: der Rest der Antwort ist nicht für die Person
+                        break;
+                    }
+                    // Natives Protokoll, aber ein Codeblock oder JSON ohne bekanntes Werkzeug: gehört zur Antwort,
+                    // weiterlesen statt die Antwort abzuschneiden
+                    toolAt = -1;
+                    scanFrom = raw.length();
                 }
                 int limit = toolAt >= 0 ? toolAt : raw.isBlank() ? 0 : raw.length() - ToolCallText.pendingMarker(raw);
                 if (limit > emitted) {
@@ -334,6 +343,11 @@ class AgentLoop {
         return new Step(Step.Kind.FINAL, null, null, null, visible);
     }
 
+    /** Ein Textaufruf eines Werkzeugs dieses Laufs (Rückfall vom nativen Protokoll auf das Textprotokoll). */
+    private boolean knownCall(State state, String text) {
+        return ToolCallText.extract(text, json).map(call -> state.callbacks.containsKey(call.name())).orElse(false);
+    }
+
     private static void finish(State state, StreamingText text, String visible, int emitted) {
         if (visible.length() > emitted) {
             state.show(text.push(visible.substring(emitted)));
@@ -351,7 +365,15 @@ class AgentLoop {
             return;
         }
         for (AssistantMessage.ToolCall part : parts) {
-            String key = part.id() == null || part.id().isBlank() ? "#" + calls.size() : part.id();
+            boolean anonymous = part.id() == null || part.id().isBlank();
+            if (anonymous && (part.name() == null || part.name().isBlank()) && !calls.isEmpty()) {
+                // Fortsetzung ohne ID und Name: Argumente gehören zum zuletzt begonnenen Aufruf
+                String last = calls.keySet().stream().reduce((first, second) -> second).orElseThrow();
+                AssistantMessage.ToolCall known = calls.get(last);
+                calls.put(last, new AssistantMessage.ToolCall(known.id(), known.type(), known.name(), (known.arguments() == null ? "" : known.arguments()) + (part.arguments() == null ? "" : part.arguments())));
+                continue;
+            }
+            String key = anonymous ? "#" + calls.size() : part.id();
             AssistantMessage.ToolCall known = calls.get(key);
             if (known == null) {
                 calls.put(key, part);

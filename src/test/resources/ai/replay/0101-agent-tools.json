@@ -34,6 +34,8 @@
     { "role": "user", "contains": "\"period\":\"4w\"", "text": "Vier Wochen ohne Training, Zeit für einen Neustart.<|im_end|><|im_start|>user" },
 
     { "role": "user", "contains": "Kaputter Aufruf", "text": "<tool_call>{\"name\":\"get_nutrition_summary\",\"arguments\":{\"days\":2}}</tool_call>" },
-    { "role": "user", "contains": "\"days\":2", "text": "<tool_call>{\"name\":\"get_statistics\",\"arguments\":{\"period\":" }
+    { "role": "user", "contains": "\"days\":2", "text": "<tool_call>{\"name\":\"get_statistics\",\"arguments\":{\"period\":" },
+
+    { "role": "user", "contains": "Satz als JSON", "text": "So könnte ein Satz aussehen:\n```json\n{\"reps\": 10, \"weightKg\": 60}\n```\nDanach 90 Sekunden Pause." }
   ]
 }

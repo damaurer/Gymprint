@@ -194,10 +194,6 @@ public class ExerciseLibraryStore {
     }
 
     /**
-     * Alle Übungen für alle, auch deaktivierte und zusammengeführte: Pläne und Historien behalten ihre Übung
-     * (FA-EXER-09), der Client leitet zusammengeführte auf {@code mergedIntoId} um.
-     */
-    /**
      * Übungen mit diesen IDs, die die Person sieht (#99): für alle (auch deaktivierte oder zusammengeführte, auf die
      * Pläne und Einheiten noch verweisen) und eigene der Person; fremde eigene fehlen.
      */
@@ -217,6 +213,10 @@ public class ExerciseLibraryStore {
         return jdbc.query("select " + COLUMNS + " from exercise e where e.slug = :slug and " + LISTED, Map.of("slug", slug), ROW).stream().findFirst();
     }
 
+    /**
+     * Alle Übungen für alle, auch deaktivierte und zusammengeführte: Pläne und Historien behalten ihre Übung
+     * (FA-EXER-09), der Client leitet zusammengeführte auf {@code mergedIntoId} um.
+     */
     public List<Row> allPublic() {
         return jdbc.query("select " + COLUMNS + " from exercise e where e.visibility = 'public' order by e.slug", ROW);
     }

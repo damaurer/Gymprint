@@ -122,7 +122,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
             JsonNode bench = latest.get("exercises").get(0);
             assertThat(bench.get("id").asString()).isEqualTo("ex-bench-press");
             assertThat(bench.get("workSets").asInt()).isEqualTo(2);
-            assertThat(bench.get("heaviestSet").asString()).isEqualTo("85 kg x 6");
+            assertThat(bench.get("bestSet").asString()).isEqualTo("85 kg x 6");
             assertThat(history.toString()).doesNotContain(user.ownerId().toString()).doesNotContain("ex-squat");
 
             JsonNode summary = session.call("get_statistics", "{\"period\":\"3M\"}");
@@ -314,6 +314,23 @@ class CoachToolsIT extends AbstractRepositoryIT {
 
     private static Map<String, Object> warmup(double weightKg, int reps) {
         return Map.of("weightKg", weightKg, "reps", reps, "setType", "warmup");
+    }
+
+    @Test
+    void historyCountsOneSidedPairsAsOneSetLikeTheMetrics() throws Exception {
+        TestUser user = newUser();
+        Instant end = Instant.now().minus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
+        pushSession(user, end, exercise(BENCH, side(20, 10, "left"), side(20, 10, "right"), side(22, 8, "left"), side(22, 8, "right")));
+        try (Session session = session(user)) {
+            JsonNode bench = session.call("get_workout_history", "{}").get("workouts").get(0).get("exercises").get(0);
+            assertThat(bench.get("workSets").asInt()).isEqualTo(2);
+            assertThat(bench.get("volumeKg").asString()).isEqualTo("752");
+            assertThat(bench.get("bestSet").asString()).isEqualTo("22 kg x 8");
+        }
+    }
+
+    private static Map<String, Object> side(double weightKg, int reps, String side) {
+        return Map.of("weightKg", weightKg, "reps", reps, "side", side);
     }
 
     @SafeVarargs

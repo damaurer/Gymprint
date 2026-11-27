@@ -1,7 +1,9 @@
 package app.gymprint.ai.tool;
 
+import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.service.ExerciseSummaryDto;
 import app.gymprint.workout.service.WorkoutHistoryService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,7 +44,7 @@ class GetWorkoutHistoryTool implements CoachTool {
 
     @Override
     public String description() {
-        return "Returns the user's most recent completed workouts with key figures per exercise (work sets, volume, heaviest set).";
+        return "Returns the user's most recent completed workouts with key figures per exercise (work sets, volume, best set).";
     }
 
     @Override
@@ -65,7 +67,7 @@ class GetWorkoutHistoryTool implements CoachTool {
             putIfPresent(workout, "plan", session.planName());
             workout.put("durationMinutes", Math.round(session.durationSeconds() / 60.0));
             workout.put("sets", session.setCount());
-            workout.put("volumeKg", session.volumeKg());
+            workout.put("volumeKg", session.volumeKg().toPlainString());
             if (session.personalRecordCount() > 0) {
                 workout.put("personalRecords", session.personalRecordCount());
             }
@@ -82,10 +84,14 @@ class GetWorkoutHistoryTool implements CoachTool {
                 putIfPresent(item, "status", exercise.status());
                 item.put("workSets", exercise.workSets());
                 if (exercise.volumeKg().signum() > 0) {
-                    item.put("volumeKg", exercise.volumeKg());
+                    item.put("volumeKg", exercise.volumeKg().toPlainString());
                 }
-                if (exercise.topWeightKg() != null) {
-                    item.put("heaviestSet", exercise.topWeightKg().toPlainString() + " kg x " + exercise.topReps());
+                putIfPresent(item, "bestSet", bestSet(exercise));
+                if (exercise.longestSeconds() != null && exercise.longestSeconds() > 0) {
+                    item.put("longestSeconds", exercise.longestSeconds());
+                }
+                if (exercise.distanceMeters().signum() > 0) {
+                    item.put("distanceM", exercise.distanceMeters().toPlainString());
                 }
                 exercises.add(item);
             }
@@ -98,6 +104,26 @@ class GetWorkoutHistoryTool implements CoachTool {
             result.put("hint", "The user has no completed workouts yet. Do not invent any.");
         }
         return ToolResult.ok(result);
+    }
+
+    /**
+     * Bestes Set als kurzer Text: mit Gewicht „85 kg x 6“, Körpergewicht „+10 kg x 8“ bzw. „8 reps“, Unterstützung
+     * „assisted 20 kg x 8“.
+     */
+    static String bestSet(WorkoutHistoryService.HistoryExercise exercise) {
+        BigDecimal weight = exercise.bestWeightKg();
+        Integer reps = exercise.bestReps();
+        if (weight == null && reps == null) {
+            return null;
+        }
+        String repsText = reps == null ? "" : " x " + reps;
+        if (TrackingType.REPS_ASSISTED.wire().equals(exercise.trackingType())) {
+            return weight == null || weight.signum() == 0 ? (reps == null ? null : reps + " reps") : "assisted " + weight.toPlainString() + " kg" + repsText;
+        }
+        if (TrackingType.REPS_BODYWEIGHT.wire().equals(exercise.trackingType())) {
+            return weight == null || weight.signum() == 0 ? (reps == null ? null : reps + " reps") : "+" + weight.toPlainString() + " kg" + repsText;
+        }
+        return weight == null ? null : weight.toPlainString() + " kg" + repsText;
     }
 
     static void putIfPresent(Map<String, Object> map, String key, Object value) {

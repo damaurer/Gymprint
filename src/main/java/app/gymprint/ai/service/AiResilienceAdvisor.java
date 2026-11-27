@@ -88,25 +88,32 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
                         last.set(tokens);
                     }
                 })
-                .doFinally(signal -> {
-                    if (!released.compareAndSet(false, true)) {
-                        return;
-                    }
-                    Duration took = Duration.ofNanos(System.nanoTime() - start);
-                    if (signal == SignalType.ON_COMPLETE) {
-                        breaker.onSuccess();
-                        usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
-                    } else if (signal == SignalType.ON_ERROR) {
-                        breaker.onFailure();
-                        usage.record(purpose, AiUsage.Outcome.FAILURE, took, 0, 0);
-                    } else {
-                        // Abbruch durch den Aufrufer (Person, Zeitlimit): kein Fehler des Anbieters
-                        breaker.cancel();
-                        usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
-                    }
-                    permits.release();
-                });
+                // Vor dem Weiterreichen an den Aufrufer zählen (nicht doFinally): sonst kann der nächste Lauf starten,
+                // bevor der Fehlschlag im Ausfallschutz steht
+                .doOnComplete(() -> finish(released, SignalType.ON_COMPLETE, start, last))
+                .doOnError(error -> finish(released, SignalType.ON_ERROR, start, last))
+                .doFinally(signal -> finish(released, signal, start, last));
         }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    /** Ergebnis eines Stroms genau einmal an Ausfallschutz und Zähler melden und den Platz freigeben. */
+    private void finish(java.util.concurrent.atomic.AtomicBoolean released, SignalType signal, long start, java.util.concurrent.atomic.AtomicReference<Usage> last) {
+        if (!released.compareAndSet(false, true)) {
+            return;
+        }
+        Duration took = Duration.ofNanos(System.nanoTime() - start);
+        if (signal == SignalType.ON_COMPLETE) {
+            breaker.onSuccess();
+            usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+        } else if (signal == SignalType.ON_ERROR) {
+            breaker.onFailure();
+            usage.record(purpose, AiUsage.Outcome.FAILURE, took, 0, 0);
+        } else {
+            // Abbruch durch den Aufrufer (Person, Zeitlimit): kein Fehler des Anbieters
+            breaker.cancel();
+            usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+        }
+        permits.release();
     }
 
     /** Ausfallschutz und freier Platz, sonst {@link AiUnavailableException}; danach muss der Platz freigegeben werden. */
