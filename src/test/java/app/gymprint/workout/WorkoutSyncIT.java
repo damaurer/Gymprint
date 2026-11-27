@@ -212,6 +212,93 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void continuingOnAnotherDeviceKeepsSetsTheFirstDeviceLoggedBeforeItKnew() throws Exception {
+        TestUser user = newUser();
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        String exerciseId = UUID.randomUUID().toString();
+        Map<String, Object> create = op("active-workout", id, "CREATE", activeWorkout(now.minusSeconds(600), null, activeState(exerciseId)));
+        create.put("clientTs", now.minusSeconds(120));
+        assertThat(push(user, create).get("status").asString()).isEqualTo("APPLIED");
+
+        // #72: Das Tablet übernimmt und erfasst einen Satz
+        Map<String, Object> takeOver = op("active-workout", id, "UPDATE", Map.of("deviceId", "tablet"));
+        takeOver.put("clientTs", now.minusSeconds(50));
+        push(user, takeOver);
+        Map<String, Object> tablet = op("active-workout", id, "UPDATE", Map.of("state", activeState(exerciseId, loggedSet("t1", now.minusSeconds(40)))));
+        tablet.put("clientTs", now.minusSeconds(40));
+        push(user, tablet);
+
+        // Das Telefon war offline und überträgt danach einen älteren Stand mit einem eigenen Satz: Er bleibt erhalten
+        Map<String, Object> phone = op("active-workout", id, "UPDATE", Map.of("state", activeState(exerciseId, loggedSet("p1", now.minusSeconds(55)))));
+        phone.put("clientTs", now.minusSeconds(55));
+        JsonNode merged = push(user, phone);
+        assertThat(merged.get("status").asString()).isEqualTo("APPLIED");
+        assertThat(merged.path("discardedFields").isEmpty()).as(merged.toString()).isTrue();
+        assertThat(merged.get("server").get("deviceId").asString()).isEqualTo("tablet");
+        JsonNode sets = merged.get("server").get("state").get("exercises").get(0).get("loggedSets");
+        assertThat(sets).extracting(set -> set.get("id").asString()).containsExactly("p1", "t1");
+
+        // Nimmt das Tablet den Satz des Telefons zurück, kommt er auch mit einem späten Stand des Telefons nicht zurück
+        Map<String, Object> undone = new LinkedHashMap<>(activeState(exerciseId, loggedSet("t1", now.minusSeconds(40))));
+        undone.put("removedSetIds", List.of("p1"));
+        Map<String, Object> undo = op("active-workout", id, "UPDATE", Map.of("state", undone));
+        undo.put("clientTs", now.minusSeconds(30));
+        push(user, undo);
+        Map<String, Object> late = op("active-workout", id, "UPDATE", Map.of("state", activeState(exerciseId, loggedSet("p1", now.minusSeconds(55)))));
+        late.put("clientTs", now.minusSeconds(54));
+        JsonNode unchanged = push(user, late);
+        assertThat(unchanged.get("discardedFields").get(0).asString()).isEqualTo("state");
+        assertThat(unchanged.get("server").get("state").get("exercises").get(0).get("loggedSets"))
+            .extracting(set -> set.get("id").asString())
+            .containsExactly("t1");
+    }
+
+    @Test
+    void skippedReplacedAndAddedExercisesAreStoredWithReasonAndCountForPlanFulfillment() throws Exception {
+        TestUser user = newUser();
+        Instant start = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(3600);
+        Map<String, Object> skipped = new LinkedHashMap<>(exercise(BENCH, "Bankdrücken", "reps_weight"));
+        skipped.put("targets", List.of(Map.of("reps", 10), Map.of("reps", 10)));
+        skipped.put("status", "skipped");
+        skipped.put("skipReason", "equipment_broken");
+        skipped.put("skipNote", "Seil gerissen");
+        Map<String, Object> replaced = new LinkedHashMap<>(exercise(ROW, "Rudern", "reps_weight", set(Map.of("weightKg", 50, "reps", 6))));
+        replaced.put("targets", List.of(Map.of("reps", 10), Map.of("reps", 10)));
+        replaced.put("status", "replaced");
+        replaced.put("replacedExerciseId", SQUAT.toString());
+        replaced.put("replacedExerciseName", "Kniebeuge");
+        Map<String, Object> added = new LinkedHashMap<>(exercise(PLANK, "Unterarmstütz", "hold_time", set(Map.of("durationSeconds", 60))));
+        added.put("status", "added");
+
+        JsonNode created = push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(start, null, null, List.of(skipped, replaced, added))));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        JsonNode exercises = created.get("server").get("exercises");
+        assertThat(exercises.get(0).get("status").asString()).isEqualTo("skipped");
+        assertThat(exercises.get(0).get("skipReason").asString()).isEqualTo("equipment_broken");
+        assertThat(exercises.get(0).get("skipNote").asString()).isEqualTo("Seil gerissen");
+        assertThat(exercises.get(1).get("status").asString()).isEqualTo("replaced");
+        assertThat(exercises.get(1).get("replacedExerciseName").asString()).isEqualTo("Kniebeuge");
+        assertThat(exercises.get(2).get("status").asString()).isEqualTo("added");
+        // FR-29: ersetzte zählen als erfüllt, übersprungene nicht; die hinzugefügte hat keine Zielsätze
+        assertThat(created.get("server").get("planFulfillmentPercent").asInt()).isEqualTo(50);
+
+        // Grund nur beim Überspringen, Pflicht dort; ersetzte Übung nur beim Ersetzen
+        Map<String, Object> withoutReason = new LinkedHashMap<>(skipped);
+        withoutReason.remove("skipReason");
+        Map<String, Object> reasonWithoutSkip = new LinkedHashMap<>(added);
+        reasonWithoutSkip.put("skipReason", "pain");
+        Map<String, Object> unknownReason = new LinkedHashMap<>(skipped);
+        unknownReason.put("skipReason", "weather");
+        for (Map<String, Object> invalid : List.of(withoutReason, reasonWithoutSkip, unknownReason)) {
+            invalid.put("id", UUID.randomUUID().toString());
+            assertThat(push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(start, null, null, List.of(invalid)))).get("errorKey").asString())
+                .as(invalid.toString())
+                .isEqualTo("error.validation");
+        }
+    }
+
+    @Test
     void everyEventIsDeliveredExactlyOnce() throws Exception {
         TestUser user = newUser();
         EventRecorder events = record(user);
@@ -789,6 +876,25 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
         patch.put("deviceId", "phone");
         patch.put("withoutGym", true);
         return patch;
+    }
+
+    @SafeVarargs
+    private static Map<String, Object> activeState(String exerciseId, Map<String, Object>... sets) {
+        Map<String, Object> exercise = new LinkedHashMap<>();
+        exercise.put("id", exerciseId);
+        exercise.put("exerciseId", BENCH.toString());
+        exercise.put("exerciseName", "Bankdrücken");
+        exercise.put("trackingType", "reps_weight");
+        exercise.put("targets", List.of());
+        exercise.put("loggedSets", List.of(sets));
+        Map<String, Object> state = new LinkedHashMap<>();
+        state.put("exercises", List.of(exercise));
+        state.put("currentIndex", 0);
+        return state;
+    }
+
+    private static Map<String, Object> loggedSet(String id, Instant completedAt) {
+        return Map.of("id", id, "reps", 8, "weightKg", 60, "setType", "normal", "inputMethod", "tap", "completedAt", completedAt.toString());
     }
 
     private static Map<String, Object> session(Instant start, UUID planId, String planName, List<Map<String, Object>> exercises) {

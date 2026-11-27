@@ -51,7 +51,12 @@ type View = 'loading' | 'starting' | 'training' | 'empty' | 'missing';
     @switch (view()) {
       @case ('training') {
         @if (workouts.active(); as workout) {
-          <gp-training [workout]="workout" (finish)="finish($event)" />
+          <gp-training
+            [workout]="workout"
+            [readOnly]="!workouts.isHere(workout)"
+            (finish)="finish($event)"
+            (takeOver)="takeOver(workout)"
+          />
         }
       }
       @case ('empty') {
@@ -236,6 +241,15 @@ export class Workout {
     this.toasts.show(this.t('workout.save.done'));
     await this.afterOverlay();
     await this.router.navigateByUrl(url);
+  }
+
+  /**
+   * „Hier fortsetzen“ (FA-WORK-11): Dieses Gerät übernimmt mit dem zuletzt übertragenen Stand; das andere zeigt danach
+   * nur noch an.
+   */
+  protected async takeOver(workout: ActiveWorkout): Promise<void> {
+    await this.workouts.takeOver(workout);
+    this.toasts.show(this.t('workout.elsewhere.takenOver'));
   }
 
   /** „Training abbrechen“: zweites Sheet mit Warnung, dann ohne Einheit verwerfen (FA-WORK-09, FR-02). */

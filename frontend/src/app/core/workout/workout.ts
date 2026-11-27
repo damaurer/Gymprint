@@ -92,6 +92,45 @@ export interface LoggedSet extends SetValues {
   readonly adjusted?: readonly AdjustedField[];
 }
 
+/**
+ * Grund für eine übersprungene Übung (#72, docs/04 §5.19) wie `SkipReason` auf dem Server. „Gerät defekt“ und „Nicht
+ * vorhanden“ bereiten eine Gerätemeldung vor (#87).
+ */
+export type SkipReason =
+  | 'equipment_busy'
+  | 'equipment_broken'
+  | 'equipment_missing'
+  | 'pain'
+  | 'no_time'
+  | 'no_motivation'
+  | 'other';
+/** Reihenfolge im Sheet: die drei Gerätegründe zuerst, „Einfach überspringen“ zuletzt. */
+export const SKIP_REASONS: readonly SkipReason[] = [
+  'equipment_busy',
+  'equipment_broken',
+  'equipment_missing',
+  'pain',
+  'no_time',
+  'no_motivation',
+  'other',
+];
+/** Länge der Notiz zum Überspringen wie `SessionExercise.MAX_SKIP_NOTE`. */
+export const MAX_SKIP_NOTE = 500;
+
+/** Übersprungen (#72): Grund, optional Notiz, Zeitpunkt. */
+export interface SkipInfo {
+  readonly reason: SkipReason;
+  readonly note?: string;
+  /** ISO 8601. */
+  readonly at: string;
+}
+
+/** Nur heute ersetzt (#72): die Übung, die im Plan stand. */
+export interface ReplacedFrom {
+  readonly exerciseId: string;
+  readonly exerciseName: string;
+}
+
 /** Zielwerte, die im Training geändert werden können; `restSeconds` nur als Pausenphase eines Intervalls. */
 export type AdjustedField = PlanValueField | 'restSeconds';
 
@@ -140,6 +179,12 @@ export interface WorkoutExercise {
   readonly equipmentSettings?: readonly EquipmentEntry[];
   /** Geräteeinstellungen beim Start, für „geändert“ und das Speichern beim Abschluss. */
   readonly equipmentSettingsAtStart?: readonly EquipmentEntry[];
+  /** Übersprungen mit Grund (#72); zählt als erledigt, in der Planerfüllung als nicht erfüllt (FR-29). */
+  readonly skipped?: SkipInfo;
+  /** Nur heute ersetzt (#72): Kennzeichen im Akkordeon, zählt in der Planerfüllung als erfüllt (FR-29). */
+  readonly replacedFrom?: ReplacedFrom;
+  /** Spontan hinzugefügt (#72): steht in der Einheit, nicht im Plan, und zählt nicht zur Planerfüllung. */
+  readonly added?: boolean;
 }
 
 /**
@@ -183,6 +228,11 @@ export interface WorkoutState {
   readonly timer?: SetTimer;
   /** Uhr einer AMRAP- bzw. EMOM-Gruppe (#70); höchstens eine im Training. */
   readonly roundClock?: RoundClock;
+  /**
+   * Zurückgenommene bzw. gelöschte Sätze (#72, ADR 0045): Der Server führt Stände zweier Geräte je Satz zusammen; ein
+   * Satz, der hier steht, kommt dabei nicht zurück.
+   */
+  readonly removedSetIds?: readonly string[];
 }
 
 /**
@@ -217,6 +267,13 @@ export interface ActiveWorkout {
   readonly planId: string | null;
   readonly planName: string | null;
   readonly state: WorkoutState;
+  /**
+   * Gerät, auf dem das Training läuft (#72, FA-WORK-11); andere Geräte zeigen es nur an und bieten „Hier fortsetzen“.
+   * `null` bei Trainings von vor #72: Dann erfasst jedes Gerät, das zuerst schreibt, übernimmt es.
+   */
+  readonly deviceId?: string | null;
+  /** Letzte übertragene Änderung (vom Server, ISO 8601); `null`, solange nichts übertragen ist. */
+  readonly lastUpdatedAt?: string | null;
 }
 
 export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
@@ -226,8 +283,13 @@ export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
     planId: (record['planId'] as string | null | undefined) ?? null,
     planName: (record['planName'] as string | null | undefined) ?? null,
     state: readState(record['state']),
+    deviceId: typeof record['deviceId'] === 'string' ? record['deviceId'] : null,
+    lastUpdatedAt: isInstant(record['lastUpdatedAt']) ? record['lastUpdatedAt'] : null,
   };
 }
+
+/** Höchstzahl gemerkter zurückgenommener Sätze wie `ActiveWorkoutStateMerge.MAX_REMOVED`. */
+export const MAX_REMOVED_SETS = 500;
 
 /** Liest einen Stand, auch von älteren oder fremden Geräten; Unbekanntes wird leer. */
 export function readState(value: unknown): WorkoutState {
@@ -248,6 +310,9 @@ export function readState(value: unknown): WorkoutState {
     lastInputAt: isInstant(state.lastInputAt) ? state.lastInputAt : undefined,
     timer: readTimer(state.timer, exercises),
     roundClock: readRoundClock(state.roundClock, exercises),
+    removedSetIds: Array.isArray(state.removedSetIds)
+      ? state.removedSetIds.filter((id): id is string => typeof id === 'string')
+      : undefined,
   });
 }
 
@@ -336,7 +401,10 @@ export function groupById(state: WorkoutState, groupId: string): GroupRange | nu
  * Gruppe, höchstens die Rundenzahl.
  */
 export function groupRound(state: WorkoutState, group: GroupRange): number {
-  const members = state.exercises.slice(group.start, group.end);
+  // Übersprungene Übungen (#72) halten die Runde nicht auf
+  const all = state.exercises.slice(group.start, group.end);
+  const open = all.filter((exercise) => !exercise.skipped);
+  const members = open.length > 0 ? open : all;
   const least = Math.min(...members.map(doneCount));
   const rounds = Math.max(...members.map(plannedCount));
   return Math.min(least + 1, rounds);
@@ -506,6 +574,7 @@ export function isSided(exercise: WorkoutExercise): boolean {
 }
 
 export function isExerciseDone(exercise: WorkoutExercise): boolean {
+  if (exercise.skipped) return true;
   // AMRAP und EMOM: fertig erst mit dem Ende des Zeitfensters, nicht nach einer bestimmten Zahl an Sätzen
   if (isRoundFormat(exercise.groupType)) return exercise.groupDone === true;
   return workSets(exercise).length >= requiredSets(exercise);
@@ -560,6 +629,8 @@ export function setLabels(exercise: WorkoutExercise): SetLabel[] {
 
 /** Geplante Sätze, wie die Person sie zählt (einseitig Paare), mindestens die erfassten und mindestens einer. */
 export function plannedCount(exercise: WorkoutExercise): number {
+  // Übersprungen (#72): Was nicht mehr kommt, zählt im Fortschritt nicht mit
+  if (exercise.skipped) return doneCount(exercise);
   const planned = isSided(exercise)
     ? Math.ceil(exercise.targets.length / 2)
     : exercise.targets.length;
@@ -1080,21 +1151,29 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
   const set = exercise.loggedSets.find((item) => item.id === setId)!;
   if (exercise.groupType === 'amrap' && set.round !== undefined && !set.partial) {
     // „Runde fertig“ erfasst alle Übungen der Gruppe: Rückgängig nimmt die ganze Runde zurück (#70)
-    return {
-      ...state,
-      exercises: state.exercises.map((item) =>
-        item.groupId === exercise.groupId
-          ? {
-              ...item,
-              loggedSets: item.loggedSets.filter(
-                (logged) => logged.partial || logged.round !== set.round,
-              ),
-            }
-          : item,
-      ),
-    };
+    const round = state.exercises
+      .filter((item) => item.groupId === exercise.groupId)
+      .flatMap((item) => item.loggedSets)
+      .filter((logged) => !logged.partial && logged.round === set.round)
+      .map((logged) => logged.id);
+    return withRemoved(
+      {
+        ...state,
+        exercises: state.exercises.map((item) =>
+          item.groupId === exercise.groupId
+            ? {
+                ...item,
+                loggedSets: item.loggedSets.filter(
+                  (logged) => logged.partial || logged.round !== set.round,
+                ),
+              }
+            : item,
+        ),
+      },
+      round,
+    );
   }
-  const restored = replaceExercise(state, index, {
+  const restored = replaceExercise(withRemoved(state, [setId]), index, {
     ...exercise,
     loggedSets: exercise.loggedSets.filter((item) => item.id !== setId),
     draft: undoneDraft(exercise.trackingType, set),
@@ -1171,7 +1250,7 @@ export function deleteSet(state: WorkoutState, setId: string): WorkoutState {
   if (index < 0) return state;
   const exercise = state.exercises[index]!;
   const next = withoutTimer(
-    replaceExercise(state, index, {
+    replaceExercise(withRemoved(state, [setId]), index, {
       ...exercise,
       loggedSets: exercise.loggedSets.filter((set) => set.id !== setId),
     }),
@@ -1276,7 +1355,9 @@ export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercis
   return exercises.map((exercise) => ({
     key: exercise.exerciseId,
     trackingType: exercise.trackingType,
-    targets: exercise.targets.map(targetOf),
+    ...(statusOf(exercise) && statusOf(exercise) !== 'added' ? { status: statusOf(exercise) } : {}),
+    // Spontan hinzugefügt (#72): keine Zielsätze aus dem Plan, zählt nicht zur Planerfüllung
+    targets: exercise.added ? [] : exercise.targets.map(targetOf),
     sets: exercise.loggedSets.map((set) => ({
       ...pickValues(set),
       id: set.id,
@@ -1289,6 +1370,13 @@ export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercis
     })),
     ...(exercise.groupId ? { group: metricsGroup(exercise) } : {}),
   }));
+}
+
+/** Status in der Einheit (#72) wie `ExerciseStatus` auf dem Server; ohne wie geplant. */
+export function statusOf(exercise: WorkoutExercise): 'skipped' | 'replaced' | 'added' | undefined {
+  if (exercise.skipped) return 'skipped';
+  if (exercise.replacedFrom) return 'replaced';
+  return exercise.added ? 'added' : undefined;
 }
 
 /** Gruppe einer Übung für die Rechenregeln (#70). */
@@ -1368,7 +1456,20 @@ export function sessionPatch(
             ? exercise.groupParams
             : undefined,
         planExerciseId: exercise.planExerciseId,
-        targets: exercise.targets.length > 0 ? exercise.targets.map(targetOf) : undefined,
+        targets:
+          exercise.targets.length > 0 && !exercise.added
+            ? exercise.targets.map(targetOf)
+            : undefined,
+        // Überspringen, Ersetzen, Hinzufügen (#72)
+        status: statusOf(exercise),
+        skipReason: exercise.skipped?.reason,
+        skipNote: exercise.skipped?.note,
+        ...(statusOf(exercise) === 'replaced'
+          ? {
+              replacedExerciseId: exercise.replacedFrom?.exerciseId,
+              replacedExerciseName: exercise.replacedFrom?.exerciseName,
+            }
+          : {}),
         sets: exercise.loggedSets.map((set, position) =>
           compact({
             id: set.id,
@@ -1455,6 +1556,166 @@ export function changeExerciseType(
     }),
   );
   return { ...state, exercises, currentIndex: keep > work ? index : index + 1 };
+}
+
+/**
+ * Merkt zurückgenommene bzw. gelöschte Sätze (#72), damit sie beim Zusammenführen mit dem Stand eines anderen Geräts
+ * nicht zurückkommen; höchstens `MAX_REMOVED_SETS`, die ältesten fallen heraus.
+ */
+function withRemoved(state: WorkoutState, ids: readonly string[]): WorkoutState {
+  if (ids.length === 0) return state;
+  const removed = [...new Set([...(state.removedSetIds ?? []), ...ids])];
+  return { ...state, removedSetIds: removed.slice(-MAX_REMOVED_SETS) };
+}
+
+// --- Überspringen, Ersetzen, Hinzufügen (#72, FA-WORK-13) ---
+
+/**
+ * Überspringen geht nicht bei AMRAP und EMOM (die Uhr gilt der ganzen Gruppe) und nicht bei einer schon erledigten
+ * Übung.
+ */
+export function canSkip(exercise: WorkoutExercise): boolean {
+  return !isRoundFormat(exercise.groupType) && !isExerciseDone(exercise);
+}
+
+/**
+ * Überspringt eine Übung mit Grund (#72): offene Sätze entfallen, erfasste bleiben. Ein Timer der Übung endet ohne
+ * Satz; die nächste offene Übung wird aktuell.
+ */
+export function skipExercise(
+  state: WorkoutState,
+  index: number,
+  reason: SkipReason,
+  note: string | undefined,
+  at: string,
+): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise || !canSkip(exercise)) return state;
+  const text = note?.trim().slice(0, MAX_SKIP_NOTE);
+  const skipped = replaceExercise(withoutTimer(state, exercise.id), index, {
+    ...exercise,
+    skipped: compact({ reason, note: text || undefined, at }),
+    draft: undefined,
+    mark: undefined,
+  });
+  return { ...skipped, currentIndex: nextOpen(skipped, index), lastInputAt: at };
+}
+
+/** „Doch trainieren“: nimmt das Überspringen zurück, die Übung wird aktuell. */
+export function unskipExercise(state: WorkoutState, index: number, at: string): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise?.skipped) return state;
+  const restored = replaceExercise(state, index, { ...exercise, skipped: undefined });
+  return { ...restored, currentIndex: index, lastInputAt: at };
+}
+
+/** Ersetzen geht nicht bei AMRAP und EMOM mit laufender Uhr und nicht bei übersprungenen oder erledigten Übungen. */
+export function canReplace(state: WorkoutState, exercise: WorkoutExercise): boolean {
+  if (isExerciseDone(exercise)) return false;
+  return !(
+    isRoundFormat(exercise.groupType) &&
+    !!state.roundClock &&
+    state.roundClock.groupId === exercise.groupId
+  );
+}
+
+/** Offene Zielsätze der Übung (ein angefangener einseitiger Satz zählt als offen), wie bei `changeExerciseType`. */
+export function openTargets(exercise: WorkoutExercise): {
+  readonly keep: number;
+  readonly open: readonly SetTemplate[];
+} {
+  const work = workSets(exercise).length;
+  // Ein angefangener einseitiger Satz (nur links erfasst) wird mit der bisherigen Übung beendet
+  const keep = work % 2 === 1 && isSided(exercise) ? work + 1 : work;
+  return { keep, open: exercise.targets.slice(keep) };
+}
+
+/** Die neue Übung beim Ersetzen, vom Dienst aus Bibliothek, Einstellungen und Historie gebaut. */
+export type Replacement = Pick<
+  WorkoutExercise,
+  | 'exerciseId'
+  | 'exerciseName'
+  | 'trackingType'
+  | 'equipment'
+  | 'params'
+  | 'timerMode'
+  | 'targets'
+  | 'previous'
+  | 'equipmentSettings'
+  | 'equipmentSettingsAtStart'
+  | 'settingBase'
+>;
+
+/**
+ * Ersetzt eine Übung nur für heute (#72): Ohne erfasste Sätze tritt die neue an ihre Stelle (gleiche ID, gleiche
+ * Gruppe); sonst bleiben die erfassten Sätze bei der bisherigen, und die neue folgt mit den offenen Zielsätzen. Die
+ * ersetzte Übung aus dem Plan bleibt als `replacedFrom` stehen; zurück zur Übung aus dem Plan ist kein Ersatz mehr.
+ */
+export function substituteExercise(
+  state: WorkoutState,
+  index: number,
+  replacement: Replacement,
+  newId: string,
+): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise || !canReplace(state, exercise) || replacement.exerciseId === exercise.exerciseId)
+    return state;
+  state = withoutTimer(state, exercise.id);
+  const origin = exercise.replacedFrom ?? {
+    exerciseId: exercise.exerciseId,
+    exerciseName: exercise.exerciseName,
+  };
+  const next: WorkoutExercise = compact({
+    id: exercise.id,
+    groupId: exercise.groupId,
+    groupType: exercise.groupType,
+    groupParams: exercise.groupParams,
+    planExerciseId: exercise.planExerciseId,
+    added: exercise.added,
+    ...replacement,
+    replacedFrom:
+      origin.exerciseId === replacement.exerciseId || exercise.added ? undefined : origin,
+    loggedSets: [],
+  });
+  if (exercise.loggedSets.length === 0) {
+    const replaced = replaceExercise(state, index, next);
+    return { ...replaced, currentIndex: index };
+  }
+  const { keep } = openTargets(exercise);
+  const exercises = state.exercises.slice();
+  exercises[index] = compact({
+    ...exercise,
+    targets: exercise.targets.slice(0, keep),
+    draft: undefined,
+    mark: undefined,
+  });
+  exercises.splice(index + 1, 0, { ...next, id: newId });
+  return { ...state, exercises, currentIndex: index + 1 };
+}
+
+/**
+ * Fügt Übungen spontan hinzu (#72): ans Ende der Einheit, der Plan bleibt unverändert. War alles erledigt, wird die
+ * erste neue aktuell.
+ */
+export function addExercises(
+  state: WorkoutState,
+  added: readonly WorkoutExercise[],
+  at: string,
+): WorkoutState {
+  if (added.length === 0) return state;
+  const finished = phaseOf(state) === 'finished';
+  const current = state.exercises[state.currentIndex];
+  const exercises = [
+    ...state.exercises,
+    ...added.map((exercise) => compact({ ...exercise, added: true })),
+  ];
+  const first = state.exercises.length;
+  return {
+    ...state,
+    exercises,
+    currentIndex: finished || !current || isExerciseDone(current) ? first : state.currentIndex,
+    lastInputAt: at,
+  };
 }
 
 function mapSet(

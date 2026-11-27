@@ -141,7 +141,9 @@ export function targetChanges(workout: ActiveWorkout): TargetChange[] {
   const seen = new Set<string>();
   const changes: TargetChange[] = [];
   for (const exercise of workout.state.exercises) {
-    if (!exercise.planExerciseId || exercise.groupId) continue;
+    // Nur heute ersetzt oder übersprungen (#72): Werte einer anderen Übung gehören nicht in den Plan
+    if (!exercise.planExerciseId || exercise.groupId || exercise.replacedFrom || exercise.skipped)
+      continue;
     const repeated = seen.has(exercise.planExerciseId);
     seen.add(exercise.planExerciseId);
     if (repeated) continue;

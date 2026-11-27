@@ -51,4 +51,20 @@ public final class WorkoutConverters {
             super(GymSource.class);
         }
     }
+
+    @Converter
+    public static class ExerciseStatusConverter extends Base<ExerciseStatus> {
+
+        public ExerciseStatusConverter() {
+            super(ExerciseStatus.class);
+        }
+    }
+
+    @Converter
+    public static class SkipReasonConverter extends Base<SkipReason> {
+
+        public SkipReasonConverter() {
+            super(SkipReason.class);
+        }
+    }
 }

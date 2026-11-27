@@ -145,6 +145,13 @@ export class Result {
     await this.router.navigate(['/']);
   }
 
+  /** „Kniebeuge durch Beinpresse, …“ (#72). */
+  protected replacedText(replaced: readonly { from: string; to: string }[]): string {
+    return replaced
+      .map((item) => this.translate.instant('workout.result.replacedBy', item) as string)
+      .join(', ');
+  }
+
   /** „AMRAP 12:00 · 5 Runden + 12 Wdh.“, „EMOM 10 Min. · 9 Minuten erfasst“. */
   protected groupText(group: GroupResult): string {
     if (group.type === 'emom')

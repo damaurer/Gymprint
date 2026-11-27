@@ -484,3 +484,56 @@
   flex-wrap: wrap;
   gap: var(--gp-space-2);
 }
+
+/* Überspringen, Ersetzen, Hinzufügen (#72): Kennzeichen als Text, nie nur als Farbe */
+.status {
+  padding: 0 var(--gp-space-2);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-action-tint);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-s);
+}
+
+.exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gp-space-1) var(--gp-space-2);
+}
+
+.skipped-note {
+  flex: 1;
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}
+
+.add-exercise {
+  justify-self: start;
+  margin-block: var(--gp-space-3);
+}
+
+.list .add-exercise {
+  width: 100%;
+}
+
+/* Läuft auf einem anderen Gerät (#72): Hinweis über „Hier fortsetzen“ */
+.elsewhere {
+  display: grid;
+  gap: var(--gp-space-1);
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+}
+
+.elsewhere-title {
+  margin: 0;
+  font: var(--gp-text-title-m);
+}
+
+.elsewhere-text {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}

@@ -30,6 +30,7 @@ public class SessionExercise extends AbstractEntity {
 
     public static final int MAX_NAME = 200;
     public static final int MAX_SETS = 60;
+    public static final int MAX_SKIP_NOTE = 500;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "session_id", nullable = false, updatable = false)
@@ -70,6 +71,25 @@ public class SessionExercise extends AbstractEntity {
     /** Planübung, aus der die Übung kam; kein Fremdschlüssel, der Plan kann sich danach ändern. */
     @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
+
+    /** Übersprungen, nur heute ersetzt oder spontan hinzugefügt (#72); {@code null} wie geplant. */
+    @Convert(converter = WorkoutConverters.ExerciseStatusConverter.class)
+    @Column(name = "status")
+    private ExerciseStatus status;
+
+    @Convert(converter = WorkoutConverters.SkipReasonConverter.class)
+    @Column(name = "skip_reason")
+    private SkipReason skipReason;
+
+    @Column(name = "skip_note")
+    private String skipNote;
+
+    /** Ersetzte Übung (nur heute ersetzt); kein Fremdschlüssel, Name als Momentaufnahme. */
+    @Column(name = "replaced_exercise_id")
+    private UUID replacedExerciseId;
+
+    @Column(name = "replaced_exercise_name")
+    private String replacedExerciseName;
 
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
@@ -170,6 +190,39 @@ public class SessionExercise extends AbstractEntity {
 
     public void changePlanExerciseId(UUID planExerciseId) {
         this.planExerciseId = planExerciseId;
+    }
+
+    public ExerciseStatus getStatus() {
+        return status;
+    }
+
+    public SkipReason getSkipReason() {
+        return skipReason;
+    }
+
+    public String getSkipNote() {
+        return skipNote;
+    }
+
+    public UUID getReplacedExerciseId() {
+        return replacedExerciseId;
+    }
+
+    public String getReplacedExerciseName() {
+        return replacedExerciseName;
+    }
+
+    /** Status mit Grund und Notiz (nur übersprungen) bzw. ersetzter Übung (nur ersetzt). */
+    public void changeStatus(ExerciseStatus status, SkipReason skipReason, String skipNote, UUID replacedExerciseId, String replacedExerciseName) {
+        this.status = status;
+        this.skipReason = skipReason;
+        this.skipNote = skipNote;
+        this.replacedExerciseId = replacedExerciseId;
+        this.replacedExerciseName = replacedExerciseName;
+    }
+
+    public void changeReplacedExerciseId(UUID replacedExerciseId) {
+        this.replacedExerciseId = replacedExerciseId;
     }
 
     public void addSet(LoggedSet set) {

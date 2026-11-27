@@ -6,10 +6,12 @@ import app.gymprint.plan.domain.IntensityUnit;
 import app.gymprint.plan.domain.PlanGroupType;
 import app.gymprint.plan.domain.SetSide;
 import app.gymprint.sync.service.SyncProperties;
+import app.gymprint.workout.domain.ExerciseStatus;
 import app.gymprint.workout.domain.InputMethod;
 import app.gymprint.workout.domain.LoggedSet;
 import app.gymprint.workout.domain.SessionExercise;
 import app.gymprint.workout.domain.SetType;
+import app.gymprint.workout.domain.SkipReason;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -73,7 +75,12 @@ public class WorkoutCodec {
         "groupParams",
         "planExerciseId",
         "targets",
-        "sets"
+        "sets",
+        "status",
+        "skipReason",
+        "skipNote",
+        "replacedExerciseId",
+        "replacedExerciseName"
     );
 
     /** Werte eines Zielsatzes aus dem Plan, die für die Planerfüllung zählen (#67). */
@@ -198,6 +205,7 @@ public class WorkoutCodec {
             exercise.changeGroupParams(groupParams(map.get("groupParams")));
             exercise.changePlanExerciseId(uuid(map.get("planExerciseId"), false));
             exercise.changeTargets(targets(map.get("targets")));
+            status(exercise, map);
             Object sets = map.get("sets") == null ? List.of() : map.get("sets");
             if (!(sets instanceof List<?> setList) || setList.size() > SessionExercise.MAX_SETS) {
                 throw WorkoutErrors.invalid();
@@ -212,6 +220,29 @@ public class WorkoutCodec {
             result.add(new ExerciseInput(exercise, setMaps));
         }
         return result;
+    }
+
+    /**
+     * Status einer Übung (#72): Grund und Notiz nur beim Überspringen (Grund Pflicht), ersetzte Übung nur beim Ersetzen
+     * (Name Pflicht, Verweis wahlweise).
+     */
+    private static void status(SessionExercise exercise, Map<?, ?> map) {
+        ExerciseStatus status = map.get("status") == null ? null : wire(ExerciseStatus.class, map.get("status"));
+        boolean skipped = status == ExerciseStatus.SKIPPED;
+        boolean replaced = status == ExerciseStatus.REPLACED;
+        if (!skipped && (map.get("skipReason") != null || map.get("skipNote") != null)) {
+            throw WorkoutErrors.invalid();
+        }
+        if (!replaced && (map.get("replacedExerciseId") != null || map.get("replacedExerciseName") != null)) {
+            throw WorkoutErrors.invalid();
+        }
+        exercise.changeStatus(
+            status,
+            skipped ? wire(SkipReason.class, required(map.get("skipReason"))) : null,
+            skipped ? text(map.get("skipNote"), SessionExercise.MAX_SKIP_NOTE) : null,
+            replaced ? uuid(map.get("replacedExerciseId"), false) : null,
+            replaced ? required(text(map.get("replacedExerciseName"), SessionExercise.MAX_NAME)) : null
+        );
     }
 
     /** Ein neuer Satz aus seinem Protokollobjekt ({@code id} und Felder aus {@link #SET_FIELDS}). */
@@ -245,6 +276,11 @@ public class WorkoutCodec {
         fields.put("planExerciseId", exercise.getPlanExerciseId());
         fields.put("targets", jsonList(json, exercise.getTargets()));
         fields.put("sets", exercise.getSets().stream().map(WorkoutCodec::setToWire).toList());
+        fields.put("status", wireOrNull(exercise.getStatus()));
+        fields.put("skipReason", wireOrNull(exercise.getSkipReason()));
+        fields.put("skipNote", exercise.getSkipNote());
+        fields.put("replacedExerciseId", exercise.getReplacedExerciseId());
+        fields.put("replacedExerciseName", exercise.getReplacedExerciseName());
         return fields;
     }
 

@@ -410,7 +410,10 @@
     "howTo": "Ausführung",
     "allDone": "Alle Sätze dieser Übung sind erledigt.",
     "exercise": {
-      "count": "{{done}} von {{total}} Sätzen"
+      "count": "{{done}} von {{total}} Sätzen",
+      "skipped": "Übersprungen",
+      "replacedToday": "nur heute ersetzt",
+      "added": "hinzugefügt"
     },
     "set": {
       "number": "Satz {{number}}",
@@ -656,7 +659,8 @@
         "applied": "Zielwerte in den Plan übernommen.",
         "kept": "Nur für dich gemerkt, der Plan bleibt unverändert.",
         "nothing": "Der Plan hat sich inzwischen geändert; nichts übernommen."
-      }
+      },
+      "replacedBy": "{{from}} durch {{to}}"
     },
     "completeSide": "Seite abschließen",
     "side": {
@@ -770,6 +774,51 @@
       "add": "Geräteeinstellungen hinzufügen",
       "label": "Geräteeinstellungen: {{settings}}. Ändern",
       "saved": "Geräteeinstellungen geändert. Sie werden beim Abschluss gespeichert."
+    },
+    "actions": {
+      "skip": "Überspringen",
+      "skipLabel": "{{name}} überspringen",
+      "replace": "Ersetzen",
+      "replaceLabel": "{{name}} für heute ersetzen",
+      "add": "Übung hinzufügen",
+      "unskip": "Doch trainieren"
+    },
+    "skip": {
+      "title": "Übung überspringen",
+      "lead": "Warum überspringst du {{name}}?",
+      "noteLabel": "Notiz (optional)",
+      "notePlaceholder": "z. B. was am Gerät fehlt",
+      "done": "{{name}} übersprungen",
+      "reason": {
+        "equipment_busy": "Gerät belegt",
+        "equipment_broken": "Gerät defekt",
+        "equipment_missing": "Nicht vorhanden",
+        "pain": "Schmerzen",
+        "no_time": "Keine Zeit",
+        "no_motivation": "Keine Lust",
+        "other": "Einfach überspringen"
+      }
+    },
+    "replace": {
+      "title": "Übung ersetzen",
+      "lead": "Ersatz für {{name}}, nur für heute. Dein Plan bleibt unverändert.",
+      "suggestions": "Vorschläge",
+      "samePattern": "gleiches Bewegungsmuster",
+      "sameMuscle": "gleiche Muskelgruppe",
+      "none": "Keine Übung mit gleichem Bewegungsmuster oder gleicher Muskelgruppe gefunden.",
+      "search": "Andere Übung suchen",
+      "done": "{{from}} heute durch {{to}} ersetzt"
+    },
+    "add": {
+      "done": "{{count}} Übungen hinzugefügt",
+      "doneOne": "{{name}} hinzugefügt"
+    },
+    "elsewhere": {
+      "title": "Läuft auf einem anderen Gerät",
+      "text": "Dieses Training wird gerade auf einem anderen Gerät erfasst. Hier siehst du den zuletzt übertragenen Stand.",
+      "lastUpdate": "Zuletzt übertragen: {{time}}",
+      "takeOver": "Hier fortsetzen",
+      "takenOver": "Das Training geht hier weiter."
     }
   },
   "pwa": {

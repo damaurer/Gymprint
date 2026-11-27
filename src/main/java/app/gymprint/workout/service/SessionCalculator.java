@@ -233,7 +233,16 @@ public class SessionCalculator {
                     groupParam(exercise.getGroupParams(), "timeCapSeconds"),
                     groupParam(exercise.getGroupParams(), "minutes")
                 );
-            result.add(new WorkoutMetrics.Exercise(exercise.getExerciseId().toString(), exercise.getTrackingType(), null, targets, sets, group));
+            result.add(
+                new WorkoutMetrics.Exercise(
+                    exercise.getExerciseId().toString(),
+                    exercise.getTrackingType(),
+                    exercise.getStatus() == null ? null : exercise.getStatus().wire(),
+                    targets,
+                    sets,
+                    group
+                )
+            );
         }
         return result;
     }

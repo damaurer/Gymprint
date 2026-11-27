@@ -58,7 +58,14 @@ async function setup(
   workout: ActiveWorkout = WORKOUT,
   sheetResult?: unknown,
   previous: MetricsExercise[] = [],
-  options: { logEffort?: boolean; logNote?: boolean; library?: unknown } = {},
+  options: {
+    logEffort?: boolean;
+    logNote?: boolean;
+    library?: unknown;
+    readOnly?: boolean;
+    service?: Record<string, unknown>;
+    sheets?: unknown[];
+  } = {},
 ) {
   const clock = { now: START_NOW };
   const signals = {
@@ -81,11 +88,14 @@ async function setup(
   const acquire = vi.fn();
   const release = vi.fn();
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
+  // Mehrere Sheets nacheinander (Ersetzen, dann Übungsauswahl): je Aufruf das nächste Ergebnis
+  for (const value of options.sheets ?? [])
+    open.mockReturnValueOnce({ result: Promise.resolve(value), close: vi.fn() });
   const result = await render(Training, {
-    inputs: { workout },
+    inputs: { workout, readOnly: options.readOnly ?? false },
     providers: [
       provideTestTranslations(),
-      { provide: WorkoutService, useValue: { save } },
+      { provide: WorkoutService, useValue: { save, ...options.service } },
       { provide: LocalStore, useValue: { pendingChanges: signal(0) } },
       { provide: ConnectivityService, useValue: { offline: signal(true) } },
       { provide: LOCAL_NOW, useValue: () => new Date(clock.now) },
@@ -96,7 +106,10 @@ async function setup(
       { provide: SheetService, useValue: { open } },
       {
         provide: ExerciseLibraryService,
-        useValue: { find: vi.fn().mockResolvedValue(options.library) },
+        useValue: {
+          find: vi.fn().mockResolvedValue(options.library),
+          exercises: () => (options.library ? [options.library] : []),
+        },
       },
       {
         provide: SettingsService,
@@ -113,6 +126,8 @@ async function setup(
   });
   const finish = vi.fn();
   result.fixture.componentInstance.finish.subscribe(finish);
+  const takeOver = vi.fn();
+  result.fixture.componentInstance.takeOver.subscribe(takeOver);
   return {
     ...result,
     save,
@@ -121,6 +136,7 @@ async function setup(
     release,
     open,
     finish,
+    takeOver,
     clock,
     signals,
     notifications,
@@ -701,7 +717,9 @@ describe('Training', () => {
           .querySelector('[data-side="right"]')
           ?.getAttribute('aria-current'),
       ).toBe('step');
-      expect(screen.getByRole('button', { name: /Übung/ }).textContent).toContain('0 von 2');
+      expect(screen.getByRole('button', { name: /Übung/, expanded: true }).textContent).toContain(
+        '0 von 2',
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
       fixture.detectChanges();
       await painted(fixture);
@@ -1223,6 +1241,100 @@ describe('Training', () => {
       expect(screen.getByTestId('round-clock').textContent?.trim()).toBe('7:00');
       expect(screen.getByTestId('round-panel').textContent).toContain('Runde 3 läuft');
       expect(screen.getByRole('button', { name: 'Runde fertig' })).toBeTruthy();
+    });
+  });
+
+  describe('Überspringen, Ersetzen, Hinzufügen und anderes Gerät (#72)', () => {
+    it('überspringt eine Übung mit Grund über das Sheet und bietet „Doch trainieren“', async () => {
+      const { fixture, open, save } = await setup(WORKOUT, { reason: 'equipment_busy' });
+      fireEvent.click(screen.getByRole('button', { name: 'Klimmzüge überspringen' }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(open.mock.calls[0]![1].data).toEqual({ name: 'Klimmzüge' });
+      const saved = save.mock.calls.at(-1)![1];
+      expect(saved.exercises[0].skipped).toMatchObject({ reason: 'equipment_busy' });
+      expect(saved.currentIndex).toBe(1);
+      // Kennzeichen als Text an der Übung
+      expect(screen.getAllByTestId('exercise-status')[0]!.textContent).toContain(
+        'Übersprungen · Gerät belegt',
+      );
+      fireEvent.click(screen.getByRole('button', { name: /Klimmzüge/, expanded: false }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Doch trainieren' }));
+      expect(save.mock.calls.at(-1)![1].exercises[0].skipped).toBeUndefined();
+    });
+
+    it('ersetzt eine Übung nur für heute mit einem Vorschlag und kennzeichnet sie', async () => {
+      const replacement = vi.fn().mockResolvedValue({
+        exerciseId: 'e-row',
+        exerciseName: 'Rudern',
+        trackingType: 'reps_weight',
+        targets: [{ reps: 10 }, { reps: 10 }],
+        previous: [],
+      });
+      const { fixture, open, save } = await setup(WORKOUT, undefined, [], {
+        service: { replacement },
+        sheets: [{ exerciseId: 'e-row' }],
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Klimmzüge für heute ersetzen' }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(open.mock.calls[0]![1].data.name).toBe('Klimmzüge');
+      expect(replacement).toHaveBeenCalledWith(WORKOUT.state.exercises[0], 'e-row');
+      const saved = save.mock.calls.at(-1)![1];
+      expect(saved.exercises[0]).toMatchObject({
+        exerciseName: 'Rudern',
+        replacedFrom: { exerciseId: 'e-a', exerciseName: 'Klimmzüge' },
+      });
+      expect(screen.getAllByTestId('exercise-status')[0]!.textContent).toContain(
+        'nur heute ersetzt',
+      );
+    });
+
+    it('fügt über die Übungsauswahl Übungen an die Einheit an', async () => {
+      const addedExercises = vi
+        .fn()
+        .mockResolvedValue([exercise('c', 'Face Pulls', { targets: [{ reps: 15 }] })]);
+      const { fixture, open, save } = await setup(WORKOUT, ['e-c'], [], {
+        service: { addedExercises },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Übung hinzufügen' }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(open.mock.calls[0]![1].data.inPlan).toEqual(['e-a', 'e-b']);
+      expect(addedExercises).toHaveBeenCalledWith(['e-c']);
+      const saved = save.mock.calls.at(-1)![1];
+      expect(saved.exercises).toHaveLength(3);
+      expect(saved.exercises[2]).toMatchObject({ exerciseName: 'Face Pulls', added: true });
+      expect(screen.getAllByTestId('exercise-status').at(-1)!.textContent).toContain('hinzugefügt');
+    });
+
+    it('zeigt auf einem anderen Gerät nur an und bietet „Hier fortsetzen“ (FA-WORK-11)', async () => {
+      const elsewhere: ActiveWorkout = {
+        ...WORKOUT,
+        deviceId: 'tablet',
+        lastUpdatedAt: '2026-11-26T08:20:00.000Z',
+      };
+      const { container, fixture, save, takeOver } = await setup(elsewhere, undefined, [], {
+        readOnly: true,
+      });
+      expect(screen.getByTestId('elsewhere').textContent).toContain(
+        'Läuft auf einem anderen Gerät',
+      );
+      expect(screen.getByTestId('elsewhere-last').textContent).toContain('Zuletzt übertragen');
+      expect(screen.queryByTestId('complete-set')).toBeNull();
+      expect(screen.queryByTestId('active-set')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Beenden' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Übung hinzufügen' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Klimmzüge überspringen' })).toBeNull();
+      // Enter erfasst nichts
+      fireEvent.keyDown(document.body, { key: 'Enter' });
+      fireEvent.click(screen.getByRole('button', { name: /Latzug/ }));
+      fixture.detectChanges();
+      expect(save).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Hier fortsetzen' }));
+      expect(takeOver).toHaveBeenCalled();
+      await expectNoA11yViolations(container);
     });
   });
 });
