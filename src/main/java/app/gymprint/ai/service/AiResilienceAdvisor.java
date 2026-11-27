@@ -8,16 +8,23 @@ import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.core.Ordered;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.SignalType;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * Jeder einzelne Modellaufruf eines {@code ChatClient} (#96): Ausfallschutz, begrenzte Parallelität
  * ({@code concurrency} der Konfiguration) und Metriken. Sitzt hinter dem Werkzeug-Advisor von Spring AI, gilt also für
- * jeden Schritt einer Werkzeugschleife; Wiederholungen bei 429 und 5xx macht das Modell selbst (RetryTemplate).
+ * jeden Schritt einer Werkzeugschleife; Wiederholungen bei 429 und 5xx macht das Modell selbst (RetryTemplate). Gilt
+ * für {@code call()} und {@code stream()} gleich (#98): Ein Strom hält seinen Platz, bis er endet, abbricht oder
+ * scheitert; ein Abbruch durch den Aufrufer zählt nicht als Fehler des Anbieters.
  */
-final class AiResilienceAdvisor implements CallAdvisor {
+final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
 
     /** Nach dem Werkzeug-Advisor ({@code HIGHEST_PRECEDENCE + 300}), vor der Anonymisierung (#97). */
     static final int ORDER = Ordered.HIGHEST_PRECEDENCE + 1_000;
@@ -39,6 +46,71 @@ final class AiResilienceAdvisor implements CallAdvisor {
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+        acquire();
+        long start = System.nanoTime();
+        try {
+            ChatClientResponse response = chain.nextCall(request);
+            breaker.onSuccess();
+            Usage tokens = tokens(response);
+            usage.record(purpose, AiUsage.Outcome.SUCCESS, Duration.ofNanos(System.nanoTime() - start), prompt(tokens), completion(tokens));
+            return response;
+        } catch (RuntimeException | Error e) {
+            // Auch bei Error: sonst bliebe eine Probeanfrage im halb offenen Zustand für immer hängen
+            breaker.onFailure();
+            usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
+            throw e;
+        } finally {
+            permits.release();
+        }
+    }
+
+    @Override
+    public Flux<ChatClientResponse> adviseStream(ChatClientRequest request, StreamAdvisorChain chain) {
+        // Das Warten auf einen Platz blockiert: nicht auf einem Reactor-Thread
+        return Flux.defer(() -> {
+            acquire();
+            long start = System.nanoTime();
+            java.util.concurrent.atomic.AtomicReference<Usage> last = new java.util.concurrent.atomic.AtomicReference<>();
+            java.util.concurrent.atomic.AtomicBoolean released = new java.util.concurrent.atomic.AtomicBoolean();
+            Flux<ChatClientResponse> stream;
+            try {
+                stream = chain.nextStream(request);
+            } catch (RuntimeException | Error e) {
+                breaker.onFailure();
+                usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
+                permits.release();
+                throw e;
+            }
+            return stream
+                .doOnNext(response -> {
+                    Usage tokens = tokens(response);
+                    if (tokens != null && (prompt(tokens) > 0 || completion(tokens) > 0)) {
+                        last.set(tokens);
+                    }
+                })
+                .doFinally(signal -> {
+                    if (!released.compareAndSet(false, true)) {
+                        return;
+                    }
+                    Duration took = Duration.ofNanos(System.nanoTime() - start);
+                    if (signal == SignalType.ON_COMPLETE) {
+                        breaker.onSuccess();
+                        usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+                    } else if (signal == SignalType.ON_ERROR) {
+                        breaker.onFailure();
+                        usage.record(purpose, AiUsage.Outcome.FAILURE, took, 0, 0);
+                    } else {
+                        // Abbruch durch den Aufrufer (Person, Zeitlimit): kein Fehler des Anbieters
+                        breaker.cancel();
+                        usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+                    }
+                    permits.release();
+                });
+        }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    /** Ausfallschutz und freier Platz, sonst {@link AiUnavailableException}; danach muss der Platz freigegeben werden. */
+    private void acquire() {
         if (!breaker.tryAcquire()) {
             usage.record(purpose, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
@@ -56,28 +128,19 @@ final class AiResilienceAdvisor implements CallAdvisor {
             usage.record(purpose, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
         }
-        long start = System.nanoTime();
-        try {
-            ChatClientResponse response = chain.nextCall(request);
-            breaker.onSuccess();
-            ChatResponse chat = response.chatResponse();
-            Usage tokens = chat == null || chat.getMetadata() == null ? null : chat.getMetadata().getUsage();
-            usage.record(
-                purpose,
-                AiUsage.Outcome.SUCCESS,
-                Duration.ofNanos(System.nanoTime() - start),
-                tokens == null || tokens.getPromptTokens() == null ? 0 : tokens.getPromptTokens(),
-                tokens == null || tokens.getCompletionTokens() == null ? 0 : tokens.getCompletionTokens()
-            );
-            return response;
-        } catch (RuntimeException | Error e) {
-            // Auch bei Error: sonst bliebe eine Probeanfrage im halb offenen Zustand für immer hängen
-            breaker.onFailure();
-            usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
-            throw e;
-        } finally {
-            permits.release();
-        }
+    }
+
+    private static Usage tokens(ChatClientResponse response) {
+        ChatResponse chat = response == null ? null : response.chatResponse();
+        return chat == null || chat.getMetadata() == null ? null : chat.getMetadata().getUsage();
+    }
+
+    private static long prompt(Usage tokens) {
+        return tokens == null || tokens.getPromptTokens() == null ? 0 : tokens.getPromptTokens();
+    }
+
+    private static long completion(Usage tokens) {
+        return tokens == null || tokens.getCompletionTokens() == null ? 0 : tokens.getCompletionTokens();
     }
 
     @Override

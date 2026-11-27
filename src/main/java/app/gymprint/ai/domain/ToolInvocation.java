@@ -1,0 +1,76 @@
+package app.gymprint.ai.domain;
+
+import app.gymprint.domain.OwnedEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import java.util.UUID;
+
+/**
+ * Ein Werkzeugaufruf des Agenten (#98, docs/02 §3.3): Name, Argumente und gekürztes Ergebnis als JSON, Erfolg und
+ * Dauer. Die Agentenschleife (#99) schreibt sie; nach 90 Tagen löscht sie der Aufbewahrungsjob (TNFA-05).
+ */
+@Entity
+@Table(name = "tool_invocation")
+public class ToolInvocation extends OwnedEntity {
+
+    /** So viele Zeichen eines Ergebnisses bleiben gespeichert. */
+    public static final int RESULT_LENGTH = 4_000;
+
+    @Column(name = "message_id", nullable = false, updatable = false)
+    private UUID messageId;
+
+    @Column(name = "tool_name", nullable = false, updatable = false)
+    private String toolName;
+
+    @Column(name = "arguments")
+    private String arguments;
+
+    @Column(name = "result")
+    private String result;
+
+    @Column(name = "success", nullable = false)
+    private boolean success;
+
+    @Column(name = "duration_ms")
+    private Integer durationMs;
+
+    protected ToolInvocation() {}
+
+    public ToolInvocation(UUID id, UUID ownerId, UUID messageId, String toolName) {
+        super(id, ownerId);
+        this.messageId = messageId;
+        this.toolName = toolName;
+    }
+
+    public UUID getMessageId() {
+        return messageId;
+    }
+
+    public String getToolName() {
+        return toolName;
+    }
+
+    public String getArguments() {
+        return arguments;
+    }
+
+    public String getResult() {
+        return result;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public Integer getDurationMs() {
+        return durationMs;
+    }
+
+    public void record(String arguments, String result, boolean success, Integer durationMs) {
+        this.arguments = arguments;
+        this.result = result == null || result.length() <= RESULT_LENGTH ? result : result.substring(0, RESULT_LENGTH);
+        this.success = success;
+        this.durationMs = durationMs;
+    }
+}

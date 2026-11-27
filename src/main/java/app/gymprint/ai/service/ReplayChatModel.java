@@ -16,12 +16,13 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.retry.NonTransientAiException;
+import reactor.core.publisher.Flux;
 
 /**
  * Modell mit aufgezeichneten Antworten für Tests und Entwicklung (#96, docs/02 §4, ADR 0069): deterministisch, ohne
  * Netz, auch für Werkzeugaufrufe und strukturierte Ausgabe. Die Antwort bestimmt die erste {@link ReplayFixtures.Fixture}
  * , deren Bedingung auf die letzte Nachricht passt; ohne passende Aufzeichnung scheitert der Aufruf (ohne Inhalt in der
- * Meldung). Aufzeichnungen entstehen lokal mit echtem Schlüssel über {@link RecordingChatModel}.
+ * Meldung). Als Strom ({@link #stream}) kommt der Text wortweise, die Tokens im letzten Teil. Aufzeichnungen entstehen lokal mit echtem Schlüssel über {@link RecordingChatModel}.
  */
 final class ReplayChatModel implements ChatModel {
 
@@ -36,11 +37,46 @@ final class ReplayChatModel implements ChatModel {
 
     @Override
     public ChatResponse call(Prompt prompt) {
+        return answer(prompt.getInstructions(), fixture(prompt));
+    }
+
+    @Override
+    public Flux<ChatResponse> stream(Prompt prompt) {
+        return Flux.defer(() -> {
+            ReplayFixtures.Fixture fixture = fixture(prompt);
+            ChatResponse whole = answer(prompt.getInstructions(), fixture);
+            List<String> words = words(fixture.text());
+            Flux<ChatResponse> parts = Flux.range(0, Math.max(1, words.size())).map(i -> {
+                boolean last = i >= words.size() - 1;
+                String text = words.isEmpty() ? "" : words.get(i);
+                AssistantMessage.Builder message = AssistantMessage.builder().content(text);
+                if (last) {
+                    message.toolCalls(whole.getResult().getOutput().getToolCalls());
+                }
+                ChatResponseMetadata metadata = last ? whole.getMetadata() : ChatResponseMetadata.builder().model(model).build();
+                return new ChatResponse(List.of(new Generation(message.build())), metadata);
+            });
+            return fixture.chunkDelayMs() > 0 ? parts.delayElements(java.time.Duration.ofMillis(fixture.chunkDelayMs())) : parts;
+        });
+    }
+
+    /** Wörter samt folgendem Leerraum, zusammengesetzt wieder der ganze Text. */
+    static List<String> words(String text) {
+        if (text == null || text.isEmpty()) {
+            return List.of();
+        }
+        return List.of(text.split("(?<=\\s)(?=\\S)"));
+    }
+
+    private ReplayFixtures.Fixture fixture(Prompt prompt) {
         List<Message> messages = prompt.getInstructions();
         Message last = messages.isEmpty() ? null : messages.getLast();
-        ReplayFixtures.Fixture fixture = fixtures
+        return fixtures
             .find(last == null ? null : role(last), last == null ? "" : text(last))
             .orElseThrow(() -> new NonTransientAiException("Replay: no recorded answer"));
+    }
+
+    private ChatResponse answer(List<Message> messages, ReplayFixtures.Fixture fixture) {
         long n = calls.incrementAndGet();
         List<AssistantMessage.ToolCall> toolCalls = new ArrayList<>();
         for (int i = 0; i < fixture.toolCalls().size(); i++) {

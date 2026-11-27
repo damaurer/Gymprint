@@ -1,0 +1,410 @@
+# KI-Trainer (#98, docs/02 §3.3 Conversation bis AiUsage, §3.7.1, ADR 0071): Konversationen und Nachrichten (über die
+# Synchronisation auf allen Geräten), Werkzeugaufrufe (ab #99), Läufe und Tageszähler je Person. Inhalte stehen nur in
+# chat_message.content und tool_invocation.arguments/result, nie in Läufen oder Zählern; error_key ist ein Grund
+# (z. B. timeout), nie ein Text des Anbieters. Läufe, Werkzeugaufrufe und Debug-Daten löscht der Aufbewahrungsjob nach
+# 90 Tagen (TNFA-05); Konversationen bleiben bis „Verlauf leeren“ oder zur Kontolöschung.
+databaseChangeLog:
+  - changeSet:
+      id: ai-0002-coach
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: conversation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_conversation
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_conversation_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: title
+                  type: varchar(200)
+              - column:
+                  name: last_activity_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: conversation
+            indexName: ix_conversation_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: chat_message
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_chat_message
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_chat_message_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_chat_message_conversation
+                    referencedTableName: conversation
+                    referencedColumnNames: id
+                    deleteCascade: true
+              # user oder assistant
+              - column:
+                  name: role
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+                  defaultValue: ''
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # streaming, done oder error
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              # Grund bei status error (z. B. timeout, provider_failing), nie ein Text
+              - column:
+                  name: error_key
+                  type: varchar(60)
+              # Lauf, der die Antwort schreibt (nur Assistentennachrichten); kein Fremdschlüssel, Läufe werden nach 90 Tagen gelöscht
+              - column:
+                  name: run_id
+                  type: uuid
+        - createIndex:
+            tableName: chat_message
+            indexName: ix_chat_message_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: chat_message
+            indexName: ix_chat_message_conversation_id_sent_at
+            columns:
+              - column:
+                  name: conversation_id
+              - column:
+                  name: sent_at
+        - createTable:
+            tableName: tool_invocation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_tool_invocation
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_tool_invocation_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: message_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_tool_invocation_chat_message
+                    referencedTableName: chat_message
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: tool_name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: arguments
+                  type: text
+              # gekürzt
+              - column:
+                  name: result
+                  type: text
+              - column:
+                  name: success
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duration_ms
+                  type: integer
+        - createIndex:
+            tableName: tool_invocation
+            indexName: ix_tool_invocation_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: tool_invocation
+            indexName: ix_tool_invocation_message_id
+            columns:
+              - column:
+                  name: message_id
+        - createIndex:
+            tableName: tool_invocation
+            indexName: ix_tool_invocation_created_at
+            columns:
+              - column:
+                  name: created_at
+        - createTable:
+            tableName: agent_run
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_agent_run
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_agent_run_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_agent_run_conversation
+                    referencedTableName: conversation
+                    referencedColumnNames: id
+                    deleteCascade: true
+              # die Assistentennachricht, die der Lauf schreibt
+              - column:
+                  name: message_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_agent_run_chat_message
+                    referencedTableName: chat_message
+                    referencedColumnNames: id
+                    deleteCascade: true
+              # AiTask, z. B. chat
+              - column:
+                  name: task
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              # 0 = Chat, größer = Hintergrund (Programmvorschläge)
+              - column:
+                  name: priority
+                  type: integer
+                  constraints:
+                    nullable: false
+              # queued, running, done, error, cancelled
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: queued_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+              - column:
+                  name: finished_at
+                  type: timestamp with time zone
+              - column:
+                  name: first_token_ms
+                  type: integer
+              - column:
+                  name: iterations
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prompt_tokens
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: completion_tokens
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_key
+                  type: varchar(60)
+              # Anonymisiert gesendete Fassung, nur wenn die Konfiguration Debug erlaubt
+              - column:
+                  name: debug
+                  type: text
+        - createIndex:
+            tableName: agent_run
+            indexName: ix_agent_run_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: agent_run
+            indexName: ix_agent_run_message_id
+            columns:
+              - column:
+                  name: message_id
+        - createIndex:
+            tableName: agent_run
+            indexName: ix_agent_run_conversation_id
+            columns:
+              - column:
+                  name: conversation_id
+        - createIndex:
+            tableName: agent_run
+            indexName: ix_agent_run_created_at
+            columns:
+              - column:
+                  name: created_at
+        - sql:
+            comment: Je Person höchstens ein aktiver Lauf (FA-AI-16), auch bei gleichzeitigen Anfragen
+            sql: CREATE UNIQUE INDEX ux_agent_run_owner_id_active ON agent_run (owner_id) WHERE status IN ('queued', 'running')
+        - createTable:
+            tableName: ai_usage_day
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_ai_usage_day_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              # Kalendertag in der Zeitzone der Person
+              - column:
+                  name: usage_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: runs
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prompt_tokens
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: completion_tokens
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: ai_usage_day
+            columnNames: owner_id, usage_date
+            constraintName: pk_ai_usage_day
+        - createIndex:
+            tableName: ai_usage_day
+            indexName: ix_ai_usage_day_owner_id
+            columns:
+              - column:
+                  name: owner_id
