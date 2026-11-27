@@ -3,8 +3,10 @@ import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import type { GymEquipment } from '../../core/gyms/equipment';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
+import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ExercisePicker, type ExercisePickerData } from './exercise-picker';
 
@@ -26,16 +28,26 @@ const PULLDOWN = libraryExercise({
   muscleGroups: ['lats'],
 });
 
-async function setup(data: ExercisePickerData = { inPlan: ['e1'], remaining: 50 }) {
+/** Kabelturm im festen Gym `g1` mit „Rudern am Kabel“. */
+const TOWER = { id: 'q1', status: 'available', exerciseIds: ['e2'] } as unknown as GymEquipment;
+
+async function setup(
+  data: ExercisePickerData = { inPlan: ['e1'], remaining: 50 },
+  { myGymId = null as string | null } = {},
+) {
   const close = vi.fn();
+  const exercises = signal([SQUAT, ROW, PULLDOWN]);
   const result = await render(ExercisePicker, {
     providers: [
+      provideFakeExecutability(
+        fakeExecutability({ inGym: (id) => (id === 'g1' ? [TOWER] : []), exercises, myGymId }),
+      ),
       provideTestTranslations(),
       { provide: DIALOG_DATA, useValue: data },
       { provide: DialogRef, useValue: { close } },
       {
         provide: ExerciseLibraryService,
-        useValue: { exercises: signal([SQUAT, ROW, PULLDOWN]), refresh: vi.fn() },
+        useValue: { exercises, refresh: vi.fn() },
       },
     ],
   });
@@ -75,6 +87,24 @@ describe('ExercisePicker', () => {
     expect(screen.getByTestId('picker-results').textContent).toContain('1 Treffer');
     fireEvent.click(screen.getByRole('button', { name: 'Langhantel' }));
     expect(screen.getByTestId('picker-empty')).toBeTruthy();
+  });
+
+  it('filters to the exercises possible in the home gym as first chip', async () => {
+    const { container } = await setup(undefined, { myGymId: 'g1' });
+    expect(screen.queryByTestId('picker-no-gym')).toBeNull();
+    const chip = screen.getByRole('button', { name: 'In meinem Gym ausführbar' });
+    fireEvent.click(chip);
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('picker-results').textContent).toContain('1 Treffer');
+    expect(row(/Rudern am Kabel/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Latzug breit/ })).toBeNull();
+    await expectNoA11yViolations(container);
+  });
+
+  it('hides the gym chip with a hint without home gym', async () => {
+    await setup();
+    expect(screen.queryByRole('button', { name: 'In meinem Gym ausführbar' })).toBeNull();
+    expect(screen.getByTestId('picker-no-gym').textContent).toContain('festes Gym');
   });
 
   it('stops at the plan limit', async () => {

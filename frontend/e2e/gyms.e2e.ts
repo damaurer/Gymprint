@@ -78,7 +78,7 @@ test.describe('Gyms', () => {
 
     await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
     await expect(page.getByText('Gym anlegen · Schritt 2 von 2')).toBeVisible();
-    await expect(page.getByTestId('gym-setup-count')).toHaveText('0 Geräte erfasst');
+    await expect(page.getByTestId('gym-setup-count')).toContainText('0 Geräte erfasst');
     await expect(page.getByTestId('gym-copy')).toBeVisible();
     await expectAccessible(page);
     await page.getByTestId('gym-done').click();
@@ -112,7 +112,7 @@ async function createGym(page: Page, name: string, city: string): Promise<string
   await page.getByRole('textbox', { name: /^Ort/ }).fill(city);
   await page.getByTestId('gym-next').click();
   await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
-  await expect(page.getByTestId('gym-setup-count')).toHaveText('0 Geräte erfasst');
+  await expect(page.getByTestId('gym-setup-count')).toContainText('0 Geräte erfasst');
   return page.url().split('/').at(-2)!;
 }
 
@@ -159,7 +159,7 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     await expectAccessible(a.page);
     const exercises = await createEquipment(a.page, deviceName);
     await expect(a.page).toHaveURL(/\/setup$/);
-    await expect(a.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(a.page.getByTestId('gym-setup-count')).toContainText('1 Gerät erfasst');
     await expect(a.page.getByTestId('gym-setup')).toContainText(deviceName);
     await synced(a.page);
     await a.page.context().close();
@@ -179,13 +179,13 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     await expect(sheet.getByTestId('equipment-chosen')).toContainText(deviceName);
     await sheet.getByTestId('equipment-save').click(); // 3
     await expect(sheet).toBeHidden();
-    await expect(b.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(b.page.getByTestId('gym-setup-count')).toContainText('1 Gerät erfasst');
     await synced(b.page);
 
     // Übungen kommen mit: die Bearbeitung zeigt beide, ohne dass B sie eingegeben hat
     await b.page.goto(`/gyms/${gymB}`);
     await expect(b.page.getByTestId('gym-equipment-count')).toHaveText('1');
-    const row = b.page.getByTestId('gym-page').getByText(deviceName);
+    const row = b.page.getByTestId('gym-page').getByText(deviceName, { exact: true });
     await expect(row).toBeVisible();
     await expectAccessible(b.page);
     await row.click();
@@ -207,7 +207,7 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     await expect(b.page.getByTestId('checklist-count')).toHaveText('1 Gerät ausgewählt');
     await b.page.getByTestId('checklist-done').click();
     await expect(b.page).toHaveURL(/\/setup$/);
-    await expect(b.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(b.page.getByTestId('gym-setup-count')).toContainText('1 Gerät erfasst');
     await expect(b.page.getByTestId('gym-setup')).toContainText(deviceName);
     await b.page.context().close();
   });
@@ -224,7 +224,7 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
 
     await page.context().setOffline(true);
     await createEquipment(page, deviceName);
-    await expect(page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(page.getByTestId('gym-setup-count')).toContainText('1 Gerät erfasst');
     await expect(page.getByTestId('gym-setup')).toContainText('wird übertragen');
     await page.context().setOffline(false);
     await synced(page);
@@ -235,6 +235,38 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     await expect(second.getByTestId('gym-equipment-count')).toHaveText('1');
     await expect(second.getByTestId('gym-page')).toContainText(deviceName);
     await second.context().close();
+    await page.context().close();
+  });
+
+  test('zeigt die ausführbaren Übungen eines Gyms und schließt eine im ganzen Gym aus (#85)', async ({
+    browser,
+  }, testInfo) => {
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    const deviceName = `Seilzug ${token}`;
+    const { page } = await person(browser, testInfo);
+    const gymId = await createGym(page, `Ausführbar ${token}`, `Ort ${token}`);
+    // Körpergewichtsübungen gehen überall: schon ohne Geräte ist der Zähler nicht 0
+    await expect(page.getByTestId('gym-setup-count')).toContainText('Übungen ausführbar');
+    const [exercise] = await createEquipment(page, deviceName);
+    await expect(page).toHaveURL(/\/setup$/);
+    await synced(page);
+
+    await page.goto(`/gyms/${gymId}`);
+    await expect(page.getByTestId('gym-exercise-count')).not.toHaveText('0');
+    const tab = page.getByRole('tab', { name: 'Ausführbare Übungen' });
+    if (await tab.isVisible()) await tab.click();
+    await page.getByTestId('executable-search').fill(exercise!);
+    const row = page.getByTestId('executable-row').filter({ hasText: exercise! }).first();
+    await expect(row).toContainText(`über ${deviceName}`);
+    await expectAccessible(page);
+
+    await row.getByTestId('executable-exclude').click();
+    await expect(page.getByTestId('executable-excluded')).toContainText('Ausgeschlossen · 1');
+    await synced(page);
+    // Nach dem Neuladen kommt der Ausschluss vom Server
+    await page.reload();
+    if (await tab.isVisible()) await tab.click();
+    await expect(page.getByTestId('executable-excluded')).toContainText('Ausgeschlossen · 1');
     await page.context().close();
   });
 });

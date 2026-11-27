@@ -5,14 +5,18 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
+import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import type { DuplicateCandidate, Gym, GymPreference } from '../../core/gyms/gym';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
 import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { ConflictChoiceService } from '../../layout/conflict-choice.service';
 import { LocalStore } from '../../core/offline/local-store.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
+import { libraryExercise } from '../../../testing/exercises';
+import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
 import { provideTestTranslations } from '../../../testing/translations';
 import { MyGym } from '../settings/my-gym';
 import { GymNew } from './gym-new';
@@ -89,6 +93,7 @@ function providers(
   store: ReturnType<typeof fakeStore>,
   { offline = false, locate = vi.fn() } = {},
 ) {
+  const library = signal([PUSH_UP, SQUAT]);
   return [
     provideTestTranslations(),
     provideRouter([{ path: '**', children: [] }]),
@@ -111,8 +116,13 @@ function providers(
         refresh: vi.fn(async () => true),
       },
     },
+    { provide: ExerciseLibraryService, useValue: { exercises: library, refresh: vi.fn() } },
+    provideFakeExecutability(fakeExecutability({ inGym: () => [], exercises: library })),
   ];
 }
+
+const PUSH_UP = libraryExercise({ id: 'x-push', nameDe: 'Liegestütze', equipment: 'bodyweight' });
+const SQUAT = libraryExercise({ id: 'x-squat', nameDe: 'Kniebeuge' });
 
 describe('GymSearch', () => {
   it('lists the own gyms without a query and searches by name, provider and place', async () => {
@@ -221,6 +231,33 @@ describe('GymPage', () => {
     expect(screen.getByTestId('gym-local-state').textContent).toContain('Dieses Gym gibt es schon');
     expect(screen.getByRole('button', { name: 'Klären' })).toBeTruthy();
     await expectNoA11yViolations(container);
+  });
+
+  it('lists the exercises possible here and excludes one for the whole gym', async () => {
+    const { container, fixture } = await render(GymPage, {
+      inputs: { id: 'g1' },
+      providers: providers(fakeStore()),
+    });
+    await fixture.whenStable();
+    expect((await screen.findByTestId('gym-exercise-count')).textContent).toBe('1');
+    fireEvent.click(screen.getByRole('tab', { name: 'Ausführbare Übungen' }));
+    await fixture.whenStable();
+    expect(screen.getByText('Liegestütze')).toBeTruthy();
+    expect(screen.getByText('ohne Gerät')).toBeTruthy();
+    expect(screen.queryByText('Kniebeuge')).toBeNull();
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Liegestütze ist hier nicht möglich' }));
+    const executability = TestBed.inject(ExecutabilityService) as unknown as ReturnType<
+      typeof fakeExecutability
+    >;
+    await vi.waitFor(() =>
+      expect(executability.setOverride).toHaveBeenCalledWith('g1', 'x-push', null, 'excluded'),
+    );
+    await vi.waitFor(() => expect(screen.getByTestId('gym-exercise-count').textContent).toBe('0'));
+    expect(screen.getByText('Ausgeschlossen · 1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Liegestütze wieder zulassen' }));
+    await vi.waitFor(() => expect(screen.getByTestId('gym-exercise-count').textContent).toBe('1'));
   });
 
   it('says when a gym does not exist', async () => {

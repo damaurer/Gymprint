@@ -124,6 +124,23 @@ public class ExerciseLibraryService {
         return toDto(store.version());
     }
 
+    /** Zähler der Bibliotheksversion (steigt mit jeder Änderung an einer Übung für alle, ADR 0029). */
+    public long revision() {
+        return store.version().revision();
+    }
+
+    /**
+     * Eckdaten gelisteter Übungen (#85): die angegebenen und mit {@code bodyweight} alle Körpergewichtsübungen. Eigene,
+     * abgelehnte, zusammengeführte und inaktive Übungen fehlen.
+     */
+    public List<ExerciseFactsDto> listedFacts(java.util.Collection<UUID> ids, boolean bodyweight) {
+        return store
+            .listedFacts(ids, bodyweight)
+            .stream()
+            .map(facts -> new ExerciseFactsDto(facts.id(), facts.nameDe(), facts.nameEn(), facts.equipment(), facts.movementPattern(), facts.muscleGroups()))
+            .toList();
+    }
+
     /** Gesamtabzug der aktuellen Version, aus dem Cache, solange sich die Version nicht ändert. */
     public Snapshot snapshot() {
         String current = version().version();

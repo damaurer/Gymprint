@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
@@ -70,6 +71,8 @@ async function setup(
     service?: Record<string, unknown>;
     sheets?: unknown[];
     voice?: { listen?: boolean; offline?: boolean };
+    /** Im festen Gym ausführbare Übungen (#85); fehlt = kein Gym. */
+    executable?: string[];
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -125,6 +128,12 @@ async function setup(
       { provide: RestNotificationService, useValue: notifications },
       { provide: WakeLockService, useValue: { acquire, release } },
       { provide: SheetService, useValue: { open } },
+      {
+        provide: ExecutabilityService,
+        useValue: {
+          inMyGym: signal(options.executable ? new Set(options.executable) : null),
+        },
+      },
       {
         provide: ExerciseLibraryService,
         useValue: {

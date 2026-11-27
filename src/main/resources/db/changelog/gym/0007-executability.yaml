@@ -1,0 +1,52 @@
+# 0007-executability (#85, docs/02 §3.3 GymExerciseOverride und GymExecutableExercise, §3.7.10, ADR 0058)
+# - gym_exercise_override: Anpassung der Übungszuordnung je Gym (ergänzt oder ausgeschlossen, optional nur an einem
+#   Gerät). Die ID ist aus Gym, Übung und Gerät abgeleitet (ExerciseOverrideIds), damit zwei Geräte offline dieselbe
+#   Anpassung treffen; kind leer heißt „aufgehoben“ (die Zeile bleibt, damit der Abgleich sie wie jede Änderung sieht).
+#   changed_by nur intern, bei Kontolöschung geleert.
+# - gym_executable_exercise: abgeleitete Tabelle der ausführbaren Übungen je Gym mit den Geräten, über die sie
+#   ausführbar sind; anywhere = ohne Gerät (Körpergewicht oder Ergänzung ohne Gerät). Nur GymExecutability schreibt.
+# - gym_executability: Stand der Berechnung je Gym; due_at = fällig (entprellt nach Änderungen), library_revision =
+#   Bibliotheksversion der letzten Berechnung (globale Änderungen rechnet der Hintergrundlauf in Stapeln nach).
+databaseChangeLog:
+  - changeSet:
+      id: gym-0007-executability
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table gym_exercise_override (
+                id uuid not null constraint pk_gym_exercise_override primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                gym_id uuid not null constraint fk_gym_exercise_override_gym references gym (id),
+                exercise_id uuid not null constraint fk_gym_exercise_override_exercise references exercise (id) on delete cascade,
+                gym_equipment_id uuid constraint fk_gym_exercise_override_equipment references gym_equipment (id) on delete cascade,
+                kind varchar(16) constraint ck_gym_exercise_override_kind check (kind in ('added', 'excluded')),
+                changed_by uuid constraint fk_gym_exercise_override_changed_by references user_profile (id)
+              );
+              create index ix_gym_exercise_override_gym_id on gym_exercise_override (gym_id);
+              create index ix_gym_exercise_override_exercise_id on gym_exercise_override (exercise_id);
+              create index ix_gym_exercise_override_gym_equipment_id on gym_exercise_override (gym_equipment_id);
+              create index ix_gym_exercise_override_changed_by on gym_exercise_override (changed_by);
+
+              create table gym_executable_exercise (
+                gym_id uuid not null constraint fk_gym_executable_exercise_gym references gym (id),
+                exercise_id uuid not null constraint fk_gym_executable_exercise_exercise references exercise (id) on delete cascade,
+                equipment_ids uuid[] not null,
+                anywhere boolean not null,
+                computed_at timestamp with time zone not null,
+                constraint pk_gym_executable_exercise primary key (gym_id, exercise_id)
+              );
+              create index ix_gym_executable_exercise_exercise_id on gym_executable_exercise (exercise_id);
+
+              create table gym_executability (
+                gym_id uuid not null constraint pk_gym_executability primary key constraint fk_gym_executability_gym references gym (id),
+                computed_at timestamp with time zone,
+                due_at timestamp with time zone,
+                library_revision bigint
+              );
+              create index ix_gym_executability_due_at on gym_executability (due_at) where due_at is not null;
+      rollback:
+        - sql:
+            sql: drop table gym_executability; drop table gym_executable_exercise; drop table gym_exercise_override;

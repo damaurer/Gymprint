@@ -30,12 +30,14 @@ class EquipmentExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant,
     private final EquipmentStore store;
     private final SyncChangeRecorder changes;
     private final GymChangeService history;
+    private final GymExecutability executability;
     private final Clock clock;
 
-    EquipmentExerciseUsage(EquipmentStore store, SyncChangeRecorder changes, GymChangeService history, Clock clock) {
+    EquipmentExerciseUsage(EquipmentStore store, SyncChangeRecorder changes, GymChangeService history, GymExecutability executability, Clock clock) {
         this.store = store;
         this.changes = changes;
         this.history = history;
+        this.executability = executability;
         this.clock = clock;
     }
 
@@ -68,7 +70,9 @@ class EquipmentExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant,
     }
 
     private void touch(List<UUID> models) {
-        for (EquipmentStore.TouchedEquipment touched : store.touch(models, clock.instant())) {
+        List<EquipmentStore.TouchedEquipment> all = store.touch(models, clock.instant());
+        executability.markDue(all.stream().map(EquipmentStore.TouchedEquipment::gymId).distinct().toList());
+        for (EquipmentStore.TouchedEquipment touched : all) {
             changes.recordScoped(GymService.scope(touched.gymId()), GymEquipmentService.ENTITY, touched.id(), SyncChangeKind.UPDATED, touched.version());
         }
     }

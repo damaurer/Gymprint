@@ -294,13 +294,26 @@
       "save": "Speichern",
       "saved": "{{name}} gespeichert.",
       "notFoundTitle": "Gerät nicht gefunden",
-      "notFound": "Dieses Gerät gibt es in diesem Gym nicht oder nicht mehr."
+      "notFound": "Dieses Gerät gibt es in diesem Gym nicht oder nicht mehr.",
+      "scopeLabel": "Wo die Übungen gelten",
+      "scopeEverywhere": "Für dieses Gerät überall",
+      "scopeHere": "Nur in diesem Gym",
+      "onlyHereHint": "Die Übungen gelten nur für dieses Gerät in diesem Gym.",
+      "onlyHere": "nur in diesem Gym",
+      "excludedHere": "hier ausgeschlossen",
+      "exclude": "Ausschließen",
+      "excludeLabel": "{{name}} an diesem Gerät ausschließen",
+      "remove": "Entfernen",
+      "removeLabel": "{{name}} entfernen",
+      "excludedToast": "{{name}} ist an diesem Gerät in diesem Gym ausgeschlossen.",
+      "removedToast": "{{name}} entfernt."
     },
     "setup": {
       "count": "{{count}} Geräte erfasst",
       "countOne": "1 Gerät erfasst",
       "empty": "Füge die Geräte hinzu, die du siehst, oder starte mit der Kopie eines ähnlichen Gyms.",
-      "preview": "Welche Übungen hier gehen, zeigt Gymprint, sobald Geräte mit Übungen erfasst sind."
+      "exercises": "{{count}} Übungen ausführbar",
+      "exercisesOne": "1 Übung ausführbar"
     },
     "checklist": {
       "step": "Gym einrichten · Kopie",
@@ -325,6 +338,23 @@
       "failed": "Die Kopie hat gerade nicht geklappt. Versuche es gleich noch einmal.",
       "unavailableTitle": "Vorlage nicht verfügbar",
       "unavailable": "Den Bestand dieses Gyms kennt Gymprint ohne Verbindung nicht. Versuche es online noch einmal."
+    },
+    "exercises": {
+      "loading": "Übungen werden geladen …",
+      "searchLabel": "Ausführbare Übungen durchsuchen",
+      "searchPlaceholder": "Übung suchen",
+      "filtersLabel": "Nach Muskelgruppe filtern",
+      "count": "{{count}} Übungen",
+      "excludeLabel": "{{name}} ist hier nicht möglich",
+      "exclude": "Hier nicht möglich",
+      "more": "{{count}} weitere anzeigen",
+      "excluded": "Ausgeschlossen · {{count}}",
+      "allowLabel": "{{name}} wieder zulassen",
+      "allow": "Wieder zulassen",
+      "excludedToast": "{{name}} gilt in diesem Gym nicht mehr als ausführbar.",
+      "allowedToast": "{{name}} ist wieder zugelassen.",
+      "via": "über {{devices}}",
+      "anywhere": "ohne Gerät"
     }
   }
 }

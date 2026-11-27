@@ -84,7 +84,7 @@ export function equipmentSettingId(
 }
 
 /** UUID Version 8 aus den ersten 16 Bytes von SHA-256 (ADR 0044). */
-async function derivedId(name: string): Promise<string> {
+export async function derivedId(name: string): Promise<string> {
   const digest = new Uint8Array(
     await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name)),
   ).slice(0, 16);

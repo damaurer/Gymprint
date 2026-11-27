@@ -1,45 +1,30 @@
+import { rankReplacements } from '../gyms/executability';
 import { type LibraryExercise, isListed } from '../exercises/exercise-library';
 
 /** Höchstzahl der Vorschläge im Sheet „Ersetzen“; mehr findet die Suche. */
 export const MAX_REPLACEMENTS = 8;
 
-/** Bewegungsmuster ohne Aussage über die Übung; sie zählen nicht als „gleiches Muster“. */
-const VAGUE_PATTERNS = new Set(['', 'other', 'mixed']);
-
 /**
  * Ersatz für heute (#72, FR-16): Übungen mit gleichem Bewegungsmuster oder gleicher primärer Muskelgruppe (die erste
  * in `muscleGroups`), aus der Bibliothek auf dem Gerät, also auch offline. Vorn steht, was beides teilt, dann das
- * Muster, dann die Muskelgruppe; bei Gleichstand weitere gemeinsame Muskelgruppen, dann der Name. Ausführbarkeit im Gym
- * kommt mit #85 und #86 hinzu.
+ * Muster, dann die Muskelgruppe; bei Gleichstand weitere gemeinsame Muskelgruppen, dann der Name (Rangfolge aus
+ * `rankReplacements`, #85). Mit `executable` (im Gym ausführbare Übungen, #85) stehen diese zuerst, die übrigen danach.
  */
 export function replacementCandidates(
   original: LibraryExercise,
   all: readonly LibraryExercise[],
   exclude: ReadonlySet<string>,
   name: (exercise: LibraryExercise) => string,
+  executable?: ReadonlySet<string>,
 ): LibraryExercise[] {
-  const pattern = VAGUE_PATTERNS.has(original.movementPattern) ? null : original.movementPattern;
-  const primary = original.muscleGroups[0];
-  const muscles = new Set(original.muscleGroups);
-  const scored: { exercise: LibraryExercise; score: number; shared: number }[] = [];
-  for (const exercise of all) {
-    if (exercise.id === original.id || exclude.has(exercise.id) || !isListed(exercise)) continue;
-    const samePattern = pattern !== null && exercise.movementPattern === pattern;
-    const samePrimary = primary !== undefined && exercise.muscleGroups[0] === primary;
-    if (!samePattern && !samePrimary) continue;
-    scored.push({
-      exercise,
-      score: (samePattern ? 2 : 0) + (samePrimary ? 1 : 0),
-      shared: exercise.muscleGroups.filter((muscle) => muscles.has(muscle)).length,
-    });
-  }
-  return scored
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        b.shared - a.shared ||
-        name(a.exercise).localeCompare(name(b.exercise)),
-    )
-    .slice(0, MAX_REPLACEMENTS)
-    .map((entry) => entry.exercise);
+  const listed = all.filter(isListed);
+  const options = { exclude, limit: MAX_REPLACEMENTS, name };
+  if (!executable) return rankReplacements(original, listed, options);
+  const first = rankReplacements(original, listed, { ...options, executable });
+  const rest = rankReplacements(
+    original,
+    listed.filter((exercise) => !executable.has(exercise.id)),
+    { ...options, limit: MAX_REPLACEMENTS - first.length },
+  );
+  return [...first, ...rest];
 }

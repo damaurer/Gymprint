@@ -19,6 +19,8 @@ export const routes: Routes = [
   {
     // Geräteliste beim Einrichten („Schritt 2 von 2“, #84)
     path: ':id/setup',
+    // Muskelgruppen der ausführbaren Übungen (#85) aus dem Bereich `exercises`
+    canMatch: [withAreaTranslations('exercises')],
     loadComponent: () => import('./gym-setup').then((m) => m.GymSetup),
     data: { title: 'area.gymSetup', back: (params) => `/gyms/${params['id']}` } satisfies PageData,
   },
@@ -71,6 +73,7 @@ export const routes: Routes = [
   {
     // `?offer=1` nach „Das ist es“ beim Anlegen
     path: ':id',
+    canMatch: [withAreaTranslations('exercises')],
     loadComponent: () => import('./gym-page').then((m) => m.GymPage),
     data: { title: 'area.gym', back: '/gyms' } satisfies PageData,
   },

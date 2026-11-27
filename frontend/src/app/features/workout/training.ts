@@ -22,6 +22,7 @@ import {
   type EquipmentEntry,
 } from '../../core/exercises/exercise-settings';
 import { FormatService } from '../../core/format/format.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { isTrackingType, type TrackingType } from '../../core/plans/set-fields';
@@ -253,6 +254,7 @@ interface Band {
 export class Training {
   private readonly workouts = inject(WorkoutService);
   private readonly library = inject(ExerciseLibraryService);
+  private readonly executability = inject(ExecutabilityService);
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
   protected readonly format = inject(FormatService);
@@ -1253,7 +1255,7 @@ export class Training {
 
   /**
    * Ersetzen nur für heute (FR-16): Vorschläge mit gleichem Bewegungsmuster oder gleicher Muskelgruppe, sonst die
-   * Übungsauswahl. Die neue Übung übernimmt die offenen Zielsätze; der Plan bleibt unverändert.
+   * Übungsauswahl; im eigenen Gym ausführbare stehen vorn (#85). Die neue Übung übernimmt die offenen Zielsätze; der Plan bleibt unverändert.
    */
   protected async replace(index: number): Promise<void> {
     const exercise = this.state().exercises[index];
@@ -1263,7 +1265,13 @@ export class Training {
     const inWorkout = new Set(this.state().exercises.map((item) => item.exerciseId));
     const all = this.library.exercises() ?? [];
     const candidates = original
-      ? replacementCandidates(original, all, inWorkout, (item) => this.libraryName(item))
+      ? replacementCandidates(
+          original,
+          all,
+          inWorkout,
+          (item) => this.libraryName(item),
+          this.executability.inMyGym() ?? undefined,
+        )
       : [];
     const choice = await this.sheets.open<ReplaceChoice, ReplaceSheetData>(ReplaceSheet, {
       label: this.t('workout.replace.title'),

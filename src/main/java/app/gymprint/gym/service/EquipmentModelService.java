@@ -61,6 +61,7 @@ public class EquipmentModelService {
     private final ExerciseService exercises;
     private final SyncChangeRecorder changes;
     private final NamedParameterJdbcTemplate jdbc;
+    private final GymExecutability executability;
     private final Clock clock;
 
     public EquipmentModelService(
@@ -73,6 +74,7 @@ public class EquipmentModelService {
         ExerciseService exercises,
         SyncChangeRecorder changes,
         NamedParameterJdbcTemplate jdbc,
+        GymExecutability executability,
         Clock clock
     ) {
         this.models = models;
@@ -84,6 +86,7 @@ public class EquipmentModelService {
         this.exercises = exercises;
         this.changes = changes;
         this.jdbc = jdbc;
+        this.executability = executability;
         this.clock = clock;
     }
 
@@ -220,7 +223,10 @@ public class EquipmentModelService {
 
     /** Gibt den Datensatz an alle seine Gym-Geräte weiter und meldet sie in der Änderungsfolge ihres Gyms. */
     void propagate(EquipmentModel model) {
-        for (EquipmentStore.TouchedEquipment touched : store.propagate(model.getId(), model.getWeightMin(), model.getWeightMax(), model.getWeightStep(), clock.instant())) {
+        List<EquipmentStore.TouchedEquipment> all = store.propagate(model.getId(), model.getWeightMin(), model.getWeightMax(), model.getWeightStep(), clock.instant());
+        // Neue Übungen am Datensatz ändern die Ausführbarkeit in allen Gyms mit dem Gerät
+        executability.markDue(all.stream().map(EquipmentStore.TouchedEquipment::gymId).distinct().toList());
+        for (EquipmentStore.TouchedEquipment touched : all) {
             changes.recordScoped(GymService.scope(touched.gymId()), GymEquipmentService.ENTITY, touched.id(), SyncChangeKind.UPDATED, touched.version());
         }
     }

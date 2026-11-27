@@ -1,0 +1,532 @@
+{
+  "description": "Gemeinsame Fälle der Ausführbarkeit von Übungen je Gym (#85, FR-11, FR-16, ADR 0058). Geprüft von ExecutabilityRulesTest (Server) und executability.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. 'exercises' sind die gelisteten Übungen der Bibliothek (nur sie können ausführbar sein), 'equipment' die Geräte des Gyms mit wirksamem Status, 'overrides' die Anpassungen je Gym (kind 'added' oder 'excluded', optional mit Gerät). 'expected' ist das gespeicherte Ergebnis (GymExecutableExercise), 'expectedForViewer' das Ergebnis für eine Person mit eigenen offenen Meldungen 'ownReports' (Gerät → gemeldeter Status). 'anywhere' heißt: ausführbar ohne Gerät (Körpergewicht oder Ergänzung ohne Gerät).",
+  "cases": [
+    {
+      "name": "Leeres Gym: nur Körpergewichtsübungen",
+      "exercises": [
+        { "id": "push-up", "equipment": "bodyweight" },
+        { "id": "air-squat", "equipment": "bodyweight" },
+        { "id": "back-squat", "equipment": "barbell" }
+      ],
+      "equipment": [],
+      "overrides": [],
+      "ownReports": {},
+      "expected": [
+        { "exerciseId": "air-squat", "equipmentIds": [], "anywhere": true },
+        { "exerciseId": "push-up", "equipmentIds": [], "anywhere": true }
+      ],
+      "expectedForViewer": [
+        { "exerciseId": "air-squat", "equipmentIds": [], "anywhere": true },
+        { "exerciseId": "push-up", "equipmentIds": [], "anywhere": true }
+      ]
+    },
+    {
+      "name": "Abnahmekriterium 27: Beinpresse mit zwei Übungen",
+      "exercises": [
+        { "id": "leg-press", "equipment": "machine" },
+        { "id": "calf-press", "equipment": "machine" },
+        { "id": "leg-curl", "equipment": "machine" }
+      ],
+      "equipment": [
+        {
+          "id": "g-leg-press",
+          "status": "available",
+          "exerciseIds": ["leg-press", "calf-press"]
+        }
+      ],
+      "overrides": [],
+      "ownReports": {},
+      "expected": [
+        {
+          "exerciseId": "calf-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "leg-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "calf-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "leg-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        }
+      ]
+    },
+    {
+      "name": "Defekte, entfernte und Geräte ohne Übungen tragen nichts bei",
+      "exercises": [
+        { "id": "lat-pulldown", "equipment": "cable" },
+        { "id": "cable-row", "equipment": "cable" },
+        { "id": "chest-press", "equipment": "machine" }
+      ],
+      "equipment": [
+        {
+          "id": "g-lat",
+          "status": "defective",
+          "exerciseIds": ["lat-pulldown"]
+        },
+        { "id": "g-row", "status": "removed", "exerciseIds": ["cable-row"] },
+        { "id": "g-new", "status": "available", "exerciseIds": [] }
+      ],
+      "overrides": [],
+      "ownReports": {},
+      "expected": [],
+      "expectedForViewer": []
+    },
+    {
+      "name": "Mehrere Geräte für dieselbe Übung, sortiert",
+      "exercises": [
+        { "id": "lat-pulldown", "equipment": "cable" },
+        { "id": "face-pull", "equipment": "cable" },
+        { "id": "triceps-pushdown", "equipment": "cable" }
+      ],
+      "equipment": [
+        {
+          "id": "g-tower",
+          "status": "available",
+          "exerciseIds": ["face-pull", "lat-pulldown", "triceps-pushdown"]
+        },
+        {
+          "id": "g-lat",
+          "status": "available",
+          "exerciseIds": ["lat-pulldown"]
+        }
+      ],
+      "overrides": [],
+      "ownReports": {},
+      "expected": [
+        {
+          "exerciseId": "face-pull",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat", "g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "triceps-pushdown",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "face-pull",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat", "g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "triceps-pushdown",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        }
+      ]
+    },
+    {
+      "name": "Ausschluss im Gym schlägt Gerät und Körpergewicht",
+      "exercises": [
+        { "id": "dip", "equipment": "bodyweight" },
+        { "id": "push-up", "equipment": "bodyweight" },
+        { "id": "leg-press", "equipment": "machine" }
+      ],
+      "equipment": [
+        {
+          "id": "g-leg-press",
+          "status": "available",
+          "exerciseIds": ["leg-press", "dip"]
+        }
+      ],
+      "overrides": [
+        { "exerciseId": "dip", "kind": "excluded", "equipmentId": null },
+        { "exerciseId": "leg-press", "kind": "excluded", "equipmentId": null }
+      ],
+      "ownReports": {},
+      "expected": [
+        { "exerciseId": "push-up", "equipmentIds": [], "anywhere": true }
+      ],
+      "expectedForViewer": [
+        { "exerciseId": "push-up", "equipmentIds": [], "anywhere": true }
+      ]
+    },
+    {
+      "name": "Ausschluss an einem Gerät nimmt nur dieses Gerät heraus",
+      "exercises": [
+        { "id": "lat-pulldown", "equipment": "cable" },
+        { "id": "face-pull", "equipment": "cable" }
+      ],
+      "equipment": [
+        {
+          "id": "g-tower",
+          "status": "available",
+          "exerciseIds": ["face-pull", "lat-pulldown"]
+        },
+        {
+          "id": "g-lat",
+          "status": "available",
+          "exerciseIds": ["lat-pulldown"]
+        }
+      ],
+      "overrides": [
+        {
+          "exerciseId": "lat-pulldown",
+          "kind": "excluded",
+          "equipmentId": "g-tower"
+        },
+        {
+          "exerciseId": "face-pull",
+          "kind": "excluded",
+          "equipmentId": "g-tower"
+        }
+      ],
+      "ownReports": {},
+      "expected": [
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat"],
+          "anywhere": false
+        }
+      ]
+    },
+    {
+      "name": "Ergänzung mit Gerät folgt dessen Status",
+      "exercises": [
+        { "id": "landmine-press", "equipment": "barbell" },
+        { "id": "landmine-row", "equipment": "barbell" },
+        { "id": "back-squat", "equipment": "barbell" }
+      ],
+      "equipment": [
+        {
+          "id": "g-rack",
+          "status": "available",
+          "exerciseIds": ["back-squat"]
+        },
+        { "id": "g-old-rack", "status": "defective", "exerciseIds": [] }
+      ],
+      "overrides": [
+        {
+          "exerciseId": "landmine-press",
+          "kind": "added",
+          "equipmentId": "g-rack"
+        },
+        {
+          "exerciseId": "landmine-row",
+          "kind": "added",
+          "equipmentId": "g-old-rack"
+        }
+      ],
+      "ownReports": {},
+      "expected": [
+        {
+          "exerciseId": "back-squat",
+          "equipmentIds": ["g-rack"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "landmine-press",
+          "equipmentIds": ["g-rack"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "back-squat",
+          "equipmentIds": ["g-rack"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "landmine-press",
+          "equipmentIds": ["g-rack"],
+          "anywhere": false
+        }
+      ]
+    },
+    {
+      "name": "Ergänzung ohne Gerät gilt immer, Ergänzung mit fremdem Gerät nie",
+      "exercises": [
+        { "id": "sled-push", "equipment": "sled" },
+        { "id": "farmer-walk", "equipment": "dumbbell" }
+      ],
+      "equipment": [],
+      "overrides": [
+        { "exerciseId": "sled-push", "kind": "added", "equipmentId": null },
+        {
+          "exerciseId": "farmer-walk",
+          "kind": "added",
+          "equipmentId": "g-elsewhere"
+        }
+      ],
+      "ownReports": {},
+      "expected": [
+        { "exerciseId": "sled-push", "equipmentIds": [], "anywhere": true }
+      ],
+      "expectedForViewer": [
+        { "exerciseId": "sled-push", "equipmentIds": [], "anywhere": true }
+      ]
+    },
+    {
+      "name": "Ausschluss hat Vorrang vor einer Ergänzung",
+      "exercises": [{ "id": "sled-push", "equipment": "sled" }],
+      "equipment": [
+        { "id": "g-sled", "status": "available", "exerciseIds": ["sled-push"] }
+      ],
+      "overrides": [
+        { "exerciseId": "sled-push", "kind": "added", "equipmentId": null },
+        { "exerciseId": "sled-push", "kind": "excluded", "equipmentId": null }
+      ],
+      "ownReports": {},
+      "expected": [],
+      "expectedForViewer": []
+    },
+    {
+      "name": "Nicht gelistete Übungen an Geräten zählen nicht",
+      "exercises": [{ "id": "leg-press", "equipment": "machine" }],
+      "equipment": [
+        {
+          "id": "g-leg-press",
+          "status": "available",
+          "exerciseIds": ["leg-press", "rejected-own"]
+        }
+      ],
+      "overrides": [
+        { "exerciseId": "unknown", "kind": "added", "equipmentId": null }
+      ],
+      "ownReports": {},
+      "expected": [
+        {
+          "exerciseId": "leg-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "leg-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        }
+      ]
+    },
+    {
+      "name": "Eigene Meldung wirkt für die meldende Person sofort",
+      "exercises": [
+        { "id": "lat-pulldown", "equipment": "cable" },
+        { "id": "face-pull", "equipment": "cable" },
+        { "id": "straight-arm-pulldown", "equipment": "cable" },
+        { "id": "pull-up", "equipment": "bodyweight" }
+      ],
+      "equipment": [
+        {
+          "id": "g-tower",
+          "status": "available",
+          "exerciseIds": ["face-pull", "lat-pulldown", "pull-up"]
+        },
+        {
+          "id": "g-lat",
+          "status": "available",
+          "exerciseIds": ["lat-pulldown"]
+        }
+      ],
+      "overrides": [
+        {
+          "exerciseId": "straight-arm-pulldown",
+          "kind": "added",
+          "equipmentId": "g-tower"
+        }
+      ],
+      "ownReports": { "g-tower": "defective" },
+      "expected": [
+        {
+          "exerciseId": "face-pull",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat", "g-tower"],
+          "anywhere": false
+        },
+        {
+          "exerciseId": "pull-up",
+          "equipmentIds": ["g-tower"],
+          "anywhere": true
+        },
+        {
+          "exerciseId": "straight-arm-pulldown",
+          "equipmentIds": ["g-tower"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": [
+        {
+          "exerciseId": "lat-pulldown",
+          "equipmentIds": ["g-lat"],
+          "anywhere": false
+        },
+        { "exerciseId": "pull-up", "equipmentIds": [], "anywhere": true }
+      ]
+    },
+    {
+      "name": "Meldung 'nicht mehr da' wirkt wie 'defekt'",
+      "exercises": [{ "id": "leg-press", "equipment": "machine" }],
+      "equipment": [
+        {
+          "id": "g-leg-press",
+          "status": "available",
+          "exerciseIds": ["leg-press"]
+        }
+      ],
+      "overrides": [],
+      "ownReports": { "g-leg-press": "removed" },
+      "expected": [
+        {
+          "exerciseId": "leg-press",
+          "equipmentIds": ["g-leg-press"],
+          "anywhere": false
+        }
+      ],
+      "expectedForViewer": []
+    }
+  ],
+  "replacementCases": [
+    {
+      "name": "Gleiches Muster und gleiche Muskelgruppe zuerst, nur ausführbare, höchstens drei",
+      "original": {
+        "id": "barbell-bench",
+        "name": "Barbell bench press",
+        "movementPattern": "horizontal_press",
+        "muscleGroups": ["chest", "triceps"]
+      },
+      "candidates": [
+        {
+          "id": "machine-chest-press",
+          "name": "Machine chest press",
+          "movementPattern": "horizontal_press",
+          "muscleGroups": ["chest", "triceps"]
+        },
+        {
+          "id": "push-up",
+          "name": "Push-up",
+          "movementPattern": "horizontal_press",
+          "muscleGroups": ["chest", "triceps", "shoulders"]
+        },
+        {
+          "id": "dumbbell-bench",
+          "name": "Dumbbell bench press",
+          "movementPattern": "horizontal_press",
+          "muscleGroups": ["chest", "triceps"]
+        },
+        {
+          "id": "cable-fly",
+          "name": "Cable fly",
+          "movementPattern": "chest_fly",
+          "muscleGroups": ["chest"]
+        },
+        {
+          "id": "dip",
+          "name": "Dip",
+          "movementPattern": "vertical_press",
+          "muscleGroups": ["triceps", "chest"]
+        },
+        {
+          "id": "back-squat",
+          "name": "Back squat",
+          "movementPattern": "squat",
+          "muscleGroups": ["quadriceps"]
+        }
+      ],
+      "executable": [
+        "push-up",
+        "dumbbell-bench",
+        "cable-fly",
+        "dip",
+        "back-squat"
+      ],
+      "exclude": [],
+      "limit": 3,
+      "expected": ["dumbbell-bench", "push-up", "cable-fly"]
+    },
+    {
+      "name": "Gleiches Muster vor gleicher Muskelgruppe, ausgeschlossene fallen weg",
+      "original": {
+        "id": "mystery",
+        "name": "Mystery",
+        "movementPattern": "mobility",
+        "muscleGroups": ["hamstrings"]
+      },
+      "candidates": [
+        {
+          "id": "stretch",
+          "name": "Stretch",
+          "movementPattern": "mobility",
+          "muscleGroups": ["calves"]
+        },
+        {
+          "id": "leg-curl",
+          "name": "Leg curl",
+          "movementPattern": "knee_flexion",
+          "muscleGroups": ["hamstrings"]
+        },
+        {
+          "id": "nordic-curl",
+          "name": "Nordic curl",
+          "movementPattern": "knee_flexion",
+          "muscleGroups": ["hamstrings", "glutes"]
+        },
+        {
+          "id": "rdl",
+          "name": "Romanian deadlift",
+          "movementPattern": "hinge",
+          "muscleGroups": ["hamstrings", "glutes"]
+        }
+      ],
+      "executable": ["stretch", "leg-curl", "nordic-curl", "rdl"],
+      "exclude": ["rdl"],
+      "limit": 3,
+      "expected": ["stretch", "leg-curl", "nordic-curl"]
+    },
+    {
+      "name": "Ohne ausführbaren Ersatz leer",
+      "original": {
+        "id": "leg-press",
+        "name": "Leg press",
+        "movementPattern": "squat",
+        "muscleGroups": ["quadriceps"]
+      },
+      "candidates": [
+        {
+          "id": "hack-squat",
+          "name": "Hack squat",
+          "movementPattern": "squat",
+          "muscleGroups": ["quadriceps"]
+        }
+      ],
+      "executable": [],
+      "exclude": [],
+      "limit": 3,
+      "expected": []
+    }
+  ]
+}

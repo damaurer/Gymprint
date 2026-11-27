@@ -72,6 +72,7 @@ public class GymEquipmentService {
     private final GymChangeService history;
     private final GymMirror mirror;
     private final SyncChangeRecorder changes;
+    private final GymExecutability executability;
     private final Clock clock;
 
     public GymEquipmentService(
@@ -85,6 +86,7 @@ public class GymEquipmentService {
         GymChangeService history,
         GymMirror mirror,
         SyncChangeRecorder changes,
+        GymExecutability executability,
         Clock clock
     ) {
         this.equipment = equipment;
@@ -97,6 +99,7 @@ public class GymEquipmentService {
         this.history = history;
         this.mirror = mirror;
         this.changes = changes;
+        this.executability = executability;
         this.clock = clock;
     }
 
@@ -194,6 +197,7 @@ public class GymEquipmentService {
             changes.recordScoped(GymService.scope(gymId), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
             copied++;
         }
+        executability.markDue(List.of(gymId));
         return new CopyResultDto(copied, new GymEquipmentListDto(gymId, group(dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId)))));
     }
 
@@ -226,6 +230,7 @@ public class GymEquipmentService {
         store.insertConfirmation(saved.getId(), viewer, "confirmed", now);
         history.record(viewer, new GymChangeService.Change(gymId, model.getId(), saved.getId(), GymChangeService.EQUIPMENT_ADDED, null, values(saved)));
         changes.recordScoped(GymService.scope(gymId), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        executability.markDue(List.of(gymId));
         return dtos(viewer, List.of(saved)).getFirst();
     }
 
@@ -283,6 +288,7 @@ public class GymEquipmentService {
             new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), GymChangeService.EQUIPMENT_REMOVED, Map.of("status", old), Map.of("status", "removed"))
         );
         changes.recordScoped(GymService.scope(saved.getGymId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        executability.markDue(List.of(saved.getGymId()));
         return dtos(viewer, List.of(saved)).getFirst();
     }
 
@@ -298,6 +304,7 @@ public class GymEquipmentService {
             GymEquipment saved = equipment.saveAndFlush(item);
             store.insertConfirmation(saved.getId(), viewer, "confirmed", now);
             if (!old.equals(EquipmentStatus.AVAILABLE.wire())) {
+                executability.markDue(List.of(saved.getGymId()));
                 history.record(
                     viewer,
                     new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), GymChangeService.EQUIPMENT_STATUS_CHANGED, Map.of("status", old), Map.of("status", "available"))

@@ -19,6 +19,7 @@ import {
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { ExerciseSearchIndex } from '../../core/exercises/exercise-search';
 import { NumberPipe } from '../../core/format/format.pipes';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PLAN_LIMITS } from '../../core/plans/plan';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
@@ -38,7 +39,8 @@ const ROW_HEIGHT = 72;
 /**
  * Bildschirm `UebungAuswahl` (#59, docs/04 §5.5, FA-PLAN-04): Suche und Filter-Chips (Muskelgruppe, Equipment) über den
  * Index auf dem Gerät, also auch offline; Mehrfachauswahl mit Zähler. Schließt mit den gewählten Übungs-IDs in der
- * Reihenfolge der Auswahl. Der Filter „in meinem Gym ausführbar“ (#85) kommt als erster Chip in die Reihe.
+ * Reihenfolge der Auswahl. Erster Chip ist „in meinem Gym ausführbar“ (#85, FR-11 über
+ * `ExecutabilityService.inMyGym`); ohne festes Gym fehlt er, ein Hinweis sagt warum.
  */
 @Component({
   selector: 'gp-exercise-picker',
@@ -73,7 +75,17 @@ const ROW_HEIGHT = 72;
       />
     </label>
     <div class="chips" role="group" [attr.aria-label]="'plans.picker.filtersLabel' | translate">
-      <!-- #85: „in meinem Gym ausführbar“ als erster Chip -->
+      @if (inMyGym() !== null) {
+        <button
+          gpChip
+          type="button"
+          data-testid="picker-my-gym"
+          [selected]="myGymOnly()"
+          (click)="myGymOnly.set(!myGymOnly())"
+        >
+          {{ 'plans.picker.myGym' | translate }}
+        </button>
+      }
       @for (muscle of muscleFilters; track muscle) {
         <button
           gpChip
@@ -95,6 +107,9 @@ const ROW_HEIGHT = 72;
         </button>
       }
     </div>
+    @if (!hasGym()) {
+      <p class="hint" data-testid="picker-no-gym">{{ 'plans.picker.noGym' | translate }}</p>
+    }
 
     @if (index() === null) {
       <p class="hint" role="status">{{ 'plans.picker.loading' | translate }}</p>
@@ -316,6 +331,7 @@ export class ExercisePicker {
   private readonly library = inject(ExerciseLibraryService);
   private readonly language = inject(PreferencesService).language;
   private readonly translate = inject(TranslateService);
+  private readonly executability = inject(ExecutabilityService);
 
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly maxExercises = PLAN_LIMITS.exercises;
@@ -327,6 +343,9 @@ export class ExercisePicker {
   protected readonly muscles = signal<readonly string[]>([]);
   protected readonly equipment = signal<readonly string[]>([]);
   protected readonly selected = signal<readonly string[]>([]);
+  protected readonly myGymOnly = signal(false);
+  protected readonly inMyGym = this.executability.inMyGym;
+  protected readonly hasGym = computed(() => this.executability.myGymId() !== null);
   protected readonly left = computed(() => this.data.remaining - this.selected().length);
 
   protected readonly index = computed(() => {
@@ -337,12 +356,14 @@ export class ExercisePicker {
   protected readonly results = computed(() => {
     const muscles = new Set(this.muscles().flatMap((key) => MUSCLE_FILTERS[key] ?? []));
     const equipment = this.equipment();
+    const gym = this.myGymOnly() ? this.inMyGym() : null;
     return (
       this.index()?.search(this.query(), {
         lang: this.language(),
         filter: (exercise) =>
           (muscles.size === 0 || exercise.muscleGroups.some((m) => muscles.has(m))) &&
-          (equipment.length === 0 || equipment.includes(exercise.equipment)),
+          (equipment.length === 0 || equipment.includes(exercise.equipment)) &&
+          (gym === null || gym.has(exercise.id)),
       }) ?? []
     );
   });
