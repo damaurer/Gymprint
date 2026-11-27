@@ -267,6 +267,8 @@ public final class StatisticsRules {
      * @param target geplante Einheiten (aus dem Programm, sonst {@code defaultTarget})
      * @param fulfilled mindestens {@code target} Einheiten (Wochen-Streak, Klärung #23 Punkt 10)
      * @param planFulfillmentPercent Durchschnitt der Planerfüllung, {@code null} ohne geplante Sätze
+     * @param planFulfillmentSum Summe der Planerfüllungen der Einheiten mit geplanten Sätzen (für exakte Durchschnitte)
+     * @param planFulfillmentCount Anzahl dieser Einheiten
      */
     public record SeriesWeek(
         LocalDate weekStart,
@@ -283,6 +285,8 @@ public final class StatisticsRules {
         BigDecimal distanceMeters,
         int personalRecordCount,
         Integer planFulfillmentPercent,
+        int planFulfillmentSum,
+        int planFulfillmentCount,
         List<MuscleGroupValues> muscleGroups
     ) {}
 
@@ -297,7 +301,7 @@ public final class StatisticsRules {
             int target = target(week, defaultTarget);
             if (week == null) {
                 BigDecimal zero = BigDecimal.ZERO.setScale(1);
-                result.add(new SeriesWeek(start, 0, target, false, 0, 0, 0, 0, 0, 0, zero, zero, 0, null, List.of()));
+                result.add(new SeriesWeek(start, 0, target, false, 0, 0, 0, 0, 0, 0, zero, zero, 0, null, 0, 0, List.of()));
                 continue;
             }
             result.add(
@@ -316,6 +320,8 @@ public final class StatisticsRules {
                     week.distanceMeters().setScale(1, RoundingMode.HALF_UP),
                     week.personalRecordCount(),
                     week.planFulfillmentCount() == 0 ? null : roundHalfUp(week.planFulfillmentSum(), week.planFulfillmentCount()),
+                    week.planFulfillmentSum(),
+                    week.planFulfillmentCount(),
                     week.muscleGroups()
                 )
             );
@@ -331,6 +337,7 @@ public final class StatisticsRules {
     /**
      * Kennzahlen eines Zeitraums (FA-STAT-02).
      *
+     * @param planFulfillmentPercent Durchschnitt der Planerfüllung aller Einheiten mit geplanten Sätzen im Zeitraum
      * @param adherencePercent Trainingstreue: erreichte gegen geplante Einheiten, je Woche höchstens das Ziel, ab der
      *     ersten Woche mit Daten; die laufende Woche zählt nur mit dem, was schon erreicht ist (nie als verfehlt)
      * @param longestStreakWeeks längste Folge erfüllter Wochen im Zeitraum (die laufende Woche unterbricht nicht)
@@ -372,10 +379,9 @@ public final class StatisticsRules {
             volumeTenths += WorkoutMetrics.tenths(week.volumeKg());
             distanceTenths += WorkoutMetrics.tenths(week.distanceMeters());
             records += week.personalRecordCount();
-            if (week.planFulfillmentPercent() != null) {
-                fulfillmentSum += week.planFulfillmentPercent();
-                fulfillmentCount++;
-            }
+            // Durchschnitt über die Einheiten, nicht über die Wochendurchschnitte
+            fulfillmentSum += week.planFulfillmentSum();
+            fulfillmentCount += week.planFulfillmentCount();
             int reached = Math.min(week.sessionCount(), week.target());
             boolean current = week.weekStart().equals(currentWeek);
             if (firstWeek != null && !week.weekStart().isBefore(firstWeek)) {

@@ -72,6 +72,9 @@ export interface SeriesWeek {
   readonly distanceMeters: number;
   readonly personalRecordCount: number;
   readonly planFulfillmentPercent: number | null;
+  /** Summe und Anzahl der Planerfüllungen der Einheiten mit geplanten Sätzen (für exakte Durchschnitte). */
+  readonly planFulfillmentSum: number;
+  readonly planFulfillmentCount: number;
   readonly muscleGroups: readonly MuscleGroupValues[];
 }
 
@@ -196,6 +199,8 @@ export function series(
         distanceMeters: 0,
         personalRecordCount: 0,
         planFulfillmentPercent: null,
+        planFulfillmentSum: 0,
+        planFulfillmentCount: 0,
         muscleGroups: [],
       });
       continue;
@@ -218,6 +223,8 @@ export function series(
         week.planFulfillmentCount === 0
           ? null
           : roundHalfUp(week.planFulfillmentSum, week.planFulfillmentCount),
+      planFulfillmentSum: week.planFulfillmentSum,
+      planFulfillmentCount: week.planFulfillmentCount,
       muscleGroups: week.muscleGroups,
     });
   }
@@ -255,10 +262,9 @@ export function kpis(
     volume += tenths(week.volumeKg);
     distance += tenths(week.distanceMeters);
     records += week.personalRecordCount;
-    if (week.planFulfillmentPercent !== null) {
-      fulfillmentSum += week.planFulfillmentPercent;
-      fulfillmentCount++;
-    }
+    // Durchschnitt über die Einheiten, nicht über die Wochendurchschnitte
+    fulfillmentSum += week.planFulfillmentSum;
+    fulfillmentCount += week.planFulfillmentCount;
     const reached = Math.min(week.sessionCount, week.target);
     const current = week.weekStart === currentWeek;
     if (firstWeek !== null && week.weekStart >= firstWeek) {

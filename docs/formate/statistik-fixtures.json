@@ -78,6 +78,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -95,6 +97,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -112,6 +116,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -129,6 +135,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           }
         ],
@@ -308,7 +316,7 @@
           "volumeKg": 14000.3,
           "distanceMeters": 5000.0,
           "personalRecordCount": 3,
-          "planFulfillmentPercent": 91,
+          "planFulfillmentPercent": 89,
           "adherencePercent": 75,
           "longestStreakWeeks": 2
         },
@@ -321,7 +329,7 @@
           "volumeKg": 8100.5,
           "distanceMeters": 0.0,
           "personalRecordCount": 1,
-          "planFulfillmentPercent": 93,
+          "planFulfillmentPercent": 92,
           "adherencePercent": 67,
           "longestStreakWeeks": 1
         },
@@ -334,7 +342,7 @@
           "volumeKg": 73,
           "distanceMeters": null,
           "personalRecordCount": 200,
-          "planFulfillmentPoints": -2,
+          "planFulfillmentPoints": -3,
           "adherencePoints": 8,
           "longestStreakWeeks": 100
         },
@@ -358,6 +366,8 @@
             "distanceMeters": 5000.0,
             "personalRecordCount": 2,
             "planFulfillmentPercent": 90,
+            "planFulfillmentSum": 270,
+            "planFulfillmentCount": 3,
             "muscleGroups": [
               {
                 "group": "chest",
@@ -391,6 +401,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -408,6 +420,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 1,
             "planFulfillmentPercent": 83,
+            "planFulfillmentSum": 165,
+            "planFulfillmentCount": 2,
             "muscleGroups": [
               {
                 "group": "chest",
@@ -436,6 +450,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": 100,
+            "planFulfillmentSum": 100,
+            "planFulfillmentCount": 1,
             "muscleGroups": [
               {
                 "group": "chest",
@@ -619,6 +635,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -636,6 +654,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -653,6 +673,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -670,6 +692,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           }
         ],
@@ -856,6 +880,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -873,6 +899,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -890,6 +918,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -907,6 +937,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -924,6 +956,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -941,6 +975,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -958,6 +994,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -975,6 +1013,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -992,6 +1032,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1009,6 +1051,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1026,6 +1070,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1043,6 +1089,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1060,6 +1108,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           }
         ],
@@ -1167,6 +1217,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": [
               {
                 "group": "quads",
@@ -1190,6 +1242,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1207,6 +1261,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": [
               {
                 "group": "quads",
@@ -1235,6 +1291,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           }
         ],
@@ -1400,6 +1458,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1417,6 +1477,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1434,6 +1496,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           },
           {
@@ -1451,6 +1515,8 @@
             "distanceMeters": 0.0,
             "personalRecordCount": 0,
             "planFulfillmentPercent": null,
+            "planFulfillmentSum": 0,
+            "planFulfillmentCount": 0,
             "muscleGroups": []
           }
         ],

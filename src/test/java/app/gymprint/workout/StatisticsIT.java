@@ -205,6 +205,23 @@ class StatisticsIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void personsWithSessionsFromBeforeStatisticsGetAllWeeksOnTheirNextSessionOrRead() throws Exception {
+        TestUser user = newUser();
+        pushSession(user, SUNDAY_LATE, exercise(BENCH, "reps_weight", set(100, 5)));
+        // Wie Einheiten von vor #77: keine Wochenwerte gespeichert
+        jdbc.update("delete from weekly_stat where owner_id = ?", user.ownerId());
+        // Die nächste Einheit (eine Woche später) baut alle Wochen auf, nicht nur ihre eigene
+        pushSession(user, SUNDAY_LATE.plus(java.time.Duration.ofDays(7)), exercise(SQUAT, "reps_weight", set(120, 5)));
+        assertThat(weeks(user)).containsExactly(Map.entry("2026-11-02", 1), Map.entry("2026-11-09", 1));
+
+        // Ohne Schreiben baut der erste Statistikaufruf die Wochen auf
+        jdbc.update("delete from weekly_stat where owner_id = ?", user.ownerId());
+        JsonNode summary = getJson(user, "/api/statistics?period=all");
+        assertThat(summary.get("kpis").get("sessionCount").asInt()).isEqualTo(2);
+        assertThat(weeks(user)).hasSize(2);
+    }
+
+    @Test
     void requiresConsent() throws Exception {
         mockMvc.perform(get("/api/statistics").with(newUserWithoutConsent().login())).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/statistics")).andExpect(status().isUnauthorized());

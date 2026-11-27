@@ -132,6 +132,11 @@ public class WeeklyStatsService {
         return stats.findAllByOwnerIdOrderByWeekStartAsc(ownerId);
     }
 
+    /**
+     * Veraltet sind Wochen nach älterer Regel oder Grundlage, und auch gar keine Wochen: Einheiten von vor #77 hätten
+     * sonst nach der ersten neuen Einheit nur deren Woche, und der Hintergrundjob übersähe die Person (er sucht nur
+     * Personen ohne Woche der aktuellen Regel). Ohne Einheiten ist der Neuaufbau eine leere Abfrage.
+     */
     private boolean outdated(UUID ownerId, Basis basis) {
         return stats
             .findFirstByOwnerIdOrderByWeekStartAsc(ownerId)
@@ -141,7 +146,7 @@ public class WeeklyStatsService {
                     first.getWeekStartDay() != basis.weekStartDay() ||
                     !first.getZone().equals(basis.zone().getId())
             )
-            .orElse(false);
+            .orElse(true);
     }
 
     private void rebuild(UUID ownerId, Basis basis) {
