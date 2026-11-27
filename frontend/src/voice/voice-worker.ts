@@ -9,12 +9,18 @@
  */
 import { AutoModel, Tensor, env, pipeline } from '@huggingface/transformers';
 
-import { FrameBuffer, SAMPLE_RATE, SpeechSegmenter } from '../app/core/voice/speech-segmenter';
-import type {
-  VoiceLanguage,
-  VoiceLoadRequest,
-  VoiceWorkerEvent,
-  VoiceWorkerRequest,
+import {
+  FrameBuffer,
+  RecordBuffer,
+  SAMPLE_RATE,
+  SpeechSegmenter,
+} from '../app/core/voice/speech-segmenter';
+import {
+  type VoiceLanguage,
+  type VoiceLoadRequest,
+  type VoiceWorkerEvent,
+  type VoiceWorkerRequest,
+  maxTextTokens,
 } from '../app/core/voice/voice-protocol';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -24,8 +30,6 @@ const LANGUAGES: Record<VoiceLanguage, string> = { de: 'german', en: 'english' }
 const VAD_CONTEXT = 64;
 /** Mehr wartende Rahmen (rund 10 s) werden verworfen, statt eine wachsende Verzögerung aufzubauen. */
 const MAX_BACKLOG = 300;
-/** Längste Aufnahme der Sprechtaste. */
-const MAX_RECORD_SAMPLES = SAMPLE_RATE * 15;
 
 interface Transcriber {
   (
@@ -54,8 +58,8 @@ let mode: 'idle' | 'listen' | 'record' = 'idle';
 let language: VoiceLanguage = 'de';
 let prompt = '';
 let mutedUntil = 0;
-let recorded: Float32Array[] = [];
-let recordedLength = 0;
+/** Aufnahme der Sprechtaste (höchstens 15 s). */
+const recording = new RecordBuffer();
 const segmenter = new SpeechSegmenter();
 const frames = new FrameBuffer();
 let backlog = 0;
@@ -94,7 +98,9 @@ scope.onmessage = ({ data }: MessageEvent<VoiceWorkerRequest>) => {
       break;
     case 'mute':
       mutedUntil = Math.max(mutedUntil, performance.now() + data.ms);
-      resetAudio();
+      // Die Sprechtaste behält, was schon gesagt ist; Zuhören beginnt nach dem eigenen Ton neu
+      if (mode === 'record') resetVad();
+      else resetAudio();
       break;
     case 'transcribe':
       enqueue(async () => {
@@ -143,14 +149,13 @@ async function load(request: VoiceLoadRequest): Promise<void> {
 
 function onAudio(samples: Float32Array): void {
   if (mode === 'idle' || !asr) return;
-  if (performance.now() < mutedUntil) {
-    resetAudio();
+  const muted = performance.now() < mutedUntil;
+  if (mode === 'record') {
+    recording.push(samples, muted);
     return;
   }
-  if (mode === 'record') {
-    if (recordedLength + samples.length > MAX_RECORD_SAMPLES) return;
-    recorded.push(samples);
-    recordedLength += samples.length;
+  if (muted) {
+    resetAudio();
     return;
   }
   frames.push(samples, (frame) => {
@@ -178,17 +183,8 @@ async function processFrame(frame: Float32Array): Promise<void> {
 }
 
 function finishRecording(): void {
-  const parts = recorded;
-  const length = recordedLength;
-  recorded = [];
-  recordedLength = 0;
-  if (length < SAMPLE_RATE / 4) return;
-  const samples = new Float32Array(length);
-  let offset = 0;
-  for (const part of parts) {
-    samples.set(part, offset);
-    offset += part.length;
-  }
+  const samples = recording.take();
+  if (!samples) return;
   const lang = language;
   const context = prompt;
   enqueue(async () => {
@@ -219,7 +215,11 @@ async function transcribe(
   context: string,
 ): Promise<string> {
   if (!asr) throw new Error('voice model not loaded');
-  const options: Record<string, unknown> = { language: LANGUAGES[lang], task: 'transcribe' };
+  const options: Record<string, unknown> = {
+    language: LANGUAGES[lang],
+    task: 'transcribe',
+    max_new_tokens: maxTextTokens(samples.length),
+  };
   const trimmed = context.trim();
   if (trimmed) options['decoder_input_ids'] = contextTokens(asr, trimmed, lang);
   const output = await asr(samples, options);
@@ -259,8 +259,7 @@ export function cleanText(text: string): string {
 function resetAudio(): void {
   segmenter.reset();
   frames.clear();
-  recorded = [];
-  recordedLength = 0;
+  recording.clear();
   resetVad();
 }
 

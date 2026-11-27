@@ -73,3 +73,12 @@ export function voicePrompt(language: VoiceLanguage, exerciseNames: readonly str
 
 /** Ab dieser Zeit für 2 s Ton gilt das Gerät als zu langsam für Sprachbefehle (Ziel: Text unter 1 s). */
 export const TOO_SLOW_BENCHMARK_MS = 3000;
+
+/**
+ * Höchstzahl erzeugter Token für ein Stück Ton (Prüfung #74): Whisper erfindet auf Rauschen sonst bis zu 448 Token
+ * Text, was die Messung der Geschwindigkeit verfälscht („zu langsam“) und die Erkennung minutenlang blockieren kann.
+ * Gesprochen werden höchstens rund 5 Token je Sekunde; 8 je Sekunde und ein Sockel von 16 lassen Luft.
+ */
+export function maxTextTokens(samples: number): number {
+  return Math.min(448, 16 + Math.ceil((samples / 16_000) * 8));
+}

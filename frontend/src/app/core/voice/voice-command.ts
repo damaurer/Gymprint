@@ -292,6 +292,8 @@ const YES = new Set([
   'okay',
 ]);
 const NO = new Set(['nein', 'ne', 'nee', 'noe', 'falsch', 'no', 'nope', 'wrong', 'nicht']);
+/** Antworten auf eine Rückfrage; der Vorfilter lässt genau diese durch, solange eine wartet. */
+export const ANSWER_WORDS: ReadonlySet<string> = new Set([...YES, ...NO]);
 
 const COMPLETE = new Set([
   'fertig',
@@ -338,7 +340,8 @@ export function normalizeCommand(text: string): string[] {
   let lower = text.normalize('NFC').toLowerCase().replaceAll('ß', 'ss');
   lower = lower.replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue');
   lower = lower.normalize('NFD').replace(/\p{M}/gu, '');
-  lower = lower.replace(/(\d)\s*[,.]\s*(\d)/g, '$1.$2');
+  // Nur ohne Leerzeichen eine Dezimalzahl: „Satz fertig, 80, 8“ und „… 80. 8 Wiederholungen“ sind zwei Zahlen
+  lower = lower.replace(/(\d)[,.](\d)/g, '$1.$2');
   lower = lower.replace(/(\d)\s*½/g, '$1.5').replaceAll('½', ' 0.5 ');
   lower = lower.replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2');
   lower = lower.replace(/(\d)\s*×\s*(\d)/g, '$1 x $2');
@@ -439,7 +442,8 @@ function readEnglish(
       const value = EN_SMALL[word]!;
       // „eighty two“: Zehner plus Einer; zwei Einer nacheinander sind zwei Zahlen
       if (seen && current % 10 !== 0 && value < 10) break;
-      if (seen && current !== 0 && current < 20 && value >= 10) break;
+      // „twelve eighty“, „twenty twenty“: nach einer Zahl unter hundert beginnt mit einem Zehner eine neue
+      if (seen && current % 100 !== 0 && value >= 10) break;
       current += value;
       seen = true;
       i++;
@@ -471,6 +475,9 @@ function readEnglish(
   return { value: total + current, next: i, ambiguous: i === start + 1 && words[start] === 'one' };
 }
 
+/** Richtungswörter, die zwischen Zahl und Einheit stehen dürfen („one more rep“). */
+const COMPARATIVE = new Set(['more', 'less', 'fewer', 'mehr', 'weniger']);
+
 /** Gesprochene Werte mit Einheit bzw. Art aus den Tokens; `ambiguous`-Zahlen nur vor einer Einheit. */
 function valuesOf(tokens: readonly Token[]): SpokenValue[] {
   const values: SpokenValue[] = [];
@@ -482,6 +489,16 @@ function valuesOf(tokens: readonly Token[]): SpokenValue[] {
     const unit = after?.kind === 'word' ? UNIT_WORDS[after.word] : undefined;
     // Allein stehendes „s“ bzw. „m“ nur direkt hinter einer Ziffer
     const kindBefore = before?.kind === 'word' ? KIND_BEFORE[before.word] : undefined;
+    // „one more rep“, „eine Wiederholung weniger“: auch mit dem Richtungswort zwischen Zahl und Einheit
+    const later = tokens[i + 2];
+    const comparative =
+      after?.kind === 'word' && COMPARATIVE.has(after.word) && later?.kind === 'word'
+        ? UNIT_WORDS[later.word]
+        : undefined;
+    if (comparative && !unit) {
+      values.push({ value: token.value, kind: comparative.kind, unit: comparative.unit });
+      continue;
+    }
     if (token.ambiguous && !unit) continue;
     if (unit) values.push({ value: token.value, kind: unit.kind, unit: unit.unit });
     else if (kindBefore) values.push({ value: token.value, kind: kindBefore });
@@ -623,7 +640,7 @@ export function parseCommand(text: string, context: CommandContext): VoiceIntent
     (hasAny(words, ['satz', 'set', 'saetze', 'sets']) &&
       (hasAny(words, ['noch', 'extra', 'weiterer', 'weiteren', 'another', 'more', 'add']) ||
         startsWithAny(words, ['hinzufueg', 'zusaetzlich']))) ||
-    includesAll(words, 'one', 'more')
+    (includesAll(words, 'one', 'more') && !words.some((word) => word in UNIT_WORDS))
   ) {
     if (!hasAny(words, ['wie', 'viele', 'how', 'many'])) return { type: 'addSet' };
   }

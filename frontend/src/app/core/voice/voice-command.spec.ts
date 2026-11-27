@@ -203,6 +203,56 @@ describe('parseCommand', () => {
     });
   });
 
+  it('hält durch Komma und Leerzeichen getrennte Zahlen auseinander (Prüfung #74)', () => {
+    expect(parseCommand('Satz fertig, 80, 8', DE)).toEqual({
+      type: 'complete',
+      values: [{ value: 80 }, { value: 8 }],
+    });
+    expect(parseCommand('Achtzig Kilo. 8 Wiederholungen', DE)).toEqual({
+      type: 'complete',
+      values: [
+        { value: 80, kind: 'weight', unit: 'kg' },
+        { value: 8, kind: 'reps' },
+      ],
+    });
+    expect(parseCommand('82,5 Kilo', DE)).toEqual({
+      type: 'set',
+      values: [{ value: 82.5, kind: 'weight', unit: 'kg' }],
+    });
+    expect(parseCommand('82.5 kilos', EN)).toEqual({
+      type: 'set',
+      values: [{ value: 82.5, kind: 'weight', unit: 'kg' }],
+    });
+  });
+
+  it('liest englische Zehner nacheinander als zwei Zahlen (Prüfung #74)', () => {
+    expect(parseCommand('twelve eighty', EN)).toEqual({
+      type: 'set',
+      values: [{ value: 12 }, { value: 80 }],
+    });
+    expect(parseCommand('twenty twenty', EN)).toEqual({
+      type: 'set',
+      values: [{ value: 20 }, { value: 20 }],
+    });
+    expect(parseCommand('one hundred twenty five', EN)).toEqual({
+      type: 'set',
+      values: [{ value: 125 }],
+    });
+  });
+
+  it('versteht „one more rep“ als Änderung, nicht als neuen Satz (Prüfung #74)', () => {
+    expect(parseCommand('One more rep', EN)).toEqual({
+      type: 'delta',
+      values: [{ value: 1, kind: 'reps' }],
+    });
+    expect(parseCommand('Eine Wiederholung weniger', DE)).toEqual({
+      type: 'delta',
+      values: [{ value: -1, kind: 'reps' }],
+    });
+    expect(parseCommand('One more', EN)).toEqual({ type: 'addSet' });
+    expect(parseCommand('One more set', EN)).toEqual({ type: 'addSet' });
+  });
+
   it('liest deutsche Zahlwörter', () => {
     expect(germanNumber('zweiundachtzig')).toBe(82);
     expect(germanNumber('einundzwanzig')).toBe(21);
