@@ -85,10 +85,25 @@ export class CurrentGymService {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
 
-  private readonly stored = this.store.live(
-    async (db) => readStoredGym((await db.meta.get(CURRENT_GYM_KEY))?.value),
-    null as StoredGym | null,
+  private readonly storedEntry = this.store.live(
+    async (db) => ({
+      db: db.name as string | null,
+      value: readStoredGym((await db.meta.get(CURRENT_GYM_KEY))?.value),
+    }),
+    { db: null as string | null, value: null as StoredGym | null },
   );
+  /**
+   * Zuletzt hier gespeicherte Wahl: gilt sofort, denn die Abfrage der Datenbank zieht erst etwas später nach (der
+   * Gymwechsel im Training liest das aktuelle Gym direkt nach der Wahl). Nur für die Datenbank, in die sie ging.
+   */
+  private readonly written = signal<{ db: string; value: StoredGym } | null>(null);
+  private readonly stored = computed<StoredGym | null>(() => {
+    const entry = this.storedEntry();
+    const written = this.written();
+    if (written && written.db === entry.db && (!entry.value || written.value.at >= entry.value.at))
+      return written.value;
+    return entry.value;
+  });
 
   /** Zustimmung zur automatischen Erkennung auf diesem Gerät (`undefined`, solange nicht gelesen). */
   private readonly consentEntry = this.store.live<boolean | undefined>(
@@ -168,7 +183,9 @@ export class CurrentGymService {
       name: gym?.name ?? null,
       at: this.now().toISOString(),
     };
-    await (await this.store.database()).meta.put({ key: CURRENT_GYM_KEY, value });
+    const db = await this.store.database();
+    await db.meta.put({ key: CURRENT_GYM_KEY, value });
+    this.written.set({ db: db.name, value });
   }
 
   /**
@@ -177,8 +194,13 @@ export class CurrentGymService {
    */
   async setConsent(on: boolean): Promise<void> {
     await (await this.store.database()).meta.put({ key: GYM_DETECTION_KEY, value: on });
-    if (on) await this.detect();
-    else this.blocked.set(false);
+    if (on) {
+      await this.detect();
+      return;
+    }
+    this.blocked.set(false);
+    // Widerruf: auch der Standort für „Gym hier anlegen“ ist sofort vergessen (FR-21)
+    this.here = null;
   }
 
   /** Eine Bestimmung, wenn zugestimmt ist; sonst nichts. */

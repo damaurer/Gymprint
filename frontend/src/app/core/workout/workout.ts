@@ -1562,10 +1562,6 @@ export function suggestedEnd(workout: ActiveWorkout, now: number): string | null
   return now - Date.parse(last) > FORGOTTEN_END_MS ? last : null;
 }
 
-/**
- * Die Einheit beim Beenden, wie `WorkoutSessionSyncHandler` sie anlegt (Übungen und Sätze in `exercises`).
- * `endCorrected` kennzeichnet ein nach FA-RES-01 vorverlegtes Ende.
- */
 /** Gym der Einheit aus dem Training: Gym mit Art, „ohne Gym“ oder (vor #86) nichts. */
 function gymOfSession(workout: ActiveWorkout): Record<string, unknown> {
   if (workout.gymId) return { gymId: workout.gymId, gymSource: workout.gymSource ?? 'chosen' };
@@ -1573,6 +1569,10 @@ function gymOfSession(workout: ActiveWorkout): Record<string, unknown> {
   return {};
 }
 
+/**
+ * Die Einheit beim Beenden, wie `WorkoutSessionSyncHandler` sie anlegt (Übungen und Sätze in `exercises`).
+ * `endCorrected` kennzeichnet ein nach FA-RES-01 vorverlegtes Ende.
+ */
 export function sessionPatch(
   workout: ActiveWorkout,
   endedAt: string,

@@ -217,4 +217,24 @@ describe('CurrentGymService (#86)', () => {
     expect(await stored()).toMatchObject({ gymId: null, source: 'none' });
     await vi.waitFor(() => expect(service.current()).toEqual({ gymId: null, source: 'none' }));
   });
+
+  it('kennt eine Wahl sofort nach dem Speichern (Gymwechsel im Training liest sie direkt danach)', async () => {
+    const { service } = await setup({ consent: false });
+    await vi.waitFor(() => expect(service.current()).toEqual({ gymId: 'home', source: 'fixed' }));
+    await service.choose({ id: 'berlin', name: 'Kraftwerk' });
+    expect(service.current()).toEqual({ gymId: 'berlin', source: 'chosen' });
+    expect(service.name()).toBe('Kraftwerk');
+    await service.choose(null);
+    expect(service.current()).toEqual({ gymId: null, source: 'none' });
+  });
+
+  it('vergisst den Standort für „Gym hier anlegen“ beim Widerruf', async () => {
+    const { service, http, detections } = await setup({ location: ELSEWHERE });
+    const done = service.detect();
+    (await vi.waitFor(() => http.expectOne('/api/gyms/nearby'))).flush({ gyms: [] });
+    await done;
+    detections();
+    await service.setConsent(false);
+    expect(service.takeHere()).toBeNull();
+  });
 });
