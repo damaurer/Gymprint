@@ -35,15 +35,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.metadata.Usage;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.MessageSource;
 import org.springframework.context.event.EventListener;
@@ -52,8 +49,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -65,7 +60,7 @@ import tools.jackson.databind.json.JsonMapper;
  *       leere Assistentennachricht und Lauf „wartend“ in einer Transaktion, danach in die {@link AgentRunQueue}.
  *   <li>{@link #execute}: Modellaufruf als Strom über {@link AiGateway} (Anonymisierung und Ausfallschutz inklusive),
  *       Antwort als {@code token}-Ereignisse, gebündelt alle {@code flushInterval} in die Datenbank; Zeitlimit ab dem
- *       Start, Abbruch durch die Person. Bis zur Agentenschleife (#99) ein einfacher Aufruf ohne Werkzeuge.
+ *       Start, Abbruch durch die Person. Werkzeuge, Iterationen und Kontextbudget regelt {@link AgentLoop} (#99).
  *   <li>Abschluss: Status, Kennzahlen und Endstand der Nachricht über die Änderungsfolge; ist niemand verbunden, Push
  *       „Antwort ist fertig“ ({@link PushOccasion#COACH_ANSWER}, Schalter in den Einstellungen).
  * </ol>
@@ -88,6 +83,7 @@ public class AgentRunService {
 
     private final AiAccessGuard guard;
     private final AiGateway gateway;
+    private final AgentLoop loop;
     private final AgentRunQueue queue;
     private final AgentRunMetrics metrics;
     private final AgentRunProperties properties;
@@ -109,6 +105,7 @@ public class AgentRunService {
     AgentRunService(
         AiAccessGuard guard,
         AiGateway gateway,
+        AgentLoop loop,
         AgentRunQueue queue,
         AgentRunMetrics metrics,
         AgentRunProperties properties,
@@ -128,6 +125,7 @@ public class AgentRunService {
     ) {
         this.guard = guard;
         this.gateway = gateway;
+        this.loop = loop;
         this.queue = queue;
         this.metrics = metrics;
         this.properties = properties;
@@ -310,74 +308,67 @@ public class AgentRunService {
         if (channel.cancelled()) {
             return new Outcome(AgentRunStatus.CANCELLED, null, null, 0, 0, 0, null, true);
         }
-        Integer firstTokenMs = null;
-        long promptTokens = 0;
-        long completionTokens = 0;
-        AtomicBoolean timedOut = new AtomicBoolean();
+        long flushNanos = properties.flushInterval().toNanos();
+        long[] lastFlush = { System.nanoTime() };
+        String[] flushed = { "" };
+        Integer[] firstTokenMs = { null };
+        AgentLoop.Result result = null;
         try (AiGateway.Client client = gateway.client(channel.ownerId(), AiTask.CHAT)) {
             List<Message> history = readOnly.execute(status -> history(channel));
-            StreamingText text = new StreamingText(client.run()::restoreText);
-            Duration remaining = properties.timeout().minus(Duration.between(start, clock.instant()));
-            Mono<Void> deadline = Mono.delay(remaining.isNegative() ? Duration.ZERO : remaining).doOnNext(tick -> timedOut.set(true)).then();
-            Flux<ChatResponse> answer = client
-                .prompt()
-                .system(CoachPrompt.system(client.run().language()))
-                .messages(history)
-                .stream()
-                .chatResponse()
-                .takeUntilOther(Mono.firstWithSignal(channel.stopSignal(), deadline));
-            long flushNanos = properties.flushInterval().toNanos();
-            long lastFlush = System.nanoTime();
-            String flushed = "";
-            for (ChatResponse chunk : answer.toIterable(1)) {
-                Usage tokens = chunk.getMetadata() == null ? null : chunk.getMetadata().getUsage();
-                if (tokens != null) {
-                    promptTokens = Math.max(promptTokens, tokens.getPromptTokens() == null ? 0 : tokens.getPromptTokens());
-                    completionTokens = Math.max(completionTokens, tokens.getCompletionTokens() == null ? 0 : tokens.getCompletionTokens());
-                }
-                String ready = text.push(chunk.getResult() == null || chunk.getResult().getOutput() == null ? null : chunk.getResult().getOutput().getText());
-                if (!ready.isEmpty()) {
-                    if (firstTokenMs == null) {
-                        firstTokenMs = firstToken(queuedAt);
+            Instant deadline = start.plus(properties.timeout());
+            String debug;
+            try {
+                result = loop.run(channel, client, history, deadline, clock, text -> {
+                    if (text.isEmpty()) {
+                        return;
                     }
-                    channel.appendToken(ready);
-                }
-                if (System.nanoTime() - lastFlush >= flushNanos) {
-                    String content = channel.content();
-                    if (!content.equals(flushed)) {
-                        saveDraft(channel, content);
-                        flushed = content;
+                    if (firstTokenMs[0] == null) {
+                        firstTokenMs[0] = firstToken(queuedAt);
                     }
-                    lastFlush = System.nanoTime();
-                }
+                    channel.appendToken(text);
+                    if (System.nanoTime() - lastFlush[0] >= flushNanos) {
+                        String content = channel.content();
+                        if (!content.equals(flushed[0])) {
+                            saveDraft(channel, content);
+                            flushed[0] = content;
+                        }
+                        lastFlush[0] = System.nanoTime();
+                    }
+                });
+            } finally {
+                debug = client.debugAllowed() ? debug(client, result) : null;
             }
-            String rest = text.flush();
-            if (!rest.isEmpty()) {
-                if (firstTokenMs == null) {
-                    firstTokenMs = firstToken(queuedAt);
-                }
-                channel.appendToken(rest);
-            }
-            String debug = client.debugAllowed() ? json.writeValueAsString(client.run().sent()) : null;
-            if (channel.cancelled()) {
-                return new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs, 1, promptTokens, completionTokens, debug, false);
-            }
-            if (timedOut.get()) {
-                return new Outcome(AgentRunStatus.ERROR, TIMEOUT, firstTokenMs, 1, promptTokens, completionTokens, debug, false);
-            }
-            return new Outcome(AgentRunStatus.DONE, null, firstTokenMs, 1, promptTokens, completionTokens, debug, false);
+            return switch (result.stop()) {
+                case CANCELLED -> new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs[0], result.iterations(), result.promptTokens(), result.completionTokens(), debug, false);
+                case TIMEOUT -> new Outcome(AgentRunStatus.ERROR, TIMEOUT, firstTokenMs[0], result.iterations(), result.promptTokens(), result.completionTokens(), debug, false);
+                case DONE -> new Outcome(AgentRunStatus.DONE, null, firstTokenMs[0], result.iterations(), result.promptTokens(), result.completionTokens(), debug, false);
+            };
         } catch (RuntimeException e) {
             AiUnavailableException unavailable = unavailable(e);
+            int iterations = result == null ? 1 : result.iterations();
+            boolean nothingSent = unavailable != null && channel.content().isEmpty();
             if (channel.cancelled()) {
-                return new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs, 1, promptTokens, completionTokens, null, unavailable != null);
+                return new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs[0], iterations, 0, 0, null, nothingSent);
             }
             if (unavailable != null) {
-                // Prüfung, Ausfallschutz oder Anonymisierung haben abgelehnt: beim Anbieter ist nichts angekommen
-                return new Outcome(AgentRunStatus.ERROR, unavailable.reason().wire(), firstTokenMs, 0, 0, 0, null, true);
+                // Prüfung, Ausfallschutz oder Anonymisierung haben abgelehnt; ging im Lauf noch nichts hinaus, zählt er nicht
+                return new Outcome(AgentRunStatus.ERROR, unavailable.reason().wire(), firstTokenMs[0], nothingSent ? 0 : iterations, 0, 0, null, nothingSent);
             }
             LOG.warn("Agentenlauf {}: Anbieter fehlgeschlagen ({})", channel.runId(), e.getClass().getSimpleName());
-            return new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, firstTokenMs, 1, promptTokens, completionTokens, null, false);
+            return new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, firstTokenMs[0], iterations, 0, 0, null, false);
         }
+    }
+
+    /** Debug-Daten des Laufs (nur bei erlaubtem Debug): gesendete anonymisierte Fassungen und die Spur der Schleife. */
+    private String debug(AiGateway.Client client, AgentLoop.Result result) {
+        Map<String, Object> debug = new LinkedHashMap<>();
+        debug.put("promptVersion", CoachPrompt.VERSION);
+        if (result != null) {
+            debug.put("toolMode", result.mode().name().toLowerCase(java.util.Locale.ROOT));
+            debug.put("trace", result.trace());
+        }
+        debug.put("sent", client.run().sent());
+        return json.writeValueAsString(debug);
     }
 
     private int firstToken(Instant queuedAt) {

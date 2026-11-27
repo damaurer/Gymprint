@@ -2,6 +2,7 @@ package app.gymprint.gym.service;
 
 import app.gymprint.gym.domain.GymStatus;
 import app.gymprint.gym.repository.GymEquipmentRepository;
+import app.gymprint.gym.repository.UserGymPreferenceRepository;
 import app.gymprint.gym.repository.GymStore;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,11 +22,22 @@ public class GymReferences {
     private final GymAccessPolicy policy;
 
     private final GymEquipmentRepository equipment;
+    private final UserGymPreferenceRepository preferences;
 
-    GymReferences(GymStore store, GymAccessPolicy policy, GymEquipmentRepository equipment) {
+    GymReferences(GymStore store, GymAccessPolicy policy, GymEquipmentRepository equipment, UserGymPreferenceRepository preferences) {
         this.store = store;
         this.policy = policy;
         this.equipment = equipment;
+        this.preferences = preferences;
+    }
+
+    /**
+     * Festes Gym der Person (#99, Werkzeug {@code get_gym_equipment}), bei einem zusammengeführten sein Ziel; leer ohne
+     * festes Gym oder wenn sie es nicht mehr lesen darf. Das aktuelle Gym kennt nur das Gerät (ADR 0059).
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> fixedGym(UUID viewer) {
+        return preferences.findByIdAndOwnerId(viewer, viewer).map(preference -> preference.getHomeGymId()).flatMap(id -> target(viewer, id));
     }
 
     /**

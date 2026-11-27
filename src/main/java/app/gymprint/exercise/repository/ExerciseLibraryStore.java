@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -196,6 +197,26 @@ public class ExerciseLibraryStore {
      * Alle Übungen für alle, auch deaktivierte und zusammengeführte: Pläne und Historien behalten ihre Übung
      * (FA-EXER-09), der Client leitet zusammengeführte auf {@code mergedIntoId} um.
      */
+    /**
+     * Übungen mit diesen IDs, die die Person sieht (#99): für alle (auch deaktivierte oder zusammengeführte, auf die
+     * Pläne und Einheiten noch verweisen) und eigene der Person; fremde eigene fehlen.
+     */
+    public List<Row> visible(java.util.Collection<UUID> ids, UUID ownerId) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(
+            "select " + COLUMNS + " from exercise e where e.id in (:ids) and (e.visibility = 'public' or e.owner_id = :owner) order by e.id",
+            new MapSqlParameterSource().addValue("ids", ids).addValue("owner", ownerId),
+            ROW
+        );
+    }
+
+    /** Gelistete Übung für alle mit dieser Slug-ID (#99). */
+    public Optional<Row> listedBySlug(String slug) {
+        return jdbc.query("select " + COLUMNS + " from exercise e where e.slug = :slug and " + LISTED, Map.of("slug", slug), ROW).stream().findFirst();
+    }
+
     public List<Row> allPublic() {
         return jdbc.query("select " + COLUMNS + " from exercise e where e.visibility = 'public' order by e.slug", ROW);
     }

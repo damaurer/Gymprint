@@ -1,0 +1,502 @@
+package app.gymprint.ai.service;
+
+import app.gymprint.ai.anonymization.AiRun;
+import app.gymprint.ai.domain.ToolInvocation;
+import app.gymprint.ai.repository.ToolInvocationRepository;
+import app.gymprint.ai.service.CoachPrompt.ToolMode;
+import app.gymprint.ai.tool.CoachTool;
+import app.gymprint.ai.tool.ToolRegistry;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.metadata.Usage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.context.MessageSource;
+import org.springframework.context.NoSuchMessageException;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Agentenschleife des Trainers (#99, docs/02 §3.7.2, Port von LOCALlift {@code src/ai/agent.ts}).
+ *
+ * <ol>
+ *   <li>Nachrichtenliste aus Systemprompt ({@link CoachPrompt}), gekürztem Verlauf und neuer Nachricht; der Verlauf wird
+ *       vorne gekürzt, bis er ins Kontextbudget passt.
+ *   <li>Bis zu {@code maxIterations} der Konfiguration: Antwort als Strom erzeugen, auf Werkzeugaufruf prüfen,
+ *       ausführen, Ergebnis anhängen. Vor jeder weiteren Iteration prüft das Kontextbudget die Länge; die erste läuft
+ *       immer, damit nie eine leere Antwort entsteht.
+ *   <li>Doppelaufrufe (gleiches Werkzeug, gleiche Argumente): beim zweiten Mal ein Hinweis an das Modell statt der
+ *       Ausführung, beim dritten Mal endet die Schleife mit der bisherigen Antwort.
+ *   <li>Natives Tool-Calling über Spring AI ist der Standard; die Schleife führt selbst aus (Werkzeug-Advisor von Spring
+ *       AI abgeschaltet), damit Zählung, Chips und Schutz greifen. Schreibt das Modell den Aufruf als Text, schaltet sie
+ *       auf das Textprotokoll ({@link ToolCallText}) um.
+ *   <li>Sichtbar wird nur Text ohne Aufrufmarkup; angefangene Markierungen hält der Strom zurück. Jeder Aufruf ergibt
+ *       {@code tool_started}/{@code tool_finished} (Name, Anzeigetext, Erfolg) und einen {@link ToolInvocation}.
+ *   <li>Debug-Einträge (Rohantworten, Aufrufe, Ergebnisse, alle durch {@link AiRun#scrub}) gehen nur an den Lauf, nie
+ *       zurück an das Modell.
+ * </ol>
+ */
+@Component
+class AgentLoop {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AgentLoop.class);
+
+    /** Etwa vier Zeichen je Token, wie bei den Anbietern. */
+    static final int CHARS_PER_TOKEN = 4;
+
+    private static final JsonMapper PLAIN = JsonMapper.builder().build();
+
+    private final ToolRegistry registry;
+    private final ToolInvocationRepository invocations;
+    private final AgentRunProperties properties;
+    private final MessageSource texts;
+    private final JsonMapper json;
+    private final JsonMapper canonical;
+    private final TransactionTemplate tx;
+
+    AgentLoop(ToolRegistry registry, ToolInvocationRepository invocations, AgentRunProperties properties, MessageSource texts, JsonMapper json, PlatformTransactionManager transactions) {
+        this.registry = registry;
+        this.invocations = invocations;
+        this.properties = properties;
+        this.texts = texts;
+        this.json = json;
+        this.canonical = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build();
+        this.tx = new TransactionTemplate(transactions);
+    }
+
+    /** Sichtbarer Text für Kanal und Speicherung (zurückgeführt, ohne Markup). */
+    interface Output {
+        void visible(String text);
+    }
+
+    /** Wie die Schleife endete. */
+    enum Stop {
+        /** Antwort fertig (auch nach Budget, Höchstzahl oder Doppelaufruf). */
+        DONE,
+        CANCELLED,
+        TIMEOUT,
+    }
+
+    record Result(Stop stop, int iterations, long promptTokens, long completionTokens, ToolMode mode, List<Map<String, Object>> trace) {}
+
+    /** Ein Schritt: Endtext, Werkzeugaufruf oder unbrauchbarer Textaufruf. */
+    private record Step(Kind kind, String name, String arguments, String id, String text) {
+        enum Kind {
+            FINAL,
+            TOOL,
+            INVALID,
+        }
+    }
+
+    /** Zustand eines Laufs der Schleife. */
+    private final class State {
+
+        final RunChannel channel;
+        final AiGateway.Client client;
+        final AiRun run;
+        final Output out;
+        final Instant deadline;
+        final java.time.Clock clock;
+        final List<Message> messages = new ArrayList<>();
+        final List<Map<String, Object>> trace = new ArrayList<>();
+        final Map<String, Integer> calls = new HashMap<>();
+        final Map<String, ToolCallback> callbacks = new LinkedHashMap<>();
+        final List<ToolCallback> callbackList;
+        final AtomicBoolean timedOut = new AtomicBoolean();
+        ToolMode mode = ToolMode.NATIVE;
+        int iterations;
+        long promptTokens;
+        long completionTokens;
+        boolean wrote;
+
+        State(RunChannel channel, AiGateway.Client client, Output out, Instant deadline, java.time.Clock clock) {
+            this.channel = channel;
+            this.client = client;
+            this.run = client.run();
+            this.out = out;
+            this.deadline = deadline;
+            this.clock = clock;
+            this.callbackList = client.tools(registry.callbacks(channel.ownerId(), run));
+            callbackList.forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
+        }
+
+        void trace(String kind, String label, String content) {
+            if (client.debugAllowed()) {
+                Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("kind", kind);
+                entry.put("label", label);
+                entry.put("content", run.scrub(content));
+                trace.add(entry);
+            }
+        }
+
+        /** Sichtbarer Text eines Schritts; zwischen zwei Schritten eine Leerzeile. */
+        void show(String text) {
+            if (text.isEmpty()) {
+                return;
+            }
+            if (!wrote) {
+                String before = channel.content();
+                if (!before.isBlank() && !before.endsWith("\n\n")) {
+                    out.visible(before.endsWith("\n") ? "\n" : "\n\n");
+                }
+                wrote = true;
+            }
+            out.visible(text);
+        }
+    }
+
+    /** @param history Verlauf, älteste zuerst, mit der neuen Nachricht der Person am Ende */
+    Result run(RunChannel channel, AiGateway.Client client, List<Message> history, Instant deadline, java.time.Clock clock, Output out) {
+        State state = new State(channel, client, out, deadline, clock);
+        List<CoachTool> tools = registry.tools();
+        state.messages.add(new SystemMessage(CoachPrompt.system(state.run.language(), tools, state.mode)));
+        state.messages.addAll(fit(state.messages.getFirst(), history, client.contextWindow()));
+        int max = Math.max(1, client.maxIterations());
+        int budget = budget(client.contextWindow());
+        Stop stop = Stop.DONE;
+        String ending = null;
+        for (int iteration = 0; iteration < max; iteration++) {
+            if (channel.cancelled()) {
+                stop = Stop.CANCELLED;
+                break;
+            }
+            int estimate = estimate(state.messages) + (state.mode == ToolMode.NATIVE ? schemaTokens(tools) : 0);
+            if (iteration > 0 && estimate > budget) {
+                state.trace("prompt_limit", "Prompt limit before iteration " + (iteration + 1), "Estimated " + estimate + " tokens exceed the budget of " + budget + ".");
+                ending = "limit";
+                break;
+            }
+            Step step = step(state, iteration);
+            if (state.timedOut.get()) {
+                stop = Stop.TIMEOUT;
+                break;
+            }
+            if (channel.cancelled()) {
+                stop = Stop.CANCELLED;
+                break;
+            }
+            if (step.kind() == Step.Kind.FINAL) {
+                ending = null;
+                break;
+            }
+            if (step.kind() == Step.Kind.INVALID) {
+                state.trace("invalid_tool_call", "Invalid tool call in iteration " + (iteration + 1), "The tool call could not be parsed.");
+                ending = "invalid";
+                break;
+            }
+            String signature = signature(step.name(), step.arguments());
+            int previous = state.calls.getOrDefault(signature, 0);
+            state.calls.put(signature, previous + 1);
+            state.trace("tool_call", "Tool call in iteration " + (iteration + 1), step.name() + " " + step.arguments());
+            if (previous >= 2) {
+                ending = "repeated";
+                break;
+            }
+            String result;
+            if (previous == 1) {
+                result = json.writeValueAsString(
+                    Map.of(
+                        "error",
+                        "repeated_call",
+                        "hint",
+                        "You already called " + step.name() + " with the same arguments in this turn. Do not repeat it; use the earlier result or other arguments."
+                    )
+                );
+                state.trace("tool_result", "Guard result for " + step.name(), result);
+            } else {
+                result = execute(state, step);
+            }
+            appendExchange(state, step, result, iteration);
+            ending = iteration == max - 1 ? "limit" : null;
+        }
+        if (stop == Stop.DONE && ending != null) {
+            state.trace("stop", "Loop ended", ending);
+            if ("invalid".equals(ending) || state.channel.content().isBlank()) {
+                state.show(text("coach.agent." + ending, state.run.language()));
+            }
+        }
+        return new Result(stop, state.iterations, state.promptTokens, state.completionTokens, state.mode, List.copyOf(state.trace));
+    }
+
+    // --- Ein Modellaufruf -------------------------------------------------------------------------------------------
+
+    private Step step(State state, int iteration) {
+        state.iterations++;
+        state.wrote = false;
+        Duration remaining = Duration.between(state.clock.instant(), state.deadline);
+        Mono<Void> timeout = Mono.delay(remaining.isNegative() ? Duration.ZERO : remaining).doOnNext(tick -> state.timedOut.set(true)).then();
+        var request = state.client.prompt().messages(state.messages).advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false));
+        if (state.mode == ToolMode.NATIVE) {
+            request = request.toolCallbacks(state.callbackList);
+        }
+        Flux<ChatResponse> answer = request.stream().chatResponse().takeUntilOther(Mono.firstWithSignal(state.channel.stopSignal(), timeout));
+        StreamingText text = new StreamingText(state.run::restoreText);
+        StringBuilder generated = new StringBuilder();
+        Map<String, AssistantMessage.ToolCall> nativeCalls = new LinkedHashMap<>();
+        int emitted = 0;
+        int toolAt = -1;
+        boolean endOfTurn = false;
+        long prompt = 0;
+        long completion = 0;
+        try (Stream<ChatResponse> chunks = answer.toStream(1)) {
+            for (ChatResponse chunk : (Iterable<ChatResponse>) chunks::iterator) {
+                Usage usage = chunk.getMetadata() == null ? null : chunk.getMetadata().getUsage();
+                if (usage != null) {
+                    prompt = Math.max(prompt, usage.getPromptTokens() == null ? 0 : usage.getPromptTokens());
+                    completion = Math.max(completion, usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens());
+                }
+                AssistantMessage output = chunk.getResult() == null ? null : chunk.getResult().getOutput();
+                if (output == null) {
+                    continue;
+                }
+                collect(nativeCalls, output.getToolCalls());
+                if (output.getText() != null) {
+                    generated.append(output.getText());
+                }
+                String raw = generated.toString();
+                if (toolAt < 0) {
+                    toolAt = ToolCallText.toolStart(raw);
+                }
+                int imEnd = raw.indexOf(ToolCallText.IM_END);
+                if (imEnd >= 0 && (toolAt < 0 || imEnd < toolAt)) {
+                    endOfTurn = true;
+                    break;
+                }
+                if (toolAt >= 0 && ToolCallText.complete(raw, toolAt)) {
+                    // Aufruf vollständig: der Rest der Antwort ist nicht für die Person
+                    break;
+                }
+                int limit = toolAt >= 0 ? toolAt : raw.isBlank() ? 0 : raw.length() - ToolCallText.pendingMarker(raw);
+                if (limit > emitted) {
+                    state.show(text.push(raw.substring(emitted, limit)));
+                    emitted = limit;
+                }
+            }
+        } finally {
+            state.promptTokens += prompt;
+            state.completionTokens += completion;
+        }
+        String raw = generated.toString();
+        state.trace("completion", "Raw completion " + (iteration + 1), nativeCalls.isEmpty() ? raw : raw + "\n[native tool_calls] " + nativeCalls.values().stream().map(call -> call.name() + " " + call.arguments()).toList());
+        if (!nativeCalls.isEmpty()) {
+            finish(state, text, visible(raw, toolAt), emitted);
+            AssistantMessage.ToolCall call = nativeCalls.values().iterator().next();
+            return new Step(Step.Kind.TOOL, call.name(), call.arguments() == null || call.arguments().isBlank() ? "{}" : call.arguments(), call.id(), visible(raw, toolAt));
+        }
+        String visible = ToolCallText.beforeEndOfTurn(raw);
+        if (toolAt < 0 || endOfTurn) {
+            finish(state, text, visible, emitted);
+            return new Step(Step.Kind.FINAL, null, null, null, visible);
+        }
+        Optional<ToolCallText.Call> call = ToolCallText.extract(raw, json);
+        if (call.isPresent() && (state.mode == ToolMode.TEXT || state.callbacks.containsKey(call.get().name()))) {
+            finish(state, text, raw.substring(0, toolAt), emitted);
+            if (state.mode == ToolMode.NATIVE) {
+                // Das Modell schreibt Aufrufe als Text: ab jetzt das Textprotokoll (Schemas und Format im Prompt)
+                state.mode = ToolMode.TEXT;
+                state.messages.set(0, new SystemMessage(CoachPrompt.system(state.run.language(), registry.tools(), ToolMode.TEXT)));
+                state.trace("tool_mode", "Tool mode", "No valid native tool call; falling back to the <tool_call> text protocol.");
+            }
+            return new Step(Step.Kind.TOOL, call.get().name(), call.get().arguments(), null, raw.substring(0, toolAt));
+        }
+        if (state.mode == ToolMode.TEXT) {
+            finish(state, text, raw.substring(0, toolAt), emitted);
+            return new Step(Step.Kind.INVALID, null, null, null, raw.substring(0, toolAt));
+        }
+        // Natives Protokoll, aber nur ein Codeblock oder JSON im Text: das ist die Antwort
+        finish(state, text, visible, emitted);
+        return new Step(Step.Kind.FINAL, null, null, null, visible);
+    }
+
+    private static void finish(State state, StreamingText text, String visible, int emitted) {
+        if (visible.length() > emitted) {
+            state.show(text.push(visible.substring(emitted)));
+        }
+        state.show(text.flush());
+    }
+
+    private static String visible(String raw, int toolAt) {
+        return toolAt < 0 ? ToolCallText.beforeEndOfTurn(raw) : raw.substring(0, toolAt);
+    }
+
+    /** Native Aufrufe aus Teilstücken; ein in Stücken gestreamter Aufruf wird über seine ID zusammengesetzt. */
+    private static void collect(Map<String, AssistantMessage.ToolCall> calls, List<AssistantMessage.ToolCall> parts) {
+        if (parts == null) {
+            return;
+        }
+        for (AssistantMessage.ToolCall part : parts) {
+            String key = part.id() == null || part.id().isBlank() ? "#" + calls.size() : part.id();
+            AssistantMessage.ToolCall known = calls.get(key);
+            if (known == null) {
+                calls.put(key, part);
+            } else {
+                String name = known.name() == null || known.name().isBlank() ? part.name() : known.name();
+                String arguments = (known.arguments() == null ? "" : known.arguments()) + (part.arguments() == null ? "" : part.arguments());
+                calls.put(key, new AssistantMessage.ToolCall(known.id(), known.type(), name, arguments));
+            }
+        }
+    }
+
+    // --- Werkzeuge ---------------------------------------------------------------------------------------------------
+
+    private String execute(State state, Step step) {
+        ToolCallback callback = state.callbacks.get(step.name());
+        if (callback == null) {
+            String result = json.writeValueAsString(Map.of("error", "unknown_tool", "message", "Available tools: " + String.join(", ", state.callbacks.keySet())));
+            state.trace("tool_result", "Tool result for unknown tool", result);
+            return result;
+        }
+        String label = text("coach.tool." + step.name(), state.run.language());
+        state.channel.emit(RunEvent.TOOL_STARTED, Map.of("name", step.name(), "label", label), false);
+        long started = System.nanoTime();
+        String result;
+        try {
+            result = callback.call(step.arguments());
+        } catch (RuntimeException e) {
+            LOG.warn("Werkzeug {} in Lauf {} fehlgeschlagen ({})", step.name(), state.channel.runId(), e.getClass().getSimpleName());
+            result = json.writeValueAsString(Map.of("error", "tool_failed"));
+        }
+        boolean success = success(result);
+        int duration = (int) Math.min(Integer.MAX_VALUE, Duration.ofNanos(System.nanoTime() - started).toMillis());
+        record(state, step, result, success, duration);
+        state.channel.emit(RunEvent.TOOL_FINISHED, Map.of("name", step.name(), "label", label, "success", success), false);
+        state.trace("tool_result", "Tool result for " + step.name(), result);
+        return result;
+    }
+
+    private void record(State state, Step step, String result, boolean success, int duration) {
+        try {
+            tx.executeWithoutResult(status -> {
+                ToolInvocation invocation = new ToolInvocation(UUID.randomUUID(), state.channel.ownerId(), state.channel.messageId(), step.name());
+                // Argumente und Ergebnis so, wie das Modell sie sieht (Platzhalter statt IDs)
+                invocation.record(step.arguments(), result, success, duration);
+                invocations.saveAndFlush(invocation);
+            });
+        } catch (RuntimeException e) {
+            LOG.warn("Werkzeugaufruf in Lauf {} nicht gespeichert ({})", state.channel.runId(), e.getClass().getSimpleName());
+        }
+    }
+
+    /** Wie LOCALlift: Erfolg, wenn das Ergebnis kein Fehlerobjekt {@code {"error": …}} ist. */
+    static boolean success(String result) {
+        try {
+            JsonNode node = PLAIN.readTree(result);
+            return !(node != null && node.isObject() && node.has("error"));
+        } catch (JacksonException e) {
+            return true;
+        }
+    }
+
+    private void appendExchange(State state, Step step, String result, int iteration) {
+        if (state.mode == ToolMode.TEXT) {
+            String call = json.writeValueAsString(Map.of("name", step.name(), "arguments", tree(step.arguments())));
+            state.messages.add(new AssistantMessage(ToolCallText.TOOL_OPEN + call + ToolCallText.TOOL_CLOSE));
+            state.messages.add(new UserMessage(ToolCallText.RESULT_OPEN + "\n" + result + "\n" + ToolCallText.RESULT_CLOSE));
+            return;
+        }
+        String id = step.id() == null || step.id().isBlank() ? "call" + iteration : step.id();
+        state.messages.add(
+            AssistantMessage.builder()
+                .content(step.text() == null ? "" : step.text())
+                .toolCalls(List.of(new AssistantMessage.ToolCall(id, "function", step.name(), step.arguments())))
+                .build()
+        );
+        state.messages.add(ToolResponseMessage.builder().responses(List.of(new ToolResponseMessage.ToolResponse(id, step.name(), result))).build());
+    }
+
+    private Object tree(String arguments) {
+        try {
+            return json.readTree(arguments);
+        } catch (JacksonException e) {
+            return Map.of();
+        }
+    }
+
+    /** Werkzeug und Argumente mit sortierten Schlüsseln (LOCALlift {@code getToolCallSignature}). */
+    String signature(String name, String arguments) {
+        try {
+            JsonNode node = json.readTree(arguments == null || arguments.isBlank() ? "{}" : arguments);
+            return name + ":" + canonical.writeValueAsString(canonical.treeToValue(node, Object.class));
+        } catch (JacksonException e) {
+            return name + ":" + arguments;
+        }
+    }
+
+    // --- Kontextbudget -----------------------------------------------------------------------------------------------
+
+    /** Platz für den Prompt: Kontextfenster abzüglich der Reserve für die Antwort, mindestens die Hälfte. */
+    int budget(int contextWindow) {
+        return Math.max(contextWindow / 2, contextWindow - properties.answerReserveTokens());
+    }
+
+    /** Verlauf von hinten, solange er mit dem Systemprompt ins Budget passt; die neue Nachricht bleibt immer. */
+    private List<Message> fit(Message system, List<Message> history, int contextWindow) {
+        int budget = budget(contextWindow);
+        int used = tokens(system.getText()) + schemaTokens(registry.tools());
+        List<Message> kept = new ArrayList<>();
+        for (Message message : history.reversed()) {
+            int size = tokens(message.getText());
+            if (!kept.isEmpty() && used + size > budget) {
+                break;
+            }
+            used += size;
+            kept.addFirst(message);
+        }
+        return kept;
+    }
+
+    static int estimate(List<Message> messages) {
+        int total = 0;
+        for (Message message : messages) {
+            total += tokens(ReplayChatModel.text(message));
+            if (message instanceof AssistantMessage assistant) {
+                for (AssistantMessage.ToolCall call : assistant.getToolCalls()) {
+                    total += tokens(call.name()) + tokens(call.arguments());
+                }
+            }
+        }
+        return total;
+    }
+
+    private static int schemaTokens(List<CoachTool> tools) {
+        return tools.stream().mapToInt(tool -> tokens(tool.description()) + tokens(tool.inputSchema())).sum();
+    }
+
+    static int tokens(String text) {
+        return text == null ? 0 : (text.length() + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN;
+    }
+
+    private String text(String key, String language) {
+        try {
+            return texts.getMessage(key, null, Locale.forLanguageTag(language));
+        } catch (NoSuchMessageException e) {
+            return key;
+        }
+    }
+}

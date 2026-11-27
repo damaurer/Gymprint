@@ -93,6 +93,24 @@ public class ExerciseService {
         if (direct.isPresent() || definition == null) {
             return direct;
         }
+        return Optional.of(existingOrCreate(ownerId, definition).id());
+    }
+
+    /** Ergebnis von {@link #createForCoach}: vorhandene gleiche oder neue eigene Übung. */
+    public record CoachExercise(UUID id, boolean created) {}
+
+    /**
+     * Eigene Übung, die der KI-Trainer im Namen der Person anlegt (#99, Werkzeuge {@code create_exercise} und
+     * {@code add_exercise_to_plan}): Gibt es eine gleiche (eigene oder für alle, gleicher Name wie in der
+     * Dublettenprüfung), wird sie verwendet; sonst entsteht eine neue eigene Übung mit der Definition (Felder wie im
+     * Sync-Protokoll, ungültige Werte ergeben {@code error.validation}). Sie erreicht die Geräte über die Änderungsfolge.
+     */
+    @Transactional
+    public CoachExercise createForCoach(UUID ownerId, Map<String, Object> definition) {
+        return existingOrCreate(ownerId, definition);
+    }
+
+    private CoachExercise existingOrCreate(UUID ownerId, Map<String, Object> definition) {
         Set<String> names = new LinkedHashSet<>();
         for (String field : List.of("nameDe", "nameEn")) {
             if (definition.get(field) instanceof String name && !nameKey(name).isEmpty()) {
@@ -104,17 +122,17 @@ public class ExerciseService {
         }
         for (Exercise own : exercises.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             if (names.contains(nameKey(own.getNameDe())) || names.contains(nameKey(own.getNameEn()))) {
-                return Optional.of(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId());
+                return new CoachExercise(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId(), false);
             }
         }
         for (ExerciseLibraryStore.Row row : store.similar(List.copyOf(names), null, SIMILAR_LIMIT)) {
             if (names.contains(nameKey(row.nameDe())) || names.contains(nameKey(row.nameEn()))) {
-                return Optional.of(row.mergedIntoId() != null ? row.mergedIntoId() : row.id());
+                return new CoachExercise(row.mergedIntoId() != null ? row.mergedIntoId() : row.id(), false);
             }
         }
         Exercise created = handler.createOwn(ownerId, UUID.randomUUID(), definition);
         changes.record(ownerId, ExerciseSyncHandler.ENTITY, created.getId(), SyncChangeKind.CREATED, created.getVersion());
-        return Optional.of(created.getId());
+        return new CoachExercise(created.getId(), true);
     }
 
     /** Zuordnung zur Bibliothek für den LOCALlift-Umzug (#95); liest alle Übungen für alle einmal. */

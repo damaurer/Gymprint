@@ -458,7 +458,8 @@ public final class AiRun implements AutoCloseable {
         return copy;
     }
 
-    ZoneId zone() {
+    /** Zeitzone der Person (Tagesgrenzen für {@link #relativeDate}). */
+    public ZoneId zone() {
         return subject.zone();
     }
 

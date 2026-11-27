@@ -83,6 +83,16 @@ final class ArchitectureRules {
         .because("das Modul ai verändert Fachdaten anderer Module nur über deren Dienste (eigene Repositories sind erlaubt)")
         .allowEmptyShould(true);
 
+    static final ArchRule AI_TOOLS_USE_ONLY_SERVICES = noClasses()
+        .that()
+        .resideInAPackage("app.gymprint.ai.tool..")
+        .should()
+        .dependOnClassesThat(
+            resideInAPackage("app.gymprint..repository..").or(resideInAPackage("app.gymprint..web..").and(not(resideInAPackage("app.gymprint.web.rest.errors.."))))
+        )
+        .because("Werkzeuge des Agenten rufen nur Dienste auf, die Eigentum und Prüfungen durchsetzen (#99, docs/02 §3.7.8)")
+        .allowEmptyShould(true);
+
     static final ArchRule RIVAL_READS_WORKOUTS_ONLY_THROUGH_EVENTS = noClasses()
         .that()
         .resideInAPackage("app.gymprint.rival..")

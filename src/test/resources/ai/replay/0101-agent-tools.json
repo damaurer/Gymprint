@@ -1,0 +1,39 @@
+{
+  "fixtures": [
+    { "role": "user", "contains": "Wie oft Waden", "text": "Zwei bis drei Einheiten pro Woche reichen für die Waden." },
+
+    { "role": "user", "contains": "Wie lief mein letztes Training", "toolCalls": [{ "name": "get_workout_history", "arguments": { "limit": 3 } }] },
+    { "role": "tool", "contains": "\"workouts\":[]", "text": "Du hast noch kein Training abgeschlossen. Starte heute mit einer kurzen Einheit!" },
+
+    { "role": "user", "contains": "Bankdrücken letzte drei Monate", "toolCalls": [{ "name": "get_statistics", "arguments": { "exercise": "Bankdrücken", "period": "3m" } }] },
+    { "role": "tool", "contains": "\"period\":\"3m\"", "text": "In den letzten drei Monaten hast du beim Bankdrücken zugelegt." },
+
+    { "role": "user", "contains": "Pack Face Pulls in meinen Plan", "toolCalls": [{ "name": "get_existing_plans", "arguments": {} }] },
+    { "role": "tool", "contains": "\"createdExercise\":true", "text": "Erledigt: Face Pulls am Seil stehen jetzt in P1." },
+    { "role": "tool", "contains": "\"planId\":\"P1\"", "toolCalls": [{ "name": "add_exercise_to_plan", "arguments": { "planId": "P1", "name": "Face Pulls am Seil", "muscleGroups": ["rear_delts"], "equipment": "cable" } }] },
+
+    { "role": "user", "contains": "Ernährung immer wieder", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 3 } }] },
+    { "role": "tool", "contains": "\"days\":3", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 3 } }] },
+    { "role": "tool", "contains": "repeated_call", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 3 } }] },
+
+    { "role": "user", "contains": "Knappes Budget Verlauf", "toolCalls": [{ "name": "get_workout_history", "arguments": { "limit": 20 } }] },
+
+    { "role": "user", "contains": "Fremden Plan ergänzen", "toolCalls": [{ "name": "add_exercise_to_plan", "arguments": { "planId": "7d1c0b52-3f7e-4c1a-9a51-2c4b8f0e6d11", "exerciseId": "ex-squat" } }] },
+    { "role": "tool", "contains": "unknown_reference", "text": "Diesen Plan finde ich nicht. Welchen meinst du?" },
+
+    { "role": "user", "contains": "Grenze der Schritte", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 4 } }] },
+    { "role": "tool", "contains": "\"days\":4", "toolCalls": [{ "name": "get_nutrition_summary", "arguments": { "days": 5 } }] },
+
+    { "role": "user", "contains": "Textprotokoll Pläne", "text": "<tool_call>{\"name\":\"get_existing_plans\",\"arguments\":{}}</tool_call>" },
+    { "role": "user", "contains": "The user has no plans yet", "text": "Du hast noch keine Pläne. Soll ich dir einen vorschlagen?" },
+
+    { "role": "user", "contains": "Zaun Verlauf", "text": "Ich schaue nach.\n```json\n{\"name\":\"get_workout_history\",\"arguments\":{\"limit\":2}}\n```" },
+    { "role": "user", "contains": "\"workouts\":[]", "text": "Noch keine Einheiten erfasst." },
+
+    { "role": "user", "contains": "Nackte Statistik", "text": "{\"name\":\"get_statistics\",\"arguments\":{\"period\":\"4w\"}}<|im_end|>" },
+    { "role": "user", "contains": "\"period\":\"4w\"", "text": "Vier Wochen ohne Training, Zeit für einen Neustart.<|im_end|><|im_start|>user" },
+
+    { "role": "user", "contains": "Kaputter Aufruf", "text": "<tool_call>{\"name\":\"get_nutrition_summary\",\"arguments\":{\"days\":2}}</tool_call>" },
+    { "role": "user", "contains": "\"days\":2", "text": "<tool_call>{\"name\":\"get_statistics\",\"arguments\":{\"period\":" }
+  ]
+}

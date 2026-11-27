@@ -41,7 +41,7 @@ spring:
       enabled: true
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
-    basename: i18n/notification
+    basename: i18n/notification,i18n/coach
     fallback-to-system-locale: false
   docker:
     compose:
@@ -276,6 +276,8 @@ gymprint:
       stream-timeout: 5m
       history-messages: 20
       retention: 90d
+      # Kontextbudget der Agentenschleife (#99): so viele Tokens bleiben für die Antwort frei
+      answer-reserve-tokens: 2048
       cleanup-cron: ${GYMPRINT_AI_RUNS_CLEANUP_CRON:0 40 3 * * *}
   rate-limits:
     # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
