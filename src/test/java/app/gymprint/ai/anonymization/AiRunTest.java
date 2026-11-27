@@ -95,6 +95,31 @@ class AiRunTest {
     }
 
     @Test
+    void genitiveFormsOfTheOwnNameAreMaskedButShortNamesStayExact() {
+        AiRun run = run(AiSubject.builder(UUID.randomUUID()).name("Quirinus Zabelkamp").name("Da Silva").gym("Eisenwerk").build());
+        assertThat(run.scrub("Zabelkamps Plan, Quirinus’ Ziel, im Eisenwerks Keller")).isEqualTo("[Name] Plan, [Name]’ Ziel, im [Gym] Keller");
+        // „Da“ ist zu kurz für den Genitiv: „das“ bleibt
+        assertThat(run.scrub("Das Training von Da Silva")).isEqualTo("Das Training von [Name]");
+    }
+
+    @Test
+    void coordinatesAreRemoved() {
+        AiRun run = run(AiSubject.builder(null).build());
+        assertThat(run.scrub("Ich stehe bei 52.52001, 13.40495 vor der Tür")).isEqualTo("Ich stehe bei [Ort] vor der Tür");
+        assertThat(run.scrub("{\"latitude\":52.52001,\"longitude\":-13.4,\"lat\":\"52.5\"} lon=13.40495")).isEqualTo(
+            "{\"latitude\":\"[Ort]\",\"longitude\":\"[Ort]\",\"lat\":\"[Ort]\"} lon=[Ort]"
+        );
+        assertThat(run.scrub("3 × 12.5 kg, 2.5, 5.0 kg, Pace 5.30")).isEqualTo("3 × 12.5 kg, 2.5, 5.0 kg, Pace 5.30");
+    }
+
+    @Test
+    void twoDigitYearsBelongToTheLastHundredYears() {
+        AiRun run = canary();
+        assertThat(run.scrub("am 24.11.26")).isEqualTo("am vor 3 Tagen");
+        assertThat(run.scrub("am 27.11.96")).isEqualTo("am vor etwa 30 Jahren");
+    }
+
+    @Test
     void datesBecomeRelative() {
         AiRun run = canary();
         assertThat(run.scrub("am 2026-11-24, am 26.11.2026, am 27.11., am 2026-11-26T23:30:00Z und am 1. Dezember 2026"))

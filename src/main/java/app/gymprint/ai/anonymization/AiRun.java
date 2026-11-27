@@ -103,9 +103,14 @@ public final class AiRun implements AutoCloseable {
             ? null
             : Pattern.compile(
                 "(?iu)(?<![\\p{L}\\p{N}])(?:" +
-                    kinds.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed()).map(Pattern::quote).collect(Collectors.joining("|")) +
+                    kinds.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed()).map(AiRun::identityTerm).collect(Collectors.joining("|")) +
                     ")(?![\\p{L}\\p{N}])"
             );
+    }
+
+    /** Ab vier Zeichen auch im Genitiv („Zabelkamps“); kürzere nicht, sonst würde aus „Da“ auch „das“. */
+    private static String identityTerm(String term) {
+        return Pattern.quote(term) + (term.length() >= 4 ? "(?:['’]?s)?" : "");
     }
 
     /** Lauf aus dem Kontext einer Anfrage. */
@@ -331,7 +336,7 @@ public final class AiRun implements AutoCloseable {
         String result = FreeTextMasker.replace(text, FreeTextMasker.UUID, match -> uuid(match.group(), counts));
         result = masker.maskContacts(result, counts);
         if (identity != null) {
-            result = FreeTextMasker.replace(result, identity, match -> FreeTextMasker.mask(identityKinds.get(match.group().toLowerCase(Locale.ROOT)), counts));
+            result = FreeTextMasker.replace(result, identity, match -> FreeTextMasker.mask(identityKind(match.group()), counts));
         }
         result = masker.maskAddresses(result, counts);
         result = dates(result, counts);
@@ -339,6 +344,16 @@ public final class AiRun implements AutoCloseable {
         scrubbed.put(text, result);
         counts.forEach((kind, n) -> masked.merge(kind, n, Integer::sum));
         return result;
+    }
+
+    /** Art einer gefundenen Angabe; Genitiv („Zabelkamps“) und abweichende Groß-/Kleinschreibung gehören dazu. */
+    private MaskKind identityKind(String found) {
+        String lower = found.toLowerCase(Locale.ROOT);
+        MaskKind kind = identityKinds.get(lower);
+        if (kind == null) {
+            kind = identityKinds.get(lower.replaceFirst("['’]?s$", ""));
+        }
+        return kind == null ? MaskKind.NAME : kind;
     }
 
     private String uuid(String value, Map<MaskKind, Integer> counts) {
@@ -357,7 +372,7 @@ public final class AiRun implements AutoCloseable {
         String result = FreeTextMasker.replace(text, BIRTH_YEAR, match -> match.group(1) + match.group(2) + count(counts, ageGroup(Integer.parseInt(match.group(3)))));
         result = FreeTextMasker.replace(result, ISO_DATE, match -> isoDate(match, counts));
         result = FreeTextMasker.replace(result, GERMAN_DATE, match -> {
-            int year = match.group(3) == null ? today.getYear() : Integer.parseInt(match.group(3)) + (match.group(3).length() == 2 ? 2000 : 0);
+            int year = match.group(3) == null ? today.getYear() : fullYear(match.group(3));
             return date(year, Integer.parseInt(match.group(2)), Integer.parseInt(match.group(1)), match.group(), counts);
         });
         result = FreeTextMasker.replace(result, DAY_MONTH_YEAR, match ->
@@ -385,6 +400,16 @@ public final class AiRun implements AutoCloseable {
         } catch (DateTimeException e) {
             return original;
         }
+    }
+
+    /** Zweistellige Jahre: bis zum laufenden Jahr dieses Jahrhundert, sonst das vorige („12.05.95“ ist 1995). */
+    private int fullYear(String year) {
+        int value = Integer.parseInt(year);
+        if (year.length() != 2) {
+            return value;
+        }
+        int century = today.getYear() / 100 * 100;
+        return century + value > today.getYear() ? century - 100 + value : century + value;
     }
 
     private static int month(String name) {

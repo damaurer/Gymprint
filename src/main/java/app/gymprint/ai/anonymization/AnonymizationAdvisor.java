@@ -9,6 +9,8 @@ import java.util.Map;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -17,6 +19,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 
 /**
  * Pflicht in jedem {@code ChatClient} (#97, docs/02 §3.7.16): sitzt hinter dem Ausfallschutz und damit innerhalb der
@@ -25,9 +28,12 @@ import org.springframework.stereotype.Component;
  * Kontrahenten-Modus geht nichts hinaus ({@link AiUnavailableException}, Grund {@code not_anonymized}). Sonst läuft
  * jede Nachricht durch {@link AiRun#scrub}; die gesendete Fassung behält der Lauf für Debug-Ansicht und
  * Verbindungstest. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}), nie Inhalte.
+ *
+ * <p>Auch {@link StreamAdvisor}: {@code ChatClient.stream()} durchläuft nur Stream-Advisor, ein reiner
+ * {@code CallAdvisor} würde dort übersprungen und die Anfrage ginge unverändert zum Anbieter.
  */
 @Component
-public class AnonymizationAdvisor implements AiRequestAdvisor {
+public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
 
     /** Nach dem Ausfallschutz ({@code AiResilienceAdvisor.ORDER}), vor dem Modell. */
     public static final int ORDER = org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2_000;
@@ -40,6 +46,16 @@ public class AnonymizationAdvisor implements AiRequestAdvisor {
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+        return chain.nextCall(anonymize(request));
+    }
+
+    @Override
+    public Flux<ChatClientResponse> adviseStream(ChatClientRequest request, StreamAdvisorChain chain) {
+        // Vor dem Abonnieren anonymisieren: ein Fehler bricht ab, bevor etwas gesendet wird
+        return Flux.defer(() -> chain.nextStream(anonymize(request)));
+    }
+
+    private ChatClientRequest anonymize(ChatClientRequest request) {
         AiRun run = AiRun.from(request.context()).orElseThrow(() -> new AiUnavailableException(AiUnavailableException.Reason.NOT_ANONYMIZED));
         Prompt prompt = request.prompt();
         List<Message> anonymized = new ArrayList<>();
@@ -51,7 +67,7 @@ public class AnonymizationAdvisor implements AiRequestAdvisor {
         }
         count(run);
         run.recordSent(texts);
-        return chain.nextCall(request.mutate().prompt(prompt.mutate().messages(anonymized).build()).build());
+        return request.mutate().prompt(prompt.mutate().messages(anonymized).build()).build();
     }
 
     private static Message anonymize(Message message, AiRun run) {

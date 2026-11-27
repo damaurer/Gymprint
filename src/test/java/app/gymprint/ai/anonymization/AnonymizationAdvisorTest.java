@@ -17,6 +17,8 @@ import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -32,6 +34,7 @@ import org.springframework.ai.tool.definition.DefaultToolDefinition;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.util.MimeTypeUtils;
+import reactor.core.publisher.Flux;
 
 /** Advisor und Werkzeuge der Anonymisierung (#97) ohne Spring-Kontext. */
 class AnonymizationAdvisorTest {
@@ -87,6 +90,40 @@ class AnonymizationAdvisorTest {
         assertThat(String.join("\n", texts)).contains("\"plan\":\"P1\"").contains("\"id\":\"P1\"").contains("\"owner\":\"[ID]\"").contains("\"date\":\"heute\"");
         assertThat(run.sent()).hasSize(1);
         assertThat(meters.counter("gymprint.ai.anonymization.masked", "task", "plan_generation", "kind", "email").count()).isEqualTo(2);
+    }
+
+    /** {@code ChatClient.stream()} kennt nur Stream-Advisor: dort muss dieselbe Anonymisierung greifen. */
+    @Test
+    void streamingRequestsAreAnonymizedToo() {
+        AiRun run = AiRunTest.ANONYMIZER.forSubject(AiCanary.subject(), AiTask.CHAT);
+        AtomicReference<Prompt> sent = new AtomicReference<>();
+        StreamAdvisorChain chain = new StreamAdvisorChain() {
+            @Override
+            public Flux<ChatClientResponse> nextStream(ChatClientRequest request) {
+                sent.set(request.prompt());
+                return Flux.just(ChatClientResponse.builder().chatResponse(new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))))).build());
+            }
+
+            @Override
+            public List<StreamAdvisor> getStreamAdvisors() {
+                return List.of();
+            }
+
+            @Override
+            public StreamAdvisorChain copy(StreamAdvisor after) {
+                return this;
+            }
+        };
+
+        advisor.adviseStream(new ChatClientRequest(new Prompt(AiCanary.prompt(run)), Map.of(AiRun.CONTEXT_KEY, run)), chain).blockLast();
+
+        assertThat(AiCanary.leaks(List.of(AnonymizationAdvisor.text(sent.get().getInstructions().getFirst())), run.today())).isEmpty();
+        assertThat(run.sent()).hasSize(1);
+
+        Flux<ChatClientResponse> withoutRun = advisor.adviseStream(new ChatClientRequest(new Prompt("Hallo"), Map.of()), chain);
+        sent.set(null);
+        assertThatThrownBy(withoutRun::blockLast).isInstanceOf(AiUnavailableException.class);
+        assertThat(sent.get()).isNull();
     }
 
     @Test
