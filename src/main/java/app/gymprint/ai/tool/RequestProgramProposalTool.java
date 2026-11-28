@@ -2,6 +2,7 @@ package app.gymprint.ai.tool;
 
 import app.gymprint.ai.service.ProgramProposals;
 import app.gymprint.program.service.ProgramProposalService;
+import app.gymprint.program.service.ProgramService;
 import app.gymprint.web.rest.errors.GymprintException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -25,9 +26,11 @@ class RequestProgramProposalTool implements CoachTool {
         .toJson();
 
     private final ProgramProposals proposals;
+    private final ProgramService programs;
 
-    RequestProgramProposalTool(ProgramProposals proposals) {
+    RequestProgramProposalTool(ProgramProposals proposals, ProgramService programs) {
         this.proposals = proposals;
+        this.programs = programs;
     }
 
     @Override
@@ -55,7 +58,11 @@ class RequestProgramProposalTool implements CoachTool {
         ProgramProposalService.GymRequest gym = gymRef.map(id -> new ProgramProposalService.GymRequest(id, false)).orElse(ProgramProposalService.GymRequest.DEFAULT);
         ProgramProposalService.Started started;
         try {
-            started = proposals.request(request.ownerId(), ProgramProposalService.Trigger.MANUAL, gym, wish.map(request.run()::restoreText).orElse(null));
+            // ohne Programm erstmalig (wie im Programm-Bildschirm), sonst eine Anforderung zum bestehenden Programm
+            ProgramProposalService.Trigger trigger = programs.active(request.ownerId()).isPresent()
+                ? ProgramProposalService.Trigger.MANUAL
+                : ProgramProposalService.Trigger.INITIAL;
+            started = proposals.request(request.ownerId(), trigger, gym, wish.map(request.run()::restoreText).orElse(null));
         } catch (app.gymprint.web.rest.errors.NotFoundException e) {
             return ToolResult.error("unknown_reference", "Use only references from this conversation.");
         } catch (GymprintException e) {

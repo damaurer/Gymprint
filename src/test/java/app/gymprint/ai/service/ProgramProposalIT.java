@@ -109,7 +109,7 @@ class ProgramProposalIT extends AbstractRepositoryIT {
     }
 
     /**
-     * Abnahmekriterium 8: Gym ohne Langhantel und Kabelzug, Kurzhanteln bis 30 kg, Beinpresse; „Muskelaufbau, 3 Tage, 60
+     * Abnahmekriterium 8: Gym ohne Langhantel, mit Kabelzug, Kurzhanteln bis 30 kg und Beinpresse; „Muskelaufbau, 3 Tage, 60
      * Minuten, Fortgeschritten“. Drei Ganzkörpertage nur mit dort ausführbaren Übungen, Zielgewichte in den Grenzen des
      * Geräts, je Tag ein Grund mit vorhandenen Fakten.
      */
@@ -122,6 +122,8 @@ class ProgramProposalIT extends AbstractRepositoryIT {
         List<UUID> legPress = jdbc.queryForList("select id from exercise where owner_id is null and slug like 'ex-leg-press%'", UUID.class);
         adopt(user, gym, model(user, "Kurzhanteln " + word(), "eq-free-weight", dumbbell), Map.of("weightMin", 2, "weightMax", 30, "weightStep", 2));
         adopt(user, gym, model(user, "Beinpresse " + word(), "eq-machine", legPress), Map.of());
+        List<UUID> cable = library("cable", 30);
+        adopt(user, gym, model(user, "Kabelzug " + word(), "eq-cable", cable), Map.of("weightMin", 5, "weightMax", 100, "weightStep", 5));
         preference(user, gym);
         // Bisher 40 kg bei Kurzhantel-Bankdrücken: das Ziel bleibt bei 30 kg (Grenze des Geräts)
         UUID heavy = dumbbell.stream().filter(id -> jdbc.queryForObject("select count(*) from exercise where id = ? and movement_pattern = 'horizontal_press'", Integer.class, id) > 0).findFirst().orElseThrow();
@@ -163,7 +165,7 @@ class ProgramProposalIT extends AbstractRepositoryIT {
                 UUID id = UUID.fromString(exercise.get("exerciseId").asString());
                 assertThat(executable).contains(id);
                 String equipment = jdbc.queryForObject("select equipment from exercise where id = ?", String.class, id);
-                assertThat(equipment).isNotIn("barbell", "cable", "ez_bar", "trap_bar");
+                assertThat(equipment).isNotIn("barbell", "ez_bar", "trap_bar");
                 assertThat(exercise.get("sets").asInt()).isBetween(2, 5);
                 if (!exercise.get("targetWeightKg").isNull()) {
                     assertThat(exercise.get("targetWeightKg").decimalValue()).isLessThanOrEqualTo(new BigDecimal("30"));
@@ -292,7 +294,8 @@ class ProgramProposalIT extends AbstractRepositoryIT {
         assertThat(view.status()).as(view.toString()).isEqualTo("open");
         assertThat(view.kind()).isEqualTo("intensity");
         assertThat(view.trigger()).isEqualTo("manual");
-        assertThat(view.explanation()).isEqualTo("Dein Programm bleibt gleich: drei Ganzkörpertage mit Grundübungen.");
+        // ohne Gym der feste Hinweis, dass die Ausführbarkeit nicht geprüft ist (FR-23)
+        assertThat(view.explanation()).startsWith("Dein Programm bleibt gleich: drei Ganzkörpertage mit Grundübungen.").contains("kein Gym festgelegt").contains("nicht geprüft");
         JsonNode version = json.readTree(proposalService.documents(user.ownerId(), id).orElseThrow()[0]);
         assertThat(version.get("days")).hasSize(3);
         assertThat(version.at("/days/0/programDayId").isNull()).isFalse();

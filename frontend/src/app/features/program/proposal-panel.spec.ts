@@ -16,6 +16,7 @@ import {
 } from '../../core/offline/local-store.service';
 import { SyncService } from '../../core/offline/sync.service';
 import { PLAN_PROPOSAL_ENTITY, currentProposal, toProposal } from '../../core/program/program';
+import { ProgramService } from '../../core/program/program.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -160,6 +161,17 @@ describe('ProgramProposalPanel', () => {
     expect(await screen.findByRole('heading', { name: 'Wird erstellt …' })).toBeTruthy();
     expect(screen.getByRole('status')).toBeTruthy();
     await expectNoA11yViolations(view.container);
+  });
+
+  it('starts watching when a running proposal arrives after the first render', async () => {
+    const { db } = await setup();
+    const watch = vi
+      .spyOn(TestBed.inject(ProgramService), 'watchProposal')
+      .mockImplementation(() => undefined);
+    expect(watch).not.toHaveBeenCalled();
+    // z. B. aus dem Chat angefordert: der Vorschlag kommt erst mit dem nächsten Abgleich
+    await db.records(PLAN_PROPOSAL_ENTITY).put(proposal('p1', 'generating'));
+    await waitFor(() => expect(watch).toHaveBeenCalled());
   });
 
   it('shows the finished proposal with its days', async () => {

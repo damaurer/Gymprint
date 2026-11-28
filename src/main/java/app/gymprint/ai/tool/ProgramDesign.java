@@ -399,7 +399,19 @@ public final class ProgramDesign {
     /** Bisherige Übung eines Programmtags für die Aktualisierung. {@code option} leer, wenn die Übung nicht mehr sichtbar ist. */
     public record CurrentExercise(UUID exerciseId, Option option, int sets, Integer reps, Integer rest, boolean executable, boolean fixed) {}
 
-    public record CurrentDay(UUID programDayId, String label, List<CurrentExercise> exercises) {}
+    /**
+     * Ein bisheriger Programmtag. {@code removedByUser}: Übungen, die die Person selbst aus dem Tag entfernt hat
+     * (FA-PROG-19); sie kommen dort nicht als Ersatz zurück.
+     */
+    public record CurrentDay(UUID programDayId, String label, List<CurrentExercise> exercises, Set<UUID> removedByUser) {
+        public CurrentDay {
+            removedByUser = Set.copyOf(removedByUser);
+        }
+
+        public CurrentDay(UUID programDayId, String label, List<CurrentExercise> exercises) {
+            this(programDayId, label, exercises, Set.of());
+        }
+    }
 
     /**
      * Aktualisierung eines bestehenden Programms mit gleicher Tageszahl: Positionen sind die bisherigen Übungen. Nicht
@@ -428,7 +440,9 @@ public final class ProgramDesign {
             List<Position> positions = new ArrayList<>();
             List<Option> removed = new ArrayList<>();
             Set<String> muscles = new LinkedHashSet<>();
-            Set<UUID> inDay = day.exercises().stream().map(CurrentExercise::exerciseId).collect(Collectors.toSet());
+            Set<UUID> inDay = day.exercises().stream().map(CurrentExercise::exerciseId).collect(Collectors.toCollection(HashSet::new));
+            // selbst entfernte Übungen kommen nicht als Ersatz zurück (bewusste Entscheidung der Person)
+            inDay.addAll(day.removedByUser());
             int index = 0;
             for (CurrentExercise item : day.exercises()) {
                 exercises++;
@@ -628,8 +642,8 @@ public final class ProgramDesign {
                 : "- Für JEDEN Tag genau ein Eintrag in \"changes\" mit position \"\", reason \"new_program\" (oder \"user_request\" bei einem Wunsch der Person) und einer kurzen Erklärung des Tages, die sich auf Fakten stützt.";
         } else {
             changes = en
-                ? "- At most " + frame.maxExchanges() + " exercises may be replaced. Every replaced exercise and every changed sets/reps value needs one entry in \"changes\" (day, position, reason, explanation, facts). Unchanged positions need none."
-                : "- Höchstens " + frame.maxExchanges() + " Übungen dürfen ersetzt werden. Jede ersetzte Übung und jede geänderte Satz- oder Wiederholungszahl braucht einen Eintrag in \"changes\" (Tag, Position, Grund, Erklärung, Fakten). Unveränderte Positionen brauchen keinen.";
+                ? "- At most " + frame.maxExchanges() + " exercises may be replaced. Every replaced exercise and every changed sets/reps/rest value needs one entry in \"changes\" (day, position, reason, explanation, facts). Unchanged positions need none."
+                : "- Höchstens " + frame.maxExchanges() + " Übungen dürfen ersetzt werden. Jede ersetzte Übung und jede geänderte Satz-, Wiederholungs- oder Pausenzahl braucht einen Eintrag in \"changes\" (Tag, Position, Grund, Erklärung, Fakten). Unveränderte Positionen brauchen keinen.";
         }
         if (en) {
             return """
@@ -708,7 +722,9 @@ public final class ProgramDesign {
             return (
                 position.current() != null &&
                 !exchanged() &&
-                (!Integer.valueOf(sets).equals(position.currentSets()) || !Integer.valueOf(reps).equals(position.currentReps()))
+                (!Integer.valueOf(sets).equals(position.currentSets()) ||
+                    !Integer.valueOf(reps).equals(position.currentReps()) ||
+                    (position.currentRest() != null && restSeconds != position.currentRest()))
             );
         }
     }

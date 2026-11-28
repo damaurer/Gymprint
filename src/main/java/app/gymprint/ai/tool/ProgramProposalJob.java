@@ -52,9 +52,13 @@ public class ProgramProposalJob {
 
     static final int MAX_LIBRARY = 1_000;
 
-    /** Begriffe, die ohne Einwilligung nicht in einer Erklärung stehen dürfen (Abnahmekriterium 11). */
+    /**
+     * Begriffe, die ohne Einwilligung nicht in einer Erklärung stehen dürfen (Abnahmekriterium 11). Nur Begriffe zu
+     * Gesundheit und Einschränkungen, keine Körperteile: „Kniebeuge“, „Schulterdrücken“ oder „Schultern“ als
+     * trainierte Muskeln sind Trainingssprache und kein Hinweis auf Gesundheitsangaben.
+     */
     static final Pattern HEALTH_TERMS = Pattern.compile(
-        "verletz|schmerz|beschwerde|einschränkung|eingeschränkt|gesundheit|krank|arthrose|bandscheibe|knie|schulter|nacken|herz|injur|pain|limitation|restricted|health|medical|knee|shoulder|neck|heart",
+        "verletz|schmerz|beschwerde|einschränkung|eingeschränkt|gesundheit|krank|arthrose|bandscheibe|herzerkrank|herzproblem|injur|\\bpain|limitation|restricted|health|medical|heart condition|heart disease",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
@@ -290,8 +294,19 @@ public class ProgramProposalJob {
                 .stream()
                 .filter(c -> "rejected".equals(c.decision()) && c.oldExerciseId() != null && c.newExerciseId() != null)
                 .forEach(c -> rejected.computeIfAbsent(c.oldExerciseId(), k -> new HashSet<>()).add(c.newExerciseId()));
+            // Nur Änderungen an Übungen fixieren eine Position; eine Verschiebung des Wochentags (ohne Übung) nicht
             Set<UUID> manual = new HashSet<>();
-            context.manualChanges().forEach(c -> manual.add(key(c.programDayId(), c.exerciseId())));
+            Map<UUID, Set<UUID>> removedByUser = new HashMap<>();
+            context
+                .manualChanges()
+                .stream()
+                .filter(c -> c.exerciseId() != null)
+                .forEach(c -> {
+                    manual.add(key(c.programDayId(), c.exerciseId()));
+                    if (app.gymprint.program.service.ManualChanges.EXERCISE_REMOVED.equals(c.field())) {
+                        removedByUser.computeIfAbsent(c.programDayId(), k -> new HashSet<>()).add(c.exerciseId());
+                    }
+                });
             Set<UUID> currentIds = new LinkedHashSet<>();
             context.days().forEach(d -> d.plan().ifPresent(p -> p.exercises().forEach(e -> currentIds.add(e.exerciseId()))));
             Map<UUID, ExerciseSummaryDto> currentVisible = refs.visible(currentIds, ownerId);
@@ -303,7 +318,7 @@ public class ProgramProposalJob {
                     ExerciseSummaryDto summary = currentVisible.get(exercise.exerciseId());
                     ProgramDesign.Option option = summary == null ? null : new ProgramDesign.Option(refs.id(summary, run), summary);
                     boolean executable = gymId == null || executableIds.contains(exercise.exerciseId());
-                    boolean fixed = manual.contains(key(day.dayId(), exercise.exerciseId())) || manual.contains(key(day.dayId(), null));
+                    boolean fixed = manual.contains(key(day.dayId(), exercise.exerciseId()));
                     if (summary == null || !executable || !ProgramDesign.allowed(summary, profile)) {
                         mustReplace = true;
                     }
@@ -320,7 +335,9 @@ public class ProgramProposalJob {
                         )
                     );
                 }
-                current.add(new ProgramDesign.CurrentDay(day.dayId(), day.label(), List.copyOf(items)));
+                Set<UUID> removed = new HashSet<>(removedByUser.getOrDefault(day.dayId(), Set.of()));
+                items.forEach(item -> removed.remove(item.exerciseId()));
+                current.add(new ProgramDesign.CurrentDay(day.dayId(), day.label(), List.copyOf(items), removed));
             }
             String kind = ProgramDesign.updateKind(mustReplace, stats.values(), wish);
             frame = ProgramDesign.updateFrame(kind, current, pool, profile, language, gymId != null, rejected);
@@ -490,9 +507,8 @@ public class ProgramProposalJob {
         if (!snapshot.healthConsent()) {
             prompt.append(en ? " Do not mention health, injuries or pain." : " Erwähne nichts zu Gesundheit, Verletzungen oder Schmerzen.");
         }
-        if (!snapshot.missingProfile().isEmpty()) {
-            prompt.append(en ? " End with one sentence asking the user to complete in the profile: " : " Schließe mit einem Satz, der bittet, im Profil zu ergänzen: ").append(String.join(", ", snapshot.missingProfile())).append('.');
-        }
+        // Hinweise auf fehlendes Gym (FR-23, E-24) und fehlende Profilangaben (FA-FIT-01) hängt die Fachlogik an
+        prompt.append(en ? " Do not mention the gym or missing profile data; a note is added." : " Erwähne weder das Gym noch fehlende Profilangaben; ein Hinweis wird angefügt.");
         prompt.append("\n\n").append(en ? "Program: " : "Programm: ").append(snapshot.frame().split().key()).append(", ").append(snapshot.frame().kind());
         for (ProgramDesign.ChosenDay day : result.days()) {
             prompt.append('\n').append(day.day().frame().label()).append(": ");
@@ -515,7 +531,7 @@ public class ProgramProposalJob {
             }
             String cleaned = clean(run.restoreText(answer.get()));
             if (!cleaned.isEmpty() && (snapshot.healthConsent() || !HEALTH_TERMS.matcher(cleaned).find())) {
-                return cleaned;
+                return cleaned + notes(snapshot, language);
             }
         }
         return fallback;
@@ -543,13 +559,44 @@ public class ProgramProposalJob {
             long exchanged = result.days().stream().flatMap(d -> d.exercises().stream()).filter(ProgramDesign.Chosen::exchanged).count();
             text.append(en ? "Your program stays largely the same; " + exchanged + " exercises are replaced and the volume is adjusted to your progress." : "Dein Programm bleibt weitgehend gleich; " + exchanged + " Übungen werden ersetzt und der Umfang an deinen Fortschritt angepasst.");
         }
+        return text.append(notes(snapshot, language)).toString();
+    }
+
+    /**
+     * Feste Hinweise am Ende jeder Erklärung: ohne Gym, dass die Ausführbarkeit nicht geprüft ist (FR-23, E-24), und
+     * fehlende Profilangaben, die helfen würden (FA-FIT-01). Nicht dem Modell überlassen, damit sie nie fehlen.
+     */
+    static String notes(Snapshot snapshot, String language) {
+        boolean en = "en".equals(language);
+        StringBuilder text = new StringBuilder();
         if (snapshot.gymId() == null) {
-            text.append(en ? " No gym is set, so the program uses commonly available equipment." : " Es ist kein Gym festgelegt, deshalb nutzt das Programm verbreitete Geräte.");
+            text.append(
+                en
+                    ? " No gym is set, so the program uses commonly available equipment; whether you can do every exercise has not been checked."
+                    : " Es ist kein Gym festgelegt, deshalb nutzt das Programm verbreitete Geräte; ob du jede Übung ausführen kannst, ist nicht geprüft."
+            );
         }
         if (!snapshot.missingProfile().isEmpty()) {
-            text.append(en ? " Complete your profile (goal, experience, days and time) so the next proposal fits better." : " Ergänze dein Profil (Ziel, Erfahrung, Tage und Zeit), damit der nächste Vorschlag besser passt.");
+            text.append(en ? " Complete your profile (" : " Ergänze dein Profil (").append(missingText(snapshot.missingProfile(), en)).append(en ? ") so the next proposal fits better." : "), damit der nächste Vorschlag besser passt.");
         }
         return text.toString();
+    }
+
+    private static String missingText(List<String> missing, boolean en) {
+        return String.join(
+            ", ",
+            missing
+                .stream()
+                .map(field ->
+                    switch (field) {
+                        case "goal" -> en ? "goal" : "Ziel";
+                        case "experience" -> en ? "experience" : "Erfahrung";
+                        case "daysPerWeek" -> en ? "training days" : "Trainingstage";
+                        default -> en ? "time per session" : "Zeit pro Einheit";
+                    }
+                )
+                .toList()
+        );
     }
 
     // --- 7. Ablage ---------------------------------------------------------------------------------------------------

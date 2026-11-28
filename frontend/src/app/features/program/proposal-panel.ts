@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -157,7 +157,7 @@ import { ProposalRequestFlow } from './proposal-flow';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProgramProposalPanel implements OnInit {
+export class ProgramProposalPanel {
   private readonly programs = inject(ProgramService);
   private readonly flow = inject(ProposalRequestFlow);
 
@@ -167,8 +167,12 @@ export class ProgramProposalPanel implements OnInit {
   protected readonly proposal = this.programs.proposal;
   protected readonly state = computed(() => this.proposal()?.status ?? 'none');
 
-  ngOnInit(): void {
-    if (this.proposal()?.status === 'generating') this.programs.watchProposal();
+  constructor() {
+    // Auch wenn „Wird erstellt …“ erst nach dem Laden oder Abgleich erscheint (z. B. aus dem Chat angefordert),
+    // fragt das Gerät nach, bis der Vorschlag fertig ist; watchProposal läuft höchstens einmal gleichzeitig.
+    effect(() => {
+      if (this.state() === 'generating') this.programs.watchProposal();
+    });
   }
 
   create(source: 'initial' | 'manual'): Promise<boolean> {

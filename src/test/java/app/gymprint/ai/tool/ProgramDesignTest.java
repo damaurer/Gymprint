@@ -230,6 +230,53 @@ class ProgramDesignTest {
     }
 
     @Test
+    void exercisesRemovedByTheUserDoNotComeBackAsReplacement() {
+        List<ProgramDesign.CurrentExercise> exercises = new ArrayList<>();
+        for (String id : List.of("goblet", "db-row", "curl")) {
+            ProgramDesign.Option option = byId(id);
+            exercises.add(new ProgramDesign.CurrentExercise(option.exercise().id(), option, 3, 10, 90, true, false));
+        }
+        UUID dayId = UUID.randomUUID();
+        ProgramDesign.Frame open = ProgramDesign.updateFrame("rebuild", List.of(new ProgramDesign.CurrentDay(dayId, "A", exercises)), POOL, profile(1, 60, null, Set.of()), "de", true, Map.of());
+        assertThat(open.days().getFirst().positions().getFirst().ids()).contains("leg-press");
+        ProgramDesign.Frame frame = ProgramDesign.updateFrame(
+            "rebuild",
+            List.of(new ProgramDesign.CurrentDay(dayId, "A", exercises, Set.of(byId("leg-press").exercise().id()))),
+            POOL,
+            profile(1, 60, null, Set.of()),
+            "de",
+            true,
+            Map.of()
+        );
+        assertThat(frame.days().getFirst().positions().getFirst().ids()).contains("goblet").doesNotContain("leg-press");
+    }
+
+    @Test
+    void aChangedRestNeedsAReason() {
+        List<ProgramDesign.CurrentExercise> exercises = new ArrayList<>();
+        for (String id : List.of("db-press", "db-row", "goblet")) {
+            ProgramDesign.Option option = byId(id);
+            exercises.add(new ProgramDesign.CurrentExercise(option.exercise().id(), option, 3, 8, 90, true, false));
+        }
+        ProgramDesign.Frame frame = ProgramDesign.updateFrame("intensity", List.of(new ProgramDesign.CurrentDay(UUID.randomUUID(), "A", exercises)), POOL, profile(1, 60, null, Set.of()), "de", false, Map.of());
+        ObjectNode answer = pick(frame);
+        assertThat(ProgramDesign.check(answer.toString(), frame, FACTS, JSON).problems()).isEmpty();
+        ProgramDesign.Position first = frame.days().getFirst().positions().getFirst();
+        int other = first.rest().min() != 90 ? first.rest().min() : first.rest().max();
+        ((ObjectNode) answer.at("/days/d1/exercises/" + first.key())).put("restSeconds", other);
+        assertThat(ProgramDesign.check(answer.toString(), frame, FACTS, JSON).problems()).anyMatch(p -> p.contains("change for d1." + first.key() + " is missing"));
+    }
+
+    @Test
+    void theHealthCheckIgnoresExerciseNamesWithBodyParts() {
+        assertThat(ProgramProposalJob.HEALTH_TERMS.matcher("Kniebeugen und Schulterdrücken trainieren Beine und Schultern.").find()).isFalse();
+        assertThat(ProgramProposalJob.HEALTH_TERMS.matcher("Squats and a shoulder press, three days in Spain.").find()).isFalse();
+        assertThat(ProgramProposalJob.HEALTH_TERMS.matcher("Wegen deiner Schmerzen im Knie meiden wir Ausfallschritte.").find()).isTrue();
+        assertThat(ProgramProposalJob.HEALTH_TERMS.matcher("Because of your knee pain we avoid lunges.").find()).isTrue();
+        assertThat(ProgramProposalJob.HEALTH_TERMS.matcher("Deine Einschränkung am Rücken ist berücksichtigt.").find()).isTrue();
+    }
+
+    @Test
     void stagnationNeedsThreeSessionsWithoutProgress() {
         UUID id = UUID.randomUUID();
         Instant t = Instant.parse("2026-10-01T10:00:00Z");
@@ -302,7 +349,7 @@ class ProgramDesignTest {
                 item.put("exerciseId", id);
                 item.put("sets", p.currentSets() == null ? 3 : p.currentSets());
                 item.put("reps", p.currentReps() != null && p.reps().contains(p.currentReps()) ? p.currentReps() : p.reps().middle(1));
-                item.put("restSeconds", p.rest().middle(15));
+                item.put("restSeconds", p.currentRest() != null && p.rest().contains(p.currentRest()) ? p.currentRest() : p.rest().middle(15));
             }
         }
         root.putArray("changes");
