@@ -145,4 +145,15 @@ describe('RivalSettings', () => {
         .disabled,
     ).toBe(true);
   });
+
+  it('still lets an excluded person revoke the consent', async () => {
+    const { rivals } = await setup({
+      profile: stored({ excludedAt: '2026-11-28T13:00:00Z' }),
+      choice: 'revoke',
+    });
+    expect(screen.getByTestId('rival-settings-excluded')).toBeTruthy();
+    expect(screen.queryByTestId('rival-settings-mode')).toBeNull();
+    fireEvent.click(screen.getByTestId('rival-settings-revoke'));
+    await vi.waitFor(() => expect(rivals.revoke).toHaveBeenCalled());
+  });
 });

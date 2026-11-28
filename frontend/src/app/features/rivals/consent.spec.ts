@@ -14,10 +14,19 @@ import { RivalConsent } from './consent';
 
 describe('RivalConsent', () => {
   async function setup(
-    options: { status?: RivalStatus; push?: PushStatus; next?: string; offline?: boolean } = {},
+    options: {
+      status?: RivalStatus;
+      push?: PushStatus;
+      next?: string;
+      offline?: boolean;
+      shareValues?: boolean;
+    } = {},
   ) {
     const rivals = {
       status: signal<RivalStatus>(options.status ?? 'none'),
+      profile: signal(
+        options.shareValues === undefined ? null : { shareValues: options.shareValues },
+      ),
       preview: vi.fn(() =>
         Promise.resolve({
           name: 'Alex Muster',
@@ -128,5 +137,13 @@ describe('RivalConsent', () => {
     await setup({ status: 'excluded' });
     expect(screen.getByText(/ausgeschlossen/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Weiter' })).toBeNull();
+  });
+
+  it('keeps the previous choice for sharing values when consenting again', async () => {
+    const { rivals } = await setup({ status: 'outdated', shareValues: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zustimmen und einschalten' }));
+    await vi.waitFor(() => expect(rivals.consent).toHaveBeenCalledWith(false));
   });
 });

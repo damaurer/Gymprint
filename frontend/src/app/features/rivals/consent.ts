@@ -408,6 +408,9 @@ export class RivalConsent implements OnInit {
   protected readonly example = computed(() => `${this.format.weight(85)} × 5`);
 
   ngOnInit(): void {
+    // Neue Fassung oder erneutes Einschalten: die zuletzt gewählte Einstellung vorbelegen, nicht stillschweigend „an“
+    const profile = this.rivals.profile();
+    if (profile) this.shareValues.set(profile.shareValues);
     void this.loadPreview();
   }
 

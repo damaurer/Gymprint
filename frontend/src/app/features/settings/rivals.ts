@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -36,7 +37,18 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
  */
 @Component({
   selector: 'gp-rival-settings',
-  imports: [Button, Card, Field, Icon, Input, OnlineOnly, RouterLink, Switch, TranslatePipe],
+  imports: [
+    Button,
+    Card,
+    NgTemplateOutlet,
+    Field,
+    Icon,
+    Input,
+    OnlineOnly,
+    RouterLink,
+    Switch,
+    TranslatePipe,
+  ],
   template: `
     @let status = rivals.status();
     @let profile = rivals.profile();
@@ -47,6 +59,9 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
         <p class="notice" role="status" data-testid="rival-settings-excluded">
           {{ 'settings.rivals.excluded' | translate }}
         </p>
+        @if (profile?.consentVersion) {
+          <ng-container *ngTemplateOutlet="revokeCard" />
+        }
       } @else {
         @if (status === 'outdated') {
           <div class="notice" role="status" data-testid="rival-settings-outdated">
@@ -90,12 +105,11 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
             <gp-switch
               data-testid="rival-settings-quiet"
               [label]="'settings.rivals.quiet' | translate"
-              [hint]="quietLabel() ?? ('settings.rivals.quietHint' | translate)"
+              [hint]="'settings.rivals.quietHint' | translate"
               [value]="quiet() !== null"
               (valueChange)="toggleQuiet($event)"
             />
             @if (quiet(); as hours) {
-              <p class="hint">{{ 'settings.rivals.quietHint' | translate }}</p>
               <div class="times">
                 <gp-field [label]="'settings.rivals.quietFrom' | translate">
                   <input
@@ -150,24 +164,28 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
         </p>
 
         @if (status !== 'none') {
-          <gp-card class="rows">
-            <button
-              type="button"
-              class="row revoke"
-              data-testid="rival-settings-revoke"
-              gpOnlineOnly="settings.rivals.revokeOffline"
-              [disabled]="busy() || offline()"
-              (click)="revoke()"
-            >
-              <span class="text">
-                <span class="label">{{ 'settings.rivals.revoke' | translate }}</span>
-                <span class="hint">{{ 'settings.rivals.revokeHint' | translate }}</span>
-              </span>
-            </button>
-          </gp-card>
+          <ng-container *ngTemplateOutlet="revokeCard" />
         }
       }
     </div>
+    <!-- Widerruf geht immer, auch nach einem Ausschluss (Art. 7 Abs. 3 DSGVO, E-71) -->
+    <ng-template #revokeCard>
+      <gp-card class="rows">
+        <button
+          type="button"
+          class="row revoke"
+          data-testid="rival-settings-revoke"
+          gpOnlineOnly="settings.rivals.revokeOffline"
+          [disabled]="busy() || offline()"
+          (click)="revoke()"
+        >
+          <span class="text">
+            <span class="label">{{ 'settings.rivals.revoke' | translate }}</span>
+            <span class="hint">{{ 'settings.rivals.revokeHint' | translate }}</span>
+          </span>
+        </button>
+      </gp-card>
+    </ng-template>
   `,
   styles: `
     .page {
@@ -281,10 +299,6 @@ export class RivalSettings {
 
   protected readonly consented = computed(() => consented(this.rivals.status()));
   protected readonly quiet = computed(() => quietHours(this.rivals.profile()));
-  protected readonly quietLabel = computed(() => {
-    const hours = this.quiet();
-    return hours ? `${hours.from} – ${hours.to}` : null;
-  });
   protected readonly example = computed(() => `${this.format.weight(85)} × 5`);
 
   constructor() {

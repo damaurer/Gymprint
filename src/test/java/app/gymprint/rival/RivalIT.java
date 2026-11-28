@@ -172,6 +172,11 @@ class RivalIT extends AbstractRepositoryIT {
         consent(user, access.consentVersion(), true).andExpect(status().isForbidden()).andExpect(jsonPath("$.errorKey").value("error.rival.excluded"));
         assertThat(errorKey(push(user, op(user.ownerId(), "UPDATE", Map.of("hideDetails", true))))).isEqualTo("error.rival.excluded");
         assertThat(push(user, op(user.ownerId(), "UPDATE", Map.of("active", false))).get("status").asString()).isEqualTo("APPLIED");
+
+        // Widerrufen geht auch nach einem Ausschluss (Art. 7 Abs. 3 DSGVO); der Ausschluss bleibt
+        mockMvc.perform(post("/api/rivals/consent/revoke").with(user.login()).with(csrf())).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("select consent_version from rival_profile where id = ?", Integer.class, user.ownerId())).isNull();
+        assertThat(access.status(user.ownerId())).isEqualTo(RivalStatus.EXCLUDED);
     }
 
     @Test
