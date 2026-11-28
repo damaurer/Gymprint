@@ -127,4 +127,20 @@ describe('VoiceSettings (FA-VOICE-06a, FA-VOICE-09)', () => {
     fixture.detectChanges();
     expect(screen.getByTestId('voice-slow').textContent).toContain('zu langsam');
   });
+
+  it('switches each announcement and the command language on this device (#113, FA-VOICE-07)', async () => {
+    const { device, container, fixture } = await setup(fakePackages('ready', PACKAGE));
+    expect(device.announceConfirm()).toBe(true);
+    fireEvent.click(screen.getByRole('switch', { name: /Pausenende ansagen/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Nächsten Satz ansagen/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Bestätigungen ansagen/ }));
+    expect(device.announceRest()).toBe(true);
+    expect(device.announceNext()).toBe(true);
+    expect(device.announceConfirm()).toBe(false);
+    expect(screen.getByTestId('settings-voice-language').textContent).toContain('Wie die App');
+    device.voiceLanguage.set('en');
+    fixture.detectChanges();
+    expect(screen.getByTestId('settings-voice-language').textContent).toContain('Englisch');
+    await expectNoA11yViolations(container);
+  });
 });

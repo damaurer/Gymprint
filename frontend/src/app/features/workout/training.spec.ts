@@ -22,6 +22,12 @@ import { WorkoutService } from '../../core/workout/workout.service';
 import { VoicePackageService } from '../../core/voice/voice-package.service';
 import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import { VoiceFeedbackService } from '../../core/voice/voice-feedback.service';
+import {
+  type InterpretContext,
+  type Interpretation,
+  VoiceInterpreterService,
+} from '../../core/voice/voice-interpreter.service';
+import { CoachService } from '../../core/coach/coach.service';
 import { Subject } from 'rxjs';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
@@ -92,6 +98,10 @@ async function setup(
     equipment?: GymEquipment[];
     /** Gym des Programms (#109). */
     programGymId?: string;
+    /** Antwort des Sprachmodells (#113); fehlt = Grundbefehle. */
+    interpret?: (context: InterpretContext) => Promise<Interpretation | null>;
+    coach?: { canSend?: boolean };
+    announce?: { rest?: boolean; next?: boolean };
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -115,7 +125,21 @@ async function setup(
   const acquire = vi.fn();
   const release = vi.fn();
   const voice = fakeVoice();
-  const feedback = { confirm: vi.fn(), ask: vi.fn() };
+  const feedback = { confirm: vi.fn(), ask: vi.fn(), announce: vi.fn() };
+  const interpreter = {
+    available: vi.fn(() => !!options.interpret),
+    interpret: vi.fn(options.interpret ?? (() => Promise.resolve(null))),
+    basicOnly: signal(!options.interpret),
+  };
+  const coachRun = signal<{ runId: string; phase: string; content: string } | null>(null);
+  const coach = {
+    canSend: signal(options.coach?.canSend ?? true),
+    run: coachRun,
+    send: vi.fn(() => {
+      coachRun.set({ runId: 'run-1', phase: 'running', content: '' });
+      return Promise.resolve(true);
+    }),
+  };
   const upkeep = { reportSkip: vi.fn().mockResolvedValue('none') };
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
   const currentGym = {
@@ -146,8 +170,13 @@ async function setup(
           voiceEnabled: signal(!!options.voice),
           voiceListen: signal(options.voice?.listen ?? true),
           voiceTooSlow: signal(false),
+          voiceLanguage: signal('auto'),
+          announceRest: signal(options.announce?.rest ?? false),
+          announceNext: signal(options.announce?.next ?? false),
         },
       },
+      { provide: VoiceInterpreterService, useValue: interpreter },
+      { provide: CoachService, useValue: coach },
       { provide: VoiceRecognitionService, useValue: voice },
       { provide: VoiceFeedbackService, useValue: feedback },
       { provide: VoicePackageService, useValue: { installed: signal({ version: 'v1' }) } },
@@ -223,6 +252,9 @@ async function setup(
     currentGym,
     feedback,
     upkeep,
+    interpreter,
+    coach,
+    coachRun,
   };
 }
 
@@ -1557,6 +1589,271 @@ describe('Training', () => {
       expect(voice.listen).not.toHaveBeenCalled();
     });
   });
+  describe('Befehlsauswertung durch das Sprachmodell (#113)', () => {
+    function lastSaved(save: ReturnType<typeof vi.fn>): WorkoutState {
+      return save.mock.calls.at(-1)![1] as WorkoutState;
+    }
+
+    function model(answers: Record<string, Interpretation | null>) {
+      return (context: InterpretContext) => Promise.resolve(answers[context.text] ?? null);
+    }
+
+    const settle = async (fixture: { detectChanges(): void }) => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+    };
+
+    it('führt frei formulierte Befehle wie beim Tippen aus und schickt den Zusammenhang mit', async () => {
+      const { fixture, voice, save, interpreter } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: model({
+          'schreib acht mal sechzig auf': {
+            kind: 'intent',
+            intent: {
+              type: 'complete',
+              values: [
+                { value: 8, kind: 'reps' },
+                { value: 60, kind: 'weight', unit: 'kg' },
+              ],
+            },
+            confident: true,
+          },
+          'das waren nur sieben, nicht acht': {
+            kind: 'intent',
+            intent: { type: 'correct', values: [{ value: 7, kind: 'reps' }] },
+            confident: true,
+          },
+        }),
+      });
+      voice.say('schreib acht mal sechzig auf');
+      await settle(fixture);
+      expect(interpreter.interpret).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: 'schreib acht mal sechzig auf',
+          language: 'de',
+          exerciseId: 'e-a',
+          trackingType: 'reps_weight',
+          setNumber: 1,
+          setCount: 2,
+          shown: { weightKg: 60, reps: 10 },
+          unit: 'kg',
+        }),
+      );
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({
+        weightKg: 60,
+        reps: 8,
+        inputMethod: 'voice',
+      });
+
+      voice.say('das waren nur sieben, nicht acht');
+      await settle(fixture);
+      expect(interpreter.interpret).toHaveBeenLastCalledWith(
+        expect.objectContaining({ last: { weightKg: 60, reps: 8 }, resting: true }),
+      );
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({ weightKg: 60, reps: 7 });
+      expect(lastSaved(save).voiceStats).toEqual({ commands: 2, undone: 0, notUnderstood: 0 });
+    });
+
+    it('wertet ohne Antwort des Modells mit den Grundbefehlen aus und zählt den Rückfall', async () => {
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: () => Promise.resolve(null),
+      });
+      voice.say('Acht mal fünfundsechzig');
+      await settle(fixture);
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({ weightKg: 65, reps: 8 });
+      expect(lastSaved(save).voiceStats).toEqual({
+        commands: 1,
+        undone: 0,
+        notUnderstood: 0,
+        basicOnly: 1,
+      });
+    });
+
+    it('fragt das Modell nicht, wenn es gerade nicht geht (offline, Trainer aus)', async () => {
+      const { fixture, voice, save, interpreter } = await setup(WORKOUT, undefined, [], {
+        voice: {},
+      });
+      voice.say('Acht mal fünfundsechzig');
+      fixture.detectChanges();
+      expect(interpreter.interpret).not.toHaveBeenCalled();
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({ weightKg: 65, reps: 8 });
+    });
+
+    it('verwirft eine Auswertung, die ein neuerer Befehl überholt hat', async () => {
+      let release: (value: Interpretation) => void = () => undefined;
+      const slow = new Promise<Interpretation>((resolve) => (release = resolve));
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: (context) =>
+          context.text === 'erst'
+            ? slow
+            : Promise.resolve({ kind: 'intent', intent: { type: 'next' }, confident: true }),
+      });
+      voice.say('erst');
+      voice.say('dann');
+      await settle(fixture);
+      release({ kind: 'intent', intent: { type: 'end' }, confident: true });
+      await settle(fixture);
+      expect(lastSaved(save).currentIndex).toBe(1);
+      expect(lastSaved(save).voiceStats?.commands).toBe(1);
+    });
+
+    it('fragt bei unsicheren Erkennungen nach, statt zu speichern (FA-VOICE-04)', async () => {
+      const { fixture, voice, save, feedback } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: model({
+          'achtzig oder achtzehn': {
+            kind: 'intent',
+            intent: { type: 'set', values: [{ value: 62.5, kind: 'weight' }] },
+            confident: false,
+          },
+          'weiter vielleicht': {
+            kind: 'intent',
+            intent: { type: 'next' },
+            confident: false,
+          },
+        }),
+      });
+      voice.say('achtzig oder achtzehn');
+      await settle(fixture);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('62,5 kg?');
+      expect(feedback.ask).toHaveBeenCalledWith('62,5 kg?', 'de');
+      expect(
+        within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Gewicht' }),
+      ).toHaveProperty('value', '60');
+      fireEvent.click(screen.getByRole('button', { name: 'Ja' }));
+      fixture.detectChanges();
+      expect(
+        within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Gewicht' }),
+      ).toHaveProperty('value', '62,5');
+
+      voice.say('weiter vielleicht');
+      await settle(fixture);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Nächste Übung?');
+      expect(lastSaved(save).currentIndex).toBe(0);
+      voice.say('Ja');
+      fixture.detectChanges();
+      expect(lastSaved(save).currentIndex).toBe(1);
+    });
+
+    it('antwortet „Nicht verstanden“, wenn das Modell keinen Befehl erkennt', async () => {
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: () => Promise.resolve({ kind: 'none' }),
+      });
+      voice.say('hast du das spiel gesehen');
+      await settle(fixture);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Nicht verstanden');
+      expect(lastSaved(save).voiceStats?.notUnderstood).toBe(1);
+    });
+
+    it('schickt Fragen an den Trainer in den Chat; die Erfassung läuft weiter (FA-VOICE-08)', async () => {
+      const { fixture, voice, save, coach, coachRun, container } = await setup(
+        WORKOUT,
+        undefined,
+        [],
+        {
+          voice: { offline: false },
+          interpret: model({
+            'wie tief soll ich gehen': { kind: 'coach', confident: true },
+            'acht mal sechzig': {
+              kind: 'intent',
+              intent: {
+                type: 'complete',
+                values: [
+                  { value: 8, kind: 'reps' },
+                  { value: 60, kind: 'weight' },
+                ],
+              },
+              confident: true,
+            },
+          }),
+        },
+      );
+      voice.say('wie tief soll ich gehen');
+      await settle(fixture);
+      expect(coach.send).toHaveBeenCalledWith('Aus dem Training: wie tief soll ich gehen', {
+        quiet: true,
+      });
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'Frage an den Trainer gesendet',
+      );
+      expect(screen.getByTestId('coach-answer').textContent).toContain('Trainer antwortet');
+
+      // Während der Trainer schreibt, geht die Erfassung weiter
+      voice.say('acht mal sechzig');
+      await settle(fixture);
+      expect(lastSaved(save).exercises[0]!.loggedSets[0]).toMatchObject({ reps: 8 });
+
+      coachRun.set({
+        runId: 'run-1',
+        phase: 'done',
+        content: 'Bis die Oberschenkel parallel sind.',
+      });
+      fixture.detectChanges();
+      expect(screen.getByTestId('coach-answer').textContent).toContain(
+        'Bis die Oberschenkel parallel sind.',
+      );
+      await expectNoA11yViolations(container);
+      fireEvent.click(screen.getByRole('button', { name: 'Antwort schließen' }));
+      fixture.detectChanges();
+      expect(screen.queryByTestId('coach-answer')).toBeNull();
+    });
+
+    it('sagt, dass Fragen gerade nicht gehen, wenn der Trainer nicht erreichbar ist', async () => {
+      const { fixture, voice, coach } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        coach: { canSend: false },
+        interpret: () => Promise.resolve({ kind: 'coach', confident: true }),
+      });
+      voice.say('wie atme ich richtig');
+      await settle(fixture);
+      expect(coach.send).not.toHaveBeenCalled();
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'Fragen an den Trainer gehen gerade nicht',
+      );
+    });
+  });
+
+  describe('Ansagen (#113, FA-VOICE-07)', () => {
+    it('sagt „Noch 10 Sekunden“, „Los geht’s“ und den nächsten Satz an, wenn eingeschaltet', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+      try {
+        const { fixture, clock, feedback } = await setup(WORKOUT, undefined, [], {
+          announce: { rest: true, next: true },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+        fixture.detectChanges();
+        clock.now += 80_000;
+        vi.advanceTimersByTime(80_000);
+        expect(feedback.announce).toHaveBeenCalledWith('Noch 10 Sekunden', 'de');
+        clock.now += 10_000;
+        vi.advanceTimersByTime(10_000);
+        expect(feedback.announce).toHaveBeenLastCalledWith(
+          expect.stringMatching(/^Los geht's. Nächster Satz: Klimmzüge, Satz 2, 60 kg mal 10/),
+          'de',
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('schweigt mit ausgeschalteten Ansagen', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+      try {
+        const { fixture, clock, feedback } = await setup();
+        fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+        fixture.detectChanges();
+        clock.now += 90_000;
+        vi.advanceTimersByTime(90_000);
+        expect(feedback.announce).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('Grundbefehle per Sprache (#74)', () => {
     function lastSaved(save: ReturnType<typeof vi.fn>): WorkoutState {
       return save.mock.calls.at(-1)![1] as WorkoutState;
@@ -1571,14 +1868,24 @@ describe('Training', () => {
       expect(feedback.confirm).toHaveBeenCalledWith('Satz 1, 65 kg mal 8', 'de');
       const set = lastSaved(save).exercises[0]!.loggedSets[0]!;
       expect(set).toMatchObject({ weightKg: 65, reps: 8, inputMethod: 'voice' });
-      expect(lastSaved(save).voiceStats).toEqual({ commands: 1, undone: 0, notUnderstood: 0 });
+      expect(lastSaved(save).voiceStats).toEqual({
+        commands: 1,
+        undone: 0,
+        notUnderstood: 0,
+        basicOnly: 1,
+      });
 
       // „Rückgängig“ per Sprache nimmt ihn zurück und zählt
       voice.say('Rückgängig');
       fixture.detectChanges();
       expect(screen.getByTestId('confirm-band').textContent).toContain('Rückgängig gemacht');
       expect(lastSaved(save).exercises[0]!.loggedSets).toHaveLength(0);
-      expect(lastSaved(save).voiceStats).toEqual({ commands: 2, undone: 1, notUnderstood: 0 });
+      expect(lastSaved(save).voiceStats).toEqual({
+        commands: 2,
+        undone: 1,
+        notUnderstood: 0,
+        basicOnly: 2,
+      });
     });
 
     it('fragt bei „800 Kilo“ nach 80 kg nach und speichert erst nach „Ja“ (FA-VOICE-04)', async () => {
@@ -1662,7 +1969,12 @@ describe('Training', () => {
       voice.say('Kannst du mal kurz');
       fixture.detectChanges();
       expect(screen.getByTestId('confirm-band').textContent).toContain('Nicht verstanden');
-      expect(lastSaved(save).voiceStats).toEqual({ commands: 0, undone: 0, notUnderstood: 1 });
+      expect(lastSaved(save).voiceStats).toEqual({
+        commands: 0,
+        undone: 0,
+        notUnderstood: 1,
+        basicOnly: 1,
+      });
       fireEvent.click(screen.getByRole('button', { name: 'Befehle' }));
       expect(open).toHaveBeenCalledWith(
         expect.anything(),

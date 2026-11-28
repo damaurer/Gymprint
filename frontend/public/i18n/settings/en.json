@@ -238,7 +238,20 @@
       "askTitle": "Download speech model?",
       "askMessage": "Voice commands need a speech model on this device ({{size}} MB, downloaded once). After that they also work offline.",
       "askMessageWifi": "Voice commands need a speech model on this device ({{size}} MB, downloaded once, on Wi-Fi only). After that they also work offline.",
-      "slow": "This device is too slow for voice commands. Everything still works by tapping."
+      "slow": "This device is too slow for voice commands. Everything still works by tapping.",
+      "announceRest": "Announce end of rest",
+      "announceRestHint": "“10 seconds left” and “Let's go”. Works with headphones too.",
+      "announceNext": "Announce next set",
+      "announceNextHint": "At the end of rest: exercise, set and target values.",
+      "announceConfirm": "Announce confirmations",
+      "announceConfirmHint": "Logged sets and executed commands.",
+      "language": "Command language",
+      "languageHint": "Applies to recognition and announcements on this device.",
+      "languageOption": {
+        "auto": "Same as the app",
+        "de": "German",
+        "en": "English"
+      }
     },
     "gym": {
       "mine": "My gym",

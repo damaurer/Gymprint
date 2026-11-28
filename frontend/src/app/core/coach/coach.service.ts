@@ -223,6 +223,8 @@ export class CoachService {
   private connection: AbortController | null = null;
   /** Läufe, die in dieser Sitzung schon zu Ende verfolgt wurden: kein zweites Verbinden über einen veralteten Spiegel. */
   private readonly finished = new Set<string>();
+  /** Läufe, deren Antwort der Absender selbst zeigt (kein Toast). */
+  private readonly quietRuns = new Set<string>();
   private quotaTimer?: ReturnType<typeof setTimeout>;
   private started = false;
 
@@ -359,8 +361,11 @@ export class CoachService {
     return () => this.viewers.update((count) => Math.max(0, count - 1));
   }
 
-  /** Schickt eine Nachricht; `false`, wenn nichts gesendet wurde (Hinweis in {@link notice}). */
-  async send(text: string): Promise<boolean> {
+  /**
+   * Schickt eine Nachricht; `false`, wenn nichts gesendet wurde (Hinweis in {@link notice}). `quiet`: kein Toast bei
+   * der Antwort, weil der Absender sie selbst zeigt (Frage aus dem Training, #113).
+   */
+  async send(text: string, options: { readonly quiet?: boolean } = {}): Promise<boolean> {
     const content = text.trim();
     if (!content || content.length > COACH_MAX_TEXT || !this.canSend()) return false;
     const conversationId = this.conversationId();
@@ -375,6 +380,7 @@ export class CoachService {
         ),
       );
       this.resolveAction('quota');
+      if (options.quiet) this.quietRuns.add(started.runId);
       this.follow({
         runId: started.runId,
         conversationId: started.conversationId,
@@ -601,7 +607,8 @@ export class CoachService {
     const run = this.runState();
     const elsewhere = this.viewers() === 0;
     if (run?.runId === runId && run.phase === 'error' && elsewhere) this.unseenError.set(true);
-    if (run?.runId === runId && run.phase === 'done' && elsewhere) {
+    const quiet = this.quietRuns.delete(runId);
+    if (run?.runId === runId && run.phase === 'done' && elsewhere && !quiet) {
       // „KI hat geantwortet · Chat öffnen“ über der Navigation (Push bei geschlossener App kommt vom Server)
       this.toasts.show(this.translate.instant('coach.toast.answered'), {
         actionLabel: this.translate.instant('coach.toast.open'),

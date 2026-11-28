@@ -16,17 +16,27 @@ export interface DeviceSettings {
   readonly voiceWifiOnly: boolean;
   /** Ergebnis der Messung beim Laden: Gerät zu langsam für Sprachbefehle (FA-VOICE-06). */
   readonly voiceTooSlow: boolean;
+  /** Ansage am Pausenende („Noch 10 Sekunden“, „Los geht's“, FA-VOICE-07, #113). */
+  readonly announceRest: boolean;
+  /** Ansage des nächsten Satzes mit Zielwerten am Pausenende (FA-VOICE-07). */
+  readonly announceNext: boolean;
+  /** Ansage erfasster Sätze und ausgeführter Sprachbefehle (FA-VOICE-03, FA-VOICE-07). */
+  readonly announceConfirm: boolean;
+  /** „Sprache der Befehle“ (docs/03, Benutzerhandbuch 10.1): wie die Oberfläche oder fest Deutsch bzw. Englisch. */
+  readonly voiceLanguage: VoiceLanguageSetting;
   /** „Gym-Fragen nach dem Training“ (FA-GYM-11, #87): Karte „Stimmt das noch?“ im Ergebnis. */
   readonly gymQuestions: boolean;
   /** KI-Trainer als rechtes Seitenpanel auf dem Desktop offen (docs/04 §4.3, #101). */
   readonly coachPanel: boolean;
 }
 
+export type VoiceLanguageSetting = 'auto' | 'de' | 'en';
+
 const STORAGE_KEY = 'gp.device';
 
 /**
  * Gerätebezogene Einstellungen (#51): Vibration, Ton am Pausenende (#66), Sprachbefehle, Zuhören und „nur im WLAN laden“ (#73),
- * Gym-Fragen nach dem Training (#87), Seitenpanel des KI-Trainers (#101), später Standortzustimmung. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
+ * Ansagen und Sprache der Befehle (#113), Gym-Fragen nach dem Training (#87), Seitenpanel des KI-Trainers (#101), später Standortzustimmung. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
  * (FA-SET-05).
  */
 @Injectable({ providedIn: 'root' })
@@ -41,6 +51,10 @@ export class DeviceSettingsService {
   readonly voiceListen = signal(this.stored.voiceListen ?? true);
   readonly voiceWifiOnly = signal(this.stored.voiceWifiOnly ?? true);
   readonly voiceTooSlow = signal(this.stored.voiceTooSlow ?? false);
+  readonly announceRest = signal(this.stored.announceRest ?? false);
+  readonly announceNext = signal(this.stored.announceNext ?? false);
+  readonly announceConfirm = signal(this.stored.announceConfirm ?? true);
+  readonly voiceLanguage = signal<VoiceLanguageSetting>(this.stored.voiceLanguage ?? 'auto');
   readonly gymQuestions = signal(this.stored.gymQuestions ?? true);
   readonly coachPanel = signal(this.stored.coachPanel ?? false);
 
@@ -54,6 +68,10 @@ export class DeviceSettingsService {
         voiceListen: this.voiceListen(),
         voiceWifiOnly: this.voiceWifiOnly(),
         voiceTooSlow: this.voiceTooSlow(),
+        announceRest: this.announceRest(),
+        announceNext: this.announceNext(),
+        announceConfirm: this.announceConfirm(),
+        voiceLanguage: this.voiceLanguage(),
         gymQuestions: this.gymQuestions(),
         coachPanel: this.coachPanel(),
       };
@@ -77,7 +95,7 @@ function read(window: Window | null): Partial<DeviceSettings> {
       Record<keyof DeviceSettings, unknown>
     >;
     const flag = (key: keyof DeviceSettings) =>
-      typeof parsed[key] === 'boolean' ? parsed[key] : undefined;
+      typeof parsed[key] === 'boolean' ? (parsed[key] as boolean) : undefined;
     return {
       vibration: flag('vibration'),
       restSound: flag('restSound'),
@@ -86,6 +104,15 @@ function read(window: Window | null): Partial<DeviceSettings> {
       voiceListen: flag('voiceListen'),
       voiceWifiOnly: flag('voiceWifiOnly'),
       voiceTooSlow: flag('voiceTooSlow'),
+      announceRest: flag('announceRest'),
+      announceNext: flag('announceNext'),
+      announceConfirm: flag('announceConfirm'),
+      voiceLanguage:
+        parsed.voiceLanguage === 'de' ||
+        parsed.voiceLanguage === 'en' ||
+        parsed.voiceLanguage === 'auto'
+          ? parsed.voiceLanguage
+          : undefined,
       gymQuestions: flag('gymQuestions'),
       coachPanel: flag('coachPanel'),
     };

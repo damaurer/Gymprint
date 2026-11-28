@@ -11,9 +11,10 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { LocaleService } from '../../core/i18n/locale.service';
-import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
+import { VoiceInterpreterService } from '../../core/voice/voice-interpreter.service';
 import { VoicePackageService } from '../../core/voice/voice-package.service';
+import { commandLanguage } from '../../core/voice/voice-protocol';
 import { VoiceContext, VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -164,7 +165,7 @@ export class VoiceControl {
   protected readonly voice = inject(VoiceRecognitionService);
   private readonly packages = inject(VoicePackageService);
   private readonly device = inject(DeviceSettingsService);
-  private readonly connectivity = inject(ConnectivityService);
+  private readonly interpreter = inject(VoiceInterpreterService);
   private readonly language = inject(LocaleService).language;
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
@@ -175,7 +176,7 @@ export class VoiceControl {
   readonly active = input.required<boolean>();
 
   private readonly context = computed<VoiceContext>(() => ({
-    language: this.language(),
+    language: commandLanguage(this.device.voiceLanguage(), this.language()),
     exerciseNames: this.exerciseNames(),
   }));
   private readonly listenMode = computed(() => this.device.voiceListen());
@@ -217,7 +218,8 @@ export class VoiceControl {
       case 'error':
         return 'workout.voice.note.error';
     }
-    return this.connectivity.offline() ? 'workout.voice.note.basic' : null;
+    // Offline, Trainer aus oder Modell zu langsam (#113)
+    return this.interpreter.basicOnly() ? 'workout.voice.note.basic' : null;
   });
 
   constructor() {

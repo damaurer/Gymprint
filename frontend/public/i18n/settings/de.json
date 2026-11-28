@@ -238,7 +238,20 @@
       "askTitle": "Sprachmodell laden?",
       "askMessage": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB). Danach funktionieren sie auch ohne Internet.",
       "askMessageWifi": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB), nur im WLAN. Danach funktionieren sie auch ohne Internet.",
-      "slow": "Dieses Gerät ist für Sprachbefehle zu langsam. Alles bleibt per Tippen bedienbar."
+      "slow": "Dieses Gerät ist für Sprachbefehle zu langsam. Alles bleibt per Tippen bedienbar.",
+      "announceRest": "Pausenende ansagen",
+      "announceRestHint": "„Noch 10 Sekunden“ und „Los geht's“. Funktioniert auch mit Kopfhörern.",
+      "announceNext": "Nächsten Satz ansagen",
+      "announceNextHint": "Am Pausenende Übung, Satz und Zielwerte.",
+      "announceConfirm": "Bestätigungen ansagen",
+      "announceConfirmHint": "Erfasste Sätze und ausgeführte Befehle.",
+      "language": "Sprache der Befehle",
+      "languageHint": "Gilt für Erkennung und Ansagen auf diesem Gerät.",
+      "languageOption": {
+        "auto": "Wie die App",
+        "de": "Deutsch",
+        "en": "Englisch"
+      }
     },
     "gym": {
       "mine": "Mein Gym",

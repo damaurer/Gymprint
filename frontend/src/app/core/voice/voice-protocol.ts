@@ -82,3 +82,9 @@ export const TOO_SLOW_BENCHMARK_MS = 3000;
 export function maxTextTokens(samples: number): number {
   return Math.min(448, 16 + Math.ceil((samples / 16_000) * 8));
 }
+
+/** „Sprache der Befehle“ dieses Geräts (#113): fest gewählt oder wie die Oberfläche. */
+export function commandLanguage(setting: 'auto' | 'de' | 'en', uiLanguage: string): VoiceLanguage {
+  if (setting !== 'auto') return setting;
+  return uiLanguage === 'en' ? 'en' : 'de';
+}

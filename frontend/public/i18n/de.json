@@ -1181,6 +1181,45 @@
         "noExercise": "Keine weitere Übung",
         "nothing": "Noch nichts erfasst",
         "range": "Wert außerhalb des möglichen Bereichs"
+      },
+      "confirmIntent": "{{action}}?",
+      "intent": {
+        "complete": "Satz abschließen",
+        "set": "Werte ändern",
+        "delta": "Werte ändern",
+        "correct": "Letzten Satz korrigieren",
+        "lastTime": "Werte vom letzten Mal",
+        "skipRest": "Pause überspringen",
+        "extendRest": "Pause verlängern",
+        "next": "Nächste Übung",
+        "previous": "Vorige Übung",
+        "skip": "Übung überspringen",
+        "replace": "Übung ersetzen",
+        "addSet": "Satz hinzufügen",
+        "undo": "Rückgängig",
+        "ask": "Abfrage",
+        "start": "Timer starten",
+        "stop": "Timer stoppen",
+        "round": "Runde fertig",
+        "side": "Seite erfassen",
+        "equipment": "Geräteeinstellung setzen",
+        "end": "Training beenden"
+      },
+      "coach": {
+        "message": "Aus dem Training: {{text}}",
+        "sent": "Frage an den Trainer gesendet",
+        "unavailable": "Fragen an den Trainer gehen gerade nicht",
+        "confirm": "Frage an den Trainer senden?",
+        "answerTitle": "Antwort des Trainers",
+        "waiting": "Trainer antwortet …",
+        "close": "Antwort schließen",
+        "open": "Im Chat öffnen",
+        "failed": "Der Trainer konnte gerade nicht antworten."
+      },
+      "announce": {
+        "tenSeconds": "Noch 10 Sekunden",
+        "go": "Los geht's",
+        "next": "Nächster Satz: {{exercise}}, Satz {{number}}, {{values}}"
       }
     },
     "duplicates": {

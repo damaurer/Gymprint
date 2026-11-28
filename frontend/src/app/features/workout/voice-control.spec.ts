@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
+import { VoiceInterpreterService } from '../../core/voice/voice-interpreter.service';
 import { VoicePackageService } from '../../core/voice/voice-package.service';
 import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -47,9 +48,14 @@ async function setup() {
       { provide: VoicePackageService, useValue: { installed: signal({ version: 'v1' }) } },
       {
         provide: DeviceSettingsService,
-        useValue: { voiceListen: signal(false), voiceTooSlow: signal(false) },
+        useValue: {
+          voiceListen: signal(false),
+          voiceTooSlow: signal(false),
+          voiceLanguage: signal('auto'),
+        },
       },
       { provide: ConnectivityService, useValue: { offline: signal(false) } },
+      { provide: VoiceInterpreterService, useValue: { basicOnly: signal(false) } },
       { provide: SheetService, useValue: { open: vi.fn() } },
     ],
   });

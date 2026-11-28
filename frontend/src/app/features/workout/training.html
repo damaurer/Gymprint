@@ -25,6 +25,14 @@
       (review)="reviewGym()"
       (acknowledge)="acknowledgeGym()"
     />
+    <!-- Antwort des Trainers auf eine Frage aus dem Training (#113, FA-VOICE-08), nicht blockierend -->
+    @if (coachAnswer(); as answer) {
+      <gp-coach-answer
+        [text]="answer.text"
+        [pending]="answer.pending"
+        (closed)="closeCoachAnswer()"
+      />
+    }
   }
 </header>
 
