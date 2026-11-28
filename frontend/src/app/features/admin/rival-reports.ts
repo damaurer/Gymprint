@@ -442,7 +442,8 @@ export class AdminRivalReports {
 
   /** Ergebnis der Administration oder, wenn die Kontolöschung die Meldung geschlossen hat, der Hinweis darauf. */
   protected resultText(report: RivalReport): string {
-    if (report.closure === 'account_deleted') return this.t('admin.rivalReports.closedAccountDeleted');
+    if (report.closure === 'account_deleted')
+      return this.t('admin.rivalReports.closedAccountDeleted');
     return report.result ?? '';
   }
 

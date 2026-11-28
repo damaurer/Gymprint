@@ -305,4 +305,52 @@ test.describe('Administration des Kontrahenten-Modus', () => {
       page.getByRole('heading', { name: 'Kontrahenten-Meldungen · 1 offen' }),
     ).toBeVisible();
   });
+
+  test('zeigt Meldungen über gelöschte Konten ohne Nummer (#122)', async ({ page }, info) => {
+    const deleted = { number: null, excluded: false, excludedUntil: null, openReports: 0 };
+    await actAsAdmin(page);
+    await page.route('/api/admin/rivals/reports', (route) =>
+      route.fulfill({
+        json: {
+          open: [],
+          done: [
+            {
+              ...REPORTS.open[1],
+              id: 'rep9',
+              reported: deleted,
+              status: 'done',
+              result: null,
+              closure: 'account_deleted',
+              resolvedAt: '2026-11-28T12:00:00Z',
+            },
+          ],
+          openCount: 0,
+        },
+      }),
+    );
+    await page.route('/api/admin/rivals/exclusions', (route) => route.fulfill({ json: [] }));
+    await page.route('/api/admin/rivals/settings', (route) =>
+      route.fulfill({ json: { maxRivals: 100, defaultMaxRivals: 100, version: 0, history: [] } }),
+    );
+    await page.route('/api/admin/kpis', (route) =>
+      route.fulfill({
+        json: {
+          computedAt: '2026-11-28T10:00:00Z',
+          from: '2026-10-30',
+          to: '2026-11-28',
+          sections: [],
+        },
+      }),
+    );
+
+    await page.goto('/admin/rival-reports');
+    await expect(
+      page.getByRole('heading', { name: 'Kontrahenten-Meldungen · 0 offen' }),
+    ).toBeVisible();
+    await page.getByText('Zuletzt geschlossen').click();
+    const done = page.getByTestId('rival-report-done');
+    await expect(done).toContainText('Gelöschtes Konto');
+    await expect(done).toContainText('Geschlossen: Konto der gemeldeten Person gelöscht');
+    await shot(page, info, 'admin-kontrahenten-geloescht');
+  });
 });
