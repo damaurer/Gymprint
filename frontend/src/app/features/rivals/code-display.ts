@@ -274,22 +274,44 @@ import { ConnectFlow } from './connect-flow';
       font: var(--gp-text-body-s);
       color: var(--gp-color-notice-text);
     }
-    @include bp.from(bp.$large) {
+    /* Tablet und Desktop (ab Stufe M): QR-Code und Zahlencode nebeneinander in einer zentrierten Karte */
+    @include bp.from(bp.$medium) {
       .card {
         max-width: 760px;
         margin-inline: auto;
-        padding: var(--gp-space-6);
+        padding: var(--gp-space-4);
         border-radius: var(--gp-radius-l);
         background: var(--gp-color-surface);
         box-shadow: var(--gp-glow-action-soft);
       }
       .pair {
         grid-template-columns: auto auto;
-        gap: var(--gp-space-8);
+        gap: var(--gp-space-4);
       }
       .numbers {
         justify-items: start;
         text-align: start;
+      }
+      .code {
+        font-size: 44px;
+      }
+      .meta {
+        max-width: 16em;
+        white-space: normal;
+      }
+    }
+    @include bp.from(bp.$large) {
+      .card {
+        padding: var(--gp-space-6);
+      }
+      .pair {
+        gap: var(--gp-space-8);
+      }
+      .code {
+        font-size: 64px;
+      }
+      .meta {
+        max-width: none;
       }
     }
   `,
