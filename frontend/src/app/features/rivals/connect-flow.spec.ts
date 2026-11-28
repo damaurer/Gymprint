@@ -4,9 +4,11 @@ import { Router } from '@angular/router';
 
 import type { Pairing, PairingDisplay } from '../../core/rivals/rival-pairing';
 import {
+  PairingStreamError,
   type PairingStreamItem,
   RivalPairingService,
 } from '../../core/rivals/rival-pairing.service';
+import { qrPath } from '../../core/rivals/qr';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import { ConnectFlow, SUCCESS_DELAY_MS } from './connect-flow';
@@ -119,6 +121,10 @@ describe('ConnectFlow', () => {
     return { flow, api, events, navigate, device };
   }
 
+  // uqr einmal vorab laden: der erste dynamische Import dauert länger als die vorgespielten Takte (sonst wackelt der Lauf)
+  beforeAll(async () => {
+    await qrPath('warm-up');
+  });
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     TestBed.inject(ConnectFlow).stop();
@@ -300,5 +306,61 @@ describe('ConnectFlow', () => {
     await flush();
     expect(events.opened).toBe(2);
     expect(flow.streamOpen()).toBe(true);
+  });
+  it('shows “time is up” when the server ends the pairing at the deadline', async () => {
+    const { flow, events } = await showing();
+    events.push({ type: 'scanned', pairingId: 'p1', name: 'Sam Becker' });
+    await flush();
+    await vi.advanceTimersByTimeAsync(120_500);
+    events.push({ type: 'not-connected', pairingId: 'p1' });
+    await flush();
+    expect(flow.pairing()).toMatchObject({ phase: 'error', error: 'deadline' });
+  });
+
+  it('shows a new numeric code as soon as it arrives, the QR code only at the swap', async () => {
+    const { flow, api } = await showing();
+    const first = flow.qr();
+    api.nextToken.mockResolvedValueOnce(display({ code: '135790' }));
+    await vi.advanceTimersByTimeAsync(8_000);
+    await flush();
+    expect(flow.code()).toBe('135790');
+    expect(flow.qr()).toBe(first);
+  });
+
+  it('withdraws an open pairing when the screen is left', async () => {
+    const { flow, api } = setup();
+    flow.start();
+    flow.selectTab('scan');
+    await flow.redeem({ code: '482913' }, 'code');
+    flow.stop();
+    expect(api.decline).toHaveBeenCalledWith('p1');
+  });
+
+  it('clears the code fields after cancelling a pairing started by code', async () => {
+    const { flow } = setup();
+    flow.start();
+    flow.selectTab('scan');
+    await flow.redeem({ code: '482913' }, 'code');
+    await flow.cancel();
+    expect(flow.codeAttempt()).toBe(1);
+  });
+
+  it('opens the event stream again after a refusal once the person taps', async () => {
+    const { flow, api, events } = setup();
+    api.events.mockImplementationOnce(() =>
+      // eslint-disable-next-line require-yield
+      (async function* () {
+        throw new PairingStreamError(409);
+      })(),
+    );
+    flow.start();
+    flow.showCode();
+    await flush();
+    expect(flow.display()).toBe('failed');
+    flow.showCode();
+    await vi.advanceTimersByTimeAsync(0);
+    await flush();
+    expect(events.opened).toBe(1);
+    expect(flow.display()).toBe('visible');
   });
 });

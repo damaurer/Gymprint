@@ -261,6 +261,44 @@ class RivalEventIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aNewRecordGetsItsFullCollectWindowAndOldSetsWithoutTimeStayInTheHistory() throws Exception {
+        TestUser alex = rival("Alex");
+        TestUser sam = rival("Sam");
+        Device samPhone = register(sam);
+        connect(alex, sam);
+        history(alex, 2);
+
+        UUID workout = UUID.randomUUID();
+        String exerciseId = UUID.randomUUID().toString();
+        push(alex, op("active-workout", workout, "CREATE", activeWorkout(Instant.now().minusSeconds(120), null, state(exercise(exerciseId)))));
+        Map<String, Object> first = loggedSet(105, 5);
+        update(alex, workout, state(exercise(exerciseId, first)));
+        // Fast am Ende des Fensters kommt eine zweite Bestleistung: Sie bekommt wieder 60 Sekunden für ein Rückgängig
+        jdbc.update("update rival_event set due_at = now() + interval '2 seconds' where owner_id = ? and status = 'collecting'", alex.ownerId());
+        update(alex, workout, state(exercise(exerciseId, first, loggedSet(110, 5))));
+        assertThat(jdbc.queryForObject("select due_at > now() + interval '50 seconds' from rival_event where owner_id = ? and status = 'collecting'", Boolean.class, alex.ownerId())).isTrue();
+        // Derselbe Stand noch einmal (z. B. anderes Feld geändert) verlängert nichts
+        jdbc.update("update rival_event set due_at = now() + interval '2 seconds' where owner_id = ? and status = 'collecting'", alex.ownerId());
+        update(alex, workout, with(state(exercise(exerciseId, first, loggedSet(110, 5))), "currentIndex", 0));
+        assertThat(jdbc.queryForObject("select due_at < now() + interval '10 seconds' from rival_event where owner_id = ? and status = 'collecting'", Boolean.class, alex.ownerId())).isTrue();
+        push(alex, op("active-workout", workout, "DELETE", null));
+        assertThat(collecting(alex)).isZero();
+
+        // Offline trainiert vor zwei Tagen, Sätze ohne Zeitpunkt: zählt das Ende der Einheit, nicht der Eingang
+        Instant earlier = Instant.now().minus(2, ChronoUnit.DAYS);
+        Map<String, Object> untimed = loggedSet(112.5, 5);
+        untimed.remove("completedAt");
+        push(alex, op("workout-session", UUID.randomUUID(), "CREATE", session(earlier, List.of(sessionExercise(List.of(untimed))))));
+        expire(alex);
+        dispatcher.dispatch();
+        UUID late = jdbc.queryForObject("select id from rival_event where owner_id = ? and kind = 'record'", UUID.class, alex.ownerId());
+        assertThat(dispatcher.deliveryStatus(late, sam.ownerId())).contains(DeliveryStatus.OVERVIEW);
+        Awaitility.await().atMost(5, TimeUnit.SECONDS).until(() -> pushService.receivedFor(samPhone.name()).size() == 1);
+        Thread.sleep(300);
+        assertThat(pushService.receivedFor(samPhone.name())).as("nur der Start").hasSize(1);
+    }
+
+    @Test
     void onlyRecordsAfterFr33AndNotForImportsOrValuesTheSenderKeeps() throws Exception {
         TestUser alex = rival("Alex");
         TestUser sam = rival("Sam");

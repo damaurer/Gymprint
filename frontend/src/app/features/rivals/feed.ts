@@ -1,12 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   effect,
   inject,
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -31,9 +31,10 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
  * Einfache Liste der Mitteilungen unter `/rivals` (#118, Ziel der Pushes bis zur Übersicht in #120): Trainingsstart
  * und Bestleistungen der Kontrahenten, neueste zuerst, Texte fertig vom Server. Mitteilungen außerhalb der Ruhezeiten
  * und stummgeschaltete stehen hier genauso wie verspätete. Ein Push öffnet `/rivals?event=<id>` und hebt den Eintrag
- * hervor und öffnet das Reaktionsblatt (#119, auch dort, wo die Benachrichtigung keine Schaltflächen hat); eine
- * Reaktion öffnet `/rivals?reaction=<id>`. Reaktionen der Kontrahenten auf eigene Mitteilungen stehen mit im Verlauf,
- * ohne „Reagieren“. Nur online, weil die Liste nicht gespiegelt wird; die eigene Reaktion folgt dem lokalen Stand.
+ * hervor und öffnet das Reaktionsblatt (#119, auch dort, wo die Benachrichtigung keine Schaltflächen hat); ein weiterer
+ * Push bei offener Liste lädt sie neu. Eine Reaktion öffnet `/rivals?reaction=<id>`. Reaktionen der Kontrahenten auf
+ * eigene Mitteilungen stehen mit im Verlauf, ohne „Reagieren“. Nur online, weil die Liste nicht gespiegelt wird; die
+ * eigene Reaktion folgt dem lokalen Stand.
  */
 @Component({
   selector: 'gp-rival-feed',
@@ -70,6 +71,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
                 class="entry"
                 [class.highlight]="entry.id === highlighted()"
                 [attr.data-kind]="entry.kind"
+                [attr.aria-current]="entry.id === highlighted() ? 'true' : null"
               >
                 <gp-icon [name]="icon(entry.kind)" class="kind" />
                 <div class="body">
@@ -165,7 +167,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RivalFeed implements OnInit {
+export class RivalFeed {
   private readonly locale = inject(LocaleService);
   private readonly format = inject(FormatService);
   private readonly connectivity = inject(ConnectivityService);
@@ -187,14 +189,16 @@ export class RivalFeed implements OnInit {
       const online = this.connectivity.online();
       untracked(() => (online ? void this.load() : this.state.set('offline')));
     });
-  }
-
-  ngOnInit(): void {
-    const params = this.route.snapshot.queryParamMap;
-    const event = params.get('event');
-    this.highlighted.set(event ?? params.get('reaction'));
-    // Antippen der Benachrichtigung bzw. „Mehr …“: gleich das Reaktionsblatt (docs/07 11.15)
-    if (event) this.react(event);
+    // Antippen eines Pushes bzw. „Mehr …“, auch bei offener Liste (gleiche Route, nur andere Parameter): Eintrag
+    // hervorheben, zu einer Mitteilung gleich das Reaktionsblatt (docs/07 11.15)
+    let first = true;
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const event = params.get('event');
+      this.highlighted.set(event ?? params.get('reaction'));
+      if (!first && this.connectivity.online()) void this.load();
+      first = false;
+      if (event) this.react(event);
+    });
   }
 
   protected when(at: string): string {

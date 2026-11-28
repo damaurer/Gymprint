@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, type ParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -39,9 +40,11 @@ describe('RivalFeed', () => {
       fail?: boolean;
       active?: boolean;
       chosen?: Map<string, string>;
+      params?: BehaviorSubject<ParamMap>;
     } = {},
   ) {
-    const sheets = { open: vi.fn(() => ({ result: Promise.resolve(undefined) })) };
+    // Das Blatt bleibt offen: nach dem Schließen lädt der Verlauf neu
+    const sheets = { open: vi.fn(() => ({ result: new Promise<void>(() => undefined) })) };
     const reactions = {
       chosen: signal(options.chosen ?? new Map<string, string>()),
       cachedOption: vi.fn(() => ({ templateId: 't3', emoji: '🤖', text: 'Maschine!' })),
@@ -62,6 +65,9 @@ describe('RivalFeed', () => {
         { provide: SheetService, useValue: sheets },
         { provide: RivalReactionService, useValue: reactions },
         { provide: SyncService, useValue: { sync: vi.fn(() => Promise.resolve()) } },
+        ...(options.params
+          ? [{ provide: ActivatedRoute, useValue: { queryParamMap: options.params } }]
+          : []),
         {
           provide: ConnectivityService,
           useValue: { offline: signal(!!options.offline), online: signal(!options.offline) },
@@ -134,5 +140,27 @@ describe('RivalFeed', () => {
     for (const button of screen.getAllByRole('button', { name: /reagieren/ })) {
       expect((button as HTMLButtonElement).disabled).toBe(true);
     }
+  });
+
+  it('hebt die angetippte Mitteilung hervor und lädt bei einem weiteren Push neu', async () => {
+    const params = new BehaviorSubject(convertToParamMap({ event: 'e1' }));
+    const { view, rivals, sheets } = await setup({ params });
+    await screen.findByText(/hat um 07:30 trainiert/);
+    expect(view.container.querySelector('[aria-current="true"]')?.textContent).toContain(
+      'hat um 07:30 trainiert',
+    );
+    expect(rivals.events).toHaveBeenCalledTimes(1);
+    params.next(convertToParamMap({ event: 'e2' }));
+    await view.fixture.whenStable();
+    view.fixture.detectChanges();
+    expect(rivals.events).toHaveBeenCalledTimes(2);
+    expect(view.container.querySelector('[aria-current="true"]')?.textContent).toContain(
+      'neue Bestleistung',
+    );
+    // Zu einer Mitteilung öffnet sich gleich das Reaktionsblatt (docs/07 11.15)
+    expect(sheets.open).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ data: { eventId: 'e2' } }),
+    );
   });
 });

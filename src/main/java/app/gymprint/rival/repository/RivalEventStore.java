@@ -155,6 +155,11 @@ public class RivalEventStore {
         return lockCollecting(ownerId, workoutId).orElseThrow();
     }
 
+    /** Schiebt das Ende des Sammelfensters einer sammelnden Mitteilung hinaus. */
+    public void extendDue(UUID id, Instant dueAt) {
+        jdbc.update("update rival_event set due_at = :due where id = :id and status = 'collecting'", new MapSqlParameterSource("id", id).addValue("due", ts(dueAt)));
+    }
+
     public void deleteEvent(UUID id) {
         jdbc.update("delete from rival_event where id = :id", Map.of("id", id));
     }
