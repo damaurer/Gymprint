@@ -88,6 +88,7 @@ public final class AiRun implements AutoCloseable {
     private final Map<String, String> scrubbed = new HashMap<>();
     private final Map<MaskKind, Integer> masked = new EnumMap<>(MaskKind.class);
     private final List<List<String>> sent = new ArrayList<>();
+    private long sentCount;
     private boolean closed;
 
     AiRun(AiTask task, AiSubject subject, LocalDate today, FreeTextMasker masker, JsonMapper json) {
@@ -437,10 +438,16 @@ public final class AiRun implements AutoCloseable {
 
     /** Hält die gesendete Fassung fest (nur im Speicher, für die Debug-Ansicht #103 und den Verbindungstest). */
     synchronized void recordSent(List<String> messages) {
+        sentCount++;
         if (sent.size() >= MAX_SENT) {
             sent.removeFirst();
         }
         sent.add(List.copyOf(messages));
+    }
+
+    /** Anzahl aller gesendeten Anfragen dieses Laufs, auch über {@link #MAX_SENT} hinaus (#103). */
+    public synchronized long sentCount() {
+        return sentCount;
     }
 
     /** Die anonymisierten Fassungen der Anfragen dieses Laufs, älteste zuerst; nie die Originale. */

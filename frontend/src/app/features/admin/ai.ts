@@ -22,6 +22,7 @@ import {
   AiPurpose,
 } from './admin-api';
 import { AdminPage } from './admin-page';
+import { AdminAiRuns } from './ai-runs';
 
 /** Formularwerte als Text, wie die Felder sie liefern. */
 interface FormState {
@@ -67,6 +68,7 @@ interface ConfigRow {
   selector: 'gp-admin-ai',
   imports: [
     ActionBar,
+    AdminAiRuns,
     AdminPage,
     Button,
     Card,
@@ -409,6 +411,8 @@ interface ConfigRow {
           </ul>
         }
       </section>
+
+      <gp-admin-ai-runs />
 
       <gp-card gpAdminDetail class="usage">
         <h3 class="label">{{ 'admin.ai.usage.title' | translate }}</h3>

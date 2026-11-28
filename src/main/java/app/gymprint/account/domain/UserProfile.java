@@ -35,6 +35,10 @@ public class UserProfile extends AbstractEntity {
     @Column(name = "time_zone", length = 64)
     private String timeZone;
 
+    /** Tag (UTC) der letzten Anfrage (#103); schreibt nur {@code AccountActivityStore}, JPA liest ihn nur. */
+    @Column(name = "last_seen_on", insertable = false, updatable = false)
+    private java.time.LocalDate lastSeenOn;
+
     protected UserProfile() {}
 
     public UserProfile(UUID id, String keycloakSubject) {
@@ -56,6 +60,10 @@ public class UserProfile extends AbstractEntity {
 
     public String getLanguage() {
         return language;
+    }
+
+    public java.time.LocalDate getLastSeenOn() {
+        return lastSeenOn;
     }
 
     public String getTimeZone() {

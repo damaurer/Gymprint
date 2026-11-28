@@ -548,6 +548,80 @@
         "summary": "Anfragen · Fehler {{failures}} %",
         "failing": "Der Anbieter antwortet gerade nicht; Anfragen werden kurz abgelehnt.",
         "note": "Auf dieser Instanz seit Mitternacht."
+      },
+      "runs": {
+        "title": "Letzte Läufe",
+        "hint": "Die letzten 50 Läufe aller Personen, nur mit technischen Angaben: ohne Nachrichten, Argumente, Ergebnisse und ohne Namen. Zum Nachstellen „Debug anzeigen“ im eigenen Chat nutzen.",
+        "empty": "Noch keine Läufe.",
+        "when": "Zeit",
+        "ref": "Kennung",
+        "purpose": "Zweck",
+        "status": "Status",
+        "iterations": "Iterationen",
+        "tools": "Werkzeuge",
+        "duration": "Dauer",
+        "tokens": "Tokens",
+        "purposes": {
+          "chat": "Chat"
+        },
+        "states": {
+          "queued": "Wartend",
+          "running": "Läuft",
+          "done": "Fertig",
+          "error": "Fehler",
+          "cancelled": "Abgebrochen"
+        }
+      }
+    },
+    "kpis": {
+      "title": "Kennzahlen",
+      "description": "Zustand des Dienstes ohne Personenbezug: nur Summen je Tag, keine Aufschlüsselung nach Person. Die Werte werden höchstens alle fünf Minuten neu berechnet.",
+      "computedAt": "Stand {{when}} (UTC-Tage)",
+      "history": "Verlauf über 30 Tage",
+      "series": "Kennzahl",
+      "today": "Heute",
+      "average": "Mittel 30 Tage",
+      "day": "Tag",
+      "selectHint": "Eine Kennzahl wählen, um den Verlauf zu sehen.",
+      "noValues": "Noch keine Werte",
+      "summary": "{{days}} Tage, zwischen {{min}} und {{max}}",
+      "section": {
+        "accounts": "Konten",
+        "ai": "KI-Trainer",
+        "push": "Push-Benachrichtigungen"
+      },
+      "tile": {
+        "accounts": {
+          "active_7d": "Aktiv in 7 Tagen",
+          "active_30d": "Aktiv in 30 Tagen"
+        },
+        "ai": {
+          "requests_today": "Anfragen heute",
+          "error_rate_30d": "Fehlerquote 30 Tage",
+          "queue_size": "Warteschlange jetzt",
+          "first_token_7d": "Erstes Zeichen (7 Tage)",
+          "quota_rejections_30d": "Kontingent erreicht (30 Tage)"
+        },
+        "push": {
+          "delivery_rate_30d": "Zustellquote 30 Tage",
+          "deliveries_30d": "Zustellungen 30 Tage"
+        }
+      },
+      "seriesName": {
+        "accounts": {
+          "active_daily": "Aktive Konten je Tag"
+        },
+        "ai": {
+          "requests": "KI-Anfragen je Tag",
+          "error_rate": "Fehlerquote",
+          "first_token": "Zeit bis zum ersten Zeichen",
+          "queue_wait": "Wartezeit in der Warteschlange",
+          "quota_rejections": "Kontingent-Ablehnungen"
+        },
+        "push": {
+          "delivery_rate": "Push-Zustellquote",
+          "deliveries": "Push-Zustellungen"
+        }
       }
     }
   }

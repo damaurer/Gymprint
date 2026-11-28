@@ -1358,6 +1358,33 @@
       "prompt": "Ich finde die Übung „{{query}}“ nicht in der Bibliothek. Kennst du sie? Dann schlag sie mir bitte vor.",
       "offline": "Den Trainer fragen geht nur mit Verbindung.",
       "disabled": "Schalte den KI-Trainer in den Einstellungen ein, um ihn zu fragen."
+    },
+    "debug": {
+      "show": "Debug anzeigen",
+      "hide": "Debug ausblenden",
+      "summary": "Debug",
+      "loading": "Debug-Daten werden geladen …",
+      "missing": "Für diese Antwort gibt es keine Debug-Daten.",
+      "copy": "Kopieren",
+      "copied": "Debug-Daten kopiert",
+      "copyFailed": "Kopieren nicht möglich",
+      "before": "Vor dem ersten Modellaufruf",
+      "iteration": "Iteration {{n}}",
+      "prompt": "Prompt-Version {{version}}",
+      "mode": "Modus {{mode}}",
+      "stop": "Ende: {{stop}}",
+      "tokens": "{{prompt}} + {{completion}} Tokens",
+      "kind": {
+        "request": "Anonymisierte Anfrage",
+        "completion": "Rohe Modellausgabe",
+        "tool_call": "Werkzeugaufruf",
+        "tool_result": "Ergebnis (gekürzt)",
+        "tool_mode": "Werkzeugmodus",
+        "route": "Weiche für Planwünsche",
+        "prompt_limit": "Kontextbudget erreicht",
+        "invalid_tool_call": "Unbrauchbarer Werkzeugaufruf",
+        "stop": "Abbruch der Schleife"
+      }
     }
   },
   "plan": {

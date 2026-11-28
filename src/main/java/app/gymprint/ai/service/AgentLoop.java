@@ -130,7 +130,44 @@ class AgentLoop {
         TIMEOUT,
     }
 
-    record Result(Stop stop, int iterations, long promptTokens, long completionTokens, ToolMode mode, List<Map<String, Object>> trace) {}
+    /**
+     * @param ending Abbruchgrund der Schleife bei {@link Stop#DONE}: {@code limit} (Kontextbudget oder Höchstzahl),
+     *     {@code repeated} (Doppelaufruf), {@code invalid} (unbrauchbarer Aufruf); {@code null} bei regulärem Ende
+     * @param trace Debug-Einträge (#103), leer ohne Debug
+     */
+    record Result(Stop stop, int iterations, long promptTokens, long completionTokens, ToolMode mode, List<Map<String, Object>> trace, String ending) {}
+
+    /** Höchstlänge eines Werkzeugergebnisses in den Debug-Daten (#103: „gekürzte Ergebnisse“). */
+    static final int DEBUG_RESULT_CHARS = 2_000;
+
+    /** Höchstlänge anderer Debug-Einträge (Anfrage, rohe Ausgabe), damit ein Lauf die Zeile nicht sprengt. */
+    static final int DEBUG_TEXT_CHARS = 40_000;
+
+    /** Debug-Einträge {@code request} für alle gesendeten Fassungen eines Laufs (Rückfall ohne Ergebnis der Schleife). */
+    static List<Map<String, Object>> requests(AiRun run) {
+        List<Map<String, Object>> entries = new ArrayList<>();
+        for (List<String> sent : run.sent()) {
+            entries.add(requestEntry(0, sent));
+        }
+        return entries;
+    }
+
+    private static Map<String, Object> requestEntry(int iteration, List<String> sent) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("iteration", iteration);
+        entry.put("kind", "request");
+        entry.put("label", "Anonymized request");
+        // Schon die gesendete, anonymisierte Fassung (AnonymizationAdvisor); nie die Originale
+        entry.put("content", shorten(String.join("\n\n---\n\n", sent), DEBUG_TEXT_CHARS));
+        return entry;
+    }
+
+    static String shorten(String text, int max) {
+        if (text == null) {
+            return "";
+        }
+        return text.length() <= max ? text : text.substring(0, max) + "\n… [truncated, " + text.length() + " chars]";
+    }
 
     /** Ein Schritt: Endtext, Werkzeugaufruf oder unbrauchbarer Textaufruf. */
     private record Step(Kind kind, String name, String arguments, String id, String text) {
@@ -198,14 +235,41 @@ class AgentLoop {
             callbackList.forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
         }
 
+        /** Bisher in den Debug-Einträgen erfasste Anfragen ({@link AiRun#sentCount()}). */
+        long requestsSeen;
+
         void trace(String kind, String label, String content) {
-            if (client.debugAllowed()) {
-                Map<String, Object> entry = new LinkedHashMap<>();
-                entry.put("kind", kind);
-                entry.put("label", label);
-                entry.put("content", run.scrub(content));
-                trace.add(entry);
+            trace(kind, label, content, Map.of());
+        }
+
+        /**
+         * Debug-Eintrag (#103) der aktuellen Iteration; nur bei erlaubtem Debug. Vor einer rohen Ausgabe stehen die
+         * seitdem gesendeten anonymisierten Anfragen. Inhalte gehen durch {@link AiRun#scrub}, Ergebnisse gekürzt.
+         */
+        void trace(String kind, String label, String content, Map<String, Object> extra) {
+            if (!client.debugAllowed()) {
+                return;
             }
+            if ("completion".equals(kind)) {
+                traceRequests();
+            }
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("iteration", iterations);
+            entry.put("kind", kind);
+            entry.put("label", label);
+            entry.put("content", shorten(run.scrub(content), "tool_result".equals(kind) ? DEBUG_RESULT_CHARS : DEBUG_TEXT_CHARS));
+            entry.putAll(extra);
+            trace.add(entry);
+        }
+
+        private void traceRequests() {
+            List<List<String>> sent = run.sent();
+            long total = run.sentCount();
+            int fresh = (int) Math.min(sent.size(), Math.max(0, total - requestsSeen));
+            for (List<String> request : sent.subList(sent.size() - fresh, sent.size())) {
+                trace.add(requestEntry(iterations, request));
+            }
+            requestsSeen = total;
         }
 
         /** Sichtbarer Text eines Schritts; zwischen zwei Schritten eine Leerzeile. */
@@ -299,7 +363,7 @@ class AgentLoop {
                 state.show(text("coach.agent." + ending, state.run.language()));
             }
         }
-        return new Result(stop, state.iterations, state.promptTokens, state.completionTokens, state.mode, List.copyOf(state.trace));
+        return new Result(stop, state.iterations, state.promptTokens, state.completionTokens, state.mode, List.copyOf(state.trace), stop == Stop.DONE ? ending : null);
     }
 
     // --- Weiche für Planwünsche ------------------------------------------------------------------------------------
@@ -358,6 +422,7 @@ class AgentLoop {
             if (state.channel.cancelled() || !state.clock.instant().isBefore(state.deadline)) {
                 return Optional.empty();
             }
+            long began = System.nanoTime();
             ChatResponse response = client
                 .prompt()
                 .user(request.prompt())
@@ -375,19 +440,30 @@ class AgentLoop {
                 return Optional.empty();
             }
             Usage usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-            if (usage != null) {
-                state.promptTokens += usage.getPromptTokens() == null ? 0 : usage.getPromptTokens();
-                state.completionTokens += usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens();
-            }
+            long prompt = usage == null || usage.getPromptTokens() == null ? 0 : usage.getPromptTokens();
+            long completion = usage == null || usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens();
+            state.promptTokens += prompt;
+            state.completionTokens += completion;
             String text = response.getResult().getOutput().getText();
-            state.trace("completion", "Raw plan completion", text == null ? "" : text);
+            state.trace("completion", "Raw tool model completion", text == null ? "" : text, usageOf(prompt, completion, began, "structured"));
             return Optional.ofNullable(text);
         };
     }
 
     // --- Ein Modellaufruf -------------------------------------------------------------------------------------------
 
+    /** Tokens, Dauer und Modus eines Modellaufrufs für die Debug-Daten. */
+    private static Map<String, Object> usageOf(long prompt, long completion, long beganNanos, String mode) {
+        Map<String, Object> usage = new LinkedHashMap<>();
+        usage.put("mode", mode);
+        usage.put("promptTokens", prompt);
+        usage.put("completionTokens", completion);
+        usage.put("durationMs", Duration.ofNanos(System.nanoTime() - beganNanos).toMillis());
+        return usage;
+    }
+
     private Step step(State state, int iteration) {
+        long began = System.nanoTime();
         state.iterations++;
         state.wrote = false;
         Duration remaining = Duration.between(state.clock.instant(), state.deadline);
@@ -453,7 +529,12 @@ class AgentLoop {
             state.completionTokens += completion;
         }
         String raw = generated.toString();
-        state.trace("completion", "Raw completion " + (iteration + 1), nativeCalls.isEmpty() ? raw : raw + "\n[native tool_calls] " + nativeCalls.values().stream().map(call -> call.name() + " " + call.arguments()).toList());
+        state.trace(
+            "completion",
+            "Raw completion " + (iteration + 1),
+            nativeCalls.isEmpty() ? raw : raw + "\n[native tool_calls] " + nativeCalls.values().stream().map(call -> call.name() + " " + call.arguments()).toList(),
+            usageOf(prompt, completion, began, state.mode.name().toLowerCase(java.util.Locale.ROOT))
+        );
         if (!nativeCalls.isEmpty()) {
             finish(state, text, visible(raw, toolAt), emitted);
             AssistantMessage.ToolCall call = nativeCalls.values().iterator().next();

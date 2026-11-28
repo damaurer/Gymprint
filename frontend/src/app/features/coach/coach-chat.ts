@@ -37,6 +37,8 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Input } from '../../shared/ui/form/field';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
+import { CoachDebugService } from '../../core/coach/coach-debug.service';
+import { CoachDebugView } from './coach-debug';
 import { ExerciseProposalCard } from './exercise-proposal-card';
 
 /** Schnellaktionen bei leerem Verlauf (FA-AI-11); jede schickt einen festen, übersetzten Text. */
@@ -77,6 +79,7 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
   selector: 'gp-coach-chat',
   imports: [
     Button,
+    CoachDebugView,
     EmptyState,
     ExerciseProposalCard,
     Icon,
@@ -99,6 +102,8 @@ export class CoachChat {
   readonly closePanel = output<void>();
 
   protected readonly coach = inject(CoachService);
+  /** Debug-Ansicht für Administratoren bei Freigabe (#103); für alle anderen fehlen Menüpunkt und Bereiche. */
+  protected readonly debug = inject(CoachDebugService);
   protected readonly online = inject(ConnectivityService).online;
   protected readonly aiEnabled = inject(SettingsService).aiEnabled;
   protected readonly aiState = inject(ShellStateService).aiState;

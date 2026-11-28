@@ -5,6 +5,7 @@
   --gp-font-display: 'Space Grotesk', system-ui, sans-serif;
   --gp-font-text: 'Inter', system-ui, sans-serif;
   --gp-font-numeric: tabular-nums;
+  --gp-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --gp-text-metric-xl: 700 clamp(64px, 20vw, 104px) / 1 var(--gp-font-display);
   --gp-text-metric-l: 700 clamp(44px, 12vw, 64px) / 1 var(--gp-font-display);
   --gp-text-metric-training: 700 clamp(48px, 16vw, 80px) / 1 var(--gp-font-display);

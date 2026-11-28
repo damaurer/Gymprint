@@ -159,6 +159,14 @@ public class AgentRunService {
      * @throws CoachQuotaExceededException Tageskontingent aufgebraucht (429)
      */
     public StartedRun send(UUID ownerId, UUID conversationId, String text) {
+        return send(ownerId, conversationId, text, false);
+    }
+
+    /**
+     * Wie {@link #send(UUID, UUID, String)}; {@code admin}: die Person hat ROLE_ADMIN (aus dem Sicherheitskontext). Nur
+     * dann und nur, wenn die aktive Konfiguration Debug erlaubt, schreibt der Lauf Debug-Daten (#103, FA-AI-17).
+     */
+    public StartedRun send(UUID ownerId, UUID conversationId, String text, boolean admin) {
         AiModelConfig config;
         try {
             config = guard.check(ownerId, AiPurpose.CHAT);
@@ -198,7 +206,11 @@ public class AgentRunService {
                 answer.assignRun(runId);
                 user = messages.saveAndFlush(user);
                 answer = messages.saveAndFlush(answer);
-                runs.saveAndFlush(new AgentRun(runId, ownerId, conversationId, answer.getId(), AiTask.CHAT, AgentRun.PRIORITY_CHAT, now));
+                AgentRun run = new AgentRun(runId, ownerId, conversationId, answer.getId(), AiTask.CHAT, AgentRun.PRIORITY_CHAT, now);
+                if (admin && config.isDebugAllowed()) {
+                    run.enableDebug();
+                }
+                runs.saveAndFlush(run);
                 changes.record(ownerId, ConversationSyncHandler.ENTITY, conversationId, created ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, conversation.getVersion());
                 changes.record(ownerId, ChatMessageSyncHandler.ENTITY, user.getId(), SyncChangeKind.CREATED, user.getVersion());
                 changes.record(ownerId, ChatMessageSyncHandler.ENTITY, answer.getId(), SyncChangeKind.CREATED, answer.getVersion());
@@ -296,7 +308,7 @@ public class AgentRunService {
         channel.started();
         Outcome outcome;
         try {
-            outcome = stream(channel, run.getQueuedAt(), start);
+            outcome = stream(channel, run.getQueuedAt(), start, run.isDebugEnabled());
         } catch (RuntimeException e) {
             LOG.warn("Agentenlauf {} fehlgeschlagen ({})", channel.runId(), e.getClass().getSimpleName());
             outcome = new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, null, 1, 0, 0, null, false);
@@ -304,7 +316,7 @@ public class AgentRunService {
         finish(channel.ownerId(), channel.runId(), channel, outcome);
     }
 
-    private Outcome stream(RunChannel channel, Instant queuedAt, Instant start) {
+    private Outcome stream(RunChannel channel, Instant queuedAt, Instant start, boolean debugRequested) {
         if (channel.cancelled()) {
             return new Outcome(AgentRunStatus.CANCELLED, null, null, 0, 0, 0, null, true);
         }
@@ -313,7 +325,7 @@ public class AgentRunService {
         String[] flushed = { "" };
         Integer[] firstTokenMs = { null };
         AgentLoop.Result result = null;
-        try (AiGateway.Client client = gateway.client(channel.ownerId(), AiTask.CHAT)) {
+        try (AiGateway.Client client = gateway.client(channel.ownerId(), AiTask.CHAT, debugRequested)) {
             List<Message> history = readOnly.execute(status -> history(channel));
             Instant deadline = start.plus(properties.timeout());
             String debug;
@@ -359,16 +371,49 @@ public class AgentRunService {
         }
     }
 
-    /** Debug-Daten des Laufs (nur bei erlaubtem Debug): gesendete anonymisierte Fassungen und die Spur der Schleife. */
+    /**
+     * Debug-Daten des Laufs (#103, nur Administrator und Freigabe): Prompt-Version, Modus, Abbruchgrund, Summen und die
+     * Spur der Schleife je Iteration (anonymisierte Anfrage, rohe Ausgabe, Aufrufe, gekürzte Ergebnisse, Tokens, Dauer).
+     * Alles ist durch {@code AiRun#scrub} gegangen; Originale und die Zuordnung der Platzhalter stehen nie darin.
+     */
     private String debug(AiGateway.Client client, AgentLoop.Result result) {
         Map<String, Object> debug = new LinkedHashMap<>();
+        debug.put("format", DEBUG_FORMAT);
         debug.put("promptVersion", CoachPrompt.VERSION);
         if (result != null) {
             debug.put("toolMode", result.mode().name().toLowerCase(java.util.Locale.ROOT));
+            debug.put("stop", result.stop().name().toLowerCase(java.util.Locale.ROOT));
+            debug.put("ending", result.ending());
+            debug.put("iterations", result.iterations());
+            debug.put("promptTokens", result.promptTokens());
+            debug.put("completionTokens", result.completionTokens());
             debug.put("trace", result.trace());
+        } else {
+            // Der Lauf ist vor dem Ende der Schleife gescheitert: wenigstens die gesendeten Fassungen
+            debug.put("trace", AgentLoop.requests(client.run()));
         }
-        debug.put("sent", client.run().sent());
         return json.writeValueAsString(debug);
+    }
+
+    /** Fassung der Debug-Daten (Client liest {@code format}). */
+    static final int DEBUG_FORMAT = 2;
+
+    /**
+     * Debug-Daten der Antwort {@code messageId} (#103): nur für die Person, die den Lauf gestartet hat, nur mit
+     * ROLE_ADMIN und nur, solange die aktive Konfiguration Debug erlaubt; sonst 404 wie bei fremden Daten.
+     */
+    public String debug(UUID ownerId, UUID messageId, boolean admin) {
+        if (!admin || !debugAvailable()) {
+            throw new NotFoundException();
+        }
+        return readOnly.execute(status ->
+            runs.findFirstByOwnerIdAndMessageId(ownerId, messageId).map(AgentRun::getDebug).filter(debug -> !debug.isBlank()).orElseThrow(NotFoundException::new)
+        );
+    }
+
+    /** Erlaubt die aktive Chat-Konfiguration Debug (#103)? Ob die Person Administrator ist, prüft der Aufrufer. */
+    public boolean debugAvailable() {
+        return Boolean.TRUE.equals(readOnly.execute(status -> configs.findByPurposeAndActiveTrue(AiPurpose.CHAT).map(AiModelConfig::isDebugAllowed).orElse(false)));
     }
 
     private int firstToken(Instant queuedAt) {
@@ -473,7 +518,8 @@ public class AgentRunService {
         boolean listening = channel != null && channel.hasSubscribers();
         if (channel != null) {
             if (outcome.debug() != null) {
-                channel.emit(RunEvent.DEBUG, Map.of("sent", outcome.debug()), true);
+                // Nur der Hinweis; die Daten holt der Client bei Bedarf über GET /api/ai/messages/{id}/debug
+                channel.emit(RunEvent.DEBUG, Map.of("available", true), true);
             }
             RunEvent last = terminal(outcome.status(), outcome.errorKey()).orElseThrow();
             channel.emit(last.type(), last.data(), false);

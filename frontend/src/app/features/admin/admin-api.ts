@@ -18,6 +18,53 @@ export interface AdminOverview {
   readonly keycloakConsoleUrl: string | null;
 }
 
+/** Lauf in der KI-Administration (#103, GET /api/admin/ai/runs): nur technische Angaben, keine Person. */
+export interface AiRunSummary {
+  /** Kurzer Hash der Lauf-ID. */
+  readonly ref: string;
+  readonly queuedAt: string;
+  readonly purpose: string;
+  readonly status: 'queued' | 'running' | 'done' | 'error' | 'cancelled';
+  readonly errorKey: string | null;
+  readonly iterations: number;
+  readonly tools: readonly string[];
+  readonly toolErrors: readonly string[];
+  readonly queueWaitMs: number | null;
+  readonly durationMs: number | null;
+  readonly firstTokenMs: number | null;
+  readonly promptTokens: number;
+  readonly completionTokens: number;
+}
+
+/** Einheit einer Kennzahl (#103). */
+export type KpiUnit = 'count' | 'percent' | 'milliseconds';
+
+export interface KpiTile {
+  readonly key: string;
+  readonly value: number | null;
+  readonly unit: KpiUnit;
+}
+
+export interface KpiSeries {
+  readonly key: string;
+  readonly unit: KpiUnit;
+  readonly points: readonly { readonly day: string; readonly value: number | null }[];
+}
+
+export interface KpiSection {
+  readonly key: string;
+  readonly tiles: readonly KpiTile[];
+  readonly series: readonly KpiSeries[];
+}
+
+/** Kennzahlen (#103, GET /api/admin/kpis): Kacheln und Verlauf über 30 Tage, nur Summen. */
+export interface KpiOverview {
+  readonly computedAt: string;
+  readonly from: string;
+  readonly to: string;
+  readonly sections: readonly KpiSection[];
+}
+
 /** Spring Boot Actuator: GET /management/health (Details nur für Admins). */
 export interface HealthComponent {
   readonly status: string;
@@ -724,6 +771,14 @@ export class AdminApi {
 
   aiOverview(): Promise<AiOverview> {
     return firstValueFrom(this.http.get<AiOverview>('/api/admin/ai'));
+  }
+
+  aiRuns(): Promise<readonly AiRunSummary[]> {
+    return firstValueFrom(this.http.get<readonly AiRunSummary[]>('/api/admin/ai/runs'));
+  }
+
+  kpis(): Promise<KpiOverview> {
+    return firstValueFrom(this.http.get<KpiOverview>('/api/admin/kpis'));
   }
 
   createAiConfig(purpose: AiPurpose, config: AiConfigFields): Promise<AiModelConfig> {

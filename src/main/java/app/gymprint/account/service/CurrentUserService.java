@@ -19,9 +19,11 @@ public class CurrentUserService {
     private static final String CACHE = CurrentUserService.class.getName() + ".OWNER_ID";
 
     private final UserProfileService profiles;
+    private final AccountActivityService activity;
 
-    public CurrentUserService(UserProfileService profiles) {
+    public CurrentUserService(UserProfileService profiles, AccountActivityService activity) {
         this.profiles = profiles;
+        this.activity = activity;
     }
 
     /** Profil-ID der angemeldeten Person; ohne Anmeldung {@link AuthenticationCredentialsNotFoundException} (401). */
@@ -36,6 +38,8 @@ public class CurrentUserService {
         UUID ownerId = profiles.profileIdFor(user);
         if (request != null) {
             request.setAttribute(key, ownerId, RequestAttributes.SCOPE_REQUEST);
+            // Aktive Konten (#103): nur für Anfragen, höchstens einmal je Person und Tag
+            activity.touch(ownerId);
         }
         return ownerId;
     }

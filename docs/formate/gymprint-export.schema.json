@@ -205,7 +205,8 @@
         "email": { "$ref": "#/$defs/nullableString" },
         "language": { "$ref": "#/$defs/nullableString" },
         "timeZone": { "$ref": "#/$defs/nullableString" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastSeenOn": { "type": ["string", "null"], "format": "date", "description": "Tag (UTC) der letzten Anfrage, für die Zahl aktiver Konten (#103)" }
       }
     },
     "consent": {
@@ -475,7 +476,11 @@
         "iterations": { "type": "integer", "minimum": 0 },
         "promptTokens": { "type": "integer", "minimum": 0 },
         "completionTokens": { "type": "integer", "minimum": 0 },
-        "errorKey": { "type": ["string", "null"] }
+        "errorKey": { "type": ["string", "null"] },
+        "debug": {
+          "type": ["object", "null"],
+          "description": "Anonymisierte Debug-Daten des Laufs (#103), nur bei Administratoren mit erlaubtem Debug; nie Originale"
+        }
       }
     },
     "coachUsage": {

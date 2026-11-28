@@ -29,11 +29,27 @@ public class AiGateway {
         this.anonymizer = anonymizer;
     }
 
-    /** Client für einen Lauf; die Prüfung gilt für diesen Lauf, daher je Anfrage neu holen und danach schließen. */
+    /** Client für einen Lauf ohne Debug; die Prüfung gilt für diesen Lauf, daher je Anfrage neu holen und danach schließen. */
     public Client client(UUID ownerId, AiTask task) {
+        return client(ownerId, task, false);
+    }
+
+    /**
+     * Client für einen Lauf; {@code debugRequested}: der Lauf wurde von einem Administrator gestartet (#103). Debug gilt
+     * nur, wenn auch die aktive Konfiguration es erlaubt.
+     */
+    public Client client(UUID ownerId, AiTask task, boolean debugRequested) {
         AiModelConfig config = guard.check(ownerId, task.purpose());
         ChatClient chat = registry.active(config);
-        return new Client(chat, anonymizer.begin(ownerId, task), anonymizer, config.getMaxIterations(), config.getContextWindow(), config.getDailyQuota(), config.isDebugAllowed());
+        return new Client(
+            chat,
+            anonymizer.begin(ownerId, task),
+            anonymizer,
+            config.getMaxIterations(),
+            config.getContextWindow(),
+            config.getDailyQuota(),
+            debugRequested && config.isDebugAllowed()
+        );
     }
 
     /**
@@ -43,7 +59,7 @@ public class AiGateway {
      * @param maxIterations Höchstzahl der Schritte eines Agentenlaufs
      * @param contextWindow Kontextgröße in Tokens
      * @param dailyQuota Anfragen je Person und Tag (zählt der Aufrufer, z. B. der Chat)
-     * @param debugAllowed Debug-Ansicht für Administratoren erlaubt (zeigt nur {@link AiRun#sent()})
+     * @param debugAllowed der Lauf schreibt Debug-Daten (Administrator und Freigabe, #103; nur anonymisierte Fassungen)
      */
     public record Client(ChatClient chat, AiRun run, AiAnonymizer anonymizer, int maxIterations, int contextWindow, int dailyQuota, boolean debugAllowed) implements AutoCloseable {
         /** Anfrage im Lauf dieses Clients. */

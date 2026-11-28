@@ -58,8 +58,26 @@ public class CoachResource {
     @RateLimited(name = "ai-messages", key = RateLimitKey.USER)
     @PostMapping("/conversations/{conversationId}/messages")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public StartedRun send(@PathVariable UUID conversationId, @Valid @RequestBody MessageRequest request) {
-        return runs.send(currentUser.ownerId(), conversationId, request.text().strip());
+    public StartedRun send(@PathVariable UUID conversationId, @Valid @RequestBody MessageRequest request, HttpServletRequest http) {
+        return runs.send(currentUser.ownerId(), conversationId, request.text().strip(), http.isUserInRole("ADMIN"));
+    }
+
+    /** Ob der Chat Debug-Daten zeigen kann (#103): nur für Administratoren und nur bei Freigabe in der Konfiguration. */
+    public record DebugStatus(boolean available) {}
+
+    @GetMapping("/debug")
+    public DebugStatus debugStatus(HttpServletRequest http) {
+        return new DebugStatus(http.isUserInRole("ADMIN") && runs.debugAvailable());
+    }
+
+    /**
+     * Debug-Daten einer eigenen Antwort (#103, FA-AI-17): anonymisierte Anfragen, rohe Ausgaben, Werkzeugaufrufe und
+     * gekürzte Ergebnisse je Iteration. Ohne ROLE_ADMIN, ohne Freigabe, für fremde Antworten oder Läufe ohne Debug 404.
+     */
+    @GetMapping(path = "/messages/{messageId}/debug", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> debug(@PathVariable UUID messageId, HttpServletRequest http) {
+        String debug = runs.debug(currentUser.ownerId(), messageId, http.isUserInRole("ADMIN"));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON).body(debug);
     }
 
     /**

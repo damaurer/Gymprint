@@ -548,6 +548,80 @@
         "summary": "requests · errors {{failures}} %",
         "failing": "The provider is not responding right now; requests are briefly rejected.",
         "note": "On this instance since midnight."
+      },
+      "runs": {
+        "title": "Recent runs",
+        "hint": "The last 50 runs of all people, with technical details only: no messages, arguments, results or names. To reproduce a problem, use “Show debug” in your own chat.",
+        "empty": "No runs yet.",
+        "when": "Time",
+        "ref": "ID",
+        "purpose": "Purpose",
+        "status": "Status",
+        "iterations": "Iterations",
+        "tools": "Tools",
+        "duration": "Duration",
+        "tokens": "Tokens",
+        "purposes": {
+          "chat": "Chat"
+        },
+        "states": {
+          "queued": "Queued",
+          "running": "Running",
+          "done": "Done",
+          "error": "Error",
+          "cancelled": "Cancelled"
+        }
+      }
+    },
+    "kpis": {
+      "title": "Key figures",
+      "description": "Health of the service without personal data: daily totals only, never broken down by person. Values are recalculated at most every five minutes.",
+      "computedAt": "As of {{when}} (UTC days)",
+      "history": "History over 30 days",
+      "series": "Figure",
+      "today": "Today",
+      "average": "30-day average",
+      "day": "Day",
+      "selectHint": "Choose a figure to see its history.",
+      "noValues": "No values yet",
+      "summary": "{{days}} days, between {{min}} and {{max}}",
+      "section": {
+        "accounts": "Accounts",
+        "ai": "AI coach",
+        "push": "Push notifications"
+      },
+      "tile": {
+        "accounts": {
+          "active_7d": "Active in 7 days",
+          "active_30d": "Active in 30 days"
+        },
+        "ai": {
+          "requests_today": "Requests today",
+          "error_rate_30d": "Error rate 30 days",
+          "queue_size": "Queue now",
+          "first_token_7d": "First token (7 days)",
+          "quota_rejections_30d": "Quota reached (30 days)"
+        },
+        "push": {
+          "delivery_rate_30d": "Delivery rate 30 days",
+          "deliveries_30d": "Deliveries 30 days"
+        }
+      },
+      "seriesName": {
+        "accounts": {
+          "active_daily": "Active accounts per day"
+        },
+        "ai": {
+          "requests": "AI requests per day",
+          "error_rate": "Error rate",
+          "first_token": "Time to first token",
+          "queue_wait": "Queue wait",
+          "quota_rejections": "Quota rejections"
+        },
+        "push": {
+          "delivery_rate": "Push delivery rate",
+          "deliveries": "Push deliveries"
+        }
       }
     }
   }

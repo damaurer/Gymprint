@@ -33,8 +33,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Datenvertrag des KI-Trainers (#98, #52): Der Export enthält Konversationen, Nachrichten, Werkzeugaufrufe, Läufe (ohne
- * Debug-Daten), Vorschauen recherchierter Übungen (#102) und Tageszähler. Der Import übernimmt Konversationen und Nachrichten (fremde IDs ersetzt, eine beim
+ * Datenvertrag des KI-Trainers (#98, #52): Der Export enthält Konversationen, Nachrichten, Werkzeugaufrufe, Läufe (mit den
+ * anonymisierten Debug-Daten eines Administrators, #103), Vorschauen recherchierter Übungen (#102) und Tageszähler. Der Import übernimmt Konversationen und Nachrichten (fremde IDs ersetzt, eine beim
  * Export entstehende Antwort als abgebrochen); Läufe, Werkzeugaufrufe, Vorschauen und Zähler gehören zum damaligen Betrieb und
  * bleiben weg. Die Kontolöschung entfernt alles.
  */
@@ -53,6 +53,7 @@ class CoachDataContributor implements UserDataContributor {
     private final ExerciseProposalService proposalService;
 
     private final java.time.Clock clock;
+    private final tools.jackson.databind.json.JsonMapper json;
 
     CoachDataContributor(
         ExerciseProposalRepository proposals,
@@ -63,9 +64,11 @@ class CoachDataContributor implements UserDataContributor {
         AgentRunRepository runs,
         AiUsageStore usage,
         SyncChangeRecorder changes,
-        java.time.Clock clock
+        java.time.Clock clock,
+        tools.jackson.databind.json.JsonMapper json
     ) {
         this.clock = clock;
+        this.json = json;
         this.conversations = conversations;
         this.messages = messages;
         this.tools = tools;
@@ -94,7 +97,9 @@ class CoachDataContributor implements UserDataContributor {
         int iterations,
         long promptTokens,
         long completionTokens,
-        String errorKey
+        String errorKey,
+        /** Anonymisierte Debug-Daten (#103), nur bei Administratoren mit erlaubtem Debug. */
+        tools.jackson.databind.JsonNode debug
     ) {}
 
     /** Vorschau einer recherchierten Übung (#102): Felder wie bei Übungen, nur Links der Quellen. */
@@ -183,7 +188,8 @@ class CoachDataContributor implements UserDataContributor {
                         run.getIterations(),
                         run.getPromptTokens(),
                         run.getCompletionTokens(),
-                        run.getErrorKey()
+                        run.getErrorKey(),
+                        run.getDebug() == null ? null : json.readTree(run.getDebug())
                     )
                 )
             );

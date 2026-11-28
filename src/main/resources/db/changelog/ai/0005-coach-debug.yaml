@@ -1,0 +1,24 @@
+# Debug-Ansicht des Trainers (#103, ADR 0076, FA-AI-17): Ob ein Lauf Debug-Daten schreibt, entscheidet der Server beim
+# Absenden (Debug in der aktiven Konfiguration erlaubt und die Person hat ROLE_ADMIN). Die Daten selbst stehen weiter in
+# agent_run.debug und fallen unter die Aufbewahrung von 90 Tagen (TNFA-05).
+databaseChangeLog:
+  - changeSet:
+      id: ai-0005-agent-run-debug-enabled
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: agent_run
+            columns:
+              - column:
+                  name: debug_enabled
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        # Liste der letzten Läufe in der KI-Administration (#103): neueste zuerst über alle Personen
+        - createIndex:
+            tableName: agent_run
+            indexName: ix_agent_run_queued_at
+            columns:
+              - column:
+                  name: queued_at

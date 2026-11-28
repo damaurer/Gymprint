@@ -127,6 +127,8 @@
   --gp-font-display: 'Space Grotesk', system-ui, sans-serif; /* Zahlen und Titel */
   --gp-font-text: 'Inter', system-ui, sans-serif;
   --gp-font-numeric: tabular-nums;
+  --gp-font-mono:
+    ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; /* Debug-Ansicht, Kennungen (#103) */
   --gp-text-metric-xl: 700 clamp(64px, 20vw, 104px) / 1 var(--gp-font-display); /* aktiver Satz, Countdown */
   --gp-text-metric-l: 700 clamp(44px, 12vw, 64px) / 1 var(--gp-font-display); /* Hero-Kennzahl */
   /* Gewicht und Wiederholungen des aktiven Satzes: mindestens 48 px (docs/04 §7), zwei Zahlen untereinander */

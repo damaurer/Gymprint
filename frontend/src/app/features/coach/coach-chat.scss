@@ -237,6 +237,12 @@
   }
 }
 
+/* Debug-Bereich unter der Antwort (#103, nur Administratoren) */
+.debug {
+  width: 100%;
+  max-width: 48rem;
+}
+
 /* Vorschlag einer Übung unter der Antwort (#102) */
 .proposal {
   max-width: 32rem;
