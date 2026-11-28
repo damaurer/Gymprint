@@ -6,17 +6,21 @@ import app.gymprint.account.data.UserDataContributor;
 import app.gymprint.account.data.UserDataOrder;
 import app.gymprint.account.data.UserDataReader;
 import app.gymprint.account.data.UserDataWriter;
+import app.gymprint.program.domain.PlanProposal;
 import app.gymprint.program.domain.ProgramDay;
 import app.gymprint.program.domain.ProgramManualChange;
 import app.gymprint.program.domain.ProgramSettings;
 import app.gymprint.program.domain.ProgramVersion;
+import app.gymprint.program.domain.ProposalChange;
 import app.gymprint.program.domain.ScheduleOverride;
 import app.gymprint.program.domain.TodayWorkout;
 import app.gymprint.program.domain.TrainingProgram;
+import app.gymprint.program.repository.PlanProposalRepository;
 import app.gymprint.program.repository.ProgramDayRepository;
 import app.gymprint.program.repository.ProgramManualChangeRepository;
 import app.gymprint.program.repository.ProgramSettingsRepository;
 import app.gymprint.program.repository.ProgramVersionRepository;
+import app.gymprint.program.repository.ProposalChangeRepository;
 import app.gymprint.program.repository.ScheduleOverrideRepository;
 import app.gymprint.program.repository.TodayWorkoutRepository;
 import app.gymprint.program.repository.TrainingProgramRepository;
@@ -51,6 +55,8 @@ class ProgramDataContributor implements UserDataContributor {
     private final ProgramSettingsRepository settings;
     private final ProgramManualChangeRepository manualChanges;
     private final TodayWorkoutRepository todays;
+    private final PlanProposalRepository proposals;
+    private final ProposalChangeRepository proposalChanges;
     private final JsonMapper json;
 
     ProgramDataContributor(
@@ -61,6 +67,8 @@ class ProgramDataContributor implements UserDataContributor {
         ProgramSettingsRepository settings,
         ProgramManualChangeRepository manualChanges,
         TodayWorkoutRepository todays,
+        PlanProposalRepository proposals,
+        ProposalChangeRepository proposalChanges,
         JsonMapper json
     ) {
         this.programs = programs;
@@ -70,6 +78,8 @@ class ProgramDataContributor implements UserDataContributor {
         this.settings = settings;
         this.manualChanges = manualChanges;
         this.todays = todays;
+        this.proposals = proposals;
+        this.proposalChanges = proposalChanges;
         this.json = json;
     }
 
@@ -98,6 +108,42 @@ class ProgramDataContributor implements UserDataContributor {
 
     record TodayWorkoutRecord(UUID id, UUID planId, UUID programDayId, LocalDate date, int budgetMinutes, int estimatedDurationSeconds, List<Map<String, Object>> exercises) {}
 
+    record ProposalRecord(
+        UUID id,
+        UUID programId,
+        UUID previousProposalId,
+        String status,
+        String trigger,
+        String triggerRule,
+        String kind,
+        UUID gymId,
+        String feedback,
+        Instant validUntil,
+        String explanation,
+        Map<String, Object> proposedVersion,
+        Map<String, Object> basis,
+        String failureReason,
+        String rejectionReason,
+        Instant startedAt,
+        Instant finishedAt
+    ) {}
+
+    record ProposalChangeRecord(
+        UUID id,
+        UUID proposalId,
+        int position,
+        String kind,
+        Integer dayIndex,
+        String dayLabel,
+        String slotKey,
+        UUID oldExerciseId,
+        UUID newExerciseId,
+        String reason,
+        String explanation,
+        List<String> facts,
+        String decision
+    ) {}
+
     @Override
     public int getOrder() {
         return UserDataOrder.PROGRAM;
@@ -117,7 +163,9 @@ class ProgramDataContributor implements UserDataContributor {
             ScheduleOverride.class,
             ProgramSettings.class,
             ProgramManualChange.class,
-            TodayWorkout.class
+            TodayWorkout.class,
+            PlanProposal.class,
+            ProposalChange.class
         );
     }
 
@@ -191,6 +239,50 @@ class ProgramDataContributor implements UserDataContributor {
                 )
             );
         }
+        for (PlanProposal proposal : proposals.findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId)) {
+            writer.write(
+                "proposal",
+                new ProposalRecord(
+                    proposal.getId(),
+                    proposal.getProgramId(),
+                    proposal.getPreviousProposalId(),
+                    proposal.getStatus(),
+                    proposal.getTrigger(),
+                    proposal.getTriggerRule(),
+                    proposal.getKind(),
+                    proposal.getGymId(),
+                    proposal.getFeedback(),
+                    proposal.getValidUntil(),
+                    proposal.getExplanation(),
+                    json.readValue(proposal.getProposedVersion(), MAP),
+                    json.readValue(proposal.getBasis(), MAP),
+                    proposal.getFailureReason(),
+                    proposal.getRejectionReason(),
+                    proposal.getStartedAt(),
+                    proposal.getFinishedAt()
+                )
+            );
+        }
+        for (ProposalChange change : proposalChanges.findAllByOwnerIdOrderByProposalIdAscPositionAsc(ownerId)) {
+            writer.write(
+                "proposalChange",
+                new ProposalChangeRecord(
+                    change.getId(),
+                    change.getProposalId(),
+                    change.getPosition(),
+                    change.getKind(),
+                    change.getDayIndex(),
+                    change.getDayLabel(),
+                    change.getSlotKey(),
+                    change.getOldExerciseId(),
+                    change.getNewExerciseId(),
+                    change.getReason(),
+                    change.getExplanation(),
+                    List.of(json.readValue(change.getFacts(), String[].class)),
+                    change.getDecision()
+                )
+            );
+        }
     }
 
     @Override
@@ -200,6 +292,8 @@ class ProgramDataContributor implements UserDataContributor {
 
     @Override
     public void deleteAll(UUID ownerId) {
+        proposalChanges.deleteAllByOwnerId(ownerId);
+        proposals.deleteAllByOwnerId(ownerId);
         todays.deleteAllByOwnerId(ownerId);
         manualChanges.deleteAllByOwnerId(ownerId);
         overrides.deleteAllByOwnerId(ownerId);
@@ -223,7 +317,9 @@ class ProgramDataContributor implements UserDataContributor {
             overrides.countByOwnerId(ownerId) +
             settings.countByOwnerId(ownerId) +
             manualChanges.countByOwnerId(ownerId) +
-            todays.countByOwnerId(ownerId)
+            todays.countByOwnerId(ownerId) +
+            proposals.countByOwnerId(ownerId) +
+            proposalChanges.countByOwnerId(ownerId)
         );
     }
 }

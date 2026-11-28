@@ -35,7 +35,7 @@ class AgentRunQueue {
     private static final Logger LOG = LoggerFactory.getLogger(AgentRunQueue.class);
 
     private final Map<UUID, RunChannel> live = new ConcurrentHashMap<>();
-    private final PriorityQueue<RunChannel> waiting = new PriorityQueue<>(Comparator.comparingInt(RunChannel::priority).thenComparingLong(RunChannel::order));
+    private final PriorityQueue<Queued> waiting = new PriorityQueue<>(Comparator.comparingInt(Queued::priority).thenComparingLong(Queued::order));
     private final AtomicLong order = new AtomicLong();
     private final ExecutorService workers = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("gp-agent-run-", 0).factory());
     private final ScheduledExecutorService heartbeats = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().name("gp-agent-run-heartbeat").daemon().factory());
@@ -54,6 +54,28 @@ class AgentRunQueue {
         this.limit = limit;
     }
 
+    /** Eintrag der Warteschlange: ein Agentenlauf ({@link RunChannel}) oder eine Hintergrundaufgabe. */
+    interface Queued {
+        int priority();
+
+        long order();
+    }
+
+    /**
+     * Hintergrundaufgabe ohne Konversation (#107, Programmvorschlag): teilt Plätze und Warteschlange mit den Läufen, mit
+     * niedrigerer Priorität, damit der Chat Vorrang hat (docs/02 §3.7.9).
+     */
+    record BackgroundJob(UUID ownerId, int priority, long order, Runnable task) implements Queued {}
+
+    /** Reiht eine Hintergrundaufgabe ein. */
+    void submit(UUID ownerId, int priority, Runnable task) {
+        BackgroundJob job = new BackgroundJob(ownerId, priority, order.incrementAndGet(), task);
+        synchronized (this) {
+            waiting.add(job);
+        }
+        drain();
+    }
+
     /** Reiht einen Lauf ein; er ist sofort für Verbindungen sichtbar. */
     RunChannel enqueue(UUID ownerId, UUID runId, UUID conversationId, UUID messageId, int priority) {
         RunChannel channel = new RunChannel(ownerId, runId, conversationId, messageId, priority, order.incrementAndGet());
@@ -69,7 +91,7 @@ class AgentRunQueue {
     boolean removeWaiting(UUID runId) {
         boolean removed;
         synchronized (this) {
-            removed = waiting.removeIf(channel -> channel.runId().equals(runId));
+            removed = waiting.removeIf(entry -> entry instanceof RunChannel channel && channel.runId().equals(runId));
         }
         if (removed) {
             publishPositions();
@@ -88,9 +110,9 @@ class AgentRunQueue {
 
     /** Position in der Warteschlange ab 1; {@code null}, wenn der Lauf nicht wartet. */
     synchronized Integer position(UUID runId) {
-        List<RunChannel> sorted = sortedWaiting();
+        List<Queued> sorted = sortedWaiting();
         for (int i = 0; i < sorted.size(); i++) {
-            if (sorted.get(i).runId().equals(runId)) {
+            if (sorted.get(i) instanceof RunChannel channel && channel.runId().equals(runId)) {
                 return i + 1;
             }
         }
@@ -114,27 +136,31 @@ class AgentRunQueue {
             LOG.warn("Parallelität der Agentenläufe nicht lesbar, nutze 1 ({})", e.getClass().getSimpleName());
             max = 1;
         }
-        List<RunChannel> start = new ArrayList<>();
+        List<Queued> start = new ArrayList<>();
         synchronized (this) {
             while (running < max && !waiting.isEmpty()) {
                 start.add(waiting.poll());
                 running++;
             }
         }
-        for (RunChannel channel : start) {
-            workers.submit(() -> run(channel));
+        for (Queued entry : start) {
+            workers.submit(() -> run(entry));
         }
         publishPositions();
     }
 
-    private void run(RunChannel channel) {
+    private void run(Queued entry) {
         try {
-            Consumer<RunChannel> current = runner;
-            if (current != null) {
-                current.accept(channel);
+            if (entry instanceof RunChannel channel) {
+                Consumer<RunChannel> current = runner;
+                if (current != null) {
+                    current.accept(channel);
+                }
+            } else if (entry instanceof BackgroundJob job) {
+                job.task().run();
             }
         } catch (RuntimeException | Error e) {
-            LOG.error("Agentenlauf {} unerwartet beendet ({})", channel.runId(), e.getClass().getSimpleName());
+            LOG.error("Agentenlauf {} unerwartet beendet ({})", entry instanceof RunChannel channel ? channel.runId() : "background", e.getClass().getSimpleName());
         } finally {
             synchronized (this) {
                 running--;
@@ -144,17 +170,19 @@ class AgentRunQueue {
     }
 
     private void publishPositions() {
-        List<RunChannel> sorted;
+        List<Queued> sorted;
         synchronized (this) {
             sorted = sortedWaiting();
         }
         for (int i = 0; i < sorted.size(); i++) {
-            sorted.get(i).emit(RunEvent.QUEUED, Map.of("position", i + 1), false);
+            if (sorted.get(i) instanceof RunChannel channel) {
+                channel.emit(RunEvent.QUEUED, Map.of("position", i + 1), false);
+            }
         }
     }
 
-    private List<RunChannel> sortedWaiting() {
-        List<RunChannel> sorted = new ArrayList<>(waiting);
+    private List<Queued> sortedWaiting() {
+        List<Queued> sorted = new ArrayList<>(waiting);
         sorted.sort(waiting.comparator());
         return sorted;
     }
