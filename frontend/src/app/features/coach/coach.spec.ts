@@ -163,6 +163,19 @@ describe('Coach', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('names a stopped answer instead of a provider error', async () => {
+    const stopped: CoachMessage = {
+      ...ANSWER,
+      content: '',
+      status: 'error',
+      errorKey: 'cancelled',
+      actions: [],
+    };
+    await setup([QUESTION, stopped]);
+    expect(screen.getByText('Du hast die Antwort angehalten.')).toBeTruthy();
+    expect(screen.queryByText(/konnte nicht antworten/)).toBeNull();
+  });
+
   it('names the release time when the daily quota is used up', async () => {
     const { coach, fixture } = await setup([QUESTION, ANSWER]);
     coach.notice.set({ kind: 'quota', resetAt: '2026-11-28T00:00:00+01:00' });

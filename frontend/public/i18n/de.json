@@ -1291,6 +1291,8 @@
     },
     "failure": {
       "provider_error": "Der Trainer konnte nicht antworten. Bitte versuche es noch einmal.",
+      "cancelled": "Du hast die Antwort angehalten.",
+      "not_anonymized": "Die Anfrage ließ sich nicht sicher anonymisieren und wurde nicht gesendet.",
       "timeout": "Die Antwort hat zu lange gedauert und wurde abgebrochen.",
       "interrupted": "Die Antwort wurde unterbrochen.",
       "provider_failing": "Der Anbieter des Sprachmodells ist gerade gestört.",

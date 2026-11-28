@@ -49,6 +49,22 @@ export const ACTION_TARGETS: Readonly<Record<string, (action: CoachAction) => st
   add_exercise_to_plan: (action) => (action.planId ? `/plans/${action.planId}` : null),
 };
 
+/** Gründe aus `error_key` des Servers mit eigenem Text (AgentRunService, AiUnavailableException.Reason). */
+const KNOWN_FAILURES: readonly string[] = [
+  'cancelled',
+  'timeout',
+  'interrupted',
+  'provider_failing',
+  'provider_blocked',
+  'not_configured',
+  'not_anonymized',
+];
+/** Gründe, die denselben Text wie ein anderer zeigen. */
+const FAILURE_ALIASES: Readonly<Record<string, string>> = {
+  globally_disabled: 'provider_blocked',
+  user_disabled: 'provider_blocked',
+};
+
 /**
  * Chat des KI-Trainers (#101, docs/04 §5.11): Verlauf, Chips, Schnellaktionen, Eingabe und gesperrte Zustände. Die
  * Seite `/coach` und das Seitenpanel auf dem Desktop teilen den {@link CoachService}.
@@ -243,14 +259,9 @@ export class CoachChat {
   }
 
   protected errorText(errorKey: string | null): string {
-    const known = [
-      'timeout',
-      'interrupted',
-      'provider_failing',
-      'provider_blocked',
-      'not_configured',
-    ];
-    return `coach.failure.${known.includes(errorKey ?? '') ? errorKey : 'provider_error'}`;
+    const key = errorKey ?? '';
+    if (FAILURE_ALIASES[key]) return `coach.failure.${FAILURE_ALIASES[key]}`;
+    return `coach.failure.${KNOWN_FAILURES.includes(key) ? key : 'provider_error'}`;
   }
 
   protected noticeText(notice: CoachNotice): string {

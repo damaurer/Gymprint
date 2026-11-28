@@ -1291,6 +1291,8 @@
     },
     "failure": {
       "provider_error": "The coach could not answer. Please try again.",
+      "cancelled": "You stopped the answer.",
+      "not_anonymized": "The request could not be safely anonymised and was not sent.",
       "timeout": "The answer took too long and was stopped.",
       "interrupted": "The answer was interrupted.",
       "provider_failing": "The language model provider is currently having problems.",

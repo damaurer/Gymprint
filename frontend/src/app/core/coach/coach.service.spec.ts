@@ -296,6 +296,24 @@ describe('CoachService', () => {
     expect(context.coach.messages()[1].content).toBe('Teil eins, Teil zwei.');
   });
 
+  it('shows an answer stopped before any text as cancelled, like the server', async () => {
+    const context = setup();
+    await context.open();
+    const stream = new FakeStream();
+    context.responses.push(stream);
+    await send(context);
+    await settle();
+    stream.event(1, 'snapshot', { content: '', status: 'queued' });
+    stream.event(2, 'done', { status: 'cancelled' });
+    await settle();
+
+    expect(context.coach.messages()[1]).toMatchObject({
+      status: 'error',
+      errorKey: 'cancelled',
+      content: '',
+    });
+  });
+
   it('turns the button red after an error elsewhere and offers to send again', async () => {
     const context = setup();
     await context.open();

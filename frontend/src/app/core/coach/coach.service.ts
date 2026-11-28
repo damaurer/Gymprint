@@ -266,13 +266,19 @@ export class CoachService {
     const index = result.findIndex((m) => m.id === answerId);
     const settled = index >= 0 && result[index].status !== 'streaming' && !ACTIVE.has(run.phase);
     if (!settled) {
+      // Gestoppt, bevor Text kam: wie auf dem Server eine Antwort mit Fehler „cancelled“
+      const stoppedEmpty = run.phase === 'cancelled' && !run.content;
       const live: CoachMessage = {
         id: answerId,
         role: 'assistant',
         content: run.content || (index >= 0 ? result[index].content : ''),
         sentAt: index >= 0 ? result[index].sentAt : afterMillis(run.sentAt),
-        status: ACTIVE.has(run.phase) ? 'streaming' : run.phase === 'error' ? 'error' : 'done',
-        errorKey: run.errorKey,
+        status: ACTIVE.has(run.phase)
+          ? 'streaming'
+          : stoppedEmpty || run.phase === 'error'
+            ? 'error'
+            : 'done',
+        errorKey: stoppedEmpty ? 'cancelled' : run.errorKey,
         actions: run.actions.length > 0 || index < 0 ? run.actions : result[index].actions,
       };
       if (index >= 0) result[index] = live;
