@@ -139,7 +139,8 @@ public class DevProgramResource {
                 ObjectNode item = items.addObject();
                 item.put("exerciseId", (exchange ? replacement : exercise.exerciseId()).toString());
                 item.put("slotKey", "slot-" + i);
-                item.put("trackingType", "weight_reps");
+                // leer = Standardart der Übung
+                item.putNull("trackingType");
                 item.put("sets", harder ? exercise.sets().size() + 1 : exercise.sets().size());
                 if (reps == null) {
                     item.putNull("reps");

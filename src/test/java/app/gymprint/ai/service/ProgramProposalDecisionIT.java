@@ -407,7 +407,7 @@ class ProgramProposalDecisionIT extends AbstractRepositoryIT {
     static final class Exchanger implements ToolModel {
 
         private static final Pattern DAY = Pattern.compile("^(d\\d+) = ");
-        private static final Pattern POSITION = Pattern.compile("^\\s+(\\S+): [^,]+, bisher (\\S+) (\\d+)x(\\S+)(, MUSS ersetzt werden)?(?:, beibehalten)?, erlaubt: (.*)$");
+        private static final Pattern POSITION = Pattern.compile("^\\s+(\\S+): [^,]+, bisher (\\S+) (\\d+)x(\\S+)(?:, Pause (\\d+) s)?(, MUSS ersetzt werden)?(?:, beibehalten)?, erlaubt: (.*)$");
 
         final List<String> prompts = new ArrayList<>();
         final Set<String> tried = new HashSet<>();
@@ -447,8 +447,8 @@ class ProgramProposalDecisionIT extends AbstractRepositoryIT {
                 String key = m.group(1);
                 String current = m.group(2);
                 int sets = Integer.parseInt(m.group(3));
-                boolean must = m.group(5) != null;
-                List<String> allowed = List.of(m.group(6).split(", "));
+                boolean must = m.group(6) != null;
+                List<String> allowed = List.of(m.group(7).split(", "));
                 JsonNode fields = schema.at("/properties/days/properties/" + dayKey + "/properties/exercises/properties/" + key + "/properties");
                 String chosen = current;
                 if (must) {
@@ -468,7 +468,7 @@ class ProgramProposalDecisionIT extends AbstractRepositoryIT {
                 item.put("sets", sets);
                 int reps = m.group(4).matches("\\d+") ? Integer.parseInt(m.group(4)) : fields.at("/reps/minimum").asInt();
                 item.put("reps", reps);
-                item.put("restSeconds", fields.at("/restSeconds/minimum").asInt());
+                item.put("restSeconds", m.group(5) != null ? Integer.parseInt(m.group(5)) : fields.at("/restSeconds/minimum").asInt());
                 if (!chosen.equals(current)) {
                     ObjectNode change = changes.addObject();
                     change.put("day", dayKey);

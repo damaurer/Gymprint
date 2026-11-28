@@ -624,6 +624,10 @@ public final class ProgramDesign {
                         .append(p.currentSets())
                         .append("x")
                         .append(p.currentReps() == null ? "-" : p.currentReps());
+                    if (p.currentRest() != null) {
+                        // ohne die bisherige Pause könnte das Modell sie nicht beibehalten (eine geänderte braucht einen Grund)
+                        days.append(en ? ", rest " : ", Pause ").append(p.currentRest()).append(" s");
+                    }
                     if (p.mustReplace()) {
                         days.append(en ? ", MUST be replaced" : ", MUSS ersetzt werden");
                     } else if (p.fixed()) {
