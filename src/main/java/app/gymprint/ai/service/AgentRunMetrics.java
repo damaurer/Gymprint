@@ -63,7 +63,7 @@ class AgentRunMetrics {
     void rejected(String reason) {
         meters.counter("gymprint.ai.run.rejected", "reason", reason).increment();
         try {
-            counters.increment(LocalDate.now(clock.withZone(ZoneOffset.UTC)), REJECTED_COUNTER + reason);
+            counters.increment(LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC), REJECTED_COUNTER + reason);
         } catch (RuntimeException e) {
             // Kennzahl verloren, die Ablehnung gilt trotzdem
         }

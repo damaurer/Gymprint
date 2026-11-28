@@ -233,7 +233,7 @@ public class PushDispatcher {
         meters.counter("gymprint.push.deliveries", "kind", delivery.occasion().kind(), "outcome", result).increment();
         try {
             // Zustellquote der Kennzahlenseite: nur Summen je Tag, kein Gerät, keine Person
-            counters.increment(java.time.LocalDate.now(clock.withZone(java.time.ZoneOffset.UTC)), DELIVERY_COUNTER + outcome.name().toLowerCase(java.util.Locale.ROOT));
+            counters.increment(java.time.LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC), DELIVERY_COUNTER + outcome.name().toLowerCase(java.util.Locale.ROOT));
         } catch (RuntimeException e) {
             LOG.debug("Tageszähler der Zustellung nicht geschrieben ({})", e.getClass().getSimpleName());
         }

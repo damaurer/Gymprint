@@ -46,7 +46,7 @@ public class AccountActivityService {
 
     /** Die Person {@code ownerId} hat heute eine Anfrage gestellt. */
     public void touch(UUID ownerId) {
-        LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
         if (!today.equals(seenDay)) {
             seen.clear();
             seenDay = today;
@@ -68,7 +68,7 @@ public class AccountActivityService {
 
     /** Konten mit einer Anfrage in den letzten {@code days} Tagen (heute eingeschlossen). */
     public long activeAccounts(int days) {
-        LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
         return store.countSeenSince(today.minusDays(Math.max(1, days) - 1L));
     }
 }
