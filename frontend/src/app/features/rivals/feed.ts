@@ -1,12 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   effect,
   inject,
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -24,7 +24,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
  * Einfache Liste der Mitteilungen unter `/rivals` (#118, Ziel der Pushes bis zur Übersicht in #120): Trainingsstart
  * und Bestleistungen der Kontrahenten, neueste zuerst, Texte fertig vom Server. Mitteilungen außerhalb der Ruhezeiten
  * und stummgeschaltete stehen hier genauso wie verspätete. Ein Push öffnet `/rivals?event=<id>` und hebt den Eintrag
- * hervor. Nur online, weil die Liste nicht gespiegelt wird.
+ * hervor; ein weiterer Push bei offener Liste lädt sie neu. Nur online, weil die Liste nicht gespiegelt wird.
  */
 @Component({
   selector: 'gp-rival-feed',
@@ -57,7 +57,11 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
         } @else {
           <ul class="entries" role="list" data-testid="rival-feed">
             @for (entry of entries(); track entry.id) {
-              <li class="entry" [class.highlight]="entry.id === highlighted()">
+              <li
+                class="entry"
+                [class.highlight]="entry.id === highlighted()"
+                [attr.aria-current]="entry.id === highlighted() ? 'true' : null"
+              >
                 <gp-icon [name]="entry.kind === 'record' ? 'trophy' : 'play'" class="kind" />
                 <div class="body">
                   <p class="text">
@@ -120,7 +124,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RivalFeed implements OnInit {
+export class RivalFeed {
   private readonly rivals = inject(RivalService);
   private readonly locale = inject(LocaleService);
   private readonly format = inject(FormatService);
@@ -138,10 +142,13 @@ export class RivalFeed implements OnInit {
       const online = this.connectivity.online();
       untracked(() => (online ? void this.load() : this.state.set('offline')));
     });
-  }
-
-  ngOnInit(): void {
-    this.highlighted.set(this.route.snapshot.queryParamMap.get('event'));
+    // Antippen eines Pushes, während die Liste offen ist: gleiche Route, nur ein anderes `event`
+    let first = true;
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.highlighted.set(params.get('event'));
+      if (!first && this.connectivity.online()) void this.load();
+      first = false;
+    });
   }
 
   protected when(at: string): string {

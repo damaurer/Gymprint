@@ -89,7 +89,8 @@ public class SessionCalculator {
                     detail.exerciseName(),
                     detail.previousValue(),
                     detail.priorSessions(),
-                    detail.achievedAt()
+                    // Ohne Zeitpunkt des Satzes zählt das Ende der Einheit, nie der Eingang (24 Stunden, FA-RIVAL-21)
+                    detail.achievedAt() != null ? detail.achievedAt() : session.getEndedAt()
                 )
             );
         }

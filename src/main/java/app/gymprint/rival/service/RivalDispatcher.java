@@ -26,8 +26,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -53,7 +56,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Ziel 95 % unter 10 Sekunden), {@code gymprint.rival.duplicates} (abgewehrte Doppelte).
  */
 @Component
-public class RivalDispatcher {
+public class RivalDispatcher implements DisposableBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(RivalDispatcher.class);
     private static final int BATCH = 100;
@@ -70,6 +73,8 @@ public class RivalDispatcher {
     private final Clock clock;
     private final MeterRegistry meters;
     private final TransactionTemplate transactions;
+    /** Sofortversand nach dem Commit, nicht im Thread der Anfrage bzw. der Outbox-Zustellung. */
+    private final ExecutorService immediate = Executors.newVirtualThreadPerTaskExecutor();
 
     RivalDispatcher(
         RivalEventStore store,
@@ -183,14 +188,31 @@ public class RivalDispatcher {
         return zone == null ? RivalTexts.DEFAULT_ZONE : zone;
     }
 
-    /** Nach dem Commit eines Starts: dessen Zustellungen sofort senden (TNFA-15). Wirft nie. */
+    /**
+     * Nach dem Commit eines Starts: dessen Zustellungen sofort senden (TNFA-15), in einem eigenen Thread, damit weder
+     * die Übertragung des Geräts noch die Outbox auf die Push-Dienste aller Kontrahenten wartet. Wirft nie.
+     */
     public void sendNow(UUID eventId) {
+        try {
+            immediate.execute(() -> sendNowQuietly(eventId));
+        } catch (RuntimeException e) {
+            // Beim Herunterfahren abgelehnt: der nächste Lauf holt es nach
+            LOG.warn("Mitteilung nicht sofort gesendet: {}", e.getClass().getSimpleName());
+        }
+    }
+
+    private void sendNowQuietly(UUID eventId) {
         try {
             sendPending(eventId);
         } catch (RuntimeException e) {
             // Der nächste Lauf holt es nach
             LOG.warn("Mitteilung nicht sofort gesendet: {}", e.getClass().getSimpleName());
         }
+    }
+
+    @Override
+    public void destroy() {
+        immediate.shutdown();
     }
 
     /** Sendet offene Zustellungen (alle oder die einer Mitteilung); wartet, bis jede ein Ergebnis hat. */

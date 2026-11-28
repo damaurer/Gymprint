@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, type ParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { render, screen } from '@testing-library/angular';
 
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -30,7 +31,12 @@ describe('RivalFeed', () => {
   ];
 
   async function setup(
-    options: { offline?: boolean; entries?: RivalFeedEntry[]; fail?: boolean } = {},
+    options: {
+      offline?: boolean;
+      entries?: RivalFeedEntry[];
+      fail?: boolean;
+      params?: BehaviorSubject<ParamMap>;
+    } = {},
   ) {
     const rivals = {
       events: vi.fn(() =>
@@ -44,6 +50,9 @@ describe('RivalFeed', () => {
         provideTestTranslations(),
         provideRouter([]),
         { provide: RivalService, useValue: rivals },
+        ...(options.params
+          ? [{ provide: ActivatedRoute, useValue: { queryParamMap: options.params } }]
+          : []),
         {
           provide: ConnectivityService,
           useValue: { offline: signal(!!options.offline), online: signal(!options.offline) },
@@ -79,5 +88,22 @@ describe('RivalFeed', () => {
   it('meldet einen Fehler beim Laden', async () => {
     await setup({ fail: true });
     expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('hebt die angetippte Mitteilung hervor und lädt bei einem weiteren Push neu', async () => {
+    const params = new BehaviorSubject(convertToParamMap({ event: 'e1' }));
+    const { view, rivals } = await setup({ params });
+    await screen.findByText(/hat um 07:30 trainiert/);
+    expect(view.container.querySelector('[aria-current="true"]')?.textContent).toContain(
+      'hat um 07:30 trainiert',
+    );
+    expect(rivals.events).toHaveBeenCalledTimes(1);
+    params.next(convertToParamMap({ event: 'e2' }));
+    await view.fixture.whenStable();
+    view.fixture.detectChanges();
+    expect(rivals.events).toHaveBeenCalledTimes(2);
+    expect(view.container.querySelector('[aria-current="true"]')?.textContent).toContain(
+      'neue Bestleistung',
+    );
   });
 });

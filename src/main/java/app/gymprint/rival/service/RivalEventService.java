@@ -16,10 +16,12 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -161,7 +163,19 @@ public class RivalEventService {
             return;
         }
         Instant now = clock.instant();
-        UUID id = collecting != null ? collecting : store.insertCollecting(UUID.randomUUID(), ownerId, workoutId, now.plus(properties.events().collectWindow()), now);
+        Instant due = now.plus(properties.events().collectWindow());
+        UUID id;
+        if (collecting == null) {
+            id = store.insertCollecting(UUID.randomUUID(), ownerId, workoutId, due, now);
+        } else {
+            id = collecting;
+            // Jede neue Bestleistung bekommt ihr volles Sammelfenster, damit ein Rückgängig sie noch verhindert (ADR 0091)
+            Set<String> before = new HashSet<>();
+            store.records(collecting).forEach(row -> before.add(RivalEventStore.recordKey(row.setId(), row.kind())));
+            if (wanted.values().stream().anyMatch(row -> !before.contains(RivalEventStore.recordKey(row.setId(), row.kind())))) {
+                store.extendDue(collecting, due);
+            }
+        }
         store.replaceRecords(id, ownerId, List.copyOf(wanted.values()));
     }
 
