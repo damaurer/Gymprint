@@ -253,6 +253,36 @@ class AccountDeletionIT extends AbstractRepositoryIT {
             );
         });
         creators.put("rival_pairing_failure", () -> jdbc.update("insert into rival_pairing_failure (id, owner_id, failed_at) values (?, ?, now())", UUID.randomUUID(), owner));
+        // Mitteilungen (#118): eigene Mitteilung mit Bestleistung und Zustellung an die andere Person, dazu eine Mitteilung
+        // der anderen Person mit Zustellung an die Person (ohne owner_id, mit Fremdschlüssel auf das Profil)
+        UUID rivalEventId = UUID.randomUUID();
+        creators.put("rival_event", () -> {
+            jdbc.update(
+                "insert into rival_event (id, owner_id, kind, workout_id, occurred_at, status, published_at, created_at) values (?, ?, 'record', ?, now(), 'published', now(), now())",
+                rivalEventId,
+                owner,
+                UUID.randomUUID()
+            );
+            jdbc.update("insert into rival_delivery (id, event_id, recipient_id, status, created_at) values (?, ?, ?, 'sent', now())", UUID.randomUUID(), rivalEventId, other.ownerId());
+            UUID foreignEvent = UUID.randomUUID();
+            jdbc.update(
+                "insert into rival_event (id, owner_id, kind, workout_id, occurred_at, status, published_at, created_at) values (?, ?, 'started', ?, now(), 'published', now(), now())",
+                foreignEvent,
+                other.ownerId(),
+                UUID.randomUUID()
+            );
+            jdbc.update("insert into rival_delivery (id, event_id, recipient_id, status, created_at) values (?, ?, ?, 'sent', now())", UUID.randomUUID(), foreignEvent, owner);
+        });
+        creators.put("rival_event_record", () ->
+            jdbc.update(
+                "insert into rival_event_record (id, event_id, owner_id, set_id, kind, exercise_id, value, unit, position) values (?, ?, ?, ?, 'heaviest_weight', ?, 85, 'kg', 0)",
+                UUID.randomUUID(),
+                rivalEventId,
+                owner,
+                UUID.randomUUID(),
+                UUID.randomUUID()
+            )
+        );
         // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
         UUID conversationId = UUID.randomUUID();
         UUID chatMessageId = UUID.randomUUID();
@@ -384,6 +414,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         // Eigene Homegyms sind gelöscht markiert, ohne Namen; die Mitnutzerin hat keinen Zugriff mehr (#89)
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is not null and home_owner_id is null and name = 'Homegym'", Long.class, homegym)).isOne();
         assertThat(rows("gym_member", other.ownerId())).isZero();
+        // Zustellungen an die Person sind weg, die Mitteilung der anderen Person bleibt (#118)
+        assertThat(jdbc.queryForObject("select count(*) from rival_delivery where recipient_id = ?", Long.class, owner)).isZero();
+        assertThat(rows("rival_event", other.ownerId())).isOne();
         // Verbindungen und Sperren mit der Person sind weg (#116)
         assertThat(jdbc.queryForObject("select count(*) from rival_connection where person_a = ? or person_b = ?", Long.class, owner, owner)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is null", Long.class, foreignHomegym)).isOne();

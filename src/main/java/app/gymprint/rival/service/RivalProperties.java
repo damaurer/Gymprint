@@ -12,9 +12,36 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param maxRivals Höchstzahl der Kontrahenten je Person (FA-RIVAL-19, E-66); eine Senkung trennt keine bestehenden
  *     Verbindungen, verhindert aber neue über der Grenze
  * @param pairing Grenzen der Kopplung per QR-Code und Zahlencode (E-68, E-70)
+ * @param events Mitteilungen über Trainingsstart und Bestleistungen (#118, ADR 0091)
  */
 @ConfigurationProperties(prefix = "gymprint.rival")
-public record RivalProperties(@DefaultValue("1") int consentVersion, @DefaultValue("100") int maxRivals, @DefaultValue Pairing pairing) {
+public record RivalProperties(
+    @DefaultValue("1") int consentVersion,
+    @DefaultValue("100") int maxRivals,
+    @DefaultValue Pairing pairing,
+    @DefaultValue Events events
+) {
+    /**
+     * @param collectWindow Bestleistungen desselben Trainings so lange sammeln, dann eine Mitteilung (FA-RIVAL-11)
+     * @param maxRecordPushes höchstens so viele Bestleistungs-Pushes je Training und Empfänger, weitere nur im Verlauf
+     * @param lateStart ein Start, der später ankommt, steht nur im Verlauf (FA-RIVAL-21)
+     * @param lateRecord eine Bestleistung, deren Satz länger zurückliegt, steht nur im Verlauf
+     * @param retention so lange bleiben Mitteilungen mit ihren Zustellungen (NFA-14, E-69)
+     * @param stuckAfter eine Zustellung, die so lange beim Senden hängt (Prozess beendet), gilt als fehlgeschlagen
+     * @param dispatchCron fällige Sammlungen veröffentlichen und offene Zustellungen senden ({@code -} schaltet ab)
+     * @param cleanupCron alte Mitteilungen löschen ({@code -} schaltet ab)
+     */
+    public record Events(
+        @DefaultValue("60s") Duration collectWindow,
+        @DefaultValue("3") int maxRecordPushes,
+        @DefaultValue("15m") Duration lateStart,
+        @DefaultValue("24h") Duration lateRecord,
+        @DefaultValue("90d") Duration retention,
+        @DefaultValue("10m") Duration stuckAfter,
+        @DefaultValue("*/5 * * * * *") String dispatchCron,
+        @DefaultValue("0 40 3 * * *") String cleanupCron
+    ) {}
+
     /**
      * @param tokenValidity Gültigkeit eines QR-Tokens: Wechsel alle 10 Sekunden plus 5 Sekunden Puffer
      * @param codeValidity Gültigkeit des Zahlencodes

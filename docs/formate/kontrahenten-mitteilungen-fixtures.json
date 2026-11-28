@@ -1,0 +1,39 @@
+{
+  "description": "Gemeinsame Fälle der Mitteilungsregeln im Kontrahenten-Modus (#118, FR-33, FA-RIVAL-17, FA-RIVAL-21, ADR 0091). Geprüft von RivalEventRulesTest (Server) und rival-events.spec.ts (Client, nur 'records'); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. 'records': ob eine neue Bestleistung mitgeteilt wird (Art nach FR-33, mindestens zwei frühere Trainings mit der Übung, Wert plausibel: höchstens das Doppelte des bisherigen Werts, beim Tempo mindestens die Hälfte). 'quiet': ob eine Ortszeit in der Ruhezeit liegt (Beginn eingeschlossen, Ende ausgeschlossen, über Mitternacht möglich, gleiche oder fehlende Zeiten = keine Ruhezeit). 'late': ob ein Start bzw. eine Bestleistung nur noch im Verlauf erscheint (Start über 15 Minuten, Bestleistung über 24 Stunden nach dem Satz).",
+  "records": [
+    { "name": "Schwerstes Gewicht nach zwei Trainings", "kind": "heaviest_weight", "value": 85, "previous": 82.5, "priorSessions": 2, "expected": true },
+    { "name": "Erst ein früheres Training", "kind": "heaviest_weight", "value": 85, "previous": 82.5, "priorSessions": 1, "expected": false },
+    { "name": "Ohne frühere Angabe", "kind": "most_reps", "value": 12, "previous": 10, "priorSessions": null, "expected": false },
+    { "name": "Geschätztes Maximum", "kind": "estimated_max", "value": 100, "previous": 96, "priorSessions": 5, "expected": true },
+    { "name": "Meiste Wiederholungen", "kind": "most_reps", "value": 15, "previous": 12, "priorSessions": 3, "expected": true },
+    { "name": "Längste Haltezeit", "kind": "longest_hold", "value": 95, "previous": 90, "priorSessions": 2, "expected": true },
+    { "name": "Größte Distanz", "kind": "longest_distance", "value": 10500, "previous": 10000, "priorSessions": 4, "expected": true },
+    { "name": "Bestes Tempo", "kind": "fastest_pace", "value": 290, "previous": 300, "priorSessions": 4, "expected": true },
+    { "name": "Meiste Runden im Intervall", "kind": "most_rounds", "value": 9, "previous": 8, "priorSessions": 2, "expected": true },
+    { "name": "Meiste Runden im AMRAP", "kind": "amrap_rounds", "value": 7, "previous": 6, "priorSessions": 2, "expected": true },
+    { "name": "Geringste Unterstützung gehört nicht zu FR-33", "kind": "least_assistance", "value": 20, "previous": 25, "priorSessions": 5, "expected": false },
+    { "name": "Genau das Doppelte ist noch plausibel", "kind": "heaviest_weight", "value": 100, "previous": 50, "priorSessions": 2, "expected": true },
+    { "name": "Mehr als das Doppelte ist nicht plausibel (800 statt 80 kg)", "kind": "heaviest_weight", "value": 800, "previous": 80, "priorSessions": 9, "expected": false },
+    { "name": "Tempo mehr als doppelt so schnell ist nicht plausibel", "kind": "fastest_pace", "value": 140, "previous": 300, "priorSessions": 4, "expected": false },
+    { "name": "Ohne bisherigen Wert nicht plausibel", "kind": "heaviest_weight", "value": 85, "previous": null, "priorSessions": 3, "expected": false }
+  ],
+  "quiet": [
+    { "name": "Keine Ruhezeit", "from": null, "to": null, "time": "23:30", "expected": false },
+    { "name": "Gleiche Zeiten heißen keine Ruhezeit", "from": "22:00", "to": "22:00", "time": "22:00", "expected": false },
+    { "name": "Über Mitternacht, kurz vor Mitternacht", "from": "22:00", "to": "07:00", "time": "23:59", "expected": true },
+    { "name": "Über Mitternacht, früh am Morgen", "from": "22:00", "to": "07:00", "time": "06:59", "expected": true },
+    { "name": "Ende ausgeschlossen", "from": "22:00", "to": "07:00", "time": "07:00", "expected": false },
+    { "name": "Beginn eingeschlossen", "from": "22:00", "to": "07:00", "time": "22:00", "expected": true },
+    { "name": "Tagsüber außerhalb", "from": "22:00", "to": "07:00", "time": "12:00", "expected": false },
+    { "name": "Am selben Tag", "from": "12:00", "to": "14:00", "time": "13:00", "expected": true },
+    { "name": "Am selben Tag außerhalb", "from": "12:00", "to": "14:00", "time": "14:30", "expected": false }
+  ],
+  "late": [
+    { "name": "Start sofort", "kind": "started", "at": "2026-11-28T18:05:00Z", "now": "2026-11-28T18:05:03Z", "expected": false },
+    { "name": "Start nach genau 15 Minuten noch per Push", "kind": "started", "at": "2026-11-28T18:05:00Z", "now": "2026-11-28T18:20:00Z", "expected": false },
+    { "name": "Start nach 16 Minuten nur im Verlauf", "kind": "started", "at": "2026-11-28T18:05:00Z", "now": "2026-11-28T18:21:00Z", "expected": true },
+    { "name": "Bestleistung nach 23 Stunden noch per Push", "kind": "record", "at": "2026-11-27T19:00:00Z", "now": "2026-11-28T18:00:00Z", "expected": false },
+    { "name": "Bestleistung nach 25 Stunden nur im Verlauf", "kind": "record", "at": "2026-11-27T17:00:00Z", "now": "2026-11-28T18:00:00Z", "expected": true },
+    { "name": "Bestleistung ohne Zeitpunkt zählt als jetzt", "kind": "record", "at": null, "now": "2026-11-28T18:00:00Z", "expected": false }
+  ]
+}

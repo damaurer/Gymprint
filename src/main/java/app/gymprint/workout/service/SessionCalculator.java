@@ -8,6 +8,7 @@ import app.gymprint.workout.domain.SessionTotals;
 import app.gymprint.workout.domain.SetType;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.event.PersonalRecordAchieved;
+import app.gymprint.workout.event.RecordDetail;
 import app.gymprint.workout.repository.WorkoutStore;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -45,16 +46,24 @@ public class SessionCalculator {
      */
     public List<PersonalRecordAchieved> calculate(WorkoutSession session) {
         List<WorkoutMetrics.Exercise> exercises = metricsOf(session, json);
-        List<WorkoutMetrics.Record> records = WorkoutMetrics.records(exercises, previousBests(session));
+        List<WorkoutStore.SetRow> rows = store.setsOf(session.getOwnerId(), exerciseIds(session), session.getId(), session.getStartedAt());
+        Map<String, WorkoutMetrics.Bests> previous = WorkoutMetrics.bests(exercisesOf(rows));
+        List<WorkoutMetrics.Record> records = WorkoutMetrics.records(exercises, previous);
         Map<String, UUID> sessionExerciseOfSet = new LinkedHashMap<>();
+        Map<String, String> names = new LinkedHashMap<>();
         for (SessionExercise exercise : session.getExercises()) {
+            names.putIfAbsent(exercise.getExerciseId().toString(), exercise.getExerciseName());
             for (LoggedSet set : exercise.getSets()) {
                 sessionExerciseOfSet.put(set.getId().toString(), exercise.getId());
             }
         }
+        List<RecordDetail> details = RecordFacts.details(exercises, rows, previous, records, names);
+        UUID workoutId = session.getCompletesActiveWorkoutId().orElse(session.getId());
         List<Map<String, Object>> stored = new ArrayList<>();
         List<PersonalRecordAchieved> events = new ArrayList<>();
-        for (WorkoutMetrics.Record record : records) {
+        for (int i = 0; i < records.size(); i++) {
+            WorkoutMetrics.Record record = records.get(i);
+            RecordDetail detail = details.get(i);
             UUID exerciseId = UUID.fromString(record.key());
             UUID setId = UUID.fromString(record.setId());
             Map<String, Object> item = new LinkedHashMap<>();
@@ -66,7 +75,23 @@ public class SessionCalculator {
             item.put("value", record.value());
             item.put("unit", record.kind().unit());
             stored.add(item);
-            events.add(new PersonalRecordAchieved(session.getOwnerId(), session.getId(), setId, exerciseId, record.kind().wire(), record.reps(), record.value(), record.kind().unit()));
+            events.add(
+                new PersonalRecordAchieved(
+                    session.getOwnerId(),
+                    session.getId(),
+                    setId,
+                    exerciseId,
+                    record.kind().wire(),
+                    record.reps(),
+                    record.value(),
+                    record.kind().unit(),
+                    workoutId,
+                    detail.exerciseName(),
+                    detail.previousValue(),
+                    detail.priorSessions(),
+                    detail.achievedAt()
+                )
+            );
         }
         session.changePersonalRecords(json.writeValueAsString(stored));
         session.changeTotals(totals(session, records.size()));
@@ -94,11 +119,6 @@ public class SessionCalculator {
         Set<UUID> ids = new LinkedHashSet<>();
         session.getExercises().forEach(exercise -> ids.add(exercise.getExerciseId()));
         return ids;
-    }
-
-    private Map<String, WorkoutMetrics.Bests> previousBests(WorkoutSession session) {
-        List<WorkoutStore.SetRow> rows = store.setsOf(session.getOwnerId(), exerciseIds(session), session.getId(), session.getStartedAt());
-        return WorkoutMetrics.bests(exercisesOf(rows));
     }
 
     /** Sätze aus der Datenbank je Übung und Erfassungsart, in ihrer Reihenfolge. */

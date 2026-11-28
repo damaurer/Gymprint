@@ -9,7 +9,7 @@ import type { LocalDb, LocalRecord } from '../offline/local-db';
 import { LocalStore } from '../offline/local-store.service';
 import type { Bests } from './metrics';
 import { WORKOUT_SESSION_ENTITY, type SetValues } from './workout';
-import { bestsBefore } from './workout-result';
+import { bestsBefore, sessionCountsBefore } from './workout-result';
 
 /** Satz einer gespeicherten Einheit, wie ihn Server und Gerät im Feld `exercises` führen. */
 interface StoredSet extends SetValues {
@@ -41,6 +41,12 @@ export class WorkoutHistory implements ExerciseHistorySource {
   async bestsBefore(before: string): Promise<Map<string, Bests>> {
     const db = await this.store.database();
     return bestsBefore(await db.records(WORKOUT_SESSION_ENTITY).toArray(), before);
+  }
+
+  /** Frühere Einheiten je Übung vor `before` (Mitteilung an Kontrahenten ab zwei, #118). Nur lokal. */
+  async sessionCountsBefore(before: string): Promise<Map<string, number>> {
+    const db = await this.store.database();
+    return sessionCountsBefore(await db.records(WORKOUT_SESSION_ENTITY).toArray(), before);
   }
 
   /**

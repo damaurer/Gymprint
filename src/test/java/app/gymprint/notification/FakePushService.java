@@ -12,24 +12,24 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 
 /**
- * Simulierter Push-Dienst für {@link PushIT} (#91): nimmt Zustellungen unter {@code /push/<name>} an, merkt sich Köpfe
+ * Simulierter Push-Dienst für {@link PushIT} (#91) und die Mitteilungen der Kontrahenten (#118): nimmt Zustellungen unter {@code /push/<name>} an, merkt sich Köpfe
  * und Rumpf und antwortet je Endpoint mit einer vorgegebenen Folge von Status (danach 201).
  */
-final class FakePushService implements AutoCloseable {
+public final class FakePushService implements AutoCloseable {
 
-    record Received(String path, Map<String, List<String>> headers, byte[] body) {
-        String header(String name) {
+    public record Received(String path, Map<String, List<String>> headers, byte[] body) {
+        public String header(String name) {
             return headers.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(name)).map(e -> e.getValue().getFirst()).findFirst().orElse(null);
         }
     }
 
-    record Answer(int status, String retryAfter) {}
+    public record Answer(int status, String retryAfter) {}
 
     private final HttpServer server;
     private final List<Received> received = new CopyOnWriteArrayList<>();
     private final Map<String, Deque<Answer>> answers = new ConcurrentHashMap<>();
 
-    FakePushService() throws IOException {
+    public FakePushService() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.createContext("/push/", exchange -> {
@@ -47,16 +47,16 @@ final class FakePushService implements AutoCloseable {
         server.start();
     }
 
-    String endpoint(String name) {
+    public String endpoint(String name) {
         return "http://127.0.0.1:" + server.getAddress().getPort() + "/push/" + name;
     }
 
     /** Die nächsten Antworten für diesen Endpoint, danach wieder 201. */
-    void answer(String name, Answer... sequence) {
+    public void answer(String name, Answer... sequence) {
         answers.computeIfAbsent("/push/" + name, key -> new ArrayDeque<>()).addAll(List.of(sequence));
     }
 
-    List<Received> receivedFor(String name) {
+    public List<Received> receivedFor(String name) {
         return received.stream().filter(r -> r.path().equals("/push/" + name)).toList();
     }
 

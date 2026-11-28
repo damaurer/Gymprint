@@ -19,6 +19,8 @@ import { GymStore } from '../../core/gyms/gym.service';
 import { type BackIntercept, BackStackService } from '../../core/navigation/back-stack.service';
 import type { Plan } from '../../core/plans/plan';
 import { PlanService } from '../../core/plans/plan.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { RivalService } from '../../core/rivals/rival.service';
 import { RestNotificationService } from '../../core/workout/rest-notification.service';
 import {
   type ActiveWorkout,
@@ -114,6 +116,8 @@ export class Workout {
   private readonly confirm = inject(ConfirmService);
   private readonly sheets = inject(SheetService);
   private readonly toasts = inject(ToastService);
+  private readonly rivals = inject(RivalService);
+  private readonly online = inject(ConnectivityService).online;
   private readonly translate = inject(TranslateService);
   private readonly format = inject(FormatService);
   private readonly router = inject(Router);
@@ -236,6 +240,11 @@ export class Workout {
       gym,
       day ? { programDayId: day.id, plannedFor: day.plannedDate } : null,
     );
+    // Trainingsstart an die Kontrahenten (#118): der Server teilt ihn einmal mit, offline nach dem Abgleich
+    if (this.rivals.active())
+      this.toasts.show(
+        this.t(this.online() ? 'workout.rivals.started' : 'workout.rivals.startedOffline'),
+      );
     const known = gym.gymId ? this.currentGym.known(gym.gymId) : null;
     if (known) void this.gyms.markUsed(known).catch(() => undefined);
   }

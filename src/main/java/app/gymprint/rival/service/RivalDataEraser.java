@@ -2,6 +2,7 @@ package app.gymprint.rival.service;
 
 import app.gymprint.rival.domain.RivalProfile;
 import app.gymprint.rival.repository.RivalConnectionStore;
+import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalPairingStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.FieldClocks;
@@ -36,6 +37,7 @@ public class RivalDataEraser {
     private final RivalConnectionStore connections;
     private final RivalPairingStore pairings;
     private final ApplicationEventPublisher events;
+    private final RivalEventStore rivalEvents;
 
     RivalDataEraser(
         RivalProfileRepository profiles,
@@ -43,8 +45,10 @@ public class RivalDataEraser {
         Clock clock,
         RivalConnectionStore connections,
         RivalPairingStore pairings,
-        ApplicationEventPublisher events
+        ApplicationEventPublisher events,
+        RivalEventStore rivalEvents
     ) {
+        this.rivalEvents = rivalEvents;
         this.connections = connections;
         this.events = events;
         this.pairings = pairings;
@@ -101,6 +105,7 @@ public class RivalDataEraser {
      * Kopplungen selbst löschen {@link #revokeConsent} (Sperren bleiben) und {@link #eraseAccount} (alles).
      */
     void eraseShared(UUID ownerId) {
-        // Mitteilungen (#118) und Reaktionen (#119) folgen
+        // Eigene Mitteilungen samt Zustellungen bei den Kontrahenten und Zustellungen an die Person (#118); Reaktionen (#119) folgen
+        rivalEvents.deleteAll(ownerId);
     }
 }

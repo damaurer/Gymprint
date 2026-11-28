@@ -54,6 +54,12 @@ public class UserSettingsService {
         return settings.findByIdAndOwnerId(ownerId, ownerId).map(UserSettings::getLanguage).orElse(null);
     }
 
+    /** Gewichtseinheit der Person ({@code kg} oder {@code lb}), z. B. für Texte an Kontrahenten (#118); Standard kg. */
+    @Transactional(readOnly = true)
+    public String weightUnit(UUID ownerId) {
+        return settings.findByIdAndOwnerId(ownerId, ownerId).map(UserSettings::getWeightUnit).filter("lb"::equals).orElse("kg");
+    }
+
     /**
      * Erinnerung und Schalter je Anlass (#92) mit Standardwerten für nicht gewählte Felder. Eine unlesbare Uhrzeit
      * (kann nur aus alten Daten kommen) gilt als Standard.

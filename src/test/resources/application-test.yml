@@ -62,6 +62,11 @@ gymprint:
     max-attempts: 4
     initial-retry-delay: 20ms
     max-retry-delay: 3s
+  rival:
+    events:
+      # Tests rufen Veröffentlichen und Versand selbst auf (RivalEventIT), mit verstellter Uhr
+      dispatch-cron: "-"
+      cleanup-cron: "-"
   reminders:
     # Tests rufen den Versand selbst auf, mit festen Zeitpunkten (ReminderIT)
     cron: "-"

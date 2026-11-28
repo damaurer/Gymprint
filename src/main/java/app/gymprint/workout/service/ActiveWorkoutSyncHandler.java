@@ -12,6 +12,8 @@ import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.sync.service.SyncProperties;
 import app.gymprint.workout.domain.ActiveWorkout;
 import app.gymprint.workout.domain.GymSource;
+import app.gymprint.workout.event.RecordDetail;
+import app.gymprint.workout.event.WorkoutRecordsChanged;
 import app.gymprint.workout.event.WorkoutStarted;
 import app.gymprint.workout.repository.ActiveWorkoutRepository;
 import java.time.Clock;
@@ -36,6 +38,8 @@ import org.springframework.stereotype.Component;
  *       {@code error.workout.alreadyActive}; der Client fragt dann, ob das laufende fortgesetzt oder verworfen wird.
  *   <li>Erstes Anlegen meldet {@link WorkoutStarted} (FR-34); ein Anlegen nach verlorener Quittung oder ein
  *       Fortsetzen auf einem anderen Gerät nicht.
+ *   <li>Ändern sich dadurch die neuen Bestleistungen im Stand ({@link LiveRecords}), meldet jedes Speichern
+ *       {@link WorkoutRecordsChanged} mit der vollständigen Liste (#118); Verwerfen meldet eine leere.
  *   <li>Abbrechen ist {@code DELETE} und hinterlässt keine Einheit (FR-02); den Abschluss erledigt
  *       {@link WorkoutSessionSyncHandler} über {@code activeWorkoutId}.
  *   <li>Ein Plan, den die Person nicht (mehr) hat, wird als {@code null} gespeichert; der Planname bleibt.
@@ -58,6 +62,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
     private final WeeklyPlanSource program;
     private final DomainEvents events;
     private final SyncChangeRecorder changes;
+    private final LiveRecords liveRecords;
 
     public ActiveWorkoutSyncHandler(
         ActiveWorkoutRepository workouts,
@@ -69,6 +74,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
         DomainEvents events,
         SyncChangeRecorder changes,
+        LiveRecords liveRecords,
         Clock clock,
         SyncProperties properties
     ) {
@@ -81,6 +87,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         this.program = program;
         this.events = events;
         this.changes = changes;
+        this.liveRecords = liveRecords;
     }
 
     @Override
@@ -241,11 +248,19 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
             throw WorkoutErrors.invalid();
         }
         boolean started = workout.isNew();
+        List<RecordDetail> records = liveRecords.of(workout);
+        String digest = LiveRecords.digest(records);
+        boolean recordsChanged = !Objects.equals(digest, workout.getRecordDigest());
+        workout.changeRecordDigest(digest);
         ActiveWorkout saved = workouts.saveAndFlush(workout);
         if (started) {
             events.publish(
                 new WorkoutStarted(saved.getOwnerId(), saved.getId(), saved.getPlanId(), saved.getPlanName(), exerciseCount(saved), saved.getStartedAt())
             );
+        }
+        if (recordsChanged) {
+            // Neue oder zurückgenommene Bestleistung im laufenden Training (#118): Kontrahenten sammeln und melden sie
+            events.publish(new WorkoutRecordsChanged(saved.getOwnerId(), saved.getId(), records));
         }
         return saved;
     }
@@ -256,6 +271,10 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
 
     @Override
     protected void delete(ActiveWorkout workout) {
+        if (workout.getRecordDigest() != null) {
+            // Verworfen (FR-02): noch nicht gemeldete Bestleistungen entfallen
+            events.publish(new WorkoutRecordsChanged(workout.getOwnerId(), workout.getId(), List.of()));
+        }
         workouts.deleteByIdAndOwnerId(workout.getId(), workout.getOwnerId());
     }
 

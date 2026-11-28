@@ -368,6 +368,12 @@
                 <gp-icon name="trophy" />
                 {{ band.record }}
               </span>
+              @if (band.rivals) {
+                <span class="band-rivals" data-testid="record-rivals">
+                  <gp-icon name="rivals" />
+                  {{ 'workout.record.rivals' | translate }}
+                </span>
+              }
             }
           </span>
           @if (band.confirm) {

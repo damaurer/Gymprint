@@ -65,6 +65,13 @@ public class ActiveWorkout extends OwnedEntity {
     @Column(name = "field_clock", nullable = false)
     private String fieldClock = "";
 
+    /**
+     * Fingerabdruck der zuletzt gemeldeten neuen Bestleistungen (#118, {@code WorkoutRecordsChanged}); nur der Server,
+     * nicht synchronisiert. {@code null} = keine.
+     */
+    @Column(name = "record_digest", length = 64)
+    private String recordDigest;
+
     /** Nur für JPA. */
     protected ActiveWorkout() {}
 
@@ -82,6 +89,14 @@ public class ActiveWorkout extends OwnedEntity {
 
     public String getPlanName() {
         return planName;
+    }
+
+    public String getRecordDigest() {
+        return recordDigest;
+    }
+
+    public void changeRecordDigest(String recordDigest) {
+        this.recordDigest = recordDigest;
     }
 
     public String getState() {

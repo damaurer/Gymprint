@@ -1,6 +1,7 @@
 import { type Page, type TestInfo } from '@playwright/test';
 
 import { expect, expectAccessible, test } from './fixtures';
+import { consent, enterCodeView, shownCode, typeCode } from './rivals-helpers';
 import { person } from './sessions';
 
 /** Optional: Bildschirmfotos der neun Screens zum Vergleich mit den Artboards (`RIVALS_SCREENSHOTS=<ordner>`). */
@@ -8,33 +9,6 @@ const SHOTS = process.env['RIVALS_SCREENSHOTS'];
 
 async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name}.png` });
-}
-
-/** Einschalten in drei Schritten; mit `?next=connect` geht es danach gleich zum Verbinden. */
-async function consent(page: Page): Promise<void> {
-  await expect(page).toHaveURL(/\/rivals\/consent\?next=connect$/);
-  await page.getByTestId('rival-consent-next').click();
-  await page.getByTestId('rival-consent-next').click();
-  await expect(page.getByTestId('rival-consent-reaction')).toBeVisible();
-  await page.getByTestId('rival-consent-agree').click();
-  await expect(page).toHaveURL(/\/rivals\/connect$/);
-}
-
-/** Zahlencode, wie ihn die zeigende Person sieht. */
-async function shownCode(page: Page): Promise<string> {
-  const code = page.getByTestId('rival-code-number');
-  await expect(code).toHaveText(/^\d{3} \d{3}$/);
-  return ((await code.textContent()) ?? '').replace(/\D/g, '');
-}
-
-async function typeCode(page: Page, code: string): Promise<void> {
-  for (const digit of code) await page.getByTestId(`rival-key-${digit}`).click();
-}
-
-async function enterCodeView(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: /Code scannen/ }).click();
-  await page.getByTestId('rival-scan-enter-code').click();
-  await expect(page.getByRole('heading', { name: 'Zahlencode' })).toBeVisible();
 }
 
 /**

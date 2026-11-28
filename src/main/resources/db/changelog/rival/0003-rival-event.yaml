@@ -1,0 +1,62 @@
+# Mitteilungen im Kontrahenten-Modus (#118, docs/02 §3.3 RivalEvent, RivalDelivery, §3.8a, ADR 0091).
+# rival_event: eine Mitteilung der Person (owner_id = Absender): Trainingsstart (genau einer je Training, Teilindex) oder
+# gesammelte Bestleistungen eines Trainings (status collecting bis due_at, dann published; höchstens eine sammelnde je
+# Training). data enthält nur Bezeichnung und Übungszahl des Starts. rival_event_record: die Bestleistungen einer
+# Mitteilung; der eindeutige Index auf Absender, Satz und Art verhindert, dass dieselbe Bestleistung zweimal entsteht.
+# rival_delivery: je Empfänger genau eine Zustellung (eindeutiger Index gegen Doppelversand, TNFA-15); sie bestimmt auch,
+# was im Verlauf des Empfängers steht. Alles verschwindet mit der Mitteilung nach 90 Tagen.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0003-rival-event
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table rival_event (
+                id uuid not null constraint pk_rival_event primary key,
+                owner_id uuid not null constraint fk_rival_event_user_profile references user_profile (id),
+                kind varchar(16) not null constraint ck_rival_event_kind check (kind in ('started', 'record')),
+                workout_id uuid not null,
+                occurred_at timestamp with time zone not null,
+                data text not null default '{}',
+                late boolean not null default false,
+                status varchar(16) not null constraint ck_rival_event_status check (status in ('collecting', 'published')),
+                due_at timestamp with time zone,
+                published_at timestamp with time zone,
+                push_sent boolean not null default false,
+                created_at timestamp with time zone not null
+              );
+              create index ix_rival_event_owner_id on rival_event (owner_id);
+              create unique index ux_rival_event_owner_id_workout_id_started on rival_event (owner_id, workout_id) where kind = 'started';
+              create unique index ux_rival_event_owner_id_workout_id_collecting on rival_event (owner_id, workout_id) where status = 'collecting';
+              create index ix_rival_event_due_at on rival_event (due_at) where status = 'collecting';
+              create index ix_rival_event_published_at on rival_event (published_at);
+              create table rival_event_record (
+                id uuid not null constraint pk_rival_event_record primary key,
+                event_id uuid not null constraint fk_rival_event_record_rival_event references rival_event (id) on delete cascade,
+                owner_id uuid not null constraint fk_rival_event_record_user_profile references user_profile (id),
+                set_id uuid not null,
+                kind varchar(32) not null,
+                exercise_id uuid not null,
+                exercise_name varchar(200),
+                reps integer,
+                value numeric(12, 1),
+                unit varchar(16) not null,
+                achieved_at timestamp with time zone,
+                position integer not null
+              );
+              create index ix_rival_event_record_owner_id on rival_event_record (owner_id);
+              create index ix_rival_event_record_event_id on rival_event_record (event_id);
+              create unique index ux_rival_event_record_owner_id_set_id_kind on rival_event_record (owner_id, set_id, kind);
+              create table rival_delivery (
+                id uuid not null constraint pk_rival_delivery primary key,
+                event_id uuid not null constraint fk_rival_delivery_rival_event references rival_event (id) on delete cascade,
+                recipient_id uuid not null constraint fk_rival_delivery_recipient references user_profile (id),
+                status varchar(16) not null constraint ck_rival_delivery_status check (status in ('pending', 'sending', 'sent', 'quiet', 'muted', 'overview', 'failed')),
+                created_at timestamp with time zone not null,
+                claimed_at timestamp with time zone,
+                sent_at timestamp with time zone
+              );
+              create unique index ux_rival_delivery_event_id_recipient_id on rival_delivery (event_id, recipient_id);
+              create index ix_rival_delivery_recipient_id on rival_delivery (recipient_id);
+              create index ix_rival_delivery_pending on rival_delivery (created_at) where status in ('pending', 'sending')

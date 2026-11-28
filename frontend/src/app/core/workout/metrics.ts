@@ -771,6 +771,17 @@ export function personalRecords(
   return result;
 }
 
+/** Bisheriger Bestwert, den eine Bestleistung übertrifft (wie `WorkoutMetrics.previousValue` auf dem Server). */
+export function previousBest(
+  record: PersonalRecord,
+  before: Bests | undefined,
+): number | undefined {
+  if (!before) return undefined;
+  return QUALIFIED.has(record.kind)
+    ? before.atLeast(record.kind, record.reps ?? 0)
+    : before.get(record.kind);
+}
+
 function beats(candidate: Candidate, before: Bests): boolean {
   if (QUALIFIED.has(candidate.kind)) {
     const value = before.atLeast(candidate.kind, candidate.reps ?? 0);

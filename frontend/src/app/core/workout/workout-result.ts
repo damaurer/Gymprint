@@ -175,6 +175,25 @@ export function bestsBefore(
 }
 
 /**
+ * Anzahl früherer Einheiten je Übung, die vor `before` begonnen haben und mindestens einen Satz der Übung enthalten
+ * (Mitteilung an Kontrahenten erst ab zwei, FR-33, ADR 0091; wie `RecordFacts` auf dem Server).
+ */
+export function sessionCountsBefore(
+  sessions: readonly LocalRecord[],
+  before: string,
+): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const session of sessions) {
+    if (!(Date.parse(String(session['startedAt'])) < Date.parse(before))) continue;
+    const seen = new Set<string>();
+    for (const exercise of storedExercises(session))
+      if (exercise.exerciseId && (exercise.sets ?? []).length > 0) seen.add(exercise.exerciseId);
+    for (const id of seen) result.set(id, (result.get(id) ?? 0) + 1);
+  }
+  return result;
+}
+
+/**
  * Ergebnis einer Einheit. Nach dem Abgleich stehen Kennzahlen und Bestleistungen des Servers am Datensatz und gelten
  * (docs/02 §3.7.15); bis dahin rechnet das Gerät mit denselben Regeln.
  */

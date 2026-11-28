@@ -119,12 +119,13 @@
           }
         },
         "rival": {
-          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen und Reaktionen folgen (#118, #119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
+          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen (#118) mit Anlass, Zeitpunkt und Bestleistungen; Reaktionen folgen (#119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } },
-            "rivalConnection": { "type": "array", "items": { "$ref": "#/$defs/rivalConnection" } }
+            "rivalConnection": { "type": "array", "items": { "$ref": "#/$defs/rivalConnection" } },
+            "rivalEvent": { "type": "array", "items": { "$ref": "#/$defs/rivalEvent" } }
           }
         },
         "gyms": {
@@ -250,6 +251,34 @@
       "properties": {
         "name": { "type": "string" },
         "connectedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "rivalEvent": {
+      "description": "Eigene Mitteilung an die Kontrahenten (#118): Trainingsstart (Bezeichnung und Übungszahl) oder Bestleistungen (Übung, Art, Wert; Wert leer, wenn Werte nicht geteilt wurden). Nie Ende oder Dauer eines Trainings. Wird nicht importiert.",
+      "type": "object",
+      "required": ["kind", "occurredAt", "late", "planName", "exerciseCount", "records"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["started", "record"] },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "late": { "type": "boolean" },
+        "planName": { "$ref": "#/$defs/nullableString" },
+        "exerciseCount": { "type": ["integer", "null"] },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["exerciseName", "kind", "reps", "value", "unit"],
+            "additionalProperties": false,
+            "properties": {
+              "exerciseName": { "$ref": "#/$defs/nullableString" },
+              "kind": { "type": "string" },
+              "reps": { "type": ["integer", "null"] },
+              "value": { "type": ["number", "null"] },
+              "unit": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "profile": {
