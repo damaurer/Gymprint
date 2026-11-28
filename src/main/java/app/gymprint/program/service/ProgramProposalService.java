@@ -243,6 +243,16 @@ public class ProgramProposalService {
     @Transactional
     public Started begin(UUID ownerId, Trigger trigger, GymRequest gym, String feedback) {
         Optional<PlanProposal> running = proposals.findFirstByOwnerIdAndStatus(ownerId, PlanProposal.GENERATING);
+        if (running.isPresent() && running.get().getStartedAt().isBefore(clock.instant().minus(INTERRUPTED_AFTER))) {
+            // hängt (z. B. Neustart während der Erstellung): gilt als abgebrochen, eine neue Anforderung darf starten
+            PlanProposal stale = running.get();
+            stale.changeStatus(PlanProposal.FAILED);
+            stale.changeFailureReason("interrupted");
+            stale.finish(clock.instant());
+            stale = proposals.saveAndFlush(stale);
+            changes.record(ownerId, ENTITY, stale.getId(), SyncChangeKind.UPDATED, stale.getVersion());
+            running = Optional.empty();
+        }
         if (running.isPresent()) {
             return new Started(running.get().getId(), running.get().getStatus(), running.get().getTrigger(), false);
         }

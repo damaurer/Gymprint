@@ -155,7 +155,8 @@
       "exerciseUnavailable": "Diese Übung steht nicht zur Verfügung."
     },
     "program": {
-      "missing": "Es gibt noch kein aktives Programm."
+      "missing": "Es gibt noch kein aktives Programm.",
+      "proposalLimit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern. Versuche es morgen wieder."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",
