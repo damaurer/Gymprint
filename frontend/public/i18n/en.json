@@ -96,7 +96,8 @@
       "title": "Rivals",
       "react": "React",
       "reactTo": "React to {{name}}'s update",
-      "count": "{{count}} rivals"
+      "count": "{{count}} rivals",
+      "connect": "Add rival"
     }
   },
   "error": {

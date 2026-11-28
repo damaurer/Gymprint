@@ -1,6 +1,7 @@
 package app.gymprint.rival;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,6 +24,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -183,6 +190,54 @@ class RivalContactIT extends AbstractRepositoryIT {
         connect(alex, sam);
         assertThat(entries(sam, alex)).isEmpty();
         assertThat(entries(alex, sam)).isEmpty();
+    }
+
+    @Test
+    void endingWaitsForADeliveryCreatedAtTheSameTimeAndRemovesIt() throws Exception {
+        TestUser alex = rival("Alex");
+        TestUser sam = rival("Sam");
+        connect(alex, sam);
+        UUID samStart = start(sam, "Tag A Push");
+        jdbc.update("delete from rival_delivery where event_id = ?", samStart);
+        UUID[] pair = RivalConnectionStore.order(alex.ownerId(), sam.ownerId());
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            // Wie RivalDispatcher.createDeliveries: Verbindung mit „for share“ gelesen, Zustellung erst danach angelegt
+            Future<?> publishing = executor.submit(() ->
+                transactions.executeWithoutResult(status -> {
+                    jdbc.queryForList("select id from rival_connection where person_a = ? and person_b = ? and status = 'confirmed' for share", pair[0], pair[1]);
+                    locked.countDown();
+                    try {
+                        release.await(10, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    jdbc.update(
+                        "insert into rival_delivery (id, event_id, recipient_id, status, created_at) values (?, ?, ?, 'pending', now())",
+                        UUID.randomUUID(),
+                        samStart,
+                        alex.ownerId()
+                    );
+                })
+            );
+            assertThat(locked.await(10, TimeUnit.SECONDS)).isTrue();
+            Future<?> ending = executor.submit(() -> {
+                mockMvc.perform(delete("/api/rivals/contacts/{id}", sam.ownerId()).with(alex.login()).with(csrf())).andExpect(status().isNoContent());
+                return null;
+            });
+            // Beenden wartet auf die laufende Zustellung, statt vor ihr zu löschen
+            assertThatThrownBy(() -> ending.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+            release.countDown();
+            publishing.get(10, TimeUnit.SECONDS);
+            ending.get(10, TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from rival_delivery where event_id = ?", Long.class, samStart)).as("Abnahmekriterium 30").isZero();
+        assertThat(list(contacts(alex).get("rivals"))).isEmpty();
     }
 
     @Test

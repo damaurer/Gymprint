@@ -7,7 +7,7 @@ import { ShellStateService } from '../../layout/shell-state.service';
 import { ConnectivityService } from '../offline/connectivity.service';
 import { LocalStore } from '../offline/local-store.service';
 import { RivalReactionService } from './rival-reaction.service';
-import type { RivalContacts, RivalHistoryPage } from './rival-overview';
+import type { RivalContacts, RivalHistoryEntry, RivalHistoryPage } from './rival-overview';
 import { RivalOverviewService } from './rival-overview.service';
 import { RivalService } from './rival.service';
 
@@ -32,6 +32,32 @@ const CONTACTS: RivalContacts = {
 
 const PAGE: RivalHistoryPage = { entries: [], next: null };
 
+const ENTRY_SAM: RivalHistoryEntry = {
+  id: 'sam',
+  kind: 'started',
+  own: false,
+  senderId: 'r1',
+  sender: 'Sam',
+  text: 'hat ein Training gestartet',
+  occurredAt: '2026-11-28T10:00:00Z',
+  late: false,
+  reactions: [],
+  options: [],
+  chosen: null,
+};
+const ENTRY_NOAH: RivalHistoryEntry = { ...ENTRY_SAM, id: 'noah', senderId: 'r2', sender: 'Noah' };
+const ENTRY_OWN: RivalHistoryEntry = {
+  ...ENTRY_SAM,
+  id: 'own',
+  own: true,
+  senderId: 'me',
+  sender: null,
+  reactions: [
+    { id: 'x1', personId: 'r1', name: 'Sam', emoji: null, text: 'Viel Erfolg!', own: false },
+    { id: 'x2', personId: 'r2', name: 'Noah', emoji: null, text: 'Respekt!', own: false },
+  ],
+};
+
 function setup(options: { readAt?: string | null; muted?: Map<string, boolean> } = {}) {
   const readCache = new Map<string, unknown>();
   const rows = new Map<string, { id: string; muted: boolean }>();
@@ -44,7 +70,10 @@ function setup(options: { readAt?: string | null; muted?: Map<string, boolean> }
     profile: signal({ readAt: options.readAt ?? null }),
     update: vi.fn(() => Promise.resolve()),
   };
-  const reactions = { remember: vi.fn(() => Promise.resolve()) };
+  const reactions = {
+    remember: vi.fn(() => Promise.resolve()),
+    forget: vi.fn((ids: readonly string[]) => Promise.resolve(void ids)),
+  };
   const online = signal(true);
   TestBed.configureTestingModule({
     providers: [
@@ -61,6 +90,9 @@ function setup(options: { readAt?: string | null; muted?: Map<string, boolean> }
           database: async () => ({ records: () => ({ get: async (id: string) => rows.get(id) }) }),
           cache: vi.fn(async (key: string, value: unknown) => void readCache.set(key, value)),
           cached: vi.fn(async (key: string) => readCache.get(key)),
+          uncache: vi.fn(async (keys: readonly string[]) =>
+            keys.forEach((key) => readCache.delete(key)),
+          ),
         },
       },
     ],
@@ -136,19 +168,42 @@ describe('RivalOverviewService (#120)', () => {
     });
   });
 
-  it('nimmt nach dem Beenden die Person sofort aus der Liste', async () => {
-    const { service, http } = setup();
+  it('nimmt nach dem Beenden die Person sofort aus der Liste und den Verlauf mit ihr aus dem Lese-Cache', async () => {
+    const { service, http, readCache, reactions } = setup();
     const loaded = service.loadContacts();
     http.expectOne('/api/rivals/contacts').flush(CONTACTS);
     await loaded;
+    readCache.set('rivals:history:de:r1', { entries: [ENTRY_SAM], next: null });
+    readCache.set('rivals:history:en:all', {
+      entries: [ENTRY_SAM, ENTRY_OWN, ENTRY_NOAH],
+      next: null,
+    });
 
     const ended = service.end('r1');
     http.expectOne({ method: 'DELETE', url: '/api/rivals/contacts/r1' }).flush(null);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(service.contacts()!.rivals).toEqual([]);
-    http.expectOne('/api/rivals/contacts').flush({ ...CONTACTS, rivals: [] });
+    await vi.waitFor(() => expect(service.contacts()!.rivals).toEqual([]));
+    await vi.waitFor(() =>
+      http.expectOne('/api/rivals/contacts').flush({ ...CONTACTS, rivals: [] }),
+    );
     await ended;
+    expect(readCache.has('rivals:history:de:r1')).toBe(false);
+    const all = readCache.get('rivals:history:en:all') as RivalHistoryPage;
+    expect(all.entries.map((entry) => entry.id)).toEqual(['own', 'noah']);
+    expect(all.entries[0]!.reactions.map((line) => line.personId)).toEqual(['r2']);
+    expect(reactions.forget).toHaveBeenCalledWith(['sam']);
+  });
+
+  it('vergisst den Verlauf, wenn die andere Seite beendet hat (nächstes Laden mit Netz)', async () => {
+    const { service, http, readCache } = setup();
+    const loaded = service.loadContacts();
+    http.expectOne('/api/rivals/contacts').flush(CONTACTS);
+    await loaded;
+    readCache.set('rivals:history:de:r1', { entries: [ENTRY_SAM], next: null });
+
+    const again = service.loadContacts();
+    http.expectOne('/api/rivals/contacts').flush({ ...CONTACTS, rivals: [] });
+    await again;
+    expect(readCache.has('rivals:history:de:r1')).toBe(false);
   });
 
   it('sendet eine Meldung mit Anlass, Beschreibung und Beenden', async () => {

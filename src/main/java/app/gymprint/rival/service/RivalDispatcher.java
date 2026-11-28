@@ -159,7 +159,7 @@ public class RivalDispatcher implements DisposableBean {
 
     /** Eine Zustellung je Kontrahent mit eingeschaltetem Modus (in der Transaktion des Aufrufers). */
     void createDeliveries(EventRow event, Instant now) {
-        for (RivalConnectionStore.ConnectionRow connection : connections.listConnected(event.ownerId())) {
+        for (RivalConnectionStore.ConnectionRow connection : connections.listConnectedShared(event.ownerId())) {
             UUID recipient = connection.other(event.ownerId());
             if (!access.isActive(recipient)) {
                 continue;

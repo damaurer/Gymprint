@@ -26,8 +26,8 @@ import { Card } from '../../shared/ui/card/card';
 import { RivalAvatar } from './rival-avatar';
 
 /**
- * Kontrahenten-Karte im Dashboard (#120, docs/04 §5.3, Artboard `Main`): nur bei eingeschaltetem Modus und mindestens
- * einem Kontrahenten. Oben die jüngste fremde Mitteilung mit „Reagieren“ (öffnet die Übersicht mit dem Reaktionsblatt),
+ * Kontrahenten-Karte im Dashboard (#120, docs/04 §5.3, Artboard `Main`): nur bei eingeschaltetem Modus; ohne Kontrahenten nur
+ * „Kontrahent hinzufügen“. Oben die jüngste fremde Mitteilung mit „Reagieren“ (öffnet die Übersicht mit dem Reaktionsblatt),
  * darunter die Kreise der Kontrahenten nach Aktivität. Ohne Mitteilung in den letzten sieben Tagen tritt die Karte
  * zurück und zeigt nur die Kreise. Texte der Mitteilung fertig vom Server (Lese-Cache offline).
  */
@@ -35,7 +35,14 @@ import { RivalAvatar } from './rival-avatar';
   selector: 'gp-rival-card',
   imports: [Card, RivalAvatar, RouterLink, TranslatePipe],
   template: `
-    @if (visible()) {
+    @if (empty()) {
+      <gp-card class="card quiet" data-testid="home-rival-card">
+        <a class="people" routerLink="/rivals/connect" data-testid="home-rival-connect">
+          <span class="label">{{ 'home.rivals.title' | translate }}</span>
+          <span class="add">{{ 'home.rivals.connect' | translate }}</span>
+        </a>
+      </gp-card>
+    } @else if (visible()) {
       <gp-card class="card" [class.quiet]="!latest()" data-testid="home-rival-card">
         @if (latest(); as entry) {
           <div class="latest">
@@ -137,6 +144,11 @@ import { RivalAvatar } from './rival-avatar';
       font: var(--gp-text-body-s);
       color: var(--gp-color-text-secondary);
     }
+    .add {
+      margin-inline-start: auto;
+      color: var(--gp-color-action-text);
+      font-weight: 600;
+    }
     .unread {
       margin-inline-start: auto;
       color: var(--gp-color-action-text);
@@ -158,6 +170,10 @@ export class RivalCard {
 
   protected readonly visible = computed(
     () => this.rivals.active() && (this.contacts()?.rivals.length ?? 0) > 0,
+  );
+  /** Eingeschaltet, aber noch ohne Kontrahenten: nur „Kontrahent hinzufügen“ (docs/04 §5.3). */
+  protected readonly empty = computed(
+    () => this.rivals.active() && this.contacts()?.rivals.length === 0,
   );
   protected readonly avatars = computed(() =>
     (this.contacts()?.rivals ?? []).slice(0, CARD_AVATARS),

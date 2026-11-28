@@ -116,6 +116,40 @@ public class RivalConnectionStore {
     }
 
     /**
+     * Wie {@link #listConnected}, hält die Verbindungen aber bis zum Ende der Transaktion mit {@code for share}: Wer
+     * Zustellungen anlegt, wartet so auf ein gleichzeitiges Beenden oder Blockieren (und sieht danach die Verbindung
+     * nicht mehr), statt nach dessen Löschen noch eine Zustellung anzulegen (FA-RIVAL-18, Abnahmekriterium 30).
+     */
+    public List<ConnectionRow> listConnectedShared(UUID person) {
+        return jdbc.query(
+            "select id, person_a, person_b, status, blocked_by, connected_at from rival_connection where status = 'confirmed' and (person_a = :person or person_b = :person) order by connected_at, id for share",
+            Map.of("person", person),
+            (rs, i) ->
+                new ConnectionRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("person_a", UUID.class),
+                    rs.getObject("person_b", UUID.class),
+                    rs.getString("status"),
+                    rs.getObject("blocked_by", UUID.class),
+                    rs.getTimestamp("connected_at").toInstant()
+                )
+        );
+    }
+
+    /** Besteht die bestätigte Verbindung? Hält sie wie {@link #listConnectedShared} bis zum Ende der Transaktion. */
+    public boolean connectedShared(UUID person, UUID other) {
+        return !jdbc.queryForList("select 1 from rival_connection where person_a = :a and person_b = :b and status = 'confirmed' for share", pair(person, other), Integer.class).isEmpty();
+    }
+
+    /**
+     * Sperrt die Verbindung beider für Beenden und Blockieren ({@code for update}): gleichzeitige Zustellungen und
+     * Reaktionen warten, bis die Verbindung weg ist. {@code true}, wenn sie bestätigt ist.
+     */
+    public boolean lockConfirmed(UUID person, UUID other) {
+        return !jdbc.queryForList("select 1 from rival_connection where person_a = :a and person_b = :b and status = 'confirmed' for update", pair(person, other), Integer.class).isEmpty();
+    }
+
+    /**
      * Legt die bestätigte Verbindung an; besteht für das Paar schon ein Eintrag (zweite Instanz, gleichzeitiger zweiter
      * Vorgang), bleibt er unverändert. {@code true}, wenn neu angelegt.
      */

@@ -492,6 +492,12 @@ export class LocalStore {
     await db.readCache.put({ key, value, expiresAt: this.now().getTime() + ttlMs });
   }
 
+  /** Entfernt Einträge aus dem Lese-Cache (z. B. Verlauf einer beendeten Verbindung). */
+  async uncache(keys: readonly string[]): Promise<void> {
+    if (keys.length === 0) return;
+    await (await this.database()).readCache.bulkDelete([...keys]);
+  }
+
   /** Speicherstand für die Einstellungen; `null`, wo der Browser ihn nicht kennt. */
   async estimate(): Promise<StorageEstimate | null> {
     if (!this.storage?.estimate) return null;

@@ -176,6 +176,23 @@ export function withLocalMutes(
   );
 }
 
+/**
+ * Verlauf ohne eine Person (nach Beenden oder Blockieren, FA-RIVAL-18): ihre Mitteilungen und ihre Reaktionen auf eigene
+ * Mitteilungen fallen weg.
+ */
+export function withoutRival(page: RivalHistoryPage, rival: string): RivalHistoryPage {
+  return {
+    ...page,
+    entries: page.entries
+      .filter((entry) => entry.own || entry.senderId !== rival)
+      .map((entry) =>
+        entry.own && entry.reactions.some((line) => line.personId === rival)
+          ? { ...entry, reactions: entry.reactions.filter((line) => line.personId !== rival) }
+          : entry,
+      ),
+  };
+}
+
 /** Suche in „Alle“: Name enthält den Suchtext, ohne Groß- und Kleinschreibung. */
 export function matchesSearch(contact: Pick<RivalContact, 'name'>, query: string): boolean {
   const needle = query.trim().toLocaleLowerCase();

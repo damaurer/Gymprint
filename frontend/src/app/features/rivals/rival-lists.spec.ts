@@ -155,8 +155,21 @@ describe('RivalCard (#120)', () => {
     await expectNoA11yViolations(view.container);
   });
 
-  it('fehlt bei ausgeschaltetem Modus und ohne Kontrahenten', async () => {
+  it('fehlt bei ausgeschaltetem Modus', async () => {
     await setup(false);
+    expect(screen.queryByTestId('home-rival-card')).toBeNull();
+  });
+
+  it('zeigt ohne Kontrahenten nur „Kontrahent hinzufügen“ (docs/04 §5.3)', async () => {
+    const view = await setup(true, { ...CONTACTS, rivals: [] });
+    const link = await screen.findByRole('link', { name: /Kontrahent hinzufügen/ });
+    expect(link.getAttribute('href')).toBe('/rivals/connect');
+    expect(screen.queryByTestId('home-rival-react')).toBeNull();
+    await expectNoA11yViolations(view.container);
+  });
+
+  it('fehlt ausgeschaltet auch ohne Kontrahenten', async () => {
+    await setup(false, { ...CONTACTS, rivals: [] });
     expect(screen.queryByTestId('home-rival-card')).toBeNull();
   });
 });
