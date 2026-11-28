@@ -52,6 +52,8 @@ export const MAX_DESCRIPTION = 4000;
 
 /** Quelle und Lizenz eigener Übungen und Vorschläge von Mitgliedern (`Exercise.MEMBER_SOURCE`). */
 export const MEMBER_SOURCE = 'member';
+/** Quelle und Lizenz einer Übung vom Trainer (#102, wie `Exercise.AGENT_SOURCE`). */
+export const AGENT_SOURCE = 'agent';
 
 /**
  * Eine eigene Übung aus der lokalen Tabelle in der Form des Gesamtabzugs, damit Liste, Suche und Detail sie wie
@@ -87,10 +89,11 @@ export function toLibraryExercise(record: LocalRecord): LibraryExercise {
     visibility: (text('visibility') as LibraryExercise['visibility'] | null) ?? 'private',
     reviewStatus: (text('reviewStatus') as LibraryExercise['reviewStatus'] | null) ?? 'unreviewed',
     mergedIntoId: text('mergedIntoId'),
-    source: MEMBER_SOURCE,
+    source: text('origin') === 'agent' ? AGENT_SOURCE : MEMBER_SOURCE,
     sourceRef: null,
-    license: MEMBER_SOURCE,
+    license: text('origin') === 'agent' ? AGENT_SOURCE : MEMBER_SOURCE,
     licenseAuthor: null,
+    sourceLinks: list('sourceLinks'),
     updatedAt: clocks.at(-1) ?? '',
   };
 }

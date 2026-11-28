@@ -354,6 +354,29 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('conversation').orderBy('lastActivityAt').count()).toBe(1);
     db.close();
   },
+  18: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(17));
+    await before.open();
+    await before
+      .records('chat-message')
+      .put({ id: 'm1', conversationId: 'c1', sentAt: '2026-11-27T20:00:00Z', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(18));
+    await db.open();
+    expect(await db.records('chat-message').count()).toBe(1);
+    await db.records('exercise-proposal').bulkPut([
+      { id: 'p1', messageId: 'm1', status: 'open', fieldClock: {} },
+      { id: 'p2', messageId: 'm2', status: 'accepted', fieldClock: {} },
+    ]);
+    const ofMessage = await db
+      .records('exercise-proposal')
+      .where('messageId')
+      .equals('m1')
+      .toArray();
+    expect(ofMessage.map((proposal) => proposal.id)).toEqual(['p1']);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

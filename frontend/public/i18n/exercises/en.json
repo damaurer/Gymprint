@@ -39,7 +39,7 @@
       "reviewed": "reviewed",
       "unreviewed": "unreviewed",
       "member": "members, unreviewed",
-      "agent": "coach, unreviewed",
+      "agent": "added by the coach, unreviewed",
       "own": "own"
     },
     "detail": {
@@ -91,14 +91,18 @@
       "deleteTitle": "Delete exercise?",
       "deleteText": "“{{name}}” will be deleted on all devices.",
       "deleted": "Exercise deleted",
-      "licenseMember": "Contributed by a member"
+      "licenseMember": "Contributed by a member",
+      "proposedByCoach": "The AI coach found this exercise on the web and suggested it to everyone. Until an administrator reviews it, it is marked “added by the coach, unreviewed” and can no longer be changed.",
+      "licenseAgent": "Summarised by the AI coach from web sources",
+      "sourceLinks": "Found at"
     },
     "source": {
       "locallift": "LOCALlift (own content)",
       "free-exercise-db": "free-exercise-db",
       "wger": "wger Workout Manager",
       "gymprint": "Own additions",
-      "member": "Members"
+      "member": "Members",
+      "agent": "AI coach (web search)"
     },
     "muscleFilter": {
       "chest": "Chest",
@@ -252,7 +256,20 @@
       "notEditable": "You cannot edit this exercise. Copy it as your own variant.",
       "created": "Exercise created",
       "updated": "Exercise saved",
-      "variantSuffix": "variant"
+      "variantSuffix": "variant",
+      "generate": "Generate description",
+      "generating": "Generating …",
+      "generateDisabled": "Turn on the AI coach in the settings to generate a description.",
+      "generateNeedsName": "Enter a name first.",
+      "suggestion": "Suggested by the coach",
+      "suggestionUse": "Use",
+      "suggestionDiscard": "Discard",
+      "generateError": {
+        "offline": "No connection. Please try again later.",
+        "quota": "The AI coach’s daily quota is used up.",
+        "unavailable": "The AI coach is not available right now.",
+        "failed": "That did not work. Please try again later."
+      }
     },
     "propose": {
       "title": "Suggest to everyone",

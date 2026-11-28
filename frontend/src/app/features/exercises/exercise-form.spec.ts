@@ -5,7 +5,9 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ExerciseDescriptionService } from '../../core/coach/exercise-description.service';
 import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
+import { SettingsService } from '../../core/settings/settings.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -151,5 +153,67 @@ describe('ExerciseForm', () => {
     expect(screen.getByTestId('exercise-form-locked').textContent).toContain(
       'Kopiere sie als eigene Variante',
     );
+  });
+
+  describe('generate description (#102)', () => {
+    async function withCoach(aiEnabled: boolean, describe: ReturnType<typeof vi.fn>) {
+      return render(ExerciseForm, {
+        providers: [
+          provideTestTranslations(),
+          provideRouter([]),
+          { provide: ExerciseLibraryService, useValue: { exercises: signal([BENCH]) } },
+          { provide: OwnExerciseService, useValue: { create: vi.fn(), update: vi.fn() } },
+          { provide: SettingsService, useValue: { aiEnabled: signal(aiEnabled) } },
+          { provide: ExerciseDescriptionService, useValue: { describe } },
+        ],
+      });
+    }
+
+    it('asks the coach for a suggestion that can be used or discarded', async () => {
+      const describe = vi.fn().mockResolvedValue({ description: 'Langsam absenken.' });
+      const { container } = await withCoach(true, describe);
+      const generate = () =>
+        screen.getByRole('button', { name: 'Beschreibung generieren' }) as HTMLButtonElement;
+      expect(generate().disabled).toBe(true);
+      expect(screen.getByText('Gib zuerst einen Namen ein.')).toBeTruthy();
+
+      fireEvent.input(nameField(), { target: { value: 'Sissy Squat am Gerät' } });
+      fireEvent.click(generate());
+      const suggestion = await screen.findByRole('region', { name: 'Vorschlag des Trainers' });
+      expect(describe).toHaveBeenCalledWith({
+        name: 'Sissy Squat am Gerät',
+        muscleGroups: [],
+        equipment: null,
+        language: 'de',
+      });
+      expect(within(suggestion).getByText('Langsam absenken.')).toBeTruthy();
+      await expectNoA11yViolations(container);
+
+      fireEvent.click(within(suggestion).getByRole('button', { name: 'Übernehmen' }));
+      expect(
+        (screen.getByRole('textbox', { name: 'Beschreibung' }) as HTMLTextAreaElement).value,
+      ).toBe('Langsam absenken.');
+      expect(screen.queryByRole('region', { name: 'Vorschlag des Trainers' })).toBeNull();
+    });
+
+    it('names the reason when the quota is used up', async () => {
+      const describe = vi.fn().mockResolvedValue({ error: 'quota' });
+      await withCoach(true, describe);
+      fireEvent.input(nameField(), { target: { value: 'Sissy Squat' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Beschreibung generieren' }));
+      expect(
+        await screen.findByText('Das Tageskontingent des KI-Trainers ist aufgebraucht.'),
+      ).toBeTruthy();
+    });
+
+    it('is locked while the coach is switched off', async () => {
+      await withCoach(false, vi.fn());
+      fireEvent.input(nameField(), { target: { value: 'Sissy Squat' } });
+      expect(
+        (screen.getByRole('button', { name: 'Beschreibung generieren' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+      expect(screen.getByText(/Schalte den KI-Trainer in den Einstellungen ein/)).toBeTruthy();
+    });
   });
 });

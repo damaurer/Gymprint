@@ -111,6 +111,17 @@ public class ExerciseService {
     }
 
     private CoachExercise existingOrCreate(UUID ownerId, Map<String, Object> definition) {
+        Optional<CoachExercise> same = same(ownerId, definition);
+        if (same.isPresent()) {
+            return same.get();
+        }
+        Exercise created = handler.createOwn(ownerId, UUID.randomUUID(), definition);
+        changes.record(ownerId, ExerciseSyncHandler.ENTITY, created.getId(), SyncChangeKind.CREATED, created.getVersion());
+        return new CoachExercise(created.getId(), true);
+    }
+
+    /** Eine eigene oder für alle sichtbare Übung mit gleichem deutschen oder englischen Namen. */
+    private Optional<CoachExercise> same(UUID ownerId, Map<String, Object> definition) {
         Set<String> names = new LinkedHashSet<>();
         for (String field : List.of("nameDe", "nameEn")) {
             if (definition.get(field) instanceof String name && !nameKey(name).isEmpty()) {
@@ -122,17 +133,82 @@ public class ExerciseService {
         }
         for (Exercise own : exercises.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             if (names.contains(nameKey(own.getNameDe())) || names.contains(nameKey(own.getNameEn()))) {
-                return new CoachExercise(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId(), false);
+                return Optional.of(new CoachExercise(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId(), false));
             }
         }
         for (ExerciseLibraryStore.Row row : store.similar(List.copyOf(names), null, SIMILAR_LIMIT)) {
             if (names.contains(nameKey(row.nameDe())) || names.contains(nameKey(row.nameEn()))) {
-                return new CoachExercise(row.mergedIntoId() != null ? row.mergedIntoId() : row.id(), false);
+                return Optional.of(new CoachExercise(row.mergedIntoId() != null ? row.mergedIntoId() : row.id(), false));
             }
         }
+        return Optional.empty();
+    }
+
+    /**
+     * Treffer der Dublettenprüfung (#102): {@code same} mit gleichem Namen oder Aliasnamen (die vorhandene Übung statt
+     * einer neuen), {@code similar} nur ähnlich ({@code strict_word_similarity}, „Meinst du …?“ wie in #56).
+     */
+    public record Matches(List<ExerciseSummaryDto> same, List<ExerciseSummaryDto> similar) {}
+
+    /**
+     * Dublettenprüfung für eine Übung, die der Trainer im Web gefunden hat (#102, FA-EXER-14, Dienst aus #56): eigene
+     * Übungen der Person und Übungen für alle mit gleichem Namen in einer der Sprachen oder als Aliasname, dazu ähnliche
+     * Übungen für alle. Zusammengeführte zeigen auf ihr Ziel. Je höchstens {@link #SIMILAR_LIMIT}, beste zuerst.
+     */
+    @Transactional(readOnly = true)
+    public Matches existing(UUID ownerId, Collection<String> names) {
+        Set<String> keys = new LinkedHashSet<>();
+        for (String name : names) {
+            if (name != null && !nameKey(name).isEmpty()) {
+                keys.add(nameKey(name));
+            }
+        }
+        if (keys.isEmpty()) {
+            return new Matches(List.of(), List.of());
+        }
+        Set<UUID> same = new LinkedHashSet<>();
+        Set<UUID> similar = new LinkedHashSet<>();
+        for (Exercise own : exercises.findAllByOwnerIdOrderByIdAsc(ownerId)) {
+            if (keys.contains(nameKey(own.getNameDe())) || keys.contains(nameKey(own.getNameEn())) || own.getAliases().stream().anyMatch(alias -> keys.contains(nameKey(alias)))) {
+                same.add(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId());
+            }
+        }
+        for (ExerciseLibraryStore.Row row : store.similar(List.copyOf(keys), null, SIMILAR_LIMIT)) {
+            UUID id = row.mergedIntoId() != null ? row.mergedIntoId() : row.id();
+            boolean exact = keys.contains(nameKey(row.nameDe())) || keys.contains(nameKey(row.nameEn())) || row.aliases().stream().anyMatch(alias -> keys.contains(nameKey(alias)));
+            (exact ? same : similar).add(id);
+        }
+        similar.removeAll(same);
+        Set<UUID> all = new LinkedHashSet<>(same);
+        all.addAll(similar);
+        if (all.isEmpty()) {
+            return new Matches(List.of(), List.of());
+        }
+        Map<UUID, ExerciseSummaryDto> visible = new java.util.LinkedHashMap<>();
+        store.visible(all, ownerId).forEach(row -> visible.put(row.id(), ExerciseSummaryDto.of(row)));
+        return new Matches(
+            same.stream().map(visible::get).filter(java.util.Objects::nonNull).limit(SIMILAR_LIMIT).toList(),
+            similar.stream().map(visible::get).filter(java.util.Objects::nonNull).limit(SIMILAR_LIMIT).toList()
+        );
+    }
+
+    /**
+     * Legt eine Übung aus der Vorschau des Trainers an (#102, „Übernehmen“, FA-EXER-12): eigene Übung der Person mit
+     * Herkunft Agent und den Quellenlinks, sofort für alle vorgeschlagen und ungeprüft (wie FA-EXER-10); sie steht
+     * damit in der Prüfliste der Administration (#57). Gibt es inzwischen eine gleiche (Name wie {@link #createForCoach}),
+     * wird sie verwendet. Die Person bekommt die Übung über die Änderungsfolge, alle anderen über die Bibliothek.
+     */
+    @Transactional
+    public CoachExercise createFromCoachProposal(UUID ownerId, Map<String, Object> definition, List<String> sourceLinks) {
+        Optional<CoachExercise> same = same(ownerId, definition);
+        if (same.isPresent()) {
+            return same.get();
+        }
         Exercise created = handler.createOwn(ownerId, UUID.randomUUID(), definition);
-        changes.record(ownerId, ExerciseSyncHandler.ENTITY, created.getId(), SyncChangeKind.CREATED, created.getVersion());
-        return new CoachExercise(created.getId(), true);
+        created.proposeFromCoach(sourceLinks, clock.instant());
+        Exercise saved = exercises.saveAndFlush(created);
+        changes.record(ownerId, ExerciseSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        return new CoachExercise(saved.getId(), true);
     }
 
     /** Zuordnung zur Bibliothek für den LOCALlift-Umzug (#95); liest alle Übungen für alle einmal. */

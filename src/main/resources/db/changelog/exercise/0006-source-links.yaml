@@ -1,0 +1,41 @@
+# Quellenlinks einer Übung (#102, FA-EXER-12, docs/02 §3.3): Übungen, die der KI-Trainer per Websuche ergänzt, tragen
+# die Links der verwendeten Seiten. Gespeichert werden nur die Adressen, keine Texte oder Bilder der Seiten
+# (Urheberrecht, docs/02 §3.7.7a Punkt 7). Änderungen zählen wie Aliasnamen zur Bibliotheksversion.
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0006-source-links
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: exercise_source_link
+            columns:
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_source_link_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: exercise_source_link
+            columnNames: exercise_id, position
+            constraintName: pk_exercise_source_link
+        - sql:
+            sql: create trigger tr_exercise_source_link_library_touch after insert or update or delete on exercise_source_link for each row execute function exercise_library_touch_child()
+      rollback:
+        - sql:
+            sql: drop trigger if exists tr_exercise_source_link_library_touch on exercise_source_link
+        - dropTable:
+            tableName: exercise_source_link

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * Spiegel der Nachrichten im Client (#98, FA-AI-10). Eine entstehende Antwort erscheint mit {@code status}
  * {@code streaming} und {@code runId}; den Text liefert bis zum Ende der Ereignisstrom, danach die Änderungsfolge.
  * Nur der Server schreibt. {@code actions} nennt die Werkzeugaufrufe der Antwort für die Chips (#101, FA-AI-07): Name,
- * Erfolg und ggf. der betroffene Plan; Argumente und Ergebnisse bleiben auf dem Server.
+ * Erfolg, ggf. der betroffene Plan und der Ausgang ({@code outcome}, #102); Argumente und Ergebnisse bleiben auf dem Server.
  */
 @Component
 public class ChatMessageSyncHandler implements SyncHandler {
@@ -90,6 +90,9 @@ public class ChatMessageSyncHandler implements SyncHandler {
         action.put("name", tool.getToolName());
         action.put("success", tool.isSuccess());
         action.put("planId", tool.getPlanId());
+        if (tool.getOutcome() != null) {
+            action.put("outcome", tool.getOutcome());
+        }
         return action;
     }
 }

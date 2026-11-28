@@ -24,6 +24,7 @@ import {
   type CoachMessage,
   type CoachNotice,
 } from '../../core/coach/coach.service';
+import { ExerciseProposalService } from '../../core/coach/exercise-proposal.service';
 import { FormatService } from '../../core/format/format.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -36,6 +37,7 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Input } from '../../shared/ui/form/field';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
+import { ExerciseProposalCard } from './exercise-proposal-card';
 
 /** Schnellaktionen bei leerem Verlauf (FA-AI-11); jede schickt einen festen, übersetzten Text. */
 export const QUICK_ACTIONS = ['analyzePlan', 'tip', 'recovery', 'newPlan'] as const;
@@ -46,6 +48,8 @@ export const QUICK_ACTIONS = ['analyzePlan', 'tip', 'recovery', 'newPlan'] as co
  */
 export const ACTION_TARGETS: Readonly<Record<string, (action: CoachAction) => string | null>> = {
   generate_workout_plan: (action) => (action.planId ? `/plans/${action.planId}` : null),
+  // Websuche (#102): „in der Bibliothek gefunden“ öffnet die Bibliothek; den Vorschlag zeigt die Karte darunter
+  search_exercise_web: (action) => (action.outcome === 'exists' ? '/exercises' : null),
   add_exercise_to_plan: (action) => (action.planId ? `/plans/${action.planId}` : null),
 };
 
@@ -74,6 +78,7 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
   imports: [
     Button,
     EmptyState,
+    ExerciseProposalCard,
     Icon,
     Input,
     MarkdownView,
@@ -97,6 +102,7 @@ export class CoachChat {
   protected readonly online = inject(ConnectivityService).online;
   protected readonly aiEnabled = inject(SettingsService).aiEnabled;
   protected readonly aiState = inject(ShellStateService).aiState;
+  private readonly proposals = inject(ExerciseProposalService);
   private readonly confirms = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
   private readonly format = inject(FormatService);
@@ -245,9 +251,19 @@ export class CoachChat {
 
   protected actionLabel(action: CoachAction): string {
     if (action.label) return action.label;
+    if (action.outcome) {
+      const specific = `coach.tool.${action.name}_${action.outcome}`;
+      const text = this.translate.instant(specific);
+      if (text !== specific) return text;
+    }
     const key = `coach.tool.${action.name}`;
     const text = this.translate.instant(key);
     return text === key ? this.translate.instant('coach.tool.unknown') : text;
+  }
+
+  /** Vorschauen des Trainers zu einer Antwort (#102). */
+  protected proposalsOf(messageId: string) {
+    return this.proposals.byMessage().get(messageId) ?? [];
   }
 
   protected actionTarget(action: CoachAction): string | null {

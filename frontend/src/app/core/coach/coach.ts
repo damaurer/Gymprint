@@ -29,11 +29,13 @@ export interface ChatMessageRecord {
   readonly actions?: readonly ChatActionRecord[];
 }
 
-/** Ein Werkzeugaufruf im Spiegel: Name, Erfolg und ggf. der betroffene Plan. */
+/** Ein Werkzeugaufruf im Spiegel: Name, Erfolg, ggf. der betroffene Plan und der Ausgang (#102). */
 export interface ChatActionRecord {
   readonly name: string;
   readonly success: boolean;
   readonly planId: string | null;
+  /** Ausgang eines Werkzeugs mit mehreren Ergebnissen, z. B. `proposed` bei der Websuche; sonst fehlt er. */
+  readonly outcome?: string | null;
 }
 
 /** Konversationen wie auf dem Server: zuletzt aktive zuerst, dann nach ID. */

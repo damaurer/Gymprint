@@ -101,6 +101,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
                 {{ 'exercises.value.equipment.' + entry.item.exercise.equipment | translate }} ·
                 {{ 'exercises.value.category.' + entry.item.exercise.category | translate }}
               </p>
+              @if (entry.item.exercise.sourceLinks?.length) {
+                <!-- Vom Trainer aus der Websuche (#102): Quellen zum Prüfen -->
+                <div class="sources" data-testid="review-sources">
+                  <p class="reason">{{ 'admin.review.webSources' | translate }}</p>
+                  <ul role="list">
+                    @for (link of entry.item.exercise.sourceLinks; track link) {
+                      <li>
+                        <a [href]="link" target="_blank" rel="noopener noreferrer nofollow">{{
+                          link
+                        }}</a>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
               <p class="reason">
                 @if (entry.item.uses > 0) {
                   {{ 'admin.review.uses' | translate: { count: entry.item.uses } }}
@@ -249,6 +264,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
     }
 
     .meta,
+    .sources ul {
+      display: grid;
+      gap: var(--gp-space-1);
+      margin: var(--gp-space-1) 0 0;
+      padding: 0;
+      list-style: none;
+      overflow-wrap: anywhere;
+      font: var(--gp-text-body-s);
+    }
+
     .reason {
       color: var(--gp-color-text-secondary);
       font: var(--gp-text-body-s);

@@ -283,6 +283,17 @@ gymprint:
     plan:
       max-candidates: 40
       temperature: 0.3
+    # Websuche für fehlende Übungen (#102, ADR 0075, docs/03 „KI-Trainer“): eigene Suchschnittstelle im JSON-Format von
+    # SearXNG. Leer = keine Websuche; der Trainer bietet dann „Selbst anlegen“ an. Freigabe für den Betrieb in #123.
+    web-search:
+      url: ${GYMPRINT_AI_WEB_SEARCH_URL:}
+      timeout: 5s
+      max-results: 5
+      max-chars: 800
+      max-searches-per-run: 2
+    # Vorschauen recherchierter Übungen laufen nach 7 Tagen ab; stündlich nachhalten (UTC), "-" schaltet den Lauf ab
+    exercise-proposals:
+      expiry-cron: ${GYMPRINT_AI_EXERCISE_PROPOSALS_EXPIRY_CRON:0 5 * * * *}
   rate-limits:
     # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
     ai-connection-test:
@@ -350,6 +361,10 @@ gymprint:
     # Nachrichten an den KI-Trainer (#98); das Tageskontingent der Konfiguration begrenzt zusätzlich je Tag
     ai-messages:
       capacity: 60
+      period: 1h
+    # „Beschreibung generieren“ (#102); zählt zusätzlich zum Tageskontingent des Trainers
+    ai-exercise-description:
+      capacity: 30
       period: 1h
     # „Test senden“ (#91); jede Anfrage geht an alle Geräte der Person
     push-test:

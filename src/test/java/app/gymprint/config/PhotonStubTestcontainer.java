@@ -38,6 +38,8 @@ public class PhotonStubTestcontainer {
             registry.add("gymprint.geo.photon-url", PhotonStubTestcontainer::url);
             // Derselbe WireMock spielt in AiGatewayIT den KI-Anbieter (#96); Zuordnungen legt der Test selbst an
             registry.add("gymprint.ai.regions.mistral.test", PhotonStubTestcontainer::url);
+            // Und die Websuche des Trainers (#102, SearXNG-Format); Antworten legt ExerciseWebSearchIT an
+            registry.add("gymprint.ai.web-search.url", () -> url() + "/websearch");
         };
     }
 

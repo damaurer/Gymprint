@@ -9,6 +9,8 @@ import {
   type CoachNotice,
   type LiveRun,
 } from '../../core/coach/coach.service';
+import type { ExerciseProposalRecord } from '../../core/coach/exercise-proposal';
+import { ExerciseProposalService } from '../../core/coach/exercise-proposal.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
@@ -38,18 +40,31 @@ function fakeCoach(messages: CoachMessage[] = []) {
   return coach;
 }
 
-async function setup(messages: CoachMessage[] = [], options: { aiEnabled?: boolean } = {}) {
+async function setup(
+  messages: CoachMessage[] = [],
+  options: { aiEnabled?: boolean; proposals?: ExerciseProposalRecord[] } = {},
+) {
   const coach = fakeCoach(messages);
   const aiEnabled = signal(options.aiEnabled ?? true);
+  const byMessage = new Map<string, ExerciseProposalRecord[]>();
+  for (const proposal of options.proposals ?? [])
+    byMessage.set(proposal.messageId, [...(byMessage.get(proposal.messageId) ?? []), proposal]);
+  const proposals = {
+    byMessage: signal(byMessage),
+    busy: signal(new Set<string>()),
+    accept: vi.fn(async () => ({ exerciseId: 'x1', created: true })),
+    discard: vi.fn(async () => true),
+  };
   const view = await render(Coach, {
     providers: [
       provideRouter([]),
       provideTestTranslations(),
       { provide: CoachService, useValue: coach },
       { provide: SettingsService, useValue: { aiEnabled } },
+      { provide: ExerciseProposalService, useValue: proposals },
     ],
   });
-  return { ...view, coach, aiEnabled };
+  return { ...view, coach, aiEnabled, proposals };
 }
 
 const QUESTION: CoachMessage = {
@@ -219,5 +234,90 @@ describe('Coach', () => {
       expect.objectContaining({ title: 'Chat leeren?', danger: true }),
     );
     expect(coach.clear).toHaveBeenCalled();
+  });
+
+  describe('exercise proposals (#102)', () => {
+    const WEB_ANSWER: CoachMessage = {
+      ...ANSWER,
+      id: 'a2',
+      content: 'Ich habe den Jefferson Curl gefunden.',
+      actions: [
+        { name: 'get_exercise_library', label: null, state: 'success', planId: null },
+        {
+          name: 'search_exercise_web',
+          label: null,
+          state: 'success',
+          planId: null,
+          outcome: 'proposed',
+        },
+      ],
+    };
+    const PROPOSAL: ExerciseProposalRecord = {
+      id: 'p1',
+      messageId: 'a2',
+      status: 'open',
+      createdAt: '2026-11-27T08:00:00Z',
+      expiresAt: '2026-12-04T08:00:00Z',
+      exerciseId: null,
+      exercise: {
+        nameDe: 'Jefferson Curl',
+        nameEn: 'Jefferson Curl',
+        descriptionDe: 'Wirbel für Wirbel abrollen. Langsam wieder aufrichten.',
+        muscleGroups: ['hamstrings', 'lower_back'],
+        equipment: 'dumbbell',
+      },
+      sourceLinks: ['https://www.muskelguide.example.de/a', 'https://strength.example.com/b'],
+    };
+
+    it('names the outcome in the chip and shows the preview card under the answer', async () => {
+      const { container, proposals } = await setup([QUESTION, WEB_ANSWER], {
+        proposals: [PROPOSAL],
+      });
+      expect(screen.getByText(/Übung vorgeschlagen/)).toBeTruthy();
+      const card = screen.getByRole('article', { name: 'Jefferson Curl' });
+      expect(within(card).getByText('Vorschlag des Trainers')).toBeTruthy();
+      expect(within(card).getByText('Oberschenkel hinten · unterer Rücken')).toBeTruthy();
+      expect(within(card).getByText('Wirbel für Wirbel abrollen.')).toBeTruthy();
+      expect(within(card).getByText('2 Quellen')).toBeTruthy();
+      fireEvent.click(within(card).getByRole('button', { name: 'Übernehmen' }));
+      expect(proposals.accept).toHaveBeenCalledWith('p1');
+      fireEvent.click(within(card).getByRole('button', { name: 'Verwerfen' }));
+      expect(proposals.discard).toHaveBeenCalledWith('p1');
+      await expectNoA11yViolations(container);
+    });
+
+    it('can be viewed offline, but deciding needs a connection (Klärung #23 Punkt 5)', async () => {
+      const { fixture } = await setup([QUESTION, WEB_ANSWER], { proposals: [PROPOSAL] });
+      TestBed.inject(ConnectivityService).markUnreachable();
+      fixture.detectChanges();
+      const card = screen.getByRole('article', { name: 'Jefferson Curl' });
+      const accept = within(card).getByRole('button', { name: 'Übernehmen' }) as HTMLButtonElement;
+      expect(accept.disabled).toBe(true);
+      expect(
+        (within(card).getByRole('button', { name: 'Verwerfen' }) as HTMLButtonElement).disabled,
+      ).toBe(true);
+      expect(
+        within(card).getByText('Übernehmen und Verwerfen gehen nur mit Verbindung.'),
+      ).toBeTruthy();
+    });
+
+    it('shows the decision and links to the accepted exercise', async () => {
+      await setup([QUESTION, WEB_ANSWER], {
+        proposals: [{ ...PROPOSAL, status: 'accepted', exerciseId: 'x1' }],
+      });
+      const card = screen.getByRole('article', { name: 'Jefferson Curl' });
+      expect(within(card).queryByRole('button', { name: 'Übernehmen' })).toBeNull();
+      expect(within(card).getByRole('link', { name: 'Übung ansehen' }).getAttribute('href')).toBe(
+        '/exercises/x1',
+      );
+    });
+
+    it('keeps the plain tool name without an outcome', async () => {
+      await setup([
+        QUESTION,
+        { ...WEB_ANSWER, actions: [{ ...WEB_ANSWER.actions[1], outcome: null }] },
+      ]);
+      expect(screen.getByText(/Übung im Web gesucht/)).toBeTruthy();
+    });
   });
 });

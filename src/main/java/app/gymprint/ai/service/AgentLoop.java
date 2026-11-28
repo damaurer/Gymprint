@@ -7,6 +7,7 @@ import app.gymprint.ai.service.CoachPrompt.ToolMode;
 import app.gymprint.ai.tool.CoachTool;
 import app.gymprint.ai.tool.PlanRequests;
 import app.gymprint.ai.tool.ToolModel;
+import app.gymprint.ai.tool.ToolRunState;
 import app.gymprint.ai.tool.ToolSession;
 import app.gymprint.ai.tool.ToolRegistry;
 import java.time.Duration;
@@ -95,7 +96,18 @@ class AgentLoop {
     private final JsonMapper canonical;
     private final TransactionTemplate tx;
 
-    AgentLoop(ToolRegistry registry, ToolInvocationRepository invocations, AgentRunProperties properties, MessageSource texts, JsonMapper json, PlatformTransactionManager transactions) {
+    private final CoachQuota quota;
+
+    AgentLoop(
+        ToolRegistry registry,
+        ToolInvocationRepository invocations,
+        AgentRunProperties properties,
+        MessageSource texts,
+        JsonMapper json,
+        PlatformTransactionManager transactions,
+        CoachQuota quota
+    ) {
+        this.quota = quota;
         this.registry = registry;
         this.invocations = invocations;
         this.properties = properties;
@@ -163,7 +175,25 @@ class AgentLoop {
             this.deadline = deadline;
             this.clock = clock;
             this.userMessage = userMessage;
-            ToolSession session = new ToolSession(userMessage, structured(client, this));
+            UUID ownerId = channel.ownerId();
+            ToolSession session = new ToolSession(
+                userMessage,
+                structured(client, this),
+                channel.messageId(),
+                ToolRunState.create(),
+                false,
+                new ToolSession.Quota() {
+                    @Override
+                    public boolean reserve() {
+                        return quota.reserve(ownerId, client.dailyQuota());
+                    }
+
+                    @Override
+                    public void release() {
+                        quota.release(ownerId);
+                    }
+                }
+            );
             this.callbackList = client.tools(registry.callbacks(channel.ownerId(), run, session));
             callbackList.forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
         }
@@ -518,11 +548,15 @@ class AgentLoop {
         boolean success = success(result);
         int duration = (int) Math.min(Integer.MAX_VALUE, Duration.ofNanos(System.nanoTime() - started).toMillis());
         UUID planId = planId(state, result).orElse(null);
-        record(state, step, result, success, duration, planId);
+        String outcome = outcome(result);
+        record(state, step, result, success, duration, planId, outcome);
         Map<String, Object> finished = new LinkedHashMap<>();
         finished.put("name", step.name());
-        finished.put("label", label);
+        finished.put("label", outcome == null ? label : outcomeLabel(step.name(), outcome, label, state.run.language()));
         finished.put("success", success);
+        if (outcome != null) {
+            finished.put("outcome", outcome);
+        }
         if (planId != null) {
             finished.put("planId", planId.toString());
         }
@@ -531,13 +565,34 @@ class AgentLoop {
         return result;
     }
 
-    private void record(State state, Step step, String result, boolean success, int duration, UUID planId) {
+    /**
+     * Fester Ausgang eines Ergebnisses ({@code "outcome": "proposed"}, #102): klein, Buchstaben und Unterstrich, sonst
+     * leer. Bestimmt den Text des Chips ({@code coach.tool.<name>_<outcome>}) und steht im Spiegel.
+     */
+    static String outcome(String result) {
+        try {
+            JsonNode node = PLAIN.readTree(result);
+            JsonNode outcome = node == null || !node.isObject() ? null : node.get("outcome");
+            return outcome != null && outcome.isString() && outcome.asString().matches("[a-z_]{1,40}") ? outcome.asString() : null;
+        } catch (JacksonException e) {
+            return null;
+        }
+    }
+
+    /** Text des Chips für einen Ausgang; ohne eigenen Text der des Werkzeugs. */
+    private String outcomeLabel(String tool, String outcome, String fallback, String language) {
+        String text = texts.getMessage("coach.tool." + tool + "_" + outcome, null, "", java.util.Locale.forLanguageTag(language));
+        return text == null || text.isBlank() ? fallback : text;
+    }
+
+    private void record(State state, Step step, String result, boolean success, int duration, UUID planId, String outcome) {
         try {
             tx.executeWithoutResult(status -> {
                 ToolInvocation invocation = new ToolInvocation(UUID.randomUUID(), state.channel.ownerId(), state.channel.messageId(), step.name());
                 // Argumente und Ergebnis so, wie das Modell sie sieht (Platzhalter statt IDs)
                 invocation.record(step.arguments(), result, success, duration);
                 invocation.target(planId);
+                invocation.outcome(outcome);
                 invocations.saveAndFlush(invocation);
             });
         } catch (RuntimeException e) {

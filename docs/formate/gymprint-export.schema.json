@@ -91,13 +91,14 @@
           }
         },
         "coach": {
-          "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten, Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
+          "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten (mit Ausgang, #102), Vorschauen von Übungen aus der Websuche (#102; offen, übernommen, verworfen oder abgelaufen, mit Quellen), Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "conversation": { "type": "array", "items": { "$ref": "#/$defs/coachConversation" } },
             "message": { "type": "array", "items": { "$ref": "#/$defs/coachMessage" } },
             "toolInvocation": { "type": "array", "items": { "$ref": "#/$defs/coachToolInvocation" } },
+            "exerciseProposal": { "type": "array", "items": { "$ref": "#/$defs/coachExerciseProposal" } },
             "run": { "type": "array", "items": { "$ref": "#/$defs/coachRun" } },
             "usage": { "type": "array", "items": { "$ref": "#/$defs/coachUsage" } }
           }
@@ -438,7 +439,24 @@
         "result": { "type": ["string", "null"] },
         "success": { "type": "boolean" },
         "durationMs": { "type": ["integer", "null"] },
+        "outcome": { "type": ["string", "null"], "pattern": "^[a-z_]{1,40}$" },
         "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "coachExerciseProposal": {
+      "type": "object",
+      "required": ["id", "messageId", "status", "exercise", "sourceLinks", "createdAt", "expiresAt", "decidedAt", "exerciseId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "messageId": { "type": "string", "format": "uuid" },
+        "status": { "enum": ["open", "accepted", "discarded", "expired"] },
+        "exercise": { "type": "object", "description": "Definition wie bei eigenen Übungen (nameDe, nameEn, descriptionDe, descriptionEn, aliases, category, movementPattern, equipment, muscleGroups, difficulty, defaultTrackingType, trackingTypes, unilateral)" },
+        "sourceLinks": { "type": "array", "maxItems": 5, "items": { "type": "string", "format": "uri", "maxLength": 500 } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "decidedAt": { "type": ["string", "null"], "format": "date-time" },
+        "exerciseId": { "type": ["string", "null"], "format": "uuid" }
       }
     },
     "coachRun": {
@@ -698,6 +716,12 @@
         "visibility": { "enum": ["private", "public"] },
         "reviewStatus": {
           "enum": ["reviewed", "unreviewed", "rejected", "merged"]
+        },
+        "sourceLinks": {
+          "description": "Quellen einer Übung, die der Trainer im Web gefunden hat (#102); beim Import nicht übernommen",
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "maxLength": 500 }
         }
       }
     },

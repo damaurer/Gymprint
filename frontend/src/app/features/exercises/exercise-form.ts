@@ -21,6 +21,7 @@ import {
   TRACKING_TYPES,
   isListed,
 } from '../../core/exercises/exercise-library';
+import { ExerciseDescriptionService } from '../../core/coach/exercise-description.service';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { ExerciseSearchIndex } from '../../core/exercises/exercise-search';
 import {
@@ -30,7 +31,10 @@ import {
   draftOf,
 } from '../../core/exercises/own-exercise';
 import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
+import { SettingsService } from '../../core/settings/settings.service';
+import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
@@ -51,7 +55,7 @@ type FormError = 'name' | 'category' | 'movementPattern' | 'equipment' | 'muscle
  */
 @Component({
   selector: 'gp-exercise-form',
-  imports: [Button, Chip, Field, Input, OriginBadge, Switch, TranslatePipe],
+  imports: [Button, Chip, Field, Icon, Input, OriginBadge, Switch, TranslatePipe],
   template: `
     @if (state() === 'loading') {
       <p class="hint" role="status">{{ 'exercises.library.loading' | translate }}</p>
@@ -264,6 +268,47 @@ type FormError = 'name' | 'category' | 'movementPattern' | 'equipment' | 'muscle
           ></textarea>
         </gp-field>
 
+        <div class="generate" data-testid="exercise-generate">
+          <button
+            gpButton="secondary"
+            type="button"
+            [disabled]="generating() || !aiEnabled() || !online() || !nameOwn().trim()"
+            [attr.aria-describedby]="generateHint() ? generateHintId : null"
+            (click)="generate()"
+          >
+            <gp-icon name="sparkle" />
+            {{
+              (generating() ? 'exercises.form.generating' : 'exercises.form.generate') | translate
+            }}
+          </button>
+          @if (generateHint(); as hint) {
+            <p class="hint" [id]="generateHintId">{{ hint | translate }}</p>
+          }
+          @if (suggestion(); as text) {
+            <div
+              class="suggestion"
+              role="region"
+              [attr.aria-label]="'exercises.form.suggestion' | translate"
+            >
+              <p class="suggestion-label">{{ 'exercises.form.suggestion' | translate }}</p>
+              <p class="suggestion-text">{{ text }}</p>
+              <div class="buttons">
+                <button gpButton type="button" (click)="useSuggestion()">
+                  {{ 'exercises.form.suggestionUse' | translate }}
+                </button>
+                <button gpButton="secondary" type="button" (click)="suggestion.set(null)">
+                  {{ 'exercises.form.suggestionDiscard' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+          @if (generateError(); as error) {
+            <p class="error" role="alert">
+              {{ 'exercises.form.generateError.' + error | translate }}
+            </p>
+          }
+        </div>
+
         @if (failed()) {
           <p class="error" role="alert">{{ 'exercises.form.saveFailed' | translate }}</p>
         }
@@ -361,6 +406,41 @@ type FormError = 'name' | 'category' | 'movementPattern' | 'equipment' | 'muscle
       font-weight: 600;
     }
 
+    .generate {
+      display: grid;
+      gap: var(--gp-space-2);
+      justify-items: start;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .suggestion {
+      display: grid;
+      gap: var(--gp-space-2);
+      width: 100%;
+      padding: var(--gp-space-3);
+      border: 1px solid var(--gp-color-outline);
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+    }
+
+    .suggestion-label {
+      margin: 0;
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+    }
+
+    .suggestion-text {
+      margin: 0;
+      white-space: pre-line;
+    }
+
     .buttons {
       display: flex;
       flex-wrap: wrap;
@@ -376,6 +456,9 @@ export class ExerciseForm {
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   protected readonly lang = inject(PreferencesService).language;
+  private readonly describer = inject(ExerciseDescriptionService);
+  protected readonly aiEnabled = inject(SettingsService).aiEnabled;
+  protected readonly online = inject(ConnectivityService).online;
 
   /** Eigene Übung bearbeiten (`/exercises/:id/edit`). */
   readonly id = input<string>();
@@ -407,6 +490,21 @@ export class ExerciseForm {
   protected readonly submitted = signal(false);
   protected readonly busy = signal(false);
   protected readonly failed = signal(false);
+  /** „Beschreibung generieren“ (#102): Vorschlag, den die Person übernimmt oder verwirft. */
+  protected readonly generating = signal(false);
+  protected readonly suggestion = signal<string | null>(null);
+  protected readonly generateError = signal<string | null>(null);
+  protected readonly generateHintId = 'exercise-form-generate-hint';
+  // Nicht über gpOnlineOnly: das setzt „disabled“ selbst und überschriebe die übrigen Gründe
+  protected readonly generateHint = computed(() =>
+    !this.aiEnabled()
+      ? 'exercises.form.generateDisabled'
+      : !this.online()
+        ? 'ui.onlineOnly.reason'
+        : !this.nameOwn().trim()
+          ? 'exercises.form.generateNeedsName'
+          : null,
+  );
 
   /** Übung, aus der das Formular gefüllt wurde (Bearbeiten oder Kopie); bewahrt Felder, die es nicht zeigt. */
   private readonly source = signal<LibraryExercise | null>(null);
@@ -497,6 +595,33 @@ export class ExerciseForm {
   /** „Diese verwenden“: zur vorhandenen Übung statt eine neue anzulegen. */
   protected use(exercise: LibraryExercise): void {
     void this.router.navigate(['/exercises', exercise.id]);
+  }
+
+  protected async generate(): Promise<void> {
+    const name = this.nameOwn().trim();
+    if (!name || this.generating()) return;
+    this.generating.set(true);
+    this.generateError.set(null);
+    this.suggestion.set(null);
+    try {
+      const result = await this.describer.describe({
+        name,
+        muscleGroups: this.muscleGroups(),
+        equipment: this.equipment() || null,
+        language: this.lang(),
+      });
+      if ('description' in result) this.suggestion.set(result.description);
+      else this.generateError.set(result.error);
+    } finally {
+      this.generating.set(false);
+    }
+  }
+
+  /** Vorschlag übernehmen: ersetzt die Beschreibung, bleibt aber bis zum Speichern änderbar. */
+  protected useSuggestion(): void {
+    const text = this.suggestion();
+    if (text) this.description.set(text.slice(0, this.maxDescription));
+    this.suggestion.set(null);
   }
 
   protected cancel(): void {

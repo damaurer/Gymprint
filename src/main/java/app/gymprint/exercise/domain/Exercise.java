@@ -51,6 +51,14 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
     /** Quelle und Lizenz von Übungen, die die Administration selbst anlegt (#57). */
     public static final String CURATED_SOURCE = "gymprint";
 
+    /** Quelle und Lizenz von Übungen, die der KI-Trainer per Websuche ergänzt (#102): Text in eigenen Worten. */
+    public static final String AGENT_SOURCE = "agent";
+
+    /** Höchstens so viele Quellenlinks je Übung, je höchstens {@link #MAX_SOURCE_LINK} Zeichen. */
+    public static final int MAX_SOURCE_LINKS = 5;
+
+    public static final int MAX_SOURCE_LINK = 500;
+
     public static final int MAX_NAME = 120;
     public static final int MAX_DESCRIPTION = 4000;
 
@@ -85,6 +93,13 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
     @OrderColumn(name = "position")
     @Column(name = "alias", nullable = false)
     private List<String> aliases = new ArrayList<>();
+
+    /** Links der Webseiten, aus denen der Trainer die Übung ergänzt hat (#102, FA-EXER-12); nur Adressen. */
+    @ElementCollection
+    @CollectionTable(name = "exercise_source_link", joinColumns = @JoinColumn(name = "exercise_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "url", nullable = false)
+    private List<String> sourceLinks = new ArrayList<>();
 
     @Convert(converter = CategoryConverter.class)
     @Column(name = "category", nullable = false)
@@ -419,6 +434,25 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
         this.visibility = ExerciseVisibility.PUBLIC;
         this.reviewStatus = ReviewStatus.UNREVIEWED;
         this.proposedAt = now;
+    }
+
+    /**
+     * Vom KI-Trainer ergänzt (#102, FA-EXER-12): Herkunft Agent mit den Quellenlinks, sofort für alle vorgeschlagen
+     * und ungeprüft wie {@link #propose}; erscheint in der Prüfliste der Administration.
+     */
+    public void proposeFromCoach(List<String> links, Instant now) {
+        if (!isPrivate() || origin != ExerciseOrigin.MEMBER) {
+            throw new IllegalStateException("nur neue eigene Übungen");
+        }
+        this.origin = ExerciseOrigin.AGENT;
+        this.source = AGENT_SOURCE;
+        this.license = AGENT_SOURCE;
+        replace(sourceLinks, links.stream().limit(MAX_SOURCE_LINKS).toList());
+        propose(now);
+    }
+
+    public List<String> getSourceLinks() {
+        return Collections.unmodifiableList(sourceLinks);
     }
 
     public Instant getProposedAt() {

@@ -19,6 +19,7 @@ import { Icon } from '../../shared/icon/icon';
 import { ActionBar } from '../../shared/ui/action-bar/action-bar';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
+import { AskCoach } from '../../shared/ask-coach/ask-coach';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { DIALOG_QUERY, SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -40,6 +41,7 @@ const ROW_HEIGHT = 76;
   selector: 'gp-exercise-library',
   imports: [
     ActionBar,
+    AskCoach,
     Button,
     Chip,
     DatePipe,
@@ -203,7 +205,6 @@ const ROW_HEIGHT = 76;
                     : ('exercises.empty.textFilters' | translate)
                 }}
               </p>
-              <!-- „Trainer fragen“ (#102) kommt hier als zweite große Schaltfläche hinzu. -->
               <a
                 gpButton
                 class="big"
@@ -214,6 +215,10 @@ const ROW_HEIGHT = 76;
                 <gp-icon name="plus" />
                 {{ 'exercises.empty.createOwn' | translate }}
               </a>
+              @if (view.query().trim(); as query) {
+                <!-- Unbekannte Übung: der Trainer sucht sie im Web (#102) -->
+                <gp-ask-coach [query]="query" />
+              }
               <button gpButton="secondary" type="button" (click)="view.reset()">
                 {{ 'exercises.empty.reset' | translate }}
               </button>

@@ -41,7 +41,8 @@ public class ExerciseLibraryStore {
         e.origin, e.visibility, e.review_status, e.merged_into_id, e.source, e.source_ref, e.license, e.license_author, e.updated_at,
         array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position) as aliases,
         array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position) as muscle_groups,
-        array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position) as tracking_types
+        array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position) as tracking_types,
+        array(select l.url from exercise_source_link l where l.exercise_id = e.id order by l.position) as source_links
         """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -78,7 +79,9 @@ public class ExerciseLibraryStore {
         String sourceRef,
         String license,
         String licenseAuthor,
-        Instant updatedAt
+        Instant updatedAt,
+        /** Quellenlinks einer vom Trainer ergänzten Übung (#102); sonst leer. */
+        List<String> sourceLinks
     ) {}
 
     /**
@@ -336,7 +339,8 @@ public class ExerciseLibraryStore {
             rs.getString("source_ref"),
             rs.getString("license"),
             rs.getString("license_author"),
-            rs.getTimestamp("updated_at").toInstant()
+            rs.getTimestamp("updated_at").toInstant(),
+            strings(rs, "source_links")
         );
 
     private static List<String> strings(ResultSet rs, String column) throws SQLException {

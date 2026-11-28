@@ -203,7 +203,8 @@
         "failed": "Failed."
       },
       "busy": "The coach is still working. Wait until the answer is ready.",
-      "quotaExceeded": "You have used up your daily allowance for the AI coach. You can continue tomorrow."
+      "quotaExceeded": "You have used up your daily allowance for the AI coach. You can continue tomorrow.",
+      "proposalClosed": "This suggestion has already been decided or has expired."
     }
   },
   "design": {
@@ -1243,6 +1244,10 @@
     },
     "tool": {
       "get_exercise_library": "Searched exercise library",
+      "search_exercise_web": "Searched the web for an exercise",
+      "search_exercise_web_proposed": "Exercise suggested",
+      "search_exercise_web_no_reliable_source": "No reliable source",
+      "search_exercise_web_exists": "Exercise found in the library",
       "create_exercise": "Created exercise",
       "get_workout_history": "Read workout history",
       "get_existing_plans": "Read plans",
@@ -1324,6 +1329,35 @@
     },
     "panel": {
       "close": "Close side panel"
+    },
+    "proposal": {
+      "label": "Suggested by the coach",
+      "sources": "{{count}} sources",
+      "sourcesOne": "1 source",
+      "sourcesTitle": "Sources",
+      "accept": "Accept",
+      "discard": "Discard",
+      "open": "View exercise",
+      "expiresAt": "Valid until {{when}}",
+      "status": {
+        "accepted": "Accepted",
+        "discarded": "Discarded",
+        "expired": "Expired"
+      },
+      "lockedOffline": "Accepting and discarding need a connection.",
+      "lockedDisabled": "The AI coach is turned off. You can accept once you turn it back on.",
+      "reason": "An exercise suggestion is waiting for your decision.",
+      "accepted": "Exercise added. You will find it in the library.",
+      "acceptedExisting": "The exercise already existed. You will find it in the library.",
+      "discarded": "Suggestion discarded",
+      "offline": "No connection. Please try again later.",
+      "failed": "That did not work. Please try again later."
+    },
+    "ask": {
+      "action": "Ask the coach",
+      "prompt": "I cannot find the exercise “{{query}}” in the library. Do you know it? If so, please suggest it to me.",
+      "offline": "Asking the coach needs a connection.",
+      "disabled": "Turn on the AI coach in the settings to ask it."
     }
   },
   "plan": {

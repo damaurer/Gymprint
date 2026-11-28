@@ -39,6 +39,10 @@ public class ToolInvocation extends OwnedEntity {
     @Column(name = "plan_id")
     private UUID planId;
 
+    /** Fester Ausgang des Aufrufs aus dem Ergebnis ({@code "outcome"}, #102), z. B. {@code proposed}; sonst leer. */
+    @Column(name = "outcome")
+    private String outcome;
+
     protected ToolInvocation() {}
 
     public ToolInvocation(UUID id, UUID ownerId, UUID messageId, String toolName) {
@@ -77,6 +81,14 @@ public class ToolInvocation extends OwnedEntity {
 
     public void target(UUID planId) {
         this.planId = planId;
+    }
+
+    public String getOutcome() {
+        return outcome;
+    }
+
+    public void outcome(String outcome) {
+        this.outcome = outcome;
     }
 
     public void record(String arguments, String result, boolean success, Integer durationMs) {

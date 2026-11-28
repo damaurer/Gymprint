@@ -203,7 +203,8 @@
         "failed": "Fehlgeschlagen."
       },
       "busy": "Der Trainer arbeitet noch. Warte, bis die Antwort fertig ist.",
-      "quotaExceeded": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht. Morgen geht es weiter."
+      "quotaExceeded": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht. Morgen geht es weiter.",
+      "proposalClosed": "Die Vorschau ist schon entschieden oder abgelaufen."
     }
   },
   "design": {
@@ -1243,6 +1244,10 @@
     },
     "tool": {
       "get_exercise_library": "Übungsbibliothek durchsucht",
+      "search_exercise_web": "Übung im Web gesucht",
+      "search_exercise_web_proposed": "Übung vorgeschlagen",
+      "search_exercise_web_no_reliable_source": "Keine verlässliche Quelle",
+      "search_exercise_web_exists": "Übung in der Bibliothek gefunden",
       "create_exercise": "Übung angelegt",
       "get_workout_history": "Trainingsverlauf gelesen",
       "get_existing_plans": "Pläne gelesen",
@@ -1324,6 +1329,35 @@
     },
     "panel": {
       "close": "Seitenpanel schließen"
+    },
+    "proposal": {
+      "label": "Vorschlag des Trainers",
+      "sources": "{{count}} Quellen",
+      "sourcesOne": "1 Quelle",
+      "sourcesTitle": "Quellen",
+      "accept": "Übernehmen",
+      "discard": "Verwerfen",
+      "open": "Übung ansehen",
+      "expiresAt": "Gültig bis {{when}}",
+      "status": {
+        "accepted": "Übernommen",
+        "discarded": "Verworfen",
+        "expired": "Abgelaufen"
+      },
+      "lockedOffline": "Übernehmen und Verwerfen gehen nur mit Verbindung.",
+      "lockedDisabled": "Der KI-Trainer ist ausgeschaltet. Übernehmen geht erst, wenn du ihn wieder einschaltest.",
+      "reason": "Ein Übungsvorschlag wartet auf deine Entscheidung.",
+      "accepted": "Übung übernommen. Du findest sie in der Bibliothek.",
+      "acceptedExisting": "Die Übung gab es schon. Du findest sie in der Bibliothek.",
+      "discarded": "Vorschlag verworfen",
+      "offline": "Keine Verbindung. Versuche es später noch einmal.",
+      "failed": "Das hat nicht geklappt. Versuche es später noch einmal."
+    },
+    "ask": {
+      "action": "Trainer fragen",
+      "prompt": "Ich finde die Übung „{{query}}“ nicht in der Bibliothek. Kennst du sie? Dann schlag sie mir bitte vor.",
+      "offline": "Den Trainer fragen geht nur mit Verbindung.",
+      "disabled": "Schalte den KI-Trainer in den Einstellungen ein, um ihn zu fragen."
     }
   },
   "plan": {

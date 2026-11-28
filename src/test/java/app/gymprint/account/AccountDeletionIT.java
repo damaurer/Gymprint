@@ -172,6 +172,15 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 chatMessageId
             )
         );
+        // Websuche (#102): offene Vorschau einer Übung an der Nachricht
+        creators.put("exercise_proposal", () ->
+            jdbc.update(
+                "insert into exercise_proposal (id, version, created_at, updated_at, owner_id, message_id, status, definition, source_links, expires_at) values (?, 0, now(), now(), ?, ?, 'open', '{}', '[]', now() + interval '7 days')",
+                UUID.randomUUID(),
+                owner,
+                chatMessageId
+            )
+        );
         creators.put("agent_run", () ->
             jdbc.update(
                 "insert into agent_run (id, version, created_at, updated_at, owner_id, conversation_id, message_id, task, priority, status, queued_at) values (?, 0, now(), now(), ?, ?, ?, 'chat', 0, 'done', now())",

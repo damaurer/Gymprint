@@ -178,6 +178,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'chat-message': 'id, [conversationId+sentAt]',
     },
   },
+  {
+    version: 18,
+    description: 'Übungsvorschläge des KI-Trainers aus der Websuche (#102)',
+    stores: {
+      // Name wie ExerciseProposalSyncHandler (nur vom Server geschrieben); Index für die Karten unter einer Antwort
+      'exercise-proposal': 'id, messageId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

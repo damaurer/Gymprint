@@ -1,0 +1,446 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Kennst du Jefferson Curls?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Jefferson Curl"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Jefferson Curl\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Jefferson Curl"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Jefferson Curl“",
+      "text": "{\"found\": true, \"nameDe\": \"Jefferson Curl\", \"nameEn\": \"Jefferson Curl\", \"descriptionDe\": \"Stell dich mit einer leichten Hantel auf eine Erhöhung. Rolle den Rücken langsam nach unten ab, bis die Hantel unter den Füßen ist, und rolle wieder auf. Fang mit wenig Gewicht an.\", \"descriptionEn\": \"Stand on a box with a light dumbbell. Slowly roll your back down until the weight is below your feet, then roll back up. Start light.\", \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"equipment\": \"dumbbell\", \"movementPattern\": \"hinge\", \"category\": \"hinge\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}, {\"index\": 3, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Jefferson Curl\"",
+      "text": "Ich habe den Jefferson Curl gefunden. Übernimm die Vorschau, dann kannst du ihn sofort verwenden."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Flamingo Twister Press?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Flamingo Twister Press"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Flamingo Twister Press\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Flamingo Twister Press"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Flamingo Twister Press“",
+      "text": "{\"found\": false, \"nameDe\": \"\", \"nameEn\": \"\", \"descriptionDe\": \"\", \"descriptionEn\": \"\", \"muscleGroups\": [], \"equipment\": \"dumbbell\", \"movementPattern\": \"hinge\", \"category\": \"hinge\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": []}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Flamingo Twister Press\"",
+      "text": "Dazu habe ich nichts Verlässliches gefunden. Du kannst die Übung selbst anlegen."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Zercher Hold Walk?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Zercher Hold Walk"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Zercher Hold Walk\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Zercher Hold Walk"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Zercher Hold Walk\"",
+      "text": "Ich habe nur eine Quelle gefunden und lege deshalb nichts an."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Wackelbrett Ruderzug?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Wackelbrett Ruderzug"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Wackelbrett Ruderzug\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Wackelbrett Ruderzug"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Wackelbrett Ruderzug“",
+      "text": "{\"found\": true, \"nameDe\": \"Wackelbrett Ruderzug\", \"nameEn\": \"Wackelbrett Ruderzug\", \"descriptionDe\": \"\", \"descriptionEn\": \"\", \"muscleGroups\": [\"adductors\", \"core\"], \"equipment\": \"bodyweight\", \"movementPattern\": \"hip_adduction\", \"category\": \"legs\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"adductors\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"obliques\"], \"matchesExecution\": false}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Wackelbrett Ruderzug\"",
+      "text": "Die Quellen widersprechen sich, deshalb lege ich nichts an."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Quarkbrett Wuchten?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Quarkbrett Wuchten"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Quarkbrett Wuchten\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Quarkbrett Wuchten"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Quarkbrett Wuchten“",
+      "text": "{\"found\": true, \"nameDe\": \"Bankdrücken\", \"nameEn\": \"Bench Press\", \"descriptionDe\": \"\", \"descriptionEn\": \"\", \"muscleGroups\": [\"chest\", \"triceps\"], \"equipment\": \"barbell\", \"movementPattern\": \"horizontal_press\", \"category\": \"push\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"chest\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"chest\"], \"matchesExecution\": true}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Quarkbrett Wuchten\"",
+      "text": "Die Übung gibt es schon als Bankdrücken."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Hollow Rock Plus?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Hollow Rock Plus"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Hollow Rock Plus\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Hollow Rock Plus"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Hollow Rock Plus“",
+      "text": "",
+      "toolCalls": [
+        {
+          "name": "create_exercise",
+          "arguments": {
+            "name": "Hollow Rock Plus"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Hollow Rock Plus\"",
+      "text": "Dazu habe ich nichts Verlässliches gefunden."
+    },
+    {
+      "role": "user",
+      "contains": "Suche Halo dreimal",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Halo Dreifach"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Halo Dreifach\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Halo Eins"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Halo Eins\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Halo Zwei"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Halo Zwei\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Halo Drei"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "search_limit",
+      "text": "Mehr Suchen gehen in dieser Antwort nicht."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Pallof Walkout?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Pallof Walkout"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Pallof Walkout\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Pallof Walkout"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "quota_exceeded",
+      "text": "Mein Tageskontingent ist aufgebraucht."
+    },
+    {
+      "role": "user",
+      "contains": "Direkt im Web Landmine Twist",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Landmine Twist"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "library_first",
+      "text": "Ich schaue zuerst in der Bibliothek nach."
+    },
+    {
+      "role": "user",
+      "contains": "Im Web nach Bench Press",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Bench Press Web"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Bench Press Web\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Bench Press"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Bench Press\"",
+      "text": "Bankdrücken steht schon in der Bibliothek."
+    },
+    {
+      "role": "user",
+      "contains": "Übung: \"Sissy Squat am Gerät\"",
+      "text": "Stell dich aufrecht in das Gerät und fixiere die Unterschenkel. Lehne den Oberkörper gerade nach hinten, während die Knie nach vorn gehen. Halte die Hüfte gestreckt und komm kontrolliert zurück."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Zwiebelturm Curl?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Zwiebelturm Curl"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Zwiebelturm Curl\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Zwiebelturm Curl"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Zwiebelturm Curl“",
+      "text": "{\"found\": true, \"nameDe\": \"Zwiebelturm Curl\", \"nameEn\": \"Zwiebelturm Curl\", \"descriptionDe\": \"Stell dich mit einer leichten Hantel auf eine Erhöhung. Rolle den Rücken langsam nach unten ab, bis die Hantel unter den Füßen ist, und rolle wieder auf. Fang mit wenig Gewicht an.\", \"descriptionEn\": \"Stand on a box with a light dumbbell. Slowly roll your back down until the weight is below your feet, then roll back up. Start light.\", \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"equipment\": \"dumbbell\", \"movementPattern\": \"hinge\", \"category\": \"hinge\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}, {\"index\": 3, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Zwiebelturm Curl\"",
+      "text": "Ich habe die Übung gefunden. Übernimm die Vorschau, dann kannst du ihn sofort verwenden."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Zwiebelturm Press?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Zwiebelturm Press"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Zwiebelturm Press\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Zwiebelturm Press"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Zwiebelturm Press“",
+      "text": "{\"found\": true, \"nameDe\": \"Zwiebelturm Press\", \"nameEn\": \"Zwiebelturm Press\", \"descriptionDe\": \"Stell dich mit einer leichten Hantel auf eine Erhöhung. Rolle den Rücken langsam nach unten ab, bis die Hantel unter den Füßen ist, und rolle wieder auf. Fang mit wenig Gewicht an.\", \"descriptionEn\": \"Stand on a box with a light dumbbell. Slowly roll your back down until the weight is below your feet, then roll back up. Start light.\", \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"equipment\": \"dumbbell\", \"movementPattern\": \"hinge\", \"category\": \"hinge\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}, {\"index\": 3, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Zwiebelturm Press\"",
+      "text": "Ich habe die Übung gefunden. Übernimm die Vorschau, dann kannst du ihn sofort verwenden."
+    },
+    {
+      "role": "user",
+      "contains": "Kennst du Zwiebelturm Row?",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "query": "Zwiebelturm Row"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "\"query\":\"Zwiebelturm Row\"",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Zwiebelturm Row"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "contains": "Gesuchte Übung: „Zwiebelturm Row“",
+      "text": "{\"found\": true, \"nameDe\": \"Zwiebelturm Row\", \"nameEn\": \"Zwiebelturm Row\", \"descriptionDe\": \"Stell dich mit einer leichten Hantel auf eine Erhöhung. Rolle den Rücken langsam nach unten ab, bis die Hantel unter den Füßen ist, und rolle wieder auf. Fang mit wenig Gewicht an.\", \"descriptionEn\": \"Stand on a box with a light dumbbell. Slowly roll your back down until the weight is below your feet, then roll back up. Start light.\", \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"equipment\": \"dumbbell\", \"movementPattern\": \"hinge\", \"category\": \"hinge\", \"difficulty\": \"intermediate\", \"trackingType\": \"reps_weight\", \"unilateral\": false, \"sources\": [{\"index\": 1, \"muscleGroups\": [\"hamstrings\", \"lower_back\"], \"matchesExecution\": true}, {\"index\": 2, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}, {\"index\": 3, \"muscleGroups\": [\"hamstrings\"], \"matchesExecution\": true}]}"
+    },
+    {
+      "role": "tool",
+      "contains": "\"name\":\"Zwiebelturm Row\"",
+      "text": "Ich habe die Übung gefunden. Übernimm die Vorschau, dann kannst du ihn sofort verwenden."
+    }
+  ]
+}

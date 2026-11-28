@@ -51,6 +51,8 @@ export interface CoachAction {
   readonly label: string | null;
   readonly state: 'running' | 'success' | 'error';
   readonly planId: string | null;
+  /** Ausgang des Werkzeugs (#102), z. B. `proposed`; wählt den Text `coach.tool.<name>_<outcome>`. */
+  readonly outcome?: string | null;
 }
 
 export interface CoachMessage {
@@ -683,6 +685,7 @@ function fromRecord(record: ChatMessageRecord): CoachMessage {
       label: null,
       state: action.success ? 'success' : 'error',
       planId: action.planId ?? null,
+      ...(action.outcome ? { outcome: action.outcome } : {}),
     })),
   };
 }
@@ -693,11 +696,13 @@ function finishAction(
   data: Readonly<Record<string, unknown>>,
 ): CoachAction[] {
   const name = text(data['name']);
+  const outcome = textOrNull(data['outcome']);
   const finished: CoachAction = {
     name,
     label: textOrNull(data['label']),
     state: data['success'] === false ? 'error' : 'success',
     planId: textOrNull(data['planId']),
+    ...(outcome ? { outcome } : {}),
   };
   const result = [...actions];
   for (let i = result.length - 1; i >= 0; i--) {

@@ -31,6 +31,8 @@ export interface LibraryExercise {
   sourceRef: string | null;
   license: string | null;
   licenseAuthor: string | null;
+  /** Webquellen einer Übung vom Trainer (#102, höchstens fünf); fehlt in älteren Spiegeln. */
+  sourceLinks?: string[];
   updatedAt: string;
 }
 
