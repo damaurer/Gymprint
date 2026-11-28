@@ -15,7 +15,7 @@ import java.util.Map;
  * @param nightEnd Ende des Zeitfensters (spätestens 7 Uhr, TNFA-11: fertig bis zum Morgen)
  * @param manualLimit Anforderungen durch die Person je Tag (FR-32)
  * @param validityDays Gültigkeit eines offenen Vorschlags in Tagen (FA-PROG-15)
- * @param maxExchangePercent höchster Anteil auszutauschender Übungen in Prozent (FR-13; 34 % ergibt bis 150 Übungen
+ * @param maxExchangePercent höchster Anteil auszutauschender Übungen in Prozent (FR-13; 34 % ergibt bis 49 Übungen
  *     genau ein Drittel, abgerundet)
  * @param acceptancePercent unter dieser Akzeptanzquote der letzten Vorschläge weniger und vorsichtigere Änderungen
  *     (FR-18, FA-PROG-14)

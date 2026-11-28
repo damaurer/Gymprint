@@ -103,6 +103,16 @@ class ProgramHistoryIT extends AbstractRepositoryIT {
             second.days().getFirst().id(),
             ROW
         );
+        // und eine eigene Übung, die es im Plan nicht mehr gibt, ohne dass die Person sie entfernt hat (z. B. durch einen
+        // angenommenen Vorschlag ersetzt): Der Hinweis nennt sie
+        UUID replaced = UUID.randomUUID();
+        jdbc.update(
+            "insert into program_manual_change (id, version, created_at, updated_at, owner_id, program_day_id, exercise_id, field, before_value, after_value, changed_at) values (?, 0, now(), now(), ?, ?, ?, 'exercise_added', null, '3', now())",
+            UUID.randomUUID(),
+            user.ownerId(),
+            second.days().getFirst().id(),
+            replaced
+        );
 
         // laufendes Training mit eigener Kopie des Plans
         UUID workout = UUID.randomUUID();
@@ -117,9 +127,11 @@ class ProgramHistoryIT extends AbstractRepositoryIT {
         assertThat(preview.get("targetNumber").asInt()).isEqualTo(1);
         assertThat(preview.get("applied").asInt()).isEqualTo(2);
         assertThat(preview.get("changedExercises").asInt()).isPositive();
-        assertThat(preview.get("notApplied")).hasSize(1);
+        assertThat(preview.get("notApplied")).hasSize(2);
         assertThat(preview.get("notApplied").get(0).get("reason").asString()).isEqualTo(ProgramReverts.EXERCISE_MISSING);
         assertThat(preview.get("notApplied").get(0).get("exerciseId").asString()).isEqualTo(ROW.toString());
+        assertThat(preview.get("notApplied").get(1).get("field").asString()).isEqualTo("exercise_added");
+        assertThat(preview.get("notApplied").get(1).get("exerciseId").asString()).isEqualTo(replaced.toString());
         assertThat(programs.active(user.ownerId()).orElseThrow().versionNumber()).isEqualTo(2);
 
         // Rückkehr: neue Version 3 mit Herkunft „reverted“
@@ -133,7 +145,7 @@ class ProgramHistoryIT extends AbstractRepositoryIT {
         assertThat(row.get("explanation")).isEqualTo("Erklärung");
         JsonNode report = json.readTree((String) row.get("revert_report"));
         assertThat(report.get("targetNumber").asInt()).isEqualTo(1);
-        assertThat(report.get("notApplied")).hasSize(1);
+        assertThat(report.get("notApplied")).hasSize(2);
         assertThat(jdbc.queryForObject("select count(*) from program_version where owner_id = ? and ended_at is null", Integer.class, user.ownerId())).isEqualTo(1);
 
         // Inhalt von Version 1 plus eigene Änderungen

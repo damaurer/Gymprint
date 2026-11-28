@@ -55,6 +55,9 @@ public class ProgramAutomation {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProgramAutomation.class);
 
+    /** Abstand der letzten Plätze vom Ende des Zeitfensters; deckt einen Takt bis 15 Minuten ab (Standard 10). */
+    static final Duration SLOT_MARGIN = Duration.ofMinutes(15);
+
     /** Bis dahin soll die Nacht entschieden sein (TNFA-11). */
     static final LocalTime MORNING = LocalTime.of(7, 0);
 
@@ -144,13 +147,15 @@ public class ProgramAutomation {
         // Datum in UTC plus ein Tag: in keiner Zeitzone ist die Nacht schon weiter
         LocalDate before = now.atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1);
         Map<Result, Integer> counts = new LinkedHashMap<>();
+        // Regeln einmal je Takt (#110): Änderungen der Administration wirken ab dem nächsten Takt
+        ProgramRules current = rules.current();
         // alle Kandidaten seitenweise: wessen Platz noch nicht erreicht ist, darf andere nicht verdrängen
         UUID after = null;
         List<UUID> page;
         do {
             page = automation.nightCandidates(before, after, properties.batchSize());
             for (UUID owner : page) {
-                Result result = safely(() -> nightIfDue(owner));
+                Result result = safely(() -> nightIfDue(owner, current));
                 counts.merge(result, 1, Integer::sum);
             }
             after = page.isEmpty() ? after : page.getLast();
@@ -171,25 +176,29 @@ public class ProgramAutomation {
     }
 
     /** Nachtlauf, wenn der Platz der Person im Zeitfenster erreicht ist und sie in dieser Nacht noch nicht dran war. */
-    Result nightIfDue(UUID ownerId) {
+    Result nightIfDue(UUID ownerId, ProgramRules current) {
         ZoneId zone = automation.zoneOf(ownerId);
         ZonedDateTime local = clock.instant().atZone(zone);
-        if (!due(ownerId, local.toLocalTime())) {
+        if (!due(ownerId, local.toLocalTime(), current)) {
             return Result.SKIPPED;
         }
         return night(ownerId, local.toLocalDate());
     }
 
-    /** Platz im Zeitfenster aus der ID, damit die Läufe über die Nacht verteilt sind. */
-    boolean due(UUID ownerId, LocalTime time) {
-        ProgramRules current = rules.current();
+    /**
+     * Platz im Zeitfenster aus der ID, damit die Läufe über die Nacht verteilt sind. Die Plätze enden
+     * {@link #SLOT_MARGIN} vor dem Ende des Fensters (höchstens die Hälfte davon): Ein Platz kurz vor dem Ende läge sonst
+     * zwischen zwei Takten und käme in dieser Nacht nie dran.
+     */
+    static boolean due(UUID ownerId, LocalTime time, ProgramRules current) {
         LocalTime start = current.nightStart();
         LocalTime end = current.nightEnd();
         if (!end.isAfter(start)) {
             return false;
         }
         long minutes = Duration.between(start, end).toMinutes();
-        long offset = Math.floorMod(ownerId.hashCode(), Math.max(1, minutes));
+        long slots = minutes - Math.min(SLOT_MARGIN.toMinutes(), minutes / 2);
+        long offset = Math.floorMod(ownerId.hashCode(), Math.max(1, slots));
         LocalTime slot = start.plusMinutes(offset);
         return !time.isBefore(slot) && time.isBefore(end);
     }

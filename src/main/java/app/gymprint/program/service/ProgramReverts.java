@@ -196,10 +196,13 @@ public class ProgramReverts {
         Map<UUID, List<Map<String, Object>>> currentPlans = new HashMap<>();
         int applied = 0;
         List<NotApplied> notApplied = new ArrayList<>();
-        for (ProgramManualChange change : manualChanges.findAllByOwnerIdOrderByChangedAtAscIdAsc(ownerId)) {
-            if (change.getChangedAt().isBefore(target.getCreatedAt())) {
-                continue;
-            }
+        List<ProgramManualChange> since = manualChanges
+            .findAllByOwnerIdOrderByChangedAtAscIdAsc(ownerId)
+            .stream()
+            .filter(change -> !change.getChangedAt().isBefore(target.getCreatedAt()))
+            .toList();
+        for (int c = 0; c < since.size(); c++) {
+            ProgramManualChange change = since.get(c);
             ProgramDay source = change.getProgramDayId() == null ? null : dayById.get(change.getProgramDayId());
             if (source == null) {
                 continue;
@@ -223,7 +226,11 @@ public class ProgramReverts {
                     List<Map<String, Object>> now = currentPlans.computeIfAbsent(source.getPlanId(), id -> coachPlans.programPlanWire(ownerId, id).orElse(List.of()));
                     Optional<Map<String, Object>> item = now.stream().filter(e -> Objects.equals(String.valueOf(e.get("exerciseId")), String.valueOf(change.getExerciseId()))).findFirst();
                     if (item.isEmpty()) {
-                        // später wieder entfernt: der Eintrag dazu folgt
+                        // später selbst wieder entfernt: nichts zu tun; sonst (z. B. durch einen angenommenen Vorschlag
+                        // ersetzt) fehlen die Sätze, und der Hinweis nennt die Übung (FA-PROG-19)
+                        if (!removedLater(since, c, source, dayById)) {
+                            notApplied.add(new NotApplied(change.getField(), change.getExerciseId(), label, EXERCISE_MISSING));
+                        }
                         continue;
                     }
                     Map<String, Object> copy = new LinkedHashMap<>(item.get());
@@ -280,6 +287,22 @@ public class ProgramReverts {
             throw ProgramErrors.versionNotRestorable();
         }
         return new Plan(target, active, List.copyOf(usable), applied, List.copyOf(notApplied), changed(ownerId, active, usable));
+    }
+
+    /** Entfernt die Person die Übung von {@code changes[index]} später selbst wieder (gleicher Plan oder Tag)? */
+    private static boolean removedLater(List<ProgramManualChange> changes, int index, ProgramDay source, Map<UUID, ProgramDay> dayById) {
+        ProgramManualChange added = changes.get(index);
+        for (int i = index + 1; i < changes.size(); i++) {
+            ProgramManualChange later = changes.get(i);
+            if (!ManualChanges.EXERCISE_REMOVED.equals(later.getField()) || !Objects.equals(later.getExerciseId(), added.getExerciseId())) {
+                continue;
+            }
+            ProgramDay day = later.getProgramDayId() == null ? null : dayById.get(later.getProgramDayId());
+            if (Objects.equals(later.getProgramDayId(), added.getProgramDayId()) || (day != null && source.getPlanId() != null && source.getPlanId().equals(day.getPlanId()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Gleicher Plan wie in der Zielversion, sonst gleiche Position. */

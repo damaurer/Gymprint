@@ -66,6 +66,35 @@ class ProgramSignalsTest {
     }
 
     @Test
+    void rulesFromTheAdministrationSwitchSignalsOffAndMoveThresholds() {
+        // #110: ausgeschaltete Signale fallen weg, Schwellen und Akzeptanz kommen aus den Regeln
+        List<WorkoutHistoryService.ProgramHistorySession> sessions = List.of(session(NOW.minus(Duration.ofDays(20)), null, exercise(PRESS, "done", 60, 8)));
+        Map<String, Boolean> switches = new java.util.LinkedHashMap<>();
+        switches.put("long_unchanged", false);
+        app.gymprint.program.service.ProgramRules rules = new app.gymprint.program.service.ProgramRules(
+            java.time.LocalTime.of(1, 0),
+            java.time.LocalTime.of(5, 0),
+            10,
+            14,
+            34,
+            20,
+            switches,
+            new app.gymprint.program.service.ProgramRules.Thresholds(2, 2, 2, 3, 60, 2, 70, 3, 4, 8, 2.0)
+        );
+        ProgramSignals.Thresholds thresholds = ProgramSignals.Thresholds.of(rules);
+        assertThat(thresholds.minAdherence()).isEqualTo(0.6);
+        assertThat(thresholds.minAcceptance()).isEqualTo(0.2);
+        assertThat(thresholds.disabled()).containsExactly(ProgramSignals.LONG_UNCHANGED);
+        List<ProgramSignals.Signal> signals = ProgramSignals.compute(
+            new ProgramSignals.Input(Map.of(PRESS, 8, ROW, 8), 3, NOW.minus(Duration.ofDays(9 * 7)), 3, Optional.of(0.25), List.of(), sessions),
+            NOW,
+            thresholds
+        );
+        // drei Verschiebungen unter der Schwelle 4, Akzeptanz 25 % über 20 %, „lange unverändert“ aus
+        assertThat(ProgramSignals.keys(signals)).contains(ProgramSignals.LOW_ADHERENCE).doesNotContain(ProgramSignals.LONG_UNCHANGED, ProgramSignals.FREQUENT_MOVES, ProgramSignals.LOW_ACCEPTANCE);
+    }
+
+    @Test
     void promptNamesTheFactsAndTheAnswerIsParsed() {
         List<ProgramSignals.Signal> signals = List.of(new ProgramSignals.Signal(ProgramSignals.STAGNATION, Map.of("exercises", 2)), new ProgramSignals.Signal(ProgramSignals.LOW_ACCEPTANCE, Map.of("percent", 30)));
         String prompt = ProgramSignals.prompt(signals, List.of("too_much_change"), "de");

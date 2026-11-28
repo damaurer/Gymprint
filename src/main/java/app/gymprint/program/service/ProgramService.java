@@ -331,7 +331,6 @@ public class ProgramService implements WeeklyPlanSource {
         version.changeRevertedFromId(draft.revertedFromId());
         version.changeRevertReport(draft.revertReport());
         version = versions.saveAndFlush(version);
-        changes.record(ownerId, VERSION_ENTITY, version.getId(), SyncChangeKind.CREATED, version.getVersion());
 
         List<Integer> weekdays = weekdays(ownerId, draft.days());
         List<Map<String, Object>> content = new ArrayList<>();
@@ -349,6 +348,8 @@ public class ProgramService implements WeeklyPlanSource {
         // Inhalt zum Beginn der Version: Grundlage einer späteren Rückkehr (#110, FA-PROG-18)
         version.changeContent(json.writeValueAsString(content));
         version = versions.saveAndFlush(version);
+        // erst jetzt melden: der Spiegel bekommt Inhalt und Stand der Version in einem
+        changes.record(ownerId, VERSION_ENTITY, version.getId(), SyncChangeKind.CREATED, version.getVersion());
         program.changeActiveVersionId(version.getId());
         program = programs.saveAndFlush(program);
         changes.record(ownerId, PROGRAM_ENTITY, program.getId(), created ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, program.getVersion());
