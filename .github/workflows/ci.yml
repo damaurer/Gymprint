@@ -87,8 +87,23 @@ jobs:
         run: pnpm lint
       - name: Format
         run: pnpm format:check
-      - name: Unit-Tests
-        run: pnpm test:ci
+      # --coverage hängt sich an den letzten Befehl von test:ci (ng test --watch=false)
+      - name: Unit-Tests mit Abdeckung
+        run: pnpm test:ci --coverage
+      - name: Abdeckung zusammenfassen
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f coverage/gymprint/coverage-summary.json ]; then
+            python3 ../tools/ci/frontend-coverage-summary.py coverage/gymprint/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Abdeckungsbericht ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-abdeckung
+          path: frontend/coverage/gymprint/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Build
         run: pnpm build
       # Initiales JavaScript höchstens 250 KB gzip; Bericht je Chunk in der Zusammenfassung (#39)
