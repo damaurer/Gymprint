@@ -4,6 +4,7 @@ import { DeviceSettingsService } from '../settings/device-settings.service';
 import { speakableText, speechParts } from './read-aloud';
 import { VoiceMuteService } from './voice-mute.service';
 import type { VoiceLanguage } from './voice-protocol';
+import { VoiceRecognitionService } from './voice-recognition.service';
 
 /** Geschätzte Sprechdauer je Zeichen und Sockel; so lange wertet die Erkennung nichts aus (wie bei den Ansagen). */
 const SPEECH_MS_PER_CHAR = 75;
@@ -19,6 +20,7 @@ export class ReadAloudService {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly device = inject(DeviceSettingsService);
   private readonly mute = inject(VoiceMuteService);
+  private readonly recognition = inject(VoiceRecognitionService);
 
   /** Schalter „Antworten vorlesen“ (je Gerät). */
   readonly enabled = this.device.readAnswers;
@@ -34,6 +36,9 @@ export class ReadAloudService {
   /** Liest eine fertige Antwort vor, wenn eingeschaltet; ein laufendes Vorlesen endet vorher. */
   read(markdown: string, language: VoiceLanguage): void {
     if (!this.enabled() || !this.supported) return;
+    // Während einer Spracheingabe (z. B. im Erstgespräch, während die Antwort im Chat-Panel fertig wird) wird nicht
+    // vorgelesen: die Stummschaltung verwürfe sonst das Gesagte, und das Mikrofon nähme die eigene Stimme auf
+    if (this.recognition.mode() === 'dictate') return;
     const parts = speechParts(speakableText(markdown));
     if (!parts.length) return;
     this.stop();

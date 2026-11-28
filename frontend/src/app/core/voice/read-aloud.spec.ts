@@ -5,6 +5,7 @@ import { DeviceSettingsService } from '../settings/device-settings.service';
 import { speakableText, speechParts } from './read-aloud';
 import { ReadAloudService } from './read-aloud.service';
 import { VoiceMuteService } from './voice-mute.service';
+import { VoiceRecognitionService } from './voice-recognition.service';
 
 describe('speakableText (#114)', () => {
   it('liest Markdown ohne Zeichen, Links nur mit Text und ohne Codeblöcke', () => {
@@ -44,6 +45,7 @@ describe('speakableText (#114)', () => {
 describe('ReadAloudService (#114)', () => {
   const spoken: { text: string; lang: string; onend: (() => void) | null }[] = [];
   const cancel = vi.fn();
+  const mode = signal<'listen' | 'record' | 'dictate' | null>(null);
 
   class FakeUtterance {
     lang = '';
@@ -55,6 +57,7 @@ describe('ReadAloudService (#114)', () => {
   beforeEach(() => {
     spoken.length = 0;
     cancel.mockClear();
+    mode.set(null);
     vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
     vi.stubGlobal('speechSynthesis', {
       speak: (utterance: FakeUtterance) => spoken.push(utterance),
@@ -66,6 +69,7 @@ describe('ReadAloudService (#114)', () => {
           provide: DeviceSettingsService,
           useValue: { readAnswers: signal(false) },
         },
+        { provide: VoiceRecognitionService, useValue: { mode } },
       ],
     });
   });
@@ -93,5 +97,20 @@ describe('ReadAloudService (#114)', () => {
     expect(spoken.at(-1)?.lang).toBe('en-US');
     spoken.at(-1)!.onend?.();
     expect(service.reading()).toBe(false);
+  });
+
+  it('liest während einer Spracheingabe nicht vor', () => {
+    const service = TestBed.inject(ReadAloudService);
+    const mute = TestBed.inject(VoiceMuteService);
+    service.toggle();
+    mode.set('dictate');
+    service.read('Fertige Antwort.', 'de');
+    expect(spoken).toHaveLength(0);
+    expect(service.reading()).toBe(false);
+    expect(mute.muted()).toBeNull();
+
+    mode.set('listen');
+    service.read('Fertige Antwort.', 'de');
+    expect(spoken).toHaveLength(1);
   });
 });

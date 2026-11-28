@@ -11,8 +11,13 @@ import { DICTATION_MAX_SECONDS, VoiceLanguage } from './voice-protocol';
 import { VoiceRecognitionService } from './voice-recognition.service';
 
 const MEGABYTE = 1_000_000;
-/** So lange wartet die Anzeige höchstens auf den Text nach dem Stopp. */
-const TRANSCRIBE_TIMEOUT_MS = 60_000;
+/**
+ * So lange wartet die Anzeige höchstens auf den Text nach dem Stopp: Sockel plus Zeit je Sekunde Aufnahme. Ein gerade
+ * noch zugelassenes Gerät braucht für 2 s Ton bis zu 3 s (`TOO_SLOW_BENCHMARK_MS`), für 60 s also rund 90 s; ein
+ * fester Wert von 60 s verwarf dort lange Aufnahmen als „nichts verstanden“.
+ */
+const TRANSCRIBE_BASE_MS = 20_000;
+const TRANSCRIBE_MS_PER_SECOND = 2_000;
 const TICK_MS = 250;
 
 /**
@@ -71,6 +76,8 @@ export class DictationService {
   readonly level = this.recognition.level;
 
   private readonly phase = signal<'idle' | 'asking' | 'active' | 'transcribing'>('idle');
+  /** Die letzte Aufnahme scheiterte (Mikrofon oder Erkennung); der Hinweis bleibt bis zur nächsten. */
+  private readonly failed = signal(false);
   private readonly textSubject = new Subject<DictationText>();
   private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -96,6 +103,7 @@ export class DictationService {
     }
     if (phase === 'asking') return 'starting';
     if (mic === 'denied') return 'denied';
+    if (this.failed()) return 'error';
     return 'idle';
   });
   /** Stand des Sprachpakets bekannt: erst dann ist `hidden` endgültig. */
@@ -114,7 +122,10 @@ export class DictationService {
     // Mikrofon abgelehnt oder Fehler: die Aufnahme ist vorbei, der Hinweis bleibt sichtbar
     effect(() => {
       const mic = this.recognition.mic();
-      if ((mic === 'denied' || mic === 'error') && this.phase() === 'active') {
+      const broken = mic === 'error' || this.recognition.engine() === 'error';
+      if ((mic === 'denied' || broken) && this.phase() === 'active') {
+        // Die Erkennung gibt das Mikrofon danach frei (`off`): der Fehler muss hier stehen bleiben
+        if (broken) this.failed.set(true);
         this.recognition.endDictation();
         this.stopTimer();
         this.phase.set('idle');
@@ -146,6 +157,7 @@ export class DictationService {
     if (this.phase() !== 'idle') return;
     // Während des Vorlesens wird nicht aufgenommen: eine neue Aufnahme stoppt das Vorlesen
     this.readAloud.stop();
+    this.failed.set(false);
     const view = this.view();
     if (view === 'hidden' || view === 'slow' || view === 'downloading') return;
     if (view === 'missing') {
@@ -187,7 +199,8 @@ export class DictationService {
       return;
     }
     this.phase.set('transcribing');
-    this.transcribeTimer = setTimeout(() => this.finish(''), TRANSCRIBE_TIMEOUT_MS);
+    const waitMs = TRANSCRIBE_BASE_MS + this.elapsed() * TRANSCRIBE_MS_PER_SECOND;
+    this.transcribeTimer = setTimeout(() => this.finish(''), waitMs);
   }
 
   /** Bricht ab, ohne auf Text zu warten (Eingabefeld verschwindet). */

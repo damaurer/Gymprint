@@ -106,4 +106,33 @@ describe('DictationService (#114)', () => {
     expect(texts).toEqual(['']);
     expect(dictation.view()).toBe('idle');
   });
+
+  it('keeps the error note after the microphone failed until the next recording', async () => {
+    const { dictation, recognition, device } = setup();
+    device.micExplained.set(true);
+    await dictation.start('chat', context);
+    recognition.mic.set('error');
+    TestBed.tick();
+    // Die Erkennung gibt das Mikrofon frei und meldet danach `off`
+    recognition.mic.set('off');
+    TestBed.tick();
+    expect(dictation.view()).toBe('error');
+
+    await dictation.start('chat', context);
+    expect(dictation.view()).toBe('recording');
+  });
+
+  it('waits longer for the text of a long recording', async () => {
+    const { dictation, recognition, texts, device } = setup();
+    device.micExplained.set(true);
+    vi.useFakeTimers();
+    await dictation.start('chat', context);
+    vi.advanceTimersByTime(50_000);
+    dictation.stop();
+    // Ein langsames, noch zugelassenes Gerät braucht für 50 s Ton deutlich über eine Minute
+    vi.advanceTimersByTime(80_000);
+    expect(dictation.view()).toBe('transcribing');
+    recognition.say('Ich trainiere dreimal die Woche');
+    expect(texts).toEqual(['Ich trainiere dreimal die Woche']);
+  });
 });
