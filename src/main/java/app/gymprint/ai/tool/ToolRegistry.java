@@ -13,11 +13,14 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Alle Werkzeuge des Trainers in fester Reihenfolge ({@code @Order} der Beans, #99). Weitere Werkzeuge der folgenden
  * Aufgaben ({@code search_exercise_web}/{@code propose_exercise} #102,
- * {@code get_fitness_profile} #105, {@code get_active_program} #106, {@code request_program_proposal} #107) kommen als
+ * {@code get_fitness_profile} #105 ({@link GetFitnessProfileTool}), {@code get_active_program} #106, {@code request_program_proposal} #107) kommen als
  * eine weitere Bean dazu.
  */
 @Component
 public class ToolRegistry {
+
+    /** Name des Werkzeugs, dessen Ergebnisse beim Widerruf der Einwilligung geschwärzt werden (#105). */
+    public static final String FITNESS_PROFILE_TOOL = "get_fitness_profile";
 
     private final List<CoachTool> tools;
     private final JsonMapper json;

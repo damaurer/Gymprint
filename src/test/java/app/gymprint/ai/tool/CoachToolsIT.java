@@ -49,7 +49,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
     private JsonMapper json;
 
     @Test
-    void registryHoldsExactlyTheTenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
+    void registryHoldsExactlyTheElevenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
         assertThat(registry.tools().stream().map(CoachTool::name)).containsExactly(
             "get_exercise_library",
             "search_exercise_web",
@@ -60,7 +60,8 @@ class CoachToolsIT extends AbstractRepositoryIT {
             "add_exercise_to_plan",
             "get_nutrition_summary",
             "get_gym_equipment",
-            "get_statistics"
+            "get_statistics",
+            "get_fitness_profile"
         );
         assertThat(registry.tools()).allSatisfy(tool -> {
             assertThat(tool.name()).doesNotContain("delete", "remove", "http");
@@ -277,6 +278,89 @@ class CoachToolsIT extends AbstractRepositoryIT {
         assertThat(syncChanges(user.ownerId(), "plan")).isEqualTo(1);
     }
 
+    @Autowired
+    private app.gymprint.profile.service.HealthConsentService healthConsents;
+
+    /**
+     * #105: Ohne Einwilligung keine Körperdaten und Einschränkungen; mit Einwilligung nur vergröbert (Altersgruppe,
+     * ganze Kilogramm, Kategorie ohne Seite und ohne Freitext). Snapshot der Daten, die an das Modell gehen.
+     */
+    @Test
+    void theFitnessProfileSendsHealthDataOnlyWithConsentAndCoarsened() throws Exception {
+        TestUser user = newUser();
+        int birthYear = java.time.Year.now().getValue() - 40;
+        Map<String, Object> profile = new LinkedHashMap<>();
+        profile.put("mainGoal", "hypertrophy");
+        profile.put("experience", "intermediate");
+        profile.put("trainingYears", 2);
+        profile.put("daysPerWeek", 3);
+        profile.put("preferredWeekdays", 1 | 4 | 16);
+        profile.put("knownMaxes", Map.of("ex-bench-press", 92.5));
+        assertThat(pushOperation(user, "fitness-profile", user.ownerId(), "CREATE", profile).get("status").asString()).isEqualTo("APPLIED");
+        // Ohne Einwilligung lehnt der Server Körperdaten ab
+        JsonNode rejected = pushOperation(user, "fitness-profile", user.ownerId(), "UPDATE", Map.of("birthYear", birthYear));
+        assertThat(rejected.get("errorKey").asString()).isEqualTo("error.profile.healthConsentRequired");
+        pushOperation(user, "training-note", UUID.randomUUID(), "CREATE", Map.of("text", "Hindernislauf im Mai"));
+
+        JsonNode without;
+        try (Session session = session(user)) {
+            without = session.call("get_fitness_profile", "{}");
+        }
+        assertThat(without.get("healthConsent").asBoolean()).isFalse();
+        assertThat(without.has("health")).isFalse();
+        assertThat(without.get("goal").get("main").asString()).isEqualTo("hypertrophy");
+        assertThat(texts(without.get("availability").get("preferredWeekdays"), null)).containsExactly("monday", "wednesday", "friday");
+        assertThat(without.get("bestLifts").get("ex-bench-press").get("knownMaxKg").asInt()).isEqualTo(93);
+        assertThat(texts(without.get("notes"), null)).containsExactly("Hindernislauf im Mai");
+        assertThat(texts(without.get("missing"), null)).contains("sessionMinutes").doesNotContain("goal");
+
+        healthConsents.grant(user.ownerId(), app.gymprint.profile.domain.HealthDataConsent.CURRENT_VERSION);
+        pushOperation(user, "fitness-profile", user.ownerId(), "UPDATE", Map.of("birthYear", birthYear, "heightCm", 181, "sex", "female"));
+        java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+        UUID measurement = app.gymprint.profile.service.ProfileIds.bodyMeasurement(user.ownerId(), today.minusDays(2));
+        assertThat(pushOperation(user, "body-measurement", measurement, "CREATE", Map.of("date", today.minusDays(2).toString(), "weightKg", 81.6, "bodyFatPct", 17.4)).get("status").asString()).isEqualTo("APPLIED");
+        Map<String, Object> limitation = new LinkedHashMap<>();
+        limitation.put("bodyAreas", List.of("knee_left", "knee_right", "lower_back"));
+        limitation.put("avoidedMovements", List.of("jumping"));
+        limitation.put("note", "Mein linkes Knie zwickt seit dem Unfall beim Skifahren");
+        assertThat(pushOperation(user, "limitation", user.ownerId(), "CREATE", limitation).get("status").asString()).isEqualTo("APPLIED");
+
+        JsonNode with;
+        try (Session session = session(user)) {
+            with = session.call("get_fitness_profile", "{}");
+        }
+        assertThat(with.get("healthConsent").asBoolean()).isTrue();
+        JsonNode health = with.get("health");
+        assertThat(json.writeValueAsString(health)).isEqualTo(
+            "{\"ageGroup\":\"35–44\",\"heightCm\":181,\"bodyWeightKg\":82,\"weighed\":\"vor 2 Tagen\",\"bodyFatPercent\":17," +
+                "\"restrictions\":[\"unterer Rücken eingeschränkt\",\"Knie eingeschränkt\"],\"avoidMovements\":[\"jumping\"]}"
+        );
+        assertThat(with.toString()).doesNotContain("Skifahren", "zwickt", String.valueOf(birthYear), "female", "81.6", "knee_left");
+    }
+
+    /** #105, FA-FIT-08: Ausgeschlossene Übungen tauchen in keinem erzeugten Plan auf. */
+    @Test
+    void excludedExercisesNeverAppearInAGeneratedPlan() throws Exception {
+        TestUser user = newUser();
+        JsonNode first;
+        try (Session session = session(user)) {
+            first = session.call("generate_workout_plan", "{\"goal\":\"" + PUSH + "\"}");
+        }
+        CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).stream().filter(p -> p.name().equals(first.get("planName").asString())).findFirst().orElseThrow();
+        List<UUID> excluded = plan.exerciseIds();
+        for (UUID exerciseId : excluded) {
+            JsonNode result = pushOperation(user, "exercise-preference", app.gymprint.profile.service.ProfileIds.exercisePreference(user.ownerId(), exerciseId), "CREATE", Map.of("exerciseId", exerciseId.toString(), "kind", "excluded"));
+            assertThat(result.get("status").asString()).as(result.toString()).isEqualTo("APPLIED");
+        }
+        JsonNode second;
+        try (Session session = session(user)) {
+            second = session.call("generate_workout_plan", "{\"goal\":\"" + PUSH + "\"}");
+        }
+        assertThat(second.get("success").asBoolean()).as(second.toString()).isTrue();
+        CoachPlanService.PlanOverview again = tx.execute(status -> plans.overview(user.ownerId())).stream().filter(p -> p.name().equals(second.get("planName").asString()) && !p.id().equals(plan.id())).findFirst().orElseThrow();
+        assertThat(again.exerciseIds()).isNotEmpty().doesNotContainAnyElementsOf(excluded);
+    }
+
     /** Abnahmekriterium 3: gespeichert als „KI Plan“, 5 Übungen der Bibliothek, mit Kurzhanteln, Brust, Schultern und Trizeps. */
     private CoachPlanService.PlanOverview assertAcceptance(TestUser user, JsonNode result) {
         CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).stream().filter(p -> p.name().equals(result.get("planName").asString())).findFirst().orElseThrow();
@@ -442,7 +526,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
 
     private static List<String> texts(JsonNode array, String field) {
         List<String> values = new ArrayList<>();
-        array.forEach(item -> values.add(item.get(field).asString()));
+        array.forEach(item -> values.add(field == null ? item.asString() : item.get(field).asString()));
         return values;
     }
 

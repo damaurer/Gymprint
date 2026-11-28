@@ -10,7 +10,11 @@ import { PageData } from '../../layout/page';
 export const routes: Routes = [
   {
     path: '',
-    canMatch: [withAreaTranslations('statistics'), withAreaTranslations('exercises')],
+    canMatch: [
+      withAreaTranslations('statistics'),
+      withAreaTranslations('exercises'),
+      withAreaTranslations('profile'),
+    ],
     loadComponent: () => import('./statistics').then((m) => m.Statistics),
     data: { title: 'nav.statistics', icon: 'statistics' } satisfies PageData,
   },

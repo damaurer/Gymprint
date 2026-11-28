@@ -1,0 +1,427 @@
+# Fitnessprofil (#105, docs/02 §3.3 FitnessProfile bis TrainingNote, ADR 0078).
+# fitness_profile und limitation: genau ein Datensatz je Person, ID = Profil-ID; „neuester gewinnt“ je Feld (field_clock).
+# Gesundheitsangaben (body_measurement, limitation sowie Geburtsjahr und Größe) liest nur der ProfileService; keine
+# Admin-Ansicht. exercise_preference: ID aus Person und Übung abgeleitet. health_data_consent: je Erteilung ein Datensatz,
+# maßgeblich ist der jüngste. setting_provenance schreibt nur der Server (Herkunft „aus dem Gespräch“, E-28).
+databaseChangeLog:
+  - changeSet:
+      id: profile-0001-fitness-profile
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: fitness_profile
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_fitness_profile
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_fitness_profile_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: main_goal
+                  type: varchar(30)
+              - column:
+                  name: secondary_goal
+                  type: varchar(30)
+              - column:
+                  name: experience
+                  type: varchar(30)
+              - column:
+                  name: training_years
+                  type: integer
+              - column:
+                  name: days_per_week
+                  type: integer
+              - column:
+                  name: preferred_weekdays
+                  type: integer
+              - column:
+                  name: session_minutes
+                  type: integer
+              - column:
+                  name: birth_year
+                  type: integer
+              - column:
+                  name: height_cm
+                  type: integer
+              - column:
+                  name: sex
+                  type: varchar(20)
+              - column:
+                  name: known_maxes
+                  type: text
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: fitness_profile
+            indexName: ix_fitness_profile_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: body_measurement
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_body_measurement
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_body_measurement_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: measured_on
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: weight_kg
+                  type: numeric(5,1)
+              - column:
+                  name: body_fat_pct
+                  type: numeric(4,1)
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: body_measurement
+            indexName: ix_body_measurement_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: limitation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_limitation
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_limitation_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: body_areas
+                  type: text
+              - column:
+                  name: avoided_movements
+                  type: text
+              - column:
+                  name: note
+                  type: text
+              - column:
+                  name: active_since
+                  type: date
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: limitation
+            indexName: ix_limitation_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: exercise_preference
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exercise_preference
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_preference_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_preference_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: exercise_preference
+            indexName: ix_exercise_preference_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: health_data_consent
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_health_data_consent
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_health_data_consent_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: consent_version
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: granted_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: health_data_consent
+            indexName: ix_health_data_consent_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: setting_provenance
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_setting_provenance
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_setting_provenance_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: section
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: origin
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: recorded_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quote
+                  type: text
+              - column:
+                  name: conversation_id
+                  type: uuid
+        - createIndex:
+            tableName: setting_provenance
+            indexName: ix_setting_provenance_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createTable:
+            tableName: training_note
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_training_note
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_training_note_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: text
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: origin
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: training_note
+            indexName: ix_training_note_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - addUniqueConstraint:
+            tableName: body_measurement
+            columnNames: owner_id, measured_on
+            constraintName: ux_body_measurement_owner_id_measured_on
+        - addUniqueConstraint:
+            tableName: exercise_preference
+            columnNames: owner_id, exercise_id
+            constraintName: ux_exercise_preference_owner_id_exercise_id
+        - createIndex:
+            tableName: exercise_preference
+            indexName: ix_exercise_preference_exercise_id
+            columns:
+              - column:
+                  name: exercise_id
+        - addUniqueConstraint:
+            tableName: setting_provenance
+            columnNames: owner_id, section
+            constraintName: ux_setting_provenance_owner_id_section

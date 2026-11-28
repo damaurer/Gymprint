@@ -17,6 +17,8 @@
       "exercises": "Own exercises"
     },
     "coach": {
+      "profile": "Fitness profile",
+      "profileHint": "Goal, experience, availability and limitations for the coach",
       "enabled": "Use AI coach",
       "enabledHint": "Off: no data is sent to the language model."
     },

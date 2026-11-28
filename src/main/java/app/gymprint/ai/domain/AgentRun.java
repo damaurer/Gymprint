@@ -174,4 +174,9 @@ public class AgentRun extends OwnedEntity {
         this.completionTokens = completionTokens;
         this.debug = debug;
     }
+
+    /** Widerruf der Einwilligung in Gesundheitsangaben (#105): Die Debug-Spur kann Gesundheitsangaben enthalten. */
+    public void redactDebug() {
+        this.debug = null;
+    }
 }

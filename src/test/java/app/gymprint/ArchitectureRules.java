@@ -75,6 +75,37 @@ final class ArchitectureRules {
         .because("der Agent hat keinen Zugriff auf den Kontrahenten-Modus (docs/02 §3.1)")
         .allowEmptyShould(true);
 
+    /** Gesundheitsangaben (Körperdaten, Einschränkungen) liest nur das Modul profile (#105, docs/02 §3.2, NFA-10). */
+    static final ArchRule HEALTH_DATA_STAYS_IN_PROFILE = noClasses()
+        .that()
+        .resideOutsideOfPackage("app.gymprint.profile..")
+        .should()
+        .dependOnClassesThat()
+        .haveFullyQualifiedName("app.gymprint.profile.domain.BodyMeasurement")
+        .orShould()
+        .dependOnClassesThat()
+        .haveFullyQualifiedName("app.gymprint.profile.domain.Limitation")
+        .orShould()
+        .dependOnClassesThat()
+        .haveFullyQualifiedName("app.gymprint.profile.repository.BodyMeasurementRepository")
+        .orShould()
+        .dependOnClassesThat()
+        .haveFullyQualifiedName("app.gymprint.profile.repository.LimitationRepository")
+        .because("Gesundheitsangaben liest nur der Profil-Service, der die Einwilligung prüft (docs/02 §3.2)")
+        .allowEmptyShould(true);
+
+    /** Keine Admin-API liest das Fitnessprofil (#105, docs/02 §3.2): weder Klassen der Administration noch Admin-Endpunkte. */
+    static final ArchRule NO_ADMIN_READS_PROFILE = noClasses()
+        .that()
+        .resideInAPackage("app.gymprint.admin..")
+        .or()
+        .haveSimpleNameContaining("Admin")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("app.gymprint.profile..")
+        .because("Gesundheitsangaben und Profil sieht nur die Person selbst (docs/02 §3.2)")
+        .allowEmptyShould(true);
+
     static final ArchRule AI_CHANGES_DATA_ONLY_THROUGH_SERVICES = noClasses()
         .that()
         .resideInAPackage("app.gymprint.ai..")

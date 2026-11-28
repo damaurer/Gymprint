@@ -1,0 +1,126 @@
+@use 'breakpoints' as bp;
+
+.page {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.intro {
+  display: grid;
+  gap: var(--gp-space-3);
+  justify-items: start;
+
+  a gp-icon {
+    margin-inline-end: var(--gp-space-2);
+  }
+}
+
+.lead {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.grid {
+  display: grid;
+  gap: var(--gp-space-3);
+  align-items: start;
+
+  @include bp.from(bp.$medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.from(bp.$xlarge) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.block {
+  height: 120px;
+}
+
+.section,
+.consent {
+  display: grid;
+  gap: var(--gp-space-2);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  min-height: var(--gp-touch-min);
+}
+
+.section-title {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gp-color-text-secondary);
+}
+
+.badge {
+  padding: 2px var(--gp-space-2);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-ai-tint);
+  color: var(--gp-color-ai-text);
+  font: var(--gp-text-body-s);
+}
+
+.edit {
+  margin-inline-start: auto;
+}
+
+.line,
+.none,
+.hint,
+.locked {
+  margin: 0;
+}
+
+.line {
+  color: var(--gp-color-text);
+}
+
+.none {
+  color: var(--gp-color-text-muted);
+}
+
+.hint {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+.locked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gp-space-2);
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 2px var(--gp-space-3);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-full);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-s);
+}
+
+button gp-icon {
+  margin-inline-end: var(--gp-space-2);
+}
+
+.edit gp-icon {
+  margin: 0;
+}

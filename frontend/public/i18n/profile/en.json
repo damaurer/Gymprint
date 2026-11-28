@@ -1,0 +1,160 @@
+{
+  "profile": {
+    "page": {
+      "intro": "What the coach knows about you. Everything is optional; “not specified” is perfectly fine.",
+      "conversation": "Talk it through again",
+      "none": "not specified",
+      "edit": "Edit {{section}}",
+      "fromConversation": "from the conversation",
+      "fromConversationOn": "From the conversation on {{date}}",
+      "locked": "Locked as long as you have not agreed to the use of health information.",
+      "noDiagnosis": "Gymprint makes no diagnoses. Your information only helps the coach choose suitable exercises. If you have pain or symptoms, seek medical advice."
+    },
+    "section": {
+      "goal": "Goal",
+      "experience": "Experience",
+      "availability": "Availability",
+      "body": "Body data",
+      "performance": "Performance",
+      "limitations": "Limitations",
+      "preferences": "Preferences",
+      "notes": "Notes"
+    },
+    "consent": {
+      "title": "Health information",
+      "switch": "Use health information",
+      "since": "Agreed on {{date}} · applies to body data and limitations",
+      "scope": "Applies to body data and limitations. Without your agreement they stay empty and never reach the coach.",
+      "offline": "Agreeing needs a connection.",
+      "granted": "Agreement saved",
+      "failed": "The agreement could not be saved.",
+      "revokeTitle": "Withdraw your agreement?",
+      "revokeMessage": "From the next proposal on, the coach no longer uses health information; earlier answers are redacted. You can keep your information or delete it right away.",
+      "keep": "Withdraw, keep information",
+      "purge": "Withdraw and delete information",
+      "revoked": "Agreement withdrawn",
+      "purged": "Agreement withdrawn, health information is being deleted"
+    },
+    "goal": {
+      "main": "Main goal",
+      "secondary": "Secondary goal",
+      "value": {
+        "strength": "Strength",
+        "hypertrophy": "Muscle gain",
+        "fat_loss": "Fat loss",
+        "endurance": "Endurance",
+        "general_fitness": "General fitness",
+        "mobility": "Mobility"
+      }
+    },
+    "experience": {
+      "level": "Experience",
+      "years": "Years of training",
+      "yearsValue": "{{count}} years of training",
+      "value": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced",
+        "expert": "Expert"
+      }
+    },
+    "availability": {
+      "days": "Training days per week",
+      "daysValue": "{{count}} × a week",
+      "weekdays": "Preferred days",
+      "minutes": "Minutes per session",
+      "minutesValue": "{{count}} min each"
+    },
+    "body": {
+      "birthYear": "Year of birth",
+      "height": "Height in cm",
+      "heightValue": "{{value}} cm",
+      "sex": "Sex",
+      "sexHint": "Only for how texts address you; never sent to the coach.",
+      "sexValue": {
+        "female": "female",
+        "male": "male",
+        "diverse": "diverse"
+      },
+      "weight": "Weight",
+      "bodyFat": "Body fat",
+      "bodyFatValue": "{{value}} % body fat",
+      "measuredOn": "on {{date}}",
+      "addMeasurement": "Add measurement",
+      "measurementTitle": "Measurement",
+      "date": "Date",
+      "weightIn": "Weight in {{unit}}",
+      "bodyFatIn": "Body fat in %",
+      "deleteMeasurement": "Delete measurement",
+      "deleted": "Measurement deleted",
+      "chart": "Weight and body fat",
+      "chartSummary": "{{count}} measurements, latest {{last}}",
+      "chartDay": "Day"
+    },
+    "performance": {
+      "hint": "Known one-rep maximum; otherwise the coach uses estimates from your sessions.",
+      "maxIn": "{{name}} in {{unit}}"
+    },
+    "limitations": {
+      "areas": "Affected areas",
+      "movements": "Avoid movements",
+      "note": "Description",
+      "noteHint": "For example: no deep squats, shoulder after surgery.",
+      "since": "since {{date}}",
+      "area": {
+        "neck": "Neck",
+        "shoulder_left": "Left shoulder",
+        "shoulder_right": "Right shoulder",
+        "elbow": "Elbow",
+        "wrist": "Wrist",
+        "upper_back": "Upper back",
+        "lower_back": "Lower back",
+        "hip": "Hip",
+        "knee_left": "Left knee",
+        "knee_right": "Right knee",
+        "ankle": "Ankle",
+        "cardiovascular": "Heart and circulation"
+      },
+      "movement": {
+        "overhead": "Overhead",
+        "jumping": "Jumping",
+        "deep_knee_bend": "Deep knee bend",
+        "spinal_loading": "Spinal loading",
+        "running": "Running",
+        "kneeling": "Kneeling"
+      }
+    },
+    "preferences": {
+      "kind": {
+        "favorite": "Favourite exercises",
+        "disliked": "Rather not",
+        "excluded": "Never suggest"
+      },
+      "kindShort": {
+        "favorite": "Like",
+        "disliked": "Rather not",
+        "excluded": "Never"
+      },
+      "kindOf": "Preference for {{name}}",
+      "remove": "Remove {{name}}",
+      "search": "Search exercise",
+      "add": "Add {{name}}",
+      "empty": "No preferences yet. Search for an exercise to add it.",
+      "unknown": "Unknown exercise"
+    },
+    "notes": {
+      "new": "New note",
+      "newHint": "For example: obstacle race in May, want to learn pull-ups.",
+      "add": "Add note",
+      "active": "Use for the coach",
+      "inactive": "paused",
+      "remove": "Delete note",
+      "removed": "Note deleted"
+    },
+    "sheet": {
+      "save": "Save",
+      "saved": "Saved",
+      "invalid": "Please check the values."
+    }
+  }
+}

@@ -186,6 +186,23 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'exercise-proposal': 'id, messageId',
     },
   },
+  {
+    version: 19,
+    description: 'Fitnessprofil (#105)',
+    stores: {
+      // Namen wie die SyncHandler im Modul profile: Profil und Einschränkungen genau ein Eintrag (ID = Profil-ID),
+      // Körperdaten je Tag (ID aus Person und Datum), Vorlieben je Übung, Notizen, Einwilligung und Herkunft
+      // (Herkunft schreibt nur der Server); Indizes für den Verlauf nach Datum, die Vorliebe einer Übung und die
+      // Herkunft eines Abschnitts
+      'fitness-profile': 'id',
+      'body-measurement': 'id, date',
+      limitation: 'id',
+      'exercise-preference': 'id, exerciseId',
+      'training-note': 'id',
+      'health-data-consent': 'id',
+      'setting-provenance': 'id, section',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

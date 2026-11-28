@@ -33,6 +33,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { type SegmentOption, Segmented } from '../../shared/ui/form/segmented';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { StatisticsCalendarCard } from './calendar-card';
+import { StatisticsBodyCard } from './body-card';
 import { StatisticsNutritionCard } from './nutrition-card';
 import { ExerciseProgress } from './exercise-progress';
 import { StatisticsRecordsCard } from './records-card';
@@ -81,6 +82,7 @@ interface WeekRow {
     Skeleton,
     StatCard,
     StatisticsCalendarCard,
+    StatisticsBodyCard,
     StatisticsNutritionCard,
     StatisticsRecordsCard,
     TranslatePipe,

@@ -90,6 +90,20 @@
             "entry": { "type": "array", "items": { "$ref": "#/$defs/foodEntry" } }
           }
         },
+        "fitnessProfile": {
+          "description": "Fitnessprofil (#105, ADR 0078): Profil (Ziel, Erfahrung, Verfügbarkeit, Leistungswerte; Geburtsjahr und Größe sind Gesundheitsangaben), Körperdaten je Tag, Einschränkungen, Vorlieben zu Übungen, Notizen für den Trainer, Verlauf der Einwilligung in die Verarbeitung von Gesundheitsangaben und Herkunft je Abschnitt (aus dem Gespräch, mit Zitat). Auf dem Gerät gespiegelt (IndexedDB-Tabellen fitness-profile, body-measurement, limitation, exercise-preference, training-note, health-data-consent, setting-provenance). Der Import ergänzt nur: das Profil, wenn es keines gibt, Körperdaten und Einschränkungen nur bei gültiger Einwilligung, Vorlieben zu bekannten Übungen und Notizen mit unbekannter ID (eine fremde ID wird ersetzt); Einwilligungen und Herkunft übernimmt er nie.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "profile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/fitnessProfile" } },
+            "bodyMeasurement": { "type": "array", "items": { "$ref": "#/$defs/bodyMeasurement" } },
+            "limitation": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/limitation" } },
+            "exercisePreference": { "type": "array", "items": { "$ref": "#/$defs/exercisePreference" } },
+            "trainingNote": { "type": "array", "items": { "$ref": "#/$defs/trainingNote" } },
+            "healthConsent": { "type": "array", "items": { "$ref": "#/$defs/healthDataConsent" } },
+            "provenance": { "type": "array", "items": { "$ref": "#/$defs/settingProvenance" } }
+          }
+        },
         "coach": {
           "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten (mit Ausgang, #102), Vorschauen von Übungen aus der Websuche (#102; offen, übernommen, verworfen oder abgelaufen, mit Quellen), Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
           "type": "object",
@@ -531,6 +545,97 @@
         "meal": { "enum": ["breakfast", "lunch", "dinner", "snack"] },
         "eatenAt": { "$ref": "#/$defs/nullableTime" },
         "favorite": { "type": "boolean" }
+      }
+    },
+    "fitnessProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mainGoal": { "type": ["string", "null"], "enum": ["strength", "hypertrophy", "fat_loss", "endurance", "general_fitness", "mobility", null] },
+        "secondaryGoal": { "type": ["string", "null"], "enum": ["strength", "hypertrophy", "fat_loss", "endurance", "general_fitness", "mobility", null] },
+        "experience": { "type": ["string", "null"], "enum": ["beginner", "intermediate", "advanced", "expert", null] },
+        "trainingYears": { "type": ["integer", "null"], "minimum": 0, "maximum": 80 },
+        "daysPerWeek": { "type": ["integer", "null"], "minimum": 1, "maximum": 7 },
+        "preferredWeekdays": { "description": "Bitmaske, Montag = 1 bis Sonntag = 64", "type": ["integer", "null"], "minimum": 0, "maximum": 127 },
+        "sessionMinutes": { "type": ["integer", "null"], "minimum": 10, "maximum": 300 },
+        "birthYear": { "type": ["integer", "null"], "minimum": 1900, "maximum": 2100 },
+        "heightCm": { "type": ["integer", "null"], "minimum": 80, "maximum": 250 },
+        "sex": { "type": ["string", "null"], "enum": ["female", "male", "diverse", null] },
+        "knownMaxes": {
+          "description": "Bekanntes Maximum in kg je Grundübung (Slug)",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "ex-squat": { "type": "number", "minimum": 0, "maximum": 600 },
+            "ex-bench-press": { "type": "number", "minimum": 0, "maximum": 600 },
+            "ex-deadlift": { "type": "number", "minimum": 0, "maximum": 600 },
+            "ex-barbell-shoulder-press": { "type": "number", "minimum": 0, "maximum": 600 }
+          }
+        }
+      }
+    },
+    "bodyMeasurement": {
+      "type": "object",
+      "required": ["date"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "weightKg": { "type": ["number", "null"], "minimum": 20, "maximum": 400 },
+        "bodyFatPct": { "type": ["number", "null"], "minimum": 2, "maximum": 75 }
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bodyAreas": {
+          "type": "array",
+          "items": { "enum": ["neck", "shoulder_left", "shoulder_right", "elbow", "wrist", "upper_back", "lower_back", "hip", "knee_left", "knee_right", "ankle", "cardiovascular"] }
+        },
+        "avoidedMovements": { "type": "array", "items": { "enum": ["overhead", "jumping", "deep_knee_bend", "spinal_loading", "running", "kneeling"] } },
+        "note": { "type": ["string", "null"], "maxLength": 500 },
+        "activeSince": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "exercisePreference": {
+      "type": "object",
+      "required": ["exerciseId", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "kind": { "enum": ["favorite", "disliked", "excluded"] }
+      }
+    },
+    "trainingNote": {
+      "type": "object",
+      "required": ["id", "text", "origin", "active"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "origin": { "enum": ["conversation", "manual"] },
+        "active": { "type": "boolean" }
+      }
+    },
+    "healthDataConsent": {
+      "type": "object",
+      "required": ["consentVersion", "grantedAt", "revokedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "consentVersion": { "type": "integer", "minimum": 1 },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "settingProvenance": {
+      "type": "object",
+      "required": ["section", "origin", "recordedAt", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "section": { "enum": ["goal", "experience", "availability", "body", "performance", "limitations", "preferences", "notes"] },
+        "origin": { "enum": ["conversation", "form", "settings", "import"] },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "quote": { "type": ["string", "null"], "maxLength": 500 }
       }
     },
     "reminderSchedule": {

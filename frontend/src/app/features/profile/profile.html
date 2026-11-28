@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="intro">
+    <h2 class="gp-sr-only">{{ 'area.profile' | translate }}</h2>
+    <p class="lead">{{ 'profile.page.intro' | translate }}</p>
+    <a gpButton="secondary" routerLink="/onboarding" data-testid="profile-conversation">
+      <gp-icon name="ai" />{{ 'profile.page.conversation' | translate }}
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="grid" aria-busy="true">
+      <gp-skeleton class="block" />
+      <gp-skeleton class="block" />
+      <gp-skeleton class="block" />
+    </div>
+  } @else {
+    <div class="grid">
+      @for (view of views(); track view.section) {
+        @if (view.section === 'body') {
+          <gp-card class="consent" data-testid="profile-consent">
+            <h3 class="section-title">{{ 'profile.consent.title' | translate }}</h3>
+            <gp-switch
+              data-testid="profile-consent-switch"
+              [label]="'profile.consent.switch' | translate"
+              [hint]="consentHint()"
+              [disabled]="offline() && !health()"
+              [value]="consentSwitch()"
+              (valueChange)="changeConsent($event)"
+            />
+            <p class="hint">{{ 'profile.page.noDiagnosis' | translate }}</p>
+          </gp-card>
+        }
+        <gp-card [attr.data-testid]="'profile-section-' + view.section">
+          <section class="section" [attr.aria-labelledby]="'profile-' + view.section">
+            <div class="head">
+              <h3 class="section-title" [id]="'profile-' + view.section">{{ view.title }}</h3>
+              @if (fromConversation(view.section)) {
+                <span class="badge">{{ 'profile.page.fromConversation' | translate }}</span>
+              }
+              <button
+                gpButton="icon"
+                type="button"
+                class="edit"
+                [attr.data-testid]="'profile-edit-' + view.section"
+                [attr.aria-label]="'profile.page.edit' | translate: { section: view.title }"
+                [disabled]="view.locked && view.section === 'limitations'"
+                (click)="openSection(view.section)"
+              >
+                <gp-icon name="edit" />
+              </button>
+            </div>
+
+            @if (view.lines.length === 0 && view.tags.length === 0) {
+              @if (!view.locked) {
+                <p class="none">{{ 'profile.page.none' | translate }}</p>
+              }
+            } @else {
+              @if (view.tags.length > 0) {
+                <ul class="tags">
+                  @for (tag of view.tags; track tag) {
+                    <li class="tag">{{ tag }}</li>
+                  }
+                </ul>
+              }
+              @for (line of view.lines; track $index) {
+                <p class="line">{{ line }}</p>
+              }
+            }
+            @if (view.locked) {
+              <p class="locked" data-testid="profile-locked">
+                <gp-icon name="shield-check" />{{ 'profile.page.locked' | translate }}
+              </p>
+            }
+            <gp-provenance-line [provenance]="provenance(view.section)" />
+
+            @if (view.section === 'body' && health()) {
+              <gp-body-chart />
+              <button
+                gpButton="secondary"
+                type="button"
+                data-testid="profile-add-measurement"
+                (click)="addMeasurement()"
+              >
+                <gp-icon name="plus" />{{ 'profile.body.addMeasurement' | translate }}
+              </button>
+            }
+          </section>
+        </gp-card>
+      }
+    </div>
+  }
+</div>
