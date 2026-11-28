@@ -86,6 +86,75 @@
     "empty": {
       "title": "No program yet",
       "text": "Let the coach create a program for you. It spreads your plans across the week and shows what is due today."
+    },
+    "history": {
+      "title": "Your program history",
+      "listLabel": "Versions",
+      "number": "Version {{number}}",
+      "active": "Active",
+      "range": "{{from}} to {{to}}",
+      "since": "since {{from}}",
+      "origin": {
+        "agent": "Coach",
+        "manual": "Manual",
+        "reverted": "Return to version {{number}}"
+      },
+      "cause": {
+        "initial": "First program",
+        "manual": "Requested by you",
+        "performance": "Based on performance",
+        "profile_change": "Profile changed",
+        "gym_change": "Gym changed",
+        "follow_up": "Follow-up question",
+        "stagnation": "Plateau",
+        "exercise_unavailable": "Exercise not available",
+        "equipment_unavailable": "Equipment not available",
+        "homegym_ended": "Home gym no longer available",
+        "user_request": "Your request",
+        "days_changed": "Different number of training days",
+        "exceeded_targets": "Targets exceeded",
+        "low_adherence": "Fewer sessions than planned",
+        "long_unchanged": "Unchanged for a long time",
+        "often_skipped": "Exercises often skipped"
+      },
+      "changes": "Changes",
+      "days": "Training days at the start",
+      "decision": {
+        "accepted": "applied",
+        "rejected": "kept",
+        "open": "open"
+      },
+      "report": {
+        "applied": "Your own changes carried over: {{count}}",
+        "notApplied": "No longer fitting:",
+        "reason": {
+          "day_missing": "{{day}}: this day does not exist in this version",
+          "exercise_missing": "{{exercise}} ({{day}}): exercise not in this version",
+          "exercise_unavailable": "{{exercise}} ({{day}}): exercise no longer available"
+        }
+      },
+      "revert": "Return to this version",
+      "notRestorable": "This version predates the history and cannot be restored.",
+      "confirm": {
+        "title": "Return to version {{number}}?",
+        "changed": "{{count}} exercises will change.",
+        "changedOne": "1 exercise will change.",
+        "applied": "{{count}} of your own changes are kept.",
+        "notApplied": "{{count}} of your own changes no longer fit; they will be listed in the history.",
+        "workout": "A workout in progress stays as it is.",
+        "confirm": "Return"
+      },
+      "done": "Version {{number}} applies again.",
+      "doneWithNotes": "Version {{number}} applies again. {{count}} of your own changes did not fit; see the history.",
+      "error": {
+        "offline": "Returning needs a connection.",
+        "active": "This version already applies.",
+        "notRestorable": "This version cannot be restored.",
+        "failed": "That did not work. Please try again later."
+      },
+      "emptyTitle": "No history yet",
+      "emptyText": "Once you have a program, all versions with explanation and changes appear here.",
+      "back": "To the program"
     }
   }
 }

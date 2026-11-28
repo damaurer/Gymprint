@@ -205,6 +205,53 @@ public class CoachPlanService {
     }
 
     /**
+     * Übungen eines Plans im Format der Synchronisation (#110): Momentaufnahme einer Programmversion, damit eine
+     * Rückkehr den Inhalt wiederherstellen kann. Leer für fremde und unbekannte Pläne.
+     */
+    @Transactional(readOnly = true)
+    public Optional<List<Map<String, Object>>> programPlanWire(UUID ownerId, UUID planId) {
+        if (planId == null) {
+            return Optional.empty();
+        }
+        return plans.findByIdAndOwnerId(planId, ownerId).map(plan -> {
+            @SuppressWarnings("unchecked")
+            List<Object> exercises = (List<Object>) codec.toWire(codec.state(plan)).get("exercises");
+            List<Map<String, Object>> result = new ArrayList<>();
+            for (Object item : exercises) {
+                Map<String, Object> copy = new LinkedHashMap<>();
+                ((Map<?, ?>) item).forEach((key, value) -> copy.put(String.valueOf(key), value));
+                result.add(copy);
+            }
+            return List.copyOf(result);
+        });
+    }
+
+    /**
+     * Stellt den Plan eines Programmtags aus einer Momentaufnahme wieder her (#110, Rückkehr zu einer früheren
+     * Version, FA-PROG-18): gibt es den Plan noch, wird er fortgeschrieben (Herkunft {@code ai_program}), sonst unter
+     * {@code name} neu angelegt. Gespeichert wie ein Abgleich über {@link PlanSyncHandler}; ein laufendes Training behält
+     * seine Kopie. Ungültige Inhalte ergeben {@code error.validation}.
+     */
+    @Transactional
+    public CreatedPlan restoreProgramPlan(UUID ownerId, UUID planId, String name, List<Map<String, Object>> wire) {
+        Optional<WorkoutPlan> found = planId == null ? Optional.empty() : plans.findByIdAndOwnerId(planId, ownerId);
+        WorkoutPlan plan;
+        SyncChangeKind kind;
+        if (found.isPresent()) {
+            plan = found.get();
+            kind = SyncChangeKind.UPDATED;
+        } else {
+            plan = new WorkoutPlan(UUID.randomUUID(), ownerId);
+            handler.apply(plan, "name", codec.parse("name", name));
+            kind = SyncChangeKind.CREATED;
+        }
+        plan.changeOrigin(app.gymprint.plan.domain.PlanOrigin.AI_PROGRAM);
+        handler.apply(plan, "exercises", PlanCodec.exerciseList(codec.parse("exercises", new ArrayList<Object>(wire))));
+        WorkoutPlan saved = handler.persist(plan, kind);
+        return new CreatedPlan(saved.getId(), saved.getName(), saved.getExercises().stream().map(PlanExercise::getExerciseId).toList());
+    }
+
+    /**
      * Neue Position an Stelle der Planübung {@code item.planExerciseId()}: Supersatz oder Zirkel bleiben erhalten (sonst
      * wäre eine Gruppe mit Lücke ungültig). Dieselbe Übung (angepasste Belastung) behält ID, Erfassungsart und
      * Parameter; ein Zielgewicht gibt es dann nur, wenn die Erfassungsart Gewicht kennt.

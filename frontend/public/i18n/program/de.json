@@ -86,6 +86,75 @@
     "empty": {
       "title": "Noch kein Programm",
       "text": "Lass dir vom Trainer ein Programm erstellen. Es verteilt deine Pläne auf die Woche und zeigt dir, was heute dran ist."
+    },
+    "history": {
+      "title": "Verlauf deines Programms",
+      "listLabel": "Versionen",
+      "number": "Version {{number}}",
+      "active": "Aktiv",
+      "range": "{{from}} bis {{to}}",
+      "since": "seit {{from}}",
+      "origin": {
+        "agent": "Trainer",
+        "manual": "Manuell",
+        "reverted": "Rückkehr zu Version {{number}}"
+      },
+      "cause": {
+        "initial": "Erstes Programm",
+        "manual": "Selbst angefordert",
+        "performance": "Nach Leistung",
+        "profile_change": "Profil geändert",
+        "gym_change": "Gym geändert",
+        "follow_up": "Rückfrage",
+        "stagnation": "Stagnation",
+        "exercise_unavailable": "Übung nicht verfügbar",
+        "equipment_unavailable": "Gerät nicht verfügbar",
+        "homegym_ended": "Homegym nicht mehr verfügbar",
+        "user_request": "Dein Wunsch",
+        "days_changed": "Andere Zahl an Trainingstagen",
+        "exceeded_targets": "Zielwerte übertroffen",
+        "low_adherence": "Weniger Einheiten als geplant",
+        "long_unchanged": "Lange unverändert",
+        "often_skipped": "Übungen oft übersprungen"
+      },
+      "changes": "Änderungen",
+      "days": "Trainingstage zu Beginn",
+      "decision": {
+        "accepted": "übernommen",
+        "rejected": "behalten",
+        "open": "offen"
+      },
+      "report": {
+        "applied": "Eigene Änderungen übernommen: {{count}}",
+        "notApplied": "Nicht mehr passend:",
+        "reason": {
+          "day_missing": "{{day}}: Tag gibt es in dieser Version nicht",
+          "exercise_missing": "{{exercise}} ({{day}}): Übung gibt es in dieser Version nicht",
+          "exercise_unavailable": "{{exercise}} ({{day}}): Übung nicht mehr verfügbar"
+        }
+      },
+      "revert": "Zu dieser Version zurückkehren",
+      "notRestorable": "Diese Version ist älter als der Verlauf und lässt sich nicht zurückholen.",
+      "confirm": {
+        "title": "Zu Version {{number}} zurückkehren?",
+        "changed": "{{count}} Übungen ändern sich.",
+        "changedOne": "1 Übung ändert sich.",
+        "applied": "{{count}} eigene Änderungen bleiben erhalten.",
+        "notApplied": "{{count}} eigene Änderungen passen nicht mehr; sie stehen danach im Verlauf.",
+        "workout": "Ein laufendes Training bleibt, wie es ist.",
+        "confirm": "Zurückkehren"
+      },
+      "done": "Version {{number}} gilt wieder.",
+      "doneWithNotes": "Version {{number}} gilt wieder. {{count}} eigene Änderungen passten nicht; siehe Verlauf.",
+      "error": {
+        "offline": "Zurückkehren geht nur mit Verbindung.",
+        "active": "Diese Version gilt schon.",
+        "notRestorable": "Diese Version lässt sich nicht zurückholen.",
+        "failed": "Das hat nicht geklappt. Bitte später erneut versuchen."
+      },
+      "emptyTitle": "Noch kein Verlauf",
+      "emptyText": "Sobald du ein Programm hast, stehen hier alle Versionen mit Erklärung und Änderungen.",
+      "back": "Zum Programm"
     }
   }
 }

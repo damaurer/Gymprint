@@ -1,6 +1,7 @@
 package app.gymprint.program.service;
 
 import app.gymprint.account.service.UserProfileService;
+import app.gymprint.plan.service.CoachPlanService;
 import app.gymprint.plan.service.PlanReferences;
 import app.gymprint.plan.service.PlanReferences.PlanContent;
 import app.gymprint.profile.service.ProfileService;
@@ -28,7 +29,9 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -36,6 +39,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Trainingsprogramm und Wochenplan (#106, docs/02 §3.3, §3.7.15, ADR 0079). Andere Module lesen das Programm nur hier:
@@ -65,6 +69,8 @@ public class ProgramService implements WeeklyPlanSource {
     private final WeeklyStatsService weeklyStats;
     private final SyncChangeRecorder changes;
     private final ApplicationEventPublisher publisher;
+    private final CoachPlanService coachPlans;
+    private final JsonMapper json;
     private final Clock clock;
 
     ProgramService(
@@ -82,8 +88,12 @@ public class ProgramService implements WeeklyPlanSource {
         @Lazy WeeklyStatsService weeklyStats,
         SyncChangeRecorder changes,
         ApplicationEventPublisher publisher,
+        @Lazy CoachPlanService coachPlans,
+        JsonMapper json,
         Clock clock
     ) {
+        this.coachPlans = coachPlans;
+        this.json = json;
         this.programs = programs;
         this.versions = versions;
         this.days = days;
@@ -113,7 +123,8 @@ public class ProgramService implements WeeklyPlanSource {
         String split,
         Integer durationWeeks,
         String origin,
-        List<DayView> days
+        List<DayView> days,
+        Integer revertedToNumber
     ) {}
 
     /** Vorlage eines Trainingstags; {@code weekday} leer = aus dem Fitnessprofil. */
@@ -125,7 +136,27 @@ public class ProgramService implements WeeklyPlanSource {
      * @param origin {@code agent}, {@code manual} oder {@code reverted}
      * @param basis Momentaufnahme der verwendeten Daten als JSON (ab #107), sonst leer
      */
-    public record ProgramDraft(String name, String explanation, String split, Integer durationWeeks, String origin, String basis, List<DayDraft> days) {}
+    public record ProgramDraft(
+        String name,
+        String explanation,
+        String split,
+        Integer durationWeeks,
+        String origin,
+        String basis,
+        List<DayDraft> days,
+        UUID proposalId,
+        UUID revertedFromId,
+        String revertReport
+    ) {
+        public ProgramDraft(String name, String explanation, String split, Integer durationWeeks, String origin, String basis, List<DayDraft> days) {
+            this(name, explanation, split, durationWeeks, origin, basis, days, null, null, null);
+        }
+
+        /** Dieselbe Vorlage, entstanden aus dem Vorschlag {@code proposalId} (Änderungskarten im Verlauf, #110). */
+        public ProgramDraft fromProposal(UUID proposalId) {
+            return new ProgramDraft(name, explanation, split, durationWeeks, origin, basis, days, proposalId, revertedFromId, revertReport);
+        }
+    }
 
     @Transactional(readOnly = true)
     public Optional<ActiveProgram> active(UUID ownerId) {
@@ -165,7 +196,8 @@ public class ProgramService implements WeeklyPlanSource {
                     version.getSplit(),
                     version.getDurationWeeks(),
                     version.getOrigin(),
-                    List.copyOf(list)
+                    List.copyOf(list),
+                    version.getRevertedFromId() == null ? null : versions.findByIdAndOwnerId(version.getRevertedFromId(), ownerId).map(ProgramVersion::getNumber).orElse(null)
                 );
             });
     }
@@ -295,10 +327,14 @@ public class ProgramService implements WeeklyPlanSource {
         version.changeDurationWeeks(draft.durationWeeks());
         version.changeOrigin(draft.origin() == null ? "agent" : draft.origin());
         version.changeBasis(draft.basis() == null || draft.basis().isBlank() ? "{}" : draft.basis());
+        version.changeProposalId(draft.proposalId());
+        version.changeRevertedFromId(draft.revertedFromId());
+        version.changeRevertReport(draft.revertReport());
         version = versions.saveAndFlush(version);
         changes.record(ownerId, VERSION_ENTITY, version.getId(), SyncChangeKind.CREATED, version.getVersion());
 
         List<Integer> weekdays = weekdays(ownerId, draft.days());
+        List<Map<String, Object>> content = new ArrayList<>();
         for (int i = 0; i < draft.days().size(); i++) {
             DayDraft input = draft.days().get(i);
             ProgramDay day = new ProgramDay(UUID.randomUUID(), ownerId, version.getId());
@@ -308,7 +344,11 @@ public class ProgramService implements WeeklyPlanSource {
             day.changePlanId(input.planId());
             ProgramDay saved = days.saveAndFlush(day);
             changes.record(ownerId, ProgramDaySyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+            content.add(snapshotDay(ownerId, saved));
         }
+        // Inhalt zum Beginn der Version: Grundlage einer späteren Rückkehr (#110, FA-PROG-18)
+        version.changeContent(json.writeValueAsString(content));
+        version = versions.saveAndFlush(version);
         program.changeActiveVersionId(version.getId());
         program = programs.saveAndFlush(program);
         changes.record(ownerId, PROGRAM_ENTITY, program.getId(), created ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, program.getVersion());
@@ -319,6 +359,17 @@ public class ProgramService implements WeeklyPlanSource {
         weeklyStats.rebuild(ownerId);
         publisher.publishEvent(new ProgramScheduleChanged(ownerId));
         return activeOf(ownerId, program).orElseThrow();
+    }
+
+    /** Tag einer Version für die Momentaufnahme: Bezeichnung, Wochentag, Reihenfolge, Plan und seine Übungen. */
+    private Map<String, Object> snapshotDay(UUID ownerId, ProgramDay day) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("label", day.getLabel());
+        item.put("weekday", day.getWeekday());
+        item.put("position", day.getPosition());
+        item.put("planId", day.getPlanId() == null ? null : day.getPlanId().toString());
+        item.put("exercises", coachPlans.programPlanWire(ownerId, day.getPlanId()).orElse(List.of()));
+        return item;
     }
 
     /**

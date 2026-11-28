@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { calendarDate } from '../home/home';
 import { FormatService } from '../../core/format/format.service';
 import { planMinutes } from '../../core/plans/plan-duration';
-import { MANUAL_LIMIT, dateInWeek, manualTriggersLeft } from '../../core/program/program';
+import { dateInWeek, manualLimit, manualTriggersLeft } from '../../core/program/program';
 import { type ProgramDayView, ProgramService } from '../../core/program/program.service';
 import type { ScheduleCell, ScheduleState } from '../../core/program/schedule';
 import { primaryEntry } from '../../core/program/schedule';
@@ -105,12 +105,13 @@ export class Program {
 
   protected readonly done = computed(() => this.active()?.week.sessionCount ?? 0);
 
-  protected readonly limit = MANUAL_LIMIT;
+  /** Höchstzahl je Tag aus der Administration (#110), sonst der Standard. */
+  protected readonly limit = computed(() => manualLimit(this.active()?.settings ?? null));
 
   /** Noch mögliche Anforderungen heute (FA-PROG-07a, Zähler des Servers aus dem Spiegel). */
   protected readonly triggersLeft = computed(() => {
     const active = this.active();
-    return active ? manualTriggersLeft(active.settings, active.week.today) : MANUAL_LIMIT;
+    return active ? manualTriggersLeft(active.settings, active.week.today) : this.limit();
   });
 
   /** Warum „Jetzt aktualisieren“ gesperrt ist: Grenze erreicht (bis Mitternacht) oder ein Vorschlag entsteht. */

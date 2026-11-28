@@ -5,6 +5,7 @@ import app.gymprint.gym.service.WeightSteps;
 import app.gymprint.plan.service.PlanDuration;
 import app.gymprint.plan.service.PlanExerciseData;
 import app.gymprint.plan.service.SetTemplateData;
+import app.gymprint.program.service.ProgramRules;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -446,6 +447,21 @@ public final class ProgramDesign {
         Map<UUID, Set<UUID>> rejected,
         boolean cautious
     ) {
+        return updateFrame(kind, current, pool, profile, language, gymChecked, rejected, cautious, ProgramRules.DEFAULTS.maxExchangePercent());
+    }
+
+    /** Wie oben; {@code maxExchangePercent} höchster Anteil freiwilliger Austausche aus der Administration (#110). */
+    public static Frame updateFrame(
+        String kind,
+        List<CurrentDay> current,
+        List<Option> pool,
+        Profile profile,
+        String language,
+        boolean gymChecked,
+        Map<UUID, Set<UUID>> rejected,
+        boolean cautious,
+        int maxExchangePercent
+    ) {
         PlanGenerator.Focus focus = focus(profile);
         boolean intensity = "intensity".equals(kind);
         List<DayPlan> days = new ArrayList<>();
@@ -511,8 +527,8 @@ public final class ProgramDesign {
             frames.add(frame);
             days.add(new DayPlan(frame, day.programDayId(), List.copyOf(positions), List.copyOf(removed)));
         }
-        // FR-13: höchstens ein Drittel; nicht mehr ausführbare werden immer ersetzt
-        int regular = intensity ? 0 : Math.max(1, exercises / 3);
+        // FR-13: höchstens ein Drittel (Anteil aus der Administration, #110); nicht mehr ausführbare werden immer ersetzt
+        int regular = intensity ? 0 : Math.max(1, (int) Math.floor(exercises * maxExchangePercent / 100.0));
         if (cautious && regular > 1) {
             regular = regular / 2;
         }

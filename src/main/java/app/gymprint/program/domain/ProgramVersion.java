@@ -10,8 +10,8 @@ import java.util.UUID;
 
 /**
  * Version eines Programms (#106, docs/02 §3.3): Nummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage
- * (Momentaufnahme als JSON, gefüllt ab #107) und Herkunft ({@code agent}, {@code manual}, {@code reverted}). Eine neue
- * Version beendet die vorige ({@code endedAt}).
+ * (Momentaufnahme als JSON, gefüllt ab #107), Herkunft ({@code agent}, {@code manual}, {@code reverted}), Inhalt der Tage und
+ * Vorschlag (#110). Eine neue Version beendet die vorige ({@code endedAt}).
  */
 @Entity
 @Table(name = "program_version")
@@ -45,6 +45,18 @@ public class ProgramVersion extends OwnedEntity {
 
     @Column(name = "ended_at")
     private Instant endedAt;
+
+    @Column(name = "proposal_id")
+    private UUID proposalId;
+
+    @Column(name = "content")
+    private String content;
+
+    @Column(name = "reverted_from_id")
+    private UUID revertedFromId;
+
+    @Column(name = "revert_report")
+    private String revertReport;
 
     protected ProgramVersion() {}
 
@@ -116,5 +128,41 @@ public class ProgramVersion extends OwnedEntity {
 
     public void end(Instant at) {
         this.endedAt = at;
+    }
+
+    /** Vorschlag, aus dem die Version entstand (#110); leer bei Rückkehr, Testdaten und älteren Versionen. */
+    public UUID getProposalId() {
+        return proposalId;
+    }
+
+    public void changeProposalId(UUID proposalId) {
+        this.proposalId = proposalId;
+    }
+
+    /** Tage mit Plan und Übungen zum Beginn der Version als JSON (#110); leer bei Versionen vor #110. */
+    public String getContent() {
+        return content;
+    }
+
+    public void changeContent(String content) {
+        this.content = content;
+    }
+
+    /** Bei einer Rückkehr (Herkunft {@code reverted}) die Zielversion (#110, FA-PROG-18). */
+    public UUID getRevertedFromId() {
+        return revertedFromId;
+    }
+
+    public void changeRevertedFromId(UUID revertedFromId) {
+        this.revertedFromId = revertedFromId;
+    }
+
+    /** Bei einer Rückkehr: eigene Änderungen übernommen bzw. nicht mehr passend, als JSON (nur Verweise und Zahlen). */
+    public String getRevertReport() {
+        return revertReport;
+    }
+
+    public void changeRevertReport(String revertReport) {
+        this.revertReport = revertReport;
     }
 }

@@ -72,6 +72,12 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'plan-update',
+        canMatch: [withAreaTranslations('program')],
+        loadComponent: () => import('./plan-update').then((m) => m.AdminPlanUpdate),
+        data: page,
+      },
+      {
         path: 'privacy',
         loadComponent: () => import('./privacy').then((m) => m.AdminPrivacy),
         data: page,

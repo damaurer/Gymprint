@@ -295,13 +295,11 @@ gymprint:
     exercise-proposals:
       expiry-cron: ${GYMPRINT_AI_EXERCISE_PROPOSALS_EXPIRY_CRON:0 5 * * * *}
   # Automatische Programmvorschläge (#109, ADR 0082): Takt für Nacht und vorgemerkte Ereignisse, Ablauf und Erinnerung
-  # (UTC, "-" schaltet ab), Zeitfenster in der Ortszeit der Person, Schwellen der Signale (FR-31; Pflege folgt in #110)
+  # (UTC, "-" schaltet ab). Zeitfenster und Schwellen der Signale pflegt die Administration (#110, FA-ADM-09)
   program:
     automation:
       cron: ${GYMPRINT_PROGRAM_AUTOMATION_CRON:0 */10 * * * *}
       expiry-cron: ${GYMPRINT_PROGRAM_PROPOSAL_EXPIRY_CRON:0 15 * * * *}
-      night-start: "01:00"
-      night-end: "05:00"
       batch-size: 200
       settle: PT1H
       event-spacing: PT24H

@@ -3,6 +3,8 @@ package app.gymprint.ai.service;
 import app.gymprint.ai.tool.ProgramSignals;
 import app.gymprint.program.service.ProgramAutomationService;
 import app.gymprint.program.service.ProgramProposalService;
+import app.gymprint.program.service.ProgramRules;
+import app.gymprint.program.service.ProgramRulesService;
 import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.workout.service.WorkoutHistoryService;
 import io.micrometer.core.instrument.Counter;
@@ -106,6 +108,7 @@ public class ProgramAutomation {
     private final ProgramDecider decider;
     private final Starter starter;
     private final ProgramAutomationProperties properties;
+    private final ProgramRulesService rules;
     private final ObjectProvider<MeterRegistry> meters;
     private final Clock clock;
 
@@ -115,9 +118,11 @@ public class ProgramAutomation {
         ProgramDecider decider,
         Starter starter,
         ProgramAutomationProperties properties,
+        ProgramRulesService rules,
         ObjectProvider<MeterRegistry> meters,
         Clock clock
     ) {
+        this.rules = rules;
         this.automation = automation;
         this.history = history;
         this.decider = decider;
@@ -177,8 +182,9 @@ public class ProgramAutomation {
 
     /** Platz im Zeitfenster aus der ID, damit die Läufe über die Nacht verteilt sind. */
     boolean due(UUID ownerId, LocalTime time) {
-        LocalTime start = properties.nightStart();
-        LocalTime end = properties.nightEnd();
+        ProgramRules current = rules.current();
+        LocalTime start = current.nightStart();
+        LocalTime end = current.nightEnd();
         if (!end.isAfter(start)) {
             return false;
         }
@@ -229,23 +235,11 @@ public class ProgramAutomation {
         List<WorkoutHistoryService.ProgramHistorySession> sessions = state.versionStartedAt() == null ? List.of() : history.since(ownerId, state.versionStartedAt());
         Map<UUID, Integer> targets = new LinkedHashMap<>();
         state.days().forEach(day -> day.targetReps().forEach(targets::putIfAbsent));
-        ProgramAutomationProperties.Signals s = properties.signals();
+        // Schwellen und Schalter aus der Administration (#110): wirksam ab diesem Lauf
         List<ProgramSignals.Signal> signals = ProgramSignals.compute(
             new ProgramSignals.Input(targets, state.plannedPerWeek(), state.versionStartedAt(), state.moves(), state.acceptance().rate(), state.rejectionReasons(), sessions),
             now,
-            new ProgramSignals.Thresholds(
-                s.stagnatingExercises(),
-                s.exceedingExercises(),
-                s.exceedSessions(),
-                s.exceedReps(),
-                s.minAdherence(),
-                s.adherenceWeeks(),
-                s.minFulfilment(),
-                s.replacedTimes(),
-                s.moves(),
-                s.unchangedWeeks(),
-                s.maxRating()
-            )
+            ProgramSignals.Thresholds.of(rules.current())
         );
         List<String> keys = ProgramSignals.keys(signals);
         if (!ProgramSignals.anyTrigger(signals)) {

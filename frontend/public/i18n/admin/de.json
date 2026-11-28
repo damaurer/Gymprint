@@ -637,7 +637,8 @@
       "section": {
         "accounts": "Konten",
         "ai": "KI-Trainer",
-        "push": "Push-Benachrichtigungen"
+        "push": "Push-Benachrichtigungen",
+        "program": "Programme"
       },
       "tile": {
         "accounts": {
@@ -654,6 +655,28 @@
         "push": {
           "delivery_rate_30d": "Zustellquote 30 Tage",
           "deliveries_30d": "Zustellungen 30 Tage"
+        },
+        "program": {
+          "trigger_initial": "Erste Programme (30 Tage)",
+          "trigger_manual": "Selbst angefordert (30 Tage)",
+          "trigger_performance": "Nach Leistung (30 Tage)",
+          "trigger_profile_change": "Nach Profiländerung (30 Tage)",
+          "trigger_gym_change": "Nach Gymänderung (30 Tage)",
+          "trigger_follow_up": "Rückfragen (30 Tage)",
+          "accepted_rate_30d": "Annahmequote 30 Tage",
+          "partial_rate_30d": "Teilannahmequote 30 Tage",
+          "rejected_rate_30d": "Ablehnungsquote 30 Tage",
+          "failed_30d": "Fehlgeschlagen (30 Tage)",
+          "expired_30d": "Abgelaufen (30 Tage)",
+          "reverts_30d": "Rückkehr zu früherer Version (30 Tage)",
+          "reason_stagnation": "Austauschgrund Stagnation",
+          "reason_equipment_unavailable": "Austauschgrund Gerät fehlt",
+          "reason_new_limitation": "Austauschgrund Einschränkung",
+          "reason_goal_change": "Austauschgrund Zieländerung",
+          "reason_variety": "Austauschgrund Abwechslung",
+          "reason_often_skipped": "Austauschgrund oft übersprungen",
+          "reason_user_request": "Austauschgrund Wunsch",
+          "reason_new_program": "Austauschgrund neues Programm"
         }
       },
       "seriesName": {
@@ -670,7 +693,58 @@
         "push": {
           "delivery_rate": "Push-Zustellquote",
           "deliveries": "Push-Zustellungen"
+        },
+        "program": {
+          "proposals": "Programmvorschläge je Tag"
         }
+      }
+    },
+    "planUpdate": {
+      "title": "Planaktualisierung",
+      "description": "Regeln, nach denen der Trainer Programme aktualisiert. Die Werte gelten ab dem nächsten Nachtlauf und der nächsten Anforderung; jede Änderung steht im Protokoll.",
+      "window": {
+        "title": "Zeitfenster der Nachtläufe",
+        "hint": "In der Ortszeit der Person, spätestens bis 7 Uhr, mindestens 30 Minuten.",
+        "start": "Beginn",
+        "end": "Ende"
+      },
+      "limits": {
+        "title": "Grenzen"
+      },
+      "field": {
+        "manualLimit": "Manuelle Anforderungen pro Tag",
+        "validityDays": "Gültigkeit von Vorschlägen (Tage)",
+        "maxExchangePercent": "Höchster Anteil auszutauschender Übungen (%)",
+        "acceptancePercent": "Schwelle der Akzeptanzquote (%)"
+      },
+      "signals": {
+        "title": "Signale der nächtlichen Entscheidung",
+        "hint": "Nur eingeschaltete Signale können eine Einzelfallentscheidung auslösen. Ohne Signal gibt es keinen Modellaufruf."
+      },
+      "threshold": {
+        "stagnatingExercises": "Ab so vielen stagnierenden Übungen",
+        "exceedingExercises": "Ab so vielen Übungen über dem Ziel",
+        "exceedSessions": "Letzte Einheiten über dem Ziel",
+        "exceedReps": "Wiederholungen über dem Ziel",
+        "minAdherencePercent": "Trainingstreue unter (%)",
+        "adherenceWeeks": "Frühestens nach Wochen",
+        "minFulfilmentPercent": "Planerfüllung unter (%)",
+        "replacedTimes": "Eine Übung so oft ersetzt",
+        "moves": "Verschiebungen in 28 Tagen",
+        "unchangedWeeks": "Version älter als Wochen",
+        "maxRating": "Bewertung im Schnitt höchstens"
+      },
+      "range": "Erlaubt {{min}} bis {{max}}, Standard {{standard}}",
+      "invalid": "Wert außerhalb der Grenzen",
+      "save": "Speichern",
+      "discard": "Verwerfen",
+      "saved": "Gespeichert. Gilt ab dem nächsten Lauf.",
+      "saveFailed": "Speichern hat nicht geklappt.",
+      "conflict": "Inzwischen hat jemand anderes geändert. Die aktuellen Werte sind geladen.",
+      "log": {
+        "title": "Änderungsprotokoll",
+        "empty": "Noch keine Änderungen.",
+        "changed": "Geändert: {{fields}}"
       }
     }
   }

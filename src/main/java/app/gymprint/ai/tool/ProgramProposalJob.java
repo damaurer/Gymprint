@@ -11,6 +11,8 @@ import app.gymprint.plan.service.PlanExerciseData;
 import app.gymprint.plan.service.SetTemplateData;
 import app.gymprint.profile.service.ProfileService;
 import app.gymprint.program.service.ProgramProposalService;
+import app.gymprint.program.service.ProgramRules;
+import app.gymprint.program.service.ProgramRulesService;
 import app.gymprint.web.rest.errors.NotFoundException;
 import app.gymprint.workout.service.WorkoutHistoryService;
 import java.math.BigDecimal;
@@ -79,6 +81,7 @@ public class ProgramProposalJob {
     private final ExerciseRefs refs;
     private final WorkoutHistoryService history;
     private final PlanGenerationProperties properties;
+    private final ProgramRulesService rules;
     private final JsonMapper json;
     private final Clock clock;
 
@@ -91,9 +94,11 @@ public class ProgramProposalJob {
         ExerciseRefs refs,
         WorkoutHistoryService history,
         PlanGenerationProperties properties,
+        ProgramRulesService rules,
         JsonMapper json,
         Clock clock
     ) {
+        this.rules = rules;
         this.proposals = proposals;
         this.profiles = profiles;
         this.executability = executability;
@@ -339,10 +344,14 @@ public class ProgramProposalJob {
         String givenRule = context.triggerRule();
         String triggerRule = givenRule != null ? givenRule : context.trigger();
         boolean wish = context.feedback() != null && !context.feedback().isBlank();
-        // FR-18: Akzeptanz der letzten drei Vorschläge; unter 50 % höchstens halb so viele Austausche (FA-PROG-14)
+        // FR-18: Akzeptanz der letzten drei Vorschläge; unter der Schwelle (Standard 50 %, #110) höchstens halb so viele
+        // Austausche (FA-PROG-14). Nach einer Rückkehr zu einer früheren Version ebenso: die Person hat sich bewusst
+        // gegen die Änderungen entschieden (FA-PROG-18).
+        ProgramRules current = rules.current();
         long proposedChanges = context.previousChanges().size();
         long acceptedChanges = context.previousChanges().stream().filter(c -> "accepted".equals(c.decision())).count();
-        boolean cautious = proposedChanges > 0 && acceptedChanges * 2 < proposedChanges;
+        boolean lowAcceptance = proposedChanges > 0 && current.lowAcceptance((double) acceptedChanges / proposedChanges);
+        boolean cautious = lowAcceptance || context.revertedToNumber() != null;
         Set<UUID> unavailable = new LinkedHashSet<>();
         if (context.hasProgram() && context.days().size() == profile.days()) {
             Set<UUID> executableIds = visible.keySet();
@@ -368,7 +377,7 @@ public class ProgramProposalJob {
                         removedByUser.computeIfAbsent(c.programDayId(), k -> new HashSet<>()).add(c.exerciseId());
                     }
                 });
-            List<ProgramDesign.CurrentDay> current = new ArrayList<>();
+            List<ProgramDesign.CurrentDay> currentDays = new ArrayList<>();
             boolean mustReplace = false;
             for (ProgramProposalService.ContextDay day : context.days()) {
                 List<ProgramDesign.CurrentExercise> items = new ArrayList<>();
@@ -398,14 +407,14 @@ public class ProgramProposalJob {
                 }
                 Set<UUID> removed = new HashSet<>(removedByUser.getOrDefault(day.dayId(), Set.of()));
                 items.forEach(item -> removed.remove(item.exerciseId()));
-                current.add(new ProgramDesign.CurrentDay(day.dayId(), day.label(), List.copyOf(items), removed));
+                currentDays.add(new ProgramDesign.CurrentDay(day.dayId(), day.label(), List.copyOf(items), removed));
             }
             String kind = ProgramDesign.updateKind(mustReplace, stats.values(), wish);
             // Art aus der nächtlichen Entscheidung (FR-31), solange nichts ersetzt werden muss und kein Wunsch vorliegt
             if (context.requestedKind() != null && !mustReplace && !wish) {
                 kind = context.requestedKind();
             }
-            frame = ProgramDesign.updateFrame(kind, current, pool, profile, language, gymId != null, rejected, cautious);
+            frame = ProgramDesign.updateFrame(kind, currentDays, pool, profile, language, gymId != null, rejected, cautious, current.maxExchangePercent());
             if (!wished.isEmpty()) {
                 triggerRule = "user_request";
             } else if (mustReplace && !unavailable.isEmpty()) {
@@ -515,7 +524,15 @@ public class ProgramProposalJob {
             fact(
                 facts,
                 "decision",
-                (en ? "Acceptance of the last proposals: " : "Akzeptanz der letzten Vorschläge: ") + percent + " %" + (cautious ? (en ? " (low: fewer, more careful changes)" : " (niedrig: weniger und vorsichtigere Änderungen)") : "")
+                (en ? "Acceptance of the last proposals: " : "Akzeptanz der letzten Vorschläge: ") + percent + " %" + (lowAcceptance ? (en ? " (low: fewer, more careful changes)" : " (niedrig: weniger und vorsichtigere Änderungen)") : "")
+            );
+        }
+        if (context.revertedToNumber() != null) {
+            // FA-PROG-18: die Rückkehr ist eine bewusste Entscheidung der Person
+            fact(
+                facts,
+                "decision",
+                (en ? "The user returned to the earlier version " : "Die Person ist zur früheren Version ") + context.revertedToNumber() + (en ? " " : " ") + run.relativeDate(context.revertedOn()) + (en ? ": respect it, change only with clear reasons" : " zurückgekehrt: respektieren, nur mit klarem Grund ändern")
             );
         }
         if (givenRule != null && !"follow_up".equals(context.trigger())) {

@@ -178,13 +178,13 @@
         <p class="hint" data-testid="program-update-left">
           @switch (updateBlocked()) {
             @case ('limit') {
-              {{ 'program.update.limitReached' | translate: { limit: limit } }}
+              {{ 'program.update.limitReached' | translate: { limit: limit() } }}
             }
             @case ('running') {
               {{ 'program.update.running' | translate }}
             }
             @default {
-              {{ 'program.update.left' | translate: { left: triggersLeft(), limit: limit } }}
+              {{ 'program.update.left' | translate: { left: triggersLeft(), limit: limit() } }}
               · {{ 'program.update.nowHint' | translate }}
             }
           }
