@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Prüft die ausgehende Freigabeliste auf dem Server (#123, ADR 0096, docs/03 B4) aus dem Netz von Gymprint heraus:
+#   1. Ohne Proxy kommt kein Container im Netz gymprint_app ins Internet.
+#   2. Jede freigegebene Domain ist über den Proxy erreichbar (TLS-Verbindung kommt zustande).
+#   3. Eine nicht freigegebene Domain lehnt der Proxy ab (403).
+#
+#   gymprint-egress-check            nach dem Ausrollen und nach jeder Änderung an den Freigaben
+#
+# Domains mit Platzhalter (".push.apple.com") prüft das Skript über einen bekannten Host (PROBES unten); ohne ihn nur,
+# dass der Proxy die Regel kennt (Antwort auf CONNECT nicht 403).
+set -euo pipefail
+
+HOME_DIR="${GYMPRINT_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+DOCKER="${GYMPRINT_DOCKER:-docker}"
+NETWORK="${GYMPRINT_EGRESS_NETWORK:-gymprint_app}"
+PROXY="${GYMPRINT_EGRESS_PROXY:-http://egress:3128}"
+CURL_IMAGE="${GYMPRINT_CURL_IMAGE:-curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40}"
+DENIED_PROBE="${GYMPRINT_EGRESS_DENIED:-example.com}"
+declare -A PROBES=(
+    [.push.apple.com]=web.push.apple.com
+)
+
+FAILURES=0
+ok() { printf 'ok    %s\n' "$1"; }
+bad() { printf 'FAIL  %s\n' "$1"; FAILURES=$((FAILURES + 1)); }
+
+# curl im Netz von Gymprint, ohne Rechte und schreibgeschützt; gibt "<exit> <Antwort des Proxys auf CONNECT>" aus
+probe() {
+    local code rc=0
+    # shellcheck disable=SC2086 # GYMPRINT_DOCKER darf aus mehreren Wörtern bestehen
+    code="$($DOCKER run --rm --network "$NETWORK" --read-only --cap-drop ALL --security-opt no-new-privileges \
+        "$CURL_IMAGE" -sS -o /dev/null -w '%{http_connect}' --max-time 15 "$@" 2>/dev/null)" || rc=$?
+    printf '%s %s' "$rc" "${code:-000}"
+}
+
+domains() {
+    cat "$HOME_DIR/egress/allowlist.txt" "$HOME_DIR/egress.local.txt" 2>/dev/null | sed 's/#.*//; s/[[:space:]]//g' | grep -v '^$'
+}
+
+result="$(probe --noproxy '*' "https://$DENIED_PROBE/")"
+if [[ "$result" != 0* ]]; then ok "ohne Proxy kein Weg ins Internet"; else bad "direkte Verbindung möglich ($result)"; fi
+
+result="$(probe --proxy "$PROXY" "https://$DENIED_PROBE/")"
+if [[ "$result" == *" 403" ]]; then ok "nicht freigegeben: $DENIED_PROBE abgelehnt"; else bad "$DENIED_PROBE über den Proxy erreichbar ($result)"; fi
+
+while read -r domain; do
+    if [[ -n "${PROBES[$domain]:-}" || "$domain" != .* ]]; then
+        host="${PROBES[$domain]:-$domain}"
+        result="$(probe --proxy "$PROXY" "https://$host/")"
+        # Jede HTTP-Antwort zählt: Der Dienst ist erreichbar, auch wenn er ohne Anmeldung 401 oder 404 antwortet
+        if [[ "$result" == "0 200" ]]; then ok "freigegeben und erreichbar: $host"; else bad "freigegeben, aber nicht erreichbar: $host ($result)"; fi
+    else
+        host="gymprint-probe$domain"
+        result="$(probe --proxy "$PROXY" "https://$host/")"
+        if [[ "$result" != *" 403" ]]; then ok "Regel vorhanden: $domain"; else bad "Regel fehlt: $domain"; fi
+    fi
+done < <(domains)
+
+if ((FAILURES > 0)); then
+    printf '\n%d Prüfung(en) fehlgeschlagen\n' "$FAILURES" >&2
+    exit 1
+fi
+printf '\nFreigabeliste in Ordnung\n'

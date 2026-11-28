@@ -1,0 +1,9 @@
+# Freigaben dieser Umgebung für den ausgehenden Proxy (#123, docs/03 B4). Kopieren nach /opt/gymprint/egress.local.txt.
+# Eine Domain je Zeile; ".example.org" gibt auch Subdomains frei. Nach Änderungen:
+#   docker compose --env-file .env --env-file state/image.env restart egress
+#
+# Zentraler Keycloak (Host aus GYMPRINT_OIDC_ISSUER_URI): Token, Schlüssel, Benutzerinfo, Admin-API
+login.example.org
+# Suchdienst der Übungssuche (Host aus GYMPRINT_AI_WEB_SEARCH_URL, ADR 0075), falls außerhalb betrieben
+# search.example.org
+# Ausbaustufe 2: Herstellerquellen (#131 ff.)

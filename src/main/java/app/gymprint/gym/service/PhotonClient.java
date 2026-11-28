@@ -1,5 +1,6 @@
 package app.gymprint.gym.service;
 
+import app.gymprint.net.OutboundHttp;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -42,7 +43,7 @@ public class PhotonClient {
         this.base = URI.create(base.toString().endsWith("/") ? base.toString() : base + "/");
         this.timeout = timeout;
         this.json = json;
-        this.http = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).connectTimeout(timeout).followRedirects(HttpClient.Redirect.NEVER).build();
+        this.http = OutboundHttp.internal().connectTimeout(timeout).followRedirects(HttpClient.Redirect.NEVER).build();
     }
 
     /**
