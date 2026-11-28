@@ -242,6 +242,11 @@ export class ProgramService {
    */
   readonly proposal = computed(() => currentProposal(this.proposals(), this.now().getTime()));
 
+  /** Ein bestimmter Vorschlag aus dem Spiegel, egal in welchem Zustand (z. B. der erste nach dem Erstgespräch). */
+  proposalById(id: string): PlanProposal | null {
+    return this.proposals().find((proposal) => proposal.id === id) ?? null;
+  }
+
   private readonly changeRecords = this.store.live(
     async (db) =>
       (await db.records(PROPOSAL_CHANGE_ENTITY).toArray())

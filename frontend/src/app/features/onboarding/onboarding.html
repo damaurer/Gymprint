@@ -85,7 +85,7 @@
         @if (current.status === 'confirmed') {
           <gp-card class="result" data-testid="onboarding-result">
             @if (proposal(); as proposal) {
-              @if (proposal.status === 'generating') {
+              @if (proposal === 'generating') {
                 <p class="result-text">
                   <span class="typing" aria-hidden="true"
                     ><span></span><span></span><span></span
@@ -93,11 +93,23 @@
                   {{ 'onboarding.result.generating' | translate }}
                 </p>
                 <p class="hint">{{ 'onboarding.result.leave' | translate }}</p>
-              } @else {
+              } @else if (proposal === 'open') {
                 <p class="result-text">{{ 'onboarding.result.ready' | translate }}</p>
                 <a gpButton routerLink="/program/proposal" data-testid="onboarding-proposal">
                   {{ 'onboarding.result.open' | translate }}
                 </a>
+              } @else {
+                <p class="result-text" data-testid="onboarding-proposal-closed">
+                  {{
+                    (proposal === 'failed'
+                      ? 'onboarding.result.failed'
+                      : 'onboarding.result.decided'
+                    ) | translate
+                  }}
+                </p>
+                <a gpButton="secondary" routerLink="/program">{{
+                  'onboarding.result.program' | translate
+                }}</a>
               }
             } @else {
               <p class="result-text">{{ 'onboarding.result.saved' | translate }}</p>

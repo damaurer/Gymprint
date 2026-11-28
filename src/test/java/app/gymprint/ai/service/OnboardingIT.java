@@ -305,6 +305,23 @@ class OnboardingIT extends AbstractRepositoryIT {
         assertThat(jdbc.queryForObject("select state from onboarding_conversation where id = ?", String.class, id)).doesNotContain("Knie");
     }
 
+    /** Korrektur der Einschränkungen (#112, Prüfung): Der Freitext aus dem Gespräch bleibt beim Ändern der Bereiche. */
+    @Test
+    void correctingLimitationsKeepsTheNote() throws Exception {
+        TestUser user = newUser();
+        UUID id = id(start(user));
+        answer(user, id, "Seit 5 Jahren habe ich Knieschmerzen. Ich will Muskeln aufbauen, dreimal die Woche eine Stunde", null);
+        answer(user, id, "Fortgeschritten", "intermediate");
+        consent(user, id, true);
+        Map<String, Object> value = Map.of("bodyAreas", List.of("knee_left", "knee_right"), "avoidedMovements", List.of(), "note", "  zwickt beim Laufen  ");
+        JsonNode corrected = read(perform(user, put("/api/ai/onboarding/" + id + "/fields/limitations"), Map.of("value", value)).andExpect(status().isOk()));
+        JsonNode limitation = field(corrected, "limitations").get("value");
+        assertThat(limitation.get("bodyAreas")).hasSize(2);
+        assertThat(limitation.get("note").asString()).isEqualTo("zwickt beim Laufen");
+        JsonNode withoutNote = read(perform(user, put("/api/ai/onboarding/" + id + "/fields/limitations"), Map.of("value", Map.of("bodyAreas", List.of("knee_left")))).andExpect(status().isOk()));
+        assertThat(field(withoutNote, "limitations").get("value").has("note")).isFalse();
+    }
+
     /** Fortsetzen auf einem zweiten Gerät; ein abgebrochenes Gespräch schreibt nichts. Fremde Gespräche: 404. */
     @Test
     void continuesOnAnotherDevice() throws Exception {

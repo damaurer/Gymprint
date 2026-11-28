@@ -44,3 +44,11 @@ Der Server führt das Erstgespräch (ADR 0084). Der Client braucht einen zielger
 
 - Das Erstgespräch hängt nicht am Spiegel; Offline-Lesen ist nicht nötig, weil das Gespräch ohnehin nur online geht.
 - Das Formular schreibt dieselben Profilfelder wie die Bestätigung des Gesprächs; Vorlieben, Einschränkungen und Notizen pflegt die Person danach im Profil.
+
+## Nachtrag: Prüfung (28.11.2026)
+
+- Das Formular übernimmt Angaben aus dem Profil auch, wenn der Spiegel erst nach dem Öffnen gelesen ist (Neuladen, Link), statt Tage und Dauer mit den Vorgaben 3 und 60 zu überschreiben; vor der Anforderung des Vorschlags gleicht es die Warteschlange ab.
+- Die Ergebniskarte nach der Bestätigung liest den ersten Vorschlag über `ProgramService.proposalById`: fehlgeschlagen oder schon entschieden zeigt sie nicht mehr „fertig“ bzw. „wird erstellt“.
+- Korrektur der Einschränkungen behält den Freitext aus dem Gespräch (`note`), Client und Server.
+- `consentInterceptor` wartet eine laufende Navigation ab, bevor er zur Abfrage führt. Nach der Anmeldung über einen geteilten Link bekam eine frühe Anfrage (`/api/push/vapid-public-key`) 403 `consent-required`, während `signedInGuard` das Ziel schon eingelöst hatte; die Abfrage lief dann ohne `returnUrl`, und nach der ersten Bestätigung landete die Person im Erstgespräch statt beim Link (E2E „Plan teilen … unabhängige Kopie“; die frühe Push-Anfrage kam mit #91/#92).
+- Offline-Export eigener Übungen enthält `sourceLinks` wie der Server (#75).

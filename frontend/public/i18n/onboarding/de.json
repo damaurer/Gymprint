@@ -37,6 +37,8 @@
       "leave": "Du kannst die App verlassen. Der fertige Vorschlag erscheint hier und unter Programm.",
       "ready": "Dein Planvorschlag ist fertig.",
       "open": "Vorschlag ansehen",
+      "failed": "Der Vorschlag konnte nicht erstellt werden. Unter Programm kannst du es erneut versuchen.",
+      "decided": "Über diesen Vorschlag hast du schon entschieden.",
       "saved": "Deine Angaben sind gespeichert.",
       "program": "Zum Programm",
       "profile": "Angaben im Fitnessprofil ansehen"

@@ -404,10 +404,18 @@ export class OnboardingFieldSheet {
           ? { kind: current['kind'], id: current['id'] }
           : undefined;
       }
-      case 'limitations':
-        return this.health && (this.bodyAreas().length || this.avoided().length)
-          ? { bodyAreas: this.bodyAreas(), avoidedMovements: this.avoided() }
+      case 'limitations': {
+        // Freitext aus dem Gespräch („Knie zwickt manchmal“) bleibt beim Ändern der Bereiche erhalten
+        const note = record(this.data.value)['note'];
+        const kept = typeof note === 'string' && note.trim() ? note : null;
+        return this.health && (this.bodyAreas().length || this.avoided().length || kept)
+          ? {
+              bodyAreas: this.bodyAreas(),
+              avoidedMovements: this.avoided(),
+              ...(kept ? { note: kept } : {}),
+            }
           : undefined;
+      }
       case 'preferences': {
         const favorites = list(this.text());
         const disliked = list(this.second());
