@@ -12,6 +12,12 @@ public final class RivalErrors {
     public static final URI CONSENT_OUTDATED = ProblemTypes.type("rival-consent-outdated");
     public static final URI EXCLUDED = ProblemTypes.type("rival-excluded");
     public static final URI PAUSED = ProblemTypes.type("rival-paused");
+    public static final URI PAIRING_EXPIRED = ProblemTypes.type("rival-pairing-expired");
+    public static final URI PAIRING_DEADLINE = ProblemTypes.type("rival-pairing-deadline");
+    public static final URI PAIRING_UNAVAILABLE = ProblemTypes.type("rival-pairing-unavailable");
+    public static final URI PAIRING_DISPLAY_ENDED = ProblemTypes.type("rival-pairing-display-ended");
+    public static final URI LIMIT_REACHED = ProblemTypes.type("rival-limit-reached");
+    public static final URI ALREADY_CONNECTED = ProblemTypes.type("rival-already-connected");
 
     private RivalErrors() {}
 
@@ -33,5 +39,38 @@ public final class RivalErrors {
     /** Modus ausgeschaltet: nichts hinaus, nichts herein (FA-RIVAL-20). */
     static GymprintException paused() {
         return new GymprintException(HttpStatus.CONFLICT, PAUSED, "error.rival.paused");
+    }
+
+    /** Code abgelaufen, schon verwendet oder unbekannt (#116): „Code abgelaufen – neu scannen“. */
+    static GymprintException pairingExpired() {
+        return new GymprintException(HttpStatus.GONE, PAIRING_EXPIRED, "error.rival.pairingExpired");
+    }
+
+    /** Die 2 Minuten zum Bestätigen sind vorbei (#116): „Zeit abgelaufen – noch einmal versuchen“. */
+    static GymprintException pairingDeadline() {
+        return new GymprintException(HttpStatus.GONE, PAIRING_DEADLINE, "error.rival.pairingDeadline");
+    }
+
+    /**
+     * Verbinden ist nicht möglich (#116): Blockierung, Ausschluss oder Modus der Gegenseite, die eigene Person. Der Grund
+     * bleibt bewusst offen, damit eine Blockierung nicht erkennbar wird.
+     */
+    static GymprintException pairingUnavailable() {
+        return new GymprintException(HttpStatus.CONFLICT, PAIRING_UNAVAILABLE, "error.rival.pairingUnavailable");
+    }
+
+    /** Die Anzeige des eigenen Codes ist vorbei (5 Minuten oder eingelöst): „Antippen zum Fortsetzen“. */
+    static GymprintException displayEnded() {
+        return new GymprintException(HttpStatus.CONFLICT, PAIRING_DISPLAY_ENDED, "error.rival.displayEnded");
+    }
+
+    /** Höchstzahl der Kontrahenten auf einer Seite erreicht (FA-RIVAL-19). */
+    static GymprintException limitReached() {
+        return new GymprintException(HttpStatus.CONFLICT, LIMIT_REACHED, "error.rival.limitReached");
+    }
+
+    /** Beide sind schon verbunden. */
+    static GymprintException alreadyConnected() {
+        return new GymprintException(HttpStatus.CONFLICT, ALREADY_CONNECTED, "error.rival.alreadyConnected");
     }
 }

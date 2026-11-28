@@ -4,6 +4,7 @@ import app.gymprint.account.service.UserProfileService;
 import app.gymprint.profile.domain.TextVariant;
 import app.gymprint.profile.service.ProfileService;
 import app.gymprint.rival.domain.RivalProfile;
+import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.FieldClocks;
 import app.gymprint.sync.service.SyncChangeKind;
@@ -42,6 +43,7 @@ public class RivalProfileService {
     private final SyncChangeRecorder changes;
     private final MessageSource messages;
     private final Clock clock;
+    private final RivalConnectionStore connections;
 
     RivalProfileService(
         RivalProfileRepository profiles,
@@ -51,8 +53,10 @@ public class RivalProfileService {
         ProfileService fitnessProfiles,
         SyncChangeRecorder changes,
         MessageSource messages,
-        Clock clock
+        Clock clock,
+        RivalConnectionStore connections
     ) {
+        this.connections = connections;
         this.profiles = profiles;
         this.access = access;
         this.eraser = eraser;
@@ -86,8 +90,8 @@ public class RivalProfileService {
     public record PreviewDto(String name, String sender, String reaction, String form) {}
 
     /**
-     * Zustand und Zahlen für Einstellungen und Übersicht: Kontrahenten und blockierte Personen. Bis zum Verbinden (#117)
-     * und Blockieren (#120) sind beide 0.
+     * Zustand und Zahlen für Einstellungen und Übersicht: Kontrahenten (bestätigte Verbindungen, #116) und blockierte
+     * Personen (#120).
      */
     public record OverviewDto(String status, long rivals, long blocked) {}
 
@@ -141,7 +145,7 @@ public class RivalProfileService {
     @Transactional(readOnly = true)
     public OverviewDto overview(UUID ownerId) {
         access.requireConsent(ownerId);
-        return new OverviewDto(access.status(ownerId).wire(), 0, 0);
+        return new OverviewDto(access.status(ownerId).wire(), connections.countConnected(ownerId), connections.countBlockedBy(ownerId));
     }
 
     private RivalProfileDto dto(RivalProfile profile) {

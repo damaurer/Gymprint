@@ -221,6 +221,21 @@ gymprint:
   # Ändert sich der Umfang, steigt die Fassung zusammen mit den Texten; der Modus ruht dann, bis neu zugestimmt ist.
   rival:
     consent-version: 1
+    # Höchstzahl der Kontrahenten je Person (FA-RIVAL-19, E-66)
+    max-rivals: 100
+    # Kopplung (#116, ADR 0089): QR-Token 15 s (Wechsel alle 10 s), Zahlencode 60 s, beide einmal; 2 Minuten zum
+    # Bestätigen; höchstens 10 Anzeigen je Stunde zu je 5 Minuten, 5 Fehlversuche beim Zahlencode je 10 Minuten
+    pairing:
+      token-validity: 15s
+      code-validity: 60s
+      confirm-window: 2m
+      display-duration: 5m
+      displays-per-hour: 10
+      code-failures: 5
+      code-failure-window: 10m
+      stream-timeout: 8m
+      heartbeat: 15s
+      cleanup-cron: ${GYMPRINT_RIVAL_PAIRING_CLEANUP_CRON:0 5 * * * *}
   # Trainingserinnerungen (#92, docs/03 „Erinnerungen“, ADR 0065): Versand jede Minute mit ShedLock, nach einem Ausfall
   # bis 30 Minuten nachholen, Versandprotokoll 30 Tage
   reminders:
@@ -308,6 +323,14 @@ gymprint:
       settle: PT1H
       event-spacing: PT24H
   rate-limits:
+    # Kopplung im Kontrahenten-Modus (#116): der Client holt alle 10 s einen neuen QR-Token; Einlösen grob gegen Missbrauch
+    # (Fehlversuche beim Zahlencode begrenzt der Dienst eigens: 5 je 10 Minuten)
+    rival-pairing-refresh:
+      capacity: 30
+      period: 1m
+    rival-pairing-redeem:
+      capacity: 30
+      period: 1m
     # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
     ai-connection-test:
       capacity: 30

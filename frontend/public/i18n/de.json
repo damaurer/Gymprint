@@ -244,7 +244,13 @@
       "consentRequired": "Für den Kontrahenten-Modus brauchst du zuerst die Einwilligung.",
       "consentOutdated": "Die Einwilligung in den Kontrahenten-Modus hat sich geändert. Bitte stimme der neuen Fassung zu.",
       "excluded": "Du bist vom Kontrahenten-Modus ausgeschlossen.",
-      "paused": "Der Kontrahenten-Modus ist ausgeschaltet."
+      "paused": "Der Kontrahenten-Modus ist ausgeschaltet.",
+      "pairingExpired": "Code abgelaufen. Bitte neu scannen.",
+      "pairingDeadline": "Zeit abgelaufen. Versucht es noch einmal.",
+      "pairingUnavailable": "Verbinden ist gerade nicht möglich.",
+      "displayEnded": "Die Anzeige deines Codes ist beendet. Tippe, um fortzusetzen.",
+      "limitReached": "Höchstens 100 Kontrahenten.",
+      "alreadyConnected": "Ihr seid schon verbunden."
     }
   },
   "design": {

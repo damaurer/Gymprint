@@ -226,6 +226,33 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 owner
             )
         );
+        // Kopplung (#116): Anzeige, Token als Vorgang mit der anderen Person als Scanner, Fehlversuch, Verbindungen und
+        // eine Sperre gegen die Person (beide ohne owner_id, aber mit Fremdschlüssel auf das Profil)
+        UUID displayId = UUID.randomUUID();
+        creators.put("rival_pairing_display", () ->
+            jdbc.update("insert into rival_pairing_display (id, owner_id, started_at, ends_at) values (?, ?, now(), now() + interval '5 minutes')", displayId, owner)
+        );
+        creators.put("rival_pairing_token", () -> {
+            jdbc.update(
+                "insert into rival_pairing_token (id, owner_id, display_id, kind, value_hash, expires_at, redeemed_at, scanner_id, confirm_deadline, created_at) values (?, ?, ?, 'qr', 'h', now(), now(), ?, now() + interval '2 minutes', now())",
+                UUID.randomUUID(),
+                owner,
+                displayId,
+                other.ownerId()
+            );
+            UUID[] pair = app.gymprint.rival.repository.RivalConnectionStore.order(owner, other.ownerId());
+            jdbc.update("insert into rival_connection (id, person_a, person_b, status, connected_at, created_at, updated_at) values (?, ?, ?, 'confirmed', now(), now(), now())", UUID.randomUUID(), pair[0], pair[1]);
+            UUID blocker = newOwner();
+            UUID[] blockedPair = app.gymprint.rival.repository.RivalConnectionStore.order(owner, blocker);
+            jdbc.update(
+                "insert into rival_connection (id, person_a, person_b, status, blocked_by, connected_at, created_at, updated_at) values (?, ?, ?, 'blocked', ?, now(), now(), now())",
+                UUID.randomUUID(),
+                blockedPair[0],
+                blockedPair[1],
+                blocker
+            );
+        });
+        creators.put("rival_pairing_failure", () -> jdbc.update("insert into rival_pairing_failure (id, owner_id, failed_at) values (?, ?, now())", UUID.randomUUID(), owner));
         // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
         UUID conversationId = UUID.randomUUID();
         UUID chatMessageId = UUID.randomUUID();
@@ -357,6 +384,8 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         // Eigene Homegyms sind gelöscht markiert, ohne Namen; die Mitnutzerin hat keinen Zugriff mehr (#89)
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is not null and home_owner_id is null and name = 'Homegym'", Long.class, homegym)).isOne();
         assertThat(rows("gym_member", other.ownerId())).isZero();
+        // Verbindungen und Sperren mit der Person sind weg (#116)
+        assertThat(jdbc.queryForObject("select count(*) from rival_connection where person_a = ? or person_b = ?", Long.class, owner, owner)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is null", Long.class, foreignHomegym)).isOne();
         // Vorgeschlagene Übungen bleiben für alle, ohne Eigentümer (Klärung #23 Punkt 11)
         assertThat(exercises.findByIdAndVisibility(proposed, ExerciseVisibility.PUBLIC))

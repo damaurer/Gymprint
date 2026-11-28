@@ -1,0 +1,257 @@
+# Kopplung und Verbindungen im Kontrahenten-Modus (#116, docs/02 §3.3 RivalConnection, RivalPairingToken, §3.8a, ADR 0089).
+# rival_connection: gemeinsame Daten zweier Personen, daher ohne owner_id; person_a ist immer die kleinere UUID
+# (Ordnung von PostgreSQL), ein eindeutiger Index auf das Paar verhindert doppelte Verbindungen auch bei zwei Instanzen.
+# rival_pairing_display: eine Anzeige des eigenen Codes (Ratenbegrenzung 10 je Stunde, je Anzeige 5 Minuten).
+# rival_pairing_token: QR-Token und Zahlencode, gespeichert nur als SHA-256; nach dem Einlösen der Vorgang mit Frist und
+# Bestätigungen. rival_pairing_failure: Fehlversuche beim Zahlencode. Alles Abgelaufene löscht ein stündlicher Job.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0002-rival-pairing
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: rival_connection
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rival_connection
+              - column:
+                  name: person_a
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_connection_person_a
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: person_b
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_connection_person_b
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: blocked_by
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_rival_connection_blocked_by
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: muted_by_a
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: muted_by_b
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: connected_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: rival_connection
+            indexName: ux_rival_connection_person_a_person_b
+            unique: true
+            columns:
+              - column:
+                  name: person_a
+              - column:
+                  name: person_b
+        - createIndex:
+            tableName: rival_connection
+            indexName: ix_rival_connection_person_b
+            columns:
+              - column:
+                  name: person_b
+        - sql:
+            sql: >-
+              alter table rival_connection add constraint ck_rival_connection_order check (person_a < person_b);
+              alter table rival_connection add constraint ck_rival_connection_status check (status in ('confirmed', 'blocked'));
+              alter table rival_connection add constraint ck_rival_connection_blocked check ((status = 'blocked') = (blocked_by is not null))
+        - createTable:
+            tableName: rival_pairing_display
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rival_pairing_display
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_pairing_display_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: rival_pairing_display
+            indexName: ix_rival_pairing_display_owner_id
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: started_at
+        - createTable:
+            tableName: rival_pairing_token
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rival_pairing_token
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_pairing_token_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: display_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_pairing_token_display
+                    referencedTableName: rival_pairing_display
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: kind
+                  type: varchar(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: redeemed_at
+                  type: timestamp with time zone
+              - column:
+                  name: scanner_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_rival_pairing_token_scanner
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: confirm_deadline
+                  type: timestamp with time zone
+              - column:
+                  name: owner_confirmed_at
+                  type: timestamp with time zone
+              - column:
+                  name: scanner_confirmed_at
+                  type: timestamp with time zone
+              - column:
+                  name: outcome
+                  type: varchar(16)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: rival_pairing_token
+            indexName: ix_rival_pairing_token_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: rival_pairing_token
+            indexName: ix_rival_pairing_token_value_hash
+            columns:
+              - column:
+                  name: value_hash
+        - createIndex:
+            tableName: rival_pairing_token
+            indexName: ix_rival_pairing_token_scanner_id
+            columns:
+              - column:
+                  name: scanner_id
+        - createIndex:
+            tableName: rival_pairing_token
+            indexName: ix_rival_pairing_token_display_id
+            columns:
+              - column:
+                  name: display_id
+        - sql:
+            sql: >-
+              alter table rival_pairing_token add constraint ck_rival_pairing_token_kind check (kind in ('qr', 'code'));
+              alter table rival_pairing_token add constraint ck_rival_pairing_token_outcome check (outcome in ('connected', 'not_connected'));
+              alter table rival_pairing_token add constraint ck_rival_pairing_token_redeemed check ((redeemed_at is null) = (scanner_id is null) and (redeemed_at is null) = (confirm_deadline is null))
+        - createTable:
+            tableName: rival_pairing_failure
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rival_pairing_failure
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_pairing_failure_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: failed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: rival_pairing_failure
+            indexName: ix_rival_pairing_failure_owner_id
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: failed_at
