@@ -75,7 +75,10 @@ final class ArchitectureRules {
         .because("der Agent hat keinen Zugriff auf den Kontrahenten-Modus (docs/02 §3.1)")
         .allowEmptyShould(true);
 
-    /** Gesundheitsangaben (Körperdaten, Einschränkungen) liest nur das Modul profile (#105, docs/02 §3.2, NFA-10). */
+    /**
+     * Gesundheitsangaben (Körperdaten, Einschränkungen, Geburtsjahr und Größe im Profil) liest nur das Modul profile
+     * (#105, docs/02 §3.2, NFA-10): keine Entität mit solchen Feldern und kein Repository des Moduls außerhalb davon.
+     */
     static final ArchRule HEALTH_DATA_STAYS_IN_PROFILE = noClasses()
         .that()
         .resideOutsideOfPackage("app.gymprint.profile..")
@@ -87,10 +90,10 @@ final class ArchitectureRules {
         .haveFullyQualifiedName("app.gymprint.profile.domain.Limitation")
         .orShould()
         .dependOnClassesThat()
-        .haveFullyQualifiedName("app.gymprint.profile.repository.BodyMeasurementRepository")
+        .haveFullyQualifiedName("app.gymprint.profile.domain.FitnessProfile")
         .orShould()
         .dependOnClassesThat()
-        .haveFullyQualifiedName("app.gymprint.profile.repository.LimitationRepository")
+        .resideInAPackage("app.gymprint.profile.repository..")
         .because("Gesundheitsangaben liest nur der Profil-Service, der die Einwilligung prüft (docs/02 §3.2)")
         .allowEmptyShould(true);
 
