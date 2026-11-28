@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { DestroyRef, Injectable, computed, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -13,12 +13,17 @@ import {
   type RivalReactionRecord,
 } from './rival-reactions';
 
+/** Gemerkte Auswahl im Lese-Cache: so lange, wie Mitteilungen aufbewahrt werden (90 Tage, E-69). */
+const OPTIONS_TTL_MS = 90 * 24 * 60 * 60_000;
+const OPTIONS_CACHE_PREFIX = 'rival-reaction-options/';
+const LANGUAGES = ['de', 'en'] as const;
+
 /** Nachricht des Service Workers, nachdem er eine Reaktion aus der Benachrichtigung in IndexedDB geschrieben hat. */
 export const RIVAL_REACTION_CHANGED_MESSAGE = 'RIVAL_REACTION_CHANGED';
 
 /**
  * Reaktionen im Client (#119, ADR 0092). Die Auswahl lädt der Server mit fertigen Texten (nur online, je Mitteilung
- * für die Sitzung gemerkt, damit das Blatt nach einem Verbindungsabbruch weiter wählt); gesetzt, geändert und
+ * im Lese-Cache gemerkt, damit das Blatt ohne Netz weiter wählt, auch nach einem Neustart der App); gesetzt, geändert und
  * zurückgenommen wird lokal über die Warteschlange (`rival-reaction`, ID = Mitteilung), auch offline. Eingehende
  * Reaktionen während des Trainings meldet der Service Worker hierher; sie erscheinen als kurzer Toast oben.
  */
@@ -38,9 +43,18 @@ export class RivalReactionService {
     [] as RivalReactionRecord[],
   );
 
-  readonly chosen = computed(
-    () => new Map(this.records().map((record) => [record.id, record.templateId] as const)),
-  );
+  /** In dieser Sitzung zurückgenommen: gilt vor der Angabe des Servers, bis der Verlauf neu geladen ist. */
+  private readonly withdrawn = signal<ReadonlySet<string>>(new Set());
+
+  /**
+   * Eigene Reaktion je Mitteilung nach lokalem Stand: Vorlage, oder `null`, wenn sie hier zurückgenommen wurde (auch
+   * offline, bevor der Server es weiß). Fehlt die Mitteilung, gilt die Angabe des Servers.
+   */
+  readonly chosen = computed(() => {
+    const result = new Map<string, string | null>([...this.withdrawn()].map((id) => [id, null]));
+    for (const record of this.records()) result.set(record.id, record.templateId);
+    return result as ReadonlyMap<string, string | null>;
+  });
 
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,10 +94,22 @@ export class RivalReactionService {
         ),
       );
       this.cache.set(key, options);
+      await this.store
+        .cache(OPTIONS_CACHE_PREFIX + key, options, OPTIONS_TTL_MS)
+        .catch(() => undefined);
       return options;
     } catch (error) {
-      const cached = this.cache.get(key);
-      if (cached) return cached;
+      // 404: Mitteilung nicht mehr erreichbar, die gemerkte Auswahl gilt nicht mehr
+      if (error instanceof HttpErrorResponse && error.status === 404) throw error;
+      const cached =
+        this.cache.get(key) ??
+        (await this.store
+          .cached<RivalReactionOptions>(OPTIONS_CACHE_PREFIX + key)
+          .catch(() => undefined));
+      if (cached) {
+        this.cache.set(key, cached);
+        return cached;
+      }
       throw error;
     }
   }
@@ -111,6 +137,8 @@ export class RivalReactionService {
         op: existing ? 'UPDATE' : 'CREATE',
         patch: { templateId },
       });
+      this.markWithdrawn(eventId, false);
+      await this.rememberChosen(eventId, templateId);
       return existing?.templateId ?? null;
     });
   }
@@ -121,12 +149,38 @@ export class RivalReactionService {
       const db = await this.store.database();
       if (!(await db.records(RIVAL_REACTION_ENTITY).get(eventId))) return;
       await this.store.write({ entity: RIVAL_REACTION_ENTITY, id: eventId, op: 'DELETE' });
+      this.markWithdrawn(eventId, true);
+      await this.rememberChosen(eventId, null);
     });
   }
 
   /** „Rückgängig“ im Toast: vorige Reaktion wieder setzen oder die neue zurücknehmen. */
   restore(eventId: string, previous: string | null): Promise<unknown> {
     return previous ? this.react(eventId, previous) : this.withdraw(eventId);
+  }
+
+  private markWithdrawn(eventId: string, withdrawn: boolean): void {
+    this.withdrawn.update((ids) => {
+      if (ids.has(eventId) === withdrawn) return ids;
+      const next = new Set(ids);
+      if (withdrawn) next.add(eventId);
+      else next.delete(eventId);
+      return next;
+    });
+  }
+
+  /** Gemerkte Auswahl auf den neuen Stand bringen, damit sie offline nach einem Neustart nicht Altes zeigt. */
+  private async rememberChosen(eventId: string, chosen: string | null): Promise<void> {
+    for (const language of LANGUAGES) {
+      const key = `${eventId}/${language}`;
+      const options = this.cache.get(key);
+      if (!options) continue;
+      const updated = { ...options, chosen };
+      this.cache.set(key, updated);
+      await this.store
+        .cache(OPTIONS_CACHE_PREFIX + key, updated, OPTIONS_TTL_MS)
+        .catch(() => undefined);
+    }
   }
 
   private enqueue<T>(work: () => Promise<T>): Promise<T> {

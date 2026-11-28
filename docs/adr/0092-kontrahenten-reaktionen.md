@@ -14,7 +14,7 @@ Auf eine Mitteilung (Trainingsstart, Bestleistung) soll die empfangende Person m
 
 ### Vorlagen und Reaktionen
 
-- `rival_reaction_template` (global): Anlass `started` oder `record`, Reihenfolge, Emoji, aktiv und sechs Texte (`de`/`en` × `neutral`/`female`/`male`). Grundbestand per Liquibase (`rival-0004-rival-reaction-templates`, je Anlass vier); die Pflege durch die Administration folgt mit dem Admin-Bereich des Modus. Inaktive Vorlagen bleiben für bestehende Reaktionen lesbar, weil die Reaktion ihren Text kopiert.
+- `rival_reaction_template` (global): Anlass `started` oder `record`, Reihenfolge, Emoji, aktiv und sechs Texte (`de`/`en` × `neutral`/`female`/`male`). Grundbestand per Liquibase (`rival-0004-rival-reaction-templates`, je Anlass vier); die Pflege durch die Administration folgt mit #121 (`AdminReaktionen`), wie in #119 vorgesehen. Inaktive Vorlagen bleiben für bestehende Reaktionen lesbar, weil die Reaktion ihren Text kopiert.
 - `rival_reaction`: höchstens eine je Mitteilung und Person (`ux_rival_reaction_event_id_owner_id`). Sie speichert Vorlage, ausgelieferte Fassung (`variant`), Emoji und die Texte **beider Sprachen** dieser Fassung als Kopie. So zeigt die empfangende Person auch nach einer Profil- oder Sprachänderung genau den Text der Vorschau, und ein Sprachwechsel der Empfängerin bleibt möglich. Ändern ersetzt die Zeile (`version` + 1), Zurücknehmen löscht sie. Reaktionen auf Reaktionen gibt es nicht (nur Mitteilungen sind Ziel).
 - Fassung und Sprache bestimmt der Server für die **empfangende** Person (Absender der Mitteilung): `ProfileService.textVariant` (ohne Angabe oder „divers“ neutral) und ihre Spracheinstellung (sonst Deutsch). `GET /api/rivals/events/{id}/reaction-options` liefert nur fertige Texte, nie die Fassung oder das Geschlecht (`RivalReactionOptions`).
 
@@ -38,7 +38,8 @@ Auf eine Mitteilung (Trainingsstart, Bestleistung) soll die empfangende Person m
 ### Verlauf, Export, Löschung
 
 - Bis zur Übersicht (#120) zeigt `/rivals` je Mitteilung „Reagieren“ und „Deine Reaktion: …“ (lokaler Stand vor dem des Servers) sowie empfangene Reaktionen als eigene Einträge.
-- Abweichung von docs/02 §3.8a („Reaktionsvorlagen werden gespiegelt“): Die Auswahl merkt sich der Client je Mitteilung für die Sitzung; ohne vorher geladene Auswahl erklärt das Blatt offline, dass sie mit Netz lädt. Der Spiegel des Verlaufs samt Vorlagen kommt mit der Übersicht (#120).
+- Abweichung von docs/02 §3.6 („Liste, Verlauf und Reaktionsvorlagen werden gespiegelt“): Vorlagen lassen sich nicht roh spiegeln, weil der Client sonst alle drei Fassungen hätte und die passende nur über das Geschlecht wählen könnte. Gespiegelt wird deshalb die fertige Auswahl je Mitteilung: Der Client legt jede geladene Antwort von `reaction-options` im Lese-Cache ab (90 Tage wie die Mitteilungen) und hält ihren Stand `chosen` beim Wählen und Zurücknehmen nach; offline und nach einem Neustart wählt das Blatt daraus. Nur für eine Mitteilung, deren Blatt noch nie online offen war, erklärt es offline, dass die Auswahl mit Netz lädt. Der gespiegelte Verlauf kommt mit der Übersicht (#120); sie soll die Auswahl je Mitteilung mitliefern, damit auch das entfällt.
+- Eine hier zurückgenommene Reaktion gilt im Blatt und im Verlauf vor dem zuletzt geladenen Stand des Servers, bis der Verlauf neu lädt.
 - Export: eigene Reaktionen im Abschnitt `rival.rivalReaction` (Anlass, Zeitpunkt, Emoji, Texte). Widerruf löscht eigene Reaktionen und alle Reaktionen auf eigene Mitteilungen (meldet die Löschung den Geräten der Reagierenden), Kontolöschung ebenso; Reaktionen hängen mit `ON DELETE CASCADE` an ihrer Mitteilung und verfallen mit ihr nach 90 Tagen.
 
 ## Folgen

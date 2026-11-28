@@ -213,7 +213,9 @@ export class RivalFeed {
   protected ownReaction(entry: RivalFeedEntry): string | null {
     const chosen = this.reactions.chosen();
     if (!chosen.has(entry.id)) return entry.reaction ? reactionLabel(entry.reaction) : null;
-    const templateId = chosen.get(entry.id)!;
+    const templateId = chosen.get(entry.id);
+    // Hier zurückgenommen (auch offline): nicht mehr die Reaktion aus dem letzten Laden zeigen
+    if (!templateId) return null;
     if (entry.reaction?.templateId === templateId) return reactionLabel(entry.reaction);
     const cached = this.reactions.cachedOption(entry.id, templateId);
     return cached ? reactionLabel(cached) : this.translate.instant('rivals.feed.reacted');

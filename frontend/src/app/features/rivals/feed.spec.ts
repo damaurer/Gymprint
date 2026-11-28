@@ -39,14 +39,14 @@ describe('RivalFeed', () => {
       entries?: RivalFeedEntry[];
       fail?: boolean;
       active?: boolean;
-      chosen?: Map<string, string>;
+      chosen?: Map<string, string | null>;
       params?: BehaviorSubject<ParamMap>;
     } = {},
   ) {
     // Das Blatt bleibt offen: nach dem Schließen lädt der Verlauf neu
     const sheets = { open: vi.fn(() => ({ result: new Promise<void>(() => undefined) })) };
     const reactions = {
-      chosen: signal(options.chosen ?? new Map<string, string>()),
+      chosen: signal(options.chosen ?? new Map<string, string | null>()),
       cachedOption: vi.fn(() => ({ templateId: 't3', emoji: '🤖', text: 'Maschine!' })),
     };
     const rivals = {
@@ -132,6 +132,15 @@ describe('RivalFeed', () => {
     });
     expect(await screen.findByText(/Maschine!/)).toBeTruthy();
     expect(screen.queryByText(/Respekt!/)).toBeNull();
+  });
+
+  it('zeigt eine hier zurückgenommene Reaktion nicht mehr, auch wenn der Server sie noch nannte', async () => {
+    await setup({
+      chosen: new Map([['e2', null]]),
+      entries: [{ ...entries[0]!, reaction: { templateId: 't1', emoji: '👏', text: 'Respekt!' } }],
+    });
+    await screen.findByText(/neue Bestleistung/);
+    expect(screen.queryByTestId('rival-feed-reaction')).toBeNull();
   });
 
   it('sperrt Reaktionen, solange der Modus pausiert ist', async () => {
