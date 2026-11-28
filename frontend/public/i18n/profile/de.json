@@ -7,6 +7,7 @@
       "edit": "{{section}} bearbeiten",
       "fromConversation": "aus dem Gespräch",
       "fromConversationOn": "Aus dem Gespräch am {{date}}",
+      "fromFormOn": "Aus dem Formular am {{date}}",
       "locked": "Gesperrt, solange du der Verwendung von Gesundheitsangaben nicht zugestimmt hast.",
       "noDiagnosis": "Gymprint stellt keine Diagnosen. Deine Angaben helfen dem Trainer nur, passende Übungen zu wählen. Bei Schmerzen oder Beschwerden hole dir ärztlichen Rat."
     },

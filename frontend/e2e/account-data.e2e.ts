@@ -200,7 +200,8 @@ test.describe('Konto löschen', () => {
     await page.waitForURL((url) => url.pathname === '/consent');
     await page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ }).check();
     await page.getByRole('button', { name: /Bestätigen & fortfahren/ }).click();
-    await page.waitForURL((url) => url.pathname === '/');
+    // Die erste Bestätigung führt ins Erstgespräch (#112)
+    await page.waitForURL((url) => url.pathname === '/onboarding');
     await openSettings(page);
     expect(await localDatabases(page)).toHaveLength(1);
 

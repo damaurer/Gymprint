@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { profileComplete } from '../../core/onboarding/onboarding';
+import { ProfileService } from '../../core/profile/profile.service';
 import { ProgramService } from '../../core/program/program.service';
 import { daysLeft } from '../../core/program/proposal-review';
 import { Icon } from '../../shared/icon/icon';
@@ -141,6 +143,8 @@ export class ProgramProposalPanel {
   private readonly programs = inject(ProgramService);
   private readonly flow = inject(ProposalRequestFlow);
   private readonly translate = inject(TranslateService);
+  private readonly profiles = inject(ProfileService);
+  private readonly router = inject(Router);
 
   /** Dashboard: nur Status und Verweis auf das Programm. */
   readonly compact = input(false);
@@ -184,7 +188,15 @@ export class ProgramProposalPanel {
     });
   }
 
-  create(source: 'initial' | 'manual'): Promise<boolean> {
+  /**
+   * „Programm erstellen lassen“: Fehlen Pflichtangaben im Fitnessprofil, führt es ins Erstgespräch (#112), sonst
+   * direkt Gym bestätigen und Vorschlag (#107).
+   */
+  async create(source: 'initial' | 'manual'): Promise<boolean> {
+    if (source === 'initial' && !profileComplete(this.profiles.profile())) {
+      await this.router.navigateByUrl('/onboarding');
+      return false;
+    }
     return this.flow.start(source);
   }
 }

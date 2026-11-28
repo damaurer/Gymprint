@@ -150,6 +150,7 @@ public class OnboardingService {
             dto.status(),
             dto.repeated(),
             dto.questions(),
+            dto.remaining(),
             dto.pending(),
             dto.fields(),
             dto.assumptions(),
@@ -157,7 +158,8 @@ public class OnboardingService {
             working,
             dto.proposalId(),
             dto.startedAt(),
-            dto.endedAt()
+            dto.endedAt(),
+            dto.messages()
         );
     }
 

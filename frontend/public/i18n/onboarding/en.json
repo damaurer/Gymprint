@@ -1,0 +1,174 @@
+{
+  "onboarding": {
+    "chat": {
+      "title": "Your first plan",
+      "form": "Form",
+      "history": "Conversation",
+      "understood": "Got it: {{values}}",
+      "enough": "That's enough, create the plan",
+      "chips": "Suggested answers"
+    },
+    "progress": {
+      "summary": "Summary",
+      "done": "Done",
+      "almost": "Almost there",
+      "one": "About one more question",
+      "many": "About {{count}} more questions"
+    },
+    "locked": {
+      "title": "Conversation not available right now",
+      "text": "The AI coach is turned off. The form gets you to the same details.",
+      "offline": "The conversation needs a connection. The form also works offline.",
+      "form": "Open form"
+    },
+    "from": {
+      "me": "You:",
+      "coach": "Coach:"
+    },
+    "consent": {
+      "title": "May I save this?",
+      "text": "You mentioned complaints. These are health data. I only use them for your plan if you agree.",
+      "hint": "You can change this in your fitness profile at any time.",
+      "grant": "Yes, use it",
+      "decline": "No, don't save"
+    },
+    "result": {
+      "generating": "Creating your plan …",
+      "leave": "You can leave the app. The finished proposal appears here and under Program.",
+      "ready": "Your plan proposal is ready.",
+      "open": "View proposal",
+      "saved": "Your details are saved.",
+      "program": "Go to program",
+      "profile": "See details in your fitness profile"
+    },
+    "cancel": {
+      "action": "Cancel conversation",
+      "title": "Cancel the conversation?",
+      "message": "Your answers from this conversation will not be saved.",
+      "confirm": "Cancel",
+      "done": "The conversation was cancelled. Nothing was saved.",
+      "restart": "Start again"
+    },
+    "notice": {
+      "unavailable": "The coach is not available right now. Use the form or try again later.",
+      "offline": "No connection. The form also works offline.",
+      "busy": "The coach is still working on an answer.",
+      "quota": "No more messages to the coach are left for today.",
+      "rateLimited": "Too many messages in a short time. Wait a moment.",
+      "closed": "This conversation has already ended.",
+      "invalid": "That value doesn't fit. Please check it.",
+      "healthConsent": "Limitations need your consent to health data.",
+      "failed": "That didn't work. Please try again.",
+      "dismiss": "Dismiss notice"
+    },
+    "input": {
+      "label": "Your answer",
+      "placeholder": "Write an answer …",
+      "mic": "Speak (coming soon)",
+      "send": "Send"
+    },
+    "known": {
+      "title": "What I know so far",
+      "empty": "Nothing yet. Just start talking.",
+      "uncertain": "uncertain"
+    },
+    "summary": {
+      "title": "Summary",
+      "group": {
+        "goal": "Goal",
+        "availability": "Availability",
+        "gym": "Gym",
+        "limitations": "Limitations",
+        "preferences": "Preferences",
+        "notes": "Notes"
+      },
+      "assumed": "Assumption",
+      "change": "Change",
+      "changeField": "Change {{field}}",
+      "confirm": "Looks right, create plan"
+    },
+    "field": {
+      "goal": "Goal",
+      "secondary_goal": "Secondary goal",
+      "experience": "Experience",
+      "training_years": "Years of training",
+      "days_per_week": "Days per week",
+      "preferred_days": "Preferred days",
+      "session_minutes": "Session length",
+      "gym": "Gym",
+      "location_detection": "Detect gym automatically",
+      "limitations": "Limitations",
+      "preferences": "Preferences",
+      "exclusions": "Excluded exercises",
+      "auto_update": "Adapt to performance",
+      "notes": "Notes"
+    },
+    "value": {
+      "none": "None",
+      "missing": "Still missing",
+      "years": "{{count}} years",
+      "days": "{{count}} days",
+      "minutes": "{{count}} minutes",
+      "weekday": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "gymNone": "No fixed gym",
+      "gymChoice": "Several gyms possible",
+      "provider": "Provider",
+      "gym": "Fixed gym",
+      "favorites": "likes: {{names}}",
+      "disliked": "avoids: {{names}}"
+    },
+    "sheet": {
+      "gymSearch": "Name of the gym or chain",
+      "gymHint": "I'll look up the matching gym.",
+      "healthLocked": "Limitations can only be entered once you consent to health data.",
+      "favorites": "Exercises you like",
+      "disliked": "Exercises you avoid",
+      "listHint": "Separate several with commas.",
+      "notesHint": "One note per line.",
+      "range": "Please enter a value from {{min}} to {{max}}.",
+      "save": "Apply",
+      "clear": "Remove"
+    },
+    "form": {
+      "title": "Your first plan",
+      "step": "Step {{index}} of {{count}}",
+      "goal": "What do you mainly want to achieve?",
+      "experience": "How much strength training experience do you have?",
+      "level": {
+        "beginner": "New or after a long break",
+        "intermediate": "Regularly for a few months",
+        "advanced": "Several years with a plan",
+        "expert": "Many years, very confident in technique"
+      },
+      "time": "How often and how long do you want to train?",
+      "daysUnit": "days",
+      "minutesUnit": "minutes",
+      "gym": "Where do you train?",
+      "gymSearch": "Search gym",
+      "fixedGym": "Fixed gym",
+      "provider": "All locations of {{provider}}",
+      "detection": "Should the app detect your gym when you start a workout?",
+      "detectionHint": "The app asks for your location once for this. It is not stored and only applies to this device.",
+      "detectionYes": "Yes, detect gym",
+      "detectionNo": "No, I'll choose myself",
+      "done": "Thanks, your details are saved.",
+      "doneOnline": "Now I can propose your first plan.",
+      "doneOffline": "As soon as you're back online, you can request your first plan under Program.",
+      "request": "Create my plan",
+      "profile": "Go to fitness profile",
+      "next": "Next",
+      "skip": "Skip",
+      "back": "Back"
+    }
+  }
+}

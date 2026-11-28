@@ -8,6 +8,7 @@ import app.gymprint.ai.repository.AgentRunRepository;
 import app.gymprint.ai.repository.ExerciseProposalRepository;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ConversationRepository;
+import app.gymprint.ai.repository.OnboardingConversationRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import java.util.EnumSet;
@@ -31,15 +32,18 @@ public class ConversationService {
     private final AgentRunRepository runs;
     private final SyncChangeRecorder changes;
     private final ExerciseProposalRepository proposals;
+    private final OnboardingConversationRepository onboardings;
 
     ConversationService(
         ConversationRepository conversations,
         ChatMessageRepository messages,
         AgentRunRepository runs,
         SyncChangeRecorder changes,
-        ExerciseProposalRepository proposals
+        ExerciseProposalRepository proposals,
+        OnboardingConversationRepository onboardings
     ) {
         this.proposals = proposals;
+        this.onboardings = onboardings;
         this.conversations = conversations;
         this.messages = messages;
         this.runs = runs;
@@ -53,10 +57,17 @@ public class ConversationService {
         delete(ownerId, conversation);
     }
 
-    /** Löscht alle Konversationen der Person. */
+    /**
+     * Löscht alle Konversationen des Chats. Erstgespräche (#112) zeigt der Chat nicht; sie bleiben, damit ein offenes
+     * Gespräch fortgesetzt werden kann und die Herkunft „aus dem Gespräch“ ihren Bezug behält.
+     */
     @Transactional
     public int clearAll(UUID ownerId) {
-        List<Conversation> all = conversations.findAllByOwnerIdOrderByLastActivityAtDescIdAsc(ownerId);
+        List<Conversation> all = conversations
+            .findAllByOwnerIdOrderByLastActivityAtDescIdAsc(ownerId)
+            .stream()
+            .filter(conversation -> !onboardings.existsByOwnerIdAndConversationId(ownerId, conversation.getId()))
+            .toList();
         runs.findFirstByOwnerIdAndStatusIn(ownerId, ACTIVE).ifPresent(run -> {
             throw new CoachBusyException(run.getId());
         });

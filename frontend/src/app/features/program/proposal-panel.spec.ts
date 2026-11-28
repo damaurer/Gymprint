@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -17,6 +17,8 @@ import {
 import { SyncService } from '../../core/offline/sync.service';
 import { PLAN_PROPOSAL_ENTITY, currentProposal, toProposal } from '../../core/program/program';
 import { ProgramService } from '../../core/program/program.service';
+import { FITNESS_PROFILE_ENTITY } from '../../core/profile/profile';
+import { ProfileService } from '../../core/profile/profile.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -25,7 +27,7 @@ import { ProgramProposalPanel } from './proposal-panel';
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const NOW = new Date('2026-11-24T12:00:00Z');
 
-async function setup() {
+async function setup(options: { profile?: boolean } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -51,7 +53,21 @@ async function setup() {
     ],
   });
   const db = (await TestBed.inject(LocalStore).open(OWNER))!;
-  return { view, db, sync, http: TestBed.inject(HttpTestingController) };
+  if (options.profile !== false) {
+    // Pflichtangaben im Profil; ohne sie führt „Programm erstellen lassen“ ins Erstgespräch (#112)
+    await db.records(FITNESS_PROFILE_ENTITY).put({
+      id: OWNER,
+      mainGoal: 'hypertrophy',
+      experience: 'beginner',
+      daysPerWeek: 3,
+      sessionMinutes: 60,
+      fieldClock: {},
+    } as never);
+    const profiles = TestBed.inject(ProfileService);
+    await waitFor(() => expect(profiles.profile()?.mainGoal).toBe('hypertrophy'));
+  }
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+  return { view, db, sync, navigate, http: TestBed.inject(HttpTestingController) };
 }
 
 const proposal = (id: string, status: string, extra: Record<string, unknown> = {}) => ({
@@ -136,6 +152,13 @@ describe('ProgramProposalPanel', () => {
     request.flush({ proposalId: 'p1', status: 'generating', trigger: 'initial', created: true });
     await waitFor(() => expect(sync).toHaveBeenCalled());
     view.fixture.destroy();
+  });
+
+  it('leads to the first-plan conversation while the profile lacks required answers (#112)', async () => {
+    const { http, navigate } = await setup({ profile: false });
+    fireEvent.click(await screen.findByRole('button', { name: 'Programm erstellen lassen' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/onboarding'));
+    http.expectNone('/api/program/proposals/gyms');
   });
 
   it('shows a hint when the daily limit is reached', async () => {

@@ -3,6 +3,7 @@ package app.gymprint.ai.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -14,11 +15,15 @@ import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.profile.domain.HealthDataConsent;
+import app.gymprint.profile.service.FitnessProfileSyncHandler;
 import app.gymprint.profile.service.ProfileService;
+import app.gymprint.sync.service.SyncOperation;
+import app.gymprint.sync.service.SyncOperationType;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.TestUser;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,6 +63,12 @@ class OnboardingIT extends AbstractRepositoryIT {
 
     @Autowired
     private JsonMapper json;
+
+    @Autowired
+    private ConversationSyncHandler conversationSync;
+
+    @Autowired
+    private FitnessProfileSyncHandler fitnessProfiles;
 
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
@@ -100,7 +111,8 @@ class OnboardingIT extends AbstractRepositoryIT {
         assertThat(limitation.get("value").isNull()).isTrue();
         assertThat(limitation.get("quote").isNull()).isTrue();
         assertThat(field(first, "experience").get("status").asString()).isEqualTo("missing");
-        assertThat(first.toString()).doesNotContain("Schulter");
+        // die eigene Nachricht steht im Verlauf der Person, die erkannten Angaben enthalten die Stelle nicht
+        assertThat(first.get("fields").toString()).doesNotContain("Schulter");
         // das Modell formuliert zwei Fragen, im Verlauf steht nur die erste
         String question = lastAssistant(user, first);
         assertThat(question).isEqualTo("Wie lange trainierst du schon?");
@@ -319,6 +331,68 @@ class OnboardingIT extends AbstractRepositoryIT {
         assertThat(count("fitness_profile", user)).isZero();
         perform(user, get("/api/ai/onboarding/current"), null).andExpect(status().isNoContent());
         perform(user, post("/api/ai/onboarding/" + id + "/messages"), Map.of("text", "Doch weiter")).andExpect(status().isConflict());
+    }
+
+    /**
+     * Client (#112): Der Stand trägt den Verlauf und die geschätzte Zahl offener Fragen; die Konversation ist im Spiegel
+     * als Erstgespräch gekennzeichnet, und „Chat leeren“ lässt sie stehen.
+     */
+    @Test
+    void stateCarriesHistoryAndStaysOutOfTheChat() throws Exception {
+        TestUser user = newUser();
+        JsonNode started = start(user);
+        UUID id = id(started);
+        assertThat(started.get("messages")).hasSize(1);
+        assertThat(started.at("/messages/0/role").asString()).isEqualTo("assistant");
+        int before = started.get("remaining").asInt();
+        assertThat(before).isGreaterThanOrEqualTo(4);
+
+        JsonNode next = answer(user, id, "Ich will Muskeln aufbauen, dreimal die Woche eine Stunde", null);
+        assertThat(next.get("messages")).hasSize(3);
+        assertThat(next.at("/messages/1/role").asString()).isEqualTo("user");
+        assertThat(next.at("/messages/1/content").asString()).contains("Muskeln");
+        assertThat(next.at("/messages/2/status").asString()).isEqualTo("done");
+        assertThat(next.get("remaining").asInt()).isLessThan(before).isPositive();
+
+        UUID conversationId = UUID.fromString(started.get("conversationId").asString());
+        Map<String, Object> mirrored = tx.execute(status -> conversationSync.read(user.ownerId(), conversationId).orElseThrow());
+        assertThat(mirrored.get("onboarding")).isEqualTo(true);
+
+        perform(user, delete("/api/ai/conversations"), null).andExpect(status().isNoContent());
+        assertThat(read(perform(user, get("/api/ai/onboarding/current"), null).andExpect(status().isOk())).get("id").asString()).isEqualTo(id.toString());
+
+        JsonNode summary = read(perform(user, post("/api/ai/onboarding/" + id + "/enough"), null).andExpect(status().isOk()));
+        assertThat(summary.get("remaining").asInt()).isZero();
+    }
+
+    /** Formular (#112, FA-ONB-16): dieselben Felder über die Synchronisation, Herkunft „Formular“ statt keiner. */
+    @Test
+    void formWritesTheProfileWithOriginForm() {
+        TestUser user = newUser();
+        Map<String, Object> patch = new HashMap<>();
+        patch.put("mainGoal", "strength");
+        patch.put("daysPerWeek", 3);
+        patch.put("origin", "form");
+        Instant now = Instant.now();
+        Map<String, Instant> clocks = Map.of("mainGoal", now, "daysPerWeek", now, "origin", now);
+        tx.executeWithoutResult(status ->
+            fitnessProfiles.apply(
+                user.ownerId(),
+                new SyncOperation(UUID.randomUUID(), FitnessProfileSyncHandler.ENTITY, user.ownerId(), null, SyncOperationType.CREATE, patch, clocks, now)
+            )
+        );
+        assertThat(profiles.coachProfile(user.ownerId()).mainGoal()).isEqualTo("strength");
+        assertThat(jdbc.queryForList("select section || ':' || origin from setting_provenance where owner_id = ?", String.class, user.ownerId()))
+            .containsExactlyInAnyOrder("goal:form", "availability:form");
+
+        // eine spätere eigene Änderung hebt die Herkunft auf (E-28)
+        tx.executeWithoutResult(status ->
+            fitnessProfiles.apply(
+                user.ownerId(),
+                new SyncOperation(UUID.randomUUID(), FitnessProfileSyncHandler.ENTITY, user.ownerId(), null, SyncOperationType.UPDATE, Map.of("mainGoal", "endurance"), Map.of("mainGoal", now.plusSeconds(5)), now.plusSeconds(5))
+            )
+        );
+        assertThat(jdbc.queryForList("select section from setting_provenance where owner_id = ?", String.class, user.ownerId())).containsExactly("availability");
     }
 
     /** Erneutes Gespräch: gespeicherte Werte als bestätigt vorbelegt, gefragt wird nur nach Änderungen. */

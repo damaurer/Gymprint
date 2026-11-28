@@ -1,0 +1,243 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import {
+  CONSENT_CHIPS,
+  ENOUGH_CHIP,
+  type OnboardingChip,
+  type OnboardingFieldName,
+  type OnboardingMessage,
+  fieldText,
+  recognized,
+  understoodText,
+} from '../../core/onboarding/onboarding';
+import { ONBOARDING_MAX_TEXT, OnboardingService } from '../../core/onboarding/onboarding.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { ProfileService } from '../../core/profile/profile.service';
+import { ProgramService } from '../../core/program/program.service';
+import { Icon } from '../../shared/icon/icon';
+import { MarkdownView } from '../../shared/markdown/markdown-view';
+import { Button } from '../../shared/ui/button/button';
+import { Card } from '../../shared/ui/card/card';
+import { Chip } from '../../shared/ui/chip/chip';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Input } from '../../shared/ui/form/field';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { type FieldSheetResult, OnboardingFieldSheet } from './field-sheet';
+import { OnboardingSummary } from './summary-card';
+
+/**
+ * Screen `Erstgespraech` (#112, docs/04 §5.14, Benutzerhandbuch 2.4): zielgerichteter Chat zum ersten Plan mit
+ * Fortschritt in Worten, Antwortvorschlägen als großen Chips, „Verstanden: …“ nach jeder Antwort (Antippen öffnet die
+ * Korrektur), Einwilligungskarte, „Reicht so“ und der Zusammenfassung. Ab Tablet rechts die Spalte „Was ich bisher
+ * weiß“. Offline oder bei ausgeschaltetem Trainer ist das Gespräch gesperrt und die Seite bietet das Formular an.
+ */
+@Component({
+  selector: 'gp-onboarding',
+  imports: [
+    Button,
+    Card,
+    Chip,
+    EmptyState,
+    Icon,
+    Input,
+    MarkdownView,
+    OnboardingSummary,
+    RouterLink,
+    TranslatePipe,
+  ],
+  templateUrl: './onboarding.html',
+  styleUrl: './onboarding.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class OnboardingPage {
+  protected readonly onboarding = inject(OnboardingService);
+  protected readonly online = inject(ConnectivityService).online;
+  private readonly profiles = inject(ProfileService);
+  private readonly programs = inject(ProgramService);
+  private readonly sheets = inject(SheetService);
+  private readonly confirms = inject(ConfirmService);
+  private readonly translate = inject(TranslateService);
+
+  protected readonly maxLength = ONBOARDING_MAX_TEXT;
+  protected readonly draft = signal('');
+  protected readonly announcement = signal('');
+  private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+  private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+
+  protected readonly state = this.onboarding.state;
+  protected readonly messages = this.onboarding.messages;
+  protected readonly locked = computed(() => !this.onboarding.available());
+  protected readonly status = computed(() => this.state()?.status ?? null);
+  protected readonly pending = computed(() => this.state()?.pending ?? null);
+  /** Einwilligungskarte statt der Chips, solange der Server „Einwilligung nötig“ meldet. */
+  protected readonly consentCard = computed(
+    () =>
+      this.status() === 'running' && this.pending()?.kind === 'consent' && !this.onboarding.busy(),
+  );
+  /** Antwortvorschläge; „Reicht so“ ist immer dabei, solange das Gespräch läuft. */
+  protected readonly chips = computed<OnboardingChip[]>(() => {
+    if (this.status() !== 'running' || this.onboarding.busy() || this.consentCard()) return [];
+    const chips = (this.pending()?.chips ?? []).filter(
+      (chip) => !CONSENT_CHIPS.includes(chip.value),
+    );
+    if (!chips.some((chip) => chip.value === ENOUGH_CHIP))
+      chips.push({ label: this.t('onboarding.chat.enough'), value: ENOUGH_CHIP });
+    return chips;
+  });
+  protected readonly progress = computed(() => {
+    const state = this.state();
+    if (!state) return '';
+    if (state.status === 'summary') return this.t('onboarding.progress.summary');
+    if (state.status === 'confirmed') return this.t('onboarding.progress.done');
+    if (state.remaining <= 0) return this.t('onboarding.progress.almost');
+    return this.t(state.remaining === 1 ? 'onboarding.progress.one' : 'onboarding.progress.many', {
+      count: state.remaining,
+    });
+  });
+  protected readonly known = computed(() =>
+    recognized(this.state()).map((entry) => ({
+      field: entry.field,
+      text: fieldText(entry.field, entry.value, this.tr),
+      uncertain: entry.status === 'uncertain',
+      assumed: entry.status === 'assumed',
+    })),
+  );
+  protected readonly canSubmit = computed(
+    () =>
+      !this.locked() &&
+      !this.onboarding.busy() &&
+      this.draft().trim().length > 0 &&
+      (this.onboarding.open() || this.state()?.proposalId !== null),
+  );
+  /** Nach der Bestätigung: der erste Vorschlag (#108) im Spiegel. */
+  protected readonly proposal = computed(() => {
+    const id = this.state()?.proposalId;
+    if (!id) return null;
+    const proposal = this.programs.proposal();
+    return proposal && proposal.id === id ? proposal : { id, status: 'generating' as const };
+  });
+
+  private readonly tr = (key: string, params?: Record<string, unknown>) => this.t(key, params);
+
+  constructor() {
+    // Öffnen: offenes Gespräch fortsetzen (auch von einem anderen Gerät) oder neu beginnen
+    let opened = false;
+    effect(() => {
+      if (this.locked() || opened) return;
+      opened = true;
+      untracked(() => void this.onboarding.start());
+    });
+    // Mitscrollen und Ansage der fertigen Antwort
+    let previous: string | null = null;
+    effect(() => {
+      const messages = this.messages();
+      const last = messages.at(-1);
+      untracked(() => {
+        queueMicrotask(() => this.end()?.nativeElement.scrollIntoView?.({ block: 'end' }));
+        if (last && last.role === 'assistant' && last.status === 'done' && last.id !== previous) {
+          previous = last.id;
+          this.announcement.set(last.content);
+        }
+      });
+    });
+    inject(DestroyRef).onDestroy(() => this.onboarding.dismissNotice());
+  }
+
+  /** „Verstanden: …“ unter einer Antwort der Person. */
+  protected understood(message: OnboardingMessage): string {
+    const fields = this.onboarding.understood()[message.id];
+    if (!fields?.length) return '';
+    return understoodText(this.state(), fields, this.tr);
+  }
+
+  protected async correctUnderstood(message: OnboardingMessage): Promise<void> {
+    const fields = this.onboarding.understood()[message.id] ?? [];
+    if (fields.length) await this.edit(fields[0]);
+  }
+
+  protected onInput(event: Event): void {
+    const field = event.target as HTMLTextAreaElement;
+    this.draft.set(field.value);
+    field.style.height = 'auto';
+    if (field.scrollHeight) field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+  }
+
+  /** Enter sendet, Umschalt+Enter macht eine neue Zeile. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    void this.submit();
+  }
+
+  protected async submit(event?: Event): Promise<void> {
+    event?.preventDefault();
+    if (!this.canSubmit()) return;
+    if (await this.onboarding.send(this.draft())) {
+      this.draft.set('');
+      const field = this.field()?.nativeElement;
+      if (field) {
+        field.value = '';
+        field.style.height = 'auto';
+        field.focus();
+      }
+    }
+  }
+
+  protected chip(chip: OnboardingChip): void {
+    void this.onboarding.send(chip.label, chip.value);
+  }
+
+  protected consent(granted: boolean): void {
+    void this.onboarding.consent(granted);
+  }
+
+  /** Korrektur eines Felds im Bottom Sheet (Zusammenfassung, „Verstanden: …“, Spalte „Was ich bisher weiß“). */
+  protected async edit(field: OnboardingFieldName): Promise<void> {
+    const entry = this.state()?.fields.find((candidate) => candidate.field === field);
+    const result = await this.sheets.open<FieldSheetResult>(OnboardingFieldSheet, {
+      label: this.t(`onboarding.field.${field}`),
+      data: {
+        field,
+        value: entry?.value ?? null,
+        health: this.profiles.healthConsent() || this.state()?.consent === 'granted',
+      },
+    }).result;
+    if (result) await this.onboarding.correct(field, result.value);
+  }
+
+  protected async confirm(): Promise<void> {
+    await this.onboarding.confirm();
+  }
+
+  protected async cancel(): Promise<void> {
+    const leave = await this.confirms.confirm({
+      title: this.t('onboarding.cancel.title'),
+      message: this.t('onboarding.cancel.message'),
+      confirmLabel: this.t('onboarding.cancel.confirm'),
+      danger: true,
+    });
+    if (leave) await this.onboarding.cancel();
+  }
+
+  protected restart(): void {
+    void this.onboarding.start();
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
+}

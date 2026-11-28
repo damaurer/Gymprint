@@ -28,7 +28,8 @@ setup('Anmeldung sportler1', async ({ page, baseURL }) => {
       .getByRole('checkbox', { name: /Datenschutzhinweise gelesen|privacy notice/ })
       .check();
     await page.getByRole('button', { name: /Bestätigen & fortfahren|Confirm & continue/ }).click();
-    await page.waitForURL((url) => url.pathname === '/');
+    // Die erste Bestätigung führt ins Erstgespräch (#112)
+    await page.waitForURL((url) => url.pathname === '/onboarding');
   }
   const after = (await (await page.request.get('/api/account/consent')).json()) as {
     required: boolean;
