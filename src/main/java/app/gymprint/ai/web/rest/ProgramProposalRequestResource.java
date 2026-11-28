@@ -5,11 +5,14 @@ import app.gymprint.ai.service.ProgramProposals;
 import app.gymprint.program.service.ProgramProposalService;
 import app.gymprint.web.ratelimit.RateLimitKey;
 import app.gymprint.web.ratelimit.RateLimited;
+import app.gymprint.program.service.ProposalDecisions;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,11 +29,29 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProgramProposalRequestResource {
 
     private final ProgramProposals proposals;
+    private final ProposalDecisions decisions;
     private final CurrentUserService currentUser;
 
-    public ProgramProposalRequestResource(ProgramProposals proposals, CurrentUserService currentUser) {
+    public ProgramProposalRequestResource(ProgramProposals proposals, ProposalDecisions decisions, CurrentUserService currentUser) {
         this.proposals = proposals;
+        this.decisions = decisions;
         this.currentUser = currentUser;
+    }
+
+    /** Rückfrage oder Änderungswunsch (FA-PROG-13), z. B. „Bitte keine Beinpresse“. */
+    public record FollowUpRequest(@NotBlank @Size(max = 500) String text) {}
+
+    /**
+     * Rückfrage zu einem offenen Vorschlag (#108, docs/02 §3.7.9): startet eine Erstellung mit Auslöser „Rückfrage“ im
+     * Gym des Vorschlags; der Wunsch geht als Bedingung in Rahmen und Auswahl ein, das Ergebnis ersetzt den Vorschlag.
+     */
+    @RateLimited(name = "program-proposal", key = RateLimitKey.USER)
+    @PostMapping("/{id}/follow-up")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ProgramProposalService.Started followUp(@PathVariable UUID id, @Valid @RequestBody FollowUpRequest request) {
+        UUID owner = currentUser.ownerId();
+        ProgramProposalService.GymRequest gym = decisions.followUpGym(owner, id);
+        return proposals.request(owner, ProgramProposalService.Trigger.FOLLOW_UP, gym, request.text());
     }
 
     /**

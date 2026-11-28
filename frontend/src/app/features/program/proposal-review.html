@@ -1,0 +1,303 @@
+@if (proposal(); as current) {
+  @if (review(); as view) {
+    <section class="page" data-testid="proposal-review">
+      <header class="head">
+        <p class="eyebrow">{{ 'programProposal.review.eyebrow' | translate }}</p>
+        <h2 class="title" data-testid="proposal-kind">
+          {{ 'programProposal.review.kind.' + current.kind | translate }}
+        </h2>
+        @if (left() !== null) {
+          <p class="meta gp-num" data-testid="proposal-validity">
+            {{
+              (left() === 0
+                ? 'programProposal.review.validToday'
+                : left() === 1
+                  ? 'programProposal.review.validOne'
+                  : 'programProposal.review.valid'
+              ) | translate: { days: left() }
+            }}
+          </p>
+        }
+      </header>
+
+      <div class="layout">
+        <div
+          class="days"
+          role="tablist"
+          [attr.aria-label]="'programProposal.review.daysLabel' | translate"
+          data-testid="proposal-days"
+        >
+          @for (item of view.days; track item.index; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [id]="'proposal-tab-' + i"
+              [attr.aria-selected]="day()?.index === item.index"
+              aria-controls="proposal-panel"
+              [tabIndex]="day()?.index === item.index ? 0 : -1"
+              data-testid="proposal-day-tab"
+              (click)="selectDay(i)"
+              (keydown)="onTabKey($event, i)"
+            >
+              <span class="tab-label">{{ item.label }}</span>
+              @if (changesIn(item) > 0) {
+                <span class="dot" aria-hidden="true"></span>
+                <span class="tab-count gp-num">
+                  {{ 'programProposal.review.dayChanges' | translate: { count: changesIn(item) } }}
+                </span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="main">
+          <gp-card class="summary" data-testid="proposal-summary">
+            @if (current.explanation; as explanation) {
+              <p class="explanation">{{ explanation }}</p>
+            }
+            <p class="counts gp-num" data-testid="proposal-counts">{{ counts() }}</p>
+            @if (!current.gymChecked) {
+              <p class="meta">{{ 'programProposal.open.notChecked' | translate }}</p>
+            }
+            @if (current.explanation) {
+              <button
+                gpButton="text"
+                type="button"
+                class="more"
+                data-testid="proposal-explanation"
+                (click)="openExplanation()"
+              >
+                {{ 'programProposal.review.explanationLink' | translate }}
+              </button>
+            }
+          </gp-card>
+
+          @if (day(); as shown) {
+            <div
+              id="proposal-panel"
+              class="panel"
+              role="tabpanel"
+              [attr.aria-labelledby]="'proposal-tab-' + selectedDay()"
+              data-testid="proposal-panel"
+            >
+              @if (shown.isNew) {
+                <gp-card class="change new-day" data-testid="proposal-new-day">
+                  <p class="kind">
+                    <gp-icon name="plus" />
+                    {{ 'programProposal.review.kindOf.day' | translate }}
+                  </p>
+                  @if (shown.dayChange; as reason) {
+                    <p class="reason-row">
+                      <span class="reason">{{
+                        'programProposal.reason.' + reason.reason | translate
+                      }}</span>
+                    </p>
+                    @if (reason.explanation) {
+                      <p class="why">{{ reason.explanation }}</p>
+                    }
+                  }
+                  <ul class="exercises" role="list">
+                    @for (load of shown.unchanged; track $index) {
+                      <li>
+                        <span class="exercise">{{ name(load.exerciseId) }}</span>
+                        <span class="load gp-num">{{ this.load(load) }}</span>
+                      </li>
+                    }
+                  </ul>
+                </gp-card>
+              } @else {
+                @if (shown.changes.length === 0) {
+                  <p class="meta none" data-testid="proposal-no-changes">
+                    {{ 'programProposal.review.noChanges' | translate }}
+                  </p>
+                }
+                <ul class="changes" role="list">
+                  @for (item of shown.changes; track item.change.id) {
+                    <li>
+                      <article
+                        class="change"
+                        tabindex="0"
+                        data-change-card
+                        data-testid="proposal-change"
+                        [attr.data-kind]="item.change.kind"
+                        [class.kept]="isKept(item.change)"
+                        [attr.aria-label]="cardLabel(item)"
+                        (keydown)="onCardKey($event, item.change)"
+                      >
+                        <p class="kind">
+                          <gp-icon [name]="$any(kindIcon(item))" />
+                          {{ kindText(item) }}
+                        </p>
+                        <div class="compare">
+                          <div class="before">
+                            <span class="tag">{{
+                              'programProposal.review.before' | translate
+                            }}</span>
+                            @if (item.before; as before) {
+                              <span class="exercise">{{ name(before.exerciseId) }}</span>
+                              <span class="load gp-num">{{ load(before) }}</span>
+                            }
+                          </div>
+                          <div class="after">
+                            <span class="tag">{{
+                              'programProposal.review.after' | translate
+                            }}</span>
+                            @if (item.after; as after) {
+                              <span class="exercise">{{ name(after.exerciseId) }}</span>
+                              <span class="load gp-num">{{ load(after) }}</span>
+                            } @else {
+                              <span class="exercise">{{
+                                'programProposal.review.removedTarget' | translate
+                              }}</span>
+                            }
+                          </div>
+                        </div>
+                        <p class="reason-row">
+                          <span class="reason">{{
+                            'programProposal.reason.' + item.change.reason | translate
+                          }}</span>
+                        </p>
+                        @if (item.change.explanation) {
+                          <p class="why">{{ item.change.explanation }}</p>
+                        }
+                        <div
+                          class="choice"
+                          role="group"
+                          [attr.aria-label]="'programProposal.review.choice' | translate"
+                        >
+                          <button
+                            gpButton="secondary"
+                            type="button"
+                            tabindex="-1"
+                            data-testid="proposal-take"
+                            [class.chosen]="!isKept(item.change)"
+                            [attr.aria-pressed]="!isKept(item.change)"
+                            (click)="choose(item.change, false)"
+                          >
+                            @if (!isKept(item.change)) {
+                              <gp-icon name="check" />
+                            }
+                            {{ 'programProposal.review.take' | translate }}
+                          </button>
+                          <button
+                            gpButton="secondary"
+                            type="button"
+                            tabindex="-1"
+                            data-testid="proposal-keep"
+                            [class.chosen]="isKept(item.change)"
+                            [attr.aria-pressed]="isKept(item.change)"
+                            (click)="choose(item.change, true)"
+                          >
+                            @if (isKept(item.change)) {
+                              <gp-icon name="check" />
+                            }
+                            {{ 'programProposal.review.keep' | translate }}
+                          </button>
+                        </div>
+                      </article>
+                    </li>
+                  }
+                </ul>
+                @if (shown.unchanged.length > 0) {
+                  <button
+                    gpButton="text"
+                    type="button"
+                    class="unchanged-toggle"
+                    aria-controls="proposal-unchanged"
+                    data-testid="proposal-unchanged-toggle"
+                    [attr.aria-expanded]="showUnchanged()"
+                    (click)="showUnchanged.set(!showUnchanged())"
+                  >
+                    {{
+                      (showUnchanged()
+                        ? 'programProposal.review.hideUnchanged'
+                        : 'programProposal.review.showUnchanged'
+                      ) | translate: { count: shown.unchanged.length }
+                    }}
+                  </button>
+                  @if (showUnchanged()) {
+                    <ul
+                      id="proposal-unchanged"
+                      class="exercises unchanged"
+                      role="list"
+                      data-testid="proposal-unchanged"
+                    >
+                      @for (load of shown.unchanged; track $index) {
+                        <li>
+                          <span class="exercise">{{ name(load.exerciseId) }}</span>
+                          <span class="load gp-num">{{ this.load(load) }}</span>
+                          <span class="gp-sr-only">{{
+                            'programProposal.review.unchanged' | translate
+                          }}</span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+
+        @if (current.explanation; as explanation) {
+          <aside
+            class="aside"
+            [attr.aria-label]="'programProposal.review.explanationTitle' | translate"
+          >
+            <h3 class="label">{{ 'programProposal.review.explanationTitle' | translate }}</h3>
+            <p class="explanation-full">{{ explanation }}</p>
+          </aside>
+        }
+      </div>
+
+      <div class="decision" data-testid="proposal-decision">
+        <button
+          gpButton="primary"
+          type="button"
+          class="accept"
+          gpOnlineOnly="programProposal.review.offline"
+          data-testid="proposal-accept"
+          [disabled]="busy() || offline() || (total() > 0 && accepted() === 0)"
+          (click)="accept()"
+        >
+          {{ acceptLabel() }}
+        </button>
+        <button
+          gpButton="secondary"
+          type="button"
+          data-testid="proposal-more"
+          [attr.aria-label]="'programProposal.review.moreLabel' | translate"
+          [disabled]="busy() || offline()"
+          [gpMenuTriggerFor]="menu"
+        >
+          <gp-icon name="more-horizontal" />
+        </button>
+        <ng-template #menu>
+          <div gpMenu>
+            <button gpMenuItem type="button" data-testid="proposal-reject" (triggered)="reject()">
+              {{ 'programProposal.review.reject' | translate }}
+            </button>
+            <button gpMenuItem type="button" data-testid="proposal-ask" (triggered)="ask()">
+              {{ 'programProposal.review.ask' | translate }}
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+  }
+} @else if (pending()) {
+  <!-- in Erstellung oder fehlgeschlagen: Zustand wie auf dem Programm-Bildschirm -->
+  <gp-program-proposal data-testid="proposal-pending" />
+} @else {
+  <gp-empty-state
+    icon="sparkle"
+    data-testid="proposal-none"
+    [title]="'programProposal.review.none.title' | translate"
+    [text]="'programProposal.review.none.text' | translate"
+  >
+    <a gpButton="secondary" gpEmptyAction routerLink="/program">{{
+      'programProposal.review.none.back' | translate
+    }}</a>
+  </gp-empty-state>
+}

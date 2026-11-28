@@ -43,6 +43,7 @@ final class ProposalReadHandlers {
         state.put("failureReason", proposal.getFailureReason());
         state.put("startedAt", proposal.getStartedAt().toString());
         state.put("finishedAt", proposal.getFinishedAt() == null ? null : proposal.getFinishedAt().toString());
+        state.put("decidedAt", proposal.getDecidedAt() == null ? null : proposal.getDecidedAt().toString());
         return state;
     }
 

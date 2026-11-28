@@ -20,6 +20,10 @@ public class PlanProposal extends OwnedEntity {
     public static final String OPEN = "open";
     public static final String SUPERSEDED = "superseded";
     public static final String FAILED = "failed";
+    public static final String ACCEPTED = "accepted";
+    public static final String PARTIALLY_ACCEPTED = "partially_accepted";
+    public static final String REJECTED = "rejected";
+    public static final String EXPIRED = "expired";
 
     public static final int MAX_FEEDBACK = 500;
     public static final int MAX_EXPLANATION = 4000;
@@ -65,6 +69,9 @@ public class PlanProposal extends OwnedEntity {
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
+
+    @Column(name = "decided_at")
+    private Instant decidedAt;
 
     @Column(name = "started_at", nullable = false, updatable = false)
     private Instant startedAt;
@@ -183,6 +190,20 @@ public class PlanProposal extends OwnedEntity {
 
     public String getRejectionReason() {
         return rejectionReason;
+    }
+
+    public void changeRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
+    }
+
+    /** Entscheidung der Person (#108): angenommen, teilweise angenommen oder abgelehnt. */
+    public void decide(String status, Instant at) {
+        this.status = status;
+        this.decidedAt = at;
     }
 
     public Instant getStartedAt() {

@@ -5,8 +5,8 @@ import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
 /**
- * Routen des Bereichs (docs/02 §4.3): Programm mit Wochenplan (#106), Texte im Bereich `program`; Vorschlag (#107/#108)
- * und Versionsverlauf (#110) noch als Platzhalter.
+ * Routen des Bereichs (docs/02 §4.3): Programm mit Wochenplan (#106), Texte im Bereich `program`; Planvorschlag
+ * prüfen (#108, Texte im globalen Bereich `programProposal`); Versionsverlauf (#110) noch als Platzhalter.
  */
 export const routes: Routes = [
   {
@@ -17,7 +17,8 @@ export const routes: Routes = [
   },
   {
     path: 'proposal',
-    component: AreaPlaceholder,
+    canMatch: [withAreaTranslations('program')],
+    loadComponent: () => import('./proposal-review').then((m) => m.ProgramProposalReview),
     data: { title: 'area.programProposal', icon: 'sparkle', back: '/program' } satisfies PageData,
   },
   {

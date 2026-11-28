@@ -32,6 +32,7 @@ import { filter, map } from 'rxjs';
 import { AccountService } from '../core/auth/account.service';
 import { CoachService } from '../core/coach/coach.service';
 import { ExerciseProposalService } from '../core/coach/exercise-proposal.service';
+import { ProgramService } from '../core/program/program.service';
 import { CoachChat } from '../features/coach/coach-chat';
 import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 import { ShortcutService } from '../core/shortcuts/shortcut.service';
@@ -45,6 +46,9 @@ import { MainNav, NavMode } from './main-nav';
 import { pageOf } from './page';
 import { ShellStateService } from './shell-state.service';
 import { StatusBar } from './status-bar';
+
+/** Schlüssel für „Aktion nötig“ an der KI-Schaltfläche bei offenem Planvorschlag (#108). */
+export const PROGRAM_PROPOSAL_ACTION = 'program-proposal';
 
 const LARGE = '(min-width: 900px)';
 const XLARGE = '(min-width: 1200px)';
@@ -130,6 +134,20 @@ export class Shell {
     inject(CoachService).start();
     // Offene Übungsvorschläge des Trainers (#102) melden „Aktion nötig“
     inject(ExerciseProposalService);
+    // Offener Planvorschlag (#108, FA-PROG-16): gelbe KI-Schaltfläche, bis entschieden ist
+    const programs = inject(ProgramService);
+    const coach = inject(CoachService);
+    effect(() => {
+      const open = programs.openProposal() !== null;
+      untracked(() => {
+        if (open)
+          coach.requireAction(PROGRAM_PROPOSAL_ACTION, {
+            reason: 'programProposal.action.reason',
+            target: '/program/proposal',
+          });
+        else coach.resolveAction(PROGRAM_PROPOSAL_ACTION);
+      });
+    });
     // Neue Zeitzone vom Gerät übernommen (Reise, #92): kurzer Hinweis
     effect(() => {
       const zone = this.account.timeZoneAdopted();

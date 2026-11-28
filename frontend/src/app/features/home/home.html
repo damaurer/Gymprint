@@ -147,6 +147,11 @@
         </div>
 
         <div class="col col-start">
+          <!-- Offener Planvorschlag zuerst: er verlangt eine Entscheidung (docs/04 §5.3 Punkt 1a, #108) -->
+          @if (openProposal()) {
+            <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+          }
+
           @if (active(); as workout) {
             <gp-card class="active" data-testid="home-active">
               <div class="active-text">
@@ -164,7 +169,7 @@
 
           <!-- Platz für die Kontrahenten-Karte (#120) -->
 
-          @if (withoutProgram()) {
+          @if (withoutProgram() && !openProposal()) {
             <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
           }
 

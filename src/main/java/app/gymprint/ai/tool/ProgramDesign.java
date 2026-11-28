@@ -452,7 +452,8 @@ public final class ProgramDesign {
                 muscles.add(muscle.key());
                 boolean compound = own != null && own.candidate().compound();
                 boolean replace = own == null || !item.executable() || !allowed(summary, profile);
-                Set<UUID> notAgain = rejected.getOrDefault(item.exerciseId(), Set.of());
+                // FA-PROG-14: abgelehnte Austausche nicht wieder, außer die Grundlage hat sich geändert (Übung muss weg)
+                Set<UUID> notAgain = replace ? Set.of() : rejected.getOrDefault(item.exerciseId(), Set.of());
                 List<Option> alternatives = own == null ? List.of() : alternatives(own, pool, profile, inDay, notAgain);
                 List<Option> candidates;
                 if (replace) {

@@ -10,13 +10,15 @@ import java.util.UUID;
  * Eine Änderung eines Planvorschlags (#107, docs/02 §3.3): Art ({@code exercise_replaced}, {@code exercise_added},
  * {@code exercise_removed}, {@code sets_reps_changed}, {@code weight_changed}, {@code day_added}, {@code day_removed}),
  * betroffener Tag und Position, alte und neue Übung, Grund aus der festen Liste (FR-15), Erklärung und die Fakten der
- * Momentaufnahme, auf die sie sich stützt (JSON-Liste der IDs, TNFA-12). Entscheidung trifft die Person in #108.
+ * Momentaufnahme, auf die sie sich stützt (JSON-Liste der IDs, TNFA-12). Entscheidung ({@code open}, {@code accepted}, {@code rejected}) trifft die Person in #108.
  */
 @Entity
 @Table(name = "proposal_change")
 public class ProposalChange extends OwnedEntity {
 
     public static final String DECISION_OPEN = "open";
+    public static final String DECISION_ACCEPTED = "accepted";
+    public static final String DECISION_REJECTED = "rejected";
 
     @Column(name = "proposal_id", nullable = false, updatable = false)
     private UUID proposalId;
@@ -138,5 +140,9 @@ public class ProposalChange extends OwnedEntity {
 
     public String getDecision() {
         return decision;
+    }
+
+    public void decide(String decision) {
+        this.decision = decision;
     }
 }
