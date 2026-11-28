@@ -1,0 +1,16 @@
+# Programmtag und geplanter Tag am laufenden Training (#106, FA-DAY-04): gehen beim Abschluss an die Einheit
+# (workout_session.program_day_id, planned_for). Der Fremdschlüssel auf program_day folgt im Modul program (program-0001).
+databaseChangeLog:
+  - changeSet:
+      id: workout-0009-active-workout-program-day
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: active_workout
+            columns:
+              - column:
+                  name: program_day_id
+                  type: uuid
+              - column:
+                  name: planned_for
+                  type: date

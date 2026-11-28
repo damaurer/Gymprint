@@ -49,6 +49,7 @@ public class WeeklyStatsService {
     private final UserProfileService profiles;
     private final ExerciseService exercises;
     private final SyncChangeRecorder changes;
+    private final WeeklyPlanSource program;
     private final JsonMapper json;
 
     WeeklyStatsService(
@@ -59,6 +60,8 @@ public class WeeklyStatsService {
         UserProfileService profiles,
         ExerciseService exercises,
         SyncChangeRecorder changes,
+        // Geplante Einheiten aus dem Programm (#106); das Programm liest selbst Einheiten, daher @Lazy
+        @Lazy WeeklyPlanSource program,
         JsonMapper json
     ) {
         this.stats = stats;
@@ -67,6 +70,7 @@ public class WeeklyStatsService {
         this.profiles = profiles;
         this.exercises = exercises;
         this.changes = changes;
+        this.program = program;
         this.json = json;
     }
 
@@ -180,7 +184,7 @@ public class WeeklyStatsService {
                 .map(session -> new StatisticsRules.SessionInput(session.getEndedAt(), session.getTotals(), SessionCalculator.metricsOf(session, json)))
                 .toList(),
             mainGroups
-        );
+        ).withPlannedCount(program.plannedCount(ownerId, week).orElse(null));
         boolean created = existing.isEmpty();
         WeeklyStat stat = existing.orElseGet(() -> new WeeklyStat(WeeklyStat.idOf(ownerId, week), ownerId, week));
         boolean changed = stat.change(

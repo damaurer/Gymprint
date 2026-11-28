@@ -1,13 +1,18 @@
 import { Routes } from '@angular/router';
 
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Routen des Bereichs (docs/02 §4.3): Programm mit Wochenplan (#106), Texte im Bereich `program`; Vorschlag (#107/#108)
+ * und Versionsverlauf (#110) noch als Platzhalter.
+ */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
+    canMatch: [withAreaTranslations('program')],
+    loadComponent: () => import('./program').then((m) => m.Program),
     data: { title: 'area.program', icon: 'target' } satisfies PageData,
   },
   {

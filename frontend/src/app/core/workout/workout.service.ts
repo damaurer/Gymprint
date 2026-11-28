@@ -98,7 +98,11 @@ export class WorkoutService {
    * zuletzt erreichten Werten aus der lokalen Historie. Übungs- und Geräteeinstellungen (#71) kommen aus dem lokalen
    * Spiegel, Vorrang nach `resolveExercise`. Liefert das neue Training.
    */
-  async start(plan: Plan, gym: CurrentGym | null = null): Promise<ActiveWorkout> {
+  async start(
+    plan: Plan,
+    gym: CurrentGym | null = null,
+    program: ProgramStart | null = null,
+  ): Promise<ActiveWorkout> {
     const lookups = await Promise.all(
       plan.exercises.map((item) => this.library.find(item.exerciseId)),
     );
@@ -132,6 +136,7 @@ export class WorkoutService {
       state: { exercises, currentIndex: 0 },
       deviceId: this.deviceId,
       ...gymFields(gym),
+      ...programFields(program),
     };
     await this.enqueue(() =>
       this.store.write({
@@ -146,6 +151,7 @@ export class WorkoutService {
           expandedExerciseId: exercises[0]?.id ?? null,
           deviceId: this.deviceId,
           ...gymFields(gym),
+          ...programFields(program),
         },
       }),
     );
@@ -480,6 +486,19 @@ function gymFields(
   if (!gym) return {};
   if (gym.gymId) return { gymId: gym.gymId, withoutGym: false, gymSource: gym.source };
   return { gymId: null, withoutGym: true, gymSource: 'none' };
+}
+
+/** Trainingstag des Programms, aus dem das Training startet (#106). */
+export interface ProgramStart {
+  readonly programDayId: string;
+  readonly plannedFor: string | null;
+}
+
+function programFields(
+  program: ProgramStart | null,
+): Partial<Pick<ActiveWorkout, 'programDayId' | 'plannedFor'>> {
+  if (!program) return {};
+  return { programDayId: program.programDayId, plannedFor: program.plannedFor };
 }
 
 function compact<T extends object>(value: T): T {

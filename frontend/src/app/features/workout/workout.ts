@@ -32,6 +32,8 @@ import { Button } from '../../shared/ui/button/button';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { applyTodayVariant } from '../../core/program/program';
+import { ProgramService } from '../../core/program/program.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { type FinishChoice, FinishSheet, type FinishSheetData } from './finish-sheet';
@@ -127,6 +129,11 @@ export class Workout {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('plan'))),
     { initialValue: null },
   );
+  private readonly dayParam = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('day'))),
+    { initialValue: null },
+  );
+  private readonly program = inject(ProgramService);
   private readonly startState = signal<'idle' | 'starting' | 'missing'>('idle');
 
   protected readonly view = computed<View>(() => {
@@ -215,7 +222,19 @@ export class Workout {
    */
   private async begin(plan: Plan): Promise<void> {
     const gym = this.currentGym.current();
-    await this.workouts.start(plan, gym);
+    // Trainingstag des Programms (#106): aus dem Start-Parameter oder dem Tag, der diesen Plan trainiert; eine Variante
+    // nur für heute (Trainer, „nur 30 Minuten“) ersetzt Sätze und Pausen
+    const program = this.program.active();
+    const day =
+      program?.days.find((candidate) => candidate.id === this.dayParam()) ??
+      program?.days.find((candidate) => candidate.planId === plan.id) ??
+      null;
+    const variant = this.program.todayVariant(plan.id);
+    await this.workouts.start(
+      variant ? applyTodayVariant(plan, variant) : plan,
+      gym,
+      day ? { programDayId: day.id, plannedFor: day.plannedDate } : null,
+    );
     const known = gym.gymId ? this.currentGym.known(gym.gymId) : null;
     if (known) void this.gyms.markUsed(known).catch(() => undefined);
   }

@@ -186,6 +186,19 @@
   background: transparent;
 }
 
+/* Programm (#106): geplanter Trainingstag als Umriss, verschoben bzw. ausgelassen gestrichelt bzw. schwach */
+.bar[data-planned='planned']:not(.trained) .fill {
+  min-height: 100%;
+  border: 2px solid var(--gp-color-action);
+  background: transparent;
+}
+
+.bar[data-planned='moved']:not(.trained) .fill,
+.bar[data-planned='skipped']:not(.trained) .fill {
+  border: 1px dashed var(--gp-color-outline);
+  background: transparent;
+}
+
 .day {
   font: var(--gp-text-body-s);
   color: var(--gp-color-text-muted);

@@ -43,6 +43,12 @@ public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession
     )
     List<SessionSummary> findSummariesEndedBetween(@Param("ownerId") UUID ownerId, @Param("from") Instant from, @Param("to") Instant to);
 
+    /** Einheiten, die in {@code [from, to)} enden, als Zeilen aus ID, Plan, Programmtag und Ende (#106). */
+    @Query(
+        "select s.id, s.planId, s.programDayId, s.endedAt from WorkoutSession s where s.ownerId = :ownerId and s.endedAt >= :from and s.endedAt < :to order by s.endedAt, s.id"
+    )
+    List<Object[]> findScheduleEndedBetween(@Param("ownerId") UUID ownerId, @Param("from") Instant from, @Param("to") Instant to);
+
     /** Letzter Beginn je Plan, für den vorgeschlagenen Plan (#92); Zeilen aus Plan-ID und Zeitpunkt. */
     @Query("select s.planId, max(s.startedAt) from WorkoutSession s where s.ownerId = :ownerId and s.planId is not null group by s.planId")
     List<Object[]> findLastStartPerPlan(@Param("ownerId") UUID ownerId);

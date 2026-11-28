@@ -30,12 +30,20 @@ public class DashboardService {
     private final WorkoutSessionRepository sessions;
     private final UserSettingsService settings;
     private final UserProfileService profiles;
+    private final WeeklyPlanSource program;
     private final Clock clock;
 
-    public DashboardService(WorkoutSessionRepository sessions, UserSettingsService settings, UserProfileService profiles, Clock clock) {
+    public DashboardService(
+        WorkoutSessionRepository sessions,
+        UserSettingsService settings,
+        UserProfileService profiles,
+        @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
+        Clock clock
+    ) {
         this.sessions = sessions;
         this.settings = settings;
         this.profiles = profiles;
+        this.program = program;
         this.clock = clock;
     }
 
@@ -53,7 +61,7 @@ public class DashboardService {
 
     /**
      * @param zone Zeitzone der Tagesgrenzen
-     * @param nextDue nächster fälliger Trainingstag; kommt mit dem Programm (#106), bis dahin {@code null}
+     * @param nextDue nächster fälliger Trainingstag (#106); {@code null} ohne Programm
      */
     public record DashboardDto(
         String zone,
@@ -64,7 +72,7 @@ public class DashboardService {
         List<DashboardRules.Day> days,
         DashboardRules.Streak streak,
         List<RecentSession> recent,
-        Object nextDue
+        WeeklyPlanSource.DueDay nextDue
     ) {}
 
     /** @param zone Zeitzone des Geräts; ohne Angabe die aus dem Profil, sonst UTC */
@@ -73,6 +81,7 @@ public class DashboardService {
         ZoneId effective = zone != null ? zone : profileZone(ownerId);
         int weekStart = settings.weekStart(ownerId);
         List<SessionSummary> all = sessions.findSummaries(ownerId);
+        java.util.Optional<WeeklyPlanSource.DueDay> due = program.dueDay(ownerId, effective);
         DashboardRules.Summary summary = DashboardRules.summarize(
             all
                 .stream()
@@ -83,7 +92,7 @@ public class DashboardService {
             clock.instant(),
             effective,
             weekStart,
-            DashboardRules.DEFAULT_WEEKLY_TARGET
+            due.map(WeeklyPlanSource.DueDay::plannedCount).orElse(DashboardRules.DEFAULT_WEEKLY_TARGET)
         );
         List<RecentSession> recent = all
             .stream()
@@ -112,7 +121,7 @@ public class DashboardService {
             summary.days(),
             summary.streak(),
             recent,
-            null
+            due.orElse(null)
         );
     }
 

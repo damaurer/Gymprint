@@ -172,6 +172,20 @@
             }
           }
         },
+        "program": {
+          "description": "Trainingsprogramm (#106, ADR 0079): Programme, Versionen mit Erklärung, Tage mit Plan und Wochentag, Änderungen nur einer Woche, Einstellungen zur Aktualisierung, Protokoll eigener Änderungen und Varianten nur für heute. Wird nicht importiert (die Pläne der Tage stehen im Abschnitt plans). Auf dem Gerät gespiegelt (IndexedDB-Tabellen training-program, program-version, program-day, schedule-override, program-settings, today-workout).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "program": { "type": "array", "items": { "$ref": "#/$defs/program" } },
+            "version": { "type": "array", "items": { "$ref": "#/$defs/programVersion" } },
+            "day": { "type": "array", "items": { "$ref": "#/$defs/programDay" } },
+            "scheduleOverride": { "type": "array", "items": { "$ref": "#/$defs/scheduleOverride" } },
+            "settings": { "type": "array", "items": { "$ref": "#/$defs/programSettings" } },
+            "manualChange": { "type": "array", "items": { "$ref": "#/$defs/programManualChange" } },
+            "todayWorkout": { "type": "array", "items": { "$ref": "#/$defs/todayWorkout" } }
+          }
+        },
         "workouts": {
           "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert. Aktuelle Bestwerte (#67) und Wochenwerte der Statistik (#77) sind abgeleitet: Sie werden exportiert, aber nicht importiert, sondern nach dem Import neu berechnet.",
           "type": "object",
@@ -928,6 +942,105 @@
         }
       }
     },
+    "program": {
+      "type": "object",
+      "required": ["id", "name", "status", "activeVersionId", "createdAt", "endedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string", "maxLength": 100 },
+        "status": { "enum": ["active", "ended"], "description": "Höchstens ein aktives Programm je Person (FR-12)" },
+        "activeVersionId": { "type": ["string", "null"], "format": "uuid" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "programVersion": {
+      "type": "object",
+      "required": ["id", "programId", "number", "validFrom", "endedAt", "explanation", "split", "durationWeeks", "origin", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "programId": { "type": "string", "format": "uuid" },
+        "number": { "type": "integer", "minimum": 1 },
+        "validFrom": { "type": "string", "format": "date" },
+        "endedAt": { "$ref": "#/$defs/nullableTime" },
+        "explanation": { "type": ["string", "null"], "maxLength": 4000 },
+        "split": { "type": ["string", "null"], "maxLength": 60 },
+        "durationWeeks": { "type": ["integer", "null"], "minimum": 1 },
+        "origin": { "type": "string", "description": "agent, manual oder reverted" },
+        "basis": { "type": "object", "description": "Grundlage der Version (Anlass, Werte), von #107/#108 befüllt" }
+      }
+    },
+    "programDay": {
+      "type": "object",
+      "required": ["id", "versionId", "planId", "label", "weekday", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "versionId": { "type": "string", "format": "uuid" },
+        "planId": { "type": ["string", "null"], "format": "uuid" },
+        "label": { "type": "string", "maxLength": 60 },
+        "weekday": { "type": ["integer", "null"], "minimum": 1, "maximum": 7, "description": "1 = Montag bis 7 = Sonntag" },
+        "position": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "scheduleOverride": {
+      "type": "object",
+      "required": ["id", "programDayId", "weekStart", "kind", "newDate"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "programDayId": { "type": "string", "format": "uuid" },
+        "weekStart": { "type": "string", "format": "date" },
+        "kind": { "enum": ["moved", "swapped", "skipped"] },
+        "newDate": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "programSettings": {
+      "type": "object",
+      "required": ["autoUpdate", "lastDecision", "lastDecisionAt", "lastAutoProposalAt", "gymId"],
+      "additionalProperties": false,
+      "properties": {
+        "autoUpdate": { "type": "boolean" },
+        "lastDecision": { "$ref": "#/$defs/nullableString" },
+        "lastDecisionAt": { "$ref": "#/$defs/nullableTime" },
+        "lastAutoProposalAt": { "$ref": "#/$defs/nullableTime" },
+        "gymId": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "programManualChange": {
+      "type": "object",
+      "required": ["id", "programDayId", "exerciseId", "field", "before", "after", "changedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "programDayId": { "type": ["string", "null"], "format": "uuid" },
+        "exerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "field": { "enum": ["exercise_added", "exercise_removed", "sets", "weekday"] },
+        "before": { "$ref": "#/$defs/nullableString" },
+        "after": { "$ref": "#/$defs/nullableString" },
+        "changedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "todayWorkout": {
+      "type": "object",
+      "required": ["id", "planId", "programDayId", "date", "budgetMinutes", "estimatedDurationSeconds", "exercises"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "planId": { "type": "string", "format": "uuid" },
+        "programDayId": { "type": ["string", "null"], "format": "uuid" },
+        "date": { "type": "string", "format": "date" },
+        "budgetMinutes": { "type": "integer", "minimum": 10, "maximum": 180 },
+        "estimatedDurationSeconds": { "type": "integer", "minimum": 0 },
+        "exercises": {
+          "type": "array",
+          "description": "Übungen der Variante in Reihenfolge: planExerciseId, exerciseId, sets, restSeconds",
+          "items": { "type": "object" }
+        }
+      }
+    },
     "sharedPlan": {
       "type": "object",
       "required": [
@@ -1045,6 +1158,8 @@
         "gymId",
         "withoutGym",
         "gymSource",
+        "programDayId",
+        "plannedFor",
         "lastUpdatedAt"
       ],
       "additionalProperties": false,
@@ -1059,6 +1174,8 @@
         "gymId": { "type": ["string", "null"], "format": "uuid" },
         "withoutGym": { "type": "boolean" },
         "gymSource": { "enum": ["location", "chosen", "fixed", "none", null], "description": "Wie das Gym bestimmt wurde (#86)" },
+        "programDayId": { "type": ["string", "null"], "format": "uuid", "description": "Trainingstag des Programms (#106)" },
+        "plannedFor": { "type": ["string", "null"], "format": "date" },
         "lastUpdatedAt": { "$ref": "#/$defs/nullableTime" }
       }
     },

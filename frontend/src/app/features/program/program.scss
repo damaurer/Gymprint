@@ -1,0 +1,201 @@
+@use 'breakpoints' as bp;
+
+.page {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.intro {
+  display: grid;
+  gap: var(--gp-space-2);
+  justify-items: start;
+}
+
+.eyebrow,
+.label,
+.due {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.name {
+  margin: 0;
+  font: var(--gp-text-title-l);
+  color: var(--gp-color-text-strong);
+}
+
+.meta,
+.legend,
+.hint,
+.day-when,
+.day-meta {
+  margin: 0;
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+.explanation {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+
+  &.clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+.week {
+  display: grid;
+  gap: var(--gp-space-3);
+}
+
+.week-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gp-space-2);
+}
+
+.progress {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--gp-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: grid;
+  justify-items: center;
+  gap: var(--gp-space-1);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.weekday {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  color: var(--gp-color-text-secondary);
+}
+
+.cell[data-state='planned'] .mark {
+  border-color: var(--gp-color-action);
+  color: var(--gp-color-text-strong);
+}
+
+.cell[data-state='done'] .mark {
+  background: var(--gp-color-action);
+  color: var(--gp-color-on-action);
+}
+
+.cell[data-state='moved'] .mark,
+.cell[data-state='skipped'] .mark {
+  border-style: dashed;
+  border-color: var(--gp-color-outline);
+}
+
+.cell[data-state='unplanned'] .mark {
+  background: var(--gp-color-control);
+}
+
+.today .mark {
+  outline: 2px solid var(--gp-color-text-strong);
+  outline-offset: 2px;
+}
+
+.today .weekday {
+  color: var(--gp-color-action-text);
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  gap: var(--gp-space-3);
+  align-items: start;
+
+  @include bp.from(bp.$medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.from(bp.$xlarge) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.day,
+.update {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.due {
+  color: var(--gp-color-action-text);
+}
+
+.day-label {
+  margin: 0;
+  font: var(--gp-text-title-m);
+  color: var(--gp-color-text-strong);
+}
+
+.skipped {
+  text-decoration: line-through;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+  margin-top: var(--gp-space-1);
+
+  gp-icon {
+    margin-inline-end: var(--gp-space-1);
+  }
+}
+
+.last {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+  margin: 0;
+}
+
+.last-label {
+  color: var(--gp-color-text-secondary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-4);
+
+  gp-icon {
+    margin-inline-end: var(--gp-space-1);
+  }
+}
+
+.block {
+  height: 120px;
+}

@@ -49,6 +49,7 @@ public class StatisticsService {
     private final PersonalRecordRepository records;
     private final ExerciseService exercises;
     private final NutritionStatistics nutrition;
+    private final WeeklyPlanSource program;
     private final Clock clock;
     private final JsonMapper json;
 
@@ -59,6 +60,7 @@ public class StatisticsService {
         PersonalRecordRepository records,
         ExerciseService exercises,
         NutritionStatistics nutrition,
+        @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
         Clock clock,
         JsonMapper json
     ) {
@@ -68,6 +70,7 @@ public class StatisticsService {
         this.records = records;
         this.exercises = exercises;
         this.nutrition = nutrition;
+        this.program = program;
         this.clock = clock;
         this.json = json;
     }
@@ -108,7 +111,8 @@ public class StatisticsService {
         List<StatisticsRules.Week> all = weeklyStats.current(ownerId, basis).stream().map(weeklyStats::valuesOf).toList();
         LocalDate today = clock.instant().atZone(basis.zone()).toLocalDate();
         LocalDate currentWeek = DashboardRules.weekStart(today, basis.weekStartDay());
-        int target = DashboardRules.DEFAULT_WEEKLY_TARGET;
+        // Wochen ohne gespeicherte Werte: geplante Einheiten der laufenden Woche, ohne Programm eine (#106)
+        int target = program.plannedCount(ownerId, currentWeek).orElse(DashboardRules.DEFAULT_WEEKLY_TARGET);
         LocalDate first = all.isEmpty() ? null : all.getFirst().weekStart();
         StatisticsRules.Range range = StatisticsRules.range(period, today, basis.weekStartDay(), first);
         StatisticsRules.Range previousRange = StatisticsRules.previous(period, range);

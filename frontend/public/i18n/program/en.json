@@ -1,0 +1,71 @@
+{
+  "program": {
+    "page": {
+      "eyebrow": "My program",
+      "version": "Version {{number}} · valid since {{date}}",
+      "more": "Read more",
+      "less": "Less",
+      "history": "History",
+      "newChat": "New conversation"
+    },
+    "week": {
+      "title": "This week",
+      "legend": "Check: done · Arrow: moved · Frame: today. Press and hold to move.",
+      "progress": "{{done}} of {{planned}} sessions",
+      "today": "today",
+      "state": {
+        "done": "done",
+        "planned": "planned",
+        "moved": "moved",
+        "skipped": "skipped",
+        "unplanned": "workout outside the plan"
+      },
+      "dayRest": "{{date}}: no training day",
+      "day": "{{date}}: {{entries}}"
+    },
+    "day": {
+      "due": "Due today",
+      "next": "Up next",
+      "noWeekday": "no fixed day",
+      "skipped": "Skipped this week",
+      "exercises": "{{count}} exercises",
+      "exercisesOne": "1 exercise",
+      "minutes": "{{minutes}} min",
+      "start": "Start",
+      "startLabel": "Start {{label}}",
+      "move": "Move",
+      "moveLabel": "Move {{label}}",
+      "noPlan": "Plan missing"
+    },
+    "move": {
+      "title": "Move {{label}}",
+      "target": "New day",
+      "scope": "Applies to",
+      "week": "This week only",
+      "forever": "Permanently",
+      "foreverHint": "From now on every week on this day. The change shows in your program history.",
+      "weekHint": "Next week the planned day applies again.",
+      "swap": "Swaps with {{label}}",
+      "save": "Apply",
+      "skip": "Skip this week",
+      "unskip": "Undo skip",
+      "reset": "Back to the planned day",
+      "done": "Moved",
+      "skippedToast": "Skipped this week"
+    },
+    "update": {
+      "title": "Updates",
+      "auto": "Automatically by performance",
+      "autoHint": "The coach suggests adjustments when your numbers point to them. You decide every time.",
+      "lastDecision": "Last occasion",
+      "none": "none yet",
+      "now": "Update now",
+      "soon": "Comes with the coach's program proposals."
+    },
+    "empty": {
+      "title": "No program yet",
+      "text": "Let the coach create a program for you. It spreads your plans across the week and shows what is due today.",
+      "action": "Have a program created"
+    }
+  }
+}

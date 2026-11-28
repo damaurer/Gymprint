@@ -36,6 +36,11 @@
       "weeksOne": "1 Woche",
       "days": "Tage dieser Woche",
       "dayTrained": "{{date}}: trainiert, {{minutes}} Min.",
+      "state": {
+        "planned": "Trainingstag geplant",
+        "moved": "Trainingstag verschoben",
+        "skipped": "Trainingstag ausgelassen"
+      },
       "dayRest": "{{date}}: kein Training",
       "ruleOne": "Eine Woche zählt ab einer Einheit.",
       "rule": "Eine Woche zählt ab {{count}} Einheiten."
@@ -54,6 +59,15 @@
       "start": "Workout starten",
       "other": "Anderen Plan starten",
       "noPlan": "Lege einen Plan an, dann startest du ihn hier mit einem Tippen."
+    },
+    "due": {
+      "today": "Heute fällig",
+      "next": "Nächster Trainingstag",
+      "unplanned": "Als Nächstes dran",
+      "weekDone": "Woche geschafft",
+      "weekDoneText": "Alle Trainingstage dieser Woche sind erledigt. Ein Extra-Training zählt trotzdem.",
+      "program": "Programm ansehen",
+      "variant": "Kurze Fassung für heute · {{minutes}} Min."
     },
     "plans": {
       "title": "Meine Pläne",
@@ -139,6 +153,9 @@
       "healthConsentRequired": "Für Körperdaten und Einschränkungen brauchst du die Zustimmung zur Verwendung von Gesundheitsangaben.",
       "healthConsentOutdated": "Die Erklärung zu Gesundheitsangaben hat sich geändert. Bitte lade die Seite neu.",
       "exerciseUnavailable": "Diese Übung steht nicht zur Verfügung."
+    },
+    "program": {
+      "missing": "Es gibt noch kein aktives Programm."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",

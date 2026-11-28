@@ -1,0 +1,23 @@
+package app.gymprint.program.service;
+
+import app.gymprint.web.rest.errors.GymprintException;
+import app.gymprint.web.rest.errors.ProblemTypes;
+import java.net.URI;
+import org.springframework.http.HttpStatus;
+
+/** Fachliche Fehler des Programms (#106). */
+public final class ProgramErrors {
+
+    public static final URI NO_PROGRAM = ProblemTypes.type("program-missing");
+
+    private ProgramErrors() {}
+
+    static GymprintException invalid() {
+        return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.VALIDATION, "error.validation");
+    }
+
+    /** Ohne aktives Programm (z. B. Wochenplan ändern). */
+    static GymprintException noProgram() {
+        return new GymprintException(HttpStatus.CONFLICT, NO_PROGRAM, "error.program.missing");
+    }
+}

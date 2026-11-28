@@ -1,0 +1,178 @@
+@if (active(); as view) {
+  <section class="page">
+    <header class="intro" data-testid="program-head">
+      <p class="eyebrow">{{ 'program.page.eyebrow' | translate }}</p>
+      <h2 class="name" data-testid="program-name">{{ view.program.name }}</h2>
+      <p class="meta" data-testid="program-version">
+        {{ 'program.page.version' | translate: { number: view.version.number, date: validFrom() } }}
+      </p>
+      @if (view.version.explanation; as explanation) {
+        <p class="explanation" [class.clamped]="!expanded()" id="program-explanation">
+          {{ explanation }}
+        </p>
+        <button
+          gpButton="text"
+          type="button"
+          class="more"
+          aria-controls="program-explanation"
+          [attr.aria-expanded]="expanded()"
+          (click)="expanded.set(!expanded())"
+        >
+          {{ (expanded() ? 'program.page.less' : 'program.page.more') | translate }}
+        </button>
+      }
+    </header>
+
+    <gp-card class="week" data-testid="program-week">
+      <div class="week-head">
+        <h3 class="label">{{ 'program.week.title' | translate }}</h3>
+        <p class="progress gp-num" data-testid="program-progress">
+          {{
+            'program.week.progress' | translate: { done: done(), planned: view.week.plannedCount }
+          }}
+        </p>
+      </div>
+      <ol class="strip" role="list">
+        @for (day of strip(); track day.date) {
+          <li
+            class="cell"
+            [attr.data-state]="day.state"
+            [class.today]="day.today"
+            [attr.aria-current]="day.today ? 'date' : null"
+            data-testid="program-strip-day"
+            (pointerdown)="pressStart(day)"
+            (pointerup)="pressEnd()"
+            (pointerleave)="pressEnd()"
+            (pointercancel)="pressEnd()"
+            (contextmenu)="day.dayId ? $event.preventDefault() : null"
+          >
+            <span class="weekday" aria-hidden="true">{{ day.short }}</span>
+            <span class="mark" aria-hidden="true">
+              @switch (day.state) {
+                @case ('done') {
+                  <gp-icon name="check" />
+                }
+                @case ('moved') {
+                  <gp-icon name="arrow-right" />
+                }
+                @case ('skipped') {
+                  <gp-icon name="minus" />
+                }
+                @default {
+                  <span class="number gp-num">{{ day.number }}</span>
+                }
+              }
+            </span>
+            <span class="gp-sr-only">{{ day.label }}</span>
+          </li>
+        }
+      </ol>
+      <p class="legend">{{ 'program.week.legend' | translate }}</p>
+    </gp-card>
+
+    <div class="grid">
+      @for (day of view.days; track day.id) {
+        <gp-card
+          class="day"
+          [highlight]="day.due"
+          [attr.data-due]="day.due ? 'true' : null"
+          data-testid="program-day"
+        >
+          @if (day.due) {
+            <p class="due" data-testid="program-due">
+              {{
+                (day.plannedDate === view.week.today ? 'program.day.due' : 'program.day.next')
+                  | translate
+              }}
+            </p>
+          }
+          <h3 class="day-label">{{ day.label }}</h3>
+          <p class="day-when" [class.skipped]="day.skipped">{{ when(day) }}</p>
+          @if (day.plan; as plan) {
+            <p class="day-meta gp-num">
+              {{
+                (plan.exercises.length === 1 ? 'program.day.exercisesOne' : 'program.day.exercises')
+                  | translate: { count: plan.exercises.length }
+              }}
+              @if (minutes(day); as minutes) {
+                · {{ 'program.day.minutes' | translate: { minutes } }}
+              }
+            </p>
+          } @else {
+            <p class="day-meta">{{ 'program.day.noPlan' | translate }}</p>
+          }
+          <div class="actions">
+            @if (day.plan) {
+              <a
+                [gpButton]="day.due ? 'primary' : 'secondary'"
+                routerLink="/workout"
+                [queryParams]="{ plan: day.plan.id, day: day.id }"
+                [attr.aria-label]="'program.day.startLabel' | translate: { label: day.label }"
+                data-testid="program-day-start"
+              >
+                <gp-icon name="play" />
+                {{ 'program.day.start' | translate }}
+              </a>
+            }
+            <button
+              gpButton="text"
+              type="button"
+              [attr.aria-label]="'program.day.moveLabel' | translate: { label: day.label }"
+              data-testid="program-day-move"
+              (click)="move(day.id)"
+            >
+              <gp-icon name="swap" />
+              {{ 'program.day.move' | translate }}
+            </button>
+          </div>
+        </gp-card>
+      }
+
+      <gp-card class="update" data-testid="program-update">
+        <h3 class="label">{{ 'program.update.title' | translate }}</h3>
+        <gp-switch
+          data-testid="program-auto"
+          [label]="'program.update.auto' | translate"
+          [hint]="'program.update.autoHint' | translate"
+          [disabled]="!view.settings"
+          [value]="view.settings?.autoUpdate ?? true"
+          (valueChange)="setAuto($event)"
+        />
+        <p class="last">
+          <span class="last-label">{{ 'program.update.lastDecision' | translate }}</span>
+          <span>{{ view.settings?.lastDecision ?? ('program.update.none' | translate) }}</span>
+        </p>
+        <button gpButton="secondary" type="button" disabled aria-describedby="program-update-soon">
+          {{ 'program.update.now' | translate }}
+        </button>
+        <p class="hint" id="program-update-soon">{{ 'program.update.soon' | translate }}</p>
+      </gp-card>
+    </div>
+
+    <nav class="links" [attr.aria-label]="'program.page.eyebrow' | translate">
+      <a routerLink="/program/history" data-testid="program-history">{{
+        'program.page.history' | translate
+      }}</a>
+      <a routerLink="/coach" data-testid="program-chat">
+        <gp-icon name="sparkle" />
+        {{ 'program.page.newChat' | translate }}
+      </a>
+    </nav>
+  </section>
+} @else if (active() === null) {
+  <gp-empty-state
+    icon="target"
+    data-testid="program-empty"
+    [title]="'program.empty.title' | translate"
+    [text]="'program.empty.text' | translate"
+  >
+    <a gpButton routerLink="/coach" gpEmptyAction data-testid="program-create">
+      {{ 'program.empty.action' | translate }}
+    </a>
+  </gp-empty-state>
+} @else {
+  <div class="page" aria-busy="true">
+    <gp-skeleton class="block" />
+    <gp-skeleton class="block" />
+  </div>
+}

@@ -26,11 +26,19 @@ final class ReminderTimes {
         if ((days & 0x7f) == 0) {
             return null;
         }
-        LocalDate start = after.atZone(zone).toLocalDate();
         // Acht Tage: Der gleiche Wochentag kann heute schon vorbei sein
-        for (int offset = 0; offset <= 7; offset++) {
+        return next(time, date -> (days & (1 << (date.getDayOfWeek().getValue() - 1))) != 0, zone, after, 8);
+    }
+
+    /**
+     * Erster Zeitpunkt echt nach {@code after} an einem Tag, den {@code planned} zulässt, innerhalb von {@code horizon}
+     * Tagen ab dem Tag von {@code after} (Wochenplan des Programms, #106).
+     */
+    static Instant next(LocalTime time, java.util.function.Predicate<LocalDate> planned, ZoneId zone, Instant after, int horizon) {
+        LocalDate start = after.atZone(zone).toLocalDate();
+        for (int offset = 0; offset < horizon; offset++) {
             LocalDate date = start.plusDays(offset);
-            if ((days & (1 << (date.getDayOfWeek().getValue() - 1))) == 0) {
+            if (!planned.test(date)) {
                 continue;
             }
             // ZonedDateTime.of: Lücke → später verschoben, Überlappung → früherer Versatz

@@ -1,0 +1,71 @@
+{
+  "program": {
+    "page": {
+      "eyebrow": "Mein Programm",
+      "version": "Version {{number}} · gültig seit {{date}}",
+      "more": "Mehr lesen",
+      "less": "Weniger",
+      "history": "Verlauf",
+      "newChat": "Neues Gespräch"
+    },
+    "week": {
+      "title": "Diese Woche",
+      "legend": "Häkchen: erledigt · Pfeil: verschoben · Rahmen: heute. Gedrückt halten zum Verschieben.",
+      "progress": "{{done}} von {{planned}} Einheiten",
+      "today": "heute",
+      "state": {
+        "done": "erledigt",
+        "planned": "geplant",
+        "moved": "verschoben",
+        "skipped": "ausgelassen",
+        "unplanned": "Training außerhalb des Plans"
+      },
+      "dayRest": "{{date}}: kein Trainingstag",
+      "day": "{{date}}: {{entries}}"
+    },
+    "day": {
+      "due": "Heute fällig",
+      "next": "Als Nächstes",
+      "noWeekday": "ohne festen Tag",
+      "skipped": "Diese Woche ausgelassen",
+      "exercises": "{{count}} Übungen",
+      "exercisesOne": "1 Übung",
+      "minutes": "{{minutes}} Min.",
+      "start": "Starten",
+      "startLabel": "{{label}} starten",
+      "move": "Verschieben",
+      "moveLabel": "{{label}} verschieben",
+      "noPlan": "Plan fehlt"
+    },
+    "move": {
+      "title": "{{label}} verschieben",
+      "target": "Neuer Tag",
+      "scope": "Gilt für",
+      "week": "Nur diese Woche",
+      "forever": "Dauerhaft",
+      "foreverHint": "Ab jetzt jede Woche an diesem Tag. Die Änderung steht im Verlauf deines Programms.",
+      "weekHint": "Nächste Woche gilt wieder der geplante Tag.",
+      "swap": "Tauscht mit {{label}}",
+      "save": "Übernehmen",
+      "skip": "Diese Woche auslassen",
+      "unskip": "Auslassen zurücknehmen",
+      "reset": "Zurück auf den geplanten Tag",
+      "done": "Verschoben",
+      "skippedToast": "Diese Woche ausgelassen"
+    },
+    "update": {
+      "title": "Aktualisierung",
+      "auto": "Automatisch nach Leistung",
+      "autoHint": "Der Trainer schlägt Anpassungen vor, wenn deine Werte es nahelegen. Du entscheidest jedes Mal selbst.",
+      "lastDecision": "Letzter Anlass",
+      "none": "noch keiner",
+      "now": "Jetzt aktualisieren",
+      "soon": "Kommt mit den Programmvorschlägen des Trainers."
+    },
+    "empty": {
+      "title": "Noch kein Programm",
+      "text": "Lass dir vom Trainer ein Programm erstellen. Es verteilt deine Pläne auf die Woche und zeigt dir, was heute dran ist.",
+      "action": "Programm erstellen lassen"
+    }
+  }
+}

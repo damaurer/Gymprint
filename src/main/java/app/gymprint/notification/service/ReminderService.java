@@ -5,6 +5,9 @@ import app.gymprint.account.service.UserProfileService;
 import app.gymprint.notification.repository.ReminderStore;
 import app.gymprint.notification.repository.ReminderStore.Due;
 import app.gymprint.plan.service.PlanReferences.PlanSummary;
+import app.gymprint.program.service.ProgramScheduleChanged;
+import app.gymprint.program.service.ProgramService;
+import app.gymprint.workout.event.SessionCompleted;
 import app.gymprint.settings.service.UserSettingsChangedEvent;
 import app.gymprint.settings.service.UserSettingsService;
 import app.gymprint.settings.service.UserSettingsService.NotificationSettings;
@@ -40,6 +43,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Personen, vermerkt je Person und Zeitpunkt genau einen {@code reminder_dispatch} (eindeutiger Schlüssel gegen
  * Doppelversand, auch bei zwei Instanzen) und sendet über den {@link PushDispatcher} an alle Geräte.
  *
+ * <p>Mit aktivem Programm (#106, FA-DAY-05) zählen statt der Wochentage die Tage mit geplantem Training nach dem
+ * Wochenplan mit Verschiebungen; erledigte Tage entfallen, der Text nennt den fälligen Trainingstag („Heute: Tag B
+ * Pull“). Neu gerechnet wird dann auch nach jeder Änderung am Wochenplan und nach jedem Abschluss.
+ *
  * <p>Nach einem Ausfall holt der Job bis {@link ReminderProperties#catchUp()} verspätet nach; ältere Erinnerungen
  * entfallen ({@code missed}). Protokolliert werden nur Zahlen, nie Plannamen oder Texte (TNFA-05). Metriken:
  * {@code gymprint.reminders} (Ergebnis je Erinnerung) und {@code gymprint.reminders.delay} (Verspätung gegenüber dem
@@ -70,6 +77,7 @@ public class ReminderService {
     private final UserSettingsService settings;
     private final UserProfileService profiles;
     private final PlanSuggestion suggestion;
+    private final ProgramService program;
     private final PushDispatcher dispatcher;
     private final MessageSource messages;
     private final ReminderProperties properties;
@@ -82,6 +90,7 @@ public class ReminderService {
         UserSettingsService settings,
         UserProfileService profiles,
         PlanSuggestion suggestion,
+        @org.springframework.context.annotation.Lazy ProgramService program,
         PushDispatcher dispatcher,
         MessageSource messages,
         ReminderProperties properties,
@@ -93,6 +102,7 @@ public class ReminderService {
         this.settings = settings;
         this.profiles = profiles;
         this.suggestion = suggestion;
+        this.program = program;
         this.dispatcher = dispatcher;
         this.messages = messages;
         this.properties = properties;
@@ -111,6 +121,17 @@ public class ReminderService {
         reschedule(event.ownerId(), clock.instant());
     }
 
+    @EventListener
+    void onScheduleChanged(ProgramScheduleChanged event) {
+        reschedule(event.ownerId(), clock.instant());
+    }
+
+    /** Ein erledigter Tag braucht an seinem geplanten Tag keine Erinnerung mehr (FA-DAY-05). */
+    @EventListener
+    void onSessionCompleted(SessionCompleted event) {
+        reschedule(event.ownerId(), clock.instant());
+    }
+
     /** Rechnet den nächsten Zeitpunkt neu; ohne Erinnerung oder ohne Wochentag entfällt der Plan. */
     @Transactional
     public void reschedule(UUID ownerId, Instant now) {
@@ -120,7 +141,7 @@ public class ReminderService {
         if (last != null && !last.isBefore(after)) {
             after = last;
         }
-        Instant next = current.reminderEnabled() ? ReminderTimes.next(current.reminderTime(), current.reminderDays(), zone(ownerId), after) : null;
+        Instant next = current.reminderEnabled() ? nextAfter(ownerId, current, after) : null;
         if (next == null) {
             store.unschedule(ownerId);
         } else {
@@ -189,7 +210,7 @@ public class ReminderService {
         UUID id = UUID.randomUUID();
         boolean taken = store.claim(id, due.ownerId(), due.scheduledAt(), late ? MISSED : PENDING, now);
         Instant base = due.scheduledAt().isAfter(window) ? due.scheduledAt() : window;
-        store.advance(due.ownerId(), due.scheduledAt(), ReminderTimes.next(current.reminderTime(), current.reminderDays(), zone(due.ownerId()), base), now);
+        store.advance(due.ownerId(), due.scheduledAt(), nextAfter(due.ownerId(), current, base), now);
         if (!taken) {
             return Optional.empty();
         }
@@ -204,8 +225,12 @@ public class ReminderService {
         Timer.builder("gymprint.reminders.delay").register(meters).record(Duration.between(reminder.scheduledAt(), now).abs());
         CompletableFuture<Map<UUID, PushDispatcher.Outcome>> delivery;
         try {
-            Optional<PlanSummary> plan = suggestion.suggested(reminder.ownerId());
-            delivery = dispatcher.send(reminder.ownerId(), PushOccasion.REMINDER, locale -> message(locale, plan));
+            // Mit Programm der fällige Trainingstag („Heute: Tag B Pull“), sonst der vorgeschlagene Plan
+            Optional<String> label = program
+                .dueDay(reminder.ownerId(), zone(reminder.ownerId()))
+                .map(day -> day.label())
+                .or(() -> suggestion.suggested(reminder.ownerId()).map(PlanSummary::name));
+            delivery = dispatcher.send(reminder.ownerId(), PushOccasion.REMINDER, locale -> message(locale, label));
         } catch (RuntimeException e) {
             delivery = CompletableFuture.failedFuture(e);
         }
@@ -233,12 +258,28 @@ public class ReminderService {
     }
 
     /** „Zeit fürs Training“ mit dem vorgeschlagenen Plan, in der Sprache der Person. */
-    private PushMessage message(Locale locale, Optional<PlanSummary> plan) {
+    private PushMessage message(Locale locale, Optional<String> label) {
         String title = messages.getMessage("reminder.title", null, locale);
-        String body = plan
-            .map(summary -> messages.getMessage("reminder.body.plan", new Object[] { summary.name() }, locale))
+        String body = label
+            .map(name -> messages.getMessage("reminder.body.plan", new Object[] { name }, locale))
             .orElseGet(() -> messages.getMessage("reminder.body", null, locale));
         return new PushMessage(title, body, TARGET, "gp-reminder", List.of());
+    }
+
+    /** Tage für den Plan des Programms im Voraus; zwei Wochen decken jede Verschiebung ab. */
+    static final int PROGRAM_HORIZON_DAYS = 15;
+
+    /**
+     * Nächster Zeitpunkt nach {@code after}: mit Programm an Tagen mit geplantem Training (FA-DAY-05), sonst an den
+     * gewählten Wochentagen.
+     */
+    private Instant nextAfter(UUID ownerId, NotificationSettings current, Instant after) {
+        ZoneId zone = zone(ownerId);
+        Optional<Set<java.time.LocalDate>> planned = program.plannedDates(ownerId, zone, after.atZone(zone).toLocalDate(), PROGRAM_HORIZON_DAYS);
+        if (planned.isPresent()) {
+            return ReminderTimes.next(current.reminderTime(), planned.get()::contains, zone, after, PROGRAM_HORIZON_DAYS);
+        }
+        return ReminderTimes.next(current.reminderTime(), current.reminderDays(), zone, after);
     }
 
     private ZoneId zone(UUID ownerId) {

@@ -16,6 +16,9 @@ import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.repository.ExerciseRepository;
 import app.gymprint.nutrition.service.NutritionIds;
 import app.gymprint.profile.service.ProfileIds;
+import app.gymprint.program.service.ProgramIds;
+import app.gymprint.program.service.ProgramService;
+import app.gymprint.program.service.TodayWorkoutService;
 import app.gymprint.settings.service.ExerciseSettingIds;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.KeycloakBrowser;
@@ -80,6 +83,12 @@ class AccountDeletionIT extends AbstractRepositoryIT {
     @Autowired
     private ExerciseRepository exercises;
 
+    @Autowired
+    private ProgramService programs;
+
+    @Autowired
+    private TodayWorkoutService todayWorkouts;
+
     @BeforeEach
     void setUp() {
         KeycloakTestcontainer.allowRedirectsTo(keycloak, port);
@@ -115,6 +124,31 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         UUID planId = UUID.randomUUID();
         creators.put("workout_plan", () -> pushPlan(browser, planId));
         creators.put("shared_plan", () -> pushSharedPlan(browser, planId));
+        // Trainingsprogramm (#106): Programm mit Version und Tag, Verschiebung, Einstellungen, Protokoll, Variante für heute
+        UUID[] programDay = new UUID[1];
+        creators.put("training_program", () ->
+            programDay[0] = programs
+                .activate(owner, new ProgramService.ProgramDraft("Loeschprogramm", "Erklaerung", null, null, null, null, List.of(new ProgramService.DayDraft("Tag A", 1, planId))))
+                .days()
+                .getFirst()
+                .id()
+        );
+        creators.put("program_version", () -> {});
+        creators.put("program_day", () -> {});
+        creators.put("program_settings", () -> {});
+        creators.put("schedule_override", () -> {
+            LocalDate week = LocalDate.of(2026, 11, 23);
+            pushOperation(browser, "schedule-override", ProgramIds.scheduleOverride(owner, programDay[0], week), Map.of("programDayId", programDay[0].toString(), "weekStart", week.toString(), "kind", "skipped"));
+        });
+        creators.put("program_manual_change", () ->
+            jdbc.update(
+                "insert into program_manual_change (id, version, created_at, updated_at, owner_id, program_day_id, field, after_value, changed_at) values (?, 0, now(), now(), ?, ?, 'weekday', '2', now())",
+                UUID.randomUUID(),
+                owner,
+                programDay[0]
+            )
+        );
+        creators.put("today_workout", () -> assertThat(todayWorkouts.adapt(owner, 30)).isPresent());
         creators.put("active_workout", () -> pushWorkout(browser, "active-workout", Map.of("startedAt", Instant.now().toString(), "planId", planId.toString(), "state", Map.of())));
         creators.put("workout_session", () -> pushWorkout(browser, "workout-session", session(planId)));
         // Sätze hängen an der Einheit, Ereignisse (Outbox) entstehen mit Start und Abschluss

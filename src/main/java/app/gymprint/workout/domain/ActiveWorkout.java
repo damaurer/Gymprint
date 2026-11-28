@@ -55,6 +55,13 @@ public class ActiveWorkout extends OwnedEntity {
     @Column(name = "gym_source")
     private GymSource gymSource;
 
+    /** Programmtag, aus dem das Training gestartet wurde (#106); Fremdschlüssel mit {@code on delete set null}. */
+    @Column(name = "program_day_id")
+    private java.util.UUID programDayId;
+
+    @Column(name = "planned_for")
+    private java.time.LocalDate plannedFor;
+
     @Column(name = "field_clock", nullable = false)
     private String fieldClock = "";
 
@@ -143,5 +150,21 @@ public class ActiveWorkout extends OwnedEntity {
 
     public void changeFieldClock(String fieldClock) {
         this.fieldClock = fieldClock;
+    }
+
+    public java.util.UUID getProgramDayId() {
+        return programDayId;
+    }
+
+    public void changeProgramDayId(java.util.UUID programDayId) {
+        this.programDayId = programDayId;
+    }
+
+    public java.time.LocalDate getPlannedFor() {
+        return plannedFor;
+    }
+
+    public void changePlannedFor(java.time.LocalDate plannedFor) {
+        this.plannedFor = plannedFor;
     }
 }

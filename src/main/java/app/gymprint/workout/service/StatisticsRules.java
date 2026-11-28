@@ -112,6 +112,27 @@ public final class StatisticsRules {
         public Week {
             muscleGroups = List.copyOf(muscleGroups);
         }
+
+        /** Dieselbe Woche mit den geplanten Einheiten aus dem Programm (#106). */
+        public Week withPlannedCount(Integer planned) {
+            return new Week(
+                weekStart,
+                sessionCount,
+                planned,
+                durationSeconds,
+                strengthSeconds,
+                intervalSeconds,
+                enduranceSeconds,
+                activeSeconds,
+                setCount,
+                volumeKg,
+                distanceMeters,
+                personalRecordCount,
+                planFulfillmentSum,
+                planFulfillmentCount,
+                muscleGroups
+            );
+        }
     }
 
     // --- Wochenwerte aus Einheiten (Server) ---

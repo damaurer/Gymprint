@@ -26,6 +26,8 @@ import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import { planMinutes } from '../../core/plans/plan-duration';
+import { ProgramService } from '../../core/program/program.service';
+import { primaryEntry } from '../../core/program/schedule';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -59,14 +61,16 @@ interface Bar {
   readonly percent: number;
   readonly today: boolean;
   readonly future: boolean;
+  /** Zustand des Programms an diesem Tag (#106); `null` ohne Programm oder ohne Trainingstag. */
+  readonly planned: string | null;
 }
 
 /**
  * Dashboard `Main` (#76, docs/04 §5.3, FA-DASH-01 bis 08): Begrüßung mit Datum und Status, Volumen der Woche mit Dauer
  * und Sätzen (Klärung #23 Punkt 9, Ausdauer getrennt nach FR-25), Wochen-Streak mit den Tagen der Woche (Punkt 10),
  * laufendes Training, Schnellstart mit vorgeladenen Gewichten, „Meine Pläne“ und die letzten Einheiten. Rechnet aus der
- * lokalen Kopie (`DashboardService`), steht also offline. Gym-Chip (#86) mit Gym-Auswahl. Plätze für „Heute fällig“ (#106),
- * Planvorschlag bzw. Programm (#108), Kontrahenten (#120) sind im Aufbau vorgesehen; auf dem Desktop
+ * lokalen Kopie (`DashboardService`), steht also offline. Gym-Chip (#86) mit Gym-Auswahl. „Heute fällig“ (#106) zeigt mit Programm den
+ * fälligen Trainingstag im Schnellstart; Plätze für Planvorschlag bzw. Programm (#108), Kontrahenten (#120) sind im Aufbau vorgesehen; auf dem Desktop
  * zeigt `gp-nutrition-today` die Ernährung des Tages (#93).
  *
  * Smartphone eine Spalte; ab Stufe L (`MainTablet`) zwei, ab XL (`Desktop`) drei Spalten. Neue Konten ohne Plan und
@@ -87,11 +91,42 @@ export class Home implements OnInit {
   private readonly connectivity = inject(ConnectivityService);
   private readonly workouts = inject(WorkoutService);
   protected readonly currentGym = inject(CurrentGymService);
+  private readonly program = inject(ProgramService);
 
   protected readonly view = this.dashboard.view;
   protected readonly suggested = this.dashboard.suggested;
   protected readonly offline = this.connectivity.offline;
   protected readonly active = this.workouts.active;
+
+  /**
+   * „Heute fällig“ bzw. „Nächster Trainingstag“ (#106, FR-27): der fällige Tag des Programms mit Plan; `weekDone`, wenn
+   * alle Trainingstage der Woche erledigt sind. `null` ohne Programm (dann gilt der Schnellstart wie bisher).
+   */
+  protected readonly due = computed(() => {
+    const program = this.program.active();
+    if (!program) return null;
+    const day = program.dueDay;
+    if (!day) return { weekDone: program.week.weekComplete, day: null, title: '', variant: null };
+    const title =
+      day.plannedDate === program.week.today
+        ? 'home.due.today'
+        : day.plannedDate === null
+          ? 'home.due.unplanned'
+          : 'home.due.next';
+    const variant = day.planId ? this.program.todayVariant(day.planId) : null;
+    return { weekDone: false, day, title, variant };
+  });
+
+  /** Zustand des Programms je Tag der Woche (geplant, verschoben, ausgelassen) für die Wochenleiste. */
+  private readonly planned = computed(() => {
+    const week = this.program.active()?.week;
+    const states = new Map<string, string>();
+    for (const cell of week?.days ?? []) {
+      const entry = primaryEntry(cell);
+      if (entry) states.set(cell.date, entry.state);
+    }
+    return states;
+  });
 
   protected readonly greeting = computed(() => greetingKey(this.dashboard.now()));
   protected readonly date = computed(() => this.format.date(this.dashboard.now(), 'long'));
@@ -137,6 +172,7 @@ export class Home implements OnInit {
             : 0,
         today: day.date === today,
         future: day.date > today,
+        planned: this.planned().get(day.date) ?? null,
       };
     });
   });
@@ -190,6 +226,10 @@ export class Home implements OnInit {
     this.dashboard.tick();
   }
 
+  protected variantMinutes(seconds: number): number {
+    return Math.max(1, Math.round(seconds / 60));
+  }
+
   protected minutes(plan: Plan): number {
     return planMinutes(plan);
   }
@@ -229,11 +269,17 @@ export class Home implements OnInit {
   }
 
   protected barLabel(bar: Bar): string {
-    if (bar.day.sessionCount === 0) return this.t('home.streak.dayRest', { date: bar.long });
-    return this.t('home.streak.dayTrained', {
-      date: bar.long,
-      minutes: Math.round(bar.day.durationSeconds / 60),
-    });
+    const text =
+      bar.day.sessionCount === 0
+        ? this.t('home.streak.dayRest', { date: bar.long })
+        : this.t('home.streak.dayTrained', {
+            date: bar.long,
+            minutes: Math.round(bar.day.durationSeconds / 60),
+          });
+    // Mit Programm: geplant, verschoben oder ausgelassen (erledigt sagt schon die Trainingszeit)
+    return bar.planned && bar.planned !== 'done' && bar.planned !== 'unplanned'
+      ? `${text}, ${this.t(`home.streak.state.${bar.planned}`)}`
+      : text;
   }
 
   private t(key: string, params?: Record<string, unknown>): string {

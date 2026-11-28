@@ -63,6 +63,7 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
     private final SyncChangeRecorder changes;
     private final Clock clock;
     private final SharedPlanSyncHandler shares;
+    private final org.springframework.context.ApplicationEventPublisher publisher;
 
     public PlanSyncHandler(
         WorkoutPlanRepository plans,
@@ -72,7 +73,8 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
         SyncChangeRecorder changes,
         Clock clock,
         SyncProperties properties,
-        SharedPlanSyncHandler shares
+        SharedPlanSyncHandler shares,
+        org.springframework.context.ApplicationEventPublisher publisher
     ) {
         super(changes, clock, properties);
         this.plans = plans;
@@ -82,6 +84,26 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
         this.changes = changes;
         this.clock = clock;
         this.shares = shares;
+        this.publisher = publisher;
+    }
+
+    /** Meldet geänderte Übungen eines bestehenden Plans als {@link PlanEdited} (Protokoll im Programm, #106). */
+    @Override
+    public SyncOutcome apply(UUID ownerId, SyncOperation operation) {
+        List<PlanEdited.Item> before = operation.op() == app.gymprint.sync.service.SyncOperationType.UPDATE
+            ? find(ownerId, operation.id()).map(PlanSyncHandler::items).orElse(null)
+            : null;
+        SyncOutcome outcome = super.apply(ownerId, operation);
+        if (before != null && outcome.status() == app.gymprint.sync.service.SyncStatus.APPLIED) {
+            find(ownerId, operation.id()).map(PlanSyncHandler::items).filter(after -> !after.equals(before)).ifPresent(after ->
+                publisher.publishEvent(new PlanEdited(ownerId, operation.id(), before, after))
+            );
+        }
+        return outcome;
+    }
+
+    private static List<PlanEdited.Item> items(WorkoutPlan plan) {
+        return plan.getExercises().stream().map(exercise -> new PlanEdited.Item(exercise.getExerciseId(), exercise.getSets().size())).toList();
     }
 
     @Override

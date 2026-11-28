@@ -49,7 +49,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
     private JsonMapper json;
 
     @Test
-    void registryHoldsExactlyTheElevenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
+    void registryHoldsExactlyTheThirteenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
         assertThat(registry.tools().stream().map(CoachTool::name)).containsExactly(
             "get_exercise_library",
             "search_exercise_web",
@@ -61,7 +61,9 @@ class CoachToolsIT extends AbstractRepositoryIT {
             "get_nutrition_summary",
             "get_gym_equipment",
             "get_statistics",
-            "get_fitness_profile"
+            "get_fitness_profile",
+            "get_active_program",
+            "adapt_today_workout"
         );
         assertThat(registry.tools()).allSatisfy(tool -> {
             assertThat(tool.name()).doesNotContain("delete", "remove", "http");

@@ -17,9 +17,29 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlanReferences {
 
     private final WorkoutPlanRepository plans;
+    private final PlanCodec codec;
 
-    PlanReferences(WorkoutPlanRepository plans) {
+    PlanReferences(WorkoutPlanRepository plans, PlanCodec codec) {
         this.plans = plans;
+        this.codec = codec;
+    }
+
+    /**
+     * Inhalt eines Plans der Person (#106): Programmtage zeigen Übungsanzahl und Dauer, das kurze Training für heute
+     * kürzt daraus. Leer für fremde und unbekannte IDs.
+     */
+    public record PlanContent(UUID id, String name, int estimatedDurationSeconds, boolean archived, List<PlanExerciseData> exercises) {}
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<PlanContent> content(UUID ownerId, UUID planId) {
+        if (planId == null) {
+            return java.util.Optional.empty();
+        }
+        return plans
+            .findByIdAndOwnerId(planId, ownerId)
+            .map(plan ->
+                new PlanContent(plan.getId(), plan.getName(), plan.getEstimatedDurationSeconds(), plan.isArchived(), PlanCodec.exerciseList(codec.state(plan).get("exercises")))
+            );
     }
 
     /**
