@@ -23,6 +23,10 @@
       }
     </header>
 
+    @if (proposal()) {
+      <gp-program-proposal />
+    }
+
     <gp-card class="week" data-testid="program-week">
       <div class="week-head">
         <h3 class="label">{{ 'program.week.title' | translate }}</h3>
@@ -142,10 +146,16 @@
           <span class="last-label">{{ 'program.update.lastDecision' | translate }}</span>
           <span>{{ view.settings?.lastDecision ?? ('program.update.none' | translate) }}</span>
         </p>
-        <button gpButton="secondary" type="button" disabled aria-describedby="program-update-soon">
+        <button
+          gpButton="secondary"
+          type="button"
+          gpOnlineOnly
+          data-testid="program-update-now"
+          (click)="updateNow()"
+        >
           {{ 'program.update.now' | translate }}
         </button>
-        <p class="hint" id="program-update-soon">{{ 'program.update.soon' | translate }}</p>
+        <p class="hint">{{ 'program.update.nowHint' | translate }}</p>
       </gp-card>
     </div>
 
@@ -166,9 +176,7 @@
     [title]="'program.empty.title' | translate"
     [text]="'program.empty.text' | translate"
   >
-    <a gpButton routerLink="/coach" gpEmptyAction data-testid="program-create">
-      {{ 'program.empty.action' | translate }}
-    </a>
+    <gp-program-proposal gpEmptyAction />
   </gp-empty-state>
 } @else {
   <div class="page" aria-busy="true">

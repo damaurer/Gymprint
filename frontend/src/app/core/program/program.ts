@@ -250,3 +250,113 @@ export function applyTodayVariant(plan: Plan, variant: TodayWorkout): Plan {
   }
   return exercises.length === 0 ? plan : { ...plan, exercises };
 }
+
+// --- Programmvorschläge (#107, ADR 0080) -----------------------------------------------------------------------------
+
+export const PLAN_PROPOSAL_ENTITY = 'plan-proposal';
+export const PROPOSAL_CHANGE_ENTITY = 'proposal-change';
+
+export type ProposalStatus =
+  | 'generating'
+  | 'open'
+  | 'superseded'
+  | 'failed'
+  | 'accepted'
+  | 'rejected'
+  | 'partially_accepted'
+  | 'expired';
+
+/** Tag der vorgeschlagenen Version: Bezeichnung, Wochentag und Zahl der Übungen. */
+export interface ProposalDay {
+  readonly label: string;
+  readonly weekday: number | null;
+  readonly exerciseCount: number;
+}
+
+/** Programmvorschlag aus dem Spiegel; schreibt nur der Server. */
+export interface PlanProposal {
+  readonly id: string;
+  readonly status: ProposalStatus;
+  readonly trigger: string;
+  readonly kind: 'new' | 'intensity' | 'rebuild';
+  readonly gymId: string | null;
+  readonly validUntil: string | null;
+  readonly explanation: string | null;
+  readonly failureReason: string | null;
+  readonly startedAt: string;
+  readonly name: string | null;
+  readonly gymChecked: boolean;
+  readonly days: readonly ProposalDay[];
+}
+
+const PROPOSAL_STATUSES: readonly ProposalStatus[] = [
+  'generating',
+  'open',
+  'superseded',
+  'failed',
+  'accepted',
+  'rejected',
+  'partially_accepted',
+  'expired',
+];
+
+export function toProposal(record: LocalRecord | undefined): PlanProposal | null {
+  if (!record || typeof record['startedAt'] !== 'string') return null;
+  const status = record['status'] as ProposalStatus;
+  if (!PROPOSAL_STATUSES.includes(status)) return null;
+  const kind =
+    record['kind'] === 'intensity' || record['kind'] === 'rebuild' ? record['kind'] : 'new';
+  const version = (record['proposedVersion'] ?? {}) as Record<string, unknown>;
+  const rawDays = Array.isArray(version['days'])
+    ? (version['days'] as Record<string, unknown>[])
+    : [];
+  return {
+    id: record.id,
+    status,
+    trigger: String(record['trigger'] ?? ''),
+    kind,
+    gymId: (record['gymId'] as string | null | undefined) ?? null,
+    validUntil: (record['validUntil'] as string | null | undefined) ?? null,
+    explanation: (record['explanation'] as string | null | undefined) ?? null,
+    failureReason: (record['failureReason'] as string | null | undefined) ?? null,
+    startedAt: record['startedAt'],
+    name: typeof version['name'] === 'string' ? version['name'] : null,
+    gymChecked: version['gymChecked'] === true,
+    days: rawDays.map((day) => ({
+      label: String(day['label'] ?? ''),
+      weekday: typeof day['weekday'] === 'number' ? day['weekday'] : null,
+      exerciseCount: Array.isArray(day['exercises']) ? day['exercises'].length : 0,
+    })),
+  };
+}
+
+/**
+ * Vorschlag für die Anzeige: ein laufender zuerst, sonst ein offener, der noch gilt, sonst der zuletzt begonnene,
+ * wenn er fehlgeschlagen ist (dann mit „Erneut versuchen“). Erledigte (angenommen, abgelehnt, ersetzt) zeigen nichts.
+ */
+export function currentProposal(
+  proposals: readonly PlanProposal[],
+  now: number,
+): PlanProposal | null {
+  const generating = proposals.find((p) => p.status === 'generating');
+  if (generating) return generating;
+  const open = proposals.find(
+    (p) => p.status === 'open' && (p.validUntil === null || Date.parse(p.validUntil) > now),
+  );
+  if (open) return open;
+  const latest = [...proposals].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+  return latest?.status === 'failed' ? latest : null;
+}
+
+/** Gym für den Vorschlag; `source` `fixed`, `provider` oder `home` (FR-23). */
+export interface ProposalGymOption {
+  readonly gymId: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly source: 'fixed' | 'provider' | 'home';
+}
+
+export interface ProposalGyms {
+  readonly options: readonly ProposalGymOption[];
+  readonly defaultGymId: string | null;
+}

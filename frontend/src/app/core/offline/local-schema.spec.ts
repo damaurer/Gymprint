@@ -434,6 +434,27 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('today-workout').where('date').equals('2026-11-24').count()).toBe(1);
     db.close();
   },
+  21: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(20));
+    await before.open();
+    await before.records('program-settings').put({ id: 'o1', autoUpdate: true, fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(21));
+    await db.open();
+    expect(await db.records('program-settings').count()).toBe(1);
+    await db.records('plan-proposal').bulkPut([
+      { id: 'p1', status: 'generating', fieldClock: {} },
+      { id: 'p2', status: 'superseded', fieldClock: {} },
+    ]);
+    await db.records('proposal-change').bulkPut([
+      { id: 'c1', proposalId: 'p1', position: 0, fieldClock: {} },
+      { id: 'c2', proposalId: 'p2', position: 0, fieldClock: {} },
+    ]);
+    expect(await db.records('plan-proposal').where('status').equals('generating').count()).toBe(1);
+    expect(await db.records('proposal-change').where('proposalId').equals('p1').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

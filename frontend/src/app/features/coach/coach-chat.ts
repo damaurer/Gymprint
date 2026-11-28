@@ -56,6 +56,8 @@ export const ACTION_TARGETS: Readonly<Record<string, (action: CoachAction) => st
   // Programm (#106): gelesen öffnet das Programm, die Variante für heute die Startseite mit „Heute fällig“
   get_active_program: () => '/program',
   adapt_today_workout: (action) => (action.outcome === 'created' ? '/' : null),
+  // Programmvorschlag (#107): angefordert öffnet das Programm mit „Wird erstellt …“
+  request_program_proposal: () => '/program',
 };
 
 /** Gründe aus `error_key` des Servers mit eigenem Text (AgentRunService, AiUnavailableException.Reason). */

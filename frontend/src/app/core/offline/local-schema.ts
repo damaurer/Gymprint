@@ -218,6 +218,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'today-workout': 'id, date',
     },
   },
+  {
+    version: 21,
+    description: 'Programmvorschläge (#107)',
+    stores: {
+      // Namen wie die SyncHandler im Modul program, beide schreibt nur der Server: Vorschläge mit Status (Index für
+      // den laufenden bzw. offenen) und ihre Änderungen (Index für die Änderungen eines Vorschlags)
+      'plan-proposal': 'id, status',
+      'proposal-change': 'id, proposalId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

@@ -1,12 +1,17 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
 import { SessionHistory } from '../history/session-history';
 import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
+import { SyncService } from '../offline/sync.service';
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import {
+  PLAN_PROPOSAL_ENTITY,
+  type PlanProposal,
   PROGRAM_DAY_ENTITY,
   PROGRAM_ENTITY,
   PROGRAM_SETTINGS_ENTITY,
@@ -14,6 +19,7 @@ import {
   type ProgramDay,
   type ProgramSettings,
   type ProgramVersion,
+  type ProposalGyms,
   SCHEDULE_OVERRIDE_ENTITY,
   type ScheduleOverride,
   TODAY_WORKOUT_ENTITY,
@@ -24,10 +30,12 @@ import {
   daysOf,
   planWeekMove,
   scheduleInputs,
+  currentProposal,
   scheduleOverrideId,
   toDay,
   toOverride,
   toProgram,
+  toProposal,
   toSettings,
   toTodayWorkout,
   toVersion,
@@ -43,6 +51,23 @@ export interface ProgramDayView extends ProgramDay {
   readonly skipped: boolean;
   readonly due: boolean;
 }
+
+/** Anforderung eines Vorschlags: ein Gym, ausdrücklich keines oder die Vorbelegung. */
+export interface ProposalRequest {
+  readonly gymId?: string | null;
+  readonly withoutGym?: boolean;
+  readonly source?: 'initial' | 'manual' | 'follow_up';
+  readonly feedback?: string;
+}
+
+/** Ausgang einer Anforderung; Gründe sind Übersetzungsschlüssel unter `program.proposal.error`. */
+export type ProposalRequestResult =
+  | { readonly proposalId: string }
+  | { readonly error: 'offline' | 'limit' | 'unavailable' | 'gym' | 'failed' };
+
+/** So lange und so oft fragt das Gerät nach, solange ein Vorschlag erstellt wird (TNFA-11: unter 2 Minuten). */
+export const PROPOSAL_POLL_MS = 4_000;
+export const PROPOSAL_POLL_LIMIT_MS = 180_000;
 
 export interface ActiveProgramView {
   readonly program: TrainingProgram;
@@ -67,7 +92,10 @@ export class ProgramService {
   private readonly clock = inject(LOCAL_NOW);
   private readonly sessions = inject(SessionHistory).records();
   private readonly plans = inject(PlanService).plans;
+  private readonly http = inject(HttpClient);
+  private readonly sync = inject(SyncService);
   private queue: Promise<unknown> = Promise.resolve();
+  private polling: ReturnType<typeof setTimeout> | null = null;
 
   /** Uhr der Woche; `tick()` stellt sie nach (z. B. nach Mitternacht). */
   readonly now = signal(this.clock());
@@ -102,6 +130,20 @@ export class ProgramService {
         .filter((t): t is TodayWorkout => t !== null),
     [] as TodayWorkout[],
   );
+
+  private readonly proposals = this.store.live(
+    async (db) =>
+      (await db.records(PLAN_PROPOSAL_ENTITY).toArray())
+        .map(toProposal)
+        .filter((p): p is PlanProposal => p !== null),
+    [] as PlanProposal[],
+  );
+
+  /**
+   * Vorschlag für Programm-Bildschirm und Dashboard (#107): laufend („Wird erstellt …“), offen oder fehlgeschlagen;
+   * sonst `null`. Aus dem Spiegel, also auch offline.
+   */
+  readonly proposal = computed(() => currentProposal(this.proposals(), this.now().getTime()));
 
   /** `undefined`, solange die lokale Kopie lädt; `null` ohne aktives Programm. */
   readonly active = computed<ActiveProgramView | null | undefined>(() => {
@@ -154,6 +196,62 @@ export class ProgramService {
   todayVariant(planId: string): TodayWorkout | null {
     const today = this.active()?.week.today;
     return this.todays().find((t) => t.planId === planId && t.date === today) ?? null;
+  }
+
+  /** Gyms zur Auswahl für einen Vorschlag mit Vorbelegung (FR-23); nur online, `null` ohne Verbindung. */
+  async proposalGyms(): Promise<ProposalGyms | null> {
+    try {
+      return await firstValueFrom(this.http.get<ProposalGyms>('/api/program/proposals/gyms'));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * „Programm erstellen lassen“ (#107): startet die Erstellung auf dem Server im Hintergrund. Danach fragt das Gerät
+   * nach, bis der Vorschlag fertig oder fehlgeschlagen ist (`watchProposal`).
+   */
+  async requestProposal(request: ProposalRequest): Promise<ProposalRequestResult> {
+    try {
+      const started = await firstValueFrom(
+        this.http.post<{ proposalId: string }>('/api/program/proposals', {
+          gymId: request.gymId ?? null,
+          withoutGym: request.withoutGym ?? false,
+          source: request.source ?? 'initial',
+          feedback: request.feedback ?? null,
+        }),
+      );
+      await this.sync.sync();
+      this.watchProposal();
+      return { proposalId: started.proposalId };
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 0) return { error: 'offline' };
+        if (error.status === 429) return { error: 'limit' };
+        if (error.status === 503 || error.status === 403) return { error: 'unavailable' };
+        if (error.status === 404) return { error: 'gym' };
+      }
+      return { error: 'failed' };
+    }
+  }
+
+  /** Gleicht ab, solange ein Vorschlag erstellt wird, höchstens `PROPOSAL_POLL_LIMIT_MS` lang. */
+  watchProposal(startedAt = this.clock().getTime()): void {
+    if (this.polling !== null) return;
+    const step = (): void => {
+      this.polling = setTimeout(() => {
+        this.polling = null;
+        void this.sync.sync().finally(() => {
+          this.tick();
+          if (
+            this.proposal()?.status === 'generating' &&
+            this.clock().getTime() - startedAt < PROPOSAL_POLL_LIMIT_MS
+          )
+            step();
+        });
+      }, PROPOSAL_POLL_MS);
+    };
+    step();
   }
 
   tick(): void {

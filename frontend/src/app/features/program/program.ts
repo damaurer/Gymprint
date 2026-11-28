@@ -19,6 +19,9 @@ import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { type MoveChoice, type MoveSheetData, ProgramMoveSheet } from './move-sheet';
+import { ProposalRequestFlow } from './proposal-flow';
+import { ProgramProposalPanel } from './proposal-panel';
+import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 
 /** Ein Tag der Wochenleiste: Zustand als Form und Text, nie nur über Farbe (FA-DAY-06). */
 interface StripDay {
@@ -44,7 +47,18 @@ export const LONG_PRESS_MS = 500;
  */
 @Component({
   selector: 'gp-program',
-  imports: [Button, Card, EmptyState, Icon, RouterLink, Skeleton, Switch, TranslatePipe],
+  imports: [
+    Button,
+    Card,
+    EmptyState,
+    Icon,
+    OnlineOnly,
+    ProgramProposalPanel,
+    RouterLink,
+    Skeleton,
+    Switch,
+    TranslatePipe,
+  ],
   templateUrl: './program.html',
   styleUrl: './program.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,7 +71,10 @@ export class Program {
   private readonly toasts = inject(ToastService);
   private readonly preferences = inject(PreferencesService);
 
+  private readonly flow = inject(ProposalRequestFlow);
+
   protected readonly active = this.programs.active;
+  protected readonly proposal = this.programs.proposal;
   protected readonly expanded = signal(false);
   private pressTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -97,6 +114,12 @@ export class Program {
     if (day.skipped) return this.t('program.day.skipped');
     if (day.plannedDate) return this.format.date(calendarDate(day.plannedDate), 'long');
     return this.t('program.day.noWeekday');
+  }
+
+  /** „Jetzt aktualisieren“ (#107): neuer Vorschlag für das aktive Programm, zählt zur Grenze je Tag. */
+  protected updateNow(): Promise<boolean> {
+    if (this.proposal()?.status === 'generating') return Promise.resolve(false);
+    return this.flow.start('manual');
   }
 
   protected setAuto(value: boolean): void {

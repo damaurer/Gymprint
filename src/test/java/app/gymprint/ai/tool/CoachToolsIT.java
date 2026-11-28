@@ -496,13 +496,20 @@ class CoachToolsIT extends AbstractRepositoryIT {
         assertThat(executable).isNotEmpty();
     }
 
+    @Autowired
+    private app.gymprint.ai.repository.AiModelConfigRepository aiConfigs;
+
+    @Autowired
+    private app.gymprint.ai.repository.AiPlatformSettingRepository aiPlatform;
+
     /** #107: Ohne Trainer kein Vorschlag; ein fremdes Gym ist ein unbekannter Verweis. Den Lauf prüft {@code ProgramProposalIT}. */
     @Test
     void aProgramProposalNeedsTheCoachAndKnownReferences() throws Exception {
+        app.gymprint.ai.AiTestSupport.reset(tx, aiConfigs, aiPlatform);
         TestUser user = newUser();
         try (Session session = session(user)) {
             JsonNode result = session.call("request_program_proposal", "{\"wish\":\"Mehr Beine\"}");
-            assertThat(result.get("error").asString()).as(result.toString()).isIn("unavailable", "unknown_reference");
+            assertThat(result.get("error").asString()).as(result.toString()).isEqualTo("unavailable");
             assertThat(session.call("request_program_proposal", "{\"gym\":\"G9\"}").has("error")).isTrue();
         }
         assertThat(jdbc.queryForObject("select count(*) from plan_proposal where owner_id = ?", Integer.class, user.ownerId())).isZero();

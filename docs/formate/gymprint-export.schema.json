@@ -173,7 +173,7 @@
           }
         },
         "program": {
-          "description": "Trainingsprogramm (#106, ADR 0079): Programme, Versionen mit Erklärung, Tage mit Plan und Wochentag, Änderungen nur einer Woche, Einstellungen zur Aktualisierung, Protokoll eigener Änderungen und Varianten nur für heute. Wird nicht importiert (die Pläne der Tage stehen im Abschnitt plans). Auf dem Gerät gespiegelt (IndexedDB-Tabellen training-program, program-version, program-day, schedule-override, program-settings, today-workout).",
+          "description": "Trainingsprogramm (#106, ADR 0079): Programme, Versionen mit Erklärung, Tage mit Plan und Wochentag, Änderungen nur einer Woche, Einstellungen zur Aktualisierung, Protokoll eigener Änderungen und Varianten nur für heute, Programmvorschläge mit Momentaufnahme und Änderungen (#107, ADR 0080). Wird nicht importiert (die Pläne der Tage stehen im Abschnitt plans). Auf dem Gerät gespiegelt (IndexedDB-Tabellen training-program, program-version, program-day, schedule-override, program-settings, today-workout, plan-proposal, proposal-change).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -183,7 +183,9 @@
             "scheduleOverride": { "type": "array", "items": { "$ref": "#/$defs/scheduleOverride" } },
             "settings": { "type": "array", "items": { "$ref": "#/$defs/programSettings" } },
             "manualChange": { "type": "array", "items": { "$ref": "#/$defs/programManualChange" } },
-            "todayWorkout": { "type": "array", "items": { "$ref": "#/$defs/todayWorkout" } }
+            "todayWorkout": { "type": "array", "items": { "$ref": "#/$defs/todayWorkout" } },
+            "proposal": { "type": "array", "items": { "$ref": "#/$defs/planProposal" } },
+            "proposalChange": { "type": "array", "items": { "$ref": "#/$defs/proposalChange" } }
           }
         },
         "workouts": {
@@ -1021,6 +1023,52 @@
         "before": { "$ref": "#/$defs/nullableString" },
         "after": { "$ref": "#/$defs/nullableString" },
         "changedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "planProposal": {
+      "type": "object",
+      "description": "Programmvorschlag (#107): Status generating, open, superseded, failed (später accepted, rejected, partially_accepted, expired, #108); vorgeschlagene Version und Momentaufnahme (Fakten mit IDs, Gesundheit nur mit Einwilligung) als JSON.",
+      "required": ["id", "programId", "previousProposalId", "status", "trigger", "triggerRule", "kind", "gymId", "feedback", "validUntil", "explanation", "proposedVersion", "basis", "failureReason", "rejectionReason", "startedAt", "finishedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "programId": { "type": ["string", "null"], "format": "uuid" },
+        "previousProposalId": { "type": ["string", "null"], "format": "uuid" },
+        "status": { "type": "string" },
+        "trigger": { "type": "string" },
+        "triggerRule": { "$ref": "#/$defs/nullableString" },
+        "kind": { "enum": ["new", "intensity", "rebuild"] },
+        "gymId": { "type": ["string", "null"], "format": "uuid" },
+        "feedback": { "$ref": "#/$defs/nullableString" },
+        "validUntil": { "$ref": "#/$defs/nullableTime" },
+        "explanation": { "$ref": "#/$defs/nullableString" },
+        "proposedVersion": { "type": ["object", "null"] },
+        "basis": { "type": ["object", "null"] },
+        "failureReason": { "$ref": "#/$defs/nullableString" },
+        "rejectionReason": { "$ref": "#/$defs/nullableString" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "proposalChange": {
+      "type": "object",
+      "description": "Einzelne Änderung eines Vorschlags (#107): Tag eines neuen Programms (day), Austausch (exchange), Intensität (intensity) oder Wegfall (remove), mit Grund (FR-15) und Fakten-IDs.",
+      "required": ["id", "proposalId", "position", "kind", "dayIndex", "dayLabel", "slotKey", "oldExerciseId", "newExerciseId", "reason", "explanation", "facts", "decision"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "proposalId": { "type": "string", "format": "uuid" },
+        "position": { "type": "integer", "minimum": 0 },
+        "kind": { "enum": ["day", "exchange", "intensity", "remove"] },
+        "dayIndex": { "type": ["integer", "null"] },
+        "dayLabel": { "$ref": "#/$defs/nullableString" },
+        "slotKey": { "$ref": "#/$defs/nullableString" },
+        "oldExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "newExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "reason": { "type": "string" },
+        "explanation": { "type": "string" },
+        "facts": { "type": "array", "items": { "type": "string" } },
+        "decision": { "type": "string" }
       }
     },
     "todayWorkout": {

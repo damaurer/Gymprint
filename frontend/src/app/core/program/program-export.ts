@@ -10,11 +10,11 @@ import {
 /**
  * Abschnitt `program` der Datenauskunft ohne Verbindung (#106, ADR 0079): Programme, Tage und Änderungen nur einer
  * Woche aus der lokalen Kopie (auch nicht übertragene Verschiebungen); Versionen mit Grundlage, Einstellungen,
- * Protokoll und Varianten für heute führt nur der Server und kommen aus dem letzten Abruf.
+ * Protokoll, Varianten für heute und Programmvorschläge (#107) führt nur der Server und kommen aus dem letzten Abruf.
  */
 export const programExportSection: LocalExportSection = {
   section: 'program',
-  mirrored: ['version', 'settings', 'manualChange', 'todayWorkout'],
+  mirrored: ['version', 'settings', 'manualChange', 'todayWorkout', 'proposal', 'proposalChange'],
   async build(db): Promise<Record<string, unknown[]>> {
     const result: Record<string, unknown[]> = {};
     const programs = await db.records(PROGRAM_ENTITY).toArray();

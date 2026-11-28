@@ -27,6 +27,7 @@ import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import { planMinutes } from '../../core/plans/plan-duration';
 import { ProgramService } from '../../core/program/program.service';
+import { ProgramProposalPanel } from '../program/proposal-panel';
 import { primaryEntry } from '../../core/program/schedule';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Icon } from '../../shared/icon/icon';
@@ -78,7 +79,17 @@ interface Bar {
  */
 @Component({
   selector: 'gp-home',
-  imports: [Button, Card, GymChip, Icon, NutritionToday, RouterLink, Skeleton, TranslatePipe],
+  imports: [
+    Button,
+    Card,
+    GymChip,
+    Icon,
+    NutritionToday,
+    ProgramProposalPanel,
+    RouterLink,
+    Skeleton,
+    TranslatePipe,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +103,9 @@ export class Home implements OnInit {
   private readonly workouts = inject(WorkoutService);
   protected readonly currentGym = inject(CurrentGymService);
   private readonly program = inject(ProgramService);
+
+  /** Programmkarte ohne Programm (#76, #107): „Programm erstellen lassen“ bzw. Stand des Vorschlags. */
+  protected readonly withoutProgram = computed(() => this.program.active() === null);
 
   protected readonly view = this.dashboard.view;
   protected readonly suggested = this.dashboard.suggested;
