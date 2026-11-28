@@ -22,10 +22,10 @@ import org.springframework.web.client.RestClient;
  * Client-Registrierung für Keycloak mit festen Endpunkten statt Discovery beim Start.
  * So startet die Anwendung auch, wenn Keycloak gerade nicht erreichbar ist; nur die Anmeldung wartet darauf.
  *
- * <p>Token-Abfragen (Anmeldung und Erneuerung) gehen über den ausgehenden Proxy (#123, ADR 0096): Spring Security
- * baut sonst einen eigenen {@link RestClient} mit dem JDK-Client ohne Proxy, der im internen Netz scheitert.
+ * <p>Token-Abfragen (Anmeldung und Erneuerung) nehmen den Client aus {@link OutboundHttp} (#123, ADR 0096) statt des
+ * {@link RestClient}, den Spring Security sonst selbst baut; so gehen alle externen Ziele über dieselbe Stelle.
  * ID-Token-Schlüssel und Benutzerinfo holt Spring Security über {@code RestTemplate}, das den Proxy aus den
- * Systemeigenschaften von selbst nimmt.
+ * Systemeigenschaften ebenfalls nimmt.
  */
 @Configuration(proxyBeanMethods = false)
 public class OidcClientConfiguration {

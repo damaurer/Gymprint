@@ -7,9 +7,9 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 
 /**
  * Einziger Weg zu HTTP-Clients (#123, ADR 0096). In der Produktion hat Gymprint keinen direkten Weg ins Internet,
- * sondern nur den ausgehenden Proxy mit Domain-Freigabe ({@code -Dhttps.proxyHost}, deploy/egress). Der
- * {@link HttpClient} des JDK nimmt den Proxy aus den Systemeigenschaften aber nur, wenn er ausdrücklich
- * {@link ProxySelector#getDefault()} bekommt; ohne Angabe ginge er direkt und scheiterte im internen Netz.
+ * sondern nur den ausgehenden Proxy mit Domain-Freigabe ({@code -Dhttps.proxyHost}, deploy/egress). Externe Clients
+ * bekommen {@link ProxySelector#getDefault()} ausdrücklich (auch die Vorgabe des JDK), damit kein Client für ein externes
+ * Ziel den Proxy mit {@code NO_PROXY} oder einem eigenen Selector umgeht.
  *
  * <p>Clients für Ziele im internen Netz (Photon) nehmen {@link #internal()}; ArchUnit verbietet, Clients anders zu
  * bauen ({@code OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP}).

@@ -128,10 +128,16 @@ test.describe('Trainingshistorie (#75)', () => {
     test.setTimeout(120_000);
     const { page } = await person(browser, info);
     const start = Date.UTC(2026, 10, 20, 17);
+    // Älteste zuerst, wie ein Gerät abschließt: Kommt eine frühere Einheit nach späteren an, rechnet der Server deren
+    // Bestleistungen neu (recalculateLater, #79); rückwärts angelegt wären das 500 × 500 Neuberechnungen.
     await seed(
       page,
       Array.from({ length: 500 }, (_, index) => ({
-        ...push(crypto.randomUUID(), new Date(start - index * 86_400_000).toISOString(), 80),
+        ...push(
+          crypto.randomUUID(),
+          new Date(start - (499 - index) * 86_400_000).toISOString(),
+          80,
+        ),
       })),
     );
 
