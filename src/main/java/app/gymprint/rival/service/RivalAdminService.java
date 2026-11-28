@@ -137,6 +137,8 @@ public class RivalAdminService {
     @Transactional
     public TemplateDto updateTemplate(UUID actorId, UUID id, long version, String emoji, boolean active, TemplateTexts texts) {
         TemplateRow before = reactions.template(id).orElseThrow(NotFoundException::new);
+        // Sperrt die Vorlagen des Anlasses: zwei gleichzeitige Abschaltungen dürfen nicht beide die letzte aktive treffen
+        reactions.lockOccasion(before.occasion());
         if (!active && before.active() && reactions.countActive(before.occasion(), id) == 0) {
             throw RivalErrors.templateLastActive();
         }
@@ -175,6 +177,7 @@ public class RivalAdminService {
     @Transactional
     public void deleteTemplate(UUID actorId, UUID id) {
         TemplateRow template = reactions.template(id).orElseThrow(NotFoundException::new);
+        reactions.lockOccasion(template.occasion());
         if (reactions.templateUsed(id)) {
             throw RivalErrors.templateInUse();
         }

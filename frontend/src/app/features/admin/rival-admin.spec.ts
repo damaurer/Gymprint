@@ -11,6 +11,7 @@ import { provideTestTranslations } from '../../../testing/translations';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { routes } from './admin.routes';
 import { missingText, previewText } from './reactions';
+import { reportOrigin } from './rival-reports';
 import type {
   ReactionTemplate,
   ReactionTemplates,
@@ -184,6 +185,36 @@ describe('Administration des Kontrahenten-Modus (#121)', () => {
       backend.expectOne('/api/admin/rivals/reaction-templates').flush(TEMPLATES);
       backend.expectOne('/api/admin/rivals/reports').flush(REPORTS);
     });
+
+  it('beschreibt die Herkunft automatischer Meldungen passend zur Art', () => {
+    const t = (key: string, params?: Record<string, unknown>) =>
+      key + (params ? ' ' + JSON.stringify(params) : '');
+    const n = (value: number) => String(value);
+    const auto = { source: 'auto' as const, reporter: null };
+    expect(
+      reportOrigin({ ...auto, reason: 'many_connections', count: 96, limit: 100, days: 2 }, t, n),
+    ).toBe('admin.rivalReports.auto {"count":"96","limit":"100","days":2}');
+    expect(
+      reportOrigin({ ...auto, reason: 'many_connections', count: 60, limit: 100, days: 1 }, t, n),
+    ).toMatch(/^admin\.rivalReports\.autoOneDay /);
+    expect(
+      reportOrigin({ ...auto, reason: 'many_reactions', count: 120, limit: 30, days: 1 }, t, n),
+    ).toBe('admin.rivalReports.autoReactions {"count":"120","limit":"30","days":1}');
+    expect(
+      reportOrigin(
+        {
+          source: 'member',
+          reporter: 4812,
+          reason: 'unwanted',
+          count: null,
+          limit: null,
+          days: null,
+        },
+        t,
+        n,
+      ),
+    ).toBe('admin.rivalReports.by {"number":"4812"}');
+  });
 
   it('verlangt alle sechs Fassungen', () => {
     expect(missingText(texts('a', 'b'))).toBeNull();

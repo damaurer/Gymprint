@@ -25,7 +25,7 @@ import {
   type ReactionTexts,
   type RivalReports,
 } from './rival-admin-api';
-import { reportTitle } from './rival-reports';
+import { reportOrigin, reportTitle } from './rival-reports';
 
 /** Fassung der Vorschau; `en` schaltet die Sprache um. */
 export type PreviewVariant = 'neutral' | 'female' | 'male';
@@ -245,17 +245,19 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
                       @for (variant of variants; track variant) {
                         @let field = fieldOf(language, variant);
                         <td>
-                          <input
+                          <textarea
                             gpInput
-                            type="text"
+                            class="cell"
+                            rows="2"
                             required
                             [attr.maxlength]="textMax"
                             [attr.aria-invalid]="invalid() === field ? 'true' : null"
                             [attr.aria-label]="cellLabel(language, variant)"
                             [attr.data-testid]="'reaction-' + field"
                             [value]="d.texts[field]"
-                            (input)="setText(field, $any($event.target).value)"
-                          />
+                            (keydown.enter)="$event.preventDefault()"
+                            (input)="setText(field, $any($event.target).value, $any($event.target))"
+                          ></textarea>
                         </td>
                       }
                     </tr>
@@ -596,6 +598,13 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
       text-transform: uppercase;
     }
 
+    /* Mehrzeilig wie im Artboard: längere Texte bleiben ganz sichtbar statt abgeschnitten */
+    .cell {
+      min-height: 0;
+      resize: vertical;
+      field-sizing: content;
+    }
+
     .example th,
     .example td {
       color: var(--gp-color-text-secondary);
@@ -779,9 +788,12 @@ export class AdminReactions {
     if (draft) this.draft.set({ ...draft, ...change });
   }
 
-  protected setText(field: keyof ReactionTexts, value: string): void {
+  /** Ein Text ist eine Zeile der Benachrichtigung: eingefügte Zeilenumbrüche werden Leerzeichen. */
+  protected setText(field: keyof ReactionTexts, raw: string, target?: HTMLTextAreaElement): void {
     const draft = this.draft();
     if (!draft) return;
+    const value = raw.replace(/\s*[\r\n]+\s*/g, ' ');
+    if (target && value !== raw) target.value = value;
     this.draft.set({ ...draft, texts: { ...draft.texts, [field]: value } });
     if (this.invalid() === field && value.trim()) this.invalid.set(null);
   }
@@ -925,15 +937,11 @@ export class AdminReactions {
   }
 
   protected origin(report: RivalReports['open'][number]): string {
-    if (report.source === 'auto')
-      return this.t('admin.rivalReports.auto', {
-        count: report.count,
-        limit: report.limit,
-        days: report.days,
-      });
-    return report.reporter == null
-      ? this.t('admin.rivalReports.byDeleted')
-      : this.t('admin.rivalReports.by', { number: this.format.number(report.reporter) });
+    return reportOrigin(
+      report,
+      (key, params) => this.t(key, params),
+      (value) => this.format.number(value),
+    );
   }
 
   private async reload(): Promise<void> {

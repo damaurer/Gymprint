@@ -47,6 +47,32 @@ export function reportTitle(report: Pick<RivalReport, 'reason' | 'source'>, t: T
 }
 
 /**
+ * Herkunft einer Meldung: „gemeldet von Mitglied 4 812“ oder die automatisch erkannte Zählung. Reaktionen zählt der
+ * Nachtlauf über 24 Stunden gegen die Grenze je Stunde, Verbindungen gegen die Höchstzahl im Zeitraum.
+ */
+export function reportOrigin(
+  report: Pick<RivalReport, 'reason' | 'source' | 'reporter' | 'count' | 'limit' | 'days'>,
+  t: Translate,
+  formatNumber: (value: number) => string,
+): string {
+  if (report.source === 'auto') {
+    const params = {
+      count: formatNumber(report.count ?? 0),
+      limit: formatNumber(report.limit ?? 0),
+      days: report.days,
+    };
+    if (report.reason === 'many_reactions') return t('admin.rivalReports.autoReactions', params);
+    return t(
+      report.days === 1 ? 'admin.rivalReports.autoOneDay' : 'admin.rivalReports.auto',
+      params,
+    );
+  }
+  return report.reporter == null
+    ? t('admin.rivalReports.byDeleted')
+    : t('admin.rivalReports.by', { number: formatNumber(report.reporter) });
+}
+
+/**
  * Kontrahenten-Meldungen (#121, FA-RIVAL-22, Benutzerhandbuch 12.5) ohne eigenes Artboard nach den Mustern der
  * Admin-Seiten (Klärung #23 Punkt 7, wie die Moderation): offene Meldungen mit Art, Herkunft und Zeitpunkt, Personen nur
  * als Nummer, nie mit Verlauf; Ausschließen (befristet oder dauerhaft) und Schließen mit Ergebnis; laufende
@@ -385,15 +411,11 @@ export class AdminRivalReports {
   }
 
   protected origin(report: RivalReport): string {
-    if (report.source === 'auto')
-      return this.t('admin.rivalReports.auto', {
-        count: report.count,
-        limit: report.limit,
-        days: report.days,
-      });
-    return report.reporter == null
-      ? this.t('admin.rivalReports.byDeleted')
-      : this.t('admin.rivalReports.by', { number: this.format.number(report.reporter) });
+    return reportOrigin(
+      report,
+      (key, params) => this.t(key, params),
+      (value) => this.format.number(value),
+    );
   }
 
   /** „Gemeldet: Mitglied 4.812 · 2 offene Meldungen · ausgeschlossen bis …“ */
@@ -401,7 +423,9 @@ export class AdminRivalReports {
     const subject = report.reported;
     const parts = [
       this.t('admin.rivalReports.reported', { member: this.member(subject.number) }),
-      this.t('admin.rivalReports.openAbout', { count: subject.openReports }),
+      subject.openReports === 1
+        ? this.t('admin.rivalReports.openAboutOne')
+        : this.t('admin.rivalReports.openAbout', { count: subject.openReports }),
     ];
     if (subject.excluded)
       parts.push(

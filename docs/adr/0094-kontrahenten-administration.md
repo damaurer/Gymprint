@@ -3,7 +3,7 @@
 - Status: angenommen
 - Datum: 28.11.2026
 - Aufgabe: #121, Epic Kontrahenten-Modus (#19)
-- Anforderungen: FA-RIVAL-14, FA-RIVAL-21, E-66 (Höchstzahl 100), TNFA-05 · docs/04 §5.12 (Artboard `AdminReaktionen`) · Benutzerhandbuch 12.5
+- Anforderungen: FA-RIVAL-14, FA-RIVAL-21, E-66 (Höchstzahl 100), TNFA-05 · docs/04 §5.20 (Artboard `AdminReaktionen`) · Benutzerhandbuch 12.4, 12.5
 - Bezug: ADR 0019 (Administration, `AdminArea`) · ADR 0076 (Kennzahlen, `KpiSource`, `DailyCounterStore`) · ADR 0088 (Zugriff, `RivalAccessPolicy`) · ADR 0089 (Verbinden) · ADR 0092 (Reaktionen) · ADR 0093 (Meldungen) · ADR 0063 (Moderation als Muster)
 
 ## Kontext
@@ -47,5 +47,5 @@
 ## Konsequenzen
 
 - Neue Admin-Endpunkte unter `/api/admin/rivals/**` (nur `ROLE_ADMIN`); `RivalAdminIT` prüft, dass keine Antwort Namen oder IDs von Personen enthält.
-- Neue Tabellen (`rival_subject`, `rival_setting`) haben keinen Abschnitt im Export: die Nummer ist ein Hilfsmittel der Administration, die Einstellung gehört niemandem. `rival_subject` löscht `RivalDataEraser.eraseAccount` (und die Fremdschlüssel-Kaskade).
+- Neue Tabellen (`rival_subject`, `rival_setting`) haben keinen Abschnitt im Export: die Nummer ist ein Hilfsmittel der Administration, die Einstellung gehört niemandem. `rival_subject` löscht `RivalDataEraser.eraseAccount` (und die Fremdschlüssel-Kaskade). Das Ende eines Ausschlusses steht als `excludedUntil` neben `excludedAt` im Abschnitt des Kontrahenten-Profils.
 - Widerrufen geht auch während eines Ausschlusses (E-71). Der Ausschluss bleibt dabei im Profil stehen, ein Widerruf mit neuer Einwilligung umgeht ihn also nicht.
