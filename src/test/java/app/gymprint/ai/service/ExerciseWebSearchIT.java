@@ -326,6 +326,16 @@ class ExerciseWebSearchIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aLibraryFilterWithoutANameDoesNotUnlockTheWebSearch() throws Exception {
+        TestUser user = newUser();
+        int before = searches().size();
+        Finished run = run(user, "Nur gefiltert Kreiselbrett Drehung");
+        assertThat(run.invocations).extracting(ToolInvocation::getToolName).containsExactly("get_exercise_library", "search_exercise_web");
+        assertThat(run.invocations.getLast().getResult()).contains("library_first");
+        assertThat(searches()).hasSize(before);
+    }
+
+    @Test
     void aDiscardedOrExpiredProposalCannotBeAccepted() throws Exception {
         TestUser user = newUser();
         run(user, "Kennst du Zwiebelturm Curl?");

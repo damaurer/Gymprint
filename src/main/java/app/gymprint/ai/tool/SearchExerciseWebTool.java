@@ -125,10 +125,13 @@ class SearchExerciseWebTool implements CoachTool {
         } catch (WebSearchUnavailableException e) {
             LOG.warn("Websuche nicht verfügbar ({})", e.reason());
             session.quota().release();
+            session.state().releaseWebSearch();
             return ToolResult.error("web_search_unavailable", "Web search is not available right now. Offer the user to create the exercise manually in the library.");
         }
         if (ExerciseResearch.domains(hits) < ExerciseResearch.MIN_SOURCES) {
-            return noResult(request, name, ExerciseResearch.Check.failed(ExerciseResearch.Reason.SINGLE_SOURCE, null));
+            // Ohne einen Treffer gibt es die Bezeichnung im Web nicht (erfunden), sonst nur eine Quelle
+            ExerciseResearch.Reason reason = hits.isEmpty() ? ExerciseResearch.Reason.NOT_FOUND : ExerciseResearch.Reason.SINGLE_SOURCE;
+            return noResult(request, name, ExerciseResearch.Check.failed(reason, null));
         }
         Optional<String> answer;
         try {

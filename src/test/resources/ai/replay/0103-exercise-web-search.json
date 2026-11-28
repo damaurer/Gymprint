@@ -291,6 +291,30 @@
     },
     {
       "role": "user",
+      "contains": "Nur gefiltert Kreiselbrett Drehung",
+      "toolCalls": [
+        {
+          "name": "get_exercise_library",
+          "arguments": {
+            "muscleGroup": "obliques"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "contains": "{\"total\":",
+      "toolCalls": [
+        {
+          "name": "search_exercise_web",
+          "arguments": {
+            "name": "Kreiselbrett Drehung"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
       "contains": "Direkt im Web Landmine Twist",
       "toolCalls": [
         {

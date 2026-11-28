@@ -263,7 +263,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
       font: var(--gp-text-title-s);
     }
 
-    .meta,
     .sources ul {
       display: grid;
       gap: var(--gp-space-1);
@@ -274,6 +273,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
       font: var(--gp-text-body-s);
     }
 
+    .meta,
     .reason {
       color: var(--gp-color-text-secondary);
       font: var(--gp-text-body-s);

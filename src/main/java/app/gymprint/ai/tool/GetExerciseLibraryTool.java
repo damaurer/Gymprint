@@ -61,7 +61,10 @@ class GetExerciseLibraryTool implements CoachTool {
         ExerciseLibraryService.ExercisePageDto page = library.search(
             new ExerciseLibraryService.SearchQuery(query, muscles, equipment, List.of(), List.of(), List.of(), request.language(), 0, limit, request.ownerId())
         );
-        request.session().state().librarySearched();
+        if (query != null) {
+            // Nur eine Suche nach Namen gibt die Websuche frei (#102), nicht ein reiner Filter nach Muskel oder Gerät
+            request.session().state().librarySearched();
+        }
         Map<String, Object> result = new LinkedHashMap<>();
         if (query != null) {
             result.put("query", query);

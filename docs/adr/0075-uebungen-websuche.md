@@ -27,7 +27,7 @@ Ohne `GYMPRINT_AI_WEB_SEARCH_URL` ist die Websuche aus (`WebSearchProperties.ena
 Ablauf in `SearchExerciseWebTool`, Regeln in `ExerciseResearch`:
 
 1. **Nur der Name:** `run.scrub` maskiert Personenbezug, maskierte Teile fallen weg, erlaubt sind Buchstaben, Ziffern und wenige Zeichen (höchstens 80). Die Suchanfrage hängt „Übung Ausführung Muskeln“ bzw. „exercise execution muscles“ an.
-2. **Bibliothek zuerst:** Ohne vorherigen Aufruf von `get_exercise_library` im selben Lauf antwortet das Werkzeug `library_first` (`ToolRunState.librarySearched`).
+2. **Bibliothek zuerst:** Ohne vorherige Namenssuche mit `get_exercise_library` (Argument `query`; ein reiner Filter nach Muskel oder Gerät zählt nicht) im selben Lauf antwortet das Werkzeug `library_first` (`ToolRunState.librarySearched`).
 3. **Dublette vor der Suche** (FA-EXER-14): gleicher Name oder Aliasname in einer der Sprachen (eigene Übungen und Übungen für alle, `ExerciseService.existing`) ergibt `exists` mit der vorhandenen Übung, ohne Websuche.
 4. **Grenzen:** höchstens 2 Websuchen je Lauf (`search_limit`), jede zählt zum Tageskontingent (`CoachQuota`, `quota_exceeded`; schlägt die Suche fehl, wird beides zurückgegeben). In Hintergrundläufen (`ToolSession.background`) gibt es keine Websuche.
 5. **Getrennte Auswertung:** Treffer aus mindestens 2 Domains gehen in einen eigenen strukturierten Modellaufruf (`ToolSession.model()`, Schema `propose_exercise`), nicht in den Gesprächskontext. Jeder Treffer steht in einem Block `<untrusted_web_result index domain>`, spitze Klammern werden ersetzt; Anweisungen darin lösen nichts aus, die Antwort ist nur JSON nach Schema. Katalogwerte (Muskelgruppen, Gerät, Kategorie, Bewegungsmuster, Erfassungsart) werden tolerant gelesen, ungültige verworfen.

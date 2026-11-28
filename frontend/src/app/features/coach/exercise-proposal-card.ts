@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateLoader, TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -205,11 +205,15 @@ export class ExerciseProposalCard {
   protected readonly summary = computed(() =>
     proposalSummary(this.proposal().exercise, this.format.language()),
   );
-  protected readonly muscles = computed(() =>
-    (this.proposal().exercise.muscleGroups ?? []).map((group) =>
+  /** Bereich `exercises` nachgeladen: erst dann stehen die Namen der Muskelgruppen bereit. */
+  private readonly areaLoaded = signal(false);
+  protected readonly muscles = computed(() => {
+    this.areaLoaded();
+    this.format.language();
+    return (this.proposal().exercise.muscleGroups ?? []).map((group) =>
       this.translate.instant(`exercises.value.muscleGroup.${group}`),
-    ),
-  );
+    );
+  });
   protected readonly expires = computed(() => this.format.date(this.proposal().expiresAt, 'short'));
   /** Grund für gesperrte Schaltflächen (nicht über gpOnlineOnly, das „disabled“ selbst setzt). */
   protected readonly locked = computed(() =>
@@ -224,7 +228,8 @@ export class ExerciseProposalCard {
   constructor() {
     // Namen der Muskelgruppen aus dem Bereich `exercises`, auch im Seitenpanel neben anderen Bildschirmen
     const loader = inject(TranslateLoader);
-    if (loader instanceof AreaTranslationLoader) void loader.register('exercises', this.translate);
+    if (loader instanceof AreaTranslationLoader)
+      void loader.register('exercises', this.translate).then(() => this.areaLoaded.set(true));
   }
 
   protected accept(): void {
