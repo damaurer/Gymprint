@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -66,7 +66,8 @@ class RivalPairingStream {
         return emitters.getOrDefault(person, Set.of()).size();
     }
 
-    @EventListener
+    /** Innerhalb einer Transaktion (Widerruf, Kontolöschung) erst nach dem Commit, sonst sofort. */
+    @TransactionalEventListener(fallbackExecution = true)
     void on(RivalPairingNotice notice) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("pairingId", notice.pairingId());

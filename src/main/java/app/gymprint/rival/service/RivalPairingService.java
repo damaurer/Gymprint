@@ -163,6 +163,8 @@ public class RivalPairingService {
     public DisplayDto start(UUID ownerId) {
         return tx.execute(status -> {
             access.requireActive(ownerId);
+            // Gleichzeitige Anfragen derselben Person nacheinander, damit die Grenze je Stunde hält
+            connections.lockProfiles(List.of(ownerId));
             Instant now = now();
             List<Instant> recent = pairings.displayStartsSince(ownerId, now.minus(Duration.ofHours(1)));
             if (recent.size() >= properties.pairing().displaysPerHour()) {
@@ -206,7 +208,8 @@ public class RivalPairingService {
         List<TokenRow> open = pairings.openTokens(ownerId, RivalPairingStore.QR, now);
         pairings.deleteOpenTokens(ownerId, RivalPairingStore.QR, open.isEmpty() ? List.of() : List.of(open.getFirst().id()));
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes(16));
-        Instant tokenExpiresAt = now.plus(properties.pairing().tokenValidity());
+        // Kein Token gilt über das Ende der Anzeige hinaus (je Anzeige höchstens 5 Minuten)
+        Instant tokenExpiresAt = earliest(now.plus(properties.pairing().tokenValidity()), display.endsAt());
         pairings.insertToken(UUID.randomUUID(), ownerId, display.id(), RivalPairingStore.QR, hash(RivalPairingStore.QR, token), tokenExpiresAt, now);
 
         List<TokenRow> codes = pairings.openTokens(ownerId, RivalPairingStore.CODE, now);
@@ -215,7 +218,7 @@ public class RivalPairingService {
         if (codes.isEmpty() || codes.getFirst().expiresAt().isBefore(now.plus(CODE_RENEWAL_LEAD))) {
             pairings.deleteOpenTokens(ownerId, RivalPairingStore.CODE, List.of());
             code = "%06d".formatted(random.nextInt(1_000_000));
-            codeExpiresAt = now.plus(properties.pairing().codeValidity());
+            codeExpiresAt = earliest(now.plus(properties.pairing().codeValidity()), display.endsAt());
             pairings.insertToken(UUID.randomUUID(), ownerId, display.id(), RivalPairingStore.CODE, hash(RivalPairingStore.CODE, code), codeExpiresAt, now);
         } else {
             codeExpiresAt = codes.getFirst().expiresAt();
@@ -236,13 +239,15 @@ public class RivalPairingService {
             Instant now = now();
             List<TokenRow> candidates;
             if (byCode) {
+                // Gleichzeitige Versuche derselben Person nacheinander, sonst überholen parallele Anfragen die Zählung
+                connections.lockProfiles(List.of(scannerId));
                 Duration window = properties.pairing().codeFailureWindow();
                 List<Instant> failures = pairings.failuresSince(scannerId, now.minus(window));
                 if (failures.size() >= properties.pairing().codeFailures()) {
                     metrics.codeRateLimited();
                     throw new RateLimitExceededException(retryAfter(failures.getFirst().plus(window), now));
                 }
-                candidates = CODE.matcher(command.code()).matches() ? pairings.lockRedeemable(RivalPairingStore.CODE, hash(RivalPairingStore.CODE, command.code()), now) : List.of();
+                candidates = CODE.matcher(command.code()).matches() ? pairings.findRedeemable(RivalPairingStore.CODE, hash(RivalPairingStore.CODE, command.code()), now) : List.of();
                 // Ein Zahlencode gilt nur, solange genau ein offener dazu passt
                 if (candidates.size() != 1) {
                     pairings.insertFailure(scannerId, now);
@@ -250,12 +255,19 @@ public class RivalPairingService {
                     return Outcome.failed(Failure.EXPIRED, List.of());
                 }
             } else {
-                candidates = TOKEN.matcher(command.token()).matches() ? pairings.lockRedeemable(RivalPairingStore.QR, hash(RivalPairingStore.QR, command.token()), now) : List.of();
+                candidates = TOKEN.matcher(command.token()).matches() ? pairings.findRedeemable(RivalPairingStore.QR, hash(RivalPairingStore.QR, command.token()), now) : List.of();
                 if (candidates.isEmpty()) {
                     return Outcome.failed(Failure.EXPIRED, List.of());
                 }
             }
-            TokenRow token = candidates.getFirst();
+            // Erst die Anzeige, dann das Token sperren (wie Wechsel, Beenden und neue Anzeige), sonst droht ein Deadlock
+            TokenRow found = candidates.getFirst();
+            pairings.lockDisplay(found.displayId(), found.ownerId());
+            TokenRow token = pairings.lockRedeemable(found.id(), now).orElse(null);
+            if (token == null) {
+                // Inzwischen eingelöst, ersetzt oder die Anzeige beendet
+                return Outcome.failed(Failure.EXPIRED, List.of());
+            }
             UUID ownerId = token.ownerId();
             Failure failure = check(ownerId, scannerId);
             if (failure != null) {
@@ -315,7 +327,8 @@ public class RivalPairingService {
                 return Outcome.ok(dto(row, personId, now), List.of());
             }
             if (row.outcome() != null) {
-                return Outcome.failed(Failure.UNAVAILABLE, List.of());
+                // Schon verworfen (und dabei gezählt): nach der Frist „Zeit abgelaufen“, sonst „nicht möglich“
+                throw row.confirmDeadline().isAfter(now) ? RivalErrors.pairingUnavailable() : RivalErrors.pairingDeadline();
             }
             if (!row.confirmDeadline().isAfter(now)) {
                 pairings.finish(row.id(), RivalPairingStore.NOT_CONNECTED);
@@ -426,6 +439,10 @@ public class RivalPairingService {
 
     private static RivalPairingNotice notice(UUID recipient, String type, UUID pairingId) {
         return new RivalPairingNotice(recipient, type, pairingId, null, null);
+    }
+
+    private static Instant earliest(Instant first, Instant second) {
+        return first.isBefore(second) ? first : second;
     }
 
     private static long retryAfter(Instant until, Instant now) {

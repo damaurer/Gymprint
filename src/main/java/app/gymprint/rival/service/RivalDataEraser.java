@@ -10,6 +10,7 @@ import app.gymprint.sync.service.SyncChangeRecorder;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,9 +35,18 @@ public class RivalDataEraser {
     private final Clock clock;
     private final RivalConnectionStore connections;
     private final RivalPairingStore pairings;
+    private final ApplicationEventPublisher events;
 
-    RivalDataEraser(RivalProfileRepository profiles, SyncChangeRecorder changes, Clock clock, RivalConnectionStore connections, RivalPairingStore pairings) {
+    RivalDataEraser(
+        RivalProfileRepository profiles,
+        SyncChangeRecorder changes,
+        Clock clock,
+        RivalConnectionStore connections,
+        RivalPairingStore pairings,
+        ApplicationEventPublisher events
+    ) {
         this.connections = connections;
+        this.events = events;
         this.pairings = pairings;
         this.profiles = profiles;
         this.changes = changes;
@@ -55,7 +65,7 @@ public class RivalDataEraser {
         }
         eraseShared(ownerId);
         connections.deleteConnected(ownerId);
-        pairings.deleteAll(ownerId, false);
+        erasePairings(ownerId, false);
         Instant now = clock.instant();
         profile.revokeConsent();
         // Ein älteres „einschalten“ aus der Warteschlange eines anderen Geräts gewinnt nicht mehr (es würde ohnehin abgelehnt)
@@ -70,8 +80,19 @@ public class RivalDataEraser {
     public void eraseAccount(UUID ownerId) {
         eraseShared(ownerId);
         connections.deleteAll(ownerId);
-        pairings.deleteAll(ownerId, true);
+        erasePairings(ownerId, true);
         profiles.deleteAllByOwnerId(ownerId);
+    }
+
+    /**
+     * Löscht Token und Vorgänge der Person; die Gegenseite eines offenen Vorgangs erfährt nach dem Commit nur
+     * {@code not-connected} (wie bei Ablehnung oder Fristablauf), statt beim nächsten Abruf ins Leere zu laufen.
+     */
+    private void erasePairings(UUID ownerId, boolean withLimits) {
+        for (var open : pairings.openPairings(ownerId)) {
+            events.publishEvent(new RivalPairingNotice(open.other(ownerId), RivalPairingNotice.NOT_CONNECTED, open.id(), null, null));
+        }
+        pairings.deleteAll(ownerId, withLimits);
     }
 
     /**

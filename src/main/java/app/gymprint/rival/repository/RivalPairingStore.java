@@ -160,13 +160,28 @@ public class RivalPairingStore {
         return jdbc.update("delete from rival_pairing_token where owner_id = :owner and redeemed_at is null", Map.of("owner", ownerId));
     }
 
-    /** Gültige, nicht eingelöste Token mit dieser Prüfsumme, gesperrt bis zum Ende der Transaktion. */
-    public List<TokenRow> lockRedeemable(String kind, String valueHash, Instant now) {
+    /**
+     * Gültige, nicht eingelöste Token mit dieser Prüfsumme, ungesperrt. Gesperrt wird danach erst die Anzeige, dann das
+     * Token ({@link #lockRedeemable(UUID, Instant)}), in derselben Reihenfolge wie beim Wechsel und Beenden der Anzeige.
+     */
+    public List<TokenRow> findRedeemable(String kind, String valueHash, Instant now) {
         return jdbc.query(
-            "select " + TOKEN_COLUMNS + " from rival_pairing_token where kind = :kind and value_hash = :hash and redeemed_at is null and expires_at > :now order by id for update",
+            "select " + TOKEN_COLUMNS + " from rival_pairing_token where kind = :kind and value_hash = :hash and redeemed_at is null and expires_at > :now order by id",
             new MapSqlParameterSource("kind", kind).addValue("hash", valueHash).addValue("now", Timestamp.from(now)),
             RivalPairingStore::token
         );
+    }
+
+    /** Das Token, wenn es noch gültig und nicht eingelöst ist; gesperrt bis zum Ende der Transaktion. */
+    public Optional<TokenRow> lockRedeemable(UUID id, Instant now) {
+        return jdbc
+            .query(
+                "select " + TOKEN_COLUMNS + " from rival_pairing_token where id = :id and redeemed_at is null and expires_at > :now for update",
+                new MapSqlParameterSource("id", id).addValue("now", Timestamp.from(now)),
+                RivalPairingStore::token
+            )
+            .stream()
+            .findFirst();
     }
 
     public void redeem(UUID id, UUID scannerId, Instant now, Instant deadline) {
@@ -197,6 +212,15 @@ public class RivalPairingStore {
             )
             .stream()
             .findFirst();
+    }
+
+    /** Offene Vorgänge (eingelöst, noch ohne Ausgang), an denen die Person beteiligt ist (Widerruf, Kontolöschung). */
+    public List<TokenRow> openPairings(UUID person) {
+        return jdbc.query(
+            "select " + TOKEN_COLUMNS + " from rival_pairing_token where redeemed_at is not null and outcome is null and (owner_id = :person or scanner_id = :person) order by id",
+            Map.of("person", person),
+            RivalPairingStore::token
+        );
     }
 
     /** Offener Vorgang nach der Frist (Ablauf ohne Bestätigung beider Seiten); gesperrt. */

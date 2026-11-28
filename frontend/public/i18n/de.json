@@ -249,7 +249,7 @@
       "pairingDeadline": "Zeit abgelaufen. Versucht es noch einmal.",
       "pairingUnavailable": "Verbinden ist gerade nicht möglich.",
       "displayEnded": "Die Anzeige deines Codes ist beendet. Tippe, um fortzusetzen.",
-      "limitReached": "Höchstens 100 Kontrahenten.",
+      "limitReached": "Einer von euch hat schon die Höchstzahl an Kontrahenten.",
       "alreadyConnected": "Ihr seid schon verbunden."
     }
   },

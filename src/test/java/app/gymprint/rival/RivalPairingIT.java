@@ -313,6 +313,48 @@ class RivalPairingIT extends AbstractRepositoryIT {
             assertThat(notice.recipient()).isEqualTo(sam.ownerId());
             assertThat(notice.type()).isEqualTo(RivalPairingNotice.NOT_CONNECTED);
         });
+        // Auch nachdem der Vorgang verworfen ist, heißt eine späte Bestätigung „Zeit abgelaufen“, nicht „nicht möglich“
+        confirm(sam, pairingId).andExpect(status().isGone()).andExpect(jsonPath("$.errorKey").value("error.rival.pairingDeadline"));
+    }
+
+    @Test
+    void noTokenOutlivesTheDisplay() throws Exception {
+        TestUser alex = rival("Alex");
+        JsonNode display = start(alex);
+        jdbc.update("update rival_pairing_display set ends_at = now() + interval '5 seconds' where owner_id = ?", alex.ownerId());
+        jdbc.update("update rival_pairing_token set expires_at = now() + interval '1 second' where owner_id = ? and kind = 'code'", alex.ownerId());
+        JsonNode next = json.readTree(refresh(alex, display).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        Instant endsAt = Instant.parse(next.get("displayEndsAt").asString());
+        assertThat(next.get("code").isNull()).isFalse();
+        assertThat(Instant.parse(next.get("tokenExpiresAt").asString())).isBeforeOrEqualTo(endsAt);
+        assertThat(Instant.parse(next.get("codeExpiresAt").asString())).isBeforeOrEqualTo(endsAt);
+    }
+
+    @Test
+    void parallelGuessesDoNotOvertakeTheCodeLimit() throws Exception {
+        TestUser alex = rival("Alex");
+        String code = start(alex).get("code").asString();
+        TestUser guesser = rival("Mallory");
+        String wrong = code.equals("000000") ? "000001" : "000000";
+        ExecutorService pool = Executors.newFixedThreadPool(8);
+        try {
+            List<Callable<Object>> calls = new ArrayList<>();
+            for (int i = 0; i < 12; i++) {
+                calls.add(() -> {
+                    try {
+                        return pairing.redeem(guesser.ownerId(), new RivalPairingService.RedeemCommand(null, wrong));
+                    } catch (RuntimeException e) {
+                        return e;
+                    }
+                });
+            }
+            for (Future<Object> result : pool.invokeAll(calls)) {
+                assertThat(result.get()).isInstanceOf(RuntimeException.class);
+            }
+        } finally {
+            pool.shutdown();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from rival_pairing_failure where owner_id = ?", Long.class, guesser.ownerId())).isEqualTo((long) properties.pairing().codeFailures());
     }
 
     @Test
@@ -383,11 +425,20 @@ class RivalPairingIT extends AbstractRepositoryIT {
             alex.ownerId()
         );
         start(alex);
+        // Ein offener Vorgang mit einer dritten Person: sie erfährt nur „nicht verbunden“
+        TestUser kim = rival("Kim");
+        UUID pending = scan(kim, alex);
 
         mockMvc.perform(post("/api/rivals/consent/revoke").with(alex.login()).with(csrf())).andExpect(status().isNoContent());
         assertThat(connections.connected(alex.ownerId(), sam.ownerId())).isFalse();
         assertThat(connections.countBlockedBy(alex.ownerId())).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from rival_pairing_token where owner_id = ? or scanner_id = ?", Long.class, alex.ownerId(), alex.ownerId())).isZero();
+        assertThat(events.stream(RivalPairingNotice.class)).anySatisfy(notice -> {
+            assertThat(notice.recipient()).isEqualTo(kim.ownerId());
+            assertThat(notice.pairingId()).isEqualTo(pending);
+            assertThat(notice.type()).isEqualTo(RivalPairingNotice.NOT_CONNECTED);
+        });
+        mockMvc.perform(get("/api/rivals/pairing/{id}", pending).with(kim.login())).andExpect(status().isNotFound());
     }
 
     @Test

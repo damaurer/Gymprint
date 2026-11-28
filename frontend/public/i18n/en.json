@@ -249,7 +249,7 @@
       "pairingDeadline": "Time ran out. Please try again.",
       "pairingUnavailable": "Connecting isn't possible right now.",
       "displayEnded": "Your code is no longer shown. Tap to continue.",
-      "limitReached": "At most 100 rivals.",
+      "limitReached": "One of you already has the maximum number of rivals.",
       "alreadyConnected": "You're already connected."
     }
   },
