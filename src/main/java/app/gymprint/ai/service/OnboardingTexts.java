@@ -211,6 +211,10 @@ class OnboardingTexts {
                 if (value instanceof Map<?, ?> limitation && limitation.get("bodyAreas") instanceof List<?> areas && !areas.isEmpty()) {
                     yield join(areas, area -> text(language, "onboarding.value.body_area." + area));
                 }
+                if (value instanceof Map<?, ?> limitation && limitation.get("note") != null && !String.valueOf(limitation.get("note")).isBlank()) {
+                    // ohne erkannten Körperbereich als Freitext (nur mit Einwilligung im Feldstand)
+                    yield String.valueOf(limitation.get("note"));
+                }
                 yield text(language, "onboarding.value.none");
             }
             case PREFERENCES -> {

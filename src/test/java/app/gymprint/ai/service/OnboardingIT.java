@@ -256,6 +256,43 @@ class OnboardingIT extends AbstractRepositoryIT {
             .noneMatch(quote -> quote.contains("Schulter"));
     }
 
+    /**
+     * Ohne Einwilligung liest auch die Erkennung ohne Modell keine Werte aus Gesundheitsstellen („seit 5 Jahren
+     * Knieschmerzen“ sind keine Trainingsjahre); nach einem Widerruf vergisst der Feldstand die Einschränkungen.
+     */
+    @Test
+    void healthPassagesStayOutOfTheStateAndRevocationForgetsThem() throws Exception {
+        TestUser user = newUser();
+        UUID id = id(start(user));
+        JsonNode first = answer(user, id, "Seit 5 Jahren habe ich Knieschmerzen. Ich will Muskeln aufbauen, dreimal die Woche eine Stunde", null);
+        assertThat(field(first, "training_years").get("status").asString()).isEqualTo("missing");
+        assertThat(field(first, "limitations").get("status").asString()).isEqualTo("consent_needed");
+        assertThat(field(first, "days_per_week").get("value").asInt()).isEqualTo(3);
+        JsonNode second = answer(user, id, "Fortgeschritten", "intermediate");
+        assertThat(second.at("/pending/kind").asString()).isEqualTo("consent");
+        JsonNode granted = consent(user, id, true);
+        assertThat(field(granted, "limitations").get("value").get("bodyAreas").get(0).asString()).isEqualTo("knee_left");
+
+        UUID consentId = jdbc.queryForObject("select id from health_data_consent where owner_id = ?", UUID.class, user.ownerId());
+        Map<String, Object> operation = new java.util.LinkedHashMap<>();
+        operation.put("idempotencyKey", UUID.randomUUID());
+        operation.put("entity", "health-data-consent");
+        operation.put("id", consentId);
+        operation.put("op", "UPDATE");
+        operation.put("patch", Map.of("revoked", true));
+        operation.put("clientTs", java.time.Instant.now());
+        JsonNode pushed = read(perform(user, post("/api/sync/push"), Map.of("operations", List.of(operation))).andExpect(status().isOk()));
+        assertThat(pushed.at("/results/0/status").asString()).isEqualTo("APPLIED");
+
+        JsonNode revoked = read(perform(user, get("/api/ai/onboarding/" + id), null).andExpect(status().isOk()));
+        JsonNode limitation = field(revoked, "limitations");
+        assertThat(limitation.get("status").asString()).isEqualTo("missing");
+        assertThat(limitation.get("value").isNull()).isTrue();
+        assertThat(limitation.get("quote").isNull()).isTrue();
+        assertThat(revoked.get("consent").isNull()).isTrue();
+        assertThat(jdbc.queryForObject("select state from onboarding_conversation where id = ?", String.class, id)).doesNotContain("Knie");
+    }
+
     /** Fortsetzen auf einem zweiten Gerät; ein abgebrochenes Gespräch schreibt nichts. Fremde Gespräche: 404. */
     @Test
     void continuesOnAnotherDevice() throws Exception {

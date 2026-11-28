@@ -54,3 +54,13 @@ Der Weg zum ersten Plan soll ein Gespräch sein (docs/02 §3.7.14). Kleine und m
 - Der Ablauf funktioniert auch mit schwachen Modellen und ohne Modell (feste Fragen, Erkennung ohne Modell); die Tests laufen mit `ReplayChatModel` (`ai/replay/0111-onboarding.json`).
 - Die Erkennung von Gesundheitsstellen ohne Modell ist bewusst vorsichtig; was sie nicht erkennt, sieht das Modell ohne Einwilligung. Die Extraktion übernimmt Einschränkungen ohne Einwilligung trotzdem nie.
 - Der Client (#112) zeigt Chips, Zusammenfassung mit Korrektur und die Einwilligungsfrage mit der Fassung aus `HealthDataConsent.CURRENT_VERSION`.
+
+## Nachtrag: Prüfung vom 28.11.2026
+
+- Ohne Einwilligung liest auch die Erkennung ohne Modell (`fallback`) nur die Antwort ohne Gesundheitsstellen; vorher wurden aus einer Stelle wie „seit 5 Jahren Knieschmerzen“ Trainingsjahre übernommen.
+- Teilsätze trennen Komma und Punkt nur noch außerhalb von Zahlen; Körperdaten wie „1,80 m“ oder „82,5 kg“ gingen sonst ungeschwärzt an das Modell. „disc“ zählt nur als ganzes Wort, „oberer Rücken“ ergibt nur den oberen Rücken.
+- Ein leeres Einschränkungsobjekt des Modells gilt nicht als Aussage „keine Einschränkungen“ und kann bestehende Einschränkungen bei der Bestätigung nicht mehr leeren; ein „Nein“ auf die Frage bleibt eine Aussage.
+- Widerruf der Einwilligung (`HealthDataConsentRevoked`) leert in allen Erstgesprächen Einschränkungen samt Zitat; die Einwilligung im Gespräch gilt danach nicht mehr (`CoachHealthRedaction`).
+- Anbieter: Korrektur per Antippen mit `{kind: "provider", id}` und die Vorbelegung im erneuten Gespräch nutzen `GymService.activeProvider` (vorher 400 bzw. „kein Gym“ in der Zusammenfassung).
+- Einschränkungen ohne erkannten Körperbereich zeigt die Zusammenfassung als Freitext statt „keine“.
+- Client (außerhalb #111): `gpOnlineOnly` bindet `aria-disabled` nur noch an Links; an Schaltflächen überschrieb die Host-Bindung die eigene Bindung der Vorlage (Verlauf „nicht wiederherstellbar“ aus #110, „Jetzt aktualisieren“ aus #109), was auch `history.spec.ts` unter Last scheitern ließ.

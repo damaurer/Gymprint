@@ -228,7 +228,9 @@ final class OnboardingExtraction {
                 continue;
             }
             Object value = value(field, node.path("value"));
-            if (value == null) {
+            if (value == null || (field == OnboardingField.LIMITATIONS && emptyLimitation(value))) {
+                // Ein leeres Objekt statt null (schwache Modelle) ist keine Aussage „keine Einschränkungen“ und darf
+                // bestehende Einschränkungen bei der Bestätigung nicht leeren
                 continue;
             }
             double confidence = node.path("confidence").isNumber() ? Math.max(0, Math.min(1, node.path("confidence").asDouble())) : SURE;
@@ -304,6 +306,10 @@ final class OnboardingExtraction {
             }
             case NOTES -> null;
         };
+    }
+
+    private static boolean emptyLimitation(Object value) {
+        return value instanceof Map<?, ?> map && map.get("bodyAreas") instanceof List<?> areas && areas.isEmpty() && map.get("avoidedMovements") instanceof List<?> movements && movements.isEmpty();
     }
 
     private static String enumValue(JsonNode node, List<String> allowed) {
@@ -580,7 +586,7 @@ final class OnboardingExtraction {
 
     /** Beschwerde oder Erkrankung (allein genügt): „Probleme mit“, „Schmerzen“, „Bandscheibe“ … */
     private static final Pattern COMPLAINT = Pattern.compile(
-        "schmerz|problem|beschwerde|verletz|kaputt|operiert|\\bop\\b|arthrose|tut weh|zwickt|empfindlich|instabil|entzund|bandscheibe|asthma|diabetes|bluthochdruck|herzproblem|herzfehler|schwanger|reha|\\bpain|\\bhurt|injur|\\bsore\\b|surgery|\\bissue|arthritis|pregnan|disc|herniat|high blood pressure"
+        "schmerz|problem|beschwerde|verletz|kaputt|operiert|\\bop\\b|arthrose|tut weh|zwickt|empfindlich|instabil|entzund|bandscheibe|asthma|diabetes|bluthochdruck|herzproblem|herzfehler|schwanger|reha|\\bpain|\\bhurt|injur|\\bsore\\b|surgery|\\bissue|arthritis|pregnan|\\bdiscs?\\b|herniat|high blood pressure"
     );
 
     /** Körperdaten: „ich wiege 90 kg“, „1,80 m groß“, „bin 45 Jahre alt“. */
@@ -593,7 +599,8 @@ final class OnboardingExtraction {
         "\\b(?:kein\\w*|ohne|no|without|not any)\\s+(?:\\w+\\s+)?(?:problem\\w*|beschwerden|schmerz\\w*|verletzung\\w*|pain|injur\\w*|issues?)"
     );
 
-    private static final Pattern CLAUSE_BREAK = Pattern.compile("[.!?;,\\n]|\\s(?:und|aber|sowie|and|but)\\s");
+    /** Teilsatzgrenzen; Komma und Punkt zwischen Ziffern („1,80 m“, „82.5 kg“) trennen nicht. */
+    private static final Pattern CLAUSE_BREAK = Pattern.compile("[!?;\\n]|(?<!\\d)[.,]|[.,](?!\\d)|\\s(?:und|aber|sowie|and|but)\\s");
 
     /**
      * Teilsätze der Antwort mit Gesundheitsangaben, als Positionen im Original ({@code [start, end)}). Teilsätze trennen
@@ -663,8 +670,8 @@ final class OnboardingExtraction {
         AREAS.put(Pattern.compile("nacken|halswirbel|\\bneck"), List.of(BodyArea.NECK.wire()));
         AREAS.put(Pattern.compile("ellbogen|ellenbogen|elbow"), List.of(BodyArea.ELBOW.wire()));
         AREAS.put(Pattern.compile("handgelenk|wrist"), List.of(BodyArea.WRIST.wire()));
-        AREAS.put(Pattern.compile("oberer rucken|brustwirbel|upper back"), List.of(BodyArea.UPPER_BACK.wire()));
-        AREAS.put(Pattern.compile("rucken|bandscheibe|lendenwirbel|\\bback\\b|\\bdisc\\b"), List.of(BodyArea.LOWER_BACK.wire()));
+        AREAS.put(Pattern.compile("obere[rn] rucken|brustwirbel|upper back"), List.of(BodyArea.UPPER_BACK.wire()));
+        AREAS.put(Pattern.compile("(?<!oberer |oberen |upper )(?:rucken|\\bback\\b)|bandscheibe|lendenwirbel|\\bdisc\\b"), List.of(BodyArea.LOWER_BACK.wire()));
         AREAS.put(Pattern.compile("hufte|\\bhip"), List.of(BodyArea.HIP.wire()));
         AREAS.put(Pattern.compile("knochel|sprunggelenk|ankle"), List.of(BodyArea.ANKLE.wire()));
         AREAS.put(Pattern.compile("herz|blutdruck|heart|blood pressure"), List.of(BodyArea.CARDIOVASCULAR.wire()));

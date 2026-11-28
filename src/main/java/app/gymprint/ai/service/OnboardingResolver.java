@@ -78,6 +78,9 @@ class OnboardingResolver {
         if ("gym".equals(kind)) {
             return gyms.readable(ownerId, id).map(gym -> chosen("gym", gym.id(), label(gym)));
         }
+        if ("provider".equals(kind)) {
+            return gyms.activeProvider(id).map(provider -> chosen("provider", provider.id(), provider.name()));
+        }
         return Optional.empty();
     }
 

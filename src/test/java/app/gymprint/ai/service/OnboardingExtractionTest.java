@@ -65,4 +65,23 @@ class OnboardingExtractionTest {
         assertThat(parsed.notes()).containsExactly("Halbmarathon im Mai");
         assertThat(OnboardingExtraction.parse("kein JSON", original, json)).isEqualTo(Extraction.NONE);
     }
+
+    @Test
+    void keepsBodyDataWithDecimalsTogetherAndSeparatesBackAreas() {
+        String answer = "Ich bin 1,80 m groß und wiege 82,5 kg. Ich will abnehmen";
+        List<int[]> passages = OnboardingExtraction.healthPassages(answer);
+        assertThat(OnboardingExtraction.withoutPassages(answer, passages)).doesNotContain("1,80").doesNotContain("82,5").contains("abnehmen");
+        assertThat(OnboardingExtraction.healthPassages("Ich bin 1.85 m")).hasSize(1);
+        assertThat(OnboardingExtraction.bodyAreas("oberer Rücken tut weh")).containsExactly("upper_back");
+        assertThat(OnboardingExtraction.bodyAreas("Rückenschmerzen")).containsExactly("lower_back");
+        assertThat(OnboardingExtraction.healthPassages("I need more discipline")).isEmpty();
+    }
+
+    @Test
+    void emptyLimitationFromTheModelIsNoStatement() {
+        String output = "{\"limitations\":{\"value\":{\"bodyAreas\":[],\"avoidedMovements\":[]},\"quote\":null,\"confidence\":0.9}}";
+        assertThat(OnboardingExtraction.parse(output, "Dreimal die Woche", json).findings()).doesNotContainKey(OnboardingField.LIMITATIONS);
+        String named = "{\"limitations\":{\"value\":{\"bodyAreas\":[\"knee_left\"],\"avoidedMovements\":[]},\"quote\":null,\"confidence\":0.9}}";
+        assertThat(OnboardingExtraction.parse(named, "linkes Knie", json).findings()).containsKey(OnboardingField.LIMITATIONS);
+    }
 }

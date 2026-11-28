@@ -126,6 +126,12 @@ public class GymService {
         return store.find(policy.visibleTo(viewer), id).map(GymDto::of);
     }
 
+    /** Aktiver Anbieter nach ID (z. B. Auswahl im Erstgespräch, #111). */
+    @Transactional(readOnly = true)
+    public Optional<ProviderDto> activeProvider(UUID id) {
+        return providers.findById(id).filter(Provider::isActive).map(provider -> new ProviderDto(provider.getId(), provider.getName(), provider.getWebsite()));
+    }
+
     @Transactional(readOnly = true)
     public List<ProviderDto> providers(String query, int limit) {
         return store.providers(GymSearchText.normalize(query), limit).stream().map(ProviderDto::of).toList();

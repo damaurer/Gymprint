@@ -237,7 +237,9 @@ class OnboardingTurns implements OnboardingRunner {
                 LOG.info("Erstgespräch: Antwort ohne Modell gelesen ({})", e.getClass().getSimpleName());
             }
         }
-        Extraction merged = fromModel.merge(OnboardingExtraction.fallback(answer));
+        // Auch die Erkennung ohne Modell liest ohne Einwilligung nur die Antwort ohne Gesundheitsstellen: „seit 5 Jahren
+        // Knieschmerzen“ ist keine Trainingserfahrung, und verwendet werden darf die Stelle ohnehin nicht (FA-ONB-05)
+        Extraction merged = fromModel.merge(OnboardingExtraction.fallback(forModel));
         if (merged.health() && merged.healthQuote() != null && consent) {
             int at = answer.toLowerCase(java.util.Locale.ROOT).indexOf(merged.healthQuote().toLowerCase(java.util.Locale.ROOT));
             if (at >= 0 && passages.stream().noneMatch(p -> p[0] <= at && p[1] >= at)) {

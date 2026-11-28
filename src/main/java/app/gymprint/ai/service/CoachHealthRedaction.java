@@ -1,7 +1,9 @@
 package app.gymprint.ai.service;
 
+import app.gymprint.ai.domain.OnboardingConversation;
 import app.gymprint.ai.domain.ToolInvocation;
 import app.gymprint.ai.repository.AgentRunRepository;
+import app.gymprint.ai.repository.OnboardingConversationRepository;
 import app.gymprint.ai.repository.ToolInvocationRepository;
 import app.gymprint.ai.tool.ToolRegistry;
 import app.gymprint.profile.service.HealthDataConsentRevoked;
@@ -19,7 +21,8 @@ import tools.jackson.databind.node.ObjectNode;
  * Widerruf der Einwilligung in Gesundheitsangaben (#105, docs/03 B8): Gespeicherte Ergebnisse von
  * {@code get_fitness_profile} sind Momentaufnahmen mit Gesundheitsangaben. Der Abschnitt {@code health} wird in der
  * Transaktion des Widerrufs geschwärzt, die Debug-Spur dieser Läufe gelöscht. Die Antworttexte des Trainers bleiben;
- * sie nennen Gesundheitsangaben nur vergröbert.
+ * sie nennen Gesundheitsangaben nur vergröbert. Im Feldstand der Erstgespräche (#111) entfallen Einschränkungen mit
+ * Zitat, die Einwilligung im Gespräch gilt nicht mehr.
  */
 @Component
 class CoachHealthRedaction {
@@ -27,11 +30,21 @@ class CoachHealthRedaction {
     private final ToolInvocationRepository invocations;
     private final AgentRunRepository runs;
     private final JsonMapper json;
+    private final OnboardingConversationRepository onboardings;
+    private final OnboardingStore store;
 
-    CoachHealthRedaction(ToolInvocationRepository invocations, AgentRunRepository runs, JsonMapper json) {
+    CoachHealthRedaction(
+        ToolInvocationRepository invocations,
+        AgentRunRepository runs,
+        JsonMapper json,
+        OnboardingConversationRepository onboardings,
+        OnboardingStore store
+    ) {
         this.invocations = invocations;
         this.runs = runs;
         this.json = json;
+        this.onboardings = onboardings;
+        this.store = store;
     }
 
     @EventListener
@@ -54,6 +67,22 @@ class CoachHealthRedaction {
                 run.redactDebug();
                 runs.save(run);
             });
+        }
+        for (OnboardingConversation onboarding : onboardings.findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId)) {
+            OnboardingState state = store.state(onboarding);
+            OnboardingState.Field limitations = state.fields.get(OnboardingField.LIMITATIONS.wire());
+            boolean health = limitations != null && (limitations.value != null || limitations.quote != null);
+            if (!health && !OnboardingState.CONSENT_GRANTED.equals(state.consent)) {
+                continue;
+            }
+            if (limitations != null) {
+                limitations.clear();
+                limitations.changed = false;
+            }
+            if (OnboardingState.CONSENT_GRANTED.equals(state.consent)) {
+                state.consent = null;
+            }
+            store.save(onboarding, state);
         }
     }
 

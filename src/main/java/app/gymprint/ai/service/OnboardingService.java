@@ -231,7 +231,7 @@ public class OnboardingService {
             if (home != null) {
                 gyms.readable(ownerId, UUID.fromString(String.valueOf(home))).ifPresent(gym -> preset(state, OnboardingField.GYM, gymValue("gym", gym.id(), gym.name())));
             } else if (provider != null) {
-                preset(state, OnboardingField.GYM, gymValue("provider", UUID.fromString(String.valueOf(provider)), null));
+                gyms.activeProvider(UUID.fromString(String.valueOf(provider))).ifPresent(found -> preset(state, OnboardingField.GYM, gymValue("provider", found.id(), found.name())));
             }
         });
         programSettings.read(ownerId, ownerId).ifPresent(settings -> preset(state, OnboardingField.AUTO_UPDATE, settings.get("autoUpdate")));
