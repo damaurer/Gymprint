@@ -277,6 +277,19 @@ public class RivalEventStore {
     }
 
     /**
+     * Rückstau (#124, docs/03 B6 „Outbox älter als 1 Minute“): seit wann die älteste offene Zustellung wartet bzw. eine
+     * fällige Sammlung nicht veröffentlicht ist; leer = nichts offen. Nur ein Zeitpunkt, keine Person.
+     */
+    public Optional<Instant> oldestBacklog(Instant now) {
+        Timestamp oldest = jdbc.getJdbcTemplate().queryForObject(
+            "select min(t) from (select min(created_at) as t from rival_delivery where status = 'pending' union all select min(due_at) from rival_event where status = 'collecting' and due_at <= ?) backlog",
+            Timestamp.class,
+            Timestamp.from(now)
+        );
+        return Optional.ofNullable(oldest).map(Timestamp::toInstant);
+    }
+
+    /**
      * Übernimmt offene Zustellungen zum Senden (Status {@code sending}); jede genau einmal, auch bei zwei Instanzen.
      * Mit {@code eventId} nur die dieser Mitteilung.
      */

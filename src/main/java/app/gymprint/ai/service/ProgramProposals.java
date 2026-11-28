@@ -61,7 +61,8 @@ public class ProgramProposals {
         CoachQuota quota,
         ObjectProvider<MeterRegistry> meters,
         PushDispatcher push,
-        MessageSource texts
+        MessageSource texts,
+        java.time.Clock clock
     ) {
         this.push = push;
         this.texts = texts;
@@ -72,7 +73,17 @@ public class ProgramProposals {
         this.queue = queue;
         this.quota = quota;
         this.meters = meters;
+        // Überwachung (#124): Vorschläge, die länger als STUCK_AFTER in Erstellung hängen (TNFA-11: 2 Minuten)
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            io.micrometer.core.instrument.Gauge.builder("gymprint.program.proposal.stuck", proposals, p -> p.countStuck(clock.instant().minus(STUCK_AFTER)))
+                .description("Programmvorschläge, die länger als 30 Minuten in Erstellung sind")
+                .register(registry);
+        }
     }
+
+    /** Ab dann gilt ein Vorschlag in Erstellung als hängend (Überwachung, #124). */
+    static final Duration STUCK_AFTER = Duration.ofMinutes(30);
 
     /**
      * Fordert einen Vorschlag an. Läuft schon einer, kommt dieser zurück (keine zweite Erstellung).

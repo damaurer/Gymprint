@@ -99,8 +99,30 @@ management:
   info:
     build:
       enabled: true
+  # Überwachung (#124, docs/03 B6, ADR 0097): Prometheus liest /management/prometheus im internen Netz mit
+  # gymprint.metrics.scrape-token. Labels nie mit Personen, E-Mails oder Gym-Namen (MetricsPrivacyFilter).
+  metrics:
+    tags:
+      application: gymprint
+    distribution:
+      # p95 der API-Latenz über Histogramm-Buckets (Alarm „über 500 ms für 5 Minuten“)
+      percentiles-histogram:
+        http.server.requests: true
+        gymprint.geo.requests: true
+        gymprint.ai.run.queue.wait: true
+      # Befehlsauswertung: Anteil der Antworten innerhalb von 1,5 s (danach nimmt der Client die Grundbefehle)
+      slo:
+        gymprint.voice.interpret: 1500ms
+      minimum-expected-value:
+        http.server.requests: 5ms
+      maximum-expected-value:
+        http.server.requests: 30s
+        gymprint.ai.run.queue.wait: 5m
 
 gymprint:
+  metrics:
+    # Token, mit dem Prometheus die Metriken abruft (#124); Datei secrets/GYMPRINT_METRICS_TOKEN, leer = kein Abruf
+    scrape-token: ${GYMPRINT_METRICS_TOKEN:}
   oidc:
     # Lokal: Realm aus keycloak/realm/ (compose.yaml); im Betrieb der zentrale Keycloak mit demselben Realm
     issuer-uri: ${GYMPRINT_OIDC_ISSUER_URI:http://localhost:9080/realms/gymprint}
@@ -306,6 +328,21 @@ gymprint:
     failure-threshold: 5
     open-duration: 30s
     replay-fixtures: classpath*:ai/replay/*.json
+    # Kosten für die Überwachung (#124, docs/03 B6 „LLM-Anbieter“): Euro je Million Tokens je Modellname der
+    # Modellkonfiguration; Modelle ohne Preis zählt gymprint.ai.tokens.unpriced (Alarm). Preise beim Anbieter
+    # nachsehen und bei Änderungen hier anpassen; das Monatsbudget setzt der Betrieb (leer = kein Budgetalarm).
+    costs:
+      monthly-budget: ${GYMPRINT_AI_MONTHLY_BUDGET:}
+      prices:
+        - model: mistral-small-latest
+          prompt: 0.10
+          completion: 0.30
+        - model: mistral-medium-latest
+          prompt: 0.40
+          completion: 2.00
+        - model: mistral-large-latest
+          prompt: 2.00
+          completion: 6.00
     # Agentenläufe des Trainers (#98, docs/02 §3.7.1): Zeitlimit je Lauf, Zwischenstand alle 500 ms, Kommentar alle
     # 15 s gegen Proxy-Zeitlimits, Verbindung höchstens 5 min (der Client verbindet neu), Aufbewahrung 90 Tage
     runs:

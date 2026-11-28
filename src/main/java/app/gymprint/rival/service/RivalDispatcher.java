@@ -115,6 +115,16 @@ public class RivalDispatcher implements DisposableBean {
         this.meters = meters;
         this.transactions = new TransactionTemplate(transactionManager);
         this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        // Rückstau der Mitteilungen (#124): Alter der ältesten offenen Zustellung oder fälligen Sammlung
+        io.micrometer.core.instrument.Gauge.builder("gymprint.rival.outbox.oldest", this, RivalDispatcher::oldestBacklogSeconds)
+            .description("Alter der ältesten offenen Kontrahenten-Mitteilung")
+            .baseUnit("seconds")
+            .register(meters);
+    }
+
+    private double oldestBacklogSeconds() {
+        Instant now = clock.instant();
+        return store.oldestBacklog(now).map(oldest -> (double) Math.max(0, Duration.between(oldest, now).toSeconds())).orElse(0d);
     }
 
     /** Veröffentlicht fällige Sammlungen und sendet alle offenen Zustellungen; für den Lauf und Tests. */
