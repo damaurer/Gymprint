@@ -54,6 +54,11 @@ test.describe('Kontrahenten verbinden (#117)', () => {
 
     // Ohne Einwilligung kein Code und kein Scanner; der Link verliert sein Token sofort
     await sam.goto('/rivals/connect#q7Vf3kL0xYw2bN8sRt5uZA');
+    await expect(sam).toHaveURL(/\/rivals\/consent\?next=connect$/);
+    // Auch nicht im Verlauf: Zurück führt nicht auf die Adresse mit dem Token
+    await sam.goBack();
+    expect(sam.url()).not.toContain('q7Vf3kL0xYw2bN8sRt5uZA');
+    await sam.goto('/rivals/connect');
     await consent(sam);
     expect(new URL(sam.url()).hash).toBe('');
     await expect(sam.getByRole('dialog')).toHaveCount(0);

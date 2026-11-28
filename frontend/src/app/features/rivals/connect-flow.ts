@@ -55,6 +55,11 @@ export interface PairingView {
 
 /** Nach dem Erfolg geht es kurz danach von selbst weiter. */
 export const SUCCESS_DELAY_MS = 2_500;
+/**
+ * Meldet der Server „nicht verbunden“ so knapp vor oder nach dem Ende der 2 Minuten, war es die Frist (der Server
+ * verwirft den Vorgang eine halbe Sekunde nach der Frist und meldet beiden nur `not-connected`).
+ */
+const DEADLINE_SLACK_MS = 2_000;
 /** Wartezeiten bis zum erneuten Öffnen des Ereignisstroms. */
 const RECONNECT_DELAYS = [500, 1_000, 2_000, 5_000, 10_000];
 
@@ -98,6 +103,8 @@ export class ConnectFlow {
   );
 
   private alive = false;
+  /** Der Ereignisstrom wird gelesen oder neu aufgebaut (nach einer Ablehnung 4xx nicht mehr). */
+  private listening = false;
   private abort: AbortController | null = null;
   /** Die Person möchte ihren Code sehen (Reiter „Meinen Code zeigen“, sichtbar, nicht pausiert). */
   private wanted = false;
@@ -130,6 +137,11 @@ export class ConnectFlow {
   }
 
   stop(): void {
+    // Bildschirm verlassen, während das Sheet offen ist: wie „Abbrechen“, sonst wartet die Gegenseite 2 Minuten
+    const current = this.pairing();
+    if (current?.pairingId && (current.phase === 'confirm' || current.phase === 'waiting')) {
+      void this.api.decline(current.pairingId).catch(() => undefined);
+    }
     this.alive = false;
     this.abort?.abort();
     this.endDisplay();
@@ -164,6 +176,8 @@ export class ConnectFlow {
     this.retryAfter.set(null);
     this.display.set('waiting');
     if (this.streamOpen()) void this.begin();
+    // Hat der Server den Strom abgelehnt (z. B. Modus kurz aus), versucht Antippen es neu
+    else if (!this.listening) void this.listen();
   }
 
   /** App im Hintergrund, verdeckt oder Strom weg: Code weg, Token sofort ungültig. */
@@ -216,6 +230,11 @@ export class ConnectFlow {
       const qr = await qrPath(pairingLink(this.origin, display.token));
       if (generation !== this.generation || this.display() !== 'visible') return;
       this.pending = { display, qr };
+      // Ein neuer Zahlencode gilt sofort (der Server verwirft den bisherigen schon jetzt), der QR-Code erst beim Wechsel
+      if (display.code) {
+        this.code.set(display.code);
+        this.codeEndsAt.set(localDeadlines(display, this.clockOffset).codeEndsAt);
+      }
       // Kam der Token erst nach dem geplanten Wechsel, gleich tauschen (der alte gilt noch 5 Sekunden)
       if (this.overdue) this.rotate(generation);
     } catch (error) {
@@ -288,6 +307,16 @@ export class ConnectFlow {
   // --- Ereignisstrom
 
   private async listen(): Promise<void> {
+    if (this.listening) return;
+    this.listening = true;
+    try {
+      await this.read();
+    } finally {
+      this.listening = false;
+    }
+  }
+
+  private async read(): Promise<void> {
     let attempt = 0;
     while (this.alive) {
       this.abort = new AbortController();
@@ -306,7 +335,9 @@ export class ConnectFlow {
         // Modus aus oder Einwilligung weg: nichts mehr zu verbinden
         if (error instanceof PairingStreamError && error.status >= 400 && error.status < 500) {
           this.streamOpen.set(false);
+          const shown = this.display() === 'visible' || this.display() === 'waiting';
           this.hideCode();
+          if (shown && this.tab() === 'show') this.display.set('failed');
           return;
         }
       }
@@ -381,6 +412,8 @@ export class ConnectFlow {
   async cancel(): Promise<void> {
     const current = this.pairing();
     this.close();
+    // Zahlencode-Felder wieder leer
+    if (current?.via === 'code') this.codeAttempt.update((n) => n + 1);
     if (current?.pairingId && (current.phase === 'confirm' || current.phase === 'waiting'))
       await this.api.decline(current.pairingId).catch(() => undefined);
   }
@@ -450,6 +483,14 @@ export class ConnectFlow {
   private fail(error: PairingErrorKind, via?: PairingVia): void {
     this.stopPoll();
     const current = this.pairing();
+    // Frist vorbei: „Zeit abgelaufen – noch einmal versuchen“ statt „Nicht verbunden“
+    if (
+      error === 'notConnected' &&
+      current?.deadlineAt &&
+      Date.now() >= current.deadlineAt - DEADLINE_SLACK_MS
+    ) {
+      error = 'deadline';
+    }
     this.pairing.set({
       pairingId: current?.pairingId ?? null,
       name: current?.name ?? null,
