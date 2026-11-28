@@ -1,0 +1,17 @@
+{{/* E-Mail-Vorlagen der Alarme (#124): Zusammenfassung, Beschreibung und Verweis auf die Störungsbehebung (docs/03 B10a). Nur Zahlen und Namen von Diensten, nie Personen oder Inhalte. */}}
+{{ define "gymprint.subject" }}[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] Gymprint {{ .CommonLabels.environment }}: {{ .CommonLabels.alertname }}{{ end }}
+
+{{ define "gymprint.text" }}{{ range .Alerts }}{{ if eq .Status "firing" }}AUSGELÖST{{ else }}BEHOBEN{{ end }} – {{ .Labels.alertname }} ({{ .Labels.severity }})
+Umgebung: {{ .Labels.environment }}
+{{ .Annotations.summary }}
+{{ .Annotations.description }}
+Störungsbehebung: {{ .Annotations.runbook_url }}
+Seit: {{ .StartsAt.Format "02.01.2006 15:04 MST" }}
+
+{{ end }}{{ end }}
+
+{{ define "gymprint.html" }}<html><body style="font-family:sans-serif">{{ range .Alerts }}<h3>{{ if eq .Status "firing" }}Ausgelöst{{ else }}Behoben{{ end }}: {{ .Labels.alertname }} ({{ .Labels.severity }})</h3>
+<p>Umgebung: {{ .Labels.environment }}<br>{{ .Annotations.summary }}</p>
+<p>{{ .Annotations.description }}</p>
+<p><a href="{{ .Annotations.runbook_url }}">Störungsbehebung</a> · seit {{ .StartsAt.Format "02.01.2006 15:04 MST" }}</p>
+{{ end }}</body></html>{{ end }}

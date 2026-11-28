@@ -1,0 +1,983 @@
+# Regeltests für ../rules/gymprint.yml (#124): je Alarm der Schwellwert aus docs/03 B6 (kein Alarm darunter bzw. vor
+# Ablauf von for, Alarm mit Labels, Text und Verweis darüber). Aufruf: ops/monitoring/test/check.sh
+rule_files: [../rules/gymprint.yml]
+evaluation_interval: 30s
+tests:
+  # GymprintDown: Zwei Fehlversuche in Folge (60 s und 90 s), nicht schon beim ersten
+  - name: GymprintDown
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="blackbox-health",instance="http://gymprint:8080/management/health/readiness"}'
+        values: '1 1 0 0 0'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: GymprintDown
+        exp_alerts: []
+      - eval_time: 60s
+        alertname: GymprintDown
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: GymprintDown
+        exp_alerts:
+          - exp_labels: {b6: 'Anwendung erreichbar', component: 'infra', instance: 'http://gymprint:8080/management/health/readiness', job: 'blackbox-health', severity: 'critical'}
+            exp_annotations:
+              summary: 'Gymprint antwortet nicht (http://gymprint:8080/management/health/readiness)'
+              description: 'Die Gesundheitsprüfung ist zweimal in Folge (Abstand 30 s) fehlgeschlagen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintdown'
+  - name: GymprintHttpsDown
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="blackbox-https",instance="https://staging.example.org/management/health/readiness"}'
+        values: '1 1 0 0 0'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: GymprintHttpsDown
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: GymprintHttpsDown
+        exp_alerts:
+          - exp_labels: {b6: 'Anwendung erreichbar', component: 'infra', instance: 'https://staging.example.org/management/health/readiness', job: 'blackbox-https', severity: 'critical'}
+            exp_annotations:
+              summary: 'Gymprint ist über HTTPS nicht erreichbar'
+              description: 'Die Prüfung über Caddy unter der echten Adresse ist zweimal in Folge fehlgeschlagen (TLS, Proxy oder Anwendung).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprinthttpsdown'
+  - name: GymprintMetricsMissing
+    interval: 30s
+    input_series:
+      - series: 'up{job="gymprint",instance="gymprint:8080"}'
+        values: '1 0x8'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GymprintMetricsMissing
+        exp_alerts: []
+      - eval_time: 2m30s
+        alertname: GymprintMetricsMissing
+        exp_alerts:
+          - exp_labels: {b6: 'Anwendung erreichbar', component: 'app', instance: 'gymprint:8080', job: 'gymprint', severity: 'warning'}
+            exp_annotations:
+              summary: 'Prometheus erhält keine Metriken von Gymprint'
+              description: 'Der Abruf von /management/prometheus schlägt fehl (Token, Netz oder Anwendung).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintmetricsmissing'
+  # DatabasePoolSaturated: 80 % zählt noch nicht, 90 % zwei Minuten lang schon
+  - name: DatabasePoolSaturated
+    interval: 30s
+    input_series:
+      - series: 'hikaricp_connections_active{pool="HikariPool-1"}'
+        values: '5 9x10'
+      - series: 'hikaricp_connections_max{pool="HikariPool-1"}'
+        values: '10x11'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: DatabasePoolSaturated
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DatabasePoolSaturated
+        exp_alerts: []
+      - eval_time: 2m30s
+        alertname: DatabasePoolSaturated
+        exp_alerts:
+          - exp_labels: {b6: 'Datenbank', component: 'app', pool: 'HikariPool-1', severity: 'warning'}
+            exp_annotations:
+              summary: 'Verbindungs-Pool der Datenbank zu 90% ausgelastet'
+              description: 'Mehr als 80 % der Verbindungen sind belegt.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#databasepoolsaturated'
+  - name: DatabasePoolSaturated (kein Alarm 1)
+    interval: 30s
+    input_series:
+      - series: 'hikaricp_connections_active{pool="HikariPool-1"}'
+        values: '8x11'
+      - series: 'hikaricp_connections_max{pool="HikariPool-1"}'
+        values: '10x11'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: DatabasePoolSaturated
+        exp_alerts: []
+  - name: DatabaseDown
+    interval: 30s
+    input_series:
+      - series: 'pg_up{instance="postgres-exporter:9187",job="postgresql"}'
+        values: '1 0x6'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: DatabaseDown
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: DatabaseDown
+        exp_alerts:
+          - exp_labels: {b6: 'Datenbank', component: 'infra', instance: 'postgres-exporter:9187', job: 'postgresql', severity: 'critical'}
+            exp_annotations:
+              summary: 'PostgreSQL nicht erreichbar'
+              description: 'postgres_exporter erreicht die Datenbank nicht.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#databasedown'
+  - name: KeycloakUnreachable
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="blackbox-keycloak",instance="https://login.example.org/realms/gymprint/.well-known/openid-configuration"}'
+        values: '1 0x6'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: KeycloakUnreachable
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: KeycloakUnreachable
+        exp_alerts:
+          - exp_labels: {b6: 'Keycloak', component: 'infra', instance: 'https://login.example.org/realms/gymprint/.well-known/openid-configuration', job: 'blackbox-keycloak', severity: 'critical'}
+            exp_annotations:
+              summary: 'Zentraler Keycloak nicht erreichbar'
+              description: 'Die OIDC-Konfiguration des Realms ist über den ausgehenden Proxy nicht abrufbar; Anmeldungen schlagen fehl.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#keycloakunreachable'
+  # KeycloakLoginErrorsHigh: 9 % Fehler lösen aus; 2,4 % nicht; bei unter 20 Versuchen in 15 Minuten auch 50 % nicht
+  - name: KeycloakLoginErrorsHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_auth_logins_total{outcome="success",error="none"}'
+        values: '0+10x40'
+      - series: 'gymprint_auth_logins_total{outcome="failure",error="access_denied"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: KeycloakLoginErrorsHigh
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: KeycloakLoginErrorsHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Keycloak', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Login-Fehlerrate 9.091%'
+              description: 'Mehr als 5 % der Anmeldungen über Keycloak scheitern (15 Minuten, mindestens 20 Versuche).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#keycloakloginerrorshigh'
+  - name: KeycloakLoginErrorsHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_auth_logins_total{outcome="success",error="none"}'
+        values: '0+40x40'
+      - series: 'gymprint_auth_logins_total{outcome="failure",error="access_denied"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KeycloakLoginErrorsHigh
+        exp_alerts: []
+  - name: KeycloakLoginErrorsHigh (kein Alarm 2)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_auth_logins_total{outcome="success",error="none"}'
+        values: '0+0.5x40'
+      - series: 'gymprint_auth_logins_total{outcome="failure",error="access_denied"}'
+        values: '0+0.5x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KeycloakLoginErrorsHigh
+        exp_alerts: []
+  # ApiLatencyHigh: p95 knapp unter 1 s löst aus; Ereignisströme zählen nicht
+  - name: ApiLatencyHigh
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="0.1"}'
+        values: '0+0x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="0.5"}'
+        values: '0+1x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="1.0"}'
+        values: '0+10x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ApiLatencyHigh
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ApiLatencyHigh
+        exp_alerts:
+          - exp_labels: {b6: 'API-Latenz', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'API-Latenz p95 972.2ms'
+              description: 'Das 95. Perzentil der API-Antwortzeit liegt seit 5 Minuten über 500 ms (ohne KI, Sprache und Ereignisströme, die eigene Alarme haben).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#apilatencyhigh'
+  - name: ApiLatencyHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="0.1"}'
+        values: '0+0x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="0.5"}'
+        values: '0+10x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="1.0"}'
+        values: '0+10x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiLatencyHigh
+        exp_alerts: []
+  - name: ApiLatencyHigh (kein Alarm 2)
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/ai/runs/{id}/events",le="0.5"}'
+        values: '0+0x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/ai/runs/{id}/events",le="+Inf"}'
+        values: '0+10x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="0.5"}'
+        values: '0+10x20'
+      - series: 'http_server_requests_seconds_bucket{method="GET",status="200",outcome="SUCCESS",exception="none",uri="/api/plans",le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiLatencyHigh
+        exp_alerts: []
+  # ApiErrorRateHigh: 4,8 % lösen aus, 0,5 % nicht; unter 20 Aufrufen in 5 Minuten nicht
+  - name: ApiErrorRateHigh
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SUCCESS",exception="none",uri="/api/plans",status="200"}'
+        values: '0+100x20'
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SERVER_ERROR",exception="none",uri="/api/plans",status="500"}'
+        values: '0+5x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ApiErrorRateHigh
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ApiErrorRateHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Fehlerrate API', component: 'app', severity: 'critical'}
+            exp_annotations:
+              summary: 'API-Fehlerrate 4.762%'
+              description: 'Mehr als 1 % der API-Aufrufe enden seit 5 Minuten mit 5xx (mindestens 20 Aufrufe).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#apierrorratehigh'
+  - name: ApiErrorRateHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SUCCESS",exception="none",uri="/api/plans",status="200"}'
+        values: '0+100x20'
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SERVER_ERROR",exception="none",uri="/api/plans",status="500"}'
+        values: '0+0.5x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiErrorRateHigh
+        exp_alerts: []
+  - name: ApiErrorRateHigh (kein Alarm 2)
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SUCCESS",exception="none",uri="/api/plans",status="200"}'
+        values: '0+1x20'
+      - series: 'http_server_requests_seconds_count{method="GET",outcome="SERVER_ERROR",exception="none",uri="/api/plans",status="500"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiErrorRateHigh
+        exp_alerts: []
+  - name: AiRunErrorRateHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_run_duration_seconds_count{outcome="done"}'
+        values: '0+2x30'
+      - series: 'gymprint_ai_run_duration_seconds_count{outcome="error"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AiRunErrorRateHigh
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: AiRunErrorRateHigh
+        exp_alerts:
+          - exp_labels: {b6: 'KI-Läufe', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'KI-Läufe scheitern zu 33.33%'
+              description: 'Mehr als 10 % der Agentenläufe enden mit Fehler (15 Minuten, mindestens 5 Läufe).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#airunerrorratehigh'
+  - name: AiRunErrorRateHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_run_duration_seconds_count{outcome="done"}'
+        values: '0+20x30'
+      - series: 'gymprint_ai_run_duration_seconds_count{outcome="error"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: AiRunErrorRateHigh
+        exp_alerts: []
+  - name: AiRunQueueWaitHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_run_queue_wait_seconds_max'
+        values: '10 90'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: AiRunQueueWaitHigh
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: AiRunQueueWaitHigh
+        exp_alerts:
+          - exp_labels: {b6: 'KI-Läufe', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'KI-Lauf wartete 1m 30s in der Warteschlange'
+              description: 'Ein Lauf hat länger als 60 s auf einen freien Platz gewartet (Parallelität oder Ratenlimit).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#airunqueuewaithigh'
+  - name: LlmProviderErrorRateHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_calls_seconds_count{purpose="coach",outcome="success"}'
+        values: '0+5x30'
+      - series: 'gymprint_ai_calls_seconds_count{purpose="coach",outcome="failure"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LlmProviderErrorRateHigh
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: LlmProviderErrorRateHigh
+        exp_alerts:
+          - exp_labels: {b6: 'LLM-Anbieter', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Fehlerquote des LLM-Anbieters 16.67%'
+              description: 'Mehr als 5 % der Modellaufrufe scheitern (10 Minuten, mindestens 10 Aufrufe).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmprovidererrorratehigh'
+  - name: LlmProviderErrorRateHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_calls_seconds_count{purpose="coach",outcome="success"}'
+        values: '0+50x30'
+      - series: 'gymprint_ai_calls_seconds_count{purpose="coach",outcome="failure"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LlmProviderErrorRateHigh
+        exp_alerts: []
+  - name: LlmCostForecastOverBudget
+    interval: 5m
+    input_series:
+      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+        values: '0+0.02x400'
+      - series: 'gymprint_ai_budget_monthly_euros'
+        values: '50x400'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: LlmCostForecastOverBudget
+        exp_alerts: []
+      - eval_time: 26h
+        alertname: LlmCostForecastOverBudget
+        exp_alerts:
+          - exp_labels: {b6: 'LLM-Anbieter', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'KI-Kosten laufen auf 172.80 € in 30 Tagen zu'
+              description: 'Beim Verbrauch der letzten 24 Stunden wird das Monatsbudget überschritten.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostforecastoverbudget'
+  - name: LlmCostForecastOverBudget (kein Alarm 1)
+    interval: 5m
+    input_series:
+      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+        values: '0+0.001x400'
+      - series: 'gymprint_ai_budget_monthly_euros'
+        values: '50x400'
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: LlmCostForecastOverBudget
+        exp_alerts: []
+  # LlmModelWithoutPrice: Schon der erste Wert einer neuen Reihe löst aus
+  - name: LlmModelWithoutPrice
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_tokens_unpriced_total{model="new-model"}'
+        values: '_ _ 100 200 300'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LlmModelWithoutPrice
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: LlmModelWithoutPrice
+        exp_alerts:
+          - exp_labels: {b6: 'LLM-Anbieter', component: 'app', model: 'new-model', severity: 'warning'}
+            exp_annotations:
+              summary: 'Modell new-model ohne Preis'
+              description: 'Für das Modell fehlt ein Preis in gymprint.ai.costs.prices; seine Kosten fehlen im Budgetalarm.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmmodelwithoutprice'
+  # AnonymizationCheckFailed: Jede einzelne fehlgeschlagene Prüfung, auch die erste
+  - name: AnonymizationCheckFailed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_ai_anonymization_failures_total{check="excluded_content"}'
+        values: '_ _ 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: AnonymizationCheckFailed
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: AnonymizationCheckFailed
+        exp_alerts:
+          - exp_labels: {b6: 'Anonymisierung', check: 'excluded_content', component: 'app', severity: 'critical'}
+            exp_annotations:
+              summary: 'Prüfung der Anonymisierung fehlgeschlagen (excluded_content)'
+              description: 'Eine Anfrage an den KI-Anbieter wurde gesperrt oder der Kanarientest hat eine Markierung gefunden. Jede einzelne zählt.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#anonymizationcheckfailed'
+  - name: VoiceInterpretSlow
+    interval: 1m
+    input_series:
+      - series: 'gymprint_voice_interpret_seconds_sum{outcome="ok"}'
+        values: '0+20x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="ok"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: VoiceInterpretSlow
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: VoiceInterpretSlow
+        exp_alerts:
+          - exp_labels: {b6: 'Befehlsauswertung', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Befehlsauswertung braucht im Mittel 2s'
+              description: 'Die mittlere Antwortzeit der Befehlsauswertung liegt über 1,5 s (15 Minuten, mindestens 10 Befehle).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#voiceinterpretslow'
+  - name: VoiceInterpretSlow (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_voice_interpret_seconds_sum{outcome="ok"}'
+        values: '0+8x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="ok"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: VoiceInterpretSlow
+        exp_alerts: []
+  - name: VoiceFallbackHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_voice_interpret_seconds_bucket{outcome="ok",le="1.5"}'
+        values: '0+5x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="ok"}'
+        values: '0+7x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="failed"}'
+        values: '0+3x30'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: VoiceFallbackHigh
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: VoiceFallbackHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Befehlsauswertung', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Rückfall auf Grundbefehle bei 50% der Befehle'
+              description: 'Mehr als 20 % der Befehle, die den Server erreichen, sind nicht innerhalb von 1,5 s ausgewertet (der Client nimmt dann die Grundbefehle).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#voicefallbackhigh'
+  - name: VoiceFallbackHigh (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_voice_interpret_seconds_bucket{outcome="ok",le="1.5"}'
+        values: '0+9x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="ok"}'
+        values: '0+9x30'
+      - series: 'gymprint_voice_interpret_seconds_count{outcome="failed"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: VoiceFallbackHigh
+        exp_alerts: []
+  - name: ProgramAutomationStalled
+    interval: 1m
+    input_series:
+      - series: 'gymprint_program_automation_last_tick_seconds'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: ProgramAutomationStalled
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: ProgramAutomationStalled
+        exp_alerts:
+          - exp_labels: {b6: 'Nächtliche Programmprüfung', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Programm-Aktualisierung seit 31m 0s ohne abgeschlossenen Lauf'
+              description: 'Der Takt der nächtlichen Prüfung (alle 10 Minuten) ist seit über 30 Minuten nicht durchgelaufen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programautomationstalled'
+  - name: GeocodingUnavailable
+    interval: 1m
+    input_series:
+      - series: 'gymprint_geo_available'
+        values: '1 0x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GeocodingUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: GeocodingUnavailable
+        exp_alerts:
+          - exp_labels: {b6: 'Photon', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Photon nicht erreichbar'
+              description: 'Adressvorschläge und Rückwärtssuche fallen aus; die Eingabe von Hand geht weiter.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingunavailable'
+  - name: GeocodingSlow
+    interval: 1m
+    input_series:
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="1.0"}'
+        values: '0+1x30'
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="2.5"}'
+        values: '0+10x30'
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="+Inf"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: GeocodingSlow
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: GeocodingSlow
+        exp_alerts:
+          - exp_labels: {b6: 'Photon', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Photon antwortet langsam (p95 2.417s)'
+              description: 'Das 95. Perzentil der Antwortzeit von Photon liegt über 1 s.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingslow'
+  - name: GeocodingSlow (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="1.0"}'
+        values: '0+10x30'
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="2.5"}'
+        values: '0+10x30'
+      - series: 'gymprint_geo_requests_seconds_bucket{operation="search",outcome="ok",le="+Inf"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: GeocodingSlow
+        exp_alerts: []
+  - name: GeocodingIndexOld
+    interval: 1m
+    input_series:
+      - series: 'gymprint_geo_index_age_seconds'
+        values: '5184001x70'
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: GeocodingIndexOld
+        exp_alerts: []
+      - eval_time: 61m
+        alertname: GeocodingIndexOld
+        exp_alerts:
+          - exp_labels: {b6: 'Photon', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Index von Photon ist 60d 0h 0m 1s alt'
+              description: 'Der Index ist älter als 60 Tage; der monatliche Wechsel (gymprint-photon-index.timer) läuft nicht.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingindexold'
+  - name: GeocodingIndexOld (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_geo_index_age_seconds'
+        values: '5000000x70'
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: GeocodingIndexOld
+        exp_alerts: []
+  - name: GymAbuseReportStale
+    interval: 1m
+    input_series:
+      - series: 'gymprint_gym_abuse_reports_oldest_age_seconds'
+        values: '604801x70'
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: GymAbuseReportStale
+        exp_alerts: []
+      - eval_time: 61m
+        alertname: GymAbuseReportStale
+        exp_alerts:
+          - exp_labels: {b6: 'Gym-Moderation', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Älteste offene Missbrauchsmeldung ist 7d 0h 0m 1s alt'
+              description: 'Eine Meldung zu einem Gym wartet seit über 7 Tagen auf die Administration.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymabusereportstale'
+  - name: GymAbuseReportStale (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_gym_abuse_reports_oldest_age_seconds'
+        values: '600000x70'
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: GymAbuseReportStale
+        exp_alerts: []
+  # PushDeliveryRateLow: 80 % lösen aus; 95 % nicht; abgelaufene Abonnements (gone) zählen nicht
+  - name: PushDeliveryRateLow
+    interval: 1m
+    input_series:
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="delivered"}'
+        values: '0+8x90'
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="failed"}'
+        values: '0+2x90'
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="gone"}'
+        values: '0+50x90'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PushDeliveryRateLow
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: PushDeliveryRateLow
+        exp_alerts:
+          - exp_labels: {b6: 'Push-Versand', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Push-Zustellquote 80%'
+              description: 'Weniger als 90 % der Benachrichtigungen wurden vom Push-Dienst angenommen (1 Stunde, mindestens 20; abgelaufene Abonnements zählen nicht).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#pushdeliveryratelow'
+  - name: PushDeliveryRateLow (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="delivered"}'
+        values: '0+19x90'
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="failed"}'
+        values: '0+1x90'
+      - series: 'gymprint_push_deliveries_total{kind="reminder",outcome="gone"}'
+        values: '0+50x90'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: PushDeliveryRateLow
+        exp_alerts: []
+  - name: ReminderMissed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_reminders_total{outcome="missed"}'
+        values: '_ _ 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ReminderMissed
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ReminderMissed
+        exp_alerts:
+          - exp_labels: {b6: 'Erinnerungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Erinnerungen verpasst'
+              description: 'Der Versand der Erinnerungen ist ausgefallen; mindestens eine Erinnerung kam zu spät und wurde übersprungen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#remindermissed'
+  - name: ReminderDelayed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_reminders_delay_seconds_max'
+        values: '10 200'
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: ReminderDelayed
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: ReminderDelayed
+        exp_alerts:
+          - exp_labels: {b6: 'Erinnerungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Erinnerung 3m 20s verspätet'
+              description: 'Eine Erinnerung ging mehr als 2 Minuten nach ihrem Zeitpunkt hinaus.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#reminderdelayed'
+  - name: RivalPushLatencyHigh
+    interval: 1m
+    input_series:
+      - series: 'gymprint_rival_push_latency_seconds{kind="record",quantile="0.95"}'
+        values: '2 15x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RivalPushLatencyHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: RivalPushLatencyHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Kontrahenten-Mitteilungen brauchen p95 15s'
+              description: 'Zwischen Ereignis und Versand vergehen beim 95. Perzentil mehr als 10 s.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivalpushlatencyhigh'
+  - name: RivalOutboxBacklog
+    interval: 30s
+    input_series:
+      - series: 'gymprint_rival_outbox_oldest_seconds'
+        values: '0 30 90x5'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: RivalOutboxBacklog
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: RivalOutboxBacklog
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: RivalOutboxBacklog
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Kontrahenten-Mitteilung wartet seit 1m 30s'
+              description: 'Die älteste offene Zustellung oder fällige Sammlung ist älter als 1 Minute.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivaloutboxbacklog'
+  - name: DomainEventBacklog
+    interval: 1m
+    input_series:
+      - series: 'gymprint_events_outbox_oldest_seconds'
+        values: '0 90x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DomainEventBacklog
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DomainEventBacklog
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Domänenereignis wartet seit 1m 30s'
+              description: 'Das älteste nicht zugestellte Ereignis der Outbox (Mitteilungen, Statistik, Gyms) ist älter als 1 Minute.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#domaineventbacklog'
+  - name: DomainEventsFailed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_events_outbox_failed'
+        values: '0 1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: DomainEventsFailed
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DomainEventsFailed
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '1 Domänenereignisse aufgegeben'
+              description: 'Ereignisse wurden nach allen Versuchen nicht zugestellt und bleiben liegen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#domaineventsfailed'
+  - name: RivalDeliveryRateLow
+    interval: 1m
+    input_series:
+      - series: 'gymprint_rival_deliveries_total{status="sent"}'
+        values: '0+8x90'
+      - series: 'gymprint_rival_deliveries_total{status="failed"}'
+        values: '0+2x90'
+      - series: 'gymprint_rival_deliveries_total{status="quiet"}'
+        values: '0+100x90'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RivalDeliveryRateLow
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: RivalDeliveryRateLow
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Zustellquote der Kontrahenten-Mitteilungen 80%'
+              description: 'Weniger als 90 % der Mitteilungen erreichten ein Gerät (1 Stunde, mindestens 20).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivaldeliveryratelow'
+  - name: RivalDeliveryRateLow (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_rival_deliveries_total{status="sent"}'
+        values: '0+19x90'
+      - series: 'gymprint_rival_deliveries_total{status="failed"}'
+        values: '0+1x90'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: RivalDeliveryRateLow
+        exp_alerts: []
+  - name: RivalPairingCodeFailuresSpike
+    interval: 1m
+    input_series:
+      - series: 'gymprint_rival_pairing_code_failures_total'
+        values: '0+5x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: RivalPairingCodeFailuresSpike
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: RivalPairingCodeFailuresSpike
+        exp_alerts:
+          - exp_labels: {b6: 'Kontrahenten-Mitteilungen', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '50 falsche Zahlencodes in 10 Minuten'
+              description: 'Auffällige Häufung von Fehlversuchen beim Verbinden (Hinweis auf Raten von Codes).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivalpairingcodefailuresspike'
+  - name: RivalPairingCodeFailuresSpike (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_rival_pairing_code_failures_total'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RivalPairingCodeFailuresSpike
+        exp_alerts: []
+  - name: SyncOperationsFailing
+    interval: 1m
+    input_series:
+      - series: 'gymprint_sync_operations_total{entity="plan",result="failed"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SyncOperationsFailing
+        exp_alerts:
+          - exp_labels: {b6: 'Sync-Fehler', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '15 Sync-Operationen mit Serverfehler'
+              description: 'Operationen scheitern unerwartet und werden vom Gerät wiederholt (Logs mit Korrelations-ID prüfen).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#syncoperationsfailing'
+  - name: SyncOperationsFailing (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_sync_operations_total{entity="plan",result="failed"}'
+        values: '0+0.1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SyncOperationsFailing
+        exp_alerts: []
+  - name: ProgramProposalStuck
+    interval: 1m
+    input_series:
+      - series: 'gymprint_program_proposal_stuck'
+        values: '0 1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ProgramProposalStuck
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: ProgramProposalStuck
+        exp_alerts:
+          - exp_labels: {b6: 'Programmvorschläge', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '1 Programmvorschläge hängen in der Erstellung'
+              description: 'Vorschläge sind seit über 30 Minuten in Erstellung (TNFA-11 verlangt 2 Minuten bzw. bis 7 Uhr).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programproposalstuck'
+  - name: ProgramNightlyLate
+    interval: 1m
+    input_series:
+      - series: 'gymprint_program_nightly_late_total'
+        values: '_ _ 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ProgramNightlyLate
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ProgramNightlyLate
+        exp_alerts:
+          - exp_labels: {b6: 'Programmvorschläge', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Nächtliche Entscheidungen nach 7 Uhr'
+              description: 'Mindestens eine nächtliche Entscheidung fiel erst nach 7 Uhr Ortszeit (TNFA-11).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programnightlylate'
+  - name: GymReportsOverdue
+    interval: 1m
+    input_series:
+      - series: 'gymprint_gym_abuse_reports_overdue'
+        values: '0 1x70'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: GymReportsOverdue
+        exp_alerts: []
+      - eval_time: 62m
+        alertname: GymReportsOverdue
+        exp_alerts:
+          - exp_labels: {b6: 'Gym-Pflege', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '1 Meldungen zu Gyms älter als 7 Tage'
+              description: 'Offene Meldungen warten seit über 7 Tagen auf die Administration.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymreportsoverdue'
+  - name: DiskSpaceLow
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/",instance="node-exporter:9100",job="node"}'
+        values: '10x30'
+      - series: 'node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/",instance="node-exporter:9100",job="node"}'
+        values: '100x30'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: DiskSpaceLow
+        exp_alerts:
+          - exp_labels: {b6: 'Speicherplatz', component: 'infra', mountpoint: '/', severity: 'warning'}
+            exp_annotations:
+              summary: 'Speicherplatz / zu 90% belegt'
+              description: 'Das Dateisystem mit den Volumes (Datenbank, Logs) ist zu mehr als 80 % belegt.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#diskspacelow'
+  - name: DiskSpaceLow (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/",instance="node-exporter:9100",job="node"}'
+        values: '30x30'
+      - series: 'node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/",instance="node-exporter:9100",job="node"}'
+        values: '100x30'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+  - name: DiskSpaceLow (kein Alarm 2)
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/boot",instance="node-exporter:9100",job="node"}'
+        values: '10x30'
+      - series: 'node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",mountpoint="/boot",instance="node-exporter:9100",job="node"}'
+        values: '100x30'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+  - name: CertificateExpiresSoon
+    interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{job="blackbox-https",instance="https://staging.example.org/management/health/readiness"}'
+        values: '1000000x70'
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: CertificateExpiresSoon
+        exp_alerts: []
+      - eval_time: 61m
+        alertname: CertificateExpiresSoon
+        exp_alerts:
+          - exp_labels: {b6: 'Zertifikate', component: 'infra', instance: 'https://staging.example.org/management/health/readiness', severity: 'warning'}
+            exp_annotations:
+              summary: 'Zertifikat läuft in 11d 12h 45m 40s ab'
+              description: 'Caddy hat das Zertifikat nicht rechtzeitig erneuert (Ablauf in weniger als 14 Tagen).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#certificateexpiressoon'
+  - name: CertificateExpiresSoon (kein Alarm 1)
+    interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{job="blackbox-https",instance="https://staging.example.org/management/health/readiness"}'
+        values: '5000000x70'
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: CertificateExpiresSoon
+        exp_alerts: []
+  - name: MonitoringTargetDown
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="node-exporter:9100"}'
+        values: '1 0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MonitoringTargetDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: MonitoringTargetDown
+        exp_alerts:
+          - exp_labels: {b6: 'Überwachung', component: 'infra', instance: 'node-exporter:9100', job: 'node', severity: 'warning'}
+            exp_annotations:
+              summary: 'Ziel der Überwachung node-exporter:9100 nicht erreichbar'
+              description: 'Ein Exporter oder Dienst der Überwachung liefert keine Werte; Alarme auf seiner Grundlage fehlen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#monitoringtargetdown'
+  - name: AlertmanagerNotificationsFailing
+    interval: 1m
+    input_series:
+      - series: 'alertmanager_notifications_failed_total{integration="email",instance="alertmanager:9093",job="monitoring"}'
+        values: '0 0 3 3'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: AlertmanagerNotificationsFailing
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: AlertmanagerNotificationsFailing
+        exp_alerts:
+          - exp_labels: {b6: 'Überwachung', component: 'infra', integration: 'email', severity: 'critical'}
+            exp_annotations:
+              summary: 'Alarme gehen nicht hinaus (email)'
+              description: 'Alertmanager kann Benachrichtigungen nicht versenden (SMTP prüfen).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#alertmanagernotificationsfailing'
+  - name: PrometheusRuleFailures
+    interval: 1m
+    input_series:
+      - series: 'prometheus_rule_evaluation_failures_total{rule_group="/etc/prometheus/rules/gymprint.yml;ki",instance="localhost:9090",job="monitoring"}'
+        values: '0 0 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PrometheusRuleFailures
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: PrometheusRuleFailures
+        exp_alerts:
+          - exp_labels: {b6: 'Überwachung', component: 'infra', severity: 'warning'}
+            exp_annotations:
+              summary: 'Regeln von Prometheus schlagen fehl'
+              description: 'Mindestens eine Alarmregel lässt sich nicht auswerten.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#prometheusrulefailures'

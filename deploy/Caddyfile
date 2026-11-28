@@ -23,6 +23,10 @@
 		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 	}
 
+	# Metriken nur im internen Netz: Prometheus liest sie direkt bei gymprint:8080 (#124, ADR 0097)
+	@metrics path /management/prometheus /management/prometheus/*
+	respond @metrics 404
+
 	# Keine Kompression am Proxy: Statische Dateien komprimiert die App, API-Antworten bleiben unkomprimiert (BREACH).
 	reverse_proxy gymprint:8080 {
 		# Server-Sent Events (KI-Ereignisstrom /api/ai/runs/*/events, Kopplung /api/rivals/pairing/events) ohne

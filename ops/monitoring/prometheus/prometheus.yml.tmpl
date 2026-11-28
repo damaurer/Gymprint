@@ -1,0 +1,72 @@
+# Prometheus der Überwachung (#124, docs/03 B6, ADR 0097). Vorlage: render.sh setzt beim Start die Platzhalter aus
+# monitoring.env bzw. .env ein. Alle Ziele liegen im internen Netz; nichts davon ist von außen erreichbar.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    environment: ${GYMPRINT_ENVIRONMENT}
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  # Gymprint selbst (Micrometer); Token aus secrets/GYMPRINT_METRICS_TOKEN, Caddy sperrt den Pfad von außen
+  - job_name: gymprint
+    metrics_path: /management/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/gymprint/GYMPRINT_METRICS_TOKEN
+    static_configs:
+      - targets: ['gymprint:8080']
+
+  # Erreichbarkeit der Anwendung direkt (Liveness, Readiness): „2 Fehlversuche in Folge“ = zwei Proben im Abstand von 30 s
+  - job_name: blackbox-health
+    metrics_path: /probe
+    params:
+      module: [http_health]
+    static_configs:
+      - targets:
+          - http://gymprint:8080/management/health/liveness
+          - http://gymprint:8080/management/health/readiness
+    relabel_configs: &blackbox
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # Über Caddy unter der echten Adresse (Alias im Netz app): TLS, Zertifikatsablauf, Weiterleitung
+  - job_name: blackbox-https
+    metrics_path: /probe
+    params:
+      module: [https_public]
+    static_configs:
+      - targets: ['https://${GYMPRINT_DOMAIN}/management/health/readiness']
+    relabel_configs: *blackbox
+
+  # Zentraler Keycloak über den ausgehenden Proxy (OIDC-Konfiguration des Realms)
+  - job_name: blackbox-keycloak
+    metrics_path: /probe
+    params:
+      module: [http_keycloak]
+    static_configs:
+      - targets: ['${GYMPRINT_OIDC_ISSUER_URI}/.well-known/openid-configuration']
+    relabel_configs: *blackbox
+
+  - job_name: node
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  - job_name: postgresql
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: monitoring
+    static_configs:
+      - targets: ['localhost:9090', 'alertmanager:9093', 'blackbox:9115', 'loki:3100', 'alloy:12345']

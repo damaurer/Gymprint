@@ -1,0 +1,68 @@
+# Regeltests der Prüfung von außen (#124). Aufruf: ops/monitoring/test/check.sh
+rule_files: [../rules/external.yml]
+evaluation_interval: 30s
+tests:
+  # Zwei Fehlversuche in Folge melden, einer allein nicht
+  - name: GymprintUnreachableFromOutside
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="external-https",instance="https://gymprint.example.org/management/health/readiness"}'
+        values: '1 0 1 0 0'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: GymprintUnreachableFromOutside
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: GymprintUnreachableFromOutside
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: GymprintUnreachableFromOutside
+        exp_alerts:
+          - exp_labels: {b6: 'Anwendung erreichbar', component: 'infra', instance: 'https://gymprint.example.org/management/health/readiness', job: 'external-https', severity: 'critical'}
+            exp_annotations:
+              summary: 'Gymprint ist von außen nicht erreichbar'
+              description: 'Die Prüfung vom zweiten Standort ist zweimal in Folge (Abstand 30 s) fehlgeschlagen: Server, Netz, DNS, TLS oder Caddy.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintunreachablefromoutside'
+  - name: ExternalCertificateExpiresSoon
+    interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{job="external-https",instance="https://gymprint.example.org/management/health/readiness"}'
+        values: '5000000x70'
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: ExternalCertificateExpiresSoon
+        exp_alerts: []
+  - name: ExternalCertificateExpiresSoon feuert unter 14 Tagen
+    interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{job="external-https",instance="https://gymprint.example.org/management/health/readiness"}'
+        values: '1000000x70'
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: ExternalCertificateExpiresSoon
+        exp_alerts: []
+      - eval_time: 61m
+        alertname: ExternalCertificateExpiresSoon
+        exp_alerts:
+          - exp_labels: {b6: 'Zertifikate', component: 'infra', instance: 'https://gymprint.example.org/management/health/readiness', job: 'external-https', severity: 'warning'}
+            exp_annotations:
+              summary: 'Zertifikat läuft in 11d 12h 45m 40s ab (von außen gesehen)'
+              description: 'Das Zertifikat, das Besucher sehen, läuft in weniger als 14 Tagen ab.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#certificateexpiressoon'
+  - name: ExternalProbeDown
+    interval: 1m
+    input_series:
+      - series: 'up{job="probe",instance="blackbox:9115"}'
+        values: '1 0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ExternalProbeDown
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: ExternalProbeDown
+        exp_alerts:
+          - exp_labels: {b6: 'Überwachung', component: 'infra', instance: 'blackbox:9115', job: 'probe', severity: 'warning'}
+            exp_annotations:
+              summary: 'Prüfung von außen unvollständig (blackbox:9115)'
+              description: 'Ein Dienst der Prüfung von außen liefert keine Werte.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#monitoringtargetdown'

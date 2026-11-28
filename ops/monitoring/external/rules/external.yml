@@ -1,0 +1,38 @@
+# Alarme der Prüfung von außen (#124, docs/03 B6 „Anwendung erreichbar“): Ausfall des ganzen Servers, des Netzes oder
+# von Caddy. Tests: ../tests/external.test.yml.
+groups:
+  - name: von-aussen
+    rules:
+      - alert: GymprintUnreachableFromOutside
+        expr: 'probe_success{job="external-https"} == 0'
+        for: 30s
+        labels:
+          severity: critical
+          component: infra
+          b6: Anwendung erreichbar
+        annotations:
+          summary: 'Gymprint ist von außen nicht erreichbar'
+          description: 'Die Prüfung vom zweiten Standort ist zweimal in Folge (Abstand 30 s) fehlgeschlagen: Server, Netz, DNS, TLS oder Caddy.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintunreachablefromoutside
+      - alert: ExternalCertificateExpiresSoon
+        expr: '(probe_ssl_earliest_cert_expiry{job="external-https"} - time()) < 14 * 86400'
+        for: 1h
+        labels:
+          severity: warning
+          component: infra
+          b6: Zertifikate
+        annotations:
+          summary: 'Zertifikat läuft in {{ $value | humanizeDuration }} ab (von außen gesehen)'
+          description: 'Das Zertifikat, das Besucher sehen, läuft in weniger als 14 Tagen ab.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#certificateexpiressoon
+      - alert: ExternalProbeDown
+        expr: 'up{job="probe"} == 0'
+        for: 5m
+        labels:
+          severity: warning
+          component: infra
+          b6: Überwachung
+        annotations:
+          summary: 'Prüfung von außen unvollständig ({{ $labels.instance }})'
+          description: 'Ein Dienst der Prüfung von außen liefert keine Werte.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#monitoringtargetdown

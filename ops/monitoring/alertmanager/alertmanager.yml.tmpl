@@ -1,0 +1,55 @@
+# Alertmanager (#124, docs/03 B6, ADR 0097): E-Mail an den Betrieb, gruppiert; Warnungen nur tagsüber und gebündelt,
+# kritische Alarme sofort. Jede Regel trägt runbook_url auf docs/03 B10a. Platzhalter setzt render.sh beim Start ein.
+global:
+  smtp_smarthost: '${GYMPRINT_SMTP_HOST}'
+  smtp_from: '${GYMPRINT_ALERT_EMAIL_FROM}'
+  smtp_auth_username: '${GYMPRINT_SMTP_USER}'
+  smtp_auth_password_file: /run/secrets/gymprint/GYMPRINT_SMTP_PASSWORD
+  smtp_require_tls: ${GYMPRINT_SMTP_REQUIRE_TLS}
+  resolve_timeout: 5m
+
+templates:
+  - /etc/alertmanager/templates/*.tmpl
+
+route:
+  receiver: betrieb
+  group_by: [alertname, environment]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: betrieb
+      group_wait: 10s
+      repeat_interval: 1h
+    - matchers: [severity="warning"]
+      receiver: betrieb
+      group_wait: 5m
+      group_interval: 30m
+      repeat_interval: 24h
+      # Warnungen nachts sammeln, morgens um 7 Uhr verschicken (kritische Alarme kommen immer)
+      active_time_intervals: [tagsueber]
+
+inhibit_rules:
+  # Ist Gymprint nicht erreichbar, schweigen die Folgealarme der Anwendung
+  - source_matchers: [alertname="GymprintDown"]
+    target_matchers: [component="app"]
+    equal: [environment]
+
+time_intervals:
+  - name: tagsueber
+    time_intervals:
+      - times:
+          - start_time: '07:00'
+            end_time: '22:00'
+        location: Europe/Berlin
+
+receivers:
+  - name: betrieb
+    email_configs:
+      - to: '${GYMPRINT_ALERT_EMAIL_TO}'
+        send_resolved: true
+        headers:
+          Subject: '{{ template "gymprint.subject" . }}'
+        html: '{{ template "gymprint.html" . }}'
+        text: '{{ template "gymprint.text" . }}'

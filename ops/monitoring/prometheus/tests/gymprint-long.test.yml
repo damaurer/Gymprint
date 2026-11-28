@@ -1,0 +1,194 @@
+# Regeltests für ../rules/gymprint.yml (#124), Zeitfenster über Stunden bis Tage: je Alarm der Schwellwert aus docs/03 B6 (kein Alarm darunter bzw. vor
+# Ablauf von for, Alarm mit Labels, Text und Verweis darüber). Aufruf: ops/monitoring/test/check.sh
+rule_files: [../rules/gymprint.yml]
+evaluation_interval: 10m
+tests:
+  # LlmCostOverBudget: 2,88 € je Tag: über 30 Tage 86 € > 50 €; mit 1,44 € je Tag 43 € < 50 €
+  - name: LlmCostOverBudget
+    interval: 5m
+    input_series:
+      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+        values: '0+0.01x11000'
+      - series: 'gymprint_ai_budget_monthly_euros'
+        values: '50x11000'
+    alert_rule_test:
+      - eval_time: 10d
+        alertname: LlmCostOverBudget
+        exp_alerts: []
+      - eval_time: 35d
+        alertname: LlmCostOverBudget
+        exp_alerts:
+          - exp_labels: {b6: 'LLM-Anbieter', component: 'app', severity: 'critical'}
+            exp_annotations:
+              summary: 'KI-Kosten der letzten 30 Tage 86.40 € über dem Monatsbudget'
+              description: 'Tokens mal Preis je Modell (gymprint.ai.costs) übersteigen das Monatsbudget.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostoverbudget'
+  - name: LlmCostOverBudget (kein Alarm 1)
+    interval: 5m
+    input_series:
+      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+        values: '0+0.005x11000'
+      - series: 'gymprint_ai_budget_monthly_euros'
+        values: '50x11000'
+    alert_rule_test:
+      - eval_time: 35d
+        alertname: LlmCostOverBudget
+        exp_alerts: []
+  - name: ProgramNightlyErrorRateHigh
+    interval: 10m
+    input_series:
+      - series: 'gymprint_program_nightly_decisions_total{outcome="no_signal"}'
+        values: '0+10x100'
+      - series: 'gymprint_program_nightly_decisions_total{outcome="undecided"}'
+        values: '0+1x100'
+    alert_rule_test:
+      - eval_time: 13h
+        alertname: ProgramNightlyErrorRateHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Nächtliche Programmprüfung', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Nächtliche Prüfung scheitert bei 9.091%'
+              description: 'Mehr als 5 % der nächtlichen Entscheidungen blieben offen (Trainer nicht verfügbar oder Fehler; 12 Stunden, mindestens 20).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programnightlyerrorratehigh'
+  - name: ProgramNightlyErrorRateHigh (kein Alarm 1)
+    interval: 10m
+    input_series:
+      - series: 'gymprint_program_nightly_decisions_total{outcome="no_signal"}'
+        values: '0+30x100'
+      - series: 'gymprint_program_nightly_decisions_total{outcome="undecided"}'
+        values: '0+1x100'
+    alert_rule_test:
+      - eval_time: 13h
+        alertname: ProgramNightlyErrorRateHigh
+        exp_alerts: []
+  # SyncRejectionsRising: Sprung von 3 auf 60 je 30 Minuten löst aus; dauerhaft 9 je 30 Minuten nicht
+  - name: SyncRejectionsRising
+    interval: 10m
+    input_series:
+      - series: 'gymprint_sync_operations_total{entity="workout-session",result="rejected"}'
+        values: '0+1x1008 1028+20x10'
+    alert_rule_test:
+      - eval_time: 168h
+        alertname: SyncRejectionsRising
+        exp_alerts: []
+      - eval_time: 169h
+        alertname: SyncRejectionsRising
+        exp_alerts:
+          - exp_labels: {b6: 'Sync-Fehler', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '60 abgelehnte Sync-Operationen in 30 Minuten'
+              description: 'Deutlich mehr abgelehnte Operationen als im Mittel der letzten 7 Tage (mehr als das Dreifache, mindestens 20).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#syncrejectionsrising'
+  - name: SyncRejectionsRising (kein Alarm 1)
+    interval: 10m
+    input_series:
+      - series: 'gymprint_sync_operations_total{entity="workout-session",result="rejected"}'
+        values: '0+3x1020'
+    alert_rule_test:
+      - eval_time: 169h
+        alertname: SyncRejectionsRising
+        exp_alerts: []
+  - name: ProgramProposalFailureRateHigh
+    interval: 10m
+    input_series:
+      - series: 'gymprint_program_proposal_duration_seconds_count{trigger="manual",outcome="open"}'
+        values: '0+2x50'
+      - series: 'gymprint_program_proposal_duration_seconds_count{trigger="manual",outcome="failed"}'
+        values: '0+1x50'
+    alert_rule_test:
+      - eval_time: 7h
+        alertname: ProgramProposalFailureRateHigh
+        exp_alerts:
+          - exp_labels: {b6: 'Programmvorschläge', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Programmvorschläge scheitern zu 33.33%'
+              description: 'Mehr als 5 % der Programmvorschläge sind fehlgeschlagen (6 Stunden, mindestens 10).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programproposalfailureratehigh'
+  - name: ProgramProposalFailureRateHigh (kein Alarm 1)
+    interval: 10m
+    input_series:
+      - series: 'gymprint_program_proposal_duration_seconds_count{trigger="manual",outcome="open"}'
+        values: '0+30x50'
+      - series: 'gymprint_program_proposal_duration_seconds_count{trigger="manual",outcome="failed"}'
+        values: '0+1x50'
+    alert_rule_test:
+      - eval_time: 7h
+        alertname: ProgramProposalFailureRateHigh
+        exp_alerts: []
+  - name: GymChangesSpike
+    interval: 10m
+    input_series:
+      - series: 'gymprint_gym_changes_total{type="change"}'
+        values: '0+1x1008 1009+30x10'
+    alert_rule_test:
+      - eval_time: 168h
+        alertname: GymChangesSpike
+        exp_alerts: []
+      - eval_time: 169h
+        alertname: GymChangesSpike
+        exp_alerts:
+          - exp_labels: {b6: 'Gym-Pflege', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '180 Änderungen an Gyms in einer Stunde'
+              description: 'Ungewöhnlicher Anstieg der Gym-Pflege (mehr als das Dreifache des Mittels der letzten 7 Tage, mindestens 50); Verlauf auf Missbrauch prüfen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymchangesspike'
+  - name: GymChangesSpike (kein Alarm 1)
+    interval: 10m
+    input_series:
+      - series: 'gymprint_gym_changes_total{type="change"}'
+        values: '0+5x1020'
+    alert_rule_test:
+      - eval_time: 169h
+        alertname: GymChangesSpike
+        exp_alerts: []
+  - name: GymAbuseReportsSpike
+    interval: 10m
+    input_series:
+      - series: 'gymprint_gym_abuse_reports_total{reason="vandalism"}'
+        values: '0x1008 5+5x10'
+    alert_rule_test:
+      - eval_time: 168h
+        alertname: GymAbuseReportsSpike
+        exp_alerts: []
+      - eval_time: 169h
+        alertname: GymAbuseReportsSpike
+        exp_alerts:
+          - exp_labels: {b6: 'Gym-Pflege', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '30 Missbrauchsmeldungen in einer Stunde'
+              description: 'Ungewöhnlicher Anstieg der Meldungen zu Gyms (mehr als das Dreifache des Mittels, mindestens 10).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymabusereportsspike'
+  # ProposalAcceptanceDropped: Rückgang um 20 Prozentpunkte löst nach 6 Stunden aus; um 10 nicht
+  - name: ProposalAcceptanceDropped
+    interval: 5m
+    input_series:
+      - series: 'gymprint_kpi{section="program",key="accepted_rate_30d",unit="percent"}'
+        values: '60x8640 40x2880'
+      - series: 'gymprint_kpi{section="program",key="partial_rate_30d",unit="percent"}'
+        values: '10x11520'
+    alert_rule_test:
+      - eval_time: 29d
+        alertname: ProposalAcceptanceDropped
+        exp_alerts: []
+      - eval_time: 30d3h
+        alertname: ProposalAcceptanceDropped
+        exp_alerts: []
+      - eval_time: 31d
+        alertname: ProposalAcceptanceDropped
+        exp_alerts:
+          - exp_labels: {b6: 'Akzeptanz', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Annahmequote der Vorschläge auf 50.0 % gefallen'
+              description: 'Die Annahmequote (ganz oder teilweise, 30 Tage) liegt mehr als 15 Prozentpunkte unter der des Vormonats: Qualität des Modells oder der Regeln prüfen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#proposalacceptancedropped'
+  - name: ProposalAcceptanceDropped (kein Alarm 1)
+    interval: 5m
+    input_series:
+      - series: 'gymprint_kpi{section="program",key="accepted_rate_30d",unit="percent"}'
+        values: '60x8640 50x2880'
+      - series: 'gymprint_kpi{section="program",key="partial_rate_30d",unit="percent"}'
+        values: '10x11520'
+    alert_rule_test:
+      - eval_time: 32d
+        alertname: ProposalAcceptanceDropped
+        exp_alerts: []

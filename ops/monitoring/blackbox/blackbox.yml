@@ -1,0 +1,26 @@
+# Blackbox-Exporter (#124, ADR 0097): Proben für Erreichbarkeit, Zertifikate und Keycloak.
+modules:
+  http_health:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      fail_if_body_not_matches_regexp: ['"status":"UP"']
+  https_public:
+    prober: http
+    timeout: 10s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
+      fail_if_body_not_matches_regexp: ['"status":"UP"']
+  http_keycloak:
+    prober: http
+    timeout: 10s
+    http:
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip4
+      # Ins Internet nur über den ausgehenden Proxy (Keycloak-Host steht in egress.local.txt)
+      proxy_url: http://egress:3128
+      fail_if_body_not_matches_regexp: ['"issuer"']
