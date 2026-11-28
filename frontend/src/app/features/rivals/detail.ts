@@ -221,7 +221,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'missing' | 'failed';
       color: var(--gp-color-text-secondary);
     }
     .last.accent {
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
     }
     .section {
       margin: 0 0 var(--gp-space-2);

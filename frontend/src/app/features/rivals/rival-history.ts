@@ -169,11 +169,11 @@ import { Button } from '../../shared/ui/button/button';
       height: 36px;
       border-radius: var(--gp-radius-m);
       background: color-mix(in srgb, var(--gp-color-action) 16%, var(--gp-color-surface));
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
     }
     .kind.record {
       background: color-mix(in srgb, var(--gp-color-notice) 16%, var(--gp-color-surface));
-      color: var(--gp-color-notice);
+      color: var(--gp-color-notice-text);
     }
     .body {
       grid-area: body;

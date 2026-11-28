@@ -109,7 +109,7 @@ import { RivalAvatar } from './rival-avatar';
       padding-inline: var(--gp-space-3);
       border-radius: var(--gp-radius-full);
       border: 1px solid var(--gp-color-action);
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
       font-weight: 600;
       text-decoration: none;
     }
@@ -139,7 +139,7 @@ import { RivalAvatar } from './rival-avatar';
     }
     .unread {
       margin-inline-start: auto;
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

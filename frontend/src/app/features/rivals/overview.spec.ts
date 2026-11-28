@@ -138,8 +138,8 @@ describe('RivalOverview (#120)', () => {
   it('zeigt Kontrahenten mit Zustand als Text und den Verlauf nach Tagen', async () => {
     const { view, overview } = await setup();
     expect(await screen.findByText('hat ein Training gestartet: Tag A')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sam Berger, gestartet' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Noah Klein, pausiert · stumm' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sam gestartet' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Noah pausiert · stumm' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'Heute' })).toBeTruthy();
     expect(screen.getByText('Sam: 👏 Respekt!')).toBeTruthy();
     expect(
@@ -151,7 +151,7 @@ describe('RivalOverview (#120)', () => {
 
   it('filtert den Verlauf nach einem Kontrahenten', async () => {
     const { overview } = await setup();
-    fireEvent.click(await screen.findByRole('button', { name: 'Sam Berger, gestartet' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sam gestartet' }));
     expect(await screen.findByText('Nur mit Sam')).toBeTruthy();
     expect(overview.history).toHaveBeenLastCalledWith('de', 'r1');
     expect(screen.getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/rivals/r1');

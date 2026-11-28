@@ -111,7 +111,6 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
                   class="person"
                   [class.selected]="filter() === contact.id"
                   [attr.aria-pressed]="filter() === contact.id"
-                  [attr.aria-label]="personLabel(contact)"
                   data-testid="rival-person"
                   (click)="toggleFilter(contact.id)"
                 >
@@ -120,7 +119,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
                     [state]="stateOf(contact)"
                     [muted]="contact.muted"
                   />
-                  <span class="first">{{ contact.firstName ?? contact.name }}</span>
+                  <span class="first">{{ contact.firstName ?? contact.name }}</span>{{ ' ' }}
                   <span class="state" [class.accent]="stateOf(contact) === 'started'">{{
                     stateText(contact)
                   }}</span>
@@ -205,7 +204,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
       background: color-mix(in srgb, var(--gp-color-notice) 14%, var(--gp-color-surface));
     }
     .band strong {
-      color: var(--gp-color-notice);
+      color: var(--gp-color-notice-text);
     }
     .layout {
       display: grid;
@@ -249,10 +248,10 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
     .state {
       min-height: 1.2em;
       font: var(--gp-text-label);
-      color: var(--gp-color-text-muted);
+      color: var(--gp-color-text-secondary);
     }
     .state.accent {
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
     }
     .all-circle {
       display: grid;
@@ -302,7 +301,7 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
       margin-inline: -6px;
       border-radius: var(--gp-radius-full);
       background: color-mix(in srgb, var(--gp-color-action) 24%, var(--gp-color-surface));
-      color: var(--gp-color-action);
+      color: var(--gp-color-action-text);
       font-weight: 700;
     }
     .bubble.plus {
@@ -417,12 +416,6 @@ export class RivalOverview {
     if (state !== 'idle') parts.push(this.translate.instant(`rivals.state.${state}`));
     if (contact.muted) parts.push(this.translate.instant('rivals.state.muted'));
     return parts.join(' · ');
-  }
-
-  protected personLabel(contact: RivalContact): string {
-    const state = this.stateText(contact);
-    const name = contact.name ?? '';
-    return state ? `${name}, ${state}` : name;
   }
 
   protected toggleFilter(id: string): void {

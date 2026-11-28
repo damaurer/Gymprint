@@ -73,7 +73,7 @@ import type { RivalState } from '../../core/rivals/rival-overview';
     }
     :host(.state-paused) {
       background: var(--gp-color-surface);
-      color: var(--gp-color-text-muted);
+      color: var(--gp-color-text-secondary);
     }
     .dot {
       position: absolute;
