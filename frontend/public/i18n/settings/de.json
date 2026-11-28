@@ -380,6 +380,7 @@
       "outdated": "Die Einwilligung hat sich geändert. Der Modus ruht, bis du der neuen Fassung zustimmst.",
       "outdatedAction": "Neue Fassung ansehen",
       "excluded": "Du bist vom Kontrahenten-Modus ausgeschlossen.",
+      "excludedUntil": "Du bist bis {{date}} vom Kontrahenten-Modus ausgeschlossen. Danach kannst du ihn wieder einschalten.",
       "shareValues": "Werte bei Bestleistungen mitteilen",
       "shareValuesHint": "z. B. {{value}}",
       "hideDetails": "Details verbergen",

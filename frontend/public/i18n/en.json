@@ -259,7 +259,13 @@
       "alreadyConnected": "You're already connected.",
       "reportLimit": "You have sent a lot of reports today. Please try again tomorrow.",
       "reactionLimit": "You've sent a lot of reactions in the last hour. Try again shortly.",
-      "reactionTemplate": "This reaction is no longer available."
+      "reactionTemplate": "This reaction is no longer available.",
+      "templateInvalid": "Please fill in all six versions (at most 120 characters).",
+      "templateLastActive": "At least one reaction per occasion must stay active.",
+      "templateInUse": "This reaction has already been used. Turn it off instead of deleting it.",
+      "templateOrder": "The list has changed in the meantime. The current state is loaded.",
+      "reportClosed": "This report is already closed.",
+      "settingsInvalid": "Please enter a whole number from 1 to 1000."
     }
   },
   "design": {

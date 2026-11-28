@@ -47,6 +47,15 @@ describe('rival rules', () => {
     expect(consented('none')).toBe(false);
   });
 
+  it('ends a temporary exclusion when its period expires', () => {
+    const excluded = profile({
+      excludedAt: '2026-11-20T12:00:00Z',
+      excludedUntil: '2026-11-27T12:00:00Z',
+    });
+    expect(rivalStatus(excluded, undefined, Date.parse('2026-11-27T11:59:00Z'))).toBe('excluded');
+    expect(rivalStatus(excluded, undefined, Date.parse('2026-11-27T12:01:00Z'))).toBe('active');
+  });
+
   it('knows quiet hours only as a pair', () => {
     expect(quietHours(profile({ quietFrom: '22:00', quietTo: '07:00' }))).toEqual({
       from: '22:00',

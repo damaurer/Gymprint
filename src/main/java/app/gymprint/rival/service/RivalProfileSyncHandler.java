@@ -132,6 +132,7 @@ public class RivalProfileSyncHandler extends EntitySyncHandler<RivalProfile> {
         fields.put("consentVersion", entity.getConsentVersion());
         fields.put("consentedAt", entity.getConsentedAt() == null ? null : entity.getConsentedAt().toString());
         fields.put("excludedAt", entity.getExcludedAt() == null ? null : entity.getExcludedAt().toString());
+        fields.put("excludedUntil", entity.getExcludedUntil() == null ? null : entity.getExcludedUntil().toString());
         return fields;
     }
 

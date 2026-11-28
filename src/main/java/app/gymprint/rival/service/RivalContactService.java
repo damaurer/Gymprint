@@ -84,6 +84,8 @@ public class RivalContactService {
     private final Clock clock;
     private final MeterRegistry meters;
 
+    private final RivalSettingsService rivalSettings;
+
     RivalContactService(
         RivalAccessPolicy access,
         RivalConnectionStore connections,
@@ -97,8 +99,10 @@ public class RivalContactService {
         UserSettingsService settings,
         SyncChangeRecorder changes,
         Clock clock,
-        MeterRegistry meters
+        MeterRegistry meters,
+        RivalSettingsService rivalSettings
     ) {
+        this.rivalSettings = rivalSettings;
         this.access = access;
         this.connections = connections;
         this.events = events;
@@ -186,7 +190,7 @@ public class RivalContactService {
         List<Instant> incoming = new ArrayList<>(events.incomingTimes(viewer, since, UNREAD_LIMIT));
         incoming.addAll(reactions.receivedTimes(viewer, since, UNREAD_LIMIT));
         incoming.sort(Comparator.reverseOrder());
-        return new ContactsDto(access.status(viewer).wire(), properties.maxRivals(), result, List.copyOf(incoming.subList(0, Math.min(UNREAD_LIMIT, incoming.size()))));
+        return new ContactsDto(access.status(viewer).wire(), rivalSettings.maxRivals(), result, List.copyOf(incoming.subList(0, Math.min(UNREAD_LIMIT, incoming.size()))));
     }
 
     @Transactional(readOnly = true)

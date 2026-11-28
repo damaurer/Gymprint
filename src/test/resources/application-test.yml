@@ -67,6 +67,9 @@ gymprint:
       # Tests rufen Veröffentlichen und Versand selbst auf (RivalEventIT), mit verstellter Uhr
       dispatch-cron: "-"
       cleanup-cron: "-"
+    anomalies:
+      # RivalAdminIT ruft die Erkennung selbst auf
+      cron: "-"
   reminders:
     # Tests rufen den Versand selbst auf, mit festen Zeitpunkten (ReminderIT)
     cron: "-"

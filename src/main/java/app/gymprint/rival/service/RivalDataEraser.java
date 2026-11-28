@@ -42,6 +42,7 @@ public class RivalDataEraser {
     private final RivalEventStore rivalEvents;
     private final RivalReactionService reactions;
     private final RivalReportStore reports;
+    private final app.gymprint.rival.repository.RivalSubjectStore subjects;
 
     RivalDataEraser(
         RivalProfileRepository profiles,
@@ -52,9 +53,11 @@ public class RivalDataEraser {
         ApplicationEventPublisher events,
         RivalEventStore rivalEvents,
         @Lazy RivalReactionService reactions,
-        RivalReportStore reports
+        RivalReportStore reports,
+        app.gymprint.rival.repository.RivalSubjectStore subjects
     ) {
         this.reports = reports;
+        this.subjects = subjects;
         this.reactions = reactions;
         this.rivalEvents = rivalEvents;
         this.connections = connections;
@@ -94,6 +97,7 @@ public class RivalDataEraser {
         connections.deleteAll(ownerId);
         // Meldungen über die Person verschwinden, eigene bleiben ohne meldende Person für die Bearbeitung (#120)
         reports.erase(ownerId);
+        subjects.erase(ownerId);
         erasePairings(ownerId, true);
         profiles.deleteAllByOwnerId(ownerId);
     }

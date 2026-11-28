@@ -46,6 +46,10 @@ public class RivalReactionService {
     public static final String ENTITY = "rival-reaction";
 
     private static final Duration WINDOW = Duration.ofHours(1);
+    /** Gesendete Reaktionen bleiben einen Tag gezählt, damit der Nachtlauf auffällig viele erkennt (#121). */
+    public static final Duration SEND_RETENTION = Duration.ofDays(1);
+    /** Tageszähler der Kennzahlen (#121). */
+    public static final String REACTIONS_COUNTER = "rival.reactions";
 
     private final RivalReactionStore reactions;
     private final RivalEventStore events;
@@ -58,6 +62,7 @@ public class RivalReactionService {
     private final RivalTexts texts;
     private final SyncChangeRecorder changes;
     private final Clock clock;
+    private final RivalCounters counters;
 
     RivalReactionService(
         RivalReactionStore reactions,
@@ -70,8 +75,10 @@ public class RivalReactionService {
         UserProfileService accounts,
         RivalTexts texts,
         SyncChangeRecorder changes,
-        Clock clock
+        Clock clock,
+        RivalCounters counters
     ) {
+        this.counters = counters;
         this.reactions = reactions;
         this.events = events;
         this.access = access;
@@ -130,7 +137,8 @@ public class RivalReactionService {
         Instant now = clock.instant();
         checkLimit(viewer, now);
         ReactionRow saved = reactions.upsert(eventId, viewer, template, variant, dispatcher.reactionStatus(event, viewer, now), now);
-        reactions.recordSend(viewer, now, now.minus(WINDOW));
+        reactions.recordSend(viewer, now, now.minus(SEND_RETENTION));
+        counters.count(REACTIONS_COUNTER, now);
         changes.record(viewer, ENTITY, eventId, existing.isPresent() ? SyncChangeKind.UPDATED : SyncChangeKind.CREATED, saved.version());
         if (saved.status() == DeliveryStatus.PENDING) {
             RivalEventService.afterCommit(() -> dispatcher.sendReactionNow(saved.id()));

@@ -119,6 +119,103 @@ public class RivalReactionStore {
         );
     }
 
+    // --- Pflege der Vorlagen (Administration, #121)
+
+    /** Vorlage mit Stand für die Administration. */
+    public record AdminTemplateRow(TemplateRow template, long version, boolean used) {}
+
+    /** Alle Vorlagen beider Anlässe in ihrer Reihenfolge, mit Stand und ob schon eine Reaktion sie nutzt. */
+    public List<AdminTemplateRow> allTemplates() {
+        return jdbc.query(
+            "select " + TEMPLATE_COLUMNS + ", t.version, exists (select 1 from rival_reaction r where r.template_id = t.id) as used " +
+            "from rival_reaction_template t order by case occasion when 'started' then 0 else 1 end, position, id",
+            Map.of(),
+            (rs, i) -> new AdminTemplateRow(template(rs), rs.getLong("version"), rs.getBoolean("used"))
+        );
+    }
+
+    /** Neue Vorlage am Ende ihres Anlasses. */
+    public void insertTemplate(TemplateRow t, Instant now) {
+        jdbc.update(
+            "insert into rival_reaction_template (id, occasion, position, emoji, active, de_neutral, de_female, de_male, en_neutral, en_female, en_male, version, created_at, updated_at) " +
+            "values (:id, :occasion, coalesce((select max(position) from rival_reaction_template where occasion = :occasion), 0) + 1, :emoji, :active, " +
+            ":deNeutral, :deFemale, :deMale, :enNeutral, :enFemale, :enMale, 0, :now, :now)",
+            texts(t).addValue("id", t.id()).addValue("occasion", t.occasion()).addValue("now", ts(now))
+        );
+    }
+
+    /** Ändert Emoji, Schalter und Texte, nur wenn {@code version} noch gilt; {@code false} sonst. */
+    public boolean updateTemplate(TemplateRow t, long version, Instant now) {
+        return (
+            jdbc.update(
+                "update rival_reaction_template set emoji = :emoji, active = :active, de_neutral = :deNeutral, de_female = :deFemale, de_male = :deMale, " +
+                "en_neutral = :enNeutral, en_female = :enFemale, en_male = :enMale, version = version + 1, updated_at = :now where id = :id and version = :version",
+                texts(t).addValue("id", t.id()).addValue("version", version).addValue("now", ts(now))
+            ) ==
+            1
+        );
+    }
+
+    private static MapSqlParameterSource texts(TemplateRow t) {
+        return new MapSqlParameterSource("emoji", t.emoji())
+            .addValue("active", t.active())
+            .addValue("deNeutral", t.deNeutral())
+            .addValue("deFemale", t.deFemale())
+            .addValue("deMale", t.deMale())
+            .addValue("enNeutral", t.enNeutral())
+            .addValue("enFemale", t.enFemale())
+            .addValue("enMale", t.enMale());
+    }
+
+    /** Vorlagen eines Anlasses in der neuen Reihenfolge, gesperrt (gegen gleichzeitiges Sortieren). */
+    public List<UUID> lockOccasion(String occasion) {
+        return jdbc.queryForList(
+            "select id from rival_reaction_template where occasion = :occasion order by position, id for update",
+            Map.of("occasion", occasion),
+            UUID.class
+        );
+    }
+
+    public void changePosition(UUID id, int position, Instant now) {
+        jdbc.update(
+            "update rival_reaction_template set position = :position, updated_at = :now where id = :id",
+            new MapSqlParameterSource("id", id).addValue("position", position).addValue("now", ts(now))
+        );
+    }
+
+    /** Aktive Vorlagen des Anlasses ohne {@code except}. */
+    public int countActive(String occasion, UUID except) {
+        Integer count = jdbc.queryForObject(
+            "select count(*) from rival_reaction_template where occasion = :occasion and active and id <> :except",
+            new MapSqlParameterSource("occasion", occasion).addValue("except", except),
+            Integer.class
+        );
+        return count == null ? 0 : count;
+    }
+
+    /** Hat schon eine Reaktion diese Vorlage genutzt? Dann bleibt sie (FA-RIVAL-14). */
+    public boolean templateUsed(UUID id) {
+        Boolean used = jdbc.queryForObject("select exists (select 1 from rival_reaction where template_id = :id)", Map.of("id", id), Boolean.class);
+        return Boolean.TRUE.equals(used);
+    }
+
+    public void deleteTemplate(UUID id) {
+        jdbc.update("delete from rival_reaction_template where id = :id", Map.of("id", id));
+    }
+
+    /** Gesendete Reaktionen je Person seit {@code since} ab {@code threshold} (nächtliche Erkennung, #121). */
+    public Map<UUID, Integer> heavySenders(Instant since, int threshold) {
+        Map<UUID, Integer> result = new java.util.LinkedHashMap<>();
+        jdbc.query(
+            "select owner_id, count(*) as n from rival_reaction_send where sent_at >= :since group by owner_id having count(*) >= :threshold order by n desc",
+            new MapSqlParameterSource("since", ts(since)).addValue("threshold", threshold),
+            rs -> {
+                result.put(rs.getObject("owner_id", UUID.class), rs.getInt("n"));
+            }
+        );
+        return result;
+    }
+
     /** Eine Vorlage, auch inaktiv. */
     public Optional<TemplateRow> template(UUID id) {
         return jdbc.query("select " + TEMPLATE_COLUMNS + " from rival_reaction_template where id = :id", Map.of("id", id), (rs, i) -> template(rs)).stream().findFirst();
