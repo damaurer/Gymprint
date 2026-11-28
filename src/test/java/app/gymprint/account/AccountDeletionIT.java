@@ -218,6 +218,14 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("setting_provenance", () ->
             jdbc.update("insert into setting_provenance (id, version, created_at, updated_at, owner_id, section, origin, recorded_at) values (?, 0, now(), now(), ?, 'goal', 'conversation', now())", UUID.randomUUID(), owner)
         );
+        // Kontrahenten-Modus (#115): Profil mit Einwilligung
+        creators.put("rival_profile", () ->
+            jdbc.update(
+                "insert into rival_profile (id, version, created_at, updated_at, owner_id, active, consent_version, consented_at, share_values, hide_details) values (?, 0, now(), now(), ?, true, 1, now(), true, false)",
+                owner,
+                owner
+            )
+        );
         // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
         UUID conversationId = UUID.randomUUID();
         UUID chatMessageId = UUID.randomUUID();

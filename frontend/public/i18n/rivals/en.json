@@ -1,0 +1,53 @@
+{
+  "rivals": {
+    "consent": {
+      "step": "Rival mode · Step {{step}} of 3",
+      "progress": "Step {{step}} of 3",
+      "close": "Close",
+      "outdated": "The consent has changed. Agree to the new version so the mode runs again.",
+      "excluded": "You have been excluded from rival mode and cannot turn it on.",
+      "offline": "You need a connection to turn it on.",
+      "next": "Next",
+      "back": "Back",
+      "cancel": "Cancel",
+      "agree": "Agree and turn on",
+      "enabled": "Rival mode is on.",
+      "failed": "Turning it on didn't work. Please try again.",
+      "previewFailed": "The preview can't be loaded right now.",
+      "notificationsHint": "Without notifications you only see news in the overview.",
+      "step1": {
+        "title": "What is shared",
+        "shared": "Your rivals learn",
+        "sharedName": "Your name, as it appears in your account",
+        "sharedStart": "When you start a workout and which plan",
+        "sharedRecord": "When you set a new personal record",
+        "sharedReactions": "Your reactions to their updates",
+        "never": "They never learn",
+        "neverGym": "Your gym and your location",
+        "neverEnd": "When you finish your workout",
+        "neverBody": "Weight, measurements, nutrition and health data",
+        "neverCoach": "Your conversations with the AI coach",
+        "note": "Every workout start is shared. Individual workouts can't be excluded. Turning it off pauses the mode; revoking ends all connections and deletes your updates."
+      },
+      "step2": {
+        "title": "How rivals see you",
+        "intro": "This is how your start appears to your rivals:",
+        "app": "Gymprint",
+        "now": "now",
+        "started": "started a workout: Day B Pull · 6 exercises",
+        "nameFallback": "Your name",
+        "nameHint": "The name comes from your account. In rival mode you always appear with your real name.",
+        "shareValues": "Share values with personal records",
+        "shareValuesHint": "With value: “new personal record in bench press: {{value}}”. Without: only the exercise."
+      },
+      "step3": {
+        "title": "Reactions to you",
+        "intro": "Rivals only react with ready-made phrases. They arrive in the form that matches your fitness profile.",
+        "example": "Example",
+        "reacts": "{{name}} reacts",
+        "changeProfile": "change in fitness profile",
+        "note": "Without an entry in your profile you get the neutral form. Afterwards Gymprint asks whether it may send you notifications."
+      }
+    }
+  }
+}

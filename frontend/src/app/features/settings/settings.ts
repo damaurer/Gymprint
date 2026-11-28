@@ -5,6 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AccountService } from '../../core/auth/account.service';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { ProgramService } from '../../core/program/program.service';
+import { RivalService } from '../../core/rivals/rival.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { SettingsService, UNDO_SECONDS, UndoSeconds } from '../../core/settings/settings.service';
 import { Icon } from '../../shared/icon/icon';
@@ -26,7 +27,7 @@ import { VoiceSettings } from './voice';
 
 /**
  * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
- * Spalten. Gruppen späterer Module (Kontrahenten) kommen mit ihrer Aufgabe dazu; Erinnerungen seit #92.
+ * Spalten. Erinnerungen seit #92, Kontrahenten (Zeile zu `/settings/rivals`) seit #115.
  * Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen, Kennzahlen und Konto löschen
  * geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte. Datenexport und
  * Gefahrenbereich seit #52, Import einer Sicherung seit #94.
@@ -143,6 +144,23 @@ import { VoiceSettings } from './voice';
         <gp-gym-settings />
       </section>
 
+      <section class="group" aria-labelledby="settings-rivals">
+        <h2 id="settings-rivals" class="group-title">
+          {{ 'settings.groups.rivals' | translate }}
+        </h2>
+        <gp-card class="rows">
+          <a class="row" routerLink="/settings/rivals" data-testid="settings-rivals">
+            <span class="text">
+              <span class="label">{{ 'settings.rivals.row' | translate }}</span>
+              <span class="hint">{{
+                'settings.rivals.status.' + rivals.status() | translate
+              }}</span>
+            </span>
+            <gp-icon name="chevron-right" />
+          </a>
+        </gp-card>
+      </section>
+
       <section class="group" aria-labelledby="settings-app">
         <h2 id="settings-app" class="group-title">{{ 'settings.groups.app' | translate }}</h2>
         <gp-appearance-settings />
@@ -249,6 +267,7 @@ export class Settings {
   protected readonly device = inject(DeviceSettingsService);
   /** Programm-Aktualisierung „Automatisch nach Leistung“ (#109, Benutzerhandbuch 10.1), dieselbe wie auf `Programm`. */
   protected readonly programs = inject(ProgramService);
+  protected readonly rivals = inject(RivalService);
   private readonly account = inject(AccountService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LocaleService).language;

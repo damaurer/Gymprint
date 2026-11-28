@@ -136,6 +136,19 @@ final class ArchitectureRules {
         .because("rival liest Trainingsdaten nur über Domain-Events aus app.gymprint.workout.event (docs/02 §3.1)")
         .allowEmptyShould(true);
 
+    /**
+     * Andere Module sehen vom Kontrahenten-Modus nur Domänenereignisse und die öffentliche Service-Schnittstelle (#115,
+     * docs/02 §3.8a): keine Entität, kein Repository, kein Controller des Moduls außerhalb davon.
+     */
+    static final ArchRule RIVAL_INTERNALS_STAY_IN_RIVAL = noClasses()
+        .that()
+        .resideOutsideOfPackage("app.gymprint.rival..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage("app.gymprint.rival.domain..", "app.gymprint.rival.repository..", "app.gymprint.rival.web..")
+        .because("fremde Module greifen auf den Kontrahenten-Modus nur über Dienste und Ereignisse zu (docs/02 §3.8a)")
+        .allowEmptyShould(true);
+
     private static final Pattern MODULE_OF = Pattern.compile("^app\\.gymprint\\.([a-z]+)\\..*");
 
     private static final ArchCondition<JavaClass> USE_ONLY_OWN_REPOSITORIES = new ArchCondition<>("nur Repositories des eigenen Moduls verwenden") {

@@ -34,6 +34,9 @@ class ArchitectureTest {
     static final ArchRule rivalReadsWorkoutsOnlyThroughEvents = ArchitectureRules.RIVAL_READS_WORKOUTS_ONLY_THROUGH_EVENTS;
 
     @ArchTest
+    static final ArchRule rivalInternalsStayInRival = ArchitectureRules.RIVAL_INTERNALS_STAY_IN_RIVAL;
+
+    @ArchTest
     static final ArchRule modulesUseOnlyOwnRepositories = ArchitectureRules.MODULES_USE_ONLY_OWN_REPOSITORIES;
 
     @ArchTest

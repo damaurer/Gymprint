@@ -9,7 +9,8 @@
       "help": "Help and legal",
       "danger": "Danger zone",
       "gym": "Gym",
-      "reminders": "Reminders"
+      "reminders": "Reminders",
+      "rivals": "Rivals"
     },
     "statistics": {
       "workouts": "Sessions",
@@ -360,6 +361,53 @@
       "planProposal": "New plan proposal",
       "proposalExpiring": "Proposal expires soon",
       "coachAnswer": "AI coach answer ready"
+    },
+    "rivals": {
+      "group": "Rivals",
+      "row": "Rival mode",
+      "status": {
+        "active": "On",
+        "paused": "Paused",
+        "none": "Off",
+        "outdated": "New consent needed",
+        "excluded": "Excluded"
+      },
+      "title": "Rivals",
+      "eyebrow": "Settings · Rival mode",
+      "mode": "Rival mode",
+      "modeHint": "Turning it off only pauses, connections stay",
+      "off": "The mode is off. When you turn it on, Gymprint first shows you what is shared.",
+      "outdated": "The consent has changed. The mode rests until you agree to the new version.",
+      "outdatedAction": "View new version",
+      "excluded": "You have been excluded from rival mode.",
+      "shareValues": "Share values with personal records",
+      "shareValuesHint": "e.g. {{value}}",
+      "hideDetails": "Hide details",
+      "hideDetailsHint": "Notification only shows “News from a rival”",
+      "quiet": "Quiet hours",
+      "quietHint": "No notification, overview only",
+      "quietFrom": "From",
+      "quietTo": "To",
+      "blocked": "Blocked people",
+      "all": "All rivals",
+      "identity": "You change your name in your account and the form of reactions in your fitness profile.",
+      "revoke": "Revoke consent",
+      "revokeHint": "Ends all connections and deletes your updates",
+      "revokeOffline": "You need a connection to revoke.",
+      "revoked": "Consent revoked. Rival mode is off.",
+      "revokeFailed": "Revoking didn't work. Please try again.",
+      "paused": "Paused. Nothing goes out and nothing comes in.",
+      "revokeSheet": {
+        "title": "Revoke consent?",
+        "message": "This can't be undone. If you only want a break, turn the mode off.",
+        "connections": "All connections will end",
+        "connectionsCount": "All {{count}} connections will end",
+        "messages": "Your updates and reactions are deleted, also for your rivals",
+        "blocks": "Blocks stay in place",
+        "newConsent": "You need a new consent for new connections",
+        "confirm": "Revoke and delete",
+        "pause": "Only pause"
+      }
     }
   }
 }

@@ -25,6 +25,8 @@ import programDe from '../../public/i18n/program/de.json';
 import programEn from '../../public/i18n/program/en.json';
 import privacyDe from '../../public/i18n/privacy/de.json';
 import privacyEn from '../../public/i18n/privacy/en.json';
+import rivalsDe from '../../public/i18n/rivals/de.json';
+import rivalsEn from '../../public/i18n/rivals/en.json';
 import settingsDe from '../../public/i18n/settings/de.json';
 import settingsEn from '../../public/i18n/settings/en.json';
 import statisticsDe from '../../public/i18n/statistics/de.json';
@@ -55,6 +57,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...profileDe,
         ...programDe,
         ...onboardingDe,
+        ...rivalsDe,
       });
       translate.setTranslation('en', {
         ...en,
@@ -70,6 +73,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...profileEn,
         ...programEn,
         ...onboardingEn,
+        ...rivalsEn,
       });
       // jsdom meldet en-US; Tests laufen unabhängig davon auf Deutsch.
       if (forceGerman) inject(PreferencesService).language.set('de');

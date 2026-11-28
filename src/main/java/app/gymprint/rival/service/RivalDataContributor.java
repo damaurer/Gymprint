@@ -1,0 +1,139 @@
+package app.gymprint.rival.service;
+
+import app.gymprint.account.data.ImportMode;
+import app.gymprint.account.data.ImportResult;
+import app.gymprint.account.data.UserDataContributor;
+import app.gymprint.account.data.UserDataOrder;
+import app.gymprint.account.data.UserDataReader;
+import app.gymprint.account.data.UserDataWriter;
+import app.gymprint.rival.domain.RivalProfile;
+import app.gymprint.rival.repository.RivalProfileRepository;
+import app.gymprint.sync.service.SyncChangeKind;
+import app.gymprint.sync.service.SyncChangeRecorder;
+import app.gymprint.web.rest.errors.GymprintException;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+
+/**
+ * Datenvertrag des Kontrahenten-Modus (#115, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen;
+ * Kontrahenten (nur Namen), eigene Mitteilungen und Reaktionen folgen mit #117 bis #119, Mitteilungen anderer nie.
+ *
+ * <p>Der Import übernimmt nur die Einstellungen und nur, wenn es noch kein Profil gibt: Einwilligung und Modus kommen nie
+ * aus einer Datei, sondern nur aus den drei Schritten; Verbindungen entstehen nur persönlich (docs/02 §3.9).
+ */
+@Component
+class RivalDataContributor implements UserDataContributor {
+
+    static final String SECTION = "rival";
+    static final String TYPE = "rivalProfile";
+
+    private final RivalProfileRepository profiles;
+    private final RivalDataEraser eraser;
+    private final SyncChangeRecorder changes;
+
+    RivalDataContributor(RivalProfileRepository profiles, RivalDataEraser eraser, SyncChangeRecorder changes) {
+        this.profiles = profiles;
+        this.eraser = eraser;
+        this.changes = changes;
+    }
+
+    /** Format im Export; Feldnamen wie im Sync-Protokoll. */
+    record ProfileRecord(
+        Boolean active,
+        Boolean shareValues,
+        Boolean hideDetails,
+        String quietFrom,
+        String quietTo,
+        Integer consentVersion,
+        Instant consentedAt,
+        Instant excludedAt
+    ) {
+        static ProfileRecord of(RivalProfile profile) {
+            return new ProfileRecord(
+                profile.isActive(),
+                profile.isShareValues(),
+                profile.isHideDetails(),
+                profile.getQuietFrom(),
+                profile.getQuietTo(),
+                profile.getConsentVersion(),
+                profile.getConsentedAt(),
+                profile.getExcludedAt()
+            );
+        }
+
+        /** Nur die Einstellungen, die ein Import übernehmen darf. */
+        boolean sameSettings(RivalProfile profile) {
+            return (
+                Objects.equals(shareValues, profile.isShareValues()) &&
+                Objects.equals(hideDetails, profile.isHideDetails()) &&
+                Objects.equals(quietFrom, profile.getQuietFrom()) &&
+                Objects.equals(quietTo, profile.getQuietTo())
+            );
+        }
+    }
+
+    @Override
+    public int getOrder() {
+        return UserDataOrder.RIVAL;
+    }
+
+    @Override
+    public String section() {
+        return SECTION;
+    }
+
+    @Override
+    public Set<Class<?>> entities() {
+        return Set.of(RivalProfile.class);
+    }
+
+    @Override
+    public void export(UUID ownerId, UserDataWriter writer) {
+        profiles.findByIdAndOwnerId(ownerId, ownerId).map(ProfileRecord::of).ifPresent(record -> writer.write(TYPE, record));
+    }
+
+    @Override
+    public ImportResult importData(UUID ownerId, UserDataReader reader, ImportMode mode) {
+        long created = 0;
+        long existing = 0;
+        long conflicts = 0;
+        for (ProfileRecord record : reader.read(TYPE, ProfileRecord.class)) {
+            var current = profiles.findByIdAndOwnerId(ownerId, ownerId);
+            if (current.isPresent()) {
+                if (record.sameSettings(current.get())) {
+                    existing++;
+                } else {
+                    conflicts++;
+                }
+                continue;
+            }
+            RivalProfile profile = new RivalProfile(ownerId);
+            try {
+                profile.changeShareValues(record.shareValues() == null ? RivalProfile.DEFAULT_SHARE_VALUES : record.shareValues());
+                profile.changeHideDetails(Boolean.TRUE.equals(record.hideDetails()));
+                profile.changeQuietFrom(RivalProfileSyncHandler.time(record.quietFrom()));
+                profile.changeQuietTo(RivalProfileSyncHandler.time(record.quietTo()));
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
+            }
+            RivalProfile saved = profiles.saveAndFlush(profile);
+            changes.record(ownerId, RivalProfileSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+            created++;
+        }
+        return new ImportResult(SECTION, created, existing, conflicts);
+    }
+
+    @Override
+    public void deleteAll(UUID ownerId) {
+        eraser.eraseAccount(ownerId);
+    }
+
+    @Override
+    public long count(UUID ownerId) {
+        return profiles.countByOwnerId(ownerId);
+    }
+}

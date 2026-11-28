@@ -34,6 +34,13 @@ export const routes: Routes = [
     data: { title: 'settings.devices.title', back: '/settings' } satisfies PageData,
   },
   {
+    // Kontrahenten-Modus (#115, FA-SET-13): Schalter, Werte, Details, Ruhezeiten, Widerruf; auch offline
+    path: 'rivals',
+    canMatch: [withAreaTranslations('settings')],
+    loadComponent: () => import('./rivals').then((m) => m.RivalSettings),
+    data: { title: 'settings.rivals.title', back: '/settings' } satisfies PageData,
+  },
+  {
     // Quellen und Lizenzen der Übungen, Schriften und Symbole (#55), auch offline
     path: 'about',
     canMatch: [withAreaTranslations('settings'), withAreaTranslations('exercises')],

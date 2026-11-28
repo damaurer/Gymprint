@@ -228,6 +228,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'proposal-change': 'id, proposalId',
     },
   },
+  {
+    version: 22,
+    description: 'Kontrahenten-Modus (#115)',
+    stores: {
+      // Name wie RivalProfileSyncHandler.ENTITY; genau ein Eintrag, die ID ist die Profil-ID
+      'rival-profile': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */
