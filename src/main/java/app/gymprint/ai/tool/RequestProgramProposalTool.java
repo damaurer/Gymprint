@@ -60,7 +60,7 @@ class RequestProgramProposalTool implements CoachTool {
             return ToolResult.error("unknown_reference", "Use only references from this conversation.");
         } catch (GymprintException e) {
             if (!"error.program.proposalLimit".equals(e.getErrorKey())) {
-                throw e;
+                return ToolResult.error("unavailable", "Program proposals are not available right now.");
             }
             return ToolResult.error("limit_reached", "No further program proposal can be requested today. Tell the user to try again tomorrow.");
         }

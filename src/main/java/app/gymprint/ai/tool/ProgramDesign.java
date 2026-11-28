@@ -145,7 +145,7 @@ public final class ProgramDesign {
             };
             String aim = switch (goal == null ? "" : goal) {
                 case "strength" -> "kraft";
-                case "endurance", "fat_loss" -> "ausdauer";
+                case "endurance" -> "ausdauer";
                 case "mobility" -> "mobilität";
                 default -> "";
             };
@@ -347,21 +347,41 @@ public final class ProgramDesign {
         usable.forEach(option -> byId.put(option.id(), option));
         List<PlanGenerator.Candidate> candidates = usable.stream().map(Option::candidate).toList();
         Map<List<String>, List<PlanGenerator.Slot>> cache = new LinkedHashMap<>();
+        Map<List<String>, Integer> occurrences = new LinkedHashMap<>();
         List<DayPlan> days = new ArrayList<>();
         for (DayFrame frame : split.days()) {
             List<PlanGenerator.Slot> slots = cache.computeIfAbsent(frame.muscles(), muscles -> {
                 PlanGenerator.Resolved resolved = new PlanGenerator.Resolved(frame.label(), profile.text(), frame.targets(), List.of(), false, count, focus);
-                List<PlanGenerator.Candidate> catalog = PlanGenerator.select(candidates, resolved, gymChecked, perDay);
+                List<PlanGenerator.Candidate> catalog = new ArrayList<>(PlanGenerator.select(candidates, resolved, gymChecked, perDay));
+                // Favoriten kommen immer in den Katalog, wenn sie die Muskeln des Tages trainieren
+                Set<String> inCatalog = catalog.stream().map(PlanGenerator.Candidate::id).collect(Collectors.toSet());
+                candidates
+                    .stream()
+                    .filter(c -> profile.favorites().contains(c.exercise().id()) && !inCatalog.contains(c.id()))
+                    .filter(c -> frame.targets().stream().anyMatch(m -> m.trains(c.muscles())))
+                    .limit(MAX_ALTERNATIVES)
+                    .forEach(catalog::add);
                 return PlanGenerator.slots(catalog, resolved, focus);
             });
+            // Wiederholte Tagestypen (Ganzkörper A/B/C) beginnen mit anderen Kandidaten, damit die Tage sich unterscheiden
+            int occurrence = occurrences.merge(frame.muscles(), 1, Integer::sum) - 1;
             List<Position> positions = new ArrayList<>();
             for (PlanGenerator.Slot slot : slots) {
-                List<Option> options = favoritesFirst(slot.candidates().stream().map(c -> byId.get(c.id())).toList(), profile);
+                List<Option> options = favoritesFirst(rotate(slot.candidates().stream().map(c -> byId.get(c.id())).toList(), occurrence), profile);
                 positions.add(new Position(slot.key(), slot.muscle().key(), slot.compound(), options, slot.reps(), slot.rest(), null, null, null, null, false, false));
             }
             days.add(new DayPlan(frame, null, List.copyOf(positions), List.of()));
         }
         return new Frame(kind, split, focus, List.copyOf(days), 0, gymChecked);
+    }
+
+    static <T> List<T> rotate(List<T> items, int by) {
+        if (items.size() < 2 || by % items.size() == 0) {
+            return items;
+        }
+        List<T> rotated = new ArrayList<>(items);
+        java.util.Collections.rotate(rotated, -(by % items.size()));
+        return List.copyOf(rotated);
     }
 
     /** Ungeliebte Übungen nur, wenn sonst zu wenige bleiben. */
@@ -444,8 +464,8 @@ public final class ProgramDesign {
                         muscle.key(),
                         compound,
                         List.copyOf(candidates),
-                        focus.reps(compound),
-                        focus.rest(compound),
+                        widen(focus.reps(compound), item.reps()),
+                        widen(focus.rest(compound), item.rest()),
                         own,
                         item.sets(),
                         item.reps(),
@@ -463,6 +483,14 @@ public final class ProgramDesign {
         int regular = intensity ? 0 : Math.max(1, exercises / 3);
         String split = current.size() <= 3 ? "full_body" : current.size() == 4 ? "upper_lower" : "push_pull_legs";
         return new Frame(kind, new Split(split, List.copyOf(frames)), focus, List.copyOf(days), mustReplace + regular, gymChecked);
+    }
+
+    /** Bereich, der den bisherigen Wert einschließt: Beibehalten ist immer erlaubt. */
+    static PlanGenerator.Range widen(PlanGenerator.Range range, Integer current) {
+        if (current == null || current <= 0 || range.contains(current)) {
+            return range;
+        }
+        return new PlanGenerator.Range(Math.min(range.min(), current), Math.max(range.max(), current));
     }
 
     /** Ersatz für eine Übung (FR-16): gleiches Bewegungsmuster zuerst, dann gleiche Hauptmuskelgruppe; nicht im Tag, nicht abgelehnt. */

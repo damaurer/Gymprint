@@ -1,0 +1,11 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Wochenprogramm auf Deutsch (full_body, Art: intensity)",
+      "text": "{\"name\":\"Ganzkörper\",\"days\":{\"d1\":{\"exercises\":{\"1_chest\":{\"exerciseId\":\"ex-bench-press\",\"sets\":3,\"reps\":8,\"restSeconds\":90}}},\"d2\":{\"exercises\":{\"1_back\":{\"exerciseId\":\"ex-row\",\"sets\":3,\"reps\":8,\"restSeconds\":90}}},\"d3\":{\"exercises\":{\"1_legs\":{\"exerciseId\":\"ex-squat\",\"sets\":3,\"reps\":8,\"restSeconds\":90}}}},\"changes\":[]}"
+    },
+    { "role": "user", "contains": "Wochenprogramm auf Deutsch (full_body, Art: new)", "text": "{}" },
+    { "role": "user", "contains": "die diesen Programmvorschlag erklären", "text": "Dein Programm bleibt gleich: drei Ganzkörpertage mit Grundübungen." }
+  ]
+}
