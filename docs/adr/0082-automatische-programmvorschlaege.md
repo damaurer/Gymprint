@@ -29,9 +29,10 @@ Bis #108 entstehen Vorschläge nur auf Anforderung. Das Programm soll sich mit d
 ### Lauf (`ProgramAutomation`, Modul `ai`)
 
 - `ProgramAutomationJob` mit ShedLock: Takt `gymprint.program.automation.cron` (Standard alle 10 Minuten) und Ablauf `…expiry-cron` (stündlich). Je Takt erst die vorgemerkten Profil- und Gymänderungen, dann die Nächte.
+- Je Takt gehen alle Kandidaten seitenweise (`batch-size` je Seite, nach ID) durch: Personen, deren Platz im Fenster noch nicht erreicht ist, dürfen andere nicht aus ihrer Nacht verdrängen.
 - **Nacht**: je Person einmal in ihrem Zeitfenster (`night-start` 01:00 bis `night-end` 05:00 Ortszeit, also vor 7 Uhr, TNFA-11), der Platz im Fenster aus der ID, damit die Läufe verteilt sind. Reihenfolge:
   1. Schalter aus oder kein Programm: nichts. Vorschlag in Erstellung: nichts.
-  2. **Pflicht ohne Modell**: Gym nicht mehr lesbar oder Übungen dort nicht mehr ausführbar ergibt einen Vorschlag „Gymänderung“ (Art `rebuild`, Regel `homegym_ended` bzw. `equipment_unavailable`). Ein offener Vorschlag deckt die Pflicht ab, außer es ist seitdem etwas Neues gemeldet oder das Gym ist weg.
+  2. **Pflicht ohne Modell**: Gym nicht mehr lesbar oder Übungen dort nicht mehr ausführbar ergibt einen Vorschlag „Gymänderung“ (Art `rebuild`, Regel `homegym_ended` bzw. `equipment_unavailable`). Geräte nur mit einer neuen Meldung (`pending_equipment_at`): Wurde der Ersatz abgelehnt oder ist er abgelaufen, kommt er nicht jede Nacht wieder (FA-PROG-14). Ein offener Vorschlag deckt die Pflicht ab, außer es ist seitdem etwas Neues gemeldet oder das Gym ist weg. Der Ersatz für Geräte gilt für das Gym des Programms, nicht für das feste Gym; nur ein nicht mehr lesbares Gym wird durch das feste Gym ersetzt (FR-23).
   3. Offener Vorschlag: keine Entscheidung (Schutzregel).
   4. **Signale** (`ProgramSignals`, deterministisch): Stagnation (FR-14) bei mehreren Übungen, deutlich übertroffene Zielwiederholungen, Planerfüllung, häufig übersprungen oder ersetzt, Trainingstreue, Verschiebungen (FA-DAY-07), Zeit seit der letzten Version, Bewertung (FA-RES-03), Akzeptanz (FR-18). Ohne auslösendes Signal **kein Modellaufruf**, Ausgang `no_signal`.
   5. Sonst `ProgramDecider`: ein kurzer Aufruf über `AiGateway` (Aufgabe `PLAN_GENERATION`, strukturiert: `propose`, `kind`, `reason`; höchstens 300 Tokens, zählt zum Kontingent der Person). Nein: Ausgang `none` mit Begründung. Ja: Vorschlag „Leistungsdaten“ mit den Signalen als Regel und der gewählten Art.
@@ -67,6 +68,16 @@ Bis #108 entstehen Vorschläge nur auf Anforderung. Das Programm soll sich mit d
 - **Ablauf stündlich** statt täglich: Der Job ist billig, und die Erinnerung trifft so den Zeitpunkt zwei Tage vor Ablauf genauer.
 - **Tests ohne WireMock**: Die Einzelfallentscheidung zählt ein Testbaustein (`ProgramDecider`), weil der Modellaufruf über `AiGateway` läuft und dort schon mit `ReplayChatModel` geprüft ist.
 - Die Schwellen der Signale stehen unter `gymprint.program.automation.signals`; ihre Pflege in der Administration folgt mit #110.
+
+## Prüfung (28.11.2026)
+
+Gefundene Fehler und Korrekturen auf dem PR-Branch:
+
+- **Ersatz im falschen Gym**: Der nächtliche Vorschlag bei ausgefallenen Geräten lief als `GYM_CHANGE` und nahm deshalb das feste Gym statt des Gyms des Programms. Wer das Programm für ein anderes Gym gewählt hatte, bekam einen Umbau für ein Gym, in dem der Ausfall gar nicht war, und das Gym des Programms wechselte. `ProgramAutomation.Starter` nimmt jetzt eine `GymRequest`; bei Geräten ist es das Gym des Programms.
+- **Geräte-Vorschlag jede Nacht**: Nach Ablehnung oder Ablauf des Ersatzvorschlags blieb die Übung nicht ausführbar, und jede Nacht entstand derselbe Vorschlag neu. Jetzt nur mit neuer Meldung.
+- **Verdrängung im Nachtlauf**: Die Kandidaten kamen in einer Seite mit `batch-size` (200), sortiert nach letzter Nacht und ID. Personen, deren Platz noch nicht erreicht war, füllten die Seite, und ab etwa 200 Personen mit eingeschaltetem Schalter fielen andere aus ihrem Fenster. Jetzt seitenweise über alle Kandidaten.
+- **Volle Testsuite rot**: `ProgramAutomationIT` bringt einen eigenen Anwendungskontext mit; zusammen mit den übrigen zwischengespeicherten Kontexten reichten die Verbindungen der geteilten Test-Datenbank nicht mehr, und die Keycloak-ITs scheiterten mit „too many clients“. Der Kontext wird jetzt nach der Klasse geschlossen (`@DirtiesContext`).
+- Tests: `ProgramAutomationIT` (Abnahmekriterium 9 mit anderem festen Gym und mit Ablehnung).
 
 ## Folgen
 

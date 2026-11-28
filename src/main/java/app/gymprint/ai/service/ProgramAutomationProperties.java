@@ -14,7 +14,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param expiryCron Ablauf offener Vorschläge und Erinnerung zwei Tage vorher (UTC), {@code -} schaltet ab
  * @param nightStart Beginn des Zeitfensters in der Ortszeit der Person
  * @param nightEnd Ende des Zeitfensters (vor 7 Uhr, TNFA-11: fertig bis zum Morgen)
- * @param batchSize Personen je Takt
+ * @param batchSize Personen je Seite; ein Takt geht seitenweise alle Kandidaten durch
  * @param settle Ruhezeit nach einer Profil- oder Gymänderung, damit mehrere Änderungen einen Vorschlag ergeben
  * @param eventSpacing Abstand zwischen Vorschlägen aus Ereignissen (Entprellung, docs/02 §3.7.9)
  * @param signals Schwellen der Signale

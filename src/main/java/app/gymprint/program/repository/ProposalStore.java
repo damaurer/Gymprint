@@ -60,14 +60,21 @@ public class ProposalStore {
         );
     }
 
-    /** Personen mit „Automatisch nach Leistung“ und aktivem Programm, deren letzter Nachtlauf vor {@code before} liegt. */
-    public List<UUID> nightCandidates(java.time.LocalDate before, int limit) {
+    /**
+     * Personen mit „Automatisch nach Leistung“ und aktivem Programm, deren letzter Nachtlauf vor {@code before} liegt,
+     * seitenweise nach ID ab {@code after} (ausschließlich; {@code null} = von vorn). Seitenweise, weil Personen, deren
+     * Platz im Zeitfenster noch nicht erreicht ist, sonst die Seite füllen und andere aus ihrer Nacht verdrängen.
+     */
+    public List<UUID> nightCandidates(java.time.LocalDate before, UUID after, int limit) {
         return jdbc.queryForList(
             "select s.owner_id from program_settings s where s.auto_update and (s.night_run_on is null or s.night_run_on < ?) " +
+            "and (cast(? as uuid) is null or s.owner_id > ?) " +
             "and exists (select 1 from training_program p where p.owner_id = s.owner_id and p.status = 'active' and p.active_version_id is not null) " +
-            "order by s.night_run_on nulls first, s.owner_id limit ?",
+            "order by s.owner_id limit ?",
             UUID.class,
             java.sql.Date.valueOf(before),
+            after,
+            after,
             limit
         );
     }

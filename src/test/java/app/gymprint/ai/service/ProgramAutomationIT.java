@@ -56,6 +56,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
@@ -67,6 +68,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Test-Starter den Vorschlag direkt, und die Entscheidung kommt aus einer Liste (gezählte Modellaufrufe).
  */
 @Import(ProgramAutomationIT.Beans.class)
+// eigener Kontext (Uhr, Starter, Entscheidung): danach schließen, sonst reichen die Verbindungen der geteilten
+// Datenbank für die übrigen Kontexte nicht ("too many clients", Keycloak-ITs)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ProgramAutomationIT extends AbstractRepositoryIT {
 
     private static final UUID LEG_PRESS = Exercise.libraryId("ex-legpress");
@@ -88,9 +92,15 @@ class ProgramAutomationIT extends AbstractRepositoryIT {
         }
 
         @Override
-        public ProgramProposalService.Started start(UUID ownerId, ProgramProposalService.Trigger trigger, String triggerRule, String requestedKind) {
+        public ProgramProposalService.Started start(
+            UUID ownerId,
+            ProgramProposalService.Trigger trigger,
+            ProgramProposalService.GymRequest gym,
+            String triggerRule,
+            String requestedKind
+        ) {
             calls.add(new Call(ownerId, trigger, triggerRule, requestedKind));
-            return proposals.begin(ownerId, trigger, ProgramProposalService.GymRequest.DEFAULT, null, triggerRule, requestedKind);
+            return proposals.begin(ownerId, trigger, gym, null, triggerRule, requestedKind);
         }
 
         List<Call> of(UUID ownerId) {
@@ -225,6 +235,9 @@ class ProgramAutomationIT extends AbstractRepositoryIT {
         preference(user, gym);
         ProgramService.ActiveProgram program = activate(user, LEG_PRESS, DB_BENCH, DB_ROW);
         enable(user, gym);
+        // festes Gym inzwischen ein anderes: der Ersatz gilt trotzdem für das Gym des Programms
+        preference(user, publicGym(user));
+        jdbc.update("update program_settings set pending_gym_at = null where owner_id = ?", user.ownerId());
 
         // ohne Meldung: nichts zu tun, keine Modellentscheidung nötig
         assertThat(automation.night(user.ownerId(), today(user))).isEqualTo(ProgramAutomation.Result.NO_SIGNAL);
@@ -252,6 +265,7 @@ class ProgramAutomationIT extends AbstractRepositoryIT {
         ProgramProposalService.ProposalView view = proposalService.find(user.ownerId(), proposalId).orElseThrow();
         assertThat(view.trigger()).isEqualTo("gym_change");
         assertThat(view.kind()).isEqualTo("rebuild");
+        assertThat(jdbc.queryForObject("select gym_id from plan_proposal where id = ?", UUID.class, proposalId)).isEqualTo(gym);
         List<ProgramProposalService.ChangeDraft> changes = proposalService.changes(user.ownerId(), proposalId);
         assertThat(changes).anyMatch(c -> LEG_PRESS.equals(c.oldExerciseId()) && c.newExerciseId() != null && "equipment_unavailable".equals(c.reason()));
         // bis zur Annahme bleibt das bisherige Programm aktiv
@@ -261,6 +275,11 @@ class ProgramAutomationIT extends AbstractRepositoryIT {
         // offen und nichts Neues gemeldet: kein zweiter Vorschlag in der nächsten Nacht
         clock.advance(Duration.ofDays(2));
         assertThat(automation.night(user.ownerId(), today(user).plusDays(3))).isEqualTo(ProgramAutomation.Result.BLOCKED);
+        assertThat(starter.of(user.ownerId())).hasSize(1);
+
+        // abgelehnt und nichts Neues gemeldet: der Ersatz kommt nicht jede Nacht wieder (FA-PROG-14)
+        jdbc.update("update plan_proposal set status = 'rejected', decided_at = now() where id = ?", proposalId);
+        assertThat(automation.night(user.ownerId(), today(user).plusDays(4))).isNotEqualTo(ProgramAutomation.Result.PROPOSAL);
         assertThat(starter.of(user.ownerId())).hasSize(1);
     }
 

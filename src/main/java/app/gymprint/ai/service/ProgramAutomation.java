@@ -58,7 +58,13 @@ public class ProgramAutomation {
 
     /** Startet einen automatischen Vorschlag; Standard über {@link ProgramProposals#request} (Warteschlange). */
     public interface Starter {
-        ProgramProposalService.Started start(UUID ownerId, ProgramProposalService.Trigger trigger, String triggerRule, String requestedKind);
+        ProgramProposalService.Started start(
+            UUID ownerId,
+            ProgramProposalService.Trigger trigger,
+            ProgramProposalService.GymRequest gym,
+            String triggerRule,
+            String requestedKind
+        );
 
         @Component
         class Queued implements Starter {
@@ -70,8 +76,14 @@ public class ProgramAutomation {
             }
 
             @Override
-            public ProgramProposalService.Started start(UUID ownerId, ProgramProposalService.Trigger trigger, String triggerRule, String requestedKind) {
-                return proposals.request(ownerId, trigger, ProgramProposalService.GymRequest.DEFAULT, null, triggerRule, requestedKind);
+            public ProgramProposalService.Started start(
+                UUID ownerId,
+                ProgramProposalService.Trigger trigger,
+                ProgramProposalService.GymRequest gym,
+                String triggerRule,
+                String requestedKind
+            ) {
+                return proposals.request(ownerId, trigger, gym, null, triggerRule, requestedKind);
             }
         }
     }
@@ -127,10 +139,17 @@ public class ProgramAutomation {
         // Datum in UTC plus ein Tag: in keiner Zeitzone ist die Nacht schon weiter
         LocalDate before = now.atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1);
         Map<Result, Integer> counts = new LinkedHashMap<>();
-        for (UUID owner : automation.nightCandidates(before, properties.batchSize())) {
-            Result result = safely(() -> nightIfDue(owner));
-            counts.merge(result, 1, Integer::sum);
-        }
+        // alle Kandidaten seitenweise: wessen Platz noch nicht erreicht ist, darf andere nicht verdrängen
+        UUID after = null;
+        List<UUID> page;
+        do {
+            page = automation.nightCandidates(before, after, properties.batchSize());
+            for (UUID owner : page) {
+                Result result = safely(() -> nightIfDue(owner));
+                counts.merge(result, 1, Integer::sum);
+            }
+            after = page.isEmpty() ? after : page.getLast();
+        } while (page.size() == properties.batchSize());
         counts.remove(Result.SKIPPED);
         if (events > 0 || !counts.isEmpty()) {
             LOG.info("Programm-Aktualisierung: {} aus Ereignissen, Nacht {}", events, counts);
@@ -184,10 +203,16 @@ public class ProgramAutomation {
         // Pflichten ohne Modell: Gym weg oder Übungen nicht mehr ausführbar (FA-GYM-16, Abnahmekriterium 9)
         boolean spaced = state.lastEventProposalAt() == null || !state.lastEventProposalAt().isAfter(clock.instant().minus(properties.eventSpacing()));
         boolean mandatory = !state.gymReadable() || !state.unavailable().isEmpty();
-        // ein offener Vorschlag deckt die Pflicht schon ab, außer es ist seitdem etwas Neues gemeldet worden
-        if (mandatory && spaced && (!state.open() || state.pendingEquipmentAt() != null || !state.gymReadable())) {
-            String rule = !state.gymReadable() ? "homegym_ended" : "equipment_unavailable";
-            if (start(ownerId, ProgramProposalService.Trigger.GYM_CHANGE, rule, "rebuild", true)) {
+        // Geräte nur mit neuer Meldung: Hat die Person den Ersatz schon abgelehnt oder ablaufen lassen, kommt er nicht
+        // jede Nacht wieder (FA-PROG-14). Ein offener Vorschlag deckt die Pflicht ab, außer es ist seitdem etwas
+        // Neues gemeldet worden; ein nicht mehr lesbares Gym ersetzt der Vorschlag durch das feste Gym (FR-23).
+        boolean due = !state.gymReadable() || state.pendingEquipmentAt() != null;
+        if (mandatory && spaced && due) {
+            boolean gone = !state.gymReadable();
+            String rule = gone ? "homegym_ended" : "equipment_unavailable";
+            // Ersatz für ausgefallene Geräte im selben Gym; nur wenn das Gym weg ist, gilt das feste Gym
+            ProgramProposalService.GymRequest gym = gone || state.gymId() == null ? ProgramProposalService.GymRequest.DEFAULT : new ProgramProposalService.GymRequest(state.gymId(), false);
+            if (start(ownerId, ProgramProposalService.Trigger.GYM_CHANGE, gym, rule, "rebuild", true)) {
                 automation.decide(ownerId, ProgramAutomationService.PROPOSAL, List.of(rule), null);
                 return count(Result.PROPOSAL);
             }
@@ -241,7 +266,7 @@ public class ProgramAutomation {
         }
         List<String> rule = new ArrayList<>(keys);
         rule.remove(ProgramSignals.LOW_ACCEPTANCE);
-        if (!start(ownerId, ProgramProposalService.Trigger.PERFORMANCE, String.join(",", rule), d.kind(), false)) {
+        if (!start(ownerId, ProgramProposalService.Trigger.PERFORMANCE, ProgramProposalService.GymRequest.DEFAULT, String.join(",", rule), d.kind(), false)) {
             return count(Result.UNDECIDED);
         }
         automation.decide(ownerId, ProgramAutomationService.PROPOSAL, keys, d.reason());
@@ -269,12 +294,12 @@ public class ProgramAutomation {
         }
         ProgramProposalService.Trigger trigger = gym ? ProgramProposalService.Trigger.GYM_CHANGE : ProgramProposalService.Trigger.PROFILE_CHANGE;
         String rule = gym ? "gym_changed" : "profile_changed";
-        return start(ownerId, trigger, rule, null, true) ? Result.PROPOSAL : Result.UNDECIDED;
+        return start(ownerId, trigger, ProgramProposalService.GymRequest.DEFAULT, rule, null, true) ? Result.PROPOSAL : Result.UNDECIDED;
     }
 
-    private boolean start(UUID ownerId, ProgramProposalService.Trigger trigger, String rule, String kind, boolean event) {
+    private boolean start(UUID ownerId, ProgramProposalService.Trigger trigger, ProgramProposalService.GymRequest gym, String rule, String kind, boolean event) {
         try {
-            ProgramProposalService.Started started = starter.start(ownerId, trigger, rule, kind);
+            ProgramProposalService.Started started = starter.start(ownerId, trigger, gym, rule, kind);
             if (!started.created()) {
                 return false;
             }

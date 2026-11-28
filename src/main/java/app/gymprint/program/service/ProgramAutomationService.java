@@ -165,10 +165,13 @@ public class ProgramAutomationService {
 
     // --- Auswahl der Personen -----------------------------------------------------------------------------------------
 
-    /** Personen für den Nachtlauf (Schalter an, aktives Programm), deren letzter Lauf vor {@code before} war. */
+    /**
+     * Personen für den Nachtlauf (Schalter an, aktives Programm), deren letzter Lauf vor {@code before} war; seitenweise
+     * nach ID ab {@code after} (ausschließlich, {@code null} = erste Seite).
+     */
     @Transactional(readOnly = true)
-    public List<UUID> nightCandidates(LocalDate before, int limit) {
-        return store.nightCandidates(before, limit);
+    public List<UUID> nightCandidates(LocalDate before, UUID after, int limit) {
+        return store.nightCandidates(before, after, limit);
     }
 
     /** Sperre je Person und Nacht (eigene Transaktion des Aufrufers oder diese). */
