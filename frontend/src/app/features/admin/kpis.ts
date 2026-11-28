@@ -73,7 +73,7 @@ interface SeriesRow {
           [rows]="rows()"
           [rowKey]="key"
           selectable
-          [selectedKey]="selectedId()"
+          [selectedKey]="selected()?.id ?? null"
           (rowSelect)="selectedId.set($event.id)"
         />
       }

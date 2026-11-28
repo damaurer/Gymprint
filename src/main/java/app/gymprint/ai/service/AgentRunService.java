@@ -325,6 +325,8 @@ public class AgentRunService {
         String[] flushed = { "" };
         Integer[] firstTokenMs = { null };
         AgentLoop.Result result = null;
+        // Auch ein gescheiterter Lauf behält seine Debug-Daten (#103): gerade dann braucht sie der Administrator
+        String[] debugHolder = { null };
         try (AiGateway.Client client = gateway.client(channel.ownerId(), AiTask.CHAT, debugRequested)) {
             List<Message> history = readOnly.execute(status -> history(channel));
             Instant deadline = start.plus(properties.timeout());
@@ -349,6 +351,7 @@ public class AgentRunService {
                 });
             } finally {
                 debug = client.debugAllowed() ? debug(client, result) : null;
+                debugHolder[0] = debug;
             }
             return switch (result.stop()) {
                 case CANCELLED -> new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs[0], result.iterations(), result.promptTokens(), result.completionTokens(), debug, false);
@@ -360,14 +363,14 @@ public class AgentRunService {
             int iterations = result == null ? 1 : result.iterations();
             boolean nothingSent = unavailable != null && channel.content().isEmpty();
             if (channel.cancelled()) {
-                return new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs[0], iterations, 0, 0, null, nothingSent);
+                return new Outcome(AgentRunStatus.CANCELLED, null, firstTokenMs[0], iterations, 0, 0, debugHolder[0], nothingSent);
             }
             if (unavailable != null) {
                 // Prüfung, Ausfallschutz oder Anonymisierung haben abgelehnt; ging im Lauf noch nichts hinaus, zählt er nicht
-                return new Outcome(AgentRunStatus.ERROR, unavailable.reason().wire(), firstTokenMs[0], nothingSent ? 0 : iterations, 0, 0, null, nothingSent);
+                return new Outcome(AgentRunStatus.ERROR, unavailable.reason().wire(), firstTokenMs[0], nothingSent ? 0 : iterations, 0, 0, debugHolder[0], nothingSent);
             }
             LOG.warn("Agentenlauf {}: Anbieter fehlgeschlagen ({})", channel.runId(), e.getClass().getSimpleName());
-            return new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, firstTokenMs[0], iterations, 0, 0, null, false);
+            return new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, firstTokenMs[0], iterations, 0, 0, debugHolder[0], false);
         }
     }
 

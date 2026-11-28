@@ -461,6 +461,19 @@ class AgentRunIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aFailedRunOfAnAdministratorKeepsItsDebugData() throws Exception {
+        // #103: gerade ein gescheiterter Lauf braucht die Debug-Ansicht; die gesendete anonymisierte Fassung bleibt
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, new AiModelConfig.Settings("mistral", "broken-" + UUID.randomUUID(), AiTestSupport.KEY_REF, "test", 128_000, new BigDecimal("0.30"), 8, 10, 2, true));
+        TestUser user = newUser();
+        AgentRunService.StartedRun started = service.send(user.ownerId(), UUID.randomUUID(), "Bitte um einen Rat für Test Person", true);
+        await().atMost(Duration.ofSeconds(10)).until(() -> runStatus(user, started.runId()) == AgentRunStatus.ERROR);
+
+        AgentRun run = inTx(() -> runs.requireOwned(started.runId(), user.ownerId()));
+        assertThat(run.getErrorKey()).isEqualTo("provider_error");
+        assertThat(run.getDebug()).contains("\"kind\":\"request\"", "Bitte um einen Rat").doesNotContain("Test Person");
+    }
+
+    @Test
     void theChatStreamOverMistralIsAnonymized() throws Exception {
         String model = "stream-chat-" + UUID.randomUUID();
         AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, new AiModelConfig.Settings("mistral", model, AiTestSupport.KEY_REF, "test", 128_000, new BigDecimal("0.30"), 8, 10, 2, false));
