@@ -51,9 +51,9 @@ export interface ReactionTemplates {
   readonly notificationActions: number;
 }
 
-/** Person nur als Nummer (`RivalAdminService.SubjectDto`). */
+/** Person nur als Nummer (`RivalAdminService.SubjectDto`); `null`, wenn ihr Konto gelöscht ist (#122). */
 export interface RivalSubject {
-  readonly number: number;
+  readonly number: number | null;
   readonly excluded: boolean;
   readonly excludedUntil: string | null;
   readonly openReports: number;
@@ -73,6 +73,8 @@ export interface RivalReport {
   readonly ended: boolean;
   readonly status: 'open' | 'done';
   readonly result: string | null;
+  /** `account_deleted`: von der Kontolöschung der gemeldeten Person geschlossen, ohne Ergebnis (#122). */
+  readonly closure: 'account_deleted' | null;
   readonly count: number | null;
   readonly limit: number | null;
   readonly days: number | null;

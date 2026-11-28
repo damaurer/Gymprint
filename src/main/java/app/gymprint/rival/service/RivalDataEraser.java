@@ -6,15 +6,16 @@ import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalPairingStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.rival.repository.RivalReportStore;
+import app.gymprint.rival.repository.RivalSubjectStore;
 import app.gymprint.sync.service.FieldClocks;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
-import org.springframework.context.ApplicationEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +43,7 @@ public class RivalDataEraser {
     private final RivalEventStore rivalEvents;
     private final RivalReactionService reactions;
     private final RivalReportStore reports;
-    private final app.gymprint.rival.repository.RivalSubjectStore subjects;
+    private final RivalSubjectStore subjects;
 
     RivalDataEraser(
         RivalProfileRepository profiles,
@@ -54,7 +55,7 @@ public class RivalDataEraser {
         RivalEventStore rivalEvents,
         @Lazy RivalReactionService reactions,
         RivalReportStore reports,
-        app.gymprint.rival.repository.RivalSubjectStore subjects
+        RivalSubjectStore subjects
     ) {
         this.reports = reports;
         this.subjects = subjects;
@@ -90,13 +91,17 @@ public class RivalDataEraser {
         LOG.info("Einwilligung in den Kontrahenten-Modus widerrufen");
     }
 
-    /** Kontolöschung (#52): wie der Widerruf, zusätzlich Blockierungen der und an die Person und das Profil. */
+    /**
+     * Kontolöschung (#52, FA-RIVAL-24): wie der Widerruf, zusätzlich Blockierungen durch die und gegen die Person, die
+     * Nummer der Administration und das Profil; Meldungen bleiben mit Ergebnis, aber ohne die Person (#122).
+     */
     @Transactional
     public void eraseAccount(UUID ownerId) {
         eraseShared(ownerId, false);
         connections.deleteAll(ownerId);
-        // Meldungen über die Person verschwinden, eigene bleiben ohne meldende Person für die Bearbeitung (#120)
-        reports.erase(ownerId);
+        // Meldungen behalten ihr Ergebnis: offene über die Person schließen, die Person steht in keiner mehr; eigene
+        // bleiben ohne meldende Person für die Bearbeitung (#120, #122)
+        reports.erase(ownerId, clock.instant());
         subjects.erase(ownerId);
         erasePairings(ownerId, true);
         profiles.deleteAllByOwnerId(ownerId);

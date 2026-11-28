@@ -832,6 +832,8 @@
       },
       "by": "gemeldet von Mitglied {{number}}",
       "byDeleted": "gemeldet von einem gelöschten Konto",
+      "deletedMember": "Gelöschtes Konto",
+      "closedAccountDeleted": "Geschlossen: Konto der gemeldeten Person gelöscht",
       "auto": "automatisch · {{count}} von {{limit}} in {{days}} Tagen",
       "autoReactions": "automatisch · {{count}} in 24 Stunden (Grenze {{limit}} je Stunde)",
       "autoOneDay": "automatisch · {{count}} von {{limit}} an einem Tag",

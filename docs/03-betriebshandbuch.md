@@ -480,6 +480,24 @@ Höchstens 100 Kontrahenten sind möglich. Eine Verbindung gilt immer in beide R
 
 Der KI-Trainer erhält keine Daten aus dem Kontrahenten-Modus.
 
+### A9b.7 Nachweis: Wer sieht was
+
+Die Tabelle ist der Nachweis nach TNFA-15 und NFA-14 (#122). Sie entspricht Zeile für Zeile `src/test/resources/rival-access-matrix.csv`; der Integrationstest `RivalAccessMatrixIT` prüft jede Zelle gegen alle Antworten, die die Rolle abrufen kann, und `RivalAccessMatrixDocTest`, dass diese Tabelle mit der Datei übereinstimmt. Die Daten gehören der Person „selbst“.
+
+| Datum | selbst | Kontrahent | stummgeschaltet | pausiert | beendet | blockiert | dritte Person | Administrator | Modul `ai` |
+|---|---|---|---|---|---|---|---|---|---|
+| Name | ja | ja | ja | ja | nein | nein | nein | nein | nein |
+| Startmitteilung | ja | ja | ja | nein | nein | nein | nein | nein | nein |
+| Bestleistung mit Wert | ja | ja | ja | nein | nein | nein | nein | nein | nein |
+| Bestleistung ohne Wert | ja | ja | ja | nein | nein | nein | nein | nein | nein |
+| Reaktion | ja | ja | ja | ja | nein | nein | nein | nein | nein |
+| Zustand pausiert | ja | ja | ja | ja | nein | nein | nein | nein | nein |
+| Geschlecht | ja | nein | nein | nein | nein | nein | nein | nein | nein |
+
+Rollen: **Kontrahent** ist verbunden und aktiv; **stummgeschaltet** hat die Person stummgeschaltet (keine Benachrichtigung, Verlauf bleibt); **pausiert** hat den eigenen Modus vor den Mitteilungen ausgeschaltet (nichts wird nachgereicht, Name und frühere Reaktionen bleiben sichtbar); **beendet** hat die Verbindung beendet; **blockiert** wurde von der Person blockiert; **dritte Person** hat den Modus eingeschaltet, ist aber nicht verbunden; **Administrator** sieht die Administration des Modus (Meldungen nur mit Nummern); **Modul `ai`** ist der KI-Trainer des verbundenen Kontrahenten (Ergebnisse seiner Werkzeuge). Zusätzlich prüft `AnonymizationIT`, dass auch der Trainer der Person selbst keine Kontrahenten-Daten im Prompt hat.
+
+Zu den Zellen: „Bestleistung ohne Wert“ heißt, dass die Mitteilung sichtbar ist, der Wert aber bei keiner Rolle erscheint, wenn die Person Werte nicht teilt. Das Geschlecht verlässt den Server nie als Wert; Kontrahenten erhalten nur die fertigen Reaktionstexte in der passenden Form, die Person selbst sieht es in ihrem Fitnessprofil.
+
 ## A10. Erinnerungen und Benachrichtigungen
 
 1. Einstellungen → „Erinnerungen". Beim ersten Mal „Benachrichtigungen aktivieren" und die Browser-Abfrage erlauben.
@@ -736,7 +754,17 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
 - **Standort:** Koordinaten werden nur für die einmalige Gym-Bestimmung verwendet, weder gespeichert noch protokolliert. Der Reverse Proxy darf Abfrageparameter des Umkreis-Endpunkts nicht in Zugriffsprotokolle schreiben.
 - **Gym-Beiträge:** Im Änderungsverlauf ist die Person intern gespeichert, für andere aber nicht sichtbar. Bei Kontolöschung bleiben Beiträge anonymisiert erhalten; darauf weisen die Datenschutzhinweise hin.
-- **Kontrahenten-Modus:** Grundlage ist eine eigene, versionierte Einwilligung. Ihr Widerruf beendet alle Verbindungen und löscht die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Geteilt wird nur, was darin genannt ist, und nur mit bestätigten, persönlich verbundenen Kontrahenten. Kontrahenten sehen den echten Anzeigenamen. Die Geschlechtsangabe aus dem Fitnessprofil wird im Rahmen dieser Einwilligung nur für die Form der Reaktionstexte genutzt und nie als Wert übermittelt. Verläufe werden nach 90 Tagen gelöscht, Zustellprotokolle nach 7 Tagen. Push-Nachrichten laufen über die Push-Dienste der Browserhersteller (verschlüsselt); auf dem Sperrbildschirm sind sie lesbar, deshalb gibt es „Details verbergen“. Administratoren sehen keine Verläufe.
+- **Kontrahenten-Modus:** Grundlage ist eine eigene, versionierte Einwilligung. Ihr Widerruf beendet alle Verbindungen und löscht die eigenen Mitteilungen und Reaktionen auch bei den Kontrahenten. Geteilt wird nur, was darin genannt ist, und nur mit bestätigten, persönlich verbundenen Kontrahenten. Kontrahenten sehen den echten Anzeigenamen. Die Geschlechtsangabe aus dem Fitnessprofil wird im Rahmen dieser Einwilligung nur für die Form der Reaktionstexte genutzt und nie als Wert übermittelt. Verläufe werden nach 90 Tagen gelöscht (Mitteilungen samt Reaktionen und Zustellungen), Zustellprotokolle (Zustand und Zeitpunkte des Sendens) nach 7 Tagen; Metrik `gymprint.rival.retention`. Push-Nachrichten laufen über die Push-Dienste der Browserhersteller (verschlüsselt); auf dem Sperrbildschirm sind sie lesbar, deshalb gibt es „Details verbergen“. Administratoren sehen keine Verläufe.
+- **Kontrahenten-Modus, Entwurf für Datenschutzhinweise und Verarbeitungsverzeichnis** (#122, veröffentlicht mit #129):
+  - *Zweck:* Mitglieder, die sich persönlich kennen, erfahren gegenseitig von Trainingsstarts und neuen Bestleistungen und können mit festen Texten reagieren, um sich gegenseitig zu motivieren.
+  - *Rechtsgrundlage:* Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), eigene und versionierte Fassung, unabhängig von der Einwilligung in Gesundheitsangaben (vor der Veröffentlichung rechtlich prüfen); die Geschlechtsangabe aus dem Fitnessprofil wird im Rahmen dieser Einwilligung nur für die Form der Reaktionstexte genutzt.
+  - *Kategorien von Daten:* Anzeigename, Zustand des Modus (an, pausiert), Trainingsstart mit Bezeichnung des Trainingstags und Zahl der Übungen, Bestleistungen mit Übung und Wert (Wert nur, wenn geteilt), Reaktionen, Einstellungen (Ruhezeiten, Details verbergen, Stummschaltungen), Verbindungen und Blockierungen, Meldungen an die Administration. Nicht verarbeitet für den Modus: E-Mail, Gym, Standort, Körperdaten, Ernährung, Pläne, Dauer und Ende eines Trainings.
+  - *Empfänger:* nur bestätigte, persönlich verbundene Kontrahenten; Push-Nachrichten verschlüsselt über die Push-Dienste der Browserhersteller (Auftragsverarbeitung bzw. technische Übermittlung, Inhalt nur mit „Details verbergen“ aus). Administratoren sehen keine Namen und keine Verläufe, nur Meldungen mit Nummern. Der KI-Trainer erhält keine Daten aus dem Modus.
+  - *Fristen:* Mitteilungen, Reaktionen und Zustellungen 90 Tage, Zustellprotokolle 7 Tage, Kopplungstoken bis zur stündlichen Bereinigung nach ihrem Ablauf (gültig 15 Sekunden, Bestätigung 2 Minuten), Zeitpunkte gesendeter Reaktionen 1 Tag. Meldungen bleiben für die Bearbeitung; nach der Kontolöschung ohne die gelöschte Person.
+  - *Widerruf (E-71):* jederzeit unter Einstellungen → „Kontrahenten“; beendet alle Verbindungen und löscht eigene Mitteilungen und Reaktionen auch bei den Kontrahenten, eigene Blockierungen bleiben. Pausieren löscht nichts.
+  - *Kontolöschung:* zusätzlich Profil des Modus, Blockierungen durch die und gegen die Person; offene Meldungen über die Person werden geschlossen, Meldungen behalten ihr Ergebnis ohne die Person, eigene Meldungen bleiben ohne meldende Person.
+  - *Auskunft:* Der Export enthält Profil des Modus, Namen der Kontrahenten, eigene Mitteilungen, eigene Reaktionen und eigene Meldungen, nie Mitteilungen oder Reaktionen anderer.
+  - *Technische Maßnahmen:* Prüfmatrix A9b.7, Token nur als Prüfsumme und nur im Fragment der Adresse, keine Namen und Inhalte in Logs (geprüft in `RivalPrivacyIT`).
 - **Zugriff:** Administratoren haben keine Sicht auf Fachdaten der Sportler. Direkter Datenbankzugriff ist auf benannte Betreiber beschränkt und wird protokolliert.
 
 ## B9. Sicherheit im Betrieb

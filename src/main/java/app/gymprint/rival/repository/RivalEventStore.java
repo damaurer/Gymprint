@@ -43,7 +43,9 @@ public class RivalEventStore {
         /** Nur Verlauf: nachgemeldet, mehr als drei Bestleistungen oder kein Gerät. */
         OVERVIEW,
         /** Kein Gerät hat die Nachricht angenommen. */
-        FAILED;
+        FAILED,
+        /** Zustellprotokoll nach der Frist verworfen (#122); steht nur noch im Verlauf. */
+        ARCHIVED;
 
         public String wire() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -341,6 +343,17 @@ public class RivalEventStore {
     }
 
     /** Aufbewahrung (E-69): Mitteilungen samt Bestleistungen und Zustellungen. */
+    /**
+     * Verwirft das Zustellprotokoll (Zustand, Zeitpunkte) von Zustellungen vor {@code before}; die Zeile bleibt als
+     * Verlauf des Empfängers bis zur Frist der Mitteilung (#122, ADR 0095). Liefert die Zahl der geänderten Zeilen.
+     */
+    public int archiveDeliveriesBefore(Instant before) {
+        return jdbc.update(
+            "update rival_delivery set status = 'archived', claimed_at = null, sent_at = null where status <> 'archived' and created_at < :before",
+            Map.of("before", Timestamp.from(before))
+        );
+    }
+
     public int deleteCreatedBefore(Instant before) {
         return jdbc.update("delete from rival_event where created_at < :before", Map.of("before", Timestamp.from(before)));
     }

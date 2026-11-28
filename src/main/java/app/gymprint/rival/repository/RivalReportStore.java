@@ -26,13 +26,16 @@ public class RivalReportStore {
     public static final String OPEN = "open";
     public static final String DONE = "done";
 
+    /** Von der Kontolöschung der gemeldeten Person geschlossen (#122), ohne Ergebnis der Administration. */
+    public static final String ACCOUNT_DELETED = "account_deleted";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     public RivalReportStore(NamedParameterJdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /** Eine eigene Meldung (Export): wer, warum, wann und Stand der Bearbeitung. */
+    /** Eine eigene Meldung (Export): wer ({@code null} nach dessen Kontolöschung), warum, wann und Stand der Bearbeitung. */
     public record ReportRow(UUID id, UUID reportedId, String reason, String note, boolean ended, String status, Instant createdAt) {}
 
     public void insert(UUID id, UUID reporter, UUID reported, String reason, String note, boolean ended, Instant now) {
@@ -62,6 +65,7 @@ public class RivalReportStore {
         boolean ended,
         String status,
         String result,
+        String closure,
         Integer autoCount,
         Integer autoLimit,
         Integer autoDays,
@@ -70,7 +74,7 @@ public class RivalReportStore {
     ) {}
 
     private static final String ADMIN_COLUMNS =
-        "id, reporter_id, reported_id, reason, source, note, ended, status, result, auto_count, auto_limit, auto_days, created_at, resolved_at";
+        "id, reporter_id, reported_id, reason, source, note, ended, status, result, closure, auto_count, auto_limit, auto_days, created_at, resolved_at";
 
     private static AdminReportRow adminRow(java.sql.ResultSet rs) throws java.sql.SQLException {
         Timestamp resolved = rs.getTimestamp("resolved_at");
@@ -84,6 +88,7 @@ public class RivalReportStore {
             rs.getBoolean("ended"),
             rs.getString("status"),
             rs.getString("result"),
+            rs.getString("closure"),
             (Integer) rs.getObject("auto_count"),
             (Integer) rs.getObject("auto_limit"),
             (Integer) rs.getObject("auto_days"),
@@ -201,11 +206,16 @@ public class RivalReportStore {
     }
 
     /**
-     * Kontolöschung: Meldungen über die Person verschwinden, eigene Meldungen bleiben ohne meldende Person für die
-     * Bearbeitung.
+     * Kontolöschung (#122): Meldungen behalten ihr Ergebnis. Offene Meldungen über die Person schließen mit
+     * {@code closure = account_deleted}, danach steht die gemeldete Person nicht mehr darin; eigene Meldungen bleiben
+     * ohne meldende Person für die Bearbeitung.
      */
-    public void erase(UUID person) {
-        jdbc.update("delete from rival_report where reported_id = :person", Map.of("person", person));
+    public void erase(UUID person, Instant now) {
+        jdbc.update(
+            "update rival_report set status = 'done', closure = :closure, resolved_at = :now where reported_id = :person and status = 'open'",
+            new MapSqlParameterSource("person", person).addValue("closure", ACCOUNT_DELETED).addValue("now", Timestamp.from(now))
+        );
+        jdbc.update("update rival_report set reported_id = null where reported_id = :person", Map.of("person", person));
         jdbc.update("update rival_report set reporter_id = null where reporter_id = :person", Map.of("person", person));
     }
 }

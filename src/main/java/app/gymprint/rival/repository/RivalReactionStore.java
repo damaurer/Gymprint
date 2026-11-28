@@ -391,6 +391,24 @@ public class RivalReactionStore {
     }
 
     /** Nächtliche Bereinigung der Zeitpunkte. */
+    /** Wie {@link RivalEventStore#archiveDeliveriesBefore}: Zustellprotokoll der Reaktionen vor {@code before} verwerfen. */
+    public int archiveBefore(Instant before) {
+        return jdbc.update(
+            "update rival_reaction set status = 'archived', claimed_at = null, sent_at = null where status <> 'archived' and reacted_at < :before",
+            Map.of("before", Timestamp.from(before))
+        );
+    }
+
+    /** Reaktionen auf Mitteilungen vor {@code before}; sie gehen mit ihren Mitteilungen (Kaskade). */
+    public int countOnEventsBefore(Instant before) {
+        Integer count = jdbc.queryForObject(
+            "select count(*) from rival_reaction r join rival_event e on e.id = r.event_id where e.created_at < :before",
+            Map.of("before", Timestamp.from(before)),
+            Integer.class
+        );
+        return count == null ? 0 : count;
+    }
+
     public int deleteSendsBefore(Instant before) {
         return jdbc.update("delete from rival_reaction_send where sent_at < :before", Map.of("before", Timestamp.from(before)));
     }

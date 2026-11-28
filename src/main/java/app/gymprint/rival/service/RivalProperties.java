@@ -53,6 +53,8 @@ public record RivalProperties(
      * @param lateStart ein Start, der später ankommt, steht nur im Verlauf (FA-RIVAL-21)
      * @param lateRecord eine Bestleistung, deren Satz länger zurückliegt, steht nur im Verlauf
      * @param retention so lange bleiben Mitteilungen mit ihren Zustellungen (NFA-14, E-69)
+     * @param deliveryRetention so lange bleibt das Zustellprotokoll einer Zustellung oder Reaktion (Zustand, Zeitpunkte
+     *     des Sendens); danach steht sie nur noch als Verlauf (#122, ADR 0095)
      * @param stuckAfter eine Zustellung, die so lange beim Senden hängt (Prozess beendet), gilt als fehlgeschlagen
      * @param dispatchCron fällige Sammlungen veröffentlichen und offene Zustellungen senden ({@code -} schaltet ab)
      * @param cleanupCron alte Mitteilungen löschen ({@code -} schaltet ab)
@@ -63,6 +65,7 @@ public record RivalProperties(
         @DefaultValue("15m") Duration lateStart,
         @DefaultValue("24h") Duration lateRecord,
         @DefaultValue("90d") Duration retention,
+        @DefaultValue("7d") Duration deliveryRetention,
         @DefaultValue("10m") Duration stuckAfter,
         @DefaultValue("*/5 * * * * *") String dispatchCron,
         @DefaultValue("0 40 3 * * *") String cleanupCron

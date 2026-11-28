@@ -85,6 +85,7 @@ const REPORTS: RivalReports = {
       ended: false,
       status: 'open',
       result: null,
+      closure: null,
       count: 96,
       limit: 100,
       days: 2,
@@ -101,6 +102,7 @@ const REPORTS: RivalReports = {
       ended: true,
       status: 'open',
       result: null,
+      closure: null,
       count: null,
       limit: null,
       days: null,
@@ -368,5 +370,45 @@ describe('Administration des Kontrahenten-Modus (#121)', () => {
     expect((exclude.request.body as { until: string | null }).until).not.toBeNull();
     exclude.flush({ ...REPORTS.open[1], status: 'done' });
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Ausgeschlossen, Meldung geschlossen'));
+  });
+
+  it('zeigt Meldungen über gelöschte Konten ohne Nummer und ohne Ausschluss (#122)', async () => {
+    const deleted = { number: null, excluded: false, excludedUntil: null, openReports: 0 };
+    const harness = await open$('/admin/rival-reports', () => {
+      backend.expectOne('/api/admin/rivals/reports').flush({
+        open: [{ ...REPORTS.open[1], id: 'rep3', reported: deleted }],
+        done: [
+          {
+            ...REPORTS.open[1],
+            id: 'rep4',
+            reported: deleted,
+            status: 'done',
+            closure: 'account_deleted',
+            resolvedAt: '2026-11-28T12:00:00Z',
+          },
+        ],
+        openCount: 1,
+      });
+      backend.expectOne('/api/admin/rivals/exclusions').flush([]);
+      backend.expectOne('/api/admin/rivals/settings').flush(SETTINGS);
+    });
+    await waitFor(() =>
+      backend.expectOne('/api/admin/kpis').flush({
+        computedAt: '2026-11-28T10:00:00Z',
+        from: '2026-10-30',
+        to: '2026-11-28',
+        sections: [],
+      }),
+    );
+    harness.detectChanges();
+    const open = await screen.findByTestId('rival-report');
+    expect(within(open).getByTestId('rival-report-subject').textContent).toContain(
+      'Gemeldet: Gelöschtes Konto',
+    );
+    expect(within(open).queryByTestId('rival-report-exclude')).toBeNull();
+    const done = screen.getByTestId('rival-report-done');
+    expect(done.textContent).toContain('Gelöschtes Konto');
+    expect(done.textContent).toContain('Geschlossen: Konto der gemeldeten Person gelöscht');
+    await expectNoA11yViolations(harness.routeNativeElement!);
   });
 });
