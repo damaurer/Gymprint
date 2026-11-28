@@ -541,7 +541,9 @@
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "group": {
-      "global": "Everywhere"
+      "global": "Everywhere",
+      "coach": "AI coach",
+      "onboarding": "First conversation"
     },
     "global": {
       "search": "Search",
@@ -556,6 +558,12 @@
       "pageUp": "Page ↑",
       "pageDown": "Page ↓",
       "escape": "Esc"
+    },
+    "coach": {
+      "mic": "Start or stop voice input"
+    },
+    "onboarding": {
+      "mic": "Start or stop voice input"
     }
   },
   "area": {
@@ -1361,7 +1369,6 @@
     "input": {
       "label": "Message to the coach",
       "placeholder": "Ask your coach",
-      "mic": "Voice input (coming soon)",
       "send": "Send",
       "stop": "Stop"
     },
@@ -1739,6 +1746,38 @@
       "switch": "Change fixed gym",
       "dismiss": "Not now",
       "done": "Fixed gym changed. The proposal is being created."
+    }
+  },
+  "voiceInput": {
+    "button": {
+      "start": "Start voice input",
+      "stop": "Stop recording",
+      "starting": "Preparing microphone",
+      "transcribing": "Converting to text",
+      "download": "Voice input: download speech model",
+      "downloading": "Downloading speech model"
+    },
+    "listening": "Listening · {{time}}",
+    "transcribing": "Converting to text …",
+    "downloading": "Downloading speech model · {{percent}} %",
+    "slow": "Voice input is too slow on this device. Typing works as usual.",
+    "denied": "The microphone is blocked. Allow it in the browser’s site settings (icon left of the address) or in the device settings under Gymprint.",
+    "error": "Voice input is not available right now. Typing works as usual.",
+    "nothing": "Nothing recognised. Try again or type.",
+    "live": {
+      "recording": "Recording"
+    },
+    "readAloud": "Read answers aloud",
+    "permission": {
+      "title": "Use the microphone?",
+      "message": "Gymprint turns your speech into text on this device. The recording never leaves the device and is discarded right afterwards. Your browser will ask for permission next.",
+      "confirm": "Continue"
+    },
+    "download": {
+      "title": "Download speech model?",
+      "message": "For voice input, Gymprint downloads a speech model (about {{size}} MB) to this device once. After that it works offline too.",
+      "messageWifi": "For voice input, Gymprint downloads a speech model (about {{size}} MB) to this device once, on Wi-Fi only. After that it works offline too.",
+      "confirm": "Download"
     }
   }
 }

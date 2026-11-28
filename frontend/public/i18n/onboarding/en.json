@@ -6,7 +6,8 @@
       "history": "Conversation",
       "understood": "Got it: {{values}}",
       "enough": "That's enough, create the plan",
-      "chips": "Suggested answers"
+      "chips": "Suggested answers",
+      "menu": "Conversation menu"
     },
     "progress": {
       "summary": "Summary",
@@ -66,7 +67,6 @@
     "input": {
       "label": "Your answer",
       "placeholder": "Write an answer …",
-      "mic": "Speak (coming soon)",
       "send": "Send"
     },
     "known": {

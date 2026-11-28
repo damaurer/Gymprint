@@ -33,6 +33,8 @@ describe('DeviceSettingsService', () => {
       voiceLanguage: 'auto',
       gymQuestions: true,
       coachPanel: false,
+      readAnswers: false,
+      micExplained: false,
     });
   });
 

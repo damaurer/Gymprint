@@ -17,6 +17,8 @@ import { SettingsService } from '../../core/settings/settings.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
+import { fakeVoice } from '../../../testing/voice';
+import { ShellStateService } from '../../layout/shell-state.service';
 import { Coach } from './coach';
 
 function fakeCoach(messages: CoachMessage[] = []) {
@@ -49,6 +51,9 @@ async function setup(
     debug?: { available: boolean; data?: CoachDebug | null };
   } = {},
 ) {
+  // Spracheingabe (#114) mit simuliertem Transkriber; die Erklärung zum Mikrofon ist schon gesehen
+  localStorage.setItem('gp.device', JSON.stringify({ micExplained: true }));
+  const voice = fakeVoice();
   const coach = fakeCoach(messages);
   const aiEnabled = signal(options.aiEnabled ?? true);
   const byMessage = new Map<string, ExerciseProposalRecord[]>();
@@ -76,9 +81,10 @@ async function setup(
       { provide: SettingsService, useValue: { aiEnabled } },
       { provide: ExerciseProposalService, useValue: proposals },
       { provide: CoachDebugService, useValue: debug },
+      ...voice.providers,
     ],
   });
-  return { ...view, coach, aiEnabled, proposals, debug };
+  return { ...view, coach, aiEnabled, proposals, debug, voice };
 }
 
 const QUESTION: CoachMessage = {
@@ -402,6 +408,87 @@ describe('Coach', () => {
       details.open = true;
       fireEvent(details, new Event('toggle'));
       expect(await screen.findByText('Für diese Antwort gibt es keine Debug-Daten.')).toBeTruthy();
+    });
+  });
+
+  describe('Spracheingabe (#114)', () => {
+    afterEach(() => localStorage.removeItem('gp.device'));
+
+    it('puts the recognised text into the field and sends it only on submit', async () => {
+      const { container, coach, voice, fixture } = await setup();
+      const mic = screen.getByRole('button', { name: 'Spracheingabe starten' });
+      fireEvent.click(mic);
+      await fixture.whenStable();
+      const stop = await screen.findByRole('button', { name: 'Aufnahme beenden' });
+      expect(stop.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.getByTestId('voice-input-status').textContent).toContain('Hört zu · 0:00');
+      await expectNoA11yViolations(container);
+
+      fireEvent.click(stop);
+      await fixture.whenStable();
+      expect(screen.getByTestId('voice-input-status').textContent).toContain('umgewandelt');
+      voice.recognition.say('Wie viele Sätze für Kniebeugen?');
+      await fixture.whenStable();
+      const field = screen.getByRole('textbox', { name: 'Nachricht an den Trainer' });
+      expect((field as HTMLTextAreaElement).value).toBe('Wie viele Sätze für Kniebeugen?');
+      // Nie automatisch gesendet (FA-AI-12), Ton ist verworfen (NFA-13)
+      expect(coach.send).not.toHaveBeenCalled();
+      expect(voice.recognition.buffered).toBe(false);
+
+      // Tippen und Sprechen abwechseln: weiterer Text wird angehängt
+      fireEvent.click(screen.getByRole('button', { name: 'Spracheingabe starten' }));
+      await fixture.whenStable();
+      fireEvent.click(await screen.findByRole('button', { name: 'Aufnahme beenden' }));
+      voice.recognition.say('Und wie lange Pause?');
+      await fixture.whenStable();
+      expect((field as HTMLTextAreaElement).value).toBe(
+        'Wie viele Sätze für Kniebeugen? Und wie lange Pause?',
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Senden' }));
+      await fixture.whenStable();
+      expect(coach.send).toHaveBeenCalledWith(
+        'Wie viele Sätze für Kniebeugen? Und wie lange Pause?',
+      );
+    });
+
+    it('starts and stops the recording with M and Ctrl+M', async () => {
+      const { fixture } = await setup();
+      fireEvent.keyDown(document.body, { key: 'm' });
+      await fixture.whenStable();
+      expect(await screen.findByRole('button', { name: 'Aufnahme beenden' })).toBeTruthy();
+      const field = screen.getByRole('textbox', { name: 'Nachricht an den Trainer' });
+      // Im Textfeld ist „m“ ein Buchstabe, Strg+M beendet
+      fireEvent.keyDown(field, { key: 'm' });
+      expect(screen.getByRole('button', { name: 'Aufnahme beenden' })).toBeTruthy();
+      fireEvent.keyDown(field, { key: 'm', ctrlKey: true });
+      await fixture.whenStable();
+      expect(screen.queryByRole('button', { name: 'Aufnahme beenden' })).toBeNull();
+    });
+
+    it('starts recording right away after a long press on the AI button', async () => {
+      const { fixture } = await setup();
+      const shell = TestBed.inject(ShellStateService);
+      shell.dictationRequested.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(await screen.findByRole('button', { name: 'Aufnahme beenden' })).toBeTruthy();
+      expect(shell.dictationRequested()).toBe(false);
+    });
+
+    it('switches reading answers aloud in the menu', async () => {
+      vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() });
+      vi.stubGlobal('SpeechSynthesisUtterance', class {});
+      try {
+        await setup([QUESTION, ANSWER]);
+        fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
+        const item = await screen.findByRole('menuitemcheckbox', { name: 'Antworten vorlesen' });
+        expect(item.getAttribute('aria-checked')).toBe('false');
+        fireEvent.click(item);
+        expect(JSON.parse(localStorage.getItem('gp.device') ?? '{}').readAnswers).toBe(true);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

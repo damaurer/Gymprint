@@ -149,9 +149,14 @@ export class RecordBuffer {
   private length = 0;
 
   constructor(
-    private readonly maxSamples = SAMPLE_RATE * 15,
+    private maxSamples = SAMPLE_RATE * 15,
     private readonly minSamples = SAMPLE_RATE / 4,
   ) {}
+
+  /** Höchstdauer der nächsten Aufnahme in Sekunden (Sprechtaste 15 s, Spracheingabe 60 s, #114). */
+  limit(seconds: number): void {
+    this.maxSamples = Math.round(SAMPLE_RATE * seconds);
+  }
 
   /** Ton anhängen; während `muted` wird er ausgelassen, das Gesagte davor bleibt. */
   push(samples: Float32Array, muted = false): void {

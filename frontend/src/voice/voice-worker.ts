@@ -20,7 +20,9 @@ import {
   type VoiceLoadRequest,
   type VoiceWorkerEvent,
   type VoiceWorkerRequest,
+  RECORD_MAX_SECONDS,
   maxTextTokens,
+  transcribeChunks,
 } from '../app/core/voice/voice-protocol';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -58,7 +60,7 @@ let mode: 'idle' | 'listen' | 'record' = 'idle';
 let language: VoiceLanguage = 'de';
 let prompt = '';
 let mutedUntil = 0;
-/** Aufnahme der Sprechtaste (höchstens 15 s). */
+/** Aufnahme der Sprechtaste (höchstens 15 s) bzw. der Spracheingabe (höchstens 60 s, #114). */
 const recording = new RecordBuffer();
 const segmenter = new SpeechSegmenter();
 const frames = new FrameBuffer();
@@ -89,6 +91,9 @@ scope.onmessage = ({ data }: MessageEvent<VoiceWorkerRequest>) => {
       language = data.language;
       prompt = data.prompt;
       resetAudio();
+      recording.limit(
+        data.type === 'record' ? (data.maxSeconds ?? RECORD_MAX_SECONDS) : RECORD_MAX_SECONDS,
+      );
       mode = data.type;
       break;
     case 'stop':
@@ -97,7 +102,8 @@ scope.onmessage = ({ data }: MessageEvent<VoiceWorkerRequest>) => {
       resetAudio();
       break;
     case 'mute':
-      mutedUntil = Math.max(mutedUntil, performance.now() + data.ms);
+      // 0: eigener Ton vorzeitig beendet (Vorlesen gestoppt, #114)
+      mutedUntil = data.ms <= 0 ? 0 : Math.max(mutedUntil, performance.now() + data.ms);
       // Die Sprechtaste behält, was schon gesagt ist; Zuhören beginnt nach dem eigenen Ton neu
       if (mode === 'record') resetVad();
       else resetAudio();
@@ -184,13 +190,22 @@ async function processFrame(frame: Float32Array): Promise<void> {
 
 function finishRecording(): void {
   const samples = recording.take();
-  if (!samples) return;
+  // Zu kurz: leerer Text, damit die Spracheingabe (#114) nicht auf ein Ergebnis wartet
+  if (!samples) {
+    post({ type: 'text', text: '', ms: 0, record: true });
+    return;
+  }
   const lang = language;
   const context = prompt;
   enqueue(async () => {
     const start = performance.now();
-    const text = await transcribe(samples, lang, context);
-    post({ type: 'text', text, ms: performance.now() - start });
+    // Whisper sieht höchstens 30 s: lange Spracheingaben (#114) in Stücken, der Kontext gilt für jedes
+    const parts: string[] = [];
+    for (const chunk of transcribeChunks(samples)) {
+      const part = await transcribe(chunk, lang, context);
+      if (part) parts.push(part);
+    }
+    post({ type: 'text', text: parts.join(' '), ms: performance.now() - start, record: true });
   });
 }
 

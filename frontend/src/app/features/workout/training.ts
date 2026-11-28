@@ -781,7 +781,12 @@ export class Training {
 
     // Sprachbefehle (#74): erkannte Texte aus der Erkennung auf dem Gerät auswerten
     const recognition = inject(VoiceRecognitionService);
-    recognition.texts.pipe(takeUntilDestroyed()).subscribe((text) => this.onVoice(text.text));
+    recognition.texts
+      .pipe(takeUntilDestroyed())
+      // Spracheingabe im Chat-Panel (#114) ist nie ein Befehl
+      .subscribe((text) => {
+        if (text.source !== 'dictate') this.onVoice(text.text);
+      });
     // Während einer Rückfrage lässt der Vorfilter „Ja“ und „Nein“ durch
     effect(() => {
       const asking = !!this.band()?.confirm;

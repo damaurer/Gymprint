@@ -193,7 +193,7 @@ export class VoiceControl {
       if (this.voice.engine() === 'loading' || mic === 'starting') return 'loading';
       return 'listening';
     }
-    if (mic === 'recording') return 'recording';
+    if (mic === 'recording' && this.voice.mode() === 'record') return 'recording';
     if (this.voice.engine() === 'loading' || mic === 'starting') return 'loading';
     return 'talk';
   });
@@ -294,7 +294,11 @@ export class VoiceIndicator {
   protected readonly voice = inject(VoiceRecognitionService);
   private readonly device = inject(DeviceSettingsService);
   protected readonly shown = computed(
-    () => this.voice.available() && this.device.voiceListen() && this.voice.mode() !== 'record',
+    () =>
+      this.voice.available() &&
+      this.device.voiceListen() &&
+      this.voice.mode() !== 'record' &&
+      this.voice.mode() !== 'dictate',
   );
 }
 

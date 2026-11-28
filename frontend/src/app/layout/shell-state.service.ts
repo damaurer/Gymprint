@@ -21,6 +21,8 @@ export class ShellStateService {
   readonly aiDetail = signal<string | null>(null);
   /** Seitenpanel des KI-Trainers auf dem Desktop; je Gerät gemerkt. */
   readonly aiPanelOpen = inject(DeviceSettingsService).coachPanel;
+  /** Langes Drücken der KI-Schaltfläche (#114): der nächste Chat startet sofort die Spracheingabe. */
+  readonly dictationRequested = signal(false);
 
   readonly rivalsEnabled = signal(false);
   readonly rivalsUnread = signal(0);

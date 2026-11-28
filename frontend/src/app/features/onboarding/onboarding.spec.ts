@@ -9,6 +9,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
+import { fakeVoice } from '../../../testing/voice';
 import { AccountService } from '../../core/auth/account.service';
 import { COACH_FETCH } from '../../core/coach/coach-stream';
 import { COACH_RECONNECT_DELAY } from '../../core/coach/coach.service';
@@ -97,6 +98,9 @@ async function setup(options: { online?: boolean } = {}) {
   const factory = new IDBFactory();
   Object.assign(Dexie.dependencies, { indexedDB: factory, IDBKeyRange });
   sessionStorage.clear();
+  // Spracheingabe (#114) mit simuliertem Transkriber; die Erklärung zum Mikrofon ist schon gesehen
+  localStorage.setItem('gp.device', JSON.stringify({ micExplained: true }));
+  const voice = fakeVoice();
   const view = await render(OnboardingPage, {
     providers: [
       provideTestTranslations(),
@@ -112,19 +116,58 @@ async function setup(options: { online?: boolean } = {}) {
       { provide: CurrentGymService, useValue: { setConsent: vi.fn(() => Promise.resolve()) } },
       { provide: COACH_FETCH, useValue: vi.fn(async () => new Response(null, { status: 404 })) },
       { provide: COACH_RECONNECT_DELAY, useValue: () => 0 },
+      ...voice.providers,
     ],
     configureTestBed: () => {
       if (options.online === false) TestBed.inject(ConnectivityService).markUnreachable();
     },
   });
   await TestBed.inject(LocalStore).open(OWNER);
-  return { view, http: TestBed.inject(HttpTestingController) };
+  return { view, voice, http: TestBed.inject(HttpTestingController) };
 }
 
 describe('OnboardingPage', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     vi.unstubAllGlobals();
+    localStorage.removeItem('gp.device');
+  });
+
+  it('takes the spoken sentence of acceptance criterion 16 into the field and sends it only after review (#114)', async () => {
+    const { http, view, voice } = await setup();
+    await waitFor(() => http.expectOne('/api/ai/onboarding/current').flush(state()));
+    const sentence =
+      'Ich will Muskeln aufbauen, kann dreimal die Woche eine Stunde und habe Probleme mit der linken Schulter';
+    fireEvent.click(await screen.findByRole('button', { name: 'Spracheingabe starten' }));
+    await view.fixture.whenStable();
+    const stop = await screen.findByRole('button', { name: 'Aufnahme beenden' });
+    expect(voice.recognition.contexts.at(-1)?.language).toBe('de');
+    fireEvent.click(stop);
+    voice.recognition.say(sentence);
+    await view.fixture.whenStable();
+    const input = screen.getByTestId('onboarding-input') as HTMLTextAreaElement;
+    expect(input.value).toBe(sentence);
+    expect(voice.recognition.buffered).toBe(false);
+    // Nichts gesendet, bis die Person prüft und absendet
+    http.expectNone('/api/ai/onboarding/o1/messages');
+
+    // Korrigieren nach dem Stopp, dann senden
+    fireEvent.input(input, { target: { value: `${sentence}.` } });
+    fireEvent.click(screen.getByRole('button', { name: 'Senden' }));
+    const sent = await waitFor(() => http.expectOne('/api/ai/onboarding/o1/messages'));
+    expect(sent.request.body).toMatchObject({ text: `${sentence}.` });
+    sent.flush({ onboarding: state(), run: null, followUp: null });
+  });
+
+  it('switches reading answers aloud in the menu (#114)', async () => {
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() });
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const { http } = await setup();
+    await waitFor(() => http.expectOne('/api/ai/onboarding/current').flush(state()));
+    fireEvent.click(await screen.findByRole('button', { name: 'Menü des Erstgesprächs' }));
+    const item = await screen.findByRole('menuitemcheckbox', { name: 'Antworten vorlesen' });
+    fireEvent.click(item);
+    expect(JSON.parse(localStorage.getItem('gp.device') ?? '{}').readAnswers).toBe(true);
   });
 
   it('shows the conversation with progress, chips, "that is enough" and what it knows so far', async () => {

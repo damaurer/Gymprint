@@ -13,4 +13,9 @@ export class VoiceMuteService {
   muteFor(ms: number): void {
     this.muted.set({ ms: ms + 300 });
   }
+
+  /** Der eigene Ton ist vorzeitig beendet (Vorlesen gestoppt, #114): sofort wieder auswerten. */
+  unmute(): void {
+    this.muted.set({ ms: 0 });
+  }
 }

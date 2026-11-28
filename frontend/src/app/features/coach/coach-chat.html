@@ -8,7 +8,7 @@
       {{ statusText() | translate: { position: position() } }}
     </p>
   </div>
-  @if (messages().length > 0 && !locked()) {
+  @if ((messages().length > 0 || readAloud.supported) && !locked()) {
     <button
       gpButton="icon"
       type="button"
@@ -32,9 +32,25 @@
 
 <ng-template #menu>
   <div gpMenu>
-    <button gpMenuItem type="button" (triggered)="clear()">
-      {{ 'coach.clear.action' | translate }}
-    </button>
+    @if (readAloud.supported) {
+      <button
+        gpMenuItemCheckbox
+        type="button"
+        data-testid="coach-read-aloud"
+        [checked]="readAloud.enabled()"
+        (triggered)="readAloud.toggle()"
+      >
+        @if (readAloud.enabled()) {
+          <gp-icon name="check" />
+        }
+        {{ 'voiceInput.readAloud' | translate }}
+      </button>
+    }
+    @if (messages().length > 0) {
+      <button gpMenuItem type="button" (triggered)="clear()">
+        {{ 'coach.clear.action' | translate }}
+      </button>
+    }
     @if (debug.available()) {
       <button
         gpMenuItem
@@ -198,6 +214,7 @@
         </button>
       </div>
     }
+    <gp-voice-input-status class="voice-status" [for]="mic" />
     <form class="composer" (submit)="submit($event)">
       <textarea
         #field
@@ -212,15 +229,12 @@
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
       ></textarea>
-      <button
-        gpButton="icon"
-        type="button"
-        class="mic"
-        disabled
-        [attr.aria-label]="'coach.input.mic' | translate"
-      >
-        <gp-icon name="mic" />
-      </button>
+      <gp-voice-input
+        #mic="gpVoiceInput"
+        [context]="dictationContext()"
+        [disabled]="!coach.canSend()"
+        (transcribed)="insert($event)"
+      />
       @if (coach.active()) {
         <button
           gpButton="icon"

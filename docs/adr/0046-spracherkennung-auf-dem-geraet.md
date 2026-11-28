@@ -24,6 +24,8 @@ ADR 0016 ist nur „vorgeschlagen“, weil Maurers Messung auf Android, iPhone u
 10. **Schwache Geräte:** Nach dem Laden misst der Worker die Erkennung von 2 s Ton. Über 3 s gilt das Gerät als zu langsam (`DeviceSettings.voiceTooSlow`); die App zeigt das an und hört nicht zu, Tippen bleibt vollständig.
 11. **Einstellungen:** Gruppe Training, alles je Gerät (`DeviceSettingsService`): Sprachbefehle, Zuhören im Training (Standard an), Nur im WLAN laden (Standard an), Sprachmodell mit Laden, Pausieren, Fortsetzen, Aktualisieren und Löschen. Die Befehlsübersicht öffnet das Fragezeichen neben der Mikrofonfläche. Die Sprache der Erkennung ist die der Oberfläche; eine eigene Einstellung „Sprache der Befehle“ (docs/03) folgt bei Bedarf mit #74.
 
+- Nachtrag #114 (ADR 0087): Außerhalb des Trainings nimmt die Spracheingabe in Chat und Erstgespräch auf Antippen bis 60 s auf (Modus `dictate`, kein Zuhören); dafür genügt das geladene Modell, der Schalter „Sprachbefehle“ ist nicht nötig.
+
 ## Folgen
 
 - Der Betrieb muss das Modell einmal bereitstellen (docs/03 B4); ohne es sind Sprachbefehle aus, alles andere läuft.

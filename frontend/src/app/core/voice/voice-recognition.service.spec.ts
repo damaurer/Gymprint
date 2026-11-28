@@ -200,4 +200,94 @@ describe('VoiceRecognitionService (#73)', () => {
     expect(second.messages.map((m) => m.type)).toEqual(['load', 'port', 'listen']);
     expect(voice.mic()).toBe('listening');
   });
+
+  /** Meldet ein Ereignis des Workers wie nach einer Erkennung. */
+  function emit(data: object): void {
+    FakeWorker.last!.onmessage?.({ data } as MessageEvent);
+  }
+
+  describe('Spracheingabe (#114)', () => {
+    it('records up to 60 s with the dictation prompt and hands the text over as dictation only', async () => {
+      const device = TestBed.inject(DeviceSettingsService) as unknown as {
+        voiceEnabled: ReturnType<typeof signal<boolean>>;
+      };
+      // Sprachbefehle aus: die Spracheingabe braucht nur das Modell
+      device.voiceEnabled.set(false);
+      const voice = TestBed.inject(VoiceRecognitionService);
+      const texts: string[] = [];
+      voice.texts.subscribe((text) => texts.push(`${text.source}:${text.text}`));
+      voice.dictate({ language: 'de', exerciseNames: ['Bankdrücken'] });
+      await flush();
+      microphone.grants[0].resolve();
+      await flush();
+      expect(voice.mic()).toBe('recording');
+      expect(voice.mode()).toBe('dictate');
+      const record = FakeWorker.last!.messages.find((m) => m.type === 'record');
+      expect(record).toMatchObject({ type: 'record', language: 'de', maxSeconds: 60 });
+      expect(record && 'prompt' in record && record.prompt).toContain('Muskelaufbau');
+      expect(record && 'prompt' in record && record.prompt).toContain('Bankdrücken');
+
+      voice.endDictation();
+      await flush();
+      expect(FakeWorker.last!.messages.at(-1)?.type).toBe('stop');
+      expect(microphone.grants[0].track.stop).toHaveBeenCalled();
+      emit({ type: 'text', text: 'Ich will Muskeln aufbauen', ms: 300, record: true });
+      expect(texts).toEqual(['dictate:Ich will Muskeln aufbauen']);
+      // Die Anzeige im Training bleibt unberührt
+      expect(voice.lastText()).toBeNull();
+    });
+
+    it('pauses listening in a workout and resumes it afterwards, keeping the dictated text apart', async () => {
+      const voice = TestBed.inject(VoiceRecognitionService);
+      const texts: string[] = [];
+      voice.texts.subscribe((text) => texts.push(`${text.source}:${text.text}`));
+      voice.listen(context);
+      await flush();
+      microphone.grants[0].resolve();
+      await flush();
+      expect(voice.mic()).toBe('listening');
+
+      voice.dictate({ language: 'de', exerciseNames: [] });
+      await flush();
+      expect(voice.mode()).toBe('dictate');
+      expect(FakeWorker.last!.messages.at(-1)?.type).toBe('record');
+      // Das Training meldet weiter „zuhören“: das wartet, bis die Spracheingabe fertig ist
+      voice.listen(context);
+      await flush();
+      expect(voice.mode()).toBe('dictate');
+
+      voice.endDictation();
+      await flush();
+      expect(voice.mode()).toBe('listen');
+      const types = FakeWorker.last!.messages.map((m) => m.type);
+      expect(types.slice(-2)).toEqual(['stop', 'listen']);
+      // Der Text der beendeten Aufnahme kommt erst jetzt und gehört zur Spracheingabe, nicht zum Training
+      emit({ type: 'text', text: 'Wie viele Sätze?', ms: 200, record: true });
+      emit({ type: 'text', text: 'Satz fertig', ms: 200 });
+      expect(texts).toEqual(['dictate:Wie viele Sätze?', 'listen:Satz fertig']);
+    });
+
+    it('reports an empty result to the dictation only', async () => {
+      const voice = TestBed.inject(VoiceRecognitionService);
+      const texts: string[] = [];
+      voice.texts.subscribe((text) => texts.push(`${text.source}:${text.text}`));
+      voice.record(context);
+      await flush();
+      microphone.grants[0].resolve();
+      await flush();
+      voice.stop();
+      await flush();
+      emit({ type: 'text', text: '', ms: 0, record: true });
+      expect(texts).toEqual([]);
+
+      voice.dictate({ language: 'de', exerciseNames: [] });
+      await flush();
+      microphone.grants[1].resolve();
+      await flush();
+      voice.endDictation();
+      await flush();
+      emit({ type: 'text', text: '', ms: 0, record: true });
+      expect(texts).toEqual(['dictate:']);
+    });
+  });
 });

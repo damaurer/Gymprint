@@ -36,6 +36,13 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Input } from '../../shared/ui/form/field';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { Menu, MenuItemCheckbox, MenuTrigger } from '../../shared/ui/menu/menu';
+import { VoiceInput, VoiceInputStatus } from '../../shared/voice-input/voice-input';
+import { LocaleService } from '../../core/i18n/locale.service';
+import { ShortcutService } from '../../core/shortcuts/shortcut.service';
+import { DictationContext } from '../../core/voice/dictation.service';
+import { ReadAloudService } from '../../core/voice/read-aloud.service';
+import { VoiceLanguage } from '../../core/voice/voice-protocol';
 import { type FieldSheetResult, OnboardingFieldSheet } from './field-sheet';
 import { OnboardingSummary } from './summary-card';
 
@@ -55,9 +62,14 @@ import { OnboardingSummary } from './summary-card';
     Icon,
     Input,
     MarkdownView,
+    Menu,
+    MenuItemCheckbox,
+    MenuTrigger,
     OnboardingSummary,
     RouterLink,
     TranslatePipe,
+    VoiceInput,
+    VoiceInputStatus,
   ],
   templateUrl: './onboarding.html',
   styleUrl: './onboarding.scss',
@@ -71,12 +83,24 @@ export class OnboardingPage {
   private readonly sheets = inject(SheetService);
   private readonly confirms = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
+  /** „Antworten vorlesen“ (FA-ONB-17, #114). */
+  protected readonly readAloud = inject(ReadAloudService);
+  private readonly language = inject(LocaleService).language;
 
   protected readonly maxLength = ONBOARDING_MAX_TEXT;
   protected readonly draft = signal('');
   protected readonly announcement = signal('');
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
   private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+  private readonly mic = viewChild<VoiceInput>('mic');
+  private readonly speechLanguage = computed<VoiceLanguage>(() =>
+    this.language() === 'en' ? 'en' : 'de',
+  );
+  /** Anfangskontext der Spracheingabe: Ziele, Muskelgruppen, Equipment, Wochentage (#114, im Prompt enthalten). */
+  protected readonly dictationContext = computed<DictationContext>(() => ({
+    language: this.speechLanguage(),
+    terms: [],
+  }));
 
   protected readonly state = this.onboarding.state;
   protected readonly messages = this.onboarding.messages;
@@ -148,20 +172,36 @@ export class OnboardingPage {
       opened = true;
       untracked(() => void this.onboarding.start());
     });
-    // Mitscrollen und Ansage der fertigen Antwort
+    // Mitscrollen, Ansage und Vorlesen der fertigen Antwort (nur, was hier entstanden ist, #114)
     let previous: string | null = null;
+    let streamed: string | null = null;
     effect(() => {
       const messages = this.messages();
       const last = messages.at(-1);
       untracked(() => {
         queueMicrotask(() => this.end()?.nativeElement.scrollIntoView?.({ block: 'end' }));
+        if (last?.role === 'assistant' && last.status === 'streaming') streamed = last.id;
         if (last && last.role === 'assistant' && last.status === 'done' && last.id !== previous) {
           previous = last.id;
           this.announcement.set(last.content);
+          if (streamed === last.id) this.readAloud.read(last.content, this.speechLanguage());
         }
       });
     });
-    inject(DestroyRef).onDestroy(() => this.onboarding.dismissNotice());
+    // Spracheingabe per Tastatur (Klärung #23 Punkt 8): M außerhalb von Textfeldern, Strg+M überall
+    const toggleMic = () => this.mic()?.toggle();
+    const unregister = inject(ShortcutService).register({
+      title: 'shortcuts.group.onboarding',
+      shortcuts: [
+        { keys: 'm', description: 'shortcuts.onboarding.mic', run: toggleMic },
+        { keys: 'Ctrl+m', description: 'shortcuts.onboarding.mic', run: toggleMic, inInputs: true },
+      ],
+    });
+    inject(DestroyRef).onDestroy(() => {
+      unregister();
+      this.readAloud.stop();
+      this.onboarding.dismissNotice();
+    });
   }
 
   /** „Verstanden: …“ unter einer Antwort der Person. */
@@ -181,6 +221,23 @@ export class OnboardingPage {
     this.draft.set(field.value);
     field.style.height = 'auto';
     if (field.scrollHeight) field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+    // Eine neue Eingabe stoppt das Vorlesen
+    this.readAloud.stop();
+  }
+
+  /** Erkannter Text der Spracheingabe: ans Eingabefeld anhängen, nie senden (FA-AI-12, FA-ONB-02). */
+  protected insert(text: string): void {
+    const current = this.draft();
+    const next = (current.trim() ? `${current.trimEnd()} ${text}` : text).slice(0, this.maxLength);
+    this.draft.set(next);
+    const field = this.field()?.nativeElement;
+    if (field) {
+      field.value = next;
+      field.style.height = 'auto';
+      if (field.scrollHeight) field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+      field.focus();
+      field.setSelectionRange(next.length, next.length);
+    }
   }
 
   /** Enter sendet, Umschalt+Enter macht eine neue Zeile. */
@@ -193,6 +250,7 @@ export class OnboardingPage {
   protected async submit(event?: Event): Promise<void> {
     event?.preventDefault();
     if (!this.canSubmit()) return;
+    this.readAloud.stop();
     if (await this.onboarding.send(this.draft())) {
       this.draft.set('');
       const field = this.field()?.nativeElement;
@@ -205,6 +263,7 @@ export class OnboardingPage {
   }
 
   protected chip(chip: OnboardingChip): void {
+    this.readAloud.stop();
     void this.onboarding.send(chip.label, chip.value);
   }
 
