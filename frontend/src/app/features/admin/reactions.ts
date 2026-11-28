@@ -350,7 +350,7 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
               [selected]="previewEn()"
               (click)="previewEn.set(!previewEn())"
             >
-              EN
+              {{ 'admin.reactions.preview.english' | translate }}
             </button>
           </div>
           <div class="notification" data-testid="reaction-preview" aria-live="polite">
@@ -386,11 +386,10 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
   `,
   styleUrl: './admin-common.scss',
   styles: `
-    @use 'breakpoints' as bp;
-
     :host {
       display: grid;
       gap: var(--gp-space-4);
+      container-type: inline-size;
     }
 
     .head {
@@ -408,23 +407,26 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
       align-items: start;
     }
 
-    @include bp.from(bp.$large) {
+    /* Spalten nach der Breite des Inhalts, nicht des Fensters: neben der Seitenleiste bleibt sonst kein Platz für die Tabelle */
+    @container (min-width: 720px) {
       .layout {
-        grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+        grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
       }
 
       .side {
         grid-column: 1 / -1;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       }
     }
 
-    @include bp.from(bp.$xlarge) {
+    @container (min-width: 1180px) {
       .layout {
-        grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) minmax(260px, 340px);
+        grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(260px, 320px);
       }
 
       .side {
         grid-column: auto;
+        grid-template-columns: none;
       }
     }
 
@@ -501,10 +503,12 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
     }
 
     .pick {
-      display: flex;
+      display: grid;
       flex: 1;
-      align-items: center;
-      gap: var(--gp-space-2);
+      align-content: center;
+      justify-items: start;
+      gap: 2px;
+      padding: var(--gp-space-1) 0;
       min-height: 44px;
       border: 0;
       background: transparent;
@@ -515,8 +519,7 @@ export function missingText(texts: ReactionTexts): keyof ReactionTexts | null {
     }
 
     .pick-text {
-      flex: 1;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
 
     .off-label,
@@ -692,11 +695,10 @@ export class AdminReactions {
   protected readonly actionIds = computed(() => {
     const count = this.data()?.notificationActions ?? 2;
     const ids = new Set<string>();
+    const lists = this.byOccasion();
     for (const occasion of REACTION_OCCASIONS)
-      this.byOccasion()
-        [occasion].filter((t) => t.active)
-        .slice(0, count)
-        .forEach((t) => ids.add(t.id));
+      for (const template of lists[occasion].filter((t) => t.active).slice(0, count))
+        ids.add(template.id);
     return ids;
   });
 

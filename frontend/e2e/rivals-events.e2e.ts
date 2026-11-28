@@ -69,7 +69,7 @@ test.describe('Kontrahenten-Mitteilungen (#118)', () => {
       await expect(sam.getByTestId('rival-history')).toContainText(
         // 102,5 kg × 10 (Ziel des Plans): schwerstes Gewicht bei 10 Wiederholungen ohne früheren Wert, also nur das
         // geschätzte Maximum (FR-33, plausibel gegenüber 116,7 kg)
-        `neue Bestleistung: ${BENCH}, geschätztes Maximum`,
+        `Neue Bestleistung: ${BENCH}, geschätztes Maximum`,
         { timeout: 2_000 },
       );
     }).toPass({ timeout: 120_000 });

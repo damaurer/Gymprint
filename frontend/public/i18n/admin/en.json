@@ -816,7 +816,8 @@
         "title": "Notification preview",
         "label": "Version of the preview",
         "app": "GYMPRINT · now",
-        "sender": "Sam"
+        "sender": "Sam",
+        "english": "EN"
       }
     },
     "rivalReports": {
