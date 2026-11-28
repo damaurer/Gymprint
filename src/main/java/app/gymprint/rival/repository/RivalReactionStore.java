@@ -390,7 +390,6 @@ public class RivalReactionStore {
         jdbc.update("insert into rival_reaction_send (id, owner_id, sent_at) values (:id, :owner, :now)", new MapSqlParameterSource("id", UUID.randomUUID()).addValue("owner", ownerId).addValue("now", ts(now)));
     }
 
-    /** Nächtliche Bereinigung der Zeitpunkte. */
     /** Wie {@link RivalEventStore#archiveDeliveriesBefore}: Zustellprotokoll der Reaktionen vor {@code before} verwerfen. */
     public int archiveBefore(Instant before) {
         return jdbc.update(
@@ -409,6 +408,7 @@ public class RivalReactionStore {
         return count == null ? 0 : count;
     }
 
+    /** Nächtliche Bereinigung der Zeitpunkte. */
     public int deleteSendsBefore(Instant before) {
         return jdbc.update("delete from rival_reaction_send where sent_at < :before", Map.of("before", Timestamp.from(before)));
     }

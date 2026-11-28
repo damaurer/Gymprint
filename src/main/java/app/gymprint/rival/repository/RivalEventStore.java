@@ -342,7 +342,6 @@ public class RivalEventStore {
         jdbc.update("delete from rival_event where owner_id = :person", Map.of("person", person));
     }
 
-    /** Aufbewahrung (E-69): Mitteilungen samt Bestleistungen und Zustellungen. */
     /**
      * Verwirft das Zustellprotokoll (Zustand, Zeitpunkte) von Zustellungen vor {@code before}; die Zeile bleibt als
      * Verlauf des Empfängers bis zur Frist der Mitteilung (#122, ADR 0095). Liefert die Zahl der geänderten Zeilen.
@@ -354,6 +353,7 @@ public class RivalEventStore {
         );
     }
 
+    /** Aufbewahrung (E-69): Mitteilungen samt Bestleistungen und Zustellungen. */
     public int deleteCreatedBefore(Instant before) {
         return jdbc.update("delete from rival_event where created_at < :before", Map.of("before", Timestamp.from(before)));
     }
