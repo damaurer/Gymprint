@@ -23,10 +23,12 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -51,6 +53,7 @@ public class GymPreferenceSyncHandler extends EntitySyncHandler<UserGymPreferenc
     private final GymService gyms;
     private final SyncChangeRecorder changes;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public GymPreferenceSyncHandler(
         UserGymPreferenceRepository preferences,
@@ -58,9 +61,11 @@ public class GymPreferenceSyncHandler extends EntitySyncHandler<UserGymPreferenc
         GymService gyms,
         SyncChangeRecorder changes,
         Clock clock,
-        SyncProperties properties
+        SyncProperties properties,
+        ApplicationEventPublisher events
     ) {
         super(changes, clock, properties);
+        this.events = events;
         this.preferences = preferences;
         this.providers = providers;
         this.gyms = gyms;
@@ -91,7 +96,18 @@ public class GymPreferenceSyncHandler extends EntitySyncHandler<UserGymPreferenc
             // genau eins oder keins
             throw GymErrors.invalid();
         }
-        return super.apply(ownerId, operation);
+        Optional<UserGymPreference> before = find(ownerId, operation.id());
+        UUID homeBefore = before.map(UserGymPreference::getHomeGymId).orElse(null);
+        UUID providerBefore = before.map(UserGymPreference::getProviderId).orElse(null);
+        SyncOutcome outcome = super.apply(ownerId, operation);
+        Optional<UserGymPreference> after = find(ownerId, operation.id());
+        UUID homeAfter = after.map(UserGymPreference::getHomeGymId).orElse(null);
+        UUID providerAfter = after.map(UserGymPreference::getProviderId).orElse(null);
+        // Wechsel des festen Gyms oder Anbieters (#109, FA-PROG-08); ohne aktives Programm verwirft program das Ereignis
+        if (!Objects.equals(homeBefore, homeAfter) || !Objects.equals(providerBefore, providerAfter)) {
+            events.publishEvent(new GymPreferenceChanged(ownerId));
+        }
+        return outcome;
     }
 
     @Override

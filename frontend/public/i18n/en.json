@@ -161,7 +161,8 @@
       "proposalExpired": "The proposal has expired.",
       "proposalOutdated": "The proposal no longer fits your program.",
       "proposalManualChanges": "You changed your program yourself since the proposal.",
-      "proposalMix": "This selection does not result in a valid program."
+      "proposalMix": "This selection does not result in a valid program.",
+      "proposalRunning": "A proposal is being created."
     },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",
@@ -1521,7 +1522,8 @@
       "replace": "Replace",
       "replaceLabel": "Replace {{name}}",
       "keep": "Keep anyway",
-      "keepLabel": "Keep {{name}} anyway"
+      "keepLabel": "Keep {{name}} anyway",
+      "otherProgramGym": "Your program is planned for {{gym}}. Exercises missing here are marked."
     }
   },
   "programProposal": {
@@ -1566,7 +1568,8 @@
       "limit": "You cannot request another program proposal today.",
       "unavailable": "The AI coach is not available right now.",
       "gym": "This gym is no longer available.",
-      "failed": "That did not work. Please try again in a moment."
+      "failed": "That did not work. Please try again in a moment.",
+      "running": "A proposal is being created. Wait until it is ready."
     },
     "action": {
       "reason": "A plan proposal is waiting for your decision."
@@ -1684,6 +1687,13 @@
       "label": "Your request",
       "placeholder": "e.g. No leg press, please",
       "confirm": "Send"
+    },
+    "otherGym": {
+      "title": "New regular gym?",
+      "text": "You have mostly trained at {{gym}} lately. Make it your fixed gym? Your coach then creates a proposal for this gym.",
+      "switch": "Change fixed gym",
+      "dismiss": "Not now",
+      "done": "Fixed gym changed. The proposal is being created."
     }
   }
 }

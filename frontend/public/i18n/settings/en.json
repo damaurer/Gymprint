@@ -20,7 +20,9 @@
       "profile": "Fitness profile",
       "profileHint": "Goal, experience, availability and limitations for the coach",
       "enabled": "Use AI coach",
-      "enabledHint": "Off: no data is sent to the language model."
+      "enabledHint": "Off: no data is sent to the language model.",
+      "programAuto": "Update program automatically based on performance",
+      "programAutoHint": "Your coach checks your training data at night and only proposes a change when needed. “Update now” on Program always works."
     },
     "training": {
       "effort": "Effort per set",

@@ -26,6 +26,7 @@ import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import { planMinutes } from '../../core/plans/plan-duration';
+import { OtherGymCard } from '../program/other-gym-card';
 import { ProgramService } from '../../core/program/program.service';
 import { ProgramProposalPanel } from '../program/proposal-panel';
 import { primaryEntry } from '../../core/program/schedule';
@@ -80,6 +81,7 @@ interface Bar {
 @Component({
   selector: 'gp-home',
   imports: [
+    OtherGymCard,
     Button,
     Card,
     GymChip,

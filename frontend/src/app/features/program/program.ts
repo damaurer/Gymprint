@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { calendarDate } from '../home/home';
 import { FormatService } from '../../core/format/format.service';
 import { planMinutes } from '../../core/plans/plan-duration';
-import { dateInWeek } from '../../core/program/program';
+import { MANUAL_LIMIT, dateInWeek, manualTriggersLeft } from '../../core/program/program';
 import { type ProgramDayView, ProgramService } from '../../core/program/program.service';
 import type { ScheduleCell, ScheduleState } from '../../core/program/schedule';
 import { primaryEntry } from '../../core/program/schedule';
@@ -105,6 +105,34 @@ export class Program {
 
   protected readonly done = computed(() => this.active()?.week.sessionCount ?? 0);
 
+  protected readonly limit = MANUAL_LIMIT;
+
+  /** Noch mögliche Anforderungen heute (FA-PROG-07a, Zähler des Servers aus dem Spiegel). */
+  protected readonly triggersLeft = computed(() => {
+    const active = this.active();
+    return active ? manualTriggersLeft(active.settings, active.week.today) : MANUAL_LIMIT;
+  });
+
+  /** Warum „Jetzt aktualisieren“ gesperrt ist: Grenze erreicht (bis Mitternacht) oder ein Vorschlag entsteht. */
+  protected readonly updateBlocked = computed<'limit' | 'running' | null>(() => {
+    if (this.proposal()?.status === 'generating' || this.flow.busy()) return 'running';
+    if (this.triggersLeft() <= 0) return 'limit';
+    return null;
+  });
+
+  /** Signale der letzten Entscheidung als Text (#109). */
+  protected readonly signalText = computed(() =>
+    (this.active()?.settings?.lastDecisionSignals ?? [])
+      .filter((key) => key !== 'low_acceptance')
+      .map((key) => this.t(`program.update.signal.${key}`))
+      .join(', '),
+  );
+
+  protected readonly decidedAt = computed(() => {
+    const at = this.active()?.settings?.lastDecisionAt;
+    return at ? this.format.date(new Date(at), 'short') : '';
+  });
+
   protected minutes(day: ProgramDayView): number {
     return day.plan ? planMinutes(day.plan) : 0;
   }
@@ -118,7 +146,7 @@ export class Program {
 
   /** „Jetzt aktualisieren“ (#107): neuer Vorschlag für das aktive Programm, zählt zur Grenze je Tag. */
   protected updateNow(): Promise<boolean> {
-    if (this.proposal()?.status === 'generating') return Promise.resolve(false);
+    if (this.updateBlocked() !== null) return Promise.resolve(false);
     return this.flow.start('manual');
   }
 

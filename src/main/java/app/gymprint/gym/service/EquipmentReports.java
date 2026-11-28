@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -58,6 +59,7 @@ public class EquipmentReports {
     private final Clock clock;
     private final TransactionTemplate perEquipment;
     private final AtomicLong pending = new AtomicLong();
+    private final ApplicationEventPublisher events;
 
     public EquipmentReports(
         EquipmentStatusReportRepository reports,
@@ -68,8 +70,10 @@ public class EquipmentReports {
         EquipmentReportProperties properties,
         MeterRegistry meters,
         Clock clock,
-        PlatformTransactionManager transactions
+        PlatformTransactionManager transactions,
+        ApplicationEventPublisher events
     ) {
+        this.events = events;
         this.reports = reports;
         this.equipment = equipment;
         this.history = history;
@@ -112,6 +116,8 @@ public class EquipmentReports {
         if (reporters >= 2) {
             return makeEffective(viewer, item, open, "confirmed");
         }
+        // gilt sofort nur für die meldende Person: nur für sie kann ein Planvorschlag entstehen (#109)
+        events.publishEvent(new EquipmentReported(viewer, item.getGymId()));
         return changed(item, now);
     }
 

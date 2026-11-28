@@ -5,6 +5,7 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import type { GymEquipment } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { ProgramService } from '../../core/program/program.service';
 import { EquipmentUpkeepService } from '../../core/gyms/equipment-upkeep.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -89,6 +90,8 @@ async function setup(
     executable?: string[];
     /** Geräte im Gym des Trainings (#86, Gewichtsschritte). */
     equipment?: GymEquipment[];
+    /** Gym des Programms (#109). */
+    programGymId?: string;
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -174,6 +177,12 @@ async function setup(
       },
       { provide: CurrentGymService, useValue: currentGym },
       { provide: EquipmentUpkeepService, useValue: upkeep },
+      {
+        provide: ProgramService,
+        useValue: {
+          settings: signal(options.programGymId ? { gymId: options.programGymId } : null),
+        },
+      },
       {
         provide: ExerciseLibraryService,
         useValue: {
@@ -1739,6 +1748,23 @@ describe('Training', () => {
       fixture.detectChanges();
       expect(screen.queryByTestId('training-notice')).toBeNull();
       expect(lastSaved(save).gymNotice).toBe('none');
+    });
+
+    it('nennt an einem Programmtag in einem anderen Gym das Gym des Programms (FA-GYM-29)', async () => {
+      await setup(
+        { ...WORKOUT, gymId: 'gym-2', gymSource: 'chosen', programDayId: 'day-1' },
+        undefined,
+        [],
+        {
+          programGymId: 'gym-1',
+        },
+      );
+      expect(screen.getByText(/Dein Programm ist für Studio Mitte geplant/)).toBeTruthy();
+    });
+
+    it('nennt im Gym des Programms kein anderes Gym', async () => {
+      await setup({ ...IN_GYM, programDayId: 'day-1' }, undefined, [], { programGymId: 'gym-1' });
+      expect(screen.queryByText(/Dein Programm ist für/)).toBeNull();
     });
 
     it('zeigt bei Trainings von vor #86 keinen Hinweis', async () => {

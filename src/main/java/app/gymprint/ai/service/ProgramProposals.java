@@ -80,8 +80,29 @@ public class ProgramProposals {
      * @throws AiUnavailableException Trainer aus oder nicht eingerichtet (503)
      */
     public ProgramProposalService.Started request(UUID ownerId, ProgramProposalService.Trigger trigger, ProgramProposalService.GymRequest gym, String feedback) {
+        return request(ownerId, trigger, gym, feedback, null, null);
+    }
+
+    /**
+     * Wie oben, mit auslösender Regel und gewünschter Art (automatische Auslöser, #109). Kennzahl
+     * {@code gymprint.program.proposal.requests} mit {@code trigger} je neu begonnenem Vorschlag.
+     */
+    public ProgramProposalService.Started request(
+        UUID ownerId,
+        ProgramProposalService.Trigger trigger,
+        ProgramProposalService.GymRequest gym,
+        String feedback,
+        String triggerRule,
+        String requestedKind
+    ) {
         guard.check(ownerId, AiTask.PLAN_GENERATION.purpose());
-        ProgramProposalService.Started started = proposals.begin(ownerId, trigger, gym, feedback);
+        ProgramProposalService.Started started = proposals.begin(ownerId, trigger, gym, feedback, triggerRule, requestedKind);
+        if (started.created()) {
+            MeterRegistry registry = meters.getIfAvailable();
+            if (registry != null) {
+                Counter.builder("gymprint.program.proposal.requests").description("Begonnene Programmvorschläge je Auslöser").tag("trigger", trigger.wire()).register(registry).increment();
+            }
+        }
         if (started.created()) {
             UUID proposalId = started.proposalId();
             String wire = trigger.wire();
@@ -177,6 +198,25 @@ public class ProgramProposals {
             );
         } catch (RuntimeException e) {
             LOG.warn("Push zum Planvorschlag nicht versendet ({})", e.getClass().getSimpleName());
+        }
+    }
+
+    /** Erinnerung „Dein Planvorschlag läuft bald ab“ (FA-PROG-15), Schalter in den Einstellungen (#92). */
+    void notifyExpiring(UUID ownerId) {
+        try {
+            push.send(
+                ownerId,
+                PushOccasion.PLAN_PROPOSAL_EXPIRING,
+                locale -> new PushMessage(
+                    texts.getMessage("program.proposal.expiring.title", null, locale),
+                    texts.getMessage("program.proposal.expiring.body", null, locale),
+                    "/program/proposal",
+                    "gp-plan-proposal",
+                    List.of()
+                )
+            );
+        } catch (RuntimeException e) {
+            LOG.warn("Erinnerung zum Planvorschlag nicht versendet ({})", e.getClass().getSimpleName());
         }
     }
 

@@ -81,7 +81,8 @@ public class WorkoutHistoryService {
     public static final int MAX_PROGRAM_SESSIONS = 120;
 
     /** Eine Einheit für die Auswertung eines Programms (#107): Plan, Programmtag und Übungen mit bestem Satz. */
-    public record ProgramHistorySession(Instant endedAt, UUID planId, UUID programDayId, List<HistoryExercise> exercises) {}
+    /** {@code rating}: Bewertung der Einheit 1 bis 5 (FA-RES-03), leer ohne Bewertung. */
+    public record ProgramHistorySession(Instant endedAt, UUID planId, UUID programDayId, List<HistoryExercise> exercises, Integer rating) {}
 
     /**
      * Abgeschlossene Einheiten ab {@code from} (höchstens {@link #MAX_PROGRAM_SESSIONS}), älteste zuerst; für die
@@ -91,7 +92,7 @@ public class WorkoutHistoryService {
     public List<ProgramHistorySession> since(UUID ownerId, Instant from) {
         List<ProgramHistorySession> result = new ArrayList<>();
         for (WorkoutSession session : sessions.findByOwnerIdAndEndedAtGreaterThanEqualOrderByEndedAtDescIdDesc(ownerId, from, PageRequest.of(0, MAX_PROGRAM_SESSIONS))) {
-            result.add(new ProgramHistorySession(session.getEndedAt(), session.getPlanId(), session.getProgramDayId(), exercises(session)));
+            result.add(new ProgramHistorySession(session.getEndedAt(), session.getPlanId(), session.getProgramDayId(), exercises(session), session.getRating()));
         }
         java.util.Collections.reverse(result);
         return List.copyOf(result);

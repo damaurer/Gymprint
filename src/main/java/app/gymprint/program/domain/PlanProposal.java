@@ -70,6 +70,12 @@ public class PlanProposal extends OwnedEntity {
     @Column(name = "rejection_reason")
     private String rejectionReason;
 
+    @Column(name = "requested_kind")
+    private String requestedKind;
+
+    @Column(name = "reminded_at")
+    private Instant remindedAt;
+
     @Column(name = "decided_at")
     private Instant decidedAt;
 
@@ -194,6 +200,20 @@ public class PlanProposal extends OwnedEntity {
 
     public void changeRejectionReason(String rejectionReason) {
         this.rejectionReason = rejectionReason;
+    }
+
+    /** Gewünschte Art aus der nächtlichen Entscheidung ({@code intensity} oder {@code rebuild}, #109); sonst leer. */
+    public String getRequestedKind() {
+        return requestedKind;
+    }
+
+    public void changeRequestedKind(String requestedKind) {
+        this.requestedKind = requestedKind;
+    }
+
+    /** Erinnerung „läuft bald ab“ verschickt (FA-PROG-15, genau einmal). */
+    public Instant getRemindedAt() {
+        return remindedAt;
     }
 
     public Instant getDecidedAt() {

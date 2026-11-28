@@ -192,7 +192,8 @@ public class ProgramProposalJob {
         Adherence adherence,
         ProgramDesign.Frame frame,
         List<ProgramDesign.Fact> facts,
-        String triggerRule
+        String triggerRule,
+        Set<UUID> unavailable
     ) {}
 
     /** Trainingstreue seit Versionsbeginn: Einheiten und erwartete Einheiten. */
@@ -334,8 +335,15 @@ public class ProgramProposalJob {
 
         // 3. Rahmen
         ProgramDesign.Frame frame;
-        String triggerRule = context.trigger();
+        // Anlass aus der nächtlichen Entscheidung oder dem Ereignis (#109) bleibt; sonst bestimmt ihn der Rahmen
+        String givenRule = context.triggerRule();
+        String triggerRule = givenRule != null ? givenRule : context.trigger();
         boolean wish = context.feedback() != null && !context.feedback().isBlank();
+        // FR-18: Akzeptanz der letzten drei Vorschläge; unter 50 % höchstens halb so viele Austausche (FA-PROG-14)
+        long proposedChanges = context.previousChanges().size();
+        long acceptedChanges = context.previousChanges().stream().filter(c -> "accepted".equals(c.decision())).count();
+        boolean cautious = proposedChanges > 0 && acceptedChanges * 2 < proposedChanges;
+        Set<UUID> unavailable = new LinkedHashSet<>();
         if (context.hasProgram() && context.days().size() == profile.days()) {
             Set<UUID> executableIds = visible.keySet();
             // FA-PROG-14: abgelehnte Austausche nicht wieder, solange die Grundlage gleich ist (gleiches Ziel; eine Übung,
@@ -368,6 +376,9 @@ public class ProgramProposalJob {
                     ExerciseSummaryDto summary = currentVisible.get(exercise.exerciseId());
                     ProgramDesign.Option option = summary == null ? null : new ProgramDesign.Option(refs.id(summary, run), summary);
                     boolean executable = gymId == null || executableIds.contains(exercise.exerciseId());
+                    if (!executable) {
+                        unavailable.add(exercise.exerciseId());
+                    }
                     boolean fixed = manual.contains(key(day.dayId(), exercise.exerciseId()));
                     if (summary == null || !executable || !ProgramDesign.allowed(summary, profile)) {
                         mustReplace = true;
@@ -390,9 +401,17 @@ public class ProgramProposalJob {
                 current.add(new ProgramDesign.CurrentDay(day.dayId(), day.label(), List.copyOf(items), removed));
             }
             String kind = ProgramDesign.updateKind(mustReplace, stats.values(), wish);
-            frame = ProgramDesign.updateFrame(kind, current, pool, profile, language, gymId != null, rejected);
+            // Art aus der nächtlichen Entscheidung (FR-31), solange nichts ersetzt werden muss und kein Wunsch vorliegt
+            if (context.requestedKind() != null && !mustReplace && !wish) {
+                kind = context.requestedKind();
+            }
+            frame = ProgramDesign.updateFrame(kind, current, pool, profile, language, gymId != null, rejected, cautious);
             if (!wished.isEmpty()) {
                 triggerRule = "user_request";
+            } else if (mustReplace && !unavailable.isEmpty()) {
+                triggerRule = "exercise_unavailable";
+            } else if (givenRule != null) {
+                triggerRule = givenRule;
             } else if (mustReplace) {
                 triggerRule = "exercise_unavailable";
             } else if (stats.values().stream().anyMatch(ProgramDesign.ExerciseStats::stagnated)) {
@@ -491,6 +510,17 @@ public class ProgramProposalJob {
             .filter(c -> "rejected".equals(c.decision()))
             .limit(5)
             .forEach(c -> fact(facts, "decision", (en ? "Rejected earlier: " : "Früher abgelehnt: ") + value(c.reason()) + " " + Optional.ofNullable(optionIds.get(c.newExerciseId())).orElse("")));
+        if (proposedChanges > 0) {
+            long percent = Math.round(acceptedChanges * 100.0 / proposedChanges);
+            fact(
+                facts,
+                "decision",
+                (en ? "Acceptance of the last proposals: " : "Akzeptanz der letzten Vorschläge: ") + percent + " %" + (cautious ? (en ? " (low: fewer, more careful changes)" : " (niedrig: weniger und vorsichtigere Änderungen)") : "")
+            );
+        }
+        if (givenRule != null && !"follow_up".equals(context.trigger())) {
+            fact(facts, "request", (en ? "Reason for this proposal: " : "Anlass dieses Vorschlags: ") + givenRule);
+        }
         if (wish) {
             fact(facts, "request", (en ? "Wish of the user: " : "Wunsch der Person: ") + run.text(context.feedback()));
             if (!wished.isEmpty()) {
@@ -509,7 +539,7 @@ public class ProgramProposalJob {
                 fact(facts, "request", (en ? "Prefer equipment: " : "Geräte bevorzugen: ") + String.join(", ", wishConstraints.preferEquipment()));
             }
         }
-        return new Snapshot(context, profile, consent, List.copyOf(missing), coach.preferredWeekdays(), gymId, devices, stats, adherence, frame, List.copyOf(facts), triggerRule);
+        return new Snapshot(context, profile, consent, List.copyOf(missing), coach.preferredWeekdays(), gymId, devices, stats, adherence, frame, List.copyOf(facts), triggerRule, Set.copyOf(unavailable));
     }
 
     private static Set<UUID> union(Set<UUID> a, Set<UUID> b) {
@@ -779,6 +809,8 @@ public class ProgramProposalJob {
                 if (change.isEmpty()) {
                     continue;
                 }
+                // im Gym nicht mehr ausführbar: Grund steht fest (Abnahmekriterium 9, „Gerät nicht verfügbar“)
+                boolean unavailable = chosen.exchanged() && chosen.position().mustReplace() && snapshot.unavailable().contains(chosen.position().current().exercise().id());
                 drafts.add(
                     new ProgramProposalService.ChangeDraft(
                         chosen.exchanged() ? "exchange" : "intensity",
@@ -787,7 +819,7 @@ public class ProgramProposalJob {
                         chosen.position().key(),
                         chosen.position().current().exercise().id(),
                         chosen.exercise().exercise().id(),
-                        change.get().reason(),
+                        unavailable ? "equipment_unavailable" : change.get().reason(),
                         change.get().explanation(),
                         change.get().facts()
                     )

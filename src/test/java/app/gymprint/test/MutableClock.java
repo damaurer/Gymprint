@@ -24,9 +24,26 @@ public final class MutableClock extends Clock {
         return ZoneOffset.UTC;
     }
 
+    /** Gleiche, vorgestellte Zeit in einer anderen Zone (z. B. für Ortsdaten in der Anonymisierung). */
     @Override
     public Clock withZone(ZoneId zone) {
-        throw new UnsupportedOperationException("Nur UTC");
+        MutableClock base = this;
+        return new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return zone;
+            }
+
+            @Override
+            public Clock withZone(ZoneId other) {
+                return base.withZone(other);
+            }
+
+            @Override
+            public Instant instant() {
+                return base.instant();
+            }
+        };
     }
 
     @Override

@@ -16,18 +16,35 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * Vorlage der Profil-Handler (#105): Was die Person selbst übernommen hat (nicht verworfene Felder oder Löschen), hebt
- * die Herkunft „aus dem Gespräch“ des Abschnitts auf (E-28).
+ * die Herkunft „aus dem Gespräch“ des Abschnitts auf (E-28). Eine wesentliche Änderung ({@link #essential}) meldet
+ * {@link ProfileChanged} in derselben Transaktion (#109, FA-PROG-08), ohne Werte.
  */
 abstract class ProfileEntitySyncHandler<E extends AbstractEntity & Owned> extends EntitySyncHandler<E> {
 
     private final ProvenanceService provenance;
+    private final ApplicationEventPublisher events;
 
-    ProfileEntitySyncHandler(SyncChangeRecorder changes, Clock clock, SyncProperties properties, ProvenanceService provenance) {
+    ProfileEntitySyncHandler(SyncChangeRecorder changes, Clock clock, SyncProperties properties, ProvenanceService provenance, ApplicationEventPublisher events) {
         super(changes, clock, properties);
         this.provenance = provenance;
+        this.events = events;
+    }
+
+    /**
+     * Ob die übernommenen Felder ({@code applied}) wesentlich für das Programm sind (Ziel, Erfahrung, Tage, Dauer,
+     * Einschränkungen, ausgeschlossene Übungen); Standard nein.
+     */
+    protected boolean essential(SyncOperation operation, Set<String> applied) {
+        return false;
+    }
+
+    /** Meldet eine wesentliche Änderung (#109). */
+    protected void profileChanged(UUID ownerId) {
+        events.publishEvent(new ProfileChanged(ownerId));
     }
 
     /** Abschnitte, zu denen die Felder gehören. */
@@ -42,6 +59,9 @@ abstract class ProfileEntitySyncHandler<E extends AbstractEntity & Owned> extend
             Set<ProfileSection> sections = applied.isEmpty() ? EnumSet.noneOf(ProfileSection.class) : sections(applied);
             if (!sections.isEmpty()) {
                 provenance.editedByPerson(ownerId, sections);
+            }
+            if (!applied.isEmpty() && essential(operation, applied)) {
+                profileChanged(ownerId);
             }
         }
         return outcome;

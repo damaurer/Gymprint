@@ -4,6 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
 import { LocaleService } from '../../core/i18n/locale.service';
+import { ProgramService } from '../../core/program/program.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { SettingsService, UNDO_SECONDS, UndoSeconds } from '../../core/settings/settings.service';
 import { Icon } from '../../shared/icon/icon';
@@ -86,6 +87,13 @@ import { VoiceSettings } from './voice';
             [hint]="'settings.coach.enabledHint' | translate"
             [value]="settings.aiEnabled()"
             (valueChange)="settings.update({ aiEnabled: $event })"
+          />
+          <gp-switch
+            data-testid="settings-program-auto"
+            [label]="'settings.coach.programAuto' | translate"
+            [hint]="'settings.coach.programAutoHint' | translate"
+            [value]="programs.settings()?.autoUpdate ?? false"
+            (valueChange)="programs.setAutoUpdate($event)"
           />
         </gp-card>
       </section>
@@ -239,6 +247,8 @@ import { VoiceSettings } from './voice';
 export class Settings {
   protected readonly settings = inject(SettingsService);
   protected readonly device = inject(DeviceSettingsService);
+  /** Programm-Aktualisierung „Automatisch nach Leistung“ (#109, Benutzerhandbuch 10.1), dieselbe wie auf `Programm`. */
+  protected readonly programs = inject(ProgramService);
   private readonly account = inject(AccountService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LocaleService).language;

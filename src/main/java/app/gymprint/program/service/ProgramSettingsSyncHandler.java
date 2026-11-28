@@ -92,10 +92,13 @@ public class ProgramSettingsSyncHandler extends EntitySyncHandler<ProgramSetting
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("autoUpdate", entity.isAutoUpdate());
         fields.put("lastDecision", entity.getLastDecision());
+        fields.put("lastDecisionOutcome", entity.getLastDecisionOutcome());
+        fields.put("lastDecisionSignals", entity.getLastDecisionSignals());
         fields.put("lastDecisionAt", entity.getLastDecisionAt() == null ? null : entity.getLastDecisionAt().toString());
         fields.put("lastAutoProposalAt", entity.getLastAutoProposalAt() == null ? null : entity.getLastAutoProposalAt().toString());
         fields.put("manualTriggers", entity.getManualTriggers());
         fields.put("manualTriggersOn", entity.getManualTriggersOn() == null ? null : entity.getManualTriggersOn().toString());
+        fields.put("gymId", entity.getGymId());
         return fields;
     }
 

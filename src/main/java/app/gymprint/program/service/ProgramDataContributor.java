@@ -102,7 +102,7 @@ class ProgramDataContributor implements UserDataContributor {
 
     record OverrideRecord(UUID id, UUID programDayId, LocalDate weekStart, String kind, LocalDate newDate) {}
 
-    record SettingsRecord(boolean autoUpdate, String lastDecision, Instant lastDecisionAt, Instant lastAutoProposalAt, UUID gymId) {}
+    record SettingsRecord(boolean autoUpdate, String lastDecision, String lastDecisionOutcome, Instant lastDecisionAt, Instant lastAutoProposalAt, UUID gymId) {}
 
     record ManualChangeRecord(UUID id, UUID programDayId, UUID exerciseId, String field, String before, String after, Instant changedAt) {}
 
@@ -209,7 +209,7 @@ class ProgramDataContributor implements UserDataContributor {
             .ifPresent(own ->
                 writer.write(
                     "settings",
-                    new SettingsRecord(own.isAutoUpdate(), own.getLastDecision(), own.getLastDecisionAt(), own.getLastAutoProposalAt(), own.getGymId())
+                    new SettingsRecord(own.isAutoUpdate(), own.getLastDecision(), own.getLastDecisionOutcome(), own.getLastDecisionAt(), own.getLastAutoProposalAt(), own.getGymId())
                 )
             );
         for (ProgramManualChange change : manualChanges.findAllByOwnerIdOrderByChangedAtAscIdAsc(ownerId)) {

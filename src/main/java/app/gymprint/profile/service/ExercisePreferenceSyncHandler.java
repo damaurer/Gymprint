@@ -23,6 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -47,9 +48,10 @@ public class ExercisePreferenceSyncHandler extends ProfileEntitySyncHandler<Exer
         ProvenanceService provenance,
         SyncChangeRecorder changes,
         Clock clock,
-        SyncProperties properties
+        SyncProperties properties,
+        ApplicationEventPublisher events
     ) {
-        super(changes, clock, properties, provenance);
+        super(changes, clock, properties, provenance, events);
         this.preferences = preferences;
         this.exercises = exercises;
         this.changes = changes;
@@ -79,8 +81,19 @@ public class ExercisePreferenceSyncHandler extends ProfileEntitySyncHandler<Exer
                 throw ProfileErrors.exerciseUnavailable();
             }
         }
-        return super.apply(ownerId, operation);
+        boolean excludedBefore = find(ownerId, operation.id()).map(p -> EXCLUDED.equals(p.getKind())).orElse(false);
+        SyncOutcome outcome = super.apply(ownerId, operation);
+        if (outcome.status() == app.gymprint.sync.service.SyncStatus.APPLIED) {
+            boolean excludedAfter = operation.op() != SyncOperationType.DELETE && find(ownerId, operation.id()).map(p -> EXCLUDED.equals(p.getKind())).orElse(false);
+            // ausgeschlossene Übungen sind wesentlich für das Programm (#109, FA-PROG-08)
+            if (excludedBefore != excludedAfter) {
+                profileChanged(ownerId);
+            }
+        }
+        return outcome;
     }
+
+    private static final String EXCLUDED = "excluded";
 
     @Override
     protected Set<ProfileSection> sections(Collection<String> fields) {

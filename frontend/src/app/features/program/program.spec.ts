@@ -257,6 +257,48 @@ describe('Program', () => {
     );
   });
 
+  it('shows the last nightly decision and blocks the update after ten requests (acceptance criterion 25)', async () => {
+    const { db, view } = await setup();
+    await seedProgram(db);
+    await db.records(PROGRAM_SETTINGS_ENTITY).put({
+      id: OWNER,
+      version: 2,
+      autoUpdate: true,
+      lastDecisionOutcome: 'none',
+      lastDecision: 'Deine Werte steigen noch, das Programm passt.',
+      lastDecisionSignals: 'long_unchanged',
+      lastDecisionAt: '2026-11-24T02:10:00Z',
+      manualTriggers: 3,
+      manualTriggersOn: '2026-11-24',
+      fieldClock: {},
+    });
+    const last = await screen.findByTestId('program-last-decision');
+    await waitFor(() => expect(last.textContent).toContain('Keine Veränderung nötig'));
+    expect(last.textContent).toContain('Deine Werte steigen noch, das Programm passt.');
+    await waitFor(() =>
+      expect(screen.getByTestId('program-update-left').textContent).toContain(
+        'noch 7 von 10 heute',
+      ),
+    );
+    expect(screen.getByTestId('program-update-now').getAttribute('aria-disabled')).not.toBe('true');
+
+    await db.records(PROGRAM_SETTINGS_ENTITY).update(OWNER, { manualTriggers: 10 });
+    await waitFor(() =>
+      expect(screen.getByTestId('program-update-left').textContent).toContain(
+        'Heute schon 10-mal angefordert. Ab Mitternacht wieder möglich.',
+      ),
+    );
+    expect(screen.getByTestId('program-update-now').getAttribute('aria-disabled')).toBe('true');
+    // am nächsten Tag zählt der Zähler nicht mehr
+    await db.records(PROGRAM_SETTINGS_ENTITY).update(OWNER, { manualTriggersOn: '2026-11-23' });
+    await waitFor(() =>
+      expect(screen.getByTestId('program-update-left').textContent).toContain(
+        'noch 10 von 10 heute',
+      ),
+    );
+    await expectNoA11yViolations(view.container);
+  });
+
   it('swaps two days permanently when the target weekday belongs to another day', async () => {
     const { db } = await setup();
     await seedProgram(db);

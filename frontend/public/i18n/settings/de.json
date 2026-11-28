@@ -20,7 +20,9 @@
       "profile": "Fitnessprofil",
       "profileHint": "Ziel, Erfahrung, Verfügbarkeit und Einschränkungen für den Trainer",
       "enabled": "KI-Trainer verwenden",
-      "enabledHint": "Aus: Es gehen keine Daten an das Sprachmodell."
+      "enabledHint": "Aus: Es gehen keine Daten an das Sprachmodell.",
+      "programAuto": "Programm automatisch nach Leistung aktualisieren",
+      "programAutoHint": "Der Trainer prüft nachts deine Trainingsdaten und schlägt nur bei Bedarf eine Anpassung vor. „Jetzt aktualisieren“ auf Programm geht immer."
     },
     "training": {
       "effort": "Anstrengung je Satz",
