@@ -1,0 +1,23 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Antwort: Dreimal die Woche nach der Arbeit, etwa eine Stunde",
+      "text": "{\"goal\":{\"value\":null,\"quote\":null,\"confidence\":null},\"days_per_week\":{\"value\":3,\"quote\":\"Dreimal die Woche\",\"confidence\":0.95},\"session_minutes\":{\"value\":60,\"quote\":\"etwa eine Stunde\",\"confidence\":0.9},\"weeklyMinutes\":null,\"answer\":\"none\",\"enough\":false,\"health\":false,\"healthQuote\":null,\"goals\":[],\"notes\":[\"Trainiert nach der Arbeit\"]}"
+    },
+    {
+      "role": "user",
+      "contains": "linken Schulter",
+      "text": "{\"experience\":{\"value\":\"advanced\",\"quote\":null,\"confidence\":1},\"answer\":\"none\",\"enough\":false,\"health\":true,\"goals\":[],\"notes\":[\"Schulter schonen\"]}"
+    },
+    {
+      "role": "user",
+      "contains": "Thema: experience\nBeispiel",
+      "text": "Wie lange trainierst du schon? Und wo trainierst du?"
+    },
+    { "role": "user", "contains": "Erstgespräch: Angaben extrahieren", "text": "{}" },
+    { "role": "user", "contains": "Onboarding: extract details", "text": "{}" },
+    { "role": "user", "contains": "Erstgespräch: Frage formulieren", "text": "" },
+    { "role": "user", "contains": "Onboarding: phrase the question", "text": "" }
+  ]
+}

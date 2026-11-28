@@ -15,7 +15,7 @@ public final class ProfileErrors {
     private ProfileErrors() {}
 
     /** Gesundheitsangaben ohne gültige Einwilligung: schon das Speichern ist eine Verarbeitung (NFA-10). */
-    static GymprintException healthConsentRequired() {
+    public static GymprintException healthConsentRequired() {
         return new GymprintException(HttpStatus.FORBIDDEN, HEALTH_CONSENT_REQUIRED, "error.profile.healthConsentRequired");
     }
 

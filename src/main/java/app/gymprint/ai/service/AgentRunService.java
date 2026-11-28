@@ -16,6 +16,7 @@ import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiUsageStore;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ConversationRepository;
+import app.gymprint.ai.repository.OnboardingConversationRepository;
 import app.gymprint.notification.service.PushDispatcher;
 import app.gymprint.notification.service.PushMessage;
 import app.gymprint.notification.service.PushOccasion;
@@ -36,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -93,6 +95,8 @@ public class AgentRunService {
     private final AgentRunStore runStore;
     private final AiUsageStore usage;
     private final AiModelConfigRepository configs;
+    private final OnboardingConversationRepository onboardings;
+    private final OnboardingRunner onboarding;
     private final UserProfileService profiles;
     private final SyncChangeRecorder changes;
     private final PushDispatcher push;
@@ -115,6 +119,8 @@ public class AgentRunService {
         AgentRunStore runStore,
         AiUsageStore usage,
         AiModelConfigRepository configs,
+        OnboardingConversationRepository onboardings,
+        OnboardingRunner onboarding,
         UserProfileService profiles,
         SyncChangeRecorder changes,
         PushDispatcher push,
@@ -135,6 +141,8 @@ public class AgentRunService {
         this.runStore = runStore;
         this.usage = usage;
         this.configs = configs;
+        this.onboardings = onboardings;
+        this.onboarding = onboarding;
         this.profiles = profiles;
         this.changes = changes;
         this.push = push;
@@ -167,6 +175,19 @@ public class AgentRunService {
      * dann und nur, wenn die aktive Konfiguration Debug erlaubt, schreibt der Lauf Debug-Daten (#103, FA-AI-17).
      */
     public StartedRun send(UUID ownerId, UUID conversationId, String text, boolean admin) {
+        return start(ownerId, conversationId, text, admin, AiTask.CHAT, started -> {});
+    }
+
+    /**
+     * Antwort im Erstgespräch (#111): wie {@link #send}, aber als Lauf {@link AiTask#ONBOARDING} in der Konversation
+     * des Gesprächs (die es schon gibt) und ausgeführt von {@link OnboardingRunner}. {@code inTransaction} läuft in der
+     * Transaktion, die Nachricht und Lauf anlegt (Feldstand vormerken).
+     */
+    StartedRun sendOnboarding(UUID ownerId, UUID conversationId, String text, boolean admin, Consumer<StartedRun> inTransaction) {
+        return start(ownerId, conversationId, text, admin, AiTask.ONBOARDING, inTransaction);
+    }
+
+    private StartedRun start(UUID ownerId, UUID conversationId, String text, boolean admin, AiTask task, Consumer<StartedRun> inTransaction) {
         AiModelConfig config;
         try {
             config = guard.check(ownerId, AiPurpose.CHAT);
@@ -190,6 +211,11 @@ public class AgentRunService {
                 }
                 Conversation conversation = conversations.findByIdAndOwnerId(conversationId, ownerId).orElse(null);
                 boolean created = conversation == null;
+                // Das Erstgespräch hat eigene Endpunkte (#111); der Chat schreibt nicht hinein und umgekehrt
+                boolean onboardingConversation = conversation != null && onboardings.existsByOwnerIdAndConversationId(ownerId, conversationId);
+                if ((task == AiTask.ONBOARDING) != onboardingConversation) {
+                    throw new NotFoundException();
+                }
                 if (created) {
                     if (conversations.existsById(conversationId)) {
                         throw new NotFoundException();
@@ -206,7 +232,7 @@ public class AgentRunService {
                 answer.assignRun(runId);
                 user = messages.saveAndFlush(user);
                 answer = messages.saveAndFlush(answer);
-                AgentRun run = new AgentRun(runId, ownerId, conversationId, answer.getId(), AiTask.CHAT, AgentRun.PRIORITY_CHAT, now);
+                AgentRun run = new AgentRun(runId, ownerId, conversationId, answer.getId(), task, AgentRun.PRIORITY_CHAT, now);
                 if (admin && config.isDebugAllowed()) {
                     run.enableDebug();
                 }
@@ -214,7 +240,9 @@ public class AgentRunService {
                 changes.record(ownerId, ConversationSyncHandler.ENTITY, conversationId, created ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, conversation.getVersion());
                 changes.record(ownerId, ChatMessageSyncHandler.ENTITY, user.getId(), SyncChangeKind.CREATED, user.getVersion());
                 changes.record(ownerId, ChatMessageSyncHandler.ENTITY, answer.getId(), SyncChangeKind.CREATED, answer.getVersion());
-                return new StartedRun(conversationId, user.getId(), answer.getId(), runId);
+                StartedRun result = new StartedRun(conversationId, user.getId(), answer.getId(), runId);
+                inTransaction.accept(result);
+                return result;
             });
         } catch (CoachBusyException e) {
             metrics.rejected("busy");
@@ -308,7 +336,7 @@ public class AgentRunService {
         channel.started();
         Outcome outcome;
         try {
-            outcome = stream(channel, run.getQueuedAt(), start, run.isDebugEnabled());
+            outcome = stream(channel, run.getQueuedAt(), start, run.isDebugEnabled(), run.getTask());
         } catch (RuntimeException e) {
             LOG.warn("Agentenlauf {} fehlgeschlagen ({})", channel.runId(), e.getClass().getSimpleName());
             outcome = new Outcome(AgentRunStatus.ERROR, PROVIDER_ERROR, null, 1, 0, 0, null, false);
@@ -316,7 +344,7 @@ public class AgentRunService {
         finish(channel.ownerId(), channel.runId(), channel, outcome);
     }
 
-    private Outcome stream(RunChannel channel, Instant queuedAt, Instant start, boolean debugRequested) {
+    private Outcome stream(RunChannel channel, Instant queuedAt, Instant start, boolean debugRequested, AiTask task) {
         if (channel.cancelled()) {
             return new Outcome(AgentRunStatus.CANCELLED, null, null, 0, 0, 0, null, true);
         }
@@ -327,28 +355,35 @@ public class AgentRunService {
         AgentLoop.Result result = null;
         // Auch ein gescheiterter Lauf behält seine Debug-Daten (#103): gerade dann braucht sie der Administrator
         String[] debugHolder = { null };
-        try (AiGateway.Client client = gateway.client(channel.ownerId(), AiTask.CHAT, debugRequested)) {
+        Consumer<String> tokens = text -> {
+            if (text.isEmpty()) {
+                return;
+            }
+            if (firstTokenMs[0] == null) {
+                firstTokenMs[0] = firstToken(queuedAt);
+            }
+            channel.appendToken(text);
+            if (System.nanoTime() - lastFlush[0] >= flushNanos) {
+                String content = channel.content();
+                if (!content.equals(flushed[0])) {
+                    saveDraft(channel, content);
+                    flushed[0] = content;
+                }
+                lastFlush[0] = System.nanoTime();
+            }
+        };
+        try (AiGateway.Client client = gateway.client(channel.ownerId(), task == AiTask.ONBOARDING ? AiTask.ONBOARDING : AiTask.CHAT, debugRequested)) {
+            if (task == AiTask.ONBOARDING) {
+                // Erstgespräch (#111): fester Ablauf statt Agentenschleife, ohne Werkzeuge und ohne Debug-Spur
+                OnboardingRunner.Outcome turn = onboarding.run(channel, client, tokens);
+                AgentRunStatus status = channel.cancelled() ? AgentRunStatus.CANCELLED : AgentRunStatus.DONE;
+                return new Outcome(status, null, firstTokenMs[0], turn.calls(), turn.promptTokens(), turn.completionTokens(), null, false);
+            }
             List<Message> history = readOnly.execute(status -> history(channel));
             Instant deadline = start.plus(properties.timeout());
             String debug;
             try {
-                result = loop.run(channel, client, history, deadline, clock, text -> {
-                    if (text.isEmpty()) {
-                        return;
-                    }
-                    if (firstTokenMs[0] == null) {
-                        firstTokenMs[0] = firstToken(queuedAt);
-                    }
-                    channel.appendToken(text);
-                    if (System.nanoTime() - lastFlush[0] >= flushNanos) {
-                        String content = channel.content();
-                        if (!content.equals(flushed[0])) {
-                            saveDraft(channel, content);
-                            flushed[0] = content;
-                        }
-                        lastFlush[0] = System.nanoTime();
-                    }
-                });
+                result = loop.run(channel, client, history, deadline, clock, tokens::accept);
             } finally {
                 debug = client.debugAllowed() ? debug(client, result) : null;
                 debugHolder[0] = debug;

@@ -236,7 +236,9 @@
       },
       "busy": "Der Trainer arbeitet noch. Warte, bis die Antwort fertig ist.",
       "quotaExceeded": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht. Morgen geht es weiter.",
-      "proposalClosed": "Die Vorschau ist schon entschieden oder abgelaufen."
+      "proposalClosed": "Die Vorschau ist schon entschieden oder abgelaufen.",
+      "onboardingClosed": "Das Erstgespräch ist schon abgeschlossen oder wurde abgebrochen.",
+      "onboardingInvalid": "Diese Angabe passt nicht. Prüfe den Wert."
     }
   },
   "design": {
