@@ -48,6 +48,116 @@
         "changeProfile": "change in fitness profile",
         "note": "Without an entry in your profile you get the neutral form. Afterwards Gymprint asks whether it may send you notifications."
       }
+    },
+    "connect": {
+      "tabs": {
+        "label": "Connect",
+        "show": "Show my code",
+        "scan": "Scan a code"
+      },
+      "show": {
+        "yourCode": "Your code",
+        "qrLabel": "QR code for connecting",
+        "codeLabel": "Number code {{digits}}",
+        "rotating": "QR code changes every 10 seconds",
+        "rotatingReduced": "QR code keeps changing",
+        "codeValid": "number code valid for {{time}}",
+        "personalLead": "In person only:",
+        "personal": "Let the other person scan your code.",
+        "brightness": "Turn up the screen brightness to make scanning easier",
+        "loading": "Loading code …",
+        "hidden": "Code hidden",
+        "hiddenAction": "Tap to show",
+        "paused": "Display paused",
+        "pausedAction": "Tap to continue",
+        "pausedNote": "5 minutes without a scan · code hidden",
+        "limitedTitle": "Shown too often",
+        "limited": "Tap again in {{minutes}} minutes to continue.",
+        "limitedSoon": "Tap again in a minute to continue.",
+        "failed": "Code can't be loaded",
+        "failedAction": "Tap to try again"
+      },
+      "scan": {
+        "title": "Scan the other person's code",
+        "text": "Point the camera at the code on the other phone. The camera only starts when you want it to.",
+        "open": "Open camera",
+        "enterCode": "Enter number code",
+        "denied": "The camera isn't allowed. Enter the number code instead or allow the camera in your browser settings.",
+        "missing": "No camera found. Enter the number code instead.",
+        "camera": "Camera view",
+        "cancel": "Cancel",
+        "hold": "Keep the code inside the frame",
+        "searching": "Looking for a Gymprint code …",
+        "foreign": "That isn't a Gymprint code."
+      },
+      "code": {
+        "title": "Number code",
+        "back": "Back",
+        "intro": "Enter the six-digit code shown below the QR code on the other person's phone.",
+        "group": "Number code, {{count}} of 6 digits entered",
+        "keypad": "Number pad",
+        "delete": "Delete digit",
+        "hint": "The code is valid for 60 seconds and only once.",
+        "checking": "Checking code …"
+      },
+      "sheet": {
+        "label": "Connect",
+        "wants": "Wants to connect with you",
+        "shares": "From now on you'll both see when the other starts a workout and sets a personal best.",
+        "connect": "Connect",
+        "cancel": "Cancel",
+        "waiting": "Waiting for {{name}} …",
+        "remaining": "{{time}} left",
+        "success": "Connected with {{name}}",
+        "successText": "From now on you'll see when the other starts a workout and sets a personal best.",
+        "done": "Continue",
+        "rescan": "Scan again",
+        "reenter": "Enter again",
+        "retry": "Try again",
+        "close": "Close"
+      },
+      "error": {
+        "expired": {
+          "title": "Code expired",
+          "text": "The code is no longer valid. Use the current code while you're together."
+        },
+        "deadline": {
+          "title": "Time's up",
+          "text": "You had 2 minutes to confirm. Try again."
+        },
+        "notConnected": {
+          "title": "Not connected",
+          "text": "The connection wasn't made."
+        },
+        "limit": {
+          "title": "At most 100 rivals",
+          "text": "One of you has reached the maximum. End a connection first."
+        },
+        "unavailable": {
+          "title": "Connecting isn't possible right now",
+          "text": "For privacy reasons, Gymprint doesn't give a reason."
+        },
+        "already": {
+          "title": "You're already connected",
+          "text": "You're already rivals."
+        },
+        "offline": {
+          "title": "No internet connection",
+          "text": "Connecting needs internet on both phones. Connect and try again."
+        },
+        "rateLimited": {
+          "title": "Too many attempts",
+          "text": "Wait a few minutes, then try again."
+        },
+        "failed": {
+          "title": "Connecting didn't work",
+          "text": "Please try again."
+        }
+      },
+      "offline": {
+        "title": "No internet connection",
+        "text": "Connecting only works online, for both of you. It continues here once you're back online."
+      }
     }
   }
 }

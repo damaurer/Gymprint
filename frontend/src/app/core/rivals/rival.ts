@@ -67,3 +67,6 @@ export function quietHours(
 export function afterConsent(next: string | null | undefined): string {
   return next === 'connect' ? '/rivals/connect' : '/settings/rivals';
 }
+
+/** Ziel nach einer neuen Verbindung (#117): die Übersicht kommt mit #120, bis dahin die Einstellungen. */
+export const AFTER_CONNECT = '/settings/rivals';

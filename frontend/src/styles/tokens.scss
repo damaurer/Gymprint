@@ -44,6 +44,12 @@
   --gp-color-error: #ff5d73;
   --gp-color-error-text: #ff8a9a;
 
+  /* QR-Code zum Verbinden (#117, docs/04 §5.22): dunkle Module auf rein weißer Fläche, auch im dunklen Design */
+  --gp-color-code-surface: #ffffff;
+  --gp-color-code-module: #06070c;
+  --gp-color-code-hidden: #e4e8f0; /* „Code ausgeblendet“ und „Anzeige pausiert“ */
+  --gp-color-code-hidden-text: #3a4459;
+
   /* Diagramme: Töne der Akzentfarbe, zusätzlich immer Legende und Beschriftung */
   --gp-chart-1: #22e6ff;
   --gp-chart-2: #6da6ff;

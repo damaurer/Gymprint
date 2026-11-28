@@ -19,6 +19,9 @@ const PAIRS = [
   [['action-text'], ['action-tint/surface'], 4.5, 'Text auf getönter Fläche'],
   [['ai-text'], ['ai-tint/surface'], 4.5, 'KI-Text auf getönter Fläche'],
   [['notice-text'], ['notice-tint/surface'], 4.5, 'Hinweis auf getönter Fläche'],
+  // QR-Code zum Verbinden: Lesbarkeit für Kameras und Text auf der ausgeblendeten Fläche (#117)
+  [['code-module'], ['code-surface'], 7, 'QR-Module'],
+  [['code-hidden-text'], ['code-hidden'], 4.5, 'Text auf ausgeblendetem Code'],
   // Große Schrift, Symbole und Bedienelemente 3:1 (WCAG 1.4.3, 1.4.11)
   [['ai', 'error'], ['ground', 'surface'], 3, 'Symbole, Rahmen und Flächen'],
   // Kennzahlen im Training 7:1 (docs/04 §2)
