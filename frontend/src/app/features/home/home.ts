@@ -27,6 +27,7 @@ import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import { planMinutes } from '../../core/plans/plan-duration';
 import { OtherGymCard } from '../program/other-gym-card';
+import { RivalCard } from '../rivals/rival-card';
 import { ProgramService } from '../../core/program/program.service';
 import { ProgramProposalPanel } from '../program/proposal-panel';
 import { primaryEntry } from '../../core/program/schedule';
@@ -82,6 +83,7 @@ interface Bar {
   selector: 'gp-home',
   imports: [
     OtherGymCard,
+    RivalCard,
     Button,
     Card,
     GymChip,

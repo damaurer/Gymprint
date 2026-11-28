@@ -147,4 +147,84 @@ public class RivalConnectionStore {
     public int deleteAll(UUID person) {
         return jdbc.update("delete from rival_connection where person_a = :person or person_b = :person or blocked_by = :person", Map.of("person", person));
     }
+
+    // --- Übersicht (#120)
+
+    /** Eine bestätigte Verbindung aus Sicht einer Person: die andere Seite, Beginn, eigene Stummschaltung, Stand. */
+    public record ContactRow(UUID other, Instant connectedAt, boolean muted, Instant updatedAt) {}
+
+    /** Bestätigte Verbindungen der Person aus ihrer Sicht. */
+    public List<ContactRow> contacts(UUID person) {
+        return jdbc.query(
+            "select case when person_a = :person then person_b else person_a end as other, connected_at, " +
+                "case when person_a = :person then muted_by_a else muted_by_b end as muted, updated_at " +
+                "from rival_connection where status = 'confirmed' and (person_a = :person or person_b = :person) order by connected_at, id",
+            Map.of("person", person),
+            (rs, i) -> new ContactRow(rs.getObject("other", UUID.class), rs.getTimestamp("connected_at").toInstant(), rs.getBoolean("muted"), rs.getTimestamp("updated_at").toInstant())
+        );
+    }
+
+    /** Eine bestätigte Verbindung aus Sicht der Person; leer ohne. */
+    public Optional<ContactRow> contact(UUID person, UUID other) {
+        return contacts(person).stream().filter(row -> row.other().equals(other)).findFirst();
+    }
+
+    /**
+     * Stummschaltung der Person für die andere Seite (FA-RIVAL-17); die andere Seite erfährt nichts. Liefert den neuen
+     * Stand ({@code updated_at}) oder leer ohne bestätigte Verbindung. {@code updated_at} steigt immer, auch bei gleicher Uhr.
+     */
+    public Optional<Instant> setMuted(UUID person, UUID other, boolean muted, Instant now) {
+        UUID[] ordered = order(person, other);
+        String column = ordered[0].equals(person) ? "muted_by_a" : "muted_by_b";
+        return jdbc
+            .queryForList(
+                "update rival_connection set " +
+                    column +
+                    " = :muted, updated_at = greatest(:now, updated_at + interval '1 millisecond') where person_a = :a and person_b = :b and status = 'confirmed' returning updated_at",
+                pair(person, other).addValue("muted", muted).addValue("now", Timestamp.from(now)),
+                Timestamp.class
+            )
+            .stream()
+            .findFirst()
+            .map(Timestamp::toInstant);
+    }
+
+    /** Beendet eine bestätigte Verbindung (FA-RIVAL-18); {@code true}, wenn es eine gab. Sperren bleiben. */
+    public boolean deleteConfirmed(UUID person, UUID other) {
+        return jdbc.update("delete from rival_connection where person_a = :a and person_b = :b and status = 'confirmed'", pair(person, other)) == 1;
+    }
+
+    /**
+     * Macht aus der bestätigten Verbindung eine Sperre durch {@code person} (ohne Stummschaltung, ohne Verlauf);
+     * {@code true}, wenn es eine bestätigte Verbindung gab.
+     */
+    public boolean block(UUID person, UUID other, Instant now) {
+        return (
+            jdbc.update(
+                "update rival_connection set status = 'blocked', blocked_by = :person, muted_by_a = false, muted_by_b = false, updated_at = :now where person_a = :a and person_b = :b and status = 'confirmed'",
+                pair(person, other).addValue("person", person).addValue("now", Timestamp.from(now))
+            ) ==
+            1
+        );
+    }
+
+    /** Hebt eine eigene Sperre auf; {@code true}, wenn es sie gab. Fremde Sperren bleiben. */
+    public boolean unblock(UUID person, UUID other) {
+        return (
+            jdbc.update("delete from rival_connection where person_a = :a and person_b = :b and status = 'blocked' and blocked_by = :person", pair(person, other).addValue("person", person)) ==
+            1
+        );
+    }
+
+    /** Eine Sperre durch die Person: die gesperrte Person und seit wann. */
+    public record BlockRow(UUID other, Instant blockedAt) {}
+
+    /** Von der Person gesperrte, neueste zuerst. */
+    public List<BlockRow> listBlockedBy(UUID person) {
+        return jdbc.query(
+            "select case when person_a = :person then person_b else person_a end as other, updated_at from rival_connection where status = 'blocked' and blocked_by = :person order by updated_at desc, id",
+            Map.of("person", person),
+            (rs, i) -> new BlockRow(rs.getObject("other", UUID.class), rs.getTimestamp("updated_at").toInstant())
+        );
+    }
 }

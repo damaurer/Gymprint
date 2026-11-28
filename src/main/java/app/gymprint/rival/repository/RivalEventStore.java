@@ -89,9 +89,6 @@ public class RivalEventStore {
     /** Eine Zustellung, wie der Versand sie braucht. */
     public record DeliveryRow(UUID id, UUID eventId, UUID recipientId, DeliveryStatus status) {}
 
-    /** Ein Eintrag im Verlauf des Empfängers. */
-    public record FeedRow(EventRow event, DeliveryStatus status) {}
-
     private static final String EVENT_COLUMNS = "e.id, e.owner_id, e.kind, e.workout_id, e.occurred_at, e.data, e.late, e.status, e.created_at, e.published_at";
 
     private static EventRow event(ResultSet rs) throws SQLException {
@@ -322,17 +319,6 @@ public class RivalEventStore {
             .map(DeliveryStatus::parse);
     }
 
-    /** Verlauf des Empfängers: veröffentlichte Mitteilungen mit einer Zustellung an ihn, neueste zuerst. */
-    public List<FeedRow> feed(UUID recipientId, int limit) {
-        return jdbc.query(
-            "select " +
-                EVENT_COLUMNS +
-                ", d.status as delivery_status from rival_delivery d join rival_event e on e.id = d.event_id where d.recipient_id = :recipient and e.status = 'published' order by e.occurred_at desc, e.id limit :limit",
-            new MapSqlParameterSource("recipient", recipientId).addValue("limit", limit),
-            (rs, i) -> new FeedRow(event(rs), DeliveryStatus.parse(rs.getString("delivery_status")))
-        );
-    }
-
     /** Eigene veröffentlichte Mitteilungen, ältere zuerst (Export). */
     public List<EventRow> own(UUID ownerId) {
         return jdbc.query(
@@ -357,5 +343,120 @@ public class RivalEventStore {
     /** Aufbewahrung (E-69): Mitteilungen samt Bestleistungen und Zustellungen. */
     public int deleteCreatedBefore(Instant before) {
         return jdbc.update("delete from rival_event where created_at < :before", Map.of("before", Timestamp.from(before)));
+    }
+
+    // --- Übersicht und Verlauf (#120)
+
+    /** Bestätigte Verbindung zwischen der betrachtenden Person und dem Absender (Vorfilter; maßgeblich bleibt {@code RivalAccessPolicy}). */
+    private static final String CONNECTED_SENDER =
+        "exists (select 1 from rival_connection c where c.status = 'confirmed' and ((c.person_a = :viewer and c.person_b = e.owner_id) or (c.person_b = :viewer and c.person_a = e.owner_id)))";
+
+    /** Ein Eintrag des Verlaufs: Mitteilung und ob sie von der betrachtenden Person selbst stammt. */
+    public record HistoryRow(EventRow event, boolean own) {}
+
+    /**
+     * Verlauf der Person, neueste zuerst (FA-RIVAL-16): Mitteilungen verbundener Kontrahenten, die ihr zugestellt wurden,
+     * und eigene Mitteilungen. Mit {@code rival} nur die Mitteilungen dieser Person und die eigenen, die ihr zugestellt
+     * wurden. Blättern über {@code (occurred_at, id)} vor dem Cursor.
+     */
+    public List<HistoryRow> history(UUID viewer, UUID rival, Instant since, Instant beforeAt, UUID beforeId, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource("viewer", viewer).addValue("since", ts(since)).addValue("limit", limit);
+        String ownFilter = "";
+        String incomingFilter = "";
+        if (rival != null) {
+            params.addValue("rival", rival);
+            ownFilter = " and exists (select 1 from rival_delivery d where d.event_id = e.id and d.recipient_id = :rival)";
+            incomingFilter = " and e.owner_id = :rival";
+        }
+        String cursor = "";
+        if (beforeAt != null && beforeId != null) {
+            params.addValue("beforeAt", ts(beforeAt)).addValue("beforeId", beforeId);
+            cursor = " and (e.occurred_at < :beforeAt or (e.occurred_at = :beforeAt and e.id < :beforeId))";
+        }
+        return jdbc.query(
+            "select " +
+                EVENT_COLUMNS +
+                " from rival_event e where e.status = 'published' and e.occurred_at >= :since" +
+                cursor +
+                " and ((e.owner_id = :viewer" +
+                ownFilter +
+                ") or (e.owner_id <> :viewer" +
+                incomingFilter +
+                " and exists (select 1 from rival_delivery d where d.event_id = e.id and d.recipient_id = :viewer) and " +
+                CONNECTED_SENDER +
+                ")) order by e.occurred_at desc, e.id desc limit :limit",
+            params,
+            (rs, i) -> {
+                EventRow event = event(rs);
+                return new HistoryRow(event, event.ownerId().equals(viewer));
+            }
+        );
+    }
+
+    /**
+     * Letzte Aktivität eines Kontrahenten aus Sicht der betrachtenden Person: jüngste zugestellte Mitteilung und jüngster
+     * Start mit seinen Angaben ({@code data}: Bezeichnung und Übungszahl), leer ohne Start.
+     */
+    public record ActivityRow(UUID sender, Instant lastAt, Instant lastStartedAt, String lastStartedData) {}
+
+    /** Je verbundenem Absender die jüngste zugestellte Mitteilung und der jüngste Start seit {@code since}. */
+    public Map<UUID, ActivityRow> activity(UUID viewer, Instant since) {
+        Map<UUID, ActivityRow> result = new java.util.HashMap<>();
+        jdbc.query(
+            "select e.owner_id, max(e.occurred_at) as last_at, max(e.occurred_at) filter (where e.kind = 'started') as started_at, " +
+                "(array_agg(e.data order by e.occurred_at desc) filter (where e.kind = 'started'))[1] as started_data " +
+                "from rival_event e join rival_delivery d on d.event_id = e.id and d.recipient_id = :viewer " +
+                "where e.status = 'published' and e.occurred_at >= :since and " +
+                CONNECTED_SENDER +
+                " group by e.owner_id",
+            new MapSqlParameterSource("viewer", viewer).addValue("since", ts(since)),
+            rs -> {
+                UUID sender = rs.getObject("owner_id", UUID.class);
+                Timestamp started = rs.getTimestamp("started_at");
+                result.put(sender, new ActivityRow(sender, rs.getTimestamp("last_at").toInstant(), started == null ? null : started.toInstant(), rs.getString("started_data")));
+            }
+        );
+        return result;
+    }
+
+    /** Zeitpunkte der jüngsten Mitteilungen an die Person von verbundenen Kontrahenten (für „ungelesen“). */
+    public List<Instant> incomingTimes(UUID viewer, Instant since, int limit) {
+        return jdbc
+            .queryForList(
+                "select e.occurred_at from rival_event e join rival_delivery d on d.event_id = e.id and d.recipient_id = :viewer " +
+                    "where e.status = 'published' and e.occurred_at >= :since and " +
+                    CONNECTED_SENDER +
+                    " order by e.occurred_at desc limit :limit",
+                new MapSqlParameterSource("viewer", viewer).addValue("since", ts(since)).addValue("limit", limit),
+                Timestamp.class
+            )
+            .stream()
+            .map(Timestamp::toInstant)
+            .toList();
+    }
+
+    /** Wochenvergleich (FA-RIVAL-25): Starts und Bestleistungen eines Absenders seit {@code since}, die {@code recipient} zugestellt wurden. */
+    public record WeekCount(int workouts, int records) {}
+
+    public WeekCount weekCount(UUID sender, UUID recipient, Instant since) {
+        return jdbc.queryForObject(
+            "select count(*) filter (where e.kind = 'started') as workouts, " +
+                "coalesce(sum((select count(*) from rival_event_record r where r.event_id = e.id)) filter (where e.kind = 'record'), 0) as records " +
+                "from rival_event e join rival_delivery d on d.event_id = e.id and d.recipient_id = :recipient " +
+                "where e.owner_id = :sender and e.status = 'published' and e.occurred_at >= :since",
+            new MapSqlParameterSource("sender", sender).addValue("recipient", recipient).addValue("since", ts(since)),
+            (rs, i) -> new WeekCount(rs.getInt("workouts"), rs.getInt("records"))
+        );
+    }
+
+    /**
+     * Beenden und Blockieren (FA-RIVAL-18): Zustellungen zwischen beiden in beide Richtungen; die Mitteilungen selbst
+     * bleiben für andere Kontrahenten. Danach steht im Verlauf keiner Seite mehr etwas von der anderen.
+     */
+    public int deleteDeliveriesBetween(UUID first, UUID second) {
+        return jdbc.update(
+            "delete from rival_delivery d using rival_event e where e.id = d.event_id and ((e.owner_id = :first and d.recipient_id = :second) or (e.owner_id = :second and d.recipient_id = :first))",
+            new MapSqlParameterSource("first", first).addValue("second", second)
+        );
     }
 }

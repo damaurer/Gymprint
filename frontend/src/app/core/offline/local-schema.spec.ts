@@ -481,6 +481,19 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('rival-reaction').get('e1')).toMatchObject({ templateId: 't1' });
     db.close();
   },
+  24: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(23));
+    await before.open();
+    await before.records('rival-reaction').put({ id: 'e1', templateId: 't1', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(24));
+    await db.open();
+    expect(await db.records('rival-reaction').count()).toBe(1);
+    await db.records('rival-mute').put({ id: 'p1', muted: true, fieldClock: {} });
+    expect(await db.records('rival-mute').get('p1')).toMatchObject({ muted: true });
+    db.close();
+  },
 };
 
 describe('local schema', () => {

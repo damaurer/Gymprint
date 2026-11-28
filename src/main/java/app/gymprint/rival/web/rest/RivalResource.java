@@ -1,8 +1,11 @@
 package app.gymprint.rival.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
-import app.gymprint.rival.service.RivalEventService;
-import app.gymprint.rival.service.RivalEventService.FeedEntryDto;
+import app.gymprint.rival.service.RivalContactService;
+import app.gymprint.rival.service.RivalContactService.BlockedDto;
+import app.gymprint.rival.service.RivalContactService.ContactsDto;
+import app.gymprint.rival.service.RivalContactService.DetailDto;
+import app.gymprint.rival.service.RivalContactService.HistoryDto;
 import app.gymprint.rival.service.RivalProfileService;
 import app.gymprint.rival.service.RivalReactionService;
 import app.gymprint.rival.service.RivalReactionService.OptionsDto;
@@ -14,6 +17,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -39,14 +43,14 @@ public class RivalResource {
 
     private final CurrentUserService currentUser;
     private final RivalProfileService rivals;
-    private final RivalEventService events;
+    private final RivalContactService contacts;
     private final RivalReactionService reactions;
 
-    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals, RivalEventService events, RivalReactionService reactions) {
+    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals, RivalContactService contacts, RivalReactionService reactions) {
         this.reactions = reactions;
         this.currentUser = currentUser;
         this.rivals = rivals;
-        this.events = events;
+        this.contacts = contacts;
     }
 
     /** Fassung des gezeigten Texts und der Schalter aus Schritt 2. */
@@ -65,12 +69,69 @@ public class RivalResource {
     }
 
     /**
-     * Mitteilungen der Kontrahenten an die Person (#118), neueste zuerst, mit fertigem Text in der Sprache der
-     * Oberfläche; bis zur Übersicht (#120) die Liste unter {@code /rivals}.
+     * Kontrahenten mit Zustand, sortiert nach letzter Aktivität, und die Zeitpunkte der jüngsten eingegangenen
+     * Mitteilungen und Reaktionen für „ungelesen“ (#120).
      */
-    @GetMapping("/events")
-    public List<FeedEntryDto> events(@RequestParam(defaultValue = "de") String language) {
-        return events.feed(currentUser.ownerId(), language);
+    @GetMapping("/contacts")
+    public ContactsDto contacts() {
+        return contacts.contacts(currentUser.ownerId());
+    }
+
+    /** Ein Kontrahent mit Wochenvergleich; ohne Verbindung 404. */
+    @GetMapping("/contacts/{id}")
+    public DetailDto contact(@PathVariable UUID id) {
+        return contacts.detail(currentUser.ownerId(), id);
+    }
+
+    /**
+     * Verlauf der letzten 90 Tage (#120), neueste zuerst, mit fertigem Text in der Sprache der Oberfläche; mit
+     * {@code rival} nur mit dieser Person. Blättern über {@code before} (Cursor aus {@code next}).
+     */
+    @GetMapping("/history")
+    public HistoryDto history(
+        @RequestParam(defaultValue = "de") String language,
+        @RequestParam(required = false) UUID rival,
+        @RequestParam(required = false) @Size(max = 100) String before,
+        @RequestParam(defaultValue = "50") int limit
+    ) {
+        return contacts.history(currentUser.ownerId(), language, rival, before, limit);
+    }
+
+    /** Verbindung beenden (FA-RIVAL-18); die andere Seite erfährt nichts. */
+    @DeleteMapping("/contacts/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void end(@PathVariable UUID id) {
+        contacts.end(currentUser.ownerId(), id);
+    }
+
+    /** Blockieren: beendet die Verbindung, erneutes Verbinden ist nicht möglich. */
+    @PostMapping("/contacts/{id}/block")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void block(@PathVariable UUID id) {
+        contacts.block(currentUser.ownerId(), id);
+    }
+
+    /** Anlass, optionale Beschreibung und ob die Verbindung danach endet (Artboard {@code KontrahentMelden}). */
+    public record ReportRequest(@NotNull @Size(max = 32) String reason, @Size(max = 500) String note, Boolean end) {}
+
+    /** Melden (FA-RIVAL-22): geht an die Administration, die gemeldete Person erfährt nicht, wer gemeldet hat. */
+    @PostMapping("/contacts/{id}/report")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void report(@PathVariable UUID id, @Valid @RequestBody ReportRequest request) {
+        contacts.report(currentUser.ownerId(), id, request.reason(), request.note(), Boolean.TRUE.equals(request.end()));
+    }
+
+    /** Von der Person blockierte (Einstellungen → Blockierte Personen). */
+    @GetMapping("/blocked")
+    public List<BlockedDto> blocked() {
+        return contacts.blocked(currentUser.ownerId());
+    }
+
+    /** Sperre aufheben; nur eigene, sonst 404. */
+    @DeleteMapping("/blocked/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unblock(@PathVariable UUID id) {
+        contacts.unblock(currentUser.ownerId(), id);
     }
 
     /**

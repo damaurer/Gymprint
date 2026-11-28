@@ -5,6 +5,7 @@ import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalPairingStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
+import app.gymprint.rival.repository.RivalReportStore;
 import app.gymprint.sync.service.FieldClocks;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -40,6 +41,7 @@ public class RivalDataEraser {
     private final ApplicationEventPublisher events;
     private final RivalEventStore rivalEvents;
     private final RivalReactionService reactions;
+    private final RivalReportStore reports;
 
     RivalDataEraser(
         RivalProfileRepository profiles,
@@ -49,8 +51,10 @@ public class RivalDataEraser {
         RivalPairingStore pairings,
         ApplicationEventPublisher events,
         RivalEventStore rivalEvents,
-        @Lazy RivalReactionService reactions
+        @Lazy RivalReactionService reactions,
+        RivalReportStore reports
     ) {
+        this.reports = reports;
         this.reactions = reactions;
         this.rivalEvents = rivalEvents;
         this.connections = connections;
@@ -88,6 +92,8 @@ public class RivalDataEraser {
     public void eraseAccount(UUID ownerId) {
         eraseShared(ownerId, false);
         connections.deleteAll(ownerId);
+        // Meldungen über die Person verschwinden, eigene bleiben ohne meldende Person für die Bearbeitung (#120)
+        reports.erase(ownerId);
         erasePairings(ownerId, true);
         profiles.deleteAllByOwnerId(ownerId);
     }
@@ -113,5 +119,13 @@ public class RivalDataEraser {
         // eigene Mitteilungen samt Zustellungen bei den Kontrahenten und Zustellungen an die Person (#118)
         reactions.eraseFor(ownerId, revoking);
         rivalEvents.deleteAll(ownerId);
+        // Stummschaltungen enden mit den Verbindungen; die Spiegel beider Seiten erfahren es (#120)
+        long version = clock.instant().toEpochMilli();
+        for (RivalConnectionStore.ContactRow contact : connections.contacts(ownerId)) {
+            changes.record(contact.other(), RivalContactService.MUTE_ENTITY, ownerId, SyncChangeKind.DELETED, version);
+            if (revoking) {
+                changes.record(ownerId, RivalContactService.MUTE_ENTITY, contact.other(), SyncChangeKind.DELETED, version);
+            }
+        }
     }
 }

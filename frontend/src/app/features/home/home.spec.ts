@@ -128,7 +128,10 @@ async function setup(options: {
       },
       { provide: WorkoutService, useValue: { active: signal(options.active ?? null) } },
       { provide: CurrentGymService, useValue: currentGym },
-      { provide: ConnectivityService, useValue: { offline: signal(options.offline ?? false) } },
+      {
+        provide: ConnectivityService,
+        useValue: { offline: signal(options.offline ?? false), online: signal(!options.offline) },
+      },
       {
         provide: AccountService,
         useValue: {

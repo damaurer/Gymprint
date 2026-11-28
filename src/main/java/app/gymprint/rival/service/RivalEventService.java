@@ -1,14 +1,7 @@
 package app.gymprint.rival.service;
 
-import app.gymprint.account.service.UserProfileService;
-import app.gymprint.exercise.service.ExerciseService.ExerciseNames;
 import app.gymprint.rival.repository.RivalEventStore;
-import app.gymprint.rival.repository.RivalEventStore.EventRow;
-import app.gymprint.rival.repository.RivalEventStore.FeedRow;
 import app.gymprint.rival.repository.RivalEventStore.RecordRow;
-import app.gymprint.rival.repository.RivalProfileRepository;
-import app.gymprint.rival.repository.RivalReactionStore;
-import app.gymprint.settings.service.UserSettingsService;
 import app.gymprint.workout.event.PersonalRecordAchieved;
 import app.gymprint.workout.event.RecordDetail;
 import app.gymprint.workout.event.WorkoutRecordsChanged;
@@ -20,7 +13,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -51,48 +43,27 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class RivalEventService {
 
-    /** Verlauf: so viele Einträge, bis die Übersicht (#120) blättert. */
-    static final int FEED_LIMIT = 100;
-
     private final RivalEventStore store;
     private final RivalAccessPolicy access;
     private final RivalDispatcher dispatcher;
-    private final RivalTexts texts;
     private final RivalProperties properties;
-    private final RivalProfileRepository profiles;
-    private final UserProfileService accounts;
-    private final UserSettingsService settings;
     private final JsonMapper json;
     private final Clock clock;
     private final MeterRegistry meters;
-    private final RivalReactionStore reactions;
-    private final RivalReactionOptions reactionOptions;
 
     RivalEventService(
         RivalEventStore store,
         RivalAccessPolicy access,
         RivalDispatcher dispatcher,
-        RivalTexts texts,
         RivalProperties properties,
-        RivalProfileRepository profiles,
-        UserProfileService accounts,
-        UserSettingsService settings,
         JsonMapper json,
         Clock clock,
-        MeterRegistry meters,
-        RivalReactionStore reactions,
-        RivalReactionOptions reactionOptions
+        MeterRegistry meters
     ) {
-        this.reactions = reactions;
-        this.reactionOptions = reactionOptions;
         this.store = store;
         this.access = access;
         this.dispatcher = dispatcher;
-        this.texts = texts;
         this.properties = properties;
-        this.profiles = profiles;
-        this.accounts = accounts;
-        this.settings = settings;
         this.json = json;
         this.clock = clock;
         this.meters = meters;
@@ -206,52 +177,5 @@ public class RivalEventService {
                 }
             }
         );
-    }
-
-    /**
-     * Ein Eintrag der Liste unter {@code /rivals} mit fertigem Text: eine Mitteilung ({@code started}, {@code record})
-     * mit der eigenen Reaktion darauf ({@code reaction}, sonst leer), oder eine Reaktion eines Kontrahenten auf eine
-     * eigene Mitteilung ({@code reaction} als Art, „reagiert: 👏 Respekt!“; darauf gibt es keine Reaktion).
-     */
-    public record FeedEntryDto(UUID id, String kind, String sender, String text, Instant occurredAt, boolean late, OwnReactionDto reaction) {}
-
-    /** Die eigene Reaktion auf eine Mitteilung, wie sie beim Absender ankam. */
-    public record OwnReactionDto(UUID templateId, String emoji, String text) {}
-
-    /**
-     * Mitteilungen der Kontrahenten an die Person, neueste zuerst (bis zur Übersicht in #120): nur, was ihr zugestellt
-     * wurde, und nur von Personen, mit denen eine Verbindung besteht ({@link RivalAccessPolicy#canRead}).
-     */
-    @Transactional(readOnly = true)
-    public List<FeedEntryDto> feed(UUID viewer, String language) {
-        access.requireConsent(viewer);
-        Locale locale = Locale.forLanguageTag("en".equals(language) ? "en" : "de");
-        RivalTexts.Recipient recipient = new RivalTexts.Recipient(false, settings.weightUnit(viewer), accounts.timeZone(viewer));
-        List<FeedEntryDto> result = new ArrayList<>();
-        Map<UUID, Boolean> readable = new LinkedHashMap<>();
-        for (FeedRow row : store.feed(viewer, FEED_LIMIT)) {
-            EventRow event = row.event();
-            if (!readable.computeIfAbsent(event.ownerId(), sender -> access.canRead(viewer, sender))) {
-                continue;
-            }
-            List<RecordRow> records = RivalEventStore.RECORD.equals(event.kind()) ? store.records(event.id()) : List.of();
-            Map<UUID, ExerciseNames> names = texts.names(records);
-            String sender = texts.sender(accounts.get(event.ownerId()).getDisplayName(), locale);
-            OwnReactionDto own = reactions
-                .find(event.id(), viewer)
-                .map(r -> new OwnReactionDto(r.templateId(), r.emoji(), r.text(reactionOptions.language(event.ownerId()))))
-                .orElse(null);
-            result.add(new FeedEntryDto(event.id(), event.kind(), sender, texts.body(event, records, names, recipient, locale), event.occurredAt(), event.late(), own));
-        }
-        String lang = locale.getLanguage();
-        for (RivalReactionStore.ReactionRow reaction : reactions.received(viewer, FEED_LIMIT)) {
-            if (!readable.computeIfAbsent(reaction.ownerId(), sender -> access.canRead(viewer, sender))) {
-                continue;
-            }
-            String sender = texts.sender(accounts.get(reaction.ownerId()).getDisplayName(), locale);
-            result.add(new FeedEntryDto(reaction.id(), "reaction", sender, texts.reactionBody(reaction, lang), reaction.reactedAt(), false, null));
-        }
-        result.sort(java.util.Comparator.comparing(FeedEntryDto::occurredAt).reversed());
-        return result.size() > FEED_LIMIT ? List.copyOf(result.subList(0, FEED_LIMIT)) : result;
     }
 }

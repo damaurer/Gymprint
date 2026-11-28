@@ -245,6 +245,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'rival-reaction': 'id',
     },
   },
+  {
+    version: 24,
+    description: 'Stummschaltung je Kontrahent (#120)',
+    stores: {
+      // Name wie RivalContactService.MUTE_ENTITY; ID ist die andere Person, einziges Feld muted
+      'rival-mute': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

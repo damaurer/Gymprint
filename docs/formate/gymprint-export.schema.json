@@ -119,14 +119,15 @@
           }
         },
         "rival": {
-          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen (#118) mit Anlass, Zeitpunkt und Bestleistungen; eigene Reaktionen (#119) mit Anlass, Zeitpunkt und gesendetem Text; Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
+          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen (#118) mit Anlass, Zeitpunkt und Bestleistungen; eigene Reaktionen (#119) mit Anlass, Zeitpunkt und gesendetem Text; eigene Meldungen (#120) mit gemeldetem Namen, Anlass und Stand; Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } },
             "rivalConnection": { "type": "array", "items": { "$ref": "#/$defs/rivalConnection" } },
             "rivalEvent": { "type": "array", "items": { "$ref": "#/$defs/rivalEvent" } },
-            "rivalReaction": { "type": "array", "items": { "$ref": "#/$defs/rivalReaction" } }
+            "rivalReaction": { "type": "array", "items": { "$ref": "#/$defs/rivalReaction" } },
+            "rivalReport": { "type": "array", "items": { "$ref": "#/$defs/rivalReport" } }
           }
         },
         "gyms": {
@@ -293,6 +294,20 @@
         "emoji": { "$ref": "#/$defs/nullableString" },
         "textDe": { "type": "string" },
         "textEn": { "type": "string" }
+      }
+    },
+    "rivalReport": {
+      "description": "Eigene Meldung an die Administration (#120, FA-RIVAL-22): Name der gemeldeten Person, Anlass, optionale Beschreibung, ob die Verbindung dabei endete, Stand und Zeitpunkt. Wird nicht importiert.",
+      "type": "object",
+      "required": ["reportedName", "reason", "note", "ended", "status", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "reportedName": { "$ref": "#/$defs/nullableString" },
+        "reason": { "enum": ["unwanted", "reactions", "name", "other"] },
+        "note": { "$ref": "#/$defs/nullableString" },
+        "ended": { "type": "boolean" },
+        "status": { "enum": ["open", "done"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     },
     "profile": {

@@ -9,6 +9,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 import { routes } from '../app.routes';
 import { AccountService } from '../core/auth/account.service';
 import { PrivacyService } from '../core/privacy/privacy.service';
+import { RivalOverviewService } from '../core/rivals/rival-overview.service';
 import { RivalService } from '../core/rivals/rival.service';
 import { registerHelpShortcut } from '../core/shortcuts/help-shortcut';
 import { expectNoA11yViolations } from '../../testing/a11y';
@@ -85,6 +86,7 @@ describe('Shell', () => {
     // Kontrahenten-Modus (#115): eingeschaltet, damit die Bereiche erreichbar sind; die Navigation steuert der Test
     vi.spyOn(RivalService.prototype, 'currentStatus').mockResolvedValue('active');
     vi.spyOn(RivalService.prototype, 'start').mockImplementation(() => undefined);
+    vi.spyOn(RivalOverviewService.prototype, 'start').mockImplementation(() => undefined);
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -155,8 +157,7 @@ describe('Shell', () => {
 
   it('uses the rail on a tablet with the back target of a detail page', async () => {
     stubWidth(1024);
-    // Seit #118 ist /rivals die Liste der Mitteilungen; Liste neben Detail prüft list-detail.spec.ts, die Sichtbarkeit
-    // ab 900 px die Sichtprüfung.
+    // Ein Kontrahent (#120) als Detailseite mit Zurück zur Übersicht
     await RouterTestingHarness.create('/rivals/r1');
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     expect(within(nav).queryByRole('link', { name: 'Statistik' })).toBeNull();

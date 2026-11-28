@@ -191,16 +191,6 @@ public class RivalReactionStore {
         return count == null ? 0 : count;
     }
 
-    /** Reaktionen auf Mitteilungen der Person, neueste zuerst (Verlauf des Empfängers). */
-    public List<ReactionRow> received(UUID eventOwnerId, int limit) {
-        return jdbc.query(
-            "select r.id, r.event_id, r.owner_id, r.template_id, r.variant, r.emoji, r.text_de, r.text_en, r.version, r.status, r.reacted_at " +
-                "from rival_reaction r join rival_event e on e.id = r.event_id where e.owner_id = :owner order by r.reacted_at desc, r.id limit :limit",
-            new MapSqlParameterSource("owner", eventOwnerId).addValue("limit", limit),
-            (rs, i) -> reaction(rs)
-        );
-    }
-
     /** Reaktionen, die beim Löschen dieser Mitteilungen mit verschwinden: ID der Mitteilung je reagierender Person. */
     public List<ReactionRow> onEventsOf(UUID eventOwnerId) {
         return jdbc.query(
@@ -215,6 +205,42 @@ public class RivalReactionStore {
     public void deleteAll(UUID ownerId) {
         jdbc.update("delete from rival_reaction where owner_id = :owner", Map.of("owner", ownerId));
         jdbc.update("delete from rival_reaction_send where owner_id = :owner", Map.of("owner", ownerId));
+    }
+
+    /** Reaktionen auf diese Mitteilungen, älteste zuerst (Verlauf: wer auf eine eigene Mitteilung reagiert hat). */
+    public List<ReactionRow> onEvents(java.util.Collection<UUID> eventIds) {
+        if (eventIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(
+            "select " + REACTION_COLUMNS + " from rival_reaction where event_id in (:events) order by reacted_at, id",
+            Map.of("events", eventIds),
+            (rs, i) -> reaction(rs)
+        );
+    }
+
+    /** Reaktionen zwischen beiden: der einen Person auf Mitteilungen der anderen, in beide Richtungen (#120). */
+    public List<ReactionRow> between(UUID first, UUID second) {
+        return jdbc.query(
+            "select r.id, r.event_id, r.owner_id, r.template_id, r.variant, r.emoji, r.text_de, r.text_en, r.version, r.status, r.reacted_at " +
+                "from rival_reaction r join rival_event e on e.id = r.event_id where (r.owner_id = :first and e.owner_id = :second) or (r.owner_id = :second and e.owner_id = :first)",
+            new MapSqlParameterSource("first", first).addValue("second", second),
+            (rs, i) -> reaction(rs)
+        );
+    }
+
+    /** Reaktionen auf Mitteilungen der Person seit {@code since} von verbundenen Kontrahenten (für „ungelesen“). */
+    public List<Instant> receivedTimes(UUID eventOwnerId, Instant since, int limit) {
+        return jdbc.queryForList(
+            "select r.reacted_at from rival_reaction r join rival_event e on e.id = r.event_id where e.owner_id = :owner and r.reacted_at >= :since " +
+                "and exists (select 1 from rival_connection c where c.status = 'confirmed' and ((c.person_a = :owner and c.person_b = r.owner_id) or (c.person_b = :owner and c.person_a = r.owner_id))) " +
+                "order by r.reacted_at desc limit :limit",
+            new MapSqlParameterSource("owner", eventOwnerId).addValue("since", ts(since)).addValue("limit", limit),
+            Timestamp.class
+        )
+            .stream()
+            .map(Timestamp::toInstant)
+            .toList();
     }
 
     // --- Versand

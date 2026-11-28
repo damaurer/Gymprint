@@ -159,20 +159,6 @@
         "text": "Connecting only works online, for both of you. It continues here once you're back online."
       }
     },
-    "feed": {
-      "title": "News from your rivals",
-      "loading": "Loading updates …",
-      "offlineTitle": "Offline right now",
-      "offline": "You'll see your rivals' updates once you're back online.",
-      "failed": "The updates couldn't be loaded. Please try again shortly.",
-      "emptyTitle": "Nothing new yet",
-      "empty": "This is where you'll see when your rivals start a workout or set a personal record.",
-      "late": "reported later",
-      "react": "React",
-      "reactTo": "React to {{name}}'s update",
-      "yourReaction": "Your reaction: {{text}}",
-      "reacted": "Reacted"
-    },
     "reaction": {
       "title": "Choose a reaction",
       "loading": "Loading reactions …",
@@ -187,6 +173,120 @@
       "offline": "Gymprint loads the reactions once you're back online.",
       "gone": "You can no longer react to this update.",
       "failed": "The reactions couldn't be loaded. Please try again shortly."
+    },
+    "overview": {
+      "title": "Rivals",
+      "connect": "Add rival",
+      "pausedTitle": "Mode paused.",
+      "paused": "Your rivals see you as paused.",
+      "resume": "Turn on",
+      "loading": "Loading …",
+      "offline": "You're offline. You'll see your rivals once you've been online.",
+      "failed": "This couldn't be loaded. Please try again in a moment.",
+      "cached": "Offline: as of the last update.",
+      "emptyTitle": "No rivals yet",
+      "empty": "Connect with friends from the gym. You see when the other one starts a workout or sets a personal best, and can react briefly.",
+      "emptyHint": "Connecting only works in person: you scan the code on the other one's phone.",
+      "peopleLabel": "Your rivals",
+      "historyLabel": "History",
+      "historyEmpty": "This is where you'll see when your rivals start a workout or set a personal best.",
+      "count": "Your rivals · {{count}} of {{max}}",
+      "all": "All",
+      "filtered": "Only with {{name}}",
+      "details": "Details",
+      "showAll": "Show all",
+      "more": "Load older"
+    },
+    "state": {
+      "started": "started",
+      "today": "trained today",
+      "paused": "paused",
+      "muted": "muted"
+    },
+    "history": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "kindStarted": "Workout start:",
+      "kindRecord": "Personal best:",
+      "react": "React",
+      "reactTo": "React to {{name}}'s update",
+      "changeReaction": "Change your reaction to {{name}}'s update",
+      "reacted": "Reacted"
+    },
+    "all": {
+      "title": "All rivals",
+      "search": "Search rivals",
+      "count": "{{count}} of {{max}} rivals · by activity",
+      "found": "{{shown}} of {{count}} rivals",
+      "last": "last {{time}}"
+    },
+    "detail": {
+      "since": "connected since {{date}}",
+      "started": "started {{time}}",
+      "week": "This week",
+      "weekWorkouts": "Workouts this week",
+      "person": "Person",
+      "weekSummary": "This week: you {{mine}} workouts, {{name}} {{theirs}}",
+      "weekRecords": "Personal bests: you {{mine}}, {{name}} {{theirs}}",
+      "history": "Your history",
+      "mute": "Mute",
+      "muteHint": "No notifications from {{name}}. {{name}} won't know.",
+      "muted": "{{name}} is muted",
+      "unmuted": "Notifications from {{name}} are back on",
+      "report": "Report",
+      "end": "End connection",
+      "block": "Block",
+      "blockHint": "{{name}} can no longer connect with you",
+      "missing": "You're not (or no longer) connected with this person.",
+      "back": "Back to overview",
+      "failed": "That didn't work. Please try again in a moment."
+    },
+    "end": {
+      "history": "Your shared history will be deleted",
+      "cancel": "Cancel",
+      "end": {
+        "title": "End connection with {{name}}?",
+        "message": "You won't hear from each other anymore. {{name}} won't be notified.",
+        "again": "Reconnecting only works in person with a code",
+        "confirm": "End connection",
+        "done": "Connection with {{name}} ended"
+      },
+      "block": {
+        "title": "Block {{name}}?",
+        "message": "The connection ends and {{name}} can't connect with you again. {{name}} only sees “Connecting isn't possible right now”.",
+        "undo": "You can undo this under Settings · Blocked people",
+        "confirm": "Block",
+        "done": "{{name}} is blocked"
+      }
+    },
+    "report": {
+      "title": "Report {{name}}",
+      "message": "What happened? The report goes to the administrators; {{name}} won't find out who reported.",
+      "reasonLabel": "Reason",
+      "reason": {
+        "unwanted": "Unwanted connection",
+        "reactions": "Harassment through reactions",
+        "name": "Fake name",
+        "other": "Other"
+      },
+      "note": "Optional: describe briefly",
+      "end": "End the connection afterwards",
+      "send": "Send report",
+      "sent": "Thank you, your report was received",
+      "failed": "The report couldn't be sent. Please try again in a moment."
+    },
+    "blocked": {
+      "title": "Blocked people",
+      "intro": "Blocked people can't connect with you and won't find out.",
+      "empty": "You haven't blocked anyone.",
+      "offline": "You'll see the list once you're back online.",
+      "since": "blocked since {{date}}",
+      "unblock": "Unblock",
+      "unblockName": "Unblock {{name}}",
+      "confirmTitle": "Unblock {{name}}?",
+      "confirmMessage": "{{name}} can connect with you again afterwards, but only in person with a code.",
+      "done": "{{name}} is unblocked"
     }
   }
 }

@@ -39,7 +39,7 @@ public class RivalProfileSyncHandler extends EntitySyncHandler<RivalProfile> {
 
     public static final String ENTITY = "rival-profile";
 
-    static final Set<String> FIELDS = Set.of("active", "shareValues", "hideDetails", "quietFrom", "quietTo");
+    static final Set<String> FIELDS = Set.of("active", "shareValues", "hideDetails", "quietFrom", "quietTo", "readAt");
     /** Ortszeit {@code HH:mm}, 00:00 bis 23:59. */
     private static final Pattern TIME = Pattern.compile("([01]\\d|2[0-3]):[0-5]\\d");
 
@@ -110,6 +110,7 @@ public class RivalProfileSyncHandler extends EntitySyncHandler<RivalProfile> {
             case "hideDetails" -> entity.changeHideDetails(required(bool(value)));
             case "quietFrom" -> entity.changeQuietFrom(time(value));
             case "quietTo" -> entity.changeQuietTo(time(value));
+            case "readAt" -> entity.changeReadAt(instant(value));
             default -> throw new IllegalArgumentException(field);
         }
     }
@@ -127,6 +128,7 @@ public class RivalProfileSyncHandler extends EntitySyncHandler<RivalProfile> {
         fields.put("hideDetails", entity.isHideDetails());
         fields.put("quietFrom", entity.getQuietFrom());
         fields.put("quietTo", entity.getQuietTo());
+        fields.put("readAt", entity.getReadAt() == null ? null : entity.getReadAt().toString());
         fields.put("consentVersion", entity.getConsentVersion());
         fields.put("consentedAt", entity.getConsentedAt() == null ? null : entity.getConsentedAt().toString());
         fields.put("excludedAt", entity.getExcludedAt() == null ? null : entity.getExcludedAt().toString());
@@ -170,6 +172,18 @@ public class RivalProfileSyncHandler extends EntitySyncHandler<RivalProfile> {
             throw invalid();
         }
         return value;
+    }
+
+    /** Lesestand als ISO-Zeitpunkt; leer ist nicht erlaubt (der Stand geht nur vorwärts). */
+    static java.time.Instant instant(Object value) {
+        if (value instanceof String text) {
+            try {
+                return java.time.Instant.parse(text);
+            } catch (java.time.format.DateTimeParseException e) {
+                throw invalid();
+            }
+        }
+        throw invalid();
     }
 
     static String time(Object value) {

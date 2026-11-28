@@ -22,7 +22,7 @@ function bench(daysAgo: number): Seed {
 /**
  * Mitteilungen (#118): Alex und Sam sind verbunden. Alex startet ein Training (Hinweis „Deine Kontrahenten wissen
  * Bescheid“) und stellt nach zwei früheren Trainings eine Bestleistung auf („Wird deinen Kontrahenten mitgeteilt“).
- * Sam sieht beides unter `/rivals`, die Bestleistung nach dem Sammelfenster von 60 Sekunden. Nie das Ende.
+ * Sam sieht beides im Verlauf unter `/rivals` (#120), die Bestleistung nach dem Sammelfenster von 60 Sekunden. Nie das Ende.
  */
 test.describe('Kontrahenten-Mitteilungen (#118)', () => {
   test('teilt Trainingsstart und Bestleistung dem Kontrahenten mit', async ({ browser }, info) => {
@@ -38,7 +38,7 @@ test.describe('Kontrahenten-Mitteilungen (#118)', () => {
 
     // Noch nichts Neues
     await sam.goto('/rivals');
-    await expect(sam.getByTestId('rival-feed-empty')).toBeVisible();
+    await expect(sam.getByTestId('rival-history-empty')).toBeVisible();
     await expectAccessible(sam);
 
     await alex.goto('/plans');
@@ -62,18 +62,18 @@ test.describe('Kontrahenten-Mitteilungen (#118)', () => {
 
     // Start sofort, Bestleistung nach dem Sammelfenster
     await sam.reload();
-    const feed = sam.getByTestId('rival-feed');
+    const feed = sam.getByTestId('rival-history');
     await expect(feed).toContainText(`hat ein Training gestartet: ${plan}`);
     await expect(async () => {
       await sam.reload();
-      await expect(sam.getByTestId('rival-feed')).toContainText(
+      await expect(sam.getByTestId('rival-history')).toContainText(
         // 102,5 kg × 10 (Ziel des Plans): schwerstes Gewicht bei 10 Wiederholungen ohne früheren Wert, also nur das
         // geschätzte Maximum (FR-33, plausibel gegenüber 116,7 kg)
         `neue Bestleistung: ${BENCH}, geschätztes Maximum`,
         { timeout: 2_000 },
       );
     }).toPass({ timeout: 120_000 });
-    await expect(sam.getByTestId('rival-feed')).not.toContainText(/beendet|Dauer/);
+    await expect(sam.getByTestId('rival-history')).not.toContainText(/beendet|Dauer/);
     await expectAccessible(sam);
 
     await Promise.all([alex, sam].map((page) => page.context().close()));

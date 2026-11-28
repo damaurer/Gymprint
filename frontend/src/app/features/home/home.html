@@ -172,7 +172,8 @@
             <gp-other-gym-card />
           }
 
-          <!-- Platz für die Kontrahenten-Karte (#120) -->
+          <!-- Kontrahenten (#120): nur bei eingeschaltetem Modus mit Kontrahenten -->
+          <gp-rival-card />
 
           @if (withoutProgram() && !openProposal()) {
             <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />

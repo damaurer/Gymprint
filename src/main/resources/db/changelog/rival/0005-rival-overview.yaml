@@ -1,0 +1,31 @@
+# Übersicht des Kontrahenten-Modus (#120, docs/02 §3.3 RivalConnection, RivalReport, §3.8a, ADR 0093).
+# rival_profile.read_at: Lesestand der Person über alle Kontrahenten; synchronisiert wie die übrigen Einstellungen
+# (Feld readAt), damit der Punkt am Home-Symbol auf allen Geräten verschwindet.
+# rival_report: Meldung einer Person an die Administration (FA-RIVAL-22). Die meldende Person steht nur hier, nie in einer
+# Antwort an andere Mitglieder; sie wird bei ihrer Kontolöschung leer, die Meldung bleibt für die Bearbeitung (#121).
+# Meldungen über eine gelöschte Person verschwinden mit ihr.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0005-rival-overview
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              alter table rival_profile add column read_at timestamp with time zone;
+              create index ix_rival_connection_blocked_by on rival_connection (blocked_by) where status = 'blocked';
+              create index ix_rival_event_owner_id_occurred_at on rival_event (owner_id, occurred_at) where status = 'published';
+              create table rival_report (
+                id uuid not null constraint pk_rival_report primary key,
+                reporter_id uuid constraint fk_rival_report_reporter references user_profile (id) on delete set null,
+                reported_id uuid not null constraint fk_rival_report_reported references user_profile (id) on delete cascade,
+                reason varchar(32) not null constraint ck_rival_report_reason check (reason in ('unwanted', 'reactions', 'name', 'other')),
+                note varchar(500),
+                ended boolean not null default false,
+                status varchar(16) not null default 'open' constraint ck_rival_report_status check (status in ('open', 'done')),
+                result varchar(500),
+                created_at timestamp with time zone not null,
+                resolved_at timestamp with time zone
+              );
+              create index ix_rival_report_reporter_id on rival_report (reporter_id);
+              create index ix_rival_report_reported_id on rival_report (reported_id);
+              create index ix_rival_report_open on rival_report (created_at) where status = 'open'

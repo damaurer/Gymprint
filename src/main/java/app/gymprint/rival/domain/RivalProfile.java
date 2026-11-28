@@ -58,6 +58,10 @@ public class RivalProfile extends OwnedEntity {
     @Column(name = "excluded_reason", length = 500)
     private String excludedReason;
 
+    /** Lesestand über alle Kontrahenten (#120): Mitteilungen und Reaktionen danach gelten als ungelesen. */
+    @Column(name = "read_at")
+    private Instant readAt;
+
     /** Zeitpunkte je Feld für „neuester gewinnt“ ({@code FieldClocks}). */
     @Column(name = "field_clock")
     private String fieldClock;
@@ -146,6 +150,17 @@ public class RivalProfile extends OwnedEntity {
     public void exclude(Instant at, String reason) {
         this.excludedAt = at;
         this.excludedReason = at == null ? null : reason;
+    }
+
+    public Instant getReadAt() {
+        return readAt;
+    }
+
+    /** Der Lesestand geht nur vorwärts: ein älterer Stand eines anderen Geräts macht nichts wieder ungelesen. */
+    public void changeReadAt(Instant readAt) {
+        if (readAt != null && (this.readAt == null || readAt.isAfter(this.readAt))) {
+            this.readAt = readAt;
+        }
     }
 
     public String getFieldClock() {

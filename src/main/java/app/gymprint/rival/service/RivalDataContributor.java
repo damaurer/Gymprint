@@ -11,6 +11,7 @@ import app.gymprint.rival.domain.RivalProfile;
 import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalReactionStore;
+import app.gymprint.rival.repository.RivalReportStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -38,6 +39,7 @@ class RivalDataContributor implements UserDataContributor {
     static final String CONNECTION_TYPE = "rivalConnection";
     static final String EVENT_TYPE = "rivalEvent";
     static final String REACTION_TYPE = "rivalReaction";
+    static final String REPORT_TYPE = "rivalReport";
 
     private final RivalProfileRepository profiles;
     private final RivalDataEraser eraser;
@@ -47,6 +49,7 @@ class RivalDataContributor implements UserDataContributor {
     private final RivalEventStore rivalEvents;
     private final JsonMapper json;
     private final RivalReactionStore reactions;
+    private final RivalReportStore reports;
 
     RivalDataContributor(
         RivalProfileRepository profiles,
@@ -56,8 +59,10 @@ class RivalDataContributor implements UserDataContributor {
         UserProfileService accounts,
         RivalEventStore rivalEvents,
         JsonMapper json,
-        RivalReactionStore reactions
+        RivalReactionStore reactions,
+        RivalReportStore reports
     ) {
+        this.reports = reports;
         this.reactions = reactions;
         this.rivalEvents = rivalEvents;
         this.json = json;
@@ -117,6 +122,9 @@ class RivalDataContributor implements UserDataContributor {
     /** Eine eigene Reaktion im Export (#119): Anlass, Zeitpunkt und der gesendete Text. Nie importiert. */
     record ReactionRecord(String kind, Instant reactedAt, String emoji, String textDe, String textEn) {}
 
+    /** Eine eigene Meldung im Export (#120): wen, warum, Beschreibung, ob die Verbindung endete, Stand. Nie importiert. */
+    record ReportRecord(String reportedName, String reason, String note, boolean ended, String status, Instant createdAt) {}
+
     @Override
     public int getOrder() {
         return UserDataOrder.RIVAL;
@@ -157,6 +165,12 @@ class RivalDataContributor implements UserDataContributor {
             );
         }
         exportReactions(ownerId, writer);
+        for (RivalReportStore.ReportRow report : reports.own(ownerId)) {
+            writer.write(
+                REPORT_TYPE,
+                new ReportRecord(accounts.get(report.reportedId()).getDisplayName(), report.reason(), report.note(), report.ended(), report.status(), report.createdAt())
+            );
+        }
     }
 
     private void exportReactions(UUID ownerId, UserDataWriter writer) {
@@ -205,6 +219,6 @@ class RivalDataContributor implements UserDataContributor {
 
     @Override
     public long count(UUID ownerId) {
-        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId) + rivalEvents.countOwn(ownerId) + reactions.countOwn(ownerId);
+        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId) + rivalEvents.countOwn(ownerId) + reactions.countOwn(ownerId) + reports.countOwn(ownerId);
     }
 }

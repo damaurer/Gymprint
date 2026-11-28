@@ -27,11 +27,13 @@ export interface RivalProfile {
   readonly consentVersion: number | null;
   readonly consentedAt: string | null;
   readonly excludedAt: string | null;
+  /** Lesestand der Übersicht (#120); synchronisiert, geht nur vorwärts. */
+  readonly readAt?: string | null;
 }
 
 /** Änderbare Einstellungen (FA-SET-13). */
 export type RivalSettingsPatch = Partial<
-  Pick<RivalProfile, 'active' | 'shareValues' | 'hideDetails' | 'quietFrom' | 'quietTo'>
+  Pick<RivalProfile, 'active' | 'shareValues' | 'hideDetails' | 'quietFrom' | 'quietTo' | 'readAt'>
 >;
 
 /** Wie `RivalStatus` auf dem Server. */
@@ -68,5 +70,5 @@ export function afterConsent(next: string | null | undefined): string {
   return next === 'connect' ? '/rivals/connect' : '/settings/rivals';
 }
 
-/** Ziel nach einer neuen Verbindung (#117): die Übersicht kommt mit #120, bis dahin die Einstellungen. */
-export const AFTER_CONNECT = '/settings/rivals';
+/** Ziel nach einer neuen Verbindung (#117): die Übersicht (#120). */
+export const AFTER_CONNECT = '/rivals';

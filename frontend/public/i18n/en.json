@@ -91,6 +91,12 @@
       "kcalLabel": "Calories eaten, share of goal",
       "eaten": "{{eaten}} of {{goal}}",
       "water": "Water {{water}} of {{goal}}"
+    },
+    "rivals": {
+      "title": "Rivals",
+      "react": "React",
+      "reactTo": "React to {{name}}'s update",
+      "count": "{{count}} rivals"
     }
   },
   "error": {
@@ -251,6 +257,7 @@
       "displayEnded": "Your code is no longer shown. Tap to continue.",
       "limitReached": "One of you already has the maximum number of rivals.",
       "alreadyConnected": "You're already connected.",
+      "reportLimit": "You have sent a lot of reports today. Please try again tomorrow.",
       "reactionLimit": "You've sent a lot of reactions in the last hour. Try again shortly.",
       "reactionTemplate": "This reaction is no longer available."
     }
@@ -613,7 +620,9 @@
     "equipmentNew": "New equipment",
     "equipmentEdit": "Edit equipment",
     "shareGym": "Shared home gym",
-    "rivalsConsent": "Rival mode"
+    "rivalsConsent": "Rival mode",
+    "rivalsAll": "All rivals",
+    "rivalsBlocked": "Blocked people"
   },
   "workout": {
     "title": "Workout",

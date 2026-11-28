@@ -141,4 +141,36 @@ describe('RivalReactionService (#119)', () => {
       .flush(null, { status: 404, statusText: 'Not Found' });
     await expect(unknown).rejects.toMatchObject({ status: 404 });
   });
+
+  it('wählt offline auch für Mitteilungen, deren Blatt nie offen war, aus dem Verlauf (#120)', async () => {
+    const { service, http, readCache } = setup();
+    await service.remember(
+      [
+        {
+          id: 'e9',
+          kind: 'started',
+          own: false,
+          senderId: 'r1',
+          sender: 'Sam',
+          text: 'hat ein Training gestartet',
+          occurredAt: '2026-11-28T10:00:00Z',
+          late: false,
+          reactions: [],
+          options: OPTIONS.options,
+          chosen: null,
+        },
+      ],
+      'de',
+    );
+    expect([...readCache.keys()]).toEqual(['rival-reaction-options/e9/de']);
+    const offline = service.options('e9', 'de');
+    http
+      .expectOne('/api/rivals/events/e9/reaction-options?language=de')
+      .error(new ProgressEvent('offline'), { status: 0 });
+    expect(await offline).toMatchObject({
+      eventId: 'e9',
+      recipient: 'Sam',
+      options: OPTIONS.options,
+    });
+  });
 });

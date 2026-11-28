@@ -119,11 +119,6 @@ public class RivalTexts {
         return new PushMessage(sender(senderName, locale), format("reaction.push", locale, label(reaction.emoji(), reaction.text(language))), url, tag, List.of());
     }
 
-    /** Text einer Reaktion im Verlauf des Empfängers, z. B. „reagiert: 👏 Respekt!“. */
-    public String reactionBody(RivalReactionStore.ReactionRow reaction, String language) {
-        return format("reaction.push", Locale.forLanguageTag(language), label(reaction.emoji(), reaction.text(language)));
-    }
-
     static String label(String emoji, String text) {
         return emoji == null || emoji.isBlank() ? text : emoji + " " + text;
     }
@@ -135,35 +130,54 @@ public class RivalTexts {
 
     /** Text ohne Namen, z. B. „hat ein Training gestartet: Tag B Pull · 6 Übungen“. */
     public String body(EventRow event, List<RecordRow> records, Map<UUID, ExerciseNames> names, Recipient recipient, Locale locale) {
+        return body(event, records, names, recipient, locale, "");
+    }
+
+    /** Eigene Mitteilung im eigenen Verlauf als ganzer Satz, z. B. „Du hast ein Training gestartet: Tag B Pull · 6 Übungen“. */
+    public String ownBody(EventRow event, List<RecordRow> records, Map<UUID, ExerciseNames> names, Recipient recipient, Locale locale) {
+        return body(event, records, names, recipient, locale, "own.");
+    }
+
+    private String body(EventRow event, List<RecordRow> records, Map<UUID, ExerciseNames> names, Recipient recipient, Locale locale, String prefix) {
         if ("started".equals(event.kind())) {
-            return started(event, recipient, locale);
+            return started(event, recipient, locale, prefix);
         }
         List<String> items = new ArrayList<>();
         for (RecordRow record : records) {
             items.add(item(record, names, recipient, locale));
         }
         if (items.size() == 1) {
-            return format("event.record", locale, items.getFirst());
+            return format(prefix + "event.record", locale, items.getFirst());
         }
         String listed = String.join(" · ", items.subList(0, Math.min(LISTED_RECORDS, items.size())));
         if (items.size() > LISTED_RECORDS) {
             listed = listed + " " + format("event.records.more", locale, items.size() - LISTED_RECORDS);
         }
-        return format("event.records", locale, items.size(), listed);
+        return format(prefix + "event.records", locale, items.size(), listed);
     }
 
-    private String started(EventRow event, Recipient recipient, Locale locale) {
+    /** Bezeichnung eines Starts (Trainingstag bzw. Plan) aus {@code data}; leer ohne. */
+    public String planName(String data) {
+        if (data == null) {
+            return null;
+        }
+        JsonNode node = json.readTree(data);
+        String plan = node.path("planName").isString() ? node.path("planName").asString() : null;
+        return plan == null || plan.isBlank() ? null : plan;
+    }
+
+    private String started(EventRow event, Recipient recipient, Locale locale, String prefix) {
         if (event.late()) {
             String time = DateTimeFormatter.ofPattern("HH:mm", locale).format(event.occurredAt().atZone(recipient.zone()));
-            return format("event.started.late", locale, time);
+            return format(prefix + "event.started.late", locale, time);
         }
         JsonNode data = json.readTree(event.data());
         String plan = data.path("planName").isString() ? data.path("planName").asString() : null;
         int count = data.path("exerciseCount").asInt(0);
         if (plan != null && !plan.isBlank()) {
-            return format("event.started.plan", locale, plan, count);
+            return format(prefix + "event.started.plan", locale, plan, count);
         }
-        return count > 0 ? format("event.started.count", locale, count) : text("event.started", locale);
+        return count > 0 ? format(prefix + "event.started.count", locale, count) : text(prefix + "event.started", locale);
     }
 
     private String item(RecordRow record, Map<UUID, ExerciseNames> names, Recipient recipient, Locale locale) {
