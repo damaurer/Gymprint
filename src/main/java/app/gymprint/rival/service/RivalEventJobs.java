@@ -1,6 +1,7 @@
 package app.gymprint.rival.service;
 
 import app.gymprint.rival.repository.RivalEventStore;
+import app.gymprint.rival.repository.RivalReactionStore;
 import java.time.Clock;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
@@ -11,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Regelmäßige Läufe der Mitteilungen (#118, ADR 0091): alle 5 Sekunden fällige Sammlungen veröffentlichen und offene
- * Zustellungen senden (z. B. nach einem Neustart), nachts Mitteilungen nach der Aufbewahrungsfrist löschen (E-69).
+ * Zustellungen und Reaktionen senden (z. B. nach einem Neustart), nachts Mitteilungen nach der Aufbewahrungsfrist löschen (E-69).
  */
 @Component
 class RivalEventJobs {
@@ -23,7 +24,10 @@ class RivalEventJobs {
     private final RivalProperties properties;
     private final Clock clock;
 
-    RivalEventJobs(RivalDispatcher dispatcher, RivalEventStore store, RivalProperties properties, Clock clock) {
+    private final RivalReactionStore reactions;
+
+    RivalEventJobs(RivalDispatcher dispatcher, RivalEventStore store, RivalProperties properties, Clock clock, RivalReactionStore reactions) {
+        this.reactions = reactions;
         this.dispatcher = dispatcher;
         this.store = store;
         this.properties = properties;
@@ -41,6 +45,8 @@ class RivalEventJobs {
     @Transactional
     public void purge() {
         int removed = store.deleteCreatedBefore(clock.instant().minus(properties.events().retention()));
+        // Zeitpunkte für die Grenze je Stunde (#119); Reaktionen gehen mit ihren Mitteilungen
+        reactions.deleteSendsBefore(clock.instant().minus(java.time.Duration.ofHours(1)));
         LOG.info("Aufräumen Mitteilungen: {} entfernt", removed);
     }
 }

@@ -250,7 +250,9 @@
       "pairingUnavailable": "Connecting isn't possible right now.",
       "displayEnded": "Your code is no longer shown. Tap to continue.",
       "limitReached": "One of you already has the maximum number of rivals.",
-      "alreadyConnected": "You're already connected."
+      "alreadyConnected": "You're already connected.",
+      "reactionLimit": "You've sent a lot of reactions in the last hour. Try again shortly.",
+      "reactionTemplate": "This reaction is no longer available."
     }
   },
   "design": {

@@ -1,0 +1,73 @@
+# Reaktionen im Kontrahenten-Modus (#119, docs/02 §3.3 RivalReaction, ReactionTemplate, §3.8a, ADR 0092).
+# rival_reaction_template: globale Vorlagen je Anlass (started, record) mit Reihenfolge, optionalem Emoji und allen sechs
+# Fassungen (de/en × neutral/weiblich/männlich); inaktive bleiben für vorhandene Reaktionen lesbar, gepflegt ab #121.
+# rival_reaction: höchstens eine Reaktion je Mitteilung und Person (eindeutiger Index); Fassung und Text beider Sprachen
+# als Kopie, damit beim Empfänger genau der Vorschautext ankommt (FR-35), auch nach einer späteren Profiländerung.
+# Zustand des Pushes an den Absender der Mitteilung wie bei rival_delivery (gegen Doppelversand mit SKIP LOCKED).
+# rival_reaction_send: Zeitpunkte gesendeter Reaktionen je Person für die Grenze von 30 je Stunde (auch über die
+# Warteschlange); Einträge älter als eine Stunde verschwinden beim nächsten Senden und nachts.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0004-rival-reaction
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table rival_reaction_template (
+                id uuid not null constraint pk_rival_reaction_template primary key,
+                occasion varchar(16) not null constraint ck_rival_reaction_template_occasion check (occasion in ('started', 'record')),
+                position integer not null,
+                emoji varchar(16),
+                active boolean not null default true,
+                de_neutral varchar(120) not null,
+                de_female varchar(120) not null,
+                de_male varchar(120) not null,
+                en_neutral varchar(120) not null,
+                en_female varchar(120) not null,
+                en_male varchar(120) not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null
+              );
+              create index ix_rival_reaction_template_occasion_position on rival_reaction_template (occasion, position);
+              create table rival_reaction (
+                id uuid not null constraint pk_rival_reaction primary key,
+                event_id uuid not null constraint fk_rival_reaction_rival_event references rival_event (id) on delete cascade,
+                owner_id uuid not null constraint fk_rival_reaction_user_profile references user_profile (id),
+                template_id uuid not null constraint fk_rival_reaction_rival_reaction_template references rival_reaction_template (id),
+                variant varchar(8) not null constraint ck_rival_reaction_variant check (variant in ('neutral', 'female', 'male')),
+                emoji varchar(16),
+                text_de varchar(120) not null,
+                text_en varchar(120) not null,
+                version bigint not null,
+                status varchar(16) not null constraint ck_rival_reaction_status check (status in ('pending', 'sending', 'sent', 'quiet', 'muted', 'overview', 'failed')),
+                reacted_at timestamp with time zone not null,
+                claimed_at timestamp with time zone,
+                sent_at timestamp with time zone,
+                created_at timestamp with time zone not null
+              );
+              create unique index ux_rival_reaction_event_id_owner_id on rival_reaction (event_id, owner_id);
+              create index ix_rival_reaction_owner_id on rival_reaction (owner_id);
+              create index ix_rival_reaction_template_id on rival_reaction (template_id);
+              create index ix_rival_reaction_pending on rival_reaction (reacted_at) where status in ('pending', 'sending');
+              create table rival_reaction_send (
+                id uuid not null constraint pk_rival_reaction_send primary key,
+                owner_id uuid not null constraint fk_rival_reaction_send_user_profile references user_profile (id),
+                sent_at timestamp with time zone not null
+              );
+              create index ix_rival_reaction_send_owner_id on rival_reaction_send (owner_id, sent_at);
+  - changeSet:
+      id: rival-0004-rival-reaction-templates
+      author: gymprint
+      comment: Erster Bestand nach FA-RIVAL-14 (je Anlass vier, die ersten beiden erscheinen in der Benachrichtigung)
+      changes:
+        - sql:
+            sql: >-
+              insert into rival_reaction_template (id, occasion, position, emoji, active, de_neutral, de_female, de_male, en_neutral, en_female, en_male, created_at, updated_at) values
+              ('5a1c0001-0000-4000-8000-000000000001', 'started', 1, '🍀', true, 'Viel Erfolg!', 'Viel Erfolg!', 'Viel Erfolg!', 'Good luck!', 'Good luck!', 'Good luck!', now(), now()),
+              ('5a1c0001-0000-4000-8000-000000000002', 'started', 2, '🏃', true, 'Ich komme auch!', 'Ich komme auch!', 'Ich komme auch!', 'I''m coming too!', 'I''m coming too!', 'I''m coming too!', now(), now()),
+              ('5a1c0001-0000-4000-8000-000000000003', 'started', 3, '🔥', true, 'Heute gewinnst du!', 'Heute gewinnst du!', 'Heute gewinnst du!', 'You''ll win today!', 'You''ll win today!', 'You''ll win today!', now(), now()),
+              ('5a1c0001-0000-4000-8000-000000000004', 'started', 4, '💪', true, 'Hol dir den Sieg!', 'Hol dir den Sieg, Kämpferin!', 'Hol dir den Sieg, Kämpfer!', 'Go get it!', 'Go get it, queen!', 'Go get it, king!', now(), now()),
+              ('5a1c0002-0000-4000-8000-000000000001', 'record', 1, '👏', true, 'Respekt!', 'Respekt!', 'Respekt!', 'Respect!', 'Respect!', 'Respect!', now(), now()),
+              ('5a1c0002-0000-4000-8000-000000000002', 'record', 2, '😤', true, 'Das hole ich mir zurück!', 'Das hole ich mir zurück!', 'Das hole ich mir zurück!', 'I''m taking that back!', 'I''m taking that back!', 'I''m taking that back!', now(), now()),
+              ('5a1c0002-0000-4000-8000-000000000003', 'record', 3, '🤖', true, 'Maschine!', 'Maschine!', 'Maschine!', 'Beast mode!', 'Beast mode!', 'Beast mode!', now(), now()),
+              ('5a1c0002-0000-4000-8000-000000000004', 'record', 4, '👑', true, 'Starker Auftritt!', 'Starker Auftritt, Königin!', 'Starker Auftritt, König!', 'Strong showing!', 'Strong showing, queen!', 'Strong showing, king!', now(), now())

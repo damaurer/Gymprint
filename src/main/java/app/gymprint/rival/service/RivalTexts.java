@@ -5,6 +5,7 @@ import app.gymprint.exercise.service.ExerciseService.ExerciseNames;
 import app.gymprint.notification.service.PushMessage;
 import app.gymprint.rival.repository.RivalEventStore.EventRow;
 import app.gymprint.rival.repository.RivalEventStore.RecordRow;
+import app.gymprint.rival.repository.RivalReactionStore;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
@@ -63,14 +64,68 @@ public class RivalTexts {
         return exercises.publicNames(records.stream().map(RecordRow::exerciseId).distinct().toList());
     }
 
-    /** Benachrichtigung in der Sprache {@code locale}. */
+    /** Präfix der Aktion „reagieren“ in der Benachrichtigung: {@code rival-react:<Mitteilung>:<Vorlage>} (sw.ts). */
+    public static final String REACT_ACTION = "rival-react";
+
+    /** Aktion „Mehr …“: öffnet das Reaktionsblatt. */
+    public static final String MORE_ACTION = "rival-more";
+
+    /** Benachrichtigung in der Sprache {@code locale}, ohne Aktionen. */
     public PushMessage push(EventRow event, List<RecordRow> records, Map<UUID, ExerciseNames> names, String senderName, Recipient recipient, Locale locale) {
+        return push(event, records, names, senderName, recipient, List.of(), locale);
+    }
+
+    /**
+     * Benachrichtigung in der Sprache {@code locale} mit bis zu zwei Reaktionen und „Mehr …“ (#119, docs/04 §5.25). Die
+     * Beschriftung einer Reaktion ist genau ihr Text beim Absender der Mitteilung (FR-35). Bei „Details verbergen“ keine
+     * Aktionen. Antippen öffnet das Reaktionsblatt ({@code /rivals?event=<id>}).
+     */
+    public PushMessage push(
+        EventRow event,
+        List<RecordRow> records,
+        Map<UUID, ExerciseNames> names,
+        String senderName,
+        Recipient recipient,
+        List<RivalReactionOptions.OptionDto> reactions,
+        Locale locale
+    ) {
         String url = TARGET + "?event=" + event.id();
         String tag = "gp-rival-" + event.ownerId();
         if (recipient.hideDetails()) {
             return new PushMessage(text("push.hidden.title", locale), text("push.hidden.body", locale), url, tag, List.of());
         }
-        return new PushMessage(sender(senderName, locale), body(event, records, names, recipient, locale), url, tag, List.of());
+        List<PushMessage.Action> actions = new ArrayList<>();
+        for (RivalReactionOptions.OptionDto option : reactions) {
+            actions.add(new PushMessage.Action(REACT_ACTION + ":" + event.id() + ":" + option.templateId(), label(option.emoji(), option.text()), null));
+        }
+        if (!actions.isEmpty()) {
+            actions.add(new PushMessage.Action(MORE_ACTION, text("push.action.more", locale), url));
+        }
+        return new PushMessage(sender(senderName, locale), body(event, records, names, recipient, locale), url, tag, actions);
+    }
+
+    /**
+     * Push einer Reaktion an den Absender der Mitteilung („Sam“ / „reagiert: 👏 Respekt!“), ohne Aktionen (FA-RIVAL-13),
+     * vollständig in der Sprache {@code language}, in der die reagierende Person den Text gesehen hat (FR-35). Derselbe
+     * Tag wie die Mitteilungen dieser Person: Eine geänderte Reaktion ersetzt die Benachrichtigung.
+     */
+    public PushMessage reactionPush(RivalReactionStore.ReactionRow reaction, String senderName, boolean hideDetails, String language) {
+        Locale locale = Locale.forLanguageTag(language);
+        String url = TARGET + "?reaction=" + reaction.id();
+        String tag = "gp-rival-" + reaction.ownerId();
+        if (hideDetails) {
+            return new PushMessage(text("push.hidden.title", locale), text("push.hidden.body", locale), url, tag, List.of());
+        }
+        return new PushMessage(sender(senderName, locale), format("reaction.push", locale, label(reaction.emoji(), reaction.text(language))), url, tag, List.of());
+    }
+
+    /** Text einer Reaktion im Verlauf des Empfängers, z. B. „reagiert: 👏 Respekt!“. */
+    public String reactionBody(RivalReactionStore.ReactionRow reaction, String language) {
+        return format("reaction.push", Locale.forLanguageTag(language), label(reaction.emoji(), reaction.text(language)));
+    }
+
+    static String label(String emoji, String text) {
+        return emoji == null || emoji.isBlank() ? text : emoji + " " + text;
     }
 
     /** Name des Absenders; ohne Namen „Kontrahent“. */

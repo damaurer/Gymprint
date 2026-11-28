@@ -15,6 +15,16 @@
     left: auto;
     width: 400px;
   }
+
+  &.top {
+    top: calc(var(--gp-space-3) + env(safe-area-inset-top));
+    bottom: auto;
+
+    @include bp.from(bp.$xlarge) {
+      top: var(--gp-space-5);
+      bottom: auto;
+    }
+  }
 }
 
 .toast {

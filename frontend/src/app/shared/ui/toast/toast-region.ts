@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../icon/icon';
@@ -6,40 +14,48 @@ import { Button } from '../button/button';
 import { Toast, ToastService } from './toast.service';
 
 /**
- * Anzeige der Toasts: über der Bottom-Navigation, ab Desktop unten rechts. Der Live-Bereich ist
- * immer im DOM, damit Screenreader neue Meldungen sicher ansagen (role="status").
+ * Anzeige der Toasts: über der Bottom-Navigation, ab Desktop unten rechts; mit `placement: 'top'` am oberen Rand
+ * (#119). Beide Live-Bereiche sind immer im DOM, damit Screenreader neue Meldungen sicher ansagen (role="status").
  */
 @Component({
   selector: 'gp-toast-region',
-  imports: [Button, Icon, TranslatePipe],
+  imports: [Button, Icon, NgTemplateOutlet, TranslatePipe],
   template: `
-    <div class="region" role="status" aria-live="polite">
-      @for (toast of toasts(); track toast.id) {
-        <div
-          class="toast"
-          (mouseenter)="pause(toast)"
-          (mouseleave)="onLeave(toast, $event)"
-          (focusin)="pause(toast)"
-          (focusout)="onLeave(toast, $event)"
-        >
-          <span class="message">{{ toast.message }}</span>
-          @if (toast.actionLabel && toast.action) {
-            <button gpButton="text" type="button" (click)="act(toast)">
-              {{ toast.actionLabel }}
-            </button>
-          }
-          <button
-            gpButton="icon"
-            type="button"
-            class="close"
-            [attr.aria-label]="'ui.toast.close' | translate"
-            (click)="service.dismiss(toast.id)"
-          >
-            <gp-icon name="close" />
-          </button>
-        </div>
+    <div class="region top" role="status" aria-live="polite">
+      @for (toast of top(); track toast.id) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: toast }" />
       }
     </div>
+    <div class="region" role="status" aria-live="polite">
+      @for (toast of bottom(); track toast.id) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: toast }" />
+      }
+    </div>
+    <ng-template #entry let-toast>
+      <div
+        class="toast"
+        (mouseenter)="pause(toast)"
+        (mouseleave)="onLeave(toast, $event)"
+        (focusin)="pause(toast)"
+        (focusout)="onLeave(toast, $event)"
+      >
+        <span class="message">{{ toast.message }}</span>
+        @if (toast.actionLabel && toast.action) {
+          <button gpButton="text" type="button" (click)="act(toast)">
+            {{ toast.actionLabel }}
+          </button>
+        }
+        <button
+          gpButton="icon"
+          type="button"
+          class="close"
+          [attr.aria-label]="'ui.toast.close' | translate"
+          (click)="service.dismiss(toast.id)"
+        >
+          <gp-icon name="close" />
+        </button>
+      </div>
+    </ng-template>
   `,
   styleUrl: './toast-region.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +63,8 @@ import { Toast, ToastService } from './toast.service';
 export class ToastRegion {
   protected readonly service = inject(ToastService);
   protected readonly toasts = this.service.toasts;
+  protected readonly top = computed(() => this.toasts().filter((t) => t.placement === 'top'));
+  protected readonly bottom = computed(() => this.toasts().filter((t) => t.placement !== 'top'));
   /** Laufende Ausblend-Timer; null heißt pausiert. */
   private readonly timers = new Map<number, ReturnType<typeof setTimeout> | null>();
 

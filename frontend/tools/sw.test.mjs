@@ -761,3 +761,136 @@ describe('Web Push (#91)', () => {
     assert.equal(worker.state.unsubscribed, 'https://fcm.googleapis.com/dritt');
   });
 });
+
+describe('Reaktionen aus der Benachrichtigung (#119)', () => {
+  const EVENT = '11111111-1111-4111-8111-111111111111';
+  const TEMPLATE = '5a1c0002-0000-4000-8000-000000000001';
+  const OTHER = '5a1c0002-0000-4000-8000-000000000003';
+  const data = { kind: 'push', type: 'rival-record', url: '/rivals?event=' + EVENT };
+
+  async function deviceWithReactions(rows = []) {
+    const factory = new IDBFactory();
+    await createDb(factory, 'gymprint-session', {
+      csrf: {
+        rows: [
+          ['token', 'csrf-123'],
+          ['dataDb', 'gymprint-data-abc'],
+        ],
+      },
+    });
+    await createDb(factory, 'gymprint-data-abc', {
+      outbox: { keyPath: 'seq', rows: [] },
+      'rival-reaction': { keyPath: 'id', rows: rows.map((row) => [null, row]) },
+    });
+    return factory;
+  }
+
+  function reactionsOf(factory) {
+    return new Promise((resolve, reject) => {
+      const open = factory.open('gymprint-data-abc');
+      open.onsuccess = () => {
+        const request = open.result
+          .transaction('rival-reaction')
+          .objectStore('rival-reaction')
+          .getAll();
+        request.onsuccess = () => {
+          open.result.close();
+          resolve(JSON.parse(JSON.stringify(request.result)));
+        };
+        request.onerror = () => reject(request.error);
+      };
+    });
+  }
+
+  const click = (action) => ({ action, notification: { data, close: () => undefined } });
+
+  it('sendet die Reaktion ohne offene App direkt: Stand und Operation in einer Transaktion', async () => {
+    const indexedDB = await deviceWithReactions();
+    const worker = runWorker(ENTRIES, { indexedDB });
+    await worker.dispatch('notificationclick', click(`rival-react:${EVENT}:${TEMPLATE}`));
+
+    assert.deepEqual(worker.state.opened, []);
+    const [record] = await reactionsOf(indexedDB);
+    assert.equal(record.id, EVENT);
+    assert.equal(record.templateId, TEMPLATE);
+    assert.equal(worker.state.pushed.length, 1);
+    assert.equal(worker.state.pushed[0].headers['X-XSRF-TOKEN'], 'csrf-123');
+    const [op] = worker.state.pushed[0].body.operations;
+    assert.deepEqual(
+      [op.entity, op.id, op.op, op.patch],
+      ['rival-reaction', EVENT, 'CREATE', { templateId: TEMPLATE }],
+    );
+  });
+
+  it('ändert eine vorhandene Reaktion und lässt sie offline in der Warteschlange', async () => {
+    const indexedDB = await deviceWithReactions([{ id: EVENT, templateId: TEMPLATE, version: 2 }]);
+    const worker = runWorker(ENTRIES, { indexedDB, online: false });
+    await worker.dispatch('notificationclick', click(`rival-react:${EVENT}:${OTHER}`));
+
+    assert.deepEqual(worker.state.opened, []);
+    const [record] = await reactionsOf(indexedDB);
+    assert.equal(record.templateId, OTHER);
+    const rows = await outboxOf(indexedDB);
+    assert.equal(rows.length, 1);
+    assert.deepEqual(
+      [rows[0].op, rows[0].baseVersion, rows[0].patch],
+      ['UPDATE', 2, { templateId: OTHER }],
+    );
+    assert.notEqual(rows[0].status, 'done');
+  });
+
+  it('überlässt das Senden der offenen App und meldet ihr die neue Reaktion', async () => {
+    const messages = [];
+    const indexedDB = await deviceWithReactions();
+    const worker = runWorker(ENTRIES, {
+      indexedDB,
+      windows: [{ url: ORIGIN + '/rivals', postMessage: (message) => messages.push(message) }],
+    });
+    await worker.dispatch('notificationclick', click(`rival-react:${EVENT}:${TEMPLATE}`));
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+      { type: 'RIVAL_REACTION_CHANGED', id: EVENT },
+      { type: 'SYNC' },
+    ]);
+    assert.equal(worker.state.pushed.length, 0);
+  });
+
+  it('öffnet ohne Anmeldung oder bei ungültiger Aktion das Reaktionsblatt', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('notificationclick', click(`rival-react:${EVENT}:${TEMPLATE}`));
+    await worker.dispatch('notificationclick', click(`rival-react:${EVENT}:kein-uuid`));
+    assert.deepEqual(worker.state.opened, [
+      ORIGIN + '/rivals?event=' + EVENT,
+      ORIGIN + '/rivals?event=' + EVENT,
+    ]);
+  });
+
+  it('zeigt eine Reaktion während des Trainings als Toast in der App statt als Benachrichtigung', async () => {
+    const messages = [];
+    const reaction = {
+      kind: 'rival-reaction',
+      title: 'Sam',
+      body: 'reagiert: 👏 Respekt!',
+      tag: 'gp-rival-x',
+      url: '/rivals',
+    };
+    const pushOf = (payload) => ({ data: { json: () => payload, text: () => '' } });
+    const training = {
+      url: ORIGIN + '/workout',
+      focused: true,
+      visibilityState: 'visible',
+      postMessage: (message) => messages.push(message),
+    };
+    const worker = runWorker(ENTRIES, { windows: [training] });
+    await worker.dispatch('push', pushOf(reaction));
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+      { type: 'RIVAL_REACTION', title: 'Sam', body: 'reagiert: 👏 Respekt!' },
+    ]);
+    assert.equal(worker.state.notifications.length, 0);
+
+    // Im Hintergrund oder außerhalb des Trainings: normale Benachrichtigung mit gleichem Tag
+    training.focused = false;
+    await worker.dispatch('push', pushOf(reaction));
+    assert.equal(worker.state.notifications.length, 1);
+    assert.equal(worker.state.notifications[0].options.tag, 'gp-rival-x');
+  });
+});

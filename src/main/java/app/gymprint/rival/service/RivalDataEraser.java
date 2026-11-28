@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +39,7 @@ public class RivalDataEraser {
     private final RivalPairingStore pairings;
     private final ApplicationEventPublisher events;
     private final RivalEventStore rivalEvents;
+    private final RivalReactionService reactions;
 
     RivalDataEraser(
         RivalProfileRepository profiles,
@@ -46,8 +48,10 @@ public class RivalDataEraser {
         RivalConnectionStore connections,
         RivalPairingStore pairings,
         ApplicationEventPublisher events,
-        RivalEventStore rivalEvents
+        RivalEventStore rivalEvents,
+        @Lazy RivalReactionService reactions
     ) {
+        this.reactions = reactions;
         this.rivalEvents = rivalEvents;
         this.connections = connections;
         this.events = events;
@@ -67,7 +71,7 @@ public class RivalDataEraser {
         if (profile == null || profile.getConsentVersion() == null) {
             return;
         }
-        eraseShared(ownerId);
+        eraseShared(ownerId, true);
         connections.deleteConnected(ownerId);
         erasePairings(ownerId, false);
         Instant now = clock.instant();
@@ -82,7 +86,7 @@ public class RivalDataEraser {
     /** Kontolöschung (#52): wie der Widerruf, zusätzlich Blockierungen der und an die Person und das Profil. */
     @Transactional
     public void eraseAccount(UUID ownerId) {
-        eraseShared(ownerId);
+        eraseShared(ownerId, false);
         connections.deleteAll(ownerId);
         erasePairings(ownerId, true);
         profiles.deleteAllByOwnerId(ownerId);
@@ -104,8 +108,10 @@ public class RivalDataEraser {
      * #119). Läuft vor dem Löschen der Verbindungen, damit der Verlauf noch je Verbindung zu finden ist. Verbindungen und
      * Kopplungen selbst löschen {@link #revokeConsent} (Sperren bleiben) und {@link #eraseAccount} (alles).
      */
-    void eraseShared(UUID ownerId) {
-        // Eigene Mitteilungen samt Zustellungen bei den Kontrahenten und Zustellungen an die Person (#118); Reaktionen (#119) folgen
+    void eraseShared(UUID ownerId, boolean revoking) {
+        // Reaktionen auf eigene Mitteilungen (Spiegel der Reagierenden erfahren es) und eigene Reaktionen (#119), dann
+        // eigene Mitteilungen samt Zustellungen bei den Kontrahenten und Zustellungen an die Person (#118)
+        reactions.eraseFor(ownerId, revoking);
         rivalEvents.deleteAll(ownerId);
     }
 }

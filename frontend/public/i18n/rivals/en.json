@@ -167,7 +167,26 @@
       "failed": "The updates couldn't be loaded. Please try again shortly.",
       "emptyTitle": "Nothing new yet",
       "empty": "This is where you'll see when your rivals start a workout or set a personal record.",
-      "late": "reported later"
+      "late": "reported later",
+      "react": "React",
+      "reactTo": "React to {{name}}'s update",
+      "yourReaction": "Your reaction: {{text}}",
+      "reacted": "Reacted"
+    },
+    "reaction": {
+      "title": "Choose a reaction",
+      "loading": "Loading reactions …",
+      "heading": "Your reaction · how {{name}} will see it",
+      "chosen": "chosen",
+      "withdraw": "Take back",
+      "sent": "Sent",
+      "undo": "Undo",
+      "queued": "Will be sent once you're online",
+      "withdrawn": "Reaction taken back",
+      "paused": "Rival mode is paused. Turn it on to react.",
+      "offline": "Gymprint loads the reactions once you're back online.",
+      "gone": "You can no longer react to this update.",
+      "failed": "The reactions couldn't be loaded. Please try again shortly."
     }
   }
 }

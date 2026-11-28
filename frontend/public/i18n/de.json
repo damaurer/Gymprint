@@ -250,7 +250,9 @@
       "pairingUnavailable": "Verbinden ist gerade nicht möglich.",
       "displayEnded": "Die Anzeige deines Codes ist beendet. Tippe, um fortzusetzen.",
       "limitReached": "Einer von euch hat schon die Höchstzahl an Kontrahenten.",
-      "alreadyConnected": "Ihr seid schon verbunden."
+      "alreadyConnected": "Ihr seid schon verbunden.",
+      "reactionLimit": "Du hast in der letzten Stunde schon viele Reaktionen gesendet. Versuch es gleich noch einmal.",
+      "reactionTemplate": "Diese Reaktion gibt es nicht mehr."
     }
   },
   "design": {

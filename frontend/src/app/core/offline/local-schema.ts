@@ -236,6 +236,15 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'rival-profile': 'id',
     },
   },
+  {
+    version: 23,
+    description: 'Reaktionen im Kontrahenten-Modus (#119)',
+    stores: {
+      // Name wie RivalReactionService.ENTITY; ID ist die der Mitteilung (höchstens eine eigene Reaktion je Mitteilung).
+      // Der Service Worker schreibt hierher, wenn eine Reaktion aus der Benachrichtigung gewählt wird
+      'rival-reaction': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

@@ -4,16 +4,24 @@ import app.gymprint.account.service.CurrentUserService;
 import app.gymprint.rival.service.RivalEventService;
 import app.gymprint.rival.service.RivalEventService.FeedEntryDto;
 import app.gymprint.rival.service.RivalProfileService;
+import app.gymprint.rival.service.RivalReactionService;
+import app.gymprint.rival.service.RivalReactionService.OptionsDto;
+import app.gymprint.rival.service.RivalReactionService.ReactionDto;
 import app.gymprint.rival.service.RivalProfileService.OverviewDto;
 import app.gymprint.rival.service.RivalProfileService.PreviewDto;
 import app.gymprint.rival.service.RivalProfileService.RivalProfileDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,8 +40,10 @@ public class RivalResource {
     private final CurrentUserService currentUser;
     private final RivalProfileService rivals;
     private final RivalEventService events;
+    private final RivalReactionService reactions;
 
-    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals, RivalEventService events) {
+    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals, RivalEventService events, RivalReactionService reactions) {
+        this.reactions = reactions;
         this.currentUser = currentUser;
         this.rivals = rivals;
         this.events = events;
@@ -61,6 +71,31 @@ public class RivalResource {
     @GetMapping("/events")
     public List<FeedEntryDto> events(@RequestParam(defaultValue = "de") String language) {
         return events.feed(currentUser.ownerId(), language);
+    }
+
+    /**
+     * Reaktionen zur Auswahl (#119): fertige Texte in Sprache und Form der Person, die die Reaktion erhält; die Mitteilung
+     * in der Sprache der Oberfläche. Nur für Mitteilungen im eigenen Verlauf eines verbundenen Kontrahenten, sonst 404.
+     */
+    @GetMapping("/events/{id}/reaction-options")
+    public OptionsDto reactionOptions(@PathVariable UUID id, @RequestParam(defaultValue = "de") String language) {
+        return reactions.options(currentUser.ownerId(), id, language);
+    }
+
+    /** Vorlage der Reaktion. */
+    public record ReactionRequest(@NotNull UUID templateId) {}
+
+    /** Reaktion setzen oder ändern (höchstens 30 je Stunde, sonst 429). */
+    @PutMapping("/events/{id}/reaction")
+    public ReactionDto react(@PathVariable UUID id, @Valid @RequestBody ReactionRequest request) {
+        return reactions.react(currentUser.ownerId(), id, request.templateId());
+    }
+
+    /** Reaktion zurücknehmen; ohne Reaktion ohne Wirkung. */
+    @DeleteMapping("/events/{id}/reaction")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void withdraw(@PathVariable UUID id) {
+        reactions.withdraw(currentUser.ownerId(), id);
     }
 
     /** „Zustimmen und einschalten“. */

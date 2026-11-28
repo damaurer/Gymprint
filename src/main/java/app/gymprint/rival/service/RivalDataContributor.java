@@ -10,6 +10,7 @@ import app.gymprint.account.service.UserProfileService;
 import app.gymprint.rival.domain.RivalProfile;
 import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalEventStore;
+import app.gymprint.rival.repository.RivalReactionStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -36,6 +37,7 @@ class RivalDataContributor implements UserDataContributor {
     static final String TYPE = "rivalProfile";
     static final String CONNECTION_TYPE = "rivalConnection";
     static final String EVENT_TYPE = "rivalEvent";
+    static final String REACTION_TYPE = "rivalReaction";
 
     private final RivalProfileRepository profiles;
     private final RivalDataEraser eraser;
@@ -44,6 +46,7 @@ class RivalDataContributor implements UserDataContributor {
     private final UserProfileService accounts;
     private final RivalEventStore rivalEvents;
     private final JsonMapper json;
+    private final RivalReactionStore reactions;
 
     RivalDataContributor(
         RivalProfileRepository profiles,
@@ -52,8 +55,10 @@ class RivalDataContributor implements UserDataContributor {
         RivalConnectionStore connections,
         UserProfileService accounts,
         RivalEventStore rivalEvents,
-        JsonMapper json
+        JsonMapper json,
+        RivalReactionStore reactions
     ) {
+        this.reactions = reactions;
         this.rivalEvents = rivalEvents;
         this.json = json;
         this.connections = connections;
@@ -109,6 +114,9 @@ class RivalDataContributor implements UserDataContributor {
 
     record EventItem(String exerciseName, String kind, Integer reps, java.math.BigDecimal value, String unit) {}
 
+    /** Eine eigene Reaktion im Export (#119): Anlass, Zeitpunkt und der gesendete Text. Nie importiert. */
+    record ReactionRecord(String kind, Instant reactedAt, String emoji, String textDe, String textEn) {}
+
     @Override
     public int getOrder() {
         return UserDataOrder.RIVAL;
@@ -147,6 +155,14 @@ class RivalDataContributor implements UserDataContributor {
                         .toList()
                 )
             );
+        }
+        exportReactions(ownerId, writer);
+    }
+
+    private void exportReactions(UUID ownerId, UserDataWriter writer) {
+        for (RivalReactionStore.ReactionRow reaction : reactions.own(ownerId)) {
+            String kind = rivalEvents.find(reaction.eventId()).map(RivalEventStore.EventRow::kind).orElse(null);
+            writer.write(REACTION_TYPE, new ReactionRecord(kind, reaction.reactedAt(), reaction.emoji(), reaction.textDe(), reaction.textEn()));
         }
     }
 
@@ -189,6 +205,6 @@ class RivalDataContributor implements UserDataContributor {
 
     @Override
     public long count(UUID ownerId) {
-        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId) + rivalEvents.countOwn(ownerId);
+        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId) + rivalEvents.countOwn(ownerId) + reactions.countOwn(ownerId);
     }
 }

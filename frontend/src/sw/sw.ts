@@ -1,8 +1,8 @@
 /**
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
  * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
- * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66) und Web Push
- * (#91, ADR 0064).
+ * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66), Web Push
+ * (#91, ADR 0064) und Reaktionen aus der Benachrichtigung (#119, ADR 0092).
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
  * Dateien des Builds und deren Version.
@@ -402,6 +402,14 @@ sw.addEventListener('notificationclick' as 'message', (event: Event) => {
         done ? undefined : openApp(WORKOUT_URL),
       ),
     );
+  } else if (data?.kind === 'push' && parseReactAction(click.action)) {
+    // Reaktion aus der Benachrichtigung (#119): ohne die App zu öffnen; geht das nicht, das Reaktionsblatt
+    const push = data as PushNotificationData;
+    click.waitUntil(
+      reactFromNotification(parseReactAction(click.action)!).then((done) =>
+        done ? undefined : openApp(pushTarget(push.url)),
+      ),
+    );
   } else if (data?.kind === 'push') {
     // Web Push (#91): Ziel der Aktion oder der Nachricht, nur interne Routen aus der Erlaubnisliste
     const push = data as PushNotificationData;
@@ -601,8 +609,33 @@ function pushTarget(url: unknown): string {
  */
 sw.addEventListener('push' as 'message', (event: Event) => {
   const push = event as unknown as PushEventLike;
-  push.waitUntil(showPush(readPush(push)));
+  push.waitUntil(receivePush(readPush(push)));
 });
+
+/**
+ * Reaktionen während des Trainings (#119, docs/04 §5.7): Ist die App im Vordergrund im Training, zeigt sie die Reaktion
+ * als kurzen Toast oben, ohne Ton und ohne Systembenachrichtigung (die Erfassung bleibt frei). Sonst wie jede Nachricht.
+ */
+async function receivePush(payload: PushPayload): Promise<void> {
+  if (payload.kind === RIVAL_REACTION_KIND) {
+    const windows = (await sw.clients.matchAll({ type: 'window' })) as readonly WindowClient[];
+    const training = windows.find(
+      (client) =>
+        client.focused &&
+        client.visibilityState === 'visible' &&
+        new URL(client.url).pathname.startsWith(WORKOUT_URL),
+    );
+    if (training) {
+      training.postMessage({
+        type: RIVAL_REACTION_MESSAGE,
+        title: payload.title,
+        body: payload.body,
+      });
+      return;
+    }
+  }
+  await showPush(payload);
+}
 
 function readPush(event: PushEventLike): PushPayload {
   try {
@@ -633,6 +666,105 @@ async function showPush(payload: PushPayload): Promise<void> {
     typeof payload.title === 'string' && payload.title ? payload.title : 'Gymprint',
     options,
   );
+}
+
+// --- Reaktionen aus der Benachrichtigung (#119, ADR 0092) ---------------------------------------------------------
+
+/** Wie `REACT_ACTION`, `RIVAL_REACTION_ENTITY` und die Nachrichten in `core/rivals/`. */
+const REACT_ACTION = 'rival-react';
+const RIVAL_REACTION = 'rival-reaction';
+const RIVAL_REACTION_KIND = 'rival-reaction';
+const RIVAL_REACTION_MESSAGE = 'RIVAL_REACTION';
+const RIVAL_REACTION_CHANGED = 'RIVAL_REACTION_CHANGED';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** `rival-react:<Mitteilung>:<Vorlage>` wie `parseReactAction`. */
+function parseReactAction(action: string): { eventId: string; templateId: string } | null {
+  const parts = typeof action === 'string' ? action.split(':') : [];
+  if (parts.length !== 3 || parts[0] !== REACT_ACTION) return null;
+  return UUID_PATTERN.test(parts[1]!) && UUID_PATTERN.test(parts[2]!)
+    ? { eventId: parts[1]!, templateId: parts[2]! }
+    : null;
+}
+
+interface ReactionRecord {
+  id: string;
+  templateId?: string;
+  version?: number;
+  fieldClock?: Record<string, string>;
+  [field: string]: unknown;
+}
+
+/**
+ * Schreibt die Reaktion wie `LocalStore.write` (Stand und Operation in einer Transaktion) in die Datenbank der
+ * angemeldeten Person und sendet die Warteschlange sofort, mit Sitzungscookie und CSRF-Token (`backgroundSync`). Ohne
+ * Netz oder mit abgelaufener Sitzung bleibt sie in der Warteschlange und geht beim nächsten Öffnen bzw. über Background
+ * Sync hinaus. `false`, wenn nichts geschrieben wurde (abgemeldet, ältere App).
+ */
+async function reactFromNotification(choice: {
+  eventId: string;
+  templateId: string;
+}): Promise<boolean> {
+  const session = await openExisting(SESSION_DB);
+  if (!session) return false;
+  const dataDb = await read<string>(session, SESSION_STORE, 'dataDb').finally(() =>
+    session.close(),
+  );
+  if (typeof dataDb !== 'string') return false;
+  const db = await openExisting(dataDb);
+  if (!db) return false;
+  if (!db.objectStoreNames.contains(RIVAL_REACTION) || !db.objectStoreNames.contains('outbox')) {
+    db.close();
+    return false;
+  }
+  const now = new Date().toISOString();
+  const written = await new Promise<boolean>((resolve, reject) => {
+    const tx = db.transaction([RIVAL_REACTION, 'outbox'], 'readwrite');
+    let ok = false;
+    const request = tx.objectStore(RIVAL_REACTION).get(choice.eventId);
+    request.onsuccess = () => {
+      const existing = request.result as ReactionRecord | undefined;
+      ok = true;
+      if (existing?.templateId === choice.templateId) return;
+      tx.objectStore(RIVAL_REACTION).put({
+        ...existing,
+        id: choice.eventId,
+        templateId: choice.templateId,
+        fieldClock: { ...existing?.fieldClock, templateId: now },
+      });
+      const entry: Record<string, unknown> = {
+        idempotencyKey: crypto.randomUUID(),
+        entity: RIVAL_REACTION,
+        id: choice.eventId,
+        op: existing ? 'UPDATE' : 'CREATE',
+        patch: { templateId: choice.templateId },
+        fieldClock: { templateId: now },
+        clientTs: now,
+        status: 'pending',
+        attempts: 0,
+      };
+      if (existing?.version !== undefined) entry['baseVersion'] = existing.version;
+      tx.objectStore('outbox').add(entry);
+    };
+    tx.oncomplete = () => resolve(ok);
+    tx.onabort = () => resolve(false);
+    tx.onerror = () => reject(tx.error);
+  }).finally(() => db.close());
+  if (!written) return false;
+
+  const windows = await sw.clients.matchAll({ type: 'window' });
+  for (const client of windows)
+    client.postMessage({ type: RIVAL_REACTION_CHANGED, id: choice.eventId });
+  try {
+    await backgroundSync();
+  } catch {
+    // Kein Netz: später über Background Sync, spätestens beim nächsten Öffnen der App
+    const registration = sw.registration as ServiceWorkerRegistration & {
+      sync?: { register(tag: string): Promise<void> };
+    };
+    await registration.sync?.register(SYNC_TAG).catch(() => undefined);
+  }
+  return true;
 }
 
 /**

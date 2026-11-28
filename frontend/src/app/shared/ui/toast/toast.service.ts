@@ -6,6 +6,11 @@ export interface ToastOptions {
   readonly action?: () => void;
   /** Anzeigedauer in ms; ohne Aktion 5 s, mit Aktion 10 s. */
   readonly duration?: number;
+  /**
+   * `top`: am oberen Rand, z. B. für eingehende Reaktionen während des Trainings (docs/04 §5.7), damit die Erfassung
+   * unten frei bleibt. Standard unten.
+   */
+  readonly placement?: 'bottom' | 'top';
 }
 
 export interface Toast extends ToastOptions {

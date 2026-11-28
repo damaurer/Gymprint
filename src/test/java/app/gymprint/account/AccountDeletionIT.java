@@ -283,6 +283,22 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 UUID.randomUUID()
             )
         );
+        // Reaktionen (#119): eigene Reaktion auf eine Mitteilung der anderen Person, Reaktion der anderen Person auf die
+        // eigene Mitteilung (verschwindet mit ihr) und ein Zeitpunkt für die Grenze je Stunde
+        UUID reactedEvent = UUID.randomUUID();
+        creators.put("rival_reaction", () -> {
+            jdbc.update(
+                "insert into rival_event (id, owner_id, kind, workout_id, occurred_at, status, published_at, created_at) values (?, ?, 'started', ?, now(), 'published', now(), now())",
+                reactedEvent,
+                other.ownerId(),
+                UUID.randomUUID()
+            );
+            String reaction =
+                "insert into rival_reaction (id, event_id, owner_id, template_id, variant, emoji, text_de, text_en, version, status, reacted_at, created_at) values (?, ?, ?, '5a1c0001-0000-4000-8000-000000000001', 'neutral', null, 'Viel Erfolg!', 'Good luck!', 1, 'sent', now(), now())";
+            jdbc.update(reaction, UUID.randomUUID(), reactedEvent, owner);
+            jdbc.update(reaction, UUID.randomUUID(), rivalEventId, other.ownerId());
+        });
+        creators.put("rival_reaction_send", () -> jdbc.update("insert into rival_reaction_send (id, owner_id, sent_at) values (?, ?, now())", UUID.randomUUID(), owner));
         // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
         UUID conversationId = UUID.randomUUID();
         UUID chatMessageId = UUID.randomUUID();
@@ -416,7 +432,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         assertThat(rows("gym_member", other.ownerId())).isZero();
         // Zustellungen an die Person sind weg, die Mitteilung der anderen Person bleibt (#118)
         assertThat(jdbc.queryForObject("select count(*) from rival_delivery where recipient_id = ?", Long.class, owner)).isZero();
-        assertThat(rows("rival_event", other.ownerId())).isOne();
+        assertThat(rows("rival_event", other.ownerId())).isEqualTo(2);
+        // Reaktionen der anderen Person auf eigene Mitteilungen sind mit ihnen weg (#119)
+        assertThat(rows("rival_reaction", other.ownerId())).isZero();
         // Verbindungen und Sperren mit der Person sind weg (#116)
         assertThat(jdbc.queryForObject("select count(*) from rival_connection where person_a = ? or person_b = ?", Long.class, owner, owner)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is null", Long.class, foreignHomegym)).isOne();

@@ -33,6 +33,7 @@ import { AccountService } from '../core/auth/account.service';
 import { CoachService } from '../core/coach/coach.service';
 import { ExerciseProposalService } from '../core/coach/exercise-proposal.service';
 import { ProgramService } from '../core/program/program.service';
+import { RivalReactionService } from '../core/rivals/rival-reaction.service';
 import { RivalService } from '../core/rivals/rival.service';
 import { CoachChat } from '../features/coach/coach-chat';
 import { PwaUpdateService } from '../core/pwa/pwa-update.service';
@@ -137,6 +138,8 @@ export class Shell {
     inject(CoachService).start();
     // Kontrahenten-Modus (#115): Eintrag in der Navigation nur bei eingeschaltetem Modus
     inject(RivalService).start();
+    // Reaktionen (#119): Toast während des Trainings und Stand aus dem Service Worker
+    inject(RivalReactionService).start();
     // Offene Übungsvorschläge des Trainers (#102) melden „Aktion nötig“
     inject(ExerciseProposalService);
     // Offener Planvorschlag (#108, FA-PROG-16): gelbe KI-Schaltfläche, bis entschieden ist

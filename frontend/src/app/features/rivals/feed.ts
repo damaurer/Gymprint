@@ -8,15 +8,22 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { SyncService } from '../../core/offline/sync.service';
 import type { RivalFeedEntry } from '../../core/rivals/rival-events';
 import { RivalService } from '../../core/rivals/rival.service';
+import { RivalReactionService } from '../../core/rivals/rival-reaction.service';
+import { reactionLabel } from '../../core/rivals/rival-reactions';
 import { Icon } from '../../shared/icon/icon';
+import type { IconName } from '../../shared/icon/icon-names';
+import { Button } from '../../shared/ui/button/button';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { RivalReactionSheet, type RivalReactionSheetData } from './reaction-sheet';
 
 type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
 
@@ -24,11 +31,13 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
  * Einfache Liste der Mitteilungen unter `/rivals` (#118, Ziel der Pushes bis zur Übersicht in #120): Trainingsstart
  * und Bestleistungen der Kontrahenten, neueste zuerst, Texte fertig vom Server. Mitteilungen außerhalb der Ruhezeiten
  * und stummgeschaltete stehen hier genauso wie verspätete. Ein Push öffnet `/rivals?event=<id>` und hebt den Eintrag
- * hervor. Nur online, weil die Liste nicht gespiegelt wird.
+ * hervor und öffnet das Reaktionsblatt (#119, auch dort, wo die Benachrichtigung keine Schaltflächen hat); eine
+ * Reaktion öffnet `/rivals?reaction=<id>`. Reaktionen der Kontrahenten auf eigene Mitteilungen stehen mit im Verlauf,
+ * ohne „Reagieren“. Nur online, weil die Liste nicht gespiegelt wird; die eigene Reaktion folgt dem lokalen Stand.
  */
 @Component({
   selector: 'gp-rival-feed',
-  imports: [EmptyState, Icon, TranslatePipe],
+  imports: [Button, EmptyState, Icon, TranslatePipe],
   template: `
     <h2 class="title">{{ 'rivals.feed.title' | translate }}</h2>
     @switch (state()) {
@@ -57,8 +66,12 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
         } @else {
           <ul class="entries" role="list" data-testid="rival-feed">
             @for (entry of entries(); track entry.id) {
-              <li class="entry" [class.highlight]="entry.id === highlighted()">
-                <gp-icon [name]="entry.kind === 'record' ? 'trophy' : 'play'" class="kind" />
+              <li
+                class="entry"
+                [class.highlight]="entry.id === highlighted()"
+                [attr.data-kind]="entry.kind"
+              >
+                <gp-icon [name]="icon(entry.kind)" class="kind" />
                 <div class="body">
                   <p class="text">
                     <strong>{{ entry.sender }}</strong> {{ entry.text }}
@@ -69,7 +82,27 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
                       · {{ 'rivals.feed.late' | translate }}
                     }
                   </p>
+                  @if (entry.kind !== 'reaction') {
+                    @if (ownReaction(entry); as own) {
+                      <p class="reaction" data-testid="rival-feed-reaction">
+                        {{ 'rivals.feed.yourReaction' | translate: { text: own } }}
+                      </p>
+                    }
+                  }
                 </div>
+                @if (entry.kind !== 'reaction') {
+                  <button
+                    gpButton="secondary"
+                    type="button"
+                    class="react"
+                    [disabled]="!rivals.active()"
+                    [attr.aria-label]="'rivals.feed.reactTo' | translate: { name: entry.sender }"
+                    data-testid="rival-feed-react"
+                    (click)="react(entry.id)"
+                  >
+                    {{ 'rivals.feed.react' | translate }}
+                  </button>
+                }
               </li>
             }
           </ul>
@@ -117,15 +150,31 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'failed';
     .text {
       margin: 0 0 var(--gp-space-1);
     }
+    .body {
+      flex: 1;
+      min-width: 0;
+    }
+    .reaction {
+      margin: var(--gp-space-1) 0 0;
+      font: var(--gp-text-body-s);
+    }
+    .react {
+      flex: none;
+      align-self: center;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalFeed implements OnInit {
-  private readonly rivals = inject(RivalService);
   private readonly locale = inject(LocaleService);
   private readonly format = inject(FormatService);
   private readonly connectivity = inject(ConnectivityService);
   private readonly route = inject(ActivatedRoute);
+  private readonly sheets = inject(SheetService);
+  private readonly translate = inject(TranslateService);
+  private readonly reactions = inject(RivalReactionService);
+  private readonly sync = inject(SyncService);
+  protected readonly rivals = inject(RivalService);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly entries = signal<readonly RivalFeedEntry[]>([]);
@@ -141,11 +190,42 @@ export class RivalFeed implements OnInit {
   }
 
   ngOnInit(): void {
-    this.highlighted.set(this.route.snapshot.queryParamMap.get('event'));
+    const params = this.route.snapshot.queryParamMap;
+    const event = params.get('event');
+    this.highlighted.set(event ?? params.get('reaction'));
+    // Antippen der Benachrichtigung bzw. „Mehr …“: gleich das Reaktionsblatt (docs/07 11.15)
+    if (event) this.react(event);
   }
 
   protected when(at: string): string {
     return this.format.relative(at);
+  }
+
+  protected icon(kind: RivalFeedEntry['kind']): IconName {
+    return kind === 'record' ? 'trophy' : kind === 'reaction' ? 'star' : 'play';
+  }
+
+  /** Eigene Reaktion: lokaler Stand vor dem Stand des Servers (offline gewählt, noch nicht neu geladen). */
+  protected ownReaction(entry: RivalFeedEntry): string | null {
+    const chosen = this.reactions.chosen();
+    if (!chosen.has(entry.id)) return entry.reaction ? reactionLabel(entry.reaction) : null;
+    const templateId = chosen.get(entry.id)!;
+    if (entry.reaction?.templateId === templateId) return reactionLabel(entry.reaction);
+    const cached = this.reactions.cachedOption(entry.id, templateId);
+    return cached ? reactionLabel(cached) : this.translate.instant('rivals.feed.reacted');
+  }
+
+  protected react(eventId: string): void {
+    const handle = this.sheets.open<void, RivalReactionSheetData>(RivalReactionSheet, {
+      label: this.translate.instant('rivals.reaction.title'),
+      data: { eventId },
+    });
+    // Danach abgleichen und neu laden, damit Zurücknehmen und Ändern auch im Verlauf stehen
+    void handle.result.then(async () => {
+      if (!this.connectivity.online()) return;
+      await this.sync.sync().catch(() => undefined);
+      await this.load();
+    });
   }
 
   private async load(): Promise<void> {
