@@ -154,7 +154,8 @@ class VoiceInterpretIT extends AbstractRepositoryIT {
         request.put("shown", Map.of("weightKg", 80, "reps", 8));
         request.put("last", Map.of("weightKg", 80, "reps", 8, "unknownField", 3));
         request.put("unit", "kg");
-        request.put("equipmentNames", List.of("Sitz"));
+        // So viele Geräteeinstellungen, wie eine Übung haben darf (SETTING_LIMITS.entries = 20)
+        request.put("equipmentNames", Stream.concat(Stream.of("Sitz"), java.util.stream.IntStream.rangeClosed(2, 20).mapToObj(i -> "Einstellung " + i)).toList());
         request.put("resting", true);
         request.put("restSeconds", 45);
         request.put("exerciseId", java.util.UUID.randomUUID().toString());

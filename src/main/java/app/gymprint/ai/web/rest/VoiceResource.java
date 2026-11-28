@@ -36,6 +36,9 @@ public class VoiceResource {
         this.currentUser = currentUser;
     }
 
+    /** Höchstzahl der Geräteeinstellungen je Übung wie {@code SETTING_LIMITS.entries} im Client (ADR 0044). */
+    static final int MAX_EQUIPMENT_NAMES = 20;
+
     public record InterpretRequest(
         @NotBlank @Size(max = 300) String text,
         @Pattern(regexp = "de|en") String language,
@@ -48,7 +51,7 @@ public class VoiceResource {
         @Size(max = 10) Map<@Size(max = 30) String, Double> shown,
         @Size(max = 10) Map<@Size(max = 30) String, Double> last,
         @Pattern(regexp = "kg|lbs") String unit,
-        @Size(max = 10) List<@NotBlank @Size(max = 40) String> equipmentNames,
+        @Size(max = MAX_EQUIPMENT_NAMES) List<@NotBlank @Size(max = 40) String> equipmentNames,
         Boolean resting,
         @Min(0) @Max(36_000) Integer restSeconds,
         Boolean expectsAnswer

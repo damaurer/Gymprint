@@ -666,15 +666,28 @@ export class Training {
   private coachAnswerTimer: ReturnType<typeof setTimeout> | undefined;
   /** Lauf der Frage aus dem Training (#113, FA-VOICE-08); die Antwort erscheint oben im Training. */
   private readonly coachRunId = signal<string | null>(null);
-  protected readonly coachAnswer = computed(() => {
-    const runId = this.coachRunId();
-    if (!runId) return null;
-    const run = this.coach.run();
-    if (run?.runId !== runId) return { pending: false, text: null };
-    if (run.phase === 'error' || run.phase === 'cancelled')
-      return { pending: false, text: this.t('workout.voice.coach.failed') };
-    return { pending: run.phase !== 'done', text: run.content || null };
-  });
+  /**
+   * Zuletzt gesehener Text der Antwort je Lauf: Sobald der Spiegel die fertige Antwort hat, vergisst `CoachService`
+   * den Lauf; die Antwort bleibt trotzdem stehen, bis sie geschlossen wird oder abläuft.
+   */
+  private coachAnswerSeen: { readonly runId: string; readonly text: string | null } | null = null;
+  protected readonly coachAnswer = computed(
+    () => {
+      const runId = this.coachRunId();
+      if (!runId) return null;
+      const seen = this.coachAnswerSeen?.runId === runId ? this.coachAnswerSeen.text : null;
+      const run = this.coach.run();
+      const answer =
+        run?.runId !== runId
+          ? { pending: false, text: seen }
+          : run.phase === 'error' || run.phase === 'cancelled'
+            ? { pending: false, text: this.t('workout.voice.coach.failed') }
+            : { pending: run.phase !== 'done', text: run.content || seen };
+      this.coachAnswerSeen = { runId, text: answer.text };
+      return answer;
+    },
+    { equal: (a, b) => (a && b ? a.pending === b.pending && a.text === b.text : a === b) },
+  );
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -1610,8 +1623,13 @@ export class Training {
       return this.runIntent(intent);
     if (this.band()?.confirm) this.hideBand();
     this.state.set(countVoice(this.state(), 'commands'));
+    // „Plus 30 Sekunden“ in der Pause verlängert sie, ohne Plausibilitätsprüfung: mit der Aktion nachfragen
+    const restExtension =
+      intent.type === 'delta' &&
+      this.resting() &&
+      intent.values.every((value) => value.kind === 'time' && value.value > 0);
     // Werte fragt die Plausibilitätsprüfung mit den Werten nach („80 kg?“), alles andere mit der Aktion
-    if ('values' in intent && intent.values.length > 0) {
+    if ('values' in intent && intent.values.length > 0 && !restExtension) {
       this.voiceUnsure = true;
       try {
         this.asVoice(() => this.runVoice(intent));
@@ -1621,7 +1639,7 @@ export class Training {
       return;
     }
     const question = this.t('workout.voice.confirmIntent', {
-      action: this.t('workout.voice.intent.' + intent.type),
+      action: this.t('workout.voice.intent.' + (restExtension ? 'extendRest' : intent.type)),
     });
     this.showBand({ text: question, confirm: () => this.runVoice(intent) }, QUESTION_BAND_MS);
     this.feedback.ask(question, this.voiceLanguage());

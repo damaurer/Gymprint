@@ -1737,6 +1737,40 @@ describe('Training', () => {
       expect(lastSaved(save).currentIndex).toBe(1);
     });
 
+    it('fragt auch eine unsichere Verlängerung der Pause erst nach', async () => {
+      const { fixture, voice, save } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: false },
+        interpret: model({
+          'acht mal sechzig': {
+            kind: 'intent',
+            intent: {
+              type: 'complete',
+              values: [
+                { value: 8, kind: 'reps' },
+                { value: 60, kind: 'weight' },
+              ],
+            },
+            confident: true,
+          },
+          'noch dreißig sekunden oder so': {
+            kind: 'intent',
+            intent: { type: 'delta', values: [{ value: 30, kind: 'time', unit: 's' }] },
+            confident: false,
+          },
+        }),
+      });
+      voice.say('acht mal sechzig');
+      await settle(fixture);
+      const rest = lastSaved(save).rest!;
+      voice.say('noch dreißig sekunden oder so');
+      await settle(fixture);
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Pause verlängern?');
+      expect(lastSaved(save).rest?.endsAt).toBe(rest.endsAt);
+      voice.say('Ja');
+      fixture.detectChanges();
+      expect(Date.parse(lastSaved(save).rest!.endsAt) - Date.parse(rest.endsAt)).toBe(30_000);
+    });
+
     it('antwortet „Nicht verstanden“, wenn das Modell keinen Befehl erkennt', async () => {
       const { fixture, voice, save } = await setup(WORKOUT, undefined, [], {
         voice: { offline: false },
@@ -1791,6 +1825,12 @@ describe('Training', () => {
         phase: 'done',
         content: 'Bis die Oberschenkel parallel sind.',
       });
+      fixture.detectChanges();
+      expect(screen.getByTestId('coach-answer').textContent).toContain(
+        'Bis die Oberschenkel parallel sind.',
+      );
+      // Hat der Spiegel die fertige Antwort, vergisst der Chat den Lauf; die Antwort bleibt stehen
+      coachRun.set(null);
       fixture.detectChanges();
       expect(screen.getByTestId('coach-answer').textContent).toContain(
         'Bis die Oberschenkel parallel sind.',
