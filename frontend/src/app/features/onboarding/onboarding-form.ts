@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
   untracked,
@@ -16,6 +17,7 @@ import { type GymHit, GymStore } from '../../core/gyms/gym.service';
 import { CURRENT_LOCATION, type OneTimeLocation } from '../../core/gyms/location';
 import { BackStackService } from '../../core/navigation/back-stack.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { SyncService } from '../../core/offline/sync.service';
 import { ONBOARDING_LIMITS } from '../../core/onboarding/onboarding';
 import {
   EMPTY_PROFILE,
@@ -374,6 +376,7 @@ export class OnboardingForm {
   private readonly backStack = inject(BackStackService);
   private readonly translate = inject(TranslateService);
   protected readonly flow = inject(ProposalRequestFlow);
+  private readonly sync = inject(SyncService);
   protected readonly online = inject(ConnectivityService).online;
 
   protected readonly steps = FORM_STEPS;
@@ -433,6 +436,30 @@ export class OnboardingForm {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // Der Spiegel ist beim direkten Aufruf (Neuladen, Link) oft noch nicht gelesen: Vorhandene Angaben übernehmen,
+    // sobald sie da sind, statt Tage und Dauer mit den Vorgaben zu überschreiben. Nur, solange die Person den Wert
+    // noch nicht selbst gesetzt hat (Ziel und Erfahrung leer, Zeit-Schritt noch nicht erreicht).
+    let seeded = this.start !== EMPTY_PROFILE;
+    effect(() => {
+      const profile = this.profiles.profile();
+      if (seeded || !profile) return;
+      seeded = true;
+      untracked(() => {
+        if (this.mainGoal() === null) this.mainGoal.set(profile.mainGoal);
+        if (this.experience() === null) this.experience.set(profile.experience);
+        if (this.index() < FORM_STEPS.indexOf('time')) {
+          if (profile.daysPerWeek !== null) this.days.set(profile.daysPerWeek);
+          if (profile.sessionMinutes !== null) this.minutes.set(profile.sessionMinutes);
+        }
+      });
+    });
+    effect(() => {
+      const consent = this.currentGym.consent();
+      untracked(() => {
+        if (consent && this.detection() === null && this.index() < FORM_STEPS.indexOf('detection'))
+          this.detection.set(true);
+      });
+    });
   }
 
   protected async next(): Promise<void> {
@@ -451,6 +478,9 @@ export class OnboardingForm {
 
   /** Erster Vorschlag wie „Programm erstellen lassen“ (#107): Gym bestätigen, anfordern, dann zum Programm. */
   protected async request(): Promise<void> {
+    // Die Angaben aus dem Formular liegen vielleicht noch in der Warteschlange (offline ausgefüllt, gebündelter
+    // Abgleich): erst abgleichen, damit der Vorschlag mit ihnen rechnet
+    await this.sync.sync().catch(() => undefined);
     if (await this.flow.start('initial')) await this.router.navigateByUrl('/program/proposal');
   }
 

@@ -57,6 +57,8 @@ public class OnboardingService {
 
     private static final Logger LOG = LoggerFactory.getLogger(OnboardingService.class);
     private static final Set<AgentRunStatus> ACTIVE = EnumSet.of(AgentRunStatus.QUEUED, AgentRunStatus.RUNNING);
+    /** Höchstlänge des Freitexts einer Einschränkung wie im Profil ({@code ProfileValues.MAX_NOTE}). */
+    private static final int LIMITATION_NOTE_MAX = 500;
     private static final List<OnboardingStatus> OPEN = List.of(OnboardingStatus.RUNNING, OnboardingStatus.SUMMARY);
 
     private final OnboardingConversationRepository onboardings;
@@ -435,6 +437,17 @@ public class OnboardingService {
                 result.put("exercises", resolved.found());
                 result.put("unresolved", resolved.unresolved());
                 return result;
+            }
+            case LIMITATIONS -> {
+                // Bereiche und Bewegungen wie in der Extraktion; der Freitext aus dem Gespräch bleibt bei einer
+                // Korrektur erhalten, sonst ginge er mit der Zusammenfassung verloren
+                Object parsed = OnboardingExtraction.value(field, value);
+                if (!(parsed instanceof Map<?, ?> limitation)) {
+                    throw invalid();
+                }
+                JsonNode note = value.path("note");
+                String text = note.isString() && !note.asString().isBlank() ? OnboardingExtraction.limit(note.asString().strip(), LIMITATION_NOTE_MAX) : null;
+                return OnboardingTurns.limitationValue(strings(limitation.get("bodyAreas")), strings(limitation.get("avoidedMovements")), text);
             }
             case NOTES -> {
                 List<String> notes = strings(value).stream().map(note -> OnboardingExtraction.limit(note, 300)).limit(5).toList();

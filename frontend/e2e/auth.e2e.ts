@@ -24,6 +24,9 @@ test.describe('Anmeldung und Abmeldung', () => {
       await expect(page).toHaveURL(/\/consent/);
       await agree.check();
       await page.getByRole('button', { name: 'Bestätigen & fortfahren' }).click();
+      // Die erste Bestätigung führt ins Erstgespräch (#112)
+      await page.waitForURL((url) => url.pathname === '/onboarding');
+      await page.goto('/');
     }
 
     // Dashboard nach der Anmeldung

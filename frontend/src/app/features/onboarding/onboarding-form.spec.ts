@@ -96,4 +96,26 @@ describe('OnboardingForm', () => {
       { daysPerWeek: 3, sessionMinutes: 60, origin: 'form' },
     ]);
   });
+  it('takes over existing answers that arrive after opening instead of overwriting them', async () => {
+    const { db } = await setup();
+    await db.records(FITNESS_PROFILE_ENTITY).put({
+      id: OWNER,
+      mainGoal: 'strength',
+      experience: 'beginner',
+      daysPerWeek: 4,
+      sessionMinutes: 45,
+      fieldClock: {},
+    });
+    const goal = await screen.findByRole('button', { name: 'Kraft' });
+    await vi.waitFor(() => expect(goal.getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Weiter' }));
+    await screen.findByText('Wie oft und wie lange möchtest du trainieren?');
+    expect(screen.getByTestId('onboarding-form-days').textContent).toContain('4');
+    expect(screen.getByTestId('onboarding-form-minutes').textContent).toContain('45');
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await screen.findByText('Wo trainierst du?');
+    // Unveränderte Angaben gehen nicht noch einmal in die Warteschlange
+    expect(await db.outbox.count()).toBe(0);
+  });
 });

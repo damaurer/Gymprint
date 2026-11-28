@@ -37,6 +37,8 @@
       "leave": "You can leave the app. The finished proposal appears here and under Program.",
       "ready": "Your plan proposal is ready.",
       "open": "View proposal",
+      "failed": "The proposal could not be created. You can try again under Program.",
+      "decided": "You have already decided on this proposal.",
       "saved": "Your details are saved.",
       "program": "Go to program",
       "profile": "See details in your fitness profile"

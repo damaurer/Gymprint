@@ -123,13 +123,20 @@ export class OnboardingPage {
       this.draft().trim().length > 0 &&
       (this.onboarding.open() || this.state()?.proposalId !== null),
   );
-  /** Nach der Bestätigung: der erste Vorschlag (#108) im Spiegel. */
-  protected readonly proposal = computed(() => {
-    const id = this.state()?.proposalId;
-    if (!id) return null;
-    const proposal = this.programs.proposal();
-    return proposal && proposal.id === id ? proposal : { id, status: 'generating' as const };
-  });
+  /**
+   * Nach der Bestätigung: Zustand des ersten Vorschlags (#108) im Spiegel. Noch nicht gespiegelt gilt als „wird
+   * erstellt“; fehlgeschlagen und schon entschieden (angenommen, abgelehnt, abgelaufen) zeigen nicht mehr „fertig“.
+   */
+  protected readonly proposal = computed<'generating' | 'open' | 'failed' | 'decided' | null>(
+    () => {
+      const id = this.state()?.proposalId;
+      if (!id) return null;
+      const status = this.programs.proposalById(id)?.status ?? 'generating';
+      return status === 'generating' || status === 'open' || status === 'failed'
+        ? status
+        : 'decided';
+    },
+  );
 
   private readonly tr = (key: string, params?: Record<string, unknown>) => this.t(key, params);
 

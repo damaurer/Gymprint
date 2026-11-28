@@ -1,7 +1,13 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injector, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { tap } from 'rxjs';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+} from '@angular/router';
+import { filter, take, tap } from 'rxjs';
 
 import { CONSENT_REQUIRED_TYPE, CONSENT_ROUTE } from './privacy';
 import { PrivacyService } from './privacy.service';
@@ -26,17 +32,42 @@ export const consentInterceptor: HttpInterceptorFn = (request, next) => {
           (error.error as { type?: string } | null)?.type === CONSENT_REQUIRED_TYPE
         ) {
           injector.get(PrivacyService).markRequired();
-          const router = injector.get(Router);
-          const current = router.url;
-          // Ein laufendes Training wird nie unterbrochen (ADR 0020); gefragt wird beim Verlassen, weil
-          // `consentGuard` den Rahmen dann wieder prüft und der Stand jetzt `required` ist.
-          if (!current.startsWith(CONSENT_ROUTE) && !WORKOUT_ROUTE.test(current)) {
-            void router.navigate([CONSENT_ROUTE], {
-              queryParams: current && current !== '/' ? { returnUrl: current } : {},
-            });
-          }
+          toConsent(injector.get(Router));
         }
       },
     }),
   );
 };
+
+/**
+ * Führt zur Abfrage, mit der aktuellen Seite als Ziel danach. Läuft gerade eine Navigation (etwa der Start nach der
+ * Anmeldung, bei dem `signedInGuard` schon das Ziel von vor der Anmeldung eingelöst hat, z. B. einen geteilten Plan),
+ * wartet sie deren Ende ab: Sonst stünde in `router.url` noch die alte Seite, die neue Navigation bräche die laufende
+ * ab, und das Ziel ginge verloren. Meist führt dann schon `consentGuard` des Ziels zur Abfrage, mit Ziel.
+ */
+function toConsent(router: Router): void {
+  if (router.currentNavigation()) {
+    router.events
+      .pipe(
+        filter(
+          (event) =>
+            event instanceof NavigationEnd ||
+            event instanceof NavigationCancel ||
+            event instanceof NavigationError ||
+            event instanceof NavigationSkipped,
+        ),
+        take(1),
+      )
+      // Eine abgebrochene Navigation kann gleich eine Umleitung starten: im nächsten Takt erneut prüfen
+      .subscribe(() => setTimeout(() => toConsent(router)));
+    return;
+  }
+  const current = router.url;
+  // Ein laufendes Training wird nie unterbrochen (ADR 0020); gefragt wird beim Verlassen, weil
+  // `consentGuard` den Rahmen dann wieder prüft und der Stand jetzt `required` ist.
+  if (!current.startsWith(CONSENT_ROUTE) && !WORKOUT_ROUTE.test(current)) {
+    void router.navigate([CONSENT_ROUTE], {
+      queryParams: current && current !== '/' ? { returnUrl: current } : {},
+    });
+  }
+}
