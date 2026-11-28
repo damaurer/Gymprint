@@ -420,6 +420,168 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
         }
     }
 
+    /**
+     * #104: Texte des Stapellaufs kommen mit Herkunft über den Import, stehen nach Nutzung in der Prüfliste
+     * „Beschreibungen“, Freigeben, Bearbeiten und Verwerfen wirken sofort, und ein späterer Import überschreibt sie nicht.
+     */
+    @Test
+    void automaticDescriptionsAreReviewedByUsageAndSurviveALaterImport() throws Exception {
+        TestUser admin = newUser();
+        byte[] original = Files.readAllBytes(Path.of("docs/daten/uebungen-grundbestand.json"));
+        List<String> slugs = List.of("ex-3-4-sit-up", "ex-90-90-hamstring", "ex-3d-lunge-warmup", "ex-abduction-while-standing");
+        UUID translated = Exercise.libraryId("ex-3-4-sit-up");
+        UUID discarded = Exercise.libraryId("ex-90-90-hamstring");
+        UUID generated = Exercise.libraryId("ex-3d-lunge-warmup");
+        UUID ambiguous = Exercise.libraryId("ex-abduction-while-standing");
+        try {
+            ObjectNode file = withDescriptions(original, "2026-12-02", "Leg dich auf den Rücken.", "Setz dich in die 90-90-Position.", "Mach einen Ausfallschritt.", "Step into a lunge.");
+            JsonNode preview = read(
+                mockMvc
+                    .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(file)))
+                    .andExpect(status().isCreated())
+            );
+            assertThat(preview.get("preview").get("updated").asInt()).isEqualTo(4);
+            assertThat(preview.get("preview").get("descriptions").asInt()).isEqualTo(4);
+            assertThat(preview.get("preview").get("conflicts").asInt()).isZero();
+            assertThat(preview.get("samples").get("descriptions")).hasSize(4);
+            mockMvc.perform(post(BASE + "/imports/{id}/execute", preview.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(status().isOk());
+
+            // Herkunft in der Bibliothek (Spiegel der Geräte): ungeprüft bis zur Freigabe
+            JsonNode sitUp = read(mockMvc.perform(get(BASE + "/{id}", translated).with(admin(admin)))).get("exercise");
+            assertThat(sitUp.get("descriptionDeOrigin").asString()).isEqualTo("translated");
+            assertThat(sitUp.get("descriptionDeReviewed").asBoolean()).isFalse();
+            assertThat(sitUp.get("descriptionEnOrigin").asString()).isEqualTo("source");
+
+            // Prüfliste nach Nutzung
+            usage.setCount(generated, 9);
+            usage.setCount(translated, 3);
+            JsonNode list = read(mockMvc.perform(get(BASE + "/descriptions").with(admin(admin))).andExpect(status().isOk()));
+            assertThat(list.get("total").asInt()).isGreaterThanOrEqualTo(4);
+            // Andere Tests im gemeinsamen Container hinterlassen Verwendungen: nur die Reihenfolge der eigenen prüfen
+            List<String> order = new java.util.ArrayList<>();
+            list.get("items").forEach(entry -> {
+                String id = entry.get("exercise").get("id").asString();
+                if (id.equals(generated.toString()) || id.equals(translated.toString())) {
+                    order.add(id);
+                }
+            });
+            assertThat(order).containsExactly(generated.toString(), translated.toString());
+            assertThat(item(list, generated).get("unreviewed").toString()).isEqualTo("[\"de\",\"en\"]");
+            JsonNode gap = item(list, ambiguous);
+            assertThat(gap.get("gap").asString()).isEqualTo("ambiguous");
+            assertThat(gap.get("missing").toString()).isEqualTo("[\"de\",\"en\"]");
+
+            // Freigeben, Bearbeiten, Verwerfen
+            mockMvc
+                .perform(post(BASE + "/{id}/descriptions/de/approve", translated).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(version(admin, translated)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercise.descriptionDeReviewed").value(true));
+            mockMvc
+                .perform(post(BASE + "/{id}/descriptions/de/approve", translated).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(version(admin, translated)))
+                .andExpect(status().isConflict());
+            mockMvc
+                .perform(post(BASE + "/{id}/descriptions/en/discard", translated).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(version(admin, translated)))
+                .andExpect(status().isConflict());
+            mockMvc
+                .perform(
+                    put(BASE + "/{id}/descriptions/en", generated)
+                        .with(admin(admin))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("version", adminVersion(admin, generated), "text", "  Step forward into a lunge.  ")))
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercise.descriptionEn").value("Step forward into a lunge."))
+                .andExpect(jsonPath("$.exercise.descriptionEnOrigin").value("edited"))
+                .andExpect(jsonPath("$.curated").value(false));
+            mockMvc
+                .perform(post(BASE + "/{id}/descriptions/de/discard", discarded).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(version(admin, discarded)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercise.descriptionDe").isEmpty());
+            mockMvc
+                .perform(post(BASE + "/{id}/descriptions/fr/approve", translated).with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(version(admin, translated)))
+                .andExpect(status().isNotFound());
+            mockMvc
+                .perform(
+                    put(BASE + "/{id}/descriptions/de", generated)
+                        .with(admin(admin))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("version", adminVersion(admin, generated), "text", " ")))
+                )
+                .andExpect(status().isBadRequest());
+            assertThat(audit.list(translated, 10)).extracting(event -> event.action()).contains("exercise.descriptionApprove");
+            JsonNode after = read(mockMvc.perform(get(BASE + "/descriptions").with(admin(admin))));
+            assertThat(item(after, translated)).as("geprüft").isNull();
+            assertThat(item(after, discarded)).as("entschieden: es gilt der englische Text").isNull();
+            assertThat(item(after, generated).get("unreviewed").toString()).isEqualTo("[\"de\"]");
+
+            // Späterer Import mit anderen Texten: Entschiedenes bleibt, Konflikte in der Vorschau
+            ObjectNode later = withDescriptions(original, "2026-12-03", "Anderer Text.", "Wieder da.", "Neu verfasst.", "Rewritten.");
+            JsonNode second = read(
+                mockMvc
+                    .perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(later)))
+                    .andExpect(status().isCreated())
+            );
+            assertThat(second.get("preview").get("conflicts").asInt()).isEqualTo(3);
+            assertThat(second.get("samples").get("conflicts").findValuesAsString("slug")).containsExactlyInAnyOrder("ex-3-4-sit-up", "ex-90-90-hamstring", "ex-3d-lunge-warmup");
+            // Nur der ungeprüfte deutsche Text der Übung mit bearbeitetem englischen Text ändert sich
+            assertThat(second.get("preview").get("descriptions").asInt()).isEqualTo(1);
+            mockMvc.perform(post(BASE + "/imports/{id}/execute", second.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(status().isOk());
+            assertThat(jdbc.queryForObject("select description_de from exercise where id = ?", String.class, translated)).isEqualTo("Leg dich auf den Rücken.");
+            assertThat(jdbc.queryForObject("select description_de from exercise where id = ?", String.class, discarded)).isNull();
+            assertThat(jdbc.queryForObject("select description_en from exercise where id = ?", String.class, generated)).isEqualTo("Step forward into a lunge.");
+            assertThat(jdbc.queryForObject("select description_de from exercise where id = ?", String.class, generated)).isEqualTo("Neu verfasst.");
+        } finally {
+            usage.setCount(generated, 0);
+            usage.setCount(translated, 0);
+            jdbc.update(
+                "update exercise set description_de_reviewed_at = null, description_en_reviewed_at = null where slug in (?, ?, ?, ?)",
+                slugs.toArray()
+            );
+            JsonNode restore = read(
+                mockMvc.perform(post(BASE + "/imports").with(admin(admin)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(original))
+            );
+            mockMvc.perform(post(BASE + "/imports/{id}/execute", restore.get("id").asString()).with(admin(admin)).with(csrf())).andExpect(status().isOk());
+            assertThat(library.version().dataVersion()).isEqualTo("2026-11-13");
+            assertThat(jdbc.queryForObject("select count(*) from exercise where description_de_origin in ('translated', 'generated', 'edited') or description_en_origin in ('translated', 'generated', 'edited')", Long.class)).isZero();
+        }
+    }
+
+    /** Übungsdatei mit Texten des Stapellaufs für vier Übungen (#104). */
+    private ObjectNode withDescriptions(byte[] original, String version, String sitUpDe, String hamstringDe, String lungeDe, String lungeEn) {
+        ObjectNode file = (ObjectNode) json.readTree(original);
+        file.put("version", version);
+        for (JsonNode node : file.get("exercises")) {
+            ObjectNode exercise = (ObjectNode) node;
+            switch (exercise.get("id").asString()) {
+                case "ex-3-4-sit-up" -> exercise.put("descriptionDe", sitUpDe).put("descriptionDeSource", "uebersetzt");
+                case "ex-90-90-hamstring" -> exercise.put("descriptionDe", hamstringDe).put("descriptionDeSource", "uebersetzt");
+                case "ex-3d-lunge-warmup" -> exercise
+                    .put("descriptionDe", lungeDe)
+                    .put("descriptionDeSource", "generiert")
+                    .put("descriptionEn", lungeEn)
+                    .put("descriptionEnSource", "generiert");
+                case "ex-abduction-while-standing" -> exercise.put("descriptionGap", "unsicher");
+                default -> {}
+            }
+        }
+        return file;
+    }
+
+    private String version(TestUser admin, UUID id) throws Exception {
+        return json.writeValueAsString(Map.of("version", adminVersion(admin, id)));
+    }
+
+    private static JsonNode item(JsonNode list, UUID id) {
+        for (JsonNode item : list.get("items")) {
+            if (item.get("exercise").get("id").asString().equals(id.toString())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     // --- Hilfen ---
 
     private static RequestPostProcessor admin(TestUser user) {

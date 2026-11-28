@@ -55,13 +55,15 @@ public class ExerciseLibraryChange implements CustomTaskChange, CustomChangeChec
             confirmation = "exercise library " + file.version() + ": " + result;
             // Nur Zählungen, keine Inhalte (TNFA-05)
             LOG.info(
-                "Exercise library {} imported: {} created, {} updated, {} deactivated, {} unchanged, {} kept",
+                "Exercise library {} imported: {} created, {} updated, {} deactivated, {} unchanged, {} kept, {} descriptions, {} conflicts",
                 file.version(),
                 result.created(),
                 result.updated(),
                 result.deactivated(),
                 result.unchanged(),
-                result.kept()
+                result.kept(),
+                result.descriptions(),
+                result.conflicts()
             );
         } catch (IOException | SQLException | IllegalArgumentException e) {
             throw new CustomChangeException("exercise library import failed", e);

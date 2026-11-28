@@ -103,7 +103,7 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         Entry renamed = rename(bench, "Bankdrücken mit der Langhantel");
         changed.set(changed.indexOf(bench), new Entry(
             renamed.slug(), renamed.nameDe(), renamed.nameEn(), renamed.nameDeTranslated(), renamed.descriptionDe(), renamed.descriptionEn(),
-            List.of("Flachbankdrücken"), renamed.category(), renamed.movementPattern(), renamed.equipment(), renamed.muscleGroups(),
+            renamed.descriptionDeOrigin(), renamed.descriptionEnOrigin(), renamed.descriptionGap(), List.of("Flachbankdrücken"), renamed.category(), renamed.movementPattern(), renamed.equipment(), renamed.muscleGroups(),
             renamed.difficulty(), renamed.defaultTrackingType(), renamed.trackingTypes(), renamed.unilateral(), renamed.source(),
             renamed.sourceRef(), renamed.license(), renamed.licenseAuthor(), renamed.reviewStatus()
         ));
@@ -395,19 +395,19 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
     }
 
     private static Entry rename(Entry e, String nameDe) {
-        return new Entry(e.slug(), nameDe, e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.aliases(), e.category(), e.movementPattern(),
+        return new Entry(e.slug(), nameDe, e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.descriptionDeOrigin(), e.descriptionEnOrigin(), e.descriptionGap(), e.aliases(), e.category(), e.movementPattern(),
             e.equipment(), e.muscleGroups(), e.difficulty(), e.defaultTrackingType(), e.trackingTypes(), e.unilateral(), e.source(), e.sourceRef(), e.license(),
             e.licenseAuthor(), e.reviewStatus());
     }
 
     private static Entry withReviewStatus(Entry e, ReviewStatus status) {
-        return new Entry(e.slug(), e.nameDe(), e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.aliases(), e.category(), e.movementPattern(),
+        return new Entry(e.slug(), e.nameDe(), e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.descriptionDeOrigin(), e.descriptionEnOrigin(), e.descriptionGap(), e.aliases(), e.category(), e.movementPattern(),
             e.equipment(), e.muscleGroups(), e.difficulty(), e.defaultTrackingType(), e.trackingTypes(), e.unilateral(), e.source(), e.sourceRef(), e.license(),
             e.licenseAuthor(), status);
     }
 
     private static Entry withSlug(Entry e, String slug) {
-        return new Entry(slug, e.nameDe(), e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.aliases(), e.category(), e.movementPattern(),
+        return new Entry(slug, e.nameDe(), e.nameEn(), e.nameDeTranslated(), e.descriptionDe(), e.descriptionEn(), e.descriptionDeOrigin(), e.descriptionEnOrigin(), e.descriptionGap(), e.aliases(), e.category(), e.movementPattern(),
             e.equipment(), e.muscleGroups(), e.difficulty(), e.defaultTrackingType(), e.trackingTypes(), e.unilateral(), e.source(), e.sourceRef(), e.license(),
             e.licenseAuthor(), e.reviewStatus());
     }

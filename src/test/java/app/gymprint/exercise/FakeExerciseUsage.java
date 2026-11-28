@@ -37,6 +37,11 @@ public class FakeExerciseUsage implements ExerciseUsage {
     }
 
     @Override
+    public Map<UUID, Long> countAllUses() {
+        return Map.copyOf(counts);
+    }
+
+    @Override
     public List<ExerciseUse> uses(UUID exerciseId, UUID ownerId) {
         ExerciseUse use = used.get(exerciseId + "/" + ownerId);
         return use == null ? List.of() : List.of(use);

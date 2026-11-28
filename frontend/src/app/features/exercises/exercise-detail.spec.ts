@@ -103,6 +103,56 @@ describe('ExerciseDetail', () => {
     expect(screen.getByText('Eigener Bestand von Gymprint')).toBeTruthy();
   });
 
+  it('marks automatic descriptions until the administration reviews them (#104)', async () => {
+    const translated = libraryExercise({
+      id: 't1',
+      descriptionDe: 'Stell dich schulterbreit hin und beuge die Knie.',
+      descriptionDeOrigin: 'translated',
+      descriptionEn: 'Stand shoulder-width apart and bend your knees.',
+      descriptionEnOrigin: 'source',
+    });
+    const { container, fixture } = await setup('t1', [translated]);
+    expect(screen.getByTestId('description-note').textContent).toContain(
+      'Automatisch übersetzt, noch nicht geprüft.',
+    );
+    await expectNoA11yViolations(container);
+
+    // Englisch: Text der Quelle, kein Hinweis
+    fixture.debugElement.injector.get(PreferencesService).language.set('en');
+    fixture.detectChanges();
+    expect(screen.queryByTestId('description-note')).toBeNull();
+  });
+
+  it('marks texts written by the coach and drops the note once reviewed (#104)', async () => {
+    const generated = libraryExercise({
+      id: 'g1',
+      descriptionDe: 'Stütz dich auf die Unterarme und halte den Rumpf gerade.',
+      descriptionDeOrigin: 'generated',
+    });
+    const reviewed = libraryExercise({
+      id: 'g2',
+      descriptionDe: 'Stütz dich auf die Unterarme und halte den Rumpf gerade.',
+      descriptionDeOrigin: 'generated',
+      descriptionDeReviewed: true,
+    });
+    await setup('g1', [generated, reviewed]);
+    expect(screen.getByTestId('description-note').textContent).toContain(
+      'Vom Trainer verfasst, noch nicht geprüft.',
+    );
+  });
+
+  it('shows no note for a reviewed text (#104)', async () => {
+    await setup('g2', [
+      libraryExercise({
+        id: 'g2',
+        descriptionDe: 'Stütz dich auf die Unterarme und halte den Rumpf gerade.',
+        descriptionDeOrigin: 'generated',
+        descriptionDeReviewed: true,
+      }),
+    ]);
+    expect(screen.queryByTestId('description-note')).toBeNull();
+  });
+
   it('follows the app language', async () => {
     const { fixture } = await setup('w1', [WGER]);
     fixture.debugElement.injector.get(PreferencesService).language.set('en');

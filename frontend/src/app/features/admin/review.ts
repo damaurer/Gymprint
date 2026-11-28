@@ -17,6 +17,7 @@ import { OriginBadge } from '../exercises/origin-badge';
 import { AdminApi, type EquipmentReviewItem, ReviewItem } from './admin-api';
 import { AdminOverviewStore } from './admin-overview.store';
 import { AdminPage } from './admin-page';
+import { AdminDescriptionReview } from './description-review';
 import {
   EquipmentModelSheet,
   type EquipmentModelSheetData,
@@ -29,7 +30,7 @@ import {
 import { ExerciseEditData, ExerciseEditResult, ExerciseEditSheet } from './exercise-edit-sheet';
 import { MergeSheet, MergeSheetData } from './merge-sheet';
 
-type KindFilter = 'all' | 'exercise' | 'equipment';
+type KindFilter = 'all' | 'exercise' | 'equipment' | 'descriptions';
 type AgeFilter = 'all' | 'day' | 'week' | 'month';
 
 const AGE_DAYS: Record<AgeFilter, number> = { all: 0, day: 1, week: 7, month: 30 };
@@ -43,7 +44,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 @Component({
   selector: 'gp-admin-review',
-  imports: [AdminPage, Button, Card, Field, Input, OriginBadge, RelativeTimePipe, TranslatePipe],
+  imports: [
+    AdminDescriptionReview,
+    AdminPage,
+    Button,
+    Card,
+    Field,
+    Input,
+    OriginBadge,
+    RelativeTimePipe,
+    TranslatePipe,
+  ],
   template: `
     <gp-admin-page
       [title]="'admin.review.title' | translate"
@@ -68,6 +79,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             </option>
             <option value="equipment" [selected]="kind() === 'equipment'">
               {{ 'admin.review.kinds.equipment' | translate }}
+            </option>
+            <option value="descriptions" [selected]="kind() === 'descriptions'">
+              {{ 'admin.review.kinds.descriptions' | translate }}
             </option>
           </select>
         </gp-field>
@@ -226,8 +240,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
           </li>
         }
       </ul>
-      @if (loaded() && visible().length === 0 && visibleEquipment().length === 0) {
+      @if (
+        kind() !== 'descriptions' &&
+        loaded() &&
+        visible().length === 0 &&
+        visibleEquipment().length === 0
+      ) {
         <p class="hint" role="status">{{ 'admin.review.empty' | translate }}</p>
+      }
+      @if (kind() === 'all' || kind() === 'descriptions') {
+        <!-- Automatische Beschreibungen des Grundbestands (#104), ohne Altersfilter -->
+        <gp-admin-description-review />
       }
     </gp-admin-page>
   `,

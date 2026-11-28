@@ -1,0 +1,11 @@
+# Stapellauf für fehlende Übungsbeschreibungen (#104, ADR 0077, docs/03 „Übungsbeschreibungen ergänzen“). Zusammen mit
+# dem Profil dev starten: Die Anwendung nutzt die aktive Modellkonfiguration (Zweck chat) und beendet sich danach.
+server:
+  port: 0
+gymprint:
+  description-batch:
+    input: docs/daten/uebungen-grundbestand.json
+    state: .description-batch/state.jsonl
+    report: .description-batch/report.md
+    limit: 0
+    rate-per-minute: 30

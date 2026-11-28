@@ -161,7 +161,129 @@ describe('Administration der Übungsbibliothek', () => {
   function flushReview(items: unknown[]): void {
     backend.expectOne('/api/admin/exercises/review').flush(items);
     backend.expectOne('/api/admin/equipment-models/review').flush([]);
+    // Prüfliste „Beschreibungen“ (#104) lädt einmal beim Öffnen
+    backend
+      .match('/api/admin/exercises/descriptions')
+      .forEach((r) => r.flush({ total: 0, items: [] }));
   }
+
+  it('reviews automatic descriptions by usage: approve, edit and discard (#104)', async () => {
+    const translated = exercise({
+      id: 'd-1',
+      nameDe: 'Kabelrudern',
+      nameEn: 'Cable Row',
+      descriptionDe: 'Setz dich an den Kabelzug und zieh den Griff zum Bauch.',
+      descriptionEn: 'Sit at the cable station and pull the handle to your belly.',
+      descriptionDeOrigin: 'translated',
+      descriptionEnOrigin: 'source',
+    });
+    const generated = exercise({
+      id: 'd-2',
+      nameDe: 'Zwiebelturm-Rudern',
+      nameEn: 'Onion Tower Row',
+      source: 'wger',
+    });
+    const item1 = {
+      exercise: translated,
+      version: 2,
+      uses: 7,
+      gap: null,
+      unreviewed: ['de'],
+      missing: [],
+    };
+    const item2 = {
+      exercise: generated,
+      version: 1,
+      uses: 0,
+      gap: 'ambiguous',
+      unreviewed: [],
+      missing: ['de', 'en'],
+    };
+    const harness = await open$('/admin/review');
+    await waitFor(() => {
+      backend.expectOne('/api/admin/exercises/review').flush([]);
+      backend.expectOne('/api/admin/equipment-models/review').flush([]);
+    });
+    await waitFor(() =>
+      backend
+        .expectOne('/api/admin/exercises/descriptions')
+        .flush({ total: 2, items: [item1, item2] }),
+    );
+    harness.detectChanges();
+
+    expect(await screen.findByRole('heading', { level: 3, name: /Beschreibungen/ })).toBeTruthy();
+    const [first, second] = screen.getAllByTestId('description-item');
+    expect(within(first).getByRole('heading', { name: 'Kabelrudern' })).toBeTruthy();
+    expect(within(first).getByText(/Verwendet: 7/)).toBeTruthy();
+    // Original und Übersetzung nebeneinander
+    expect(within(first).getByText(/automatisch übersetzt/)).toBeTruthy();
+    expect(within(first).getByText(/Sit at the cable station/)).toBeTruthy();
+    expect(within(second).getByText(/Trainer war unsicher/)).toBeTruthy();
+    expect(within(second).getAllByRole('button', { name: 'Text schreiben' })).toHaveLength(2);
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+
+    // Freigeben
+    fireEvent.click(within(first).getByRole('button', { name: 'Freigeben' }));
+    const approve = await waitFor(() =>
+      backend.expectOne({
+        method: 'POST',
+        url: '/api/admin/exercises/d-1/descriptions/de/approve',
+      }),
+    );
+    expect(approve.request.body).toEqual({ version: 2 });
+    approve.flush(admin(translated, 3));
+    await waitFor(() =>
+      backend
+        .expectOne('/api/admin/exercises/descriptions')
+        .flush({ total: 2, items: [item1, item2] }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalledWith({ force: true }));
+    harness.detectChanges();
+
+    // Bearbeiten: eigener Text, die andere Sprache als Vorlage daneben
+    fireEvent.click(
+      within(screen.getAllByTestId('description-item')[0]).getByRole('button', {
+        name: 'Bearbeiten',
+      }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Deutsche Beschreibung: Kabelrudern' });
+    expect(within(sheet).getByText(/Sit at the cable station/)).toBeTruthy();
+    const text = within(sheet).getByRole('textbox', { name: 'Deutscher Text' });
+    fireEvent.input(text, { target: { value: '  Setz dich aufrecht an den Kabelzug.  ' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Speichern' }));
+    const edit = await waitFor(() =>
+      backend.expectOne({ method: 'PUT', url: '/api/admin/exercises/d-1/descriptions/de' }),
+    );
+    expect(edit.request.body).toEqual({ version: 2, text: 'Setz dich aufrecht an den Kabelzug.' });
+    edit.flush(admin(translated, 3));
+    await waitFor(() =>
+      backend
+        .expectOne('/api/admin/exercises/descriptions')
+        .flush({ total: 2, items: [item1, item2] }),
+    );
+    harness.detectChanges();
+
+    // Verwerfen mit Rückfrage: danach gilt der englische Text
+    fireEvent.click(
+      within(screen.getAllByTestId('description-item')[0]).getByRole('button', {
+        name: 'Verwerfen',
+      }),
+    );
+    const ask = await screen.findByRole('dialog', { name: 'Beschreibung verwerfen?' });
+    expect(within(ask).getByText(/es gilt wieder der englische/)).toBeTruthy();
+    fireEvent.click(within(ask).getByRole('button', { name: 'Verwerfen' }));
+    await waitFor(() =>
+      backend
+        .expectOne({ method: 'POST', url: '/api/admin/exercises/d-1/descriptions/de/discard' })
+        .flush(admin(translated, 3)),
+    );
+    await waitFor(() =>
+      backend.expectOne('/api/admin/exercises/descriptions').flush({ total: 1, items: [item2] }),
+    );
+    harness.detectChanges();
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('Beschreibung verworfen.'));
+    expect(screen.getAllByTestId('description-item')).toHaveLength(1);
+  });
 
   it('shows proposals in the review list and approves, corrects, merges and discards them', async () => {
     const harness = await open$('/admin/review');
@@ -320,13 +442,23 @@ describe('Administration der Übungsbibliothek', () => {
       olderThanCurrent: false,
       previewedAt: '2026-11-26T10:00:00Z',
       executedAt: null,
-      preview: { created: 3, updated: 5, deactivated: 1, unchanged: 1511, kept: 2 },
+      preview: {
+        created: 3,
+        updated: 5,
+        deactivated: 1,
+        unchanged: 1511,
+        kept: 2,
+        descriptions: 4,
+        conflicts: 1,
+      },
       result: null,
       samples: {
         created: [{ slug: 'ex-neu', nameDe: 'Neue Übung', nameEn: 'New exercise' }],
         updated: [],
         deactivated: [],
         kept: [],
+        descriptions: [],
+        conflicts: [{ slug: 'ex-geprueft', nameDe: 'Geprüfte Übung', nameEn: 'Reviewed' }],
       },
     };
     upload.flush(preview);
@@ -336,6 +468,9 @@ describe('Administration der Übungsbibliothek', () => {
     expect(within(section).getByText('Vorschau für Fassung 2026-12-01')).toBeTruthy();
     expect(within(section).getByText('1.511')).toBeTruthy();
     expect(within(section).getByText(/Neue Übung \(ex-neu\)/)).toBeTruthy();
+    // Geprüfte Beschreibungen überschreibt der Import nicht (#104)
+    expect(within(section).getByText('Geprüfte Beschreibung, bleibt (Konflikt)')).toBeTruthy();
+    expect(within(section).getByText(/Geprüfte Übung \(ex-geprueft\)/)).toBeTruthy();
     await expectNoA11yViolations(harness.fixture.nativeElement);
 
     fireEvent.click(within(section).getByRole('button', { name: 'Import ausführen' }));
@@ -354,6 +489,8 @@ describe('Administration der Übungsbibliothek', () => {
     expect(screen.queryByTestId('import-preview')).toBeNull();
     const log = screen.getByRole('table', { name: 'Protokoll der Imports' });
     expect(within(log).getByText('Ausgeführt')).toBeTruthy();
-    expect(within(log).getByText('3 neu, 5 geändert, 1 deaktiviert, 2 behalten')).toBeTruthy();
+    expect(
+      within(log).getByText('3 neu, 5 geändert, 1 deaktiviert, 2 behalten, 4 Beschreibungen'),
+    ).toBeTruthy();
   });
 });

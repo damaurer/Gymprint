@@ -20,6 +20,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import app.gymprint.exercise.domain.DescriptionGap;
+import app.gymprint.exercise.domain.DescriptionOrigin;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -96,6 +98,55 @@ class ExerciseLibraryFileTest {
             .hasMessageContaining("tracking types");
         assertThatThrownBy(() -> read(file(valid.replace("\"gymprint\"", "\"elsewhere\"")))).hasMessageContaining("unknown source");
         assertThatThrownBy(() -> read(file(valid.replace("\"ungeprueft\"", "\"vielleicht\"")))).hasMessageContaining("reviewStatus");
+    }
+
+    /** Herkunft je Text (#104, ADR 0077): Standard „quelle“, nie Texte aus wger (E-55), keine Herkunft ohne Text. */
+    @Test
+    void descriptionsCarryTheirOriginAndWgerHasNoForeignTexts() {
+        String base = """
+            {"id":"ex-a","nameDe":"A","nameEn":"A","category":"push","movementPattern":"horizontal_press","equipment":"barbell",
+             "muscleGroups":["chest"],"trackingType":"reps_weight","allowedTrackingTypes":["reps_weight"],
+             "source":"%s","license":"eigen","reviewStatus":"ungeprueft"%s}
+            """;
+        ExerciseLibraryFile.Entry plain = read(file(base.formatted("gymprint", ",\"descriptionEn\":\"Push it.\""))).exercises().getFirst();
+        assertThat(plain.descriptionEnOrigin()).isEqualTo(DescriptionOrigin.SOURCE);
+        assertThat(plain.descriptionDeOrigin()).isNull();
+
+        ExerciseLibraryFile.Entry translated = read(
+            file(base.formatted("gymprint", ",\"descriptionDe\":\"Drück.\",\"descriptionDeSource\":\"uebersetzt\",\"descriptionDeDate\":\"2026-11-28\",\"descriptionGap\":\"unsicher\""))
+        ).exercises().getFirst();
+        assertThat(translated.descriptionDeOrigin()).isEqualTo(DescriptionOrigin.TRANSLATED);
+        assertThat(translated.descriptionGap()).isEqualTo(DescriptionGap.AMBIGUOUS);
+
+        String wger = """
+            {"version":"test","quellen":[{"id":"wger","name":"wger","lizenz":"CC-BY-SA"}],"exercises":[%s]}
+            """;
+        assertThatThrownBy(() -> read(wger.formatted(base.formatted("wger", ",\"descriptionEn\":\"Foreign text.\""))))
+            .hasMessageContaining("wger description");
+        assertThat(read(wger.formatted(base.formatted("wger", ",\"descriptionEn\":\"Own text.\",\"descriptionEnSource\":\"generiert\""))).exercises())
+            .hasSize(1);
+        assertThatThrownBy(() -> read(file(base.formatted("gymprint", ",\"descriptionDeSource\":\"uebersetzt\""))))
+            .hasMessageContaining("without text");
+        assertThatThrownBy(() -> read(file(base.formatted("gymprint", ",\"descriptionDe\":\"X\",\"descriptionDeSource\":\"geraten\""))))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** Die Datei hat keine Texte aus wger (E-55), und das Schema kennt die Felder zur Herkunft (#104). */
+    @Test
+    void theFileHasNoWgerTextsAndTheSchemaKnowsTheOriginFields() throws IOException {
+        assertThat(load().exercises().stream().filter(e -> e.source().equals("wger")))
+            .allSatisfy(e -> {
+                assertThat(e.descriptionDeOrigin()).isNotEqualTo(DescriptionOrigin.SOURCE);
+                assertThat(e.descriptionEnOrigin()).isNotEqualTo(DescriptionOrigin.SOURCE);
+            });
+        JsonNode schema = JsonMapper.builder().build().readTree(Files.readString(Path.of("docs/formate/uebungen-grundbestand.schema.json")));
+        JsonNode exercise = schema.get("properties").get("exercises").get("items").get("properties");
+        List<String> origins = Arrays.stream(DescriptionOrigin.values()).map(DescriptionOrigin::fileValue).toList();
+        assertThat(values(exercise.get("descriptionDeSource").get("enum"))).containsExactlyElementsOf(origins);
+        assertThat(values(exercise.get("descriptionEnSource").get("enum"))).containsExactlyElementsOf(origins);
+        assertThat(values(exercise.get("descriptionGap").get("enum")))
+            .containsExactlyElementsOf(Arrays.stream(DescriptionGap.values()).map(DescriptionGap::fileValue).toList());
+        assertThat(exercise.has("descriptionDeDate")).isTrue();
     }
 
     private static String file(String exercises) {

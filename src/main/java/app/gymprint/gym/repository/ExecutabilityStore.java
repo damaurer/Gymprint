@@ -273,6 +273,15 @@ public class ExecutabilityStore {
     }
 
 
+    /** Wie {@link #gymNamesWithOverride} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    public java.util.Map<UUID, Long> countGymsWithOverrideByExercise() {
+        java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
+        jdbc.query("select exercise_id, count(distinct gym_id) from gym_exercise_override where kind is not null group by exercise_id", java.util.Map.of(), rs -> {
+            counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+        });
+        return counts;
+    }
+
     private static List<String> strings(Array array) throws SQLException {
         if (array == null) {
             return List.of();

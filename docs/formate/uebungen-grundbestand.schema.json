@@ -99,6 +99,50 @@
               "null"
             ]
           },
+          "descriptionDeSource": {
+            "enum": [
+              "quelle",
+              "uebersetzt",
+              "generiert",
+              "redaktion",
+              null
+            ],
+            "description": "Herkunft der deutschen Beschreibung (#104, ADR 0077): quelle (aus der Quelle, Standard bei vorhandenem Text; nie bei wger, E-55), uebersetzt bzw. generiert (vom Trainer, ungeprüft bis zur Freigabe), redaktion (von der Administration). Ohne Text nicht erlaubt."
+          },
+          "descriptionEnSource": {
+            "enum": [
+              "quelle",
+              "uebersetzt",
+              "generiert",
+              "redaktion",
+              null
+            ],
+            "description": "Herkunft der englischen Beschreibung (#104, ADR 0077): quelle (aus der Quelle, Standard bei vorhandenem Text; nie bei wger, E-55), uebersetzt bzw. generiert (vom Trainer, ungeprüft bis zur Freigabe), redaktion (von der Administration). Ohne Text nicht erlaubt."
+          },
+          "descriptionDeDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Datum, an dem der Stapellauf den deutschen Text erzeugt hat; wird nicht importiert."
+          },
+          "descriptionEnDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Datum, an dem der Stapellauf den englischen Text erzeugt hat; wird nicht importiert."
+          },
+          "descriptionGap": {
+            "enum": [
+              "unsicher",
+              "pruefung",
+              null
+            ],
+            "description": "Warum der Stapellauf keinen Text liefern konnte (#104): unsicher (Name mehrdeutig) oder pruefung (automatische Prüfungen zweimal nicht bestanden); die Übung steht dann mit Grund in der Prüfliste „Beschreibungen“."
+          },
           "aliases": {
             "type": "array",
             "items": {

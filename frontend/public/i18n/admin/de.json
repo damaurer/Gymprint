@@ -144,7 +144,8 @@
       "kinds": {
         "all": "Alle Arten",
         "exercise": "Übungen",
-        "equipment": "Geräte"
+        "equipment": "Geräte",
+        "descriptions": "Beschreibungen"
       },
       "age": "Alter",
       "ages": {
@@ -184,6 +185,52 @@
       "mergeConfirmTitle": "Zusammenführen?",
       "mergeConfirm": "„{{source}}“ in „{{target}}“ zusammenführen? Das lässt sich nicht rückgängig machen.",
       "webSources": "Vom KI-Trainer im Web gefunden und aus diesen Quellen zusammengefasst; Name, Muskelgruppen und Beschreibung bitte prüfen:"
+    },
+    "descriptions": {
+      "title": "Beschreibungen",
+      "description": "Vom Trainer übersetzte oder verfasste Texte des Grundbestands und fehlende Sprachen, häufig verwendete zuerst. Bis zur Freigabe sehen Mitglieder einen Hinweis. Freigegebene, bearbeitete und verworfene Texte überschreibt kein späterer Import.",
+      "list": "Offene Beschreibungen",
+      "empty": "Keine offenen Beschreibungen.",
+      "more": "Mehr anzeigen",
+      "language": {
+        "de": "Deutsch",
+        "en": "Englisch"
+      },
+      "origin": {
+        "source": "aus der Quelle",
+        "translated": "automatisch übersetzt",
+        "generated": "vom Trainer verfasst",
+        "edited": "bearbeitet",
+        "reviewed": "geprüft",
+        "missing": "fehlt"
+      },
+      "gap": {
+        "ambiguous": "Trainer war unsicher (Name mehrdeutig)",
+        "checks_failed": "Automatische Prüfung nicht bestanden"
+      },
+      "none": "Kein Text.",
+      "approve": "Freigeben",
+      "edit": "Bearbeiten",
+      "write": "Text schreiben",
+      "discard": "Verwerfen",
+      "save": "Speichern",
+      "approved": "Beschreibung freigegeben.",
+      "saved": "Beschreibung gespeichert.",
+      "discarded": "Beschreibung verworfen.",
+      "discardTitle": "Beschreibung verwerfen?",
+      "discardMessage": {
+        "de": "Der deutsche Text zu „{{name}}“ entfällt; es gilt wieder der englische bzw. keiner.",
+        "en": "Der englische Text zu „{{name}}“ entfällt; es gilt wieder der deutsche bzw. keiner."
+      },
+      "editTitle": {
+        "de": "Deutsche Beschreibung: {{name}}",
+        "en": "Englische Beschreibung: {{name}}"
+      },
+      "text": {
+        "de": "Deutscher Text",
+        "en": "Englischer Text"
+      },
+      "original": "Text der anderen Sprache"
     },
     "exercises": {
       "title": "Übungsbibliothek",
@@ -247,6 +294,8 @@
           "updated": "Geändert",
           "deactivated": "Deaktiviert",
           "kept": "Von der Administration geändert, bleibt",
+          "descriptions": "Beschreibungen geändert",
+          "conflicts": "Geprüfte Beschreibung, bleibt (Konflikt)",
           "unchanged": "Unverändert"
         },
         "examples": "Beispiele",
@@ -265,7 +314,7 @@
           "executed": "Ausgeführt",
           "discarded": "Verworfen"
         },
-        "summary": "{{created}} neu, {{updated}} geändert, {{deactivated}} deaktiviert, {{kept}} behalten",
+        "summary": "{{created}} neu, {{updated}} geändert, {{deactivated}} deaktiviert, {{kept}} behalten, {{descriptions}} Beschreibungen",
         "empty": "Noch keine Imports über die Administration."
       }
     },

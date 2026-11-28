@@ -53,6 +53,19 @@ public class AiGateway {
     }
 
     /**
+     * Client für eine Aufgabe ohne Person (#104, Stapellauf für den Grundbestand): dieselbe Konfiguration, Kette und
+     * Anonymisierung, aber ohne Angaben zu einer Person und ohne Tageskontingent. Nur für Aufgaben ohne Personendaten.
+     */
+    public Client withoutPerson(AiTask task) {
+        if (task != AiTask.LIBRARY_DESCRIPTION) {
+            throw new IllegalArgumentException("task needs a person: " + task);
+        }
+        AiModelConfig config = guard.checkWithoutPerson(task.purpose());
+        ChatClient chat = registry.active(config);
+        return new Client(chat, anonymizer.withoutPerson(task), anonymizer, config.getMaxIterations(), config.getContextWindow(), 0, false);
+    }
+
+    /**
      * Client samt Lauf und den Grenzen der Konfiguration, die der Aufrufer selbst einhält. Anfragen nur über
      * {@link #prompt()}: Ohne den Lauf im Kontext lehnt die Anonymisierung ab.
      *

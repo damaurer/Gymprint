@@ -102,6 +102,15 @@ public class PlanStore {
         return count == null ? 0 : count;
     }
 
+    /** Wie {@link #countPlansUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    public java.util.Map<UUID, Long> countPlansByExercise() {
+        java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
+        jdbc.query("select exercise_id, count(distinct plan_id) from plan_exercise group by exercise_id", rs -> {
+            counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+        });
+        return counts;
+    }
+
     /** Alle Pläne aller Personen, die die Übung verwenden. */
     public List<PlanRef> plansUsing(UUID exerciseId) {
         return jdbc.query(

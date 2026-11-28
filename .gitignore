@@ -28,3 +28,4 @@ deploy/gymprint.env
 deploy/deploy.env
 deploy/state/
 deploy/backups/
+.description-batch/

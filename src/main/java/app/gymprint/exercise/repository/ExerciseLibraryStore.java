@@ -39,6 +39,8 @@ public class ExerciseLibraryStore {
         e.id, e.slug, e.name_de, e.name_en, e.name_de_translated, e.description_de, e.description_en, e.category,
         e.movement_pattern, e.equipment, e.difficulty, e.default_tracking_type, e.unilateral, e.image_url, e.active,
         e.origin, e.visibility, e.review_status, e.merged_into_id, e.source, e.source_ref, e.license, e.license_author, e.updated_at,
+        e.description_de_origin, e.description_en_origin, e.description_de_reviewed_at is not null as description_de_reviewed,
+        e.description_en_reviewed_at is not null as description_en_reviewed,
         array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position) as aliases,
         array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position) as muscle_groups,
         array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position) as tracking_types,
@@ -81,7 +83,13 @@ public class ExerciseLibraryStore {
         String licenseAuthor,
         Instant updatedAt,
         /** Quellenlinks einer vom Trainer ergänzten Übung (#102); sonst leer. */
-        List<String> sourceLinks
+        List<String> sourceLinks,
+        /** Herkunft der Beschreibungen beim Grundbestand (#104): source, translated, generated, edited oder leer. */
+        String descriptionDeOrigin,
+        String descriptionEnOrigin,
+        /** Die Administration hat über den Text entschieden (#104). */
+        boolean descriptionDeReviewed,
+        boolean descriptionEnReviewed
     ) {}
 
     /**
@@ -217,6 +225,27 @@ public class ExerciseLibraryStore {
     }
 
     /**
+     * Übung des Grundbestands in der Prüfliste „Beschreibungen“ (#104): Stand für die Aktionen und vermerkter Grund
+     * einer Lücke.
+     */
+    public record DescriptionReviewRow(Row row, long version, String gap) {}
+
+    /**
+     * Gelistete Übungen des Grundbestands mit einem automatischen, ungeprüften Text oder einer fehlenden Sprache, über
+     * die die Administration noch nicht entschieden hat (#104, ADR 0077).
+     */
+    public List<DescriptionReviewRow> descriptionReview() {
+        String open = """
+            ((e.description_de_origin in ('translated', 'generated') or e.description_de is null) and e.description_de_reviewed_at is null)
+            or ((e.description_en_origin in ('translated', 'generated') or e.description_en is null) and e.description_en_reviewed_at is null)
+            """;
+        return jdbc.query(
+            "select " + COLUMNS + ", e.version, e.description_gap from exercise e where e.origin = 'library' and " + LISTED + " and (" + open + ") order by e.slug",
+            (rs, i) -> new DescriptionReviewRow(ROW.mapRow(rs, i), rs.getLong("version"), rs.getString("description_gap"))
+        );
+    }
+
+    /**
      * Alle Übungen für alle, auch deaktivierte und zusammengeführte: Pläne und Historien behalten ihre Übung
      * (FA-EXER-09), der Client leitet zusammengeführte auf {@code mergedIntoId} um.
      */
@@ -340,7 +369,11 @@ public class ExerciseLibraryStore {
             rs.getString("license"),
             rs.getString("license_author"),
             rs.getTimestamp("updated_at").toInstant(),
-            strings(rs, "source_links")
+            strings(rs, "source_links"),
+            rs.getString("description_de_origin"),
+            rs.getString("description_en_origin"),
+            rs.getBoolean("description_de_reviewed"),
+            rs.getBoolean("description_en_reviewed")
         );
 
     private static List<String> strings(ResultSet rs, String column) throws SQLException {

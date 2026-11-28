@@ -58,6 +58,11 @@ class WorkoutExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant {
     }
 
     @Override
+    public java.util.Map<UUID, Long> countAllUses() {
+        return store.countSessionsByExercise();
+    }
+
+    @Override
     public long reassign(UUID fromExerciseId, UUID toExerciseId) {
         long changed = 0;
         Set<UUID> owners = new LinkedHashSet<>();

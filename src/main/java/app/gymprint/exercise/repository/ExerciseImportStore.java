@@ -23,8 +23,11 @@ public class ExerciseImportStore {
         this.jdbc = jdbc;
     }
 
-    /** Zählungen einer Vorschau bzw. eines Ergebnisses. */
-    public record Counts(int created, int updated, int deactivated, int unchanged, int kept) {}
+    /**
+     * Zählungen einer Vorschau bzw. eines Ergebnisses; {@code descriptions} und {@code conflicts} zählen geänderte
+     * Beschreibungen und Konflikte mit Texten, über die die Administration entschieden hat (#104).
+     */
+    public record Counts(int created, int updated, int deactivated, int unchanged, int kept, int descriptions, int conflicts) {}
 
     /** Eintrag im Protokoll ohne Inhalt. */
     public record Entry(
@@ -52,12 +55,14 @@ public class ExerciseImportStore {
             .addValue("u", preview.updated())
             .addValue("d", preview.deactivated())
             .addValue("n", preview.unchanged())
-            .addValue("k", preview.kept());
+            .addValue("k", preview.kept())
+            .addValue("t", preview.descriptions())
+            .addValue("x", preview.conflicts());
         jdbc.update(
             """
             insert into exercise_import (id, version, created_at, updated_at, status, data_version, sha256, content, previewed_by,
-                preview_created, preview_updated, preview_deactivated, preview_unchanged, preview_kept)
-            values (:id, 0, now(), now(), 'previewed', :dataVersion, :sha256, :content, :by, :c, :u, :d, :n, :k)
+                preview_created, preview_updated, preview_deactivated, preview_unchanged, preview_kept, preview_descriptions, preview_conflicts)
+            values (:id, 0, now(), now(), 'previewed', :dataVersion, :sha256, :content, :by, :c, :u, :d, :n, :k, :t, :x)
             """,
             params
         );
@@ -83,11 +88,14 @@ public class ExerciseImportStore {
             .addValue("u", result.updated())
             .addValue("d", result.deactivated())
             .addValue("n", result.unchanged())
-            .addValue("k", result.kept());
+            .addValue("k", result.kept())
+            .addValue("t", result.descriptions())
+            .addValue("x", result.conflicts());
         jdbc.update(
             """
             update exercise_import set status = 'executed', content = null, executed_by = :by, executed_at = now(), updated_at = now(),
-                version = version + 1, result_created = :c, result_updated = :u, result_deactivated = :d, result_unchanged = :n, result_kept = :k
+                version = version + 1, result_created = :c, result_updated = :u, result_deactivated = :d, result_unchanged = :n, result_kept = :k,
+                result_descriptions = :t, result_conflicts = :x
             where id = :id
             """,
             params
@@ -136,7 +144,10 @@ public class ExerciseImportStore {
         if (rs.wasNull()) {
             return null;
         }
-        return new Counts(created, rs.getInt(prefix + "_updated"), rs.getInt(prefix + "_deactivated"), rs.getInt(prefix + "_unchanged"), rs.getInt(prefix + "_kept"));
+        return new Counts(created, rs.getInt(prefix + "_updated"), rs.getInt(prefix + "_deactivated"), rs.getInt(prefix + "_unchanged"), rs.getInt(prefix + "_kept"),
+            rs.getInt(prefix + "_descriptions"),
+            rs.getInt(prefix + "_conflicts")
+        );
     }
 
     private static final RowMapper<Entry> ENTRY = (rs, i) ->

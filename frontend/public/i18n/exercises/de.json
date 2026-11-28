@@ -61,6 +61,10 @@
       "description": "Ausführung",
       "descriptionOther": "Nur auf Englisch verfügbar.",
       "descriptionMissing": "Für diese Übung gibt es noch keine Beschreibung.",
+      "descriptionNote": {
+        "translated": "Automatisch übersetzt, noch nicht geprüft.",
+        "generated": "Vom Trainer verfasst, noch nicht geprüft."
+      },
       "nameTranslated": "Deutscher Name maschinell übersetzt.",
       "origin": "Herkunft und Prüfung",
       "originLabel": "Herkunft",

@@ -43,6 +43,11 @@ class PlanExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant {
     }
 
     @Override
+    public java.util.Map<UUID, Long> countAllUses() {
+        return store.countPlansByExercise();
+    }
+
+    @Override
     public long reassign(UUID fromExerciseId, UUID toExerciseId) {
         long changed = 0;
         for (PlanStore.PlanRef ref : store.plansUsing(fromExerciseId)) {

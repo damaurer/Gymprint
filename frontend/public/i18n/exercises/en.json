@@ -61,6 +61,10 @@
       "description": "How to",
       "descriptionOther": "Only available in German.",
       "descriptionMissing": "There is no description for this exercise yet.",
+      "descriptionNote": {
+        "translated": "Translated automatically, not reviewed yet.",
+        "generated": "Written by the coach, not reviewed yet."
+      },
       "nameTranslated": "German name machine-translated.",
       "origin": "Origin and review",
       "originLabel": "Origin",

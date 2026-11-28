@@ -1,0 +1,59 @@
+# Herkunft der Übungsbeschreibungen (#104, E-56, ADR 0077). Je Sprache: origin (source, translated, generated, edited)
+# und reviewed_at (die Administration hat freigegeben, bearbeitet oder verworfen; ein späterer Import überschreibt den
+# Text dann nicht). description_gap nennt, warum der Stapellauf keinen Text liefern konnte (ambiguous, checks_failed).
+# exercise_import zählt in Vorschau und Ergebnis geänderte Beschreibungen und Konflikte mit geschützten Texten.
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0007-description-origin
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: exercise
+            columns:
+              - column:
+                  name: description_de_origin
+                  type: varchar(12)
+              - column:
+                  name: description_en_origin
+                  type: varchar(12)
+              - column:
+                  name: description_de_reviewed_at
+                  type: timestamp with time zone
+              - column:
+                  name: description_en_reviewed_at
+                  type: timestamp with time zone
+              - column:
+                  name: description_gap
+                  type: varchar(16)
+        - addColumn:
+            tableName: exercise_import
+            columns:
+              - column:
+                  name: preview_descriptions
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preview_conflicts
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: result_descriptions
+                  type: integer
+              - column:
+                  name: result_conflicts
+                  type: integer
+  # Beim ersten Start läuft exercise-0003 vor diesem Changeset, also ohne die neuen Spalten: hier einmal nachziehen.
+  # Prüfsumme ist der SHA-256 der Datei wie bei exercise-0003, daher ebenfalls runOnChange (ein zweiter Abgleich
+  # derselben Datei schreibt nichts).
+  - changeSet:
+      id: exercise-0007-description-origin-import
+      author: gymprint
+      runOnChange: true
+      changes:
+        - customChange:
+            class: app.gymprint.exercise.service.importer.ExerciseLibraryChange
+            resource: db/data/exercise/uebungen-grundbestand.json

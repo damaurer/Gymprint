@@ -206,6 +206,15 @@ public class WorkoutStore {
         return count == null ? 0 : count;
     }
 
+    /** Wie {@link #countSessionsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    public java.util.Map<UUID, Long> countSessionsByExercise() {
+        java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
+        jdbc.query("select exercise_id, count(distinct session_id) from session_exercise group by exercise_id", rs -> {
+            counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+        });
+        return counts;
+    }
+
     /** Einheiten, die die Übung enthalten oder sie nur heute ersetzt haben (#72). */
     public List<Ref> sessionsUsing(UUID exerciseId) {
         return jdbc.query(

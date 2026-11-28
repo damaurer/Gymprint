@@ -314,6 +314,15 @@ public class EquipmentStore {
         return count == null ? 0 : count;
     }
 
+    /** Wie {@link #countModelsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    public java.util.Map<UUID, Long> countModelsByExercise() {
+        java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
+        jdbc.query("select exercise_id, count(*) from equipment_model_exercise group by exercise_id", java.util.Map.of(), rs -> {
+            counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+        });
+        return counts;
+    }
+
     /** Offene eigene Meldungen der Person zu diesen Geräten: Gerät → gemeldeter Status. */
     public Map<UUID, String> openReports(UUID reporter, Collection<UUID> equipmentIds) {
         Map<UUID, String> reports = new HashMap<>();

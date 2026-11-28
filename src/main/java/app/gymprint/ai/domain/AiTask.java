@@ -17,6 +17,11 @@ public enum AiTask implements WireValue {
     EXERCISE_SEARCH(AiPurpose.CHAT),
     /** „Beschreibung generieren“ für eine eigene Übung (#102, FA-EXER-08): kurzer Aufruf ohne Werkzeuge. */
     EXERCISE_DESCRIPTION(AiPurpose.CHAT),
+    /**
+     * Fehlende Beschreibungen des Grundbestands übersetzen bzw. verfassen (#104, E-56): Stapellauf ohne Person und ohne
+     * Werkzeuge, Prompt wie {@link #EXERCISE_DESCRIPTION}.
+     */
+    LIBRARY_DESCRIPTION(AiPurpose.CHAT),
     /** Befehlsauswertung der Sprachsteuerung (docs/02 §3.10), nur bestätigter Text. */
     VOICE_COMMAND(AiPurpose.VOICE),
     /** „Verbindung testen“ in der Administration, ohne Person. */

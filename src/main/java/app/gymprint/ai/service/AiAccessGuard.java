@@ -48,6 +48,24 @@ public class AiAccessGuard {
         return config;
     }
 
+    /**
+     * Aktive Konfiguration für einen Lauf ohne Person (#104, Stapellauf für den Grundbestand): globaler Schalter,
+     * aktive Konfiguration und freigegebener Anbieter; eine Einstellung einer Person gibt es dabei nicht.
+     */
+    @Transactional(readOnly = true)
+    public AiModelConfig checkWithoutPerson(AiPurpose purpose) {
+        if (!coachEnabled()) {
+            throw new AiUnavailableException(AiUnavailableException.Reason.GLOBALLY_DISABLED);
+        }
+        AiModelConfig config = configs
+            .findByPurposeAndActiveTrue(purpose)
+            .orElseThrow(() -> new AiUnavailableException(AiUnavailableException.Reason.NOT_CONFIGURED));
+        if (!registry.allowed(config.getProvider())) {
+            throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_BLOCKED);
+        }
+        return config;
+    }
+
     /** „Trainer für alle aus“ = {@code false}. */
     @Transactional(readOnly = true)
     public boolean coachEnabled() {

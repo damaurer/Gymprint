@@ -34,6 +34,8 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | `source`, `sourceId`, `license`, `licenseAuthor` | Herkunft |
 | `reviewStatus` | `geprueft` (LOCALlift) oder `ungeprueft` |
 | `nameDeSource` | `quelle` (aus der Quelle) oder `uebersetzt` (für Gymprint übersetzt) |
+| `descriptionDeSource`, `descriptionEnSource`, `descriptionDeDate`, `descriptionEnDate` | Herkunft je Beschreibung: `quelle`, `uebersetzt`, `generiert` (Stapellauf, ADR 0077) oder `redaktion`; fehlt das Feld bei vorhandenem Text, gilt `quelle`. Datum des Laufs |
+| `descriptionGap` | `unsicher` (Modell kennt die Übung nicht sicher) oder `pruefung` (automatische Prüfungen zweimal nicht bestanden); die Übung steht in der Prüfliste |
 
 ## 3. Umfang
 
@@ -64,7 +66,7 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 
 | Thema | Stand | Vorgehen |
 |---|---|---|
-| Deutsche Beschreibungen | 133 vorhanden, 787 nur englisch, 600 ohne Beschreibung | Übersetzen bzw. ergänzen, dann prüfen (E-56) |
+| Deutsche Beschreibungen | 133 vorhanden, 787 nur englisch, 600 ohne Beschreibung | Stapellauf (ADR 0077, Betriebshandbuch B5) übersetzt bzw. ergänzt, Prüfliste „Beschreibungen“ nach Nutzungshäufigkeit (E-56) |
 | Prüfung | 1.387 Einträge ungeprüft | Übungsprüfung im Admin-Bereich, nach Nutzungshäufigkeit |
 | Abgeleitete Zuordnungen | regelbasiert, mit Fehlern ist zu rechnen, vor allem bei wger-Einträgen ohne Muskelangabe | Stichproben, Korrektur in der Prüfung (E-57) |
 | Schwierigkeit | bei 645 Einträgen leer | in der Prüfung ergänzen |

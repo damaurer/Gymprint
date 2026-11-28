@@ -1,6 +1,8 @@
 package app.gymprint.exercise.service;
 
 import app.gymprint.admin.service.AdminAuditService;
+import app.gymprint.exercise.domain.DescriptionLanguage;
+import app.gymprint.exercise.domain.DescriptionOrigin;
 import app.gymprint.exercise.domain.Exercise;
 import app.gymprint.exercise.domain.ExerciseSearchText;
 import app.gymprint.exercise.domain.ExerciseVisibility;
@@ -79,6 +81,16 @@ public class ExerciseAdminService {
     /** Eintrag der Prüfliste: Art (hier immer {@code exercise}), Übung, Nutzung und ähnliche Übungen für alle. */
     public record ReviewItemDto(String kind, AdminExerciseDto item, List<ExerciseSummaryDto> similar) {}
 
+    /**
+     * Eintrag der Prüfliste „Beschreibungen“ (#104, ADR 0077): Übung mit beiden Texten und deren Herkunft, Stand,
+     * Nutzung über alle Personen, Sprachen mit automatischem ungeprüftem Text ({@code unreviewed}) bzw. ohne Text
+     * ({@code missing}) und der vermerkte Grund einer Lücke ({@code ambiguous}, {@code checks_failed}, sonst leer).
+     */
+    public record DescriptionReviewItemDto(ExerciseDto exercise, long version, long uses, String gap, List<String> unreviewed, List<String> missing) {}
+
+    /** Prüfliste „Beschreibungen“: höchstens {@link #MAX_REVIEW_ITEMS} Einträge, {@code total} nennt alle. */
+    public record DescriptionReviewDto(int total, List<DescriptionReviewItemDto> items) {}
+
     /** Ergebnis einer Zusammenführung: umgehängte Verweise nur als Zahl. */
     public record MergeResultDto(AdminExerciseDto merged, AdminExerciseDto target, long reassigned) {}
 
@@ -98,6 +110,78 @@ public class ExerciseAdminService {
         // stabil: bei gleicher Nutzung bleibt die Reihenfolge der Abfrage (neueste zuerst)
         items.sort(Comparator.comparingLong((ReviewItemDto item) -> item.item().uses()).reversed());
         return items;
+    }
+
+    /**
+     * Prüfliste „Beschreibungen“ (#104, E-56): automatische, ungeprüfte Texte und fehlende Sprachen des Grundbestands,
+     * häufig verwendete zuerst (Pläne, Einheiten, Geräte über {@link ExerciseUsage}), sonst nach Slug-ID.
+     */
+    @Transactional(readOnly = true)
+    public DescriptionReviewDto descriptionReview() {
+        Map<UUID, Long> uses = new java.util.HashMap<>();
+        usages.orderedStream().forEach(usage -> usage.countAllUses().forEach((id, count) -> uses.merge(id, count, Long::sum)));
+        List<DescriptionReviewItemDto> items = new ArrayList<>();
+        for (ExerciseLibraryStore.DescriptionReviewRow row : store.descriptionReview()) {
+            ExerciseDto exercise = ExerciseDto.of(row.row());
+            List<String> unreviewed = new ArrayList<>();
+            List<String> missing = new ArrayList<>();
+            sortOpen(exercise.descriptionDe(), exercise.descriptionDeOrigin(), exercise.descriptionDeReviewed(), DescriptionLanguage.DE, unreviewed, missing);
+            sortOpen(exercise.descriptionEn(), exercise.descriptionEnOrigin(), exercise.descriptionEnReviewed(), DescriptionLanguage.EN, unreviewed, missing);
+            items.add(new DescriptionReviewItemDto(exercise, row.version(), uses.getOrDefault(exercise.id(), 0L), row.gap(), unreviewed, missing));
+        }
+        // stabil: bei gleicher Nutzung bleibt die Reihenfolge der Abfrage (Slug-ID)
+        items.sort(Comparator.comparingLong(DescriptionReviewItemDto::uses).reversed());
+        return new DescriptionReviewDto(items.size(), List.copyOf(items.subList(0, Math.min(items.size(), MAX_REVIEW_ITEMS))));
+    }
+
+    private static void sortOpen(String text, String origin, boolean reviewed, DescriptionLanguage language, List<String> unreviewed, List<String> missing) {
+        if (reviewed) {
+            return;
+        }
+        if (text == null) {
+            missing.add(language.wire());
+        } else if (origin != null && DescriptionOrigin.valueOf(origin.toUpperCase(java.util.Locale.ROOT)).automatic()) {
+            unreviewed.add(language.wire());
+        }
+    }
+
+    /** Beschreibung freigeben (#104): gilt als geprüft und übersteht spätere Importe. */
+    @Transactional
+    public AdminExerciseDto approveDescription(UUID actorId, UUID id, DescriptionLanguage language, long version) {
+        Exercise exercise = require(id, version);
+        try {
+            exercise.approveDescription(language, clock.instant());
+        } catch (IllegalStateException e) {
+            throw ExerciseErrors.notReviewable();
+        }
+        return saved(actorId, exercise, "exercise.descriptionApprove", "language=" + language.wire());
+    }
+
+    /** Beschreibung bearbeiten (#104): neuer Text der Administration, geprüft, nur beim Grundbestand. */
+    @Transactional
+    public AdminExerciseDto editDescription(UUID actorId, UUID id, DescriptionLanguage language, long version, String text) {
+        if (text == null || text.isBlank() || text.strip().length() > Exercise.MAX_DESCRIPTION) {
+            throw ExerciseErrors.invalid();
+        }
+        Exercise exercise = require(id, version);
+        try {
+            exercise.editDescription(language, text, clock.instant());
+        } catch (IllegalStateException e) {
+            throw ExerciseErrors.notReviewable();
+        }
+        return saved(actorId, exercise, "exercise.descriptionEdit", "language=" + language.wire());
+    }
+
+    /** Beschreibung verwerfen (#104): Es gilt wieder der Text der anderen Sprache bzw. keiner. */
+    @Transactional
+    public AdminExerciseDto discardDescription(UUID actorId, UUID id, DescriptionLanguage language, long version) {
+        Exercise exercise = require(id, version);
+        try {
+            exercise.discardDescription(language, clock.instant());
+        } catch (IllegalStateException e) {
+            throw ExerciseErrors.notReviewable();
+        }
+        return saved(actorId, exercise, "exercise.descriptionDiscard", "language=" + language.wire());
     }
 
     @Transactional(readOnly = true)
@@ -128,8 +212,17 @@ public class ExerciseAdminService {
         if (exercise.getReviewStatus() == app.gymprint.exercise.domain.ReviewStatus.MERGED) {
             throw ExerciseErrors.notReviewable();
         }
+        String descriptionDe = exercise.getDescriptionDe();
+        String descriptionEn = exercise.getDescriptionEn();
         apply(exercise, values);
         exercise.markCurated(clock.instant());
+        // Ein im Formular geänderter Text gilt als bearbeitet (#104)
+        if (!Objects.equals(descriptionDe, exercise.getDescriptionDe())) {
+            exercise.markDescriptionEdited(DescriptionLanguage.DE, clock.instant());
+        }
+        if (!Objects.equals(descriptionEn, exercise.getDescriptionEn())) {
+            exercise.markDescriptionEdited(DescriptionLanguage.EN, clock.instant());
+        }
         if (approve) {
             try {
                 exercise.approve();
