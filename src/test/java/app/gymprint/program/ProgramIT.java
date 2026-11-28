@@ -201,6 +201,8 @@ class ProgramIT extends AbstractRepositoryIT {
         UUID plan = UUID.randomUUID();
         JsonNode created = push(user, planOp(plan, "CREATE", null, Map.of("name", "Tag A", "exercises", List.of(exercise(one, BENCH, 3, 90), exercise(two, SQUAT, 3, 120)))));
         programs.activate(user.ownerId(), draft("Eins", List.of(day("Tag A", 1, plan))));
+        // Zweite Version mit demselben Plan: Der Tag der beendeten Version wird nicht mitprotokolliert
+        programs.activate(user.ownerId(), draft("Eins", List.of(day("Tag A", 1, plan))));
 
         push(user, planOp(plan, "UPDATE", created.get("version").asLong(), Map.of("exercises", List.of(exercise(one, BENCH, 4, 90), exercise(UUID.randomUUID(), ROW, 3, 90)))));
 

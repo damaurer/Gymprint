@@ -256,4 +256,38 @@ describe('Program', () => {
       }),
     );
   });
+
+  it('swaps two days permanently when the target weekday belongs to another day', async () => {
+    const { db } = await setup();
+    await seedProgram(db);
+    await waitFor(() => screen.getByRole('button', { name: 'Tag C verschieben' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag C verschieben' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(
+      within(within(dialog).getByTestId('program-move-target')).getByRole('radio', { name: /Mi/ }),
+    );
+    fireEvent.click(
+      within(within(dialog).getByTestId('program-move-scope')).getByRole('radio', {
+        name: 'Dauerhaft',
+      }),
+    );
+    expect(within(dialog).getByTestId('program-move-swap')).toBeTruthy();
+    fireEvent.click(within(dialog).getByTestId('program-move-save'));
+    await vi.waitFor(async () =>
+      expect(await db.outbox.toArray()).toEqual([
+        expect.objectContaining({
+          entity: PROGRAM_DAY_ENTITY,
+          id: 'dc',
+          op: 'UPDATE',
+          patch: { weekday: 3 },
+        }),
+        expect.objectContaining({
+          entity: PROGRAM_DAY_ENTITY,
+          id: 'db',
+          op: 'UPDATE',
+          patch: { weekday: 5 },
+        }),
+      ]),
+    );
+  });
 });

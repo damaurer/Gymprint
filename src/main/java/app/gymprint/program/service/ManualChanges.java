@@ -2,8 +2,10 @@ package app.gymprint.program.service;
 
 import app.gymprint.plan.service.PlanEdited;
 import app.gymprint.program.domain.ProgramManualChange;
+import app.gymprint.program.domain.TrainingProgram;
 import app.gymprint.program.repository.ProgramDayRepository;
 import app.gymprint.program.repository.ProgramManualChangeRepository;
+import app.gymprint.program.repository.TrainingProgramRepository;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,11 +33,13 @@ public class ManualChanges {
 
     private final ProgramManualChangeRepository changes;
     private final ProgramDayRepository days;
+    private final TrainingProgramRepository programs;
     private final Clock clock;
 
-    ManualChanges(ProgramManualChangeRepository changes, ProgramDayRepository days, Clock clock) {
+    ManualChanges(ProgramManualChangeRepository changes, ProgramDayRepository days, TrainingProgramRepository programs, Clock clock) {
         this.changes = changes;
         this.days = days;
+        this.programs = programs;
         this.clock = clock;
     }
 
@@ -55,11 +59,23 @@ public class ManualChanges {
         record(ownerId, dayId, null, WEEKDAY, before == null ? null : before.toString(), after == null ? null : after.toString());
     }
 
-    /** Plan eines Programmtags geändert: je Übung hinzugefügt, entfernt oder andere Satzzahl. */
+    /**
+     * Plan eines Programmtags der aktiven Version geändert: je Übung hinzugefügt, entfernt oder andere Satzzahl. Tage
+     * beendeter Versionen bleiben außen vor; sie gehen in keine Momentaufnahme mehr ein.
+     */
     @EventListener
     @Transactional
     public void on(PlanEdited event) {
-        List<UUID> dayIds = days.findAllByOwnerIdOrderByVersionIdAscPositionAsc(event.ownerId()).stream().filter(day -> event.planId().equals(day.getPlanId())).map(day -> day.getId()).toList();
+        UUID activeVersion = programs.findFirstByOwnerIdAndStatus(event.ownerId(), TrainingProgram.ACTIVE).map(TrainingProgram::getActiveVersionId).orElse(null);
+        if (activeVersion == null) {
+            return;
+        }
+        List<UUID> dayIds = days
+            .findAllByOwnerIdAndVersionIdOrderByPositionAsc(event.ownerId(), activeVersion)
+            .stream()
+            .filter(day -> event.planId().equals(day.getPlanId()))
+            .map(day -> day.getId())
+            .toList();
         if (dayIds.isEmpty()) {
             return;
         }

@@ -1591,6 +1591,7 @@ export function sessionPatch(
     planId: workout.planId,
     planName: workout.planName,
     ...(workout.programDayId ? { programDayId: workout.programDayId } : {}),
+    ...(workout.programDayId && workout.plannedFor ? { plannedFor: workout.plannedFor } : {}),
     startedAt: workout.startedAt,
     endedAt,
     // Gym und Art der Bestimmung (#86, FA-GYM-28); Trainings von vor #86 bleiben ohne Angabe

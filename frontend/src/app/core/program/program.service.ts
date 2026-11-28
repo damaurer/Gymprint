@@ -195,21 +195,36 @@ export class ProgramService {
     });
   }
 
-  /** Dauerhaft auf einen anderen Wochentag (FA-DAY-02); landet im Protokoll eigener Änderungen. */
+  /**
+   * Dauerhaft auf einen anderen Wochentag (FA-DAY-02); landet im Protokoll eigener Änderungen. Hat ein anderer
+   * Trainingstag diesen Wochentag, tauschen beide dauerhaft (wie im Sheet angekündigt).
+   */
   moveForever(dayId: string, target: string): Promise<void> {
     return this.enqueue(async () => {
       const active = this.active();
       const day = active?.days.find((d) => d.id === dayId);
       if (!active || !day) return;
+      const weekStart = active.week.weekStart;
       const weekday = weekdayOf(target);
       // Eine Verschiebung dieser Woche ist damit erledigt
-      await this.applyMove(dayId, active.week.weekStart, null);
+      await this.applyMove(dayId, weekStart, null);
       if (day.weekday === weekday) return;
+      const other = active.days.find((d) => d.id !== dayId && d.weekday === weekday);
       await this.store.write({
         entity: PROGRAM_DAY_ENTITY,
         id: dayId,
         op: 'UPDATE',
         patch: { weekday },
+      });
+      if (!other) return;
+      // Ein Tausch nur für diese Woche zwischen beiden ist mit dem dauerhaften Tausch hinfällig
+      if (this.overrideOf(other.id, weekStart)?.kind === 'swapped')
+        await this.applyMove(other.id, weekStart, null);
+      await this.store.write({
+        entity: PROGRAM_DAY_ENTITY,
+        id: other.id,
+        op: 'UPDATE',
+        patch: { weekday: day.weekday },
       });
     });
   }
@@ -239,6 +254,10 @@ export class ProgramService {
         patch: { autoUpdate },
       });
     });
+  }
+
+  private overrideOf(dayId: string, weekStart: string): ScheduleOverride | undefined {
+    return this.overrides().find((o) => o.programDayId === dayId && o.weekStart === weekStart);
   }
 
   private async applyMove(dayId: string, weekStart: string, move: WeekMove | null): Promise<void> {

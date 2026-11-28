@@ -107,6 +107,9 @@ export class Home implements OnInit {
     if (!program) return null;
     const day = program.dueDay;
     if (!day) return { weekDone: program.week.weekComplete, day: null, title: '', variant: null };
+    // Startet der Schnellstart einen anderen Plan (Plan des Tags archiviert oder leer), gilt er nicht als dieser Tag
+    if (this.suggested()?.id !== day.planId)
+      return { weekDone: false, day: null, title: '', variant: null };
     const title =
       day.plannedDate === program.week.today
         ? 'home.due.today'

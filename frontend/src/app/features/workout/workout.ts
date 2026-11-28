@@ -227,6 +227,7 @@ export class Workout {
     const program = this.program.active();
     const day =
       program?.days.find((candidate) => candidate.id === this.dayParam()) ??
+      (program?.dueDay?.planId === plan.id ? program.dueDay : null) ??
       program?.days.find((candidate) => candidate.planId === plan.id) ??
       null;
     const variant = this.program.todayVariant(plan.id);
