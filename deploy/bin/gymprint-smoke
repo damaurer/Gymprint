@@ -21,6 +21,7 @@ HOST="${URL#https://}"
 FAILURES=0
 ok() { printf 'ok    %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; FAILURES=$((FAILURES + 1)); }
+set -f # keine Dateinamen-Erweiterung in den Optionen aus GYMPRINT_CURL
 # shellcheck disable=SC2086 # GYMPRINT_CURL darf zusätzliche Optionen enthalten (z. B. --resolve für die Probe)
 fetch() { $CURL -sS --max-time 15 "$@"; }
 

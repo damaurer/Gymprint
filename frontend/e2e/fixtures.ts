@@ -150,7 +150,12 @@ interface Fixtures {
   /** Nach jedem Test die zuletzt besuchte Seite mit axe prüfen; abschalten nur mit Begründung. */
   a11yAfterEach: boolean;
   checkA11yAfterEach: void;
+  /** Jeder Test bricht bei einem Verstoß gegen die Content Security Policy der App ab (#123, TNFA-04). */
+  checkCspViolations: void;
 }
+
+/** Meldungen der Browser über blockierte Inhalte (Chromium und WebKit „Refused to …“, Firefox „Content-Security-Policy:“). */
+const CSP_MESSAGE = /Content[- ]Security[- ]Policy/i;
 
 /**
  * `test` für alle E2E-Tests. Hilfen: `context.setOffline()` für Offline, `secondDevice()` für ein
@@ -167,6 +172,29 @@ export const test = base.extend<Fixtures>({
       if (a11yAfterEach && testInfo.status === testInfo.expectedStatus && onApp) {
         await expectAccessible(page);
       }
+    },
+    { auto: true },
+  ],
+  checkCspViolations: [
+    async ({ page }, use, testInfo) => {
+      const appOrigin = new URL(testInfo.project.use.baseURL ?? 'http://localhost').origin;
+      const violations: string[] = [];
+      // Ereignis securitypolicyviolation auf jeder Seite der App, auch nach Navigationen
+      await page.addInitScript(() => {
+        document.addEventListener('securitypolicyviolation', (event) =>
+          console.error(
+            `Content-Security-Policy-Verstoß: ${event.effectiveDirective} ${event.blockedURI}`,
+          ),
+        );
+      });
+      page.on('console', (message) => {
+        const source = message.location().url || page.url();
+        if (CSP_MESSAGE.test(message.text()) && source.startsWith(appOrigin)) {
+          violations.push(message.text());
+        }
+      });
+      await use();
+      expect(violations, `CSP-Verstöße auf ${page.url()}`).toEqual([]);
     },
     { auto: true },
   ],

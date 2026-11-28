@@ -137,7 +137,7 @@ deploy() {
         return 0
     fi
 
-    log "readiness nach ${HEALTH_TIMEOUT}s nicht erreicht" >&2
+    log "Start fehlgeschlagen oder readiness nach ${HEALTH_TIMEOUT}s nicht erreicht" >&2
     printf '%s %s-fehlgeschlagen %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$reason" "$digest" >> "$STATE/history.log"
     if [[ -n "$old" && "$old" != "$digest" ]]; then
         log "Rücksprung auf $REPOSITORY@$old" >&2

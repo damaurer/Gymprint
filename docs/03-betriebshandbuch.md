@@ -587,15 +587,18 @@ Erreichbar über Einstellungen → „Administration".
 
 | Komponente | Rolle | Erreichbarkeit |
 |---|---|---|
-| Reverse Proxy | TLS, Weiterleitung, Sicherheitsheader | öffentlich (Port 443) |
+| Reverse Proxy (Caddy) | TLS mit automatischer Erneuerung, Weiterleitung, Zugriffsprotokoll ohne Abfrageparameter; Sicherheitsheader setzt die App | öffentlich (Port 443, 80 nur für Weiterleitung und ACME) |
 | Gymprint (Container) | Anwendung, API, PWA, Agent, Scheduler | nur über Proxy |
 | Zentraler Keycloak | Anmeldung, Benutzer, Einladungs-E-Mails; wird zentral betrieben und von Gymprint nur genutzt | Login-Pfade öffentlich, Admin-Konsole nur intern |
 | PostgreSQL (Container) | Daten für Gymprint (Datenbank `gymprint`) | nur intern |
 | Photon (Container) | Geokodierung: Adressvorschläge und Rückwärtssuche aus OpenStreetMap-Daten | nur intern |
+| Ausgehender Proxy (egress, Squid) | einziger Weg von Gymprint ins Internet, nur HTTPS zu freigegebenen Domains | nur intern erreichbar, ausgehend 443 |
 | LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
 | Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
 
 Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (Rechenzentrum in Deutschland, Hosting-Vertrag mit Auftragsverarbeitung). Domains: `gymprint.<domain>` für die App; die Adresse des zentralen Keycloak gibt dessen Betrieb vor.
+
+Aufbau (ADR 0028, ADR 0096, Dateien unter `deploy/`): Docker Compose mit drei Netzen. Gymprint, PostgreSQL und Photon hängen nur an Netzen ohne Verbindung nach außen; nach außen reichen nur Caddy (eingehend) und der ausgehende Proxy (ausgehend). Alle Container laufen ohne root, schreibgeschützt und mit Ressourcengrenzen; Images nur per Digest, Gymprint nur signiert. Einrichtung und Abnahme der Produktion: [`docs/betrieb/produktion.md`](betrieb/produktion.md), Testumgebung: [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
 
 ## B2. Systemvoraussetzungen
 
@@ -605,7 +608,9 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
 | LLM | keine eigene Hardware; Vertrag und API-Schlüssel beim Anbieter |
 | Photon | 2 vCPU, 4 GB RAM, 20 GB SSD für den Index Deutschland bzw. DACH (beim Neuaufbau des Index kurzzeitig doppelter Platz) |
-| Betriebssystem | Linux mit Container-Laufzeit (Docker oder Kubernetes) |
+| Caddy, ausgehender Proxy | je 0,5 bis 1 vCPU, 256 MB RAM (Grenzen in `deploy/compose.yaml`) |
+| Server gesamt | 4 vCPU, 8 GB RAM, 100 GB SSD (Gymprint und PostgreSQL mit Grenzen 2 GB bzw. 4 GB) |
+| Betriebssystem | Linux mit Docker Engine und Compose-Plugin ab 2.24 (ADR 0028) |
 
 ## B3. Installation
 
@@ -613,12 +618,16 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` aus `keycloak/realm/` des Repositories mit keycloak-config-cli anwenden lassen; Ablauf, Variablen und Rechte stehen in [`docs/betrieb/keycloak.md`](betrieb/keycloak.md). Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz, zweiter Faktor für Administratoren.
 3. **Client-Geheimnisse:** Für beide Clients zufällige Secrets erzeugen, im Geheimnisspeicher ablegen und keycloak-config-cli sowie Gymprint als Variablen übergeben (siehe [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)).
 4. **E-Mail:** SMTP-Server als Variablen für keycloak-config-cli setzen (für Einladung, Verifizierung und Passwort vergessen).
-5. **LLM-Anbieter:** Anbieter und Modell nach Qualität und Kosten wählen (die Wahl ist frei, weil nur anonymisierte Daten übermittelt werden), zusätzlich ein schnelles Modell für die Auswertung der Sprachbefehle festlegen, API-Schlüssel im Geheimnisspeicher ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen, Anonymisierungstest ausführen.
-6. **VAPID-Schlüssel** für Web Push einmalig erzeugen und sicher ablegen.
+5. **LLM-Anbieter:** Anbieter und Modell nach Qualität und Kosten wählen (die Wahl ist frei, weil nur anonymisierte Daten übermittelt werden), zusätzlich ein schnelles Modell für die Auswertung der Sprachbefehle festlegen, API-Schlüssel mit `bin/gymprint-secret set GYMPRINT_AI_KEY_<NAME>` ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen (`deploy/egress/allowlist.txt`, ein Test prüft sie gegen `gymprint.ai.regions`), Anonymisierungstest ausführen.
+6. **VAPID-Schlüssel** für Web Push einmalig mit `node frontend/tools/vapid-keys.mjs` erzeugen, den privaten mit `bin/gymprint-secret set GYMPRINT_VAPID_PRIVATE_KEY` ablegen und beide zusätzlich verschlüsselt bei den Betreibern sichern.
 7. **Gymprint:** Container mit der Konfiguration aus B4 starten. Beim ersten Start legt Liquibase das Schema an und lädt die Übungsbibliothek.
-8. **Reverse Proxy:** TLS-Zertifikate (z. B. Let's Encrypt), Weiterleitung, HSTS. Für Server-Sent Events Pufferung auf dem Pfad des KI-Ereignisstroms abschalten und Lese-Zeitlimit auf mindestens 5 Minuten setzen.
+8. **Reverse Proxy:** Caddy aus `deploy/Caddyfile`: TLS-Zertifikate über Let's Encrypt mit automatischer Erneuerung, Weiterleitung von HTTP, keine Kompression, keine Pufferung für Server-Sent Events (KI-Ereignisstrom, Kopplung), Lese-Zeitlimit 6 Minuten, Zugriffsprotokoll ohne Abfrageparameter mit gekürzten IP-Adressen. Die Sicherheitsheader (CSP ohne Inline-Skripte, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`) setzt die App; Caddy ergänzt sie für eigene Antworten. Ausgehender Proxy aus `deploy/egress/`, Freigaben der Umgebung in `egress.local.txt` (zentraler Keycloak, Suchdienst).
 9. **Ersten Administrator** im zentralen Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen; bei der ersten Anmeldung richtet er einen zweiten Faktor (TOTP) ein. Alle weiteren Personen kommen über Einladungen.
-10. **Abnahme:** Gesundheitsendpunkt prüfen, Login testen, KI-Verbindungstest im Admin-Bereich, Testbenachrichtigung senden.
+10. **Abnahme:** `bin/gymprint-smoke`, `bin/gymprint-egress-check`, Login testen, KI-Verbindungstest im Admin-Bereich, Testbenachrichtigung senden; für die Produktion zusätzlich SSL Labs (Note A), Header-Prüfung, Ereignisstrom über 5 Minuten, Rücksprung, Standort aller Komponenten (Checkliste in [`docs/betrieb/produktion.md`](betrieb/produktion.md)).
+
+### B3b. Produktion
+
+Die Produktion nutzt dieselben Dateien wie die Testumgebung mit eigener `.env` (`GYMPRINT_ROBOTS=all`), eigenem Realm `gymprint`, eigenen Geheimnissen und einer anderen Signaturprüfung: Der Server nimmt nur Images an, die `release.yml` auf einem Tag `vX.Y.Z` signiert hat. Ausgeliefert wird nach Freigabe in der GitHub-Umgebung `production` (ADR 0096). Einrichtung, Abnahme, Update, Rücksprung und Tausch von Geheimnissen: [`docs/betrieb/produktion.md`](betrieb/produktion.md).
 
 ### B3a. Testumgebung
 
@@ -630,7 +639,7 @@ Die Testumgebung `staging` läuft wie die spätere Produktion mit Docker Compose
 
 ## B4. Konfiguration
 
-Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, nie im Repository.
+Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, nie im Repository. Auf dem Server: Einstellungen in `gymprint.env`, Geheimnisse (Datenbank-Passwort, Client-Geheimnisse, privater VAPID-Schlüssel, `GYMPRINT_AI_KEY_*`) als Dateien in `secrets/`, die Gymprint unter demselben Namen liest (`SPRING_CONFIG_IMPORT=configtree:/run/secrets/gymprint/`, ADR 0096); nie als Umgebungsvariable des Containers.
 
 | Bereich | Parameter | Beschreibung |
 |---|---|---|
@@ -665,26 +674,27 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Geokodierung | Adresse von Photon im internen Netz (`GYMPRINT_PHOTON_URL`, im Betrieb `http://photon:2322`; leer = keine Vorschläge, Eingabe nur von Hand), Zeitlimit je Anfrage, Länder und Begrenzung, Höchstzahl Vorschläge, Ausfallschutz, Ratenlimit je Person, Nachtragen fehlender Koordinaten (`GYMPRINT_GEO_BACKFILL_CRON`), Abfrage von Erreichbarkeit und Index (`GYMPRINT_GEO_STATUS_CRON`); Einstellungen des Index-Skripts in `/opt/gymprint/photon.env` (ADR 0054) | Startwerte 1 Sekunde, DE/AT/CH, 5 Vorschläge, nach 5 Fehlschlägen 30 Sekunden Pause, 30 Anfragen je Minute, alle 5 Minuten bis zu 10 Versuche je Gym, jede Minute |
 | Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten (Ausbaustufe 2) | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
-| Netzwerk | Ausgehende Freigaben | nur zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten und aktiven Herstellerquellen |
+| Netzwerk | Ausgehende Freigaben über den Proxy `egress` (ADR 0096): feste Ziele in `deploy/egress/allowlist.txt`, Ziele der Umgebung in `/opt/gymprint/egress.local.txt`; Java über `-Dhttps.proxyHost=egress` (`JDK_JAVA_OPTIONS` in `compose.yaml`), alle Clients über `OutboundHttp` | nur HTTPS (443) zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten (`fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`) und aktiven Herstellerquellen |
 | KI | Anbieter, Modell, Region, Schlüssel-Referenz, Anonymisierung (Masken für Freitext ein/aus nur für Tests) | Anbieter laut Vertrag; Anonymisierung immer an |
 | Einladungen | Gültigkeit, Kontingent je Mitglied | 7 Tage, 0 |
 | Kontrahenten | Höchstzahl Kontrahenten, Wechsel des QR-Codes, Gültigkeit eines QR-Tokens, Gültigkeit des Zahlencodes, Frist für die Bestätigung, Sammelfenster für Bestleistungen, Bestleistungs-Mitteilungen je Training, Nachmeldefenster Start und Bestleistung, Aufbewahrung des Verlaufs, Ratenlimits (Codes je Stunde, Reaktionen je Stunde, Fehlversuche Zahlencode) | Startwerte 100, 10 Sekunden, 15 Sekunden, 60 Sekunden, 2 Minuten, 60 Sekunden, 3, 15 Minuten und 24 Stunden, 90 Tage, 10, 30, 5 je 10 Minuten |
 | Programme | Signale (FR-31), Zeitfenster des nächtlichen Laufs, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 01:00 bis 05:00 Uhr Ortszeit des Sportlers, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
-| Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
+| Logging | Log-Level, JSON-Ausgabe; Zugriffsprotokoll des Proxys `GYMPRINT_ACCESS_LOG_KEEP` (`.env`) | `INFO`, JSON im Betrieb; Zugriffsprotokoll ohne Abfrageparameter, IP auf /24 bzw. /48 gekürzt, 7 Tage |
 | Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Tageszähler der Kennzahlen, Idempotenzschlüssel | 90, 90, 90, 30 |
 
 ## B5. Start, Stopp und Updates
 
 - **Start-Reihenfolge:** PostgreSQL, Photon, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
-- **Update der Anwendung:**
-  1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen).
-  2. Datenbanksicherung erstellen (B7).
-  3. Neues Image ausrollen. Liquibase führt Schemaänderungen beim Start aus.
-  4. Gesundheitsendpunkt und Smoke-Test prüfen.
+- **Update der Anwendung** (ADR 0028, ADR 0096):
+  1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen, neue Freigaben); geänderte Dateien unter `deploy/` auf den Server kopieren.
+  2. Release-Tag `vX.Y.Z` auf `main`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
+  3. Nach der Freigabe ruft die CI `bin/gymprint-deploy deploy <digest>` auf: Signatur prüfen, Datenbank sichern (B7), Image per Digest starten (Liquibase beim Start), auf readiness warten, sonst automatisch zurück.
+  4. Smoke-Test von außen (`bin/gymprint-smoke`, Header, TLS, readiness).
   5. Clients erhalten den Update-Hinweis automatisch über den Service Worker.
-- **Rollback:** Vorheriges Image starten. Liquibase-Änderungen sind abwärtskompatibel zu gestalten (zuerst erweitern, später aufräumen), damit ein Rollback ohne Datenbankrücksicherung möglich ist. Andernfalls Sicherung zurückspielen.
+- **Verfügbarkeit beim Update:** eine Instanz mit Neustart-Richtlinie; beim Ausrollen etwa 15 Sekunden nicht erreichbar. Längere Arbeiten werden angekündigt, das aktive Training läuft offline weiter (NFA-04).
+- **Rollback:** `bin/gymprint-deploy rollback` startet das vorherige Image mit denselben Prüfungen. Liquibase-Änderungen sind abwärtskompatibel zu gestalten (zuerst erweitern, später aufräumen), damit ein Rollback ohne Datenbankrücksicherung möglich ist. Andernfalls Sicherung zurückspielen. Geprobt am 28.11.2026 (ADR 0096).
 - **Keycloak-Update:** Nach Herstelleranleitung, vorher Sicherung der Keycloak-Datenbank. Theme auf Kompatibilität prüfen.
 - **Modell- bzw. Anbieterwechsel:** Neues Modell bzw. neuen Anbieter im Admin-Bereich eintragen (Schlüssel vorher im Geheimnisspeicher ablegen), Verbindungstest inklusive Anonymisierungsprüfung ausführen, dann aktiv schalten. Bei neuem Anbieter Datenschutzhinweise als neue Version veröffentlichen.
 - **Photon-Daten aktualisieren:** Monatlich einen aktuellen OpenStreetMap-Auszug laden, den Index neben dem laufenden aufbauen, prüfen (Stichprobe bekannter Adressen) und umschalten. Den alten Index danach löschen. Das erledigt `ops/photon/photon-index.sh update` (systemd-Timer `gymprint-photon-index.timer`, erster Sonntag im Monat, ADR 0054):
@@ -773,8 +783,12 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - Client-Secrets und VAPID-Schlüssel jährlich oder bei Verdacht rotieren. Beim Rotieren der VAPID-Schlüssel müssen sich alle Geräte neu für Push registrieren (geschieht beim nächsten App-Start automatisch).
 - **VAPID-Schlüssel wechseln** (ADR 0064): Neues Paar mit `node frontend/tools/vapid-keys.mjs` erzeugen, beide Werte im Geheimnisspeicher ersetzen und Gymprint neu starten (der Start prüft, dass die Schlüssel zusammengehören). Bestehende Abonnements gelten nur für den alten öffentlichen Schlüssel: Bis ein Gerät die App wieder öffnet, lehnen die Push-Dienste Zustellungen an es ab (Metrik `gymprint.push.deliveries`, Ergebnis `failed`). Beim Öffnen vergleicht die App den Schlüssel und abonniert neu, ohne Zutun der Person. Geräte, die lange nicht geöffnet werden, erhalten bis dahin nichts.
 - Keycloak-Admin-Konsole nicht öffentlich erreichbar, Administratoren mit zweitem Faktor.
-- Rate-Limits am Proxy für Login und API, zusätzlich KI-Kontingente in der Anwendung.
-- Content Security Policy, HSTS, X-Content-Type-Options und Referrer-Policy am Proxy oder in der Anwendung setzen.
+- Rate-Limits in der Anwendung (`@RateLimited`, ADR 0006) und in Keycloak (Brute-Force-Schutz), zusätzlich KI-Kontingente.
+- Content Security Policy, HSTS, X-Content-Type-Options, Referrer-Policy und Permissions-Policy setzt die Anwendung (ADR 0006), Caddy ergänzt sie für eigene Antworten. Jeder E2E-Lauf bricht bei einem CSP-Verstoß ab; `bin/gymprint-smoke` prüft die Header nach jedem Ausrollen.
+- **Container** (ADR 0096): kein root, Wurzeldateisystem schreibgeschützt, keine Capabilities, `no-new-privileges`, Grenzen für Speicher, CPU und Prozesse, kein Docker-Socket; Images per Digest, Image-Prüfung mit Trivy im Build. `deploy/test/check.sh` prüft das an der Compose-Datei.
+- **Server:** SSH nur mit Schlüssel und nur für benannte Betreiber und den auf `bin/gymprint-deploy` beschränkten CI-Schlüssel, Firewall eingehend nur 443, 80 und eingeschränkt 22, automatische Sicherheitsupdates.
+- **Geheimnisse** nur als Dateien in `secrets/` (`bin/gymprint-secret`); Tausch von Client-Geheimnissen, Datenbank-Passwort und LLM-Schlüssel ohne Unterbrechung des Trainers: [`docs/betrieb/produktion.md`](betrieb/produktion.md).
+- **Ausgehend** nur über die Freigabeliste; `bin/gymprint-egress-check` nach jeder Änderung.
 
 ## B10. Störungsbehebung
 
