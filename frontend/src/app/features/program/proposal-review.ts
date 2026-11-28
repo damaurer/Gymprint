@@ -4,6 +4,7 @@ import {
   ElementRef,
   computed,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -87,8 +88,11 @@ export class ProgramProposalReview {
   /** Vorschlag in Erstellung oder fehlgeschlagen (Ziel des Chips im Chat). */
   protected readonly pending = this.programs.proposal;
   protected readonly busy = signal(false);
-  /** Änderungen mit „Behalten“. */
-  protected readonly kept = signal<ReadonlySet<string>>(new Set());
+  /** Änderungen mit „Behalten“; ersetzt eine Rückfrage den Vorschlag, beginnt die Auswahl neu. */
+  protected readonly kept = linkedSignal<string | undefined, ReadonlySet<string>>({
+    source: () => this.proposal()?.id,
+    computation: () => new Set(),
+  });
   protected readonly selectedDay = signal(0);
   protected readonly showUnchanged = signal(false);
 

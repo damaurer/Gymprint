@@ -183,6 +183,19 @@ describe('ProgramProposalReview', () => {
     );
   });
 
+  it('starts the choice anew when a follow-up replaces the proposal', async () => {
+    const { programs, view } = await setup();
+    programs.acceptProposal.mockResolvedValue({ ok: true, result: {} });
+    const [, second] = screen.getAllByTestId('proposal-change');
+    fireEvent.keyDown(second, { key: ' ' });
+    expect(screen.getByRole('button', { name: '1 von 2 Änderungen annehmen' })).toBeTruthy();
+    programs.openProposal.set({ ...proposal, id: 'p2' });
+    programs.openChanges.set(changes.map((c) => ({ ...c, id: `${c.id}-2`, proposalId: 'p2' })));
+    view.fixture.detectChanges();
+    fireEvent.click(await screen.findByRole('button', { name: 'Annehmen' }));
+    await waitFor(() => expect(programs.acceptProposal).toHaveBeenCalledWith('p2', [], false));
+  });
+
   it('asks once about manual changes and repeats with the acknowledgement', async () => {
     const { programs, confirm } = await setup();
     programs.acceptProposal

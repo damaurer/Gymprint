@@ -140,8 +140,8 @@ public class CoachPlanService {
 
     /**
      * Eine Position eines fortgeschriebenen Programmplans (#108): {@code replacement} leer = die Planübung
-     * {@code planExerciseId} bleibt unverändert (mit allen Sätzen und Gruppen); sonst entsteht sie neu aus
-     * {@code replacement}, mit {@code planExerciseId} als ID, wenn angegeben.
+     * {@code planExerciseId} bleibt unverändert (mit allen Sätzen und Gruppen); sonst entsteht sie an ihrer Stelle neu
+     * aus {@code replacement}, in derselben Gruppe und bei gleicher Übung mit derselben ID.
      */
     public record PlanItem(UUID planExerciseId, NewPlanExercise replacement) {}
 
@@ -195,13 +195,43 @@ public class CoachPlanService {
                 }
                 wire.add(kept);
             } else {
-                wire.add(wireExercise(item.planExerciseId() == null ? UUID.randomUUID() : item.planExerciseId(), item.replacement()));
+                wire.add(replacement(item, byId));
             }
         }
         plan.changeOrigin(app.gymprint.plan.domain.PlanOrigin.AI_PROGRAM);
         handler.apply(plan, "exercises", PlanCodec.exerciseList(codec.parse("exercises", wire)));
         WorkoutPlan saved = handler.persist(plan, SyncChangeKind.UPDATED);
         return new CreatedPlan(saved.getId(), saved.getName(), saved.getExercises().stream().map(PlanExercise::getExerciseId).toList());
+    }
+
+    /**
+     * Neue Position an Stelle der Planübung {@code item.planExerciseId()}: Supersatz oder Zirkel bleiben erhalten (sonst
+     * wäre eine Gruppe mit Lücke ungültig). Dieselbe Übung (angepasste Belastung) behält ID, Erfassungsart und
+     * Parameter; ein Zielgewicht gibt es dann nur, wenn die Erfassungsart Gewicht kennt.
+     */
+    private static Map<String, Object> replacement(PlanItem item, Map<String, Object> byId) {
+        Map<?, ?> previous = item.planExerciseId() == null ? null : (Map<?, ?>) byId.get(item.planExerciseId().toString());
+        boolean same = previous != null && item.replacement().exerciseId().toString().equals(String.valueOf(previous.get("exerciseId")));
+        Map<String, Object> next = wireExercise(same ? item.planExerciseId() : UUID.randomUUID(), item.replacement());
+        if (previous == null) {
+            return next;
+        }
+        for (String key : List.of("groupId", "groupType", "groupParams")) {
+            putIfPresent(next, key, previous.get(key));
+        }
+        if (same) {
+            Object tracking = previous.get("trackingType");
+            if (tracking != null) {
+                next.put("trackingType", tracking);
+                if (!"reps_weight".equals(tracking)) {
+                    @SuppressWarnings("unchecked")
+                    List<Map<String, Object>> sets = (List<Map<String, Object>>) next.get("sets");
+                    sets.forEach(set -> set.remove("weightKg"));
+                }
+            }
+            putIfPresent(next, "params", previous.get("params"));
+        }
+        return next;
     }
 
     private static Map<String, Object> wireExercise(UUID id, NewPlanExercise exercise) {

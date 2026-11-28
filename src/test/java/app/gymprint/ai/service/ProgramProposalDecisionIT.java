@@ -307,6 +307,80 @@ class ProgramProposalDecisionIT extends AbstractRepositoryIT {
         perform(user, post("/api/program/proposals/" + first + "/follow-up"), Map.of("text", "Mehr Rücken")).andExpect(status().isConflict());
     }
 
+    /**
+     * Austausch und angepasste Belastung innerhalb eines Supersatzes: die Gruppe bleibt erhalten (sonst wäre sie mit
+     * Lücke ungültig und die Annahme schlüge fehl), dieselbe Übung behält ID und Erfassungsart.
+     */
+    @Test
+    void acceptingKeepsSupersetsIntact() throws Exception {
+        TestUser user = newUser();
+        List<UUID> day = List.of(Exercise.libraryId("ex-bench-press"), Exercise.libraryId("ex-row"), Exercise.libraryId("ex-squat"));
+        UUID plan = plans.createProgramPlan(user.ownerId(), "Tag A", null, day.stream().map(id -> new CoachPlanService.NewPlanExercise(id, 3, 10, 90)).toList()).planId();
+        UUID group = UUID.randomUUID();
+        jdbc.update("update plan_exercise set group_id = ?, group_type = 'superset', group_params = '{\"rounds\":3}' where plan_id = ?", group, plan);
+        jdbc.update("update plan_exercise set tracking_type = 'reps_bodyweight' where plan_id = ? and exercise_id = ?", plan, day.get(2));
+        ProgramService.ActiveProgram program = programs.activate(
+            user.ownerId(),
+            new ProgramService.ProgramDraft("Programm", null, "full_body", null, "agent", null, List.of(new ProgramService.DayDraft("Tag A", 1, plan)))
+        );
+        ProgramService.DayView view = program.days().getFirst();
+        Map<UUID, UUID> planExerciseIds = new HashMap<>();
+        jdbc.queryForList("select id, exercise_id from plan_exercise where plan_id = ?", plan).forEach(row -> planExerciseIds.put((UUID) row.get("exercise_id"), (UUID) row.get("id")));
+        UUID replacement = Exercise.libraryId("ex-deficit-push-ups");
+
+        UUID proposalId = proposalService.begin(user.ownerId(), ProgramProposalService.Trigger.MANUAL, new ProgramProposalService.GymRequest(null, true), null).proposalId();
+        ObjectNode version = json.createObjectNode();
+        version.put("name", "Programm");
+        version.put("split", "full_body");
+        version.put("gymChecked", false);
+        ObjectNode dayNode = version.putArray("days").addObject();
+        dayNode.put("index", 0);
+        dayNode.put("programDayId", view.id().toString());
+        dayNode.put("planId", plan.toString());
+        dayNode.put("label", "Tag A");
+        ArrayNode items = dayNode.putArray("exercises");
+        for (int i = 0; i < day.size(); i++) {
+            ObjectNode item = items.addObject();
+            item.put("exerciseId", (i == 1 ? replacement : day.get(i)).toString());
+            item.put("slotKey", "slot-" + i);
+            item.put("trackingType", "reps_weight");
+            item.put("sets", i == 2 ? 4 : 3);
+            item.put("reps", i == 2 ? 8 : 10);
+            item.put("restSeconds", 90);
+            item.put("targetWeightKg", 40);
+            item.put("previousExerciseId", day.get(i).toString());
+        }
+        proposalService.complete(
+            user.ownerId(),
+            proposalId,
+            new ProgramProposalService.Completed(
+                "rebuild",
+                "manual",
+                "Test",
+                json.writeValueAsString(version),
+                "{\"facts\":[]}",
+                List.of(
+                    new ProgramProposalService.ChangeDraft("exchange", 0, "Tag A", "slot-1", day.get(1), replacement, "variety", "Abwechslung", List.of()),
+                    new ProgramProposalService.ChangeDraft("intensity", 0, "Tag A", "slot-2", day.get(2), day.get(2), "stagnation", "Mehr Sätze", List.of())
+                )
+            )
+        );
+
+        JsonNode result = read(perform(user, post("/api/program/proposals/" + proposalId + "/accept"), Map.of()).andExpect(status().isOk()));
+        assertThat(result.get("accepted").asInt()).isEqualTo(2);
+        List<Map<String, Object>> rows = jdbc.queryForList("select id, exercise_id, group_id, group_type, tracking_type from plan_exercise where plan_id = ? order by position", plan);
+        assertThat(rows).extracting(row -> row.get("exercise_id")).containsExactly(day.get(0), replacement, day.get(2));
+        assertThat(rows).allSatisfy(row -> {
+            assertThat(row.get("group_id")).isEqualTo(group);
+            assertThat(row.get("group_type")).isEqualTo("superset");
+        });
+        assertThat(rows.get(2).get("id")).isEqualTo(planExerciseIds.get(day.get(2)));
+        assertThat(rows.get(2).get("tracking_type")).isEqualTo("reps_bodyweight");
+        UUID squat = (UUID) rows.get(2).get("id");
+        assertThat(jdbc.queryForObject("select count(*) from plan_set_template where plan_exercise_id = ?", Integer.class, squat)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select count(*) from plan_set_template where plan_exercise_id = ? and weight_kg is not null", Integer.class, squat)).isZero();
+    }
+
     // --- Hilfen ------------------------------------------------------------------------------------------------------
 
     private UUID run(TestUser user, ProgramProposalService.Trigger trigger, ToolModel model, String feedback) {

@@ -283,8 +283,7 @@ public class ProposalDecisions {
                 usedProposed.add(chosen);
                 ProposedExercise next = proposed.get(chosen);
                 UUID usable = usable(ownerId, next.exerciseId(), "exchange".equals(change.getKind()) ? executable : null, change.getId());
-                boolean same = usable.equals(exercise.exerciseId());
-                items.add(new CoachPlanService.PlanItem(same ? exercise.id() : null, newExercise(usable, next)));
+                items.add(new CoachPlanService.PlanItem(exercise.id(), newExercise(usable, next)));
                 resulting.add(usable);
                 introducedBy.put(usable, change);
             }
@@ -294,7 +293,8 @@ public class ProposalDecisions {
                     skipped++;
                 }
             }
-            if (items.isEmpty()) {
+            if (items.isEmpty() && !dayChanges.isEmpty()) {
+                // ein Tag ohne Übungen und ohne Änderung (selbst geleert) bleibt, wie er ist
                 throw ProgramErrors.proposalMix(lastRemoval == null ? dayChanges.getFirst().getId() : lastRemoval.getId(), "empty_day");
             }
             Set<UUID> seen = new HashSet<>();
