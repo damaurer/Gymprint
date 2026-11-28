@@ -17,7 +17,6 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.ResourceAccessException;
@@ -43,11 +42,6 @@ public class AiConnectionTest {
     private final AiAnonymizer anonymizer;
     private final ObjectProvider<MeterRegistry> meters;
 
-    public AiConnectionTest(ChatModelRegistry registry, AiAnonymizer anonymizer) {
-        this(registry, anonymizer, null);
-    }
-
-    @Autowired
     public AiConnectionTest(ChatModelRegistry registry, AiAnonymizer anonymizer, ObjectProvider<MeterRegistry> meters) {
         this.registry = registry;
         this.anonymizer = anonymizer;

@@ -13,7 +13,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -35,11 +34,6 @@ public class AiUsage {
     private final Map<AiPurpose, Day> days = new EnumMap<>(AiPurpose.class);
     private final AiCostProperties costs;
 
-    public AiUsage(ObjectProvider<MeterRegistry> meters, Clock clock) {
-        this(meters, clock, AiCostProperties.none());
-    }
-
-    @Autowired
     public AiUsage(ObjectProvider<MeterRegistry> meters, Clock clock, AiCostProperties costs) {
         this.meters = meters;
         this.clock = clock;
