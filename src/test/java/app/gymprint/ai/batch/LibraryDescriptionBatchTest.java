@@ -218,6 +218,29 @@ class LibraryDescriptionBatchTest {
         assertThat(LibraryDescriptionBatch.hash(exercise)).isNotEqualTo(hash);
     }
 
+    @Test
+    void aClosedGapLeavesTheFile() throws Exception {
+        ObjectNode root = LibraryJson.parse(FILE.formatted(exercise("ex-d", "Zwiebelturm", "wger", null, null)));
+        ObjectNode exercise = (ObjectNode) root.path("exercises").get(0);
+        exercise.put("descriptionGap", "unsicher");
+        String hash = LibraryDescriptionBatch.hash(exercise);
+        LibraryDescriptionBatch.Outcome outcome = new LibraryDescriptionBatch.Outcome(
+            "ex-d",
+            hash,
+            new LibraryDescriptionBatch.Text(DE, DescriptionOrigin.GENERATED),
+            new LibraryDescriptionBatch.Text(EN, DescriptionOrigin.GENERATED),
+            null,
+            List.of(),
+            0,
+            0
+        );
+
+        assertThat(LibraryDescriptionBatch.apply(root, java.util.Map.of("ex-d", outcome), TODAY)).isEqualTo(1);
+
+        assertThat(exercise.has("descriptionGap")).isFalse();
+        assertThat(exercise.path("descriptionDeSource").asString()).isEqualTo("generiert");
+    }
+
     private static JsonNode byId(JsonNode root, String id) {
         for (JsonNode node : root.path("exercises")) {
             if (node.path("id").asString().equals(id)) {

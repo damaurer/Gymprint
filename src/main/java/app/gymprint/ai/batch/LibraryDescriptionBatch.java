@@ -386,6 +386,10 @@ public final class LibraryDescriptionBatch {
             if (gap != null && !gap.equals(text(exercise, "descriptionGap"))) {
                 exercise.put("descriptionGap", gap);
                 changed = true;
+            } else if (gap == null && exercise.has("descriptionGap") && text(exercise, "descriptionDe") != null && text(exercise, "descriptionEn") != null) {
+                // Lücke eines früheren Laufs (z. B. vor einer neuen Prompt-Fassung) ist geschlossen
+                exercise.remove("descriptionGap");
+                changed = true;
             }
             if (changed) {
                 applied++;
