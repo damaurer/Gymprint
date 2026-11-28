@@ -373,6 +373,10 @@ public class RivalContactService {
     public void end(UUID viewer, UUID rival) {
         access.requireConsent(viewer);
         access.requireReadable(viewer, rival);
+        // Zuerst sperren: gleichzeitige Zustellungen und Reaktionen warten und finden danach keine Verbindung mehr
+        if (!connections.lockConfirmed(viewer, rival)) {
+            throw new NotFoundException();
+        }
         eraseBetween(viewer, rival);
         if (!connections.deleteConfirmed(viewer, rival)) {
             throw new NotFoundException();
@@ -389,6 +393,10 @@ public class RivalContactService {
     public void block(UUID viewer, UUID rival) {
         access.requireConsent(viewer);
         access.requireReadable(viewer, rival);
+        // Zuerst sperren: gleichzeitige Zustellungen und Reaktionen warten und finden danach keine Verbindung mehr
+        if (!connections.lockConfirmed(viewer, rival)) {
+            throw new NotFoundException();
+        }
         eraseBetween(viewer, rival);
         if (!connections.block(viewer, rival, clock.instant())) {
             throw new NotFoundException();

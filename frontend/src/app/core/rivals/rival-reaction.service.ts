@@ -143,6 +143,13 @@ export class RivalReactionService {
     }
   }
 
+  /** Vergisst die Auswahl zu diesen Mitteilungen (Verbindung beendet oder blockiert, #120). */
+  async forget(eventIds: readonly string[]): Promise<void> {
+    const keys = eventIds.flatMap((id) => LANGUAGES.map((language) => `${id}/${language}`));
+    for (const key of keys) this.cache.delete(key);
+    await this.store.uncache(keys.map((key) => OPTIONS_CACHE_PREFIX + key));
+  }
+
   /** Text einer Vorlage aus einer schon geladenen Auswahl (z. B. nach einer Änderung, bevor der Verlauf neu lädt). */
   cachedOption(eventId: string, templateId: string): RivalReactionOption | null {
     for (const [key, options] of this.cache) {

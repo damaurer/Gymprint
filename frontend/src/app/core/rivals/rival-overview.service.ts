@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { LANGUAGES } from '../i18n/i18n.config';
 import { ShellStateService } from '../../layout/shell-state.service';
 import { ConnectivityService } from '../offline/connectivity.service';
 import { LocalStore } from '../offline/local-store.service';
@@ -15,6 +16,7 @@ import {
   type RivalMuteRecord,
   type RivalReportReason,
   unreadCount,
+  withoutRival,
   withLocalMutes,
 } from './rival-overview';
 import { RivalService } from './rival.service';
@@ -109,7 +111,15 @@ export class RivalOverviewService {
   async loadContacts(): Promise<Loaded<RivalContacts>> {
     try {
       const value = await firstValueFrom(this.http.get<RivalContacts>('/api/rivals/contacts'));
+      const previous = this.contactsState();
       this.contactsState.set(value);
+      const before =
+        previous ?? (await this.store.cached<RivalContacts>(CONTACTS_KEY).catch(() => undefined));
+      // Hat die andere Seite beendet oder blockiert, verschwindet der gemeinsame Verlauf auch aus dem Lese-Cache
+      const current = new Set(value.rivals.map((contact) => contact.id));
+      for (const gone of before?.rivals.filter((contact) => !current.has(contact.id)) ?? []) {
+        await this.forget(gone.id).catch(() => undefined);
+      }
       await this.store.cache(CONTACTS_KEY, value, CACHE_TTL_MS).catch(() => undefined);
       return { value, cached: false };
     } catch (error) {
@@ -227,7 +237,7 @@ export class RivalOverviewService {
     await firstValueFrom(this.http.delete(`/api/rivals/blocked/${encodeURIComponent(id)}`));
   }
 
-  /** Nach Beenden oder Blockieren: Person sofort aus der Liste, Cache neu, Verlauf mit ihr verwerfen. */
+  /** Nach Beenden oder Blockieren: Person sofort aus der Liste, Verlauf mit ihr aus dem Lese-Cache, Cache neu. */
   private async afterChange(rival: string): Promise<void> {
     const contacts = this.contactsState();
     if (contacts) {
@@ -236,6 +246,27 @@ export class RivalOverviewService {
         rivals: contacts.rivals.filter((contact) => contact.id !== rival),
       });
     }
+    await this.forget(rival).catch(() => undefined);
     await this.loadContacts().catch(() => undefined);
+  }
+
+  /**
+   * Gemeinsamer Verlauf mit einer Person ist weg (FA-RIVAL-18): ihr gefilterter Verlauf und die Auswahl der Reaktionen
+   * zu ihren Mitteilungen verschwinden aus dem Lese-Cache, im Verlauf aller bleiben nur Einträge ohne sie.
+   */
+  private async forget(rival: string): Promise<void> {
+    const events = new Set<string>();
+    for (const language of LANGUAGES) {
+      const filtered = await this.cachedHistory(language, rival);
+      const all = await this.cachedHistory(language, null);
+      for (const entry of [...(filtered?.entries ?? []), ...(all?.entries ?? [])]) {
+        if (!entry.own && entry.senderId === rival) events.add(entry.id);
+      }
+      if (all) {
+        await this.store.cache(historyKey(language, null), withoutRival(all, rival), CACHE_TTL_MS);
+      }
+    }
+    await this.store.uncache(LANGUAGES.map((language) => historyKey(language, rival)));
+    await this.reactions.forget([...events]);
   }
 }

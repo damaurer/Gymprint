@@ -96,7 +96,8 @@
       "title": "Kontrahenten",
       "react": "Reagieren",
       "reactTo": "Auf die Mitteilung von {{name}} reagieren",
-      "count": "{{count}} Kontrahenten"
+      "count": "{{count}} Kontrahenten",
+      "connect": "Kontrahent hinzufügen"
     }
   },
   "error": {

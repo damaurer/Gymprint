@@ -1,6 +1,7 @@
 package app.gymprint.rival.service;
 
 import app.gymprint.account.service.UserProfileService;
+import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalEventStore.DeliveryStatus;
 import app.gymprint.rival.repository.RivalEventStore.EventRow;
@@ -62,6 +63,7 @@ public class RivalReactionService {
     private final RivalTexts texts;
     private final SyncChangeRecorder changes;
     private final Clock clock;
+    private final RivalConnectionStore connections;
     private final RivalCounters counters;
 
     RivalReactionService(
@@ -76,8 +78,10 @@ public class RivalReactionService {
         RivalTexts texts,
         SyncChangeRecorder changes,
         Clock clock,
+        RivalConnectionStore connections,
         RivalCounters counters
     ) {
+        this.connections = connections;
         this.counters = counters;
         this.reactions = reactions;
         this.events = events;
@@ -127,6 +131,10 @@ public class RivalReactionService {
     public ReactionDto react(UUID viewer, UUID eventId, UUID templateId) {
         access.requireActive(viewer);
         EventRow event = readable(viewer, eventId);
+        // Verbindung bis zum Commit halten: ein gleichzeitiges Beenden wartet und löscht danach auch diese Reaktion
+        if (!connections.connectedShared(viewer, event.ownerId())) {
+            throw new NotFoundException();
+        }
         TemplateRow template = reactions.template(templateId).filter(TemplateRow::active).filter(t -> t.occasion().equals(event.kind())).orElseThrow(RivalErrors::reactionTemplate);
         Optional<ReactionRow> existing = reactions.lock(eventId, viewer);
         String variant = options.variant(event.ownerId());
