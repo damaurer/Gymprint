@@ -80,6 +80,27 @@ public class ProgramSettings extends OwnedEntity {
         return gymId;
     }
 
+    /** Gym des Programms (#107, FR-23); {@code null} = ohne Gym (verbreitete Geräte). */
+    public void changeGymId(UUID gymId) {
+        this.gymId = gymId;
+    }
+
+    /**
+     * Zählt eine Anforderung durch die Person am Tag {@code today} (#107, FR-32); {@code false}, wenn {@code limit}
+     * heute schon erreicht ist. Ein neuer Tag beginnt bei null.
+     */
+    public boolean countManualTrigger(LocalDate today, int limit) {
+        if (!today.equals(manualTriggersOn)) {
+            manualTriggersOn = today;
+            manualTriggers = 0;
+        }
+        if (manualTriggers >= limit) {
+            return false;
+        }
+        manualTriggers++;
+        return true;
+    }
+
     public String getFieldClock() {
         return fieldClock;
     }

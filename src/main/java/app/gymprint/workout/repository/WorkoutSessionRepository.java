@@ -49,6 +49,13 @@ public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession
     )
     List<Object[]> findScheduleEndedBetween(@Param("ownerId") UUID ownerId, @Param("from") Instant from, @Param("to") Instant to);
 
+    /** Wie oft die Person in welchem Gym trainiert hat (#107, Standort des Anbieters, FR-23); Zeilen aus Gym und Anzahl. */
+    @Query("select s.gymId, count(s) from WorkoutSession s where s.ownerId = :ownerId and s.endedAt is not null and s.gymId is not null group by s.gymId")
+    List<Object[]> countPerGym(@Param("ownerId") UUID ownerId);
+
+    /** Abgeschlossene Einheiten ab {@code from}, neueste zuerst (#107, Auswertung seit Versionsbeginn). */
+    List<WorkoutSession> findByOwnerIdAndEndedAtGreaterThanEqualOrderByEndedAtDescIdDesc(UUID ownerId, Instant from, Pageable page);
+
     /** Letzter Beginn je Plan, für den vorgeschlagenen Plan (#92); Zeilen aus Plan-ID und Zeitpunkt. */
     @Query("select s.planId, max(s.startedAt) from WorkoutSession s where s.ownerId = :ownerId and s.planId is not null group by s.planId")
     List<Object[]> findLastStartPerPlan(@Param("ownerId") UUID ownerId);

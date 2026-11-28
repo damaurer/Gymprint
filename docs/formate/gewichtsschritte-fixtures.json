@@ -1,0 +1,14 @@
+{
+  "description": "Rundung auf die Gewichtsschritte eines Geräts (FR-17, #86, #107). Dieselben Fälle prüfen roundToStep (frontend/src/app/core/gyms/weight-steps.ts) und WeightSteps.round (Server). step null = ohne Schrittweite.",
+  "cases": [
+    { "valueKg": 61, "stepKg": 2.5, "expectedKg": 60 },
+    { "valueKg": 61.3, "stepKg": 2.5, "expectedKg": 62.5 },
+    { "valueKg": 61.25, "stepKg": 2.5, "expectedKg": 62.5 },
+    { "valueKg": 1, "stepKg": 5, "expectedKg": 5 },
+    { "valueKg": 0, "stepKg": 5, "expectedKg": 0 },
+    { "valueKg": 22.6, "stepKg": 1.25, "expectedKg": 22.5 },
+    { "valueKg": 23.4, "stepKg": 2, "expectedKg": 24 },
+    { "valueKg": 60, "stepKg": null, "expectedKg": 60 },
+    { "valueKg": 60, "stepKg": 0, "expectedKg": 60 }
+  ]
+}

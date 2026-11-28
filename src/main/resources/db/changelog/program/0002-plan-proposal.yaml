@@ -1,0 +1,231 @@
+# Planvorschläge (#107, docs/02 §3.3 PlanProposal und ProposalChange, §3.7.9, ADR 0080).
+# plan_proposal: Status generating, open, accepted, partially_accepted, rejected, expired, superseded, failed; je Person
+# höchstens ein offener (FR-12) und höchstens einer in Erstellung (ein Vorschlagslauf je Person), beides Teilindizes.
+# basis = Momentaufnahme mit Fakten-IDs (NFA-11), proposed_version = vorgeschlagene Version, beides JSON.
+# proposal_change: eine Änderung mit Grund aus der festen Liste (FR-15), Erklärung und den Fakten, auf die sie sich stützt.
+databaseChangeLog:
+  - changeSet:
+      id: program-0002-plan-proposal
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: plan_proposal
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_plan_proposal
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_proposal_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: program_id
+                  type: uuid
+              - column:
+                  name: previous_proposal_id
+                  type: uuid
+              - column:
+                  name: status
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: trigger_kind
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: trigger_rule
+                  type: varchar(60)
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: gym_id
+                  type: uuid
+              - column:
+                  name: feedback
+                  type: varchar(500)
+              - column:
+                  name: valid_until
+                  type: timestamp with time zone
+              - column:
+                  name: explanation
+                  type: text
+              - column:
+                  name: proposed_version
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: basis
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: failure_reason
+                  type: varchar(60)
+              - column:
+                  name: rejection_reason
+                  type: text
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: finished_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: plan_proposal
+            indexName: ix_plan_proposal_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - sql:
+            comment: FR-12 höchstens ein offener Vorschlag je Person
+            sql: CREATE UNIQUE INDEX ux_plan_proposal_owner_id_open ON plan_proposal (owner_id) WHERE status = 'open'
+        - sql:
+            comment: höchstens ein Vorschlagslauf je Person (docs/02 §3.7.9)
+            sql: CREATE UNIQUE INDEX ux_plan_proposal_owner_id_generating ON plan_proposal (owner_id) WHERE status = 'generating'
+        - addForeignKeyConstraint:
+            baseTableName: plan_proposal
+            baseColumnNames: program_id
+            referencedTableName: training_program
+            referencedColumnNames: id
+            constraintName: fk_plan_proposal_training_program
+            onDelete: SET NULL
+        - addForeignKeyConstraint:
+            baseTableName: plan_proposal
+            baseColumnNames: previous_proposal_id
+            referencedTableName: plan_proposal
+            referencedColumnNames: id
+            constraintName: fk_plan_proposal_plan_proposal
+            onDelete: SET NULL
+        - createTable:
+            tableName: proposal_change
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_proposal_change
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_proposal_change_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: proposal_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: day_index
+                  type: integer
+              - column:
+                  name: day_label
+                  type: varchar(60)
+              - column:
+                  name: slot_key
+                  type: varchar(60)
+              - column:
+                  name: old_exercise_id
+                  type: uuid
+              - column:
+                  name: new_exercise_id
+                  type: uuid
+              - column:
+                  name: reason
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: explanation
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: facts
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: decision
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: proposal_change
+            indexName: ix_proposal_change_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: proposal_change
+            indexName: ix_proposal_change_proposal_id
+            columns:
+              - column:
+                  name: proposal_id
+              - column:
+                  name: position
+        - addForeignKeyConstraint:
+            baseTableName: proposal_change
+            baseColumnNames: proposal_id
+            referencedTableName: plan_proposal
+            referencedColumnNames: id
+            constraintName: fk_proposal_change_plan_proposal
+            onDelete: CASCADE
