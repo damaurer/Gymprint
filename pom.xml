@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -22,7 +22,7 @@
         <node.version>v24.21.0</node.version>
         <pnpm.version>10.34.9</pnpm.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-        <archunit.version>1.5.0</archunit.version>
+        <archunit.version>1.5.1</archunit.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
     </properties>
