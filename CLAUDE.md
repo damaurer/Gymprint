@@ -16,7 +16,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 
 ## Befehle
 
-Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 | Zweck | Befehl |
 |---|---|
@@ -26,6 +26,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
 | Backend starten | `GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only ./mvnw spring-boot:run -Dskip.frontend` |
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
 | Frontend-Tests / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+| Lieferkettenhärtung prüfen (Netz nötig) | `cd frontend && ./tools/check-pnpm-hardening.sh` |
 
 ## Arbeitsregeln
 
@@ -34,6 +35,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.28 (`corepack enable`), Docker.
 - Definition of Done siehe #2 (Tests grün, i18n, Barrierefreiheit, Offline-Verhalten, Eigentümerprinzip, keine Inhalte in Logs, ADR bei Abweichungen).
 - Sprachen: Dokumentation, Issues und Commit-Texte Deutsch; Code und Bezeichner Englisch; Oberflächentexte nur über Übersetzungsdateien (de, en).
 - Frontend-Abhängigkeiten nur mit exakter Version und über pnpm; die Lockdatei wird mitgeliefert.
+- Neue Pakete nur nach Prüfung von Lizenz, Pflegezustand und Größe; kein `pnpm add` ohne Begründung im PR. Installationsskripte werden in `frontend/pnpm-workspace.yaml` (`allowBuilds`) einzeln freigegeben oder abgelehnt, Audit-Ausnahmen nur mit Begründung und Ablaufdatum (ADR 0002).
 
 ## Feste Regeln
 

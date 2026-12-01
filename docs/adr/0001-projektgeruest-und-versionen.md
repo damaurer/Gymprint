@@ -47,7 +47,7 @@ Bewusst noch nicht enthalten (eigene Aufgaben im Fahrplan): pnpm-Härtung #26, S
 | Angular | 22.3.0 | `frontend/package.json` (exakte Versionen, `.npmrc` `save-exact`) |
 | TypeScript | 6.0.3 | `frontend/package.json` |
 | Node | 24.21.0 | `pom.xml` (`node.version`), `frontend/package.json` (`engines`) |
-| pnpm | 10.28.0 | `frontend/package.json` (`packageManager`), `pom.xml` (`pnpm.version`) |
+| pnpm | 10.34.9 (seit #26, ADR 0002) | `frontend/package.json` (`packageManager`), `pom.xml` (`pnpm.version`) |
 | PostgreSQL | 18.6 | `compose.yaml`, Testcontainers |
 | Keycloak (lokal) | 26.7.4 | `compose.yaml` |
 | ArchUnit | 1.5.0 | `pom.xml` |
