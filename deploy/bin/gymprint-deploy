@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Ausrollen, Rücksprung und Sicherung von Gymprint auf dem Server (#53, ADR 0028).
+# Ausrollen und Rücksprung von Gymprint auf dem Server (#53, ADR 0028; Sicherung #125, ADR 0098).
 #
-#   gymprint-deploy deploy sha256:<digest>   Signatur prüfen, sichern, starten, auf readiness warten
+#   gymprint-deploy deploy sha256:<digest>   Signaturen prüfen, sichern, starten, auf readiness warten
 #   gymprint-deploy rollback                 auf das vorherige Image zurück (gleiche Prüfungen)
 #   gymprint-deploy status                   laufendes und vorheriges Image
-#   gymprint-deploy backup                   Datenbanksicherung nach backups/
+#
+# Vor jedem Start sichert bin/gymprint-backup pre-deploy die Datenbank (pgBackRest, inkrementell) und setzt den
+# Wiederherstellungspunkt release-<digest>; scheitert das, bricht das Ausrollen ab, bevor etwas geändert ist.
 #
 # Die CI ruft das Skript über SSH auf. Der Schlüssel der CI ist in authorized_keys auf dieses Skript beschränkt
 # (command="…/gymprint-deploy",restrict); der Befehl kommt dann aus SSH_ORIGINAL_COMMAND.
@@ -25,9 +27,8 @@ CURL="${GYMPRINT_CURL:-curl}"
 HEALTH_URL="${GYMPRINT_HEALTH_URL:-http://127.0.0.1:8080/management/health/readiness}"
 HEALTH_TIMEOUT="${GYMPRINT_HEALTH_TIMEOUT:-180}"
 HEALTH_INTERVAL="${GYMPRINT_HEALTH_INTERVAL:-5}"
-BACKUP_KEEP="${GYMPRINT_BACKUP_KEEP:-14}"
+BACKUP="${GYMPRINT_BACKUP:-$HOME_DIR/bin/gymprint-backup}"
 STATE="$HOME_DIR/state"
-BACKUPS="$HOME_DIR/backups"
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 fail() { log "FEHLER: $*" >&2; exit 1; }
@@ -42,6 +43,8 @@ compose() {
 preflight() {
     [[ -s "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD" ]] ||
         fail "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD fehlt (bin/gymprint-secret set GYMPRINT_DB_PASSWORD), nichts geändert"
+    [[ -s "$HOME_DIR/secrets-backup/GYMPRINT_BACKUP_CIPHER_PASS" ]] ||
+        fail "$HOME_DIR/secrets-backup/GYMPRINT_BACKUP_CIPHER_PASS fehlt (bin/gymprint-secret set GYMPRINT_BACKUP_CIPHER_PASS), nichts geändert"
     [[ -f "$HOME_DIR/egress.local.txt" ]] ||
         fail "$HOME_DIR/egress.local.txt fehlt (Vorlage egress.local.txt.example), nichts geändert"
 }
@@ -89,21 +92,26 @@ wait_ready() {
     return 1
 }
 
+# Datenbank-Image aus .env (#125): nur mit Digest und gültiger Signatur
+db_image() { sed -n 's/^GYMPRINT_DB_IMAGE=//p' "$HOME_DIR/.env" | tail -n 1; }
+
+verify_db_image() {
+    local ref
+    ref="$(db_image)"
+    [[ -n "$ref" ]] || fail "GYMPRINT_DB_IMAGE fehlt in $HOME_DIR/.env, nichts geändert"
+    [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]] || fail "GYMPRINT_DB_IMAGE ohne Digest, nichts geändert"
+    verify_signature "$ref"
+}
+
+# Sicherung und Wiederherstellungspunkt vor dem Start; ohne laufende Datenbank (erstes Ausrollen) nichts zu sichern
 backup() {
-    mkdir -p "$BACKUPS"
+    local digest="$1"
     if [[ ! -f "$STATE/image.env" ]] || [[ -z "$(compose ps -q postgresql 2>/dev/null)" ]]; then
         log "Keine laufende Datenbank, keine Sicherung"
         return 0
     fi
-    local file
-    file="$BACKUPS/gymprint-$(date -u +%Y%m%dT%H%M%SZ).dump"
-    log "Sichere Datenbank nach $file"
-    compose exec -T postgresql pg_dump -U gymprint -d gymprint -Fc > "$file.tmp"
-    mv "$file.tmp" "$file"
-    chmod 600 "$file"
-    # Älteste Sicherungen über BACKUP_KEEP hinaus entfernen
-    find "$BACKUPS" -maxdepth 1 -name 'gymprint-*.dump' -printf '%f\n' | sort -r | tail -n +"$((BACKUP_KEEP + 1))" |
-        while read -r old; do rm -f "$BACKUPS/$old"; done
+    local tag="${digest#sha256:}"
+    "$BACKUP" pre-deploy "${tag:0:12}" || fail "Sicherung vor dem Ausrollen fehlgeschlagen, nichts geändert"
 }
 
 start() {
@@ -122,9 +130,10 @@ deploy() {
     preflight
 
     verify_signature "$ref"
+    verify_db_image
     log "Lade $ref"
     $DOCKER pull --quiet "$ref" >/dev/null
-    backup
+    backup "$digest"
 
     log "Starte $ref ($reason)"
     if start "$digest"; then
@@ -191,8 +200,7 @@ main() {
             ;;
         rollback) rollback ;;
         status) status ;;
-        backup) backup ;;
-        *) fail "Unbekannter Befehl. Erlaubt: deploy sha256:<digest> | rollback | status | backup" ;;
+        *) fail "Unbekannter Befehl. Erlaubt: deploy sha256:<digest> | rollback | status" ;;
     esac
 }
 

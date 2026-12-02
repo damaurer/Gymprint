@@ -142,6 +142,9 @@ jobs:
       # Ausroll-Skript mit Platzhaltern, shellcheck, Caddyfile und compose.yaml der Testumgebung (#53, ADR 0028)
       - name: Betriebsdateien prüfen
         run: ./deploy/test/check.sh
+      # PostgreSQL mit pgBackRest bauen und mit Trivy prüfen (#125, ADR 0098)
+      - name: Datenbank-Image prüfen
+        run: ops/backup/postgres/build.sh
       - name: SBOMs ablegen
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -313,6 +316,16 @@ jobs:
       # Identität der Signatur: ci.yml auf refs/heads/develop; der Server prüft genau diese (deploy/deploy.env)
       - name: Image signieren
         run: cosign sign --yes "$IMAGE@$DIGEST"
+      # Datenbank-Image mit pgBackRest (#125, ADR 0098): Trivy lief im Job Sicherheit; Digest für GYMPRINT_DB_IMAGE
+      # in .env der Testumgebung steht in der Zusammenfassung (Wechsel von Hand, docs/betrieb/testumgebung.md)
+      - name: Datenbank-Image bauen, übertragen und signieren
+        env:
+          GYMPRINT_SKIP_TRIVY: 'true'
+        run: |
+          db="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gymprint-postgres"
+          ops/backup/postgres/build.sh --push "$db:develop-${GITHUB_SHA::12}"
+          cosign sign --yes "$db@$(cat target/db-image.digest)"
+          echo "Datenbank-Image: \`$db@$(cat target/db-image.digest)\`" >> "$GITHUB_STEP_SUMMARY"
 
   staging-deploy:
     name: Auslieferung staging

@@ -1,0 +1,15 @@
+# Datensicherung von Gymprint mit pgBackRest (#125, ADR 0098): ein Befehl von bin/gymprint-backup je Instanz,
+# z. B. gymprint-backup@full.service. Ausgelöst von den Timern gymprint-backup-*.timer; Einrichtung:
+# docs/betrieb/produktion.md, Wiederherstellung: ops/backup/RESTORE.md.
+[Unit]
+Description=Gymprint Datensicherung (%i)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=gymprint
+ExecStart=/opt/gymprint/bin/gymprint-backup %i
+# Kennzahlen auch nach einem Fehlschlag aktualisieren, damit der Alarm greift
+ExecStopPost=-/opt/gymprint/bin/gymprint-backup metrics
+TimeoutStartSec=6h

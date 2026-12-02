@@ -526,4 +526,18 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     protected void forEach(UUID ownerId, Consumer<WorkoutSession> action) {
         sessions.findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId).forEach(action);
     }
+
+    /**
+     * Nur für {@code DevRestoreSimulation} (Profil {@code dev}): löscht Einheiten, die nach {@code since} endeten, ohne Meldung an die
+     * Änderungsfolge, als hätte eine Wiederherstellung sie verloren.
+     */
+    public int forgetEndedAfter(UUID ownerId, Instant since) {
+        List<WorkoutSession> recent = sessions
+            .findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId)
+            .stream()
+            .filter(session -> session.getEndedAt() != null && session.getEndedAt().isAfter(since))
+            .toList();
+        recent.forEach(this::delete);
+        return recent.size();
+    }
 }

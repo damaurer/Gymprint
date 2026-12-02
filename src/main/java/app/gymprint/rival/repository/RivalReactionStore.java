@@ -391,10 +391,10 @@ public class RivalReactionStore {
     }
 
     /** Wie {@link RivalEventStore#archiveDeliveriesBefore}: Zustellprotokoll der Reaktionen vor {@code before} verwerfen. */
-    public int archiveBefore(Instant before) {
+    public int archiveBefore(Instant before, int limit) {
         return jdbc.update(
-            "update rival_reaction set status = 'archived', claimed_at = null, sent_at = null where status <> 'archived' and reacted_at < :before",
-            Map.of("before", Timestamp.from(before))
+            "update rival_reaction set status = 'archived', claimed_at = null, sent_at = null where ctid = any(array(select ctid from rival_reaction where status <> 'archived' and reacted_at < :before limit :limit))",
+            Map.of("before", Timestamp.from(before), "limit", limit)
         );
     }
 
@@ -409,7 +409,10 @@ public class RivalReactionStore {
     }
 
     /** Nächtliche Bereinigung der Zeitpunkte. */
-    public int deleteSendsBefore(Instant before) {
-        return jdbc.update("delete from rival_reaction_send where sent_at < :before", Map.of("before", Timestamp.from(before)));
+    public int deleteSendsBefore(Instant before, int limit) {
+        return jdbc.update(
+            "delete from rival_reaction_send where ctid = any(array(select ctid from rival_reaction_send where sent_at < :before limit :limit))",
+            Map.of("before", Timestamp.from(before), "limit", limit)
+        );
     }
 }

@@ -1,0 +1,12 @@
+# Löschen in Stapeln über einen Index auf der Zeitspalte (#125, RetentionPolicy).
+databaseChangeLog:
+  - changeSet:
+      id: ai-0007-retention-indexes
+      author: gymprint
+      changes:
+        - createIndex:
+            tableName: ai_usage_day
+            indexName: ix_ai_usage_day_usage_date
+            columns:
+              - column:
+                  name: usage_date

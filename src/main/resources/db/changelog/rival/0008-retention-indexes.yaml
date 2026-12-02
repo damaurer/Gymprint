@@ -1,0 +1,10 @@
+# Löschen in Stapeln über einen Index auf der Zeitspalte (#125, RetentionPolicy).
+databaseChangeLog:
+  - changeSet:
+      id: rival-0008-retention-indexes
+      author: gymprint
+      changes:
+        - sql:
+            sql: |
+              create index ix_rival_event_created_at on rival_event (created_at);
+              create index ix_rival_reaction_send_sent_at on rival_reaction_send (sent_at);

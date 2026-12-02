@@ -28,7 +28,7 @@ E-08 legt nur fest: Container auf einem Server in Deutschland, Sicherungen ebenf
 ### Auslieferung aus der CI
 
 - Nach einem Push auf `develop`, wenn **Backend**, **Frontend**, **Sicherheit** und **End-to-End** grün sind, baut der Job `staging-image` in `ci.yml` das Image mit Jib, überträgt es als `ghcr.io/damaurer/gymprint:develop-<sha>` und signiert den Digest schlüssellos mit cosign. Tests und Trivy laufen nicht noch einmal; sie liefen im selben Lauf für denselben Commit.
-- Der Job `staging-deploy` (GitHub-Umgebung `staging`) ruft per SSH `deploy <digest>` auf. Der Schlüssel der CI darf auf dem Server nur `bin/gymprint-deploy` ausführen (`command=…,restrict` in `authorized_keys`). Das Skript nimmt nur `deploy sha256:<64 Hex>`, `rollback`, `status` und `backup` an. Danach prüft der Job von außen readiness und `X-Robots-Tag`.
+- Der Job `staging-deploy` (GitHub-Umgebung `staging`) ruft per SSH `deploy <digest>` auf. Der Schlüssel der CI darf auf dem Server nur `bin/gymprint-deploy` ausführen (`command=…,restrict` in `authorized_keys`). Das Skript nimmt nur `deploy sha256:<64 Hex>`, `rollback`, `status` und `backup` an (`backup` entfällt mit #125, ADR 0098). Danach prüft der Job von außen readiness und `X-Robots-Tag`.
 - Beide Jobs laufen nur, wenn die Repository-Variable `STAGING_DEPLOY` auf `true` steht; bis der Server steht, bleibt die CI wie bisher.
 - Läufe auf `develop` und `main` brechen sich nicht mehr gegenseitig ab (`cancel-in-progress` nur für Pull Requests), damit kein Ausrollen mittendrin endet.
 
@@ -37,7 +37,7 @@ E-08 legt nur fest: Container auf einem Server in Deutschland, Sicherungen ebenf
 `deploy/bin/gymprint-deploy`, hält eine Sperre gegen parallele Läufe:
 
 1. Signatur prüfen: `cosign verify` gegen die Identität `…/.github/workflows/ci.yml@refs/heads/develop` und den Aussteller von GitHub Actions (Produktion später `release.yml` auf Tags). Ohne gültige Signatur ändert sich nichts.
-2. Image per Digest ziehen, Datenbank sichern (`pg_dump -Fc` nach `backups/`, die letzten 14 bleiben).
+2. Image per Digest ziehen, Datenbank sichern (`pg_dump -Fc` nach `backups/`, die letzten 14 bleiben; seit #125 pgBackRest mit Wiederherstellungspunkt, ADR 0098).
 3. `state/image.env` schreiben, `docker compose up -d`. Liquibase läuft beim Start der App.
 4. Auf `/management/health/readiness` warten (180 Sekunden). Wird die App nicht bereit, startet das Skript das vorherige Image und endet mit Fehler; der CI-Lauf wird rot.
 5. `state/current` und `state/previous` merken die Digests, `state/history.log` jeden Lauf.

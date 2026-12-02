@@ -1,0 +1,9 @@
+# Aufbewahrung abgelaufener und widerrufener Einladungen (#125): sie enthalten die E-Mail einer dritten Person und
+# werden 90 Tage nach dem Schließen gelöscht (InvitationRetention).
+databaseChangeLog:
+  - changeSet:
+      id: account-0009-invitation-retention
+      author: gymprint
+      changes:
+        - sql:
+            sql: create index ix_invitation_closed_at on invitation (closed_at) where status in ('EXPIRED', 'REVOKED')

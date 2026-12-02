@@ -1,5 +1,6 @@
 package app.gymprint.sync.service;
 
+import app.gymprint.repository.RestoreEventStore;
 import app.gymprint.sync.repository.SyncChangeStore;
 import java.io.OutputStream;
 import java.time.Instant;
@@ -19,6 +20,12 @@ import tools.jackson.databind.json.JsonMapper;
  * ihrem Spiegelungsumfang ({@link SyncScopeProvider}, #80, ADR 0053). Bereichsänderungen haben eine eigene
  * Folge-Nummer ({@code scopeSince}/{@code scopeNext}), weil sie unter einer anderen Sperre entstehen; eine gemeinsame
  * Nummer könnte Lücken haben.
+ *
+ * <p>Wiederherstellung und Aufbewahrung (#125, ADR 0098): Beide Antworten tragen die Sync-Epoche
+ * ({@link RestoreEventStore#epoch()}). Nach einer Wiederherstellung vergibt die Datenbank Folge-Nummern erneut; ein
+ * Gerät, das eine andere Epoche kennt, sendet deshalb seine Warteschlange und frische Einheiten erneut und lädt den
+ * vollständigen Stand. Fragt ein Gerät einen Stand an, dessen Änderungen die Aufbewahrung schon gelöscht hat (älter als
+ * die Untergrenze der Person oder eines Bereichs), antwortet {@link #changes} mit 410; das Gerät lädt dann ebenso neu.
  */
 @Service
 public class SyncFeedService {
@@ -27,6 +34,7 @@ public class SyncFeedService {
     private final SyncHandlerRegistry handlers;
     private final List<SyncScopeProvider> scopeProviders;
     private final SyncProperties properties;
+    private final RestoreEventStore restores;
     private final JsonMapper json;
     private final TransactionTemplate readOnly;
     private final TransactionTemplate consistentRead;
@@ -36,6 +44,7 @@ public class SyncFeedService {
         SyncHandlerRegistry handlers,
         List<SyncScopeProvider> scopeProviders,
         SyncProperties properties,
+        RestoreEventStore restores,
         JsonMapper json,
         PlatformTransactionManager transactions
     ) {
@@ -43,6 +52,7 @@ public class SyncFeedService {
         this.handlers = handlers;
         this.scopeProviders = List.copyOf(scopeProviders);
         this.properties = properties;
+        this.restores = restores;
         this.json = json;
         this.readOnly = new TransactionTemplate(transactions);
         this.readOnly.setReadOnly(true);
@@ -61,8 +71,9 @@ public class SyncFeedService {
      * @param more {@code true}, wenn es weitere Änderungen gibt (der Person oder der Bereiche)
      * @param scopeChanges Änderungen gemeinsamer Daten im Spiegelungsumfang; nur mit {@code scopeSince}, sonst leer
      * @param scopeNext Folge-Nummer für den nächsten Aufruf ({@code scopeSince}); ohne {@code scopeSince} leer
+     * @param epoch Sync-Epoche; ändert sie sich, lädt das Gerät neu (#125)
      */
-    public record ChangesDto(List<ChangeDto> changes, long next, boolean more, List<ChangeDto> scopeChanges, Long scopeNext) {}
+    public record ChangesDto(List<ChangeDto> changes, long next, boolean more, List<ChangeDto> scopeChanges, Long scopeNext, String epoch) {}
 
     /** Änderungen der Person mit Folge-Nummer größer {@code since}, ohne gemeinsame Daten. */
     public ChangesDto changes(UUID ownerId, long since, Integer limit) {
@@ -73,21 +84,32 @@ public class SyncFeedService {
      * Änderungen mit Folge-Nummer größer {@code since} (Person) bzw. {@code scopeSince} (Bereiche im
      * Spiegelungsumfang); lückenlos, weil Nummern erst beim Commit unter einer Sperre vergeben werden. Ohne
      * {@code scopeSince} keine Bereichsänderungen (Geräte vor #82).
+     *
+     * @throws app.gymprint.web.rest.errors.GymprintException 410, wenn Änderungen nach {@code since} bzw.
+     *     {@code scopeSince} schon gelöscht sind (Aufbewahrung, #125)
      */
     public ChangesDto changes(UUID ownerId, long since, Long scopeSince, Integer limit) {
         int pageSize = Math.min(limit == null ? properties.changesLimit() : limit, properties.maxChangesLimit());
+        String epoch = restores.epoch();
         return readOnly.execute(status -> {
+            if (since < changes.floor(ownerId)) {
+                throw SyncErrors.changesExpired();
+            }
             List<SyncChangeStore.Row> rows = changes.findAfter(ownerId, since, pageSize + 1);
             List<SyncChangeStore.Row> page = rows.subList(0, Math.min(rows.size(), pageSize));
             long next = page.isEmpty() ? since : page.getLast().seq();
             boolean more = rows.size() > pageSize;
             if (scopeSince == null) {
-                return new ChangesDto(dtos(ownerId, page), next, more, List.of(), null);
+                return new ChangesDto(dtos(ownerId, page), next, more, List.of(), null, epoch);
             }
-            List<SyncChangeStore.Row> scoped = changes.findScopedAfter(scopes(ownerId), scopeSince, pageSize + 1);
+            java.util.Set<String> scopes = scopes(ownerId);
+            if (scopeSince < changes.scopeFloor(scopes)) {
+                throw SyncErrors.changesExpired();
+            }
+            List<SyncChangeStore.Row> scoped = changes.findScopedAfter(scopes, scopeSince, pageSize + 1);
             List<SyncChangeStore.Row> scopedPage = scoped.subList(0, Math.min(scoped.size(), pageSize));
             long scopeNext = scopedPage.isEmpty() ? scopeSince : scopedPage.getLast().seq();
-            return new ChangesDto(dtos(ownerId, page), next, more || scoped.size() > pageSize, dtos(ownerId, scopedPage), scopeNext);
+            return new ChangesDto(dtos(ownerId, page), next, more || scoped.size() > pageSize, dtos(ownerId, scopedPage), scopeNext, epoch);
         });
     }
 
@@ -111,16 +133,19 @@ public class SyncFeedService {
     }
 
     /**
-     * Schreibt den vollständigen Stand als JSON: {@code {"seq": n, "scopeSeq": m, "entities": {"<entity>": [ … ]}}}.
+     * Schreibt den vollständigen Stand als JSON: {@code {"seq": n, "scopeSeq": m, "epoch": e, "entities": {"<entity>": [ … ]}}}.
      * Danach holt das Gerät nur noch {@link #changes} ab {@code seq} und {@code scopeSeq}. Gemeinsame Daten im
-     * Spiegelungsumfang liefern ihre Handler mit. Objekt für Objekt gestreamt, ohne alles im Speicher zu halten.
+     * Spiegelungsumfang liefern ihre Handler mit. Objekt für Objekt gestreamt, ohne alles im Speicher zu halten. Die
+     * Folge-Nummern liegen nie unter der Untergrenze der Aufbewahrung, sonst erhielte das Gerät gleich danach 410.
      */
     public void snapshot(UUID ownerId, OutputStream out) {
+        String epoch = restores.epoch();
         consistentRead.executeWithoutResult(status -> {
             try (JsonGenerator generator = json.createGenerator(out)) {
                 generator.writeStartObject();
-                generator.writeNumberProperty("seq", changes.latestSeq(ownerId));
-                generator.writeNumberProperty("scopeSeq", changes.latestScopeSeq());
+                generator.writeNumberProperty("seq", Math.max(changes.latestSeq(ownerId), changes.floor(ownerId)));
+                generator.writeNumberProperty("scopeSeq", Math.max(changes.latestScopeSeq(), changes.maxScopeFloor()));
+                generator.writeStringProperty("epoch", epoch);
                 generator.writeObjectPropertyStart("entities");
                 for (SyncHandler handler : handlers.all()) {
                     generator.writeArrayPropertyStart(handler.entity());

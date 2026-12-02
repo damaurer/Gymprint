@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Realm-Export mit dem Stand im Repository vergleichen (#125, ADR 0098, docs/03 B7).
+
+Holt wöchentlich einen Teilexport des Realms gymprint (Einstellungen, Clients, Rollen, Abläufe; Keycloak schwärzt
+Geheimnisse) und legt ihn datiert unter --export-dir ab. Verglichen wird nur, was keycloak/realm/gymprint.yaml
+festlegt: Werte aus Umgebungsvariablen ($(env:…)) zählen nicht, Listen werden über clientId, name oder alias
+zugeordnet. Abweichungen nennt das Skript mit ihrem Pfad, nie mit Werten (Werte können Geheimnisse sein).
+
+Zugang wie keycloak-config-cli (docs/betrieb/keycloak.md): KEYCLOAK_URL und entweder KEYCLOAK_CLIENT_ID mit
+KEYCLOAK_CLIENT_SECRET (Client im Master-Realm mit view-realm für gymprint) oder KEYCLOAK_USER mit KEYCLOAK_PASSWORD.
+
+  gymprint-realm-drift --expected gymprint.yaml --export-dir backups/realm [--record bin/gymprint-backup]
+  gymprint-realm-drift --expected gymprint.yaml --export export.json     (Vergleich mit einer vorhandenen Datei)
+
+Ende 0 = wie im Repository, 1 = Abweichung, 2 = Fehler. Mit --record meldet es das Ergebnis an gymprint-backup
+(Kennzahl gymprint_backup_realm_drift_result).
+"""
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+import yaml
+
+REALM = "gymprint"
+IDENTITIES = ("clientId", "alias", "name", "username")
+
+
+def compare(expected, actual, path, differences):
+    if isinstance(expected, str) and expected.startswith("$(env:"):
+        return
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict):
+            differences.append(path or "/")
+            return
+        for key, value in expected.items():
+            compare(value, actual.get(key), f"{path}/{key}", differences)
+        return
+    if isinstance(expected, list):
+        if not isinstance(actual, list):
+            differences.append(path)
+            return
+        if all(isinstance(item, dict) for item in expected):
+            for item in expected:
+                identity = next((key for key in IDENTITIES if key in item), None)
+                if identity is None:
+                    continue
+                match = next((other for other in actual if isinstance(other, dict) and other.get(identity) == item[identity]), None)
+                where = f"{path}[{identity}={item[identity]}]"
+                if match is None:
+                    differences.append(f"{where} fehlt")
+                else:
+                    compare(item, match, where, differences)
+            return
+        if sorted(map(str, expected)) != sorted(map(str, actual)):
+            differences.append(path)
+        return
+    if str(expected).lower() != str(actual).lower():
+        differences.append(path)
+
+
+def drift(expected, export):
+    differences = []
+    # Benutzer (Service-Accounts) und Testkonten stehen nicht im Teilexport
+    expected = {key: value for key, value in expected.items() if key not in ("users",)}
+    compare(expected, export, "", differences)
+    return differences
+
+
+def token():
+    url = os.environ["KEYCLOAK_URL"].rstrip("/")
+    if os.environ.get("KEYCLOAK_CLIENT_ID"):
+        form = {"grant_type": "client_credentials", "client_id": os.environ["KEYCLOAK_CLIENT_ID"],
+                "client_secret": os.environ["KEYCLOAK_CLIENT_SECRET"]}
+    else:
+        form = {"grant_type": "password", "client_id": "admin-cli", "username": os.environ["KEYCLOAK_USER"],
+                "password": os.environ["KEYCLOAK_PASSWORD"]}
+    request = urllib.request.Request(f"{url}/realms/master/protocol/openid-connect/token",
+                                     data=urllib.parse.urlencode(form).encode(), method="POST")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return url, json.load(response)["access_token"]
+
+
+def fetch():
+    url, access = token()
+    request = urllib.request.Request(
+        f"{url}/admin/realms/{REALM}/partial-export?exportClients=true&exportGroupsAndRoles=true", method="POST",
+        headers={"Authorization": f"Bearer {access}"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.load(response)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--expected", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--export")
+    source.add_argument("--export-dir")
+    parser.add_argument("--record")
+    args = parser.parse_args()
+    try:
+        with open(args.expected, encoding="utf-8") as file:
+            expected = yaml.safe_load(file)
+        if args.export:
+            with open(args.export, encoding="utf-8") as file:
+                export = json.load(file)
+        else:
+            export = fetch()
+            os.makedirs(args.export_dir, mode=0o700, exist_ok=True)
+            day = datetime.date.today().isoformat()
+            target = os.path.join(args.export_dir, f"realm-{REALM}-{day}.json")
+            with open(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as file:
+                json.dump(export, file, indent=2, sort_keys=True)
+            print(f"Export abgelegt: {target}")
+    except (OSError, KeyError, ValueError, yaml.YAMLError) as error:
+        print(f"FEHLER: Realm-Abgleich nicht möglich ({type(error).__name__})", file=sys.stderr)
+        return 2
+    differences = drift(expected, export)
+    for difference in differences:
+        print(f"Abweichung: {difference}")
+    print("Realm wie im Repository" if not differences else f"{len(differences)} Abweichung(en): keycloak-config-cli erneut anwenden oder Repository nachziehen")
+    if args.record:
+        subprocess.run([args.record, "realm-drift-result", "1" if differences else "0"], check=False)
+    return 1 if differences else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -76,14 +76,39 @@ ssh-keyscan -t ed25519 staging.gymprint.<domain>   # Ausgabe für STAGING_SSH_KN
   - Variable: `STAGING_URL` (`https://staging.gymprint.<domain>`, ohne Schrägstrich am Ende).
 - Unter Settings → Secrets and variables → Actions → Variables die Repository-Variable `STAGING_DEPLOY` = `true`. Ohne sie laufen die Jobs **Image für staging** und **Auslieferung staging** nicht.
 
-### 7. Sicherung
+### 7. Sicherung (pgBackRest, #125, ADR 0098)
+
+Die Datenbank läuft im Image `gymprint-postgres` mit pgBackRest (`GYMPRINT_DB_IMAGE` in `.env`, Digest aus dem CI-Job **Datenbank-Image** bzw. `ops/backup/postgres/build.sh --push`). Einmal einrichten:
 
 ```bash
-sudo cp /opt/gymprint/systemd/gymprint-backup.* /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now gymprint-backup.timer
+# Schlüssel der Datensicherung (landen in secrets-backup/, nur PostgreSQL sieht sie); Werte auch in den Geheimnisspeicher
+openssl rand -base64 48 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_BACKUP_CIPHER_PASS
+openssl rand -base64 48 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_BACKUP_REPO2_CIPHER_PASS
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_BACKUP_S3_KEY
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_BACKUP_S3_KEY_SECRET
+# .env: GYMPRINT_DB_IMAGE, GYMPRINT_BACKUP_S3_BUCKET, _ENDPOINT, _REGION, _REPO2_QUOTA_BYTES (Vorlage .env.example)
+
+# Firewall: aus dem Netz backup nur der S3-Endpunkt (Adresse und Port des Anbieters einsetzen)
+sudo iptables -I DOCKER-USER -s 172.30.125.0/24 -j DROP
+sudo iptables -I DOCKER-USER -s 172.30.125.0/24 -d <S3-Adresse> -p tcp --dport 443 -j ACCEPT
+sudo iptables -I DOCKER-USER -s 172.30.125.0/24 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+sudo netfilter-persistent save
+
+# Nach dem ersten Ausrollen mit dem neuen Image: Stanza und erste Vollsicherung
+sudo -u gymprint bin/gymprint-backup stanza
+sudo -u gymprint bin/gymprint-backup full
+
+sudo cp /opt/gymprint/systemd/gymprint-backup@.service /opt/gymprint/systemd/gymprint-backup-*.timer \
+  /opt/gymprint/systemd/gymprint-realm-drift.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now gymprint-backup-full.timer gymprint-backup-verify.timer gymprint-backup-probe.timer \
+  gymprint-backup-metrics.timer gymprint-realm-drift.timer
 ```
 
-Sicherungen liegen unter `/opt/gymprint/backups/` auf dem Server (in Deutschland), die letzten 14 bleiben. Zweiter Standort und Point-in-Time-Recovery: #125.
+- Realm-Abgleich: `/opt/gymprint/keycloak-export.env` (Rechte 600, Inhalt wie `gymprint-keycloak.env` für keycloak-config-cli: `KEYCLOAK_URL` und Zugang) und `/opt/gymprint/keycloak/gymprint.yaml` (aus `keycloak/realm/`, mit jedem Release kopieren).
+- node_exporter liest die Kennzahlen aus `/opt/gymprint/state/metrics/` (ueberwachung.md).
+- Umstieg von `pg_dump`: alter Timer `gymprint-backup.timer` abschalten und löschen (`systemctl disable --now gymprint-backup.timer`), Dumps unter `backups/` nach 30 Tagen löschen. Das neue Image übernimmt das bestehende Volume `postgresql-data` unverändert.
+- Wiederherstellung: [`ops/backup/RESTORE.md`](../../ops/backup/RESTORE.md); vierteljährliche Probe auf dieser Umgebung, Protokoll in [`wiederherstellungsproben.md`](wiederherstellungsproben.md).
 
 ### 7a. Geokodierung mit Photon
 

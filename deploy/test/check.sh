@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prüft die Betriebsdateien unter deploy/, ops/photon/ und ops/monitoring/ (#53, #81, #123, #124, ADR 0028, ADR 0096, ADR 0097): Skript-Tests,
+# Prüft die Betriebsdateien unter deploy/, ops/photon/, ops/monitoring/ und ops/backup/ (#53, #81, #123, #124, #125,
+# ADR 0028, ADR 0096, ADR 0097, ADR 0098): Skript-Tests,
 # Prüfung mit shellcheck, Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
 # Braucht Docker. Aufruf: deploy/test/check.sh
 set -euo pipefail
@@ -10,6 +11,10 @@ CADDY=$(sed -n 's/^ *image: \(caddy:.*\)$/\1/p' compose.yaml)
 
 echo "== Tests für bin/gymprint-deploy"
 test/gymprint-deploy.test.sh
+
+echo "== Tests für bin/gymprint-backup und bin/gymprint-realm-drift (#125)"
+test/gymprint-backup.test.sh
+test/realm-drift.test.sh
 
 echo "== Probe Caddy und ausgehender Proxy (Ereignisstrom ${GYMPRINT_SSE_SECONDS:-30} s)"
 test/proxy.test.sh
@@ -22,7 +27,8 @@ echo "== Überwachung (ops/monitoring, #124)"
 
 echo "== shellcheck"
 docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy bin/gymprint-secret bin/gymprint-smoke bin/gymprint-egress-check \
-    test/gymprint-deploy.test.sh test/proxy.test.sh test/check.sh \
+    bin/gymprint-backup test/gymprint-deploy.test.sh test/gymprint-backup.test.sh test/realm-drift.test.sh test/proxy.test.sh test/check.sh \
+    ../ops/backup/postgres/gymprint-postgres-entrypoint ../ops/backup/postgres/build.sh \
     ../ops/photon/photon-index.sh ../ops/photon/healthcheck.sh ../ops/photon/test/photon-index.test.sh
 
 echo "== Caddyfile"
@@ -40,14 +46,16 @@ echo "squid.conf in Ordnung"
 echo "== compose.yaml"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-printf 'GYMPRINT_DOMAIN=staging.example.org\nGYMPRINT_ACME_EMAIL=ops@example.org\n' > "$tmp/.env"
+printf 'GYMPRINT_DOMAIN=staging.example.org\nGYMPRINT_ACME_EMAIL=ops@example.org\nGYMPRINT_DB_IMAGE=ghcr.io/damaurer/gymprint-postgres@sha256:%064d\n' 0 > "$tmp/.env"
 printf 'GYMPRINT_IMAGE=ghcr.io/damaurer/gymprint@sha256:%064d\n' 0 > "$tmp/image.env"
 cp gymprint.env.example "$tmp/gymprint.env"
 config=$(docker compose -f compose.yaml --project-directory "$tmp" --env-file "$tmp/.env" --env-file "$tmp/image.env" config --format json)
+probe=$(docker compose -f probe.compose.yaml --project-directory "$tmp" --env-file "$tmp/.env" --env-file "$tmp/image.env" config --format json)
 # Härtung und Netze (ADR 0028, ADR 0096) über die aufgelöste Konfiguration
-python3 - "$config" <<'PY'
+python3 - "$config" "$probe" <<'PY'
 import json, sys
 config = json.loads(sys.argv[1])
+probe = json.loads(sys.argv[2])
 services, networks = config["services"], config["networks"]
 errors = []
 for name, service in services.items():
@@ -70,9 +78,27 @@ for name, service in services.items():
     if name != "gymprint" and service.get("user", "0").split(":")[0] in ("", "0", "root"):
         errors.append(f"{name}: läuft als root")
 public = {name for name, network in networks.items() if not network.get("internal")}
-for name in ("postgresql", "gymprint"):
-    if set(services[name]["networks"]) & public:
-        errors.append(f"{name}: hängt an einem Netz mit Verbindung nach außen")
+# PostgreSQL darf zusätzlich nur ins Netz backup (repo2, S3; feste Adressen für die Firewall, ADR 0098)
+if set(services["postgresql"]["networks"]) & public - {"backup"}:
+    errors.append("postgresql: hängt an einem Netz mit Verbindung nach außen außer backup")
+if not networks.get("backup", {}).get("ipam", {}).get("config"):
+    errors.append("Netz backup ohne feste Adressen")
+if set(services["gymprint"]["networks"]) & public:
+    errors.append("gymprint: hängt an einem Netz mit Verbindung nach außen")
+for name, service in services.items():
+    if name != "postgresql" and any("secrets-backup" in str(volume.get("source", "")) for volume in service.get("volumes", [])):
+        errors.append(f"{name}: sieht die Schlüssel der Datensicherung")
+# Wiederherstellungsprobe: Gymprint ohne Zeitpläne und ohne Verbindung nach außen, alles gehärtet
+probe_services, probe_networks = probe["services"], probe["networks"]
+if set(probe_services["gymprint"]["networks"]) - {name for name, network in probe_networks.items() if network.get("internal")}:
+    errors.append("probe.compose.yaml gymprint: hängt an einem Netz mit Verbindung nach außen")
+if probe_services["gymprint"]["environment"].get("GYMPRINT_SCHEDULING_ENABLED") != "false":
+    errors.append("probe.compose.yaml gymprint: geplante Aufgaben nicht abgeschaltet")
+for name, service in probe_services.items():
+    if not service.get("read_only") or service.get("cap_drop") != ["ALL"] or "no-new-privileges:true" not in service.get("security_opt", []):
+        errors.append(f"probe.compose.yaml {name}: nicht gehärtet")
+    if service["environment"].get("GYMPRINT_BACKUP_ARCHIVE", "off") != "off":
+        errors.append(f"probe.compose.yaml {name}: archiviert in ein Repository")
 for name, service in services.items():
     for port in service.get("ports", []):
         if name != "caddy":

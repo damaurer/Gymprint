@@ -5,7 +5,8 @@
   (Alarme in gymprint.yml auf die eigene, die Prüfung von außen darf Einträge mitnutzen).
 - Jeder Alarm kommt in einem promtool-Test vor.
 - Dashboards: gültiges JSON, eindeutige uid, Tag gymprint, Datenquellen nur über die festen uids.
-- Jede Metrik gymprint_* in Regeln und Dashboards entsteht im Code (Micrometer-Name aus src/main/java).
+- Jede Metrik gymprint_* in Regeln und Dashboards entsteht im Code (Micrometer-Name aus src/main/java) oder in
+  deploy/bin/gymprint-backup (Kennzahlen der Datensicherung für node_exporter, #125).
 Aufruf: python3 ops/monitoring/test/consistency.py (aus dem Wurzelverzeichnis des Repositorys)
 """
 import glob
@@ -101,6 +102,8 @@ for path in sorted(glob.glob("ops/monitoring/grafana/dashboards/*.json")):
 
 code = "".join(open(path, encoding="utf-8").read() for path in glob.glob("src/main/java/**/*.java", recursive=True))
 known = {re.sub(r"[.-]", "_", name) for name in re.findall(r'"(gymprint\.[a-z0-9.-]+)"', code)}
+# Kennzahlen der Datensicherung schreibt bin/gymprint-backup für node_exporter (#125, ADR 0098)
+known |= set(re.findall(r"\b(gymprint_backup_[a-z0-9_]+)", open("deploy/bin/gymprint-backup", encoding="utf-8").read()))
 for metric in sorted({m for expr in expressions for m in re.findall(r"\bgymprint_[a-z0-9_]+", expr)}):
     if not any(metric == base or metric.startswith(base + "_") for base in known):
         errors.append(f"Metrik {metric} entsteht nirgends im Code")

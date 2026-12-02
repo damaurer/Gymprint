@@ -12,8 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param initialRetryDelay Abstand nach dem ersten Fehlschlag; verdoppelt sich bei jedem weiteren
  * @param maxRetryDelay größter Abstand zwischen zwei Versuchen
  * @param maxAttempts nach so vielen Fehlschlägen bleibt das Ereignis liegen (Metrik, Protokoll nur mit ID)
- * @param retention so lange bleiben zugestellte Ereignisse zur Nachverfolgung
- * @param cleanupCron Zeitplan für das Aufräumen zugestellter Ereignisse ({@code -} schaltet ab)
+ * @param retention so lange bleiben zugestellte Ereignisse zur Nachverfolgung (Regel {@code domain-events}, #125)
  */
 @ConfigurationProperties("gymprint.events")
 public record EventProperties(
@@ -22,6 +21,5 @@ public record EventProperties(
     Duration initialRetryDelay,
     Duration maxRetryDelay,
     int maxAttempts,
-    Duration retention,
-    String cleanupCron
+    Duration retention
 ) {}

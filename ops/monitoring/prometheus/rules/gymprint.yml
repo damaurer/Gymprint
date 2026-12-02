@@ -555,6 +555,95 @@ groups:
           summary: 'Speicherplatz {{ $labels.mountpoint }} zu {{ $value | humanizePercentage }} belegt'
           description: 'Das Dateisystem mit den Volumes (Datenbank, Logs) ist zu mehr als 80 % belegt.'
           runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#diskspacelow
+  - name: datensicherung
+    rules:
+      - alert: BackupFullMissing
+        expr: 'time() - max by (environment, repo) (gymprint_backup_last_full_success_timestamp_seconds) > 26 * 3600'
+        labels:
+          severity: critical
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'Keine Vollsicherung in repo{{ $labels.repo }} seit {{ $value | humanizeDuration }}'
+          description: 'Die tägliche Vollsicherung (repo1) bzw. ihre Kopie im zweiten Rechenzentrum (repo2) ist älter als 26 Stunden.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupfullmissing
+      - alert: WalArchivingFailing
+        expr: |
+          max by (environment) (gymprint_backup_wal_last_failed_timestamp_seconds) > max by (environment) (gymprint_backup_wal_last_archived_timestamp_seconds)
+          and time() - max by (environment) (gymprint_backup_wal_last_archived_timestamp_seconds) > 600
+        labels:
+          severity: critical
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'WAL-Archivierung schlägt fehl'
+          description: 'Seit mehr als 10 Minuten wird keine WAL-Datei archiviert, der letzte Versuch ist fehlgeschlagen; ohne Archiv keine Wiederherstellung auf einen Zeitpunkt (RPO 15 Minuten).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#walarchivingfailing
+      - alert: BackupVerifyFailed
+        expr: 'max by (environment) (gymprint_backup_verify_result) == 0'
+        labels:
+          severity: critical
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'Prüfung der Sicherungen mit Fehlern'
+          description: 'pgbackrest verify hat in mindestens einem Repository fehlerhafte Dateien gefunden.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupverifyfailed
+      - alert: RestoreProbeFailed
+        expr: |
+          max by (environment) (gymprint_backup_probe_result) == 0
+          or time() - max by (environment) (gymprint_backup_probe_last_run_timestamp_seconds) > 8 * 86400
+        labels:
+          severity: critical
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'Wiederherstellungsprobe fehlgeschlagen oder ausgeblieben'
+          description: 'Die wöchentliche Probe aus repo2 ist fehlgeschlagen oder seit mehr als 8 Tagen nicht gelaufen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#restoreprobefailed
+      - alert: BackupRepoFull
+        expr: 'max by (environment, repo) (gymprint_backup_repo_usage_ratio) > 0.8'
+        for: 30m
+        labels:
+          severity: warning
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'repo{{ $labels.repo }} zu {{ $value | humanizePercentage }} belegt'
+          description: 'Ein Repository der Datensicherung ist zu mehr als 80 % belegt (repo1: Volume, repo2: Kontingent).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backuprepofull
+      - alert: BackupMetricsStale
+        expr: 'time() - max by (environment) (gymprint_backup_metrics_timestamp_seconds) > 900'
+        labels:
+          severity: warning
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'Kennzahlen der Datensicherung veraltet'
+          description: 'gymprint-backup metrics läuft seit mehr als 15 Minuten nicht; die übrigen Alarme der Datensicherung sehen keinen aktuellen Stand.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupmetricsstale
+      - alert: RealmDrift
+        expr: 'max by (environment) (gymprint_backup_realm_drift_result) == 1'
+        labels:
+          severity: warning
+          component: infra
+          b6: Datensicherung
+        annotations:
+          summary: 'Realm weicht vom Repository ab'
+          description: 'Der wöchentliche Realm-Export unterscheidet sich vom Stand in keycloak/realm/gymprint.yaml.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#realmdrift
+  - name: aufbewahrung
+    rules:
+      - alert: RetentionStalled
+        expr: 'time() - min by (environment, rule) (gymprint_retention_last_success_seconds) > 48 * 3600'
+        labels:
+          severity: warning
+          component: app
+          b6: Aufbewahrung
+        annotations:
+          summary: 'Aufbewahrungsregel {{ $labels.rule }} seit {{ $value | humanizeDuration }} ohne Erfolg'
+          description: 'Eine Aufbewahrungsregel hat seit mehr als 48 Stunden nicht erfolgreich gelöscht; Daten bleiben länger als zugesagt.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#retentionstalled
   - name: zertifikate
     rules:
       - alert: CertificateExpiresSoon

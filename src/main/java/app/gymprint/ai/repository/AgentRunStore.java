@@ -151,12 +151,17 @@ public class AgentRunStore {
         return timestamp == null ? null : timestamp.toInstant();
     }
 
-    /** Läufe älter als {@code before}, ohne aktive. */
-    public int deleteRunsOlderThan(Instant before) {
-        return jdbc.update("delete from agent_run where created_at < ? and status not in ('queued', 'running')", Timestamp.from(before));
+    /** Läufe älter als {@code before}, ohne aktive; höchstens {@code limit} Zeilen (Aufbewahrung in Stapeln, #125). */
+    public int deleteRunsOlderThan(Instant before, int limit) {
+        return jdbc.update(
+            "delete from agent_run where ctid = any(array(select ctid from agent_run where created_at < ? and status not in ('queued', 'running') limit ?))",
+            Timestamp.from(before),
+            limit
+        );
     }
 
-    public int deleteToolInvocationsOlderThan(Instant before) {
-        return jdbc.update("delete from tool_invocation where created_at < ?", Timestamp.from(before));
+    /** Werkzeugaufrufe älter als {@code before}; höchstens {@code limit} Zeilen. */
+    public int deleteToolInvocationsOlderThan(Instant before, int limit) {
+        return jdbc.update("delete from tool_invocation where ctid = any(array(select ctid from tool_invocation where created_at < ? limit ?))", Timestamp.from(before), limit);
     }
 }

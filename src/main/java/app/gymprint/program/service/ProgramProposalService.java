@@ -1,5 +1,6 @@
 package app.gymprint.program.service;
 
+import app.gymprint.repository.RestoreEventStore;
 import app.gymprint.gym.service.GymReferences;
 import app.gymprint.plan.service.PlanReferences;
 import app.gymprint.program.domain.PlanProposal;
@@ -193,6 +194,7 @@ public class ProgramProposalService {
     private final ProgramRulesService rules;
     private final JsonMapper json;
     private final Clock clock;
+    private final RestoreEventStore restores;
 
     ProgramProposalService(
         PlanProposalRepository proposals,
@@ -207,8 +209,10 @@ public class ProgramProposalService {
         SyncChangeRecorder changes,
         ProgramRulesService rules,
         JsonMapper json,
-        Clock clock
+        Clock clock,
+        RestoreEventStore restores
     ) {
+        this.restores = restores;
         this.rules = rules;
         this.proposals = proposals;
         this.proposalChanges = proposalChanges;
@@ -520,10 +524,14 @@ public class ProgramProposalService {
     /**
      * Offene Vorschläge, die in höchstens {@link #REMINDER_BEFORE} ablaufen: genau einmal je Vorschlag (markiert in
      * derselben Transaktion). Liefert die Personen für die Erinnerung.
+     *
+     * <p>Nach einer Wiederherstellung (#125, TNFA-15) gilt ein Vorschlag, dessen Erinnerung schon vor dem Zeitpunkt der
+     * Wiederherstellung fällig war, als erinnert: Ob sie hinausging, weiß die zurückgespielte Datenbank nicht.
      */
     @Transactional
     public List<UUID> claimReminders() {
         Instant now = clock.instant();
+        restores.notificationCutoff().ifPresent(cutoff -> store.skipRemindersDueBefore(cutoff.plus(REMINDER_BEFORE), now));
         return store.claimReminders(now, now.plus(REMINDER_BEFORE)).stream().map(ProposalStore.Interrupted::ownerId).toList();
     }
 

@@ -91,8 +91,8 @@ class OutboxStore {
         return jdbc.queryForList("select attempts from domain_event where id = ?", Integer.class, id).stream().findFirst().orElse(0);
     }
 
-    int deleteDeliveredBefore(Instant before) {
-        return jdbc.update("delete from domain_event where delivered_at < ?", Timestamp.from(before));
+    int deleteDeliveredBefore(Instant before, int limit) {
+        return jdbc.update("delete from domain_event where ctid = any(array(select ctid from domain_event where delivered_at < ? limit ?))", Timestamp.from(before), limit);
     }
 
     void deleteAllByOwnerId(UUID ownerId) {

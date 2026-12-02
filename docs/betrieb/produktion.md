@@ -86,7 +86,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 ### 7. Sicherung, Photon, Monitoring
 
-- Sicherung: `systemd/gymprint-backup.*` wie in testumgebung.md Abschnitt 7; zweiter Standort und Point-in-Time-Recovery mit #125.
+- Sicherung: pgBackRest wie in testumgebung.md Abschnitt 7 (#125, ADR 0098): eigene Schlüssel und eigener Bucket für die Produktion, repo2 in einem zweiten Rechenzentrum in Deutschland. Schlüssel und alle übrigen Geheimnisse (auch die VAPID-Schlüssel) zusätzlich versioniert im Geheimnisspeicher der Betreiber; ohne sie ist repo2 nach Verlust des Servers nicht lesbar. Wiederherstellung: [`ops/backup/RESTORE.md`](../../ops/backup/RESTORE.md).
 - Photon: testumgebung.md Abschnitt 7a. Der Container hängt im Netz `gymprint_internal` und hat keinen Weg ins Internet; die Auszüge lädt das Skript auf dem Host.
 - Überwachung (Prometheus, Alertmanager, Grafana, Loki) und Prüfung von außen: [`ueberwachung.md`](ueberwachung.md).
 

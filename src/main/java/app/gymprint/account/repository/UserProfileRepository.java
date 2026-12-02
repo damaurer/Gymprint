@@ -53,4 +53,17 @@ public interface UserProfileRepository extends Repository<UserProfile, UUID> {
 
         String getDisplayName();
     }
+
+    /**
+     * Nur für den Abgleich nach einer Wiederherstellung (#125): ID und Keycloak-Subject aller Profile, ohne weitere
+     * Angaben. Nach außen gibt es weiter keine Liste der Profile.
+     */
+    @Query("select p.id as id, p.keycloakSubject as subject from UserProfile p order by p.id")
+    List<ProfileSubject> findAllSubjects();
+
+    interface ProfileSubject {
+        UUID getId();
+
+        String getSubject();
+    }
 }

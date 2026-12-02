@@ -48,8 +48,8 @@ public class IdempotencyStore {
     }
 
     /** Entfernt Schlüssel, die älter als {@code before} sind; liefert die Anzahl. */
-    public int deleteOlderThan(Instant before) {
-        return jdbc.update("delete from idempotency_key where created_at < ?", Timestamp.from(before));
+    public int deleteOlderThan(Instant before, int limit) {
+        return jdbc.update("delete from idempotency_key where ctid = any(array(select ctid from idempotency_key where created_at < ? limit ?))", Timestamp.from(before), limit);
     }
 
     public long countByOwnerId(UUID ownerId) {

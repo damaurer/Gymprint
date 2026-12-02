@@ -165,7 +165,7 @@ public class ReminderStore {
     }
 
     /** Aufbewahrung: Protokoll älter als {@code before} löschen. */
-    public int purge(Instant before) {
-        return jdbc.update("delete from reminder_dispatch where created_at < ?", Timestamp.from(before));
+    public int purge(Instant before, int limit) {
+        return jdbc.update("delete from reminder_dispatch where ctid = any(array(select ctid from reminder_dispatch where created_at < ? limit ?))", Timestamp.from(before), limit);
     }
 }

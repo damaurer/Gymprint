@@ -63,6 +63,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
     private int port;
 
     @Autowired
+    private app.gymprint.account.keycloak.KeycloakAdminClient keycloakAdmin;
+
+    @Autowired
     private KeycloakContainer keycloak;
 
     @Autowired
@@ -115,6 +118,7 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("user_equipment_setting", () -> pushOperation(browser, "equipment-setting", ExerciseSettingIds.equipmentSetting(owner, rower, null), Map.of("exerciseId", rower, "entries", List.of(Map.of("name", "Sitz", "value", "5")))));
         creators.put("sync_change", () -> {});
         creators.put("idempotency_key", () -> {});
+        creators.put("sync_change_floor", () -> jdbc.update("insert into sync_change_floor (id, owner_id, seq) values (?, ?, 1)", TestIds.id(), owner));
         creators.put("example_note", () -> notes.create(owner, null, "Kniebeugen"));
         UUID proposed = TestIds.id();
         creators.put("exercise", () -> {
@@ -623,6 +627,19 @@ class AccountDeletionIT extends AbstractRepositoryIT {
             keycloakUserId
         );
         return id;
+    }
+
+    /** Abgleich nach einer Wiederherstellung (#125): alle Benutzer seitenweise, auch über mehrere Seiten. */
+    @Test
+    void listsAllKeycloakUsersPageByPage() {
+        String first = createKeycloakUser("liste-" + UUID.randomUUID().toString().substring(0, 8));
+        String second = createKeycloakUser("liste-" + UUID.randomUUID().toString().substring(0, 8));
+
+        java.util.Set<String> ids = keycloakAdmin.allUserIds(1);
+
+        assertThat(ids).contains(first, second).hasSize(users().count());
+        users().delete(first).close();
+        users().delete(second).close();
     }
 
     private String createKeycloakUser(String username) {

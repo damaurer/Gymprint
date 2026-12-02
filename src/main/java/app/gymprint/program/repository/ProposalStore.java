@@ -67,6 +67,18 @@ public class ProposalStore {
     }
 
     /**
+     * Offene, noch nicht erinnerte Vorschläge, die bis {@code until} ablaufen, als erinnert markieren, ohne zu erinnern
+     * (nach einer Wiederherstellung, #125). Liefert die Anzahl.
+     */
+    public int skipRemindersDueBefore(Instant until, Instant now) {
+        return jdbc.update(
+            "update plan_proposal set reminded_at = ? where status = 'open' and reminded_at is null and valid_until <= ?",
+            Timestamp.from(now),
+            Timestamp.from(until)
+        );
+    }
+
+    /**
      * Personen mit „Automatisch nach Leistung“ und aktivem Programm, deren letzter Nachtlauf vor {@code before} liegt,
      * seitenweise nach ID ab {@code after} (ausschließlich; {@code null} = von vorn). Seitenweise, weil Personen, deren
      * Platz im Zeitfenster noch nicht erreicht ist, sonst die Seite füllen und andere aus ihrer Nacht verdrängen.

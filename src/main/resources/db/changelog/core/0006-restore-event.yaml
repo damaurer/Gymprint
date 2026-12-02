@@ -1,0 +1,63 @@
+# Wiederherstellungen der Datenbank (#125, docs/03 B7, ADR 0098). Eine Zeile legt ops/backup/bin/gymprint-backup
+# post-restore in der zurückgespielten Datenbank an, bevor Gymprint startet. Sie wirkt dreifach:
+# - neue Sync-Epoche (ID der neuesten Zeile): Geräte senden ihre Warteschlange und frische Einheiten erneut und laden neu;
+# - restored_at ist der Sperrzeitpunkt für Benachrichtigungen: Anlässe davor werden nicht mehr versendet (TNFA-15);
+# - reconcile_*: Abgleich der Profile mit Keycloak (nachträglich gelöschte Konten wieder löschen), mit Grenzwert.
+databaseChangeLog:
+  - changeSet:
+      id: core-0006-restore-event
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: restore_event
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_restore_event
+              - column:
+                  name: restored_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # neuester Stand oder Zeitpunkt der Wiederherstellung, nur zur Nachvollziehbarkeit
+              - column:
+                  name: target
+                  type: varchar(64)
+              # pending, dry_run, review, keycloak_incomplete, done
+              - column:
+                  name: reconcile_status
+                  type: varchar(32)
+                  defaultValue: pending
+                  constraints:
+                    nullable: false
+              # Probelauf: nur zählen, nichts löschen
+              - column:
+                  name: reconcile_dry_run
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              # Vom Betreiber freigegebene Anzahl über dem Grenzwert (gymprint-backup reconcile --allow N)
+              - column:
+                  name: reconcile_allow
+                  type: int
+              - column:
+                  name: reconcile_found
+                  type: int
+              - column:
+                  name: reconcile_deleted
+                  type: int
+              - column:
+                  name: reconciled_at
+                  type: timestamp with time zone
+        - sql:
+            sql: alter table restore_event add constraint ck_restore_event_reconcile_status check (reconcile_status in ('pending', 'dry_run', 'review', 'keycloak_incomplete', 'done'))
+        - createIndex:
+            tableName: restore_event
+            indexName: ix_restore_event_restored_at
+            columns:
+              - column:
+                  name: restored_at

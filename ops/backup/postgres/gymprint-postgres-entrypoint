@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Einstiegspunkt des Datenbank-Images (#125, ADR 0098): schreibt die pgBackRest-Konfiguration aus secrets/ in ein
+# tmpfs und startet PostgreSQL mit WAL-Archivierung über pgBackRest (asynchron mit Spool, archive_timeout 300 s).
+#
+# Umgebung (deploy/compose.yaml, Werte aus /opt/gymprint/.env):
+#   GYMPRINT_BACKUP_S3_BUCKET, _S3_ENDPOINT, _S3_REGION   zweites Repository (S3, zweites Rechenzentrum in Deutschland);
+#                                                         leer = nur repo1 (lokale Probe, Entwicklung)
+#   GYMPRINT_BACKUP_RETENTION_DAYS                        Aufbewahrung in Tagen (Standard 30), zeitbasiert
+#   GYMPRINT_BACKUP_ARCHIVE                               "off" schaltet die Archivierung ab (Wiederherstellungsprobe)
+# Geheimnisse (Dateien in /run/secrets/backup = secrets-backup/ auf dem Server, bin/gymprint-secret):
+#   GYMPRINT_BACKUP_CIPHER_PASS                           Schlüssel für repo1 (aes-256-cbc)
+#   GYMPRINT_BACKUP_REPO2_CIPHER_PASS                     Schlüssel für repo2 (eigener Wert)
+#   GYMPRINT_BACKUP_S3_KEY, GYMPRINT_BACKUP_S3_KEY_SECRET Zugang zum Bucket
+set -euo pipefail
+
+SECRETS="${GYMPRINT_BACKUP_SECRETS_DIR:-/run/secrets/backup}"
+CONFIG="${PGBACKREST_CONFIG:-/run/pgbackrest/pgbackrest.conf}"
+
+fail() { echo "gymprint-postgres-entrypoint: $*" >&2; exit 1; }
+secret() {
+    [[ -s "$SECRETS/$1" ]] || fail "Geheimnis $1 fehlt in $SECRETS (bin/gymprint-secret set $1)"
+    tr -d '\n' < "$SECRETS/$1"
+}
+
+write_config() {
+    local retention="${GYMPRINT_BACKUP_RETENTION_DAYS:-30}"
+    [[ "$retention" =~ ^[0-9]+$ ]] || fail "GYMPRINT_BACKUP_RETENTION_DAYS ist keine Zahl"
+    mkdir -p "$(dirname "$CONFIG")"
+    (
+        umask 077
+        {
+            echo "[global]"
+            echo "repo1-path=/var/lib/pgbackrest"
+            echo "repo1-retention-full-type=time"
+            echo "repo1-retention-full=$retention"
+            echo "repo1-cipher-type=aes-256-cbc"
+            echo "repo1-cipher-pass=$(secret GYMPRINT_BACKUP_CIPHER_PASS)"
+            if [[ -n "${GYMPRINT_BACKUP_S3_BUCKET:-}" ]]; then
+                echo "repo2-type=s3"
+                echo "repo2-path=/gymprint"
+                echo "repo2-s3-bucket=$GYMPRINT_BACKUP_S3_BUCKET"
+                echo "repo2-s3-endpoint=${GYMPRINT_BACKUP_S3_ENDPOINT:?GYMPRINT_BACKUP_S3_ENDPOINT fehlt}"
+                echo "repo2-s3-region=${GYMPRINT_BACKUP_S3_REGION:?GYMPRINT_BACKUP_S3_REGION fehlt}"
+                echo "repo2-s3-uri-style=${GYMPRINT_BACKUP_S3_URI_STYLE:-host}"
+                echo "repo2-s3-key=$(secret GYMPRINT_BACKUP_S3_KEY)"
+                echo "repo2-s3-key-secret=$(secret GYMPRINT_BACKUP_S3_KEY_SECRET)"
+                echo "repo2-retention-full-type=time"
+                echo "repo2-retention-full=$retention"
+                echo "repo2-cipher-type=aes-256-cbc"
+                echo "repo2-cipher-pass=$(secret GYMPRINT_BACKUP_REPO2_CIPHER_PASS)"
+            fi
+            echo "archive-async=y"
+            echo "spool-path=/var/spool/pgbackrest"
+            echo "compress-type=zst"
+            echo "process-max=2"
+            echo "start-fast=y"
+            echo "log-level-console=info"
+            echo "log-level-stderr=warn"
+            echo "log-level-file=off"
+            echo
+            echo "[gymprint]"
+            echo "pg1-path=${PGDATA:-/var/lib/postgresql/18/docker}"
+            echo "pg1-socket-path=/var/run/postgresql"
+            echo "pg1-user=${POSTGRES_USER:-gymprint}"
+            echo "pg1-database=${POSTGRES_DB:-gymprint}"
+        } > "$CONFIG.tmp"
+        mv "$CONFIG.tmp" "$CONFIG"
+    )
+}
+
+main() {
+    write_config
+    if [[ "${1:-}" == postgres && "${GYMPRINT_BACKUP_ARCHIVE:-on}" != off ]]; then
+        set -- "$@" \
+            -c wal_level=replica \
+            -c archive_mode=on \
+            -c "archive_command=pgbackrest --stanza=gymprint archive-push %p" \
+            -c archive_timeout=300
+    fi
+    exec docker-entrypoint.sh "$@"
+}
+
+main "$@"

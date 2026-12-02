@@ -30,6 +30,15 @@ import {
 } from './local-db';
 import { COMMUNITY_RULES, SYNC_FOLLOW_UPS } from './sync-hooks';
 import { LOCAL_NOW, LocalStore } from './local-store.service';
+import { DEVICE_ID } from '../settings/device-id';
+import {
+  RESEND_ACTIVE_ENTITY,
+  RESEND_ENTITY,
+  SYNC_EPOCH_KEY,
+  epochChanged,
+  resendActiveOperations,
+  resendOperations,
+} from './sync-epoch';
 
 /** Höchstens so viele Operationen je `POST /api/sync/push` (Grenze des Servers, ADR 0023). */
 export const PUSH_BATCH_SIZE = 200;
@@ -84,12 +93,16 @@ interface ChangesPage {
   /** Änderungen gemeinsamer Daten im Spiegelungsumfang (Gyms, ADR 0053); nur mit `scopeSince`. */
   scopeChanges?: ServerChange[];
   scopeNext?: number | null;
+  /** Sync-Epoche des Servers: ID der letzten Wiederherstellung (#125). */
+  epoch?: string;
 }
 
 interface Snapshot {
   seq: number;
   /** Folge-Nummer der Bereichsänderungen (gemeinsame Daten), ab der `scopeSince` weiterläuft. */
   scopeSeq?: number;
+  /** Sync-Epoche des Servers (#125). */
+  epoch?: string;
   entities: Record<string, Record<string, unknown>[]>;
 }
 
@@ -104,6 +117,9 @@ export type ConflictChoice = 'local' | 'server';
 
 /** Der Server hat mindestens eine Operation nicht verarbeiten können (`FAILED`); später erneut. */
 class RetryLater extends Error {}
+
+/** Der Server wurde wiederhergestellt oder der Stand des Geräts ist zu alt (#125): erneut senden und neu laden. */
+class RestartFeed extends Error {}
 
 export const SYNC_STATE_KEY = 'changes';
 /**
@@ -134,6 +150,7 @@ export class SyncService {
   private readonly injector = inject(Injector);
   private readonly communityRules = inject(COMMUNITY_RULES);
   private readonly followUps = inject(SYNC_FOLLOW_UPS);
+  private readonly deviceId = inject(DEVICE_ID);
 
   private readonly syncingState = signal(false);
   private readonly lastSyncState = signal<Date | null>(null);
@@ -243,7 +260,12 @@ export class SyncService {
       const position =
         state && scope ? { since: state.seq, scopeSince: scope.seq } : await this.loadSnapshot(db);
       await this.push(db);
-      await this.pull(db, position);
+      try {
+        await this.pull(db, position);
+      } catch (error) {
+        if (!(error instanceof RestartFeed) && !isExpired(error)) throw error;
+        await this.restart(db);
+      }
       for (const followUp of this.followUps) await followUp.afterSync(db);
       this.connectivity.markReachable();
       this.failures = 0;
@@ -278,7 +300,37 @@ export class SyncService {
       await db.syncState.put({ key: SYNC_STATE_KEY, seq: snapshot.seq, at });
       await db.syncState.put({ key: SCOPE_STATE_KEY, seq: snapshot.scopeSeq ?? 0, at });
     });
+    if (snapshot.epoch !== undefined)
+      await db.meta.put({ key: SYNC_EPOCH_KEY, value: snapshot.epoch });
     return { since: snapshot.seq, scopeSince: snapshot.scopeSeq ?? 0 };
+  }
+
+  /**
+   * Nach einer Wiederherstellung des Servers oder mit zu altem Stand (#125, `sync-epoch.ts`): Warteschlange senden,
+   * Einheiten der letzten 24 Stunden und das laufende Training dieses Geräts erneut senden, dann neu laden.
+   */
+  private async restart(db: LocalDb): Promise<void> {
+    await this.push(db);
+    const newKey = () => crypto.randomUUID();
+    const operations = [
+      ...resendOperations(await db.records(RESEND_ENTITY).toArray(), this.now(), newKey),
+      ...(hasTable(db, RESEND_ACTIVE_ENTITY)
+        ? resendActiveOperations(
+            await db.records(RESEND_ACTIVE_ENTITY).toArray(),
+            this.deviceId,
+            this.now(),
+            newKey,
+          )
+        : []),
+    ];
+    for (let start = 0; start < operations.length; start += PUSH_BATCH_SIZE) {
+      await firstValueFrom(
+        this.http.post<PushResponse>('/api/sync/push', {
+          operations: operations.slice(start, start + PUSH_BATCH_SIZE),
+        }),
+      );
+    }
+    await this.pull(db, await this.loadSnapshot(db));
   }
 
   /** Überträgt die Warteschlange in Reihenfolge, je Stapel höchstens 200 Operationen. */
@@ -425,6 +477,10 @@ export class SyncService {
       const page = await firstValueFrom(
         this.http.get<ChangesPage>('/api/sync/changes', { params }),
       );
+      const known = (await db.meta.get(SYNC_EPOCH_KEY))?.value;
+      if (epochChanged(known, page.epoch)) throw new RestartFeed();
+      if (known === undefined && page.epoch !== undefined)
+        await db.meta.put({ key: SYNC_EPOCH_KEY, value: page.epoch });
       const changes = [...page.changes, ...(page.scopeChanges ?? [])];
       const tables = [...new Set(changes.map((change) => change.entity))]
         .filter((entity) => hasTable(db, entity))
@@ -669,6 +725,11 @@ async function rebase(db: LocalDb, entry: OutboxEntry, result: PushResult): Prom
     (item) => item.status === 'pending' && item.baseVersion === entry.baseVersion,
   );
   for (const item of following) await db.outbox.update(item.seq!, { baseVersion: result.version });
+}
+
+/** 410 `sync-changes-expired`: Der Stand des Geräts liegt vor der aufbewahrten Änderungsfolge (#125). */
+function isExpired(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 410;
 }
 
 function toOperation(entry: OutboxEntry) {

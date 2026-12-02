@@ -13,6 +13,7 @@ public final class SyncErrors {
     public static final URI OPERATION_NOT_ALLOWED = ProblemTypes.type("sync-operation-not-allowed");
     public static final URI DEPENDENCY_FAILED = ProblemTypes.type("sync-dependency-failed");
     public static final URI DELETED = ProblemTypes.type("sync-deleted");
+    public static final URI CHANGES_EXPIRED = ProblemTypes.type("sync-changes-expired");
 
     private SyncErrors() {}
 
@@ -22,6 +23,14 @@ public final class SyncErrors {
 
     public static GymprintException unknownField() {
         return new GymprintException(HttpStatus.BAD_REQUEST, UNKNOWN_FIELD, "error.sync.unknownField");
+    }
+
+    /**
+     * Der angefragte Stand ist älter als die aufbewahrte Änderungsfolge (#125, docs/02 §3.8a): Das Gerät lädt den
+     * vollständigen Stand neu, wie nach einer neuen Epoche.
+     */
+    static GymprintException changesExpired() {
+        return new GymprintException(HttpStatus.GONE, CHANGES_EXPIRED, "error.sync.changesExpired");
     }
 
     public static GymprintException operationNotAllowed() {

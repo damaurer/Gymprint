@@ -166,6 +166,46 @@ public class KeycloakAdminClient {
         }
     }
 
+    /**
+     * IDs aller Benutzer des Realms, seitenweise (#125, Abgleich nach einer Wiederherstellung). Weicht die Zahl der
+     * gelesenen von {@code /users/count} ab oder scheitert eine Seite, ist die Antwort unvollständig: Dann darf niemand
+     * deshalb gelöscht werden.
+     *
+     * @throws KeycloakUnavailableException bei Netz- oder Serverfehlern und bei unvollständiger Antwort
+     */
+    public java.util.Set<String> allUserIds(int pageSize) {
+        Integer expected = call(() -> admin.get().uri(adminUri + "/users/count").retrieve().body(Integer.class));
+        if (expected == null) {
+            throw new KeycloakUnavailableException(new IllegalStateException("Keycloak lieferte keine Anzahl"));
+        }
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (int first = 0; ; first += pageSize) {
+            int offset = first;
+            UserRepresentation[] page = call(() ->
+                admin
+                    .get()
+                    .uri(adminUri + "/users?briefRepresentation=true&first={first}&max={max}", offset, pageSize)
+                    .retrieve()
+                    .body(UserRepresentation[].class)
+            );
+            if (page == null) {
+                throw new KeycloakUnavailableException(new IllegalStateException("Keycloak lieferte keine Seite"));
+            }
+            for (UserRepresentation user : page) {
+                if (user.id() != null) {
+                    ids.add(user.id());
+                }
+            }
+            if (page.length < pageSize) {
+                break;
+            }
+        }
+        if (ids.size() < expected) {
+            throw new KeycloakUnavailableException(new IllegalStateException("Keycloak lieferte " + ids.size() + " von " + expected + " Benutzern"));
+        }
+        return ids;
+    }
+
     private synchronized String token() {
         Instant now = clock.instant();
         if (token != null && now.isBefore(tokenValidUntil)) {

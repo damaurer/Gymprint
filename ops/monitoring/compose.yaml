@@ -152,6 +152,8 @@ services:
       - --path.sysfs=/host/sys
       - --path.rootfs=/host/root
       - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+      # Kennzahlen der Datensicherung aus bin/gymprint-backup metrics (#125, ADR 0098)
+      - --collector.textfile.directory=/host/root/opt/gymprint/state/metrics
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro

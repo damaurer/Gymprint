@@ -1,0 +1,12 @@
+# Wiederherstellungsprobe aus repo2 wöchentlich (#125, ADR 0098, docs/03 B7)
+[Unit]
+Description=Gymprint Wiederherstellungsprobe aus repo2 wöchentlich
+
+[Timer]
+OnCalendar=Sun *-*-* 10:00:00
+Persistent=true
+RandomizedDelaySec=5m
+Unit=gymprint-backup@probe.service
+
+[Install]
+WantedBy=timers.target

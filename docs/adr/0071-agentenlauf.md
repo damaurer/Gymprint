@@ -44,7 +44,7 @@ Der Ausfallschutz gilt je Zweck. Wird eine andere Konfiguration aktiv, beginnt e
 
 ### Aufbewahrung, Verlauf leeren, Datenauskunft
 
-- `AgentRunRetentionJob` (`@Scheduled` mit `gymprint.ai.runs.cleanup-cron`, ShedLock `agent-run-retention`) löscht nach `retention` (90 Tage) beendete Läufe, Werkzeugaufrufe und Tageszähler. Konversationen und Nachrichten bleiben, bis die Person sie löscht.
+- `AgentRunRetentionJob` (`@Scheduled` mit `gymprint.ai.runs.cleanup-cron`, ShedLock `agent-run-retention`) löscht nach `retention` (90 Tage) beendete Läufe, Werkzeugaufrufe und Tageszähler. Konversationen und Nachrichten bleiben, bis die Person sie löscht. Seit #125 Aufbewahrungsregeln `ai-runs`, `ai-usage-days` und `daily-counters` im gemeinsamen Lauf (ADR 0098), ohne eigenen Zeitplan.
 - „Verlauf leeren“: `DELETE /api/ai/conversations/{id}` und `DELETE /api/ai/conversations` (204, 409 `ai-busy` bei aktivem Lauf). Gelöschte Objekte gehen als Löschungen an die Geräte.
 - `CoachDataContributor` (Abschnitt `coach`, Reihenfolge `UserDataOrder.COACH`) exportiert Konversationen, Nachrichten, Werkzeugaufrufe, Läufe ohne Debug-Daten und Zähler. Er importiert Konversationen und Nachrichten mit ersetzten IDs; eine beim Export noch entstehende Antwort wird `error`/`interrupted`. Bei der Kontolöschung löscht er alles. Ohne Verbindung exportiert der Client die gespiegelten Konversationen und Nachrichten.
 
