@@ -50,7 +50,7 @@ EOF
 
 run() {
     GYMPRINT_HOME="$HOME_DIR" GYMPRINT_DOCKER="$STUBS/docker" GYMPRINT_COSIGN="$STUBS/cosign" GYMPRINT_CURL="$STUBS/curl" \
-        GYMPRINT_IMAGE_REPOSITORY="$REPO" GYMPRINT_COSIGN_IDENTITY="https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop" \
+        GYMPRINT_IMAGE_REPOSITORY="$REPO" GYMPRINT_COSIGN_IDENTITY="https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs" \
         GYMPRINT_HEALTH_TIMEOUT=1 GYMPRINT_HEALTH_INTERVAL=0.2 GYMPRINT_BACKUP_KEEP="${KEEP:-14}" \
         "$SCRIPT" "$@" > "$WORK/out" 2>&1
 }
@@ -63,7 +63,7 @@ check "erstes Ausrollen gelingt" "run deploy $A"
 check "laufendes Image mit Digest in image.env" "[[ \$(state image.env) == GYMPRINT_IMAGE=$REPO@$A ]]"
 check "current ist A, kein previous" "[[ \$(state current) == $A && -z \$(state previous) ]]"
 check "Signatur mit Identität und Aussteller geprüft" \
-    "grep -q -- 'cosign verify $REPO@$A --certificate-identity https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop --certificate-oidc-issuer https://token.actions.githubusercontent.com' $STUBS/calls"
+    "grep -q -- 'cosign verify $REPO@$A --certificate-identity https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs --certificate-oidc-issuer https://token.actions.githubusercontent.com' $STUBS/calls"
 check "Pull per Digest" "grep -q -- 'docker pull --quiet $REPO@$A' $STUBS/calls"
 
 # --- Zweites Ausrollen mit Sicherung
@@ -127,7 +127,7 @@ setup
 RELEASE='^https://github\.com/damaurer/Gymprint/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
 check "Identität als Muster hat Vorrang" "GYMPRINT_COSIGN_IDENTITY_REGEXP='$RELEASE' run deploy $A && grep -qF -- \"--certificate-identity-regexp $RELEASE --certificate-oidc-issuer\" $STUBS/calls"
 check "Muster passt nur auf Release-Tags" \
-    "[[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/tags/v1.2.3 =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/heads/v1 =~ \$RELEASE ]]"
+    "[[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/tags/v1.2.3 =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/heads/v1 =~ \$RELEASE ]]"
 
 # --- Geheimnisse (bin/gymprint-secret, #123)
 SECRET="$(dirname "$SCRIPT")/gymprint-secret"
