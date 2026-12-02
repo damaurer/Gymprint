@@ -796,7 +796,7 @@
       "of": "of {{total}}",
       "skip": "Skip",
       "extend": "+{{seconds}} s",
-      "extendLabel": "Extend rest by {{seconds}} seconds",
+      "extendLabel": "+{{seconds}} s: extend rest",
       "started": "Rest started: {{duration}}",
       "skipped": "Rest skipped",
       "over": "Rest is over"

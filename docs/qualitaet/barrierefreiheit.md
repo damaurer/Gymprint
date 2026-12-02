@@ -160,7 +160,7 @@ die Tasten im fokussierten Bedienelement; die Übersicht bleibt über „Tastatu
 ## Manuelle Prüfungen
 
 Diese Punkte brauchen echte Hilfsmittel, Geräte und Menschen und sind in der Cloud-Umgebung nicht durchführbar.
-Sie sind als eigenes Issue erfasst und werden dort mit Datum, Gerät, Version und Befund eingetragen.
+Sie sind als #260 erfasst und werden dort mit Datum, Gerät, Version und Befund eingetragen.
 
 ### Screenreader-Durchläufe
 
@@ -202,8 +202,9 @@ Issue mit Bezug auf #127.
 |---|---|---|---|---|
 | Bibliothek, UebungNeu, Ernaehrung, Einstellungen, Profil | 2.4.11 Fokus nicht verdeckt | mittel | Per Tab fokussierte Listeneinträge und Schalter lagen unter Bottom-Navigation bzw. schwebendem Knopf | behoben: `scroll-padding-block` am Dokument (`styles/_base.scss`) |
 | Statistik | 2.5.3 Beschriftung im Namen | mittel | Zeitraum-Chips zeigen „3 M“, heißen aber „3 Monate“ | behoben: Beschriftung ist der Name, voller Zeitraum als Beschreibung |
+| Training, TrainingPause | 2.5.3 Beschriftung im Namen | mittel | Erledigte Sätze zeigten „Erledigt“, Bestleistung und Satzart, der Name enthielt sie nicht; „+30 s“ hieß „Pause um 30 Sekunden verlängern“ | behoben: Name beginnt mit dem sichtbaren Text („Satz 1: 60 kg × 10 erledigt, korrigieren“, „+30 s: Pause verlängern“) |
 | Einstellungen (Übersicht der Kürzel) | 2.1.1 Tastatur (axe `scrollable-region-focusable`) | gering | Die lange Liste im Sheet ließ sich nicht per Tastatur scrollen | behoben: Übersicht fokussierbar und als Region benannt |
 | Profil, Ernaehrung, Einstellungen, Stil/Tokens | 1.4.4 Text 200 % | mittel | Lange Wörter in Schalterzeilen und Abschnittstiteln sowie große Kennzahlen verbreiterten die Seite | behoben: Umbruch in `gp-switch`, Profil, Ernährung und Musterseite |
 | alle | 2.1.4 Einzeltasten-Kürzel | mittel | `/`, `?`, `N`, `P`, `U`, `M` und Leertaste ließen sich nicht abschalten | behoben: Schalter „Einzeltasten-Kürzel“ |
 | AdminHerstellerquellen | – | – | Bildschirm noch nicht gebaut | kommt mit Ausbaustufe 2 (#131 ff.) |
-| alle | Screenreader, Studio-Test, reale Geräte | – | Nicht in der Cloud-Umgebung durchführbar | eigenes Issue für die manuellen Prüfungen |
+| alle | Screenreader, Studio-Test, reale Geräte | – | Nicht in der Cloud-Umgebung durchführbar | #260 |

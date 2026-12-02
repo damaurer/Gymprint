@@ -796,7 +796,7 @@
       "of": "von {{total}}",
       "skip": "Überspringen",
       "extend": "+{{seconds}} s",
-      "extendLabel": "Pause um {{seconds}} Sekunden verlängern",
+      "extendLabel": "+{{seconds}} s: Pause verlängern",
       "started": "Pause gestartet: {{duration}}",
       "skipped": "Pause übersprungen",
       "over": "Pause vorbei"

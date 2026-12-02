@@ -411,7 +411,7 @@ describe('Training', () => {
       expect(save).toHaveBeenCalledTimes(1);
       expect(save.mock.calls[0]![1].exercises[0].loggedSets).toHaveLength(1);
       expect(
-        screen.getByRole('button', { name: /^Satz 1: 60 kg × 10, korrigieren$/ }),
+        screen.getByRole('button', { name: /^Satz 1: 60 kg × 10 erledigt, korrigieren$/ }),
       ).toBeTruthy();
 
       fireEvent.click(within(band).getByRole('button', { name: 'Rückgängig' }));
@@ -545,14 +545,18 @@ describe('Training', () => {
       },
       { action: 'save', values: { weightKg: 62.5, reps: 8 } },
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Satz 1: 60 kg × 10, korrigieren$/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Satz 1: 60 kg × 10 erledigt, korrigieren$/ }),
+    );
     await fixture.whenStable();
     fixture.detectChanges();
     expect(open).toHaveBeenCalledWith(
       SetEditSheet,
       expect.objectContaining({ label: 'Satz 1 korrigieren' }),
     );
-    expect(screen.getByRole('button', { name: /^Satz 1: 62,5 kg × 8, korrigieren$/ })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^Satz 1: 62,5 kg × 8 erledigt, korrigieren$/ }),
+    ).toBeTruthy();
     expect(save).toHaveBeenCalledTimes(1);
   });
 
@@ -624,7 +628,7 @@ describe('Training', () => {
     });
     await expectNoA11yViolations(container);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pause um 30 Sekunden verlängern' }));
+    fireEvent.click(screen.getByRole('button', { name: '+30 s: Pause verlängern' }));
     fixture.detectChanges();
     expect(screen.getByTestId('rest-countdown').textContent?.trim()).toBe('2:30');
     expect(save.mock.calls.at(-1)![1].rest.seconds).toBe(150);
@@ -841,7 +845,7 @@ describe('Training', () => {
       expect(screen.getByText('Satz 1 von 2')).toBeTruthy();
       expect(progress()).toBe('0 von 2 Sätzen');
       expect(
-        screen.getByRole('button', { name: /^Aufwärmen: 60 kg × 10, korrigieren$/ }),
+        screen.getByRole('button', { name: /^Aufwärmen: 60 kg × 10 erledigt, korrigieren$/ }),
       ).toBeTruthy();
       await expectNoA11yViolations(container);
     });
@@ -914,7 +918,7 @@ describe('Training', () => {
       await painted(fixture);
       expect(screen.getByTestId('rest')).toBeTruthy();
       expect(
-        screen.getByRole('button', { name: /^Satz 1 · Rechts: 20 kg × 10, korrigieren$/ }),
+        screen.getByRole('button', { name: /^Satz 1 · Rechts: 20 kg × 10 erledigt, korrigieren$/ }),
       ).toBeTruthy();
       await expectNoA11yViolations(container);
     });

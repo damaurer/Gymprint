@@ -278,7 +278,9 @@ test.describe('Aktives Training', () => {
     const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
     await edit.getByRole('button', { name: 'Wiederholungen um 1 Wdh. erhöhen' }).click();
     await edit.getByTestId('set-edit-save').click();
-    await expect(page.getByRole('button', { name: /^Satz 1: .*× 9, korrigieren$/ })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Satz 1: .*× 9 erledigt, korrigieren$/ }),
+    ).toBeVisible();
     await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
 
     // Restliche sechs Sätze
@@ -592,6 +594,7 @@ test.describe('Ergebnis (#67)', () => {
   test('zeigt Kennzahlen, speichert Bewertung und Notiz und hebt eine Bestleistung hervor', async ({
     browser,
   }, info) => {
+    test.slow();
     const { page } = await person(browser, info);
     const plan = await createPlan(page, ['Bankdrücken']);
 
@@ -641,6 +644,7 @@ test.describe('Erfassungsarten I (#68)', () => {
   test('erfasst Körpergewicht, Unterstützung und einseitig mit je einem Tippen, Aufwärmsatz ohne Volumen', async ({
     browser,
   }, info) => {
+    test.slow();
     const { page } = await person(browser, info);
     const plan = await createPlan(page, [
       'Liegestütz',
@@ -720,6 +724,7 @@ test.describe('Erfassungsarten II (#69)', () => {
   test('erfasst eine Plank mit Timer, ein Intervall mit Phasen über Neuladen und ein Laufband mit Dauer und Distanz', async ({
     browser,
   }, info) => {
+    test.slow();
     const { page } = await person(browser, info);
     await page.clock.install();
     const plan = await createPlan(page, [
@@ -740,13 +745,13 @@ test.describe('Erfassungsarten II (#69)', () => {
       'aria-pressed',
       'true',
     );
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingHalten), bevor die Uhr läuft (axe braucht Sekunden)
+    await expectAccessible(page);
     await page.getByTestId('timer-start').click();
     await expect(status).toHaveText('Timer läuft');
     await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:(30|29)\s*$/);
     await page.clock.fastForward('00:12');
     await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:1[78]\s*$/);
-    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingHalten)
-    await expectAccessible(page);
     await page.getByTestId('timer-stop').click();
     // Die Uhr läuft auch zwischen den Schritten echt weiter (unter Last ein, zwei Sekunden)
     await expect(page.getByTestId('confirm-band')).toContainText(/Satz 1 · 1[2-4] s/);
@@ -757,12 +762,12 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(active.getByTestId('interval-plan')).toHaveText(
       /Arbeit 0:20 · Pause 0:10 · 8 Runden/,
     );
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingIntervall), bevor die Uhr läuft
+    await expectAccessible(page);
     await page.getByTestId('timer-start').click();
     await expect(page.getByTestId('rest')).toBeHidden();
     await expect(page.getByTestId('interval-phase')).toHaveText(/Arbeit/);
     await expect(page.getByTestId('interval-round')).toHaveText('Runde 1 von 8');
-    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingIntervall)
-    await expectAccessible(page);
     await page.clock.fastForward('00:21');
     await expect(page.getByTestId('interval-phase')).toHaveText(/Pause/);
     await expect(status).toHaveText('Pause · Runde 1 von 8');

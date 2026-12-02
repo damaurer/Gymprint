@@ -852,6 +852,29 @@ export class Training {
     return this.setText.describe(values, exercise.trackingType);
   }
 
+  /**
+   * Name eines erfassten Satzes: der sichtbare Text in derselben Reihenfolge, dann „korrigieren“ (WCAG 2.5.3,
+   * der Name enthält die Beschriftung). In der kompakten Liste sind Bestleistung und „Erledigt“ nur für
+   * Screenreader da, sonst sichtbar.
+   */
+  protected loggedSetName(
+    set: LoggedSet,
+    exercise: WorkoutExercise,
+    label: string,
+    doubtful: boolean,
+    compact: boolean,
+  ): string {
+    const parts = [this.describe(set, exercise)];
+    if (set.setType === 'drop' || set.setType === 'failure')
+      parts.push(this.t(`workout.setType.${set.setType}`));
+    if (set.effort !== undefined)
+      parts.push(this.t('workout.effort.short', { value: this.format.number(set.effort, 1) }));
+    if (doubtful) parts.push(this.t('workout.duplicates.badge'));
+    if (this.recordSets().has(set.id)) parts.push(this.t('workout.record.badge'));
+    if (!compact) parts.push(this.t('workout.set.done'));
+    return this.t('workout.set.editLabel', { label, values: parts.join(' ') });
+  }
+
   protected done(exercise: WorkoutExercise): boolean {
     return isExerciseDone(exercise);
   }

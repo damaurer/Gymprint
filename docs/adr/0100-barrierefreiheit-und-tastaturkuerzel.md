@@ -42,12 +42,13 @@ Gemessen wird, was Vergrößern im Browser tatsächlich ergibt: 1280 px bei 400 
 
 - Fokus unter Bottom-Navigation und schwebenden Knöpfen (Bibliothek, Einstellungen, Ernährung, Profil): `scroll-padding-block` am Dokument um Kopfzeile, Navigation und einen Knopf.
 - Zeitraum-Chips der Statistik: sichtbarer Text „3 M“, Name „3 Monate“ (2.5.3, Name enthält die Beschriftung nicht). Jetzt ist die Beschriftung der Name, der volle Zeitraum steht als Beschreibung (`title`).
+- Erledigte Sätze und „+30 s“ in der Pause: Name enthielt den sichtbaren Text nicht (2.5.3); der Name beginnt jetzt damit.
 - Übersicht der Kürzel im Sheet: scrollbarer Bereich ohne fokussierbares Element; die Übersicht ist selbst fokussierbar und als Region benannt.
 - Umbruch bei 200 % Text: Schalterzeilen (`gp-switch`), Abschnittstitel im Profil, Kennzahl und Werte in der Ernährung, Musterseite.
 
 ### Manuelle Prüfungen
 
-Screenreader-Durchläufe (NVDA, VoiceOver iOS und macOS, TalkBack), der Studio-Test mit drei Personen auf realen Geräten und die Sichtprüfung je Breite brauchen Menschen und Geräte. Vorlagen für die Protokolle stehen in `docs/qualitaet/barrierefreiheit.md`; die Durchführung ist ein eigenes Issue.
+Screenreader-Durchläufe (NVDA, VoiceOver iOS und macOS, TalkBack), der Studio-Test mit drei Personen auf realen Geräten und die Sichtprüfung je Breite brauchen Menschen und Geräte. Vorlagen für die Protokolle stehen in `docs/qualitaet/barrierefreiheit.md`; die Durchführung ist #260.
 
 ## Folgen
 
