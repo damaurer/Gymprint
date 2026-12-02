@@ -48,3 +48,15 @@ engineStrict: true
 # Pakete sonst nicht deklarierte Abhängigkeiten finden.
 nodeLinker: isolated
 hoist: false
+
+# Sicherheitskorrekturen in Unterabhängigkeiten (#126, ADR 0002): cross-spawn
+# vor 7.1.0 ist kritisch angreifbar (GHSA-ghv9-86vm-4v8m, Pfad eslint >
+# cross-spawn). eslint 10.15.0 verlangt ^7.0.6; 7.1.2 ist damit verträglich.
+overrides:
+  cross-spawn: 7.1.2
+
+# Ausnahme von minimumReleaseAge nur für diese eine Version: Sie behebt die
+# kritische Meldung und stammt vom selben Herausgeber wie 7.0.6. Ablauf:
+# 06.12.2026, dann ist sie ohnehin älter als 7 Tage und der Eintrag entfällt.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
