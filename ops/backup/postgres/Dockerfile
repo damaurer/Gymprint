@@ -4,10 +4,12 @@
 # GYMPRINT_DB_IMAGE in /opt/gymprint/.env, Signatur prüft bin/gymprint-deploy.
 #
 # pgBackRest kommt aus dem PGDG-Repository, das das Basis-Image schon eingerichtet hat; die Version ist fest.
+# Der Index von PGDG führt nur die jeweils neueste Fassung: Nach einer neuen Fassung bricht der Build, dann hier
+# nachziehen (Liste unter https://apt.postgresql.org/pub/repos/apt/pool/main/p/pgbackrest/).
 ARG POSTGRES_IMAGE=postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
 FROM ${POSTGRES_IMAGE}
 
-ARG PGBACKREST_VERSION=2.57.0-1.pgdg13+1
+ARG PGBACKREST_VERSION=2.60.1-1.pgdg13+1
 
 RUN set -eux; \
     apt-get update; \
