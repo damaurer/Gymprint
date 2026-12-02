@@ -360,7 +360,7 @@ public class AgentRunService {
                 return;
             }
             if (firstTokenMs[0] == null) {
-                firstTokenMs[0] = firstToken(queuedAt);
+                firstTokenMs[0] = firstToken(queuedAt, start);
             }
             channel.appendToken(text);
             if (System.nanoTime() - lastFlush[0] >= flushNanos) {
@@ -454,9 +454,9 @@ public class AgentRunService {
         return Boolean.TRUE.equals(readOnly.execute(status -> configs.findByPurposeAndActiveTrue(AiPurpose.CHAT).map(AiModelConfig::isDebugAllowed).orElse(false)));
     }
 
-    private int firstToken(Instant queuedAt) {
+    private int firstToken(Instant queuedAt, Instant start) {
         Duration since = Duration.between(queuedAt, clock.instant());
-        metrics.firstToken(since);
+        metrics.firstToken(since, Duration.between(queuedAt, start));
         return (int) Math.min(Integer.MAX_VALUE, Math.max(0, since.toMillis()));
     }
 

@@ -37,8 +37,21 @@ class AgentRunMetrics {
         Gauge.builder("gymprint.ai.run.active", queue, AgentRunQueue::runningCount).description("Laufende Agentenläufe").register(meters);
     }
 
-    void firstToken(Duration sinceQueued) {
-        Timer.builder("gymprint.ai.run.first-token").description("Zeit bis zum ersten Zeichen einer Antwort").publishPercentileHistogram().register(meters).record(sinceQueued);
+    /** Unter dieser Wartezeit gilt ein Lauf als sofort gestartet (Lasttest KI-Überlast, #126). */
+    static final Duration QUEUED_AFTER = Duration.ofMillis(500);
+
+    /**
+     * Zeit bis zum ersten Zeichen ab dem Absenden (TNFA-03: unter 3 Sekunden). {@code queued} trennt Läufe, die auf einen
+     * freien Platz warten mussten, von sofort gestarteten (#126); bei Überlast gilt das Ziel nur für Letztere.
+     */
+    void firstToken(Duration sinceQueued, Duration queueWait) {
+        Timer.builder("gymprint.ai.run.first-token")
+            .description("Zeit bis zum ersten Zeichen einer Antwort")
+            .tag("queued", queueWait.compareTo(QUEUED_AFTER) >= 0 ? "yes" : "no")
+            .publishPercentileHistogram()
+            .serviceLevelObjectives(Duration.ofSeconds(3))
+            .register(meters)
+            .record(sinceQueued);
     }
 
     void queueWait(Duration wait) {

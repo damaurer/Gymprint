@@ -232,15 +232,16 @@ jobs:
       - name: Leistung zusammenfassen
         if: ${{ !cancelled() }}
         run: |
-          if [ -f target/e2e/performance.json ]; then
+          for report in target/e2e/performance-*.json; do
+            [ -f "$report" ] || continue
             {
-              echo "## Ladezeit (Smartphone, 4× CPU, 1,6 Mbit/s, 150 ms)"
+              echo "## Ladezeit $(basename "$report" .json) (Smartphone, 4× CPU, 1,6 Mbit/s, 150 ms)"
               echo
               echo '```json'
-              cat target/e2e/performance.json
+              cat "$report"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          done
       - name: Berichte ablegen
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

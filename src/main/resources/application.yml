@@ -39,6 +39,13 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Übersetzungen (statisches JSON) vorab mit gzip komprimiert ausliefern (#126, frontend/tools/precompress.mjs); die
+  # Kompression des Servers oben bleibt für JSON aus, damit API-Antworten nicht für BREACH angreifbar werden
+  web:
+    resources:
+      chain:
+        enabled: true
+        compressed: true
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
     basename: i18n/notification,i18n/coach,i18n/onboarding,i18n/rival
@@ -113,6 +120,9 @@ management:
       # Befehlsauswertung: Anteil der Antworten innerhalb von 1,5 s (danach nimmt der Client die Grundbefehle)
       slo:
         gymprint.voice.interpret: 1500ms
+        # Feste Grenzen für die Leistungsziele (#126, TNFA-02): Lesen unter 200 ms, Schreiben unter 300 ms; der Anteil
+        # darunter ist damit genau statt aus den nächstliegenden Buckets geschätzt
+        http.server.requests: 200ms,300ms
       minimum-expected-value:
         http.server.requests: 5ms
       maximum-expected-value:
@@ -484,6 +494,10 @@ gymprint:
     gym-shares:
       capacity: 30
       period: 1h
+    # Web Vitals (#126): eine Meldung je Seitenaufruf, ohne Anmeldung möglich, daher je Client-Adresse
+    web-vitals:
+      capacity: 120
+      period: 1m
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.

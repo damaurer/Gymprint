@@ -1,0 +1,16 @@
+# Kurzlauf gegen staging (#126, ADR 0099, docs/betrieb/leistung.md): 20 Personen, 5 Minuten, gleiche Schwellen wie die
+# Grundlast. Läuft auf dem Lastgenerator, nicht auf dem Server. Einstellungen (GYMPRINT_URL, KC_*, PROMETHEUS_*) in
+# /etc/gymprint-loadtest.env (nur root lesbar); Repository unter /opt/gymprint-loadtest. Vor jedem Lauf neu anmelden,
+# weil Sitzungen ablaufen. Ein verfehlter Wert lässt den Dienst fehlschlagen (systemctl --failed, OnFailure nach Wahl).
+[Unit]
+Description=Gymprint Lasttest (Kurzlauf)
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gymprint-loadtest.env
+WorkingDirectory=/opt/gymprint-loadtest
+ExecStartPre=/opt/gymprint-loadtest/tools/loadtest/bin/gymprint-loadtest login
+ExecStart=/opt/gymprint-loadtest/tools/loadtest/bin/gymprint-loadtest run kurzlauf
+TimeoutStartSec=30min

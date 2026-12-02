@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Lasttest-Suite (#126, ADR 0099, Anleitung docs/betrieb/leistung.md). Braucht nur Docker: Node und k6 laufen als
+# Container mit festen Digests. Konten, Sitzungen und Ergebnisse liegen unter tools/loadtest/state und results
+# (nicht im Repository, Sitzungsdateien mit chmod 600).
+#
+#   gymprint-loadtest stubs up|down|lokal     Stubs starten (lokal: mit Prometheus auf 127.0.0.1:9090)
+#   gymprint-loadtest prepare                 Konten anlegen, anmelden, Testdaten einspielen
+#   gymprint-loadtest accounts|login|seed|cursors|ai-config|cleanup
+#   gymprint-loadtest run <szenario>          k6-Lauf, danach Auswertung am Server; Exitcode 1 bei verfehlter Schwelle
+#   gymprint-loadtest evaluate <szenario> <start> [<ende>]
+#
+# Szenarien: grundlast, dauerlauf, spitze, kurzlauf (Mischung aus mix.js), sync-storm, ai, ai-sample, rivals, nightly.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+STATE="${LOADTEST_STATE:-$HERE/state}"
+RESULTS="${LOADTEST_RESULTS:-$HERE/results}"
+NODE_IMAGE="node:24.21.0-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1"
+K6_IMAGE="grafana/k6:1.4.2@sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7"
+
+die() { echo "gymprint-loadtest: $*" >&2; exit 2; }
+
+# Nur die Variablen der Suite in die Container geben (keine Umgebung des Betriebs)
+passthrough() {
+  local name
+  for name in $(compgen -e); do
+    case "$name" in
+      LOADTEST_STATE | LOADTEST_RESULTS) ;; # Pfade auf dem Host, im Container fest
+      GYMPRINT_URL | LOADTEST_* | KC_* | AI_STUB_* | DEVICES | USERS | DURATION | PROFILE | STORM_AT | SET_PAUSE_* | AI_* | CHAT_USERS | SAMPLE_* | RIVAL_*)
+        printf -- '-e\n%s\n' "$name" ;;
+    esac
+  done
+}
+
+node_run() {
+  mkdir -p "$STATE"
+  chmod 700 "$STATE"
+  local env_args
+  mapfile -t env_args < <(passthrough)
+  docker run --rm --network host -u "$(id -u):$(id -g)" \
+    -v "$HERE:/loadtest:ro" -v "$STATE:/state" -e LOADTEST_STATE=/state "${env_args[@]}" \
+    -w /loadtest "$NODE_IMAGE" node "$@"
+}
+
+scenario_file() {
+  case "$1" in
+    grundlast | dauerlauf | spitze | kurzlauf) echo mix.js ;;
+    sync-storm | ai | ai-sample | rivals | nightly) echo "$1.js" ;;
+    *) die "unbekanntes Szenario: $1" ;;
+  esac
+}
+
+evaluation_of() {
+  case "$1" in
+    grundlast | spitze | kurzlauf) echo mix ;;
+    ai-sample) echo ai ;;
+    *) echo "$1" ;;
+  esac
+}
+
+run() {
+  local scenario="$1" file stamp start end k6_status=0 eval_status=0 env_args
+  file="$(scenario_file "$scenario")"
+  [[ -f "$STATE/sessions.json" ]] || die "keine Sitzungen; zuerst 'prepare'"
+  mkdir -p "$RESULTS"
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$scenario"
+  # Folge-Nummern aktualisieren und Reste früherer Läufe beenden, außerhalb des gemessenen Fensters
+  node_run loadtest.mjs cursors
+  mapfile -t env_args < <(passthrough)
+  start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  docker run --rm --network host -u "$(id -u):$(id -g)" \
+    -v "$HERE/k6:/k6:ro" -v "$STATE:/state:ro" -v "$RESULTS:/results" \
+    -e LOADTEST_STATE=/state -e PROFILE="$scenario" "${env_args[@]}" \
+    -w /k6/scenarios "$K6_IMAGE" run --quiet --summary-export "/results/$stamp.k6.json" "$file" || k6_status=$?
+  end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  # Prometheus fragt alle 30 s ab; den letzten Stand abwarten
+  sleep "${LOADTEST_SCRAPE_WAIT:-35}"
+  evaluate "$scenario" "$start" "$end" "$stamp" || eval_status=$?
+  echo "Ergebnisse: $RESULTS/$stamp.md (Server), $RESULTS/$stamp.k6.json (Generator)"
+  if ((eval_status == 2)); then exit 2; fi
+  if ((k6_status != 0 || eval_status != 0)); then exit 1; fi
+}
+
+evaluate() {
+  local scenario="$1" start="$2" end="${3:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" stamp="${4:-$(date -u +%Y%m%dT%H%M%SZ)-$1}"
+  mkdir -p "$RESULTS"
+  docker run --rm --network host -u "$(id -u):$(id -g)" \
+    -v "$HERE:/loadtest:ro" -v "$RESULTS:/results" \
+    -e PROMETHEUS_URL -e PROMETHEUS_USER -e PROMETHEUS_PASSWORD \
+    "$NODE_IMAGE" node /loadtest/evaluate.mjs --scenario "$(evaluation_of "$scenario")" --start "$start" --end "$end" --out "/results/$stamp"
+}
+
+stubs() {
+  local compose=(docker compose -f "$HERE/compose.yaml")
+  case "${1:-up}" in
+    up) [[ -n "${LOADTEST_STAGING:-}" ]] && compose+=(-f "$HERE/compose.staging.yaml"); "${compose[@]}" up -d ai-stub push-stub ;;
+    lokal)
+      [[ -n "${GYMPRINT_METRICS_TOKEN:-}" ]] || die "GYMPRINT_METRICS_TOKEN fehlt (Token der lokal gestarteten App)"
+      mkdir -p "$STATE" && chmod 700 "$STATE"
+      (umask 077 && printf '%s' "$GYMPRINT_METRICS_TOKEN" >"$STATE/metrics-token")
+      chmod 644 "$STATE/metrics-token"
+      "${compose[@]}" --profile lokal up -d ;;
+    down) "${compose[@]}" --profile lokal down ;;
+    *) die "stubs up|down|lokal" ;;
+  esac
+}
+
+case "${1:-}" in
+  stubs) shift; stubs "$@" ;;
+  prepare | accounts | login | seed | cursors | ai-config | cleanup) node_run loadtest.mjs "$1" ;;
+  run) [[ $# -ge 2 ]] || die "run <szenario>"; run "$2" ;;
+  evaluate) [[ $# -ge 3 ]] || die "evaluate <szenario> <start> [<ende>]"; evaluate "$2" "$3" "${4:-}" ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

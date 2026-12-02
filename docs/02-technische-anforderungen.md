@@ -701,6 +701,8 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-14 | **Einfachheit der Pflege:** Ein Gerät lässt sich auf dem Smartphone mit höchstens drei Eingaben hinzufügen (Suche, Auswahl, Speichern), sofern ein Herstellermodell vorliegt. Bestätigen kostet genau ein Tippen. |
 | TNFA-15 | **Kontrahenten-Mitteilungen:** Push einer Mitteilung „Training gestartet“ oder einer Reaktion innerhalb von 10 Sekunden nach dem Eingang auf dem Server (95 %), Bestleistungen nach dem Sammelfenster. Kein Ereignis darf doppelt zugestellt werden; Tests für Idempotenz, Nachmeldung, Ruhezeit, Stummschaltung, Beenden, Blockieren und für die Zugriffsprüfung gegenüber Dritten. |
 
+Nachweis (#126, ADR 0099): Lastprofil, Lasttest-Suite (`tools/loadtest/`) und Ergebnisse in `docs/betrieb/leistung.md`. TNFA-01 misst zusätzlich der Betrieb: Die App meldet LCP, INP und CLS anonym an `POST /api/public/vitals`; der Server führt daraus nur Histogramme je Bereich und Geräteklasse (`gymprint.web.vitals.*`), ohne Person und ohne einzelne Werte.
+
 ---
 
 ## 6. Entwicklungs- und Lieferprozess

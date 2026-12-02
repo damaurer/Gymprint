@@ -77,6 +77,11 @@ main() {
             -c "archive_command=pgbackrest --stanza=gymprint archive-push %p" \
             -c archive_timeout=300
     fi
+    if [[ "${1:-}" == postgres ]]; then
+        # Statistik der Abfragen für die Suche nach Engpässen (#126, docs/betrieb/leistung.md); nur normalisierte
+        # Abfragen mit Platzhaltern, keine Werte
+        set -- "$@" -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=top
+    fi
     exec docker-entrypoint.sh "$@"
 }
 

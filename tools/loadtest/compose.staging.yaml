@@ -1,0 +1,14 @@
+# Lasttest auf staging (#126): die Stubs hängen im internen Netz `app` der Anwendung. Gymprint erreicht sie über den
+# ausgehenden Proxy; dafür in /opt/gymprint/egress.local.txt die Zeilen `ai-stub` und `push-stub` ergänzen und
+# GYMPRINT_PUSH_ALLOWEDHOSTS=push-stub sowie die Region GYMPRINT_AI_REGIONS_MISTRAL_LOADTEST=http://ai-stub:8091 setzen
+# (Anleitung docs/betrieb/leistung.md). Nach dem Lauf beides wieder entfernen.
+services:
+  ai-stub:
+    networks: [default, app]
+  push-stub:
+    networks: [default, app]
+
+networks:
+  app:
+    name: gymprint_app
+    external: true

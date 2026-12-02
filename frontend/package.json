@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "node tools/icons.mjs && ng serve",
-    "build": "node tools/icons.mjs && ng build && node tools/voice-build.mjs && node tools/sw-build.mjs",
+    "build": "node tools/icons.mjs && ng build && node tools/voice-build.mjs && node tools/sw-build.mjs && node tools/precompress.mjs",
     "watch": "node tools/icons.mjs && ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "pnpm test:tokens && pnpm test:keycloak && pnpm test:icons && pnpm test:i18n && pnpm test:pwa && pnpm test:budget && ng test --watch=false",
@@ -16,7 +16,7 @@
     "test:icons": "node --test tools/icons.test.mjs tools/app-icons.test.mjs",
     "test:i18n": "node --test tools/i18n-check.test.mjs",
     "test:keycloak": "node --test tools/keycloak-theme.test.mjs",
-    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs",
+    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs tools/precompress.test.mjs",
     "test:budget": "node --test tools/bundle-budget.test.mjs",
     "budget": "node tools/bundle-budget.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts"
