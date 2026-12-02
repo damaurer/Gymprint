@@ -1,6 +1,12 @@
 import { type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 
-import { expect, signInOtherPerson, test, waitForServiceWorker } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  signInOtherPerson,
+  test,
+  waitForServiceWorker,
+} from './fixtures';
 
 /**
  * Aktives Training (#65). Jeder Test nutzt eine eigene Person: Es gibt je Person nur ein aktives Training (FR-01), und
@@ -403,6 +409,8 @@ test.describe('Aktives Training', () => {
     await expect(countdown).toHaveText(/^1:(30|29|28)$/);
     await expect(page.getByTestId('rest-next')).toContainText('Satz 2');
     await expect(page.getByTestId('rest-status')).toHaveText(/Pause gestartet/);
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste Pause)
+    await expectAccessible(page);
     await page.getByTestId('rest-extend').click();
     await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
 
@@ -513,6 +521,8 @@ test.describe('Aktives Training', () => {
     await completeButton(page).click();
     await page.getByTestId('workout-end').click();
     const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingBeenden)
+    await expectAccessible(page);
     await expect(sheet.getByTestId('summary-sets')).toHaveText('1');
     await expect(sheet.getByTestId('summary-open')).toContainText('1 Übung mit 2 Sätzen');
 
@@ -671,6 +681,8 @@ test.describe('Erfassungsarten I (#68)', () => {
     await page.getByRole('button', { name: /Einseitige Ausfallschritte.* von / }).click();
     await expect(active.getByTestId('sides')).toBeVisible();
     await expect(active.locator('[data-side="left"]')).toHaveAttribute('aria-current', 'step');
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingEinseitig)
+    await expectAccessible(page);
     await page.getByRole('button', { name: 'Seite abschließen' }).click();
     await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 · Links');
     await expect(active.locator('[data-side="right"]')).toHaveAttribute('aria-current', 'step');
@@ -733,6 +745,8 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:(30|29)\s*$/);
     await page.clock.fastForward('00:12');
     await expect(page.getByTestId('hold-time')).toHaveText(/^\s*0:1[78]\s*$/);
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingHalten)
+    await expectAccessible(page);
     await page.getByTestId('timer-stop').click();
     // Die Uhr läuft auch zwischen den Schritten echt weiter (unter Last ein, zwei Sekunden)
     await expect(page.getByTestId('confirm-band')).toContainText(/Satz 1 · 1[2-4] s/);
@@ -747,6 +761,8 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('rest')).toBeHidden();
     await expect(page.getByTestId('interval-phase')).toHaveText(/Arbeit/);
     await expect(page.getByTestId('interval-round')).toHaveText('Runde 1 von 8');
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingIntervall)
+    await expectAccessible(page);
     await page.clock.fastForward('00:21');
     await expect(page.getByTestId('interval-phase')).toHaveText(/Pause/);
     await expect(status).toHaveText('Pause · Runde 1 von 8');
@@ -763,6 +779,8 @@ test.describe('Erfassungsarten II (#69)', () => {
     await page.getByTestId('timer-start').click();
     await page.clock.fastForward('05:00');
     await expect(page.getByTestId('endurance-time')).toHaveText(/^\s*5:0[01]\s*$/);
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingAusdauer)
+    await expectAccessible(page);
     const distance = active.getByRole('spinbutton', { name: 'Distanz' });
     await distance.fill('1100');
     await distance.blur();
@@ -1066,6 +1084,8 @@ test.describe('Training anpassen und Gerät wechseln (#72)', () => {
     await page.getByRole('button', { name: /^Kniebeuge.* überspringen$/ }).click();
     const skip = page.getByRole('dialog', { name: 'Übung überspringen' });
     await skip.getByTestId('skip-note').fill('Rack belegt');
+    // Barrierefreiheit dieses Zustands (#127, Prüfliste TrainingUeberspringen)
+    await expectAccessible(page);
     await skip.getByRole('button', { name: 'Gerät belegt' }).click();
     await expect(skip).toBeHidden();
     await expect(page.locator('[data-exercise="0"]').getByTestId('exercise-status')).toHaveText(

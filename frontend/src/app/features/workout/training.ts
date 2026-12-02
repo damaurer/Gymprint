@@ -819,46 +819,15 @@ export class Training {
     const wakeLock = inject(WakeLockService);
     wakeLock.acquire();
 
-    const unregister = inject(ShortcutService).register({
-      title: 'workout.shortcuts.title',
-      shortcuts: [
-        {
-          keys: 'Enter',
-          description: 'workout.shortcuts.complete',
-          notOnControls: true,
-          run: () => this.primary(),
-        },
-        {
-          keys: ' ',
-          description: 'workout.shortcuts.complete',
-          notOnControls: true,
-          run: () => this.primary(),
-        },
-        {
-          keys: 'ArrowLeft',
-          description: 'workout.shortcuts.weightDown',
-          run: () => this.step('weightKg', -1),
-        },
-        {
-          keys: 'ArrowRight',
-          description: 'workout.shortcuts.weightUp',
-          run: () => this.step('weightKg', 1),
-        },
-        {
-          keys: 'ArrowUp',
-          description: 'workout.shortcuts.repsUp',
-          run: () => this.step('reps', 1),
-        },
-        {
-          keys: 'ArrowDown',
-          description: 'workout.shortcuts.repsDown',
-          run: () => this.step('reps', -1),
-        },
-        { keys: 'n', description: 'workout.shortcuts.next', run: () => this.move(1) },
-        { keys: 'p', description: 'workout.shortcuts.skipRest', run: () => this.skipRest() },
-        { keys: 'u', description: 'workout.shortcuts.undo', run: () => this.undo() },
-        { keys: 'Ctrl+z', description: 'workout.shortcuts.undo', run: () => this.undo() },
-      ],
+    const unregister = inject(ShortcutService).register('training', {
+      complete: () => this.primary(),
+      weightDown: () => this.step('weightKg', -1),
+      weightUp: () => this.step('weightKg', 1),
+      repsUp: () => this.step('reps', 1),
+      repsDown: () => this.step('reps', -1),
+      next: () => this.move(1),
+      skipRest: () => this.skipRest(),
+      undo: () => this.undo(),
     });
 
     inject(DestroyRef).onDestroy(() => {

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ShortcutGroup, ShortcutService, parseKeys } from './shortcut.service';
+import { CatalogArea, SHORTCUT_CATALOG, isSingleKey, parseKeys } from './shortcut-catalog';
+import { ShortcutService } from './shortcut.service';
 
 /** Anzeige einer Taste: Pfeile als Zeichen, Namen übersetzt. */
 const KEY_LABELS: Record<string, string> = {
@@ -11,18 +12,25 @@ const KEY_LABELS: Record<string, string> = {
   ArrowDown: '↓',
 };
 
-/** Übersicht der Tastaturkürzel (Benutzerhandbuch Anhang C), geöffnet mit '?'. */
+/**
+ * Übersicht der Tastaturkürzel (Benutzerhandbuch Anhang C), geöffnet mit '?' oder aus den Einstellungen.
+ * Erzeugt aus dem Katalog: zuerst die Bereiche, die gerade gelten, dann alle übrigen. Ist
+ * „Einzeltasten-Kürzel“ aus, stehen diese Kürzel als ausgeschaltet da.
+ */
 @Component({
   selector: 'gp-shortcut-help',
   imports: [TranslatePipe],
   template: `
-    <h2 class="title">{{ 'shortcuts.title' | translate }}</h2>
-    @for (group of groups(); track group.title) {
+    <h2 class="title" id="gp-shortcut-help-title">{{ 'shortcuts.title' | translate }}</h2>
+    @if (!singleKeys()) {
+      <p class="note" data-testid="single-keys-off">{{ 'shortcuts.singleKeysOff' | translate }}</p>
+    }
+    @for (group of groups(); track group.area) {
       <section class="group">
         <h3 class="group-title">{{ group.title | translate }}</h3>
         <dl class="list">
           @for (shortcut of group.shortcuts; track shortcut.keys) {
-            <div class="row">
+            <div class="row" [class.off]="isOff(group, shortcut.keys)">
               <dt class="keys">
                 @for (part of parts(shortcut.keys); track $index) {
                   @if (!$first) {
@@ -31,7 +39,12 @@ const KEY_LABELS: Record<string, string> = {
                   <kbd>{{ part.translate ? (part.label | translate) : part.label }}</kbd>
                 }
               </dt>
-              <dd>{{ shortcut.description | translate }}</dd>
+              <dd>
+                {{ shortcut.description | translate }}
+                @if (isOff(group, shortcut.keys)) {
+                  <span class="off-label">{{ 'shortcuts.off' | translate }}</span>
+                }
+              </dd>
             </div>
           }
         </dl>
@@ -46,6 +59,20 @@ const KEY_LABELS: Record<string, string> = {
 
     .title {
       font: var(--gp-text-title-l);
+    }
+
+    .note {
+      color: var(--gp-color-text-secondary);
+    }
+
+    .off-label {
+      margin-inline-start: var(--gp-space-2);
+      color: var(--gp-color-text-muted);
+      font: var(--gp-text-body-s);
+    }
+
+    .row.off kbd {
+      text-decoration: line-through;
     }
 
     .group {
@@ -93,23 +120,23 @@ const KEY_LABELS: Record<string, string> = {
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Die Liste ist länger als das Sheet: fokussierbar, damit sie sich auch per Pfeiltasten scrollen lässt
+  host: { tabindex: '0', role: 'region', 'aria-labelledby': 'gp-shortcut-help-title' },
 })
 export class ShortcutHelp {
   private readonly shortcuts = inject(ShortcutService);
 
-  /**
-   * Gruppen mit gleichem Titel erscheinen zusammen ('?' meldet die App an, '/' der Rahmen); bei
-   * gleicher Taste gilt wie beim Auslösen die zuletzt angemeldete Gruppe.
-   */
-  protected readonly groups = computed<ShortcutGroup[]>(() => {
-    const merged = new Map<string, Map<string, ShortcutGroup['shortcuts'][number]>>();
-    for (const group of this.shortcuts.groups()) {
-      const entries = merged.get(group.title) ?? new Map();
-      for (const shortcut of group.shortcuts) entries.set(shortcut.keys, shortcut);
-      merged.set(group.title, entries);
-    }
-    return [...merged].map(([title, entries]) => ({ title, shortcuts: [...entries.values()] }));
+  protected readonly singleKeys = this.shortcuts.singleKeys;
+
+  protected readonly groups = computed<CatalogArea[]>(() => {
+    const active = this.shortcuts.activeAreas();
+    const now = SHORTCUT_CATALOG.filter((area) => area.area === 'global' || active.has(area.area));
+    return [...now, ...SHORTCUT_CATALOG.filter((area) => !now.includes(area))];
   });
+
+  protected isOff(group: CatalogArea, keys: string): boolean {
+    return !this.singleKeys() && group.kind === 'service' && isSingleKey(keys);
+  }
 
   protected parts(keys: string): { label: string; translate: boolean }[] {
     const parsed = parseKeys(keys);

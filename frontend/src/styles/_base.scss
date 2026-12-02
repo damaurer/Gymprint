@@ -1,6 +1,15 @@
 // Grundstile auf Basis der Tokens. Jedes Element mit data-theme setzt Grund und Text neu,
 // damit ein Ausschnitt in einem anderen Design (Musterseite) richtig aussieht.
 
+// Fokus nicht verdeckt (WCAG 2.4.11, #127): Beim Fokussieren per Tab scrollt der Browser das Element über
+// haftende Kopfzeile, Bottom-Navigation und schwebende Aktionsknöpfe hinaus.
+html {
+  scroll-padding-block: calc(var(--gp-header-height) + env(safe-area-inset-top) + var(--gp-space-2))
+    calc(
+      var(--gp-nav-height) + env(safe-area-inset-bottom) + var(--gp-touch-min) + var(--gp-space-6)
+    );
+}
+
 html,
 [data-theme] {
   background-color: var(--gp-color-ground);

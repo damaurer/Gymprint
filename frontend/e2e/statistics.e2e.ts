@@ -65,13 +65,10 @@ test.describe('Statistik (#79)', () => {
     await expect(page.getByTestId('card-records')).toBeVisible();
 
     // Zeitraum in der URL, auch nach Neuladen
-    await page.getByRole('button', { name: '3 Monate' }).click();
+    await page.getByRole('button', { name: '3 M' }).click();
     await expect(page).toHaveURL(/[?&]period=3m/);
     await page.reload();
-    await expect(page.getByRole('button', { name: '3 Monate' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(page.getByRole('button', { name: '3 M' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('kpi-sessions')).toContainText('3', { timeout: 20_000 });
 
     // Abnahmekriterium 22 (Teil 2): Ein anderes Gerät speichert eine Einheit; sie erscheint ohne Neuladen

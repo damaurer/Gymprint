@@ -66,6 +66,7 @@ function serverExport(exportedAt: string): UserDataExport {
             notifyPlanProposal: null,
             notifyProposalExpiring: null,
             notifyCoachAnswer: null,
+            singleKeyShortcuts: null,
           },
         ],
       },

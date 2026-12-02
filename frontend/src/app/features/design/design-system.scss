@@ -64,7 +64,7 @@
 
 .color {
   display: grid;
-  grid-template-columns: var(--gp-touch-min) 1fr auto;
+  grid-template-columns: var(--gp-touch-min) minmax(0, 1fr) minmax(0, auto);
   align-items: center;
   gap: var(--gp-space-3);
   padding: var(--gp-space-2);
@@ -86,6 +86,7 @@
 
 .usage,
 code {
+  overflow-wrap: anywhere;
   font: var(--gp-text-body-s);
   color: var(--gp-color-text-secondary);
 }
@@ -100,6 +101,8 @@ code {
 }
 
 .type-sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--gp-color-text);
 }
 
@@ -187,6 +190,7 @@ code {
 
 .logos {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--gp-space-6);
   color: var(--gp-color-action-text);

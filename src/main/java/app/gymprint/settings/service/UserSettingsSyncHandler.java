@@ -52,7 +52,8 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
         "reminderDays",
         "notifyPlanProposal",
         "notifyProposalExpiring",
-        "notifyCoachAnswer"
+        "notifyCoachAnswer",
+        "singleKeyShortcuts"
     );
     private static final Set<String> WEIGHT_UNITS = Set.of("kg", "lb");
     private static final Set<String> THEMES = Set.of("system", "light", "dark");
@@ -136,6 +137,7 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
             case "notifyPlanProposal" -> entity.changeNotifyPlanProposal(bool(value));
             case "notifyProposalExpiring" -> entity.changeNotifyProposalExpiring(bool(value));
             case "notifyCoachAnswer" -> entity.changeNotifyCoachAnswer(bool(value));
+            case "singleKeyShortcuts" -> entity.changeSingleKeyShortcuts(bool(value));
             default -> throw new IllegalArgumentException(field);
         }
     }
@@ -163,6 +165,7 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
         fields.put("notifyPlanProposal", entity.getNotifyPlanProposal());
         fields.put("notifyProposalExpiring", entity.getNotifyProposalExpiring());
         fields.put("notifyCoachAnswer", entity.getNotifyCoachAnswer());
+        fields.put("singleKeyShortcuts", entity.getSingleKeyShortcuts());
         return fields;
     }
 

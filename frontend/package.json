@@ -7,7 +7,7 @@
     "build": "node tools/icons.mjs && ng build && node tools/voice-build.mjs && node tools/sw-build.mjs && node tools/precompress.mjs",
     "watch": "node tools/icons.mjs && ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "pnpm test:tokens && pnpm test:keycloak && pnpm test:icons && pnpm test:i18n && pnpm test:pwa && pnpm test:budget && ng test --watch=false",
+    "test:ci": "pnpm test:tokens && pnpm test:keycloak && pnpm test:icons && pnpm test:i18n && pnpm test:pwa && pnpm test:budget && pnpm test:a11y && ng test --watch=false",
     "lint": "ng lint && pnpm lint:styles",
     "lint:styles": "stylelint \"src/**/*.scss\"",
     "format": "prettier --write \"src/**/*.{ts,html,scss,json}\" \"e2e/**/*.ts\"",
@@ -18,6 +18,8 @@
     "test:keycloak": "node --test tools/keycloak-theme.test.mjs",
     "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs tools/precompress.test.mjs",
     "test:budget": "node --test tools/bundle-budget.test.mjs",
+    "test:a11y": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/a11y.test.mjs",
+    "a11y:docs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/shortcuts-doc.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/a11y-checklist.mjs",
     "budget": "node tools/bundle-budget.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts"
   },

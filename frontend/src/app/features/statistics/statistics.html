@@ -5,7 +5,7 @@
         gpChip
         type="button"
         [selected]="item === period()"
-        [attr.aria-label]="periodName(item)"
+        [attr.title]="periodName(item)"
         (click)="select(item)"
       >
         {{ 'statistics.period.' + item | translate }}

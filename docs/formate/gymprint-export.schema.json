@@ -524,7 +524,11 @@
         },
         "notifyPlanProposal": { "type": ["boolean", "null"] },
         "notifyProposalExpiring": { "type": ["boolean", "null"] },
-        "notifyCoachAnswer": { "type": ["boolean", "null"] }
+        "notifyCoachAnswer": { "type": ["boolean", "null"] },
+        "singleKeyShortcuts": {
+          "description": "Kürzel aus einer einzelnen Taste zulassen (#127); null heißt Standard (an).",
+          "type": ["boolean", "null"]
+        }
       }
     },
     "coachConversation": {

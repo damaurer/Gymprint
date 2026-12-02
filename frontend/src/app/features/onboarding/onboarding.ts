@@ -190,13 +190,7 @@ export class OnboardingPage {
     });
     // Spracheingabe per Tastatur (Klärung #23 Punkt 8): M außerhalb von Textfeldern, Strg+M überall
     const toggleMic = () => this.mic()?.toggle();
-    const unregister = inject(ShortcutService).register({
-      title: 'shortcuts.group.onboarding',
-      shortcuts: [
-        { keys: 'm', description: 'shortcuts.onboarding.mic', run: toggleMic },
-        { keys: 'Ctrl+m', description: 'shortcuts.onboarding.mic', run: toggleMic, inInputs: true },
-      ],
-    });
+    const unregister = inject(ShortcutService).register('onboarding', { mic: toggleMic });
     inject(DestroyRef).onDestroy(() => {
       unregister();
       this.readAloud.stop();

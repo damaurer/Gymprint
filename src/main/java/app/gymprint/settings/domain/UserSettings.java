@@ -91,6 +91,10 @@ public class UserSettings extends OwnedEntity {
     @Column(name = "notify_coach_answer")
     private Boolean notifyCoachAnswer;
 
+    /** Kürzel aus einer einzelnen Taste ({@code /}, {@code ?}, {@code N} …) zulassen (#127, WCAG 2.1.4). */
+    @Column(name = "single_key_shortcuts")
+    private Boolean singleKeyShortcuts;
+
     /** Zeitpunkte je Feld für „neuester gewinnt“ ({@code FieldClocks}). */
     @Column(name = "field_clock")
     private String fieldClock;
@@ -219,6 +223,14 @@ public class UserSettings extends OwnedEntity {
 
     public void changeNotifyCoachAnswer(Boolean notifyCoachAnswer) {
         this.notifyCoachAnswer = notifyCoachAnswer;
+    }
+
+    public Boolean getSingleKeyShortcuts() {
+        return singleKeyShortcuts;
+    }
+
+    public void changeSingleKeyShortcuts(Boolean singleKeyShortcuts) {
+        this.singleKeyShortcuts = singleKeyShortcuts;
     }
 
     public String getFieldClock() {

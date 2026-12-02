@@ -54,6 +54,9 @@
 
 .section-title {
   margin: 0;
+  /* Lange Wörter in Großbuchstaben brechen bei 200 % Text um (WCAG 1.4.4) */
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font: var(--gp-text-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;

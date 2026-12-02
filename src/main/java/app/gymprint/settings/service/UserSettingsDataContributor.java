@@ -61,7 +61,8 @@ class UserSettingsDataContributor implements UserDataContributor {
         Integer reminderDays,
         Boolean notifyPlanProposal,
         Boolean notifyProposalExpiring,
-        Boolean notifyCoachAnswer
+        Boolean notifyCoachAnswer,
+        Boolean singleKeyShortcuts
     ) {
         static SettingsRecord of(UserSettings entity) {
             return new SettingsRecord(
@@ -79,7 +80,8 @@ class UserSettingsDataContributor implements UserDataContributor {
                 entity.getReminderDays(),
                 entity.getNotifyPlanProposal(),
                 entity.getNotifyProposalExpiring(),
-                entity.getNotifyCoachAnswer()
+                entity.getNotifyCoachAnswer(),
+                entity.getSingleKeyShortcuts()
             );
         }
     }
@@ -136,6 +138,7 @@ class UserSettingsDataContributor implements UserDataContributor {
             fields.put("notifyPlanProposal", record.notifyPlanProposal());
             fields.put("notifyProposalExpiring", record.notifyProposalExpiring());
             fields.put("notifyCoachAnswer", record.notifyCoachAnswer());
+            fields.put("singleKeyShortcuts", record.singleKeyShortcuts());
             // Gleiche Prüfung wie bei der Synchronisation, damit keine ungültigen Werte aus Dateien kommen
             try {
                 fields.entrySet().stream().filter(field -> Objects.nonNull(field.getValue())).forEach(field -> handler.set(entity, field.getKey(), field.getValue()));

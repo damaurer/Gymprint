@@ -572,11 +572,16 @@
     "group": {
       "global": "Everywhere",
       "coach": "AI coach",
-      "onboarding": "First conversation"
+      "onboarding": "First conversation",
+      "chat": "Writing a message",
+      "proposal": "Reviewing a plan proposal",
+      "planEditor": "Editing a plan",
+      "numberInput": "Large number input",
+      "overlay": "Sheet and dialog"
     },
     "global": {
       "search": "Search",
-      "help": "This overview"
+      "help": "Keyboard shortcut overview"
     },
     "key": {
       "ctrl": "Ctrl",
@@ -593,7 +598,31 @@
     },
     "onboarding": {
       "mic": "Start or stop voice input"
-    }
+    },
+    "chat": {
+      "send": "Send message",
+      "newLine": "New line"
+    },
+    "proposal": {
+      "previous": "Previous change",
+      "next": "Next change",
+      "toggle": "Switch between “Accept” and “Keep”"
+    },
+    "planEditor": {
+      "moveUp": "Move exercise up",
+      "moveDown": "Move exercise down"
+    },
+    "numberInput": {
+      "up": "Increase value",
+      "down": "Decrease value",
+      "pageUp": "Increase value in steps of five",
+      "pageDown": "Decrease value in steps of five"
+    },
+    "overlay": {
+      "close": "Close, focus returns to where you were"
+    },
+    "singleKeysOff": "Single-key shortcuts are turned off in the settings. Only shortcuts with Ctrl or ⌘ and the keys of the focused control work.",
+    "off": "(off)"
   },
   "area": {
     "plans": {

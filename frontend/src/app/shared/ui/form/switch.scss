@@ -10,6 +10,10 @@
 .text {
   display: grid;
   flex: 1;
+  /* Bei 200 % Text umbrechen statt die Zeile zu verbreitern (WCAG 1.4.10) */
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .hint {

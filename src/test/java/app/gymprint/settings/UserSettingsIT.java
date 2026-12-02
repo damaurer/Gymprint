@@ -105,7 +105,8 @@ class UserSettingsIT extends AbstractRepositoryIT {
             Map.of("weekStart", 8),
             Map.of("weekStart", 1.5),
             Map.of("undoSeconds", 7),
-            Map.of("aiEnabled", "nein")
+            Map.of("aiEnabled", "nein"),
+            Map.of("singleKeyShortcuts", "aus")
         )) {
             JsonNode result = pushOne(user, op(user.ownerId(), "CREATE", patch, now));
             assertThat(result.get("errorKey").asString()).as(patch.toString()).isEqualTo("error.validation");
@@ -171,10 +172,11 @@ class UserSettingsIT extends AbstractRepositoryIT {
     @Test
     void exportImportAndDeletionCoverTheSettings() throws Exception {
         TestUser source = newUser();
-        pushOne(source, op(source.ownerId(), "CREATE", Map.of("weightUnit", "lb", "weekStart", 7), Instant.now()));
+        pushOne(source, op(source.ownerId(), "CREATE", Map.of("weightUnit", "lb", "weekStart", 7, "singleKeyShortcuts", false), Instant.now()));
         UserDataDocument export = registry.export(source.ownerId());
         assertThat(export.records("settings", "settings")).singleElement().satisfies(node -> {
             assertThat(node.get("weightUnit").asString()).isEqualTo("lb");
+            assertThat(node.get("singleKeyShortcuts").asBoolean(true)).as("Schalter aus #127").isFalse();
             assertThat(node.has("fieldClock")).isFalse();
             assertThat(node.has("ownerId")).isFalse();
         });
@@ -185,6 +187,7 @@ class UserSettingsIT extends AbstractRepositoryIT {
         UserSettings imported = repository.findByIdAndOwnerId(target.ownerId(), target.ownerId()).orElseThrow();
         assertThat(imported.getWeightUnit()).isEqualTo("lb");
         assertThat(imported.getWeekStart()).isEqualTo(7);
+        assertThat(imported.getSingleKeyShortcuts()).isFalse();
         // Eine zweite Einfuhr überschreibt nichts
         assertThat(bySection(registry.importData(target.ownerId(), export, ImportMode.APPLY)).get("settings")).isEqualTo(new ImportResult("settings", 0, 1, 0));
 

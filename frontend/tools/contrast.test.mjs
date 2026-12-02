@@ -24,6 +24,9 @@ const PAIRS = [
   [['code-hidden-text'], ['code-hidden'], 4.5, 'Text auf ausgeblendetem Code'],
   // Große Schrift, Symbole und Bedienelemente 3:1 (WCAG 1.4.3, 1.4.11)
   [['ai', 'error'], ['ground', 'surface'], 3, 'Symbole, Rahmen und Flächen'],
+  // Fokusring (outline in styles/_base.scss) 3:1 gegen jeden Grund, auch auf Bedienflächen (WCAG 2.4.13, #127)
+  [['action-text'], [...BACKGROUNDS, 'control'], 3, 'Fokusring'],
+  [['ai-text', 'notice-text', 'error-text'], ['control'], 4.5, 'farbiger Text auf Bedienflächen'],
   // Kennzahlen im Training 7:1 (docs/04 §2)
   [['text-strong'], ['ground', 'surface'], 7, 'Kennzahlen im Training'],
 ];

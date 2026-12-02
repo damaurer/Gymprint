@@ -18,6 +18,7 @@ export const SETTINGS_EXPORT_FIELDS = [
   'notifyPlanProposal',
   'notifyProposalExpiring',
   'notifyCoachAnswer',
+  'singleKeyShortcuts',
 ] as const;
 
 /** Einstellungen im Export ohne Server (#52): wie auf dem Server ohne ID, Version und Feld-Uhren; leer = `null`. */
