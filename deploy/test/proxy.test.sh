@@ -20,6 +20,8 @@ WORK="$(mktemp -d)"
 HARDENING=(--read-only --cap-drop ALL --security-opt no-new-privileges)
 
 cleanup() {
+    # Dateien von Caddy gehören Benutzer 65532: als Container entfernen, sonst bleiben sie ohne root liegen
+    docker run --rm -v "$WORK:/work" --user 0 --entrypoint rm "$CADDY" -rf /work/data /work/config /work/logs > /dev/null 2>&1 || true
     docker rm -f "$NAME-gymprint" "$NAME-caddy" "$NAME-egress" > /dev/null 2>&1 || true
     docker network rm "$NAME" > /dev/null 2>&1 || true
     rm -rf "$WORK"
@@ -82,7 +84,9 @@ client -o /dev/null -H 'Referer: https://geheim.example.org/ref' -H 'Authorizati
 client -o /dev/null 'https://localhost/redirect'
 client -o /dev/null 'https://localhost/login/oauth2/code/keycloak?code=GEHEIMER-CODE&state=GEHEIMER-STATE'
 sleep 1
-log="$WORK/logs/access.log"
+# Caddy legt das Protokoll mit Rechten 0600 für Benutzer 65532 an; ohne root nur im Container lesbar
+log="$WORK/access.log"
+docker exec "$NAME-caddy" cat /var/log/caddy/access.log > "$log" 2> /dev/null || true
 check "Zugriffsprotokoll als Datei" "[[ -s $log ]]"
 check "Pfad ohne Abfrageparameter" "grep -q '\"uri\":\"/api/gyms/near\"' $log"
 check "keine Koordinaten, Tokens, Codes, Referer, Location oder Anmeldedaten" \
