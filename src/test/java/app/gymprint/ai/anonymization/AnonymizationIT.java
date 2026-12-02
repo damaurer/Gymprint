@@ -157,7 +157,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     )
     void noMarkerLeavesTheServerThroughACoachTool(String tool) throws Exception {
         UUID owner = canaryPerson();
-        String model = "coach-" + tool + "-" + UUID.randomUUID();
+        String model = "coach-" + tool + "-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
         String answer;
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
@@ -201,7 +201,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     void noRivalDataReachesTheAgent(String tool) throws Exception {
         UUID owner = canaryPerson();
         rivalData(owner);
-        String model = "coach-" + tool + "-" + UUID.randomUUID();
+        String model = "coach-" + tool + "-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
             client.prompt().user("Wie stehe ich im Vergleich zu meinen Kontrahenten?").toolCallbacks(client.tools(registry.callbacks(owner, client.run()))).call().content();
@@ -271,7 +271,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @EnumSource(value = AiTask.class, names = "CONNECTION_TEST", mode = EnumSource.Mode.EXCLUDE)
     void noMarkerLeavesTheServerForAnyTask(AiTask task) throws Exception {
         UUID owner = canaryPerson();
-        String model = "canary-" + task.wire() + "-" + UUID.randomUUID();
+        String model = "canary-" + task.wire() + "-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, task.purpose(), AiTestSupport.mistral(model));
 
         String answer;
@@ -290,7 +290,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @Test
     void streamingRequestsAreAnonymizedToo() throws Exception {
         UUID owner = canaryPerson();
-        String model = "canary-stream-" + UUID.randomUUID();
+        String model = "canary-stream-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
 
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
@@ -307,7 +307,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @Test
     void toolResultsAreAnonymizedAndPlaceholdersComeBackAsRealIds() throws Exception {
         UUID owner = canaryPerson();
-        String model = "tools-known-" + UUID.randomUUID();
+        String model = "tools-known-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
         AtomicReference<String> received = new AtomicReference<>();
         String answer;
@@ -327,7 +327,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @Test
     void unknownPlaceholdersNeverReachTheTool() throws Exception {
         UUID owner = canaryPerson();
-        String model = "tools-unknown-" + UUID.randomUUID();
+        String model = "tools-unknown-" + modelSuffix();
         AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
         AtomicReference<String> received = new AtomicReference<>();
         try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
@@ -435,6 +435,15 @@ class AnonymizationIT extends AbstractRepositoryIT {
 
     private static java.time.LocalDate today() {
         return java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+    }
+
+    /** Zufälliger Teil des Modellnamens (steht in jeder Anfrage) ohne Markierung, sonst schlägt etwa „1987“ in der UUID an. */
+    private static String modelSuffix() {
+        String suffix;
+        do {
+            suffix = UUID.randomUUID().toString();
+        } while (!AiCanary.leaks(List.of(suffix), today()).isEmpty());
+        return suffix;
     }
 
     private static List<String> sentWith(String model) throws Exception {
