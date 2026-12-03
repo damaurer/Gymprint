@@ -94,7 +94,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 1. Release erstellen: Tag `vX.Y.Z` auf `main` pushen. `release.yml` baut, prüft, signiert und wartet dann auf die Freigabe in `production`.
 2. Freigeben (Actions → Lauf → „Review deployments“). Der Job ruft `deploy <digest>` auf und danach `bin/gymprint-smoke` von außen.
-3. Abnahme (unten) durchgehen.
+3. Abnahme (unten) durchgehen. Der Start für die ersten Personen folgt danach der Checkliste in [start.md](start.md) (#130).
 
 ## Abnahme
 
@@ -121,6 +121,8 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 | Freigabeliste prüfen | `bin/gymprint-egress-check` |
 | Freigabe ergänzen | Domain in `egress.local.txt` (feste Ziele per Pull Request in `deploy/egress/allowlist.txt`), dann `docker compose --env-file .env --env-file state/image.env restart egress` und `bin/gymprint-egress-check` |
 | Logs | `docker compose --env-file .env --env-file state/image.env logs -f gymprint` · Zugriffe: `logs/caddy/access.log` |
+| Wartungsseite an · aus · Stand (#130) | `bin/gymprint-maintenance on` · `off` · `status` (ohne Neustart von Caddy; Seite unter `maintenance/www/`) |
+| Technische Startprüfung vor Einladungen (#130) | `bin/gymprint-start-check` (Go/No-Go, [start.md](start.md)) |
 
 ### Update
 

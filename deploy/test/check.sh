@@ -2,6 +2,7 @@
 # Prüft die Betriebsdateien unter deploy/, ops/photon/, ops/monitoring/, ops/backup/ und tools/loadtest/ (#53, #81,
 # #123, #124, #125, #126, ADR 0028, ADR 0096, ADR 0097, ADR 0098, ADR 0099): Skript-Tests, Prüfung mit shellcheck,
 # Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
+# Seit #130 auch Startprüfung (bin/gymprint-start-check) und Wartungsseite (bin/gymprint-maintenance, maintenance/).
 # Braucht Docker. Aufruf: deploy/test/check.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -15,6 +16,17 @@ test/gymprint-deploy.test.sh
 echo "== Tests für bin/gymprint-backup und bin/gymprint-realm-drift (#125)"
 test/gymprint-backup.test.sh
 test/realm-drift.test.sh
+
+echo "== Tests für bin/gymprint-start-check und bin/gymprint-maintenance (#130)"
+test/gymprint-start-check.test.sh
+
+echo "== Wartungsseite: Farben wie in frontend/src/styles/tokens.scss (#130)"
+token_drift=0
+while read -r name value; do
+    grep -qF -- "$name: $value" ../frontend/src/styles/tokens.scss || { echo "FAIL  $name: $value fehlt in tokens.scss"; token_drift=1; }
+done < <(sed -n 's/^ *\(--gp-[a-z-]*\): \(.*\)$/\1 \2/p' maintenance/www/gymprint-maintenance.css)
+((token_drift == 0)) || exit 1
+echo "ok    Werte der Wartungsseite stimmen mit den Tokens überein"
 
 echo "== Probe Caddy und ausgehender Proxy (Ereignisstrom ${GYMPRINT_SSE_SECONDS:-30} s)"
 test/proxy.test.sh
@@ -30,7 +42,7 @@ echo "== Lasttest-Suite (tools/loadtest, #126)"
 
 echo "== shellcheck"
 docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy bin/gymprint-secret bin/gymprint-smoke bin/gymprint-egress-check \
-    bin/gymprint-backup test/gymprint-deploy.test.sh test/gymprint-backup.test.sh test/realm-drift.test.sh test/proxy.test.sh test/check.sh \
+    bin/gymprint-backup bin/gymprint-start-check bin/gymprint-maintenance test/gymprint-start-check.test.sh test/gymprint-deploy.test.sh test/gymprint-backup.test.sh test/realm-drift.test.sh test/proxy.test.sh test/check.sh \
     ../ops/backup/postgres/gymprint-postgres-entrypoint ../ops/backup/postgres/build.sh \
     ../ops/photon/photon-index.sh ../ops/photon/healthcheck.sh ../ops/photon/test/photon-index.test.sh
 
