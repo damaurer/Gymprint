@@ -455,6 +455,8 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
             // Prüfliste nach Nutzung
             usage.setCount(generated, 9);
             usage.setCount(translated, 3);
+            // Ohne Verwendung stünde die Übung zwischen über tausend gleichrangigen und fiele hinter MAX_REVIEW_ITEMS
+            usage.setCount(ambiguous, 1);
             JsonNode list = read(mockMvc.perform(get(BASE + "/descriptions").with(admin(admin))).andExpect(status().isOk()));
             assertThat(list.get("total").asInt()).isGreaterThanOrEqualTo(4);
             // Andere Tests im gemeinsamen Container hinterlassen Verwendungen: nur die Reihenfolge der eigenen prüfen
