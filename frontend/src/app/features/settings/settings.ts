@@ -96,6 +96,13 @@ import { VoiceSettings } from './voice';
             [value]="programs.settings()?.autoUpdate ?? false"
             (valueChange)="programs.setAutoUpdate($event)"
           />
+          <a class="row" routerLink="/settings/ai-usage" data-testid="settings-usage">
+            <span class="text">
+              <span class="label">{{ 'settings.coach.usage' | translate }}</span>
+              <span class="hint">{{ 'settings.coach.usageHint' | translate }}</span>
+            </span>
+            <gp-icon name="chevron-right" />
+          </a>
         </gp-card>
       </section>
 

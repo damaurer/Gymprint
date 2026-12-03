@@ -1,0 +1,10 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Was kostet der Zwischenspeicher",
+      "text": "Gespeicherte Teile der Anfrage sind deutlich günstiger.",
+      "usage": { "input": 1000, "cacheWrite": 2000, "cacheRead": 10000, "output": 500 }
+    }
+  ]
+}

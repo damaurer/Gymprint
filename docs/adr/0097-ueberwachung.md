@@ -30,7 +30,7 @@ docs/03 B6 nennt Prüfpunkte mit Schwellen, die Anwendung liefert über Micromet
 | Metrik | Zweck (B6) |
 |---|---|
 | `gymprint.auth.logins` (`outcome`, `error`) | Keycloak: Fehlerrate der Anmeldungen, über Success- und Failure-Handler von `oauth2Login` |
-| `gymprint.ai.cost` (Euro, `purpose`, `model`), `gymprint.ai.budget.monthly`, `gymprint.ai.tokens.unpriced` | LLM-Anbieter: Kosten aus Tokens mal Preis (`gymprint.ai.costs.prices`, Euro je Million), Budget aus `GYMPRINT_AI_MONTHLY_BUDGET` |
+| `gymprint.ai.cost` (seit #254 USD, `purpose`, `kind`, `model`), `gymprint.ai.budget.monthly`, `gymprint.ai.tokens.unpriced` | LLM-Anbieter: Kosten aus Tokens mal Preis (`gymprint.ai.costs.prices`, USD je Million, ADR 0110), Budget aus `GYMPRINT_AI_MONTHLY_BUDGET` |
 | `gymprint.ai.anonymization.failures` (`check`) | Anonymisierung: gesperrte Anfragen (`not_anonymized`, `excluded_content`, `other`) und Funde des Kanarientests (`canary_leak`) |
 | `gymprint.events.outbox.oldest`, `gymprint.events.outbox.failed`, `gymprint.rival.outbox.oldest` | Kontrahenten-Mitteilungen: Alter der Outbox |
 | `gymprint.program.automation.last-tick`, `gymprint.program.nightly.late`, `gymprint.program.proposal.stuck` | Nachtprüfung und Vorschläge: Lauf nicht abgeschlossen, unerledigt nach 7 Uhr |

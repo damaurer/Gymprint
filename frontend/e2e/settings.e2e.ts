@@ -43,6 +43,23 @@ test.describe('Einstellungen', () => {
     await expect(page).toHaveURL(/\/settings\/privacy$/);
   });
 
+  test('zeigt den KI-Verbrauch des Monats, der letzten sechs Monate und nach Art (#254)', async ({
+    page,
+  }) => {
+    await openSettings(page);
+    await page.getByTestId('settings-usage').click();
+    await expect(page).toHaveURL(/\/settings\/ai-usage$/);
+    await expect(
+      page.getByRole('heading', { level: 2, name: /^Laufender Monat · / }),
+    ).toBeVisible();
+    await expect(page.getByTestId('ai-usage-total')).toContainText('$');
+    await expect(page.getByTestId('ai-usage-today')).toContainText('Anfragen an den Trainer');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Aufteilung im Monat' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('ai-usage-months').getByRole('listitem')).toHaveCount(6);
+  });
+
   test('offline auf Gerät A geändert, erscheint nach Wiederverbindung auf Gerät B; Vibration bleibt je Gerät', async ({
     page,
     context,

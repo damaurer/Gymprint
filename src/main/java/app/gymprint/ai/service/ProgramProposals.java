@@ -122,12 +122,23 @@ public class ProgramProposals {
         return started;
     }
 
+    /** Auslöser ohne Anstoß der Person; ihre Kosten zählen als Hintergrundaufgabe (#254). */
+    static final java.util.Set<String> BACKGROUND_TRIGGERS = java.util.Set.of(
+        ProgramProposalService.Trigger.PERFORMANCE.wire(),
+        ProgramProposalService.Trigger.PROFILE_CHANGE.wire(),
+        ProgramProposalService.Trigger.GYM_CHANGE.wire()
+    );
+
     /** Führt die Erstellung aus; jeder Fehler endet als „fehlgeschlagen“ mit Grund (für die Betreuung, TNFA-12). */
     void generate(UUID ownerId, UUID proposalId, String trigger) {
         long began = System.nanoTime();
         String outcome;
         AtomicLong promptTokens = new AtomicLong();
         AtomicLong completionTokens = new AtomicLong();
+        // Kosten je Person (#254): automatisch angestoßene Vorschläge als Hintergrundaufgabe, sonst Planerzeugung
+        app.gymprint.ai.domain.AiUsageKind usageKind = BACKGROUND_TRIGGERS.contains(trigger)
+            ? app.gymprint.ai.domain.AiUsageKind.BACKGROUND
+            : app.gymprint.ai.domain.AiUsageKind.PLAN;
         try (AiGateway.Client client = gateway.client(ownerId, AiTask.PLAN_GENERATION)) {
             ToolModel selection = request -> {
                 ChatResponse response = client
@@ -140,6 +151,7 @@ public class ProgramProposals {
                             .param(ChatClientAttributes.STRUCTURED_OUTPUT_SCHEMA.getKey(), request.schema())
                             .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
                             .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), request.format())
+                            .param(app.gymprint.ai.domain.AiUsageKind.CONTEXT_KEY, usageKind)
                     )
                     .call()
                     .chatResponse();
@@ -151,6 +163,7 @@ public class ProgramProposals {
                     .user(prompt)
                     .options(ChatOptions.builder().maxTokens(maxTokens).temperature(0.4))
                     .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+                    .advisors(advisor -> advisor.param(app.gymprint.ai.domain.AiUsageKind.CONTEXT_KEY, usageKind))
                     .call()
                     .chatResponse();
                 return text(response, promptTokens, completionTokens);

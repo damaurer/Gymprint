@@ -3,13 +3,13 @@
 rule_files: [../rules/gymprint.yml]
 evaluation_interval: 10m
 tests:
-  # LlmCostOverBudget: 2,88 € je Tag: über 30 Tage 86 € > 50 €; mit 1,44 € je Tag 43 € < 50 €
+  # LlmCostOverBudget: 2,88 USD je Tag: über 30 Tage 86 USD > 50 USD; mit 1,44 USD je Tag 43 USD < 50 USD
   - name: LlmCostOverBudget
     interval: 5m
     input_series:
-      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+      - series: 'gymprint_ai_cost_usd_total{purpose="coach",model="mistral-small-latest"}'
         values: '0+0.01x11000'
-      - series: 'gymprint_ai_budget_monthly_euros'
+      - series: 'gymprint_ai_budget_monthly_usd'
         values: '50x11000'
     alert_rule_test:
       - eval_time: 10d
@@ -20,15 +20,15 @@ tests:
         exp_alerts:
           - exp_labels: {b6: 'LLM-Anbieter', component: 'app', severity: 'critical'}
             exp_annotations:
-              summary: 'KI-Kosten der letzten 30 Tage 86.40 € über dem Monatsbudget'
+              summary: 'KI-Kosten der letzten 30 Tage 86.40 USD über dem Monatsbudget'
               description: 'Tokens mal Preis je Modell (gymprint.ai.costs) übersteigen das Monatsbudget.'
               runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostoverbudget'
   - name: LlmCostOverBudget (kein Alarm 1)
     interval: 5m
     input_series:
-      - series: 'gymprint_ai_cost_euros_total{purpose="coach",model="mistral-small-latest"}'
+      - series: 'gymprint_ai_cost_usd_total{purpose="coach",model="mistral-small-latest"}'
         values: '0+0.005x11000'
-      - series: 'gymprint_ai_budget_monthly_euros'
+      - series: 'gymprint_ai_budget_monthly_usd'
         values: '50x11000'
     alert_rule_test:
       - eval_time: 35d

@@ -62,7 +62,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(gymprint_ai_cost_euros_total[30d]))",
+          "expr": "sum(increase(gymprint_ai_cost_usd_total[30d]))",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -72,7 +72,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyEUR"
+          "unit": "currencyUSD"
         },
         "overrides": []
       },
@@ -106,7 +106,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(gymprint_ai_budget_monthly_euros)",
+          "expr": "max(gymprint_ai_budget_monthly_usd)",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -116,7 +116,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyEUR"
+          "unit": "currencyUSD"
         },
         "overrides": []
       },
@@ -545,7 +545,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (model) (increase(gymprint_ai_cost_euros_total[1d]))",
+          "expr": "sum by (model) (increase(gymprint_ai_cost_usd_total[1d]))",
           "legendFormat": "{{model}}",
           "datasource": {
             "type": "prometheus",
@@ -555,7 +555,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyEUR",
+          "unit": "currencyUSD",
           "custom": {
             "lineWidth": 1,
             "fillOpacity": 10,

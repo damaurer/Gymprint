@@ -54,7 +54,7 @@ Voraussetzung: Gymprint läuft nach `produktion.md` bzw. `testumgebung.md` unter
 
 3. **Geheimnisse und Datenbankrolle:** `bin/gymprint-monitoring setup` legt fehlende Werte in `/opt/gymprint/secrets/` an (Token für die Metriken, Grafana-Passwort und Passwort der Rolle `gymprint_monitor` zufällig; das SMTP-Passwort fragt es ab) und legt die Rolle in PostgreSQL an bzw. setzt ihr Passwort. Danach Gymprint neu ausrollen (`bin/gymprint-deploy deploy <laufender Digest>`), damit es `GYMPRINT_METRICS_TOKEN` liest. Ohne Token beantwortet Gymprint `/management/prometheus` nur Administratoren.
 
-4. **Kosten:** in `gymprint.env` `GYMPRINT_AI_MONTHLY_BUDGET` (Euro) setzen. Preise je Modell stehen in `application.yml` unter `gymprint.ai.costs.prices`; ein neues Modell ohne Preis meldet `LlmModelWithoutPrice`.
+4. **Kosten:** in `gymprint.env` `GYMPRINT_AI_MONTHLY_BUDGET` (USD, Vorgabe 50) setzen. Preise je Modell (USD je Million Tokens, mit `valid-from` und Preisen für den Zwischenspeicher) stehen in `application.yml` unter `gymprint.ai.costs.prices` (ADR 0110); ein neues Modell ohne Preis meldet `LlmModelWithoutPrice`.
 
 5. **Starten:** `bin/gymprint-monitoring up`, danach `bin/gymprint-monitoring status` (alle Ziele `up`).
 

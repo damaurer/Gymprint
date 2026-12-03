@@ -499,6 +499,11 @@ public final class AiRun implements AutoCloseable {
         return copy;
     }
 
+    /** Die Person des Laufs, {@code null} ohne Person; nur für die Kosten je Person (#254), nie im Prompt. */
+    public UUID ownerId() {
+        return subject.ownerId();
+    }
+
     /** Zeitzone der Person (Tagesgrenzen für {@link #relativeDate}). */
     public ZoneId zone() {
         return subject.zone();

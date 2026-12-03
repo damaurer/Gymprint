@@ -60,7 +60,15 @@ final class ReplayFixtures {
                     node.path("text").asString(""),
                     calls,
                     node.path("chunkDelayMs").asLong(0),
-                    node.hasNonNull("image") ? node.path("image").asString() : null
+                    node.hasNonNull("image") ? node.path("image").asString() : null,
+                    node.hasNonNull("usage")
+                        ? new AiTokens(
+                            node.path("usage").path("input").asLong(0),
+                            node.path("usage").path("cacheWrite").asLong(0),
+                            node.path("usage").path("cacheRead").asLong(0),
+                            node.path("usage").path("output").asLong(0)
+                        )
+                        : null
                 )
             );
         }
@@ -83,13 +91,17 @@ final class ReplayFixtures {
         return fixtures.size();
     }
 
-    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs, String image) {
+    /**
+     * @param usage Tokens wie vom Anbieter gemeldet (#254, Kosten mit Cache-Anteilen); {@code null} = aus der Textlänge
+     *     geschätzt
+     */
+    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs, String image, AiTokens usage) {
         Fixture(String role, String contains, String text, List<ToolCall> toolCalls) {
-            this(role, contains, text, toolCalls, 0, null);
+            this(role, contains, text, toolCalls, 0, null, null);
         }
 
         Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs) {
-            this(role, contains, text, toolCalls, chunkDelayMs, null);
+            this(role, contains, text, toolCalls, chunkDelayMs, null, null);
         }
     }
 

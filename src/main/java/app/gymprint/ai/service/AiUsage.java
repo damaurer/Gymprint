@@ -1,6 +1,7 @@
 package app.gymprint.ai.service;
 
 import app.gymprint.ai.domain.AiPurpose;
+import app.gymprint.ai.domain.AiUsageKind;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -20,9 +21,10 @@ import org.springframework.stereotype.Component;
  * {@code outcome}) und {@code gymprint.ai.tokens} ({@code purpose}, {@code type}) sowie die Tageswerte für „Auslastung
  * heute“ in der Administration (je Instanz, Tag in Europe/Berlin). Nie Inhalte, nie Personen.
  *
- * <p>Kosten (#124): {@code gymprint.ai.cost} in Euro ({@code purpose}, {@code model}) aus Tokens mal Preis des Modells
- * ({@link AiCostProperties}), Tokens eines Modells ohne Preis als {@code gymprint.ai.tokens.unpriced}; das Monatsbudget
- * als Messwert {@code gymprint.ai.budget.monthly} (Alarm „Kosten über Monatsbudget“, docs/03 B6).
+ * <p>Kosten (#124, #254): {@code gymprint.ai.cost} in der Währung der Preise ({@code purpose}, {@code kind},
+ * {@code model}) aus den vier Token-Arten mal Preis des Modells ({@link AiCostProperties}), Tokens eines Modells ohne
+ * Preis als {@code gymprint.ai.tokens.unpriced}; das Monatsbudget als Messwert {@code gymprint.ai.budget.monthly} (Alarm
+ * „Kosten über Monatsbudget“, docs/03 B6). Die Kosten je Person schreibt {@link AiCostRecorder}.
  */
 @Component
 public class AiUsage {
@@ -45,55 +47,74 @@ public class AiUsage {
         if (registry != null && costs.monthlyBudget() != null) {
             Gauge.builder("gymprint.ai.budget.monthly", costs, c -> c.monthlyBudget().doubleValue())
                 .description("Monatsbudget für Modellaufrufe")
-                .baseUnit("euros")
+                .baseUnit(costs.currency().toLowerCase(java.util.Locale.ROOT))
                 .register(registry);
         }
     }
 
     void record(AiPurpose purpose, Outcome outcome, Duration duration, long promptTokens, long completionTokens) {
-        record(purpose, null, outcome, duration, promptTokens, completionTokens);
+        record(purpose, null, null, outcome, duration, new AiTokens(promptTokens, 0, 0, completionTokens));
     }
 
     void record(AiPurpose purpose, String model, Outcome outcome, Duration duration, long promptTokens, long completionTokens) {
+        record(purpose, null, model, outcome, duration, new AiTokens(promptTokens, 0, 0, completionTokens));
+    }
+
+    /**
+     * Ein Aufruf mit Zweck der Konfiguration, Art des Verbrauchs ({@code kind}, #254; leer = ohne Tag-Wert „none“),
+     * Modell und Tokens nach Art.
+     */
+    void record(AiPurpose purpose, AiUsageKind kind, String model, Outcome outcome, Duration duration, AiTokens tokens) {
         MeterRegistry registry = meters.getIfAvailable();
         if (registry != null) {
-            cost(registry, purpose, model, promptTokens, completionTokens);
+            String kindTag = kind == null ? "none" : kind.wire();
+            cost(registry, purpose, kindTag, model, tokens);
             Timer.builder("gymprint.ai.calls")
                 .description("Aufrufe beim KI-Anbieter")
                 .tag("purpose", purpose.wire())
                 .tag("outcome", outcome.wire())
                 .register(registry)
                 .record(duration);
-            if (promptTokens > 0) {
-                registry.counter("gymprint.ai.tokens", "purpose", purpose.wire(), "type", "prompt").increment(promptTokens);
-            }
-            if (completionTokens > 0) {
-                registry.counter("gymprint.ai.tokens", "purpose", purpose.wire(), "type", "completion").increment(completionTokens);
-            }
+            count(registry, purpose, "input", tokens.input());
+            count(registry, purpose, "cache_write", tokens.cacheWrite());
+            count(registry, purpose, "cache_read", tokens.cacheRead());
+            count(registry, purpose, "output", tokens.output());
         }
         days.get(purpose).add(LocalDate.now(clock.withZone(ZONE)), outcome);
     }
 
-    private void cost(MeterRegistry registry, AiPurpose purpose, String model, long promptTokens, long completionTokens) {
-        if (model == null || (promptTokens <= 0 && completionTokens <= 0)) {
+    private static void count(MeterRegistry registry, AiPurpose purpose, String type, long tokens) {
+        if (tokens > 0) {
+            registry.counter("gymprint.ai.tokens", "purpose", purpose.wire(), "type", type).increment(tokens);
+        }
+    }
+
+    private void cost(MeterRegistry registry, AiPurpose purpose, String kind, String model, AiTokens tokens) {
+        if (model == null || tokens.isEmpty()) {
             return;
         }
         costs
-            .price(model)
+            .price(model, LocalDate.now(clock.withZone(java.time.ZoneOffset.UTC)))
             .ifPresentOrElse(
                 price -> Counter.builder("gymprint.ai.cost")
                     .description("Kosten der Modellaufrufe (Tokens mal Preis)")
-                    .baseUnit("euros")
+                    .baseUnit(unit())
                     .tag("purpose", purpose.wire())
+                    .tag("kind", kind)
                     .tag("model", model)
                     .register(registry)
-                    .increment(price.cost(Math.max(0, promptTokens), Math.max(0, completionTokens))),
+                    .increment(price.costMicros(tokens) / 1_000_000d),
                 () -> Counter.builder("gymprint.ai.tokens.unpriced")
                     .description("Tokens eines Modells ohne Preis in gymprint.ai.costs.prices")
                     .tag("model", model)
                     .register(registry)
-                    .increment(Math.max(0, promptTokens) + Math.max(0, completionTokens))
+                    .increment(tokens.prompt() + tokens.output())
             );
+    }
+
+    /** Einheit der Kosten im Metriknamen, z. B. {@code gymprint_ai_cost_usd_total}. */
+    private String unit() {
+        return costs.currency().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** Aufrufe und Fehler heute auf dieser Instanz. */

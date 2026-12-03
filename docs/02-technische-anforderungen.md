@@ -151,6 +151,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ToolInvocation | Werkzeugname, Argumente (JSON), Ergebnis (JSON, gekürzt), Erfolg, Dauer | n:1 ChatMessage |
 | AgentRun | Status (wartend, läuft, fertig, Fehler, abgebrochen), Start, Ende, Iterationen, Token-Zahlen, Fehlertext | n:1 ChatMessage |
 | AiUsage | Datum, Anzahl Läufe, Tokens | n:1 UserProfile, für Kontingente |
+| AiUsageCost | Tag (Zeitzone der Person), Art, Modell, Aufrufe, vier Token-Arten, Kosten in Millionstel der Währung, Aufrufe ohne Preis | n:1 UserProfile, KI-Kosten je Person (#254, ADR 0110) |
 | AiModelConfig | Zweck (Chat, Sprache), Anbieter, Modellname, Referenz auf API-Schlüssel im Geheimnisspeicher (`GYMPRINT_AI_KEY_…`), Region, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug erlaubt, aktiv, bestandener Verbindungstest (Fingerabdruck) | global, je Zweck genau eine aktiv (ADR 0069) |
 | PushSubscription | Endpoint, Schlüssel, Gerätebezeichnung, letzte erfolgreiche Zustellung | n:1 UserProfile |
 | ReminderDispatch | geplanter Zeitpunkt, versendet, Fehler | n:1 UserProfile, verhindert Doppelversand |
@@ -376,7 +377,7 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 
 - **Übungsbeschreibung generieren:** eigener, kurzer Aufruf ohne Werkzeuge, Ergebnis als Vorschlag, den die Person übernimmt oder verwirft.
 - **Modell- bzw. Anbieterwechsel:** Der Administrator ändert die aktive AiModelConfig. Ein Verbindungstest prüft Erreichbarkeit, Tool-Calling, Schema-Unterstützung und die Anonymisierung (Testanfrage mit Prüfdaten), bevor die Konfiguration aktiv geschaltet wird.
-- **Kosten:** Token-Verbrauch je Lauf wird erfasst (AiUsage) und als Metrik ausgewiesen; Tageskontingente und die Begrenzung manueller Auslösungen (FR-32) begrenzen die Kosten.
+- **Kosten:** Token-Verbrauch je Lauf wird erfasst (AiUsage) und als Metrik ausgewiesen; seit #254 (ADR 0110) zusätzlich jeder Modellaufruf je Person, Tag, Art und Modell mit den Kosten zum Preis des Tages (AiUsageCost, `AiCostRecorder`), sichtbar unter „Verbrauch“ und in der KI-Administration; Tageskontingente und die Begrenzung manueller Auslösungen (FR-32) begrenzen die Kosten.
 - **Kontingente:** AiUsage zählt Läufe und Tokens pro Tag. Bei Überschreitung antwortet die API mit einem verständlichen Fehler.
 
 #### 3.7.7a Übungen per Websuche ergänzen

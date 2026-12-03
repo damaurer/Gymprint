@@ -628,6 +628,20 @@
           "error": "Error",
           "cancelled": "Cancelled"
         }
+      },
+      "costs": {
+        "title": "Costs per person",
+        "previous": "Previous month",
+        "next": "Next month",
+        "total": "Total: {{amount}}",
+        "unpriced": "{{count}} calls without a configured price (costs partly unknown).",
+        "empty": "No costs this month.",
+        "person": "Person",
+        "email": "Email",
+        "cost": "Costs",
+        "calls": "Calls",
+        "tokens": "Tokens",
+        "note": "Costs at the provider, calculated with the price on the day of each call (gymprint.ai.costs). Month in the person's time zone."
       }
     },
     "kpis": {

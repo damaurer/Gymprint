@@ -98,6 +98,14 @@ gymprint:
     max-retry-delay: 50ms
     failure-threshold: 3
     open-duration: 1h
+    # Preise für das Replay-Modell (#254, AiUsageCostIT): Cache-Schreiben 1,25 ×, Treffer 0,1 × Eingabe
+    costs:
+      prices:
+        - model: fixtures
+          input: 1.00
+          cache-write: 1.25
+          cache-read: 0.10
+          output: 5.00
     # Kurzes Zeitlimit für AgentRunIT
     runs:
       timeout: 3s

@@ -19,6 +19,29 @@ export interface AdminOverview {
 }
 
 /** Lauf in der KI-Administration (#103, GET /api/admin/ai/runs): nur technische Angaben, keine Person. */
+/** Kosten einer Person im Monat (#254): Name und E-Mail für die Kostenumlage, Beträge in Millionstel der Währung. */
+export interface AiCostPerson {
+  readonly displayName: string | null;
+  readonly email: string | null;
+  readonly costMicros: number;
+  readonly calls: number;
+  readonly unpricedCalls: number;
+  readonly tokens: {
+    readonly input: number;
+    readonly cacheWrite: number;
+    readonly cacheRead: number;
+    readonly output: number;
+  };
+}
+
+export interface AiCostMonth {
+  readonly month: string;
+  readonly currency: string;
+  readonly totalMicros: number;
+  readonly unpricedCalls: number;
+  readonly people: readonly AiCostPerson[];
+}
+
 export interface AiRunSummary {
   /** Kurzer Hash der Lauf-ID. */
   readonly ref: string;
@@ -869,6 +892,12 @@ export class AdminApi {
 
   aiOverview(): Promise<AiOverview> {
     return firstValueFrom(this.http.get<AiOverview>('/api/admin/ai'));
+  }
+
+  /** KI-Kosten je Person in einem Monat `YYYY-MM` (#254, ADR 0110); ohne Monat der laufende. */
+  aiUsage(month?: string): Promise<AiCostMonth> {
+    const params: Record<string, string> = month ? { month } : {};
+    return firstValueFrom(this.http.get<AiCostMonth>('/api/admin/ai/usage', { params }));
   }
 
   aiRuns(): Promise<readonly AiRunSummary[]> {

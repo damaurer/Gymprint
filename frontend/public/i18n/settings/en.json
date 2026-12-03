@@ -23,7 +23,9 @@
       "enabled": "Use AI coach",
       "enabledHint": "Off: no data is sent to the language model.",
       "programAuto": "Update program automatically based on performance",
-      "programAutoHint": "Your coach checks your training data at night and only proposes a change when needed. “Update now” on Program always works."
+      "programAutoHint": "Your coach checks your training data at night and only proposes a change when needed. “Update now” on Program always works.",
+      "usage": "Usage",
+      "usageHint": "AI coach costs per month and by kind"
     },
     "training": {
       "effort": "Effort per set",
@@ -414,6 +416,31 @@
         "newConsent": "You need a new consent for new connections",
         "confirm": "Revoke and delete",
         "pause": "Only pause"
+      }
+    },
+    "usage": {
+      "title": "Usage",
+      "month": "Current month · {{month}}",
+      "providerCost": "Costs at the language model provider, calculated with the price on the day of each call.",
+      "calls": "{{count}} calls",
+      "unpriced": "{{count}} calls without a configured price: costs are partly unknown.",
+      "today": "Today {{runs}} of {{quota}} requests to the coach",
+      "todayNoQuota": "Today {{runs}} requests to the coach",
+      "kinds": "Breakdown this month",
+      "noKinds": "No usage this month yet.",
+      "share": "{{share}} %",
+      "months": "Last six months",
+      "stale": "Offline: as of {{time}}.",
+      "unavailableTitle": "Usage unavailable",
+      "unavailable": "Usage can only be loaded with a connection. Please try again later.",
+      "kind": {
+        "chat": "Chat",
+        "plan": "Plans and programs",
+        "voice": "Voice commands",
+        "equipment_photo": "Equipment by photo",
+        "web_search": "Web search for exercises",
+        "background": "Automatic proposals",
+        "admin": "Other"
       }
     }
   }

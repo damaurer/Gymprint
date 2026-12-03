@@ -255,7 +255,8 @@
       "quotaExceeded": "You have used up your daily allowance for the AI coach. You can continue tomorrow.",
       "proposalClosed": "This suggestion has already been decided or has expired.",
       "onboardingClosed": "The onboarding conversation has already ended or was cancelled.",
-      "onboardingInvalid": "That value doesn't fit. Please check it."
+      "onboardingInvalid": "That value doesn't fit. Please check it.",
+      "usageRange": "The period is invalid (at most 24 months)."
     },
     "rival": {
       "consentRequired": "Rival mode needs your consent first.",

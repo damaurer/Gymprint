@@ -36,6 +36,17 @@ class AiRetention {
         );
     }
 
+    /**
+     * KI-Kosten je Person (#254): 25 Monate ({@code gymprint.ai.costs-retention}), damit „Verbrauch“ und die
+     * Kostenumlage (#255) zwei volle Jahre vergleichen können.
+     */
+    @Bean
+    RetentionPolicy aiUsageCostsRetention(app.gymprint.ai.repository.AiUsageCostStore costs, @org.springframework.beans.factory.annotation.Value("${gymprint.ai.costs-retention:P760D}") java.time.Duration retention) {
+        return RetentionPolicy.daily("ai-usage-costs", retention, (before, now) ->
+            RetentionBatches.repeat(limit -> costs.deleteOlderThan(LocalDate.ofInstant(before, ZoneOffset.UTC), limit))
+        );
+    }
+
     /** Tageszähler der Kennzahlenseite (#103) ohne Personenbezug: dieselbe Frist, gebraucht werden nur 30 Tage. */
     @Bean
     RetentionPolicy dailyCountersRetention(DailyCounterStore counters, AgentRunProperties properties) {

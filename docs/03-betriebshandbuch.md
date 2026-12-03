@@ -752,7 +752,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
 - **Erreichbarkeit:** Blackbox prüft Liveness und Readiness direkt sowie die öffentliche Adresse über Caddy alle 30 s; zwei Fehlversuche = 30 s Dauer. Den Ausfall des ganzen Servers meldet die Prüfung von außen.
 - **Keycloak:** Erreichbarkeit der OIDC-Konfiguration über den ausgehenden Proxy, Fehlerrate aus `gymprint_auth_logins_total` (`outcome`, `error`).
-- **Kosten:** `gymprint_ai_cost_euros_total` (Tokens mal Preis aus `gymprint.ai.costs.prices`, je Zweck und Modell) gegen `gymprint_ai_budget_monthly_euros` (`GYMPRINT_AI_MONTHLY_BUDGET`) als gleitende 30 Tage, dazu eine Vorhersage aus den letzten 24 Stunden. Modelle ohne Preis zählt `gymprint_ai_tokens_unpriced_total`.
+- **Kosten:** `gymprint_ai_cost_usd_total` (Tokens mal Preis aus `gymprint.ai.costs.prices`, je Zweck und Modell) gegen `gymprint_ai_budget_monthly_usd` (`GYMPRINT_AI_MONTHLY_BUDGET`) als gleitende 30 Tage, dazu eine Vorhersage aus den letzten 24 Stunden. Modelle ohne Preis zählt `gymprint_ai_tokens_unpriced_total`.
 - **Anonymisierung:** `gymprint_ai_anonymization_failures_total` (`check`: `not_anonymized`, `excluded_content`, `canary_leak`, `other`).
 - **Befehlsauswertung:** Rückfall bei bestehender Verbindung = Befehle, die der Server nicht erfolgreich innerhalb von 1,5 s beantwortet (SLO-Bucket von `gymprint_voice_interpret_seconds`).
 - **Nächtliche Programmprüfung und Vorschläge:** „Lauf nicht abgeschlossen“ = Takt `gymprint_program_automation_last_tick_seconds` älter als 30 Minuten; „unerledigt nach 7 Uhr“ = `gymprint_program_nightly_late_total` sowie `gymprint_program_proposal_stuck` (länger als 30 Minuten in Erstellung).
@@ -796,6 +796,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
   |---|---|---|---|---|
   | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt bis „Chat leeren“) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `ai-usage-days` | Tagesverbrauch des KI-Kontingents je Person | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `ai-usage-costs` | KI-Kosten je Person, Tag, Art und Modell (#254) | 25 Monate (760 Tage) | täglich | `gymprint.ai.costs-retention` |
   | `daily-counters` | Tageszähler der Kennzahlen ohne Personenbezug | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `idempotency-keys` | Idempotenzschlüssel der Synchronisation | 30 Tage | täglich | `gymprint.sync.idempotency-retention` |
   | `sync-changes` | Änderungsfolge der Synchronisation; ältere Stände eines Geräts erhalten danach 410 und laden neu | 90 Tage | täglich | `GYMPRINT_SYNC_CHANGE_RETENTION` |

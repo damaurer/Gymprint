@@ -161,27 +161,27 @@ groups:
           runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmprovidererrorratehigh
       - alert: LlmCostOverBudget
         expr: |
-          sum by (environment) (increase(gymprint_ai_cost_euros_total[30d]))
-            > on (environment) max by (environment) (gymprint_ai_budget_monthly_euros)
+          sum by (environment) (increase(gymprint_ai_cost_usd_total[30d]))
+            > on (environment) max by (environment) (gymprint_ai_budget_monthly_usd)
         labels:
           severity: critical
           component: app
           b6: LLM-Anbieter
         annotations:
-          summary: 'KI-Kosten der letzten 30 Tage {{ $value | printf "%.2f" }} € über dem Monatsbudget'
+          summary: 'KI-Kosten der letzten 30 Tage {{ $value | printf "%.2f" }} USD über dem Monatsbudget'
           description: 'Tokens mal Preis je Modell (gymprint.ai.costs) übersteigen das Monatsbudget.'
           runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostoverbudget
       - alert: LlmCostForecastOverBudget
         expr: |
-          sum by (environment) (rate(gymprint_ai_cost_euros_total[1d])) * 30 * 86400
-            > on (environment) max by (environment) (gymprint_ai_budget_monthly_euros)
+          sum by (environment) (rate(gymprint_ai_cost_usd_total[1d])) * 30 * 86400
+            > on (environment) max by (environment) (gymprint_ai_budget_monthly_usd)
         for: 1h
         labels:
           severity: warning
           component: app
           b6: LLM-Anbieter
         annotations:
-          summary: 'KI-Kosten laufen auf {{ $value | printf "%.2f" }} € in 30 Tagen zu'
+          summary: 'KI-Kosten laufen auf {{ $value | printf "%.2f" }} USD in 30 Tagen zu'
           description: 'Beim Verbrauch der letzten 24 Stunden wird das Monatsbudget überschritten.'
           runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostforecastoverbudget
       - alert: LlmModelWithoutPrice

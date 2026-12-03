@@ -39,8 +39,15 @@ public class AiAdminResource {
     private final AiAdminService admin;
     private final CurrentUserService currentUser;
     private final app.gymprint.ai.service.AgentRunAdminService runs;
+    private final app.gymprint.ai.service.AiCostService costs;
 
-    public AiAdminResource(AiAdminService admin, CurrentUserService currentUser, app.gymprint.ai.service.AgentRunAdminService runs) {
+    public AiAdminResource(
+        AiAdminService admin,
+        CurrentUserService currentUser,
+        app.gymprint.ai.service.AgentRunAdminService runs,
+        app.gymprint.ai.service.AiCostService costs
+    ) {
+        this.costs = costs;
         this.admin = admin;
         this.currentUser = currentUser;
         this.runs = runs;
@@ -55,6 +62,12 @@ public class AiAdminResource {
     @GetMapping("/runs")
     public java.util.List<app.gymprint.ai.service.AgentRunAdminService.RunSummary> runs() {
         return runs.recent();
+    }
+
+    /** KI-Kosten je Person in einem Monat ({@code YYYY-MM}, leer = laufender), #254; nur Konto-Angaben und Zahlen. */
+    @GetMapping("/usage")
+    public app.gymprint.ai.service.AiCostService.MonthReport usage(@RequestParam(required = false) java.time.YearMonth month) {
+        return costs.month(month);
     }
 
     @PostMapping("/configs")

@@ -70,6 +70,21 @@ export class FormatService {
     return new Intl.NumberFormat(this.language(), { maximumFractionDigits: digits }).format(value);
   }
 
+  /**
+   * Betrag aus Millionstel einer Währung (KI-Kosten, #254), z. B. „2,72 $“; Beträge unter 1 mit bis zu vier
+   * Nachkommastellen, damit kleine Kosten nicht als 0,00 erscheinen.
+   */
+  money(micros: number, currency: string): string {
+    const value = micros / 1_000_000;
+    const small = value !== 0 && Math.abs(value) < 1;
+    return new Intl.NumberFormat(this.language(), {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: small ? 4 : 2,
+    }).format(value);
+  }
+
   /** Nur der Zahlenwert eines Gewichts in der gewählten Einheit, z. B. „82,5“. */
   weightValue(kg: number, unit: WeightUnit = this.weightUnit()): string {
     return this.formats().tenth.format(kgToUnit(kg, unit));

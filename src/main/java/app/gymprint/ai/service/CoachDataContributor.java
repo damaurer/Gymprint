@@ -50,6 +50,7 @@ class CoachDataContributor implements UserDataContributor {
     private final ToolInvocationRepository tools;
     private final AgentRunRepository runs;
     private final AiUsageStore usage;
+    private final app.gymprint.ai.repository.AiUsageCostStore usageCosts;
     private final SyncChangeRecorder changes;
     private final ExerciseProposalRepository proposals;
     private final ExerciseProposalService proposalService;
@@ -67,6 +68,7 @@ class CoachDataContributor implements UserDataContributor {
         ToolInvocationRepository tools,
         AgentRunRepository runs,
         AiUsageStore usage,
+        app.gymprint.ai.repository.AiUsageCostStore usageCosts,
         SyncChangeRecorder changes,
         java.time.Clock clock,
         tools.jackson.databind.json.JsonMapper json
@@ -78,6 +80,7 @@ class CoachDataContributor implements UserDataContributor {
         this.tools = tools;
         this.runs = runs;
         this.usage = usage;
+        this.usageCosts = usageCosts;
         this.changes = changes;
         this.proposals = proposals;
         this.proposalService = proposalService;
@@ -134,6 +137,21 @@ class CoachDataContributor implements UserDataContributor {
     ) {}
 
     record UsageRecord(LocalDate date, int runs, long promptTokens, long completionTokens) {}
+
+    /** KI-Kosten je Tag, Art und Modell (#254), Beträge in Millionstel der Währung; nicht importiert. */
+    record UsageCostRecord(
+        LocalDate date,
+        String kind,
+        String model,
+        int calls,
+        long inputTokens,
+        long cacheWriteTokens,
+        long cacheReadTokens,
+        long outputTokens,
+        long costMicros,
+        int unpricedCalls,
+        String currency
+    ) {}
 
     @Override
     public int getOrder() {
@@ -248,6 +266,24 @@ class CoachDataContributor implements UserDataContributor {
                 )
             );
         usage.days(ownerId, day -> writer.write("usage", new UsageRecord(day.date(), day.runs(), day.promptTokens(), day.completionTokens())));
+        usageCosts.rows(ownerId, row ->
+            writer.write(
+                "usageCost",
+                new UsageCostRecord(
+                    row.date(),
+                    row.kind(),
+                    row.model(),
+                    row.calls(),
+                    row.tokens().input(),
+                    row.tokens().cacheWrite(),
+                    row.tokens().cacheRead(),
+                    row.tokens().output(),
+                    row.costMicros(),
+                    row.unpricedCalls(),
+                    row.currency()
+                )
+            )
+        );
     }
 
     @Override
@@ -339,6 +375,7 @@ class CoachDataContributor implements UserDataContributor {
         messages.deleteAllByOwnerId(ownerId);
         conversations.deleteAllByOwnerId(ownerId);
         usage.deleteAll(ownerId);
+        usageCosts.deleteAll(ownerId);
     }
 
     @Override
