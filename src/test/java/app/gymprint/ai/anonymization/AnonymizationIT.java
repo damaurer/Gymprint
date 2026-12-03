@@ -212,9 +212,12 @@ class AnonymizationIT extends AbstractRepositoryIT {
 
         assertThat(answer).isEqualTo("Fertig.");
         List<String> sent = sentToClaudeWith(model);
-        assertThat(sent).hasSize(2);
+        // Folgeaufrufe im Hintergrund (Wunsch eines Programmvorschlags) landen je nach Takt mit im Protokoll; geprüft
+        // werden alle auf Markierungen, gezählt nur die beiden Runden der Schleife
+        List<String> loop = sent.stream().filter(body -> body.contains("Gymprint anonymization test")).toList();
+        assertThat(loop).hasSize(2);
         assertThat(AiCanary.leaks(sent, today())).as("Markierungen bei Claude").isEmpty();
-        assertThat(sent.get(1)).doesNotContain(owner.toString());
+        assertThat(loop.get(1)).doesNotContain(owner.toString());
     }
 
     static java.util.stream.Stream<String> coachToolNames() {
@@ -281,9 +284,11 @@ class AnonymizationIT extends AbstractRepositoryIT {
 
         assertThat(answer).isEqualTo("Fertig.");
         List<String> sent = sentWith(model);
-        assertThat(sent).hasSize(2);
+        // wie unten: Hintergrundaufrufe mitprüfen, aber nur die Runden der Schleife zählen
+        List<String> loop = sent.stream().filter(body -> body.contains("Gymprint anonymization test")).toList();
+        assertThat(loop).hasSize(2);
         assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
-        assertThat(sent.get(1)).doesNotContain(owner.toString());
+        assertThat(loop.get(1)).doesNotContain(owner.toString());
     }
 
     @Autowired
