@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/formate/hersteller-zwischenform.schema.json",
+  "title": "Normierte Zwischenform eines Herstellermodells (ADR 0103)",
+  "description": "Ein Datensatz, wie ihn jeder ManufacturerAdapter (#133) aus dem Herstellerformat erzeugt. Gewichte immer in Kilogramm; der Adapter rechnet um. Texte sind reiner Text ohne HTML.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["externalId", "modelName", "status"],
+  "properties": {
+    "externalId": {
+      "description": "Stabile ID des Modells in der Quelle; fehlt sie, setzt der Adapter die Artikelnummer ein.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "articleNumber": { "type": ["string", "null"], "maxLength": 100 },
+    "productLine": { "type": ["string", "null"], "maxLength": 200 },
+    "modelName": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "typeHint": {
+      "description": "Gerätetyp, wie der Hersteller ihn nennt. Die Zuordnung zum Gerätetyp aus #132 geschieht danach über Synonyme.",
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "weightKind": {
+      "description": "Gewichtsart wie EquipmentEnums.WeightKind.",
+      "enum": ["plates", "stack", "set", "bodyweight", null]
+    },
+    "weightMinKg": { "type": ["number", "null"], "minimum": 0 },
+    "weightMaxKg": { "type": ["number", "null"], "minimum": 0 },
+    "weightStepKg": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "adjustments": {
+      "description": "Verstellbare Punkte als Text.",
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+    },
+    "exercises": {
+      "description": "Vom Hersteller genannte Übungen als Text; die Zuordnung zur Bibliothek folgt in #133.",
+      "type": "array",
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "status": {
+      "description": "Status wie EquipmentEnums.ModelStatus.",
+      "enum": ["current", "discontinued"]
+    }
+  }
+}

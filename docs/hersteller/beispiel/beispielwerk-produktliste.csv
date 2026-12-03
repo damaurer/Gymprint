@@ -1,0 +1,9 @@
+article_number,model_name,product_line,equipment_type,weight_kind,weight_min,weight_max,weight_step,weight_unit,adjustments,exercises,status,external_id
+BW-1001,Leg Press 45°,Beispielwerk Plate,Leg Press,plates,0,400,1.25,kg,Rückenlehne|Fußplatte,Leg Press|Calf Press,current,bw-1001
+BW-1002,Seated Leg Curl,Beispielwerk Select,Leg Curl,stack,5,100,5,kg,Rückenpolster|Schienbeinpolster|Bewegungsbereich,Seated Leg Curl,current,bw-1002
+BW-1003,Lat Pulldown,Beispielwerk Select,Lat Pulldown,stack,5,120,5,kg,Sitzhöhe|Knieroller,Lat Pulldown|Close-Grip Pulldown|Straight-Arm Pulldown,current,bw-1003
+BW-1004,Dual Cable Cross,Beispielwerk Select,Cable Crossover,stack,2.5,90,2.5,kg,Seilzughöhe links|Seilzughöhe rechts,Cable Fly|Face Pull|Triceps Pushdown|Cable Curl,current,bw-1004
+BW-1005,Dumbbell Set 2–50,Beispielwerk Free,Dumbbells,set,2,50,2,kg,,,current,bw-1005
+BW-1006,Chest Press (Gen 1),Beispielwerk Select,Chest Press,stack,10,200,10,lb,Sitzhöhe,Chest Press,discontinued,bw-1006
+BW-1007,Dip/Chin Assist,Beispielwerk Select,Assisted Dip Chin,bodyweight,,,,,Kniepolster,Assisted Dip|Assisted Pull-Up,current,bw-1007
+BW-1008,Glute Drive Station X,Beispielwerk Plate,Hip Thrust Station Pro,plates,0,300,1.25,kg,Rückenpolster|Gurt,Hip Thrust,current,bw-1008

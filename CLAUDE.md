@@ -18,7 +18,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `ops/monitoring/` | Überwachung (ADR 0097): Prometheus mit Regeln `prometheus/rules/` und promtool-Tests `prometheus/tests/`, Alertmanager (E-Mail), Grafana-Dashboards `grafana/dashboards/`, Loki, Alloy, Exporter; Prüfung von außen `external/`; Einrichtung `bin/gymprint-monitoring`; Prüfung `test/check.sh` (ohne Stapel) und `test/probe.test.sh` (Stapel mit Testalarmen); Anleitung `docs/betrieb/ueberwachung.md` |
 | `tools/loadtest/` | Lasttests (ADR 0099): `bin/gymprint-loadtest` (Node und k6 als Container), Vorbereitung `loadtest.mjs` (Konten, Anmeldung, Testdaten mit festem Startwert, Folge-Nummern), Szenarien und Schwellen `k6/`, Auswertung am Server `evaluate.mjs` (Prometheus), Stubs für KI-Anbieter und Web Push `stubs/`, Prüfung `test/check.sh`; Lastprofil und Ergebnisse `docs/betrieb/leistung.md` |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung, End-to-End; auf `develop` danach Image signiert nach GHCR und Auslieferung auf staging), nächtliche Abnahme (`abnahme.yml`, ADR 0101), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
-| `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
+| `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/`; Herstellerquellen mit Erlaubnis je Quelle in `docs/hersteller/quellen.md` (FA-HERST-08, ADR 0103), Anschreiben `anfrage.md` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
 ## Befehle
