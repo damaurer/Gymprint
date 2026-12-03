@@ -1,14 +1,14 @@
-# Prüfungen für jeden Pull Request und für develop/main (#29, ADR 0004).
-# Pflicht-Checks im Branchschutz: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung.
-# Nach einem grünen Lauf auf develop: Image signiert nach GHCR und Auslieferung auf staging (#53, ADR 0028).
+# Prüfungen nur beim Mergen von develop nach qs und von qs nach master (#29, ADR 0004, ADR 0098).
+# Pull Requests und Pushes auf develop oder Feature-Branches lösen keinen Lauf aus; das spart Actions-Minuten.
+# Nach einem grünen Lauf auf qs: Image signiert nach GHCR und Auslieferung auf staging (#53, ADR 0028, ADR 0098).
 # Härtung: Actions per Commit-SHA, Standardrechte nur lesen, kein pull_request_target,
 # Caches nur für Maven-Repository und pnpm-Store, Zeitlimit je Job.
 name: CI
 
 on:
-  pull_request:
   push:
-    branches: [develop, main]
+    branches: [qs, master]
+  # Bei Bedarf von Hand für einen beliebigen Branch starten (Actions → CI → Run workflow)
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Auf develop und main nie abbrechen: Dort rollt staging-deploy aus (#53), ein Abbruch mitten im Ausrollen
-  # ließe die Testumgebung halb umgestellt zurück. Ein neuer Push wartet stattdessen.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Nie abbrechen: Auf qs rollt staging-deploy aus (#53), ein Abbruch mitten im Ausrollen ließe die
+  # Testumgebung halb umgestellt zurück. Ein neuer Push wartet stattdessen.
+  cancel-in-progress: false
 
 jobs:
   backend:
@@ -154,24 +154,6 @@ jobs:
             target/sbom/frontend.cdx.json
           retention-days: 14
 
-  dependency-review:
-    name: Abhängigkeitsprüfung
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    # Neue oder geänderte Abhängigkeiten im PR. Braucht den Abhängigkeitsgraphen von GitHub, den es für private
-    # Repositories nur mit GitHub Advanced Security gibt; dort wird der Schritt übersprungen (ADR 0004).
-    if: ${{ github.event_name == 'pull_request' }}
-    steps:
-      - name: Abhängigkeiten im PR prüfen
-        if: ${{ !github.event.repository.private }}
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: never
-      - name: Hinweis für private Repositories
-        if: ${{ github.event.repository.private }}
-        run: echo "::notice::Dependency Review ist für private Repositories ohne GitHub Advanced Security nicht verfügbar; Trivy und pnpm-Audit im Job Sicherheit prüfen trotzdem."
-
   e2e:
     name: End-to-End
     runs-on: ubuntu-24.04
@@ -254,12 +236,12 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Testumgebung (#53, ADR 0028): nur nach Push auf develop, wenn alle Prüfungen grün sind und die
+  # Testumgebung (#53, ADR 0028, ADR 0098): nur nach Push auf qs, wenn alle Prüfungen grün sind und die
   # Repository-Variable STAGING_DEPLOY auf true steht (vorher gibt es keinen Server).
   staging-image:
     name: Image für staging
     needs: [backend, frontend, security, e2e]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_DEPLOY == 'true' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/qs' && vars.STAGING_DEPLOY == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -306,14 +288,14 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gymprint"
           ./mvnw -B package jib:build -DskipTests -Dskip.frontend -Dskip.trivy \
-            -Djib.target.image="$image:develop-${GITHUB_SHA::12}" -Djib.to.tags=develop \
+            -Djib.target.image="$image:qs-${GITHUB_SHA::12}" -Djib.to.tags=qs \
             -Dproject.build.outputTimestamp="$(git log -1 --format=%cI)"
           digest="$(cat target/jib-image.digest)"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
           echo "DIGEST=$digest" >> "$GITHUB_ENV"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
-      # Identität der Signatur: ci.yml auf refs/heads/develop; der Server prüft genau diese (deploy/deploy.env)
+      # Identität der Signatur: ci.yml auf refs/heads/qs; der Server prüft genau diese (deploy/deploy.env)
       - name: Image signieren
         run: cosign sign --yes "$IMAGE@$DIGEST"
       # Datenbank-Image mit pgBackRest (#125, ADR 0098): Trivy lief im Job Sicherheit; Digest für GYMPRINT_DB_IMAGE
