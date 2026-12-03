@@ -81,7 +81,7 @@ setup
 sed -i '/S3_BUCKET/d' "$HOME_DIR/.env"
 check "ohne zweite Ablage No-Go" "no_go 'GYMPRINT_BACKUP_S3_BUCKET'"
 setup
-printf 'GYMPRINT_COSIGN_IDENTITY=https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop\n' > "$HOME_DIR/deploy.env"
+printf 'GYMPRINT_COSIGN_IDENTITY=https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs\n' > "$HOME_DIR/deploy.env"
 check "Signatur der Testumgebung abgelehnt" "no_go 'deploy.env'"
 setup
 printf 'GYMPRINT_PUSH_ALLOWINSECURE=true\n' >> "$HOME_DIR/gymprint.env"
