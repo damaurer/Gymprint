@@ -197,7 +197,11 @@
       "mergeTarget": "These two gyms cannot be merged.",
       "catalogImportInvalid": "The file does not match any format of the equipment catalogue.",
       "catalogImportOutdated": "The catalogue changed since the preview. Please upload the file again.",
-      "manufacturerDuplicate": "A manufacturer with this name already exists."
+      "manufacturerDuplicate": "A manufacturer with this name already exists.",
+      "sourceTargetNotAllowed": "Target not allowed: the address is not on the allow list for outgoing connections.",
+      "sourceTrialMissing": "Run a trial with the current data first, then activate.",
+      "sourceFileInvalid": "The file could not be read.",
+      "sourceNothingToCheck": "Upload a file first."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",

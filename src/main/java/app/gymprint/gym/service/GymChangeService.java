@@ -65,6 +65,11 @@ public class GymChangeService {
     public static final String EXERCISE_OVERRIDE_SET = "exercise-override-set";
     /** Anpassung aufgehoben (#85). */
     public static final String EXERCISE_OVERRIDE_CLEARED = "exercise-override-cleared";
+    /**
+     * Herstellerabfrage (#133, FA-HERST-04): Werte des Herstellermodells haben sich geändert und gelten für dieses Gerät,
+     * soweit sie nicht als abweichend markiert sind. Ohne Person; im Verlauf als „Herstellerdaten“.
+     */
+    public static final String MANUFACTURER_DATA = "manufacturer-data";
 
     /**
      * Arten, die jede Person rückgängig machen kann (FA-GYM-14): Stammdaten, Geräte und Zuordnungen. Anlegen eines Gyms

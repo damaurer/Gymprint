@@ -173,8 +173,7 @@ export const SCREENS: readonly ScreenCheck[] = [
   {
     id: 'AdminHerstellerquellen',
     title: 'Administration: Herstellerquellen',
-    exempt:
-      'Noch nicht gebaut; entsteht mit Ausbaustufe 2 (#131 ff.) und bekommt dort seinen E2E-Test',
+    e2e: ['admin-manufacturer-sources.e2e.ts'],
   },
   { id: 'AdminKi', title: 'Administration: KI-Konfiguration', e2e: ['admin-ai.e2e.ts'] },
   {

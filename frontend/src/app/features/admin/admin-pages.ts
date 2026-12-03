@@ -18,6 +18,11 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   { path: 'exercises', label: 'admin.nav.exercises', area: 'exercises' },
   { path: 'catalog', label: 'admin.nav.catalog', area: 'catalog' },
   { path: 'device-catalog', label: 'admin.nav.deviceCatalog', area: 'catalog' },
+  {
+    path: 'manufacturer-sources',
+    label: 'admin.nav.manufacturerSources',
+    area: 'manufacturer-sources',
+  },
   { path: 'ai', label: 'admin.nav.ai', area: 'ai' },
   { path: 'reactions', label: 'admin.nav.reactions', area: 'reactions' },
   { path: 'rival-reports', label: 'admin.nav.rivalReports', area: 'rivalReports' },

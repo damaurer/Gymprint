@@ -105,7 +105,7 @@
       "version": "App-Version",
       "versionUnknown": "unbekannt",
       "about": "Über Gymprint",
-      "aboutHint": "Quellen und Lizenzen der Übungen, Adressdaten, Schriften und Symbole"
+      "aboutHint": "Quellen und Lizenzen der Übungen, Adressdaten, Herstellerdaten, Schriften und Symbole"
     },
     "data": {
       "title": "Daten exportieren",
@@ -204,6 +204,8 @@
       "maps": "Adressen und Orte",
       "mapsText": "Adressvorschläge beim Anlegen eines Gyms stammen aus OpenStreetMap. © OpenStreetMap-Mitwirkende, Daten unter der Open Database License (ODbL) 1.0.",
       "mapsHint": "Gymprint betreibt den Suchdienst (Photon) selbst auf seinem Server in Deutschland. Eingaben und Standort gehen an keinen anderen Anbieter.",
+      "manufacturers": "Gerätedaten der Hersteller",
+      "manufacturersIntro": "Gewichte, Übungen und Angaben mancher Geräte stammen direkt vom Hersteller und stehen dort mit „Herstellerdaten, Stand …“. Gymprint nutzt sie mit Erlaubnis des jeweiligen Herstellers.",
       "icons": "Symbole und Logo",
       "iconsText": "Symbole, Logo und App-Icons sind eine eigene Gestaltung für Gymprint.",
       "licenseLink": "Lizenztext {{license}}"

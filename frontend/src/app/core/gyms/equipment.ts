@@ -89,6 +89,10 @@ export interface EquipmentModel {
   /** In einem Gym desselben Anbieters wie das angefragte (nur aus der Suche). */
   readonly sameProvider?: boolean;
   readonly updatedAt?: string | null;
+  /** Herstellerquelle (#133); ihre Quellenangabe steht im Spiegel des Gerätekatalogs. */
+  readonly sourceId?: string | null;
+  /** Stand der Herstellerdaten (Datum, FA-HERST-07). */
+  readonly sourceAsOf?: string | null;
 }
 
 /** Gerät im Gym wie `GymEquipmentDto`; offline übernommene tragen die Angaben ihres Datensatzes. */
@@ -108,6 +112,9 @@ export interface GymEquipment {
   readonly origin?: string;
   readonly reviewStatus?: string;
   readonly modelUpdatedAt?: string | null;
+  /** Herstellerquelle und Stand der Herstellerdaten (#133, FA-HERST-07). */
+  readonly sourceId?: string | null;
+  readonly sourceAsOf?: string | null;
   readonly exerciseIds: readonly string[];
   readonly exercisesMissing: boolean;
   readonly adjustments: readonly Adjustment[];
@@ -255,6 +262,8 @@ export function adoptedEquipment(
     origin: model.origin ?? 'member',
     reviewStatus: model.reviewStatus ?? 'unreviewed',
     modelUpdatedAt: model.updatedAt ?? null,
+    sourceId: model.sourceId ?? null,
+    sourceAsOf: model.sourceAsOf ?? null,
     exerciseIds: [...model.exerciseIds],
     exercisesMissing: model.exerciseIds.length === 0,
     adjustments: [...model.adjustments],
@@ -329,6 +338,8 @@ export function modelOf(item: GymEquipment): EquipmentModel {
     exerciseIds: item.exerciseIds,
     exercisesMissing: item.exercisesMissing,
     updatedAt: item.modelUpdatedAt ?? null,
+    sourceId: item.sourceId ?? null,
+    sourceAsOf: item.sourceAsOf ?? null,
   };
 }
 

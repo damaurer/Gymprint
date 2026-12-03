@@ -13,6 +13,7 @@ import app.gymprint.gym.repository.EquipmentCatalogStore.SuggestionRow;
 import app.gymprint.gym.repository.EquipmentCatalogStore.TypeRow;
 import app.gymprint.gym.repository.EquipmentStore;
 import app.gymprint.gym.repository.ExecutabilityStore;
+import app.gymprint.gym.repository.ManufacturerSourceStore;
 import app.gymprint.gym.service.GymEquipmentService;
 import app.gymprint.gym.service.GymExecutability;
 import app.gymprint.gym.service.GymService;
@@ -70,6 +71,7 @@ public class EquipmentCatalogService {
     static final String TARGET_REVIEW = "catalog-review-item";
 
     private final EquipmentCatalogStore store;
+    private final ManufacturerSourceStore sourceStore;
     private final EquipmentStore equipment;
     private final ExecutabilityStore executabilityStore;
     private final JdbcTemplate jdbc;
@@ -82,6 +84,7 @@ public class EquipmentCatalogService {
 
     public EquipmentCatalogService(
         EquipmentCatalogStore store,
+        ManufacturerSourceStore sourceStore,
         EquipmentStore equipment,
         ExecutabilityStore executabilityStore,
         JdbcTemplate jdbc,
@@ -93,6 +96,7 @@ public class EquipmentCatalogService {
         @Value("${gymprint.gym.catalog.suggestion-batch:500}") int batch
     ) {
         this.store = store;
+        this.sourceStore = sourceStore;
         this.equipment = equipment;
         this.executabilityStore = executabilityStore;
         this.jdbc = jdbc;
@@ -125,7 +129,20 @@ public class EquipmentCatalogService {
      * Spiegel des Katalogs: aktive Typen und je Typ die Übungen, die er ausführbar macht ({@code required}) bzw. als
      * Zubehör unterstützt ({@code optional}).
      */
-    public record CatalogDto(long revision, String version, List<DeviceTypeDto> deviceTypes, Map<String, List<UUID>> required, Map<String, List<UUID>> optional) {}
+    public record CatalogDto(
+        long revision,
+        String version,
+        List<DeviceTypeDto> deviceTypes,
+        Map<String, List<UUID>> required,
+        Map<String, List<UUID>> optional,
+        List<SourceDto> sources
+    ) {}
+
+    /**
+     * Herstellerquelle mit Quellenangabe (#133, FA-HERST-07, ADR 0103): erscheint am Gerät neben „Herstellerdaten,
+     * Stand …“ und unter „Hilfe und Rechtliches“.
+     */
+    public record SourceDto(UUID id, String manufacturer, String attribution) {}
 
     /** Wirkung einer Änderung: Gyms, deren ausführbare Übungen sich ändern können, und Sportler dieser Gyms. */
     public record ImpactDto(long gyms, long athletes) {}
@@ -164,7 +181,8 @@ public class EquipmentCatalogService {
             ("required".equals(row.role()) ? required : optional).computeIfAbsent(row.deviceTypeId(), key -> new ArrayList<>()).add(row.exerciseId());
         }
         String version = String.valueOf(state.deviceTypesVersion()) + "/" + state.assignmentsVersion();
-        return new CatalogDto(state.revision(), version, types, required, optional);
+        List<SourceDto> sources = sourceStore.attributions().stream().map(row -> new SourceDto(row.sourceId(), row.manufacturerName(), row.attribution())).toList();
+        return new CatalogDto(state.revision(), version, types, required, optional, sources);
     }
 
     // --- Gerätetypen ---
@@ -371,10 +389,13 @@ public class EquipmentCatalogService {
         Instant now = clock.instant();
         if ("unknown-type".equals(row.kind())) {
             String type = deviceTypeId != null ? deviceTypeId : row.suggestedDeviceTypeId();
-            if (type == null || store.type(type).filter(TypeRow::active).isEmpty()) {
+            TypeRow chosen = type == null ? null : store.type(type).filter(TypeRow::active).orElse(null);
+            if (chosen == null) {
                 throw CatalogErrors.invalid();
             }
             store.assignDeviceType(row.modelId(), type, now);
+            // Herstellermodell mit bisher unbekanntem Typ wird erst jetzt wirksam (#133)
+            store.releaseHold(row.modelId(), chosen.kindId(), now);
             List<UUID> gyms = new ArrayList<>();
             for (EquipmentStore.TouchedEquipment item : equipment.touch(List.of(row.modelId()), now)) {
                 changes.recordScoped(GymService.scope(item.gymId()), GymEquipmentService.ENTITY, item.id(), SyncChangeKind.UPDATED, item.version());

@@ -6,4 +6,6 @@
 login.example.org
 # Suchdienst der Übungssuche (Host aus GYMPRINT_AI_WEB_SEARCH_URL, ADR 0075), falls außerhalb betrieben
 # search.example.org
-# Ausbaustufe 2: Herstellerquellen (#131 ff.)
+# Ausbaustufe 2: Datenfeeds der Herstellerquellen (#133, ADR 0105); jeder Host steht auch in
+# GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS (gymprint.env), sonst lässt Gymprint den Abruf gar nicht erst zu
+# feeds.hersteller.example

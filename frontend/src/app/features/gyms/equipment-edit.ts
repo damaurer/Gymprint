@@ -26,6 +26,8 @@ import {
   type WeightField,
   blankToNull,
 } from '../../core/gyms/equipment';
+import { sourceAttribution } from '../../core/gyms/equipment-catalog';
+import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
@@ -394,6 +396,7 @@ export class EquipmentEdit {
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly text = inject(EquipmentText);
+  private readonly catalog = inject(EquipmentCatalogService);
 
   /** Routenparameter: Gym und Gerät. */
   readonly id = input.required<string>();
@@ -497,14 +500,24 @@ export class EquipmentEdit {
     return this.text.report(device);
   }
 
+  /**
+   * Herkunft und Stand der Daten (FA-HERST-07): „Herstellerdaten, Stand …“ mit dem Stand der Quelle und, wo eine
+   * Vereinbarung es verlangt, ihrer Quellenangabe; sonst „von Mitgliedern erfasst“ mit der letzten Änderung.
+   */
   protected origin(device: GymEquipment): string {
     const origin = this.t(`gyms.edit.origin.${device.origin ?? 'member'}`);
-    return device.modelUpdatedAt
-      ? this.t('gyms.edit.originStand', {
-          origin,
-          date: this.format.date(device.modelUpdatedAt, 'year'),
-        })
+    const stand =
+      device.origin === 'manufacturer' && device.sourceAsOf
+        ? device.sourceAsOf
+        : device.modelUpdatedAt;
+    const text = stand
+      ? this.t('gyms.edit.originStand', { origin, date: this.format.date(stand, 'year') })
       : origin;
+    const attribution =
+      device.origin === 'manufacturer'
+        ? sourceAttribution(device.sourceId, this.catalog.catalog())
+        : null;
+    return attribution ? this.t('gyms.edit.originSource', { text, source: attribution }) : text;
   }
 
   /** Wert des Datensatzes als Text, wenn das Gerät hier abweicht und er bekannt ist; sonst leer. */

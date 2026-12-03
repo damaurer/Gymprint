@@ -7,7 +7,8 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Bereiche der Administration aus dem Modul {@code gym} (#90, ADR 0063): {@code moderation} (offene Meldungen und
  * Hinweise öffentlicher Gyms), {@code review} (ungeprüfte Gerätedatensätze, zählt zur Prüfliste der Übungen dazu) und
- * {@code catalog} (Gerätekatalog, offene Vorschläge für Typ und Hersteller seit #132).
+ * {@code catalog} (Gerätekatalog, offene Vorschläge für Typ und Hersteller seit #132) und
+ * {@code manufacturer-sources} (Herstellerquellen, #133).
  */
 @Configuration(proxyBeanMethods = false)
 class GymAdminAreas {
@@ -15,6 +16,7 @@ class GymAdminAreas {
     static final String MODERATION = "moderation";
     static final String REVIEW = "review";
     static final String CATALOG = "catalog";
+    static final String MANUFACTURER_SOURCES = "manufacturer-sources";
 
     @Bean
     AdminArea gymModerationArea(GymModeration moderation) {
@@ -30,6 +32,12 @@ class GymAdminAreas {
     @Bean
     AdminArea equipmentCatalogArea(app.gymprint.gym.service.catalog.EquipmentCatalogService catalog) {
         return area(CATALOG, catalog::openSuggestions);
+    }
+
+    /** Herstellerquellen (#133): pausierte Quellen und offene Prüfpunkte der Abfrage (Übungen, Dubletten). */
+    @Bean
+    AdminArea manufacturerSourcesArea(app.gymprint.gym.service.manufacturer.ManufacturerSourceService sources) {
+        return area(MANUFACTURER_SOURCES, sources::openItems);
     }
 
     private static AdminArea area(String key, java.util.function.LongSupplier open) {

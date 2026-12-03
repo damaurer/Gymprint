@@ -41,6 +41,15 @@ class EgressAllowlistTest {
         assertThat(hosts).isNotEmpty().allSatisfy(host -> assertThat(allowed(host)).as("KI-Anbieter %s in %s", host, ALLOWLIST).isTrue());
     }
 
+    /** Datenfeeds der Hersteller (#133, ADR 0105) gibt nur jede Umgebung selbst frei: kein festes Ziel ohne Eintrag hier. */
+    @Test
+    void manufacturerFeedHostsHaveNoFixedDefault() throws IOException {
+        String hosts = application().getProperty("gymprint.gym.manufacturer-sync.allowed-hosts");
+
+        assertThat(hosts).isEqualTo("${GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS:}");
+        assertThat(Files.readString(Path.of("deploy/egress.local.txt.example"))).contains("GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS");
+    }
+
     @Test
     void allowlistHasOnlyDomains() throws IOException {
         assertThat(entries()).isNotEmpty().allMatch(entry -> entry.matches("\\.?[a-z0-9-]+(\\.[a-z0-9-]+)+"), "nur Domains, keine Adressen mit Pfad oder Port");

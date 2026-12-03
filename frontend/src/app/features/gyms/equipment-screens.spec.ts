@@ -22,6 +22,7 @@ import { fakeExecutability, provideFakeExecutability } from '../../../testing/ex
 import { provideTestTranslations } from '../../../testing/translations';
 import { EquipmentAddSheet, type EquipmentAddData } from './equipment-add-sheet';
 import { EquipmentEdit } from './equipment-edit';
+import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import { EquipmentList } from './equipment-list';
 import { EquipmentNew } from './equipment-new';
 import { GymChecklist } from './gym-checklist';
@@ -416,6 +417,34 @@ describe('EquipmentEdit', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Defekt' }));
     await vi.waitFor(() => expect(equipment.report).toHaveBeenCalledWith(item, 'defective'));
+  });
+
+  it('shows origin, data date and attribution of manufacturer data (#133)', async () => {
+    const item = device({
+      id: 'e1',
+      origin: 'manufacturer',
+      sourceId: 'q1',
+      sourceAsOf: '2026-11-30',
+    });
+    await render(EquipmentEdit, {
+      providers: [
+        ...providers(fakeEquipment([item])),
+        {
+          provide: EquipmentCatalogService,
+          useValue: {
+            catalog: () => ({
+              sources: [
+                { id: 'q1', manufacturer: 'Beispielwerk', attribution: 'Daten: Beispielwerk' },
+              ],
+            }),
+          },
+        },
+      ],
+      inputs: { id: 'g1', equipmentId: 'e1' },
+    });
+    expect(
+      await screen.findByText(/^Herstellerdaten · Stand .*2026 · Quelle: Daten: Beispielwerk$/),
+    ).toBeTruthy();
   });
 
   it('adds exercises everywhere through the exercise sheet', async () => {

@@ -1,0 +1,58 @@
+# 0014-manufacturer-sync (#133, FA-HERST-02 bis FA-HERST-05, FA-HERST-07, FR-19, TNFA-13, ADR 0103, ADR 0105)
+# Herstellerabfrage als Erweiterung der Tabellen aus 0013:
+# - manufacturer_source: Abfrageplan (next_run_at), Fehlschläge in Folge und Pause (paused_at, nach drei
+#   Fehlschlägen), zuletzt hochgeladene Datei mit Stand (pending_*), Kennzeichen „Probelauf bestanden“ (trial_sha256).
+# - catalog_sync_run: Probelauf (trial), Ergebnis (status), Fehlerart ohne Inhalt (error_kind), Prüfsumme der Daten und
+#   Vorschau mit Beispielen und Wirkung (preview).
+# - equipment_model: catalog_hold = von der Quelle angelegt, aber unwirksam bis zur Freigabe in der Prüfliste
+#   (unbekannter Gerätetyp, FA-HERST-05); source_as_of = Stand der Herstellerdaten (FA-HERST-07).
+# - catalog_review_item: detail_text = Übungsname des Herstellers (uncertain-exercise), suggested_exercise_id.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0014-manufacturer-sync
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              alter table manufacturer_source add column next_run_at timestamp with time zone;
+              alter table manufacturer_source add column consecutive_failures int not null default 0;
+              alter table manufacturer_source add column paused_at timestamp with time zone;
+              alter table manufacturer_source add column pending_content bytea;
+              alter table manufacturer_source add column pending_sha256 varchar(64);
+              alter table manufacturer_source add column pending_data_as_of date;
+              alter table manufacturer_source add column pending_uploaded_at timestamp with time zone;
+              alter table manufacturer_source add column trial_sha256 varchar(64);
+              create index ix_manufacturer_source_next_run_at on manufacturer_source (next_run_at) where state = 'active' and paused_at is null;
+
+              alter table catalog_sync_run add column trial boolean not null default false;
+              alter table catalog_sync_run add column status varchar(16) not null default 'running'
+                constraint ck_catalog_sync_run_status check (status in ('running', 'success', 'partial', 'failed', 'unchanged'));
+              alter table catalog_sync_run add column error_kind varchar(40);
+              alter table catalog_sync_run add column sha256 varchar(64);
+              alter table catalog_sync_run add column trigger varchar(16) not null default 'schedule'
+                constraint ck_catalog_sync_run_trigger check (trigger in ('schedule', 'manual', 'upload'));
+              alter table catalog_sync_run add column preview jsonb;
+
+              alter table equipment_model add column catalog_hold boolean not null default false;
+              alter table equipment_model add column source_as_of date;
+              create index ix_equipment_model_source_id on equipment_model (source_id) where source_id is not null;
+              create index ix_equipment_model_manufacturer_article on equipment_model (manufacturer_id, article_number) where article_number is not null;
+
+              alter table catalog_review_item add column detail_text varchar(200);
+              alter table catalog_review_item add column suggested_exercise_id uuid
+                constraint fk_catalog_review_item_exercise references exercise (id) on delete set null;
+              create index ix_catalog_review_item_suggested_model on catalog_review_item (suggested_model_id) where suggested_model_id is not null;
+      rollback:
+        - sql:
+            sql: >-
+              drop index ix_catalog_review_item_suggested_model;
+              alter table catalog_review_item drop column suggested_exercise_id, drop column detail_text;
+              drop index ix_equipment_model_manufacturer_article;
+              drop index ix_equipment_model_source_id;
+              alter table equipment_model drop column source_as_of, drop column catalog_hold;
+              alter table catalog_sync_run drop column preview, drop column trigger, drop column sha256, drop column error_kind,
+                drop column status, drop column trial;
+              drop index ix_manufacturer_source_next_run_at;
+              alter table manufacturer_source drop column trial_sha256, drop column pending_uploaded_at, drop column pending_data_as_of,
+                drop column pending_sha256, drop column pending_content, drop column paused_at, drop column consecutive_failures,
+                drop column next_run_at;

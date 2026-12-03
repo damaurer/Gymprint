@@ -105,7 +105,7 @@
       "version": "App version",
       "versionUnknown": "unknown",
       "about": "About Gymprint",
-      "aboutHint": "Sources and licenses of exercises, address data, fonts and icons"
+      "aboutHint": "Sources and licenses of exercises, address data, manufacturer data, fonts and icons"
     },
     "data": {
       "title": "Export data",
@@ -204,6 +204,8 @@
       "maps": "Addresses and places",
       "mapsText": "Address suggestions when adding a gym come from OpenStreetMap. © OpenStreetMap contributors, data under the Open Database License (ODbL) 1.0.",
       "mapsHint": "Gymprint runs the search service (Photon) itself on its server in Germany. What you type and your location are not sent to any other provider.",
+      "manufacturers": "Manufacturer equipment data",
+      "manufacturersIntro": "Weights, exercises and details of some equipment come directly from the manufacturer and are marked “Manufacturer data, as of …”. Gymprint uses them with each manufacturer's permission.",
       "icons": "Icons and logo",
       "iconsText": "Icons, logo and app icons are an original design made for Gymprint.",
       "licenseLink": "License text {{license}}"

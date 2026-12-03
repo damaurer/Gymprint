@@ -284,6 +284,7 @@
         "admin": "von Gymprint gepflegt"
       },
       "originStand": "{{origin}} · Stand {{date}}",
+      "originSource": "{{text}} · Quelle: {{source}}",
       "weights": "Gewichte",
       "deviates": "weicht vom Gerätedatensatz ab ({{value}})",
       "deviatesUnknown": "Wert des Datensatzes",
@@ -382,6 +383,7 @@
       "today": "Heute",
       "yesterday": "Gestern",
       "byMember": "von einem Mitglied",
+      "byManufacturer": "aus Herstellerdaten",
       "isRevert": "nimmt eine Änderung zurück",
       "undone": "Rückgängig gemacht",
       "sending": "Wird rückgängig gemacht …",
@@ -409,6 +411,7 @@
         "equipment-model-exercises-removed": "Übungen am Datensatz entfernt",
         "equipment-added": "Gerät hinzugefügt",
         "equipment-changed": "Gerät geändert",
+        "manufacturer-data": "Herstellerdaten übernommen",
         "equipment-removed": "Gerät entfernt",
         "equipment-restored": "Gerät wieder da",
         "equipment-status-changed": "Status gemeldet",

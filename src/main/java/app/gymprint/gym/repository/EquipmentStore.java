@@ -52,7 +52,8 @@ public class EquipmentStore {
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("offset", offset).addValue("limit", limit).addValue("provider", providerId);
         StringBuilder where = new StringBuilder("true");
         if (reviewStatus == null) {
-            where.append(" and m.review_status not in ('discarded', 'merged')");
+            // Herstellermodelle mit unbekanntem Gerätetyp wirken erst nach Freigabe (#133, FA-HERST-05)
+            where.append(" and m.review_status not in ('discarded', 'merged') and not m.catalog_hold");
         } else if (!"all".equals(reviewStatus)) {
             params.addValue("review", reviewStatus);
             where.append(" and m.review_status = :review");
@@ -107,7 +108,7 @@ public class EquipmentStore {
         return jdbc.queryForList(
             """
             select m.id from equipment_model m
-            where m.id <> :id and m.review_status not in ('discarded', 'merged') and m.type_id = :type and m.search_manufacturer = :manufacturer and similarity(m.search_name, :name) >= :threshold
+            where m.id <> :id and m.review_status not in ('discarded', 'merged') and not m.catalog_hold and m.type_id = :type and m.search_manufacturer = :manufacturer and similarity(m.search_name, :name) >= :threshold
             order by similarity(m.search_name, :name) desc, m.id limit :limit""",
             new MapSqlParameterSource()
                 .addValue("id", modelId)
@@ -227,14 +228,14 @@ public class EquipmentStore {
     /** Ungeprüfte Datensätze, neueste zuerst (Prüfliste, #90). */
     public List<UUID> unreviewedModels(int limit) {
         return jdbc.queryForList(
-            "select id from equipment_model where review_status = 'unreviewed' order by created_at desc, id limit :limit",
+            "select id from equipment_model where review_status = 'unreviewed' and not catalog_hold order by created_at desc, id limit :limit",
             new MapSqlParameterSource("limit", limit),
             UUID.class
         );
     }
 
     public long countUnreviewedModels() {
-        Long count = jdbc.getJdbcTemplate().queryForObject("select count(*) from equipment_model where review_status = 'unreviewed'", Long.class);
+        Long count = jdbc.getJdbcTemplate().queryForObject("select count(*) from equipment_model where review_status = 'unreviewed' and not catalog_hold", Long.class);
         return count == null ? 0 : count;
     }
 

@@ -6,6 +6,8 @@ import { render, screen } from '@testing-library/angular';
 
 import type { ExerciseSource } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import type { CatalogSource } from '../../core/gyms/equipment-catalog';
+import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import { LocalStore } from '../../core/offline/local-store.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -34,7 +36,7 @@ const SOURCES: ExerciseSource[] = [
   },
 ];
 
-async function setup(cached: ExerciseSource[] | undefined) {
+async function setup(cached: ExerciseSource[] | undefined, manufacturers: CatalogSource[] = []) {
   const store = {
     cached: vi.fn(() => Promise.resolve(cached)),
     cache: vi.fn(() => Promise.resolve()),
@@ -45,6 +47,10 @@ async function setup(cached: ExerciseSource[] | undefined) {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: LocalStore, useValue: store },
+      {
+        provide: EquipmentCatalogService,
+        useValue: { catalog: () => ({ sources: manufacturers }) },
+      },
       {
         provide: ExerciseLibraryService,
         useValue: {
@@ -97,5 +103,24 @@ describe('About', () => {
     http.expectOne('/api/exercises/sources').error(new ProgressEvent('error'));
 
     expect(await screen.findByText(/mit Verbindung geladen/)).toBeTruthy();
+  });
+
+  it('names manufacturer sources with their attribution (#133)', async () => {
+    const { http } = await setup(SOURCES, [
+      { id: 'q1', manufacturer: 'Beispielwerk', attribution: 'Gerätedaten: Beispielwerk GmbH' },
+    ]);
+    http.expectOne('/api/exercises/sources').flush(SOURCES);
+
+    expect(await screen.findByRole('heading', { name: 'Gerätedaten der Hersteller' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Beispielwerk' })).toBeTruthy();
+    expect(screen.getByText('Gerätedaten: Beispielwerk GmbH')).toBeTruthy();
+  });
+
+  it('leaves the manufacturer section out without sources', async () => {
+    const { http } = await setup(SOURCES);
+    http.expectOne('/api/exercises/sources').flush(SOURCES);
+
+    await screen.findByRole('heading', { name: 'wger Workout Manager' });
+    expect(screen.queryByRole('heading', { name: 'Gerätedaten der Hersteller' })).toBeNull();
   });
 });

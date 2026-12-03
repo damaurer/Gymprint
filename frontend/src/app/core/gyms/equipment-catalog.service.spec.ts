@@ -8,7 +8,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { AccountService } from '../auth/account.service';
 import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/local-store.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
-import { type EquipmentCatalog, exercisesWithType } from './equipment-catalog';
+import { type EquipmentCatalog, exercisesWithType, sourceAttribution } from './equipment-catalog';
 import { EQUIPMENT_CATALOG_META, EquipmentCatalogService } from './equipment-catalog.service';
 
 const CATALOG: EquipmentCatalog = {
@@ -63,6 +63,19 @@ describe('exercisesWithType', () => {
     expect(exercisesWithType(['own'], null, CATALOG)).toEqual(['own']);
     expect(exercisesWithType(['own'], 'eq-unknown', CATALOG)).toEqual(['own']);
     expect(exercisesWithType(['own'], 'eq-leg-press-45', null)).toEqual(['own']);
+  });
+});
+
+describe('sourceAttribution', () => {
+  it('names the source of manufacturer data only if it asks for attribution (#133)', () => {
+    const catalog: EquipmentCatalog = {
+      ...CATALOG,
+      sources: [{ id: 'q1', manufacturer: 'Beispielwerk', attribution: 'Daten: Beispielwerk' }],
+    };
+    expect(sourceAttribution('q1', catalog)).toBe('Daten: Beispielwerk');
+    expect(sourceAttribution('q2', catalog)).toBeNull();
+    expect(sourceAttribution(null, catalog)).toBeNull();
+    expect(sourceAttribution('q1', CATALOG)).toBeNull();
   });
 });
 

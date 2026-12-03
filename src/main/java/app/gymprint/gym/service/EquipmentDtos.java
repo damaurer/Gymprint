@@ -65,7 +65,9 @@ public final class EquipmentDtos {
         boolean sameProvider,
         Instant updatedAt,
         String deviceTypeId,
-        UUID manufacturerId
+        UUID manufacturerId,
+        UUID sourceId,
+        java.time.LocalDate sourceAsOf
     ) {
         static EquipmentModelDto of(EquipmentModel model, int gymCount, boolean sameProvider) {
             return new EquipmentModelDto(
@@ -90,7 +92,9 @@ public final class EquipmentDtos {
                 sameProvider,
                 model.getUpdatedAt(),
                 model.getDeviceTypeId(),
-                model.getManufacturerId()
+                model.getManufacturerId(),
+                model.getSourceId(),
+                model.getSourceAsOf()
             );
         }
 
@@ -115,6 +119,8 @@ public final class EquipmentDtos {
             state.put("exercisesMissing", exercisesMissing);
             state.put("updatedAt", updatedAt);
             state.put("deviceTypeId", deviceTypeId);
+            state.put("sourceId", sourceId);
+            state.put("sourceAsOf", sourceAsOf);
             return state;
         }
     }
@@ -171,7 +177,9 @@ public final class EquipmentDtos {
         Instant pendingEffectiveAt,
         boolean pendingByOthers,
         Instant updatedAt,
-        String deviceTypeId
+        String deviceTypeId,
+        UUID sourceId,
+        java.time.LocalDate sourceAsOf
     ) {
         /** Offener Stand der Meldungen für die Antwort (#87); {@code NONE} ohne offene Meldung. */
         record Pending(String status, Instant effectiveAt, boolean byOthers) {
@@ -215,7 +223,9 @@ public final class EquipmentDtos {
                 pending.effectiveAt(),
                 pending.byOthers(),
                 equipment.getUpdatedAt(),
-                model.getDeviceTypeId()
+                model.getDeviceTypeId(),
+                model.getSourceId(),
+                model.getSourceAsOf()
             );
         }
 
@@ -257,6 +267,8 @@ public final class EquipmentDtos {
             state.put("pendingByOthers", pendingByOthers);
             state.put("updatedAt", updatedAt);
             state.put("deviceTypeId", deviceTypeId);
+            state.put("sourceId", sourceId);
+            state.put("sourceAsOf", sourceAsOf);
             return state;
         }
     }

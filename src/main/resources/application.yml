@@ -236,6 +236,20 @@ gymprint:
     catalog:
       suggestion-cron: ${GYMPRINT_GYM_CATALOG_SUGGESTION_CRON:0 30 2 * * *}
       suggestion-batch: 500
+    # Herstellerabfrage (#133, ADR 0105, docs/03 B4): Lauf alle 15 Minuten im Fenster 02:00 bis 05:00 Uhr (zone), fällig
+    # sind aktive Quellen nach ihrem Intervall; Zeitlimit je Abfrage, Pause nach so vielen Fehlschlägen in Folge, wachsender
+    # Abstand ab first-retry bis max-retry. allowed-hosts: Ziele von Datenfeeds, die auch in deploy/egress/allowlist.txt
+    # oder egress.local.txt stehen müssen (EgressAllowlistTest); leer = kein Feed erreichbar.
+    manufacturer-sync:
+      cron: ${GYMPRINT_GYM_MANUFACTURER_SYNC_CRON:0 */15 2-4 * * *}
+      zone: ${GYMPRINT_GYM_MANUFACTURER_SYNC_ZONE:Europe/Berlin}
+      window-start: "02:00"
+      timeout: PT10M
+      pause-after-failures: 3
+      first-retry: PT1H
+      max-retry: PT24H
+      duplicate-threshold: 0.5
+      allowed-hosts: ${GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS:}
     # Pflege nebenbei (#87, ADR 0060): Meldungen werden ohne Widerspruch nach effective-after für alle wirksam (stündlicher
     # Lauf), Geräte ohne Bestätigung seit unverified-after tragen „ungeprüft“, „Stimmt das noch?“ fragt nach Geräten,
     # die seit question-after niemand bestätigt hat

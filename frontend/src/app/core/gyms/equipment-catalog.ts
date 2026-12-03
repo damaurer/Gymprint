@@ -25,12 +25,30 @@ export interface DeviceType {
   readonly synonyms: readonly string[];
 }
 
+/** Herstellerquelle mit Quellenangabe (#133, FA-HERST-07), wie `EquipmentCatalogService.SourceDto`. */
+export interface CatalogSource {
+  readonly id: string;
+  readonly manufacturer: string;
+  readonly attribution: string;
+}
+
 export interface EquipmentCatalog {
   readonly revision: number;
   readonly version: string;
   readonly deviceTypes: readonly DeviceType[];
   readonly required: Readonly<Record<string, readonly string[]>>;
   readonly optional: Readonly<Record<string, readonly string[]>>;
+  /** Quellen mit Quellenangabe; fehlt in Spiegeln von vor #133. */
+  readonly sources?: readonly CatalogSource[];
+}
+
+/** Quellenangabe der Quelle eines Geräts, sonst `null`. */
+export function sourceAttribution(
+  sourceId: string | null | undefined,
+  catalog: EquipmentCatalog | null,
+): string | null {
+  if (!sourceId || !catalog?.sources) return null;
+  return catalog.sources.find((source) => source.id === sourceId)?.attribution ?? null;
 }
 
 /** Übungen des Geräts für die Regel: eigene des Datensatzes und notwendige seines Typs, ohne Doppelte. */

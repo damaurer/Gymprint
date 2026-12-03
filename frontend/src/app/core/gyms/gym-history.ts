@@ -11,6 +11,7 @@ export const GYM_CHANGE_KINDS = [
   'equipment-model-exercises-removed',
   'equipment-added',
   'equipment-changed',
+  'manufacturer-data',
   'equipment-removed',
   'equipment-restored',
   'equipment-status-changed',
@@ -152,6 +153,7 @@ const HIDDEN_FIELDS = new Set([
   'providerId',
   'exerciseIds',
   'adjustments',
+  'exercisesAdded',
 ]);
 
 /** Geänderte Felder in Anzeigereihenfolge (nur, was sich unterscheidet; Anlegen zeigt nichts davon). */

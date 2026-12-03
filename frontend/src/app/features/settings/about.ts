@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { ExerciseSource } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { NumberPipe } from '../../core/format/format.pipes';
+import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import { LocalStore } from '../../core/offline/local-store.service';
 import { Icon } from '../../shared/icon/icon';
 import { Card } from '../../shared/ui/card/card';
@@ -29,7 +30,7 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
 /**
  * „Über Gymprint“ unter Einstellungen → Hilfe und Rechtliches (#55, E-55): Quellen und Lizenzen der Übungen mit
  * Anzahl je Lizenz (wger CC BY-SA mit Namensnennung, Urheber je Übung im Detail), Adressdaten (OpenStreetMap,
- * ODbL, #81), Schriften und Symbole. Die Quellen
+ * ODbL, #81), Herstellerdaten mit Namensnennung (#133), Schriften und Symbole. Die Quellen
  * kommen vom Server und liegen danach im Lese-Cache, damit die Seite auch offline vollständig ist.
  */
 @Component({
@@ -127,6 +128,25 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
         </gp-card>
       </section>
 
+      @if (manufacturers().length > 0) {
+        <section class="group" aria-labelledby="about-manufacturers">
+          <h2 id="about-manufacturers" class="group-title">
+            {{ 'settings.about.manufacturers' | translate }}
+          </h2>
+          <p class="hint">{{ 'settings.about.manufacturersIntro' | translate }}</p>
+          <ul class="sources" role="list" data-testid="about-manufacturers">
+            @for (source of manufacturers(); track source.id) {
+              <li>
+                <gp-card class="source">
+                  <h3 class="name">{{ source.manufacturer }}</h3>
+                  <p>{{ source.attribution }}</p>
+                </gp-card>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <section class="group" aria-labelledby="about-icons">
         <h2 id="about-icons" class="group-title">{{ 'settings.about.icons' | translate }}</h2>
         <gp-card>
@@ -205,6 +225,11 @@ export class About {
   private readonly translate = inject(TranslateService);
   protected readonly library = inject(ExerciseLibraryService);
   protected readonly sources = signal<ExerciseSource[] | null>(null);
+  private readonly equipmentCatalog = inject(EquipmentCatalogService);
+  /** Herstellerquellen mit Namensnennung aus dem Spiegel des Gerätekatalogs (#133, ADR 0105), auch offline. */
+  protected readonly manufacturers = computed(() =>
+    (this.equipmentCatalog.catalog()?.sources ?? []).filter((source) => !!source.attribution),
+  );
   protected readonly oflUrl = LICENSE_URLS['OFL'];
   protected readonly odblUrl = LICENSE_URLS['ODbL 1.0'];
 

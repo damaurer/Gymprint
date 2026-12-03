@@ -284,6 +284,7 @@
         "admin": "maintained by Gymprint"
       },
       "originStand": "{{origin}} · as of {{date}}",
+      "originSource": "{{text}} · Source: {{source}}",
       "weights": "Weights",
       "deviates": "differs from the equipment record ({{value}})",
       "deviatesUnknown": "record value",
@@ -382,6 +383,7 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "byMember": "by a member",
+      "byManufacturer": "from manufacturer data",
       "isRevert": "reverts a change",
       "undone": "Reverted",
       "sending": "Reverting …",
@@ -409,6 +411,7 @@
         "equipment-model-exercises-removed": "Exercises removed from record",
         "equipment-added": "Equipment added",
         "equipment-changed": "Equipment changed",
+        "manufacturer-data": "Manufacturer data applied",
         "equipment-removed": "Equipment removed",
         "equipment-restored": "Equipment back",
         "equipment-status-changed": "Status reported",
