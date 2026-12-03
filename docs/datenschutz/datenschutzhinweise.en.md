@@ -60,6 +60,10 @@ You can switch the AI coach off in the settings ("Use AI coach"); then no data g
 answers never appear in logs. Agent runs are deleted after 90 days; you delete the chat history yourself with "Clear
 chat".
 
+If you let Gymprint recognise a machine from a photo, only the photo goes to the provider: scaled down, re-encoded,
+without location, capture time or camera data and without any details about you or your gym. The photo is not stored
+and is discarded after the answer. Please photograph only the machine, not other people.
+
 If the coach searches the web for an exercise, only the exercise name goes to a search engine [search provider], never
 data about you.
 

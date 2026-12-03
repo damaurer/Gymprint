@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param chatEffort Denktiefe ({@code output_config.effort}) für Trainer, Pläne und Erstgespräch: {@code low},
  *     {@code medium}, {@code high}, {@code xhigh} oder {@code max}
- * @param voiceEffort Denktiefe für das schnelle Modell der Sprachbefehle (E-31)
- * @param voiceThinkingOffModels Modelle, bei denen Sprachbefehle ohne Denken laufen (nur Modelle, die
+ * @param voiceEffort Denktiefe für die schnellen Zwecke: Sprachbefehle (E-31) und Geräteerkennung (#253)
+ * @param voiceThinkingOffModels Modelle, bei denen Sprachbefehle und Geräteerkennung ohne Denken laufen (nur Modelle, die
  *     {@code thinking: disabled} annehmen, etwa Haiku 5.5; Opus 5.5 und Sonnet 5.5 lehnen es ab)
  * @param maxTokens Obergrenze der Antwort, wenn der Aufruf keine eigene setzt
  * @param minMaxTokens mit Denken mindestens so viel: das Denken zählt zur Ausgabe, kleinere Grenzen der Aufrufe (etwa

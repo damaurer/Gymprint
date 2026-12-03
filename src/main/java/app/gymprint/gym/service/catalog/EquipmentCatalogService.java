@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -218,6 +219,52 @@ public class EquipmentCatalogService {
             .toList();
         version += "/" + state.templatesVersion();
         return new CatalogDto(state.revision(), version, types, required, optional, sources, templates, manufacturers);
+    }
+
+    // --- Geräteerkennung per Foto (#253) ---
+
+    /** Herstellermodell, das zu einem erkannten Kandidaten passt. */
+    public record PhotoMatchDto(UUID id, String name, String manufacturer) {}
+
+    /** Aktive Gerätetypen für die Liste im Prompt der Geräteerkennung. */
+    @Transactional(readOnly = true)
+    public List<DeviceTypeDto> activeTypes() {
+        return store.types(true).stream().map(EquipmentCatalogService::dto).toList();
+    }
+
+    /**
+     * Gleicht Hersteller und Modell, die das Modell auf einem Foto gelesen hat, gegen den Katalog ab (#253, ADR 0109):
+     * Hersteller über Name oder Alias, Modell über Name oder Modelltext, jeweils als ganzer Text nach
+     * {@link GymSearchText}. Ein Modell mit anderem Gerätetyp passt nicht; ohne eindeutigen Treffer bleibt es beim
+     * Gerätetyp (leer). Nichts wird geraten.
+     */
+    @Transactional(readOnly = true)
+    public Optional<PhotoMatchDto> matchModel(String deviceTypeId, String manufacturerText, String modelText) {
+        String maker = GymSearchText.normalize(manufacturerText == null ? "" : manufacturerText);
+        String model = GymSearchText.normalize(modelText == null ? "" : modelText);
+        if (maker.isEmpty() || model.isEmpty()) {
+            return Optional.empty();
+        }
+        List<ManufacturerRow> makers = store
+            .manufacturers("", 5000)
+            .stream()
+            .filter(ManufacturerRow::active)
+            .filter(row -> GymSearchText.normalize(row.name()).equals(maker) || strings(row.aliases()).stream().map(GymSearchText::normalize).anyMatch(maker::equals))
+            .toList();
+        if (makers.size() != 1) {
+            return Optional.empty();
+        }
+        ManufacturerRow manufacturer = makers.getFirst();
+        List<EquipmentCatalogStore.ManufacturerModelRow> hits = store
+            .manufacturerModels(manufacturer.id(), 2000)
+            .stream()
+            .filter(row -> row.deviceTypeId() == null || row.deviceTypeId().equals(deviceTypeId))
+            .filter(row -> model.equals(GymSearchText.normalize(row.name())) || (row.modelText() != null && model.equals(GymSearchText.normalize(row.modelText()))))
+            .toList();
+        if (hits.size() != 1) {
+            return Optional.empty();
+        }
+        return Optional.of(new PhotoMatchDto(hits.getFirst().id(), hits.getFirst().name(), manufacturer.name()));
     }
 
     // --- Gerätetypen ---

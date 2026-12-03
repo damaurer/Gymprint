@@ -64,7 +64,7 @@ class AnthropicProviderFactory implements AiProviderFactory {
 
     @Override
     public String defaultModel(AiPurpose purpose) {
-        return purpose == AiPurpose.VOICE ? "claude-haiku-5-5" : "claude-opus-5-5";
+        return purpose == AiPurpose.CHAT ? "claude-opus-5-5" : "claude-haiku-5-5";
     }
 
     @Override
@@ -86,7 +86,7 @@ class AnthropicProviderFactory implements AiProviderFactory {
             .maxRetries(properties.maxRetries())
             .model(config.getModel())
             .maxTokens(Math.max(anthropic.maxTokens(), thinking ? anthropic.minMaxTokens() : 0))
-            .effort(effort(config.getPurpose() == AiPurpose.VOICE ? anthropic.voiceEffort() : anthropic.chatEffort()));
+            .effort(effort(config.getPurpose() == AiPurpose.CHAT ? anthropic.chatEffort() : anthropic.voiceEffort()));
         if (thinking) {
             options.thinkingAdaptive();
         } else {
@@ -105,9 +105,12 @@ class AnthropicProviderFactory implements AiProviderFactory {
         return new AnthropicChatModelAdapter(model, thinking, anthropic.minMaxTokens());
     }
 
-    /** Ohne Denken nur Sprachbefehle auf Modellen, die {@code thinking: disabled} annehmen. */
+    /**
+     * Ohne Denken nur die schnellen Zwecke (Sprachbefehle, Geräteerkennung) auf Modellen, die {@code thinking: disabled}
+     * annehmen.
+     */
     boolean thinking(AiModelConfig config) {
-        return !(config.getPurpose() == AiPurpose.VOICE && anthropic.voiceThinkingOffModels().contains(config.getModel()));
+        return !(config.getPurpose() != AiPurpose.CHAT && anthropic.voiceThinkingOffModels().contains(config.getModel()));
     }
 
     static OutputConfig.Effort effort(String value) {

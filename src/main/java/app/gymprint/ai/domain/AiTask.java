@@ -24,6 +24,11 @@ public enum AiTask implements WireValue {
     LIBRARY_DESCRIPTION(AiPurpose.CHAT),
     /** Befehlsauswertung der Sprachsteuerung (docs/02 §3.10), nur bestätigter Text. */
     VOICE_COMMAND(AiPurpose.VOICE),
+    /**
+     * Trainingsgerät auf einem Foto erkennen (#253, ADR 0109): ein Aufruf mit genau einem vom Server neu kodierten Bild
+     * ohne Metadaten; die einzige Aufgabe, die Bilder senden darf.
+     */
+    EQUIPMENT_PHOTO(AiPurpose.EQUIPMENT_PHOTO),
     /** „Verbindung testen“ in der Administration, ohne Person. */
     CONNECTION_TEST(AiPurpose.CHAT);
 

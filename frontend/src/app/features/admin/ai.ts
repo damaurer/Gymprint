@@ -117,7 +117,7 @@ interface ConfigRow {
         [label]="'admin.ai.purpose.label' | translate"
         [options]="purposes()"
         [value]="purpose()"
-        (valueChange)="choosePurpose($event === 'voice' ? 'voice' : 'chat')"
+        (valueChange)="choosePurpose(asPurpose($event))"
       />
       <p class="hint">{{ 'admin.ai.purpose.' + purpose() + 'Hint' | translate }}</p>
 
@@ -537,7 +537,15 @@ export class AdminAi {
   protected readonly purposes = computed(() => [
     { value: 'chat', label: this.translate.instant('admin.ai.purpose.chat') as string },
     { value: 'voice', label: this.translate.instant('admin.ai.purpose.voice') as string },
+    {
+      value: 'equipment_photo',
+      label: this.translate.instant('admin.ai.purpose.equipment_photo') as string,
+    },
   ]);
+
+  protected asPurpose(value: string | null): AiPurpose {
+    return value === 'voice' || value === 'equipment_photo' ? value : 'chat';
+  }
 
   protected readonly rows = computed<ConfigRow[]>(() =>
     this.overview()
@@ -893,7 +901,9 @@ export class AdminAi {
   private defaultModel(key: string): string {
     const provider = this.overview().providers.find((candidate) => candidate.key === key);
     if (!provider) return '';
-    return this.purpose() === 'voice' ? provider.defaultVoiceModel : provider.defaultChatModel;
+    const purpose = this.purpose();
+    if (purpose === 'equipment_photo') return provider.defaultPhotoModel;
+    return purpose === 'voice' ? provider.defaultVoiceModel : provider.defaultChatModel;
   }
 
   private integer(text: string, [min, max]: readonly [number, number]): number | null {

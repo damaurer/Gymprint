@@ -18,13 +18,20 @@ import {
   blankToNull,
 } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
+import type { PhotoCandidateView } from '../../core/gyms/equipment-photo';
+import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
+import { typeModel } from '../../core/gyms/gym-stock';
+import { PreferencesService } from '../../core/preferences/preferences.service';
 import { BackStackService } from '../../core/navigation/back-stack.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
+import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { EquipmentPhoto } from './equipment-photo';
 import { EquipmentText } from './equipment-text';
 import { WeightRange, rangeInvalid } from './weight-range';
 
@@ -54,7 +61,17 @@ export type EquipmentAddResult =
  */
 @Component({
   selector: 'gp-equipment-add-sheet',
-  imports: [Button, Field, Icon, Input, NumberInput, TranslatePipe, WeightRange],
+  imports: [
+    Button,
+    EquipmentPhoto,
+    Field,
+    Icon,
+    Input,
+    NumberInput,
+    OnlineOnly,
+    TranslatePipe,
+    WeightRange,
+  ],
   template: `
     <h2 class="title">{{ 'gyms.add.title' | translate }}</h2>
     @if (chosen(); as model) {
@@ -117,7 +134,21 @@ export type EquipmentAddResult =
           </button>
         </div>
       </section>
+    } @else if (photo()) {
+      <gp-equipment-photo (typeChosen)="fromPhoto($event)" (cancelled)="photo.set(false)" />
     } @else {
+      @if (photoEnabled()) {
+        <button
+          gpButton="secondary"
+          type="button"
+          gpOnlineOnly="equipmentPhoto.offline"
+          data-testid="equipment-photo-start"
+          (click)="photo.set(true)"
+        >
+          <gp-icon name="camera" />
+          {{ 'equipmentPhoto.start' | translate }}
+        </button>
+      }
       <gp-field [label]="'gyms.add.search' | translate">
         <input
           gpInput
@@ -287,6 +318,11 @@ export class EquipmentAddSheet {
   protected readonly weightStep = signal<number | null>(null);
   protected readonly busy = signal(false);
   protected readonly invalid = computed(() => rangeInvalid(this.weightMin(), this.weightMax()));
+  /** „Per Foto erkennen“ (#253): nur mit eingeschalteter KI sichtbar, offline deaktiviert. */
+  protected readonly photoEnabled = inject(EquipmentPhotoService).enabled;
+  protected readonly photo = signal(false);
+  private readonly catalog = inject(EquipmentCatalogService);
+  private readonly language = inject(PreferencesService).language;
 
   private timer?: ReturnType<typeof setTimeout>;
   private request = 0;
@@ -308,6 +344,22 @@ export class EquipmentAddSheet {
     this.weightMin.set(model.weightMin);
     this.weightMax.set(model.weightMax);
     this.weightStep.set(model.weightStep);
+  }
+
+  /**
+   * Kandidat aus dem Foto: das Herstellermodell aus dem Katalog, wenn es eindeutig passt, sonst das Typmodell des
+   * Gerätetyps. Danach wie bei der Suche Anzahl und Bereich bestätigen; erst „Speichern“ legt das Gerät an.
+   */
+  protected async fromPhoto(view: PhotoCandidateView): Promise<void> {
+    let model: EquipmentModel | null = null;
+    const match = view.candidate.catalogModel;
+    if (match) model = await this.store.model(match.id).catch(() => null);
+    const catalog = this.catalog.catalog();
+    if (!model && catalog)
+      model = typeModel(view.type, view.candidate.typeModelId, catalog, this.language());
+    if (!model) return;
+    this.photo.set(false);
+    this.choose(model);
   }
 
   protected createNew(): void {

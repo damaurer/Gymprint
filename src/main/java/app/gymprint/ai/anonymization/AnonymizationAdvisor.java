@@ -24,7 +24,8 @@ import reactor.core.publisher.Flux;
 /**
  * Pflicht in jedem {@code ChatClient} (#97, docs/02 §3.7.16): sitzt hinter dem Ausfallschutz und damit innerhalb der
  * Werkzeugschleife, sieht also jeden einzelnen Modellaufruf mit dem ganzen Verlauf (Systemtext, Nachrichten,
- * Werkzeugaufrufe und -ergebnisse). Ohne {@link AiRun} im Kontext, mit Ton oder Bildern oder mit Text aus dem
+ * Werkzeugaufrufe und -ergebnisse). Ohne {@link AiRun} im Kontext, mit Ton, mit Bildern, die der Lauf nicht selbst
+ * angemeldet hat ({@link AiRun#image}), oder mit Text aus dem
  * Kontrahenten-Modus geht nichts hinaus ({@link AiUnavailableException}, Grund {@code not_anonymized}). Sonst läuft
  * jede Nachricht durch {@link AiRun#scrub}; die gesendete Fassung behält der Lauf für Debug-Ansicht und
  * Verbindungstest. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}) und
@@ -101,11 +102,12 @@ public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
         return switch (message) {
             case SystemMessage system -> SystemMessage.builder().text(orEmpty(run.scrub(system.getText()))).metadata(system.getMetadata()).build();
             case UserMessage user -> {
-                // Ton geht nie an den Anbieter, Bilder sind nicht vorgesehen (docs/02 §3.7.16 „Audio“)
-                if (!user.getMedia().isEmpty()) {
+                // Ton geht nie an den Anbieter (docs/02 §3.7.16 „Audio“); Bilder nur, wenn der Lauf sie selbst angemeldet
+                // hat (Geräteerkennung, #253: vom Server neu kodiert, ohne Metadaten)
+                if (!user.getMedia().stream().allMatch(run::allowsImage)) {
                     throw new AiUnavailableException(AiUnavailableException.Reason.NOT_ANONYMIZED);
                 }
-                yield UserMessage.builder().text(orEmpty(run.scrub(user.getText()))).metadata(user.getMetadata()).build();
+                yield UserMessage.builder().text(orEmpty(run.scrub(user.getText()))).media(user.getMedia()).metadata(user.getMetadata()).build();
             }
             case AssistantMessage assistant -> {
                 if (!assistant.getMedia().isEmpty()) {
@@ -134,6 +136,10 @@ public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
             return text.toString();
         }
         text.append(message.getText() == null ? "" : message.getText());
+        if (message instanceof UserMessage user) {
+            // Bilder nur als Vermerk (Debug-Ansicht, Verbindungstest), nie ihr Inhalt
+            user.getMedia().forEach(media -> text.append("\n[Bild ").append(media.getMimeType()).append(']'));
+        }
         if (message instanceof AssistantMessage assistant) {
             assistant.getToolCalls().forEach(call -> text.append('\n').append(call.name()).append('(').append(call.arguments()).append(')'));
         }

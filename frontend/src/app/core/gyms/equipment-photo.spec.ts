@@ -1,0 +1,71 @@
+import type { EquipmentCatalog } from './equipment-catalog';
+import {
+  type PhotoCandidate,
+  confidenceLevel,
+  photoCandidates,
+  scaledSize,
+} from './equipment-photo';
+
+const CATALOG: EquipmentCatalog = {
+  revision: 1,
+  version: '1/1',
+  deviceTypes: [
+    {
+      id: 'eq-leg-press-45',
+      kindId: 'eq-machine',
+      nameDe: 'Beinpresse 45°',
+      nameEn: 'Leg press 45°',
+      libraryEquipment: ['machine'],
+      weightKind: 'plates',
+      weightMin: null,
+      weightMax: null,
+      weightStep: null,
+      adjustments: [],
+      synonyms: [],
+    },
+  ],
+  required: { 'eq-leg-press-45': ['x1', 'x2', 'gone'] },
+  optional: {},
+};
+
+function candidate(deviceTypeId: string, confidence: number): PhotoCandidate {
+  return {
+    deviceTypeId,
+    typeModelId: `model-${deviceTypeId}`,
+    confidence,
+    manufacturer: null,
+    model: null,
+    features: [],
+    catalogModel: null,
+  };
+}
+
+describe('equipment photo rules', () => {
+  it('scales the long edge down to 1024 px and keeps small images', () => {
+    expect(scaledSize(4032, 3024)).toEqual({ width: 1024, height: 768 });
+    expect(scaledSize(3024, 4032)).toEqual({ width: 768, height: 1024 });
+    expect(scaledSize(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+
+  it('maps confidence to three levels', () => {
+    expect(confidenceLevel(0.82)).toBe('high');
+    expect(confidenceLevel(0.5)).toBe('medium');
+    expect(confidenceLevel(0.1)).toBe('low');
+  });
+
+  it('keeps only types known to the mirror, with their exercises on this device', () => {
+    const views = photoCandidates(
+      { candidates: [candidate('eq-leg-press-45', 0.8), candidate('eq-removed', 0.5)] },
+      CATALOG,
+      'de',
+      (id) => id !== 'gone',
+    );
+    expect(views).toHaveLength(1);
+    expect(views[0].name).toBe('Beinpresse 45°');
+    expect(views[0].level).toBe('high');
+    expect(views[0].exerciseIds).toEqual(['x1', 'x2']);
+    expect(photoCandidates({ candidates: [candidate('eq-leg-press-45', 1)] }, null, 'de')).toEqual(
+      [],
+    );
+  });
+});

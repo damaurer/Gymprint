@@ -78,6 +78,7 @@ function overview(overrides: Partial<AiOverview> = {}): AiOverview {
         regions: ['eu'],
         defaultChatModel: 'mistral-medium-3-5',
         defaultVoiceModel: 'mistral-small-2603',
+        defaultPhotoModel: 'mistral-small-2603',
       },
       {
         key: 'replay',
@@ -86,6 +87,7 @@ function overview(overrides: Partial<AiOverview> = {}): AiOverview {
         regions: ['local'],
         defaultChatModel: 'fixtures',
         defaultVoiceModel: 'fixtures',
+        defaultPhotoModel: 'fixtures',
       },
     ],
     coachEnabled: true,

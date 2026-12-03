@@ -19,7 +19,8 @@ import tools.jackson.databind.json.JsonMapper;
  * ({@code user}, {@code tool}, {@code system}) hat und {@code contains} enthält; sie antwortet mit {@code text} und
  * optional {@code toolCalls} ({@code name}, {@code arguments} als JSON-Objekt). Als Strom (#98) kommt der Text
  * wortweise, mit {@code chunkDelayMs} Millisekunden Abstand je Wort (für Tests von Abbruch, Zeitlimit und
- * Warteschlange).
+ * Warteschlange). Nachrichten mit Bild (#253) passen nur auf Aufzeichnungen mit {@code image} (Abmessungen des
+ * gesendeten Bildes, z. B. {@code "640x480"}), Aufzeichnungen mit {@code image} nur auf solche Nachrichten.
  */
 final class ReplayFixtures {
 
@@ -53,23 +54,42 @@ final class ReplayFixtures {
                 calls.add(new ToolCall(call.path("name").asString(), json.writeValueAsString(call.path("arguments"))));
             }
             parsed.add(
-                new Fixture(node.path("role").asString("user"), node.path("contains").asString(""), node.path("text").asString(""), calls, node.path("chunkDelayMs").asLong(0))
+                new Fixture(
+                    node.path("role").asString("user"),
+                    node.path("contains").asString(""),
+                    node.path("text").asString(""),
+                    calls,
+                    node.path("chunkDelayMs").asLong(0),
+                    node.hasNonNull("image") ? node.path("image").asString() : null
+                )
             );
         }
         return parsed;
     }
 
     Optional<Fixture> find(String role, String text) {
-        return fixtures.stream().filter(fixture -> fixture.role().equals(role) && text.contains(fixture.contains())).findFirst();
+        return find(role, text, null);
+    }
+
+    /** {@code image}: Abmessungen des Bildes der Nachricht ({@code BREITExHÖHE}), {@code null} ohne Bild. */
+    Optional<Fixture> find(String role, String text, String image) {
+        return fixtures
+            .stream()
+            .filter(fixture -> fixture.role().equals(role) && text.contains(fixture.contains()) && java.util.Objects.equals(fixture.image(), image))
+            .findFirst();
     }
 
     int size() {
         return fixtures.size();
     }
 
-    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs) {
+    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs, String image) {
         Fixture(String role, String contains, String text, List<ToolCall> toolCalls) {
-            this(role, contains, text, toolCalls, 0);
+            this(role, contains, text, toolCalls, 0, null);
+        }
+
+        Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs) {
+            this(role, contains, text, toolCalls, chunkDelayMs, null);
         }
     }
 

@@ -62,6 +62,10 @@ Den KI-Trainer kannst du in den Einstellungen ausschalten („KI-Trainer verwend
 Inhalte von Chats und Antworten stehen nie in Protokollen. Agentenläufe werden nach 90 Tagen gelöscht, den Chatverlauf
 löschst du selbst mit „Chat leeren“.
 
+Lässt du ein Gerät per Foto erkennen, geht nur das Foto an den Anbieter: verkleinert, neu kodiert, ohne Ort,
+Aufnahmezeit oder Kameradaten und ohne Angaben zu dir oder deinem Gym. Das Foto wird nicht gespeichert und nach der
+Antwort verworfen. Fotografiere bitte nur das Gerät, keine anderen Personen.
+
 Sucht der Trainer im Internet nach einer Übung, geht nur der Name der Übung an eine Suchmaschine [Anbieter der
 Suchmaschine], nie Angaben zu dir.
 

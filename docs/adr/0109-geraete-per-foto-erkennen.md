@@ -1,0 +1,47 @@
+# ADR 0109: Trainingsgeräte per Foto erkennen
+
+- Status: angenommen
+- Datum: 03.12.2026
+- Aufgabe: #253 (nachträglich ergänzt, nicht im Fahrplan #2), Epic Ausbaustufe 2 (#21)
+- Anforderungen: FA-GYM-34 (neu) · FR-11 · TNFA-05 · TNFA-14 · E-31 · E-40
+- Bezug: ADR 0069 (KI-Grundlagen) · ADR 0070 (Anonymisierung) · ADR 0086 (Befehlsauswertung als schlanker Endpunkt) · ADR 0104 (Gerätekatalog) · ADR 0105 (Herstellerabfrage) · ADR 0107 (Gym bestücken, Typmodelle) · ADR 0108 (Claude)
+
+## Kontext
+
+Wer im Studio ein Gerät erfasst oder im Training wissen will, was an einem Gerät geht, muss bisher den Namen kennen und suchen. Claude (#252) versteht Bilder. #253 verlangt: Foto aufnehmen, bis zu drei Gerätetypen als Kandidaten, daraus die Übungen über die globale Zuordnung (#132), Bestätigung vor jedem Speichern, keine Metadaten, nichts gespeichert, nichts in Logs, kein Aufruf ohne KI oder offline. Bisher sperrte die Anonymisierung jede Nachricht mit Medien (docs/02 §3.7.16).
+
+## Entscheidung
+
+### Eigener Zweck und schlanker Endpunkt
+
+- Neuer Zweck `equipment_photo` (`AiPurpose.EQUIPMENT_PHOTO`, Aufgabe `AiTask.EQUIPMENT_PHOTO`) mit eigener Konfiguration in der Administration (Vorgabe Claude Haiku 5.5 bzw. Mistral Small, beide mit Bildeingabe). Haiku läuft wie die Sprachbefehle ohne Denken und mit der Denktiefe `voice-effort`. Der Name hat 15 Zeichen, weil `ai_model_config.purpose` 20 Zeichen fasst.
+- `POST /api/ai/equipment-photo` mit dem Bild als Körper (`image/jpeg` oder `image/png`, höchstens 3 MB), kein Agentenlauf, keine Werkzeuge, kein Kontingent, eigene Ratenbegrenzung `equipment-photo` (20 je Tag und Person). Antwort: `candidates` mit `deviceTypeId`, `typeModelId`, `confidence`, optional `manufacturer`/`model` (gelesener Text), `features` und `catalogModel`.
+- `AiGateway.client` prüft vor allem anderen KI-Schalter der Person, globalen Schalter und Konfiguration; erst danach fasst der Server das Bild an. Ohne KI geht nichts hinaus (WireMock zählt null Aufrufe).
+
+### Bilder in der Anonymisierung
+
+- Bilder sind ein neuer Inhaltstyp neben Text. Nur `AiRun.image(bytes)` meldet ein Bild an: nur für `EQUIPMENT_PHOTO`, nur JPEG, höchstens eines je Lauf. `AnonymizationAdvisor` lässt Medien nur durch, wenn der Lauf genau diese Bytes angemeldet hat (Identität, nicht Inhalt); Ton und fremde Bilder sperren die Anfrage wie bisher (`not_anonymized`). Text neben dem Bild läuft durch `scrub`. Gesendete Fassungen für Debug und Verbindungstest enthalten nur den Vermerk `[Bild image/jpeg]`.
+- Doppelte Bereinigung: Der Client verkleinert auf 1.024 px lange Kante und kodiert über ein Canvas neu (`createImageBitmap` mit `imageOrientation: from-image`, `toBlob('image/jpeg', 0.85)`), dabei fallen EXIF, GPS und Gerätekennung weg. Der Server verlässt sich nicht darauf: `EquipmentPhotoImage` prüft Format (JPEG, PNG) und Abmessungen vor dem Dekodieren (höchstens 8.192 px und 40 Mio. Pixel), verkleinert und kodiert als JPEG ohne Metadaten neu. Nur dieses Ergebnis geht hinaus.
+- Mit dem Bild gehen nur die Liste der aktiven Gerätetypen (ID, englischer Name, Synonyme; im Systemtext, damit der Anbieter ihn zwischenspeichert) und die Sprache der Merkmale. Keine Angaben zu Person, Gym oder Ort.
+- Das Bild lebt nur im Speicher der Anfrage. Keine Tabelle, kein Spiegel, keine Warteschlange; Bild und Antwort erscheinen in keinem Log (Kennzahlen `gymprint.ai.equipment_photo` und `…candidates` nur mit Ausgang bzw. Anzahl).
+
+### Nichts raten
+
+- Strukturierte Ausgabe mit den Typ-IDs als Aufzählung; trotzdem prüft `EquipmentPhotoPrompt.parse`: unbekannte und doppelte IDs fallen weg, Sicherheit auf 0 bis 1, Texte gekürzt und ohne Steuerzeichen, höchstens drei, nach Sicherheit sortiert.
+- Hersteller und Modell gleicht `EquipmentCatalogService.matchModel` gegen den Katalog ab: Hersteller über Name oder Alias, Modell über Name oder Modelltext, jeweils als ganzer Text nach `GymSearchText`; ein Modell mit anderem Gerätetyp passt nicht. Ohne eindeutigen Treffer bleibt es beim Gerätetyp.
+
+### Bestätigung über die bestehenden Wege
+
+- Im Blatt „Gerät hinzufügen“ öffnet „Per Foto erkennen“ den Baustein `gp-equipment-photo`: Hinweis (keine Personen, Gesichter, Namensschilder), dann „Foto aufnehmen“ (Dateifeld mit `capture="environment"`, die Kamera öffnet das System erst nach Antippen) oder „Aus Galerie wählen“. Kandidaten erscheinen als Karten mit Stufe (wahrscheinlich ab 0,7, möglich ab 0,4, sonst unsicher), Merkmalen, Katalogmodell und den Übungen des Typs. Die Wahl führt in denselben Schritt wie die Suche (Anzahl, Bereich, „Speichern“) und übernimmt über `EquipmentStore.adopt` das Katalogmodell oder das Typmodell (`TypeModels.modelId`). Ohne „Speichern“ wird nichts angelegt.
+- Im Training bietet „Übung ersetzen“ „An diesem Gerät (Foto)“; `EquipmentPhotoSheet` zeigt je Kandidat die Übungen des Typs (ohne die schon im Training) und gibt die gewählte zurück, ersetzt wird wie bisher über `substituteExercise`.
+- Die Schaltfläche erscheint nur mit „KI-Trainer verwenden“ und ist offline deaktiviert (`gpOnlineOnly`); die Suche von Hand bleibt immer.
+
+### Qualität
+
+`EquipmentPhotoBenchmarkIT` läuft nur lokal mit echtem Schlüssel über einen Ordner eigener Fotos (`erwartung.csv`) und meldet nur Zahlen; Abnahme ist der richtige Typ unter den ersten drei in mindestens 80 %. CI und Regressionstests nutzen `ReplayChatModel` mit `ai/replay/0114-equipment-photo.json`; Aufzeichnungen mit Bild passen über die Abmessungen des gesendeten Bildes (`image`), nie über seinen Inhalt.
+
+## Folgen
+
+- Der Prüfsatz von etwa 100 Fotos fehlt noch; Schwellen der Stufen werden daran nachgeschärft.
+- Gesichter werden im Client nicht unkenntlich gemacht: Eine Bibliothek zur Gesichtserkennung wäre groß und würde das Leistungsbudget belasten; der Hinweis vor der Aufnahme und das Weglassen aller Metadaten tragen. Neu bewerten, wenn der Prüfsatz Personen auf Fotos zeigt.
+- Die Datenschutzhinweise nennen Fotos als neue Datenart, die an den KI-Anbieter geht.

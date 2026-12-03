@@ -73,16 +73,16 @@ final class RecordingChatModel implements ChatModel {
             .stream()
             .map(call -> Map.<String, Object>of("name", call.name(), "arguments", json.readTree(call.arguments())))
             .toList();
-        Map<String, Object> fixture = Map.of(
-            "role",
-            ReplayChatModel.role(last),
-            "contains",
-            ReplayChatModel.text(last),
-            "text",
-            answer.getText() == null ? "" : answer.getText(),
-            "toolCalls",
-            calls
-        );
+        Map<String, Object> fixture = new java.util.LinkedHashMap<>();
+        fixture.put("role", ReplayChatModel.role(last));
+        fixture.put("contains", ReplayChatModel.text(last));
+        fixture.put("text", answer.getText() == null ? "" : answer.getText());
+        fixture.put("toolCalls", calls);
+        // Bilder nur als Abmessungen, nie ihr Inhalt (#253)
+        String image = ReplayChatModel.image(last);
+        if (image != null) {
+            fixture.put("image", image);
+        }
         try {
             Files.createDirectories(dir);
             Path file = dir.resolve("recorded-" + System.currentTimeMillis() + "-" + counter.incrementAndGet() + ".json");

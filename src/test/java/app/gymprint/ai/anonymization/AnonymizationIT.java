@@ -401,6 +401,45 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]").contains("vor 3 Tagen").contains("P1");
     }
 
+    /**
+     * Bilder (#253): nur die Geräteerkennung darf sie senden und nur, wenn der Lauf sie selbst angemeldet hat; ein
+     * fremdes Bild (z. B. ungeprüft aus der Anfrage) oder Ton sperrt die Anfrage, bevor etwas hinausgeht.
+     */
+    @Test
+    void onlyImagesRegisteredByThePhotoRunLeaveTheServer() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "canary-image-" + modelSuffix();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.EQUIPMENT_PHOTO.purpose(), AiTestSupport.mistral(model));
+        byte[] jpeg = app.gymprint.ai.service.EquipmentPhotoIT.jpeg(64, 48, false);
+
+        try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_PHOTO)) {
+            org.springframework.ai.content.Media foreign = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeTypeUtils.IMAGE_JPEG).data(jpeg.clone()).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welches Gerät?").media(foreign)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+            org.springframework.ai.content.Media audio = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeType.valueOf("audio/wav")).data(jpeg).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welches Gerät?").media(audio)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+        }
+        assertThat(sentWith(model)).isEmpty();
+
+        // Angemeldet geht es hinaus, der Text daneben bleibt anonymisiert
+        try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_PHOTO)) {
+            org.springframework.ai.content.Media image = client.run().image(jpeg);
+            client.prompt().system(profile(client.run())).user(user -> user.text(AiCanary.prompt(client.run())).media(image)).call().content();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).as("höchstens ein Bild je Lauf").isInstanceOf(IllegalStateException.class);
+        }
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(1);
+        assertThat(sent.getFirst()).contains("data:image/jpeg;base64,");
+        assertThat(AiCanary.leaks(sent, today())).isEmpty();
+
+        // Andere Aufgaben dürfen gar keine Bilder anmelden
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model + "-chat"));
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).isInstanceOf(IllegalStateException.class);
+        }
+    }
+
     /** {@code stream()} durchläuft nur Stream-Advisor: auch dort darf keine Markierung hinaus. */
     @Test
     void streamingRequestsAreAnonymizedToo() throws Exception {

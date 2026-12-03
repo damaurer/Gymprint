@@ -488,7 +488,9 @@
         "chat": "Coach and chat",
         "voice": "Voice commands",
         "chatHint": "Main model for plans, chat and coach. Exactly one configuration per purpose is active.",
-        "voiceHint": "Fast model for interpreting voice commands, without tools. Exactly one configuration per purpose is active."
+        "voiceHint": "Fast model for interpreting voice commands, without tools. Exactly one configuration per purpose is active.",
+        "equipment_photo": "Equipment photos",
+        "equipment_photoHint": "Model with image input for “Recognize from photo” (add equipment, replace exercise), without tools. Exactly one configuration per purpose is active."
       },
       "state": {
         "label": "Status",

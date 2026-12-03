@@ -534,6 +534,10 @@ gymprint:
     voice-interpret:
       capacity: 3
       period: 3s
+    # Geräteerkennung per Foto (#253): etwa 20 Erkennungen am Tag je Person, zählt nicht zum Chat-Kontingent
+    equipment-photo:
+      capacity: 20
+      period: 1d
     # Programmvorschlag anfordern (#107); fachlich zusätzlich höchstens 10 je Tag (FR-32)
     program-proposal:
       capacity: 20
