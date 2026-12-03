@@ -27,7 +27,7 @@ Internet ──443──▶ caddy ──(app)──▶ gymprint ──(internal)
 ```bash
 sudo groupadd --gid 10001 gymprint-secrets
 sudo useradd --system --create-home --home-dir /opt/gymprint --groups docker,gymprint-secrets gymprint
-sudo -u gymprint git -C /tmp clone --depth 1 --branch main https://github.com/damaurer/Gymprint.git gymprint-src
+sudo -u gymprint git -C /tmp clone --depth 1 --branch prod https://github.com/damaurer/Gymprint.git gymprint-src
 sudo -u gymprint cp -r /tmp/gymprint-src/deploy/. /opt/gymprint/
 cd /opt/gymprint
 sudo -u gymprint cp .env.example .env
@@ -92,7 +92,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 ### 8. Erstes Ausrollen
 
-1. Release erstellen: Tag `vX.Y.Z` auf `main` pushen. `release.yml` baut, prüft, signiert und wartet dann auf die Freigabe in `production`.
+1. Release erstellen: Tag `vX.Y.Z` auf `prod` pushen. `release.yml` baut, prüft, signiert und wartet dann auf die Freigabe in `production`.
 2. Freigeben (Actions → Lauf → „Review deployments“). Der Job ruft `deploy <digest>` auf und danach `bin/gymprint-smoke` von außen.
 3. Abnahme (unten) durchgehen. Der Start für die ersten Personen folgt danach der Checkliste in [start.md](start.md) (#130).
 
@@ -114,7 +114,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 | Aufgabe | Befehl (als `gymprint` in `/opt/gymprint`) |
 |---|---|
-| Neues Release | Tag `vX.Y.Z` auf `main`, in GitHub freigeben |
+| Neues Release | Tag `vX.Y.Z` auf `prod`, in GitHub freigeben |
 | Laufendes und vorheriges Image | `bin/gymprint-deploy status` |
 | Rücksprung | `bin/gymprint-deploy rollback` (gleiche Prüfungen, vorher Sicherung) |
 | Prüfung von außen | `bin/gymprint-smoke https://gymprint.<domain>` |
