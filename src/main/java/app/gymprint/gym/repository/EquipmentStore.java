@@ -329,21 +329,24 @@ public class EquipmentStore {
     /** Bezeichnungen der Datensätze mit der Übung (Löschschutz) und ihre Zahl (Prüfliste). */
     public List<String> modelNamesUsing(UUID exerciseId) {
         return jdbc.queryForList(
-            "select m.name from equipment_model m join equipment_model_exercise e on e.equipment_model_id = m.id where e.exercise_id = :id order by m.name limit 20",
+            "select m.name from equipment_model m join equipment_model_exercise e on e.equipment_model_id = m.id where e.exercise_id = :id and not (m.origin = 'type' and e.origin = 'auto') order by m.name limit 20",
             new MapSqlParameterSource("id", exerciseId),
             String.class
         );
     }
 
     public long countModelsUsing(UUID exerciseId) {
-        Long count = jdbc.queryForObject("select count(*) from equipment_model_exercise where exercise_id = :id", new MapSqlParameterSource("id", exerciseId), Long.class);
+        Long count = jdbc.queryForObject("select count(*) from equipment_model_exercise e where e.exercise_id = :id and not (e.origin = 'auto' and exists (select 1 from equipment_model t where t.id = e.equipment_model_id and t.origin = 'type'))", new MapSqlParameterSource("id", exerciseId), Long.class);
         return count == null ? 0 : count;
     }
 
-    /** Wie {@link #countModelsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    /**
+     * Wie {@link #countModelsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“).
+     * Pflichtübungen der Typmodelle (#135, ADR 0107) sind Katalogdaten, keine Verwendung, und zählen in allen drei Abfragen nicht.
+     */
     public java.util.Map<UUID, Long> countModelsByExercise() {
         java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
-        jdbc.query("select exercise_id, count(*) from equipment_model_exercise group by exercise_id", java.util.Map.of(), rs -> {
+        jdbc.query("select e.exercise_id, count(*) from equipment_model_exercise e where not (e.origin = 'auto' and exists (select 1 from equipment_model t where t.id = e.equipment_model_id and t.origin = 'type')) group by e.exercise_id", java.util.Map.of(), rs -> {
             counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
         });
         return counts;

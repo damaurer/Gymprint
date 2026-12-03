@@ -25,7 +25,8 @@ public class PostgresTestcontainer {
             // Geteilt über alle Kontexte des Testlaufs; Ryuk entfernt den Container beim Ende der JVM
         }
     }
-        .withCommand("postgres", "-c", "max_connections=500")
+        // Jeder zwischengespeicherte Kontext hält einen eigenen Hikari-Pool (bis zu 10 Verbindungen, bis zu 32 Kontexte)
+        .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=500")
         .withReuse(true);
 
     @Bean
