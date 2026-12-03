@@ -455,7 +455,7 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
             // Prüfliste nach Nutzung
             usage.setCount(generated, 9);
             usage.setCount(translated, 3);
-            // Die Liste endet nach MAX_REVIEW_ITEMS; ohne Verwendung hinge die Lücke an der Reihenfolge gleichrangiger Übungen
+            // Ohne Verwendung stünde die Übung zwischen über tausend gleichrangigen und fiele hinter MAX_REVIEW_ITEMS
             usage.setCount(ambiguous, 1);
             JsonNode list = read(mockMvc.perform(get(BASE + "/descriptions").with(admin(admin))).andExpect(status().isOk()));
             assertThat(list.get("total").asInt()).isGreaterThanOrEqualTo(4);
@@ -537,7 +537,6 @@ class ExerciseAdminIT extends AbstractRepositoryIT {
         } finally {
             usage.setCount(generated, 0);
             usage.setCount(translated, 0);
-            usage.setCount(ambiguous, 0);
             jdbc.update(
                 "update exercise set description_de_reviewed_at = null, description_en_reviewed_at = null where slug in (?, ?, ?, ?)",
                 slugs.toArray()
