@@ -36,3 +36,48 @@ describe('Prüfliste Barrierefreiheit', async () => {
     assert.equal(doc, render(doc), 'node tools/a11y-checklist.mjs ausführen');
   });
 });
+
+describe('Benutzerhandbuch (#129)', async () => {
+  const { HANDBOOK, designScreens, handbookSections, problems, quotedLabels, render, unknownLabels } =
+    await import('./handbook-check.mjs');
+
+  it('nennt jede der 88 Screen-IDs in genau einem Abschnitt', () => {
+    assert.equal(designScreens().length, 88);
+    assert.deepEqual(problems(), []);
+  });
+
+  it('hat Anhang C und E auf dem aktuellen Stand', () => {
+    const doc = readFileSync(HANDBOOK, 'utf8');
+    assert.equal(render(doc), doc, 'node tools/handbook-check.mjs --write ausführen');
+  });
+
+  it('verwendet nur Bezeichnungen aus den Texten der App', () => {
+    assert.deepEqual(unknownLabels(), []);
+  });
+
+  it('meldet fehlende, doppelte und unbekannte IDs', () => {
+    const screens = [
+      { id: 'Main', title: 'Dashboard' },
+      { id: 'Pause', title: 'Pause' },
+    ];
+    const sections = handbookSections(
+      '## 1 A\n\n**Screen-IDs:** `Main`, `Neu` · Route `/`\n\n## 2 B\n\n**Screen-IDs:** `Main`\n',
+    );
+    assert.deepEqual(problems(screens, sections), [
+      'Neu (1 A) gibt es in design/screens.md nicht',
+      'Main steht in 1 A und 2 B',
+      'Pause fehlt im Handbuch',
+    ]);
+  });
+
+  it('liest verschachtelte Anführungszeichen und erkennt fremde Bezeichnungen', () => {
+    assert.deepEqual(quotedLabels('Tippe auf „Teilen › „Zum Home-Bildschirm““.'), [
+      'Zum Home-Bildschirm',
+      'Teilen › „Zum Home-Bildschirm“',
+    ]);
+    const texts = ['satz abschließen', 'satz \u0000 von \u0000'];
+    assert.deepEqual(unknownLabels('„Satz abschließen“, „Satz 2 von 4“, „Satz beenden!“', texts), [
+      'Satz beenden!',
+    ]);
+  });
+});
