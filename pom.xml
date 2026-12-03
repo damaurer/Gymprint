@@ -116,6 +116,11 @@
             <artifactId>spring-ai-mistral-ai</artifactId>
         </dependency>
         <dependency>
+            <!-- Claude als KI-Anbieter (#252, ADR 0108): offizielles anthropic-java-SDK (MIT) über Spring AI -->
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-anthropic</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
         </dependency>
@@ -204,6 +209,29 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-text</artifactId>
                 <version>1.15.0</version>
+            </dependency>
+            <dependency>
+                <!-- caffeine verlangt 2.49.0, anthropic-java-core 2.50.0 (#252) -->
+                <groupId>com.google.errorprone</groupId>
+                <artifactId>error_prone_annotations</artifactId>
+                <version>2.50.0</version>
+            </dependency>
+            <!-- spring-ai-model verlangt 5.0.0, anthropic-java-core 4.38.0 (#252); das SDK braucht den Generator nur für
+                 Schemas aus Klassen, Spring AI übergibt das Schema als Text -->
+            <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-generator</artifactId>
+                <version>5.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-module-jackson</artifactId>
+                <version>5.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-module-swagger-2</artifactId>
+                <version>5.0.0</version>
             </dependency>
             <dependency>
                 <!-- spring-data-jpa verlangt 4.13.2, spring-ai-model 4.13.1 (#96) -->

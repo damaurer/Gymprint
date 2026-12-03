@@ -46,7 +46,9 @@ Formularen (CSRF).
 
 ## 4 KI-Trainer und Anonymisierung
 
-Das Sprachmodell des KI-Trainers betreibt ein externer Anbieter: derzeit [Mistral AI SAS, Paris, Frankreich], Region EU.
+Das Sprachmodell des KI-Trainers betreibt ein externer Anbieter: derzeit [Anthropic PBC, San Francisco, USA] mit dem Modell Claude. Die Verarbeitung kann außerhalb der EU stattfinden;
+[Grundlage der Übermittlung in die USA, z. B. EU-US Data Privacy Framework oder Standardvertragsklauseln, und Speicherdauer
+beim Anbieter vor dem Start prüfen und eintragen].
 Bevor eine Anfrage den Server verlässt, entfernt Gymprint alles, was dich erkennbar macht: Name, E-Mail-Adresse und
 Kennungen werden durch Platzhalter ersetzt, Daten vergröbert (z. B. Altersgruppe statt Geburtsdatum, relative statt
 genaue Tage). Gesundheitsangaben gehen nur mit deiner Einwilligung und nur ohne Bezug zu dir an das Modell. Die
@@ -138,7 +140,7 @@ verschwinden sie nach spätestens 30 Tagen; wird eine Sicherung zurückgespielt,
 ## 11 Empfänger
 
 - Hosting-Anbieter des Servers in Deutschland [Name] (Auftragsverarbeitung)
-- KI-Anbieter [Mistral AI SAS, EU] nur mit anonymisierten Daten (siehe 4)
+- KI-Anbieter [Anthropic PBC, USA] nur mit anonymisierten Daten (siehe 4)
 - Suchmaschine für Übungsnamen [Anbieter] ohne Angaben zu dir
 - Push-Dienste der Browserhersteller (siehe 8)
 - E-Mail-Versand für Einladung und Passwort [Anbieter des Mailservers] (Auftragsverarbeitung)

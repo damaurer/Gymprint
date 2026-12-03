@@ -6,5 +6,7 @@ fcm.googleapis.com
 .push.apple.com
 updates.push.services.mozilla.com
 .notify.windows.com
-# LLM-Anbieter (ADR 0069): Mistral, Region EU
+# LLM-Anbieter: Claude (ADR 0108, Regionen global und us)
+api.anthropic.com
+# Mistral, Region EU (ADR 0069), austauschbare Alternative
 api.mistral.ai

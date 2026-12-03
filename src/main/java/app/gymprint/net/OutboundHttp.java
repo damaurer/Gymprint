@@ -1,6 +1,9 @@
 package app.gymprint.net;
 
+import java.net.Proxy;
 import java.net.ProxySelector;
+import java.net.URI;
+import java.util.List;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -21,6 +24,16 @@ public final class OutboundHttp {
     /** Client für Ziele im Internet: über den ausgehenden Proxy, sofern {@code https.proxyHost} gesetzt ist. */
     public static HttpClient.Builder external() {
         return HttpClient.newBuilder().proxy(ProxySelector.getDefault());
+    }
+
+    /**
+     * Proxy für ein Ziel im Internet, für Clients, die keinen JDK-{@link HttpClient} nehmen (das Anthropic-SDK baut
+     * OkHttp, #252): dieselbe Wahl wie {@link #external()}, ohne Proxy-Einstellung {@link Proxy#NO_PROXY}.
+     */
+    public static Proxy externalProxy(URI target) {
+        ProxySelector selector = ProxySelector.getDefault();
+        List<Proxy> proxies = selector == null ? List.of() : selector.select(target);
+        return proxies.isEmpty() ? Proxy.NO_PROXY : proxies.getFirst();
     }
 
     /** Client für Dienste im internen Netz, nie über den Proxy (der sie nicht freigibt). */

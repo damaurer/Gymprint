@@ -353,8 +353,13 @@ gymprint:
   # Geheimnisspeicher als GYMPRINT_AI_KEY_<NAME>; die Konfiguration nennt nur diesen Namen.
   ai:
     # Seit der Anonymisierung (#97, ADR 0070) freigegeben; GYMPRINT_AI_ALLOWED_PROVIDERS=replay sperrt echte Anbieter
-    allowed-providers: ${GYMPRINT_AI_ALLOWED_PROVIDERS:replay,mistral}
+    allowed-providers: ${GYMPRINT_AI_ALLOWED_PROVIDERS:replay,anthropic,mistral}
     regions:
+      # Claude (#252, ADR 0108): global = Ort der Verarbeitung wählt Anthropic, us = nur in den USA (inference_geo)
+      anthropic:
+        global: https://api.anthropic.com
+        us: https://api.anthropic.com
+      # Austauschbare Alternative (ADR 0069)
       mistral:
         eu: https://api.mistral.ai
     connect-timeout: 5s
@@ -367,12 +372,32 @@ gymprint:
     failure-threshold: 5
     open-duration: 30s
     replay-fixtures: classpath*:ai/replay/*.json
+    # Claude (#252, ADR 0108): Denktiefe je Zweck, Sprachbefehle auf Haiku ohne Denken, Mindestgrenze der Ausgabe mit
+    # Denken, Prompt-Caching für Systemprompt und Werkzeuge
+    anthropic:
+      chat-effort: medium
+      voice-effort: low
+      voice-thinking-off-models: claude-haiku-5-5
+      max-tokens: 16000
+      min-max-tokens: 8000
+      prompt-caching: true
     # Kosten für die Überwachung (#124, docs/03 B6 „LLM-Anbieter“): Euro je Million Tokens je Modellname der
     # Modellkonfiguration; Modelle ohne Preis zählt gymprint.ai.tokens.unpriced (Alarm). Preise beim Anbieter
     # nachsehen und bei Änderungen hier anpassen; das Monatsbudget setzt der Betrieb (leer = kein Budgetalarm).
     costs:
       monthly-budget: ${GYMPRINT_AI_MONTHLY_BUDGET:}
       prices:
+        # Claude (#252): Listenpreise in USD (Stand 03.12.2026) 1:1 als Euro angesetzt, eher zu hoch; Cache-Anteile
+        # und Abrechnung in USD folgen mit #254
+        - model: claude-opus-5-5
+          prompt: 4.00
+          completion: 20.00
+        - model: claude-sonnet-5-5
+          prompt: 2.00
+          completion: 10.00
+        - model: claude-haiku-5-5
+          prompt: 0.10
+          completion: 0.50
         - model: mistral-small-latest
           prompt: 0.10
           completion: 0.30

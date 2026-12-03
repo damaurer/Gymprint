@@ -45,8 +45,9 @@ necessary session cookie (up to 30 days, for sign-in only) and a cookie that pro
 
 ## 4 AI coach and anonymisation
 
-The language model behind the AI coach is run by an external provider: currently [Mistral AI SAS, Paris, France], EU
-region. Before a request leaves the server, Gymprint removes everything that identifies you: name, email address and
+The language model behind the AI coach is run by an external provider: currently [Anthropic PBC, San Francisco, USA] with the Claude model. Processing may take place outside the EU
+[legal basis for the transfer to the USA, e.g. EU-US Data Privacy Framework or standard contractual clauses, and retention
+at the provider to be checked before launch]. Before a request leaves the server, Gymprint removes everything that identifies you: name, email address and
 identifiers are replaced by placeholders, data is coarsened (e.g. age group instead of date of birth, relative instead
 of exact days). Health data goes to the model only with your consent and never linked to you. Anonymisation is tested
 before any provider is enabled and monitored continuously.
@@ -134,7 +135,7 @@ disappears from backups after 30 days at the latest; if a backup is restored, Gy
 ## 11 Recipients
 
 - Hosting provider of the server in Germany [name] (processor)
-- AI provider [Mistral AI SAS, EU] with anonymised data only (see 4)
+- AI provider [Anthropic PBC, USA] with anonymised data only (see 4)
 - Search engine for exercise names [provider], without data about you
 - Push services of browser vendors (see 8)
 - Email delivery for invitations and passwords [mail server provider] (processor)

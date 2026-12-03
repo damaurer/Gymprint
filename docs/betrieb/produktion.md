@@ -55,7 +55,7 @@ openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_DB_P
 openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_OIDC_CLIENT_SECRET      # auch für keycloak-config-cli
 openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_KC_ADMIN_CLIENT_SECRET  # auch für keycloak-config-cli
 sudo -u gymprint bin/gymprint-secret set GYMPRINT_VAPID_PRIVATE_KEY   # aus node frontend/tools/vapid-keys.mjs
-sudo -u gymprint bin/gymprint-secret set GYMPRINT_AI_KEY_MISTRAL      # API-Schlüssel des LLM-Anbieters
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_AI_KEY_ANTHROPIC    # API-Schlüssel aus der Claude Console (nie ein Abo-Zugang, ADR 0108)
 sudo -u gymprint bin/gymprint-secret check
 ```
 
@@ -139,7 +139,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 - **Client-Geheimnisse (jährlich):** neues Geheimnis mit dem Betrieb des Keycloak setzen, `bin/gymprint-secret set …`, dann `bin/gymprint-deploy deploy <laufender Digest>` (Neustart). Kurz schlägt die Anmeldung fehl, bis beide Seiten den neuen Wert haben.
 - **Datenbank-Passwort:** `docker compose … exec postgresql psql -U gymprint -c "ALTER USER gymprint PASSWORD '<neu>'"`, dann `bin/gymprint-secret set GYMPRINT_DB_PASSWORD` und Neustart.
-- **LLM-Schlüssel:** neuen Schlüssel beim Anbieter erzeugen, unter **neuem** Namen ablegen (`bin/gymprint-secret set GYMPRINT_AI_KEY_MISTRAL_2`), Neustart, in der Administration die KI-Konfiguration auf die neue Referenz umstellen, Verbindungstest, aktiv schalten. Danach den alten Schlüssel beim Anbieter widerrufen und die Datei `secrets/GYMPRINT_AI_KEY_MISTRAL` löschen. So läuft der Trainer ohne Unterbrechung weiter.
+- **LLM-Schlüssel:** neuen Schlüssel beim Anbieter erzeugen, unter **neuem** Namen ablegen (`bin/gymprint-secret set GYMPRINT_AI_KEY_ANTHROPIC_2`), Neustart, in der Administration die KI-Konfiguration auf die neue Referenz umstellen, Verbindungstest, aktiv schalten. Danach den alten Schlüssel beim Anbieter widerrufen und die Datei `secrets/GYMPRINT_AI_KEY_ANTHROPIC` löschen. So läuft der Trainer ohne Unterbrechung weiter.
 - **VAPID-Schlüssel:** nur bei Verdacht (docs/03 B9).
 
 ## Umstellung einer bestehenden Testumgebung
