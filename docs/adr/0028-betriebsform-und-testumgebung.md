@@ -5,6 +5,7 @@
 - Aufgabe: #53 (Schritt 30 von 115), Epic #20 Qualität, Betrieb und Start
 - Anforderungen: NFA-05 · TNFA-08 · E-08
 - Bezug: docs/02 §6 · docs/03 B1 bis B5, B9 · ADR 0003 (Image mit Jib) · ADR 0004 (CI/CD) · ADR 0015 (Realm als Code)
+- Teilweise ersetzt durch: ADR 0111 (staging bekommt den Stand von `qs` statt `develop`, Signatur von `ci.yml` auf `refs/heads/qs`)
 
 ## Kontext
 
