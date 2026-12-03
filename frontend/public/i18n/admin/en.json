@@ -147,6 +147,7 @@
         "all": "All kinds",
         "exercise": "Exercises",
         "equipment": "Devices",
+        "catalog": "Manufacturer data",
         "descriptions": "Descriptions"
       },
       "age": "Age",
@@ -962,15 +963,7 @@
     "sources": {
       "title": "Manufacturer sources",
       "description": "Sources for manufacturer data: upload a file and check it in a trial run, activate it, let it be fetched regularly and decide the review items of each run.",
-      "reviews": "Review items from sources",
-      "reviewsHint": "Uncertain exercises and likely duplicates of member records take effect only after approval. Unknown equipment types are listed under “Equipment types”.",
-      "noReviews": "No open review items.",
-      "kind": {
-        "uncertain-exercise": "Exercise unclear",
-        "manufacturer-duplicate": "Likely duplicate"
-      },
       "exerciseText": "{{model}}: the manufacturer lists “{{text}}”. Which exercise is meant?",
-      "chooseExercise": "Search exercise",
       "assign": "Assign",
       "duplicateText": "“{{member}}” (entered by members, in {{gyms}} gyms) is probably the manufacturer model “{{model}}”.",
       "merge": "Merge",
@@ -1019,7 +1012,11 @@
         "success": "Successful",
         "partial": "With errors",
         "failed": "Failed",
-        "unchanged": "Unchanged"
+        "unchanged": "Unchanged",
+        "ended": "Ended",
+        "lastFailed": "Import failed",
+        "open": "{{count}} changes open",
+        "current": "Up to date"
       },
       "reason": {
         "empty": "The file is empty.",
@@ -1070,7 +1067,103 @@
       "save": "Save",
       "saved": "Source saved.",
       "activated": "Source active. The next run takes place in the time window.",
-      "failed": "That did not work."
+      "failed": "That did not work.",
+      "nextRunColumn": "Next import",
+      "toReview": "All manufacturer data items in the review list",
+      "endedHint": "Ended on {{date}}. Its models are discontinued and count as added by members; values on gym equipment stay.",
+      "fileHint": "CSV (UTF-8) or Excel (xlsx), up to 10 MB.",
+      "fileFormat": "Only CSV or Excel files (xlsx).",
+      "missing": {
+        "license": "License note missing (section in docs/hersteller/quellen.md).",
+        "target": "Target not allowed.",
+        "trial": "Upload a file and check it in a trial run first."
+      },
+      "end": "End source",
+      "endTitle": "End the source of {{name}}?",
+      "endMessage": "{{models}} models will be discontinued and their manufacturer details deleted. Values on {{equipment}} gym machines stay. This cannot be undone.",
+      "ended": "Source ended.",
+      "runningHint": "An import is running. “Import now” is available again once it has finished.",
+      "columns": "Column mapping with the first rows",
+      "templateColumn": "Template column",
+      "fileColumn": "Column in the file",
+      "firstValues": "First values",
+      "unmapped": "Unmapped columns of the file: {{names}}",
+      "notFound": "not found",
+      "runTitle": "Import of {{date}} · {{status}}",
+      "models": "Models of this import",
+      "model": "Model",
+      "change": "Change",
+      "before": "Before",
+      "after": "After",
+      "equipment": "Gym machines",
+      "truncated": "Not all models are shown; the counts above include all of them.",
+      "runReviews": "Review items of this import",
+      "reviewRun": "Review items of this import in the review list",
+      "reviewStatus": {
+        "open": "open",
+        "approved": "approved",
+        "dismissed": "dismissed"
+      },
+      "changeKind": {
+        "created": "New",
+        "updated": "Changed",
+        "discontinued": "Discontinued"
+      },
+      "modelStatus": {
+        "current": "current",
+        "discontinued": "discontinued"
+      },
+      "hold": "waiting for equipment type",
+      "field": {
+        "name": "Name",
+        "weightKind": "Weight type",
+        "weightMin": "from",
+        "weightMax": "to",
+        "weightStep": "step",
+        "status": "Status",
+        "productLine": "Product line",
+        "articleNumber": "Article number",
+        "adjustments": "Adjustments",
+        "exercisesAdded": "Exercises added",
+        "typeHint": "Manufacturer type"
+      },
+      "kindFileOnly": "File (CSV or Excel)"
+    },
+    "catalogReview": {
+      "title": "Review manufacturer data",
+      "description": "Review items from the manufacturer import. Nothing takes effect until approved; until then the model, exercise or member record stays unchanged.",
+      "source": "Source",
+      "allSources": "All sources",
+      "onlyRun": "Only items from one import",
+      "allRuns": "All imports",
+      "list": "Open manufacturer data review items",
+      "kind": {
+        "unknown-type": "Unknown equipment type",
+        "uncertain-exercise": "Uncertain exercise mapping",
+        "manufacturer-duplicate": "Duplicate of a member record"
+      },
+      "stale": "Open for more than 14 days",
+      "gyms": "In {{count}} gyms",
+      "typeText": "{{model}}: the manufacturer names the type “{{text}}”, which Gymprint does not know.",
+      "suggestion": "Suggestion: {{name}} · confidence {{confidence}} · {{origin}}",
+      "origin": {
+        "rule": "Rule",
+        "model": "Language model"
+      },
+      "chooseType": "Equipment type",
+      "noType": "Choose type",
+      "assignType": "Assign type",
+      "ignoreModel": "Ignore model",
+      "otherExercise": "Choose another exercise",
+      "memberRecord": "Added by members",
+      "manufacturerRecord": "Manufacturer model",
+      "duplicateReason": "Probably the same machine: confidence {{confidence}} · {{origin}}. Approving moves all gym equipment over; differing values stay.",
+      "approveAll": "Approve safe suggestions ({{count}})",
+      "approveAllHint": "Only suggestions with a confidence of 90 % or more.",
+      "approveAllTitle": "Approve suggestions in bulk?",
+      "approveAllMessage": "{{count}} high-confidence suggestions will be approved and take effect immediately. All other items stay open.",
+      "approvedAll": "{{approved}} approved, {{skipped}} skipped.",
+      "empty": "No open manufacturer data review items."
     }
   }
 }

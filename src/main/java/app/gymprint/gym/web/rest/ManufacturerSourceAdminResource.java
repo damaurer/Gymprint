@@ -2,7 +2,10 @@ package app.gymprint.gym.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
 import app.gymprint.gym.service.manufacturer.ManufacturerSourceService;
+import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.BulkResultDto;
+import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.EndImpactDto;
 import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.ReviewDto;
+import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.RunDetailDto;
 import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.RunDto;
 import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.SourceDto;
 import app.gymprint.gym.service.manufacturer.ManufacturerSourceService.SourceInput;
@@ -59,7 +62,12 @@ public class ManufacturerSourceAdminResource {
         }
     }
 
-    public record ApproveRequest(UUID exerciseId) {}
+    public record ApproveRequest(UUID exerciseId, @Size(max = 60) String deviceTypeId) {}
+
+    public record ApproveAllRequest(@NotNull @Size(min = 1, max = 500) List<UUID> ids) {}
+
+    /** Zahl der Modelle aus der Rückfrage; weicht sie ab, gibt es 409 und eine neue Rückfrage. */
+    public record EndRequest(@NotNull Long models) {}
 
     @GetMapping
     public List<SourceDto> list() {
@@ -118,15 +126,44 @@ public class ManufacturerSourceAdminResource {
         return sources.runs(id);
     }
 
+    /** Eine Abfrage mit neuen, geänderten und eingestellten Modellen, Prüfpunkten und Fehlern (#134). */
+    @GetMapping("/{id}/runs/{runId}")
+    public RunDetailDto run(@PathVariable UUID id, @PathVariable UUID runId) {
+        return sources.run(id, runId);
+    }
+
+    /** Wirkung von „Quelle beenden“ für die Rückfrage. */
+    @GetMapping("/{id}/end-impact")
+    public EndImpactDto endImpact(@PathVariable UUID id) {
+        return sources.endImpact(id);
+    }
+
+    /** „Quelle beenden“ (Ende einer Vereinbarung, ADR 0103). */
+    @PostMapping("/{id}/end")
+    public SourceDto end(@PathVariable UUID id, @Valid @RequestBody EndRequest request) {
+        return sources.end(currentUser.ownerId(), id, request.models());
+    }
+
+    /** Prüfliste der Herstellerabfrage, optional nach Quelle, Abfrage und Art gefiltert. */
     @GetMapping("/reviews")
-    public List<ReviewDto> reviews() {
-        return sources.reviews();
+    public List<ReviewDto> reviews(
+        @RequestParam(required = false) UUID sourceId,
+        @RequestParam(required = false) UUID runId,
+        @RequestParam(required = false) @Size(max = 40) String kind
+    ) {
+        return sources.reviews(sourceId, runId, kind);
     }
 
     @PostMapping("/reviews/{id}/approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void approve(@PathVariable UUID id, @RequestBody(required = false) ApproveRequest request) {
-        sources.approveReview(currentUser.ownerId(), id, request == null ? null : request.exerciseId());
+    public void approve(@PathVariable UUID id, @Valid @RequestBody(required = false) ApproveRequest request) {
+        sources.approveReview(currentUser.ownerId(), id, request == null ? null : request.exerciseId(), request == null ? null : request.deviceTypeId());
+    }
+
+    /** Sammelfreigabe der Vorschläge mit hoher Sicherheit (nach Rückfrage mit Anzahl im Client). */
+    @PostMapping("/reviews/approve-all")
+    public BulkResultDto approveAll(@Valid @RequestBody ApproveAllRequest request) {
+        return sources.approveAll(currentUser.ownerId(), request.ids());
     }
 
     @PostMapping("/reviews/{id}/dismiss")

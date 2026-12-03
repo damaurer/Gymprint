@@ -11,6 +11,7 @@ public final class SourceErrors {
     public static final URI TARGET_NOT_ALLOWED = ProblemTypes.type("manufacturer-source-target-not-allowed");
     public static final URI TRIAL_MISSING = ProblemTypes.type("manufacturer-source-trial-missing");
     public static final URI FILE_INVALID = ProblemTypes.type("manufacturer-source-file-invalid");
+    public static final URI RUNNING = ProblemTypes.type("manufacturer-source-running");
     public static final URI NOTHING_TO_CHECK = ProblemTypes.type("manufacturer-source-nothing-to-check");
 
     private SourceErrors() {}
@@ -33,6 +34,11 @@ public final class SourceErrors {
     /** Datei-Quelle ohne hochgeladene Datei (409). */
     static GymprintException nothingToCheck() {
         return new GymprintException(HttpStatus.CONFLICT, NOTHING_TO_CHECK, "error.gym.sourceNothingToCheck");
+    }
+
+    /** Es läuft schon eine Abfrage der Quelle (409, „Jetzt abfragen“ gesperrt). */
+    static GymprintException running() {
+        return new GymprintException(HttpStatus.CONFLICT, RUNNING, "error.gym.sourceRunning");
     }
 
     static GymprintException invalid() {

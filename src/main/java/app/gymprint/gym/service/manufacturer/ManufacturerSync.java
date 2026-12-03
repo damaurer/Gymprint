@@ -7,11 +7,14 @@ import app.gymprint.gym.domain.EquipmentType;
 import app.gymprint.gym.domain.GymSearchText;
 import app.gymprint.gym.repository.EquipmentCatalogStore;
 import app.gymprint.gym.repository.ManufacturerSourceStore;
+import app.gymprint.gym.repository.ManufacturerSourceStore.ChangeRow;
 import app.gymprint.gym.repository.ManufacturerSourceStore.Counts;
+import app.gymprint.gym.repository.ManufacturerSourceStore.DuplicateCandidate;
 import app.gymprint.gym.repository.ManufacturerSourceStore.ModelRow;
 import app.gymprint.gym.repository.ManufacturerSourceStore.ModelValues;
 import app.gymprint.gym.repository.ManufacturerSourceStore.PropagatedEquipment;
 import app.gymprint.gym.repository.ManufacturerSourceStore.SourceRow;
+import app.gymprint.gym.repository.ManufacturerSourceStore.Suggestion;
 import app.gymprint.gym.service.GymChangeService;
 import app.gymprint.gym.service.GymEquipmentService;
 import app.gymprint.gym.service.GymExecutability;
@@ -30,6 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,6 +68,10 @@ import tools.jackson.databind.json.JsonMapper;
 public class ManufacturerSync {
 
     static final int SAMPLES = 10;
+    /** Höchstens so viele Modelle je Abfrage im Detail (neu, geändert, eingestellt); die Zähler zählen alle. */
+    static final int MAX_CHANGES = 5_000;
+    /** Ab dieser Ähnlichkeit schlägt die Regel eine Übung vor (Dice über Trigramme). */
+    static final double EXERCISE_SUGGESTION = 0.45;
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final ManufacturerSourceStore store;
@@ -93,24 +101,41 @@ public class ManufacturerSync {
     }
 
     /** Ergebnis eines Abgleichs: Zähler, Beispiele je Art und Wirkung (Gyms, Gym-Geräte mit neuem Wert). */
-    public record Outcome(Counts counts, Map<String, List<String>> samples, List<ManufacturerAdapter.RowError> rowErrors, long gyms, long equipment) {
+    public record Outcome(
+        Counts counts,
+        Map<String, List<String>> samples,
+        List<ManufacturerAdapter.RowError> rowErrors,
+        long gyms,
+        long equipment,
+        List<ChangeRow> changes
+    ) {
         public String status() {
             return counts.errors() > 0 ? "partial" : "success";
         }
 
         /** Vorschau als JSON für {@code catalog_sync_run.preview}: nur Modellnamen, Zeilennummern und Fehlerschlüssel. */
         public String previewJson() {
+            return JSON.writeValueAsString(preview());
+        }
+
+        public Map<String, Object> preview() {
             Map<String, Object> preview = new LinkedHashMap<>();
             preview.put("samples", samples);
             preview.put("rowErrors", rowErrors.stream().limit(50).map(error -> Map.of("row", error.row(), "reason", error.reason())).toList());
             preview.put("gyms", gyms);
             preview.put("equipment", equipment);
-            return JSON.writeValueAsString(preview);
+            return preview;
         }
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public Outcome apply(SourceRow source, ManufacturerAdapter.Result input, LocalDate asOf, boolean trial, Instant now) {
+        return apply(source, input, asOf, trial, now, null);
+    }
+
+    /** Abgleich; {@code runId} ist die Abfrage, aus der die Prüfpunkte stammen (im Probelauf {@code null}). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Outcome apply(SourceRow source, ManufacturerAdapter.Result input, LocalDate asOf, boolean trial, Instant now, UUID runId) {
         EquipmentCatalogStore.ManufacturerRow manufacturer = catalog.manufacturer(source.manufacturerId()).orElseThrow();
         Types types = types();
         LibraryMatcher library = exercises.libraryMatcher();
@@ -131,12 +156,14 @@ public class ManufacturerSync {
         int updated = 0;
         int review = 0;
         long following = 0;
+        List<ChangeRow> changeRows = new ArrayList<>();
 
         for (ManufacturerRecord record : input.records()) {
             seen.add(record.externalId());
             EquipmentCatalogStore.TypeRow type = types.exact(record.typeHint());
             List<UUID> matched = new ArrayList<>();
             List<String> uncertain = new ArrayList<>();
+            TypeSuggestion typeSuggestion = type == null ? types.suggest(record) : null;
             for (String text : record.exercises()) {
                 library.byNames(List.of(text)).ifPresentOrElse(match -> matched.add(match.id()), () -> uncertain.add(text));
             }
@@ -152,37 +179,35 @@ public class ManufacturerSync {
                 store.insertModel(id, source.manufacturerId(), source.id(), values(record, typeId, type == null ? null : type.id(), manufacturer.name()), hold, asOf, now);
                 store.replaceAdjustments(id, record.adjustments());
                 matched.forEach(exercise -> store.addExercise(id, exercise, now));
-                if (hold && store.insertUnknownType(id, types.suggest(record), source.id(), record.typeHint(), now)) {
+                if (hold && store.insertUnknownType(id, typeSuggestion.id(), source.id(), record.typeHint(), typeSuggestion.suggestion(runId), now)) {
                     review++;
                 }
-                for (String text : uncertain) {
-                    if (store.insertUncertainExercise(id, text, null, source.id(), now)) {
-                        review++;
-                    }
-                }
+                review += uncertainExercises(id, uncertain, library, source.id(), runId, now);
                 if (!hold) {
                     String searchName = GymSearchText.normalize(record.modelName());
-                    for (UUID member : store.memberDuplicates(source.manufacturerId(), manufacturerKeys, typeId, searchName, duplicateThreshold, 5)) {
-                        if (store.insertManufacturerDuplicate(member, id, source.id(), now)) {
+                    for (DuplicateCandidate member : store.memberDuplicates(source.manufacturerId(), manufacturerKeys, typeId, searchName, duplicateThreshold, 5)) {
+                        if (store.insertManufacturerDuplicate(member.id(), id, source.id(), Suggestion.of(runId, member.score()), now)) {
                             review++;
                         }
                     }
                 }
                 created++;
                 sample(samples, "created", record.modelName());
+                change(changeRows, new ChangeRow("created", id, record.modelName(), null, json(createdValues(values(record, typeId, null, manufacturer.name()), hold, record)), 0));
                 continue;
             }
             ModelValues values = values(record, found.typeId(), type == null ? null : type.id(), manufacturer.name());
             boolean fieldsChanged = differs(found, values, record);
             List<UUID> added = matched.stream().filter(exercise -> !found.exercises().contains(exercise)).distinct().toList();
-            if (found.deviceTypeId() == null && type == null && !found.hold() && store.insertUnknownType(found.id(), types.suggest(record), source.id(), record.typeHint(), now)) {
+            if (
+                found.deviceTypeId() == null &&
+                type == null &&
+                !found.hold() &&
+                store.insertUnknownType(found.id(), typeSuggestion.id(), source.id(), record.typeHint(), typeSuggestion.suggestion(runId), now)
+            ) {
                 review++;
             }
-            for (String text : uncertain) {
-                if (store.insertUncertainExercise(found.id(), text, null, source.id(), now)) {
-                    review++;
-                }
-            }
+            review += uncertainExercises(found.id(), uncertain, library, source.id(), runId, now);
             if (!fieldsChanged && added.isEmpty() && Objects.equals(found.sourceId(), source.id())) {
                 continue;
             }
@@ -191,36 +216,102 @@ public class ManufacturerSync {
                 store.replaceAdjustments(found.id(), record.adjustments());
             }
             added.forEach(exercise -> store.addExercise(found.id(), exercise, now));
+            long affected = 0;
+            if (trial) {
+                affected = store.equipmentFollowing(found.id(), values.weightMin(), values.weightMax(), values.weightStep());
+                following += affected;
+            } else if (!found.hold()) {
+                Forwarded result = propagate(found, values, !added.isEmpty(), now);
+                dueGyms.addAll(result.gyms());
+                affected = result.changed();
+            }
             if (fieldsChanged || !added.isEmpty()) {
                 updated++;
                 changed.add(found.id());
                 sample(samples, "updated", record.modelName());
-            }
-            if (trial) {
-                following += store.equipmentFollowing(found.id(), values.weightMin(), values.weightMax(), values.weightStep());
-            } else if (!found.hold()) {
-                dueGyms.addAll(propagate(found, values, !added.isEmpty(), now));
+                Map<String, Object> before = new LinkedHashMap<>();
+                Map<String, Object> after = new LinkedHashMap<>();
+                diff("name", found.name(), values.name(), before, after);
+                diff("weightKind", found.weightKind(), values.weightKind(), before, after);
+                diff("weightMin", plain(found.weightMin()), plain(values.weightMin()), before, after);
+                diff("weightMax", plain(found.weightMax()), plain(values.weightMax()), before, after);
+                diff("weightStep", plain(found.weightStep()), plain(values.weightStep()), before, after);
+                diff("status", found.status(), values.status(), before, after);
+                diff("productLine", found.productLine(), values.productLine(), before, after);
+                diff("articleNumber", found.articleNumber(), values.articleNumber(), before, after);
+                diff("adjustments", found.adjustments(), record.adjustments(), before, after);
+                if (!added.isEmpty()) {
+                    after.put("exercisesAdded", added.size());
+                }
+                change(changeRows, new ChangeRow("updated", found.id(), record.modelName(), json(before), json(after), (int) Math.min(Integer.MAX_VALUE, affected)));
             }
         }
 
         List<UUID> discontinued = store.discontinueMissing(source.id(), seen, asOf, now);
         for (UUID id : discontinued) {
-            existing.values().stream().filter(row -> row.id().equals(id)).findFirst().ifPresent(row -> sample(samples, "discontinued", row.name()));
+            existing.values().stream().filter(row -> row.id().equals(id)).findFirst().ifPresent(row -> {
+                sample(samples, "discontinued", row.name());
+                change(changeRows, new ChangeRow("discontinued", id, row.name(), json(Map.of("status", "current")), json(Map.of("status", "discontinued")), 0));
+            });
         }
         long gyms = store.gymsWith(changed);
         if (!trial) {
             executability.markDue(dueGyms);
         }
         Counts counts = new Counts(created, updated, discontinued.size(), review, input.errors().size());
-        return new Outcome(counts, samples, input.errors(), gyms, trial ? following : 0);
+        return new Outcome(counts, samples, input.errors(), gyms, trial ? following : 0, changeRows);
     }
+
+    /** Unsichere Übungen als Prüfpunkt, mit Vorschlag der Regel ({@link LibraryMatcher#mostSimilar}), falls ähnlich genug. */
+    private int uncertainExercises(UUID modelId, List<String> texts, LibraryMatcher library, UUID sourceId, UUID runId, Instant now) {
+        int review = 0;
+        for (String text : texts) {
+            Optional<LibraryMatcher.Similar> similar = library.mostSimilar(text, EXERCISE_SUGGESTION);
+            UUID suggested = similar.map(match -> match.match().id()).orElse(null);
+            Suggestion suggestion = similar.map(match -> Suggestion.of(runId, match.score())).orElse(Suggestion.none(runId));
+            if (store.insertUncertainExercise(modelId, text, suggested, sourceId, suggestion, now)) {
+                review++;
+            }
+        }
+        return review;
+    }
+
+    private static Map<String, Object> createdValues(ModelValues values, boolean hold, ManufacturerRecord record) {
+        Map<String, Object> after = new LinkedHashMap<>();
+        after.put("weightKind", values.weightKind());
+        after.put("weightMin", plain(values.weightMin()));
+        after.put("weightMax", plain(values.weightMax()));
+        after.put("weightStep", plain(values.weightStep()));
+        after.put("productLine", values.productLine());
+        after.put("articleNumber", values.articleNumber());
+        if (hold) {
+            after.put("typeHint", record.typeHint());
+            after.put("hold", true);
+        }
+        after.values().removeIf(Objects::isNull);
+        return after;
+    }
+
+    private static void change(List<ChangeRow> rows, ChangeRow row) {
+        if (rows.size() < MAX_CHANGES) {
+            rows.add(row);
+        }
+    }
+
+    private static String json(Map<String, Object> values) {
+        return values == null ? null : JSON.writeValueAsString(values);
+    }
+
+    /** Gyms, die neu rechnen, und Gym-Geräte, deren Wert sich durch die Weitergabe geändert hat. */
+    private record Forwarded(Set<UUID> gyms, long changed) {}
 
     /**
      * Gibt den geänderten Datensatz an seine Gym-Geräte weiter und schreibt je Gerät mit sichtbarer Änderung einen
      * Eintrag „Herstellerdaten“ in den Verlauf (ohne Person). Liefert die Gyms, die neu rechnen.
      */
-    private Set<UUID> propagate(ModelRow before, ModelValues after, boolean exercisesAdded, Instant now) {
+    private Forwarded propagate(ModelRow before, ModelValues after, boolean exercisesAdded, Instant now) {
         Set<UUID> gyms = new LinkedHashSet<>();
+        long changedEquipment = 0;
         for (PropagatedEquipment item : store.propagate(before.id(), after.weightMin(), after.weightMax(), after.weightStep(), now)) {
             changes.recordScoped(GymService.scope(item.gymId()), GymEquipmentService.ENTITY, item.id(), SyncChangeKind.UPDATED, item.version());
             gyms.add(item.gymId());
@@ -234,11 +325,14 @@ public class ManufacturerSync {
             if (exercisesAdded) {
                 newValue.put("exercisesAdded", true);
             }
+            if (!Objects.equals(item.oldMin(), item.newMin()) || !Objects.equals(item.oldMax(), item.newMax()) || !Objects.equals(item.oldStep(), item.newStep())) {
+                changedEquipment++;
+            }
             if (!newValue.isEmpty()) {
                 history.record(null, new GymChangeService.Change(item.gymId(), before.id(), item.id(), GymChangeService.MANUFACTURER_DATA, oldValue, newValue));
             }
         }
-        return gyms;
+        return new Forwarded(gyms, changedEquipment);
     }
 
     private static void diff(String field, Object before, Object after, Map<String, Object> oldValue, Map<String, Object> newValue) {
@@ -324,8 +418,36 @@ public class ManufacturerSync {
             return typeHint == null ? null : byName.get(GymSearchText.normalize(typeHint));
         }
 
-        String suggest(ManufacturerRecord record) {
-            return matcher.suggest(EquipmentType.OTHER.id(), record.typeHint(), record.modelName()).orElse(null);
+        /**
+         * Vorschlag des {@link DeviceTypeMatcher} mit Sicherheit: Anteil des längsten passenden Namens des Typs am Text des
+         * Herstellers (ganz enthalten = 1); passt nur der Modellname, zählt die Hälfte.
+         */
+        TypeSuggestion suggest(ManufacturerRecord record) {
+            String id = matcher.suggest(EquipmentType.OTHER.id(), record.typeHint(), record.modelName()).orElse(null);
+            if (id == null) {
+                return new TypeSuggestion(null, 0);
+            }
+            String hint = GymSearchText.normalize(record.typeHint() == null ? "" : record.typeHint());
+            String name = GymSearchText.normalize(record.modelName() == null ? "" : record.modelName());
+            double best = 0;
+            for (Map.Entry<String, EquipmentCatalogStore.TypeRow> entry : byName.entrySet()) {
+                if (!entry.getValue().id().equals(id)) {
+                    continue;
+                }
+                String key = entry.getKey();
+                if (!hint.isEmpty() && (" " + hint + " ").contains(" " + key + " ")) {
+                    best = Math.max(best, (double) key.length() / hint.length());
+                } else if (!name.isEmpty() && (" " + name + " ").contains(" " + key + " ")) {
+                    best = Math.max(best, 0.5 * key.length() / name.length());
+                }
+            }
+            return new TypeSuggestion(id, best);
+        }
+    }
+
+    private record TypeSuggestion(String id, double confidence) {
+        Suggestion suggestion(UUID runId) {
+            return id == null ? Suggestion.none(runId) : Suggestion.of(runId, confidence);
         }
     }
 }

@@ -94,6 +94,83 @@ public class FileManufacturerAdapter implements ManufacturerAdapter {
         return new Result(records, errors);
     }
 
+    /**
+     * Formatprüfung beim Hochladen (#134): xlsx (Zip-Kopf) oder Text ohne NUL-Zeichen in den ersten 4 KB (CSV). Alles
+     * andere (PDF, Bilder, alte xls-Dateien) wird sofort abgewiesen.
+     */
+    public static boolean looksLikeTable(byte[] content) {
+        if (XlsxTable.looksLikeXlsx(content)) {
+            return true;
+        }
+        for (int i = 0; i < Math.min(content.length, 4096); i++) {
+            if (content[i] == 0) {
+                return false;
+            }
+        }
+        return !(content.length >= 4 && content[0] == '%' && content[1] == 'P' && content[2] == 'D' && content[3] == 'F');
+    }
+
+    /** Zielspalte der Vorlage mit der zugeordneten Spalte der Datei (oder {@code null}) und den ersten Werten. */
+    public record ColumnPreview(String column, String fileColumn, List<String> samples) {}
+
+    /** Vorschau der Spaltenzuordnung: je Zielspalte Treffer und erste Werte, dazu die nicht zugeordneten Spalten. */
+    public record Columns(List<ColumnPreview> columns, List<String> unmapped) {}
+
+    static final int PREVIEW_CELL = 80;
+
+    /**
+     * Vorschau der Spaltenzuordnung mit den ersten {@code rows} Zeilen (#134), auch wenn Pflichtspalten fehlen. Werte
+     * werden auf {@value #PREVIEW_CELL} Zeichen gekürzt, Steuerzeichen entfernt; es sind nur Angaben des Herstellers.
+     */
+    public Columns columns(byte[] content, Map<String, String> columnMapping, int rows) {
+        if (content == null || content.length == 0 || content.length > MAX_BYTES) {
+            throw new ManufacturerFileException(content == null || content.length == 0 ? "empty" : "too-large");
+        }
+        List<List<String>> table = XlsxTable.looksLikeXlsx(content) ? XlsxTable.read(content, MAX_ROWS, MAX_CELL) : CsvTable.read(content, MAX_ROWS, MAX_CELL);
+        if (table.isEmpty()) {
+            throw new ManufacturerFileException("empty");
+        }
+        Map<String, String> mapping = columnMapping == null ? Map.of() : columnMapping;
+        List<String> header = table.getFirst().stream().map(String::strip).toList();
+        Map<String, Integer> byName = new HashMap<>();
+        for (int i = 0; i < header.size(); i++) {
+            String name = header.get(i).toLowerCase(Locale.ROOT);
+            if (!name.isEmpty()) {
+                byName.putIfAbsent(name, i);
+            }
+        }
+        Set<Integer> used = new HashSet<>();
+        List<ColumnPreview> columns = new ArrayList<>();
+        for (String column : COLUMNS) {
+            String name = mapping.getOrDefault(column, column);
+            Integer position = name == null ? null : byName.get(name.strip().toLowerCase(Locale.ROOT));
+            List<String> samples = new ArrayList<>();
+            if (position != null) {
+                used.add(position);
+                for (int i = 1; i < table.size() && samples.size() < rows; i++) {
+                    List<String> cells = table.get(i);
+                    if (cells.stream().allMatch(String::isBlank)) {
+                        continue;
+                    }
+                    samples.add(preview(position < cells.size() ? cells.get(position) : ""));
+                }
+            }
+            columns.add(new ColumnPreview(column, position == null ? null : preview(header.get(position)), samples));
+        }
+        List<String> unmapped = new ArrayList<>();
+        for (int i = 0; i < header.size(); i++) {
+            if (!used.contains(i) && !header.get(i).isEmpty()) {
+                unmapped.add(preview(header.get(i)));
+            }
+        }
+        return new Columns(columns, unmapped);
+    }
+
+    private static String preview(String value) {
+        String clean = CONTROL.matcher(value == null ? "" : value).replaceAll(" ").strip();
+        return clean.length() > PREVIEW_CELL ? clean.substring(0, PREVIEW_CELL) + "…" : clean;
+    }
+
     /** Spaltenpositionen je Zielspalte; Pflicht sind der Modellname und Artikelnummer oder externe ID. */
     private static Map<String, Integer> header(List<String> header, Map<String, String> mapping) {
         Map<String, Integer> byName = new HashMap<>();

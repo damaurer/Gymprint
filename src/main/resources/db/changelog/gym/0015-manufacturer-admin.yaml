@@ -1,0 +1,41 @@
+# 0015-manufacturer-admin (#134, FA-ADM-10, FA-HERST-05, FA-HERST-08, ADR 0103, ADR 0106)
+# Administration der Herstellerquellen und Prüfliste:
+# - catalog_sync_change: je Abfrage die neuen, geänderten und eingestellten Modelle mit Vorher und Nachher (nur Werte
+#   des Herstellers) und der Zahl betroffener Gym-Geräte. Kein Fremdschlüssel auf equipment_model, weil Probeläufe
+#   zurückgerollt werden und ihre Modelle nicht bleiben.
+# - catalog_review_item: run_id (Abfrage, aus der der Prüfpunkt stammt), confidence (Sicherheit des Vorschlags 0 bis 1)
+#   und suggestion_origin (rule = Regel, model = Sprachmodell) für Filter und Sammelfreigabe.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0015-manufacturer-admin
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table catalog_sync_change (
+                run_id uuid not null constraint fk_catalog_sync_change_run references catalog_sync_run (id) on delete cascade,
+                position int not null,
+                kind varchar(16) not null constraint ck_catalog_sync_change_kind check (kind in ('created', 'updated', 'discontinued')),
+                equipment_model_id uuid,
+                name varchar(200) not null,
+                before_values jsonb,
+                after_values jsonb,
+                equipment int not null default 0,
+                constraint pk_catalog_sync_change primary key (run_id, position)
+              );
+
+              alter table catalog_review_item add column run_id uuid
+                constraint fk_catalog_review_item_run references catalog_sync_run (id) on delete set null;
+              alter table catalog_review_item add column confidence numeric(3, 2)
+                constraint ck_catalog_review_item_confidence check (confidence is null or confidence between 0 and 1);
+              alter table catalog_review_item add column suggestion_origin varchar(8)
+                constraint ck_catalog_review_item_origin check (suggestion_origin is null or suggestion_origin in ('rule', 'model'));
+              create index ix_catalog_review_item_source_open on catalog_review_item (source_id, created_at) where status = 'open';
+              create index ix_catalog_review_item_run on catalog_review_item (run_id) where run_id is not null;
+      rollback:
+        - sql:
+            sql: >-
+              drop index ix_catalog_review_item_run;
+              drop index ix_catalog_review_item_source_open;
+              alter table catalog_review_item drop column suggestion_origin, drop column confidence, drop column run_id;
+              drop table catalog_sync_change;

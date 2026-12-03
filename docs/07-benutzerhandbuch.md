@@ -1320,10 +1320,15 @@ Im Designentwurf gibt es Ansichten für **Prüfliste**, **Moderation**, **Herste
 
 **Was du siehst und tun kannst:**
 
-- Filter **„Art“**: Alle Arten, Übungen, Geräte, Beschreibungen.
+- Filter **„Art“**: Alle Arten, Übungen, Geräte, Herstellerdaten, Beschreibungen.
 - **Liste der Einträge**, häufig genutzte zuerst. Jeder Eintrag zeigt Name, Art („Für alle vorgeschlagen“, „Neue Übung vom Trainer“, „Übung des Grundbestands“, „Neues Gerät“), Zeitpunkt, den Vorschlag (Muskelgruppen und Equipment, bei Geräten Gewichtsbereich und zugeordnete Übungen, „In 3 Gyms · 6 Übungen“), bei Übungen des Trainers die Quellenlinks.
 - **„Freigeben“** macht den Eintrag zu „geprüft“. **„Korrigieren“** öffnet das Formular („Korrigieren und freigeben“; Korrekturen überschreibt ein späterer Dateiimport nicht). **„Zusammenführen“** führt mit einer vorhandenen Übung bzw. einem Datensatz zusammen; alle Pläne, Geräte und Gyms zeigen danach darauf. **„Verwerfen“**: Eine vorgeschlagene Übung verschwindet für alle anderen und bleibt für die vorschlagende Person als eigene Übung.
 - **Beschreibungen:** automatisch übersetzte oder vom Trainer verfasste Beschreibungstexte prüfen, die viel genutzte Übungen betreffen.
+- **Herstellerdaten** (Ausbaustufe 2): Prüfpunkte aus der Herstellerabfrage, gefiltert nach Quelle, Abfrage („Alle Abfragen“ hebt den Filter auf) und Art. Jeder Eintrag zeigt Quelle, Alter („Seit über 14 Tagen offen“ ab zwei Wochen) und den Vorschlag mit Sicherheit und Herkunft („Sicherheit 94 % · Regel“). Bis zur Freigabe ändert sich nichts.
+  - **Unbekannter Gerätetyp**: Der Hersteller nennt einen Typ, den Gymprint nicht kennt. Typ wählen und **„Typ zuweisen“** oder **„Modell ignorieren“**.
+  - **Unsichere Übungszuordnung**: **„Freigeben“** übernimmt den Vorschlag, oder über **„Andere Übung wählen“** eine Übung suchen.
+  - **Dublette eines Mitgliederdatensatzes**: „Von Mitgliedern erfasst“ und „Herstellermodell“ nebeneinander mit Gewichten. **„Zusammenführen“** fragt nach und hängt alle Gym-Geräte auf das Herstellermodell um; Werte, die ein Gym bewusst anders gesetzt hat, bleiben.
+  - **„Sichere Vorschläge freigeben (n)“** gibt nach einer Rückfrage mit Anzahl nur Vorschläge ab 90 % Sicherheit gesammelt frei; alle anderen bleiben offen.
 
 ### 12.2 Moderation
 
@@ -1341,9 +1346,14 @@ Im Designentwurf gibt es Ansichten für **Prüfliste**, **Moderation**, **Herste
 
 ### 12.3 Herstellerquellen und Gerätekatalog
 
-**Screen-IDs:** `AdminHerstellerquellen` (Ausbaustufe 2, noch nicht gebaut) · Route `/admin/catalog` (Gerätekatalog)
+**Screen-IDs:** `AdminHerstellerquellen` · Routen `/admin/manufacturer-sources` (Herstellerquellen, Ausbaustufe 2) und `/admin/catalog` (Gerätekatalog)
 
-- **Herstellerquellen** (Ausbaustufe 2, nicht im MVP): Quellen mit dem Status der letzten Abfrage, Abfrageintervall und Lizenzhinweis, Import der Modelle mit Prüfpunkten. Der Entwurf zeigt den geplanten Aufbau; in der App gibt es den Bereich noch nicht.
+- **Herstellerquellen** (Ausbaustufe 2): Liste aller Quellen mit **Status** als Text und Farbpunkt („Aktuell“, „12 Änderungen offen“ für offene Prüfpunkte, „Abfrage fehlgeschlagen“, „Pausiert“, „Läuft“, „Nicht aktiv“, „Beendet“), Art, letzter und nächster Abfrage; auf dem Smartphone als Karten.
+  - **Neue Quelle**: Hersteller wählen; Art ist vorerst immer „Datei“. Felder: Lizenzhinweis (Verweis auf den Abschnitt in den Herstellerquellen), Quellenangabe (nur wenn die Vereinbarung sie verlangt), Abfrageintervall in Tagen und Spaltenzuordnung. Zugangsdaten stehen nur als Name eines Geheimnisses, nie als Wert. Gespeichert wird über die feste Leiste unten.
+  - **Datei hochladen**: CSV oder Excel (xlsx) bis 10 MB mit dem Stand der Liste. Andere Dateien weist die Seite vorher ab. Sofort folgt ein **Probelauf**: Zählungen (neu, geändert, eingestellt, zur Prüfung), Beispiele, Zeilenfehler, Wirkung auf Gyms und die Spaltenzuordnung mit den ersten Werten je Spalte; nicht zugeordnete Spalten stehen darunter.
+  - **„Einschalten“** geht erst, wenn Lizenzhinweis, freigegebenes Ziel und ein Probelauf mit der anstehenden Datei vorliegen; sonst nennt die Seite, was fehlt. **„Pausieren“** und **„Fortsetzen“**; **„Jetzt abfragen“** ist gesperrt, solange eine Abfrage läuft.
+  - **Abfragen**: Jede Abfrage lässt sich öffnen. Sie zeigt die neuen, geänderten und eingestellten Modelle mit Vorher und Nachher und der Zahl betroffener Gym-Geräte, ihre Prüfpunkte (mit Link in die Prüfliste, 12.1) und Fehler.
+  - **„Quelle beenden“** fragt mit der Zahl betroffener Modelle und Gym-Geräte nach. Danach sind die Modelle „eingestellt“ und gelten als von Mitgliedern erfasst; Artikelnummer, externe ID, Produktlinie und Quellenangabe sind gelöscht. Die Werte an den Gym-Geräten bleiben. Eine beendete Quelle lässt sich nicht wieder einschalten.
 - **Gerätekatalog** (MVP): Gerätedatensätze, die Mitglieder angelegt haben, mit Nutzung („In 3 Gyms · 6 Übungen“). **„Gerätedatensatz korrigieren“** (Name, Hersteller, Modell, Gewichtsart, kleinstes und größtes Gewicht, Schritt, zugeordnete Übungen; abgewählte Übungen gelten in allen Gyms nicht mehr), **„Speichern und freigeben“**, **„Zusammenführen mit …“** (Gym-Geräte folgen dem Ziel, abweichende Gewichte bleiben) und **„Verwerfen“**.
 
 ### 12.4 Administration: Reaktionsvorlagen
@@ -1631,7 +1641,7 @@ Alle 88 Screen-IDs aus [design/screens.md](design/screens.md) mit dem Abschnitt 
 | Zahlencode | Verbinden: Zahlencode | 11.13 | `/rivals/connect` |
 | Admin | Administration: Prüfliste | 12.1 | `/admin/review` |
 | AdminModeration | Administration: Moderation | 12.2 | `/admin/moderation` |
-| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/catalog` (Gerätekatalog) |
+| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/manufacturer-sources`, `/admin/catalog` (Gerätekatalog) |
 | AdminKi | Administration: KI-Konfiguration | 12.6 | `/admin/ai`, `/admin/exercises`, `/admin/plan-update`, `/admin/kpis`, `/admin/privacy`, `/admin/invitations`, `/admin/users`, `/admin/health`, `/admin/metrics`, `/admin/config`, `/admin/loggers` |
 | AdminReaktionen | Administration: Reaktionsvorlagen | 12.4 | `/admin/reactions` |
 | Stil | Stil: Neon Flow | 1.1 | `/design` |

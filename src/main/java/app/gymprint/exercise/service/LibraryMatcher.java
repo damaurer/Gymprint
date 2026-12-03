@@ -70,6 +70,49 @@ public final class LibraryMatcher {
         return Optional.empty();
     }
 
+    /** Ähnlichste Übung zu einem freien Namen mit Sicherheit 0 bis 1 (Regel, kein Sprachmodell). */
+    public record Similar(Match match, double score) {}
+
+    /**
+     * Ähnlichste sichtbare Übung nach Name oder Aliasname: Dice-Koeffizient über Zeichen-Trigramme der normalisierten
+     * Namen. Leer, wenn kein Name mindestens {@code minimum} erreicht. Für Vorschläge in der Prüfliste (#134).
+     */
+    public Optional<Similar> mostSimilar(String name, double minimum) {
+        String key = key(name);
+        if (key.isEmpty()) {
+            return Optional.empty();
+        }
+        java.util.Set<String> grams = trigrams(key);
+        ExerciseLibraryStore.Row best = null;
+        String bestKey = null;
+        double bestScore = 0;
+        for (Map.Entry<String, ExerciseLibraryStore.Row> entry : byName.entrySet()) {
+            java.util.Set<String> other = trigrams(entry.getKey());
+            int common = 0;
+            for (String gram : grams) {
+                if (other.contains(gram)) {
+                    common++;
+                }
+            }
+            double score = 2.0 * common / (grams.size() + other.size());
+            if (score > bestScore || (score == bestScore && bestKey != null && entry.getKey().compareTo(bestKey) < 0)) {
+                bestScore = score;
+                bestKey = entry.getKey();
+                best = entry.getValue();
+            }
+        }
+        return best == null || bestScore < minimum ? Optional.empty() : Optional.of(new Similar(target(best), bestScore));
+    }
+
+    private static java.util.Set<String> trigrams(String key) {
+        String padded = "  " + key + " ";
+        java.util.Set<String> grams = new java.util.HashSet<>();
+        for (int i = 0; i + 3 <= padded.length(); i++) {
+            grams.add(padded.substring(i, i + 3));
+        }
+        return grams;
+    }
+
     private Match target(ExerciseLibraryStore.Row row) {
         ExerciseLibraryStore.Row target = row;
         // Ketten zieht die Administration flach; die Grenze schützt nur vor Schleifen in fehlerhaften Daten

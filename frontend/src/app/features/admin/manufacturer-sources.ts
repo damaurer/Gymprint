@@ -1,10 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
-import { isListed } from '../../core/exercises/exercise-library';
-import { normalizeSearchText } from '../../core/exercises/exercise-search';
 import { FormatService } from '../../core/format/format.service';
 import { errorKeyOf } from '../../core/invitations/invitation';
 import { Button } from '../../shared/ui/button/button';
@@ -19,15 +17,58 @@ import { DeviceCatalogApi, type Manufacturer } from './device-catalog-api';
 import {
   type ManufacturerSource,
   ManufacturerSourcesApi,
+  type RunDetail,
   SOURCE_COLUMNS,
   type SourceColumn,
   type SourceInput,
-  type SourceReview,
   type SyncRun,
 } from './manufacturer-sources-api';
 
-/** Höchstens so viele Übungen als Treffer beim Zuordnen. */
-const EXERCISE_MATCHES = 6;
+/** Höchstgröße einer Datei wie `FileManufacturerAdapter.MAX_BYTES`. */
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+/** Prüfung vor dem Hochladen: nur CSV oder Excel (xlsx), höchstens 10 MB; sonst der Schlüssel des Grunds. */
+export function fileProblem(file: { name: string; size: number }): string | null {
+  if (!/\.(csv|xlsx)$/i.test(file.name)) return 'admin.sources.fileFormat';
+  if (file.size === 0) return 'admin.sources.reason.empty';
+  if (file.size > MAX_FILE_BYTES) return 'admin.sources.reason.too-large';
+  return null;
+}
+
+/** Status einer Quelle in der Liste: Text und Ton des Farbpunkts (`aktuell`, `12 Änderungen offen`, …). */
+export interface SourceStatus {
+  readonly key: string;
+  readonly params?: Record<string, unknown>;
+  readonly tone: 'up' | 'warn' | 'down' | 'off';
+}
+
+export function sourceStatus(source: ManufacturerSource): SourceStatus {
+  if (source.state === 'ended') return { key: 'admin.sources.status.ended', tone: 'off' };
+  if (source.state === 'inactive') return { key: 'admin.sources.state.inactive', tone: 'off' };
+  if (source.running) return { key: 'admin.sources.status.running', tone: 'warn' };
+  if (source.state === 'paused') return { key: 'admin.sources.state.paused', tone: 'down' };
+  if (source.lastResult === 'failed')
+    return { key: 'admin.sources.status.lastFailed', tone: 'down' };
+  if (source.openReviews > 0) {
+    return {
+      key: 'admin.sources.status.open',
+      params: { count: source.openReviews },
+      tone: 'warn',
+    };
+  }
+  return { key: 'admin.sources.status.current', tone: 'up' };
+}
+
+/** Was zum Aktivieren fehlt (Schlüssel der Hinweise); leer = Aktivieren möglich. */
+export function activationMissing(source: ManufacturerSource): string[] {
+  const missing: string[] = [];
+  if (!/^docs\/hersteller\/quellen\.md#[a-z0-9-]+$/.test(source.licenseRef)) {
+    missing.push('admin.sources.missing.license');
+  }
+  if (!source.targetAllowed) missing.push('admin.sources.missing.target');
+  if (!source.trialPassed) missing.push('admin.sources.missing.trial');
+  return missing;
+}
 
 /**
  * Spaltenzuordnung als Text, eine Zeile je Spalte: `model_name = Bezeichnung`. Leere Zeilen und unbekannte Spalten
@@ -54,10 +95,12 @@ export function formatColumnMapping(
 }
 
 /**
- * Herstellerquellen (#133, FA-HERST-02 bis FA-HERST-05, ADR 0105): Prüfpunkte der Abfrage entscheiden (unsichere
- * Übungen, Dubletten von Mitgliederdatensätzen), Quellen anlegen, Datei mit Stand hochladen (Probelauf mit Vorschau),
- * aktivieren, pausieren, „Jetzt abfragen“ und die Läufe mit Zählern sehen. Unbekannte Gerätetypen stehen bei den
- * Vorschlägen unter „Gerätetypen“. Alles nur online.
+ * Herstellerquellen (`AdminHerstellerquellen`, #133, #134, FA-ADM-10, ADR 0105, ADR 0106): Liste mit Status als Text und
+ * Farbpunkt (Karten auf dem Smartphone), Quelle anlegen (nur „Datei“, ADR 0103) und ändern, Datei mit Stand hochladen
+ * (Format- und Größenprüfung, Probelauf mit Spaltenvorschau), aktivieren (erklärt, was fehlt), pausieren, „Jetzt
+ * abfragen“ (gesperrt, solange ein Lauf aktiv ist), beenden (Rückfrage mit Anzahl) und jede Abfrage im Detail mit
+ * neuen, geänderten und eingestellten Modellen, Prüfpunkten und Fehlern. Die Prüfpunkte selbst entscheidet die
+ * Prüfliste (`/admin/review`). Alles nur online.
  */
 @Component({
   selector: 'gp-admin-manufacturer-sources',
@@ -70,6 +113,7 @@ export function formatColumnMapping(
     Field,
     Input,
     NgTemplateOutlet,
+    RouterLink,
     TranslatePipe,
   ],
   template: `
@@ -81,91 +125,16 @@ export function formatColumnMapping(
         <p class="error" role="alert">{{ 'admin.loadFailed' | translate }}</p>
       }
 
-      <section class="section" aria-labelledby="source-reviews">
-        <h3 id="source-reviews" class="section-title">
-          {{ 'admin.sources.reviews' | translate }}
-        </h3>
-        <p class="hint">{{ 'admin.sources.reviewsHint' | translate }}</p>
-        @for (item of reviews(); track item.id) {
-          <gp-card class="detail" [attr.data-testid]="'source-review-' + item.id">
-            <h4 class="detail-title">{{ 'admin.sources.kind.' + item.kind | translate }}</h4>
-            @if (item.kind === 'uncertain-exercise') {
-              <p>
-                {{
-                  'admin.sources.exerciseText'
-                    | translate: { model: item.modelName, text: item.detailText }
-                }}
-              </p>
-              <gp-field [label]="'admin.sources.chooseExercise' | translate">
-                <input
-                  gpInput
-                  type="search"
-                  autocomplete="off"
-                  [attr.data-testid]="'review-exercise-' + item.id"
-                  [value]="queryOf(item)"
-                  (input)="setQuery(item, $any($event.target).value)"
-                />
-              </gp-field>
-              <ul class="matches">
-                @for (exercise of matchesOf(item); track exercise.id) {
-                  <li>
-                    <span>{{ exercise.name }}</span>
-                    <button
-                      gpButton="secondary"
-                      type="button"
-                      [disabled]="busy()"
-                      (click)="approve(item, exercise.id)"
-                    >
-                      {{ 'admin.sources.assign' | translate }}
-                    </button>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p>
-                {{
-                  'admin.sources.duplicateText'
-                    | translate
-                      : {
-                          member: item.modelName,
-                          model: item.suggestedModelName ?? '–',
-                          gyms: item.gyms,
-                        }
-                }}
-              </p>
-              <div class="buttons">
-                <button gpButton type="button" [disabled]="busy()" (click)="approve(item, null)">
-                  {{ 'admin.sources.merge' | translate }}
-                </button>
-              </div>
-            }
-            <div class="buttons">
-              <button
-                gpButton="secondary"
-                type="button"
-                [disabled]="busy()"
-                (click)="dismiss(item)"
-              >
-                {{ 'admin.deviceCatalog.dismiss' | translate }}
-              </button>
-            </div>
-          </gp-card>
-        } @empty {
-          @if (loaded()) {
-            <p class="hint" role="status">{{ 'admin.sources.noReviews' | translate }}</p>
-          }
-        }
-      </section>
-
       <section class="section" aria-labelledby="source-list">
         <h3 id="source-list" class="section-title">{{ 'admin.sources.sources' | translate }}</h3>
         <gp-data-table
           [caption]="'admin.sources.sources' | translate"
           [columns]="[
             { key: 'name', label: 'admin.sources.manufacturer' | translate },
+            { key: 'status', label: 'admin.deviceCatalog.state' | translate },
             { key: 'kind', label: 'admin.sources.sourceKind' | translate },
-            { key: 'state', label: 'admin.deviceCatalog.state' | translate },
-            { key: 'lastRun', label: 'admin.sources.lastRun' | translate },
+            { key: 'lastRun', label: 'admin.sources.lastRun' | translate, numeric: true },
+            { key: 'nextRun', label: 'admin.sources.nextRunColumn' | translate, numeric: true },
           ]"
           [rows]="sourceRows()"
           [rowKey]="sourceKey"
@@ -176,13 +145,21 @@ export function formatColumnMapping(
           <ng-template gpCell="kind" let-row>
             {{ 'admin.sources.kinds.' + row.source.kind | translate }}
           </ng-template>
-          <ng-template gpCell="state" let-row>
-            {{ 'admin.sources.state.' + row.source.state | translate }}
+          <ng-template gpCell="status" let-row>
+            <span class="status" [class]="'status ' + row.status.tone" data-testid="source-status">
+              <span class="dot" aria-hidden="true"></span>
+              {{ row.status.key | translate: row.status.params }}
+            </span>
           </ng-template>
         </gp-data-table>
         @if (!sources().length && loaded()) {
           <p class="hint" role="status">{{ 'admin.sources.noSources' | translate }}</p>
         }
+        <p class="hint">
+          <a routerLink="/admin/review" [queryParams]="{ kind: 'catalog' }">{{
+            'admin.sources.toReview' | translate
+          }}</a>
+        </p>
 
         @if (selected(); as source) {
           <gp-card class="detail" data-testid="source-detail">
@@ -202,9 +179,24 @@ export function formatColumnMapping(
                 {{ 'admin.sources.targetNotAllowed' | translate }}
               </p>
             }
+            @if (source.state === 'ended') {
+              <p class="hint" role="status">
+                {{ 'admin.sources.endedHint' | translate: { date: dateText(source.endedAt) } }}
+              </p>
+            }
             <p class="hint">{{ source.licenseRef }}</p>
             @if (source.attribution) {
               <p class="hint">{{ source.attribution }}</p>
+            }
+            @if (source.openReviews > 0) {
+              <p>
+                <a
+                  routerLink="/admin/review"
+                  [queryParams]="{ source: source.id }"
+                  data-testid="source-open-reviews"
+                  >{{ 'admin.sources.status.open' | translate: { count: source.openReviews } }}</a
+                >
+              </p>
             }
             @if (source.pendingDataAsOf) {
               <p class="hint">
@@ -231,7 +223,10 @@ export function formatColumnMapping(
                     (input)="dataAsOf.set($any($event.target).value)"
                   />
                 </gp-field>
-                <gp-field [label]="'admin.sources.file' | translate">
+                <gp-field
+                  [label]="'admin.sources.file' | translate"
+                  [hint]="'admin.sources.fileHint' | translate"
+                >
                   <input
                     gpInput
                     type="file"
@@ -242,6 +237,13 @@ export function formatColumnMapping(
                   />
                 </gp-field>
               </div>
+            }
+            @if (source.state === 'inactive' && missing().length) {
+              <ul class="missing" data-testid="source-missing">
+                @for (key of missing(); track key) {
+                  <li>{{ key | translate }}</li>
+                }
+              </ul>
             }
             <div class="buttons">
               @if (source.kind === 'feed' && source.state !== 'ended') {
@@ -259,7 +261,7 @@ export function formatColumnMapping(
                   gpButton
                   type="button"
                   data-testid="source-activate"
-                  [disabled]="busy() || !source.trialPassed || !source.targetAllowed"
+                  [disabled]="busy() || missing().length > 0"
                   (click)="activate(source)"
                 >
                   {{ 'admin.deviceCatalog.activate' | translate }}
@@ -270,7 +272,7 @@ export function formatColumnMapping(
                   gpButton
                   type="button"
                   data-testid="source-run"
-                  [disabled]="busy()"
+                  [disabled]="busy() || source.running"
                   (click)="runNow(source)"
                 >
                   {{ 'admin.sources.runNow' | translate }}
@@ -296,7 +298,21 @@ export function formatColumnMapping(
                   {{ 'admin.sources.resume' | translate }}
                 </button>
               }
+              @if (source.state !== 'ended') {
+                <button
+                  gpButton="danger"
+                  type="button"
+                  data-testid="source-end"
+                  [disabled]="busy() || source.running"
+                  (click)="end(source)"
+                >
+                  {{ 'admin.sources.end' | translate }}
+                </button>
+              }
             </div>
+            @if (source.running) {
+              <p class="hint" role="status">{{ 'admin.sources.runningHint' | translate }}</p>
+            }
 
             @if (lastTrial(); as run) {
               <div class="preview" data-testid="source-preview">
@@ -308,6 +324,27 @@ export function formatColumnMapping(
                   </p>
                 }
                 @if (run.preview; as preview) {
+                  @if (preview.columns?.length) {
+                    <gp-data-table
+                      data-testid="source-columns"
+                      [caption]="'admin.sources.columns' | translate"
+                      [columns]="[
+                        { key: 'column', label: 'admin.sources.templateColumn' | translate },
+                        { key: 'file', label: 'admin.sources.fileColumn' | translate },
+                        { key: 'samples', label: 'admin.sources.firstValues' | translate },
+                      ]"
+                      [rows]="columnRows(run)"
+                      [rowKey]="columnKey"
+                    />
+                    @if (preview.unmapped?.length) {
+                      <p class="hint">
+                        {{
+                          'admin.sources.unmapped'
+                            | translate: { names: preview.unmapped?.join(', ') }
+                        }}
+                      </p>
+                    }
+                  }
                   <p>
                     {{
                       'admin.sources.impact'
@@ -345,9 +382,16 @@ export function formatColumnMapping(
             <ul class="log" data-testid="source-runs">
               @for (run of runs(); track run.id) {
                 <li>
-                  {{ dateText(run.startedAt) }} ·
-                  {{ 'admin.sources.trigger.' + run.trigger | translate }} ·
-                  {{ 'admin.sources.status.' + run.status | translate }}
+                  <button
+                    type="button"
+                    class="run-link"
+                    [attr.aria-current]="run.id === runDetail()?.run?.id ? 'true' : null"
+                    (click)="openRun(source, run)"
+                  >
+                    {{ dateText(run.startedAt) }} ·
+                    {{ 'admin.sources.trigger.' + run.trigger | translate }} ·
+                    {{ 'admin.sources.status.' + run.status | translate }}
+                  </button>
                   @if (run.status !== 'failed' && run.status !== 'unchanged') {
                     · {{ runText(run) }}
                   }
@@ -360,24 +404,112 @@ export function formatColumnMapping(
               }
             </ul>
 
-            <h5 class="sub-title">{{ 'admin.sources.edit' | translate }}</h5>
-            <form class="form" (submit)="$event.preventDefault(); save(source)">
-              <ng-container
-                *ngTemplateOutlet="
-                  fields;
-                  context: {
-                    $implicit: edit(),
-                    kind: source.kind,
-                    set: patchEdit,
-                    mapping: editMapping,
-                    id: 'edit',
+            @if (runDetail(); as detail) {
+              <section
+                class="run-detail"
+                data-testid="run-detail"
+                aria-labelledby="run-detail-title"
+              >
+                <h5 id="run-detail-title" class="sub-title">
+                  {{
+                    'admin.sources.runTitle'
+                      | translate
+                        : {
+                            date: dateText(detail.run.startedAt),
+                            status: 'admin.sources.status.' + detail.run.status | translate,
+                          }
+                  }}
+                </h5>
+                <p>{{ runText(detail.run) }}</p>
+                @if (detail.changes.length) {
+                  <gp-data-table
+                    [caption]="'admin.sources.models' | translate"
+                    [columns]="[
+                      { key: 'name', label: 'admin.sources.model' | translate },
+                      { key: 'change', label: 'admin.sources.change' | translate },
+                      { key: 'before', label: 'admin.sources.before' | translate },
+                      { key: 'after', label: 'admin.sources.after' | translate },
+                      {
+                        key: 'equipment',
+                        label: 'admin.sources.equipment' | translate,
+                        numeric: true,
+                      },
+                    ]"
+                    [rows]="changeRows()"
+                    [rowKey]="changeKey"
+                  />
+                  @if (detail.changesTruncated) {
+                    <p class="hint">{{ 'admin.sources.truncated' | translate }}</p>
                   }
-                "
-              />
-              <button gpButton="secondary" type="submit" [disabled]="busy()">
-                {{ 'admin.sources.save' | translate }}
-              </button>
-            </form>
+                }
+                @if (detail.reviews.length) {
+                  <h6 class="sub-title">{{ 'admin.sources.runReviews' | translate }}</h6>
+                  <ul class="samples">
+                    @for (item of detail.reviews; track item.id) {
+                      <li>
+                        {{ 'admin.catalogReview.kind.' + item.kind | translate }}:
+                        {{ item.modelName }}
+                        @if (item.detailText) {
+                          („{{ item.detailText }}“)
+                        }
+                        · {{ 'admin.sources.reviewStatus.' + item.status | translate }}
+                      </li>
+                    }
+                  </ul>
+                  <p>
+                    <a
+                      routerLink="/admin/review"
+                      [queryParams]="{ source: source.id, run: detail.run.id }"
+                      >{{ 'admin.sources.reviewRun' | translate }}</a
+                    >
+                  </p>
+                }
+                @if (detail.run.errorKind) {
+                  <p class="error">
+                    {{ 'admin.sources.reason.' + detail.run.errorKind | translate }}
+                  </p>
+                }
+                @if (detail.run.preview?.rowErrors?.length) {
+                  <ul class="samples">
+                    @for (error of detail.run.preview?.rowErrors ?? []; track $index) {
+                      <li class="error">
+                        {{
+                          'admin.sources.rowError'
+                            | translate
+                              : {
+                                  row: error.row,
+                                  reason: 'admin.sources.reason.' + error.reason | translate,
+                                }
+                        }}
+                      </li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+
+            @if (source.state !== 'ended') {
+              <h5 class="sub-title">{{ 'admin.sources.edit' | translate }}</h5>
+              <form class="form" (submit)="$event.preventDefault(); save(source)">
+                <ng-container
+                  *ngTemplateOutlet="
+                    fields;
+                    context: {
+                      $implicit: edit(),
+                      kind: source.kind,
+                      set: patchEdit,
+                      mapping: editMapping,
+                      id: 'edit',
+                    }
+                  "
+                />
+                <div class="save-bar">
+                  <button gpButton="secondary" type="submit" [disabled]="busy()">
+                    {{ 'admin.sources.save' | translate }}
+                  </button>
+                </div>
+              </form>
+            }
           </gp-card>
         }
       </section>
@@ -401,40 +533,33 @@ export function formatColumnMapping(
               }
             </select>
           </gp-field>
-          <gp-field [label]="'admin.sources.sourceKind' | translate">
-            <select
-              gpInput
-              data-testid="source-kind"
-              (change)="newKind.set($any($event.target).value)"
-            >
-              <option value="file" [selected]="newKind() === 'file'">
-                {{ 'admin.sources.kinds.file' | translate }}
-              </option>
-              <option value="feed" [selected]="newKind() === 'feed'">
-                {{ 'admin.sources.kinds.feed' | translate }}
-              </option>
-            </select>
-          </gp-field>
+          <!-- Nur „Datei“ nach ADR 0103; Datenfeed erst, wenn eine Quelle mit Zusage ihn braucht -->
+          <p class="hint">
+            {{ 'admin.sources.sourceKind' | translate }}:
+            {{ 'admin.sources.kindFileOnly' | translate }}
+          </p>
           <ng-container
             *ngTemplateOutlet="
               fields;
               context: {
                 $implicit: draft(),
-                kind: newKind(),
+                kind: 'file',
                 set: patchDraft,
                 mapping: newMapping,
                 id: 'new',
               }
             "
           />
-          <button
-            gpButton
-            type="submit"
-            data-testid="source-create"
-            [disabled]="busy() || !newManufacturer() || !draft().licenseRef.trim()"
-          >
-            {{ 'admin.sources.create' | translate }}
-          </button>
+          <div class="save-bar">
+            <button
+              gpButton
+              type="submit"
+              data-testid="source-create"
+              [disabled]="busy() || !newManufacturer() || !draft().licenseRef.trim()"
+            >
+              {{ 'admin.sources.create' | translate }}
+            </button>
+          </div>
         </form>
       </section>
 
@@ -546,21 +671,80 @@ export function formatColumnMapping(
       gap: var(--gp-space-3);
     }
 
-    .matches,
     .samples,
-    .log {
+    .log,
+    .missing {
       display: grid;
       gap: var(--gp-space-2);
       padding: 0;
       list-style: none;
     }
 
-    .matches li {
-      display: flex;
-      flex-wrap: wrap;
+    .missing li {
+      color: var(--gp-color-notice-text);
+    }
+
+    .run-detail {
+      display: grid;
+      gap: var(--gp-space-3);
+    }
+
+    .run-link {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--gp-color-action-text);
+      font: inherit;
+      text-align: start;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .run-link[aria-current='true'] {
+      font-weight: 700;
+    }
+
+    /* Status als Text und Farbpunkt, nie nur über Farbe (docs/04 §5.20) */
+    .status {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
       gap: var(--gp-space-2);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border-radius: var(--gp-radius-full);
+      background: currentColor;
+    }
+
+    .status.up {
+      color: var(--gp-color-action-text);
+    }
+
+    .status.warn {
+      color: var(--gp-color-notice-text);
+    }
+
+    .status.down {
+      color: var(--gp-color-error-text);
+    }
+
+    .status.off {
+      color: var(--gp-color-text-muted);
+    }
+
+    /* Feste Speicherleiste am Ende des einspaltigen Formulars */
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      display: flex;
+      gap: var(--gp-space-3);
+      padding: var(--gp-space-3) 0;
+      background: var(--gp-color-surface);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -573,17 +757,15 @@ export class AdminManufacturerSources {
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly format = inject(FormatService);
-  private readonly library = inject(ExerciseLibraryService);
 
   protected readonly sources = signal<ManufacturerSource[]>([]);
-  protected readonly reviews = signal<SourceReview[]>([]);
   protected readonly manufacturers = signal<Manufacturer[]>([]);
   protected readonly runs = signal<SyncRun[]>([]);
   protected readonly selectedId = signal<string | null>(null);
   protected readonly lastTrial = signal<SyncRun | null>(null);
+  protected readonly runDetail = signal<RunDetail | null>(null);
   protected readonly dataAsOf = signal(new Date().toISOString().slice(0, 10));
   protected readonly newManufacturer = signal('');
-  protected readonly newKind = signal<'file' | 'feed'>('file');
   protected readonly newMapping = signal('');
   protected readonly editMapping = signal('');
   protected readonly draft = signal<SourceInput>({
@@ -598,15 +780,19 @@ export class AdminManufacturerSources {
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
-  private readonly queries = signal<Record<string, string>>({});
 
   protected readonly sourceKey = (row: { source: ManufacturerSource }) => row.source.id;
+  protected readonly columnKey = (row: { column: string }) => row.column;
+  protected readonly changeKey = (row: { key: string }) => row.key;
 
   protected readonly sourceRows = computed(() =>
     this.sources().map((source) => ({
       source,
       name: source.manufacturerName,
+      status: sourceStatus(source),
       lastRun: source.lastRunAt ? this.dateText(source.lastRunAt) : '–',
+      nextRun:
+        source.nextRunAt && source.state === 'active' ? this.dateText(source.nextRunAt) : '–',
     })),
   );
 
@@ -619,12 +805,11 @@ export class AdminManufacturerSources {
   );
 
   constructor() {
-    void this.library.refresh();
     void this.load();
   }
 
-  protected dateText(value: string): string {
-    return this.format.date(value, 'year');
+  protected dateText(value: string | null): string {
+    return value ? this.format.date(value, 'year') : '–';
   }
 
   protected runText(run: SyncRun): string {
@@ -637,25 +822,57 @@ export class AdminManufacturerSources {
     });
   }
 
-  protected queryOf(item: SourceReview): string {
-    return this.queries()[item.id] ?? item.detailText ?? '';
+  /** Fehlende Voraussetzungen der gewählten Quelle fürs Aktivieren. */
+  protected readonly missing = computed(() => {
+    const source = this.selected();
+    return source ? activationMissing(source) : [];
+  });
+
+  /** Spaltenvorschau eines Probelaufs als Tabellenzeilen. */
+  protected columnRows(run: SyncRun): { column: string; file: string; samples: string }[] {
+    return (run.preview?.columns ?? []).map((column) => ({
+      column: column.column,
+      file: column.fileColumn ?? this.text('admin.sources.notFound'),
+      samples: column.samples.join(' · ') || '–',
+    }));
   }
 
-  protected setQuery(item: SourceReview, value: string): void {
-    this.queries.update((all) => ({ ...all, [item.id]: value }));
-  }
+  /** Modelle einer Abfrage mit Vorher und Nachher als Tabellenzeilen. */
+  protected readonly changeRows = computed(() =>
+    (this.runDetail()?.changes ?? []).map((change, index) => ({
+      key: String(index),
+      name: change.name,
+      change: this.text('admin.sources.changeKind.' + change.kind),
+      before: this.valuesText(change.before),
+      after: this.valuesText(change.after),
+      equipment: change.kind === 'updated' ? this.format.number(change.equipment) : '–',
+    })),
+  );
 
-  /** Übungen der Bibliothek, deren Name den Suchtext enthält (vorbelegt mit dem Text des Herstellers). */
-  protected matchesOf(item: SourceReview): { id: string; name: string }[] {
-    const query = normalizeSearchText(this.queryOf(item));
-    if (!query) return [];
-    const de = this.format.language() === 'de';
-    const own = this.library.ownIds();
-    return (this.library.exercises() ?? [])
-      .filter((exercise) => isListed(exercise) && !own.has(exercise.id))
-      .map((exercise) => ({ id: exercise.id, name: de ? exercise.nameDe : exercise.nameEn }))
-      .filter((exercise) => normalizeSearchText(exercise.name).includes(query))
-      .slice(0, EXERCISE_MATCHES);
+  private valuesText(values: Readonly<Record<string, unknown>> | null): string {
+    if (!values) return '–';
+    const parts: string[] = [];
+    for (const [field, value] of Object.entries(values)) {
+      if (value === null || value === undefined) continue;
+      let text: string;
+      if (field === 'weightMin' || field === 'weightMax' || field === 'weightStep') {
+        text = this.format.weight(Number(value));
+      } else if (field === 'weightKind') {
+        text = this.text('gyms.weightKind.' + String(value));
+      } else if (field === 'status') {
+        text = this.text('admin.sources.modelStatus.' + String(value));
+      } else if (field === 'hold') {
+        text = this.text('admin.sources.hold');
+        parts.push(text);
+        continue;
+      } else if (Array.isArray(value)) {
+        text = value.join(', ');
+      } else {
+        text = String(value);
+      }
+      parts.push(`${this.text('admin.sources.field.' + field)}: ${text}`);
+    }
+    return parts.join(' · ') || '–';
   }
 
   protected readonly patchDraft = (change: Partial<SourceInput>): void =>
@@ -667,6 +884,7 @@ export class AdminManufacturerSources {
   protected async select(source: ManufacturerSource): Promise<void> {
     this.selectedId.set(source.id);
     this.lastTrial.set(null);
+    this.runDetail.set(null);
     this.edit.set({
       address: source.address,
       credentialRef: source.credentialRef,
@@ -679,29 +897,33 @@ export class AdminManufacturerSources {
     await this.loadRuns(source);
   }
 
-  protected async approve(item: SourceReview, exerciseId: string | null): Promise<void> {
-    if (item.kind === 'manufacturer-duplicate') {
-      const ok = await this.confirm.confirm({
-        title: this.text('admin.sources.mergeTitle'),
-        message: this.text('admin.sources.mergeMessage', {
-          member: item.modelName,
-          model: item.suggestedModelName ?? '–',
-          gyms: item.gyms,
-        }),
-        confirmLabel: this.text('admin.sources.merge'),
-      });
-      if (!ok) return;
+  protected async openRun(source: ManufacturerSource, run: SyncRun): Promise<void> {
+    try {
+      this.runDetail.set(await this.api.runDetail(source, run.id));
+    } catch (error) {
+      this.toast(errorKeyOf(error, 'admin.sources.failed'));
     }
-    await this.run(async () => {
-      await this.api.approve(item, exerciseId);
-      this.toast('admin.deviceCatalog.approved');
-    });
   }
 
-  protected async dismiss(item: SourceReview): Promise<void> {
+  /** „Quelle beenden“ mit Rückfrage und Anzahl betroffener Modelle (ADR 0103). */
+  protected async end(source: ManufacturerSource): Promise<void> {
+    let impact: { models: number; equipment: number };
+    try {
+      impact = await this.api.endImpact(source);
+    } catch (error) {
+      this.toast(errorKeyOf(error, 'admin.sources.failed'));
+      return;
+    }
+    const ok = await this.confirm.confirm({
+      title: this.text('admin.sources.endTitle', { name: source.manufacturerName }),
+      message: this.text('admin.sources.endMessage', impact),
+      confirmLabel: this.text('admin.sources.end'),
+      danger: true,
+    });
+    if (!ok) return;
     await this.run(async () => {
-      await this.api.dismiss(item);
-      this.toast('admin.deviceCatalog.dismissed');
+      await this.api.end(source, impact.models);
+      this.toast('admin.sources.ended');
     });
   }
 
@@ -710,7 +932,7 @@ export class AdminManufacturerSources {
       const created = await this.api.create({
         ...this.clean(this.draft()),
         manufacturerId: this.newManufacturer(),
-        kind: this.newKind(),
+        kind: 'file',
         columnMapping: parseColumnMapping(this.newMapping()),
       });
       this.newManufacturer.set('');
@@ -734,6 +956,11 @@ export class AdminManufacturerSources {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) {
+      this.toast(problem);
+      return;
+    }
     await this.run(async () => {
       this.lastTrial.set(await this.api.upload(source, await file.arrayBuffer(), this.dataAsOf()));
     });
@@ -791,13 +1018,11 @@ export class AdminManufacturerSources {
 
   private async load(): Promise<void> {
     try {
-      const [sources, reviews, manufacturers] = await Promise.all([
+      const [sources, manufacturers] = await Promise.all([
         this.api.sources(),
-        this.api.reviews(),
         this.catalogApi.manufacturers(),
       ]);
       this.sources.set(sources);
-      this.reviews.set(reviews);
       this.manufacturers.set(manufacturers);
       const selected = this.selected();
       if (selected) await this.loadRuns(selected);
