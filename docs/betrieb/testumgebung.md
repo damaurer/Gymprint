@@ -1,6 +1,6 @@
 # Testumgebung `staging` einrichten und betreiben
 
-Die Testumgebung bekommt jeden grünen Stand von `develop` automatisch (#53, ADR 0028). Sie läuft mit denselben Dateien wie die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy, ausgehender Proxy), `deploy/Caddyfile`, `deploy/egress/` und die Skripte unter `deploy/bin/`. Härtung, Freigabeliste und Geheimnisse wie in der Produktion (ADR 0096, [produktion.md](produktion.md)). Kurzfassung im Betriebshandbuch: docs/03 B3a.
+Die Testumgebung bekommt jeden geprüften Stand von `qs` automatisch (#53, ADR 0028, ADR 0111). Sie läuft mit denselben Dateien wie die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy, ausgehender Proxy), `deploy/Caddyfile`, `deploy/egress/` und die Skripte unter `deploy/bin/`. Härtung, Freigabeliste und Geheimnisse wie in der Produktion (ADR 0096, [produktion.md](produktion.md)). Kurzfassung im Betriebshandbuch: docs/03 B3a.
 
 ## Einmal einrichten
 
@@ -16,7 +16,7 @@ Die Testumgebung bekommt jeden grünen Stand von `develop` automatisch (#53, ADR
 ```bash
 sudo groupadd --gid 10001 gymprint-secrets
 sudo useradd --system --create-home --home-dir /opt/gymprint --groups docker,gymprint-secrets gymprint
-sudo -u gymprint git -C /tmp clone --depth 1 --branch develop https://github.com/damaurer/Gymprint.git gymprint-src
+sudo -u gymprint git -C /tmp clone --depth 1 --branch qs https://github.com/damaurer/Gymprint.git gymprint-src
 sudo -u gymprint cp -r /tmp/gymprint-src/deploy/. /opt/gymprint/
 cd /opt/gymprint
 sudo -u gymprint cp .env.example .env
@@ -33,7 +33,7 @@ sudo -u gymprint bin/gymprint-secret set GYMPRINT_KC_ADMIN_CLIENT_SECRET
 - `.env`: Domain, Kontaktadresse für Let's Encrypt. `GYMPRINT_ROBOTS` bleibt `noindex, nofollow`.
 - `gymprint.env`: Issuer des Realms `gymprint-staging`, Adresse der Keycloak-Konsole. Geheimnisse nur über `bin/gymprint-secret` in `secrets/`, nie in diesen Dateien.
 - `egress.local.txt`: Host des zentralen Keycloak (ausgehende Freigabeliste).
-- `deploy.env`: bleibt für die Testumgebung wie in der Vorlage (Signatur von `ci.yml` auf `develop`).
+- `deploy.env`: bleibt für die Testumgebung wie in der Vorlage (Signatur von `ci.yml` auf `qs`).
 - Ändern sich `compose.yaml`, `Caddyfile` oder das Skript im Repository, die Dateien auf dem Server von Hand nachziehen und `bin/gymprint-deploy deploy <laufender Digest>` aufrufen. Eine geänderte `Caddyfile` erkennt Compose dabei nicht (eingehängte Datei, Verwaltungs-API aus): danach zusätzlich `docker compose --env-file .env --env-file state/image.env restart caddy`. Die CI überträgt nur Images, keine Dateien. Nach Änderungen an `egress/` oder `egress.local.txt`: `restart egress` und `bin/gymprint-egress-check`. Eine Testumgebung vom Stand #53 zieht nach [produktion.md, „Umstellung“](produktion.md#umstellung-einer-bestehenden-testumgebung) um.
 
 ### 3. Zugriff auf die Registry
@@ -71,7 +71,7 @@ ssh-keyscan -t ed25519 staging.gymprint.<domain>   # Ausgabe für STAGING_SSH_KN
 
 ### 6. GitHub
 
-- Unter Settings → Environments die Umgebung `staging` anlegen, Deployment-Branch nur `develop`.
+- Unter Settings → Environments die Umgebung `staging` anlegen, Deployment-Branch nur `qs`.
   - Secrets: `STAGING_SSH_HOST`, `STAGING_SSH_USER` (`gymprint`), `STAGING_SSH_KEY` (privater Schlüssel), `STAGING_SSH_KNOWN_HOSTS`.
   - Variable: `STAGING_URL` (`https://staging.gymprint.<domain>`, ohne Schrägstrich am Ende).
 - Unter Settings → Secrets and variables → Actions → Variables die Repository-Variable `STAGING_DEPLOY` = `true`. Ohne sie laufen die Jobs **Image für staging** und **Auslieferung staging** nicht.
@@ -128,7 +128,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now gymprint-photon-inde
 
 ### 8. Erstes Ausrollen und Rücksprung proben
 
-1. Einen Pull Request auf `develop` mergen (oder den CI-Lauf auf `develop` neu starten). Der Job **Auslieferung staging** zeigt die Ausgabe des Skripts.
+1. `develop` nach `qs` mergen (oder den CI-Lauf auf `qs` neu starten). Der Job **Auslieferung staging** zeigt die Ausgabe des Skripts.
 2. Im Browser `https://staging.gymprint.<domain>` öffnen, mit dem Administrator anmelden.
 3. Nach dem zweiten Ausrollen den Rücksprung einmal proben:
 
@@ -152,7 +152,7 @@ Danach wieder vorwärts: `deploy <Digest aus status>` oder der nächste Merge.
 | Sicherung zurückspielen | App stoppen (`… stop gymprint`), `… exec -T postgresql pg_restore -U gymprint -d gymprint --clean --if-exists < backups/<datei>.dump`, danach `bin/gymprint-deploy deploy <Digest passend zur Sicherung>` |
 
 - Startet ein neues Image nicht innerhalb von 180 Sekunden, kehrt das Skript selbst zum vorherigen zurück, und der CI-Lauf wird rot. Ursache in den Logs der App suchen.
-- Ein Image ohne gültige Signatur von `ci.yml` auf `develop` lehnt das Skript ab, ohne etwas zu ändern.
+- Ein Image ohne gültige Signatur von `ci.yml` auf `qs` lehnt das Skript ab, ohne etwas zu ändern.
 - Testumgebung zurücksetzen: `… down -v` löscht Datenbank und Zertifikate; danach `bin/gymprint-deploy deploy <Digest>`. Konten bleiben in Keycloak.
 
 ## Gerätetests
