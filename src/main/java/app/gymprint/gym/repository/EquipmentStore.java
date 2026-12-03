@@ -203,16 +203,23 @@ public class EquipmentStore {
             return List.of();
         }
         return jdbc.query(
-            "select id, equipment_model_id, suggested_model_id from catalog_review_item where status = 'open' and equipment_model_id in (:models) order by created_at, id",
+            "select id, equipment_model_id, suggested_model_id from catalog_review_item where status = 'open' and kind = 'member-duplicate' and equipment_model_id in (:models) order by created_at, id",
             new MapSqlParameterSource("models", modelIds),
             (rs, i) -> new CatalogReviewRow(rs.getObject("id", UUID.class), rs.getObject("equipment_model_id", UUID.class), rs.getObject("suggested_model_id", UUID.class))
         );
     }
 
-    /** Schließt offene Prüfpunkte, in denen der Datensatz vorkommt ({@code approved} oder {@code dismissed}). */
+    /**
+     * Schließt offene Dubletten-Prüfpunkte, in denen der Datensatz vorkommt ({@code approved} oder {@code dismissed}).
+     * Beim Verwerfen und Zusammenführen ({@code dismissed}) fallen auch seine Vorschläge für Gerätetyp und Hersteller
+     * weg (#132); Freigeben lässt sie offen, sie sind eine eigene Entscheidung.
+     */
     public void closeCatalogReviews(UUID modelId, String status) {
         jdbc.update(
-            "update catalog_review_item set status = :status where status = 'open' and (equipment_model_id = :model or suggested_model_id = :model)",
+            """
+            update catalog_review_item set status = :status, closed_at = now() where status = 'open'
+              and ((kind = 'member-duplicate' and (equipment_model_id = :model or suggested_model_id = :model))
+                or (:status = 'dismissed' and equipment_model_id = :model))""",
             new MapSqlParameterSource().addValue("model", modelId).addValue("status", status)
         );
     }

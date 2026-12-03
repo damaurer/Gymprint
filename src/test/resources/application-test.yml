@@ -54,6 +54,9 @@ gymprint:
     reports:
       # Tests rufen den Lauf selbst auf, mit verstellter Uhr (EquipmentReportsIT)
       cron: "-"
+    catalog:
+      # Tests rufen den Vorschlagslauf selbst auf (EquipmentCatalogIT)
+      suggestion-cron: "-"
   geo:
     # Ohne Stub keine Geokodierung; AbstractRepositoryIT setzt den WireMock-Stub (PhotonStubTestcontainer)
     photon-url: ""

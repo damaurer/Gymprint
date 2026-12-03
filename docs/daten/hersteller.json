@@ -1,0 +1,241 @@
+{
+  "version": "2026.12.1",
+  "hinweis": "Hersteller des Gerätekatalogs (#132, ADR 0103, ADR 0104). Stammdaten (Name, Land, Website, Wikidata-ID) nach docs/hersteller/quellen.md: aus Wikidata (CC0) oder von Hand, nie Logos. Die App fragt Wikidata nicht ab. aliases dienen nur der Zuordnung freier Herstellertexte aus Mitgliederdatensätzen.",
+  "manufacturers": [
+    {
+      "id": "mf-gym80",
+      "name": "gym80",
+      "country": "DE",
+      "website": "https://www.gym80.de",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "gym 80",
+        "gym80 International"
+      ]
+    },
+    {
+      "id": "mf-technogym",
+      "name": "Technogym",
+      "country": "IT",
+      "website": "https://www.technogym.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": []
+    },
+    {
+      "id": "mf-life-fitness",
+      "name": "Life Fitness",
+      "country": "US",
+      "website": "https://www.lifefitness.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "LifeFitness"
+      ]
+    },
+    {
+      "id": "mf-hammer-strength",
+      "name": "Hammer Strength",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Hammer"
+      ]
+    },
+    {
+      "id": "mf-matrix",
+      "name": "Matrix",
+      "country": "US",
+      "website": "https://www.matrixfitness.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Matrix Fitness",
+        "Johnson Health Tech"
+      ]
+    },
+    {
+      "id": "mf-precor",
+      "name": "Precor",
+      "country": "US",
+      "website": "https://www.precor.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": []
+    },
+    {
+      "id": "mf-egym",
+      "name": "EGYM",
+      "country": "DE",
+      "website": "https://www.egym.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "eGym"
+      ]
+    },
+    {
+      "id": "mf-panatta",
+      "name": "Panatta",
+      "country": "IT",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Panatta Sport"
+      ]
+    },
+    {
+      "id": "mf-nautilus",
+      "name": "Nautilus",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": []
+    },
+    {
+      "id": "mf-cybex",
+      "name": "Cybex",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Cybex International"
+      ]
+    },
+    {
+      "id": "mf-star-trac",
+      "name": "Star Trac",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "StarTrac"
+      ]
+    },
+    {
+      "id": "mf-concept2",
+      "name": "Concept2",
+      "country": "US",
+      "website": "https://www.concept2.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Concept 2"
+      ]
+    },
+    {
+      "id": "mf-eleiko",
+      "name": "Eleiko",
+      "country": "SE",
+      "website": "https://www.eleiko.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": []
+    },
+    {
+      "id": "mf-rogue",
+      "name": "Rogue Fitness",
+      "country": "US",
+      "website": "https://www.roguefitness.com",
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Rogue"
+      ]
+    },
+    {
+      "id": "mf-schnell",
+      "name": "Schnell",
+      "country": "DE",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Schnell Trainingsgeräte"
+      ]
+    },
+    {
+      "id": "mf-hoist",
+      "name": "Hoist Fitness",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Hoist"
+      ]
+    },
+    {
+      "id": "mf-keiser",
+      "name": "Keiser",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": []
+    },
+    {
+      "id": "mf-freemotion",
+      "name": "Freemotion",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "FreeMotion Fitness"
+      ]
+    },
+    {
+      "id": "mf-body-solid",
+      "name": "Body-Solid",
+      "country": "US",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Body Solid"
+      ]
+    },
+    {
+      "id": "mf-atlantis",
+      "name": "Atlantis",
+      "country": "CA",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Atlantis Strength"
+      ]
+    },
+    {
+      "id": "mf-bh-fitness",
+      "name": "BH Fitness",
+      "country": "ES",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "BH"
+      ]
+    },
+    {
+      "id": "mf-ergo-fit",
+      "name": "ERGO-FIT",
+      "country": "DE",
+      "website": null,
+      "wikidataId": null,
+      "source": "manuell",
+      "aliases": [
+        "Ergofit",
+        "ERGO FIT"
+      ]
+    }
+  ]
+}

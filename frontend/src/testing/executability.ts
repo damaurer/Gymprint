@@ -31,7 +31,7 @@ export function fakeExecutability({
     if (all === null) return null;
     return computeExecutable(
       all.filter(isListed).map((item) => ({ id: item.id, equipment: item.equipment })),
-      items.map(equipmentRef),
+      items.map((item) => equipmentRef(item)),
       overrides()
         .filter((item) => item.gymId === gymId && item.kind !== null)
         .map((item) => ({

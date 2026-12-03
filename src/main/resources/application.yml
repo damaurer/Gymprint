@@ -231,6 +231,11 @@ gymprint:
       debounce: PT2S
       batch-size: 200
       cron: ${GYMPRINT_GYM_EXECUTABILITY_CRON:*/2 * * * * *}
+    # Gerätekatalog (#132, ADR 0104): Vorschläge für den feinen Gerätetyp der Gerätedatensätze und Zuordnung freier
+    # Herstellertexte (nächtlich, in Stapeln; Ergebnis als Prüfpunkt für die Administration)
+    catalog:
+      suggestion-cron: ${GYMPRINT_GYM_CATALOG_SUGGESTION_CRON:0 30 2 * * *}
+      suggestion-batch: 500
     # Pflege nebenbei (#87, ADR 0060): Meldungen werden ohne Widerspruch nach effective-after für alle wirksam (stündlicher
     # Lauf), Geräte ohne Bestätigung seit unverified-after tragen „ungeprüft“, „Stimmt das noch?“ fragt nach Geräten,
     # die seit question-after niemand bestätigt hat
@@ -440,6 +445,10 @@ gymprint:
       period: 1d
     # Gesamtabzug der Übungsbibliothek (#54); der Client holt ihn nur bei neuer Version, sonst 304 über ETag
     exercise-library:
+      capacity: 30
+      period: 1h
+    # Spiegel des Gerätekatalogs (#132); der Client holt ihn nur bei neuer Revision, sonst 304 über ETag
+    equipment-catalog:
       capacity: 30
       period: 1h
     # Missbrauchsmeldungen zu Gyms (#88); jede landet bei der Moderation (#90)

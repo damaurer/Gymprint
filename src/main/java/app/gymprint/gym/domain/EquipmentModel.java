@@ -82,6 +82,17 @@ public class EquipmentModel extends AbstractEntity {
     @Column(name = "merged_into_id")
     private UUID mergedIntoId;
 
+    /**
+     * Feiner Gerätetyp (#132, ADR 0104), leer bis zur Freigabe in der Prüfliste; bis dahin gilt nur die grobe Art. Nur
+     * die Administration setzt ihn ({@code EquipmentCatalogStore.assignDeviceType}), daher hier nur lesend.
+     */
+    @Column(name = "device_type_id", length = 60, insertable = false, updatable = false)
+    private String deviceTypeId;
+
+    /** Hersteller aus dem Katalog (#132), sonst leer; der freie Text bleibt daneben stehen. Nur lesend wie oben. */
+    @Column(name = "manufacturer_id", insertable = false, updatable = false)
+    private UUID manufacturerId;
+
     @Column(name = "search_name", nullable = false)
     private String searchName;
 
@@ -288,6 +299,14 @@ public class EquipmentModel extends AbstractEntity {
     }
 
     /** Ohne Übung: „Übungen fehlen“, zählt nicht für die Ausführbarkeit (FA-GYM-31). */
+    public String getDeviceTypeId() {
+        return deviceTypeId;
+    }
+
+    public UUID getManufacturerId() {
+        return manufacturerId;
+    }
+
     public boolean exercisesMissing() {
         return exercises.isEmpty();
     }

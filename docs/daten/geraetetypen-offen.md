@@ -1,0 +1,63 @@
+# Gerätetypen: offene Zuordnungen
+
+Erzeugt von `node tools/geraetetypen/vorschlag.mjs` (#132, ADR 0104), nicht von Hand ändern.
+
+Für diese Übungen mit Gerät greift keine Regel sicher. Sie bekommen keinen Gerätetyp, bis jemand entscheidet: in
+`docs/daten/geraetetypen-uebungen.json` je Typ eine Zeile mit `"basis": "entschieden"` eintragen (oder eine Zeile
+ohne `deviceType` mit `"role": "none"`, wenn die Übung keinen Typ braucht) und das Skript neu laufen lassen. Bis
+dahin sind sie nur über die Übungen eines Gerätedatensatzes oder eine Anpassung je Gym ausführbar.
+
+Stand: 50 offen, Fassung 2026.12.1.
+
+| Übung | Name | Equipment |
+|---|---|---|
+| `ex-lunge-sprint` | Ausfallschritt-Sprint | machine |
+| `ex-car-deadlift` | Auto-Kreuzheben | other |
+| `ex-weighted-bench-dip` | Bank-Dips mit Zusatzgewicht | other |
+| `ex-seated-band-hamstring-curl` | Beinbeuger sitzend mit Widerstandsband | other |
+| `ex-platform-hamstring-slides` | Beinbeuger-Slides auf der Plattform | other |
+| `ex-standing-biceps-stretch` | Bizepsdehnung im Stehen | other |
+| `ex-side-to-side-box-shuffle` | Box Shuffle von Seite zu Seite | other |
+| `ex-behind-head-chest-stretch` | Brustdehnung mit Händen hinter dem Kopf | other |
+| `ex-circus-bell` | Circus Dumbbell | other |
+| `ex-conans-wheel` | Conan's Wheel | other |
+| `ex-crucifix` | Crucifix-Halten | other |
+| `ex-lying-hamstring` | Dehnung der Oberschenkelrückseite liegend | other |
+| `ex-peroneals-stretch` | Dehnung der Wadenbeinmuskulatur | other |
+| `ex-posterior-tibialis-stretch` | Dehnung des hinteren Schienbeinmuskels | other |
+| `ex-chair-leg-extended-stretch` | Dehnung mit gestrecktem Bein auf dem Stuhl | other |
+| `ex-chest-and-front-of-shoulder-stretch` | Dehnung von Brust und vorderer Schulter | other |
+| `ex-seated-hamstring-and-calf-stretch` | Dehnung von Oberschenkelrückseite und Wade im Sitzen | other |
+| `ex-standing-hamstring-and-calf-stretch` | Dehnung von Oberschenkelrückseite und Wade im Stehen | other |
+| `ex-it-band-and-glute-stretch` | Dehnung von Tractus iliotibialis und Gesäß | other |
+| `ex-drop-push` | Drop Push (Fall-Liegestütz) | other |
+| `ex-single-leg-hop-progression` | Einbeinige Sprungfolge | other |
+| `ex-single-leg-push-off` | Einbeiniger Abdruck | other |
+| `ex-single-leg-stride-jump` | Einbeiniger Schrittsprung | other |
+| `ex-single-leg-lateral-hop` | Einbeiniger seitlicher Sprung | other |
+| `ex-intermediate-hip-flexor-and-quad-stretch` | Hüftbeuger- und Quadrizepsdehnung für Fortgeschrittene | other |
+| `ex-skating` | Inlineskaten | other |
+| `ex-weighted-squat` | Kniebeuge mit Zusatzgewicht | other |
+| `ex-overhead-lat` | Lat-Dehnung über Kopf | other |
+| `ex-intermediate-groin-stretch` | Leistendehnung für Fortgeschrittene | other |
+| `ex-lying-bent-leg-groin` | Leistendehnung liegend mit gebeugtem Bein | other |
+| `ex-london-bridges` | London Bridges | other |
+| `ex-chair-upper-body-stretch` | Oberkörperdehnung am Stuhl | other |
+| `ex-otis-up` | Otis-up | other |
+| `ex-power-stairs` | Power Stairs | other |
+| `ex-quad-stretch` | Quadrizepsdehnung | other |
+| `ex-on-your-back-quad-stretch` | Quadrizepsdehnung in Rückenlage | other |
+| `ex-standing-elevated-quad-stretch` | Quadrizepsdehnung stehend mit erhöhtem Fuß | other |
+| `ex-bicycling` | Radfahren | other |
+| `ex-outdoor-cycling` | Radfahren im Freien | other |
+| `ex-rowing-machine` | Rudergerät (Rowing Machine) | machine |
+| `ex-bodyweight-mid-row` | Rudern mit Körpergewicht | other |
+| `ex-backext` | Rückenstrecker (45°) | machine |
+| `ex-quick-leap` | Schneller Sprung | other |
+| `ex-stride-jump-crossover` | Schrittsprung über Kreuz | other |
+| `ex-round-the-world-shoulder-stretch` | Schulterdehnung rund um die Welt | other |
+| `ex-side-bends-on-machine` | Seitliches Oberkörperbeugen am Gerät | machine |
+| `ex-side-hop-sprint` | Seitsprung-Sprint | other |
+| `ex-weighted-sit-ups-with-bands` | Sit-ups mit Widerstandsband | other |
+| `ex-bench-sprint` | Sprint an der Bank | other |
+| `ex-chair-squat` | Stuhl-Kniebeuge | machine |

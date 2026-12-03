@@ -1,0 +1,200 @@
+# 0013-equipment-catalog (#132, FA-HERST-01, FA-ADM-07, FR-11, docs/02 §3.3, §3.7.10, ADR 0103, ADR 0104)
+# Ausbaustufe 2 als Erweiterung, kein Umbau (docs/02 §3.7.10):
+# - device_type: feine Gerätetypen aus docs/daten/geraetetypen.json (Slug-ID), je Typ eine Art aus equipment_type
+#   (kind_id). curated_at: von der Administration geändert, der Dateiimport lässt den Typ dann stehen.
+# - device_type_exercise: globale Zuordnung Übung zu Gerätetyp. required macht die Übung über jedes verfügbare Gerät des
+#   Typs ausführbar (FR-11), optional ist nur ein Hinweis (Zubehör). origin file oder admin; removed (nur admin) hält
+#   fest, dass die Administration eine Zeile der Datei entfernt hat, damit der nächste Dateiimport sie nicht wieder anlegt.
+# - equipment_catalog_state: Fassungen der drei Dateien und eine Revision, die jede Änderung am Katalog zählt
+#   (ETag der Spiegelung im Client).
+# - equipment_catalog_import: Vorschau und Protokoll der Importe über die Administration (Datei nur bis zur Ausführung).
+# - manufacturer: Hersteller aus docs/daten/hersteller.json (slug) oder von der Administration; search_name eindeutig.
+# - manufacturer_source: Quelle eines Herstellers (#133); Zugangsdaten nur als Referenz auf den Geheimnisspeicher,
+#   Lizenzhinweis Pflicht (Verweis auf docs/hersteller/quellen.md), Quellenangabe, Spaltenzuordnung, Zustand beendet.
+# - catalog_sync_run: Abfragelauf einer Quelle mit Zählern (#133).
+# - gym_manufacturer: Hersteller eines Gyms mit Reihenfolge (#134).
+# - equipment_model: Hersteller, Produktlinie, Artikelnummer, externe ID der Quelle, Quelle, feiner Gerätetyp.
+# - catalog_review_item: neue Prüfpunkte unknown-type (Gerätetyp vorschlagen bzw. unbekannt), unknown-manufacturer,
+#   uncertain-exercise und manufacturer-duplicate (Dublette eines Mitgliederdatensatzes); je Datensatz und Art höchstens
+#   ein offener Vorschlag für Typ und Hersteller.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0013-equipment-catalog
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table device_type (
+                id varchar(60) not null constraint pk_device_type primary key,
+                version bigint not null default 0,
+                updated_at timestamp with time zone not null,
+                position int not null,
+                kind_id varchar(40) not null constraint fk_device_type_kind references equipment_type (id),
+                name_de varchar(100) not null,
+                name_en varchar(100) not null,
+                library_equipment varchar(500) not null,
+                weight_kind varchar(16) constraint ck_device_type_weight_kind check (weight_kind in ('plates', 'stack', 'set', 'bodyweight')),
+                weight_min numeric(7, 2),
+                weight_max numeric(7, 2),
+                weight_step numeric(7, 2),
+                adjustments jsonb not null default '[]',
+                synonyms jsonb not null default '[]',
+                active boolean not null default true,
+                curated_at timestamp with time zone,
+                constraint ck_device_type_weights check (weight_min is null or weight_max is null or weight_min <= weight_max)
+              );
+              create index ix_device_type_kind_id on device_type (kind_id);
+
+              create table device_type_exercise (
+                device_type_id varchar(60) not null constraint fk_device_type_exercise_type references device_type (id),
+                exercise_id uuid not null constraint fk_device_type_exercise_exercise references exercise (id) on delete cascade,
+                role varchar(16) not null constraint ck_device_type_exercise_role check (role in ('required', 'optional', 'removed')),
+                origin varchar(16) not null constraint ck_device_type_exercise_origin check (origin in ('file', 'admin')),
+                constraint ck_device_type_exercise_removed check (role <> 'removed' or origin = 'admin'),
+                updated_at timestamp with time zone not null,
+                constraint pk_device_type_exercise primary key (device_type_id, exercise_id)
+              );
+              create index ix_device_type_exercise_exercise_id on device_type_exercise (exercise_id);
+
+              create table equipment_catalog_state (
+                id smallint not null constraint pk_equipment_catalog_state primary key constraint ck_equipment_catalog_state_single check (id = 1),
+                device_types_version varchar(20),
+                assignments_version varchar(20),
+                manufacturers_version varchar(20),
+                revision bigint not null
+              );
+              insert into equipment_catalog_state (id, revision) values (1, 0);
+
+              create table equipment_catalog_import (
+                id uuid not null constraint pk_equipment_catalog_import primary key,
+                kind varchar(16) not null constraint ck_equipment_catalog_import_kind check (kind in ('device-types', 'assignments', 'manufacturers')),
+                status varchar(16) not null constraint ck_equipment_catalog_import_status check (status in ('previewed', 'executed', 'discarded')),
+                data_version varchar(20) not null,
+                sha256 varchar(64) not null,
+                content bytea,
+                previewed_at timestamp with time zone not null,
+                executed_at timestamp with time zone,
+                preview jsonb not null,
+                result jsonb
+              );
+              create index ix_equipment_catalog_import_previewed_at on equipment_catalog_import (previewed_at);
+
+              create table manufacturer (
+                id uuid not null constraint pk_manufacturer primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                slug varchar(60) constraint ux_manufacturer_slug unique,
+                name varchar(200) not null,
+                search_name text not null constraint ux_manufacturer_search_name unique,
+                country varchar(2),
+                website varchar(300),
+                wikidata_id varchar(20),
+                source varchar(16) not null constraint ck_manufacturer_source check (source in ('wikidata', 'manuell', 'admin')),
+                aliases jsonb not null default '[]',
+                active boolean not null default true,
+                curated_at timestamp with time zone
+              );
+
+              create table manufacturer_source (
+                id uuid not null constraint pk_manufacturer_source primary key,
+                version bigint not null,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                manufacturer_id uuid not null constraint fk_manufacturer_source_manufacturer references manufacturer (id),
+                kind varchar(16) not null constraint ck_manufacturer_source_kind check (kind in ('api', 'feed', 'file')),
+                address varchar(500),
+                credential_ref varchar(100),
+                adapter varchar(60) not null,
+                interval_days int constraint ck_manufacturer_source_interval check (interval_days is null or interval_days between 1 and 365),
+                license_ref varchar(300) not null,
+                attribution varchar(500),
+                column_mapping jsonb not null default '{}',
+                state varchar(16) not null default 'inactive' constraint ck_manufacturer_source_state check (state in ('inactive', 'active', 'ended')),
+                ended_at timestamp with time zone,
+                last_run_at timestamp with time zone,
+                last_result varchar(16) constraint ck_manufacturer_source_last_result check (last_result in ('success', 'partial', 'failed')),
+                checksum varchar(128),
+                constraint ck_manufacturer_source_ended check ((state = 'ended') = (ended_at is not null)),
+                constraint ck_manufacturer_source_credential check (credential_ref is null or credential_ref ~ '^GYMPRINT_[A-Z0-9_]+$')
+              );
+              create index ix_manufacturer_source_manufacturer_id on manufacturer_source (manufacturer_id);
+
+              create table catalog_sync_run (
+                id uuid not null constraint pk_catalog_sync_run primary key,
+                source_id uuid not null constraint fk_catalog_sync_run_source references manufacturer_source (id),
+                started_at timestamp with time zone not null,
+                finished_at timestamp with time zone,
+                data_as_of date,
+                created int not null default 0,
+                updated int not null default 0,
+                discontinued int not null default 0,
+                review int not null default 0,
+                errors int not null default 0
+              );
+              create index ix_catalog_sync_run_source on catalog_sync_run (source_id, started_at);
+
+              create table gym_manufacturer (
+                gym_id uuid not null constraint fk_gym_manufacturer_gym references gym (id),
+                manufacturer_id uuid not null constraint fk_gym_manufacturer_manufacturer references manufacturer (id),
+                position int not null,
+                created_at timestamp with time zone not null,
+                constraint pk_gym_manufacturer primary key (gym_id, manufacturer_id)
+              );
+              create index ix_gym_manufacturer_manufacturer_id on gym_manufacturer (manufacturer_id);
+
+              alter table equipment_model add column manufacturer_id uuid constraint fk_equipment_model_manufacturer references manufacturer (id);
+              alter table equipment_model add column source_id uuid constraint fk_equipment_model_source references manufacturer_source (id);
+              alter table equipment_model add column product_line varchar(200);
+              alter table equipment_model add column article_number varchar(100);
+              alter table equipment_model add column external_id varchar(200);
+              alter table equipment_model add column source_updated_at timestamp with time zone;
+              alter table equipment_model add column device_type_id varchar(60) constraint fk_equipment_model_device_type references device_type (id);
+              create index ix_equipment_model_manufacturer_id on equipment_model (manufacturer_id);
+              create index ix_equipment_model_device_type_id on equipment_model (device_type_id);
+              create unique index ux_equipment_model_source_external_id on equipment_model (source_id, external_id) where source_id is not null;
+
+              alter table catalog_review_item drop constraint ck_catalog_review_item_kind;
+              alter table catalog_review_item add constraint ck_catalog_review_item_kind
+                check (kind in ('member-duplicate', 'unknown-type', 'unknown-manufacturer', 'uncertain-exercise', 'manufacturer-duplicate'));
+              alter table catalog_review_item add column suggested_device_type_id varchar(60)
+                constraint fk_catalog_review_item_device_type references device_type (id);
+              alter table catalog_review_item add column suggested_manufacturer_id uuid
+                constraint fk_catalog_review_item_manufacturer references manufacturer (id);
+              alter table catalog_review_item add column source_id uuid
+                constraint fk_catalog_review_item_source references manufacturer_source (id);
+              alter table catalog_review_item add column closed_at timestamp with time zone;
+              create unique index ux_catalog_review_item_open_suggestion on catalog_review_item (equipment_model_id, kind)
+                where status = 'open' and kind in ('unknown-type', 'unknown-manufacturer');
+              create index ix_catalog_review_item_kind_open on catalog_review_item (kind, created_at) where status = 'open';
+      rollback:
+        - sql:
+            sql: >-
+              drop index ix_catalog_review_item_kind_open;
+              drop index ux_catalog_review_item_open_suggestion;
+              delete from catalog_review_item where kind <> 'member-duplicate';
+              alter table catalog_review_item drop column closed_at, drop column source_id,
+                drop column suggested_manufacturer_id, drop column suggested_device_type_id;
+              alter table catalog_review_item drop constraint ck_catalog_review_item_kind;
+              alter table catalog_review_item add constraint ck_catalog_review_item_kind check (kind in ('member-duplicate'));
+              drop index ux_equipment_model_source_external_id;
+              alter table equipment_model drop column device_type_id, drop column source_updated_at, drop column external_id,
+                drop column article_number, drop column product_line, drop column source_id, drop column manufacturer_id;
+              drop table gym_manufacturer;
+              drop table catalog_sync_run;
+              drop table manufacturer_source;
+              drop table manufacturer;
+              drop table equipment_catalog_import;
+              drop table equipment_catalog_state;
+              drop table device_type_exercise;
+              drop table device_type;
+  - changeSet:
+      id: gym-0013-equipment-catalog-import
+      author: gymprint
+      runOnChange: true
+      changes:
+        - customChange:
+            class: app.gymprint.gym.service.catalog.EquipmentCatalogChange
+            deviceTypes: db/data/gym/geraetetypen.json
+            assignments: db/data/gym/geraetetypen-uebungen.json
+            manufacturers: db/data/gym/hersteller.json

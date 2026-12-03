@@ -63,7 +63,9 @@ public final class EquipmentDtos {
         boolean exercisesMissing,
         int gymCount,
         boolean sameProvider,
-        Instant updatedAt
+        Instant updatedAt,
+        String deviceTypeId,
+        UUID manufacturerId
     ) {
         static EquipmentModelDto of(EquipmentModel model, int gymCount, boolean sameProvider) {
             return new EquipmentModelDto(
@@ -86,7 +88,9 @@ public final class EquipmentDtos {
                 model.exercisesMissing(),
                 gymCount,
                 sameProvider,
-                model.getUpdatedAt()
+                model.getUpdatedAt(),
+                model.getDeviceTypeId(),
+                model.getManufacturerId()
             );
         }
 
@@ -110,6 +114,7 @@ public final class EquipmentDtos {
             state.put("exerciseIds", exercises.stream().map(ModelExerciseDto::exerciseId).toList());
             state.put("exercisesMissing", exercisesMissing);
             state.put("updatedAt", updatedAt);
+            state.put("deviceTypeId", deviceTypeId);
             return state;
         }
     }
@@ -165,7 +170,8 @@ public final class EquipmentDtos {
         String pendingStatus,
         Instant pendingEffectiveAt,
         boolean pendingByOthers,
-        Instant updatedAt
+        Instant updatedAt,
+        String deviceTypeId
     ) {
         /** Offener Stand der Meldungen für die Antwort (#87); {@code NONE} ohne offene Meldung. */
         record Pending(String status, Instant effectiveAt, boolean byOthers) {
@@ -208,7 +214,8 @@ public final class EquipmentDtos {
                 pending.status(),
                 pending.effectiveAt(),
                 pending.byOthers(),
-                equipment.getUpdatedAt()
+                equipment.getUpdatedAt(),
+                model.getDeviceTypeId()
             );
         }
 
@@ -249,6 +256,7 @@ public final class EquipmentDtos {
             state.put("pendingEffectiveAt", pendingEffectiveAt);
             state.put("pendingByOthers", pendingByOthers);
             state.put("updatedAt", updatedAt);
+            state.put("deviceTypeId", deviceTypeId);
             return state;
         }
     }

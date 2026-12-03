@@ -87,6 +87,10 @@ jobs:
         run: pnpm lint
       - name: Format
         run: pnpm format:check
+      # Gerätekatalog (#132, ADR 0104): Zuordnung entspricht den Regeln, Schema und Code prüft EquipmentCatalogFilesTest
+      - name: Zuordnung der Gerätetypen prüfen
+        working-directory: .
+        run: node tools/geraetetypen/vorschlag.mjs --check
       # --coverage hängt sich an den letzten Befehl von test:ci (ng test --watch=false)
       - name: Unit-Tests mit Abdeckung
         run: pnpm test:ci --coverage

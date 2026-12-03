@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/schemas/geraetetypen-uebungen.schema.json",
+  "title": "Gymprint-Zuordnung Übung zu Gerätetyp",
+  "description": "Aufbau von docs/daten/geraetetypen-uebungen.json (#132, ADR 0104), erzeugt von tools/geraetetypen/vorschlag.mjs. Geprüft von EquipmentCatalogFiles; die Übungen müssen im Grundbestand, die Typen in der Gerätetypen-Datei stehen.",
+  "type": "object",
+  "required": [
+    "version",
+    "assignments"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "assignments": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exercise",
+          "role",
+          "basis"
+        ],
+        "properties": {
+          "exercise": {
+            "type": "string",
+            "pattern": "^ex-[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "deviceType": {
+            "type": "string",
+            "pattern": "^eq-[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          "role": {
+            "enum": [
+              "required",
+              "optional",
+              "none"
+            ],
+            "description": "required: ein verfügbares Gerät dieses Typs macht die Übung ausführbar (FR-11); optional: Zubehör, nur Hinweis; none: ohne deviceType, Übung braucht keinen Typ."
+          },
+          "basis": {
+            "enum": [
+              "regel",
+              "entschieden"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "role": {
+              "const": "none"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "deviceType"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "deviceType"
+          ]
+        }
+      }
+    }
+  }
+}
