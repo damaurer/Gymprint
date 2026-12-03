@@ -1,6 +1,6 @@
 # Testumgebung `staging` einrichten und betreiben
 
-Die Testumgebung bekommt jeden grünen Stand von `qs` automatisch (#53, ADR 0028, ADR 0098). Sie läuft mit denselben Dateien wie die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy, ausgehender Proxy), `deploy/Caddyfile`, `deploy/egress/` und die Skripte unter `deploy/bin/`. Härtung, Freigabeliste und Geheimnisse wie in der Produktion (ADR 0096, [produktion.md](produktion.md)). Kurzfassung im Betriebshandbuch: docs/03 B3a.
+Die Testumgebung bekommt jeden geprüften Stand von `qs` automatisch (#53, ADR 0028, ADR 0111). Sie läuft mit denselben Dateien wie die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy, ausgehender Proxy), `deploy/Caddyfile`, `deploy/egress/` und die Skripte unter `deploy/bin/`. Härtung, Freigabeliste und Geheimnisse wie in der Produktion (ADR 0096, [produktion.md](produktion.md)). Kurzfassung im Betriebshandbuch: docs/03 B3a.
 
 ## Einmal einrichten
 

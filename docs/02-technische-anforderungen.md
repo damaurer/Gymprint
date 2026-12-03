@@ -705,8 +705,8 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 
 ## 6. Entwicklungs- und Lieferprozess
 
-- Branch-Modell: Entwicklung auf `develop`, Abnahme auf `qs` (Testumgebung), Releases auf `master`; Übergänge per Merge `develop` → `qs` → `master` (ADR 0098).
-- CI läuft nur bei diesen Merges (Push auf `qs` und `master`) oder von Hand, nicht für jeden Pull Request (ADR 0098).
+- Branch-Modell: Entwicklung auf `develop`, Abnahme auf `qs` (Testumgebung), Releases auf `prod`; Übergänge per Pull Request `develop` → `qs` → `prod` (ADR 0111).
+- CI prüft nur diese beiden Pull Requests (`develop` → `qs`, `qs` → `prod`) oder von Hand, nicht jeden Pull Request und keine Pushes; nach dem Merge nach `qs` folgt nur die Auslieferung auf staging (ADR 0111).
 - CI (GitHub Actions): Build, Backend-Tests mit Testcontainers, Frontend-Tests, Lint, End-to-End-Tests, Abhängigkeits- und Containerprüfung, Container-Image bauen und in eine Registry übertragen.
 - Lokale Entwicklung: Docker Compose (`compose.yaml`) für PostgreSQL und einen lokalen Keycloak, der den zentralen ersetzt. Für den Agenten wird in Tests ein Platzhalter-Modell verwendet (aufgezeichnete Antworten); echte Anbieteraufrufe nur in gesonderten Integrationstests mit eigenem Schlüssel.
 - Lieferkette: Paketinstallation nur mit gesperrter Lockdatei, Abhängigkeits- und Containerprüfung, SBOM je Release, signierte Container-Images.

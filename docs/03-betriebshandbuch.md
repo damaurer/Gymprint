@@ -634,7 +634,7 @@ Die Produktion nutzt dieselben Dateien wie die Testumgebung mit eigener `.env` (
 
 Die Testumgebung `staging` läuft wie die spätere Produktion mit Docker Compose auf einem Server in Deutschland (ADR 0028): Caddy als Reverse Proxy mit automatischem TLS, Gymprint und PostgreSQL als Container mit eigenem Volume, Dateien unter `deploy/`. Sie hat eine eigene Subdomain, eine eigene Datenbank und den eigenen Realm `gymprint-staging` im zentralen Keycloak; Konten nur über Einladungen, Mails über einen echten SMTP-Dienst, `X-Robots-Tag: noindex, nofollow` für alle Antworten.
 
-- **Auslieferung:** Nach jedem grünen CI-Lauf auf `qs` (Merge von `develop` nach `qs`, ADR 0098) baut die CI das Image, signiert es mit cosign und ruft auf dem Server `bin/gymprint-deploy deploy <digest>` auf. Das Skript prüft die Signatur, sichert die Datenbank, startet das Image (Liquibase läuft beim Start) und wartet auf readiness; startet es nicht, läuft wieder das vorherige.
+- **Auslieferung:** Nach jedem Merge des geprüften Pull Requests von `develop` nach `qs` (ADR 0111) baut die CI das Image, signiert es mit cosign und ruft auf dem Server `bin/gymprint-deploy deploy <digest>` auf. Das Skript prüft die Signatur, sichert die Datenbank, startet das Image (Liquibase läuft beim Start) und wartet auf readiness; startet es nicht, läuft wieder das vorherige.
 - **Rücksprung:** `bin/gymprint-deploy rollback` startet das vorherige Image mit denselben Prüfungen; `status` zeigt beide Digests und die letzten Läufe.
 - **Einrichten, Bedienung und Checkliste für Gerätetests** (Android, iOS ab 16.4 als installierte App, Desktop): [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
 
@@ -693,7 +693,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung** (ADR 0028, ADR 0096):
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen, neue Freigaben); geänderte Dateien unter `deploy/` auf den Server kopieren.
-  2. Release-Tag `vX.Y.Z` auf `master`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
+  2. Release-Tag `vX.Y.Z` auf `prod`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
   3. Nach der Freigabe ruft die CI `bin/gymprint-deploy deploy <digest>` auf: Signatur prüfen, Datenbank sichern (B7), Image per Digest starten (Liquibase beim Start), auf readiness warten, sonst automatisch zurück.
   4. Smoke-Test von außen (`bin/gymprint-smoke`, Header, TLS, readiness).
   5. Clients erhalten den Update-Hinweis automatisch über den Service Worker.

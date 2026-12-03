@@ -6,7 +6,7 @@
 - Anforderungen: TNFA-04, TNFA-07
 - Bezug: ADR 0002 (pnpm), ADR 0003 (Maven, Trivy, Jib), docs/02 §6, docs/03 B5, B9
 - Ergänzt durch: ADR 0028 (Image und Auslieferung auf staging nach grünem Lauf auf `develop`, kein Abbruch laufender Läufe auf `develop` und `main`)
-- Teilweise ersetzt durch: ADR 0098 (Auslöser nur noch Push auf `qs` und `master`, staging aus `qs`, Release-Tags auf `master`, Check Abhängigkeitsprüfung entfällt)
+- Teilweise ersetzt durch: ADR 0111 (Prüfungen nur noch in PRs `develop` → `qs` und `qs` → `prod`, staging aus `qs`, Release-Tags auf `prod`, Check Abhängigkeitsprüfung entfällt)
 
 ## Entscheidung
 
