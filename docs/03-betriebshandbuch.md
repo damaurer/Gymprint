@@ -792,7 +792,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
   | Regel | Daten | Frist | Takt | Einstellung |
   |---|---|---|---|---|
-  | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt bis „Verlauf leeren“) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt bis „Chat leeren“) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `ai-usage-days` | Tagesverbrauch des KI-Kontingents je Person | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `daily-counters` | Tageszähler der Kennzahlen ohne Personenbezug | 90 Tage | täglich | `gymprint.ai.runs.retention` |
   | `idempotency-keys` | Idempotenzschlüssel der Synchronisation | 30 Tage | täglich | `gymprint.sync.idempotency-retention` |
