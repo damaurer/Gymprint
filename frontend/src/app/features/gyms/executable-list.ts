@@ -237,6 +237,8 @@ export class ExecutableList {
   /** Geräte des Gyms (für die Namen in „über …“). */
   readonly items = input.required<readonly GymEquipment[]>();
   readonly editable = input(false);
+  /** Vorschau eines gedachten Bestands (Abhakliste, #135): rechnet mit `items` statt mit dem Bestand des Gyms. */
+  readonly preview = input(false);
 
   protected readonly page = PAGE;
   protected readonly muscleFilters = Object.keys(MUSCLE_FILTERS);
@@ -245,7 +247,9 @@ export class ExecutableList {
   protected readonly shown = signal(PAGE);
 
   protected readonly executable = computed<Executable[] | null>(() =>
-    this.executability.executableIn(this.gymId()),
+    this.preview()
+      ? this.executability.preview(this.items(), this.gymId())
+      : this.executability.executableIn(this.gymId()),
   );
 
   private readonly byId = computed(() => {

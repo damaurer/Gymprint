@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/schemas/gym-vorlagen.schema.json",
+  "title": "Gymprint-Gym-Vorlagen",
+  "description": "Aufbau von docs/daten/gym-vorlagen.json (#135, FA-GYM-30, ADR 0107): Vorlagen für ein neues Gym aus Gerätetypen des Gerätekatalogs mit Standardanzahl und Bereich. Geprüft von EquipmentCatalogFiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "templates"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "hinweis": { "type": "string" },
+    "templates": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nameDe", "nameEn", "descriptionDe", "descriptionEn", "items"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^tpl-[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60 },
+          "nameDe": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "nameEn": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "descriptionDe": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["deviceType", "quantity", "areaDe", "areaEn"],
+              "properties": {
+                "deviceType": { "type": "string", "pattern": "^eq-[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60, "description": "ID aus docs/daten/geraetetypen.json, je Vorlage einmal." },
+                "quantity": { "type": "integer", "minimum": 1, "maximum": 99 },
+                "areaDe": { "type": "string", "minLength": 1, "maxLength": 100 },
+                "areaEn": { "type": "string", "minLength": 1, "maxLength": 100 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+# 0016-gym-template (#135, FA-GYM-07, FA-GYM-30, TNFA-14, docs/02 §3.3 GymTemplate, ADR 0107)
+# Gym bestücken über Hersteller und Vorlagen:
+# - gym_template / gym_template_item: Vorlagen aus docs/daten/gym-vorlagen.json (Gerätetypen mit Standardanzahl und
+#   Bereich je Sprache). Änderungen der Administration (curated_at) lässt der Dateiimport stehen; Vorlagen werden nie
+#   gelöscht, nur abgeschaltet.
+# - equipment_model.origin 'type': je Gerätetyp ein Typmodell mit fester ID (aus der Typ-ID abgeleitet), damit ein Gerät
+#   aus einer Vorlage auch offline über die Warteschlange übernommen werden kann. Werte folgen dem Typ.
+# - equipment_catalog_state.templates_version und Importart 'templates'.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0016-gym-template
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              create table gym_template (
+                id varchar(60) not null constraint pk_gym_template primary key,
+                version bigint not null,
+                updated_at timestamp with time zone not null,
+                position int not null,
+                name_de varchar(100) not null,
+                name_en varchar(100) not null,
+                description_de varchar(200) not null,
+                description_en varchar(200) not null,
+                active boolean not null,
+                curated_at timestamp with time zone
+              );
+
+              create table gym_template_item (
+                template_id varchar(60) not null constraint fk_gym_template_item_template references gym_template (id) on delete cascade,
+                device_type_id varchar(60) not null constraint fk_gym_template_item_device_type references device_type (id),
+                position int not null,
+                quantity int not null constraint ck_gym_template_item_quantity check (quantity between 1 and 99),
+                area_de varchar(100) not null,
+                area_en varchar(100) not null,
+                constraint pk_gym_template_item primary key (template_id, device_type_id)
+              );
+              create index ix_gym_template_item_device_type_id on gym_template_item (device_type_id);
+
+              alter table equipment_catalog_state add column templates_version varchar(20);
+
+              alter table equipment_catalog_import drop constraint ck_equipment_catalog_import_kind;
+              alter table equipment_catalog_import add constraint ck_equipment_catalog_import_kind
+                check (kind in ('device-types', 'assignments', 'manufacturers', 'templates'));
+
+              alter table equipment_model drop constraint ck_equipment_model_origin;
+              alter table equipment_model add constraint ck_equipment_model_origin check (origin in ('member', 'manufacturer', 'type'));
+      rollback:
+        - sql:
+            sql: >-
+              alter table equipment_model drop constraint ck_equipment_model_origin;
+              alter table equipment_model add constraint ck_equipment_model_origin check (origin in ('member', 'manufacturer'));
+              alter table equipment_catalog_import drop constraint ck_equipment_catalog_import_kind;
+              alter table equipment_catalog_import add constraint ck_equipment_catalog_import_kind
+                check (kind in ('device-types', 'assignments', 'manufacturers'));
+              alter table equipment_catalog_state drop column templates_version;
+              drop table gym_template_item;
+              drop table gym_template;
+  - changeSet:
+      id: gym-0016-gym-template-import
+      author: gymprint
+      runOnChange: true
+      changes:
+        - customChange:
+            class: app.gymprint.gym.service.catalog.GymTemplateChange
+            deviceTypes: db/data/gym/geraetetypen.json
+            assignments: db/data/gym/geraetetypen-uebungen.json
+            templates: db/data/gym/gym-vorlagen.json

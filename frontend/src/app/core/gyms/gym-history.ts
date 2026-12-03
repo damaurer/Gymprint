@@ -12,6 +12,7 @@ export const GYM_CHANGE_KINDS = [
   'equipment-added',
   'equipment-changed',
   'manufacturer-data',
+  'gym-manufacturers-changed',
   'equipment-removed',
   'equipment-restored',
   'equipment-status-changed',

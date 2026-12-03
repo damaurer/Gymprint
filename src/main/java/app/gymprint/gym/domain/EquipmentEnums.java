@@ -34,10 +34,14 @@ public final class EquipmentEnums {
         DISCONTINUED,
     }
 
-    /** Herkunft eines Gerätedatensatzes; im MVP nur {@code member} (E-16, FA-HERST-06). */
+    /**
+     * Herkunft eines Gerätedatensatzes; im MVP nur {@code member} (E-16, FA-HERST-06), {@code manufacturer} aus der
+     * Herstellerabfrage (#133), {@code type} je Gerätetyp für Vorlagen (#135, {@code TypeModels}).
+     */
     public enum Origin implements Wire {
         MEMBER,
         MANUFACTURER,
+        TYPE,
     }
 
     /** Prüfstatus eines Gerätedatensatzes; „ungeprüft“ bis zur Freigabe in der Prüfliste (#90). */

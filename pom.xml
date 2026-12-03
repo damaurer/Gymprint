@@ -342,6 +342,7 @@
                                         <include>geraetetypen.json</include>
                                         <include>geraetetypen-uebungen.json</include>
                                         <include>hersteller.json</include>
+                                        <include>gym-vorlagen.json</include>
                                     </includes>
                                 </resource>
                             </resources>

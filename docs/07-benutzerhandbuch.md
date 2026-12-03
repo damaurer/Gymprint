@@ -803,26 +803,30 @@ Gymprint weiß, in welchem Gym du trainierst und welche Geräte dort stehen. Dar
 
 ### 9.3 Gym einrichten: Gerät hinzufügen
 
-**Screen-IDs:** `GymNameOrt`, `GymHersteller`, `GymAbhakliste`, `GymEinrichten` · Routen `/gyms/new`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId`
+**Screen-IDs:** `GymNameOrt`, `GymHersteller`, `GymAbhakliste`, `GymEinrichten` · Routen `/gyms/new`, `/gyms/:id/manufacturers`, `/gyms/:id/template`, `/gyms/:id/stock`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId`
 
-**Wozu:** Ein Gym anlegen, das es in Gymprint noch nicht gibt, und seine Geräte erfassen. Im MVP erfasst ihr Geräte selbst; einmal Erfasstes ist für alle wählbar.
+**Wozu:** Ein Gym anlegen, das es in Gymprint noch nicht gibt, und es in wenigen Minuten bestücken: über die Hersteller des Gyms oder über eine Vorlage. Einmal Erfasstes ist für alle wählbar.
 
 **So kommst du hin:** „Gym hinzufügen“ am Ende der Gym-Suche, „Gym anlegen“ in der Gym-Auswahl.
 
 **Was du siehst und tun kannst:**
 
-1. **„Gym anlegen · Schritt 1 von 2“** (`GymNameOrt`, „Wie heißt das Gym?“): Name, „Straße und Hausnummer“ (ab drei Zeichen erscheinen Adressvorschläge aus OpenStreetMap), Postleitzahl, Ort, Land, oder **„Meinen Standort verwenden“**. Darunter erscheinen sofort „Ähnliche Gyms · schon angelegt“ mit Grund („ähnlicher Name“, „im selben Ort“, „300 m entfernt“) und **„Das ist es“**, damit keine Dubletten entstehen; sonst „Weiter“ bzw. „Trotzdem neu anlegen“.
-2. **„Gym anlegen · Schritt 2 von 2“** (Geräteliste; im Designentwurf `GymHersteller`, das den Herstellerschritt der Ausbaustufe 2 zeigt): oben der Zähler „3 Geräte erfasst · 41 Übungen ausführbar“, der sich mit jedem Gerät aktualisiert, darunter die erfassten Geräte.
-   - **„Als Kopie eines anderen Gyms starten“**: Im Blatt „Vorlage wählen“ suchst du ein ähnlich ausgestattetes Gym (z. B. einen Standort derselben Kette). Die **Abhakliste** (`GymAbhakliste`, „Was steht im Gym?“) zeigt dessen Bestand nach Bereichen; du hakst ab, was es hier gibt, und ergänzt mit „Anderes Gerät hinzufügen“. Bei „Fertig“ fragt „Nicht abgehakte Geräte“, ob sie **„Wegfallen lassen“** oder **„Als „ungeprüft“ behalten“** sollen.
-   - **„Gerät hinzufügen“** (`GymEinrichten`) öffnet ein Blatt mit **„Gerät suchen“**. Unter „Bereits in anderen Gyms erfasst“ stehen Treffer mit Gewichtsbereich und Zahl der Übungen. Ein Treffer wird mit allen Angaben übernommen; du bestätigst nur Anzahl und Bereich, alles andere liegt unter „Details“ („Weichen die Werte hier vom Gerätedatensatz ab, gelten sie nur in diesem Gym.“). **„Speichern“** unten.
-   - Ohne passenden Treffer: die letzte Zeile **„„Kabel“ als neues Gerät erfassen“** startet 9.4.
-3. **„Fertig“** fragt „Wie nutzt du das Gym?“: **„Als festes Gym hinterlegen“**, **„Zu Favoriten“** oder „Nicht jetzt“. Das Gym steht sofort allen zur Verfügung.
+1. **„Gym anlegen · Schritt 1 von 4“** (`GymNameOrt`, „Wie heißt das Gym?“): Name, „Straße und Hausnummer“ (ab drei Zeichen erscheinen Adressvorschläge aus OpenStreetMap), Postleitzahl, Ort, Land, oder **„Meinen Standort verwenden“**. Darunter erscheinen sofort „Ähnliche Gyms · schon angelegt“ mit Grund („ähnlicher Name“, „im selben Ort“, „300 m entfernt“) und **„Das ist es“**, damit keine Dubletten entstehen; sonst „Weiter“ bzw. „Trotzdem neu anlegen“.
+2. **„Gym anlegen · Schritt 2 von 4“** (`GymHersteller`, „Welche Hersteller stehen im Gym?“): Suchfeld **„Hersteller suchen“** mit Vorschlägen beim Tippen (auch über andere Schreibweisen eines Herstellernamens), darunter **„Häufige Hersteller“** als große Chips; gehört das Gym zu einem Anbieter, stehen die Hersteller seiner anderen Standorte vorn („an anderen Standorten“). Gewählte stehen oben unter „Ausgewählt“. **„Weiter“** speichert die Auswahl (nur mit Verbindung) und öffnet die Abhakliste; **„Hersteller unbekannt“** führt zur Vorlage.
+3. **„Gym anlegen · Schritt 3 von 4“** (nur ohne Hersteller, „Womit startest du?“): große Karten für die Vorlagen typisches Fitnessstudio, kleines Studio und Homegym, je mit der Zahl der Gerätearten. Dazu **„Als Kopie eines anderen Gyms starten“** (Blatt „Vorlage wählen“, die Abhakliste zeigt dann den Bestand des anderen Gyms; bei „Fertig“ fragt „Nicht abgehakte Geräte“, ob sie **„Wegfallen lassen“** oder **„Als „ungeprüft“ behalten“** sollen) und **„Ohne Vorlage“** (Geräteliste wie unten). Ein neues Homegym beginnt direkt hier.
+4. **„Gym anlegen · Schritt 4 von 4“** (`GymAbhakliste`, „Was steht im Gym?“): oben „Vorlage: …“ bzw. „Hersteller: …“ und der Zähler **„18 Geräte ausgewählt · 142 Übungen ausführbar“**, der sich mit jedem Haken aktualisiert. Mit Herstellern filtern Chips nach Hersteller, die Bereiche (nach Art des Geräts) lassen sich zuklappen, jede Zeile zeigt Modellname, Gerätetyp und Gewichtsbereich; eingestellte Modelle stehen hinten mit „eingestellt“ und bleiben wählbar. Mit Vorlage ist jede Geräteart eine Zeile nach Bereich (Freihantelbereich, Maschinen, Kabelzüge, Cardio, Funktionsbereich). Ein großes Kontrollkästchen hakt ab; erst danach erscheint der Zahlenwähler für die Anzahl. Am Ende jedes Bereichs **„Anderes Gerät hinzufügen“**, unten fest **„Fertig“**. Gewichtsbereiche und Übungen kommen aus den Modelldaten bzw. dem Gerätetyp; abgehakte Geräte gelten als bestätigt.
+5. **„Fertig“** fragt „Wie nutzt du das Gym?“: **„Als festes Gym hinterlegen“**, **„Zu Favoriten“** oder „Nicht jetzt“. Das Gym steht sofort allen zur Verfügung.
 
-**Ab Ausbaustufe 2** kommen ein Herstellerschritt mit Modellkatalog und Vorlagen wie „Typisches Fitnessstudio“ hinzu (docs/03 A13). Im MVP gibt es diese Schritte nicht.
+**Geräteliste ohne Vorlage** (`/gyms/:id/setup`): oben der Zähler „3 Geräte erfasst · 41 Übungen ausführbar“, darunter die erfassten Geräte.
 
-**Tablet und Desktop:** Die Geräteliste ist eine Tabelle mit direkt änderbaren Zellen.
+- **„Gerät hinzufügen“** (`GymEinrichten`) öffnet ein Blatt mit **„Gerät suchen“**. Gefunden werden Gerätetypen, Herstellermodelle und Geräte aus anderen Gyms, Modelle der Hersteller dieses Gyms zuerst; jeder Treffer zeigt Gewichtsbereich und Zahl der Übungen. Ein Treffer wird mit allen Angaben übernommen; du bestätigst nur Anzahl und Bereich, alles andere liegt unter „Details“ („Weichen die Werte hier vom Gerätedatensatz ab, gelten sie nur in diesem Gym.“). **„Speichern“** unten.
+- Ohne passenden Treffer: die letzte Zeile **„„Kabel“ als neues Gerät erfassen“** startet 9.4.
 
-**Ohne Internet:** Anlegen geht offline; ob es das Gym schon gibt, prüft Gymprint bei der Übertragung („Gym gibt es schon“: „Vorhandenes Gym übernehmen“ oder „Trotzdem anlegen“). Pro Tag ist die Zahl der Änderungen an Gyms begrenzt; darüber wartet die Änderung („wartet“) und geht am nächsten Tag hinaus.
+**Hersteller später ändern:** Auf der Gym-Seite steht „Hersteller: …“ mit **„Hersteller ändern“**. Geräte anderer Hersteller und ohne Hersteller lassen sich immer ergänzen.
+
+**Tablet und Desktop:** Abhakliste und Geräteliste sind Tabellen mit direkt änderbaren Zellen (Anzahl, Gewichtsbereich); rechts daneben die live aktualisierte Liste der ausführbaren Übungen.
+
+**Ohne Internet:** Anlegen und Vorlagen gehen offline, die abgehakten Geräte überträgt Gymprint beim nächsten Abgleich; Hersteller zuweisen geht nur mit Verbindung. Ob es das Gym schon gibt, prüft Gymprint bei der Übertragung („Gym gibt es schon“: „Vorhandenes Gym übernehmen“ oder „Trotzdem anlegen“). Pro Tag ist die Zahl der Änderungen an Gyms begrenzt; darüber wartet die Änderung („wartet“) und geht am nächsten Tag hinaus.
 
 ### 9.4 Neues Gerät erfassen (mit „Übungen zuordnen“)
 
@@ -1324,7 +1328,7 @@ Im Designentwurf gibt es Ansichten für **Prüfliste**, **Moderation**, **Herste
 - **Liste der Einträge**, häufig genutzte zuerst. Jeder Eintrag zeigt Name, Art („Für alle vorgeschlagen“, „Neue Übung vom Trainer“, „Übung des Grundbestands“, „Neues Gerät“), Zeitpunkt, den Vorschlag (Muskelgruppen und Equipment, bei Geräten Gewichtsbereich und zugeordnete Übungen, „In 3 Gyms · 6 Übungen“), bei Übungen des Trainers die Quellenlinks.
 - **„Freigeben“** macht den Eintrag zu „geprüft“. **„Korrigieren“** öffnet das Formular („Korrigieren und freigeben“; Korrekturen überschreibt ein späterer Dateiimport nicht). **„Zusammenführen“** führt mit einer vorhandenen Übung bzw. einem Datensatz zusammen; alle Pläne, Geräte und Gyms zeigen danach darauf. **„Verwerfen“**: Eine vorgeschlagene Übung verschwindet für alle anderen und bleibt für die vorschlagende Person als eigene Übung.
 - **Beschreibungen:** automatisch übersetzte oder vom Trainer verfasste Beschreibungstexte prüfen, die viel genutzte Übungen betreffen.
-- **Herstellerdaten** (Ausbaustufe 2): Prüfpunkte aus der Herstellerabfrage, gefiltert nach Quelle, Abfrage („Alle Abfragen“ hebt den Filter auf) und Art. Jeder Eintrag zeigt Quelle, Alter („Seit über 14 Tagen offen“ ab zwei Wochen) und den Vorschlag mit Sicherheit und Herkunft („Sicherheit 94 % · Regel“). Bis zur Freigabe ändert sich nichts.
+- **Herstellerdaten** (Ausbaustufe 2): Prüfpunkte aus der Herstellerabfrage, gefiltert nach Quelle, Abfrage („Alle Abfragen“ hebt den Filter auf) und Art. Jeder Eintrag zeigt Quelle, Alter („Seit über 14 Tagen offen“ ab zwei Wochen) und den Vorschlag mit Sicherheit in Prozent und Herkunft (z. B. Regel). Bis zur Freigabe ändert sich nichts.
   - **Unbekannter Gerätetyp**: Der Hersteller nennt einen Typ, den Gymprint nicht kennt. Typ wählen und **„Typ zuweisen“** oder **„Modell ignorieren“**.
   - **Unsichere Übungszuordnung**: **„Freigeben“** übernimmt den Vorschlag, oder über **„Andere Übung wählen“** eine Übung suchen.
   - **Dublette eines Mitgliederdatensatzes**: „Von Mitgliedern erfasst“ und „Herstellermodell“ nebeneinander mit Gewichten. **„Zusammenführen“** fragt nach und hängt alle Gym-Geräte auf das Herstellermodell um; Werte, die ein Gym bewusst anders gesetzt hat, bleiben.
@@ -1612,9 +1616,9 @@ Alle 88 Screen-IDs aus [design/screens.md](design/screens.md) mit dem Abschnitt 
 | HomegymTeilen | Homegym teilen | 9.6 | `/share/gym/:token` (Vorschau eines geteilten Homegyms) |
 | GymVerlauf | Gym: Verlauf | 9.2 | `/gyms/:id`, `/gyms/:id/history` |
 | GymNameOrt | Gym einrichten 1: Name und Ort | 9.3 | `/gyms/new` |
-| GymHersteller | Gym einrichten 2: Hersteller | 9.3 | `/gyms/new`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
-| GymAbhakliste | Gym einrichten 3: Abhakliste | 9.3 | `/gyms/new`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
-| GymEinrichten | Gym einrichten: Gerät hinzufügen | 9.3 | `/gyms/new`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
+| GymHersteller | Gym einrichten 2: Hersteller | 9.3 | `/gyms/new`, `/gyms/:id/manufacturers`, `/gyms/:id/template`, `/gyms/:id/stock`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
+| GymAbhakliste | Gym einrichten 3: Abhakliste | 9.3 | `/gyms/new`, `/gyms/:id/manufacturers`, `/gyms/:id/template`, `/gyms/:id/stock`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
+| GymEinrichten | Gym einrichten: Gerät hinzufügen | 9.3 | `/gyms/new`, `/gyms/:id/manufacturers`, `/gyms/:id/template`, `/gyms/:id/stock`, `/gyms/:id/setup`, `/gyms/:id/copy/:sourceId` |
 | GeraetNeu | Gerät erfassen: Übungen zuordnen | 9.4 | `/gyms/:id/equipment/new` |
 | GeraetBearbeiten | Gerät bearbeiten | 9.5 | `/gyms/:id/equipment/:equipmentId` |
 | Kontrahenten | Kontrahenten: Übersicht | 11.1 | `/rivals`, `/rivals/all` |
@@ -1641,7 +1645,7 @@ Alle 88 Screen-IDs aus [design/screens.md](design/screens.md) mit dem Abschnitt 
 | Zahlencode | Verbinden: Zahlencode | 11.13 | `/rivals/connect` |
 | Admin | Administration: Prüfliste | 12.1 | `/admin/review` |
 | AdminModeration | Administration: Moderation | 12.2 | `/admin/moderation` |
-| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/manufacturer-sources`, `/admin/catalog` (Gerätekatalog) |
+| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/manufacturer-sources` (Herstellerquellen, Ausbaustufe 2) und `/admin/catalog` (Gerätekatalog) |
 | AdminKi | Administration: KI-Konfiguration | 12.6 | `/admin/ai`, `/admin/exercises`, `/admin/plan-update`, `/admin/kpis`, `/admin/privacy`, `/admin/invitations`, `/admin/users`, `/admin/health`, `/admin/metrics`, `/admin/config`, `/admin/loggers` |
 | AdminReaktionen | Administration: Reaktionsvorlagen | 12.4 | `/admin/reactions` |
 | Stil | Stil: Neon Flow | 1.1 | `/design` |

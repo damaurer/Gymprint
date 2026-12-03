@@ -6,6 +6,7 @@ import app.gymprint.gym.repository.EquipmentCatalogStore.ImportRow;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.Parsed;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.ParsedAssignments;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.ParsedManufacturers;
+import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.ParsedTemplates;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.ParsedTypes;
 import app.gymprint.gym.service.catalog.EquipmentCatalogImporter.Details;
 import app.gymprint.gym.service.catalog.EquipmentCatalogImporter.Result;
@@ -132,11 +133,18 @@ public class CatalogImportService {
         return jdbc.execute((ConnectionCallback<Details>) connection -> {
             EquipmentCatalogImporter importer = new EquipmentCatalogImporter(connection);
             return switch (parsed) {
-                case ParsedTypes types -> importer.importDeviceTypes(types.file(), now);
-                case ParsedAssignments assignments -> importer.importAssignments(assignments.file(), now);
+                case ParsedTypes types -> withTypeModels(importer, importer.importDeviceTypes(types.file(), now), now);
+                case ParsedAssignments assignments -> withTypeModels(importer, importer.importAssignments(assignments.file(), now), now);
+                case ParsedTemplates templates -> importer.importTemplates(templates.file(), now);
                 case ParsedManufacturers manufacturers -> importer.importManufacturers(manufacturers.file(), now);
             };
         });
+    }
+
+    /** Typmodelle folgen Typen und Zuordnung (#135); im Probelauf mit zurückgerollt. */
+    private static Details withTypeModels(EquipmentCatalogImporter importer, Details details, Instant now) {
+        importer.syncTypeModels(now);
+        return details;
     }
 
     private static Parsed parse(byte[] content) {
@@ -154,6 +162,7 @@ public class CatalogImportService {
         String current = switch (row.kind()) {
             case "device-types" -> state.deviceTypesVersion();
             case "assignments" -> state.assignmentsVersion();
+            case "templates" -> state.templatesVersion();
             default -> state.manufacturersVersion();
         };
         return new ImportDto(

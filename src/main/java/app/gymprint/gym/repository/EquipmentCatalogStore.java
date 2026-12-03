@@ -6,10 +6,12 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -31,13 +33,13 @@ public class EquipmentCatalogStore {
 
     // --- Stand ---
 
-    public record State(String deviceTypesVersion, String assignmentsVersion, String manufacturersVersion, long revision) {}
+    public record State(String deviceTypesVersion, String assignmentsVersion, String manufacturersVersion, String templatesVersion, long revision) {}
 
     public State state() {
         return jdbc.queryForObject(
-            "select device_types_version, assignments_version, manufacturers_version, revision from equipment_catalog_state where id = 1",
+            "select device_types_version, assignments_version, manufacturers_version, templates_version, revision from equipment_catalog_state where id = 1",
             Map.of(),
-            (rs, i) -> new State(rs.getString(1), rs.getString(2), rs.getString(3), rs.getLong(4))
+            (rs, i) -> new State(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getLong(5))
         );
     }
 
@@ -577,5 +579,185 @@ public class EquipmentCatalogStore {
         );
         jdbc.update("delete from gym_manufacturer where gym_id = :from", new MapSqlParameterSource("from", fromGymId));
         return moved;
+    }
+
+    // --- Gym bestücken (#135) ---
+
+    /** Hersteller für die Auswahl beim Einrichten: Name, Zahl wählbarer Modelle, Zahl der Gyms mit diesem Hersteller. */
+    public record ManufacturerChoice(UUID id, String name, long models, long gyms) {}
+
+    private static final String CHOICE_SELECT = """
+        select f.id, f.name,
+          (select count(*) from equipment_model m where m.manufacturer_id = f.id and not m.catalog_hold and m.review_status not in ('discarded', 'merged')) as models,
+          (select count(*) from gym_manufacturer gm where gm.manufacturer_id = f.id) as gyms
+        from manufacturer f""";
+
+    private static ManufacturerChoice choice(ResultSet rs, int i) throws SQLException {
+        return new ManufacturerChoice(rs.getObject("id", UUID.class), rs.getString("name"), rs.getLong("models"), rs.getLong("gyms"));
+    }
+
+    /** Zugewiesene Hersteller eines Gyms in ihrer Reihenfolge (auch abgeschaltete, damit die Zuweisung sichtbar bleibt). */
+    public List<ManufacturerChoice> assignedManufacturers(UUID gymId) {
+        return jdbc.query(
+            CHOICE_SELECT + " join gym_manufacturer a on a.manufacturer_id = f.id and a.gym_id = :gym order by a.position, f.name",
+            new MapSqlParameterSource("gym", gymId),
+            EquipmentCatalogStore::choice
+        );
+    }
+
+    /** Hersteller der anderen Gyms desselben Anbieters, die häufigsten zuerst. */
+    public List<ManufacturerChoice> providerManufacturers(UUID providerId, UUID exceptGymId, int limit) {
+        return jdbc.query(
+            CHOICE_SELECT +
+            """
+             where f.active and f.id in (select gm.manufacturer_id from gym_manufacturer gm join gym g on g.id = gm.gym_id
+               where g.provider_id = :provider and g.id <> :gym and g.status = 'active')
+            order by (select count(*) from gym_manufacturer gm join gym g on g.id = gm.gym_id
+               where gm.manufacturer_id = f.id and g.provider_id = :provider) desc, f.name limit :limit""",
+            new MapSqlParameterSource("provider", providerId).addValue("gym", exceptGymId).addValue("limit", limit),
+            EquipmentCatalogStore::choice
+        );
+    }
+
+    /** Häufige Hersteller (in den meisten Gyms, dann mit den meisten Modellen). */
+    public List<ManufacturerChoice> frequentManufacturers(int limit) {
+        return jdbc.query(
+            "select * from (" + CHOICE_SELECT + " where f.active) c order by c.gyms desc, c.models desc, c.name limit :limit",
+            new MapSqlParameterSource("limit", limit),
+            EquipmentCatalogStore::choice
+        );
+    }
+
+    /** Vorhandene, aktive Hersteller aus {@code ids}. */
+    public Set<UUID> activeManufacturers(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(jdbc.queryForList("select id from manufacturer where active and id in (:ids)", new MapSqlParameterSource("ids", ids), UUID.class));
+    }
+
+    /** Ersetzt die Hersteller eines Gyms (Reihenfolge wie angegeben). */
+    public void replaceGymManufacturers(UUID gymId, List<UUID> manufacturerIds, Instant now) {
+        MapSqlParameterSource gym = new MapSqlParameterSource("gym", gymId);
+        if (manufacturerIds.isEmpty()) {
+            jdbc.update("delete from gym_manufacturer where gym_id = :gym", gym);
+            return;
+        }
+        jdbc.update("delete from gym_manufacturer where gym_id = :gym and manufacturer_id not in (:ids)", gym.addValue("ids", manufacturerIds));
+        int position = 0;
+        for (UUID id : manufacturerIds) {
+            jdbc.update(
+                """
+                insert into gym_manufacturer (gym_id, manufacturer_id, position, created_at) values (:gym, :manufacturer, :position, :now)
+                on conflict (gym_id, manufacturer_id) do update set position = :position""",
+                new MapSqlParameterSource("gym", gymId).addValue("manufacturer", id).addValue("position", ++position).addValue("now", Timestamp.from(now))
+            );
+        }
+    }
+
+    /** Wählbares Modell eines Herstellers für die Abhakliste, nur mit den nötigen Feldern. */
+    public record ManufacturerModelRow(
+        UUID id,
+        long version,
+        String name,
+        String typeId,
+        String deviceTypeId,
+        String modelText,
+        String productLine,
+        String weightKind,
+        java.math.BigDecimal weightMin,
+        java.math.BigDecimal weightMax,
+        java.math.BigDecimal weightStep,
+        String status,
+        UUID sourceId,
+        java.time.LocalDate sourceAsOf,
+        List<UUID> exerciseIds
+    ) {}
+
+    /** Wählbare Modelle eines Herstellers (ohne zurückgehaltene, verworfene und zusammengeführte), nach Name. */
+    public List<ManufacturerModelRow> manufacturerModels(UUID manufacturerId, int limit) {
+        return jdbc.query(
+            """
+            select m.id, m.version, m.name, m.type_id, m.device_type_id, m.model_text, m.product_line, m.weight_kind, m.weight_min, m.weight_max,
+              m.weight_step, m.status, m.source_id, m.source_as_of,
+              array(select e.exercise_id from equipment_model_exercise e where e.equipment_model_id = m.id order by e.exercise_id) as exercise_ids
+            from equipment_model m
+            where m.manufacturer_id = :manufacturer and not m.catalog_hold and m.review_status not in ('discarded', 'merged')
+            order by m.status, m.name, m.id limit :limit""",
+            new MapSqlParameterSource("manufacturer", manufacturerId).addValue("limit", limit),
+            (rs, i) -> {
+                java.sql.Date asOf = rs.getDate("source_as_of");
+                List<UUID> exercises = new java.util.ArrayList<>();
+                for (Object value : (Object[]) rs.getArray("exercise_ids").getArray()) {
+                    exercises.add((UUID) value);
+                }
+                return new ManufacturerModelRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("version"),
+                    rs.getString("name"),
+                    rs.getString("type_id"),
+                    rs.getString("device_type_id"),
+                    rs.getString("model_text"),
+                    rs.getString("product_line"),
+                    rs.getString("weight_kind"),
+                    rs.getBigDecimal("weight_min"),
+                    rs.getBigDecimal("weight_max"),
+                    rs.getBigDecimal("weight_step"),
+                    rs.getString("status"),
+                    rs.getObject("source_id", UUID.class),
+                    asOf == null ? null : asOf.toLocalDate(),
+                    List.copyOf(exercises)
+                );
+            }
+        );
+    }
+
+    /** Gym-Vorlage mit ihren Zeilen. */
+    public record TemplateRow(String id, long version, int position, String nameDe, String nameEn, String descriptionDe, String descriptionEn, boolean active, Instant curatedAt, List<TemplateItemRow> items) {}
+
+    public record TemplateItemRow(String deviceTypeId, int quantity, String areaDe, String areaEn) {}
+
+    /** Vorlagen nach Position; {@code activeOnly} nur aktive und nur Zeilen mit aktivem Typ. */
+    public List<TemplateRow> templates(boolean activeOnly) {
+        Map<String, List<TemplateItemRow>> items = new LinkedHashMap<>();
+        jdbc.query(
+            """
+            select i.template_id, i.device_type_id, i.quantity, i.area_de, i.area_en from gym_template_item i join device_type t on t.id = i.device_type_id
+            where not :activeOnly or t.active order by i.template_id, i.position""",
+            new MapSqlParameterSource("activeOnly", activeOnly),
+            rs -> {
+                items
+                    .computeIfAbsent(rs.getString(1), key -> new java.util.ArrayList<>())
+                    .add(new TemplateItemRow(rs.getString(2), rs.getInt(3), rs.getString(4), rs.getString(5)));
+            }
+        );
+        return jdbc.query(
+            "select id, version, position, name_de, name_en, description_de, description_en, active, curated_at from gym_template where not :activeOnly or active order by position, id",
+            new MapSqlParameterSource("activeOnly", activeOnly),
+            (rs, i) -> {
+                Timestamp curated = rs.getTimestamp("curated_at");
+                String id = rs.getString("id");
+                return new TemplateRow(
+                    id,
+                    rs.getLong("version"),
+                    rs.getInt("position"),
+                    rs.getString("name_de"),
+                    rs.getString("name_en"),
+                    rs.getString("description_de"),
+                    rs.getString("description_en"),
+                    rs.getBoolean("active"),
+                    curated == null ? null : curated.toInstant(),
+                    List.copyOf(items.getOrDefault(id, List.of()))
+                );
+            }
+        );
+    }
+
+    /** Schaltet eine Vorlage an oder ab (Administration); danach lässt der Dateiimport sie stehen. */
+    public boolean setTemplateActive(String id, long version, boolean active, Instant now) {
+        return jdbc.update(
+            "update gym_template set active = :active, curated_at = :now, version = version + 1, updated_at = :now where id = :id and version = :version",
+            new MapSqlParameterSource("id", id).addValue("version", version).addValue("active", active).addValue("now", Timestamp.from(now))
+        ) == 1;
     }
 }

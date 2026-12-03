@@ -41,6 +41,7 @@ class EquipmentCatalogFilesTest {
     private static final Path MANUFACTURERS = Path.of("docs/daten/hersteller.json");
     private static final Path LIBRARY = Path.of("docs/daten/uebungen-grundbestand.json");
     private static final Path SAMPLE = Path.of("docs/hersteller/beispiel/beispielwerk-produktliste.csv");
+    private static final Path TEMPLATES = Path.of("docs/daten/gym-vorlagen.json");
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     @Test
@@ -132,6 +133,30 @@ class EquipmentCatalogFilesTest {
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> read("{\"version\":\"1\",\"assignments\":[{\"exercise\":\"ex-a\",\"deviceType\":\"eq-a\",\"role\":\"maybe\",\"basis\":\"regel\"}]}"))
             .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theTemplatesNameKnownTypesAndFollowTheirSchema() throws IOException {
+        assertThat(kind(TEMPLATES)).isEqualTo(EquipmentCatalogFiles.Kind.TEMPLATES);
+        Set<String> known = new HashSet<>();
+        types().types().forEach(type -> known.add(type.id()));
+        EquipmentCatalogFiles.TemplateFile file;
+        try (InputStream input = Files.newInputStream(TEMPLATES)) {
+            file = EquipmentCatalogFiles.readTemplates(input);
+        }
+        assertThat(file.templates()).extracting(EquipmentCatalogFiles.Template::id).contains("tpl-typical-gym", "tpl-small-studio", "tpl-home-gym");
+        for (EquipmentCatalogFiles.Template template : file.templates()) {
+            assertThat(template.items()).allSatisfy(item -> {
+                assertThat(known).as(template.id()).contains(item.deviceType());
+                assertThat(item.quantity()).isBetween(1, 99);
+            });
+        }
+        JsonNode schema = JSON.readTree(Files.readString(Path.of("docs/formate/gym-vorlagen.schema.json")));
+        assertThat(schema.get("properties").get("templates")).isNotNull();
+        assertThatThrownBy(() -> read(
+            "{\"version\":\"1\",\"templates\":[{\"id\":\"tpl-a\",\"nameDe\":\"A\",\"nameEn\":\"A\",\"descriptionDe\":\"\",\"descriptionEn\":\"\","
+                + "\"items\":[{\"deviceType\":\"eq-a\",\"quantity\":1},{\"deviceType\":\"eq-a\",\"quantity\":2}]}]}"
+        )).isInstanceOf(IllegalArgumentException.class);
     }
 
     static DeviceTypeMatcher matcher() throws IOException {

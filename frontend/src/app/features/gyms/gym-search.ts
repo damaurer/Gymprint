@@ -244,7 +244,7 @@ export class GymSearch {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  /** „Homegym anlegen“: Name im Sheet, dann die Geräteliste („Schritt 2 von 2“). */
+  /** „Homegym anlegen“: Name im Sheet, dann die Vorlage (#135; Hersteller sind beim Homegym selten). */
   protected async addHome(): Promise<void> {
     const name = await this.sheets.open<string>(HomegymNewSheet, {
       label: this.translate.instant('gyms.home.newTitle') as string,
@@ -252,7 +252,7 @@ export class GymSearch {
     if (!name) return;
     const id = await this.store.createHome(name);
     await this.backStack.beforeNavigation();
-    await this.router.navigate(['/gyms', id, 'setup']);
+    await this.router.navigate(['/gyms', id, 'template']);
   }
 
   protected typed(value: string): void {

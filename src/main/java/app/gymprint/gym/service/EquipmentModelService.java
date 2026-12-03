@@ -1,6 +1,7 @@
 package app.gymprint.gym.service;
 
 import app.gymprint.exercise.service.ExerciseService;
+import app.gymprint.gym.domain.EquipmentEnums;
 import app.gymprint.gym.domain.EquipmentModel;
 import app.gymprint.gym.domain.EquipmentType;
 import app.gymprint.gym.domain.GymSearchText;
@@ -140,7 +141,7 @@ public class EquipmentModelService {
         if (gymId != null) {
             providerId = gyms.find(policy.visibleTo(viewer), gymId).orElseThrow(NotFoundException::new).providerId();
         }
-        List<EquipmentStore.ModelHit> hits = store.search(GymSearchText.normalize(query), typeId, providerId, page * size, size);
+        List<EquipmentStore.ModelHit> hits = store.search(GymSearchText.normalize(query), typeId, providerId, gymId, page * size, size);
         Map<UUID, EquipmentModel> found = models
             .findAllByIdIn(hits.stream().map(EquipmentStore.ModelHit::id).toList())
             .stream()
@@ -200,6 +201,10 @@ public class EquipmentModelService {
     public ModelChangeDto patch(UUID viewer, UUID id, Map<String, Object> body) {
         ModelFields fields = EquipmentInput.model(body);
         EquipmentModel model = writable(id);
+        if (model.getOrigin() == EquipmentEnums.Origin.TYPE && body.keySet().stream().anyMatch(key -> !"exerciseIds".equals(key))) {
+            // Typmodelle (#135) folgen dem Gerätetyp; Mitglieder ergänzen nur Übungen
+            throw GymErrors.invalid();
+        }
         if ((fields.name().present() && fields.name().value() == null) || (fields.type().present() && fields.type().value() == null)) {
             throw GymErrors.invalid();
         }

@@ -30,6 +30,7 @@ public final class EquipmentCatalogFiles {
 
     static final Pattern TYPE_ID = Pattern.compile("eq-[a-z0-9]+(-[a-z0-9]+)*");
     static final Pattern EXERCISE_ID = Pattern.compile("ex-[a-z0-9]+(-[a-z0-9]+)*");
+    static final Pattern TEMPLATE_ID = Pattern.compile("tpl-[a-z0-9]+(-[a-z0-9]+)*");
     static final Pattern MANUFACTURER_ID = Pattern.compile("mf-[a-z0-9]+(-[a-z0-9]+)*");
     static final Pattern COUNTRY = Pattern.compile("[A-Z]{2}");
     static final Pattern WIKIDATA = Pattern.compile("Q[1-9][0-9]*");
@@ -41,7 +42,8 @@ public final class EquipmentCatalogFiles {
     public enum Kind {
         DEVICE_TYPES("device-types", "deviceTypes"),
         ASSIGNMENTS("assignments", "assignments"),
-        MANUFACTURERS("manufacturers", "manufacturers");
+        MANUFACTURERS("manufacturers", "manufacturers"),
+        TEMPLATES("templates", "templates");
 
         private final String wire;
         private final String key;
@@ -85,8 +87,15 @@ public final class EquipmentCatalogFiles {
 
     public record ManufacturerFile(String version, List<Manufacturer> manufacturers) {}
 
+    /** Gerätetyp einer Gym-Vorlage mit Standardanzahl und Bereich (#135, ADR 0107). */
+    public record TemplateItem(String deviceType, int quantity, String areaDe, String areaEn) {}
+
+    public record Template(String id, String nameDe, String nameEn, String descriptionDe, String descriptionEn, List<TemplateItem> items) {}
+
+    public record TemplateFile(String version, List<Template> templates) {}
+
     /** Gelesene Datei einer der drei Arten. */
-    public sealed interface Parsed permits ParsedTypes, ParsedAssignments, ParsedManufacturers {
+    public sealed interface Parsed permits ParsedTypes, ParsedAssignments, ParsedManufacturers, ParsedTemplates {
         Kind kind();
 
         String version();
@@ -122,6 +131,16 @@ public final class EquipmentCatalogFiles {
         }
     }
 
+    public record ParsedTemplates(TemplateFile file) implements Parsed {
+        public Kind kind() {
+            return Kind.TEMPLATES;
+        }
+
+        public String version() {
+            return file.version();
+        }
+    }
+
     /** Liest eine hochgeladene Datei; die Art ergibt sich aus dem Schlüssel der Liste. */
     public static Parsed read(InputStream input) throws IOException {
         JsonNode root = JsonMapper.builder().build().readTree(input);
@@ -136,6 +155,7 @@ public final class EquipmentCatalogFiles {
             case DEVICE_TYPES -> new ParsedTypes(deviceTypes(root));
             case ASSIGNMENTS -> new ParsedAssignments(assignments(root));
             case MANUFACTURERS -> new ParsedManufacturers(manufacturers(root));
+            case TEMPLATES -> new ParsedTemplates(templates(root));
         };
     }
 
@@ -149,6 +169,55 @@ public final class EquipmentCatalogFiles {
 
     public static ManufacturerFile readManufacturers(InputStream input) throws IOException {
         return manufacturers(JsonMapper.builder().build().readTree(input));
+    }
+
+    public static TemplateFile readTemplates(InputStream input) throws IOException {
+        return templates(JsonMapper.builder().build().readTree(input));
+    }
+
+    /**
+     * Gym-Vorlagen (#135): je Vorlage jeder Typ höchstens einmal, Anzahl 1 bis 99. Ob die Typen existieren, prüft erst der
+     * Abgleich gegen die Datenbank (unbekannte zählen als übersprungen).
+     */
+    static TemplateFile templates(JsonNode root) {
+        String version = version(root);
+        List<Template> templates = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        Set<String> names = new HashSet<>();
+        JsonNode list = array(root, "templates");
+        if (list.isEmpty() || list.size() > 50) {
+            throw new IllegalArgumentException("invalid number of templates");
+        }
+        for (JsonNode node : list) {
+            String id = pattern(node, "id", TEMPLATE_ID, "templates");
+            if (!ids.add(id)) {
+                throw new IllegalArgumentException("duplicate template " + id);
+            }
+            String nameDe = text(node, "nameDe", id, MAX_NAME);
+            if (!names.add(GymSearchText.normalize(nameDe))) {
+                throw new IllegalArgumentException("duplicate template name in " + id);
+            }
+            List<TemplateItem> items = new ArrayList<>();
+            Set<String> types = new HashSet<>();
+            for (JsonNode item : array(node, "items")) {
+                String type = pattern(item, "deviceType", TYPE_ID, id);
+                if (!types.add(type)) {
+                    throw new IllegalArgumentException("duplicate device type " + type + " in " + id);
+                }
+                JsonNode quantity = item.get("quantity");
+                if (quantity == null || !quantity.isIntegralNumber() || quantity.asInt() < 1 || quantity.asInt() > 99) {
+                    throw new IllegalArgumentException("invalid quantity in " + id);
+                }
+                items.add(new TemplateItem(type, quantity.asInt(), text(item, "areaDe", id, MAX_NAME), text(item, "areaEn", id, MAX_NAME)));
+            }
+            if (items.isEmpty() || items.size() > 200) {
+                throw new IllegalArgumentException("invalid number of items in " + id);
+            }
+            templates.add(
+                new Template(id, nameDe, text(node, "nameEn", id, MAX_NAME), text(node, "descriptionDe", id, 200), text(node, "descriptionEn", id, 200), List.copyOf(items))
+            );
+        }
+        return new TemplateFile(version, List.copyOf(templates));
     }
 
     static DeviceTypeFile deviceTypes(JsonNode root) {

@@ -387,6 +387,10 @@ export async function gymAnlegen(page: Page, name: string, ort: string): Promise
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('textbox', { name: /^Ort/ }).fill(ort);
   await page.getByTestId('gym-next').click();
+  // Ohne Hersteller und ohne Vorlage direkt in die Einrichtung (#135)
+  await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/manufacturers$/);
+  await page.getByTestId('makers-unknown').click();
+  await page.getByTestId('template-none').click();
   await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
   return page.url().split('/').at(-2)!;
 }

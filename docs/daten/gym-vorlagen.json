@@ -1,0 +1,447 @@
+{
+  "version": "2026.12.1",
+  "hinweis": "Gym-Vorlagen (#135, FA-GYM-30, ADR 0107): Gerätetypen mit Standardanzahl und Bereich je Vorlage. Gepflegt wie der Gerätekatalog: Änderungen nur hier, Import beim Start über Liquibase oder über die Administration. Startbestand von Claude entworfen; Prüfung durch Maurer offen.",
+  "templates": [
+    {
+      "id": "tpl-typical-gym",
+      "nameDe": "Typisches Fitnessstudio",
+      "nameEn": "Typical gym",
+      "descriptionDe": "Freihantelbereich, gängige Maschinen, Kabelzüge und Cardio",
+      "descriptionEn": "Free weights, common machines, cables and cardio",
+      "items": [
+        {
+          "deviceType": "eq-dumbbells",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-barbell-olympic",
+          "quantity": 4,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-ez-bar",
+          "quantity": 2,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-weight-plates",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-flat-bench",
+          "quantity": 4,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-adjustable-bench",
+          "quantity": 4,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-preacher-bench",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-bench-press-station",
+          "quantity": 2,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-incline-bench-press-station",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-power-rack",
+          "quantity": 2,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-smith-machine",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-kettlebells",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-leg-press-45",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-hack-squat",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-leg-extension",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-leg-curl-seated",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-leg-curl-lying",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-hip-abduction",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-hip-adduction",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-calf-raise-standing",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-chest-press",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-pec-deck-rear-delt",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-shoulder-press",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-lat-pulldown",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-seated-row",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-assisted-dip-chin",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-ab-crunch",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-back-extension-bench",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-cable-crossover",
+          "quantity": 1,
+          "areaDe": "Kabelzüge",
+          "areaEn": "Cables"
+        },
+        {
+          "deviceType": "eq-cable-tower",
+          "quantity": 2,
+          "areaDe": "Kabelzüge",
+          "areaEn": "Cables"
+        },
+        {
+          "deviceType": "eq-low-row",
+          "quantity": 1,
+          "areaDe": "Kabelzüge",
+          "areaEn": "Cables"
+        },
+        {
+          "deviceType": "eq-treadmill",
+          "quantity": 6,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-bike-upright",
+          "quantity": 4,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-elliptical",
+          "quantity": 4,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-rower",
+          "quantity": 2,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-stair-climber",
+          "quantity": 2,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-pull-up-bar",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-dip-station",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-mat",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-medicine-balls",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-resistance-bands",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        }
+      ]
+    },
+    {
+      "id": "tpl-small-studio",
+      "nameDe": "Kleines Studio",
+      "nameEn": "Small studio",
+      "descriptionDe": "Kurzhanteln, ein Rack, einige Maschinen und Cardio",
+      "descriptionEn": "Dumbbells, one rack, a few machines and cardio",
+      "items": [
+        {
+          "deviceType": "eq-dumbbells",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-barbell-olympic",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-weight-plates",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-adjustable-bench",
+          "quantity": 2,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-power-rack",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-kettlebells",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-leg-press-seated",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-leg-extension-curl",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-chest-press",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-lat-row-combo",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-shoulder-press",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-abductor-adductor",
+          "quantity": 1,
+          "areaDe": "Maschinen",
+          "areaEn": "Machines"
+        },
+        {
+          "deviceType": "eq-cable-tower",
+          "quantity": 1,
+          "areaDe": "Kabelzüge",
+          "areaEn": "Cables"
+        },
+        {
+          "deviceType": "eq-treadmill",
+          "quantity": 2,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-bike-upright",
+          "quantity": 2,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-elliptical",
+          "quantity": 1,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        },
+        {
+          "deviceType": "eq-pull-up-bar",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-mat",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        }
+      ]
+    },
+    {
+      "id": "tpl-home-gym",
+      "nameDe": "Homegym",
+      "nameEn": "Home gym",
+      "descriptionDe": "Grundausstattung für zu Hause",
+      "descriptionEn": "Basic equipment at home",
+      "items": [
+        {
+          "deviceType": "eq-dumbbells-adjustable",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-barbell-olympic",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-weight-plates",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-adjustable-bench",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-squat-rack",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-kettlebells",
+          "quantity": 1,
+          "areaDe": "Freihantelbereich",
+          "areaEn": "Free weights"
+        },
+        {
+          "deviceType": "eq-pull-up-bar",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-resistance-bands",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-mat",
+          "quantity": 1,
+          "areaDe": "Funktionsbereich",
+          "areaEn": "Functional area"
+        },
+        {
+          "deviceType": "eq-bike-indoor",
+          "quantity": 1,
+          "areaDe": "Cardio",
+          "areaEn": "Cardio"
+        }
+      ]
+    }
+  ]
+}

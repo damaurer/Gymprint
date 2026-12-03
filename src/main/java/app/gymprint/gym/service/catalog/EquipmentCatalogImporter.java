@@ -8,6 +8,9 @@ import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.DeviceType;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.DeviceTypeFile;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.Manufacturer;
 import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.ManufacturerFile;
+import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.Template;
+import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.TemplateFile;
+import app.gymprint.gym.service.catalog.EquipmentCatalogFiles.TemplateItem;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Timestamp;
@@ -440,6 +443,152 @@ public final class EquipmentCatalogImporter {
             review++;
         }
         return new int[] { assigned, review };
+    }
+
+    // --- Gym-Vorlagen (#135) ---
+
+    private record TemplateRow(int position, String nameDe, String nameEn, String descriptionDe, String descriptionEn, String items, boolean active, boolean curated) {
+        boolean sameAs(TemplateRow other) {
+            return position == other.position && nameDe.equals(other.nameDe) && nameEn.equals(other.nameEn) && descriptionDe.equals(other.descriptionDe) &&
+                descriptionEn.equals(other.descriptionEn) && items.equals(other.items) && active == other.active;
+        }
+    }
+
+    /**
+     * Gleicht die Gym-Vorlagen ab (ADR 0107): neue und geänderte Vorlagen samt Zeilen, Vorlagen ohne Zeile in der Datei
+     * werden abgeschaltet; von der Administration gepflegte bleiben. Zeilen mit unbekanntem oder abgeschaltetem Typ zählen
+     * als übersprungen. Danach die Typmodelle ({@link TypeModels}).
+     */
+    public Details importTemplates(TemplateFile file, Instant now) {
+        Set<String> knownTypes = new HashSet<>(jdbc.queryForList("select id from device_type where active", Map.of(), String.class));
+        Map<String, TemplateRow> existing = new LinkedHashMap<>();
+        Map<String, StringBuilder> existingItems = new HashMap<>();
+        jdbc.query(
+            "select template_id, device_type_id, quantity, area_de, area_en from gym_template_item order by template_id, position",
+            Map.of(),
+            rs -> {
+                existingItems
+                    .computeIfAbsent(rs.getString(1), key -> new StringBuilder())
+                    .append(rs.getString(2))
+                    .append('|')
+                    .append(rs.getInt(3))
+                    .append('|')
+                    .append(rs.getString(4))
+                    .append('|')
+                    .append(rs.getString(5))
+                    .append('\n');
+            }
+        );
+        jdbc.query(
+            "select id, position, name_de, name_en, description_de, description_en, active, curated_at from gym_template",
+            Map.of(),
+            rs -> {
+                String id = rs.getString("id");
+                existing.put(
+                    id,
+                    new TemplateRow(
+                        rs.getInt("position"),
+                        rs.getString("name_de"),
+                        rs.getString("name_en"),
+                        rs.getString("description_de"),
+                        rs.getString("description_en"),
+                        existingItems.getOrDefault(id, new StringBuilder()).toString(),
+                        rs.getBoolean("active"),
+                        rs.getTimestamp("curated_at") != null
+                    )
+                );
+            }
+        );
+        List<String> created = new ArrayList<>();
+        List<String> updated = new ArrayList<>();
+        List<String> removed = new ArrayList<>();
+        int unchanged = 0;
+        int kept = 0;
+        int skipped = 0;
+        int position = 0;
+        Set<String> inFile = new HashSet<>();
+        for (Template template : file.templates()) {
+            position++;
+            inFile.add(template.id());
+            List<TemplateItem> items = new ArrayList<>();
+            for (TemplateItem item : template.items()) {
+                if (knownTypes.contains(item.deviceType())) {
+                    items.add(item);
+                } else {
+                    skipped++;
+                }
+            }
+            StringBuilder itemKey = new StringBuilder();
+            for (TemplateItem item : items) {
+                itemKey.append(item.deviceType()).append('|').append(item.quantity()).append('|').append(item.areaDe()).append('|').append(item.areaEn()).append('\n');
+            }
+            TemplateRow next = new TemplateRow(position, template.nameDe(), template.nameEn(), template.descriptionDe(), template.descriptionEn(), itemKey.toString(), true, false);
+            TemplateRow before = existing.get(template.id());
+            if (before != null && before.curated()) {
+                kept++;
+                continue;
+            }
+            if (before != null && before.sameAs(next)) {
+                unchanged++;
+                continue;
+            }
+            MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("id", template.id())
+                .addValue("now", Timestamp.from(now))
+                .addValue("position", position)
+                .addValue("nameDe", template.nameDe())
+                .addValue("nameEn", template.nameEn())
+                .addValue("descriptionDe", template.descriptionDe())
+                .addValue("descriptionEn", template.descriptionEn());
+            jdbc.update(
+                """
+                insert into gym_template (id, version, updated_at, position, name_de, name_en, description_de, description_en, active)
+                values (:id, 0, :now, :position, :nameDe, :nameEn, :descriptionDe, :descriptionEn, true)
+                on conflict (id) do update set version = gym_template.version + 1, updated_at = :now, position = :position, name_de = :nameDe,
+                  name_en = :nameEn, description_de = :descriptionDe, description_en = :descriptionEn, active = true""",
+                params
+            );
+            jdbc.update("delete from gym_template_item where template_id = :id", params);
+            int itemPosition = 0;
+            for (TemplateItem item : items) {
+                jdbc.update(
+                    """
+                    insert into gym_template_item (template_id, device_type_id, position, quantity, area_de, area_en)
+                    values (:template, :type, :position, :quantity, :areaDe, :areaEn)""",
+                    new MapSqlParameterSource()
+                        .addValue("template", template.id())
+                        .addValue("type", item.deviceType())
+                        .addValue("position", ++itemPosition)
+                        .addValue("quantity", item.quantity())
+                        .addValue("areaDe", item.areaDe())
+                        .addValue("areaEn", item.areaEn())
+                );
+            }
+            (before == null ? created : updated).add(template.id());
+        }
+        for (Map.Entry<String, TemplateRow> entry : existing.entrySet()) {
+            if (inFile.contains(entry.getKey()) || !entry.getValue().active()) {
+                continue;
+            }
+            if (entry.getValue().curated()) {
+                kept++;
+                continue;
+            }
+            jdbc.update(
+                "update gym_template set active = false, version = version + 1, updated_at = :now where id = :id",
+                new MapSqlParameterSource("id", entry.getKey()).addValue("now", Timestamp.from(now))
+            );
+            removed.add(entry.getKey());
+        }
+        TypeModels.Result models = syncTypeModels(now);
+        Result result = new Result(created.size(), updated.size(), removed.size(), unchanged, kept, skipped, 0, 0, models.gyms());
+        finish("templates_version", file.version(), result.changed() || models.created() + models.updated() > 0);
+        return new Details(result, Set.of(), created, updated, removed);
+    }
+
+    /** Typmodelle aller Gerätetypen abgleichen (nach jeder Änderung an Typen oder Zuordnung). */
+    public TypeModels.Result syncTypeModels(Instant now) {
+        return TypeModels.sync(jdbc, now);
     }
 
     // --- gemeinsam ---

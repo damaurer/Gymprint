@@ -465,6 +465,10 @@ gymprint:
     equipment-catalog:
       capacity: 30
       period: 1h
+    # Modelle eines Herstellers für die Abhakliste beim Einrichten (#135); der Client hält sie im Offline-Speicher
+    manufacturer-models:
+      capacity: 60
+      period: 1h
     # Missbrauchsmeldungen zu Gyms (#88); jede landet bei der Moderation (#90)
     gym-abuse-reports:
       capacity: 20

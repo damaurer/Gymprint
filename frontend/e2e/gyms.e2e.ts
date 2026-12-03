@@ -76,8 +76,13 @@ test.describe('Gyms', () => {
     await page.getByRole('textbox', { name: /^Ort/ }).fill(`Ort ${token}`);
     await page.getByTestId('gym-next').click();
 
+    // Schritt 2 (Hersteller) und 3 (Vorlage) überspringen (#135)
+    await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/manufacturers$/);
+    await expect(page.getByText('Gym anlegen · Schritt 2 von 4')).toBeVisible();
+    await page.getByTestId('makers-unknown').click();
+    await expect(page.getByText('Gym anlegen · Schritt 3 von 4')).toBeVisible();
+    await page.getByTestId('template-none').click();
     await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
-    await expect(page.getByText('Gym anlegen · Schritt 2 von 2')).toBeVisible();
     await expect(page.getByTestId('gym-setup-count')).toContainText('0 Geräte erfasst');
     await expect(page.getByTestId('gym-copy')).toBeVisible();
     await expectAccessible(page);
@@ -105,12 +110,15 @@ test.describe('Gyms', () => {
   });
 });
 
-/** Legt ein Gym an und landet auf „Schritt 2 von 2“ (#84). */
+/** Legt ein Gym an und landet ohne Hersteller und Vorlage in der Einrichtung (#84, #135). */
 async function createGym(page: Page, name: string, city: string): Promise<string> {
   await page.goto('/gyms/new');
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('textbox', { name: /^Ort/ }).fill(city);
   await page.getByTestId('gym-next').click();
+  await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/manufacturers$/);
+  await page.getByTestId('makers-unknown').click();
+  await page.getByTestId('template-none').click();
   await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
   await expect(page.getByTestId('gym-setup-count')).toContainText('0 Geräte erfasst');
   return page.url().split('/').at(-2)!;
@@ -335,7 +343,7 @@ test.describe('Homegym anlegen und teilen (#89)', () => {
   }, testInfo) => {
     const name = `Keller ${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
 
-    // Person A: Homegym anlegen (nur ein Name), danach die Geräteliste
+    // Person A: Homegym anlegen (nur ein Name), danach Vorlage und Geräteliste
     const a = await person(browser, testInfo);
     await openSearch(a.page);
     await a.page.getByTestId('homegym-add').click();
@@ -344,6 +352,9 @@ test.describe('Homegym anlegen und teilen (#89)', () => {
     await sheet.getByTestId('homegym-name').fill(name);
     await expectAccessible(a.page);
     await sheet.getByTestId('homegym-create').click();
+    // Homegyms beginnen bei der Vorlage (#135); hier ohne Vorlage
+    await expect(a.page).toHaveURL(/\/gyms\/[0-9a-f-]+\/template$/);
+    await a.page.getByTestId('template-none').click();
     await expect(a.page).toHaveURL(/\/gyms\/[0-9a-f-]+\/setup$/);
     const gymId = a.page.url().split('/').at(-2)!;
     await synced(a.page);
@@ -402,5 +413,77 @@ test.describe('Homegym anlegen und teilen (#89)', () => {
     await expect(b.page.getByRole('heading', { level: 2, name })).toBeVisible();
     await expect(b.page.getByTestId('gym-share')).toBeVisible();
     await b.page.context().close();
+  });
+});
+
+test.describe('Gym bestücken über Hersteller und Vorlagen (#135)', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  /** Modelle wie aus der erfundenen Beispielquelle (docs/hersteller/beispiel/, ADR 0103). */
+  const BEISPIEL = [
+    ['bw-1003', 'Lat Pulldown', 'eq-lat-pulldown', 5, 120, 'current'],
+    ['bw-1002', 'Seated Leg Curl', 'eq-leg-curl-seated', 5, 100, 'current'],
+    ['bw-0900', 'Chest Press Gen 1', null, 5, 90, 'discontinued'],
+  ] as const;
+
+  test('weist dem Gym Hersteller zu und zeigt deren Modelle mit Gewichtsbereichen in der Abhakliste', async ({
+    page,
+  }) => {
+    const token = Date.now().toString(36);
+    await page.route(/\/api\/manufacturers\/[0-9a-f-]+\/models$/, (route) =>
+      route.fulfill({
+        json: {
+          manufacturerId: route.request().url().split('/').at(-2),
+          name: 'gym80',
+          models: BEISPIEL.map(([id, name, deviceTypeId, weightMin, weightMax, status], index) => ({
+            id: `00000000-0000-4000-8000-00000000000${index}`,
+            version: 1,
+            name: `${name} ${id}`,
+            typeId: 'eq-machine',
+            deviceTypeId,
+            modelText: null,
+            productLine: null,
+            weightKind: 'stack',
+            weightMin,
+            weightMax,
+            weightStep: 5,
+            status,
+            manufacturerId: route.request().url().split('/').at(-2),
+            sourceId: null,
+            sourceAsOf: '2026-11-30',
+            exerciseIds: [],
+          })),
+        },
+      }),
+    );
+    await page.goto('/gyms/new');
+    await page.getByRole('textbox', { name: /^Name/ }).fill(`Herstellerstudio ${token}`);
+    await page.getByRole('textbox', { name: /^Ort/ }).fill(`Ort ${token}`);
+    await page.getByTestId('gym-next').click();
+    await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/manufacturers$/);
+    const gymId = page.url().split('/').at(-2)!;
+
+    // Suche über Aliasnamen
+    await page.getByRole('combobox', { name: 'Hersteller suchen' }).fill('gym 8');
+    await page.getByTestId('makers-matches').getByRole('button', { name: /gym80/ }).click();
+    await expect(page.getByTestId('makers-chosen')).toContainText('gym80');
+    await expectAccessible(page);
+    await page.getByTestId('makers-next').click();
+
+    await expect(page).toHaveURL(new RegExp(`/gyms/${gymId}/stock$`));
+    await expect(page.getByText('Gym anlegen · Schritt 4 von 4')).toBeVisible();
+    await expect(page.getByText('Lat Pulldown bw-1003')).toBeVisible();
+    await expect(page.getByText('5–120 kg').first()).toBeVisible();
+    await expect(page.getByText(/eingestellt/)).toBeVisible();
+    await page.getByRole('checkbox', { name: /Lat Pulldown bw-1003/ }).check();
+    await expect(page.getByTestId('stock-count')).toContainText('1 Gerät ausgewählt');
+    await expectAccessible(page);
+
+    // Zuweisung auf der Gym-Seite sichtbar und änderbar
+    await page.goto(`/gyms/${gymId}`);
+    await expect(page.getByTestId('gym-makers')).toContainText('gym80');
+    await page.getByTestId('gym-makers-edit').click();
+    await expect(page).toHaveURL(new RegExp(`/gyms/${gymId}/manufacturers\\?edit=1$`));
+    await expect(page.getByTestId('makers-chosen')).toContainText('gym80');
   });
 });

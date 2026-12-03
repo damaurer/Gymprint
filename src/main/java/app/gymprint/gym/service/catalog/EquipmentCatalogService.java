@@ -38,6 +38,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -135,8 +136,21 @@ public class EquipmentCatalogService {
         List<DeviceTypeDto> deviceTypes,
         Map<String, List<UUID>> required,
         Map<String, List<UUID>> optional,
-        List<SourceDto> sources
+        List<SourceDto> sources,
+        List<TemplateDto> templates,
+        List<ManufacturerRefDto> manufacturers
     ) {}
+
+    /**
+     * Gym-Vorlage im Spiegel (#135, ADR 0107): Gerätetypen mit Standardanzahl und Bereich je Sprache; {@code modelId} ist
+     * das Typmodell, das ein Gym übernimmt ({@link TypeModels#modelId}).
+     */
+    public record TemplateDto(String id, String nameDe, String nameEn, String descriptionDe, String descriptionEn, List<TemplateItemDto> items) {}
+
+    public record TemplateItemDto(String deviceTypeId, UUID modelId, int quantity, String areaDe, String areaEn) {}
+
+    /** Hersteller für Suche und Auswahl beim Einrichten (#135), auch offline aus dem Spiegel. */
+    public record ManufacturerRefDto(UUID id, String name, List<String> aliases, long models) {}
 
     /**
      * Herstellerquelle mit Quellenangabe (#133, FA-HERST-07, ADR 0103): erscheint am Gerät neben „Herstellerdaten,
@@ -182,7 +196,28 @@ public class EquipmentCatalogService {
         }
         String version = String.valueOf(state.deviceTypesVersion()) + "/" + state.assignmentsVersion();
         List<SourceDto> sources = sourceStore.attributions().stream().map(row -> new SourceDto(row.sourceId(), row.manufacturerName(), row.attribution())).toList();
-        return new CatalogDto(state.revision(), version, types, required, optional, sources);
+        List<TemplateDto> templates = store
+            .templates(true)
+            .stream()
+            .map(row ->
+                new TemplateDto(
+                    row.id(),
+                    row.nameDe(),
+                    row.nameEn(),
+                    row.descriptionDe(),
+                    row.descriptionEn(),
+                    row.items().stream().map(item -> new TemplateItemDto(item.deviceTypeId(), TypeModels.modelId(item.deviceTypeId()), item.quantity(), item.areaDe(), item.areaEn())).toList()
+                )
+            )
+            .toList();
+        List<ManufacturerRefDto> manufacturers = store
+            .manufacturers("", 5000)
+            .stream()
+            .filter(ManufacturerRow::active)
+            .map(row -> new ManufacturerRefDto(row.id(), row.name(), strings(row.aliases()), row.models()))
+            .toList();
+        version += "/" + state.templatesVersion();
+        return new CatalogDto(state.revision(), version, types, required, optional, sources, templates, manufacturers);
     }
 
     // --- Gerätetypen ---
@@ -276,6 +311,7 @@ public class EquipmentCatalogService {
         if (before.active() != active) {
             executability.markDue(equipmentGyms(Set.of(id)));
         }
+        TypeModels.sync(new NamedParameterJdbcTemplate(jdbc), now);
         store.bumpRevision();
         audit.record(adminId, "device-type.change", TARGET_TYPE, null, "type=" + id + ";active=" + active);
         return admin(store.type(id).orElseThrow());
@@ -318,6 +354,7 @@ public class EquipmentCatalogService {
             return new AssignmentResultDto(deviceTypeId, exerciseId, role, new ImpactDto(0, 0));
         }
         store.setAssignment(deviceTypeId, exerciseId, role, clock.instant());
+        TypeModels.sync(new NamedParameterJdbcTemplate(jdbc), clock.instant());
         if ("required".equals(before) || "required".equals(role)) {
             executability.markDue(equipmentGyms(Set.of(deviceTypeId)));
         }

@@ -75,7 +75,10 @@
       "notFoundTitle": "Gym nicht gefunden",
       "notFound": "Dieses Gym gibt es nicht oder nicht mehr. Ohne Verbindung findest du nur deine Gyms.",
       "toSearch": "Zur Gym-Suche",
-      "addEquipment": "Gerät hinzufügen"
+      "addEquipment": "Gerät hinzufügen",
+      "makers": "Hersteller: {{names}}",
+      "makersNone": "Keine Hersteller hinterlegt",
+      "makersEdit": "Hersteller ändern"
     },
     "new": {
       "step": "Gym anlegen · Schritt {{step}} von {{total}}",
@@ -281,7 +284,8 @@
       "origin": {
         "member": "von Mitgliedern erfasst",
         "manufacturer": "Herstellerdaten",
-        "admin": "von Gymprint gepflegt"
+        "admin": "von Gymprint gepflegt",
+        "type": "aus dem Gerätetyp"
       },
       "originStand": "{{origin}} · Stand {{date}}",
       "originSource": "{{text}} · Quelle: {{source}}",
@@ -323,7 +327,9 @@
       "effective": {
         "defective": "defekt",
         "removed": "nicht mehr da"
-      }
+      },
+      "deviatesManufacturer": "weicht vom Hersteller ab ({{value}})",
+      "restoreManufacturer": "Herstellerwert wiederherstellen"
     },
     "setup": {
       "count": "{{count}} Geräte erfasst",
@@ -421,7 +427,8 @@
         "gym-blocked": "Gym gesperrt",
         "gym-unblocked": "Gym entsperrt",
         "gym-merged": "Gyms zusammengeführt",
-        "equipment-model-replaced": "Gerätedatensatz zusammengeführt"
+        "equipment-model-replaced": "Gerätedatensatz zusammengeführt",
+        "gym-manufacturers-changed": "Hersteller geändert"
       },
       "field": {
         "name": "Name",
@@ -438,7 +445,8 @@
         "weightMax": "Gewicht bis",
         "weightStep": "Schritt",
         "manufacturerText": "Hersteller",
-        "modelText": "Modell"
+        "modelText": "Modell",
+        "manufacturers": "Hersteller"
       },
       "override": {
         "added": "hier möglich",
@@ -585,6 +593,48 @@
       "copy": "Eigenes Homegym als Kopie anlegen",
       "copied": "Kopie angelegt.",
       "dismiss": "Ausblenden"
+    },
+    "makers": {
+      "title": "Welche Hersteller stehen im Gym?",
+      "editTitle": "Hersteller des Gyms",
+      "text": "Mit Herstellern kommen Gewichtsbereiche und Übungen aus den Modelldaten. Du hakst danach nur noch ab, was dasteht.",
+      "chosen": "Ausgewählt · {{count}}",
+      "removeOf": "{{name}} entfernen",
+      "none": "Noch kein Hersteller ausgewählt.",
+      "search": "Hersteller suchen",
+      "noMatch": "Kein Hersteller gefunden.",
+      "models": "{{count}} Modelle",
+      "modelsOne": "1 Modell",
+      "frequent": "Häufige Hersteller",
+      "provider": "an anderen Standorten",
+      "offline": "Ohne Verbindung kannst du Hersteller nicht zuweisen. Starte mit einer Vorlage, das geht auch offline.",
+      "unknown": "Hersteller unbekannt",
+      "save": "Speichern",
+      "notYet": "Das Gym ist noch nicht übertragen. Versuche es gleich noch einmal.",
+      "saved": "Hersteller gespeichert.",
+      "failed": "Die Hersteller ließen sich gerade nicht speichern. Versuche es gleich noch einmal."
+    },
+    "template": {
+      "title": "Womit startest du?",
+      "text": "Eine Vorlage schlägt die üblichen Geräte vor. Du hakst ab, was dasteht, und passt die Anzahl an.",
+      "types": "{{count}} Gerätearten",
+      "unavailable": "Die Vorlagen sind noch nicht geladen. Du kannst ohne Vorlage starten.",
+      "none": "Ohne Vorlage"
+    },
+    "stock": {
+      "title": "Was steht im Gym?",
+      "template": "Vorlage: {{name}}",
+      "makers": "Hersteller: {{names}}",
+      "offline": "Ohne Verbindung überträgt Gymprint die abgehakten Geräte beim nächsten Abgleich.",
+      "filter": "Nach Hersteller filtern",
+      "all": "Alle",
+      "check": "Ausgewählt",
+      "discontinued": "eingestellt",
+      "emptyTitle": "Keine Modelle",
+      "empty": "Für diese Hersteller kennt Gymprint noch keine Modelle. Füge die Geräte selbst hinzu.",
+      "unavailableTitle": "Modelle nicht verfügbar",
+      "unavailable": "Die Modelle der Hersteller kennt Gymprint ohne Verbindung noch nicht. Starte mit einer Vorlage oder versuche es online.",
+      "failed": "Die Geräte ließen sich gerade nicht übernehmen. Versuche es gleich noch einmal."
     }
   }
 }
