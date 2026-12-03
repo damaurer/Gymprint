@@ -1324,7 +1324,7 @@ Im Designentwurf gibt es Ansichten für **Prüfliste**, **Moderation**, **Herste
 - **Liste der Einträge**, häufig genutzte zuerst. Jeder Eintrag zeigt Name, Art („Für alle vorgeschlagen“, „Neue Übung vom Trainer“, „Übung des Grundbestands“, „Neues Gerät“), Zeitpunkt, den Vorschlag (Muskelgruppen und Equipment, bei Geräten Gewichtsbereich und zugeordnete Übungen, „In 3 Gyms · 6 Übungen“), bei Übungen des Trainers die Quellenlinks.
 - **„Freigeben“** macht den Eintrag zu „geprüft“. **„Korrigieren“** öffnet das Formular („Korrigieren und freigeben“; Korrekturen überschreibt ein späterer Dateiimport nicht). **„Zusammenführen“** führt mit einer vorhandenen Übung bzw. einem Datensatz zusammen; alle Pläne, Geräte und Gyms zeigen danach darauf. **„Verwerfen“**: Eine vorgeschlagene Übung verschwindet für alle anderen und bleibt für die vorschlagende Person als eigene Übung.
 - **Beschreibungen:** automatisch übersetzte oder vom Trainer verfasste Beschreibungstexte prüfen, die viel genutzte Übungen betreffen.
-- **Herstellerdaten** (Ausbaustufe 2): Prüfpunkte aus der Herstellerabfrage, gefiltert nach Quelle, Abfrage („Alle Abfragen“ hebt den Filter auf) und Art. Jeder Eintrag zeigt Quelle, Alter („Seit über 14 Tagen offen“ ab zwei Wochen) und den Vorschlag mit Sicherheit und Herkunft („Sicherheit 94 % · Regel“). Bis zur Freigabe ändert sich nichts.
+- **Herstellerdaten** (Ausbaustufe 2): Prüfpunkte aus der Herstellerabfrage, gefiltert nach Quelle, Abfrage („Alle Abfragen“ hebt den Filter auf) und Art. Jeder Eintrag zeigt Quelle, Alter („Seit über 14 Tagen offen“ ab zwei Wochen) und den Vorschlag mit Sicherheit in Prozent und Herkunft (Regel oder Sprachmodell). Bis zur Freigabe ändert sich nichts.
   - **Unbekannter Gerätetyp**: Der Hersteller nennt einen Typ, den Gymprint nicht kennt. Typ wählen und **„Typ zuweisen“** oder **„Modell ignorieren“**.
   - **Unsichere Übungszuordnung**: **„Freigeben“** übernimmt den Vorschlag, oder über **„Andere Übung wählen“** eine Übung suchen.
   - **Dublette eines Mitgliederdatensatzes**: „Von Mitgliedern erfasst“ und „Herstellermodell“ nebeneinander mit Gewichten. **„Zusammenführen“** fragt nach und hängt alle Gym-Geräte auf das Herstellermodell um; Werte, die ein Gym bewusst anders gesetzt hat, bleiben.
@@ -1641,7 +1641,7 @@ Alle 88 Screen-IDs aus [design/screens.md](design/screens.md) mit dem Abschnitt 
 | Zahlencode | Verbinden: Zahlencode | 11.13 | `/rivals/connect` |
 | Admin | Administration: Prüfliste | 12.1 | `/admin/review` |
 | AdminModeration | Administration: Moderation | 12.2 | `/admin/moderation` |
-| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/manufacturer-sources`, `/admin/catalog` (Gerätekatalog) |
+| AdminHerstellerquellen | Administration: Herstellerquellen | 12.3 | `/admin/manufacturer-sources` (Herstellerquellen, Ausbaustufe 2) und `/admin/catalog` (Gerätekatalog) |
 | AdminKi | Administration: KI-Konfiguration | 12.6 | `/admin/ai`, `/admin/exercises`, `/admin/plan-update`, `/admin/kpis`, `/admin/privacy`, `/admin/invitations`, `/admin/users`, `/admin/health`, `/admin/metrics`, `/admin/config`, `/admin/loggers` |
 | AdminReaktionen | Administration: Reaktionsvorlagen | 12.4 | `/admin/reactions` |
 | Stil | Stil: Neon Flow | 1.1 | `/design` |
