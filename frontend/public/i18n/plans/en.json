@@ -97,7 +97,9 @@
       "limitReached": "The plan is full ({{max}} exercises).",
       "add": "Add {{count}}",
       "addOne": "Add 1",
-      "done": "Done"
+      "done": "Done",
+      "myGym": "Possible in my gym",
+      "noGym": "Set a home gym to filter by exercises possible there."
     },
     "config": {
       "loading": "Loading exercise …",

@@ -172,6 +172,12 @@ gymprint:
     coordinate-decimals: 3
     nearby-max-radius-meters: 10000
     nearby-max-results: 20
+    # Ausführbare Übungen je Gym (#85, ADR 0058): Neuberechnung nach Änderungen entprellt, Hintergrundlauf für fällige,
+    # neue und nach Änderungen der Übungsbibliothek alle Gyms in Stapeln
+    executability:
+      debounce: PT2S
+      batch-size: 200
+      cron: ${GYMPRINT_GYM_EXECUTABILITY_CRON:*/2 * * * * *}
   # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
   # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
   geo:

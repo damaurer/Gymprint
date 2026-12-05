@@ -30,6 +30,10 @@ public class GymChangeService {
     public static final String EQUIPMENT_CHANGED = "equipment-changed";
     public static final String EQUIPMENT_REMOVED = "equipment-removed";
     public static final String EQUIPMENT_STATUS_CHANGED = "equipment-status-changed";
+    /** Übung im Gym ergänzt oder ausgeschlossen (#85), alter und neuer Wert mit {@code kind}. */
+    public static final String EXERCISE_OVERRIDE_SET = "exercise-override-set";
+    /** Anpassung aufgehoben (#85). */
+    public static final String EXERCISE_OVERRIDE_CLEARED = "exercise-override-cleared";
 
     private final EquipmentStore store;
     private final JsonMapper json;

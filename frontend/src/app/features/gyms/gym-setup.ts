@@ -16,6 +16,7 @@ import { map } from 'rxjs';
 
 import type { Gym } from '../../core/gyms/gym';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore } from '../../core/gyms/gym.service';
 import { BackStackService } from '../../core/navigation/back-stack.service';
 import { Icon } from '../../shared/icon/icon';
@@ -25,18 +26,19 @@ import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { EquipmentAdder } from './equipment-add-sheet';
 import { EquipmentList } from './equipment-list';
+import { ExecutableList } from './executable-list';
 import { type FinishChoice, FinishSheet } from './finish-sheet';
 import { SourceSheet, type SourceSheetData } from './source-sheet';
 
 /**
- * Geräteliste beim Einrichten (#84, „Schritt 2 von 2“ nach `GymNameOrt`): oben der Zähler „3 Geräte erfasst“ (die
- * ausführbaren Übungen ergänzt #85), darunter die Geräte mit Anzahl und Gewichtsbereich, dazu „Als Kopie eines anderen
+ * Geräteliste beim Einrichten (#84, „Schritt 2 von 2“ nach `GymNameOrt`): oben der Zähler „3 Geräte erfasst ·
+ * 42 Übungen ausführbar“ (#85, lokal nach FR-11), darunter die Geräte mit Anzahl und Gewichtsbereich, dazu „Als Kopie eines anderen
  * Gyms starten“ (nur solange das Gym leer ist) und „Gerät hinzufügen“; unten „Fertig“ mit der Frage nach festem Gym
- * oder Favorit. Ab Tablet quer rechts die Vorschau der ausführbaren Übungen (#85).
+ * oder Favorit. Ab Tablet quer rechts die Vorschau der ausführbaren Übungen (#85), live bei jeder Änderung.
  */
 @Component({
   selector: 'gp-gym-setup',
-  imports: [Button, EmptyState, EquipmentList, Icon, Skeleton, TranslatePipe],
+  imports: [Button, EmptyState, EquipmentList, ExecutableList, Icon, Skeleton, TranslatePipe],
   template: `
     <p class="step">{{ 'gyms.new.step' | translate: { step: 2, total: 2 } }}</p>
     @if (gym(); as g) {
@@ -68,11 +70,7 @@ import { SourceSheet, type SourceSheetData } from './source-sheet';
         @if (wide()) {
           <aside class="preview" aria-labelledby="gym-setup-preview">
             <h3 id="gym-setup-preview" class="label">{{ 'gyms.page.tabExercises' | translate }}</h3>
-            <gp-empty-state
-              icon="plans"
-              [title]="'gyms.page.exercisesEmptyTitle' | translate"
-              [text]="'gyms.setup.preview' | translate"
-            />
+            <gp-executable-list [gymId]="g.id" [items]="items()" [editable]="true" />
           </aside>
         }
       </div>
@@ -156,6 +154,7 @@ export class GymSetup {
   private readonly backStack = inject(BackStackService);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly executability = inject(ExecutabilityService);
 
   /** Routenparameter. */
   readonly id = input.required<string>();
@@ -179,7 +178,17 @@ export class GymSetup {
   });
   protected readonly countText = computed(() => {
     const count = this.items().length;
-    return count === 1 ? this.t('gyms.setup.countOne') : this.t('gyms.setup.count', { count });
+    const devices =
+      count === 1 ? this.t('gyms.setup.countOne') : this.t('gyms.setup.count', { count });
+    const gym = this.gym();
+    const exercises = gym ? this.executability.executableIn(gym.id) : null;
+    return exercises === null
+      ? devices
+      : `${devices} · ${
+          exercises.length === 1
+            ? this.t('gyms.setup.exercisesOne')
+            : this.t('gyms.setup.exercises', { count: exercises.length })
+        }`;
   });
 
   constructor() {

@@ -306,4 +306,22 @@ describe('Ersatzvorschläge (FR-16)', () => {
     );
     expect(result.map((item) => item.id)).toEqual(['pushup', 'floor', 'dips']);
   });
+
+  it('stellt im eigenen Gym ausführbare Vorschläge vor die übrigen (#85)', () => {
+    const bench = lib('bench', 'horizontal_press', ['chest', 'triceps']);
+    const all = [
+      bench,
+      lib('dips', 'vertical_press', ['chest', 'triceps']),
+      lib('pushup', 'horizontal_press', ['chest']),
+      lib('floor', 'horizontal_press', ['triceps']),
+    ];
+    const result = replacementCandidates(
+      bench,
+      all,
+      new Set(),
+      (item) => item.nameDe,
+      new Set(['dips', 'floor']),
+    );
+    expect(result.map((item) => item.id)).toEqual(['floor', 'dips', 'pushup']);
+  });
 });

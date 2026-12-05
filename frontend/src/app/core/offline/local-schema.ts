@@ -129,6 +129,15 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'equipment-model': 'id',
     },
   },
+  {
+    version: 13,
+    description: 'Anpassungen der Übungszuordnung je Gym (#85)',
+    stores: {
+      // Name wie GymExerciseOverrideSyncHandler (gemeinsame Daten im Bereich des Gyms, ID aus Gym, Übung und Gerät);
+      // Index für die Anpassungen eines Gyms
+      'gym-exercise-override': 'id, gymId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

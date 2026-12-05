@@ -284,7 +284,7 @@
       "status": "Status",
       "ownReport": "Your report applies to you right away, to everyone after a second confirmation.",
       "exercises": "Exercises on this equipment · {{count}}",
-      "exercisesMissing": "Exercises missing. Without exercises the equipment does not count for doable exercises.",
+      "exercisesMissing": "Exercises missing. Without exercises the equipment does not count towards possible exercises.",
       "addExercises": "Add exercises",
       "everywhere": "Added exercises apply to this equipment in all gyms.",
       "addNone": "Done",
@@ -294,13 +294,26 @@
       "save": "Save",
       "saved": "{{name}} saved.",
       "notFoundTitle": "Equipment not found",
-      "notFound": "This equipment does not exist in this gym (anymore)."
+      "notFound": "This equipment does not exist in this gym (anymore).",
+      "scopeLabel": "Where the exercises apply",
+      "scopeEverywhere": "For this machine everywhere",
+      "scopeHere": "Only in this gym",
+      "onlyHereHint": "The exercises apply only to this machine in this gym.",
+      "onlyHere": "only in this gym",
+      "excludedHere": "excluded here",
+      "exclude": "Exclude",
+      "excludeLabel": "Exclude {{name}} on this machine",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}",
+      "excludedToast": "{{name}} is excluded on this machine in this gym.",
+      "removedToast": "{{name}} removed."
     },
     "setup": {
       "count": "{{count}} pieces of equipment recorded",
       "countOne": "1 piece of equipment recorded",
       "empty": "Add the equipment you see, or start as a copy of a similar gym.",
-      "preview": "Gymprint shows which exercises work here once equipment with exercises is recorded."
+      "exercises": "{{count}} exercises possible",
+      "exercisesOne": "1 exercise possible"
     },
     "checklist": {
       "step": "Set up gym · Copy",
@@ -325,6 +338,23 @@
       "failed": "The copy did not work just now. Try again in a moment.",
       "unavailableTitle": "Template not available",
       "unavailable": "Gymprint does not know this gym's equipment offline. Try again online."
+    },
+    "exercises": {
+      "loading": "Loading exercises …",
+      "searchLabel": "Search possible exercises",
+      "searchPlaceholder": "Search exercise",
+      "filtersLabel": "Filter by muscle group",
+      "count": "{{count}} exercises",
+      "excludeLabel": "{{name}} is not possible here",
+      "exclude": "Not possible here",
+      "more": "Show {{count}} more",
+      "excluded": "Excluded · {{count}}",
+      "allowLabel": "Allow {{name}} again",
+      "allow": "Allow again",
+      "excludedToast": "{{name}} no longer counts as possible in this gym.",
+      "allowedToast": "{{name}} is allowed again.",
+      "via": "via {{devices}}",
+      "anywhere": "no equipment"
     }
   }
 }

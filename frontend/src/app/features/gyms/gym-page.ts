@@ -18,6 +18,7 @@ import { map } from 'rxjs';
 import { FormatService } from '../../core/format/format.service';
 import { type Gym, gymAddressLine } from '../../core/gyms/gym';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LocalStore } from '../../core/offline/local-store.service';
@@ -30,6 +31,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { EquipmentAdder } from './equipment-add-sheet';
 import { EquipmentList } from './equipment-list';
+import { ExecutableList } from './executable-list';
 import { GymBadge } from './gym-badge';
 
 type Tab = 'equipment' | 'exercises';
@@ -38,7 +40,8 @@ type Tab = 'equipment' | 'exercises';
  * Bildschirm `Gym` (#82, docs/04 §5.18): Kopf mit Name, Anbieter, Adresse und „zuletzt aktualisiert vor …“, Zähler für
  * Geräte und ausführbare Übungen, „Als festes Gym hinterlegen“ bzw. Kennzeichen „Festes Gym“, „Anbieter hinterlegen“
  * (nur mit Anbieter) und Favorit. Darunter die Reiter „Geräte“ (#84: echte Daten, „Stimmt“, Wischen und Zeilenmenü,
- * schwebend „Gerät hinzufügen“) und „Ausführbare Übungen“ (#85); ab Tablet stehen beide nebeneinander. Gesperrte
+ * schwebend „Gerät hinzufügen“) und „Ausführbare Übungen“ (#85: Liste mit Filter, Suche und „Hier nicht möglich“,
+ * lokal gerechnet und live beim Ändern); ab Tablet stehen beide nebeneinander. Gesperrte
  * Gyms tragen ein Kennzeichen und bekommen keine Pflegeaktionen, zusammengeführte leiten auf ihr Ziel um. Offline aus
  * dem Spiegel; offline angelegte Gyms zeigen, wo ihre Übertragung steht.
  */
@@ -48,6 +51,7 @@ type Tab = 'equipment' | 'exercises';
     Button,
     EmptyState,
     EquipmentList,
+    ExecutableList,
     GymBadge,
     Icon,
     NgTemplateOutlet,
@@ -143,7 +147,7 @@ type Tab = 'equipment' | 'exercises';
             </div>
             <div>
               <dt>{{ 'gyms.page.exerciseCount' | translate }}</dt>
-              <dd>–</dd>
+              <dd data-testid="gym-exercise-count">{{ exerciseCount() ?? '–' }}</dd>
             </div>
           </dl>
 
@@ -168,7 +172,6 @@ type Tab = 'equipment' | 'exercises';
               </section>
             </gp-tabs>
           }
-          <!-- Ausführbare Übungen füllen sich mit #85 -->
           <ng-template #equipment>
             @if (equipmentItems().length > 0) {
               <gp-equipment-list
@@ -184,25 +187,26 @@ type Tab = 'equipment' | 'exercises';
                 [text]="'gyms.page.equipmentEmpty' | translate"
               />
             }
+            <!-- Nur bei den Geräten, damit es keine Zeile der ausführbaren Übungen verdeckt -->
+            @if (g.status === 'active' || g.status === undefined) {
+              <button
+                gpButton="primary"
+                type="button"
+                class="fab"
+                data-testid="equipment-add"
+                (click)="addEquipment(g)"
+              >
+                <gp-icon name="plus" />{{ 'gyms.page.addEquipment' | translate }}
+              </button>
+            }
           </ng-template>
           <ng-template #exercises>
-            <gp-empty-state
-              icon="plans"
-              [title]="'gyms.page.exercisesEmptyTitle' | translate"
-              [text]="'gyms.page.exercisesEmpty' | translate"
+            <gp-executable-list
+              [gymId]="g.id"
+              [items]="equipmentItems()"
+              [editable]="g.status === 'active' || g.status === undefined"
             />
           </ng-template>
-          @if (g.status === 'active' || g.status === undefined) {
-            <button
-              gpButton="primary"
-              type="button"
-              class="fab"
-              data-testid="equipment-add"
-              (click)="addEquipment(g)"
-            >
-              <gp-icon name="plus" />{{ 'gyms.page.addEquipment' | translate }}
-            </button>
-          }
         }
       </article>
     } @else if (missing()) {
@@ -322,6 +326,9 @@ type Tab = 'equipment' | 'exercises';
       position: sticky;
       bottom: var(--gp-space-4);
       justify-self: end;
+      width: fit-content;
+      margin-top: var(--gp-space-3);
+      margin-left: auto;
       z-index: 1;
     }
   `,
@@ -338,6 +345,7 @@ export class GymPage {
   private readonly connectivity = inject(ConnectivityService);
   private readonly equipment = inject(EquipmentStore);
   private readonly adder = inject(EquipmentAdder);
+  private readonly executability = inject(ExecutabilityService);
 
   /** Geräte und Übungen nebeneinander (ab Tablet quer, wie `bp.$large`). */
   protected readonly wide = toSignal(
@@ -370,6 +378,12 @@ export class GymPage {
   protected readonly equipmentItems = computed(() => {
     const gym = this.gym();
     return gym ? this.equipment.inGym(gym.id) : [];
+  });
+
+  /** Zahl der ausführbaren Übungen (lokal nach FR-11); `null`, solange die Bibliothek lädt. */
+  protected readonly exerciseCount = computed(() => {
+    const gym = this.gym();
+    return gym ? (this.executability.executableIn(gym.id)?.length ?? null) : null;
   });
 
   protected readonly local = computed(() => {
@@ -468,6 +482,7 @@ export class GymPage {
     }
     this.loaded.set({ id, ...result });
     void this.equipment.refresh(result.gym.id).catch(() => false);
+    void this.executability.refresh(result.gym.id).catch(() => false);
     // Zusammengeführt: auf das Ziel umleiten (eigene Adresse, Zurück führt nicht zurück aufs alte)
     if (result.gym.id !== id)
       await this.router.navigate(['/gyms', result.gym.id], { replaceUrl: true });

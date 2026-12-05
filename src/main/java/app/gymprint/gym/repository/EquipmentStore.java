@@ -256,5 +256,6 @@ public class EquipmentStore {
         jdbc.update("update equipment_confirmation set confirmed_by = null where confirmed_by = :user", params);
         jdbc.update("update equipment_status_report set reported_by = null where reported_by = :user", params);
         jdbc.update("update gym_change_log set changed_by = null where changed_by = :user", params);
+        jdbc.update("update gym_exercise_override set changed_by = null where changed_by = :user", params);
     }
 }

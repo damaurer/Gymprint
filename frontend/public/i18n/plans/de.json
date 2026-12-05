@@ -97,7 +97,9 @@
       "limitReached": "Der Plan ist voll ({{max}} Übungen).",
       "add": "{{count}} hinzufügen",
       "addOne": "1 hinzufügen",
-      "done": "Fertig"
+      "done": "Fertig",
+      "myGym": "In meinem Gym ausführbar",
+      "noGym": "Hinterlege ein festes Gym, um nach ausführbaren Übungen zu filtern."
     },
     "config": {
       "loading": "Übung wird geladen …",

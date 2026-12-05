@@ -27,6 +27,7 @@ import {
   blankToNull,
 } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -37,19 +38,33 @@ import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
-import { ExercisesSheet, type ExercisesSheetData } from './exercises-sheet';
+import {
+  ExercisesSheet,
+  type ExercisesSheetData,
+  type ExercisesSheetResult,
+} from './exercises-sheet';
 import { EquipmentText } from './equipment-text';
 import { GymBadge } from './gym-badge';
 import { rangeInvalid } from './weight-range';
 
 type Weights = Record<WeightField, number | null>;
 
+interface ExerciseRow {
+  readonly id: string;
+  readonly name: string;
+  /** Nur in diesem Gym ergänzt (nicht am Gerätedatensatz). */
+  readonly onlyHere: boolean;
+  /** An diesem Gerät in diesem Gym ausgeschlossen. */
+  readonly excluded: boolean;
+}
+
 /**
  * Bildschirm `GeraetBearbeiten` (#84, FA-GYM-04, FR-19/-20, FA-HERST-07): große Zahleneingaben für Gewicht von, bis und
  * Schrittweite, Anzahl und Bereich; abweichende Werte tragen „weicht vom Gerätedatensatz ab“ mit „Wert des Datensatzes
  * wiederherstellen“. Status als drei Chips, die gleich eine Meldung senden; Herkunft und Stand als kleine Zeile.
  * Darunter die Übungen des Geräts; „Übungen ergänzen“ ordnet sie dem Gerät überall zu (gemeinsamer Datensatz,
- * FA-GYM-32). Gym-bezogenes Ergänzen und „Ausschließen“ kommen mit der Ausführbarkeit (#85).
+ * FA-GYM-32) oder „nur in diesem Gym“ (Anpassung, #85); „Ausschließen“ nimmt eine Übung an diesem Gerät in diesem Gym
+ * heraus, „Wieder zulassen“ hebt das auf.
  */
 @Component({
   selector: 'gp-equipment-edit',
@@ -158,14 +173,56 @@ type Weights = Record<WeightField, number | null>;
 
         <section class="section" aria-labelledby="equipment-exercises">
           <h3 id="equipment-exercises" class="label">
-            {{ 'gyms.edit.exercises' | translate: { count: exerciseNames().length } }}
+            {{ 'gyms.edit.exercises' | translate: { count: activeCount() } }}
           </h3>
-          @if (device.exerciseIds.length === 0) {
+          @if (exerciseRows().length === 0) {
             <p class="hint">{{ 'gyms.edit.exercisesMissing' | translate }}</p>
           } @else {
             <ul class="exercises" data-testid="equipment-edit-exercises">
-              @for (name of exerciseNames(); track $index) {
-                <li>{{ name }}</li>
+              @for (row of exerciseRows(); track row.id) {
+                <li [class.off]="row.excluded" data-testid="equipment-edit-exercise">
+                  <span class="text">
+                    <span>{{ row.name }}</span>
+                    @if (row.excluded) {
+                      <span class="meta">{{ 'gyms.edit.excludedHere' | translate }}</span>
+                    } @else if (row.onlyHere) {
+                      <span class="meta">{{ 'gyms.edit.onlyHere' | translate }}</span>
+                    }
+                  </span>
+                  @if (row.excluded) {
+                    <button
+                      gpButton="text"
+                      type="button"
+                      data-testid="equipment-exercise-allow"
+                      [attr.aria-label]="
+                        'gyms.exercises.allowLabel' | translate: { name: row.name }
+                      "
+                      (click)="setOverride(device, row, null)"
+                    >
+                      {{ 'gyms.exercises.allow' | translate }}
+                    </button>
+                  } @else if (row.onlyHere) {
+                    <button
+                      gpButton="text"
+                      type="button"
+                      data-testid="equipment-exercise-remove"
+                      [attr.aria-label]="'gyms.edit.removeLabel' | translate: { name: row.name }"
+                      (click)="setOverride(device, row, null)"
+                    >
+                      {{ 'gyms.edit.remove' | translate }}
+                    </button>
+                  } @else {
+                    <button
+                      gpButton="text"
+                      type="button"
+                      data-testid="equipment-exercise-exclude"
+                      [attr.aria-label]="'gyms.edit.excludeLabel' | translate: { name: row.name }"
+                      (click)="setOverride(device, row, 'excluded')"
+                    >
+                      {{ 'gyms.edit.exclude' | translate }}
+                    </button>
+                  }
+                </li>
               }
             </ul>
           }
@@ -177,7 +234,6 @@ type Weights = Record<WeightField, number | null>;
           >
             <gp-icon name="plus" />{{ 'gyms.edit.addExercises' | translate }}
           </button>
-          <p class="hint">{{ 'gyms.edit.everywhere' | translate }}</p>
         </section>
 
         <div class="footer">
@@ -283,9 +339,37 @@ type Weights = Record<WeightField, number | null>;
     }
 
     .exercises li {
-      padding: var(--gp-space-3) var(--gp-space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gp-space-3);
+      min-height: 56px;
+      padding: var(--gp-space-2) var(--gp-space-2) var(--gp-space-2) var(--gp-space-4);
       border-radius: var(--gp-radius-m);
       background: var(--gp-color-surface);
+    }
+
+    .exercises li button {
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .exercises .text {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .exercises .meta {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .exercises .off .text > span:first-child {
+      color: var(--gp-color-text-secondary);
+      text-decoration: line-through;
     }
 
     .footer {
@@ -302,6 +386,7 @@ type Weights = Record<WeightField, number | null>;
 export class EquipmentEdit {
   private readonly store = inject(EquipmentStore);
   private readonly library = inject(ExerciseLibraryService);
+  private readonly executability = inject(ExecutabilityService);
   private readonly language = inject(PreferencesService).language;
   private readonly format = inject(FormatService);
   private readonly sheets = inject(SheetService);
@@ -342,15 +427,39 @@ export class EquipmentEdit {
     rangeInvalid(this.weights().weightMin, this.weights().weightMax),
   );
 
-  protected readonly exerciseNames = computed(() => {
-    const all = this.library.exercises() ?? [];
+  /** Übungen des Geräts samt Anpassungen in diesem Gym (#85): ergänzt nur hier, hier ausgeschlossen. */
+  protected readonly exerciseRows = computed<ExerciseRow[]>(() => {
+    const device = this.item();
+    if (!device) return [];
+    const byId = new Map((this.library.exercises() ?? []).map((item) => [item.id, item]));
     const de = this.language() === 'de';
-    // Nicht auflösbare Übungen (z. B. eine abgelehnte eigene Übung einer anderen Person) still überspringen
-    return (this.item()?.exerciseIds ?? [])
-      .map((id) => all.find((item) => item.id === id))
-      .filter((exercise) => exercise !== undefined)
-      .map((exercise) => (de ? exercise.nameDe : exercise.nameEn));
+    const overrides = this.executability
+      .overridesOf(this.id())
+      .filter((item) => item.equipmentId === device.id);
+    const excluded = new Set(
+      overrides.filter((item) => item.kind === 'excluded').map((item) => item.exerciseId),
+    );
+    const onlyHere = overrides
+      .filter((item) => item.kind === 'added' && !device.exerciseIds.includes(item.exerciseId))
+      .map((item) => item.exerciseId);
+    const rows: ExerciseRow[] = [];
+    for (const id of [...device.exerciseIds, ...onlyHere]) {
+      const exercise = byId.get(id);
+      // Nicht auflösbare Übungen (z. B. eine abgelehnte eigene Übung einer anderen Person) still überspringen
+      if (!exercise) continue;
+      rows.push({
+        id,
+        name: de ? exercise.nameDe : exercise.nameEn,
+        onlyHere: !device.exerciseIds.includes(id),
+        excluded: excluded.has(id),
+      });
+    }
+    return rows;
   });
+
+  protected readonly activeCount = computed(
+    () => this.exerciseRows().filter((row) => !row.excluded).length,
+  );
 
   constructor() {
     void this.store.types().then((types) => this.types.set(types));
@@ -427,22 +536,45 @@ export class EquipmentEdit {
 
   protected async addExercises(device: GymEquipment): Promise<void> {
     const type = this.types().find((item) => item.id === device.typeId);
-    const picked = await this.sheets.open<string[], ExercisesSheetData>(ExercisesSheet, {
-      label: this.t('gyms.edit.addExercises'),
-      data: {
-        typeId: device.typeId,
-        libraryEquipment: type?.libraryEquipment ?? [],
-        exclude: device.exerciseIds,
-        limit: EQUIPMENT_LIMITS.exercises - device.exerciseIds.length,
+    const known = this.exerciseRows().map((row) => row.id);
+    const picked = await this.sheets.open<ExercisesSheetResult, ExercisesSheetData>(
+      ExercisesSheet,
+      {
+        label: this.t('gyms.edit.addExercises'),
+        data: {
+          typeId: device.typeId,
+          libraryEquipment: type?.libraryEquipment ?? [],
+          exclude: known,
+          limit: EQUIPMENT_LIMITS.exercises - known.length,
+        },
       },
-    }).result;
-    if (!picked || picked.length === 0) return;
-    await this.store.addExercises(device.modelId, picked);
+    ).result;
+    if (!picked || picked.ids.length === 0) return;
+    if (picked.onlyHere)
+      for (const exerciseId of picked.ids)
+        await this.executability.setOverride(this.id(), exerciseId, device.id, 'added');
+    else await this.store.addExercises(device.modelId, picked.ids);
     this.toast.show(
-      this.t(picked.length === 1 ? 'gyms.edit.addedOne' : 'gyms.edit.added', {
-        count: picked.length,
+      this.t(picked.ids.length === 1 ? 'gyms.edit.addedOne' : 'gyms.edit.added', {
+        count: picked.ids.length,
       }),
     );
+  }
+
+  /** Anpassung an diesem Gerät in diesem Gym setzen oder aufheben (#85). */
+  protected async setOverride(
+    device: GymEquipment,
+    row: ExerciseRow,
+    kind: 'excluded' | null,
+  ): Promise<void> {
+    await this.executability.setOverride(this.id(), row.id, device.id, kind);
+    const key =
+      kind === 'excluded'
+        ? 'gyms.edit.excludedToast'
+        : row.onlyHere
+          ? 'gyms.edit.removedToast'
+          : 'gyms.exercises.allowedToast';
+    this.toast.show(this.t(key, { name: row.name }));
   }
 
   protected async save(device: GymEquipment): Promise<void> {

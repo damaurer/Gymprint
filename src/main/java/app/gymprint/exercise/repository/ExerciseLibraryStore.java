@@ -220,6 +220,42 @@ public class ExerciseLibraryStore {
         return result;
     }
 
+    /** Eckdaten einer gelisteten Übung für Ausführbarkeit und Ersatz (#85); Muskelgruppen in Reihenfolge, erste primär. */
+    public record Facts(UUID id, String nameDe, String nameEn, String equipment, String movementPattern, List<String> muscleGroups) {}
+
+    /**
+     * Eckdaten gelisteter Übungen (für alle, aktiv, weder abgelehnt noch zusammengeführt): die angegebenen und mit
+     * {@code bodyweight} alle Körpergewichtsübungen.
+     */
+    public List<Facts> listedFacts(java.util.Collection<UUID> ids, boolean bodyweight) {
+        if (ids.isEmpty() && !bodyweight) {
+            return List.of();
+        }
+        List<String> any = new ArrayList<>();
+        if (!ids.isEmpty()) {
+            any.add("e.id in (:ids)");
+        }
+        if (bodyweight) {
+            any.add("e.equipment = 'bodyweight'");
+        }
+        return jdbc.query(
+            """
+            select e.id, e.name_de, e.name_en, e.equipment, e.movement_pattern,
+              array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position) as muscle_groups
+            from exercise e where %s and (%s) order by e.id""".formatted(LISTED, String.join(" or ", any)),
+            new MapSqlParameterSource("ids", ids),
+            (rs, i) ->
+                new Facts(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("name_de"),
+                    rs.getString("name_en"),
+                    rs.getString("equipment"),
+                    rs.getString("movement_pattern"),
+                    List.of((String[]) rs.getArray("muscle_groups").getArray())
+                )
+        );
+    }
+
     public Version version() {
         return jdbc.queryForObject(
             "select data_version, revision, updated_at from exercise_library where id = 1",

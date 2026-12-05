@@ -12,11 +12,13 @@ import type { EquipmentModel, GymEquipment } from '../../core/gyms/equipment';
 import { toGymEquipment } from '../../core/gyms/equipment';
 import { EquipmentStore, type LocalEquipmentState } from '../../core/gyms/equipment.service';
 import type { Gym } from '../../core/gyms/gym';
+import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore } from '../../core/gyms/gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
+import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
 import { provideTestTranslations } from '../../../testing/translations';
 import { EquipmentAddSheet, type EquipmentAddData } from './equipment-add-sheet';
 import { EquipmentEdit } from './equipment-edit';
@@ -119,6 +121,7 @@ function providers(
   equipment: ReturnType<typeof fakeEquipment>,
   { sheets = { open: vi.fn() }, query = {} as Record<string, string> } = {},
 ) {
+  const library = signal([ROW, FACE, SQUAT]);
   return [
     provideTestTranslations(),
     provideRouter([{ path: '**', children: [] }]),
@@ -136,8 +139,9 @@ function providers(
     },
     {
       provide: ExerciseLibraryService,
-      useValue: { exercises: signal([ROW, FACE, SQUAT]), refresh: vi.fn() },
+      useValue: { exercises: library, refresh: vi.fn() },
     },
+    provideFakeExecutability(fakeExecutability({ inGym: equipment.inGym, exercises: library })),
     { provide: OwnExerciseService, useValue: { create: vi.fn(async () => 'own-1') } },
     { provide: ConnectivityService, useValue: { offline: signal(false), online: signal(true) } },
     { provide: SheetService, useValue: sheets },
@@ -401,7 +405,9 @@ describe('EquipmentEdit', () => {
   it('adds exercises everywhere through the exercise sheet', async () => {
     const item = device({ id: 'e1' });
     const equipment = fakeEquipment([item]);
-    const sheets = { open: vi.fn(() => ({ result: Promise.resolve(['x2']) })) };
+    const sheets = {
+      open: vi.fn(() => ({ result: Promise.resolve({ ids: ['x2'], onlyHere: false }) })),
+    };
     await render(EquipmentEdit, {
       providers: providers(equipment, { sheets }),
       inputs: { id: 'g1', equipmentId: 'e1' },
@@ -415,6 +421,43 @@ describe('EquipmentEdit', () => {
       }),
     );
   });
+
+  it('adds an exercise only in this gym and excludes one on this device', async () => {
+    const item = device({ id: 'e1' });
+    const equipment = fakeEquipment([item]);
+    const sheets = {
+      open: vi.fn(() => ({ result: Promise.resolve({ ids: ['x2'], onlyHere: true }) })),
+    };
+    const { container, fixture } = await render(EquipmentEdit, {
+      providers: providers(equipment, { sheets }),
+      inputs: { id: 'g1', equipmentId: 'e1' },
+    });
+    const executability = TestBed.inject(ExecutabilityService) as unknown as ReturnType<
+      typeof fakeExecutability
+    >;
+    fireEvent.click(await screen.findByRole('button', { name: 'Übungen ergänzen' }));
+    await vi.waitFor(() =>
+      expect(executability.setOverride).toHaveBeenCalledWith('g1', 'x2', 'e1', 'added'),
+    );
+    expect(equipment.addExercises).not.toHaveBeenCalled();
+    await fixture.whenStable();
+    expect(screen.getByText('Übungen an diesem Gerät · 2')).toBeTruthy();
+    expect(screen.getByText('nur in diesem Gym')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Face Pulls entfernen' })).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Rudern am Kabel an diesem Gerät ausschließen' }),
+    );
+    await vi.waitFor(() => expect(screen.getByText('hier ausgeschlossen')).toBeTruthy());
+    expect(executability.setOverride).toHaveBeenCalledWith('g1', 'x1', 'e1', 'excluded');
+    expect(screen.getByText('Übungen an diesem Gerät · 1')).toBeTruthy();
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rudern am Kabel wieder zulassen' }));
+    await vi.waitFor(() =>
+      expect(executability.setOverride).toHaveBeenCalledWith('g1', 'x1', 'e1', null),
+    );
+  });
 });
 
 describe('GymSetup', () => {
@@ -426,7 +469,9 @@ describe('GymSetup', () => {
       inputs: { id: 'g1' },
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    await vi.waitFor(() => expect(screen.getByText('0 Geräte erfasst')).toBeTruthy());
+    await vi.waitFor(() =>
+      expect(screen.getByText('0 Geräte erfasst · 0 Übungen ausführbar')).toBeTruthy(),
+    );
     expect(screen.getByText('Gym anlegen · Schritt 2 von 2')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Als Kopie eines anderen Gyms starten/ }),
@@ -434,7 +479,9 @@ describe('GymSetup', () => {
     await expectNoA11yViolations(container);
 
     equipment.items.set([device({ id: 'e1' })]);
-    await vi.waitFor(() => expect(screen.getByText('1 Gerät erfasst')).toBeTruthy());
+    await vi.waitFor(() =>
+      expect(screen.getByText('1 Gerät erfasst · 1 Übung ausführbar')).toBeTruthy(),
+    );
     expect(screen.queryByRole('button', { name: /Als Kopie/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
