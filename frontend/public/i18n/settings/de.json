@@ -21,9 +21,12 @@
     "account": {
       "title": "Konto",
       "signedInAs": "Angemeldet als {{name}}.",
-      "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Noch nicht übertragene Daten bleiben auf dem Gerät.",
+      "logoutHint": "Abmelden beendet die Sitzung auf diesem Gerät und beim Anmeldedienst. Deine Daten bleiben auf dem Gerät, außer du lässt sie löschen.",
       "logout": "Abmelden",
-      "admin": "Administration"
+      "admin": "Administration",
+      "deleteLocalData": "Lokale Daten beim Abmelden löschen",
+      "deleteLocalDataHint": "Sinnvoll auf fremden oder geteilten Geräten. Beim nächsten Anmelden lädt die App alles neu vom Server.",
+      "deleteLocalDataPending": "Noch nicht übertragene Änderungen: {{count}}. Löschen geht erst, wenn sie beim Server sind."
     },
     "invitations": {
       "title": "Einladungen",
@@ -33,6 +36,15 @@
       "sentAt": "Gesendet am {{date}}",
       "resendFor": "Einladung an {{email}} erneut senden",
       "revokeFor": "Einladung an {{email}} widerrufen"
+    },
+    "storage": {
+      "title": "Speicher auf diesem Gerät",
+      "usage": "Belegt: {{used}} MB von {{quota}} MB",
+      "persisted": "Dauerhafter Speicher ist aktiv. Der Browser löscht deine Daten nicht von selbst.",
+      "notPersisted": "Der Browser hat keinen dauerhaften Speicher zugesagt. Bei knappem Platz darf er Daten löschen, die noch nicht übertragen sind.",
+      "unknown": "Der Browser verrät nicht, wie viel Platz belegt ist.",
+      "pending": "Noch nicht übertragene Änderungen: {{count}}",
+      "noPending": "Alle Änderungen sind übertragen."
     }
   }
 }

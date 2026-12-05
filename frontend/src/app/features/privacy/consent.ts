@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { AccountService } from '../../core/auth/account.service';
+import { SignOutService } from '../../core/offline/sign-out.service';
 import { CONSENT_OUTDATED_KEY } from '../../core/privacy/privacy';
 import { PrivacyService } from '../../core/privacy/privacy.service';
 import { Icon } from '../../shared/icon/icon';
@@ -206,7 +206,7 @@ const POINTS: readonly Point[] = [
 })
 export class Consent {
   protected readonly privacy = inject(PrivacyService);
-  private readonly account = inject(AccountService);
+  private readonly signOutService = inject(SignOutService);
   private readonly confirmService = inject(ConfirmService);
   private readonly sheets = inject(SheetService);
   private readonly router = inject(Router);
@@ -278,7 +278,7 @@ export class Consent {
       confirmLabel: this.translate.instant('privacy.consent.declineConfirm') as string,
       cancelLabel: this.translate.instant('privacy.consent.declineCancel') as string,
     });
-    if (leave) this.account.logout();
+    if (leave) await this.signOutService.signOut();
   }
 }
 

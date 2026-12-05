@@ -377,5 +377,16 @@
     "revoked": "Invitation revoked.",
     "failed": "That did not work. Please try again.",
     "offline": "Invitations need a connection."
+  },
+  "offline": {
+    "signOut": {
+      "pendingTitle": "Not everything has been sent",
+      "pendingMessage": "Changes not sent yet: {{count}}. They stay on this device and will be sent after you sign in again. If you clear the browser data before then, they are lost.",
+      "pendingKeepMessage": "Changes not sent yet: {{count}}. That is why the local data stays on this device and is not deleted. If you clear the browser data before then, the changes are lost.",
+      "pendingConfirm": "Sign out anyway",
+      "deleteTitle": "Delete local data?",
+      "deleteMessage": "All data of this account on this device will be deleted. Everything stays on the server.",
+      "deleteConfirm": "Delete and sign out"
+    }
   }
 }
