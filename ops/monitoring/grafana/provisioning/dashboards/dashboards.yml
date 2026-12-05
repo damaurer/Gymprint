@@ -1,0 +1,11 @@
+# Dashboards als Code unter ops/monitoring/grafana/dashboards (#124); Änderungen in der Oberfläche gehen beim Neustart
+# verloren, dauerhaft nur über das Repository.
+apiVersion: 1
+providers:
+  - name: gymprint
+    folder: Gymprint
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,66 @@
+// Alloy (#124, TNFA-06, ADR 0097): liest die Logs der Container aus dem Journal des Servers (Docker-Treiber journald,
+// deploy/compose.yaml) und schickt sie an Loki. Labels nur Container und Stufe; die Korrelations-ID der Anwendung
+// steht als strukturierte Metadaten am Eintrag (kein Label: zu viele Werte). Personen, Adressen oder Inhalte stehen
+// nicht in den Logs (TNFA-05); Abfrageparameter in Adressen schneidet die Pipeline zusätzlich ab.
+
+loki.source.journal "containers" {
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.process.containers.receiver]
+  labels        = { job = "containers" }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  // Nur Einträge von Containern (Docker setzt CONTAINER_NAME), nicht das übrige Journal des Servers
+  rule {
+    source_labels = ["__journal_container_name"]
+    regex         = ".+"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__journal_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "priority"
+  }
+}
+
+loki.process "containers" {
+  forward_to = [loki.write.loki.receiver]
+
+  // Gymprint schreibt JSON im Elastic Common Schema (ADR 0006): Stufe als Label, Korrelations-ID und Logger als
+  // Metadaten
+  stage.match {
+    selector = "{container=~\"gymprint-gymprint-[0-9]+\"}"
+
+    stage.json {
+      expressions = {
+        level         = "\"log.level\"",
+        logger        = "\"log.logger\"",
+        correlationId = "correlationId",
+      }
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+    stage.structured_metadata {
+      values = { correlation_id = "correlationId", logger = "" }
+    }
+  }
+
+  // Abfrageparameter aus Adressen in Fehlermeldungen von Bibliotheken entfernen (Codes, Koordinaten; TNFA-05)
+  stage.replace {
+    expression = "https?://[^\\s\"?]+(\\?[^\\s\"]*)"
+    replace    = ""
+  }
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

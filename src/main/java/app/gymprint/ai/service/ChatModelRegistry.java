@@ -137,7 +137,7 @@ public class ChatModelRegistry {
             model = new RecordingChatModel(model, Path.of(properties.recordDir()), json);
         }
         List<Advisor> advisors = new ArrayList<>();
-        advisors.add(new AiResilienceAdvisor(config.getPurpose(), breaker, config.getConcurrency(), usage));
+        advisors.add(new AiResilienceAdvisor(config.getPurpose(), config.getModel(), breaker, config.getConcurrency(), usage));
         advisors.addAll(requestAdvisors);
         return ChatClient.builder(model, observations.getIfAvailable(() -> ObservationRegistry.NOOP), null, null).defaultAdvisors(advisors).build();
     }

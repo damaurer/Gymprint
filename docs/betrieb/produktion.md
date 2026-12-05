@@ -88,7 +88,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 - Sicherung: `systemd/gymprint-backup.*` wie in testumgebung.md Abschnitt 7; zweiter Standort und Point-in-Time-Recovery mit #125.
 - Photon: testumgebung.md Abschnitt 7a. Der Container hängt im Netz `gymprint_internal` und hat keinen Weg ins Internet; die Auszüge lädt das Skript auf dem Host.
-- Monitoring (Prometheus, Grafana, Log-Sammlung) intern, Dashboards und Alarme mit #124.
+- Überwachung (Prometheus, Alertmanager, Grafana, Loki) und Prüfung von außen: [`ueberwachung.md`](ueberwachung.md).
 
 ### 8. Erstes Ausrollen
 

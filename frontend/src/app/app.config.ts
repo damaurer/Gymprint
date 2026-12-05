@@ -14,6 +14,7 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 
 import { routes } from './app.routes';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
+import { requestIdInterceptor } from './core/http/request-id.interceptor';
 import { provideExerciseLibrary } from './core/exercises/provide-exercise-library';
 import { provideI18n } from './core/i18n/i18n.config';
 import { provideLocalStore } from './core/offline/provide-local-store';
@@ -35,8 +36,9 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
       // 401 = Sitzung abgelaufen: Hinweis zeigen, lokale Daten behalten (#42);
-      // 403 consent-required = neue Datenschutzhinweise: zur Abfrage (#45)
-      withInterceptors([unauthorizedInterceptor, consentInterceptor]),
+      // 403 consent-required = neue Datenschutzhinweise: zur Abfrage (#45);
+      // Korrelations-ID je Anfrage an den Server (TNFA-06, #124)
+      withInterceptors([requestIdInterceptor, unauthorizedInterceptor, consentInterceptor]),
     ),
     provideI18n(),
     // Sprache, Einheit und Design vor dem ersten Bild setzen (gespeicherte Wahl, sonst Browser)

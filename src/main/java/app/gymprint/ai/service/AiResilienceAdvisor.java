@@ -36,9 +36,16 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
     private final AiCircuitBreaker breaker;
     private final Semaphore permits;
     private final AiUsage usage;
+    /** Modellname für die Kosten (#124); {@code null} = ohne Kosten. */
+    private final String model;
 
     AiResilienceAdvisor(AiPurpose purpose, AiCircuitBreaker breaker, int concurrency, AiUsage usage) {
+        this(purpose, null, breaker, concurrency, usage);
+    }
+
+    AiResilienceAdvisor(AiPurpose purpose, String model, AiCircuitBreaker breaker, int concurrency, AiUsage usage) {
         this.purpose = purpose;
+        this.model = model;
         this.breaker = breaker;
         this.permits = new Semaphore(Math.max(1, concurrency), true);
         this.usage = usage;
@@ -52,12 +59,12 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
             ChatClientResponse response = chain.nextCall(request);
             breaker.onSuccess();
             Usage tokens = tokens(response);
-            usage.record(purpose, AiUsage.Outcome.SUCCESS, Duration.ofNanos(System.nanoTime() - start), prompt(tokens), completion(tokens));
+            usage.record(purpose, model, AiUsage.Outcome.SUCCESS, Duration.ofNanos(System.nanoTime() - start), prompt(tokens), completion(tokens));
             return response;
         } catch (RuntimeException | Error e) {
             // Auch bei Error: sonst bliebe eine Probeanfrage im halb offenen Zustand für immer hängen
             breaker.onFailure();
-            usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
+            usage.record(purpose, model, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
             throw e;
         } finally {
             permits.release();
@@ -77,7 +84,7 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
                 stream = chain.nextStream(request);
             } catch (RuntimeException | Error e) {
                 breaker.onFailure();
-                usage.record(purpose, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
+                usage.record(purpose, model, AiUsage.Outcome.FAILURE, Duration.ofNanos(System.nanoTime() - start), 0, 0);
                 permits.release();
                 throw e;
             }
@@ -104,14 +111,14 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
         Duration took = Duration.ofNanos(System.nanoTime() - start);
         if (signal == SignalType.ON_COMPLETE) {
             breaker.onSuccess();
-            usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+            usage.record(purpose, model, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
         } else if (signal == SignalType.ON_ERROR) {
             breaker.onFailure();
-            usage.record(purpose, AiUsage.Outcome.FAILURE, took, 0, 0);
+            usage.record(purpose, model, AiUsage.Outcome.FAILURE, took, 0, 0);
         } else {
             // Abbruch durch den Aufrufer (Person, Zeitlimit): kein Fehler des Anbieters
             breaker.cancel();
-            usage.record(purpose, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
+            usage.record(purpose, model, AiUsage.Outcome.SUCCESS, took, prompt(last.get()), completion(last.get()));
         }
         permits.release();
     }
@@ -119,7 +126,7 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
     /** Ausfallschutz und freier Platz, sonst {@link AiUnavailableException}; danach muss der Platz freigegeben werden. */
     private void acquire() {
         if (!breaker.tryAcquire()) {
-            usage.record(purpose, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
+            usage.record(purpose, model, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
         }
         boolean acquired;
@@ -132,7 +139,7 @@ final class AiResilienceAdvisor implements CallAdvisor, StreamAdvisor {
         if (!acquired) {
             // Kein Fehler des Anbieters: der Ausfallschutz bleibt, wie er ist
             breaker.cancel();
-            usage.record(purpose, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
+            usage.record(purpose, model, AiUsage.Outcome.REJECTED, Duration.ZERO, 0, 0);
             throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
         }
     }

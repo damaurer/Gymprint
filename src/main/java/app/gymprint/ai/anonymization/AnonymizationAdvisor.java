@@ -27,7 +27,8 @@ import reactor.core.publisher.Flux;
  * Werkzeugaufrufe und -ergebnisse). Ohne {@link AiRun} im Kontext, mit Ton oder Bildern oder mit Text aus dem
  * Kontrahenten-Modus geht nichts hinaus ({@link AiUnavailableException}, Grund {@code not_anonymized}). Sonst läuft
  * jede Nachricht durch {@link AiRun#scrub}; die gesendete Fassung behält der Lauf für Debug-Ansicht und
- * Verbindungstest. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}), nie Inhalte.
+ * Verbindungstest. Kennzahl {@code gymprint.ai.anonymization.masked} (Tags {@code task}, {@code kind}) und
+ * {@link #FAILURES} ({@code check}), nie Inhalte.
  *
  * <p>Auch {@link StreamAdvisor}: {@code ChatClient.stream()} durchläuft nur Stream-Advisor, ein reiner
  * {@code CallAdvisor} würde dort übersprungen und die Anfrage ginge unverändert zum Anbieter.
@@ -37,6 +38,9 @@ public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
 
     /** Nach dem Ausfallschutz ({@code AiResilienceAdvisor.ORDER}), vor dem Modell. */
     public static final int ORDER = org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2_000;
+
+    /** Gesperrte Anfragen und durchgefallene Kanarienprüfungen ({@code check}), #124. */
+    public static final String FAILURES = "gymprint.ai.anonymization.failures";
 
     private final ObjectProvider<MeterRegistry> meters;
 
@@ -56,6 +60,29 @@ public class AnonymizationAdvisor implements AiRequestAdvisor, StreamAdvisor {
     }
 
     private ChatClientRequest anonymize(ChatClientRequest request) {
+        try {
+            return anonymizeOrThrow(request);
+        } catch (ExcludedContentException e) {
+            failed("excluded_content");
+            throw e;
+        } catch (AiUnavailableException e) {
+            failed(e.reason() == AiUnavailableException.Reason.NOT_ANONYMIZED ? "not_anonymized" : "other");
+            throw e;
+        }
+    }
+
+    /**
+     * Fehlgeschlagene Prüfung (#124, docs/03 B6 „Anonymisierung“): Anfrage gesperrt, weil kein Lauf, Ton, Bilder,
+     * unbekannte Nachrichten oder Kontrahenten-Text. Jede einzelne löst einen Alarm aus; nie Inhalte.
+     */
+    private void failed(String check) {
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            registry.counter(FAILURES, "check", check).increment();
+        }
+    }
+
+    private ChatClientRequest anonymizeOrThrow(ChatClientRequest request) {
         AiRun run = AiRun.from(request.context()).orElseThrow(() -> new AiUnavailableException(AiUnavailableException.Reason.NOT_ANONYMIZED));
         Prompt prompt = request.prompt();
         List<Message> anonymized = new ArrayList<>();

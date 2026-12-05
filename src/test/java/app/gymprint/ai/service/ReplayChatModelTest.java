@@ -45,7 +45,7 @@ class ReplayChatModelTest {
             List.of(replay),
             properties,
             new AiSecrets(new org.springframework.mock.env.MockEnvironment()),
-            new AiUsage(new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), java.time.Clock.systemUTC()),
+            new AiUsage(new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), java.time.Clock.systemUTC(), AiCostProperties.none()),
             java.time.Clock.systemUTC(),
             json,
             new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.observation.ObservationRegistry.class),
@@ -56,7 +56,7 @@ class ReplayChatModelTest {
             AiPurpose.CHAT,
             new AiModelConfig.Settings("replay", "fixtures", null, "local", 32_000, BigDecimal.ZERO, 8, 10, 1, false)
         );
-        List<AiConnectionTest.CheckResult> results = new AiConnectionTest(registry, new app.gymprint.ai.anonymization.AiAnonymizer(List.of(), java.time.Clock.systemUTC(), json)).run(config);
+        List<AiConnectionTest.CheckResult> results = new AiConnectionTest(registry, new app.gymprint.ai.anonymization.AiAnonymizer(List.of(), java.time.Clock.systemUTC(), json), new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class)).run(config);
         assertThat(results).extracting(AiConnectionTest.CheckResult::status).containsExactly(
             AiConnectionTest.Status.PASSED,
             AiConnectionTest.Status.PASSED,

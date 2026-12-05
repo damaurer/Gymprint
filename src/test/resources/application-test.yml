@@ -12,6 +12,9 @@ spring:
     compose:
       enabled: false
 gymprint:
+  metrics:
+    # Token für den Abruf durch Prometheus (MetricsPrivacyIT, #124)
+    scrape-token: test-scrape-token
   # Kleine Grenze (5 MB), damit der Test für zu große Dateien schnell ist (ImportIT)
   import:
     max-size: 5MB

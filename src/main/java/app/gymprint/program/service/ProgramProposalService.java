@@ -228,6 +228,11 @@ public class ProgramProposalService {
     // --- Gym des Programms (FR-23) ---
 
     @Transactional(readOnly = true)
+    /** Vorschläge, die seit vor {@code before} in Erstellung hängen (Überwachung, #124). */
+    public long countStuck(Instant before) {
+        return store.countGeneratingSince(before);
+    }
+
     public GymOptions gymOptions(UUID ownerId) {
         GymReferences.ProgramChoices choices = gyms.programChoices(ownerId);
         List<GymOption> options = choices.choices().stream().map(c -> new GymOption(c.gymId(), c.name(), c.city(), c.source())).toList();

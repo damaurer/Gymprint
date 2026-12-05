@@ -1,0 +1,603 @@
+# Alarme nach docs/03 B6 (#124, ADR 0097). Jede Regel trägt das Label b6 (Zeile in B6), component (app: schweigt,
+# solange GymprintDown feuert) und runbook_url auf ihren Eintrag in docs/03 B10a. Tests: ../tests/*.test.yml
+# (promtool test rules), Abdeckung von B6 und Verweise prüft ops/monitoring/test/check.sh.
+groups:
+  - name: verfuegbarkeit
+    rules:
+      - alert: GymprintDown
+        expr: 'probe_success{job="blackbox-health"} == 0'
+        for: 30s
+        labels:
+          severity: critical
+          component: infra
+          b6: Anwendung erreichbar
+        annotations:
+          summary: 'Gymprint antwortet nicht ({{ $labels.instance }})'
+          description: 'Die Gesundheitsprüfung ist zweimal in Folge (Abstand 30 s) fehlgeschlagen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintdown
+      - alert: GymprintHttpsDown
+        expr: 'probe_success{job="blackbox-https"} == 0'
+        for: 30s
+        labels:
+          severity: critical
+          component: infra
+          b6: Anwendung erreichbar
+        annotations:
+          summary: 'Gymprint ist über HTTPS nicht erreichbar'
+          description: 'Die Prüfung über Caddy unter der echten Adresse ist zweimal in Folge fehlgeschlagen (TLS, Proxy oder Anwendung).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprinthttpsdown
+      - alert: GymprintMetricsMissing
+        expr: 'up{job="gymprint"} == 0'
+        for: 2m
+        labels:
+          severity: warning
+          component: app
+          b6: Anwendung erreichbar
+        annotations:
+          summary: 'Prometheus erhält keine Metriken von Gymprint'
+          description: 'Der Abruf von /management/prometheus schlägt fehl (Token, Netz oder Anwendung).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymprintmetricsmissing
+  - name: datenbank
+    rules:
+      - alert: DatabasePoolSaturated
+        expr: 'max by (environment, pool) (hikaricp_connections_active / hikaricp_connections_max) > 0.8'
+        for: 2m
+        labels:
+          severity: warning
+          component: app
+          b6: Datenbank
+        annotations:
+          summary: 'Verbindungs-Pool der Datenbank zu {{ $value | humanizePercentage }} ausgelastet'
+          description: 'Mehr als 80 % der Verbindungen sind belegt.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#databasepoolsaturated
+      - alert: DatabaseDown
+        expr: 'pg_up == 0'
+        for: 1m
+        labels:
+          severity: critical
+          component: infra
+          b6: Datenbank
+        annotations:
+          summary: 'PostgreSQL nicht erreichbar'
+          description: 'postgres_exporter erreicht die Datenbank nicht.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#databasedown
+  - name: keycloak
+    rules:
+      - alert: KeycloakUnreachable
+        expr: 'probe_success{job="blackbox-keycloak"} == 0'
+        for: 1m
+        labels:
+          severity: critical
+          component: infra
+          b6: Keycloak
+        annotations:
+          summary: 'Zentraler Keycloak nicht erreichbar'
+          description: 'Die OIDC-Konfiguration des Realms ist über den ausgehenden Proxy nicht abrufbar; Anmeldungen schlagen fehl.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#keycloakunreachable
+      - alert: KeycloakLoginErrorsHigh
+        expr: |
+          sum by (environment) (increase(gymprint_auth_logins_total{outcome="failure"}[15m]))
+            / sum by (environment) (increase(gymprint_auth_logins_total[15m])) > 0.05
+          and sum by (environment) (increase(gymprint_auth_logins_total[15m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Keycloak
+        annotations:
+          summary: 'Login-Fehlerrate {{ $value | humanizePercentage }}'
+          description: 'Mehr als 5 % der Anmeldungen über Keycloak scheitern (15 Minuten, mindestens 20 Versuche).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#keycloakloginerrorshigh
+  - name: api
+    rules:
+      - alert: ApiLatencyHigh
+        expr: 'histogram_quantile(0.95, sum by (environment, le) (rate(http_server_requests_seconds_bucket{uri=~"/api/.+", uri!~"/api/(ai|voice)/.+|.+/events"}[5m]))) > 0.5'
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: API-Latenz
+        annotations:
+          summary: 'API-Latenz p95 {{ $value | humanizeDuration }}'
+          description: 'Das 95. Perzentil der API-Antwortzeit liegt seit 5 Minuten über 500 ms (ohne KI, Sprache und Ereignisströme, die eigene Alarme haben).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#apilatencyhigh
+  - name: fehler
+    rules:
+      - alert: ApiErrorRateHigh
+        expr: |
+          sum by (environment) (rate(http_server_requests_seconds_count{uri=~"/api/.+", status=~"5.."}[5m]))
+            / sum by (environment) (rate(http_server_requests_seconds_count{uri=~"/api/.+"}[5m])) > 0.01
+          and sum by (environment) (increase(http_server_requests_seconds_count{uri=~"/api/.+"}[5m])) >= 20
+        for: 5m
+        labels:
+          severity: critical
+          component: app
+          b6: Fehlerrate API
+        annotations:
+          summary: 'API-Fehlerrate {{ $value | humanizePercentage }}'
+          description: 'Mehr als 1 % der API-Aufrufe enden seit 5 Minuten mit 5xx (mindestens 20 Aufrufe).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#apierrorratehigh
+  - name: ki
+    rules:
+      - alert: AiRunErrorRateHigh
+        expr: |
+          sum by (environment) (increase(gymprint_ai_run_duration_seconds_count{outcome="error"}[15m]))
+            / sum by (environment) (increase(gymprint_ai_run_duration_seconds_count{outcome=~"done|error"}[15m])) > 0.1
+          and sum by (environment) (increase(gymprint_ai_run_duration_seconds_count{outcome=~"done|error"}[15m])) >= 5
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: KI-Läufe
+        annotations:
+          summary: 'KI-Läufe scheitern zu {{ $value | humanizePercentage }}'
+          description: 'Mehr als 10 % der Agentenläufe enden mit Fehler (15 Minuten, mindestens 5 Läufe).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#airunerrorratehigh
+      - alert: AiRunQueueWaitHigh
+        expr: 'max by (environment) (gymprint_ai_run_queue_wait_seconds_max) > 60'
+        labels:
+          severity: warning
+          component: app
+          b6: KI-Läufe
+        annotations:
+          summary: 'KI-Lauf wartete {{ $value | humanizeDuration }} in der Warteschlange'
+          description: 'Ein Lauf hat länger als 60 s auf einen freien Platz gewartet (Parallelität oder Ratenlimit).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#airunqueuewaithigh
+  - name: llm
+    rules:
+      - alert: LlmProviderErrorRateHigh
+        expr: |
+          sum by (environment) (increase(gymprint_ai_calls_seconds_count{outcome="failure"}[10m]))
+            / sum by (environment) (increase(gymprint_ai_calls_seconds_count{outcome=~"success|failure"}[10m])) > 0.05
+          and sum by (environment) (increase(gymprint_ai_calls_seconds_count{outcome=~"success|failure"}[10m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: LLM-Anbieter
+        annotations:
+          summary: 'Fehlerquote des LLM-Anbieters {{ $value | humanizePercentage }}'
+          description: 'Mehr als 5 % der Modellaufrufe scheitern (10 Minuten, mindestens 10 Aufrufe).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmprovidererrorratehigh
+      - alert: LlmCostOverBudget
+        expr: |
+          sum by (environment) (increase(gymprint_ai_cost_euros_total[30d]))
+            > on (environment) max by (environment) (gymprint_ai_budget_monthly_euros)
+        labels:
+          severity: critical
+          component: app
+          b6: LLM-Anbieter
+        annotations:
+          summary: 'KI-Kosten der letzten 30 Tage {{ $value | printf "%.2f" }} € über dem Monatsbudget'
+          description: 'Tokens mal Preis je Modell (gymprint.ai.costs) übersteigen das Monatsbudget.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostoverbudget
+      - alert: LlmCostForecastOverBudget
+        expr: |
+          sum by (environment) (rate(gymprint_ai_cost_euros_total[1d])) * 30 * 86400
+            > on (environment) max by (environment) (gymprint_ai_budget_monthly_euros)
+        for: 1h
+        labels:
+          severity: warning
+          component: app
+          b6: LLM-Anbieter
+        annotations:
+          summary: 'KI-Kosten laufen auf {{ $value | printf "%.2f" }} € in 30 Tagen zu'
+          description: 'Beim Verbrauch der letzten 24 Stunden wird das Monatsbudget überschritten.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmcostforecastoverbudget
+      - alert: LlmModelWithoutPrice
+        expr: |
+          sum by (environment, model) (increase(gymprint_ai_tokens_unpriced_total[1h])) > 0
+          or sum by (environment, model) (gymprint_ai_tokens_unpriced_total unless gymprint_ai_tokens_unpriced_total offset 1h) > 0
+        labels:
+          severity: warning
+          component: app
+          b6: LLM-Anbieter
+        annotations:
+          summary: 'Modell {{ $labels.model }} ohne Preis'
+          description: 'Für das Modell fehlt ein Preis in gymprint.ai.costs.prices; seine Kosten fehlen im Budgetalarm.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#llmmodelwithoutprice
+  - name: anonymisierung
+    rules:
+      - alert: AnonymizationCheckFailed
+        expr: |
+          sum by (environment, check) (increase(gymprint_ai_anonymization_failures_total[10m])) > 0
+          or sum by (environment, check) (gymprint_ai_anonymization_failures_total unless gymprint_ai_anonymization_failures_total offset 10m) > 0
+        labels:
+          severity: critical
+          component: app
+          b6: Anonymisierung
+        annotations:
+          summary: 'Prüfung der Anonymisierung fehlgeschlagen ({{ $labels.check }})'
+          description: 'Eine Anfrage an den KI-Anbieter wurde gesperrt oder der Kanarientest hat eine Markierung gefunden. Jede einzelne zählt.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#anonymizationcheckfailed
+  - name: sprache
+    rules:
+      - alert: VoiceInterpretSlow
+        expr: |
+          sum by (environment) (rate(gymprint_voice_interpret_seconds_sum[15m]))
+            / sum by (environment) (rate(gymprint_voice_interpret_seconds_count[15m])) > 1.5
+          and sum by (environment) (increase(gymprint_voice_interpret_seconds_count[15m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Befehlsauswertung
+        annotations:
+          summary: 'Befehlsauswertung braucht im Mittel {{ $value | humanizeDuration }}'
+          description: 'Die mittlere Antwortzeit der Befehlsauswertung liegt über 1,5 s (15 Minuten, mindestens 10 Befehle).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#voiceinterpretslow
+      - alert: VoiceFallbackHigh
+        expr: |
+          1 - sum by (environment) (increase(gymprint_voice_interpret_seconds_bucket{outcome="ok", le="1.5"}[15m]))
+            / sum by (environment) (increase(gymprint_voice_interpret_seconds_count[15m])) > 0.2
+          and sum by (environment) (increase(gymprint_voice_interpret_seconds_count[15m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Befehlsauswertung
+        annotations:
+          summary: 'Rückfall auf Grundbefehle bei {{ $value | humanizePercentage }} der Befehle'
+          description: 'Mehr als 20 % der Befehle, die den Server erreichen, sind nicht innerhalb von 1,5 s ausgewertet (der Client nimmt dann die Grundbefehle).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#voicefallbackhigh
+  - name: nacht
+    rules:
+      - alert: ProgramAutomationStalled
+        expr: 'time() - max by (environment) (gymprint_program_automation_last_tick_seconds) > 1800'
+        labels:
+          severity: warning
+          component: app
+          b6: Nächtliche Programmprüfung
+        annotations:
+          summary: 'Programm-Aktualisierung seit {{ $value | humanizeDuration }} ohne abgeschlossenen Lauf'
+          description: 'Der Takt der nächtlichen Prüfung (alle 10 Minuten) ist seit über 30 Minuten nicht durchgelaufen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programautomationstalled
+      - alert: ProgramNightlyErrorRateHigh
+        expr: |
+          sum by (environment) (increase(gymprint_program_nightly_decisions_total{outcome="undecided"}[12h]))
+            / sum by (environment) (increase(gymprint_program_nightly_decisions_total[12h])) > 0.05
+          and sum by (environment) (increase(gymprint_program_nightly_decisions_total[12h])) >= 20
+        labels:
+          severity: warning
+          component: app
+          b6: Nächtliche Programmprüfung
+        annotations:
+          summary: 'Nächtliche Prüfung scheitert bei {{ $value | humanizePercentage }}'
+          description: 'Mehr als 5 % der nächtlichen Entscheidungen blieben offen (Trainer nicht verfügbar oder Fehler; 12 Stunden, mindestens 20).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programnightlyerrorratehigh
+  - name: photon
+    rules:
+      - alert: GeocodingUnavailable
+        expr: 'max by (environment) (gymprint_geo_available) == 0'
+        for: 2m
+        labels:
+          severity: warning
+          component: app
+          b6: Photon
+        annotations:
+          summary: 'Photon nicht erreichbar'
+          description: 'Adressvorschläge und Rückwärtssuche fallen aus; die Eingabe von Hand geht weiter.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingunavailable
+      - alert: GeocodingSlow
+        expr: 'histogram_quantile(0.95, sum by (environment, le) (rate(gymprint_geo_requests_seconds_bucket{operation!="status"}[10m]))) > 1'
+        for: 10m
+        labels:
+          severity: warning
+          component: app
+          b6: Photon
+        annotations:
+          summary: 'Photon antwortet langsam (p95 {{ $value | humanizeDuration }})'
+          description: 'Das 95. Perzentil der Antwortzeit von Photon liegt über 1 s.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingslow
+      - alert: GeocodingIndexOld
+        expr: 'max by (environment) (gymprint_geo_index_age_seconds) > 60 * 86400'
+        for: 1h
+        labels:
+          severity: warning
+          component: app
+          b6: Photon
+        annotations:
+          summary: 'Index von Photon ist {{ $value | humanizeDuration }} alt'
+          description: 'Der Index ist älter als 60 Tage; der monatliche Wechsel (gymprint-photon-index.timer) läuft nicht.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingindexold
+  - name: moderation
+    rules:
+      - alert: GymAbuseReportStale
+        expr: 'max by (environment) (gymprint_gym_abuse_reports_oldest_age_seconds) > 7 * 86400'
+        for: 1h
+        labels:
+          severity: warning
+          component: app
+          b6: Gym-Moderation
+        annotations:
+          summary: 'Älteste offene Missbrauchsmeldung ist {{ $value | humanizeDuration }} alt'
+          description: 'Eine Meldung zu einem Gym wartet seit über 7 Tagen auf die Administration.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymabusereportstale
+  - name: push
+    rules:
+      - alert: PushDeliveryRateLow
+        expr: |
+          sum by (environment) (increase(gymprint_push_deliveries_total{outcome="delivered"}[1h]))
+            / sum by (environment) (increase(gymprint_push_deliveries_total{outcome=~"delivered|failed"}[1h])) < 0.9
+          and sum by (environment) (increase(gymprint_push_deliveries_total{outcome=~"delivered|failed"}[1h])) >= 20
+        for: 15m
+        labels:
+          severity: warning
+          component: app
+          b6: Push-Versand
+        annotations:
+          summary: 'Push-Zustellquote {{ $value | humanizePercentage }}'
+          description: 'Weniger als 90 % der Benachrichtigungen wurden vom Push-Dienst angenommen (1 Stunde, mindestens 20; abgelaufene Abonnements zählen nicht).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#pushdeliveryratelow
+  - name: erinnerungen
+    rules:
+      - alert: ReminderMissed
+        expr: |
+          sum by (environment) (increase(gymprint_reminders_total{outcome="missed"}[10m])) > 0
+          or sum by (environment) (gymprint_reminders_total{outcome="missed"} unless gymprint_reminders_total{outcome="missed"} offset 10m) > 0
+        labels:
+          severity: warning
+          component: app
+          b6: Erinnerungen
+        annotations:
+          summary: 'Erinnerungen verpasst'
+          description: 'Der Versand der Erinnerungen ist ausgefallen; mindestens eine Erinnerung kam zu spät und wurde übersprungen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#remindermissed
+      - alert: ReminderDelayed
+        expr: 'max by (environment) (gymprint_reminders_delay_seconds_max) > 120'
+        labels:
+          severity: warning
+          component: app
+          b6: Erinnerungen
+        annotations:
+          summary: 'Erinnerung {{ $value | humanizeDuration }} verspätet'
+          description: 'Eine Erinnerung ging mehr als 2 Minuten nach ihrem Zeitpunkt hinaus.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#reminderdelayed
+  - name: kontrahenten
+    rules:
+      - alert: RivalPushLatencyHigh
+        expr: 'max by (environment) (gymprint_rival_push_latency_seconds{quantile="0.95"}) > 10'
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: 'Kontrahenten-Mitteilungen brauchen p95 {{ $value | humanizeDuration }}'
+          description: 'Zwischen Ereignis und Versand vergehen beim 95. Perzentil mehr als 10 s.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivalpushlatencyhigh
+      - alert: RivalOutboxBacklog
+        expr: 'max by (environment) (gymprint_rival_outbox_oldest_seconds) > 60'
+        for: 1m
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: 'Kontrahenten-Mitteilung wartet seit {{ $value | humanizeDuration }}'
+          description: 'Die älteste offene Zustellung oder fällige Sammlung ist älter als 1 Minute.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivaloutboxbacklog
+      - alert: DomainEventBacklog
+        expr: 'max by (environment) (gymprint_events_outbox_oldest_seconds) > 60'
+        for: 2m
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: 'Domänenereignis wartet seit {{ $value | humanizeDuration }}'
+          description: 'Das älteste nicht zugestellte Ereignis der Outbox (Mitteilungen, Statistik, Gyms) ist älter als 1 Minute.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#domaineventbacklog
+      - alert: DomainEventsFailed
+        expr: 'max by (environment) (gymprint_events_outbox_failed) > 0'
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: '{{ $value }} Domänenereignisse aufgegeben'
+          description: 'Ereignisse wurden nach allen Versuchen nicht zugestellt und bleiben liegen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#domaineventsfailed
+      - alert: RivalDeliveryRateLow
+        expr: |
+          sum by (environment) (increase(gymprint_rival_deliveries_total{status="sent"}[1h]))
+            / sum by (environment) (increase(gymprint_rival_deliveries_total{status=~"sent|failed"}[1h])) < 0.9
+          and sum by (environment) (increase(gymprint_rival_deliveries_total{status=~"sent|failed"}[1h])) >= 20
+        for: 15m
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: 'Zustellquote der Kontrahenten-Mitteilungen {{ $value | humanizePercentage }}'
+          description: 'Weniger als 90 % der Mitteilungen erreichten ein Gerät (1 Stunde, mindestens 20).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivaldeliveryratelow
+      - alert: RivalPairingCodeFailuresSpike
+        expr: 'sum by (environment) (increase(gymprint_rival_pairing_code_failures_total[10m])) > 30'
+        labels:
+          severity: warning
+          component: app
+          b6: Kontrahenten-Mitteilungen
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} falsche Zahlencodes in 10 Minuten'
+          description: 'Auffällige Häufung von Fehlversuchen beim Verbinden (Hinweis auf Raten von Codes).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#rivalpairingcodefailuresspike
+  - name: sync
+    rules:
+      - alert: SyncRejectionsRising
+        expr: |
+          sum by (environment) (increase(gymprint_sync_operations_total{result="rejected"}[30m])) > 20
+          and sum by (environment) (increase(gymprint_sync_operations_total{result="rejected"}[30m]))
+            > 3 * sum by (environment) (increase(gymprint_sync_operations_total{result="rejected"}[7d] offset 30m)) / 336
+        labels:
+          severity: warning
+          component: app
+          b6: Sync-Fehler
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} abgelehnte Sync-Operationen in 30 Minuten'
+          description: 'Deutlich mehr abgelehnte Operationen als im Mittel der letzten 7 Tage (mehr als das Dreifache, mindestens 20).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#syncrejectionsrising
+      - alert: SyncOperationsFailing
+        expr: 'sum by (environment) (increase(gymprint_sync_operations_total{result="failed"}[15m])) > 5'
+        labels:
+          severity: warning
+          component: app
+          b6: Sync-Fehler
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} Sync-Operationen mit Serverfehler'
+          description: 'Operationen scheitern unerwartet und werden vom Gerät wiederholt (Logs mit Korrelations-ID prüfen).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#syncoperationsfailing
+  - name: vorschlaege
+    rules:
+      - alert: ProgramProposalFailureRateHigh
+        expr: |
+          sum by (environment) (increase(gymprint_program_proposal_duration_seconds_count{outcome="failed"}[6h]))
+            / sum by (environment) (increase(gymprint_program_proposal_duration_seconds_count[6h])) > 0.05
+          and sum by (environment) (increase(gymprint_program_proposal_duration_seconds_count[6h])) >= 10
+        labels:
+          severity: warning
+          component: app
+          b6: Programmvorschläge
+        annotations:
+          summary: 'Programmvorschläge scheitern zu {{ $value | humanizePercentage }}'
+          description: 'Mehr als 5 % der Programmvorschläge sind fehlgeschlagen (6 Stunden, mindestens 10).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programproposalfailureratehigh
+      - alert: ProgramProposalStuck
+        expr: 'max by (environment) (gymprint_program_proposal_stuck) > 0'
+        for: 5m
+        labels:
+          severity: warning
+          component: app
+          b6: Programmvorschläge
+        annotations:
+          summary: '{{ $value }} Programmvorschläge hängen in der Erstellung'
+          description: 'Vorschläge sind seit über 30 Minuten in Erstellung (TNFA-11 verlangt 2 Minuten bzw. bis 7 Uhr).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programproposalstuck
+      - alert: ProgramNightlyLate
+        expr: |
+          sum by (environment) (increase(gymprint_program_nightly_late_total[1h])) > 0
+          or sum by (environment) (gymprint_program_nightly_late_total unless gymprint_program_nightly_late_total offset 1h) > 0
+        labels:
+          severity: warning
+          component: app
+          b6: Programmvorschläge
+        annotations:
+          summary: 'Nächtliche Entscheidungen nach 7 Uhr'
+          description: 'Mindestens eine nächtliche Entscheidung fiel erst nach 7 Uhr Ortszeit (TNFA-11).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programnightlylate
+  - name: gympflege
+    rules:
+      - alert: GymChangesSpike
+        expr: |
+          sum by (environment) (increase(gymprint_gym_changes_total[1h])) > 50
+          and sum by (environment) (increase(gymprint_gym_changes_total[1h]))
+            > 3 * sum by (environment) (increase(gymprint_gym_changes_total[7d] offset 1h)) / 168
+        labels:
+          severity: warning
+          component: app
+          b6: Gym-Pflege
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} Änderungen an Gyms in einer Stunde'
+          description: 'Ungewöhnlicher Anstieg der Gym-Pflege (mehr als das Dreifache des Mittels der letzten 7 Tage, mindestens 50); Verlauf auf Missbrauch prüfen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymchangesspike
+      - alert: GymAbuseReportsSpike
+        expr: |
+          sum by (environment) (increase(gymprint_gym_abuse_reports_total[1h])) > 10
+          and sum by (environment) (increase(gymprint_gym_abuse_reports_total[1h]))
+            > 3 * sum by (environment) (increase(gymprint_gym_abuse_reports_total[7d] offset 1h)) / 168
+        labels:
+          severity: warning
+          component: app
+          b6: Gym-Pflege
+        annotations:
+          summary: '{{ $value | printf "%.0f" }} Missbrauchsmeldungen in einer Stunde'
+          description: 'Ungewöhnlicher Anstieg der Meldungen zu Gyms (mehr als das Dreifache des Mittels, mindestens 10).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymabusereportsspike
+      - alert: GymReportsOverdue
+        expr: 'max by (environment) (gymprint_gym_abuse_reports_overdue) > 0'
+        for: 1h
+        labels:
+          severity: warning
+          component: app
+          b6: Gym-Pflege
+        annotations:
+          summary: '{{ $value }} Meldungen zu Gyms älter als 7 Tage'
+          description: 'Offene Meldungen warten seit über 7 Tagen auf die Administration.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymreportsoverdue
+  - name: akzeptanz
+    rules:
+      - alert: ProposalAcceptanceDropped
+        expr: |
+          sum by (environment) (gymprint_kpi{section="program", key=~"accepted_rate_30d|partial_rate_30d"})
+            < sum by (environment) (gymprint_kpi{section="program", key=~"accepted_rate_30d|partial_rate_30d"} offset 30d) - 15
+        for: 6h
+        labels:
+          severity: warning
+          component: app
+          b6: Akzeptanz
+        annotations:
+          summary: 'Annahmequote der Vorschläge auf {{ $value | printf "%.1f" }} % gefallen'
+          description: 'Die Annahmequote (ganz oder teilweise, 30 Tage) liegt mehr als 15 Prozentpunkte unter der des Vormonats: Qualität des Modells oder der Regeln prüfen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#proposalacceptancedropped
+  - name: speicher
+    rules:
+      - alert: DiskSpaceLow
+        expr: |
+          1 - max by (environment, mountpoint) (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint=~"/|/var/lib/docker|/opt.*"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint=~"/|/var/lib/docker|/opt.*"}) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          component: infra
+          b6: Speicherplatz
+        annotations:
+          summary: 'Speicherplatz {{ $labels.mountpoint }} zu {{ $value | humanizePercentage }} belegt'
+          description: 'Das Dateisystem mit den Volumes (Datenbank, Logs) ist zu mehr als 80 % belegt.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#diskspacelow
+  - name: zertifikate
+    rules:
+      - alert: CertificateExpiresSoon
+        expr: '(min by (environment, instance) (probe_ssl_earliest_cert_expiry{job="blackbox-https"}) - time()) < 14 * 86400'
+        for: 1h
+        labels:
+          severity: warning
+          component: infra
+          b6: Zertifikate
+        annotations:
+          summary: 'Zertifikat läuft in {{ $value | humanizeDuration }} ab'
+          description: 'Caddy hat das Zertifikat nicht rechtzeitig erneuert (Ablauf in weniger als 14 Tagen).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#certificateexpiressoon
+  - name: ueberwachung
+    rules:
+      - alert: MonitoringTargetDown
+        expr: 'up{job=~"node|postgresql|monitoring"} == 0'
+        for: 5m
+        labels:
+          severity: warning
+          component: infra
+          b6: Überwachung
+        annotations:
+          summary: 'Ziel der Überwachung {{ $labels.instance }} nicht erreichbar'
+          description: 'Ein Exporter oder Dienst der Überwachung liefert keine Werte; Alarme auf seiner Grundlage fehlen.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#monitoringtargetdown
+      - alert: AlertmanagerNotificationsFailing
+        expr: 'sum by (environment, integration) (increase(alertmanager_notifications_failed_total[15m])) > 0'
+        labels:
+          severity: critical
+          component: infra
+          b6: Überwachung
+        annotations:
+          summary: 'Alarme gehen nicht hinaus ({{ $labels.integration }})'
+          description: 'Alertmanager kann Benachrichtigungen nicht versenden (SMTP prüfen).'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#alertmanagernotificationsfailing
+      - alert: PrometheusRuleFailures
+        expr: 'sum by (environment) (increase(prometheus_rule_evaluation_failures_total[10m])) > 0'
+        labels:
+          severity: warning
+          component: infra
+          b6: Überwachung
+        annotations:
+          summary: 'Regeln von Prometheus schlagen fehl'
+          description: 'Mindestens eine Alarmregel lässt sich nicht auswerten.'
+          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#prometheusrulefailures

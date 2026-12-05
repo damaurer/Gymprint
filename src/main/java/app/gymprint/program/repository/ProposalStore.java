@@ -24,6 +24,12 @@ public class ProposalStore {
 
     public record Interrupted(UUID id, UUID ownerId, long version) {}
 
+    /** Vorschläge, die seit vor {@code before} in Erstellung sind (Überwachung, #124); nur eine Zahl. */
+    public long countGeneratingSince(Instant before) {
+        Long count = jdbc.queryForObject("select count(*) from plan_proposal where status = 'generating' and started_at < ?", Long.class, java.sql.Timestamp.from(before));
+        return count == null ? 0 : count;
+    }
+
     /** Vorschläge in Erstellung, begonnen vor {@code before}: fehlgeschlagen mit Grund {@code interrupted}. */
     public List<Interrupted> failInterrupted(Instant before, Instant now) {
         return jdbc.query(

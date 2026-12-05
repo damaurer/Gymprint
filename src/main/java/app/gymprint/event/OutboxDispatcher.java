@@ -61,6 +61,18 @@ public class OutboxDispatcher {
         this.perEvent = new TransactionTemplate(transactions);
         this.perEvent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.meters = meters;
+        // Rückstau der Outbox (#124, docs/03 B6): Alter des ältesten offenen Ereignisses und aufgegebene Ereignisse
+        io.micrometer.core.instrument.Gauge.builder("gymprint.events.outbox.oldest", this, OutboxDispatcher::oldestPendingSeconds)
+            .description("Alter des ältesten nicht zugestellten Domänenereignisses")
+            .baseUnit("seconds")
+            .register(meters);
+        io.micrometer.core.instrument.Gauge.builder("gymprint.events.outbox.failed", store, OutboxStore::countFailed)
+            .description("Aufgegebene Domänenereignisse")
+            .register(meters);
+    }
+
+    private double oldestPendingSeconds() {
+        return store.oldestPending().map(oldest -> (double) Math.max(0, Duration.between(oldest, clock.instant()).toSeconds())).orElse(0d);
     }
 
     /** Stellt alle fälligen Ereignisse zu, z. B. nach einem Neustart; Zahl der zugestellten. */

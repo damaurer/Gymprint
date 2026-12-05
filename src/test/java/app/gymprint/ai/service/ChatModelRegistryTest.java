@@ -42,7 +42,7 @@ class ChatModelRegistryTest {
             List.of(new ReplayProviderFactory(properties, JsonMapper.builder().build())),
             properties,
             new AiSecrets(new StandardEnvironment()),
-            new AiUsage(beans.getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), Clock.systemUTC()),
+            new AiUsage(beans.getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), Clock.systemUTC(), AiCostProperties.none()),
             Clock.systemUTC(),
             JsonMapper.builder().build(),
             beans.getBeanProvider(io.micrometer.observation.ObservationRegistry.class),

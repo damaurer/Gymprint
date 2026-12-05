@@ -21,6 +21,18 @@ class OutboxStore {
         this.jdbc = jdbc;
     }
 
+    /** Ältestes noch nicht zugestelltes Ereignis (Rückstau, #124); leer = nichts offen. */
+    Optional<Instant> oldestPending() {
+        Timestamp oldest = jdbc.queryForObject("select min(occurred_at) from domain_event where delivered_at is null and failed_at is null", Timestamp.class);
+        return Optional.ofNullable(oldest).map(Timestamp::toInstant);
+    }
+
+    /** Aufgegebene Ereignisse (nach {@code maxAttempts}), #124. */
+    long countFailed() {
+        Long count = jdbc.queryForObject("select count(*) from domain_event where failed_at is not null and delivered_at is null", Long.class);
+        return count == null ? 0 : count;
+    }
+
     /** Gespeichertes Ereignis vor dem Zustellen. */
     record Row(UUID id, String type, String payload, int attempts) {}
 

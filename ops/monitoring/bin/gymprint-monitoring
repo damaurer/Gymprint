@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Überwachung auf dem Server einrichten und prüfen (#124, ADR 0097, docs/betrieb/ueberwachung.md).
+# Liegt unter /opt/gymprint/monitoring/bin; Geheimnisse wie bei Gymprint in /opt/gymprint/secrets (bin/gymprint-secret).
+#
+#   gymprint-monitoring setup        fehlende Geheimnisse anlegen (Token, Grafana, Datenbankrolle zufällig; SMTP abfragen),
+#                                    Datenbankrolle gymprint_monitor (pg_monitor) anlegen bzw. Passwort setzen
+#   gymprint-monitoring up           Stapel starten bzw. aktualisieren
+#   gymprint-monitoring status       Zustand der Dienste und der Ziele in Prometheus
+#   gymprint-monitoring test-alert   Testalarm an den Alertmanager (kommt per E-Mail, löst sich nach 5 Minuten)
+#
+# Nach setup Gymprint neu ausrollen (bin/gymprint-deploy deploy <laufender Digest>), damit es das Token liest.
+set -euo pipefail
+
+MONITORING="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HOME_DIR="${GYMPRINT_HOME:-$(cd "$MONITORING/.." && pwd)}"
+SECRETS="$HOME_DIR/secrets"
+SECRET="$HOME_DIR/bin/gymprint-secret"
+
+fail() { printf 'FEHLER: %s\n' "$*" >&2; exit 1; }
+compose() { docker compose -f "$MONITORING/compose.yaml" --env-file "$HOME_DIR/.env" --env-file "$MONITORING/monitoring.env" "$@"; }
+app() { docker compose -f "$HOME_DIR/compose.yaml" --project-directory "$HOME_DIR" --env-file "$HOME_DIR/.env" --env-file "$HOME_DIR/image.env" "$@"; }
+
+random_secret() { # Name: zufälligen Wert ablegen, wenn er fehlt
+    if [[ -s "$SECRETS/$1" ]]; then
+        printf '%s vorhanden\n' "$1"
+    else
+        od -An -N24 -tx1 /dev/urandom | tr -d ' \n' | "$SECRET" set "$1"
+    fi
+}
+
+setup() {
+    [[ -x "$SECRET" ]] || fail "$SECRET fehlt (Gymprint zuerst nach docs/betrieb/produktion.md einrichten)"
+    [[ -f "$MONITORING/monitoring.env" ]] || fail "monitoring.env fehlt (Vorlage monitoring.env.example)"
+    random_secret GYMPRINT_METRICS_TOKEN
+    random_secret GYMPRINT_GRAFANA_ADMIN_PASSWORD
+    random_secret GYMPRINT_DB_MONITOR_PASSWORD
+    if [[ ! -s "$SECRETS/GYMPRINT_SMTP_PASSWORD" ]]; then
+        printf 'Passwort des SMTP-Kontos für die Alarme:\n' >&2
+        "$SECRET" set GYMPRINT_SMTP_PASSWORD
+    fi
+    # Passwort nur über die Standardeingabe, nie als Argument (Prozessliste)
+    {
+        printf "SELECT 'CREATE ROLE gymprint_monitor LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'gymprint_monitor')\\\\gexec\n"
+        printf "ALTER ROLE gymprint_monitor WITH LOGIN PASSWORD '%s' CONNECTION LIMIT 3;\n" "$(cat "$SECRETS/GYMPRINT_DB_MONITOR_PASSWORD")"
+        printf 'GRANT pg_monitor TO gymprint_monitor;\n'
+    } | app exec -T postgresql psql -q -v ON_ERROR_STOP=1 -U gymprint -d gymprint > /dev/null
+    printf 'Datenbankrolle gymprint_monitor bereit\n'
+    printf 'Jetzt Gymprint neu ausrollen (Token) und danach: gymprint-monitoring up\n'
+}
+
+status() {
+    compose ps
+    compose exec -T prometheus wget -qO- 'http://localhost:9090/api/v1/targets?state=active' |
+        python3 -c 'import json,sys; [print(f"{t[\"health\"]:7} {t[\"labels\"][\"job\"]:20} {t[\"scrapeUrl\"]}") for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+}
+
+test_alert() {
+    local ends
+    ends=$(date -u -d '+5 minutes' +%Y-%m-%dT%H:%M:%SZ)
+    compose exec -T alertmanager amtool --alertmanager.url=http://localhost:9093 alert add GymprintTestAlarm \
+        severity=critical component=infra b6=Überwachung "environment=$(sed -n 's/^GYMPRINT_ENVIRONMENT=//p' "$MONITORING/monitoring.env")" \
+        --annotation=summary='Testalarm der Überwachung' \
+        --annotation=description='Von Hand ausgelöst mit gymprint-monitoring test-alert; keine Maßnahme nötig.' \
+        --annotation=runbook_url=https://github.com/damaurer/Gymprint/blob/develop/docs/betrieb/ueberwachung.md#testalarme \
+        --end="$ends"
+    printf 'Testalarm gesendet; die E-Mail kommt nach etwa 30 Sekunden (Gruppierung)\n'
+}
+
+case "${1:-}" in
+    setup) setup ;;
+    up) compose up -d --remove-orphans ;;
+    status) status ;;
+    test-alert) test_alert ;;
+    *) fail "Unbekannter Befehl. Erlaubt: setup | up | status | test-alert" ;;
+esac

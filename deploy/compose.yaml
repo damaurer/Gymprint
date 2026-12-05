@@ -29,11 +29,11 @@ x-hardening: &hardening
   security_opt: ['no-new-privileges:true']
   restart: unless-stopped
   logging:
-    # Docker-Logs der Container (Anwendung als JSON ohne Inhalte, ADR 0006) nur begrenzt auf dem Server
-    driver: local
+    # Docker-Logs der Container (Anwendung als JSON ohne Inhalte, ADR 0006) ins Journal des Servers; die Überwachung
+    # (ops/monitoring, Alloy) liest sie dort und hält sie 14 Tage in Loki (#124, ADR 0097). `docker logs` geht weiter.
+    driver: journald
     options:
-      max-size: 20m
-      max-file: '5'
+      tag: '{{.Name}}'
 
 services:
   postgresql:
@@ -153,7 +153,11 @@ services:
     mem_limit: 256m
     cpus: 1
     pids_limit: 256
-    networks: [app, public]
+    networks:
+      app:
+        # Die Überwachung prüft Zertifikat und Erreichbarkeit unter der echten Adresse im internen Netz (#124)
+        aliases: ['${GYMPRINT_DOMAIN}']
+      public: {}
     depends_on:
       - gymprint
 

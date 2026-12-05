@@ -5,12 +5,15 @@ import app.gymprint.account.service.UserProfileService;
 import app.gymprint.security.AuthoritiesConstants;
 import app.gymprint.security.ContentSecurityPolicyHeaderWriter;
 import app.gymprint.security.KeycloakAuthoritiesMapper;
+import app.gymprint.security.LoginMetrics;
 import app.gymprint.security.SessionBackChannelLogoutHandler;
 import app.gymprint.security.TokenRefreshFilter;
 import app.gymprint.web.filter.SpaWebFilter;
 import app.gymprint.web.filter.StaticCacheFilter;
 import app.gymprint.web.rest.errors.ProblemResponseWriter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -51,8 +54,11 @@ public class SecurityConfiguration {
         OAuth2AuthorizedClientManager authorizedClients,
         FindByIndexNameSessionRepository<? extends Session> sessions,
         UserProfileService profiles,
-        RestClientAuthorizationCodeTokenResponseClient authorizationCodeTokens
+        RestClientAuthorizationCodeTokenResponseClient authorizationCodeTokens,
+        ObjectProvider<MeterRegistry> meters
     ) throws Exception {
+        // Anmeldungen zählen (Login-Fehlerrate, #124); Verhalten wie die Vorgaben von Spring Security
+        var logins = new LoginMetrics(meters);
         // Abmelden per Formular-POST mit CSRF: Gymprint-Sitzung endet, dann RP-initiierter Logout bei Keycloak (#42)
         var logoutSuccess = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
         logoutSuccess.setPostLogoutRedirectUri("{baseUrl}/welcome");
@@ -78,6 +84,8 @@ public class SecurityConfiguration {
             )
             .oauth2Login(login ->
                 login
+                    .successHandler(logins.successHandler())
+                    .failureHandler(logins.failureHandler())
                     // Token-Abfrage über den ausgehenden Proxy (#123, OidcClientConfiguration)
                     .tokenEndpoint(token -> token.accessTokenResponseClient(authorizationCodeTokens))
                     .userInfoEndpoint(userInfo ->

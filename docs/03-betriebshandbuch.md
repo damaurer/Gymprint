@@ -594,7 +594,8 @@ Erreichbar über Einstellungen → „Administration".
 | Photon (Container) | Geokodierung: Adressvorschläge und Rückwärtssuche aus OpenStreetMap-Daten | nur intern |
 | Ausgehender Proxy (egress, Squid) | einziger Weg von Gymprint ins Internet, nur HTTPS zu freigegebenen Domains | nur intern erreichbar, ausgehend 443 |
 | LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
-| Monitoring | Prometheus, Grafana, Log-Sammlung | intern |
+| Überwachung (`ops/monitoring`) | Prometheus, Alertmanager (E-Mail), Grafana, Loki mit Alloy (Logs aus dem Journal), node_exporter, postgres_exporter, Blackbox; eigenes Compose-Projekt an den internen Netzen (ADR 0097) | intern, Grafana nur per SSH-Tunnel |
+| Prüfung von außen (`ops/monitoring/external`) | Erreichbarkeit und Zertifikat von einem zweiten Standort, eigener Alertmanager | eigener kleiner Server |
 
 Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (Rechenzentrum in Deutschland, Hosting-Vertrag mit Auftragsverarbeitung). Domains: `gymprint.<domain>` für die App; die Adresse des zentralen Keycloak gibt dessen Betrieb vor.
 
@@ -725,7 +726,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Befehlsauswertung | Antwortzeit, Anteil Rückfall auf Grundbefehle, Aufrufe je Training, Kosten | Antwortzeit über 1,5 s im Mittel, Rückfallanteil über 20 % bei bestehender Verbindung |
 | Nächtliche Programmprüfung | Laufzeit, geprüfte Sportler, Entscheidungen (Vorschlag ja/nein), Fehler | Lauf nicht abgeschlossen, Fehlerquote über 5 % |
 | Photon | Gesundheitskomponente `photon` (`DEGRADED` bei Ausfall, nicht Teil der Readiness: Gymprint bleibt bereit), Metriken `gymprint_geo_available`, `gymprint_geo_requests_seconds` (Art, Ergebnis), `gymprint_geo_index_age_seconds` | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage (Alarme mit #124) |
-| Gym-Moderation | Alter der ältesten offenen Meldung `gymprint_gym_abuse_reports_oldest_age` (Sekunden), Moderationsaktionen `gymprint_gym_moderation_actions_total` (`action`, je Tag über die Rate) | älteste offene Meldung über 7 Tage |
+| Gym-Moderation | Alter der ältesten offenen Meldung `gymprint_gym_abuse_reports_oldest_age_seconds`, Moderationsaktionen `gymprint_gym_moderation_actions_total` (`action`, je Tag über die Rate) | älteste offene Meldung über 7 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Erinnerungen | `gymprint.reminders` (Ergebnis: sent, failed, no-devices, missed), `gymprint.reminders.delay` | `missed` > 0 (Job ausgefallen) oder Verspätung über 2 Minuten |
 | Kontrahenten-Mitteilungen | Zeit vom Ereignis bis zum Versand, Rückstau der Outbox, Zustellquote, Fehlversuche bei Zahlencodes | p95 über 10 s, Outbox älter als 1 Minute, Zustellquote unter 90 %, auffällige Häufung von Fehlversuchen |
@@ -736,8 +737,27 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
 | Speicherplatz | Datenbank-Volume | über 80 % |
 | Zertifikate | Proxy | Ablauf in weniger als 14 Tagen |
+| Überwachung | Ziele der Überwachung, Versand des Alertmanager, Auswertung der Regeln | Ziel fehlt 5 Minuten, jede fehlgeschlagene Benachrichtigung, jede fehlerhafte Regel |
 
 Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Trainings-, Ernährungs- oder Chatinhalte.
+
+**Umsetzung (#124, ADR 0097):** Jeder Prüfpunkt hat Alarme in `ops/monitoring/prometheus/rules/gymprint.yml` (Label `b6` = Zeile oben, Tests mit promtool unter `prometheus/tests/`) und einen Eintrag in B10a; „Herstellerabfrage“ folgt mit Ausbaustufe 2. `ops/monitoring/test/check.sh` prüft Abdeckung, Verweise, Metriknamen und Konfiguration, `test/probe.test.sh` den laufenden Stapel samt Testalarmen per E-Mail. Festlegungen zu den Schwellen:
+
+- **Erreichbarkeit:** Blackbox prüft Liveness und Readiness direkt sowie die öffentliche Adresse über Caddy alle 30 s; zwei Fehlversuche = 30 s Dauer. Den Ausfall des ganzen Servers meldet die Prüfung von außen.
+- **Keycloak:** Erreichbarkeit der OIDC-Konfiguration über den ausgehenden Proxy, Fehlerrate aus `gymprint_auth_logins_total` (`outcome`, `error`).
+- **Kosten:** `gymprint_ai_cost_euros_total` (Tokens mal Preis aus `gymprint.ai.costs.prices`, je Zweck und Modell) gegen `gymprint_ai_budget_monthly_euros` (`GYMPRINT_AI_MONTHLY_BUDGET`) als gleitende 30 Tage, dazu eine Vorhersage aus den letzten 24 Stunden. Modelle ohne Preis zählt `gymprint_ai_tokens_unpriced_total`.
+- **Anonymisierung:** `gymprint_ai_anonymization_failures_total` (`check`: `not_anonymized`, `excluded_content`, `canary_leak`, `other`).
+- **Befehlsauswertung:** Rückfall bei bestehender Verbindung = Befehle, die der Server nicht erfolgreich innerhalb von 1,5 s beantwortet (SLO-Bucket von `gymprint_voice_interpret_seconds`).
+- **Nächtliche Programmprüfung und Vorschläge:** „Lauf nicht abgeschlossen“ = Takt `gymprint_program_automation_last_tick_seconds` älter als 30 Minuten; „unerledigt nach 7 Uhr“ = `gymprint_program_nightly_late_total` sowie `gymprint_program_proposal_stuck` (länger als 30 Minuten in Erstellung).
+- **Outbox:** `gymprint_rival_outbox_oldest_seconds` (Mitteilungen), `gymprint_events_outbox_oldest_seconds` und `gymprint_events_outbox_failed` (Domänenereignisse).
+- **„Anstieg“ und „ungewöhnlich“:** mehr als das Dreifache des Mittels der letzten 7 Tage mit einer Mindestzahl; „deutlicher Rückgang“ der Akzeptanz = mehr als 15 Prozentpunkte unter dem Wert vor 30 Tagen (`gymprint_kpi`).
+- **API-Latenz** ohne `/api/ai/**`, `/api/voice/**` und Ereignisströme, die eigene Prüfpunkte haben.
+
+**Dashboards** (Grafana, Provisioning aus `ops/monitoring/grafana/`, Ordner „Gymprint“): Überblick, KI, Sprachbefehle, Programme, Push, Kontrahenten, Sync, Gyms und Photon, Infrastruktur. Logs mit Suche nach Korrelations-ID unter „Explore“ (Loki).
+
+**Metriken nach außen:** `/management/prometheus` beantwortet Gymprint nur mit dem Token aus `secrets/GYMPRINT_METRICS_TOKEN` (oder einer Admin-Sitzung), Caddy sperrt den Pfad von außen (404). Labels tragen nie Personen: `MetricsPrivacyFilter` ersetzt Werte, die wie UUID oder E-Mail aussehen, durch `redacted`; `MetricsPrivacyIT` prüft die Ausgabe.
+
+**Logs:** JSON (ECS) mit `correlationId`; der Client sendet je Anfrage eine eigene `X-Request-Id`, die Antwort und Problem Details zurückgeben. Docker schreibt alle Container ins Journal (Log-Treiber `journald`), Alloy liest es und gibt es an Loki weiter (Stufe als Label, Korrelations-ID als Metadaten, Abfrageparameter aus Adressen entfernt). Aufbewahrung in Loki 14 Tage, Metriken 62 Tage.
 
 ## B7. Datensicherung und Wiederherstellung
 
@@ -759,6 +779,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **Löschung:** Personen nutzen „Konto löschen". Gymprint löscht die Daten sofort, beendet alle Sitzungen und löscht das Konto in Keycloak. War Keycloak nicht erreichbar, versucht Gymprint es automatisch weiter (Abstand 1 Minute bis 6 Stunden); die Administration zeigt solche Löschungen unter „Benutzer“ als offene Punkte, das Log als Warnung mit der ID des Eintrags. Bleibt ein Eintrag stehen, Keycloak und den Service-Account `gymprint-admin-client` prüfen. Gelöschte Daten verschwinden aus Sicherungen nach Ablauf der Aufbewahrungsfrist.
 - **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
 - **KI:** Das Sprachmodell wird von einem externen Anbieter bezogen. Es werden nur anonymisierte Daten übermittelt (siehe technische Anforderungen 3.7.16). Der Anbieter ist frei wählbar, weil die Daten nicht zuordenbar sind; umso wichtiger ist, dass die Anonymisierung nachweislich funktioniert (Test bei jedem Wechsel, Überwachung in B6). Die Datenschutzhinweise nennen den Anbieter und das Restrisiko bei freien Texten. Bei Anbieterwechsel neue Version der Datenschutzhinweise.
+- **Logs und Metriken:** Logs 14 Tage in Loki (danach gelöscht; das Journal des Servers hält sie ebenfalls höchstens 14 Tage, `MaxRetentionSec`), Metriken 62 Tage, beide auf dem Server. Metriken enthalten keine Personenbezüge (B6).
 - **Standort der Daten:** Datenbank, Sicherungen und Logs liegen auf Servern in Deutschland; der zweite Sicherungsstandort liegt ebenfalls in Deutschland.
 - **Gesundheitsangaben:** Körperdaten und Einschränkungen werden nur mit eigener Einwilligung verarbeitet. Ein Widerruf entfernt sie aus künftigen Läufen; in gespeicherten Momentaufnahmen früherer Vorschläge werden sie beim Widerruf geschwärzt.
 - **Audio:** Sprachaufnahmen werden nur umgewandelt und danach verworfen, weder gespeichert noch protokolliert.
@@ -827,6 +848,346 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | „Verbinden nicht möglich“ | Höchstzahl erreicht, Blockierung, Ausschluss, keine Internetverbindung, Bestätigung nicht innerhalb von 2 Minuten | Liste der Kontrahenten prüfen, online gehen; bei Ausschluss gibt die Administration Auskunft |
 | Reaktion aus der Benachrichtigung kommt nicht an | Sitzung abgelaufen, Gerät offline | App öffnen (Reaktion wird nachgesendet), ggf. neu anmelden |
 | Reaktionen kommen in falscher Form an | Geschlecht im Fitnessprofil der empfangenden Person nicht oder falsch angegeben | Fitnessprofil der empfangenden Person prüfen; bereits gesendete Reaktionen bleiben in der gesendeten Form |
+
+## B10a. Alarme
+
+Jeder Alarm der Überwachung (`ops/monitoring`, ADR 0097) verweist mit `runbook_url` auf seinen Eintrag hier. Kritische Alarme kommen sofort per E-Mail, Warnungen nur zwischen 7 und 22 Uhr (gesammelt). Fällt Gymprint ganz aus (GymprintDown), schweigen die Folgealarme der Anwendung. Einrichtung, Stummschalten und Testalarme: [`docs/betrieb/ueberwachung.md`](betrieb/ueberwachung.md).
+
+### GymprintDown
+
+kritisch, Prüfpunkt „Anwendung erreichbar“ (B6). Die Gesundheitsprüfung ist zweimal in Folge (Abstand 30 s) fehlgeschlagen.
+
+- **Mögliche Ursachen:** Container gestoppt oder im Neustart, Speicher voll (OOM), Datenbank beim Start nicht erreichbar, Ausrollen fehlgeschlagen
+- **Maßnahme:** `docker compose ps` und `docker logs gymprint-gymprint-1` (bzw. Loki, Dashboard „Überblick“); bei fehlgeschlagenem Ausrollen `bin/gymprint-deploy rollback`. Solange der Alarm feuert, schweigen die Folgealarme der Anwendung.
+
+### GymprintHttpsDown
+
+kritisch, Prüfpunkt „Anwendung erreichbar“ (B6). Die Prüfung über Caddy unter der echten Adresse ist zweimal in Folge fehlgeschlagen (TLS, Proxy oder Anwendung).
+
+- **Mögliche Ursachen:** Caddy gestoppt, Zertifikat ungültig, DNS falsch, Anwendung nicht bereit
+- **Maßnahme:** `docker logs gymprint-caddy-1`, `bin/gymprint-smoke`; feuert zugleich GymprintDown, dort beginnen.
+
+### GymprintMetricsMissing
+
+Warnung, Prüfpunkt „Anwendung erreichbar“ (B6). Der Abruf von /management/prometheus schlägt fehl (Token, Netz oder Anwendung).
+
+- **Mögliche Ursachen:** Token in `secrets/GYMPRINT_METRICS_TOKEN` geändert, ohne Gymprint neu auszurollen; Netz `gymprint_app` fehlt; Anwendung startet gerade
+- **Maßnahme:** Ziel `gymprint` unter `gymprint-monitoring status`; nach Tokenwechsel Gymprint neu ausrollen. Ohne Metriken fehlen alle Alarme der Anwendung.
+
+### DatabasePoolSaturated
+
+Warnung, Prüfpunkt „Datenbank“ (B6). Mehr als 80 % der Verbindungen sind belegt.
+
+- **Mögliche Ursachen:** Lastspitze, langsame Abfragen, hängende Transaktionen, zu kleiner Pool
+- **Maßnahme:** Dashboard „Infrastruktur“ (Pool, CPU), `pg_stat_activity` auf lange Transaktionen prüfen; Pool (`spring.datasource.hikari.maximum-pool-size`) nur mit Blick auf `max_connections` erhöhen.
+
+### DatabaseDown
+
+kritisch, Prüfpunkt „Datenbank“ (B6). postgres_exporter erreicht die Datenbank nicht.
+
+- **Mögliche Ursachen:** PostgreSQL gestoppt, Volume voll, Passwort der Rolle `gymprint_monitor` geändert
+- **Maßnahme:** `docker compose ps postgresql`, `docker logs gymprint-postgresql-1`; Speicherplatz prüfen. Meldet nur der Exporter einen Fehler, `gymprint-monitoring setup` erneut ausführen.
+
+### KeycloakUnreachable
+
+kritisch, Prüfpunkt „Keycloak“ (B6). Die OIDC-Konfiguration des Realms ist über den ausgehenden Proxy nicht abrufbar; Anmeldungen schlagen fehl.
+
+- **Mögliche Ursachen:** Zentraler Keycloak ausgefallen, Domain nicht in der Freigabeliste, ausgehender Proxy gestört
+- **Maßnahme:** Betrieb des zentralen Keycloak informieren; `bin/gymprint-egress-check`. Angemeldete Personen arbeiten weiter, neue Anmeldungen scheitern.
+
+### KeycloakLoginErrorsHigh
+
+Warnung, Prüfpunkt „Keycloak“ (B6). Mehr als 5 % der Anmeldungen über Keycloak scheitern (15 Minuten, mindestens 20 Versuche).
+
+- **Mögliche Ursachen:** Client-Geheimnis abgelaufen oder getauscht, Redirect-URI falsch, Keycloak überlastet, Angriff auf Konten
+- **Maßnahme:** Fehlercode (Label `error` von `gymprint_auth_logins_total`) im Dashboard „Überblick“, Ereignisse in Keycloak; Client in Keycloak und `GYMPRINT_OIDC_CLIENT_SECRET` prüfen (siehe Tabelle B10, Login-Schleife).
+
+### ApiLatencyHigh
+
+Warnung, Prüfpunkt „API-Latenz“ (B6). Das 95. Perzentil der API-Antwortzeit liegt seit 5 Minuten über 500 ms (ohne KI, Sprache und Ereignisströme, die eigene Alarme haben).
+
+- **Mögliche Ursachen:** Langsame Datenbank, volle Pools, Garbage Collection, Lastspitze
+- **Maßnahme:** Dashboard „Überblick“ (Latenz je Endpunkt), „Infrastruktur“ (CPU, Speicher, Pool); langsame Endpunkte über Loki mit Korrelations-ID verfolgen.
+
+### ApiErrorRateHigh
+
+kritisch, Prüfpunkt „Fehlerrate API“ (B6). Mehr als 1 % der API-Aufrufe enden seit 5 Minuten mit 5xx (mindestens 20 Aufrufe).
+
+- **Mögliche Ursachen:** Fehler nach einem Ausrollen, Datenbank oder Dienst nicht erreichbar, volle Platte
+- **Maßnahme:** Loki: `{container=~"gymprint-gymprint-.+", level="ERROR"}`, Korrelations-ID aus der Problem-Details-Antwort; bei Zusammenhang mit einem Ausrollen `bin/gymprint-deploy rollback`.
+
+### AiRunErrorRateHigh
+
+Warnung, Prüfpunkt „KI-Läufe“ (B6). Mehr als 10 % der Agentenläufe enden mit Fehler (15 Minuten, mindestens 5 Läufe).
+
+- **Mögliche Ursachen:** Anbieter gestört, Schlüssel ungültig, Werkzeugfehler, Modell hält das Protokoll nicht ein
+- **Maßnahme:** Dashboard „KI“ (Ausgang der Läufe, Anbieterfehler); Verbindungstest in der Administration; Debug-Ansicht eines betroffenen Laufs (ADR 0076).
+
+### AiRunQueueWaitHigh
+
+Warnung, Prüfpunkt „KI-Läufe“ (B6). Ein Lauf hat länger als 60 s auf einen freien Platz gewartet (Parallelität oder Ratenlimit).
+
+- **Mögliche Ursachen:** Parallelität der Konfiguration zu gering, Ratenlimit des Anbieters, viele gleichzeitige Läufe
+- **Maßnahme:** Dashboard „KI“ (Warteschlange, Ratenlimit-Treffer); Parallelität in der KI-Konfiguration anpassen oder Ratenlimit beim Anbieter erhöhen lassen (Tabelle B10).
+
+### LlmProviderErrorRateHigh
+
+Warnung, Prüfpunkt „LLM-Anbieter“ (B6). Mehr als 5 % der Modellaufrufe scheitern (10 Minuten, mindestens 10 Aufrufe).
+
+- **Mögliche Ursachen:** Störung beim Anbieter, Ratenlimit, Schlüssel abgelaufen, Freigabeliste
+- **Maßnahme:** Statusseite des Anbieters, Dashboard „KI“ (Fehler je Zweck, Ausfallschutz); Verbindungstest. Die übrige App läuft weiter.
+
+### LlmCostOverBudget
+
+kritisch, Prüfpunkt „LLM-Anbieter“ (B6). Tokens mal Preis je Modell (gymprint.ai.costs) übersteigen das Monatsbudget.
+
+- **Mögliche Ursachen:** Mehr Nutzung als geplant, Schleifen eines Werkzeugs, falscher Preis in `gymprint.ai.costs`
+- **Maßnahme:** Dashboard „KI“ (Kosten je Zweck und Modell); Kontingente senken oder Budget (`GYMPRINT_AI_MONTHLY_BUDGET`) bewusst anheben; notfalls KI über den globalen Schalter abschalten. Rechnung des Anbieters ist maßgeblich, der Alarm schätzt über 30 Tage.
+
+### LlmCostForecastOverBudget
+
+Warnung, Prüfpunkt „LLM-Anbieter“ (B6). Beim Verbrauch der letzten 24 Stunden wird das Monatsbudget überschritten.
+
+- **Mögliche Ursachen:** Verbrauch der letzten 24 Stunden hochgerechnet über dem Budget
+- **Maßnahme:** Wie LlmCostOverBudget, aber vorbeugend: Ursache des Anstiegs im Dashboard „KI“ suchen.
+
+### LlmModelWithoutPrice
+
+Warnung, Prüfpunkt „LLM-Anbieter“ (B6). Für das Modell fehlt ein Preis in gymprint.ai.costs.prices; seine Kosten fehlen im Budgetalarm.
+
+- **Mögliche Ursachen:** Neues Modell in der KI-Konfiguration ohne Eintrag in `gymprint.ai.costs.prices`
+- **Maßnahme:** Preis des Modells in `application.yml` (bzw. per Umgebung) ergänzen und ausrollen; bis dahin fehlen seine Kosten im Budgetalarm.
+
+### AnonymizationCheckFailed
+
+kritisch, Prüfpunkt „Anonymisierung“ (B6). Eine Anfrage an den KI-Anbieter wurde gesperrt oder der Kanarientest hat eine Markierung gefunden. Jede einzelne zählt.
+
+- **Mögliche Ursachen:** `not_anonymized`: Anfrage ohne Anonymisierung gesperrt (Programmfehler); `excluded_content`: ausgeschlossener Inhalt erreicht den Prompt; `canary_leak`: Verbindungstest fand eine Markierung in der Antwort
+- **Maßnahme:** Sofort prüfen, Label `check` beachten. Es wurde nichts übertragen, wenn die Prüfung vor dem Senden griff (`not_anonymized`, `excluded_content`). Bei `canary_leak` das Modell nicht aktivieren. Ursache im Code beheben, Kanarientest `AnonymizationIT` ergänzen (ADR 0070).
+
+### VoiceInterpretSlow
+
+Warnung, Prüfpunkt „Befehlsauswertung“ (B6). Die mittlere Antwortzeit der Befehlsauswertung liegt über 1,5 s (15 Minuten, mindestens 10 Befehle).
+
+- **Mögliche Ursachen:** Anbieter langsam, Modell zu groß, Warteschlange voll
+- **Maßnahme:** Dashboard „Sprachbefehle“; kleineres Modell für den Zweck `VOICE_COMMAND` wählen. Die App fällt nach 1,5 s auf die Grundbefehle zurück.
+
+### VoiceFallbackHigh
+
+Warnung, Prüfpunkt „Befehlsauswertung“ (B6). Mehr als 20 % der Befehle, die den Server erreichen, sind nicht innerhalb von 1,5 s ausgewertet (der Client nimmt dann die Grundbefehle).
+
+- **Mögliche Ursachen:** Wie VoiceInterpretSlow, zusätzlich Fehler oder unsichere Auswertungen
+- **Maßnahme:** Dashboard „Sprachbefehle“ (Ausgänge, Antwortzeit); Anbieter und Modell prüfen.
+
+### ProgramAutomationStalled
+
+Warnung, Prüfpunkt „Nächtliche Programmprüfung“ (B6). Der Takt der nächtlichen Prüfung (alle 10 Minuten) ist seit über 30 Minuten nicht durchgelaufen.
+
+- **Mögliche Ursachen:** Anwendung hängt, ShedLock-Sperre `program-automation` nicht freigegeben, Zeitplan abgeschaltet
+- **Maßnahme:** Tabelle `shedlock` (Eintrag `program-automation`, `lock_until`), Logs des `ProgramAutomationJob`; Zeitplan `gymprint.program.automation`.
+
+### ProgramNightlyErrorRateHigh
+
+Warnung, Prüfpunkt „Nächtliche Programmprüfung“ (B6). Mehr als 5 % der nächtlichen Entscheidungen blieben offen (Trainer nicht verfügbar oder Fehler; 12 Stunden, mindestens 20).
+
+- **Mögliche Ursachen:** Trainer in der Nacht nicht verfügbar (Anbieter, Kontingent), Fehler in einzelnen Entscheidungen
+- **Maßnahme:** Dashboard „Programme“ (Entscheidungen je Ausgang); Anbieterstatus der Nacht. Offene Entscheidungen holt die nächste Nacht nach.
+
+### GeocodingUnavailable
+
+Warnung, Prüfpunkt „Photon“ (B6). Adressvorschläge und Rückwärtssuche fallen aus; die Eingabe von Hand geht weiter.
+
+- **Mögliche Ursachen:** Photon gestoppt, Index fehlt, Ausfallschutz offen
+- **Maßnahme:** `ops/photon/photon-index.sh status`, `docker logs gymprint-photon-1` (Tabelle B10, keine Adressvorschläge).
+
+### GeocodingSlow
+
+Warnung, Prüfpunkt „Photon“ (B6). Das 95. Perzentil der Antwortzeit von Photon liegt über 1 s.
+
+- **Mögliche Ursachen:** Photon ohne genug Speicher, Index-Wechsel läuft
+- **Maßnahme:** Dashboard „Gyms und Photon“; Speicher von Photon prüfen (B2).
+
+### GeocodingIndexOld
+
+Warnung, Prüfpunkt „Photon“ (B6). Der Index ist älter als 60 Tage; der monatliche Wechsel (gymprint-photon-index.timer) läuft nicht.
+
+- **Mögliche Ursachen:** Timer `gymprint-photon-index.timer` aus oder fehlgeschlagen, Download des Auszugs gescheitert
+- **Maßnahme:** `systemctl status gymprint-photon-index.timer`, `journalctl -u gymprint-photon-index`; Wechsel von Hand nach `ops/photon/` anstoßen.
+
+### GymAbuseReportStale
+
+Warnung, Prüfpunkt „Gym-Moderation“ (B6). Eine Meldung zu einem Gym wartet seit über 7 Tagen auf die Administration.
+
+- **Mögliche Ursachen:** Meldungen in der Administration nicht bearbeitet
+- **Maßnahme:** Administration → Moderation; Meldungen prüfen und entscheiden.
+
+### PushDeliveryRateLow
+
+Warnung, Prüfpunkt „Push-Versand“ (B6). Weniger als 90 % der Benachrichtigungen wurden vom Push-Dienst angenommen (1 Stunde, mindestens 20; abgelaufene Abonnements zählen nicht).
+
+- **Mögliche Ursachen:** VAPID-Schlüssel getauscht (Geräte noch nicht neu abonniert), Push-Dienst gestört, Freigabeliste
+- **Maßnahme:** Dashboard „Push“ (Ergebnis je Dienst); nach VAPID-Wechsel normal (B9). `bin/gymprint-egress-check` für die Push-Dienste.
+
+### ReminderMissed
+
+Warnung, Prüfpunkt „Erinnerungen“ (B6). Der Versand der Erinnerungen ist ausgefallen; mindestens eine Erinnerung kam zu spät und wurde übersprungen.
+
+- **Mögliche Ursachen:** Anwendung war beim Zeitpunkt nicht erreichbar, Sperre `reminder-dispatch` hing
+- **Maßnahme:** Zeitraum des Ausfalls prüfen; Tabelle `reminder_dispatch` (Ergebnis `missed`). Verpasste Erinnerungen werden nicht nachgeschickt (ADR 0065).
+
+### ReminderDelayed
+
+Warnung, Prüfpunkt „Erinnerungen“ (B6). Eine Erinnerung ging mehr als 2 Minuten nach ihrem Zeitpunkt hinaus.
+
+- **Mögliche Ursachen:** Lastspitze zur vollen Stunde, langsamer Push-Versand
+- **Maßnahme:** Dashboard „Push“ (Verspätung); bei Dauerzustand Zeitplan und Push-Dienste prüfen.
+
+### RivalPushLatencyHigh
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Zwischen Ereignis und Versand vergehen beim 95. Perzentil mehr als 10 s.
+
+- **Mögliche Ursachen:** Outbox staut sich, Push-Dienste langsam
+- **Maßnahme:** Dashboard „Kontrahenten“; zugleich RivalOutboxBacklog bzw. DomainEventBacklog prüfen.
+
+### RivalOutboxBacklog
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Die älteste offene Zustellung oder fällige Sammlung ist älter als 1 Minute.
+
+- **Mögliche Ursachen:** Versand hängt, Fehler beim Zustellen, Sperre des Versands nicht freigegeben
+- **Maßnahme:** Dashboard „Kontrahenten“ (Rückstau, Zustellungen); Logs von `RivalDispatcher`; Tabellen `rival_delivery` (pending) und `rival_event` (collecting).
+
+### DomainEventBacklog
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Das älteste nicht zugestellte Ereignis der Outbox (Mitteilungen, Statistik, Gyms) ist älter als 1 Minute.
+
+- **Mögliche Ursachen:** Verarbeitung eines Ereignisses scheitert wiederholt oder läuft lange
+- **Maßnahme:** Tabelle der Outbox (älteste offene Einträge, Typ), Logs des `OutboxDispatcher`.
+
+### DomainEventsFailed
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Ereignisse wurden nach allen Versuchen nicht zugestellt und bleiben liegen.
+
+- **Mögliche Ursachen:** Empfänger eines Ereignisses wirft dauerhaft einen Fehler
+- **Maßnahme:** Fehlgeschlagene Einträge der Outbox und Logs (Korrelations-ID) prüfen; nach der Korrektur erneut zustellen.
+
+### RivalDeliveryRateLow
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Weniger als 90 % der Mitteilungen erreichten ein Gerät (1 Stunde, mindestens 20).
+
+- **Mögliche Ursachen:** Push-Dienste lehnen ab (abgelaufene Abonnements, VAPID), Freigabeliste
+- **Maßnahme:** Dashboard „Kontrahenten“ und „Push“; wie PushDeliveryRateLow.
+
+### RivalPairingCodeFailuresSpike
+
+Warnung, Prüfpunkt „Kontrahenten-Mitteilungen“ (B6). Auffällige Häufung von Fehlversuchen beim Verbinden (Hinweis auf Raten von Codes).
+
+- **Mögliche Ursachen:** Raten von Zahlencodes, fehlerhafter Client
+- **Maßnahme:** Ratenbegrenzung `gymprint.rival.pairing` greift; Anfragen nach Quelle in Caddy prüfen; bei Missbrauch Personen ausschließen (ADR 0094).
+
+### SyncRejectionsRising
+
+Warnung, Prüfpunkt „Sync-Fehler“ (B6). Deutlich mehr abgelehnte Operationen als im Mittel der letzten 7 Tage (mehr als das Dreifache, mindestens 20).
+
+- **Mögliche Ursachen:** Neuer Client mit fehlerhaften Operationen, Validierung verschärft, Schemaänderung
+- **Maßnahme:** Dashboard „Sync“ (Ablehnungen je Entität und Grund); betroffene Version des Clients bestimmen.
+
+### SyncOperationsFailing
+
+Warnung, Prüfpunkt „Sync-Fehler“ (B6). Operationen scheitern unerwartet und werden vom Gerät wiederholt (Logs mit Korrelations-ID prüfen).
+
+- **Mögliche Ursachen:** Programmfehler in einem `SyncHandler`, Datenbankfehler
+- **Maßnahme:** Loki nach Fehlern mit Logger `SyncService` bzw. der Korrelations-ID; Dashboard „Sync“.
+
+### ProgramProposalFailureRateHigh
+
+Warnung, Prüfpunkt „Programmvorschläge“ (B6). Mehr als 5 % der Programmvorschläge sind fehlgeschlagen (6 Stunden, mindestens 10).
+
+- **Mögliche Ursachen:** Modell hält Schema oder Prüfregeln nicht ein, zu wenige ausführbare Übungen
+- **Maßnahme:** Debug-Ansicht eines fehlgeschlagenen Laufs, Dashboard „Programme“ (Tabelle B10, Vorschlag fehlgeschlagen).
+
+### ProgramProposalStuck
+
+Warnung, Prüfpunkt „Programmvorschläge“ (B6). Vorschläge sind seit über 30 Minuten in Erstellung (TNFA-11 verlangt 2 Minuten bzw. bis 7 Uhr).
+
+- **Mögliche Ursachen:** Hintergrundaufgabe abgebrochen (Neustart während der Erstellung), Warteschlange voll
+- **Maßnahme:** Dashboard „Programme“; Tabelle `plan_proposal` mit Status `generating` prüfen. Ein Vorschlag, dessen Erstellung ein Neustart abgebrochen hat, bleibt in diesem Zustand und sperrt neue Anforderungen der Person: von einem benannten Betreiber auf `failed` setzen lassen (B8).
+
+### ProgramNightlyLate
+
+Warnung, Prüfpunkt „Programmvorschläge“ (B6). Mindestens eine nächtliche Entscheidung fiel erst nach 7 Uhr Ortszeit (TNFA-11).
+
+- **Mögliche Ursachen:** Zu viele Personen für das Zeitfenster, langsamer Anbieter, später Start
+- **Maßnahme:** Dashboard „Programme“ (Dauer, Reserve); Parallelität oder Zeitfenster (`program_rules`) anpassen.
+
+### GymChangesSpike
+
+Warnung, Prüfpunkt „Gym-Pflege“ (B6). Ungewöhnlicher Anstieg der Gym-Pflege (mehr als das Dreifache des Mittels der letzten 7 Tage, mindestens 50); Verlauf auf Missbrauch prüfen.
+
+- **Mögliche Ursachen:** Mutwillige Änderungen, Sammelpflege eines Gyms, fehlerhafter Client
+- **Maßnahme:** Verlauf der betroffenen Gyms prüfen, ggf. zurücksetzen und Personen ausschließen (Tabelle B10, mutwillige Änderungen).
+
+### GymAbuseReportsSpike
+
+Warnung, Prüfpunkt „Gym-Pflege“ (B6). Ungewöhnlicher Anstieg der Meldungen zu Gyms (mehr als das Dreifache des Mittels, mindestens 10).
+
+- **Mögliche Ursachen:** Missbrauch in einem Gym, Kampagne gegen ein Gym
+- **Maßnahme:** Administration → Moderation; Meldungen nach Gym sichten.
+
+### GymReportsOverdue
+
+Warnung, Prüfpunkt „Gym-Pflege“ (B6). Offene Meldungen warten seit über 7 Tagen auf die Administration.
+
+- **Mögliche Ursachen:** Meldungen nicht bearbeitet
+- **Maßnahme:** Administration → Moderation.
+
+### ProposalAcceptanceDropped
+
+Warnung, Prüfpunkt „Akzeptanz“ (B6). Die Annahmequote (ganz oder teilweise, 30 Tage) liegt mehr als 15 Prozentpunkte unter der des Vormonats: Qualität des Modells oder der Regeln prüfen.
+
+- **Mögliche Ursachen:** Neues Modell oder neue Regeln mit schlechteren Vorschlägen, geänderter Prompt
+- **Maßnahme:** Dashboard „Programme“ (Annahmequote, Ablehnungsgründe); letzte Änderungen an Modell, `program_rules` oder Prompt prüfen und ggf. zurücknehmen.
+
+### DiskSpaceLow
+
+Warnung, Prüfpunkt „Speicherplatz“ (B6). Das Dateisystem mit den Volumes (Datenbank, Logs) ist zu mehr als 80 % belegt.
+
+- **Mögliche Ursachen:** Datenbank gewachsen, Logs, alte Images, Sicherungen auf dem Server
+- **Maßnahme:** `df -h`, `docker system df`; alte Images entfernen (`docker image prune`), Aufbewahrung prüfen; Volume vergrößern.
+
+### CertificateExpiresSoon
+
+Warnung, Prüfpunkt „Zertifikate“ (B6). Caddy hat das Zertifikat nicht rechtzeitig erneuert (Ablauf in weniger als 14 Tagen).
+
+- **Mögliche Ursachen:** ACME-Erneuerung scheitert (Port 80 gesperrt, DNS, Ratenlimit von Let's Encrypt)
+- **Maßnahme:** `docker logs gymprint-caddy-1` nach ACME-Fehlern; Port 80 und DNS prüfen.
+
+### MonitoringTargetDown
+
+Warnung, Prüfpunkt „Überwachung“ (B6). Ein Exporter oder Dienst der Überwachung liefert keine Werte; Alarme auf seiner Grundlage fehlen.
+
+- **Mögliche Ursachen:** Exporter gestoppt, Rolle `gymprint_monitor` fehlt, Netz fehlt
+- **Maßnahme:** `gymprint-monitoring status`; Dienst neu starten (`gymprint-monitoring up`).
+
+### AlertmanagerNotificationsFailing
+
+kritisch, Prüfpunkt „Überwachung“ (B6). Alertmanager kann Benachrichtigungen nicht versenden (SMTP prüfen).
+
+- **Mögliche Ursachen:** SMTP-Passwort falsch, Server nicht erreichbar, Absender abgelehnt
+- **Maßnahme:** `docker logs gymprint-monitoring-alertmanager-1`; `secrets/GYMPRINT_SMTP_PASSWORD` und `monitoring.env` prüfen, danach `gymprint-monitoring test-alert`. Alarme sind solange nur in Grafana sichtbar.
+
+### PrometheusRuleFailures
+
+Warnung, Prüfpunkt „Überwachung“ (B6). Mindestens eine Alarmregel lässt sich nicht auswerten.
+
+- **Mögliche Ursachen:** Fehlerhafte Regel nach einer Änderung
+- **Maßnahme:** Prometheus → Status → Rules; `ops/monitoring/test/check.sh` vor jeder Änderung.
+
+### GymprintUnreachableFromOutside
+
+kritisch, Prüfpunkt „Anwendung erreichbar“ (B6). Die Prüfung vom zweiten Standort ist zweimal in Folge (Abstand 30 s) fehlgeschlagen: Server, Netz, DNS, TLS oder Caddy.
+
+- **Mögliche Ursachen:** Server, Netz oder Rechenzentrum ausgefallen, DNS, Firewall, Caddy
+- **Maßnahme:** Kommt von der Prüfung von außen. Erreichbarkeit des Servers per SSH prüfen; fehlt zugleich jede Mail der Überwachung auf dem Server, ist der Server selbst betroffen (Hoster). Sonst wie GymprintHttpsDown.
 
 ## B11. Rollen und Verantwortlichkeiten im Betrieb
 

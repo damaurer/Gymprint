@@ -133,7 +133,18 @@ public class ProgramAutomation {
         this.properties = properties;
         this.meters = meters;
         this.clock = clock;
+        // Überwachung (#124, docs/03 B6 „Nächtliche Programmprüfung“): Zeitpunkt des letzten vollständigen Takts
+        lastTick.set(clock.instant().getEpochSecond());
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            io.micrometer.core.instrument.Gauge.builder("gymprint.program.automation.last-tick", lastTick, java.util.concurrent.atomic.AtomicLong::get)
+                .description("Ende des letzten vollständigen Takts der Programm-Aktualisierung (Unix-Zeit)")
+                .baseUnit("seconds")
+                .register(registry);
+        }
     }
+
+    private final java.util.concurrent.atomic.AtomicLong lastTick = new java.util.concurrent.atomic.AtomicLong();
 
     /** Ein Takt: vorgemerkte Ereignisse, dann alle Personen, deren Platz in der Nacht erreicht ist. */
     public void tick() {
@@ -164,6 +175,7 @@ public class ProgramAutomation {
         if (events > 0 || !counts.isEmpty()) {
             LOG.info("Programm-Aktualisierung: {} aus Ereignissen, Nacht {}", events, counts);
         }
+        lastTick.set(clock.instant().getEpochSecond());
     }
 
     private Result safely(java.util.function.Supplier<Result> step) {
@@ -340,5 +352,9 @@ public class ProgramAutomation {
         ZonedDateTime local = clock.instant().atZone(zone);
         long minutes = Duration.between(local.toLocalTime(), MORNING).toMinutes();
         DistributionSummary.builder("gymprint.program.nightly.margin").description("Minuten bis 7 Uhr Ortszeit nach der Entscheidung").baseUnit("minutes").register(registry).record(minutes);
+        if (minutes < 0 && local.toLocalTime().isBefore(LocalTime.NOON)) {
+            // Nach 7 Uhr entschieden (TNFA-11, Alarm „unerledigte Läufe nach 7 Uhr“, #124)
+            Counter.builder("gymprint.program.nightly.late").description("Nächtliche Entscheidungen nach 7 Uhr Ortszeit").register(registry).increment();
+        }
     }
 }

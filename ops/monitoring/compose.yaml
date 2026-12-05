@@ -1,0 +1,211 @@
+# Überwachung von Gymprint (#124, docs/03 B1 und B6, ADR 0097): Prometheus mit Alertmanager, Grafana, Loki mit Alloy,
+# node_exporter, postgres_exporter und Blackbox-Exporter. Läuft auf demselben Server wie deploy/compose.yaml unter
+# /opt/gymprint/monitoring, als eigenes Compose-Projekt, und hängt sich an dessen interne Netze. Anleitung:
+# docs/betrieb/ueberwachung.md. Ausfall des ganzen Servers meldet die Prüfung von außen (external/).
+#
+#   docker compose --env-file ../.env --env-file monitoring.env up -d
+#
+# Härtung wie in deploy/compose.yaml (ADR 0096): kein root, schreibgeschützt, keine Capabilities, Grenzen, Images per
+# Digest. Nach außen reichen nur Alertmanager (E-Mail) und Grafana (nur 127.0.0.1:3000, Zugriff per SSH-Tunnel).
+name: gymprint-monitoring
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+  logging:
+    driver: journald
+    options:
+      tag: '{{.Name}}'
+
+services:
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038
+    user: '65534:65534'
+    # Liest secrets/GYMPRINT_METRICS_TOKEN (Gruppe 10001)
+    group_add: ['10001']
+    env_file: [../.env, ../gymprint.env, monitoring.env]
+    entrypoint: ['/bin/sh', '-c']
+    # 62 Tage: Kosten über 30 Tage und Akzeptanz gegenüber dem Vormonat (docs/03 B6)
+    command:
+      - >-
+        /etc/gymprint/render.sh /etc/prometheus/prometheus.yml.tmpl /tmp/prometheus.yml &&
+        exec /bin/prometheus --config.file=/tmp/prometheus.yml --storage.tsdb.path=/prometheus
+        --storage.tsdb.retention.time=62d --storage.tsdb.retention.size=8GB
+    volumes:
+      - ./render.sh:/etc/gymprint/render.sh:ro
+      - ./prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - ../secrets:/run/secrets/gymprint:ro
+      - prometheus-data:/prometheus
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 256
+    networks: [monitoring, app]
+
+  alertmanager:
+    <<: *hardening
+    image: prom/alertmanager:v0.29.0@sha256:88743b63b3e09ea6e31e140ced5bf45f4a8e82c617c2a963f78841f4995ad1d7
+    user: '65534:65534'
+    # Liest secrets/GYMPRINT_SMTP_PASSWORD
+    group_add: ['10001']
+    env_file: [monitoring.env]
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        /etc/gymprint/render.sh /etc/alertmanager/alertmanager.yml.tmpl /tmp/alertmanager.yml &&
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+        --cluster.listen-address=
+    volumes:
+      - ./render.sh:/etc/gymprint/render.sh:ro
+      - ./alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/alertmanager.yml.tmpl:ro
+      - ./alertmanager/templates:/etc/alertmanager/templates:ro
+      - ../secrets:/run/secrets/gymprint:ro
+      - alertmanager-data:/alertmanager
+    tmpfs: [/tmp]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 128
+    # Einziger Dienst mit Verbindung nach außen: E-Mail über den SMTP-Server des Betriebs
+    networks: [monitoring, outbound]
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:12.3.0@sha256:70d9599b186ce287be0d2c5ba9a78acb2e86c1a68c9c41449454d0fc3eeb84e8
+    user: '472:472'
+    group_add: ['10001']
+    environment:
+      GF_SECURITY_ADMIN_USER: betrieb
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/gymprint/GYMPRINT_GRAFANA_ADMIN_PASSWORD
+      GF_SECURITY_COOKIE_SECURE: 'false'
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_SERVER_ROOT_URL: http://localhost:3000/
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ../secrets:/run/secrets/gymprint:ro
+      - grafana-data:/var/lib/grafana
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+    ports:
+      # Nur lokal; Zugriff des Betriebs per SSH-Tunnel (ssh -L 3000:127.0.0.1:3000 …)
+      - '127.0.0.1:3000:3000'
+    networks: [monitoring, outbound]
+
+  loki:
+    <<: *hardening
+    image: grafana/loki:3.5.8@sha256:00981fd9455db8589c3aa6d06744af3138c4b2c32fdec62101e92c7a704b2642
+    user: '10001:10001'
+    command: ['-config.file=/etc/loki/loki.yml']
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 256
+    networks: [monitoring]
+
+  alloy:
+    <<: *hardening
+    image: grafana/alloy:v1.11.3@sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669
+    user: '473:473'
+    # Gruppe systemd-journal des Servers: liest das Journal, sonst nichts (GYMPRINT_JOURNAL_GID, getent group systemd-journal)
+    group_add: ['${GYMPRINT_JOURNAL_GID:?GYMPRINT_JOURNAL_GID fehlt in monitoring.env}']
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - alloy-data:/var/lib/alloy/data
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    networks: [monitoring]
+
+  node-exporter:
+    <<: *hardening
+    image: prom/node-exporter:v1.10.2@sha256:3ac34ce007accad95afed72149e0d2b927b7e42fd1c866149b945b84737c62c3
+    user: '65534:65534'
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    networks: [monitoring]
+
+  postgres-exporter:
+    <<: *hardening
+    image: prometheuscommunity/postgres-exporter:v0.18.1@sha256:fb96c4413985d4b23ab02b19022b3d70a86c8e0a62f41ab15ebb6f4673781a5d
+    user: '65534:65534'
+    group_add: ['10001']
+    environment:
+      # Eigene Rolle nur mit pg_monitor (bin/gymprint-monitoring setup), liest keine Fachdaten
+      DATA_SOURCE_URI: postgresql:5432/gymprint?sslmode=disable
+      DATA_SOURCE_USER: gymprint_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/gymprint/GYMPRINT_DB_MONITOR_PASSWORD
+    volumes:
+      - ../secrets:/run/secrets/gymprint:ro
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    networks: [monitoring, internal]
+
+  blackbox:
+    <<: *hardening
+    image: prom/blackbox-exporter:v0.27.0@sha256:a50c4c0eda297baa1678cd4dc4712a67fdea713b832d43ce7fcc5f9bea05094d
+    user: '65534:65534'
+    command: ['--config.file=/etc/blackbox/blackbox.yml']
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    networks: [monitoring, app]
+
+networks:
+  monitoring:
+    internal: true
+  # Nur Alertmanager und Grafana
+  outbound: {}
+  # Netze des Stapels aus deploy/compose.yaml
+  app:
+    external: true
+    name: gymprint_app
+  internal:
+    external: true
+    name: gymprint_internal
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  loki-data:
+  alloy-data:

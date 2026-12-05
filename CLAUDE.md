@@ -14,6 +14,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `ops/photon/` | Photon-Image, Index-Wechsel `photon-index.sh`, Stichprobe, WireMock-Stub `stub/` (ADR 0054) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `deploy/` | Betrieb auf dem Server (ADR 0028, gehärtet ADR 0096): `compose.yaml` (PostgreSQL, Gymprint per Digest, Caddy, ausgehender Proxy `egress`; ohne root, schreibgeschützt, interne Netze), `Caddyfile`, `egress/` (Squid, Freigabeliste), `bin/gymprint-deploy` (Signatur prüfen, sichern, ausrollen, Rücksprung), `bin/gymprint-secret` (Geheimnisse in `secrets/`), `bin/gymprint-smoke` (Prüfung von außen), `bin/gymprint-egress-check`, Vorlagen `*.example`; Prüfung `deploy/test/check.sh`; Anleitungen `docs/betrieb/produktion.md`, `docs/betrieb/testumgebung.md` |
+| `ops/monitoring/` | Überwachung (ADR 0097): Prometheus mit Regeln `prometheus/rules/` und promtool-Tests `prometheus/tests/`, Alertmanager (E-Mail), Grafana-Dashboards `grafana/dashboards/`, Loki, Alloy, Exporter; Prüfung von außen `external/`; Einrichtung `bin/gymprint-monitoring`; Prüfung `test/check.sh` (ohne Stapel) und `test/probe.test.sh` (Stapel mit Testalarmen); Anleitung `docs/betrieb/ueberwachung.md` |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung, End-to-End; auf `develop` danach Image signiert nach GHCR und Auslieferung auf staging), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
@@ -36,6 +37,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
 | Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
 | Betriebsdateien prüfen (Skript-Tests, shellcheck, Caddyfile, Compose; Docker nötig) | `./deploy/test/check.sh` |
+| Überwachung prüfen (Konfiguration, Regeltests, Abdeckung von docs/03 B6; Docker nötig) · mit laufendem Stapel und Testalarmen | `./ops/monitoring/test/check.sh` · `./ops/monitoring/test/probe.test.sh` |
 | Lieferkettenhärtung prüfen (Docker und Netz nötig) | `./tools/check-build-hardening.sh` · `cd frontend && ./tools/check-pnpm-hardening.sh` |
 
 ## Arbeitsregeln
@@ -75,6 +77,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 - Fehler als Problem Details mit `type` aus `ProblemTypes` und `errorKey`; fachliche Fehler als Unterklasse von `GymprintException`, Schlüssel in `public/i18n/de.json` und `en.json`. Fremde IDs: `NotFoundException` (404).
 - Logs nur über SLF4J, nie mit Inhalten oder Request-Bodies; neue Abfrageparameter sind im Anfrageprotokoll automatisch maskiert.
+- Metriken (ADR 0097): neue Prüfpunkte in docs/03 B6 bekommen eine Regel in `ops/monitoring/prometheus/rules/gymprint.yml` (Labels `b6`, `severity`, `component`, `runbook_url`), einen promtool-Test und einen Eintrag `### <Alarm>` in docs/03 B10a (`ops/monitoring/test/check.sh`); nie Personen, IDs oder E-Mail-Adressen als Label (`MetricsPrivacyFilter`, `MetricsPrivacyIT`). `/management/prometheus` nur mit Token `GYMPRINT_METRICS_TOKEN` (`MetricsScrapeConfiguration`) oder als Administrator, von außen gesperrt. Kosten der Modelle über `gymprint.ai.costs` (Preis je Modell). Der Client sendet je Anfrage `X-Request-Id` (`requestIdInterceptor`).
 - Teure oder missbrauchbare Endpunkte bekommen `@RateLimited` und eine Grenze unter `gymprint.rate-limits`.
 - HTTP-Clients nur über `app.gymprint.net.OutboundHttp` (`external()` über den ausgehenden Proxy, `internal()` für Dienste im internen Netz; ArchUnit `OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP`); neue externe Ziele in `deploy/egress/allowlist.txt` (`EgressAllowlistTest`) bzw. `egress.local.txt` (ADR 0096).
 - CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce. Jeder E2E-Test bricht bei einem CSP-Verstoß ab (Fixture `checkCspViolations`).

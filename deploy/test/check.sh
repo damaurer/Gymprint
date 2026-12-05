@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prüft die Betriebsdateien unter deploy/ und ops/photon/ (#53, #81, #123, ADR 0028, ADR 0096): Skript-Tests,
+# Prüft die Betriebsdateien unter deploy/, ops/photon/ und ops/monitoring/ (#53, #81, #123, #124, ADR 0028, ADR 0096, ADR 0097): Skript-Tests,
 # Prüfung mit shellcheck, Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
 # Braucht Docker. Aufruf: deploy/test/check.sh
 set -euo pipefail
@@ -16,6 +16,9 @@ test/proxy.test.sh
 
 echo "== Tests für ops/photon/photon-index.sh"
 ../ops/photon/test/photon-index.test.sh
+
+echo "== Überwachung (ops/monitoring, #124)"
+../ops/monitoring/test/check.sh
 
 echo "== shellcheck"
 docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy bin/gymprint-secret bin/gymprint-smoke bin/gymprint-egress-check \

@@ -3,8 +3,10 @@ package app.gymprint.ai.service;
 import app.gymprint.ai.anonymization.AiAnonymizer;
 import app.gymprint.ai.anonymization.AiCanary;
 import app.gymprint.ai.anonymization.AiRun;
+import app.gymprint.ai.anonymization.AnonymizationAdvisor;
 import app.gymprint.ai.domain.AiModelConfig;
 import app.gymprint.ai.domain.AiTask;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +16,7 @@ import org.springframework.ai.chat.client.AdvisorParams;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.ResourceAccessException;
@@ -37,10 +40,21 @@ public class AiConnectionTest {
 
     private final ChatModelRegistry registry;
     private final AiAnonymizer anonymizer;
+    private final ObjectProvider<MeterRegistry> meters;
 
-    public AiConnectionTest(ChatModelRegistry registry, AiAnonymizer anonymizer) {
+    public AiConnectionTest(ChatModelRegistry registry, AiAnonymizer anonymizer, ObjectProvider<MeterRegistry> meters) {
         this.registry = registry;
         this.anonymizer = anonymizer;
+        this.meters = meters;
+    }
+
+    /** Kanarienmarkierung in Anfrage oder Antwort: fehlgeschlagene Prüfung der Anonymisierung (#124, Alarm). */
+    private AnonymizationLeak leak() {
+        MeterRegistry registry = meters == null ? null : meters.getIfAvailable();
+        if (registry != null) {
+            registry.counter(AnonymizationAdvisor.FAILURES, "check", "canary_leak").increment();
+        }
+        return new AnonymizationLeak();
     }
 
     /** Führt alle Prüfungen aus; eine fehlgeschlagene hält die folgenden nicht auf. */
@@ -85,10 +99,10 @@ public class AiConnectionTest {
             String answer = prompt(client, run).user(AiCanary.prompt(run)).call().content();
             List<String> sent = run.sent().stream().flatMap(List::stream).toList();
             if (sent.isEmpty() || !AiCanary.leaks(sent, run.today()).isEmpty()) {
-                throw new AnonymizationLeak();
+                throw leak();
             }
             if (answer != null && !AiCanary.leaks(List.of(answer), run.today()).isEmpty()) {
-                throw new AnonymizationLeak();
+                throw leak();
             }
             return StringUtils.hasText(answer);
         }
