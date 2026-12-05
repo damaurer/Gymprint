@@ -13,6 +13,8 @@ import type { ActiveWorkout, WorkoutExercise } from '../../core/workout/workout'
 import { type MetricsExercise, bests } from '../../core/workout/metrics';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
+import { VoicePackageService } from '../../core/voice/voice-package.service';
+import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -65,6 +67,7 @@ async function setup(
     readOnly?: boolean;
     service?: Record<string, unknown>;
     sheets?: unknown[];
+    voice?: { listen?: boolean; offline?: boolean };
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -87,6 +90,7 @@ async function setup(
   const vibrate = vi.fn();
   const acquire = vi.fn();
   const release = vi.fn();
+  const voice = fakeVoice();
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
   // Mehrere Sheets nacheinander (Ersetzen, dann Übungsauswahl): je Aufruf das nächste Ergebnis
   for (const value of options.sheets ?? [])
@@ -97,9 +101,22 @@ async function setup(
       provideTestTranslations(),
       { provide: WorkoutService, useValue: { save, ...options.service } },
       { provide: LocalStore, useValue: { pendingChanges: signal(0) } },
-      { provide: ConnectivityService, useValue: { offline: signal(true) } },
+      {
+        provide: ConnectivityService,
+        useValue: { offline: signal(options.voice?.offline ?? true) },
+      },
       { provide: LOCAL_NOW, useValue: () => new Date(clock.now) },
-      { provide: DeviceSettingsService, useValue: { vibrate } },
+      {
+        provide: DeviceSettingsService,
+        useValue: {
+          vibrate,
+          voiceEnabled: signal(!!options.voice),
+          voiceListen: signal(options.voice?.listen ?? true),
+          voiceTooSlow: signal(false),
+        },
+      },
+      { provide: VoiceRecognitionService, useValue: voice },
+      { provide: VoicePackageService, useValue: { installed: signal({ version: 'v1' }) } },
       { provide: RestSignalService, useValue: signals },
       { provide: RestNotificationService, useValue: notifications },
       { provide: WakeLockService, useValue: { acquire, release } },
@@ -140,6 +157,36 @@ async function setup(
     clock,
     signals,
     notifications,
+    voice,
+  };
+}
+
+/** Spracherkennung ohne Mikrofon und Worker: nur Zustände und Aufrufe (#73). */
+function fakeVoice() {
+  const mode = signal<'listen' | 'record' | null>(null);
+  const mic = signal<'off' | 'listening' | 'recording'>('off');
+  return {
+    supported: true,
+    engine: signal('ready'),
+    mic,
+    mode,
+    speaking: signal(false),
+    paused: signal(false),
+    lastText: signal<{ text: string } | null>(null),
+    available: signal(true),
+    ensureEngine: vi.fn().mockResolvedValue(true),
+    listen: vi.fn(() => {
+      mode.set('listen');
+      mic.set('listening');
+    }),
+    record: vi.fn(() => {
+      mode.set('record');
+      mic.set('recording');
+    }),
+    stop: vi.fn(() => {
+      mode.set(null);
+      mic.set('off');
+    }),
   };
 }
 
@@ -1371,6 +1418,70 @@ describe('Training', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Hier fortsetzen' }));
       expect(takeOver).toHaveBeenCalled();
       await expectNoA11yViolations(container);
+    });
+  });
+  describe('Sprachbefehle (#73)', () => {
+    it('zeigt ohne Sprachbefehle keine Mikrofonfläche', async () => {
+      await setup();
+      expect(screen.queryByTestId('voice-mic')).toBeNull();
+      expect(screen.queryByTestId('voice-indicator')).toBeNull();
+    });
+
+    it('hört im Training zu, pausiert per Tippen und zeigt „Nur Grundbefehle“ ohne Verbindung (FA-VOICE-01)', async () => {
+      const { container, fixture, voice } = await setup(WORKOUT, undefined, [], {
+        voice: { offline: true },
+      });
+      expect(voice.listen).toHaveBeenCalledWith({
+        language: 'de',
+        exerciseNames: ['Klimmzüge', 'Latzug'],
+      });
+      const mic = screen.getByTestId('voice-mic');
+      expect(mic.textContent).toContain('hört zu');
+      expect(mic.getAttribute('aria-pressed')).toBe('false');
+      expect(screen.getByTestId('voice-note').textContent).toContain('Nur Grundbefehle');
+      expect(screen.getByRole('button', { name: 'Hört zu, tippen zum Pausieren' })).toBeTruthy();
+      await expectNoA11yViolations(container);
+
+      fireEvent.click(mic);
+      fixture.detectChanges();
+      expect(voice.stop).toHaveBeenCalled();
+      expect(screen.getByTestId('voice-mic').textContent).toContain('pausiert');
+      expect(screen.getByTestId('voice-mic').getAttribute('aria-pressed')).toBe('true');
+      // Das kleine Symbol in der Kopfzeile setzt das Zuhören fort
+      fireEvent.click(screen.getByRole('button', { name: /Zuhören pausiert/ }));
+      fixture.detectChanges();
+      expect(voice.listen).toHaveBeenCalledTimes(2);
+    });
+
+    it('zeigt den erkannten Text groß und öffnet die Befehlsübersicht', async () => {
+      const { fixture, voice, open } = await setup(WORKOUT, undefined, [], { voice: {} });
+      voice.lastText.set({ text: 'Acht Wiederholungen mit achtzig Kilo' });
+      fixture.detectChanges();
+      expect(screen.getByTestId('voice-text').textContent).toContain('achtzig Kilo');
+      fireEvent.click(screen.getByRole('button', { name: 'Befehlsübersicht' }));
+      expect(open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ label: 'Sprachbefehle' }),
+      );
+    });
+
+    it('ist ohne „Zuhören im Training“ eine Sprechtaste', async () => {
+      const { fixture, voice } = await setup(WORKOUT, undefined, [], { voice: { listen: false } });
+      expect(voice.listen).not.toHaveBeenCalled();
+      const mic = screen.getByTestId('voice-mic');
+      expect(mic.textContent).toContain('Sprechen');
+      fireEvent.click(mic);
+      fixture.detectChanges();
+      expect(voice.record).toHaveBeenCalled();
+      expect(screen.getByTestId('voice-mic').textContent).toContain('Fertig');
+      fireEvent.click(screen.getByTestId('voice-mic'));
+      expect(voice.stop).toHaveBeenCalled();
+    });
+
+    it('hört auf einem anderen Gerät nicht zu', async () => {
+      const { voice } = await setup(WORKOUT, undefined, [], { readOnly: true, voice: {} });
+      expect(screen.queryByTestId('voice-mic')).toBeNull();
+      expect(voice.listen).not.toHaveBeenCalled();
     });
   });
 });

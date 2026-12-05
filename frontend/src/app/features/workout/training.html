@@ -9,6 +9,9 @@
   <p class="clock gp-num" role="timer" [attr.aria-label]="'workout.elapsed' | translate">
     {{ elapsed() }}
   </p>
+  @if (voiceShown()) {
+    <gp-voice-indicator />
+  }
   @if (!readOnly()) {
     <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
       {{ 'workout.end' | translate }}
@@ -349,173 +352,176 @@
         </div>
       }
     </div>
-    @if (readOnly()) {
-      <!-- Läuft auf einem anderen Gerät (#72, FA-WORK-11): nur anzeigen, „Hier fortsetzen“ übernimmt -->
-      <div class="elsewhere" data-testid="elsewhere">
-        <p class="elsewhere-title">{{ 'workout.elsewhere.title' | translate }}</p>
-        <p class="elsewhere-text">{{ 'workout.elsewhere.text' | translate }}</p>
-        @if (lastTransfer(); as last) {
-          <p class="elsewhere-text" data-testid="elsewhere-last">{{ last }}</p>
-        }
-      </div>
-      <button
-        gpButton
-        size="training"
-        type="button"
-        class="primary"
-        data-testid="take-over"
-        (click)="continueHere()"
-      >
-        {{ 'workout.elsewhere.takeOver' | translate }}
-      </button>
-    } @else if (phase() === 'finished') {
-      <button
-        gpButton
-        size="training"
-        type="button"
-        class="primary"
-        data-testid="finish"
-        (click)="end()"
-      >
-        {{ 'workout.finish' | translate }}
-      </button>
-    } @else if (roundAction(); as action) {
-      <!-- AMRAP und EMOM (#70): Start, „Runde fertig“ bzw. „Minute geschafft“, nach dem Ende „Ergebnis speichern“ -->
-      @switch (action) {
-        @case ('start') {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="round-start"
-            (click)="startRound()"
-          >
-            {{ 'workout.round.start' | translate }}
-          </button>
-        }
-        @case ('round') {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="round-complete"
-            (click)="completeRound()"
-          >
-            {{ 'workout.round.complete' | translate }}
-          </button>
-        }
-        @case ('minute') {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="minute-complete"
-            (click)="completeMinute()"
-          >
-            {{ 'workout.round.minuteDone' | translate }}
-          </button>
-        }
-        @case ('save') {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="round-save"
-            (click)="saveRound()"
-          >
-            {{ 'workout.round.save' | translate }}
-          </button>
-        }
-      }
-      @if (position(); as position) {
-        @if (!position.ended) {
-          <button gpButton="text" type="button" data-testid="round-end" (click)="endRound()">
-            {{ 'workout.round.endEarly' | translate }}
-          </button>
-        }
-      }
-    } @else if (!active()) {
-      <!-- Eine erledigte Übung ist aufgeklappt: weiter zur nächsten offenen statt eines wirkungslosen „Satz abschließen“ -->
-      <button
-        gpButton
-        size="training"
-        type="button"
-        class="primary"
-        data-testid="to-open"
-        (click)="toOpen()"
-      >
-        {{ 'workout.toOpen' | translate }}
-      </button>
-    } @else if (timed()) {
-      <!-- Halten, Intervall, Ausdauer (#69): Start statt „Satz abschließen“, laufend Stopp bzw. Pause und Beenden -->
-      @if (currentTimer(); as timer) {
-        @if (current()?.trackingType === 'hold_time') {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="timer-stop"
-            (click)="stopSetTimer()"
-          >
-            {{ 'workout.timer.stop' | translate }}
-          </button>
-        } @else {
-          <div class="timer-actions">
-            <button
-              gpButton="secondary"
-              size="training"
-              type="button"
-              data-testid="timer-pause"
-              [attr.aria-pressed]="!!timer.pausedAt"
-              (click)="togglePause()"
-            >
-              {{ (timer.pausedAt ? 'workout.timer.resume' : 'workout.timer.pause') | translate }}
-            </button>
+    <!-- Sprachbefehle (#73): Mikrofonfläche rechts neben der Hauptaktion (docs/04 §5.7 Punkt 3b) -->
+    <gp-voice-row [shown]="voiceShown()" [exerciseNames]="voiceNames()" [active]="voiceActive()">
+      @if (readOnly()) {
+        <!-- Läuft auf einem anderen Gerät (#72, FA-WORK-11): nur anzeigen, „Hier fortsetzen“ übernimmt -->
+        <div class="elsewhere" data-testid="elsewhere">
+          <p class="elsewhere-title">{{ 'workout.elsewhere.title' | translate }}</p>
+          <p class="elsewhere-text">{{ 'workout.elsewhere.text' | translate }}</p>
+          @if (lastTransfer(); as last) {
+            <p class="elsewhere-text" data-testid="elsewhere-last">{{ last }}</p>
+          }
+        </div>
+        <button
+          gpButton
+          size="training"
+          type="button"
+          class="primary"
+          data-testid="take-over"
+          (click)="continueHere()"
+        >
+          {{ 'workout.elsewhere.takeOver' | translate }}
+        </button>
+      } @else if (phase() === 'finished') {
+        <button
+          gpButton
+          size="training"
+          type="button"
+          class="primary"
+          data-testid="finish"
+          (click)="end()"
+        >
+          {{ 'workout.finish' | translate }}
+        </button>
+      } @else if (roundAction(); as action) {
+        <!-- AMRAP und EMOM (#70): Start, „Runde fertig“ bzw. „Minute geschafft“, nach dem Ende „Ergebnis speichern“ -->
+        @switch (action) {
+          @case ('start') {
             <button
               gpButton
               size="training"
               type="button"
+              class="primary"
+              data-testid="round-start"
+              (click)="startRound()"
+            >
+              {{ 'workout.round.start' | translate }}
+            </button>
+          }
+          @case ('round') {
+            <button
+              gpButton
+              size="training"
+              type="button"
+              class="primary"
+              data-testid="round-complete"
+              (click)="completeRound()"
+            >
+              {{ 'workout.round.complete' | translate }}
+            </button>
+          }
+          @case ('minute') {
+            <button
+              gpButton
+              size="training"
+              type="button"
+              class="primary"
+              data-testid="minute-complete"
+              (click)="completeMinute()"
+            >
+              {{ 'workout.round.minuteDone' | translate }}
+            </button>
+          }
+          @case ('save') {
+            <button
+              gpButton
+              size="training"
+              type="button"
+              class="primary"
+              data-testid="round-save"
+              (click)="saveRound()"
+            >
+              {{ 'workout.round.save' | translate }}
+            </button>
+          }
+        }
+        @if (position(); as position) {
+          @if (!position.ended) {
+            <button gpButton="text" type="button" data-testid="round-end" (click)="endRound()">
+              {{ 'workout.round.endEarly' | translate }}
+            </button>
+          }
+        }
+      } @else if (!active()) {
+        <!-- Eine erledigte Übung ist aufgeklappt: weiter zur nächsten offenen statt eines wirkungslosen „Satz abschließen“ -->
+        <button
+          gpButton
+          size="training"
+          type="button"
+          class="primary"
+          data-testid="to-open"
+          (click)="toOpen()"
+        >
+          {{ 'workout.toOpen' | translate }}
+        </button>
+      } @else if (timed()) {
+        <!-- Halten, Intervall, Ausdauer (#69): Start statt „Satz abschließen“, laufend Stopp bzw. Pause und Beenden -->
+        @if (currentTimer(); as timer) {
+          @if (current()?.trackingType === 'hold_time') {
+            <button
+              gpButton
+              size="training"
+              type="button"
+              class="primary"
               data-testid="timer-stop"
               (click)="stopSetTimer()"
             >
-              {{ 'workout.timer.finish' | translate }}
+              {{ 'workout.timer.stop' | translate }}
             </button>
-          </div>
-        }
-      } @else {
-        @if (!timer()) {
-          <button
-            gpButton
-            size="training"
-            type="button"
-            class="primary"
-            data-testid="timer-start"
-            (click)="startSetTimer()"
-          >
-            {{ 'workout.timer.start' | translate }}
+          } @else {
+            <div class="timer-actions">
+              <button
+                gpButton="secondary"
+                size="training"
+                type="button"
+                data-testid="timer-pause"
+                [attr.aria-pressed]="!!timer.pausedAt"
+                (click)="togglePause()"
+              >
+                {{ (timer.pausedAt ? 'workout.timer.resume' : 'workout.timer.pause') | translate }}
+              </button>
+              <button
+                gpButton
+                size="training"
+                type="button"
+                data-testid="timer-stop"
+                (click)="stopSetTimer()"
+              >
+                {{ 'workout.timer.finish' | translate }}
+              </button>
+            </div>
+          }
+        } @else {
+          @if (!timer()) {
+            <button
+              gpButton
+              size="training"
+              type="button"
+              class="primary"
+              data-testid="timer-start"
+              (click)="startSetTimer()"
+            >
+              {{ 'workout.timer.start' | translate }}
+            </button>
+          }
+          <button gpButton="text" type="button" data-testid="complete-set" (click)="complete()">
+            {{ 'workout.timer.manual' | translate }}
           </button>
         }
-        <button gpButton="text" type="button" data-testid="complete-set" (click)="complete()">
-          {{ 'workout.timer.manual' | translate }}
+      } @else {
+        <button
+          gpButton
+          size="training"
+          type="button"
+          class="primary"
+          data-testid="complete-set"
+          (click)="complete()"
+        >
+          {{ completeLabel() | translate }}
         </button>
       }
-    } @else {
-      <button
-        gpButton
-        size="training"
-        type="button"
-        class="primary"
-        data-testid="complete-set"
-        (click)="complete()"
-      >
-        {{ completeLabel() | translate }}
-      </button>
-    }
+    </gp-voice-row>
   </div>
 </ng-template>
 

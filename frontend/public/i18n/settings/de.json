@@ -138,6 +138,42 @@
       "icons": "Symbole und Logo",
       "iconsText": "Symbole, Logo und App-Icons sind eine eigene Gestaltung für Gymprint.",
       "licenseLink": "Lizenztext {{license}}"
+    },
+    "voice": {
+      "enabled": "Sprachbefehle",
+      "enabledHint": "Sätze per Sprache erfassen. Die Erkennung läuft auf diesem Gerät; Aufnahmen verlassen es nie und werden nicht gespeichert.",
+      "unsupported": "Dieser Browser unterstützt keine Spracherkennung auf dem Gerät. Alles bleibt per Tippen bedienbar.",
+      "unavailable": "Dieser Server stellt kein Sprachmodell bereit.",
+      "listen": "Zuhören im Training",
+      "listenHint": "Im laufenden Training hört die App bei geöffneter App von selbst zu; ein Tippen auf das Mikrofon pausiert. Aus: Mikrofon antippen und sprechen.",
+      "wifiOnly": "Nur im WLAN laden",
+      "wifiOnlyHint": "Ohne WLAN wartet der Download und startet von selbst, sobald WLAN da ist.",
+      "wifiUnknown": "Dieses Gerät meldet die Verbindungsart nicht. Bitte vor dem Laden selbst auf WLAN achten.",
+      "model": "Sprachmodell",
+      "progress": "Download des Sprachmodells",
+      "state": {
+        "unknown": "Wird geprüft …",
+        "absent": "Nicht geladen · {{size}} MB",
+        "unavailable": "Auf diesem Server nicht verfügbar",
+        "waiting": "Wartet auf WLAN · {{loaded}} von {{total}} MB",
+        "downloading": "Wird geladen · {{loaded}} von {{total}} MB",
+        "paused": "Pausiert · {{loaded}} von {{total}} MB",
+        "ready": "Geladen · {{size}} MB",
+        "error": "Laden fehlgeschlagen · {{loaded}} von {{total}} MB"
+      },
+      "download": "Laden",
+      "pause": "Pausieren",
+      "cancelWait": "Nicht warten",
+      "resume": "Fortsetzen",
+      "retry": "Erneut versuchen",
+      "update": "Aktualisieren",
+      "delete": "Löschen",
+      "deleteTitle": "Sprachmodell löschen?",
+      "deleteMessage": "Sprachbefehle sind danach aus. Das Modell lässt sich jederzeit wieder laden.",
+      "askTitle": "Sprachmodell laden?",
+      "askMessage": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB). Danach funktionieren sie auch ohne Internet.",
+      "askMessageWifi": "Für Sprachbefehle lädt die App einmalig ein Sprachmodell auf dieses Gerät ({{size}} MB), nur im WLAN. Danach funktionieren sie auch ohne Internet.",
+      "slow": "Dieses Gerät ist für Sprachbefehle zu langsam. Alles bleibt per Tippen bedienbar."
     }
   }
 }

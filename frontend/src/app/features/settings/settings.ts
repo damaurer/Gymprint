@@ -17,6 +17,7 @@ import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
 import { StatisticsSettings } from './statistics';
 import { StorageSettings } from './storage';
+import { VoiceSettings } from './voice';
 
 /**
  * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
@@ -41,6 +42,7 @@ import { StorageSettings } from './storage';
     StorageSettings,
     Switch,
     TranslatePipe,
+    VoiceSettings,
   ],
   template: `
     <div class="groups">
@@ -102,6 +104,7 @@ import { StorageSettings } from './storage';
             [value]="device.restSound()"
             (valueChange)="device.restSound.set($event)"
           />
+          <gp-voice-settings />
         </gp-card>
       </section>
 

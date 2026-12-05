@@ -23,6 +23,10 @@ describe('DeviceSettingsService', () => {
       vibration: false,
       restSound: true,
       notificationsAsked: false,
+      voiceEnabled: false,
+      voiceListen: true,
+      voiceWifiOnly: true,
+      voiceTooSlow: false,
     });
   });
 

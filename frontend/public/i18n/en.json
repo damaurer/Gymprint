@@ -820,6 +820,101 @@
       "takeOver": "Continue here",
       "takenOver": "The workout continues here."
     },
+    "voice": {
+      "mic": {
+        "listening": "listening",
+        "paused": "paused",
+        "talk": "Speak",
+        "recording": "Done",
+        "loading": "loading …",
+        "missing": "no model",
+        "slow": "too slow",
+        "denied": "blocked",
+        "unsupported": "unavailable",
+        "error": "error"
+      },
+      "help": "Command overview",
+      "indicator": {
+        "listening": "Listening, tap to pause",
+        "paused": "Listening paused, tap to resume"
+      },
+      "note": {
+        "basic": "Basic commands only",
+        "missing": "Download the speech model in Settings.",
+        "slow": "Device too slow for voice commands; tapping works as usual.",
+        "denied": "Microphone not allowed. Allow it in the browser settings.",
+        "unsupported": "This browser does not support speech recognition.",
+        "error": "Speech recognition unavailable; tapping works as usual."
+      },
+      "commands": {
+        "title": "Voice commands",
+        "lead": "Just speak while the app is listening. Conversations and noise are discarded on the device.",
+        "complete": {
+          "say": "“Done”, “Set done”, “As planned”",
+          "does": "Save the set with the values shown"
+        },
+        "values": {
+          "say": "“Eight reps at eighty kilos”, “Eight times eighty”",
+          "does": "Save the set with these values"
+        },
+        "value": {
+          "say": "“Ten reps”, “Eighty-two point five”, “Plus two and a half”",
+          "does": "Change only this value"
+        },
+        "last": {
+          "say": "“Same as last time”",
+          "does": "Use the values from the last workout"
+        },
+        "rest": {
+          "say": "“Skip rest”, “Thirty seconds more”",
+          "does": "End or extend the rest"
+        },
+        "navigate": {
+          "say": "“Next exercise”, “Back”",
+          "does": "Switch exercise"
+        },
+        "skip": {
+          "say": "“Skip exercise, machine busy”",
+          "does": "Skip the exercise"
+        },
+        "replace": {
+          "say": "“Suggest a substitute”",
+          "does": "Show an exercise you can do instead"
+        },
+        "add": {
+          "say": "“One more set”",
+          "does": "Add a set"
+        },
+        "undo": {
+          "say": "“Undo”, “Correct last set to seven”",
+          "does": "Undo or change the last entry"
+        },
+        "ask": {
+          "say": "“How many sets left?”, “What's next?”",
+          "does": "Answer on screen and spoken"
+        },
+        "timer": {
+          "say": "“Start”, “Stop”, “Round done”",
+          "does": "Control timers and rounds"
+        },
+        "side": {
+          "say": "“Left twelve”, “Right ten”",
+          "does": "Values per side"
+        },
+        "cardio": {
+          "say": "“Distance five hundred meters”, “Level eight”",
+          "does": "Set cardio and interval values"
+        },
+        "setting": {
+          "say": "“Seat height five”",
+          "does": "Save a machine setting"
+        },
+        "end": {
+          "say": "“End workout”",
+          "does": "Asks to confirm"
+        }
+      }
+    },
     "duplicates": {
       "badge": "Duplicate?",
       "title": "Logged on two devices",

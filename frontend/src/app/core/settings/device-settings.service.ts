@@ -8,13 +8,21 @@ export interface DeviceSettings {
   readonly restSound: boolean;
   /** Die Frage nach Benachrichtigungen für die Pause wurde schon gestellt oder weggeklickt (#66). */
   readonly notificationsAsked: boolean;
+  /** Sprachbefehle auf diesem Gerät (FA-VOICE-09, #73); setzt ein geladenes Sprachmodell voraus. */
+  readonly voiceEnabled: boolean;
+  /** „Zuhören im Training“ (FA-VOICE-01, Klärung #23 Punkt 4); aus = Sprechtaste auch im Training. */
+  readonly voiceListen: boolean;
+  /** Sprachmodell nur im WLAN laden (FA-VOICE-06a). */
+  readonly voiceWifiOnly: boolean;
+  /** Ergebnis der Messung beim Laden: Gerät zu langsam für Sprachbefehle (FA-VOICE-06). */
+  readonly voiceTooSlow: boolean;
 }
 
 const STORAGE_KEY = 'gp.device';
 
 /**
- * Gerätebezogene Einstellungen (#51): Vibration, Ton am Pausenende (#66), später Standortzustimmung, Sprachmodell und „nur im
- * WLAN laden“. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
+ * Gerätebezogene Einstellungen (#51): Vibration, Ton am Pausenende (#66), Sprachbefehle, Zuhören und „nur im WLAN laden“ (#73),
+ * später Standortzustimmung. Gespeichert im Browser, für alle Personen dieses Geräts gleich, nie synchronisiert
  * (FA-SET-05).
  */
 @Injectable({ providedIn: 'root' })
@@ -25,6 +33,10 @@ export class DeviceSettingsService {
   readonly vibration = signal(this.stored.vibration ?? true);
   readonly restSound = signal(this.stored.restSound ?? true);
   readonly notificationsAsked = signal(this.stored.notificationsAsked ?? false);
+  readonly voiceEnabled = signal(this.stored.voiceEnabled ?? false);
+  readonly voiceListen = signal(this.stored.voiceListen ?? true);
+  readonly voiceWifiOnly = signal(this.stored.voiceWifiOnly ?? true);
+  readonly voiceTooSlow = signal(this.stored.voiceTooSlow ?? false);
 
   constructor() {
     effect(() => {
@@ -32,6 +44,10 @@ export class DeviceSettingsService {
         vibration: this.vibration(),
         restSound: this.restSound(),
         notificationsAsked: this.notificationsAsked(),
+        voiceEnabled: this.voiceEnabled(),
+        voiceListen: this.voiceListen(),
+        voiceWifiOnly: this.voiceWifiOnly(),
+        voiceTooSlow: this.voiceTooSlow(),
       };
       try {
         this.window?.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
@@ -58,6 +74,10 @@ function read(window: Window | null): Partial<DeviceSettings> {
       vibration: flag('vibration'),
       restSound: flag('restSound'),
       notificationsAsked: flag('notificationsAsked'),
+      voiceEnabled: flag('voiceEnabled'),
+      voiceListen: flag('voiceListen'),
+      voiceWifiOnly: flag('voiceWifiOnly'),
+      voiceTooSlow: flag('voiceTooSlow'),
     };
   } catch {
     return {};

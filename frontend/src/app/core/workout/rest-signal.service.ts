@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 
 import { DeviceSettingsService } from '../settings/device-settings.service';
+import { VoiceMuteService } from '../voice/voice-mute.service';
 
 interface Tone {
   readonly at: number;
@@ -51,6 +52,7 @@ export class RestSignalService {
     | (Window & { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext })
     | null;
   private readonly device = inject(DeviceSettingsService);
+  private readonly voiceMute = inject(VoiceMuteService);
   private context: AudioContext | null = null;
 
   /** Im Rahmen einer Bedienung aufrufen, damit der Ton später spielen darf. */
@@ -90,7 +92,11 @@ export class RestSignalService {
   }
 
   private play(tones: readonly Tone[]): void {
-    if (this.device.restSound()) this.beep(tones);
+    if (!this.device.restSound()) return;
+    // Während eigener Töne wertet die Spracherkennung nichts aus (#73)
+    const end = Math.max(...tones.map((tone) => tone.at + (tone.seconds ?? TONE_SECONDS)));
+    this.voiceMute.muteFor(end * 1000);
+    this.beep(tones);
   }
 
   private beep(tones: readonly Tone[]): void {

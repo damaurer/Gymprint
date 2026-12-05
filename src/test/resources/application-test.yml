@@ -12,6 +12,9 @@ spring:
     compose:
       enabled: false
 gymprint:
+  voice:
+    # Kleiner Ordner statt echtem Modell (VoiceModelIT)
+    model-location: classpath:/voice-model-test/
   oidc:
     # Wird von KeycloakTestcontainer überschrieben, sobald ein Test Keycloak braucht
     issuer-uri: http://localhost:9080/realms/gymprint

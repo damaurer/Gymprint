@@ -138,6 +138,42 @@
       "icons": "Icons and logo",
       "iconsText": "Icons, logo and app icons are an original design made for Gymprint.",
       "licenseLink": "License text {{license}}"
+    },
+    "voice": {
+      "enabled": "Voice commands",
+      "enabledHint": "Log sets by voice. Recognition runs on this device; recordings never leave it and are not stored.",
+      "unsupported": "This browser does not support on-device speech recognition. Everything still works by tapping.",
+      "unavailable": "This server does not provide a speech model.",
+      "listen": "Listen during workouts",
+      "listenHint": "During a workout the app listens by itself while it is open; tap the microphone to pause. Off: tap the microphone and speak.",
+      "wifiOnly": "Download on Wi-Fi only",
+      "wifiOnlyHint": "Without Wi-Fi the download waits and starts by itself once Wi-Fi is available.",
+      "wifiUnknown": "This device does not report its connection type. Please make sure you are on Wi-Fi before downloading.",
+      "model": "Speech model",
+      "progress": "Speech model download",
+      "state": {
+        "unknown": "Checking …",
+        "absent": "Not downloaded · {{size}} MB",
+        "unavailable": "Not available on this server",
+        "waiting": "Waiting for Wi-Fi · {{loaded}} of {{total}} MB",
+        "downloading": "Downloading · {{loaded}} of {{total}} MB",
+        "paused": "Paused · {{loaded}} of {{total}} MB",
+        "ready": "Downloaded · {{size}} MB",
+        "error": "Download failed · {{loaded}} of {{total}} MB"
+      },
+      "download": "Download",
+      "pause": "Pause",
+      "cancelWait": "Don't wait",
+      "resume": "Resume",
+      "retry": "Try again",
+      "update": "Update",
+      "delete": "Delete",
+      "deleteTitle": "Delete speech model?",
+      "deleteMessage": "Voice commands will be turned off. You can download the model again at any time.",
+      "askTitle": "Download speech model?",
+      "askMessage": "Voice commands need a speech model on this device ({{size}} MB, downloaded once). After that they also work offline.",
+      "askMessageWifi": "Voice commands need a speech model on this device ({{size}} MB, downloaded once, on Wi-Fi only). After that they also work offline.",
+      "slow": "This device is too slow for voice commands. Everything still works by tapping."
     }
   }
 }
