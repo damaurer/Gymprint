@@ -126,6 +126,32 @@ function storedProgress(page: Page): Promise<string> {
   });
 }
 
+/** Noch nicht übertragene Änderungen in der Warteschlange der lokalen Datenbank. */
+function pendingChanges(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    let count = 0;
+    const names = (await indexedDB.databases())
+      .map((db) => db.name ?? '')
+      .filter((name) => name.startsWith('gymprint-data-'));
+    for (const name of names) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      if (db.objectStoreNames.contains('outbox')) {
+        count += await new Promise<number>((resolve, reject) => {
+          const request = db.transaction('outbox').objectStore('outbox').count();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+      db.close();
+    }
+    return count;
+  });
+}
+
 function completeButton(page: Page) {
   return page.getByTestId('complete-set');
 }
@@ -327,7 +353,9 @@ test.describe('Aktives Training', () => {
 
     // Artboard `TabletTraining`: Übungsliste, aktiver Satz, Verlauf und Ausführung
     const list = page.getByRole('navigation', { name: 'Übungen' });
-    await expect(list.getByRole('button')).toHaveCount(2);
+    // Zwei Übungen und „Übung hinzufügen“ (#72)
+    await expect(list.getByRole('button')).toHaveCount(3);
+    await expect(list.getByRole('button', { name: 'Übung hinzufügen' })).toBeVisible();
     await expect(list.getByRole('button', { name: /Bankdrücken/ })).toHaveAttribute(
       'aria-current',
       'step',
@@ -634,13 +662,13 @@ test.describe('Erfassungsarten I (#68)', () => {
     );
 
     // Unterstützung: Unterstützungsgewicht statt Zusatzgewicht
-    await page.getByRole('button', { name: /Klimmzug mit Unterstützung/ }).click();
+    await page.getByRole('button', { name: /Klimmzug mit Unterstützung.* von / }).click();
     await expect(active.getByRole('spinbutton', { name: 'Unterstützung' })).toBeVisible();
     await completeButton(page).click();
     await expect(page.getByTestId('confirm-band')).toContainText('Satz 1');
 
     // Einseitig: „Seite abschließen“ wechselt zur rechten Seite, erst dann ist der Satz fertig
-    await page.getByRole('button', { name: /Einseitige Ausfallschritte/ }).click();
+    await page.getByRole('button', { name: /Einseitige Ausfallschritte.* von / }).click();
     await expect(active.getByTestId('sides')).toBeVisible();
     await expect(active.locator('[data-side="left"]')).toHaveAttribute('aria-current', 'step');
     await page.getByRole('button', { name: 'Seite abschließen' }).click();
@@ -711,7 +739,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('rest')).toBeVisible();
 
     // Intervall: Phasen mit Text, Wechsel angesagt; nach dem Neuladen an der richtigen Stelle
-    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
     await expect(active.getByTestId('interval-plan')).toHaveText(
       /Arbeit 0:20 · Pause 0:10 · 8 Runden/,
     );
@@ -731,7 +759,7 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(page.getByTestId('confirm-band')).toContainText('8 Runden · 20 s');
 
     // Ausdauer: laufende Dauer groß, Distanz und Herzfrequenz eingeben, „Satz beenden“
-    await page.getByRole('button', { name: /Joggen auf dem Laufband/ }).click();
+    await page.getByRole('button', { name: /Joggen auf dem Laufband.* von / }).click();
     await page.getByTestId('timer-start').click();
     await page.clock.fastForward('05:00');
     await expect(page.getByTestId('endurance-time')).toHaveText(/^\s*5:0[01]\s*$/);
@@ -927,7 +955,7 @@ test.describe('Übungs- und Geräteeinstellungen (#71)', () => {
     await expect(page.getByTestId('confirm-band')).toBeVisible();
 
     // Rudergerät: Intervalle von 20/10 auf 30/30
-    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
     await expect(active.getByTestId('interval-plan')).toHaveText(/Arbeit 0:20 · Pause 0:10/);
     const work = active.getByRole('spinbutton', { name: 'Arbeitszeit' });
     await work.fill('0:30');
@@ -958,7 +986,7 @@ test.describe('Übungs- und Geräteeinstellungen (#71)', () => {
     await expect(equipment).toContainText('Sitz 5');
     await expect(equipment).not.toContainText('geändert');
     await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('10');
-    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await page.getByRole('button', { name: /Rudergerät-Intervalle.* von / }).click();
     await expect(active.getByTestId('interval-plan')).toHaveText(/Arbeit 0:30 · Pause 0:30/);
     await page.getByTestId('workout-end').click();
     await page
@@ -1012,5 +1040,139 @@ test.describe('Neuladen direkt nach Eingaben', () => {
     await expect(
       page.getByTestId('active-set').getByRole('spinbutton', { name: 'Wiederholungen' }),
     ).toHaveValue(String(before + 8));
+  });
+});
+
+test.describe('Training anpassen und Gerät wechseln (#72)', () => {
+  function progress(page: Page) {
+    return page.getByRole('progressbar', { name: 'Fortschritt' });
+  }
+
+  test('überspringt mit Grund, ersetzt nur für heute und fügt eine Übung hinzu, ohne den Plan zu ändern', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '0 von 6 Sätzen');
+    await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
+
+    // Überspringen: Grund mit einem Tippen, Notiz freiwillig (FA-WORK-13)
+    await page.getByRole('button', { name: /^Kniebeuge.* überspringen$/ }).click();
+    const skip = page.getByRole('dialog', { name: 'Übung überspringen' });
+    await skip.getByTestId('skip-note').fill('Rack belegt');
+    await skip.getByRole('button', { name: 'Gerät belegt' }).click();
+    await expect(skip).toBeHidden();
+    await expect(page.locator('[data-exercise="0"]').getByTestId('exercise-status')).toHaveText(
+      'Übersprungen · Gerät belegt',
+    );
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '0 von 3 Sätzen');
+
+    // Ersetzen nur für heute: Vorschläge mit gleichem Muster oder gleicher Muskelgruppe (FR-16)
+    await page.getByRole('button', { name: /^Bankdrücken.* für heute ersetzen$/ }).click();
+    const replace = page.getByRole('dialog', { name: 'Übung ersetzen' });
+    const candidate = replace.getByTestId('replace-candidate').first();
+    await expect(candidate).toBeVisible();
+    const replacement = (await candidate.locator('.name').textContent())!.trim();
+    await candidate.click();
+    await expect(replace).toBeHidden();
+    const second = page.locator('[data-exercise="1"]');
+    await expect(second).toContainText(replacement);
+    await expect(second.getByTestId('exercise-status')).toHaveText('nur heute ersetzt');
+    for (let i = 0; i < 3; i++) await completeButton(page).click();
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '3 von 3 Sätzen');
+
+    // Spontan hinzufügen: erscheint in der Einheit, nicht im Plan
+    await page.getByTestId('add-exercise').click();
+    const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+    await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill('Rudern');
+    const first = picker.getByTestId('picker-list').getByRole('button').first();
+    await expect(first).toContainText('Rudern');
+    await first.click();
+    await picker.getByTestId('picker-done').click();
+    await expect(picker).toBeHidden();
+    await expect(page.locator('[data-exercise="2"]').getByTestId('exercise-status')).toHaveText(
+      'hinzugefügt',
+    );
+    await expect(progress(page)).not.toHaveAttribute('aria-valuetext', '3 von 3 Sätzen');
+    // Sätze aus den Standardsätzen der Art (drei)
+    for (let i = 0; i < 3; i++) await completeButton(page).click();
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '6 von 6 Sätzen');
+
+    await page.getByTestId('finish').click();
+    await page
+      .getByRole('dialog', { name: 'Training beenden?' })
+      .getByRole('button', { name: 'Training speichern' })
+      .click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+    await expect(page.getByText('Übersprungen: Kniebeuge', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/Ersetzt: Bankdrücken/).filter({ hasText: `durch ${replacement}` }),
+    ).toBeVisible();
+
+    // Der Plan hat weiter genau die zwei Übungen aus dem Plan
+    await page.goto('/plans');
+    await page.getByTestId('plan-list').getByRole('link', { name: plan, exact: true }).click();
+    await expect(page.getByText('Kniebeuge').first()).toBeVisible();
+    await expect(page.getByText('Rudern')).toHaveCount(0);
+  });
+
+  test('setzt auf einem zweiten Gerät fort; das erste zeigt den Hinweis und behält offline erfasste Sätze (FA-WORK-11)', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { context, page, device } = await person(browser, info);
+    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken']);
+    await waitForServiceWorker(page);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
+    await completeButton(page).click();
+    await expect.poll(() => storedProgress(page)).toMatch(/^1 Sätze/);
+    await expect.poll(() => pendingChanges(page), { timeout: 20_000 }).toBe(0);
+
+    // Gerät A erfasst offline noch einen Satz, den Gerät B nicht kennt
+    await context.setOffline(true);
+    await completeButton(page).click();
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '2 von 6 Sätzen');
+
+    // Gerät B sieht das Training nur lesend und übernimmt es
+    const other = await device();
+    const pageB = await other.newPage();
+    await pageB.goto('/workout');
+    await expect(pageB.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+    await expect(pageB.getByTestId('elsewhere')).toContainText('Läuft auf einem anderen Gerät');
+    await expect(pageB.getByTestId('elsewhere-last')).toContainText('Zuletzt übertragen');
+    await expect(completeButton(pageB)).toHaveCount(0);
+    await pageB.getByTestId('take-over').click();
+    await expect(pageB.getByTestId('elsewhere')).toBeHidden();
+    await expect(progress(pageB)).toHaveAttribute('aria-valuetext', '1 von 6 Sätzen');
+    await completeButton(pageB).click();
+    await expect(progress(pageB)).toHaveAttribute('aria-valuetext', '2 von 6 Sätzen');
+    await expect.poll(() => storedProgress(pageB)).toMatch(/^2 Sätze/);
+    await expect.poll(() => pendingChanges(pageB), { timeout: 20_000 }).toBe(0);
+
+    // Gerät A wieder online: Sein offline erfasster Satz bleibt, danach zeigt es den Hinweis und erfasst nicht mehr
+    await context.setOffline(false);
+    await expect.poll(() => pendingChanges(page), { timeout: 30_000 }).toBe(0);
+    await page.reload();
+    await expect(page.getByTestId('elsewhere')).toBeVisible({ timeout: 20_000 });
+    await expect(completeButton(page)).toHaveCount(0);
+    await expect(page.getByTestId('finish')).toHaveCount(0);
+    await expect(progress(page)).toHaveAttribute('aria-valuetext', '3 von 6 Sätzen');
+
+    await pageB.reload();
+    await expect(progress(pageB)).toHaveAttribute('aria-valuetext', '3 von 6 Sätzen');
+    // Gerät B erfasst weiter (die Pause nach dem letzten Satz läuft)
+    await expect(pageB.getByTestId('elsewhere')).toHaveCount(0);
+    await expect(pageB.getByRole('region', { name: 'Pause' })).toBeVisible();
+    await other.close();
   });
 });

@@ -123,6 +123,39 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         }
     }
 
+    /**
+     * Jüngerer Stand (#72): Sätze, die nur der gespeicherte kennt, bleiben ({@link ActiveWorkoutStateMerge}); so gehen
+     * Sätze eines anderen Geräts nicht verloren, die dieses Gerät beim Schreiben noch nicht kannte.
+     */
+    @Override
+    protected void setNewer(ActiveWorkout workout, String field, Object value) {
+        if (!"state".equals(field)) {
+            set(workout, field, value);
+            return;
+        }
+        Map<String, Object> incoming = codec.readState(codec.state(value));
+        Map<String, Object> merged = ActiveWorkoutStateMerge.merge(codec.readState(workout.getState()), incoming);
+        workout.changeState(checkedState(workout.getOwnerId(), codec.state(merged)));
+    }
+
+    /**
+     * Älterer Stand (#72): verworfen bis auf Sätze und Übungen, die der gespeicherte nicht kennt und die keiner der
+     * beiden zurückgenommen hat; der Zeitpunkt des gespeicherten Stands bleibt.
+     */
+    @Override
+    protected boolean mergeOlder(ActiveWorkout workout, String field, Object value) {
+        if (!"state".equals(field)) {
+            return false;
+        }
+        Map<String, Object> stored = codec.readState(workout.getState());
+        Map<String, Object> merged = ActiveWorkoutStateMerge.merge(codec.readState(codec.state(value)), stored);
+        if (merged == stored) {
+            return false;
+        }
+        workout.changeState(checkedState(workout.getOwnerId(), codec.state(merged)));
+        return true;
+    }
+
     /** Übungsverweise im Stand müssen für die Person verwendbar sein; zusammengeführte zeigen auf ihr Ziel. */
     @SuppressWarnings("unchecked")
     private String checkedState(UUID ownerId, String stateJson) {
@@ -238,6 +271,16 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
             Map<String, Object> exercise = new LinkedHashMap<>((Map<String, Object>) item);
             if (Objects.equals(String.valueOf(exercise.get("exerciseId")), from.toString())) {
                 exercise.put("exerciseId", to.toString());
+                changed = true;
+            }
+            // Nur heute ersetzt (#72): Auch die Übung aus dem Plan zeigt auf das Ziel, sonst landet in der Einheit der alte Verweis
+            if (
+                exercise.get("replacedFrom") instanceof Map<?, ?> origin &&
+                Objects.equals(String.valueOf(origin.get("exerciseId")), from.toString())
+            ) {
+                Map<String, Object> replaced = new LinkedHashMap<>((Map<String, Object>) origin);
+                replaced.put("exerciseId", to.toString());
+                exercise.put("replacedFrom", replaced);
                 changed = true;
             }
             updated.add(exercise);

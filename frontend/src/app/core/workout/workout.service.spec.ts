@@ -13,6 +13,7 @@ import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/l
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
+import { DEVICE_ID } from '../settings/device-id';
 import { provideTestTranslations } from '../../../testing/translations';
 import { EQUIPMENT_SETTING_ENTITY, equipmentSettingId } from '../exercises/exercise-settings';
 import { ExerciseSettingsService } from '../exercises/exercise-settings.service';
@@ -62,6 +63,7 @@ function setup() {
       { provide: STORAGE_MANAGER, useValue: null },
       { provide: LOCAL_NOW, useValue: () => now },
       { provide: PAGE_RELOAD, useValue: vi.fn() },
+      { provide: DEVICE_ID, useValue: 'phone' },
       {
         provide: AccountService,
         useValue: { account: signal({ id: 'p1' }), sessionExpired: signal(false) },
@@ -288,5 +290,59 @@ describe('WorkoutService', () => {
     await workouts.discard(workout);
     expect(await workouts.current()).toBeNull();
     expect(await db!.records(WORKOUT_SESSION_ENTITY).count()).toBe(0);
+  });
+
+  describe('anderes Gerät, Ersetzen, Hinzufügen (#72)', () => {
+    it('trägt beim Start die Gerätekennung ein und übernimmt mit „Hier fortsetzen“', async () => {
+      const { store, workouts } = setup();
+      const db = await store.open('p1');
+      const started = await workouts.start(PLAN);
+      expect(started.deviceId).toBe('phone');
+      let entries = await db!.outbox.toArray();
+      expect(entries[0]!.patch?.['deviceId']).toBe('phone');
+      expect(workouts.isHere(started)).toBe(true);
+      expect(workouts.isHere({ ...started, deviceId: 'tablet' })).toBe(false);
+      expect(workouts.isHere({ ...started, deviceId: null })).toBe(true);
+
+      await db!.records(ACTIVE_WORKOUT_ENTITY).update(started.id, { deviceId: 'tablet' });
+      await db!.outbox.clear();
+      await workouts.takeOver({ ...started, deviceId: 'tablet' });
+      expect((await workouts.current())!.deviceId).toBe('phone');
+      entries = await db!.outbox.toArray();
+      expect(entries.at(-1)!.patch).toEqual({ deviceId: 'phone' });
+    });
+
+    it('übernimmt ein Training ohne Gerätekennung beim ersten Speichern', async () => {
+      const { store, workouts } = setup();
+      const db = await store.open('p1');
+      const started = await workouts.start(PLAN);
+      await db!.outbox.clear();
+      await workouts.save({ ...started, deviceId: null }, started.state);
+      expect((await db!.outbox.toArray())[0]!.patch?.['deviceId']).toBe('phone');
+      await db!.outbox.clear();
+      await workouts.save(started, started.state);
+      expect((await db!.outbox.toArray())[0]!.patch?.['deviceId']).toBeUndefined();
+    });
+
+    it('baut hinzugefügte Übungen mit Standardsätzen und ersetzt mit den offenen Zielsätzen ohne Zielgewicht', async () => {
+      const { store, workouts } = setup();
+      await store.open('p1');
+      const added = await workouts.addedExercises([ROW]);
+      expect(added).toHaveLength(1);
+      expect(added[0]).toMatchObject({ exerciseId: ROW, exerciseName: 'Rudern', added: true });
+      expect(added[0]!.planExerciseId).toBeUndefined();
+      expect(added[0]!.targets.length).toBeGreaterThan(0);
+
+      const started = await workouts.start(PLAN);
+      const bench = { ...started.state.exercises[0]!, targets: [{ weightKg: 80, reps: 8 }] };
+      const replacement = await workouts.replacement(bench, ROW);
+      expect(replacement).toMatchObject({
+        exerciseId: ROW,
+        exerciseName: 'Rudern',
+        trackingType: 'reps_weight',
+      });
+      expect(replacement!.targets).toEqual([expect.objectContaining({ reps: 8 })]);
+      expect(replacement!.targets[0]!.weightKg).toBeUndefined();
+    });
   });
 });

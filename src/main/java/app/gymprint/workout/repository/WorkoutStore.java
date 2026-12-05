@@ -146,10 +146,13 @@ public class WorkoutStore {
         return count == null ? 0 : count;
     }
 
+    /** Einheiten, die die Übung enthalten oder sie nur heute ersetzt haben (#72). */
     public List<Ref> sessionsUsing(UUID exerciseId) {
         return jdbc.query(
-            "select distinct w.id, w.owner_id from workout_session w join session_exercise e on e.session_id = w.id where e.exercise_id = ? order by w.id",
+            "select distinct w.id, w.owner_id from workout_session w join session_exercise e on e.session_id = w.id " +
+                "where e.exercise_id = ? or e.replaced_exercise_id = ? order by w.id",
             (rs, row) -> new Ref(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)),
+            exerciseId,
             exerciseId
         );
     }

@@ -9,9 +9,11 @@
   <p class="clock gp-num" role="timer" [attr.aria-label]="'workout.elapsed' | translate">
     {{ elapsed() }}
   </p>
-  <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
-    {{ 'workout.end' | translate }}
-  </button>
+  @if (!readOnly()) {
+    <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
+      {{ 'workout.end' | translate }}
+    </button>
+  }
 </header>
 
 <div
@@ -31,6 +33,7 @@
 <ng-template #setList let-exercise let-index="index" let-compact="compact">
   <ol class="sets" role="list" [class.compact]="compact">
     @let setNames = labels(exercise);
+    @let doubtful = duplicates(exercise);
     @for (set of exercise.loggedSets; track set.id; let n = $index) {
       @let name = labelText(setNames[n]);
       <li>
@@ -40,8 +43,11 @@
           [class.warmup]="set.setType === 'warmup'"
           [attr.data-set]="n + 1"
           [attr.data-type]="set.setType"
+          [disabled]="readOnly()"
           [attr.aria-label]="
-            'workout.set.editLabel' | translate: { label: name, values: describe(set, exercise) }
+            ('workout.set.editLabel'
+              | translate: { label: name, values: describe(set, exercise) }) +
+            (doubtful.has(set.id) ? ', ' + ('workout.duplicates.badge' | translate) : '')
           "
           (click)="edit(exercise, set, name)"
         >
@@ -59,6 +65,11 @@
               }}</span>
             }
           </span>
+          @if (doubtful.has(set.id)) {
+            <span class="set-record" data-testid="set-duplicate">{{
+              'workout.duplicates.badge' | translate
+            }}</span>
+          }
           @if (recordSets().has(set.id)) {
             <span class="set-record" data-testid="set-record">
               <gp-icon name="trophy" />
@@ -117,6 +128,7 @@
     class="equipment-row"
     data-testid="equipment-settings"
     aria-haspopup="dialog"
+    [disabled]="readOnly()"
     [attr.aria-label]="equipmentLabel(exercise)"
     (click)="editEquipment(exercise)"
   >
@@ -139,6 +151,92 @@
       <span class="equipment-add">{{ 'workout.equipment.add' | translate }}</span>
     }
   </button>
+</ng-template>
+
+<!-- Überspringen, Ersetzen (#72): Aktionen der aufgeklappten Übung; übersprungen mit Grund und „Doch trainieren“ -->
+<ng-template #exerciseActions let-exercise let-index="index">
+  <!-- Zusammengeführt (ADR 0045): zwei Geräte haben unabhängig erfasst; die Person löscht einen oder behält beide -->
+  @if (duplicates(exercise).size > 0) {
+    <div class="elsewhere" role="note" data-testid="duplicates">
+      <p class="elsewhere-title">{{ 'workout.duplicates.title' | translate }}</p>
+      <p class="elsewhere-text">{{ 'workout.duplicates.text' | translate }}</p>
+    </div>
+    @if (!readOnly()) {
+      <div class="exercise-actions">
+        <button
+          gpButton="text"
+          type="button"
+          data-testid="keep-duplicates"
+          (click)="keepBoth(index)"
+        >
+          {{ 'workout.duplicates.keep' | translate }}
+        </button>
+      </div>
+    }
+  }
+  @if (exercise.skipped) {
+    <div class="exercise-actions">
+      <p class="skipped-note" data-testid="skipped-note">
+        {{ statusText(exercise) }}
+        @if (exercise.skipped.note) {
+          <span class="skipped-text">· {{ exercise.skipped.note }}</span>
+        }
+      </p>
+      @if (!readOnly()) {
+        <button gpButton="text" type="button" data-testid="unskip" (click)="unskip(index)">
+          {{ 'workout.actions.unskip' | translate }}
+        </button>
+      }
+    </div>
+  } @else if (replaceable(exercise) || skippable(exercise)) {
+    <div class="exercise-actions">
+      @if (replaceable(exercise)) {
+        <button
+          gpButton="text"
+          type="button"
+          data-testid="replace-exercise"
+          aria-haspopup="dialog"
+          [attr.aria-label]="
+            'workout.actions.replaceLabel' | translate: { name: exercise.exerciseName }
+          "
+          (click)="replace(index)"
+        >
+          <gp-icon name="swap" />
+          {{ 'workout.actions.replace' | translate }}
+        </button>
+      }
+      @if (skippable(exercise)) {
+        <button
+          gpButton="text"
+          type="button"
+          data-testid="skip-exercise"
+          aria-haspopup="dialog"
+          [attr.aria-label]="
+            'workout.actions.skipLabel' | translate: { name: exercise.exerciseName }
+          "
+          (click)="skip(index)"
+        >
+          {{ 'workout.actions.skip' | translate }}
+        </button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #addButton>
+  @if (!readOnly()) {
+    <button
+      gpButton="secondary"
+      type="button"
+      class="add-exercise"
+      data-testid="add-exercise"
+      aria-haspopup="dialog"
+      (click)="add()"
+    >
+      <gp-icon name="plus" />
+      {{ 'workout.actions.add' | translate }}
+    </button>
+  }
 </ng-template>
 
 <ng-template #typeButton let-exercise let-index="index">
@@ -186,7 +284,7 @@
 </ng-template>
 
 <ng-template #restBlock>
-  @if (resting() && restReady() && state().rest; as rest) {
+  @if (!readOnly() && resting() && restReady() && state().rest; as rest) {
     <section class="rest" data-testid="rest" [attr.aria-label]="'workout.rest.title' | translate">
       <gp-rest-timer
         [rest]="rest"
@@ -251,7 +349,26 @@
         </div>
       }
     </div>
-    @if (phase() === 'finished') {
+    @if (readOnly()) {
+      <!-- Läuft auf einem anderen Gerät (#72, FA-WORK-11): nur anzeigen, „Hier fortsetzen“ übernimmt -->
+      <div class="elsewhere" data-testid="elsewhere">
+        <p class="elsewhere-title">{{ 'workout.elsewhere.title' | translate }}</p>
+        <p class="elsewhere-text">{{ 'workout.elsewhere.text' | translate }}</p>
+        @if (lastTransfer(); as last) {
+          <p class="elsewhere-text" data-testid="elsewhere-last">{{ last }}</p>
+        }
+      </div>
+      <button
+        gpButton
+        size="training"
+        type="button"
+        class="primary"
+        data-testid="take-over"
+        (click)="continueHere()"
+      >
+        {{ 'workout.elsewhere.takeOver' | translate }}
+      </button>
+    } @else if (phase() === 'finished') {
       <button
         gpButton
         size="training"
@@ -416,6 +533,9 @@
               (click)="select(i)"
             >
               <span class="name">{{ exercise.exerciseName }}</span>
+              @if (statusText(exercise); as status) {
+                <span class="status" data-testid="exercise-status">{{ status }}</span>
+              }
               <span class="count">
                 @if (done(exercise)) {
                   <gp-icon name="check" />
@@ -429,6 +549,7 @@
           </li>
         }
       </ul>
+      <ng-container [ngTemplateOutlet]="addButton" />
     </nav>
 
     <section class="center" aria-labelledby="workout-current">
@@ -437,6 +558,10 @@
         <ng-container
           [ngTemplateOutlet]="equipmentRow"
           [ngTemplateOutletContext]="{ $implicit: exercise }"
+        />
+        <ng-container
+          [ngTemplateOutlet]="exerciseActions"
+          [ngTemplateOutletContext]="{ $implicit: exercise, index: state().currentIndex }"
         />
         <ng-container [ngTemplateOutlet]="groupBlock" />
         @if (active(); as active) {
@@ -461,7 +586,7 @@
             (intensityChange)="phaseIntensity($event)"
             (restChange)="intervalRest($event)"
           />
-        } @else if (!roundView()) {
+        } @else if (!roundView() && !readOnly()) {
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
         }
       }
@@ -530,6 +655,9 @@
               <gp-icon name="check" class="done-icon" />
             }
             <span class="name">{{ exercise.exerciseName }}</span>
+            @if (statusText(exercise); as status) {
+              <span class="status" data-testid="exercise-status">{{ status }}</span>
+            }
             <span class="count gp-num">
               {{
                 'workout.exercise.count'
@@ -544,6 +672,10 @@
               [ngTemplateOutlet]="equipmentRow"
               [ngTemplateOutletContext]="{ $implicit: exercise }"
             />
+            <ng-container
+              [ngTemplateOutlet]="exerciseActions"
+              [ngTemplateOutletContext]="{ $implicit: exercise, index: i }"
+            />
             <ng-container [ngTemplateOutlet]="groupBlock" />
             <ng-container
               [ngTemplateOutlet]="setList"
@@ -554,5 +686,6 @@
       </li>
     }
   </ol>
+  <ng-container [ngTemplateOutlet]="addButton" />
   <ng-container [ngTemplateOutlet]="thumb" />
 }

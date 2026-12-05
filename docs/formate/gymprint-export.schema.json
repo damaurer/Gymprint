@@ -687,7 +687,26 @@
           "type": "array",
           "maxItems": 60,
           "items": { "$ref": "#/$defs/loggedSet" }
-        }
+        },
+        "status": {
+          "description": "#72: übersprungen, nur heute ersetzt, spontan hinzugefügt; null wie geplant",
+          "enum": ["skipped", "replaced", "added", null]
+        },
+        "skipReason": {
+          "enum": [
+            "equipment_busy",
+            "equipment_broken",
+            "equipment_missing",
+            "pain",
+            "no_time",
+            "no_motivation",
+            "other",
+            null
+          ]
+        },
+        "skipNote": { "type": ["string", "null"], "maxLength": 500 },
+        "replacedExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "replacedExerciseName": { "type": ["string", "null"], "maxLength": 200 }
       }
     },
     "setTarget": {

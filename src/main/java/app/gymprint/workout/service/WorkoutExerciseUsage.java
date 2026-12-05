@@ -69,6 +69,9 @@ class WorkoutExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant {
                     exercise.changeExerciseId(toExerciseId);
                     changed++;
                 }
+                if (fromExerciseId.equals(exercise.getReplacedExerciseId())) {
+                    exercise.changeReplacedExerciseId(toExerciseId);
+                }
             }
             sessionHandler.persist(session, SyncChangeKind.UPDATED);
         }

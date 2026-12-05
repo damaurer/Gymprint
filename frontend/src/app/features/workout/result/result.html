@@ -188,7 +188,9 @@
             <section class="card changes">
               @if (result.replaced.length > 0) {
                 <p>
-                  {{ 'workout.result.replaced' | translate: { names: result.replaced.join(', ') } }}
+                  {{
+                    'workout.result.replaced' | translate: { names: replacedText(result.replaced) }
+                  }}
                 </p>
               }
               @if (result.skipped.length > 0) {

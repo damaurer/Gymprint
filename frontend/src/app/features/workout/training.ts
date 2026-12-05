@@ -69,7 +69,12 @@ import {
   type WorkoutExercise,
   type WorkoutState,
   activeSet,
+  addExercises,
+  keepDuplicates,
+  possibleDuplicates,
   adjust,
+  canReplace,
+  canSkip,
   adjustIntervalRest,
   adjustRestIntensity,
   changeEquipmentSettings,
@@ -101,7 +106,10 @@ import {
   selectExercise,
   setLabels,
   setTimerMode,
+  skipExercise,
   skipRest,
+  substituteExercise,
+  unskipExercise,
   startTimer,
   stopTimer,
   timerExerciseIndex,
@@ -110,6 +118,7 @@ import {
   valueFields,
   workSets,
 } from '../../core/workout/workout';
+import { replacementCandidates } from '../../core/workout/replacements';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Icon } from '../../shared/icon/icon';
@@ -121,6 +130,9 @@ import {
   type TrackingTypeSheetData,
 } from '../plans/tracking-type-sheet';
 import { EquipmentSheet, type EquipmentSheetData } from '../exercises/equipment-sheet';
+import { ExercisePicker, type ExercisePickerData } from '../plans/exercise-picker';
+import { type ReplaceChoice, ReplaceSheet, type ReplaceSheetData } from './replace-sheet';
+import { type SkipChoice, SkipSheet, type SkipSheetData } from './skip-sheet';
 import { ActiveSet, type ValueChange } from './active-set';
 import {
   GroupBar,
@@ -135,6 +147,9 @@ import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-e
 import { SetText } from './set-text';
 import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
+
+/** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */
+export const MAX_WORKOUT_EXERCISES = 60;
 
 /** So lange steht das Bestätigungsband mit „Rückgängig“ (FA-LOG-03, docs/02 §4.3a). */
 export const CONFIRM_BAND_MS = 5000;
@@ -222,8 +237,15 @@ export class Training {
   protected readonly logNote = this.settings.logNote;
 
   readonly workout = input.required<ActiveWorkout>();
+  /**
+   * Das Training läuft auf einem anderen Gerät (#72, FA-WORK-11): nur anzeigen, nichts erfassen und nichts speichern;
+   * statt der Hauptaktion steht „Hier fortsetzen“.
+   */
+  readonly readOnly = input(false);
   /** „Beenden“ bzw. „Training beenden“: Die Seite fragt nach und speichert (#66 bringt das Sheet). */
   readonly finish = output<WorkoutState>();
+  /** „Hier fortsetzen“: Die Seite übernimmt das Training auf dieses Gerät. */
+  readonly takeOver = output<void>();
 
   protected readonly offline = inject(ConnectivityService).offline;
   protected readonly pending = inject(LocalStore).pendingChanges;
@@ -236,7 +258,7 @@ export class Training {
   protected readonly description = signal<string | null>(null);
 
   protected readonly phase = computed(() => phaseOf(this.state()));
-  protected readonly active = computed(() => activeSet(this.state()));
+  protected readonly active = computed(() => (this.readOnly() ? null : activeSet(this.state())));
   protected readonly current = computed(
     () => this.state().exercises[this.state().currentIndex] ?? null,
   );
@@ -328,7 +350,7 @@ export class Training {
   protected readonly roundAction = computed<'start' | 'round' | 'minute' | 'save' | 'wait' | null>(
     () => {
       const group = this.roundGroup();
-      if (!group) return null;
+      if (!group || this.readOnly()) return null;
       const position = this.position();
       if (!position) return this.state().roundClock || this.timer() ? 'wait' : 'start';
       if (position.ended) return group.type === 'amrap' ? 'save' : 'wait';
@@ -498,6 +520,15 @@ export class Training {
       const language = this.language();
       if (!this.columns() || !exercise) return;
       untracked(() => void this.loadDescription(exercise.exerciseId, language));
+    });
+
+    // Übernimmt ein anderes Gerät (#72), endet hier die Pausen-Benachrichtigung; das Band gehört zu einer Eingabe hier
+    effect(() => {
+      if (!this.readOnly()) return;
+      untracked(() => {
+        this.hideBand();
+        void this.notifications.closeRest();
+      });
     });
 
     // Ende der Pause zum Endzeitpunkt melden; eine schon abgelaufene (Neuladen, anderes Gerät) still übernehmen
@@ -699,6 +730,7 @@ export class Training {
 
   /** Enter und Leertaste: Satz abschließen bzw. am Ende das Training beenden; mit Timer Start bzw. Stopp. */
   protected primary(): void {
+    if (this.readOnly()) return;
     const round = this.roundAction();
     if (this.phase() === 'finished') this.end();
     else if (round === 'start') this.startRound();
@@ -854,6 +886,8 @@ export class Training {
    * still nachgeholt (FA-LOG-06, docs/02 §4.3a).
    */
   private checkTimer(): void {
+    // Timer und Uhr schließt das Gerät ab, auf dem das Training läuft (#72)
+    if (this.readOnly()) return;
     this.checkRoundClock(this.clock().getTime());
     const state = this.state();
     const timer = state.timer;
@@ -1074,6 +1108,138 @@ export class Training {
     this.finish.emit(state);
   }
 
+  // --- Überspringen, Ersetzen, Hinzufügen (#72, FA-WORK-13) ---
+
+  protected skippable(exercise: WorkoutExercise): boolean {
+    return !this.readOnly() && canSkip(exercise);
+  }
+
+  protected replaceable(exercise: WorkoutExercise): boolean {
+    return !this.readOnly() && canReplace(this.state(), exercise);
+  }
+
+  /** Kennzeichen im Akkordeon und in der Liste: „Übersprungen · Gerät belegt“, „nur heute ersetzt“, „hinzugefügt“. */
+  protected statusText(exercise: WorkoutExercise): string | null {
+    if (exercise.skipped)
+      return `${this.t('workout.exercise.skipped')} · ${this.t('workout.skip.reason.' + exercise.skipped.reason)}`;
+    if (exercise.replacedFrom) return this.t('workout.exercise.replacedToday');
+    return exercise.added ? this.t('workout.exercise.added') : null;
+  }
+
+  /** Sheet `TrainingUeberspringen`: Grund (Pflicht), Notiz (freiwillig); danach die nächste offene Übung. */
+  protected async skip(index: number): Promise<void> {
+    const exercise = this.state().exercises[index];
+    if (!exercise || !this.skippable(exercise)) return;
+    const choice = await this.sheets.open<SkipChoice, SkipSheetData>(SkipSheet, {
+      label: this.t('workout.skip.title'),
+      data: { name: exercise.exerciseName },
+    }).result;
+    if (!choice || this.state().exercises[index]?.id !== exercise.id) return;
+    this.hideBand();
+    this.apply(
+      skipExercise(this.state(), index, choice.reason, choice.note, this.clock().toISOString()),
+    );
+    this.restStatus.set(this.t('workout.skip.done', { name: exercise.exerciseName }));
+  }
+
+  /** „Doch trainieren“: Überspringen zurücknehmen. */
+  protected unskip(index: number): void {
+    if (this.readOnly()) return;
+    this.apply(unskipExercise(this.state(), index, this.clock().toISOString()));
+  }
+
+  /**
+   * Ersetzen nur für heute (FR-16): Vorschläge mit gleichem Bewegungsmuster oder gleicher Muskelgruppe, sonst die
+   * Übungsauswahl. Die neue Übung übernimmt die offenen Zielsätze; der Plan bleibt unverändert.
+   */
+  protected async replace(index: number): Promise<void> {
+    const exercise = this.state().exercises[index];
+    if (!exercise || !this.replaceable(exercise)) return;
+    const original =
+      (await this.library.find(exercise.replacedFrom?.exerciseId ?? exercise.exerciseId)) ?? null;
+    const inWorkout = new Set(this.state().exercises.map((item) => item.exerciseId));
+    const all = this.library.exercises() ?? [];
+    const candidates = original
+      ? replacementCandidates(original, all, inWorkout, (item) => this.libraryName(item))
+      : [];
+    const choice = await this.sheets.open<ReplaceChoice, ReplaceSheetData>(ReplaceSheet, {
+      label: this.t('workout.replace.title'),
+      data: { name: exercise.exerciseName, original, candidates },
+    }).result;
+    if (!choice) return;
+    let exerciseId: string | undefined;
+    if ('search' in choice) {
+      const picked = await this.sheets.open<string[], ExercisePickerData>(ExercisePicker, {
+        label: this.t('plans.picker.title'),
+        data: { inPlan: [...inWorkout], remaining: 1 },
+      }).result;
+      exerciseId = picked?.[0];
+    } else exerciseId = choice.exerciseId;
+    if (!exerciseId) return;
+    const replacement = await this.workouts.replacement(exercise, exerciseId);
+    const at = this.state().exercises.findIndex((item) => item.id === exercise.id);
+    if (!replacement || at < 0) return;
+    this.hideBand();
+    this.apply(substituteExercise(this.state(), at, replacement, crypto.randomUUID()));
+    this.restStatus.set(
+      this.t('workout.replace.done', {
+        from: exercise.exerciseName,
+        to: replacement.exerciseName,
+      }),
+    );
+  }
+
+  /** „Übung hinzufügen“: Übungsauswahl aus #59; neue Übungen stehen in der Einheit, nicht im Plan. */
+  protected async add(): Promise<void> {
+    if (this.readOnly()) return;
+    const picked = await this.sheets.open<string[], ExercisePickerData>(ExercisePicker, {
+      label: this.t('plans.picker.title'),
+      data: {
+        inPlan: this.state().exercises.map((item) => item.exerciseId),
+        remaining: Math.max(MAX_WORKOUT_EXERCISES - this.state().exercises.length, 0),
+      },
+    }).result;
+    if (!picked?.length) return;
+    const added = await this.workouts.addedExercises(picked);
+    if (added.length === 0) return;
+    this.hideBand();
+    this.apply(addExercises(this.state(), added, this.clock().toISOString()));
+    this.restStatus.set(
+      added.length === 1
+        ? this.t('workout.add.doneOne', { name: added[0]!.exerciseName })
+        : this.t('workout.add.done', { count: added.length }),
+    );
+  }
+
+  private libraryName(exercise: { nameDe: string; nameEn: string }): string {
+    return (this.language() === 'de' ? exercise.nameDe : exercise.nameEn) || exercise.nameDe;
+  }
+
+  // --- Anderes Gerät (#72, FA-WORK-11) ---
+
+  /** Vielleicht doppelt erfasst (ADR 0045): Sätze, die zwei Geräte unabhängig voneinander erfasst haben. */
+  protected duplicates(exercise: WorkoutExercise): ReadonlySet<string> {
+    return possibleDuplicates(exercise);
+  }
+
+  /** „Beide behalten“: Die Sätze waren verschiedene; einen doppelten löscht die Person über den Satz selbst. */
+  protected keepBoth(index: number): void {
+    if (this.readOnly()) return;
+    this.apply(keepDuplicates(this.state(), index));
+  }
+
+  /** „Zuletzt übertragen: 10:42“, sonst `null`. */
+  protected readonly lastTransfer = computed(() => {
+    const at = this.workout().lastUpdatedAt;
+    return at
+      ? this.t('workout.elsewhere.lastUpdate', { time: this.format.date(at, 'time') })
+      : null;
+  });
+
+  protected continueHere(): void {
+    this.takeOver.emit();
+  }
+
   // --- AMRAP und EMOM (#70) ---
 
   /** „Start“: Die Uhr der Gruppe läuft ab jetzt. */
@@ -1287,6 +1453,7 @@ export class Training {
   /** Pause vorbei (FA-WORK-07): Vibration, Ton, Ansage; im Hintergrund eine zweite Benachrichtigung. */
   private restEnded(): void {
     this.now.set(this.clock().getTime());
+    if (this.readOnly()) return;
     this.signal.restEnded();
     this.restStatus.set(this.translate.instant('workout.rest.over') as string);
     if (this.document.visibilityState === 'hidden') void this.showNotification(true);
@@ -1299,6 +1466,7 @@ export class Training {
    */
   private async updateNotification(keepConfirmation = false): Promise<void> {
     if (
+      !this.readOnly() &&
       this.document.visibilityState === 'hidden' &&
       restRemaining(this.state(), this.clock().getTime()) > 0
     )
@@ -1394,6 +1562,8 @@ export class Training {
   }
 
   private persist(): void {
+    // Auf einem anderen Gerät läuft das Training: hier wird nichts gespeichert (#72)
+    if (this.readOnly()) return;
     const state = this.state();
     this.lastStored = JSON.stringify(state);
     this.writes++;

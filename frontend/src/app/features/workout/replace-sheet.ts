@@ -1,0 +1,147 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import { PreferencesService } from '../../core/preferences/preferences.service';
+import { Icon } from '../../shared/icon/icon';
+import { Button } from '../../shared/ui/button/button';
+
+export interface ReplaceSheetData {
+  /** Name der Übung, die ersetzt wird. */
+  readonly name: string;
+  /** Übung aus der Bibliothek (für „gleiches Muster“ und „gleiche Muskelgruppe“); fehlt sie, nur die Suche. */
+  readonly original: LibraryExercise | null;
+  /** Vorschläge nach `replacementCandidates`. */
+  readonly candidates: readonly LibraryExercise[];
+}
+
+/** Gewählte Übung, oder `search` für die Übungsauswahl. */
+export type ReplaceChoice = { readonly exerciseId: string } | { readonly search: true };
+
+/**
+ * Ersetzen nur für heute (#72, FA-WORK-13, FR-16): Vorschläge mit gleichem Bewegungsmuster oder gleicher primärer
+ * Muskelgruppe aus der Bibliothek auf dem Gerät; „Andere Übung suchen“ öffnet die Übungsauswahl. Der Plan bleibt
+ * unverändert.
+ */
+@Component({
+  selector: 'gp-replace-sheet',
+  imports: [Button, Icon, TranslatePipe],
+  template: `
+    <h2 class="title">{{ 'workout.replace.title' | translate }}</h2>
+    <p class="lead">{{ 'workout.replace.lead' | translate: { name: data.name } }}</p>
+    @if (data.candidates.length > 0) {
+      <ul class="options" role="list" [attr.aria-label]="'workout.replace.suggestions' | translate">
+        @for (exercise of data.candidates; track exercise.id) {
+          <li>
+            <button
+              type="button"
+              class="option"
+              data-testid="replace-candidate"
+              [attr.data-exercise]="exercise.id"
+              (click)="choose(exercise.id)"
+            >
+              <span class="name">{{ name(exercise) }}</span>
+              <span class="hint">{{ why(exercise) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="lead" data-testid="replace-none">{{ 'workout.replace.none' | translate }}</p>
+    }
+    <button gpButton="secondary" type="button" data-testid="replace-search" (click)="search()">
+      <gp-icon name="search" />
+      {{ 'workout.replace.search' | translate }}
+    </button>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--gp-space-3);
+    }
+
+    .title {
+      font: var(--gp-text-title-l);
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .options {
+      display: grid;
+      gap: var(--gp-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .option {
+      display: grid;
+      gap: var(--gp-space-1);
+      width: 100%;
+      min-height: 56px;
+      padding: var(--gp-space-3);
+      border: 1px solid var(--gp-color-outline);
+      border-radius: var(--gp-radius-l);
+      background: var(--gp-color-surface-alt);
+      color: var(--gp-color-text);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      background:
+        linear-gradient(var(--gp-color-action-tint), var(--gp-color-action-tint)),
+        var(--gp-color-surface-alt);
+    }
+
+    .name {
+      font: var(--gp-text-body);
+      font-weight: 600;
+    }
+
+    .hint {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ReplaceSheet {
+  protected readonly data = inject<ReplaceSheetData>(DIALOG_DATA);
+  private readonly ref = inject<DialogRef<ReplaceChoice>>(DialogRef);
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(PreferencesService).language;
+
+  protected name(exercise: LibraryExercise): string {
+    return (this.language() === 'de' ? exercise.nameDe : exercise.nameEn) || exercise.nameDe;
+  }
+
+  /** Warum vorgeschlagen, als Text (nie nur als Farbe): Muster, Muskelgruppe, Equipment. */
+  protected why(exercise: LibraryExercise): string {
+    const original = this.data.original;
+    const parts: string[] = [];
+    if (original && exercise.movementPattern === original.movementPattern)
+      parts.push(this.t('workout.replace.samePattern'));
+    if (original && exercise.muscleGroups[0] === original.muscleGroups[0])
+      parts.push(this.t('workout.replace.sameMuscle'));
+    parts.push(this.t(`exercises.value.equipment.${exercise.equipment}`));
+    return parts.join(' · ');
+  }
+
+  protected choose(exerciseId: string): void {
+    this.ref.close({ exerciseId });
+  }
+
+  protected search(): void {
+    this.ref.close({ search: true });
+  }
+
+  private t(key: string): string {
+    return this.translate.instant(key) as string;
+  }
+}

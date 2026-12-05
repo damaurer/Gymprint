@@ -1,0 +1,30 @@
+# Überspringen, Ersetzen und Hinzufügen im Training (#72, ADR 0045, FA-WORK-13): Status der Übung in der Einheit
+# (übersprungen, nur heute ersetzt, spontan hinzugefügt), Grund und Notiz des Überspringens sowie die ersetzte Übung als
+# Verweis und Momentaufnahme des Namens. Grundlage für Ergebnis, Planerfüllung (FR-29), Gerätemeldungen (#87) und die
+# Signale der Programmpflege (FR-31).
+databaseChangeLog:
+  - changeSet:
+      id: workout-0005-skip-replace-add
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: session_exercise
+            columns:
+              # skipped, replaced, added; leer für eine Übung wie geplant
+              - column:
+                  name: status
+                  type: varchar(20)
+              # Grund aus fester Liste (equipment_busy, equipment_broken, equipment_missing, pain, no_time, no_motivation, other)
+              - column:
+                  name: skip_reason
+                  type: varchar(30)
+              - column:
+                  name: skip_note
+                  type: varchar(500)
+              # Kein Fremdschlüssel wie exercise_id; beim Zusammenführen umgehängt
+              - column:
+                  name: replaced_exercise_id
+                  type: uuid
+              - column:
+                  name: replaced_exercise_name
+                  type: varchar(200)

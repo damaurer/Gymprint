@@ -2,20 +2,28 @@ import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 
 import { ExerciseLibraryService } from '../exercises/exercise-library.service';
 import { resolveExercise } from '../exercises/exercise-settings';
-import { ExerciseSettingsService } from '../exercises/exercise-settings.service';
+import {
+  type ExerciseSettingsOf,
+  ExerciseSettingsService,
+} from '../exercises/exercise-settings.service';
 import type { LibraryExercise } from '../exercises/exercise-library';
 import type { LocalDb } from '../offline/local-db';
 import { LOCAL_NOW, LocalChangeError, LocalStore } from '../offline/local-store.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import type { Plan, PlanExercise } from '../plans/plan';
+import { newPlanExercise } from '../plans/plan-exercise';
 import { PlanService } from '../plans/plan.service';
-import { trackingTypeOf } from '../plans/set-fields';
 import { type GroupParams, planBlocks } from '../plans/plan-groups';
+import { convertSets, isTrackingType, trackingTypeOf } from '../plans/set-fields';
+import { DEVICE_ID } from '../settings/device-id';
 import {
   ACTIVE_WORKOUT_ENTITY,
   WORKOUT_SESSION_ENTITY,
   type ActiveWorkout,
+  type Replacement,
+  type SetValues,
   type WorkoutExercise,
+  openTargets,
   groupTargets,
   type WorkoutState,
   sessionPatch,
@@ -50,6 +58,8 @@ export class WorkoutService {
   private readonly plans = inject(PlanService);
   private readonly language = inject(PreferencesService).language;
   private readonly now = inject(LOCAL_NOW);
+  /** Kennung dieses Geräts (#72): Nur hier erfasst das Training, andere Geräte bieten „Hier fortsetzen“. */
+  readonly deviceId = inject(DEVICE_ID);
 
   /** Schreibvorgänge nacheinander, damit ein älterer Stand nie einen neueren überholt. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -101,37 +111,15 @@ export class WorkoutService {
           position.set(member.exercise.id, { member: at, members: block.members.length }),
         );
     const exercises = plan.exercises.map((item, index): WorkoutExercise => {
-      const own = settings.get(item.exerciseId);
-      const resolved = resolveExercise(item, own?.setting, lookups[index]?.defaultTrackingType);
-      const entries = own?.equipment?.entries;
-      const exercise: WorkoutExercise = compact({
-        id: crypto.randomUUID(),
-        exerciseId: item.exerciseId,
-        exerciseName: this.nameOf(lookups[index]),
-        trackingType: resolved.trackingType,
-        equipment: lookups[index]?.equipment,
-        params: resolved.params,
-        timerMode: resolved.timerMode,
-        equipmentSettings: entries && entries.length > 0 ? entries : undefined,
-        equipmentSettingsAtStart: entries && entries.length > 0 ? entries : undefined,
+      const at = position.get(item.id);
+      return this.build(item, lookups[index], settings.get(item.exerciseId), previous, {
+        planExerciseId: item.id,
         groupId: item.groupId,
         groupType: item.groupId ? item.groupType : undefined,
         groupParams: item.groupId ? (item.groupParams as GroupParams | undefined) : undefined,
-        planExerciseId: item.id,
-        // Gruppen (#70): Zielsätze je Runde bzw. Minute nach ADR 0035
-        targets: item.groupId
-          ? groupTargets(
-              resolved.sets,
-              item.groupType ?? 'superset',
-              item.groupParams as GroupParams | undefined,
-              position.get(item.id)?.member ?? 0,
-              position.get(item.id)?.members ?? 1,
-            )
-          : resolved.sets,
-        previous: previous.get(item.exerciseId) ?? [],
-        loggedSets: [],
+        member: at?.member ?? 0,
+        members: at?.members ?? 1,
       });
-      return { ...exercise, settingBase: candidateOf(exercise) };
     });
     const workout: ActiveWorkout = {
       id: crypto.randomUUID(),
@@ -139,6 +127,7 @@ export class WorkoutService {
       planId: plan.id,
       planName: plan.name,
       state: { exercises, currentIndex: 0 },
+      deviceId: this.deviceId,
     };
     await this.enqueue(() =>
       this.store.write({
@@ -151,13 +140,17 @@ export class WorkoutService {
           planName: workout.planName,
           state: workout.state,
           expandedExerciseId: exercises[0]?.id ?? null,
+          deviceId: this.deviceId,
         },
       }),
     );
     return workout;
   }
 
-  /** Speichert den neuen Stand (lokal sofort, übertragen über die Warteschlange). */
+  /**
+   * Speichert den neuen Stand (lokal sofort, übertragen über die Warteschlange). Ein Training von vor #72 ohne
+   * Gerätekennung gehört danach diesem Gerät.
+   */
   save(workout: ActiveWorkout, state: WorkoutState): Promise<void> {
     return this.enqueue(() =>
       this.store.write({
@@ -167,9 +160,149 @@ export class WorkoutService {
         patch: {
           state,
           expandedExerciseId: state.exercises[state.currentIndex]?.id ?? null,
+          ...(workout.deviceId ? {} : { deviceId: this.deviceId }),
         },
       }),
     );
+  }
+
+  /** Das Training läuft auf diesem Gerät (oder ist keinem zugeordnet, vor #72). */
+  isHere(workout: ActiveWorkout): boolean {
+    return !workout.deviceId || workout.deviceId === this.deviceId;
+  }
+
+  /**
+   * „Hier fortsetzen“ (FA-WORK-11): Dieses Gerät übernimmt das Training mit dem zuletzt übertragenen Stand. Das andere
+   * Gerät erkennt es beim nächsten Abgleich und zeigt nur noch an; was es bis dahin erfasst hat, führt der Server je
+   * Satz zusammen (ADR 0045).
+   */
+  takeOver(workout: ActiveWorkout): Promise<void> {
+    return this.enqueue(() =>
+      this.store.write({
+        entity: ACTIVE_WORKOUT_ENTITY,
+        id: workout.id,
+        op: 'UPDATE',
+        patch: { deviceId: this.deviceId },
+      }),
+    );
+  }
+
+  /**
+   * Spontan hinzugefügte Übungen (#72, FA-WORK-13): Sätze aus der Übungseinstellung (Satzzahl, Pause, Art und
+   * Parameter), sonst die Standardwerte der Erfassungsart; zuletzt erreichte Werte aus der Historie.
+   */
+  async addedExercises(exerciseIds: readonly string[]): Promise<WorkoutExercise[]> {
+    const lookups = await Promise.all(exerciseIds.map((id) => this.library.find(id)));
+    const previous = await this.history.lastValues(exerciseIds);
+    const settings = await this.exerciseSettings.forExercises(exerciseIds);
+    const result: WorkoutExercise[] = [];
+    exerciseIds.forEach((exerciseId, index) => {
+      const lookup = lookups[index];
+      if (!lookup) return;
+      const own = settings.get(exerciseId);
+      const starter = newPlanExercise(lookup);
+      // Ohne Art aus dem Plan gelten Art und Satzzahl der Einstellung (`resolveExercise`)
+      const item: PlanExercise = {
+        id: starter.id,
+        exerciseId,
+        sets: own?.setting?.setCount ? [] : starter.sets,
+      };
+      const exercise = this.build(item, lookup, own, previous);
+      result.push({
+        ...exercise,
+        targets: exercise.targets.length > 0 ? exercise.targets : starter.sets,
+        added: true,
+      });
+    });
+    return result;
+  }
+
+  /**
+   * Die neue Übung beim Ersetzen nur für heute (#72): die offenen Zielsätze der bisherigen in der Art der neuen, ohne
+   * Zielgewicht (es gehörte zur anderen Übung; vorbelegt wird aus der Historie der neuen), dazu Einstellungen und
+   * Historie der neuen Übung.
+   */
+  async replacement(exercise: WorkoutExercise, exerciseId: string): Promise<Replacement | null> {
+    const lookup = await this.library.find(exerciseId);
+    if (!lookup) return null;
+    const previous = await this.history.lastValues([exerciseId]);
+    const own = (await this.exerciseSettings.forExercises([exerciseId])).get(exerciseId);
+    const type = isTrackingType(lookup.defaultTrackingType)
+      ? lookup.defaultTrackingType
+      : exercise.trackingType;
+    const open = openTargets(exercise).open.map((target) => {
+      const copy = { ...target };
+      delete (copy as { weightKg?: number }).weightKg;
+      return copy;
+    });
+    const item: PlanExercise = {
+      id: exercise.planExerciseId ?? crypto.randomUUID(),
+      exerciseId,
+      sets: open.length > 0 ? convertSets(open, type) : [],
+    };
+    const built = this.build(item, lookup, own, previous);
+    return {
+      exerciseId: built.exerciseId,
+      exerciseName: built.exerciseName,
+      trackingType: built.trackingType,
+      equipment: built.equipment,
+      params: built.params,
+      timerMode: built.timerMode,
+      targets: built.targets.length > 0 ? built.targets : newPlanExercise(lookup).sets,
+      previous: built.previous,
+      equipmentSettings: built.equipmentSettings,
+      equipmentSettingsAtStart: built.equipmentSettingsAtStart,
+      settingBase: built.settingBase,
+    };
+  }
+
+  /**
+   * Eine Übung des Trainings aus einer Planübung: Vorrang nach `resolveExercise` (#71), Name als Momentaufnahme,
+   * Geräteeinstellungen, zuletzt erreichte Werte; in Gruppen die Zielsätze je Runde bzw. Minute (#70, ADR 0035).
+   */
+  private build(
+    item: PlanExercise,
+    lookup: LibraryExercise | undefined,
+    own: ExerciseSettingsOf | undefined,
+    previous: ReadonlyMap<string, SetValues[]>,
+    plan?: {
+      readonly planExerciseId: string;
+      readonly groupId?: string;
+      readonly groupType?: Plan['exercises'][number]['groupType'];
+      readonly groupParams?: GroupParams;
+      readonly member: number;
+      readonly members: number;
+    },
+  ): WorkoutExercise {
+    const resolved = resolveExercise(item, own?.setting, lookup?.defaultTrackingType);
+    const entries = own?.equipment?.entries;
+    const exercise: WorkoutExercise = compact({
+      id: crypto.randomUUID(),
+      exerciseId: item.exerciseId,
+      exerciseName: this.nameOf(lookup),
+      trackingType: resolved.trackingType,
+      equipment: lookup?.equipment,
+      params: resolved.params,
+      timerMode: resolved.timerMode,
+      equipmentSettings: entries && entries.length > 0 ? entries : undefined,
+      equipmentSettingsAtStart: entries && entries.length > 0 ? entries : undefined,
+      groupId: plan?.groupId,
+      groupType: plan?.groupType,
+      groupParams: plan?.groupParams,
+      planExerciseId: plan?.planExerciseId,
+      targets: plan?.groupId
+        ? groupTargets(
+            resolved.sets,
+            plan.groupType ?? 'superset',
+            plan.groupParams,
+            plan.member,
+            plan.members,
+          )
+        : resolved.sets,
+      previous: previous.get(item.exerciseId) ?? [],
+      loggedSets: [],
+    });
+    return { ...exercise, settingBase: candidateOf(exercise) };
   }
 
   /**

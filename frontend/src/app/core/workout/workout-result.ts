@@ -88,7 +88,8 @@ export interface SessionResult {
   /** Mit Plan bzw. Programmtag gibt es (spätestens beim nächsten Mal) einen Vergleich; ein freies Training hat keinen. */
   readonly comparable: boolean;
   readonly skipped: readonly string[];
-  readonly replaced: readonly string[];
+  /** Nur heute ersetzt (#72): Übung aus dem Plan und ihr Ersatz. */
+  readonly replaced: readonly { readonly from: string; readonly to: string }[];
   readonly rating: number | null;
   readonly note: string;
   /** Kennzahlen und Bestleistungen sind vom Server (nach dem Abgleich), sonst im Gerät berechnet. */
@@ -100,6 +101,7 @@ interface StoredExercise {
   readonly exerciseName?: string;
   readonly trackingType?: string;
   readonly status?: string;
+  readonly replacedExerciseName?: string | null;
   readonly groupId?: string | null;
   readonly groupType?: string | null;
   readonly groupParams?: Record<string, unknown> | null;
@@ -250,7 +252,10 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
       .map((exercise) => exercise.exerciseName ?? '?'),
     replaced: stored
       .filter((exercise) => exercise.status === 'replaced')
-      .map((exercise) => exercise.exerciseName ?? '?'),
+      .map((exercise) => ({
+        from: exercise.replacedExerciseName ?? '?',
+        to: exercise.exerciseName ?? '?',
+      })),
     rating: typeof record['rating'] === 'number' ? record['rating'] : null,
     note: typeof record['note'] === 'string' ? record['note'] : '',
     fromServer,

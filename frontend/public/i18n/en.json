@@ -410,7 +410,10 @@
     "howTo": "Technique",
     "allDone": "All sets of this exercise are done.",
     "exercise": {
-      "count": "{{done}} of {{total}} sets"
+      "count": "{{done}} of {{total}} sets",
+      "skipped": "Skipped",
+      "replacedToday": "replaced today only",
+      "added": "added"
     },
     "set": {
       "number": "Set {{number}}",
@@ -656,7 +659,8 @@
         "applied": "Target values applied to the plan.",
         "kept": "Remembered for you, the plan stays unchanged.",
         "nothing": "The plan has changed in the meantime; nothing applied."
-      }
+      },
+      "replacedBy": "{{from}} with {{to}}"
     },
     "completeSide": "Complete side",
     "side": {
@@ -770,6 +774,57 @@
       "add": "Add machine settings",
       "label": "Machine settings: {{settings}}. Change",
       "saved": "Machine settings changed. They are saved when you finish."
+    },
+    "actions": {
+      "skip": "Skip",
+      "skipLabel": "Skip {{name}}",
+      "replace": "Replace",
+      "replaceLabel": "Replace {{name}} for today",
+      "add": "Add exercise",
+      "unskip": "Do it after all"
+    },
+    "skip": {
+      "title": "Skip exercise",
+      "lead": "Why are you skipping {{name}}?",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "e.g. what is missing on the machine",
+      "done": "{{name}} skipped",
+      "reason": {
+        "equipment_busy": "Machine taken",
+        "equipment_broken": "Machine broken",
+        "equipment_missing": "Not available",
+        "pain": "Pain",
+        "no_time": "No time",
+        "no_motivation": "Not in the mood",
+        "other": "Just skip"
+      }
+    },
+    "replace": {
+      "title": "Replace exercise",
+      "lead": "Replacement for {{name}}, today only. Your plan stays unchanged.",
+      "suggestions": "Suggestions",
+      "samePattern": "same movement pattern",
+      "sameMuscle": "same muscle group",
+      "none": "No exercise with the same movement pattern or muscle group found.",
+      "search": "Search for another exercise",
+      "done": "{{from}} replaced by {{to}} today"
+    },
+    "add": {
+      "done": "{{count}} exercises added",
+      "doneOne": "{{name}} added"
+    },
+    "elsewhere": {
+      "title": "Running on another device",
+      "text": "This workout is being logged on another device. Here you see the last transferred state.",
+      "lastUpdate": "Last transferred: {{time}}",
+      "takeOver": "Continue here",
+      "takenOver": "The workout continues here."
+    },
+    "duplicates": {
+      "badge": "Duplicate?",
+      "title": "Logged on two devices",
+      "text": "These sets came from two devices at the same time. If one is a duplicate, tap it and delete it.",
+      "keep": "Keep both"
     }
   },
   "pwa": {

@@ -88,6 +88,22 @@ public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implem
         return Optional.empty();
     }
 
+    /**
+     * {@link ConflictRule#FIELD_LATEST_WINS}: Ein jüngerer Wert ersetzt den gespeicherten. Ein Handler, der Teile eines
+     * Felds zusammenführen kann (z. B. Sätze im Stand des aktiven Trainings, #72), übernimmt dabei Teile des bisherigen.
+     */
+    protected void setNewer(E entity, String field, Object value) {
+        set(entity, field, value);
+    }
+
+    /**
+     * {@link ConflictRule#FIELD_LATEST_WINS}: Ein älterer Wert ist verworfen, außer der Handler übernimmt Teile davon in
+     * den gespeicherten (Zeitpunkt des Felds bleibt). Liefert {@code true}, wenn sich etwas geändert hat.
+     */
+    protected boolean mergeOlder(E entity, String field, Object value) {
+        return false;
+    }
+
     @Override
     public SyncOutcome apply(UUID ownerId, SyncOperation operation) {
         return switch (operation.op()) {
@@ -155,9 +171,9 @@ public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implem
                     Instant incoming = clockOf(operation, field.getKey());
                     Instant stored = clocks.get(field.getKey());
                     if (stored == null || incoming.isAfter(stored)) {
-                        set(entity, field.getKey(), field.getValue());
+                        setNewer(entity, field.getKey(), field.getValue());
                         clocks = clocks.with(field.getKey(), incoming);
-                    } else {
+                    } else if (!mergeOlder(entity, field.getKey(), field.getValue())) {
                         discarded.add(field.getKey());
                     }
                 }
