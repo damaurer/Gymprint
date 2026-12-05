@@ -25,6 +25,15 @@ export interface ChatMessageRecord {
   readonly status: ChatMessageStatus;
   readonly errorKey: string | null;
   readonly runId: string | null;
+  /** Werkzeugaufrufe der Antwort für die Chips (#101); fehlt bei älteren Spiegeln. */
+  readonly actions?: readonly ChatActionRecord[];
+}
+
+/** Ein Werkzeugaufruf im Spiegel: Name, Erfolg und ggf. der betroffene Plan. */
+export interface ChatActionRecord {
+  readonly name: string;
+  readonly success: boolean;
+  readonly planId: string | null;
 }
 
 /** Konversationen wie auf dem Server: zuletzt aktive zuerst, dann nach ID. */

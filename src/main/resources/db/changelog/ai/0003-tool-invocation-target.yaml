@@ -1,0 +1,13 @@
+# Ziel eines Werkzeugaufrufs (#101): z. B. der erstellte Plan, damit der Chip „Trainingsplan erstellt“ auf allen Geräten
+# und nach dem Neuladen den Plan öffnet. Nur eine ID der Person, kein Inhalt (TNFA-05).
+databaseChangeLog:
+  - changeSet:
+      id: ai-0003-tool-invocation-target
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: tool_invocation
+            columns:
+              - column:
+                  name: plan_id
+                  type: uuid

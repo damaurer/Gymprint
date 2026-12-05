@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * Ein Werkzeugaufruf des Agenten (#98, docs/02 §3.3): Name, Argumente und gekürztes Ergebnis als JSON, Erfolg und
- * Dauer. Die Agentenschleife (#99) schreibt sie; nach 90 Tagen löscht sie der Aufbewahrungsjob (TNFA-05).
+ * Dauer, dazu der betroffene Plan (#101). Die Agentenschleife (#99) schreibt sie; nach 90 Tagen löscht sie der Aufbewahrungsjob (TNFA-05).
  */
 @Entity
 @Table(name = "tool_invocation")
@@ -34,6 +34,10 @@ public class ToolInvocation extends OwnedEntity {
 
     @Column(name = "duration_ms")
     private Integer durationMs;
+
+    /** Plan, den der Aufruf erstellt oder geändert hat (#101: Chip öffnet ihn). */
+    @Column(name = "plan_id")
+    private UUID planId;
 
     protected ToolInvocation() {}
 
@@ -65,6 +69,14 @@ public class ToolInvocation extends OwnedEntity {
 
     public Integer getDurationMs() {
         return durationMs;
+    }
+
+    public UUID getPlanId() {
+        return planId;
+    }
+
+    public void target(UUID planId) {
+        this.planId = planId;
     }
 
     public void record(String arguments, String result, boolean success, Integer durationMs) {

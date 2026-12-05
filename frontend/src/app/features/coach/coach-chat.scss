@@ -1,0 +1,371 @@
+@use 'breakpoints' as bp;
+
+// Chat des KI-Trainers (docs/04 §5.11): Verlauf über die volle Breite, Eingabe fest am unteren Rand über der
+// Tastatur. Abstand nach unten: Navigation oder Tastatur (--gp-keyboard-inset aus visualViewport), je nachdem,
+// was höher ist.
+
+:host {
+  --coach-bottom: max(
+    calc(var(--gp-nav-height) + env(safe-area-inset-bottom)),
+    var(--gp-keyboard-inset, 0px)
+  );
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gp-space-4);
+  min-height: calc(100dvh - var(--gp-header-height) - var(--gp-nav-height) - var(--gp-space-8));
+}
+
+:host(.variant-panel) {
+  --coach-bottom: 0px;
+
+  height: 100%;
+  min-height: 0;
+  padding: var(--gp-space-4);
+  gap: var(--gp-space-3);
+
+  .body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@include bp.from(bp.$large) {
+  :host(.variant-page) {
+    --coach-bottom: var(--gp-keyboard-inset, 0px);
+
+    min-height: calc(100dvh - var(--gp-header-height) - var(--gp-space-8));
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+}
+
+.orb {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: var(--gp-radius-full);
+  background: conic-gradient(
+    from var(--gp-ring-angle),
+    var(--gp-color-ai-working),
+    var(--gp-color-ai),
+    var(--gp-color-action),
+    var(--gp-color-ai-working)
+  );
+  animation: gp-spin var(--gp-motion-ring);
+
+  > span {
+    border-radius: var(--gp-radius-full);
+    background: var(--gp-color-surface);
+  }
+
+  &.state-working {
+    background: var(--gp-color-ai-working);
+  }
+
+  &.state-action {
+    background: var(--gp-color-notice);
+  }
+
+  &.state-error {
+    background: var(--gp-color-error);
+  }
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font: var(--gp-text-body);
+  font-weight: 700;
+}
+
+.status {
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  color: var(--gp-color-ai-text);
+
+  &.locked-status {
+    color: var(--gp-color-notice-text);
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.end {
+  display: block;
+  height: 1px;
+}
+
+/* Leerer Verlauf: Willkommen und vier Kacheln im Raster zwei mal zwei (FA-AI-11) */
+.welcome {
+  display: grid;
+  gap: var(--gp-space-3);
+  max-width: 70ch;
+}
+
+.greeting {
+  font: var(--gp-text-title-l);
+}
+
+.intro {
+  color: var(--gp-color-text-secondary);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gp-space-3);
+  margin-top: var(--gp-space-2);
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: var(--gp-space-1);
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  padding: var(--gp-space-4);
+  border: 1px solid color-mix(in srgb, var(--gp-color-ai) 35%, transparent);
+  border-radius: var(--gp-radius-l);
+  background: linear-gradient(160deg, var(--gp-color-ai-tint), var(--gp-color-surface) 75%);
+  color: var(--gp-color-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--gp-color-ai);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.tile-icon {
+  color: var(--gp-color-ai-text);
+}
+
+.tile-title {
+  font: var(--gp-text-body);
+  font-weight: 700;
+}
+
+.tile-text {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+/* Verlauf: eigene Nachrichten rechts, Antworten links über die volle Breite; Zeilenlänge begrenzt */
+.messages {
+  display: grid;
+  gap: var(--gp-space-4);
+  max-width: 72ch;
+}
+
+.message {
+  display: grid;
+  gap: var(--gp-space-2);
+  min-width: 0;
+
+  &.mine {
+    justify-items: end;
+  }
+}
+
+.bubble {
+  max-width: 85%;
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border-radius: var(--gp-radius-l) var(--gp-radius-l) var(--gp-radius-s) var(--gp-radius-l);
+  background: var(--gp-color-action-tint);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+
+.typing {
+  display: inline-flex;
+  gap: 6px;
+  padding: var(--gp-space-2) 0;
+
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--gp-radius-full);
+    background: var(--gp-color-ai);
+    animation: coach-typing 1.2s ease-in-out infinite;
+  }
+
+  span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes coach-typing {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing span,
+  .orb {
+    animation: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  min-height: 32px;
+  padding: var(--gp-space-1) var(--gp-space-3);
+  border: 1px solid color-mix(in srgb, var(--gp-color-ai) 50%, transparent);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-ai-tint);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  text-decoration: none;
+  --gp-icon-size: 16px;
+
+  &.error {
+    border-color: var(--gp-color-error);
+    background: transparent;
+    color: var(--gp-color-error-text);
+  }
+
+  &.running {
+    border-color: var(--gp-color-ai-working);
+  }
+}
+
+a.action {
+  position: relative;
+
+  // Trefferfläche 48 px bei sichtbar 32 px (docs/04 §6)
+  &::after {
+    position: absolute;
+    inset: -8px 0;
+    content: '';
+  }
+}
+
+.failure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gp-space-2);
+  color: var(--gp-color-error-text);
+
+  p {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
+/* Unten: Hinweise und Eingabe, fest über Navigation bzw. Tastatur */
+.bottom {
+  position: sticky;
+  bottom: calc(var(--coach-bottom) + var(--gp-space-2));
+  z-index: 5;
+  display: grid;
+  gap: var(--gp-space-2);
+  max-width: 72ch;
+}
+
+.notice,
+.locked {
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+  box-shadow: inset 0 0 0 1px var(--gp-color-outline);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+
+  p {
+    flex: 1;
+  }
+
+  &.quota {
+    background: var(--gp-color-notice-tint);
+    box-shadow: inset 0 0 0 1px var(--gp-color-notice);
+    color: var(--gp-color-text);
+
+    gp-icon {
+      color: var(--gp-color-notice-text);
+    }
+  }
+}
+
+.locked {
+  display: grid;
+  gap: var(--gp-space-2);
+  background: var(--gp-color-notice-tint);
+  box-shadow: inset 0 0 0 1px var(--gp-color-notice);
+}
+
+.locked-title {
+  font: var(--gp-text-body);
+  font-weight: 700;
+  color: var(--gp-color-notice-text);
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gp-space-2);
+  padding: var(--gp-space-2);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-glass);
+  backdrop-filter: blur(16px);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  resize: none;
+}
+
+.send:not(:disabled) {
+  background: var(--gp-color-action);
+  color: var(--gp-color-on-action);
+}
+
+.stop {
+  background: var(--gp-color-ai-working);
+}

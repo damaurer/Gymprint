@@ -1,0 +1,231 @@
+<div class="head">
+  <span class="orb" [class]="'orb state-' + aiState()" aria-hidden="true"><span></span></span>
+  <div class="who">
+    @if (variant() === 'panel') {
+      <h2 class="name">{{ 'shell.ai.name' | translate }}</h2>
+    }
+    <p class="status" data-testid="coach-status" [class.locked-status]="locked()">
+      {{ statusText() | translate: { position: position() } }}
+    </p>
+  </div>
+  @if (messages().length > 0 && !locked()) {
+    <button
+      gpButton="icon"
+      type="button"
+      [gpMenuTriggerFor]="menu"
+      [attr.aria-label]="'coach.menu' | translate"
+    >
+      <gp-icon name="more-vertical" />
+    </button>
+  }
+  @if (variant() === 'panel') {
+    <button
+      gpButton="icon"
+      type="button"
+      [attr.aria-label]="'coach.panel.close' | translate"
+      (click)="closePanel.emit()"
+    >
+      <gp-icon name="close" />
+    </button>
+  }
+</div>
+
+<ng-template #menu>
+  <div gpMenu>
+    <button gpMenuItem type="button" (triggered)="clear()">
+      {{ 'coach.clear.action' | translate }}
+    </button>
+  </div>
+</ng-template>
+
+<div class="body">
+  @if (empty()) {
+    @if (locked() === 'disabled') {
+      <gp-empty-state
+        icon="ai"
+        data-testid="coach-disabled"
+        [title]="'coach.disabled.title' | translate"
+        [text]="'coach.disabled.text' | translate"
+      >
+        <a gpEmptyAction gpButton routerLink="/settings">{{
+          'coach.disabled.action' | translate
+        }}</a>
+      </gp-empty-state>
+    } @else {
+      <div class="welcome" data-testid="coach-empty">
+        <h2 class="greeting">{{ 'coach.empty.title' | translate }}</h2>
+        <p class="intro">{{ 'coach.empty.text' | translate }}</p>
+        @if (!locked()) {
+          <ul class="tiles" role="list">
+            @for (action of quickActions; track action) {
+              <li>
+                <button
+                  type="button"
+                  class="tile"
+                  [disabled]="!coach.canSend()"
+                  (click)="quick(action)"
+                >
+                  <gp-icon name="sparkle" class="tile-icon" />
+                  <span class="tile-title">{{
+                    'coach.quick.' + action + '.title' | translate
+                  }}</span>
+                  <span class="tile-text">{{ 'coach.quick.' + action + '.text' | translate }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  } @else {
+    <h2 class="gp-sr-only">{{ 'coach.history' | translate }}</h2>
+    <ol class="messages" role="list">
+      @for (message of messages(); track message.id) {
+        <li class="message" [class.mine]="message.role === 'user'">
+          <span class="gp-sr-only">{{
+            (message.role === 'user' ? 'coach.from.me' : 'coach.from.coach') | translate
+          }}</span>
+          @if (message.role === 'user') {
+            <p class="bubble">{{ message.content }}</p>
+          } @else {
+            @if (message.content) {
+              <gp-markdown
+                class="answer"
+                links="coach"
+                [source]="message.content"
+                [headingLevel]="3"
+              />
+            } @else if (message.status === 'streaming') {
+              <span class="typing" aria-hidden="true"><span></span><span></span><span></span></span>
+            }
+            @if (message.actions.length > 0) {
+              <ul class="actions" role="list" [attr.aria-label]="'coach.actions' | translate">
+                @for (action of message.actions; track $index) {
+                  <li>
+                    @if (actionTarget(action); as target) {
+                      <a class="action" [class]="'action ' + action.state" [routerLink]="target">
+                        <gp-icon [name]="actionIcon(action)" />
+                        {{ actionLabel(action) }}
+                        <gp-icon name="chevron-right" class="open" />
+                      </a>
+                    } @else {
+                      <span class="action" [class]="'action ' + action.state">
+                        <gp-icon [name]="actionIcon(action)" />
+                        {{ actionLabel(action) }}
+                        @if (action.state === 'error') {
+                          · {{ 'coach.action.failed' | translate }}
+                        } @else if (action.state === 'running') {
+                          <span class="gp-sr-only">, {{ 'coach.action.running' | translate }}</span>
+                        }
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (message.status === 'error') {
+              <div class="failure" data-testid="coach-failure">
+                <gp-icon name="alert" />
+                <p>{{ errorText(message.errorKey) | translate }}</p>
+                @if (message.id === lastId() && coach.canSend()) {
+                  <button gpButton="secondary" type="button" (click)="retry(message)">
+                    {{ 'coach.failure.retry' | translate }}
+                  </button>
+                }
+              </div>
+            }
+          }
+        </li>
+      }
+    </ol>
+  }
+  <span #end class="end"></span>
+</div>
+
+<p class="gp-sr-only" aria-live="polite">{{ announcement() }}</p>
+
+<div class="bottom">
+  @if (locked() === 'offline') {
+    <div class="locked" data-testid="coach-offline">
+      <h2 class="locked-title">{{ 'coach.offline.title' | translate }}</h2>
+      <p>{{ 'coach.offline.text' | translate }}</p>
+    </div>
+  } @else if (locked() === 'disabled') {
+    @if (!empty()) {
+      <div class="locked" data-testid="coach-disabled">
+        <h2 class="locked-title">{{ 'coach.disabled.title' | translate }}</h2>
+        <a gpButton="secondary" routerLink="/settings">{{ 'coach.disabled.action' | translate }}</a>
+      </div>
+    }
+  } @else {
+    @if (coach.notice(); as notice) {
+      <div
+        class="notice"
+        [class.quota]="notice.kind === 'quota'"
+        role="alert"
+        data-testid="coach-notice"
+      >
+        <gp-icon [name]="notice.kind === 'quota' ? 'warning' : 'alert'" />
+        <p>
+          {{ noticeText(notice) | translate }}
+          @if (notice.kind === 'quota' && resetAt(notice)) {
+            {{ 'coach.notice.quotaUntil' | translate: { when: resetAt(notice) } }}
+          }
+        </p>
+        <button
+          gpButton="icon"
+          type="button"
+          [attr.aria-label]="'coach.notice.dismiss' | translate"
+          (click)="coach.dismissNotice()"
+        >
+          <gp-icon name="close" />
+        </button>
+      </div>
+    }
+    <form class="composer" (submit)="submit($event)">
+      <textarea
+        #field
+        gpInput
+        class="field"
+        rows="1"
+        enterkeyhint="send"
+        [attr.aria-label]="'coach.input.label' | translate"
+        [maxLength]="maxLength"
+        [placeholder]="'coach.input.placeholder' | translate"
+        [value]="draft()"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+      ></textarea>
+      <button
+        gpButton="icon"
+        type="button"
+        class="mic"
+        disabled
+        [attr.aria-label]="'coach.input.mic' | translate"
+      >
+        <gp-icon name="mic" />
+      </button>
+      @if (coach.active()) {
+        <button
+          gpButton="icon"
+          type="button"
+          class="send stop"
+          [attr.aria-label]="'coach.input.stop' | translate"
+          (click)="coach.cancel()"
+        >
+          <gp-icon name="stop" />
+        </button>
+      } @else {
+        <button
+          gpButton="icon"
+          type="submit"
+          class="send"
+          [disabled]="!canSubmit()"
+          [attr.aria-label]="'coach.input.send' | translate"
+        >
+          <gp-icon name="arrow-right" />
+        </button>
+      }
+    </form>
+  }
+</div>

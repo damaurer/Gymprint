@@ -103,14 +103,10 @@ test.describe('Abgleich und Offline-Anzeige', () => {
     await expect(sheet).toBeHidden();
 
     await page.getByRole('link', { name: 'KI-Trainer' }).first().click();
-    await expect(
-      page.getByRole('heading', { name: 'Der KI-Trainer braucht eine Verbindung' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Keine Verbindung' })).toBeVisible();
 
     await context.setOffline(false);
     await expect(page.getByText('Offline – alles außer KI verfügbar')).toBeHidden();
-    await expect(
-      page.getByRole('heading', { name: 'Der KI-Trainer braucht eine Verbindung' }),
-    ).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Keine Verbindung' })).toBeHidden();
   });
 });

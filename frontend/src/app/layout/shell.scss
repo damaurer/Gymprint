@@ -145,7 +145,14 @@
 }
 
 .ai-panel {
+  position: sticky;
+  top: 0;
   width: var(--gp-ai-panel-width);
+  height: 100dvh;
   border-left: 1px solid var(--gp-color-outline);
   background: var(--gp-color-surface);
+
+  gp-coach-chat {
+    height: 100%;
+  }
 }

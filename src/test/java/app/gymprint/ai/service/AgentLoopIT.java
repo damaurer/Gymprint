@@ -72,6 +72,9 @@ class AgentLoopIT extends AbstractRepositoryIT {
     private CoachPlanService plans;
 
     @Autowired
+    private ChatMessageSyncHandler chatMessages;
+
+    @Autowired
     private JsonMapper json;
 
     @jakarta.persistence.PersistenceContext
@@ -247,6 +250,13 @@ class AgentLoopIT extends AbstractRepositoryIT {
         assertThat(finished.data()).containsEntry("name", "generate_workout_plan").containsEntry("label", "Trainingsplan erstellt").containsEntry("success", true);
         CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).getFirst();
         assertThat(finished.data()).as("Chip öffnet den Plan").containsEntry("planId", plan.id().toString());
+        // Chip auch aus dem Spiegel (#101): andere Geräte und nach dem Neuladen
+        Map<String, Object> mirrored = tx.execute(status -> chatMessages.read(user.ownerId(), run.message.getId())).orElseThrow();
+        assertThat(mirrored.get("actions")).isEqualTo(List.of(Map.of("name", "generate_workout_plan", "success", true, "planId", plan.id())));
+        List<Map<String, Object>> snapshot = new java.util.ArrayList<>();
+        tx.executeWithoutResult(status -> chatMessages.snapshot(user.ownerId(), snapshot::add));
+        assertThat(snapshot).filteredOn(state -> run.message.getId().equals(state.get("id"))).singleElement().isEqualTo(mirrored);
+        assertThat(snapshot).filteredOn(state -> "user".equals(state.get("role"))).allSatisfy(state -> assertThat(state.get("actions")).isEqualTo(List.of()));
         assertThat(plan.name()).isEqualTo("Push mit Kurzhanteln");
         assertThat(plan.origin()).isEqualTo("ai_plan");
         assertThat(plan.exerciseIds()).containsExactly(

@@ -7,18 +7,20 @@ import {
   numberAttribute,
 } from '@angular/core';
 
-import { MarkdownBlock, MarkdownInline, parseMarkdown } from './markdown';
+import { RouterLink } from '@angular/router';
+
+import { MarkdownBlock, MarkdownInline, MarkdownLinks, parseMarkdown } from './markdown';
 
 /**
  * Gibt Markdown aus der Administration sicher aus (#45): Der Text wird zu einem Baum ({@link parseMarkdown}),
  * die Vorlage erzeugt daraus Elemente; HTML im Text bleibt sichtbarer Text. Links öffnen in einem neuen Tab mit
- * `rel="noopener noreferrer"`.
+ * `rel="noopener noreferrer"`, Routen der App (nur `links="coach"`) im selben Tab.
  *
  * `headingLevel` ist die Ebene für `#`: Auf einer Seite, deren Inhalt bei h2 beginnt, wird `#` zu h2 und `##` zu h3.
  */
 @Component({
   selector: 'gp-markdown',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, RouterLink],
   template: `
     @for (block of blocks(); track $index) {
       @switch (block.kind) {
@@ -76,6 +78,36 @@ import { MarkdownBlock, MarkdownInline, parseMarkdown } from './markdown';
             </ul>
           }
         }
+        @case ('table') {
+          <!-- Bildlauf breiter Tabellen auch per Tastatur (axe scrollable-region-focusable) -->
+          <div class="table" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  @for (cell of head(block); track $index) {
+                    <th scope="col">
+                      <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(block); track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td>
+                        <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('code') {
+          <pre><code>{{ code(block) }}</code></pre>
+        }
         @case ('rule') {
           <hr />
         }
@@ -102,9 +134,15 @@ import { MarkdownBlock, MarkdownInline, parseMarkdown } from './markdown';
             /></em>
           }
           @case ('link') {
-            <a [href]="href(node)" target="_blank" rel="noopener noreferrer"
-              ><ng-container *ngTemplateOutlet="inline; context: { $implicit: nested(node) }"
-            /></a>
+            @if (internal(node)) {
+              <a [routerLink]="href(node)"
+                ><ng-container *ngTemplateOutlet="inline; context: { $implicit: nested(node) }"
+              /></a>
+            } @else {
+              <a [href]="href(node)" target="_blank" rel="noopener noreferrer"
+                ><ng-container *ngTemplateOutlet="inline; context: { $implicit: nested(node) }"
+              /></a>
+            }
           }
         }
       }
@@ -163,6 +201,43 @@ import { MarkdownBlock, MarkdownInline, parseMarkdown } from './markdown';
       text-decoration: underline;
     }
 
+    .table {
+      max-width: 100%;
+      overflow-x: auto;
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--gp-space-2) var(--gp-space-3);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--gp-color-text-strong);
+      font-weight: 700;
+    }
+
+    tr + tr td,
+    tbody tr:first-child td {
+      border-top: 1px solid var(--gp-color-outline);
+    }
+
+    pre {
+      overflow-x: auto;
+      padding: var(--gp-space-3);
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+      white-space: pre;
+    }
+
     hr {
       border: 0;
       border-top: 1px solid var(--gp-color-outline);
@@ -173,8 +248,10 @@ import { MarkdownBlock, MarkdownInline, parseMarkdown } from './markdown';
 export class MarkdownView {
   readonly source = input.required<string>();
   readonly headingLevel = input(2, { transform: numberAttribute });
+  /** Welche Links erlaubt sind ({@link MarkdownLinks}). */
+  readonly links = input<MarkdownLinks>('external');
 
-  protected readonly blocks = computed(() => parseMarkdown(this.source()));
+  protected readonly blocks = computed(() => parseMarkdown(this.source(), this.links()));
 
   /** Ebene der Überschrift im Dokument, höchstens h6. */
   protected level(block: MarkdownBlock): number {
@@ -191,6 +268,22 @@ export class MarkdownView {
 
   protected items(block: MarkdownBlock): readonly (readonly MarkdownInline[])[] {
     return block.kind === 'list' ? block.items : [];
+  }
+
+  protected head(block: MarkdownBlock): readonly (readonly MarkdownInline[])[] {
+    return block.kind === 'table' ? block.head : [];
+  }
+
+  protected rows(block: MarkdownBlock): readonly (readonly (readonly MarkdownInline[])[])[] {
+    return block.kind === 'table' ? block.rows : [];
+  }
+
+  protected code(block: MarkdownBlock): string {
+    return block.kind === 'code' ? block.text : '';
+  }
+
+  protected internal(node: MarkdownInline): boolean {
+    return node.kind === 'link' && node.internal;
   }
 
   protected asInline(nodes: unknown): readonly MarkdownInline[] {

@@ -460,7 +460,8 @@
         "working": "arbeitet",
         "action": "Aktion nötig",
         "error": "Fehler"
-      }
+      },
+      "panel": "KI-Trainer als Seitenpanel"
     },
     "status": {
       "offline": "Offline – alles außer KI verfügbar",
@@ -1213,14 +1214,116 @@
   },
   "coach": {
     "offline": {
-      "title": "Der KI-Trainer braucht eine Verbindung",
-      "text": "Offline kannst du alles andere wie gewohnt nutzen. Sobald du wieder online bist, ist der Trainer zurück.",
+      "title": "Keine Verbindung",
+      "text": "Der KI-Trainer antwortet, sobald du online bist. Training und Erfassung gehen weiter.",
       "reason": "Der KI-Trainer geht nur online."
     },
     "disabled": {
       "title": "Der KI-Trainer ist ausgeschaltet",
       "text": "Solange er aus ist, gehen keine Daten an das Sprachmodell. Du kannst ihn jederzeit in den Einstellungen einschalten.",
       "action": "In den Einstellungen aktivieren"
+    },
+    "status": {
+      "ready": "Bereit",
+      "writing": "Schreibt …",
+      "queued": "Wartet, Position {{position}}",
+      "offline": "Offline",
+      "disabled": "Ausgeschaltet"
+    },
+    "menu": "Chat-Menü",
+    "history": "Verlauf",
+    "from": {
+      "me": "Du:",
+      "coach": "Trainer:"
+    },
+    "actions": "Aktionen des Trainers",
+    "action": {
+      "failed": "fehlgeschlagen",
+      "running": "läuft"
+    },
+    "tool": {
+      "get_exercise_library": "Übungsbibliothek durchsucht",
+      "create_exercise": "Übung angelegt",
+      "get_workout_history": "Trainingsverlauf gelesen",
+      "get_existing_plans": "Pläne gelesen",
+      "generate_workout_plan": "Trainingsplan erstellt",
+      "add_exercise_to_plan": "Übung zum Plan hinzugefügt",
+      "get_nutrition_summary": "Ernährung gelesen",
+      "get_gym_equipment": "Geräte im Gym gelesen",
+      "get_statistics": "Statistik gelesen",
+      "unknown": "Aktion ausgeführt"
+    },
+    "empty": {
+      "title": "Woran arbeiten wir heute?",
+      "text": "Ich kenne deine Pläne, deine letzten Trainings und die Geräte in deinem Gym. Frag mich etwas oder wähle einen Einstieg."
+    },
+    "quick": {
+      "analyzePlan": {
+        "title": "Plan analysieren",
+        "text": "Fortschritt und Stagnation",
+        "prompt": "Analysiere bitte meinen aktuellen Trainingsplan: Wo mache ich Fortschritte, wo stagniere ich, und was sollte ich ändern?"
+      },
+      "tip": {
+        "title": "Trainingstipp",
+        "text": "Technik, Sätze, Wiederholungen",
+        "prompt": "Gib mir einen Trainingstipp, der zu meinem aktuellen Training passt."
+      },
+      "recovery": {
+        "title": "Regeneration",
+        "text": "Pausen, Schlaf, Erholung",
+        "prompt": "Wie kann ich mich nach meinen letzten Trainings am besten regenerieren?"
+      },
+      "newPlan": {
+        "title": "Neuer Plan",
+        "text": "passend zu Ziel und Gym",
+        "prompt": "Erstelle mir einen neuen Trainingsplan, passend zu meinem Ziel und den Geräten in meinem Gym."
+      }
+    },
+    "input": {
+      "label": "Nachricht an den Trainer",
+      "placeholder": "Frag deinen Trainer",
+      "mic": "Spracheingabe (folgt)",
+      "send": "Senden",
+      "stop": "Stopp"
+    },
+    "live": {
+      "writing": "Der Trainer schreibt …"
+    },
+    "failure": {
+      "provider_error": "Der Trainer konnte nicht antworten. Bitte versuche es noch einmal.",
+      "cancelled": "Du hast die Antwort angehalten.",
+      "not_anonymized": "Die Anfrage ließ sich nicht sicher anonymisieren und wurde nicht gesendet.",
+      "timeout": "Die Antwort hat zu lange gedauert und wurde abgebrochen.",
+      "interrupted": "Die Antwort wurde unterbrochen.",
+      "provider_failing": "Der Anbieter des Sprachmodells ist gerade gestört.",
+      "provider_blocked": "Der Trainer steht gerade nicht zur Verfügung.",
+      "not_configured": "Der Trainer ist noch nicht eingerichtet.",
+      "retry": "Erneut senden"
+    },
+    "notice": {
+      "quota": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht.",
+      "quotaUntil": "Wieder verfügbar ab {{when}}.",
+      "busy": "Der Trainer arbeitet noch. Warte, bis die Antwort fertig ist.",
+      "rateLimited": "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment.",
+      "unavailable": "Der KI-Trainer steht gerade nicht zur Verfügung.",
+      "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+      "dismiss": "Hinweis schließen"
+    },
+    "quota": {
+      "reason": "Tageskontingent"
+    },
+    "clear": {
+      "action": "Chat leeren",
+      "title": "Chat leeren?",
+      "message": "Der Verlauf wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Leeren"
+    },
+    "toast": {
+      "answered": "KI hat geantwortet",
+      "open": "Chat öffnen"
+    },
+    "panel": {
+      "close": "Seitenpanel schließen"
     }
   },
   "plan": {

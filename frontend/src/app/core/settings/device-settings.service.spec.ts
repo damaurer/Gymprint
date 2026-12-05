@@ -28,6 +28,7 @@ describe('DeviceSettingsService', () => {
       voiceWifiOnly: true,
       voiceTooSlow: false,
       gymQuestions: true,
+      coachPanel: false,
     });
   });
 
