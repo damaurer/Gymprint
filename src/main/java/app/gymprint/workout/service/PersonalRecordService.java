@@ -39,7 +39,8 @@ public class PersonalRecordService {
         }
         records.deleteForExercises(ownerId, exerciseIds);
         Map<String, Best> best = new LinkedHashMap<>();
-        for (WorkoutStore.SetRow row : store.setsOf(ownerId, exerciseIds, null, null)) {
+        List<WorkoutStore.SetRow> rows = store.setsOf(ownerId, exerciseIds, null, null);
+        for (WorkoutStore.SetRow row : rows) {
             TrackingType type = WireValue.parse(TrackingType.class, row.trackingType());
             WorkoutMetrics.Set set = new WorkoutMetrics.Set(
                 row.setId().toString(),
@@ -60,6 +61,19 @@ public class PersonalRecordService {
                 if (current == null || betterThan(candidate, current.value())) {
                     best.put(key, new Best(row, candidate, reps));
                 }
+            }
+        }
+        // Meiste Runden im AMRAP je Zeitfenster (#70): je Gruppe einer Einheit an ihrer ersten Übung
+        Map<String, WorkoutStore.SetRow> rowOfSet = new LinkedHashMap<>();
+        rows.forEach(row -> rowOfSet.put(row.setId().toString(), row));
+        for (WorkoutMetrics.GroupBest group : WorkoutMetrics.groupBests(SessionCalculator.amrapExercisesOf(rows))) {
+            WorkoutStore.SetRow row = rowOfSet.get(group.setId());
+            WorkoutMetrics.Candidate candidate = group.candidate();
+            int reps = candidate.reps() == null ? 0 : candidate.reps();
+            String key = row.exerciseId() + "/" + row.trackingType() + "/" + candidate.kind().wire() + "/" + reps;
+            Best current = best.get(key);
+            if (current == null || betterThan(candidate, current.value())) {
+                best.put(key, new Best(row, candidate, reps));
             }
         }
         for (Best entry : best.values()) {

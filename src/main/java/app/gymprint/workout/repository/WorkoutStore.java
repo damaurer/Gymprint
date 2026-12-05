@@ -33,7 +33,7 @@ public class WorkoutStore {
         return count != null && count > 0;
     }
 
-    /** Satz mit Einheit und Übung für Bestwerte (#67); ohne Notizen und andere Inhalte. */
+    /** Satz mit Einheit und Übung für Bestwerte (#67), mit Gruppe und Runde (#70); ohne Notizen und andere Inhalte. */
     public record SetRow(
         UUID sessionId,
         Instant sessionStartedAt,
@@ -45,7 +45,12 @@ public class WorkoutStore {
         Integer reps,
         Integer durationSeconds,
         BigDecimal distanceMeters,
-        Integer rounds
+        Integer rounds,
+        UUID groupId,
+        String groupType,
+        String groupParams,
+        Integer round,
+        boolean partial
     ) {}
 
     /**
@@ -57,7 +62,8 @@ public class WorkoutStore {
             return List.of();
         }
         StringBuilder sql = new StringBuilder(
-            "select w.id, w.started_at, e.exercise_id, e.tracking_type, l.id, l.set_type, l.weight_kg, l.reps, l.duration_seconds, l.distance_meters, l.rounds " +
+            "select w.id, w.started_at, e.exercise_id, e.tracking_type, l.id, l.set_type, l.weight_kg, l.reps, l.duration_seconds, l.distance_meters, l.rounds, " +
+                "e.group_id, e.group_type, e.group_params, l.group_round, l.partial_round " +
                 "from logged_set l join session_exercise e on e.id = l.session_exercise_id join workout_session w on w.id = e.session_id " +
                 "where w.owner_id = ? and l.set_type <> 'warmup' and e.exercise_id = any(?)"
         );
@@ -87,7 +93,12 @@ public class WorkoutStore {
                     rs.getObject(8, Integer.class),
                     rs.getObject(9, Integer.class),
                     rs.getBigDecimal(10),
-                    rs.getObject(11, Integer.class)
+                    rs.getObject(11, Integer.class),
+                    rs.getObject(12, UUID.class),
+                    rs.getString(13),
+                    rs.getString(14),
+                    rs.getObject(15, Integer.class),
+                    rs.getBoolean(16)
                 ),
             args.toArray()
         );

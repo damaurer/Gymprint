@@ -616,6 +616,16 @@
         },
         "groupId": { "type": ["string", "null"], "format": "uuid" },
         "groupType": { "enum": ["superset", "circuit", "amrap", "emom", null] },
+        "groupParams": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "rounds": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "timeCapSeconds": { "type": "integer", "minimum": 60, "maximum": 7200 },
+            "minutes": { "type": "integer", "minimum": 1, "maximum": 120 },
+            "restAfterSeconds": { "type": "integer", "minimum": 0, "maximum": 3600 }
+          }
+        },
         "planExerciseId": { "type": ["string", "null"], "format": "uuid" },
         "targets": {
           "type": "array",
@@ -658,7 +668,8 @@
             "longest_hold",
             "longest_distance",
             "fastest_pace",
-            "most_rounds"
+            "most_rounds",
+            "amrap_rounds"
           ]
         },
         "reps": { "type": ["integer", "null"], "minimum": 1 },
@@ -703,7 +714,8 @@
             "longest_hold",
             "longest_distance",
             "fastest_pace",
-            "most_rounds"
+            "most_rounds",
+            "amrap_rounds"
           ]
         },
         "reps": { "type": ["integer", "null"], "minimum": 1 },
@@ -743,7 +755,9 @@
           "type": ["number", "null"],
           "minimum": 0,
           "maximum": 40
-        }
+        },
+        "round": { "type": ["integer", "null"], "minimum": 1 },
+        "partial": { "type": "boolean" }
       }
     }
   }

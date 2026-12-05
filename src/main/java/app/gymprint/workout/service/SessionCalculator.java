@@ -130,7 +130,68 @@ public class SessionCalculator {
             WorkoutStore.SetRow row = first.get(entry.getKey());
             result.add(new WorkoutMetrics.Exercise(row.exerciseId().toString(), WireValue.parse(TrackingType.class, row.trackingType()), null, List.of(), entry.getValue()));
         }
+        result.addAll(amrapExercisesOf(rows));
         return result;
+    }
+
+    /**
+     * Übungen früherer AMRAP-Gruppen je Einheit für „meiste Runden“ (#70); die Gruppe trägt die Einheit vorangestellt,
+     * damit Einheiten desselben Plans getrennt bleiben. Die Sätze zählen für die übrigen Bestwerte schon oben mit
+     * (doppelt schadet nicht, Bestwerte sind Höchstwerte).
+     */
+    static List<WorkoutMetrics.Exercise> amrapExercisesOf(List<WorkoutStore.SetRow> rows) {
+        Map<String, List<WorkoutMetrics.Set>> sets = new LinkedHashMap<>();
+        Map<String, WorkoutStore.SetRow> first = new LinkedHashMap<>();
+        for (WorkoutStore.SetRow row : rows) {
+            if (row.groupId() == null || !"amrap".equals(row.groupType())) {
+                continue;
+            }
+            String key = row.sessionId() + "/" + row.groupId() + "/" + row.exerciseId() + "/" + row.trackingType();
+            first.putIfAbsent(key, row);
+            sets
+                .computeIfAbsent(key, k -> new ArrayList<>())
+                .add(
+                    new WorkoutMetrics.Set(
+                        row.setId().toString(),
+                        WireValue.parse(SetType.class, row.setType()),
+                        row.weightKg(),
+                        row.reps(),
+                        row.durationSeconds(),
+                        row.distanceMeters(),
+                        row.rounds(),
+                        null,
+                        null,
+                        null,
+                        row.round(),
+                        row.partial()
+                    )
+                );
+        }
+        List<WorkoutMetrics.Exercise> result = new ArrayList<>();
+        for (Map.Entry<String, List<WorkoutMetrics.Set>> entry : sets.entrySet()) {
+            WorkoutStore.SetRow row = first.get(entry.getKey());
+            WorkoutMetrics.Group group = new WorkoutMetrics.Group(
+                row.sessionId() + "/" + row.groupId(),
+                row.groupType(),
+                groupParam(row.groupParams(), "timeCapSeconds"),
+                groupParam(row.groupParams(), "minutes")
+            );
+            result.add(
+                new WorkoutMetrics.Exercise(row.exerciseId().toString(), WireValue.parse(TrackingType.class, row.trackingType()), null, List.of(), entry.getValue(), group)
+            );
+        }
+        return result;
+    }
+
+    private static final JsonMapper PARAMS_JSON = JsonMapper.builder().build();
+
+    /** Ganzzahliger Parameter der Gruppe; {@code null} ohne. */
+    static Integer groupParam(String groupParams, String key) {
+        if (groupParams == null) {
+            return null;
+        }
+        Object value = WorkoutCodec.jsonList(PARAMS_JSON, "[" + groupParams + "]").getFirst().get(key);
+        return value instanceof Number number ? number.intValue() : null;
     }
 
     /** Übungen der Einheit für die Rechenregeln; Übersprungen und Ersetzt folgen mit #72. */
@@ -158,11 +219,21 @@ public class SessionCalculator {
                         set.getRounds(),
                         set.getStartedAt(),
                         set.getCompletedAt(),
-                        set.getSide()
+                        set.getSide(),
+                        set.getRound(),
+                        set.isPartial()
                     )
                 )
                 .toList();
-            result.add(new WorkoutMetrics.Exercise(exercise.getExerciseId().toString(), exercise.getTrackingType(), null, targets, sets));
+            WorkoutMetrics.Group group = exercise.getGroupId() == null
+                ? null
+                : new WorkoutMetrics.Group(
+                    exercise.getGroupId().toString(),
+                    exercise.getGroupType() == null ? null : exercise.getGroupType().wire(),
+                    groupParam(exercise.getGroupParams(), "timeCapSeconds"),
+                    groupParam(exercise.getGroupParams(), "minutes")
+                );
+            result.add(new WorkoutMetrics.Exercise(exercise.getExerciseId().toString(), exercise.getTrackingType(), null, targets, sets, group));
         }
         return result;
     }

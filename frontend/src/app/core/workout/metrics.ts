@@ -1,4 +1,4 @@
-import type { SetSide } from '../plans/plan';
+import type { PlanGroupType, SetSide } from '../plans/plan';
 import type { TrackingType } from '../plans/set-fields';
 import type { SetType } from './workout';
 
@@ -25,6 +25,11 @@ import type { SetType } from './workout';
  *   ist weniger besser. Der Zusatz (Wiederholungen bzw. Distanz) steht in `reps`.
  * - Übersicht je Übung (#68, #69) ohne Aufwärmsätze: Sätze, Wiederholungen gesamt, Volumen, bestes Set,
  *   Seitenvergleich; längste Haltezeit, Runden gesamt, Tempo über alle Sätze, Gesamtstrecke mit Last.
+ * - Runden-Formate (#70, ADR 0043): Planerfüllung bei AMRAP je abgeschlossener Runde (erfüllt, wenn jede Übung der
+ *   Gruppe ihr Ziel je Runde erreicht; mindestens eine Runde geplant), bei EMOM je Minute (der Satz der Minute gegen
+ *   den Zielsatz dieser Minute). „Runden je Zeitfenster“ (`groupSummaries`): abgeschlossene Runden plus Wiederholungen
+ *   der angefangenen Runde bzw. erfasste Minuten. Bestleistung „meiste Runden“ im AMRAP (`amrap_rounds`) je
+ *   Zeitfenster (Sekunden in `reps`, nur gleich lange Zeitfenster), an der ersten Übung der Gruppe.
  */
 
 /** Ausführungszeit eines Satzes ohne Zeitangaben (FR-28, wie `WorkoutMetrics.SECONDS_PER_SET`). */
@@ -42,6 +47,7 @@ export const RECORD_KINDS = [
   'longest_distance',
   'fastest_pace',
   'most_rounds',
+  'amrap_rounds',
 ] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
@@ -54,6 +60,7 @@ export const RECORD_UNITS: Readonly<Record<RecordKind, string>> = {
   longest_distance: 'm',
   fastest_pace: 's_per_km',
   most_rounds: 'rounds',
+  amrap_rounds: 'rounds',
 };
 
 const LOWER_IS_BETTER: ReadonlySet<RecordKind> = new Set(['fastest_pace', 'least_assistance']);
@@ -66,7 +73,11 @@ const QUALIFIED: ReadonlySet<RecordKind> = new Set([
   'heaviest_weight',
   'least_assistance',
   'fastest_pace',
+  'amrap_rounds',
 ]);
+
+/** Arten, deren Zusatz genau passen muss: meiste Runden im AMRAP nur gegen gleich lange Zeitfenster. */
+const EXACT: ReadonlySet<RecordKind> = new Set(['amrap_rounds']);
 
 export interface MetricsTarget {
   readonly reps?: number;
@@ -86,6 +97,21 @@ export interface MetricsSet {
   readonly side?: SetSide | string;
   readonly startedAt?: string;
   readonly completedAt?: string;
+  /** Runde bzw. Minute in einer Gruppe (1-basiert, #70). */
+  readonly round?: number;
+  /** AMRAP: Satz der angefangenen Runde am Ende des Zeitfensters. */
+  readonly partial?: boolean;
+}
+
+/**
+ * Gruppe einer Übung (#70): `id` eindeutig je Einheit (in früheren Einheiten zusammen mit der Einheit), dazu Art und
+ * Zeitfenster bzw. Minuten.
+ */
+export interface MetricsGroup {
+  readonly id: string;
+  readonly type: PlanGroupType | string;
+  readonly timeCapSeconds?: number;
+  readonly minutes?: number;
 }
 
 /** Übung einer Einheit; `key` ist die Übungs-ID. */
@@ -95,6 +121,19 @@ export interface MetricsExercise {
   readonly status?: ExerciseStatus | string;
   readonly targets?: readonly MetricsTarget[];
   readonly sets: readonly MetricsSet[];
+  readonly group?: MetricsGroup;
+}
+
+/** „Runden je Zeitfenster“ einer AMRAP- bzw. EMOM-Gruppe (#70). */
+export interface GroupSummary {
+  readonly id: string;
+  readonly type: string;
+  /** AMRAP: abgeschlossene Runden; EMOM: erfasste Minuten. */
+  readonly rounds: number;
+  /** AMRAP: Wiederholungen der angefangenen Runde; EMOM 0. */
+  readonly partialReps: number;
+  /** AMRAP: Zeitfenster in Sekunden; EMOM: Minuten × 60. */
+  readonly seconds: number;
 }
 
 export interface MetricsTotals {
@@ -228,7 +267,27 @@ export function workSeconds(type: TrackingType, set: MetricsSet): number {
 export function planFulfillment(exercises: readonly MetricsExercise[]): number | null {
   let planned = 0;
   let done = 0;
+  const groups = groupsOf(exercises);
+  for (const group of groups.values()) {
+    if (!isRoundAmrap(group)) continue;
+    const rounds = completedRounds(group.members);
+    planned += Math.max(rounds.length, 1);
+    for (const round of rounds)
+      if (
+        group.members.every((member) => {
+          const set = member.sets.find(
+            (item) => !isWarmup(item) && !item.partial && item.round === round,
+          );
+          return (
+            set !== undefined && fulfilled(member.trackingType, member.targets?.[0] ?? {}, set) > 0
+          );
+        })
+      )
+        done++;
+  }
   for (const exercise of exercises) {
+    const group = exercise.group ? groups.get(exercise.group.id) : undefined;
+    if (group && isRoundAmrap(group)) continue;
     const targets = exercise.targets ?? [];
     const interval = exercise.trackingType === 'interval';
     let exercisePlanned = 0;
@@ -240,11 +299,145 @@ export function planFulfillment(exercises: readonly MetricsExercise[]): number |
       continue;
     }
     const normal = exercise.sets.filter((set) => !isWarmup(set));
+    if (group?.type === 'emom' && normal.every((set) => set.round !== undefined)) {
+      // Je Minute: Minute m der Gruppe mit n Übungen ist die ⌊(m − 1) / n⌋-te Minute dieser Übung; einseitig hat jede
+      // Minute ein Zielpaar links/rechts
+      const size = group.members.length;
+      const seen = new Set<number>();
+      for (const set of normal) {
+        const minute = Math.floor((set.round! - 1) / size);
+        const index = set.side ? minute * 2 + (set.side === 'right' ? 1 : 0) : minute;
+        if (index < 0 || index >= targets.length || seen.has(index)) continue;
+        seen.add(index);
+        done += fulfilled(exercise.trackingType, targets[index]!, set);
+      }
+      continue;
+    }
     for (let i = 0; i < targets.length && i < normal.length; i++)
       done += fulfilled(exercise.trackingType, targets[i]!, normal[i]!);
   }
   if (planned === 0) return null;
   return Math.floor((200 * done + planned) / (2 * planned));
+}
+
+interface GroupMembers {
+  readonly id: string;
+  readonly type: string;
+  readonly timeCapSeconds: number;
+  readonly minutes: number;
+  readonly members: MetricsExercise[];
+}
+
+/** Übungen je Gruppe in ihrer Reihenfolge. */
+function groupsOf(exercises: readonly MetricsExercise[]): Map<string, GroupMembers> {
+  const result = new Map<string, GroupMembers>();
+  for (const exercise of exercises) {
+    const group = exercise.group;
+    if (!group) continue;
+    let entry = result.get(group.id);
+    if (!entry)
+      result.set(
+        group.id,
+        (entry = {
+          id: group.id,
+          type: group.type,
+          timeCapSeconds: group.timeCapSeconds ?? 0,
+          minutes: group.minutes ?? 0,
+          members: [],
+        }),
+      );
+    entry.members.push(exercise);
+  }
+  return result;
+}
+
+/**
+ * AMRAP mit Runden (#70): mit Zeitfenster oder erfassten Runden. Einheiten vor #70 haben beides nicht; ihre Gruppen
+ * zählen wie bisher je Satz (ADR 0043).
+ */
+function isRoundAmrap(group: GroupMembers): boolean {
+  return group.type === 'amrap' && (group.timeCapSeconds > 0 || hasRounds(group));
+}
+
+/** EMOM mit Minuten (#70); Einheiten vor #70 bekommen keine Übersicht „Runden je Zeitfenster“. */
+function isRoundEmom(group: GroupMembers): boolean {
+  return group.type === 'emom' && (group.minutes > 0 || hasRounds(group));
+}
+
+function hasRounds(group: GroupMembers): boolean {
+  return group.members.some((member) => member.sets.some((set) => set.round !== undefined));
+}
+
+/** Abgeschlossene Runden eines AMRAP: Runden der Sätze ohne Aufwärmen und ohne angefangene Runde, aufsteigend. */
+function completedRounds(members: readonly MetricsExercise[]): number[] {
+  const rounds = new Set<number>();
+  for (const member of members)
+    for (const set of member.sets)
+      if (!isWarmup(set) && !set.partial && set.round !== undefined && set.round > 0)
+        rounds.add(set.round);
+  return [...rounds].sort((a, b) => a - b);
+}
+
+/** „Runden je Zeitfenster“ der AMRAP- und EMOM-Gruppen in der Reihenfolge ihrer ersten Übung (#70). */
+export function groupSummaries(exercises: readonly MetricsExercise[]): GroupSummary[] {
+  const result: GroupSummary[] = [];
+  for (const group of groupsOf(exercises).values()) {
+    if (isRoundAmrap(group)) {
+      let partialReps = 0;
+      for (const member of group.members)
+        for (const set of member.sets)
+          if (!isWarmup(set) && set.partial) partialReps += set.reps ?? 0;
+      result.push({
+        id: group.id,
+        type: group.type,
+        rounds: completedRounds(group.members).length,
+        partialReps,
+        seconds: group.timeCapSeconds,
+      });
+    } else if (isRoundEmom(group)) {
+      const minutes = new Set<number>();
+      for (const member of group.members)
+        for (const set of member.sets)
+          if (!isWarmup(set) && set.round !== undefined && set.round > 0) minutes.add(set.round);
+      result.push({
+        id: group.id,
+        type: group.type,
+        rounds: minutes.size,
+        partialReps: 0,
+        seconds: group.minutes * 60,
+      });
+    }
+  }
+  return result;
+}
+
+/**
+ * Bestleistungskandidaten der AMRAP-Gruppen (#70): je Gruppe „meiste Runden“ an ihrer ersten Übung, mit dem Satz
+ * dieser Übung aus der letzten abgeschlossenen Runde.
+ */
+function groupCandidates(
+  exercises: readonly MetricsExercise[],
+): Map<MetricsExercise, { candidate: Candidate; setId: string }[]> {
+  const result = new Map<MetricsExercise, { candidate: Candidate; setId: string }[]>();
+  for (const group of groupsOf(exercises).values()) {
+    if (group.type !== 'amrap' || group.timeCapSeconds <= 0) continue;
+    const rounds = completedRounds(group.members);
+    const last = rounds.at(-1);
+    if (last === undefined) continue;
+    const first = group.members[0]!;
+    const set =
+      group.members
+        .flatMap((member) => member.sets)
+        .find((item) => !isWarmup(item) && !item.partial && item.round === last) ?? first.sets[0];
+    const own = first.sets.find((item) => !isWarmup(item) && !item.partial && item.round === last);
+    result.set(first, [
+      {
+        candidate: { kind: 'amrap_rounds', reps: group.timeCapSeconds, value: rounds.length },
+        setId: (own ?? set)!.id,
+      },
+    ]);
+  }
+  return result;
 }
 
 function fulfilled(type: TrackingType, target: MetricsTarget, set: MetricsSet): number {
@@ -500,8 +693,9 @@ export class Bests {
       this.values.set(candidate.kind, candidate.value);
   }
 
-  /** Bester früherer Wert der Art mit mindestens so vielen Wiederholungen bzw. Metern. */
+  /** Bester früherer Wert der Art mit mindestens so vielen Wiederholungen bzw. Metern (`EXACT`: genau so vielen). */
   atLeast(kind: RecordKind, qualifier: number): number | undefined {
+    if (EXACT.has(kind)) return this.qualified.get(kind)?.get(qualifier);
     let best: number | undefined;
     for (const [count, value] of this.qualified.get(kind) ?? [])
       if (count >= qualifier && (best === undefined || better(kind, value, best))) best = value;
@@ -526,6 +720,12 @@ export function bests(previous: readonly MetricsExercise[]): Map<string, Bests> 
     for (const set of exercise.sets)
       for (const candidate of candidates(exercise.trackingType, set)) entry.add(candidate);
   }
+  for (const [exercise, found] of groupCandidates(previous)) {
+    const key = bestsKey(exercise.key, exercise.trackingType);
+    let entry = result.get(key);
+    if (!entry) result.set(key, (entry = new Bests()));
+    for (const { candidate } of found) entry.add(candidate);
+  }
   return result;
 }
 
@@ -535,6 +735,7 @@ export function personalRecords(
   previous: ReadonlyMap<string, Bests>,
 ): PersonalRecord[] {
   const grouped = new Map<string, MetricsExercise[]>();
+  const fromGroups = groupCandidates(exercises);
   for (const exercise of exercises) {
     const key = bestsKey(exercise.key, exercise.trackingType);
     grouped.set(key, [...(grouped.get(key) ?? []), exercise]);
@@ -545,19 +746,23 @@ export function personalRecords(
     if (!before) continue;
     const best = new Map<RecordKind, PersonalRecord>();
     for (const exercise of group)
-      for (const set of exercise.sets)
-        for (const candidate of candidates(exercise.trackingType, set)) {
-          if (!beats(candidate, before)) continue;
-          const current = best.get(candidate.kind);
-          if (!current || improves(candidate, current))
-            best.set(candidate.kind, {
-              key: group[0]!.key,
-              setId: set.id,
-              kind: candidate.kind,
-              ...(candidate.reps !== undefined ? { reps: candidate.reps } : {}),
-              value: candidate.value,
-            });
-        }
+      for (const { candidate, setId } of [
+        ...exercise.sets.flatMap((set) =>
+          candidates(exercise.trackingType, set).map((candidate) => ({ candidate, setId: set.id })),
+        ),
+        ...(fromGroups.get(exercise) ?? []),
+      ]) {
+        if (!beats(candidate, before)) continue;
+        const current = best.get(candidate.kind);
+        if (!current || improves(candidate, current))
+          best.set(candidate.kind, {
+            key: group[0]!.key,
+            setId,
+            kind: candidate.kind,
+            ...(candidate.reps !== undefined ? { reps: candidate.reps } : {}),
+            value: candidate.value,
+          });
+      }
     for (const kind of RECORD_KINDS) {
       const record = best.get(kind);
       if (record) result.push(record);

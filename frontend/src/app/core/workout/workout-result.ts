@@ -15,6 +15,7 @@ import {
   bestSet,
   bests,
   exerciseSummary,
+  groupSummaries,
   personalRecords,
   tenths,
   totals,
@@ -62,6 +63,15 @@ export interface ExerciseResult {
   readonly bestSet?: MetricsSet;
 }
 
+/** „Runden je Zeitfenster“ einer AMRAP- bzw. EMOM-Gruppe im Ergebnis (#70) mit den Namen ihrer Übungen. */
+export interface GroupResult {
+  readonly type: 'amrap' | 'emom';
+  readonly rounds: number;
+  readonly partialReps: number;
+  readonly seconds: number;
+  readonly exerciseNames: readonly string[];
+}
+
 /** Ergebnis einer Einheit für den Bildschirm `Ergebnis` (#67). */
 export interface SessionResult {
   readonly id: string;
@@ -71,6 +81,8 @@ export interface SessionResult {
   readonly totals: MetricsTotals;
   readonly records: readonly ResultRecord[];
   readonly exercises: readonly ExerciseResult[];
+  /** AMRAP und EMOM (#70). */
+  readonly groups: readonly GroupResult[];
   /** `null`, wenn es keine frühere Einheit desselben Plans bzw. Programmtags gibt. */
   readonly comparisons: readonly Comparison[] | null;
   /** Mit Plan bzw. Programmtag gibt es (spätestens beim nächsten Mal) einen Vergleich; ein freies Training hat keinen. */
@@ -88,14 +100,20 @@ interface StoredExercise {
   readonly exerciseName?: string;
   readonly trackingType?: string;
   readonly status?: string;
+  readonly groupId?: string | null;
+  readonly groupType?: string | null;
+  readonly groupParams?: Record<string, unknown> | null;
   readonly targets?: readonly Record<string, unknown>[] | null;
   readonly sets?: readonly Record<string, unknown>[] | null;
 }
 
 const NUMBER_FIELDS = ['weightKg', 'reps', 'durationSeconds', 'distanceMeters', 'rounds'] as const;
 
-/** Übungen einer gespeicherten Einheit (lokal geschrieben oder vom Server) für die Rechenregeln. */
-export function metricsExercises(record: LocalRecord): MetricsExercise[] {
+/**
+ * Übungen einer gespeicherten Einheit (lokal geschrieben oder vom Server) für die Rechenregeln. Mit `prefix` bekommt
+ * die Gruppe die Einheit vorangestellt, damit Gruppen verschiedener Einheiten desselben Plans getrennt bleiben.
+ */
+export function metricsExercises(record: LocalRecord, prefix = ''): MetricsExercise[] {
   return storedExercises(record).map((exercise) => ({
     key: exercise.exerciseId ?? '',
     trackingType: (exercise.trackingType ?? 'reps_weight') as TrackingType,
@@ -108,8 +126,23 @@ export function metricsExercises(record: LocalRecord): MetricsExercise[] {
       ...(typeof set['side'] === 'string' ? { side: set['side'] } : {}),
       ...(typeof set['startedAt'] === 'string' ? { startedAt: set['startedAt'] } : {}),
       ...(typeof set['completedAt'] === 'string' ? { completedAt: set['completedAt'] } : {}),
+      ...(typeof set['round'] === 'number' ? { round: set['round'] } : {}),
+      ...(set['partial'] === true ? { partial: true } : {}),
     })),
+    ...(exercise.groupId ? { group: groupOf(exercise, prefix) } : {}),
   }));
+}
+
+function groupOf(exercise: StoredExercise, prefix: string): NonNullable<MetricsExercise['group']> {
+  const params = exercise.groupParams ?? {};
+  const timeCap = Number(params['timeCapSeconds']);
+  const minutes = Number(params['minutes']);
+  return {
+    id: prefix + String(exercise.groupId),
+    type: exercise.groupType ?? 'superset',
+    ...(Number.isFinite(timeCap) && timeCap > 0 ? { timeCapSeconds: timeCap } : {}),
+    ...(Number.isFinite(minutes) && minutes > 0 ? { minutes } : {}),
+  };
 }
 
 /** Frühere Bestwerte aus Einheiten, die vor `before` begonnen haben (ohne `exceptId`). */
@@ -122,7 +155,7 @@ export function bestsBefore(
     (session) =>
       session.id !== exceptId && Date.parse(String(session['startedAt'])) < Date.parse(before),
   );
-  return bests(earlier.flatMap(metricsExercises));
+  return bests(earlier.flatMap((session) => metricsExercises(session, `${session.id}/`)));
 }
 
 /**
@@ -201,6 +234,15 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
         ...(best ? { bestSet: best } : {}),
       };
     }),
+    groups: groupSummaries(exercises).map((group) => ({
+      type: group.type as GroupResult['type'],
+      rounds: group.rounds,
+      partialReps: group.partialReps,
+      seconds: group.seconds,
+      exerciseNames: stored
+        .filter((exercise) => exercise.groupId === group.id)
+        .map((exercise) => exercise.exerciseName ?? '?'),
+    })),
     comparisons: previous ? compare(stored, exercises, metricsExercises(previous)) : null,
     comparable: !!record['programDayId'] || !!record['planId'],
     skipped: stored

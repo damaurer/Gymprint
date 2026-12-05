@@ -1003,4 +1003,226 @@ describe('Training', () => {
       expect(set.startedAt).toBeUndefined();
     });
   });
+
+  describe('Supersätze, Zirkel, AMRAP und EMOM (#70)', () => {
+    function advance(clock: { now: number }, fixture: { detectChanges(): void }, ms: number): void {
+      clock.now += ms;
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+    }
+
+    function grouped(
+      type: 'superset' | 'amrap' | 'emom',
+      params: Record<string, number>,
+      targets: WorkoutExercise['targets'][],
+    ): ActiveWorkout {
+      return {
+        ...WORKOUT,
+        startedAt: new Date(START_NOW - 60_000).toISOString(),
+        state: {
+          exercises: [
+            exercise('a', 'Bankdrücken', {
+              groupId: 'g1',
+              groupType: type,
+              groupParams: params,
+              targets: targets[0]!,
+            }),
+            exercise('b', 'Rudern', {
+              groupId: 'g1',
+              groupType: type,
+              groupParams: params,
+              targets: targets[1]!,
+            }),
+            exercise('c', 'Seitheben', { targets: [{ weightKg: 8, reps: 12 }] }),
+          ],
+          currentIndex: 0,
+        },
+      };
+    }
+
+    it('wechselt im Supersatz nach jedem Satz die Übung und pausiert erst nach der Runde', async () => {
+      const three = [
+        { weightKg: 60, reps: 10, restSeconds: 60 },
+        { weightKg: 60, reps: 10, restSeconds: 60 },
+        { weightKg: 60, reps: 10, restSeconds: 60 },
+      ];
+      const { fixture, container, save } = await setup(
+        grouped('superset', { rounds: 3, restAfterSeconds: 90 }, [three, three]),
+      );
+      expect(screen.getByTestId('group-title').textContent).toContain('Supersatz · Runde 1 von 3');
+      const members = screen.getAllByTestId('group-member');
+      expect(members.map((member) => member.getAttribute('aria-current'))).toEqual(['step', null]);
+      await expectNoA11yViolations(container);
+
+      for (let round = 1; round <= 3; round++) {
+        fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+        fixture.detectChanges();
+        await painted(fixture);
+        // Nach der ersten Übung keine Pause, die zweite ist dran
+        expect(screen.queryByTestId('rest')).toBeNull();
+        expect(save.mock.calls.at(-1)![1].currentIndex).toBe(1);
+        fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+        fixture.detectChanges();
+        await painted(fixture);
+        const state = save.mock.calls.at(-1)![1];
+        if (round < 3) {
+          // Nach der Runde die Pause der Gruppe und zurück zur ersten Übung
+          expect(state.rest?.seconds).toBe(90);
+          expect(state.currentIndex).toBe(0);
+          expect(screen.getByTestId('group-title').textContent).toContain(
+            `Runde ${round + 1} von 3`,
+          );
+        } else {
+          // Gruppe fertig: weiter zur nächsten Übung, Pause nach der Gruppe
+          expect(state.rest?.seconds).toBe(90);
+          expect(state.currentIndex).toBe(2);
+        }
+      }
+      const state = save.mock.calls.at(-1)![1];
+      expect(state.exercises[0].loggedSets.map((set: { round: number }) => set.round)).toEqual([
+        1, 2, 3,
+      ]);
+    });
+
+    it('erfasst im AMRAP Runden und die angefangene Runde, signalisiert das Ende', async () => {
+      const { fixture, clock, signals, save, container } = await setup(
+        grouped('amrap', { timeCapSeconds: 720, restAfterSeconds: 120 }, [
+          [{ weightKg: 40, reps: 10 }],
+          [{ weightKg: 30, reps: 12 }],
+        ]),
+      );
+      expect(screen.getByTestId('group-title').textContent).toContain('AMRAP · 12:00');
+      expect(screen.getByTestId('round-panel').textContent).toContain(
+        'So viele Runden wie möglich in 12:00',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      expect(signals.timerStarted).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('round-clock').textContent?.trim()).toBe('12:00');
+      await expectNoA11yViolations(container);
+
+      for (let round = 1; round <= 5; round++) {
+        advance(clock, fixture, 120_000);
+        // Enter wie „Runde fertig“
+        fireEvent.keyDown(document.body, { key: 'Enter' });
+        fixture.detectChanges();
+        expect(screen.getByTestId('confirm-band').textContent).toContain(`Runde ${round} erfasst`);
+      }
+      expect(screen.getByTestId('round-headline').textContent).toContain('5 Runden fertig');
+      expect(screen.getByTestId('round-clock').textContent?.trim()).toBe('2:00');
+
+      // Rückgängig nimmt die ganze Runde zurück, dann noch einmal
+      fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('round-headline').textContent).toContain('4 Runden fertig');
+      fireEvent.click(screen.getByRole('button', { name: 'Runde fertig' }));
+      fixture.detectChanges();
+
+      advance(clock, fixture, 120_000);
+      expect(signals.timerEnded).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('round-panel').textContent).toContain('Zeit vorbei');
+      const plus = within(screen.getByTestId('round-panel')).getByRole('button', {
+        name: 'Bankdrücken um 1 Wdh. erhöhen',
+      });
+      for (let i = 0; i < 6; i++) fireEvent.click(plus);
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Ergebnis speichern' }));
+      fixture.detectChanges();
+      await painted(fixture);
+
+      const state = save.mock.calls.at(-1)![1];
+      expect(state.roundClock).toBeUndefined();
+      expect(state.exercises[0].groupDone).toBe(true);
+      expect(state.exercises[0].loggedSets).toHaveLength(6);
+      expect(state.exercises[0].loggedSets.at(-1)).toEqual(
+        expect.objectContaining({ reps: 6, round: 6, partial: true, weightKg: 40 }),
+      );
+      expect(state.exercises[1].loggedSets).toHaveLength(5);
+      expect(state.rest?.seconds).toBe(120);
+      expect(state.currentIndex).toBe(2);
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'AMRAP gespeichert · 5 Runden + 6 Wdh.',
+      );
+    });
+
+    it('signalisiert im EMOM jede Minute, wechselt die Übung und schließt am Ende von selbst ab', async () => {
+      const { fixture, clock, signals, save } = await setup(
+        grouped('emom', { minutes: 4 }, [
+          [
+            { weightKg: 60, reps: 5 },
+            { weightKg: 60, reps: 5 },
+          ],
+          [{ reps: 8 }, { reps: 8 }],
+        ]),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('group-title').textContent).toContain('EMOM · Minute 1 von 4');
+      expect(screen.getByTestId('round-headline').textContent).toContain('Bankdrücken');
+      fireEvent.click(screen.getByRole('button', { name: 'Minute geschafft' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('round-panel').textContent).toContain(
+        'Pause bis zur nächsten Minute',
+      );
+
+      // Ankündigung und Wechsel zur vollen Minute
+      advance(clock, fixture, 57_500);
+      expect(signals.phaseWarning).toHaveBeenCalled();
+      advance(clock, fixture, 2_600);
+      expect(signals.phaseChanged).toHaveBeenCalledWith('work');
+      expect(screen.getByTestId('group-title').textContent).toContain('Minute 2 von 4');
+      expect(screen.getByTestId('round-headline').textContent).toContain('Rudern');
+      // Wiederholungen der Minute anpassen
+      fireEvent.click(
+        within(screen.getByTestId('round-panel')).getByRole('button', {
+          name: /verringern/,
+        }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Minute geschafft' }));
+      fixture.detectChanges();
+      expect(save.mock.calls.at(-1)![1].exercises[1].loggedSets[0]).toEqual(
+        expect.objectContaining({ reps: 7, round: 2 }),
+      );
+
+      // Minute 3 verpasst, danach das Ende: Abschluss von selbst
+      advance(clock, fixture, 200_000);
+      const state = save.mock.calls.at(-1)![1];
+      expect(state.roundClock).toBeUndefined();
+      expect(state.exercises[0].groupDone).toBe(true);
+      expect(state.currentIndex).toBe(2);
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'EMOM gespeichert · 2 von 4 Minuten',
+      );
+    });
+
+    it('stellt nach dem Neuladen mitten im AMRAP Uhr und Runde wieder her', async () => {
+      const base = grouped('amrap', { timeCapSeconds: 720 }, [[{ reps: 10 }], [{ reps: 12 }]]);
+      const startedAt = new Date(START_NOW - 300_000).toISOString();
+      const logged = (id: string, round: number) => ({
+        id,
+        reps: 10,
+        setType: 'normal' as const,
+        inputMethod: 'tap' as const,
+        completedAt: startedAt,
+        round,
+      });
+      const workout: ActiveWorkout = {
+        ...base,
+        state: {
+          ...base.state,
+          exercises: base.state.exercises.map((item, index) =>
+            index < 2
+              ? { ...item, loggedSets: [logged(`${item.id}1`, 1), logged(`${item.id}2`, 2)] }
+              : item,
+          ),
+          currentIndex: 1,
+          roundClock: { groupId: 'g1', startedAt },
+        },
+      };
+      await setup(workout);
+      expect(screen.getByTestId('round-clock').textContent?.trim()).toBe('7:00');
+      expect(screen.getByTestId('round-panel').textContent).toContain('Runde 3 läuft');
+      expect(screen.getByRole('button', { name: 'Runde fertig' })).toBeTruthy();
+    });
+  });
 });

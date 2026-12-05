@@ -95,6 +95,37 @@ function storedDraftReps(page: Page): Promise<number | undefined> {
   });
 }
 
+/** Erfasste Sätze im gespeicherten Stand und ob dort eine Pause läuft (vor dem Neuladen abwarten). */
+function storedProgress(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const names = (await indexedDB.databases())
+      .map((db) => db.name ?? '')
+      .filter((name) => name.startsWith('gymprint-data-'));
+    for (const name of names) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      if (!db.objectStoreNames.contains('active-workout')) continue;
+      const rows = await new Promise<
+        { state?: { exercises: { loggedSets: unknown[] }[]; rest?: unknown } }[]
+      >((resolve, reject) => {
+        const request = db.transaction('active-workout').objectStore('active-workout').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      const state = rows[0]?.state;
+      if (state) {
+        const sets = state.exercises.reduce((sum, exercise) => sum + exercise.loggedSets.length, 0);
+        return `${sets} Sätze${state.rest ? ', Pause' : ''}`;
+      }
+    }
+    return '';
+  });
+}
+
 function completeButton(page: Page) {
   return page.getByTestId('complete-set');
 }
@@ -725,6 +756,144 @@ test.describe('Erfassungsarten II (#69)', () => {
     await expect(rows.nth(2)).toContainText(/1,1 km · Tempo 4:3\d \/km/);
     await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
     await expect(rows.nth(1)).toContainText('8 Runden');
+  });
+});
+
+test.describe('Gruppen im Training (#70)', () => {
+  /** Plan mit zwei Übungen als Supersatz (3 Runden, 1:30 Pause danach), wahlweise als AMRAP 12 Minuten. */
+  async function groupPlan(page: Page, amrap: boolean): Promise<string> {
+    await page.goto('/exercises');
+    await expect(page.getByTestId('exercise-count')).toHaveText(/\d\.\d{3} Übungen/, {
+      timeout: 30_000,
+    });
+    const name = `Gruppe ${Date.now().toString(36)}`;
+    await page.goto('/plans/new');
+    await page.getByTestId('plan-name').fill(name);
+    await page.getByTestId('plan-next').click();
+    await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}$/);
+    const planUrl = page.url();
+    await page.getByTestId('plan-add-exercise').click();
+    const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+    for (const query of ['Kniebeuge', 'Bankdrücken']) {
+      await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
+      const first = picker.getByTestId('picker-list').getByRole('button').first();
+      await expect(first).toContainText(query);
+      await first.click();
+    }
+    await picker.getByTestId('picker-done').click();
+    await expect(picker).toBeHidden();
+    await page.getByTestId('plan-select').click();
+    const list = page.getByTestId('plan-exercise-list');
+    await list.locator('button[aria-pressed]').nth(0).click();
+    await list.locator('button[aria-pressed]').nth(1).click();
+    await page.getByTestId('plan-group').click();
+    const sheet = page.getByRole('dialog', { name: 'Gruppe' });
+    await sheet.getByRole('button', { name: /^Supersatz/ }).click();
+    await expect(sheet).toBeHidden();
+    const head = page.getByTestId('plan-group-head');
+    await expect(head).toContainText('Supersatz · 3 Runden');
+    if (amrap) {
+      await head.getByRole('link').click();
+      await page.getByTestId('group-type').click();
+      await page
+        .getByRole('dialog', { name: 'Gruppe' })
+        .getByRole('button', { name: /^AMRAP/ })
+        .click();
+      await page.getByTestId('group-save').click();
+      await expect(page).toHaveURL(planUrl);
+      await expect(head).toContainText('AMRAP 12 Min.');
+      // Die Meldung „Gruppe gespeichert.“ liegt auf dem Smartphone über den Plan-Aktionen
+      const toast = page.getByRole('button', { name: 'Meldung schließen' });
+      if (await toast.isVisible()) await toast.click();
+    }
+    await page.getByTestId('plan-save').click();
+    await expect(page).toHaveURL(/\/plans$/);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${name} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    return name;
+  }
+
+  test('wechselt im Supersatz nach jedem Satz die Übung, pausiert erst nach der Runde und übersteht Neuladen', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { page } = await person(browser, info);
+    await groupPlan(page, false);
+    const title = page.getByTestId('group-title');
+    // Die aktive Übung der Gruppe: auf jedem Gerät der hervorgehobene Chip
+    const current = page.locator('[data-testid="group-member"][aria-current="step"] .name');
+    await expect(title).toHaveText('Supersatz · Runde 1 von 3');
+    await expect(page.getByTestId('group-member')).toHaveCount(2);
+    const first = (await current.textContent())!.trim();
+
+    await completeButton(page).click();
+    await expect(current).not.toHaveText(first);
+    const second = (await current.textContent())!.trim();
+    await expect(page.getByTestId('rest')).toBeHidden();
+    await expect(title).toHaveText('Supersatz · Runde 1 von 3');
+
+    // Nach der Runde: Pause und zurück zur ersten Übung
+    await completeButton(page).click();
+    await expect(page.getByTestId('rest')).toBeVisible();
+    await expect(title).toHaveText('Supersatz · Runde 2 von 3');
+    await expect(current).toHaveText(first);
+
+    await expect.poll(() => storedProgress(page)).toBe('2 Sätze, Pause');
+    await page.reload();
+    await expect(title).toHaveText('Supersatz · Runde 2 von 3');
+    await expect(current).toHaveText(first);
+    await expect(page.getByTestId('rest')).toBeVisible();
+    // Ein Tippen auf den Chip wechselt die Übung
+    await page.getByTestId('group-member').filter({ hasText: second }).click();
+    await expect(current).toHaveText(second);
+  });
+
+  test('zählt im AMRAP Runden über Neuladen und speichert die angefangene Runde', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { page } = await person(browser, info);
+    await page.clock.install();
+    await groupPlan(page, true);
+    const panel = page.getByTestId('round-panel');
+    await expect(page.getByTestId('group-title')).toHaveText(/^AMRAP · 12:00$/);
+    await expect(panel).toContainText('So viele Runden wie möglich in 12:00');
+
+    await page.getByTestId('round-start').click();
+    await expect(page.getByTestId('round-clock')).toHaveText(/^\s*1[12]:\d\d\s*$/);
+    await page.clock.fastForward('02:00');
+    await page.getByTestId('round-complete').click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Runde 1 erfasst');
+    await page.clock.fastForward('02:00');
+    // Enter als Hauptaktion schließt die Runde ab
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('round-headline')).toHaveText('2 Runden fertig');
+
+    // Neuladen mitten in der dritten Runde: Uhr und Runde stehen wieder
+    await expect.poll(() => storedProgress(page)).toBe('4 Sätze');
+    await page.reload();
+    await expect(page.getByTestId('round-headline')).toHaveText('2 Runden fertig');
+    await expect(page.getByTestId('round-clock')).toHaveText(/^\s*[78]:\d\d\s*$/);
+
+    await page.clock.fastForward('09:00');
+    await expect(panel).toContainText('Zeit vorbei');
+    await expect(page.getByTestId('round-complete')).toBeHidden();
+    const partial = panel.getByRole('spinbutton').first();
+    await partial.fill('5');
+    await partial.blur();
+    await page.getByTestId('round-save').click();
+    await expect(page.getByTestId('round-panel')).toBeHidden();
+
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await sheet.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+    await expect(page.getByTestId('result-group')).toContainText('AMRAP 12:00 · 2 Runden + 5 Wdh.');
+    await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
+    await expect(page.getByTestId('result-group')).toContainText('AMRAP 12:00 · 2 Runden + 5 Wdh.');
   });
 });
 

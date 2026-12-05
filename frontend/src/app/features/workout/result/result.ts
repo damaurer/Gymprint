@@ -3,7 +3,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../../core/format/format.service';
-import { WorkoutResults, type Comparison } from '../../../core/workout/workout-result';
+import {
+  WorkoutResults,
+  type Comparison,
+  type GroupResult,
+} from '../../../core/workout/workout-result';
 import { Button } from '../../../shared/ui/button/button';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Field, Input } from '../../../shared/ui/form/field';
@@ -74,6 +78,19 @@ export class Result {
   protected async done(): Promise<void> {
     await this.saveNote();
     await this.router.navigate(['/']);
+  }
+
+  /** „AMRAP 12:00 · 5 Runden + 12 Wdh.“, „EMOM 10 Min. · 9 Minuten erfasst“. */
+  protected groupText(group: GroupResult): string {
+    if (group.type === 'emom')
+      return this.translate.instant('workout.result.groups.emom', {
+        minutes: Math.round(group.seconds / 60),
+        rounds: group.rounds,
+      }) as string;
+    return this.translate.instant(
+      group.partialReps > 0 ? 'workout.result.groups.amrapPartial' : 'workout.result.groups.amrap',
+      { time: this.format.clock(group.seconds), rounds: group.rounds, reps: group.partialReps },
+    ) as string;
   }
 
   protected comparisonText(comparison: Comparison): string {

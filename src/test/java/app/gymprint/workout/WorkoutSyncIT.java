@@ -644,6 +644,69 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void roundFormatsStoreGroupParamsAndRoundsAndYieldMostRoundsPerTimeCap() throws Exception {
+        TestUser user = newUser();
+        Instant first = Instant.now().minus(3, ChronoUnit.DAYS);
+        UUID earlier = UUID.randomUUID();
+        push(user, op("workout-session", earlier, "CREATE", session(first, null, null, amrap(UUID.randomUUID(), 720, 3, 0))));
+        assertThat(records(user, SIT_UP, ROW)).contains("amrap_rounds/720=3.0@" + earlier);
+
+        UUID later = UUID.randomUUID();
+        UUID group = UUID.randomUUID();
+        JsonNode created = push(user, op("workout-session", later, "CREATE", session(first.plus(1, ChronoUnit.DAYS), null, null, amrap(group, 720, 4, 6))));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        JsonNode stored = created.get("server");
+        JsonNode exercise = stored.get("exercises").get(0);
+        assertThat(exercise.get("groupParams").get("timeCapSeconds").asInt()).isEqualTo(720);
+        assertThat(exercise.get("sets").get(3).get("round").asInt()).isEqualTo(4);
+        assertThat(exercise.get("sets").get(4).get("partial").asBoolean()).isTrue();
+        // Vier Runden schlagen drei im selben Zeitfenster; alle Runden erfüllt, die angefangene zählt nicht
+        assertThat(stored.get("personalRecords")).extracting(node -> node.get("kind").asString()).contains("amrap_rounds");
+        assertThat(stored.get("planFulfillmentPercent").asInt()).isEqualTo(100);
+        assertThat(records(user, SIT_UP, ROW)).contains("amrap_rounds/720=4.0@" + later);
+
+        // Ein kürzeres Zeitfenster ist nicht vergleichbar: kein Bestwert gegen 720 s
+        UUID shorter = UUID.randomUUID();
+        JsonNode other = push(user, op("workout-session", shorter, "CREATE", session(first.plus(2, ChronoUnit.DAYS), null, null, amrap(UUID.randomUUID(), 600, 5, 0))));
+        assertThat(other.get("server").get("personalRecords")).extracting(node -> node.get("kind").asString()).doesNotContain("amrap_rounds");
+        assertThat(records(user, SIT_UP, ROW)).contains("amrap_rounds/720=4.0@" + later, "amrap_rounds/600=5.0@" + shorter);
+
+        // Ungültige Parameter der Gruppe und Parameter ohne Gruppe sind ungültig
+        Map<String, Object> invalid = new LinkedHashMap<>(amrap(UUID.randomUUID(), 720, 1, 0).getFirst());
+        invalid.put("groupParams", Map.of("timeCapSeconds", 10));
+        assertThat(push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(first, null, null, List.of(invalid)))).get("errorKey").asString()).isEqualTo(
+            "error.validation"
+        );
+        Map<String, Object> loose = new LinkedHashMap<>(exercise(BENCH, "Bankdrücken", "reps_weight"));
+        loose.put("groupParams", Map.of("rounds", 3));
+        assertThat(push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(first, null, null, List.of(loose)))).get("errorKey").asString()).isEqualTo(
+            "error.validation"
+        );
+    }
+
+    /** AMRAP aus Sit-up und Rudern mit {@code rounds} Runden und Wiederholungen der angefangenen Runde. */
+    private static List<Map<String, Object>> amrap(UUID group, int timeCap, int rounds, int partialReps) {
+        List<Map<String, Object>> exercises = new ArrayList<>();
+        for (UUID exerciseId : List.of(SIT_UP, ROW)) {
+            List<Map<String, Object>> sets = new ArrayList<>();
+            for (int round = 1; round <= rounds; round++) {
+                sets.add(set(Map.of("reps", 10, "round", round)));
+            }
+            if (partialReps > 0 && exerciseId.equals(SIT_UP)) {
+                sets.add(set(Map.of("reps", partialReps, "round", rounds + 1, "partial", true)));
+            }
+            Map<String, Object> exercise = new LinkedHashMap<>(exercise(exerciseId, exerciseId.equals(SIT_UP) ? "Sit-up" : "Rudern", "reps_bodyweight"));
+            exercise.put("sets", sets);
+            exercise.put("groupId", group.toString());
+            exercise.put("groupType", "amrap");
+            exercise.put("groupParams", Map.of("timeCapSeconds", timeCap));
+            exercise.put("targets", List.of(Map.of("reps", 10)));
+            exercises.add(exercise);
+        }
+        return exercises;
+    }
+
+    @Test
     void importAndMergeRecalculateRecordsWithoutEvents() throws Exception {
         TestUser user = newUser();
         Instant start = Instant.now().minus(5, ChronoUnit.DAYS);

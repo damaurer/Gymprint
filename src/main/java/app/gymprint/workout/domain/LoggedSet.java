@@ -98,6 +98,14 @@ public class LoggedSet extends OwnedEntity {
     @Column(name = "incline_percent", precision = 3, scale = 1)
     private BigDecimal inclinePercent;
 
+    /** Runde bzw. Minute in einer Gruppe, 1-basiert (#70). */
+    @Column(name = "group_round")
+    private Integer round;
+
+    /** AMRAP: Satz der angefangenen Runde am Ende des Zeitfensters (#70). */
+    @Column(name = "partial_round", nullable = false)
+    private boolean partial;
+
     @Column(name = "field_clock", nullable = false)
     private String fieldClock = "";
 
@@ -188,6 +196,14 @@ public class LoggedSet extends OwnedEntity {
         return inclinePercent;
     }
 
+    public Integer getRound() {
+        return round;
+    }
+
+    public boolean isPartial() {
+        return partial;
+    }
+
     public String getFieldClock() {
         return fieldClock;
     }
@@ -262,6 +278,14 @@ public class LoggedSet extends OwnedEntity {
 
     public void changeInclinePercent(BigDecimal inclinePercent) {
         this.inclinePercent = inclinePercent;
+    }
+
+    public void changeRound(Integer round) {
+        this.round = round;
+    }
+
+    public void changePartial(boolean partial) {
+        this.partial = partial;
     }
 
     public void changeFieldClock(String fieldClock) {

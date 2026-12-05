@@ -40,6 +40,21 @@ import {
 } from '../../core/workout/set-timer';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import {
+  type RoundPosition,
+  completeMinute,
+  completeRound,
+  completedRounds,
+  endRoundClock,
+  finishRoundFormat,
+  minuteActive,
+  minuteLogged,
+  minuteTask,
+  partialMembers,
+  roundPosition,
+  setPartialReps,
+  startRoundClock,
+} from '../../core/workout/round-format';
+import {
   type ActiveWorkout,
   type LoggedSet,
   type PlanValueField,
@@ -58,7 +73,10 @@ import {
   deleteSet,
   doneCount,
   extendRest,
+  groupRange,
+  groupRound,
   isExerciseDone,
+  isRoundFormat,
   isSided,
   markOf,
   markSet,
@@ -96,6 +114,13 @@ import {
   type TrackingTypeSheetData,
 } from '../plans/tracking-type-sheet';
 import { ActiveSet, type ValueChange } from './active-set';
+import {
+  GroupBar,
+  type GroupMember,
+  type PartialInput,
+  RoundPanel,
+  type RoundTask,
+} from './group-panel';
 import { RecordText } from './record-text';
 import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
@@ -136,7 +161,8 @@ function afterPaint(window: Window | null, run: () => void): void {
 const COLUMNS_QUERY = '(min-width: 900px) and (max-width: 1199.98px)';
 
 interface Band {
-  readonly setId: string;
+  /** Satz für „Rückgängig“; ohne (Ergebnis eines AMRAP bzw. EMOM) gibt es kein Rückgängig. */
+  readonly setId?: string;
   readonly text: string;
   /** Der Satz ist eine neue Bestleistung (FA-RES-04): „Neue Bestleistung · Schwerstes Gewicht: 102,5 kg × 5“. */
   readonly record?: string;
@@ -150,7 +176,16 @@ interface Band {
  */
 @Component({
   selector: 'gp-training',
-  imports: [ActiveSet, Button, Icon, NgTemplateOutlet, RestTimer, TranslatePipe],
+  imports: [
+    ActiveSet,
+    Button,
+    GroupBar,
+    Icon,
+    NgTemplateOutlet,
+    RestTimer,
+    RoundPanel,
+    TranslatePipe,
+  ],
   templateUrl: './training.html',
   styleUrl: './training.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -260,6 +295,169 @@ export class Training {
       if (!result.has(record.setId)) result.set(record.setId, record);
     return result;
   });
+  // --- Gruppen (#70) ---
+
+  /** Gruppe der aktuellen Übung (Supersatz, Zirkel, AMRAP, EMOM); `null` ohne. */
+  protected readonly group = computed(() => groupRange(this.state(), this.state().currentIndex));
+  /** AMRAP bzw. EMOM der aktuellen Übung, solange es nicht abgeschlossen ist. */
+  protected readonly roundGroup = computed(() => {
+    const group = this.group();
+    const exercise = this.current();
+    return group && isRoundFormat(group.type) && !exercise?.groupDone ? group : null;
+  });
+  /** Stand der Uhr, wenn sie für die aktuelle Gruppe läuft. */
+  protected readonly position = computed<RoundPosition | null>(() => {
+    const group = this.roundGroup();
+    const position = roundPosition(this.state(), this.now());
+    return group && position?.group.groupId === group.groupId ? position : null;
+  });
+  /** Die Uhr läuft (nicht abgelaufen); dann tickt die Anzeige schneller. */
+  protected readonly clockRunning = computed(() => {
+    const position = roundPosition(this.state(), this.now());
+    return !!position && !position.ended;
+  });
+  /** Hauptaktion bei AMRAP und EMOM. */
+  protected readonly roundAction = computed<'start' | 'round' | 'minute' | 'save' | 'wait' | null>(
+    () => {
+      const group = this.roundGroup();
+      if (!group) return null;
+      const position = this.position();
+      if (!position) return this.state().roundClock || this.timer() ? 'wait' : 'start';
+      if (position.ended) return group.type === 'amrap' ? 'save' : 'wait';
+      if (group.type === 'amrap') return 'round';
+      return minuteLogged(this.state(), position) ? 'wait' : 'minute';
+    },
+  );
+  protected readonly groupTitle = computed(() => {
+    const group = this.group();
+    if (!group) return '';
+    const name = this.t(`plans.group.type.${group.type}`);
+    switch (group.type) {
+      case 'amrap':
+        return this.t('workout.group.amrapTitle', {
+          type: name,
+          time: this.format.clock(group.params.timeCapSeconds ?? 0),
+        });
+      case 'emom': {
+        const position = this.position();
+        return position
+          ? this.t('workout.group.minuteTitle', {
+              type: name,
+              minute: position.minute,
+              minutes: group.params.minutes ?? 0,
+            })
+          : this.t('workout.group.emomTitle', { type: name, minutes: group.params.minutes ?? 0 });
+      }
+      default:
+        return this.t('workout.group.roundTitle', {
+          type: name,
+          round: groupRound(this.state(), group),
+          rounds: Math.max(
+            ...this.state().exercises.slice(group.start, group.end).map(plannedCount),
+          ),
+        });
+    }
+  });
+  protected readonly groupMembers = computed<GroupMember[]>(() => {
+    const group = this.group();
+    if (!group) return [];
+    const state = this.state();
+    const position = this.position();
+    const minute = position && group.type === 'emom' ? minuteTask(state, position).index : -1;
+    const members: GroupMember[] = [];
+    for (let index = group.start; index < group.end; index++) {
+      const exercise = state.exercises[index]!;
+      members.push({
+        index,
+        name: exercise.exerciseName,
+        progress:
+          group.type === 'amrap'
+            ? String(doneCount(exercise))
+            : `${doneCount(exercise)}/${plannedCount(exercise)}`,
+        current: minute >= 0 ? index === minute : index === state.currentIndex,
+        done: isExerciseDone(exercise),
+      });
+    }
+    return members;
+  });
+  /** Inhalt der AMRAP- bzw. EMOM-Anzeige. */
+  protected readonly roundView = computed(() => {
+    const group = this.roundGroup();
+    if (!group) return null;
+    const state = this.state();
+    const position = this.position();
+    const members = state.exercises.slice(group.start, group.end);
+    const tasks: RoundTask[] = members.map((exercise) => ({
+      name: exercise.exerciseName,
+      values: this.describe(exercise.targets[0], exercise),
+    }));
+    if (group.type === 'amrap') {
+      const rounds = completedRounds(state, group);
+      if (!position)
+        return {
+          status: this.t('workout.round.amrapReady', {
+            time: this.format.clock(group.params.timeCapSeconds ?? 0),
+          }),
+          clock: null,
+          headline: null,
+          tasks,
+          partial: [] as PartialInput[],
+          reps: null,
+        };
+      if (position.ended)
+        return {
+          status: this.t('workout.round.timeUp'),
+          clock: null,
+          headline: this.t('workout.round.roundsDone', { count: rounds }),
+          tasks: [] as RoundTask[],
+          partial: partialMembers(state, group).map((index) => {
+            const exercise = state.exercises[index]!;
+            return {
+              exerciseId: exercise.id,
+              name: exercise.exerciseName,
+              reps: position.clock.partialReps?.[exercise.id] ?? 0,
+            };
+          }),
+          reps: null,
+        };
+      return {
+        status: this.t('workout.round.amrapRunning', { round: rounds + 1 }),
+        clock: Math.ceil(position.remainingMs / 1000),
+        headline: this.t('workout.round.roundsDone', { count: rounds }),
+        tasks,
+        partial: [] as PartialInput[],
+        reps: null,
+      };
+    }
+    // EMOM
+    if (!position)
+      return {
+        status: this.t('workout.round.emomReady', { minutes: group.params.minutes ?? 0 }),
+        clock: null,
+        headline: null,
+        tasks,
+        partial: [] as PartialInput[],
+        reps: null,
+      };
+    const active = minuteActive(state, this.now());
+    const task = minuteTask(state, position);
+    const exercise = state.exercises[task.index]!;
+    const values = active?.values ?? exercise.targets[task.targetIndex];
+    return {
+      status: active
+        ? this.t('workout.round.minuteTask', { values: this.describe(values, exercise) })
+        : this.t('workout.round.minuteRest'),
+      clock: Math.ceil(position.minuteRemainingMs / 1000),
+      headline: exercise.exerciseName,
+      tasks: [] as RoundTask[],
+      partial: [] as PartialInput[],
+      reps:
+        active && valueFields(exercise.trackingType).includes('reps')
+          ? (active.values.reps ?? 0)
+          : null,
+    };
+  });
+
   protected readonly syncState = computed(() =>
     this.offline() ? 'offline' : this.pending() > 0 ? 'pending' : 'synced',
   );
@@ -278,6 +476,8 @@ export class Training {
   private timerWarned: string | null = null;
   /** Ausdauer: Ziel erreicht schon gemeldet (Satz). */
   private goalReached: string | null = null;
+  /** Zuletzt gesehene Minute der Uhr (EMOM) bzw. ihr Ende, um Wechsel zu erkennen (#70). */
+  private clockSeen: { startedAt: string; minute: number; ended: boolean } | null = null;
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -306,7 +506,7 @@ export class Training {
     const tick = setInterval(onTick, 1000);
     let fastTick: ReturnType<typeof setInterval> | undefined;
     effect(() => {
-      const fast = this.resting() || this.timerRunning();
+      const fast = this.resting() || this.timerRunning() || this.clockRunning();
       untracked(() => {
         clearInterval(fastTick);
         fastTick = fast ? setInterval(onTick, REST_TICK_MS) : undefined;
@@ -315,6 +515,7 @@ export class Training {
     // Neuer oder übernommener Stand: verpasste Phasen und ein abgelaufener Timer still nachholen
     effect(() => {
       this.timer();
+      void this.state().roundClock;
       untracked(() => this.checkTimer());
     });
     const onVisibility = () => {
@@ -441,6 +642,13 @@ export class Training {
 
   protected labelText(label: SetLabel | undefined): string {
     if (!label) return '';
+    // AMRAP und EMOM (#70): „Runde 3“, „Angefangene Runde“, „Minute 4“
+    if (label.minute !== undefined)
+      return this.t('workout.round.minuteLabel', { minute: label.minute });
+    if (label.round !== undefined)
+      return label.partial
+        ? this.t('workout.round.partialLabel')
+        : this.t('workout.round.roundLabel', { round: label.round });
     const name = label.warmup
       ? this.t('workout.setType.warmup')
       : this.t('workout.set.number', { number: label.number });
@@ -483,7 +691,13 @@ export class Training {
 
   /** Enter und Leertaste: Satz abschließen bzw. am Ende das Training beenden; mit Timer Start bzw. Stopp. */
   protected primary(): void {
+    const round = this.roundAction();
     if (this.phase() === 'finished') this.end();
+    else if (round === 'start') this.startRound();
+    else if (round === 'round') this.completeRound();
+    else if (round === 'minute') this.completeMinute();
+    else if (round === 'save') this.saveRound();
+    else if (round === 'wait') return;
     else if (!this.active()) this.toOpen();
     else if (this.currentTimer()) this.stopSetTimer();
     else if (this.timed() && !this.timer()) this.startSetTimer();
@@ -598,6 +812,7 @@ export class Training {
    * still nachgeholt (FA-LOG-06, docs/02 §4.3a).
    */
   private checkTimer(): void {
+    this.checkRoundClock(this.clock().getTime());
     const state = this.state();
     const timer = state.timer;
     if (!timer || isPaused(timer)) return;
@@ -767,7 +982,7 @@ export class Training {
   /** Rückgängig im Bestätigungsband (FA-LOG-03). */
   protected undo(): void {
     const band = this.band();
-    if (!band) return;
+    if (!band?.setId) return;
     this.hideBand();
     this.apply(undoSet(this.state(), band.setId));
   }
@@ -805,13 +1020,182 @@ export class Training {
    * „Weiter trainieren“ wählt, läuft bzw. hält weiter.
    */
   protected end(): void {
+    // Laufender Timer und AMRAP- bzw. EMOM-Uhr enden im Stand zum Speichern (erfasste Zeit, Runden und Minuten
+    // bleiben); hier laufen sie weiter, bis das Training wirklich endet („Weiter trainieren“ setzt sie fort)
+    const at = this.clock().toISOString();
+    let state = this.state();
+    if (state.timer) state = stopTimer(state, at)?.state ?? cancelTimer(state, at);
+    if (state.roundClock) {
+      const result = finishRoundFormat(endRoundClock(state, at), at);
+      if (result) state = result.state;
+    }
+    this.finish.emit(state);
+  }
+
+  // --- AMRAP und EMOM (#70) ---
+
+  /** „Start“: Die Uhr der Gruppe läuft ab jetzt. */
+  protected startRound(): void {
+    const now = this.clock();
+    const next = startRoundClock(this.state(), this.state().currentIndex, now.toISOString());
+    if (next === this.state()) return;
+    this.signal.prime();
+    this.hideBand();
+    this.clockSeen = null;
+    this.state.set(next);
+    this.now.set(now.getTime());
+    this.signal.timerStarted();
+    this.restStatus.set(this.t('workout.round.started'));
+    this.persist();
+  }
+
+  /** AMRAP „Runde fertig“: erfasst die Runde für alle Übungen der Gruppe. */
+  protected completeRound(): void {
+    const result = completeRound(this.state(), this.clock().toISOString());
+    if (!result) return;
+    this.state.set(result.state);
+    this.now.set(this.clock().getTime());
+    const text = this.t('workout.round.roundLogged', { round: result.round });
+    this.showBand({ setId: result.sets[0]?.id, text });
+    this.restStatus.set(text);
+    this.device.vibrate(40);
+    this.persist();
+  }
+
+  /** EMOM: Die Aufgabe der laufenden Minute ist geschafft (mit den angepassten Wiederholungen). */
+  protected completeMinute(): void {
+    const result = completeMinute(this.state(), this.clock().toISOString());
+    if (!result) return;
+    this.state.set(result.state);
+    this.now.set(this.clock().getTime());
+    const set = result.sets[0]!;
+    const exercise = result.state.exercises.find((item) =>
+      item.loggedSets.some((logged) => logged.id === set.id),
+    )!;
+    const text = this.t('workout.round.minuteLogged', {
+      minute: result.round,
+      values: this.describe(set, exercise),
+    });
+    this.showBand({ setId: set.id, text });
+    this.restStatus.set(text);
+    this.device.vibrate(40);
+    this.persist();
+  }
+
+  /** EMOM: Wiederholungen der laufenden Minute anpassen. */
+  protected minuteReps(reps: number): void {
+    const active = minuteActive(this.state(), this.clock().getTime());
+    if (!active) return;
+    this.apply(adjust({ ...this.state(), currentIndex: active.exerciseIndex }, 'reps', reps));
+  }
+
+  /** „Vorzeitig beenden“: Das Zeitfenster endet jetzt; EMOM ist damit abgeschlossen, AMRAP fragt die Runde ab. */
+  protected endRound(): void {
+    const at = this.clock().toISOString();
+    const next = endRoundClock(this.state(), at);
+    if (next === this.state()) return;
+    this.state.set(next);
+    this.now.set(this.clock().getTime());
+    this.persist();
+    this.checkTimer();
+  }
+
+  /** AMRAP nach dem Ende: Wiederholungen der angefangenen Runde je Übung. */
+  protected partialChange(change: { exerciseId: string; reps: number }): void {
+    this.apply(setPartialReps(this.state(), change.exerciseId, change.reps));
+  }
+
+  /** AMRAP „Ergebnis speichern“: Runden und angefangene Runde sind erfasst, die Pause nach der Gruppe beginnt. */
+  protected saveRound(): void {
+    this.closeRoundFormat(false);
+  }
+
+  private closeRoundFormat(silent: boolean): void {
     const state = this.state();
-    if (!state.timer) {
-      this.finish.emit(state);
+    const position = roundPosition(state, this.clock().getTime());
+    if (!position) return;
+    const group = position.group;
+    const result = finishRoundFormat(state, this.clock().toISOString());
+    if (!result) return;
+    this.restReady.set(false);
+    afterPaint(this.window, () => this.restReady.set(true));
+    this.state.set(result.state);
+    this.now.set(this.clock().getTime());
+    this.clockSeen = null;
+    const rounds = completedRounds(result.state, group);
+    const partial = Object.values(position.clock.partialReps ?? {}).reduce((a, b) => a + b, 0);
+    const text =
+      group.type === 'amrap'
+        ? this.t(partial > 0 ? 'workout.round.amrapResultPartial' : 'workout.round.amrapResult', {
+            rounds,
+            reps: partial,
+          })
+        : this.t('workout.round.emomResult', {
+            count: new Set(
+              result.state.exercises
+                .slice(group.start, group.end)
+                .flatMap((exercise) => exercise.loggedSets.map((set) => set.round)),
+            ).size,
+            minutes: group.params.minutes ?? 0,
+          });
+    this.showBand({ text });
+    this.restStatus.set(text);
+    if (!silent) this.device.vibrate([40, 60, 40]);
+    this.persist();
+  }
+
+  /**
+   * Uhr von AMRAP und EMOM bei jedem Takt: EMOM meldet jede volle Minute (Ankündigung 3 Sekunden vorher) und schließt
+   * am Ende von selbst ab, AMRAP meldet das Ende und fragt die angefangene Runde ab. Was länger als
+   * `TIMER_CATCH_UP_MS` zurückliegt, wird still nachgeholt.
+   */
+  private checkRoundClock(now: number): void {
+    const state = this.state();
+    const position = roundPosition(state, now);
+    if (!position) {
+      this.clockSeen = null;
       return;
     }
-    const at = this.clock().toISOString();
-    this.finish.emit(stopTimer(state, at)?.state ?? cancelTimer(state, at));
+    const { clock, group } = position;
+    const seen = this.clockSeen?.startedAt === clock.startedAt ? this.clockSeen : null;
+    this.clockSeen = { startedAt: clock.startedAt, minute: position.minute, ended: position.ended };
+    if (position.ended) {
+      const late = now - position.endsAt > TIMER_CATCH_UP_MS;
+      if (group.type === 'emom') {
+        if (!late && !clock.endedAt) this.signal.timerEnded();
+        this.closeRoundFormat(late);
+      } else if (!seen?.ended) {
+        if (!late && !clock.endedAt) this.signal.timerEnded();
+        this.restStatus.set(this.t('workout.round.timeUpStatus'));
+      }
+      return;
+    }
+    if (position.remainingMs <= TIMER_WARNING_MS)
+      this.warnOnce(`${clock.startedAt}:end`, position.remainingMs);
+    if (group.type !== 'emom') return;
+    const task = minuteTask(state, position);
+    if (seen && seen.minute !== position.minute) {
+      const since = 60_000 - position.minuteRemainingMs;
+      if (since <= TIMER_CATCH_UP_MS) this.signal.phaseChanged('work');
+      this.restStatus.set(
+        this.t('workout.round.minuteStatus', {
+          minute: position.minute,
+          minutes: group.params.minutes ?? 0,
+          exercise: state.exercises[task.index]!.exerciseName,
+        }),
+      );
+    }
+    // Die Übung der Minute ist die aktuelle (auch nach einem Neuladen)
+    if (
+      state.currentIndex !== task.index &&
+      state.currentIndex >= group.start &&
+      state.currentIndex < group.end
+    ) {
+      this.state.set({ ...state, currentIndex: task.index });
+      this.persist();
+    }
+    if (position.remainingMs > position.minuteRemainingMs)
+      this.warnOnce(`${clock.startedAt}:${position.minute}`, position.minuteRemainingMs);
   }
 
   /** Pfeiltasten: Gewicht um den Gewichtsschritt, Wiederholungen um eins. */

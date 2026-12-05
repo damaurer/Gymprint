@@ -1,5 +1,5 @@
 {
-  "description": "Gemeinsame Fälle der Kennzahlen, Übersichten je Übung und Bestleistungen einer Einheit (#67, #68, #69, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
+  "description": "Gemeinsame Fälle der Kennzahlen, Übersichten je Übung und Bestleistungen einer Einheit (#67, #68, #69, #70, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
   "estimatedMax": [
     { "weightKg": 100, "reps": 5, "expected": 116.7 },
     { "weightKg": 100, "reps": 1, "expected": 100 },
@@ -599,6 +599,307 @@
           { "key": "plank", "setId": "h1", "kind": "longest_hold", "value": 75 },
           { "key": "rower", "setId": "i1", "kind": "most_rounds", "value": 10 }
         ]
+      }
+    },
+    {
+      "name": "AMRAP: abgeschlossene Runden, angefangene Runde, Planerfüllung je Runde, meiste Runden je Zeitfenster",
+      "startedAt": "2026-11-27T07:00:00Z",
+      "endedAt": "2026-11-27T07:15:00Z",
+      "exercises": [
+        {
+          "key": "burpee",
+          "trackingType": "reps_bodyweight",
+          "group": { "id": "g1", "type": "amrap", "timeCapSeconds": 720 },
+          "targets": [{ "reps": 10 }],
+          "sets": [
+            { "id": "a1", "reps": 10, "round": 1 },
+            { "id": "a3", "reps": 10, "round": 2 },
+            { "id": "a5", "reps": 8, "round": 3 },
+            { "id": "a7", "reps": 10, "round": 4 },
+            { "id": "a9", "reps": 6, "round": 5, "partial": true }
+          ]
+        },
+        {
+          "key": "swing",
+          "trackingType": "reps_weight",
+          "group": { "id": "g1", "type": "amrap", "timeCapSeconds": 720 },
+          "targets": [{ "reps": 15 }],
+          "sets": [
+            { "id": "a2", "weightKg": 16, "reps": 15, "round": 1 },
+            { "id": "a4", "weightKg": 16, "reps": 15, "round": 2 },
+            { "id": "a6", "weightKg": 16, "reps": 15, "round": 3 },
+            { "id": "a8", "weightKg": 16, "reps": 12, "round": 4 }
+          ]
+        }
+      ],
+      "previous": [
+        {
+          "key": "burpee",
+          "trackingType": "reps_bodyweight",
+          "group": { "id": "s0/g1", "type": "amrap", "timeCapSeconds": 720 },
+          "sets": [
+            { "id": "p1", "reps": 12, "round": 1 },
+            { "id": "p2", "reps": 12, "round": 2 },
+            { "id": "p3", "reps": 12, "round": 3 }
+          ]
+        },
+        {
+          "key": "swing",
+          "trackingType": "reps_weight",
+          "group": { "id": "s0/g1", "type": "amrap", "timeCapSeconds": 720 },
+          "sets": [
+            { "id": "p4", "weightKg": 16, "reps": 15, "round": 1 },
+            { "id": "p5", "weightKg": 16, "reps": 15, "round": 2 },
+            { "id": "p6", "weightKg": 16, "reps": 15, "round": 3 }
+          ]
+        },
+        {
+          "key": "burpee",
+          "trackingType": "reps_bodyweight",
+          "group": { "id": "s1/g1", "type": "amrap", "timeCapSeconds": 600 },
+          "sets": [
+            { "id": "p7", "reps": 12, "round": 1 },
+            { "id": "p8", "reps": 12, "round": 2 },
+            { "id": "p9", "reps": 12, "round": 3 },
+            { "id": "p10", "reps": 12, "round": 4 },
+            { "id": "p11", "reps": 12, "round": 5 }
+          ]
+        }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 900,
+          "activeSeconds": 405,
+          "pauseSeconds": 495,
+          "setCount": 9,
+          "volumeKg": 912,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 50
+        },
+        "bestSets": ["a1", "a2"],
+        "groups": [
+          { "id": "g1", "type": "amrap", "rounds": 4, "partialReps": 6, "seconds": 720 }
+        ],
+        "records": [
+          { "key": "burpee", "setId": "a7", "kind": "amrap_rounds", "reps": 720, "value": 4 }
+        ]
+      }
+    },
+    {
+      "name": "EMOM: Planerfüllung je Minute gegen den Zielsatz der Minute, erfasste Minuten",
+      "startedAt": "2026-11-27T08:00:00Z",
+      "endedAt": "2026-11-27T08:10:30Z",
+      "exercises": [
+        {
+          "key": "squat",
+          "trackingType": "reps_weight",
+          "group": { "id": "e1", "type": "emom", "minutes": 6 },
+          "targets": [
+            { "reps": 5 },
+            { "reps": 5 },
+            { "reps": 10 }
+          ],
+          "sets": [
+            { "id": "q1", "weightKg": 60, "reps": 5, "round": 1 },
+            { "id": "q5", "weightKg": 60, "reps": 5, "round": 5 }
+          ]
+        },
+        {
+          "key": "pullup",
+          "trackingType": "reps_bodyweight",
+          "group": { "id": "e1", "type": "emom", "minutes": 6 },
+          "targets": [
+            { "reps": 8 },
+            { "reps": 8 },
+            { "reps": 6 }
+          ],
+          "sets": [
+            { "id": "u2", "reps": 8, "round": 2 },
+            { "id": "u4", "reps": 7, "round": 4 },
+            { "id": "u6", "reps": 6, "round": 6 }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 630,
+          "activeSeconds": 225,
+          "pauseSeconds": 405,
+          "setCount": 5,
+          "volumeKg": 600,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 50
+        },
+        "bestSets": ["q1", "u2"],
+        "groups": [
+          { "id": "e1", "type": "emom", "rounds": 5, "partialReps": 0, "seconds": 360 }
+        ],
+        "records": []
+      }
+    },
+    {
+      "name": "EMOM einseitig: je Minute ein Paar links/rechts gegen das Zielpaar dieser Minute",
+      "startedAt": "2026-11-27T09:00:00Z",
+      "endedAt": "2026-11-27T09:04:00Z",
+      "exercises": [
+        {
+          "key": "lunge",
+          "trackingType": "reps_weight",
+          "group": {
+            "id": "e2",
+            "type": "emom",
+            "minutes": 4
+          },
+          "targets": [
+            {
+              "reps": 6
+            },
+            {
+              "reps": 6
+            },
+            {
+              "reps": 4
+            },
+            {
+              "reps": 4
+            }
+          ],
+          "sets": [
+            {
+              "id": "k1",
+              "side": "left",
+              "weightKg": 10,
+              "reps": 6,
+              "round": 1
+            },
+            {
+              "id": "k2",
+              "side": "right",
+              "weightKg": 10,
+              "reps": 6,
+              "round": 1
+            },
+            {
+              "id": "k3",
+              "side": "left",
+              "weightKg": 10,
+              "reps": 4,
+              "round": 3
+            },
+            {
+              "id": "k4",
+              "side": "right",
+              "weightKg": 10,
+              "reps": 3,
+              "round": 3
+            }
+          ]
+        },
+        {
+          "key": "pushup",
+          "trackingType": "reps_bodyweight",
+          "group": {
+            "id": "e2",
+            "type": "emom",
+            "minutes": 4
+          },
+          "targets": [
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ],
+          "sets": [
+            {
+              "id": "w2",
+              "reps": 10,
+              "round": 2
+            }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 240,
+          "activeSeconds": 225,
+          "pauseSeconds": 15,
+          "setCount": 3,
+          "volumeKg": 190,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 67
+        },
+        "bestSets": [
+          "k1",
+          "w2"
+        ],
+        "groups": [
+          {
+            "id": "e2",
+            "type": "emom",
+            "rounds": 3,
+            "partialReps": 0,
+            "seconds": 240
+          }
+        ],
+        "records": []
+      }
+    },
+    {
+      "name": "AMRAP aus einer Einheit vor #70 (ohne Zeitfenster und Runden): Planerfüllung je Satz, keine Runden",
+      "startedAt": "2026-11-27T10:00:00Z",
+      "endedAt": "2026-11-27T10:05:00Z",
+      "exercises": [
+        {
+          "key": "burpee",
+          "trackingType": "reps_bodyweight",
+          "group": {
+            "id": "g0",
+            "type": "amrap"
+          },
+          "targets": [
+            {
+              "reps": 10
+            },
+            {
+              "reps": 10
+            }
+          ],
+          "sets": [
+            {
+              "id": "o1",
+              "reps": 10
+            },
+            {
+              "id": "o2",
+              "reps": 8
+            }
+          ]
+        }
+      ],
+      "previous": [],
+      "expected": {
+        "totals": {
+          "durationSeconds": 300,
+          "activeSeconds": 90,
+          "pauseSeconds": 210,
+          "setCount": 2,
+          "volumeKg": 0,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 50
+        },
+        "bestSets": [
+          "o1"
+        ],
+        "groups": [],
+        "records": []
       }
     }
   ]

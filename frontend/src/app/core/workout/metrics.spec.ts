@@ -1,6 +1,7 @@
 import fixtures from '../../../../../docs/formate/kennzahlen-fixtures.json';
 import {
   type ExerciseSummary,
+  type GroupSummary,
   type MetricsExercise,
   type MetricsTotals,
   type PersonalRecord,
@@ -8,6 +9,7 @@ import {
   bests,
   estimatedMax,
   exerciseSummary,
+  groupSummaries,
   pace,
   personalRecords,
   totals,
@@ -23,12 +25,13 @@ interface SessionCase {
     totals: MetricsTotals;
     bestSets: (string | null)[];
     summaries?: ExerciseSummary[];
+    groups?: GroupSummary[];
     records: PersonalRecord[];
   };
 }
 
 describe('workout metrics', () => {
-  // Dieselben Fälle prüft WorkoutMetricsTest auf dem Server (#67, #68)
+  // Dieselben Fälle prüft WorkoutMetricsTest auf dem Server (#67, #68, #70)
   for (const testCase of fixtures.sessions as unknown as SessionCase[]) {
     it(`matches the shared case: ${testCase.name}`, () => {
       expect(totals(testCase.startedAt, testCase.endedAt, testCase.exercises)).toEqual(
@@ -45,6 +48,8 @@ describe('workout metrics', () => {
             exerciseSummary(exercise.trackingType, exercise.sets),
           ),
         ).toEqual(testCase.expected.summaries);
+      if (testCase.expected.groups)
+        expect(groupSummaries(testCase.exercises)).toEqual(testCase.expected.groups);
       expect(personalRecords(testCase.exercises, bests(testCase.previous))).toEqual(
         testCase.expected.records,
       );

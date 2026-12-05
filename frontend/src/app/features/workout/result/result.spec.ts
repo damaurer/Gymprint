@@ -34,6 +34,7 @@ const RESULT: SessionResult = {
       value: 62.5,
     },
   ],
+  groups: [],
   exercises: [
     {
       exerciseId: 'pull',
