@@ -10,6 +10,8 @@ import app.gymprint.ai.archfixture.AiUsesRival;
 import app.gymprint.ai.repository.AiOwnRepositoryFixture;
 import app.gymprint.ai.tool.archfixture.ToolUsesRepository;
 import app.gymprint.example.repository.ExampleNoteRepository;
+import app.gymprint.notification.archfixture.NotificationUsesRivalPolicy;
+import app.gymprint.notification.archfixture.NotificationUsesRivalProfile;
 import app.gymprint.rival.archfixture.RivalFixture;
 import archfixture.domain.BadEntity;
 import archfixture.domain.OwnFieldEntity;
@@ -115,6 +117,14 @@ class ArchitectureRulesDetectViolationsTest {
     void aiUsingRivalIsDetected() {
         JavaClasses classes = new ClassFileImporter().importClasses(AiUsesRival.class, RivalFixture.class);
         assertThat(ArchitectureRules.AI_DOES_NOT_ACCESS_RIVAL.evaluate(classes).hasViolation()).isTrue();
+    }
+
+    @Test
+    void foreignModuleUsingRivalInternalsIsDetected() {
+        JavaClasses classes = new ClassFileImporter().importClasses(NotificationUsesRivalProfile.class, app.gymprint.rival.domain.RivalProfile.class);
+        assertThat(ArchitectureRules.RIVAL_INTERNALS_STAY_IN_RIVAL.evaluate(classes).hasViolation()).isTrue();
+        JavaClasses service = new ClassFileImporter().importClasses(NotificationUsesRivalPolicy.class, app.gymprint.rival.service.RivalAccessPolicy.class);
+        assertThat(ArchitectureRules.RIVAL_INTERNALS_STAY_IN_RIVAL.evaluate(service).hasViolation()).isFalse();
     }
 
     @Test

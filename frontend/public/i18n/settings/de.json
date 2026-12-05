@@ -9,7 +9,8 @@
       "help": "Hilfe und Rechtliches",
       "danger": "Gefahrenbereich",
       "gym": "Gym",
-      "reminders": "Erinnerungen"
+      "reminders": "Erinnerungen",
+      "rivals": "Kontrahenten"
     },
     "statistics": {
       "workouts": "Einheiten",
@@ -360,6 +361,53 @@
       "planProposal": "Neuer Planvorschlag",
       "proposalExpiring": "Vorschlag läuft bald ab",
       "coachAnswer": "KI-Antwort fertig"
+    },
+    "rivals": {
+      "group": "Kontrahenten",
+      "row": "Kontrahenten-Modus",
+      "status": {
+        "active": "An",
+        "paused": "Pausiert",
+        "none": "Aus",
+        "outdated": "Neue Einwilligung nötig",
+        "excluded": "Ausgeschlossen"
+      },
+      "title": "Kontrahenten",
+      "eyebrow": "Einstellungen · Kontrahenten-Modus",
+      "mode": "Kontrahenten-Modus",
+      "modeHint": "Ausschalten pausiert nur, Verbindungen bleiben",
+      "off": "Der Modus ist aus. Beim Einschalten zeigt dir Gymprint zuerst, was geteilt wird.",
+      "outdated": "Die Einwilligung hat sich geändert. Der Modus ruht, bis du der neuen Fassung zustimmst.",
+      "outdatedAction": "Neue Fassung ansehen",
+      "excluded": "Du bist vom Kontrahenten-Modus ausgeschlossen.",
+      "shareValues": "Werte bei Bestleistungen mitteilen",
+      "shareValuesHint": "z. B. {{value}}",
+      "hideDetails": "Details verbergen",
+      "hideDetailsHint": "Benachrichtigung zeigt nur „Neues von einem Kontrahenten“",
+      "quiet": "Ruhezeiten",
+      "quietHint": "Keine Benachrichtigung, nur Übersicht",
+      "quietFrom": "Von",
+      "quietTo": "Bis",
+      "blocked": "Blockierte Personen",
+      "all": "Alle Kontrahenten",
+      "identity": "Deinen Namen änderst du im Konto, die Form der Reaktionen im Fitnessprofil.",
+      "revoke": "Einwilligung widerrufen",
+      "revokeHint": "Beendet alle Verbindungen und löscht deine Mitteilungen",
+      "revokeOffline": "Zum Widerrufen brauchst du eine Verbindung.",
+      "revoked": "Einwilligung widerrufen. Der Kontrahenten-Modus ist aus.",
+      "revokeFailed": "Widerrufen hat nicht geklappt. Bitte versuche es noch einmal.",
+      "paused": "Pausiert. Es geht nichts mehr hinaus und nichts mehr herein.",
+      "revokeSheet": {
+        "title": "Einwilligung widerrufen?",
+        "message": "Das lässt sich nicht rückgängig machen. Wenn du nur eine Pause willst, schalte den Modus aus.",
+        "connections": "Alle Verbindungen werden beendet",
+        "connectionsCount": "Alle {{count}} Verbindungen werden beendet",
+        "messages": "Deine Mitteilungen und Reaktionen werden gelöscht, auch bei deinen Kontrahenten",
+        "blocks": "Blockierungen bleiben bestehen",
+        "newConsent": "Für neue Verbindungen brauchst du eine neue Einwilligung",
+        "confirm": "Widerrufen und löschen",
+        "pause": "Nur pausieren"
+      }
     }
   }
 }

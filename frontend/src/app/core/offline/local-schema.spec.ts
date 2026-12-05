@@ -455,6 +455,19 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('proposal-change').where('proposalId').equals('p1').count()).toBe(1);
     db.close();
   },
+  22: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(21));
+    await before.open();
+    await before.records('plan-proposal').put({ id: 'p1', status: 'open', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(22));
+    await db.open();
+    expect(await db.records('plan-proposal').count()).toBe(1);
+    await db.records('rival-profile').put({ id: 'o1', active: true, fieldClock: {} });
+    expect(await db.records('rival-profile').get('o1')).toMatchObject({ active: true });
+    db.close();
+  },
 };
 
 describe('local schema', () => {

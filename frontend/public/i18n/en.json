@@ -239,6 +239,12 @@
       "proposalClosed": "This suggestion has already been decided or has expired.",
       "onboardingClosed": "The onboarding conversation has already ended or was cancelled.",
       "onboardingInvalid": "That value doesn't fit. Please check it."
+    },
+    "rival": {
+      "consentRequired": "Rival mode needs your consent first.",
+      "consentOutdated": "The consent for rival mode has changed. Please agree to the new version.",
+      "excluded": "You have been excluded from rival mode.",
+      "paused": "Rival mode is turned off."
     }
   },
   "design": {
@@ -598,7 +604,8 @@
     "gymChecklist": "Set up gym",
     "equipmentNew": "New equipment",
     "equipmentEdit": "Edit equipment",
-    "shareGym": "Shared home gym"
+    "shareGym": "Shared home gym",
+    "rivalsConsent": "Rival mode"
   },
   "workout": {
     "title": "Workout",

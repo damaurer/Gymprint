@@ -33,6 +33,7 @@ import { AccountService } from '../core/auth/account.service';
 import { CoachService } from '../core/coach/coach.service';
 import { ExerciseProposalService } from '../core/coach/exercise-proposal.service';
 import { ProgramService } from '../core/program/program.service';
+import { RivalService } from '../core/rivals/rival.service';
 import { CoachChat } from '../features/coach/coach-chat';
 import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 import { ShortcutService } from '../core/shortcuts/shortcut.service';
@@ -134,6 +135,8 @@ export class Shell {
     preloadWorkout();
     // KI-Store (#101): laufende Antwort wieder aufnehmen, Zustand der KI-Schaltfläche, Toast
     inject(CoachService).start();
+    // Kontrahenten-Modus (#115): Eintrag in der Navigation nur bei eingeschaltetem Modus
+    inject(RivalService).start();
     // Offene Übungsvorschläge des Trainers (#102) melden „Aktion nötig“
     inject(ExerciseProposalService);
     // Offener Planvorschlag (#108, FA-PROG-16): gelbe KI-Schaltfläche, bis entschieden ist

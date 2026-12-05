@@ -1,0 +1,53 @@
+{
+  "rivals": {
+    "consent": {
+      "step": "Kontrahenten-Modus · Schritt {{step}} von 3",
+      "progress": "Schritt {{step}} von 3",
+      "close": "Schließen",
+      "outdated": "Die Einwilligung hat sich geändert. Stimme der neuen Fassung zu, damit der Modus wieder läuft.",
+      "excluded": "Du bist vom Kontrahenten-Modus ausgeschlossen und kannst ihn nicht einschalten.",
+      "offline": "Zum Einschalten brauchst du eine Verbindung.",
+      "next": "Weiter",
+      "back": "Zurück",
+      "cancel": "Abbrechen",
+      "agree": "Zustimmen und einschalten",
+      "enabled": "Der Kontrahenten-Modus ist an.",
+      "failed": "Einschalten hat nicht geklappt. Bitte versuche es noch einmal.",
+      "previewFailed": "Die Vorschau lässt sich gerade nicht laden.",
+      "notificationsHint": "Ohne Benachrichtigungen siehst du Neues nur in der Übersicht.",
+      "step1": {
+        "title": "Was geteilt wird",
+        "shared": "Das erfahren deine Kontrahenten",
+        "sharedName": "Dein Name, so wie er in deinem Konto steht",
+        "sharedStart": "Wann du ein Training startest und welchen Plan",
+        "sharedRecord": "Wenn du eine neue Bestleistung schaffst",
+        "sharedReactions": "Deine Reaktionen auf ihre Mitteilungen",
+        "never": "Das erfahren sie nie",
+        "neverGym": "Dein Gym und deinen Standort",
+        "neverEnd": "Wann du dein Training beendest",
+        "neverBody": "Gewicht, Maße, Ernährung und Gesundheitsangaben",
+        "neverCoach": "Deine Gespräche mit dem KI-Trainer",
+        "note": "Jeder Trainingsstart wird mitgeteilt. Einzelne Trainings lassen sich nicht ausnehmen. Ausschalten pausiert den Modus, ein Widerruf beendet alle Verbindungen und löscht deine Mitteilungen."
+      },
+      "step2": {
+        "title": "So sehen dich Kontrahenten",
+        "intro": "So erscheint dein Start bei deinen Kontrahenten:",
+        "app": "Gymprint",
+        "now": "jetzt",
+        "started": "hat ein Training gestartet: Tag B Pull · 6 Übungen",
+        "nameFallback": "Dein Name",
+        "nameHint": "Der Name kommt aus deinem Konto. Im Kontrahenten-Modus trittst du immer mit deinem echten Namen auf.",
+        "shareValues": "Wert bei Bestleistungen mitteilen",
+        "shareValuesHint": "Mit Wert: „neue Bestleistung im Bankdrücken: {{value}}“. Ohne: nur die Übung."
+      },
+      "step3": {
+        "title": "Reaktionen an dich",
+        "intro": "Kontrahenten reagieren nur mit vorgefertigten Sätzen. Sie kommen in der Form an, die zu deinem Fitnessprofil passt.",
+        "example": "Beispiel",
+        "reacts": "{{name}} reagiert",
+        "changeProfile": "im Fitnessprofil ändern",
+        "note": "Ohne Angabe im Profil erhältst du die neutrale Form. Danach fragt Gymprint, ob es dir Benachrichtigungen senden darf."
+      }
+    }
+  }
+}

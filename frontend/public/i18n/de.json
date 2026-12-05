@@ -239,6 +239,12 @@
       "proposalClosed": "Die Vorschau ist schon entschieden oder abgelaufen.",
       "onboardingClosed": "Das Erstgespräch ist schon abgeschlossen oder wurde abgebrochen.",
       "onboardingInvalid": "Diese Angabe passt nicht. Prüfe den Wert."
+    },
+    "rival": {
+      "consentRequired": "Für den Kontrahenten-Modus brauchst du zuerst die Einwilligung.",
+      "consentOutdated": "Die Einwilligung in den Kontrahenten-Modus hat sich geändert. Bitte stimme der neuen Fassung zu.",
+      "excluded": "Du bist vom Kontrahenten-Modus ausgeschlossen.",
+      "paused": "Der Kontrahenten-Modus ist ausgeschaltet."
     }
   },
   "design": {
@@ -598,7 +604,8 @@
     "gymChecklist": "Gym einrichten",
     "equipmentNew": "Neues Gerät",
     "equipmentEdit": "Gerät bearbeiten",
-    "shareGym": "Geteiltes Homegym"
+    "shareGym": "Geteiltes Homegym",
+    "rivalsConsent": "Kontrahenten-Modus"
   },
   "workout": {
     "title": "Training",

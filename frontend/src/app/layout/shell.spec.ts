@@ -9,6 +9,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 import { routes } from '../app.routes';
 import { AccountService } from '../core/auth/account.service';
 import { PrivacyService } from '../core/privacy/privacy.service';
+import { RivalService } from '../core/rivals/rival.service';
 import { registerHelpShortcut } from '../core/shortcuts/help-shortcut';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
@@ -81,6 +82,9 @@ describe('Shell', () => {
       acceptedAt: '2026-11-20T08:00:00Z',
       required: false,
     });
+    // Kontrahenten-Modus (#115): eingeschaltet, damit die Bereiche erreichbar sind; die Navigation steuert der Test
+    vi.spyOn(RivalService.prototype, 'currentStatus').mockResolvedValue('active');
+    vi.spyOn(RivalService.prototype, 'start').mockImplementation(() => undefined);
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),

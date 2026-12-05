@@ -1,0 +1,89 @@
+# Kontrahenten-Modus (#115, docs/02 §3.3 RivalProfile, §3.8a, ADR 0088).
+# rival_profile: genau ein Datensatz je Person, ID = Profil-ID; entsteht mit der ersten Einwilligung. consent_version leer
+# heißt keine Einwilligung (nie erteilt oder widerrufen). Einstellungen „neuester gewinnt“ je Feld (field_clock),
+# Einwilligung und Ausschluss schreibt nur der Server. Kein Geschlecht, kein Name: die kommen aus profile bzw. account.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0001-rival-profile
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: rival_profile
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rival_profile
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_rival_profile_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: consent_version
+                  type: integer
+              - column:
+                  name: consented_at
+                  type: timestamp with time zone
+              - column:
+                  name: share_values
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quiet_from
+                  type: varchar(5)
+              - column:
+                  name: quiet_to
+                  type: varchar(5)
+              - column:
+                  name: hide_details
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: excluded_at
+                  type: timestamp with time zone
+              - column:
+                  name: excluded_reason
+                  type: varchar(500)
+              - column:
+                  name: field_clock
+                  type: text
+        - createIndex:
+            tableName: rival_profile
+            indexName: ix_rival_profile_owner_id
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+        - sql:
+            sql: alter table rival_profile add constraint ck_rival_profile_id_owner check (id = owner_id)

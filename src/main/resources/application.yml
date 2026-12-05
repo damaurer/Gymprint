@@ -41,7 +41,7 @@ spring:
       enabled: true
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
-    basename: i18n/notification,i18n/coach,i18n/onboarding
+    basename: i18n/notification,i18n/coach,i18n/onboarding,i18n/rival
     fallback-to-system-locale: false
   docker:
     compose:
@@ -217,6 +217,10 @@ gymprint:
     max-attempts: 5
     initial-retry-delay: 2s
     max-retry-delay: 5m
+  # Kontrahenten-Modus (#115, docs/02 §3.8a, ADR 0088): Fassung der Einwilligung (Texte `rivals.consent.*` im Client).
+  # Ändert sich der Umfang, steigt die Fassung zusammen mit den Texten; der Modus ruht dann, bis neu zugestimmt ist.
+  rival:
+    consent-version: 1
   # Trainingserinnerungen (#92, docs/03 „Erinnerungen“, ADR 0065): Versand jede Minute mit ShedLock, nach einem Ausfall
   # bis 30 Minuten nachholen, Versandprotokoll 30 Tage
   reminders:

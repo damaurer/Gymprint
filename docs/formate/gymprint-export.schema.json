@@ -118,6 +118,14 @@
             "onboarding": { "type": "array", "items": { "$ref": "#/$defs/coachOnboarding" } }
           }
         },
+        "rival": {
+          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (nur Namen), eigene Mitteilungen und Reaktionen folgen (#117 bis #119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import (#94) legt die Vorlieben nur an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter; eigene Homegyms legt er neu an, wenn es keins mit dieser ID oder diesem Namen gibt, samt ihren Geräten.",
           "type": "object",
@@ -219,6 +227,21 @@
   "$defs": {
     "nullableString": { "type": ["string", "null"] },
     "nullableTime": { "type": ["string", "null"], "format": "date-time" },
+    "rivalProfile": {
+      "type": "object",
+      "required": ["active", "shareValues", "hideDetails", "quietFrom", "quietTo", "consentVersion", "consentedAt", "excludedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "active": { "type": "boolean" },
+        "shareValues": { "type": "boolean" },
+        "hideDetails": { "type": "boolean" },
+        "quietFrom": { "type": ["string", "null"], "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "quietTo": { "type": ["string", "null"], "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "consentVersion": { "type": ["integer", "null"], "minimum": 1 },
+        "consentedAt": { "$ref": "#/$defs/nullableTime" },
+        "excludedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
     "profile": {
       "type": "object",
       "required": [

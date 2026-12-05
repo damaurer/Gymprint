@@ -6,6 +6,7 @@ import { exerciseSettingsExportSection } from '../exercises/exercise-settings-ex
 import { settingsExportSection } from '../settings/settings-export';
 import { planExportSection } from '../plans/plan-usage';
 import { coachExportSection } from '../coach/coach-export';
+import { rivalExportSection } from '../rivals/rival-export';
 import { nutritionExportSection } from '../nutrition/nutrition-export';
 import { fitnessProfileExportSection } from '../profile/profile-export';
 import { programExportSection } from '../program/program-export';
@@ -55,6 +56,7 @@ export const LOCAL_EXPORT_SECTIONS = new InjectionToken<readonly LocalExportSect
       fitnessProfileExportSection,
       programExportSection,
       coachExportSection,
+      rivalExportSection,
     ],
   },
 );

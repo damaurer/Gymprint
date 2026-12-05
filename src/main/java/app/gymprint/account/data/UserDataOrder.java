@@ -97,5 +97,11 @@ public final class UserDataOrder {
      */
     public static final int COACH = 70;
 
+    /**
+     * Kontrahenten-Modus (#115): Profil mit Einwilligung und Einstellungen; Verbindungen, Mitteilungen und Reaktionen
+     * folgen (#117 bis #119). Hängt nur am Profil; gelöscht über den {@code RivalDataEraser}.
+     */
+    public static final int RIVAL = 75;
+
     private UserDataOrder() {}
 }
