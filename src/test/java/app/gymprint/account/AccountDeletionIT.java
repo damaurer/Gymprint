@@ -14,6 +14,7 @@ import app.gymprint.exercise.domain.MovementPattern;
 import app.gymprint.exercise.domain.MuscleGroup;
 import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.repository.ExerciseRepository;
+import app.gymprint.settings.service.ExerciseSettingIds;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.KeycloakBrowser;
 import app.gymprint.test.TestIds;
@@ -96,6 +97,10 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         Map<String, Runnable> creators = new LinkedHashMap<>();
         creators.put("consent_record", () -> {});
         creators.put("user_settings", () -> pushSettings(browser, owner));
+        // Übungs- und Geräteeinstellungen (#71)
+        UUID rower = Exercise.libraryId("ex-row");
+        creators.put("user_exercise_setting", () -> pushOperation(browser, "exercise-setting", ExerciseSettingIds.exerciseSetting(owner, rower), Map.of("exerciseId", rower, "setCount", 3)));
+        creators.put("user_equipment_setting", () -> pushOperation(browser, "equipment-setting", ExerciseSettingIds.equipmentSetting(owner, rower, null), Map.of("exerciseId", rower, "entries", List.of(Map.of("name", "Sitz", "value", "5")))));
         creators.put("sync_change", () -> {});
         creators.put("idempotency_key", () -> {});
         creators.put("example_note", () -> notes.create(owner, null, "Kniebeugen"));
@@ -240,6 +245,23 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         op.put("idempotencyKey", UUID.randomUUID());
         op.put("entity", entity);
         op.put("id", UUID.randomUUID());
+        op.put("op", "CREATE");
+        op.put("patch", patch);
+        op.put("clientTs", Instant.now());
+        try {
+            var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            assertThat(response.body()).contains("APPLIED");
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void pushOperation(KeycloakBrowser browser, String entity, UUID id, Map<String, Object> patch) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", entity);
+        op.put("id", id);
         op.put("op", "CREATE");
         op.put("patch", patch);
         op.put("clientTs", Instant.now());

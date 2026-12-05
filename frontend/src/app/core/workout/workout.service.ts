@@ -1,13 +1,16 @@
 import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 
 import { ExerciseLibraryService } from '../exercises/exercise-library.service';
+import { resolveExercise } from '../exercises/exercise-settings';
+import { ExerciseSettingsService } from '../exercises/exercise-settings.service';
 import type { LibraryExercise } from '../exercises/exercise-library';
 import type { LocalDb } from '../offline/local-db';
-import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
+import { LOCAL_NOW, LocalChangeError, LocalStore } from '../offline/local-store.service';
 import { PreferencesService } from '../preferences/preferences.service';
-import type { Plan } from '../plans/plan';
-import { type GroupParams, planBlocks } from '../plans/plan-groups';
+import type { Plan, PlanExercise } from '../plans/plan';
+import { PlanService } from '../plans/plan.service';
 import { trackingTypeOf } from '../plans/set-fields';
+import { type GroupParams, planBlocks } from '../plans/plan-groups';
 import {
   ACTIVE_WORKOUT_ENTITY,
   WORKOUT_SESSION_ENTITY,
@@ -19,6 +22,15 @@ import {
   toActiveWorkout,
 } from './workout';
 import { WorkoutHistory } from './workout-history';
+import {
+  PLAN_PROPOSAL_KEY,
+  applyTargetChanges,
+  candidateOf,
+  settingUpdates,
+  targetChanges,
+  type PlanProposal,
+  type TargetChange,
+} from './workout-settings';
 
 /** Nachricht des Service Workers nach „Satz abschließen“ in der Benachrichtigung (`sw.ts`). */
 export const WORKOUT_CHANGED_MESSAGE = 'WORKOUT_CHANGED';
@@ -34,6 +46,8 @@ export class WorkoutService {
   private readonly store = inject(LocalStore);
   private readonly library = inject(ExerciseLibraryService);
   private readonly history = inject(WorkoutHistory);
+  private readonly exerciseSettings = inject(ExerciseSettingsService);
+  private readonly plans = inject(PlanService);
   private readonly language = inject(PreferencesService).language;
   private readonly now = inject(LOCAL_NOW);
 
@@ -69,13 +83,16 @@ export class WorkoutService {
 
   /**
    * Startet ein Training aus einem Plan (FA-WORK-01): Übungen mit Zielsätzen, Namen als Momentaufnahme und den
-   * zuletzt erreichten Werten aus der lokalen Historie. Liefert das neue Training.
+   * zuletzt erreichten Werten aus der lokalen Historie. Übungs- und Geräteeinstellungen (#71) kommen aus dem lokalen
+   * Spiegel, Vorrang nach `resolveExercise`. Liefert das neue Training.
    */
   async start(plan: Plan): Promise<ActiveWorkout> {
     const lookups = await Promise.all(
       plan.exercises.map((item) => this.library.find(item.exerciseId)),
     );
-    const previous = await this.history.lastValues(plan.exercises.map((item) => item.exerciseId));
+    const ids = plan.exercises.map((item) => item.exerciseId);
+    const previous = await this.history.lastValues(ids);
+    const settings = await this.exerciseSettings.forExercises(ids);
     const blocks = planBlocks(plan.exercises);
     const position = new Map<string, { member: number; members: number }>();
     for (const block of blocks)
@@ -83,14 +100,20 @@ export class WorkoutService {
         block.members.forEach((member, at) =>
           position.set(member.exercise.id, { member: at, members: block.members.length }),
         );
-    const exercises = plan.exercises.map((item, index): WorkoutExercise =>
-      compact({
+    const exercises = plan.exercises.map((item, index): WorkoutExercise => {
+      const own = settings.get(item.exerciseId);
+      const resolved = resolveExercise(item, own?.setting, lookups[index]?.defaultTrackingType);
+      const entries = own?.equipment?.entries;
+      const exercise: WorkoutExercise = compact({
         id: crypto.randomUUID(),
         exerciseId: item.exerciseId,
         exerciseName: this.nameOf(lookups[index]),
-        trackingType: trackingTypeOf(item, lookups[index]?.defaultTrackingType),
+        trackingType: resolved.trackingType,
         equipment: lookups[index]?.equipment,
-        params: item.params,
+        params: resolved.params,
+        timerMode: resolved.timerMode,
+        equipmentSettings: entries && entries.length > 0 ? entries : undefined,
+        equipmentSettingsAtStart: entries && entries.length > 0 ? entries : undefined,
         groupId: item.groupId,
         groupType: item.groupId ? item.groupType : undefined,
         groupParams: item.groupId ? (item.groupParams as GroupParams | undefined) : undefined,
@@ -98,17 +121,18 @@ export class WorkoutService {
         // Gruppen (#70): Zielsätze je Runde bzw. Minute nach ADR 0035
         targets: item.groupId
           ? groupTargets(
-              item.sets,
+              resolved.sets,
               item.groupType ?? 'superset',
               item.groupParams as GroupParams | undefined,
               position.get(item.id)?.member ?? 0,
               position.get(item.id)?.members ?? 1,
             )
-          : item.sets,
+          : resolved.sets,
         previous: previous.get(item.exerciseId) ?? [],
         loggedSets: [],
-      }),
-    );
+      });
+      return { ...exercise, settingBase: candidateOf(exercise) };
+    });
     const workout: ActiveWorkout = {
       id: crypto.randomUUID(),
       startedAt: this.now().toISOString(),
@@ -157,7 +181,10 @@ export class WorkoutService {
   async finish(workout: ActiveWorkout, correctedEnd?: string): Promise<string> {
     const id = crypto.randomUUID();
     const endedAt = correctedEnd ?? this.now().toISOString();
-    await this.enqueue(() =>
+    // Übungseinstellungen aktualisieren (FA-SET-EX-03): als eigene Operationen in derselben Transaktion wie die Einheit.
+    // Legt der Abgleich zwischen Lesen und Schreiben eine Einstellung an oder entfernt sie (anderes Gerät,
+    // Zusammenführen), schlägt die Transaktion fehl; dann einmal mit dem neuen Stand, damit das Beenden nicht scheitert.
+    const write = async () =>
       this.store.writeAll([
         {
           entity: WORKOUT_SESSION_ENTITY,
@@ -166,9 +193,71 @@ export class WorkoutService {
           patch: sessionPatch(workout, endedAt, correctedEnd !== undefined),
         },
         { entity: ACTIVE_WORKOUT_ENTITY, id: workout.id, op: 'DELETE' },
-      ]),
-    );
+        ...(await this.settingChanges(workout)),
+      ]);
+    await this.enqueue(async () => {
+      try {
+        await write();
+      } catch (error) {
+        if (!(error instanceof LocalChangeError) || error.reason === 'reservedField') throw error;
+        await write();
+      }
+    });
+    // Rückfrage „Auch im Plan übernehmen?“ im Ergebnis, nur bei geänderten Zielwerten, die „Ja“ übernehmen kann (E-35)
+    const changes = await this.applicableChanges(workout);
+    const db = await this.store.database();
+    if (changes.length > 0 && workout.planId) {
+      const proposal: PlanProposal = { sessionId: id, planId: workout.planId, changes };
+      await db.meta.put({ key: PLAN_PROPOSAL_KEY, value: proposal });
+    } else {
+      await db.meta.delete(PLAN_PROPOSAL_KEY);
+    }
     return id;
+  }
+
+  /**
+   * Geänderte Zielwerte, die sich in den Plan übernehmen lassen. Hat die Übungseinstellung Art oder Seiten gegenüber
+   * dem Plan geändert (ADR 0044), passen die Sätze des Trainings nicht zu denen des Plans; dann wird nicht gefragt.
+   */
+  private async applicableChanges(workout: ActiveWorkout): Promise<TargetChange[]> {
+    const changes = targetChanges(workout);
+    if (changes.length === 0 || !workout.planId) return [];
+    const plan = await this.plans.get(workout.planId);
+    if (!plan) return [];
+    const types = new Map<string, string | undefined>();
+    for (const change of changes)
+      types.set(
+        change.exerciseId,
+        (await this.library.find(change.exerciseId))?.defaultTrackingType,
+      );
+    const typeOf = (item: PlanExercise) => trackingTypeOf(item, types.get(item.exerciseId));
+    return changes.filter((change) => applyTargetChanges(plan, [change], typeOf) !== null);
+  }
+
+  /** Operationen für die im Training geänderten Übungs- und Geräteeinstellungen (`settingUpdates`). */
+  private async settingChanges(workout: ActiveWorkout) {
+    const stored = await this.exerciseSettings.forExercises(
+      workout.state.exercises.map((exercise) => exercise.exerciseId),
+    );
+    return this.exerciseSettings.changes(
+      settingUpdates(
+        workout,
+        new Map([...stored].map(([exerciseId, own]) => [exerciseId, own.setting])),
+      ),
+      'workout',
+    );
+  }
+
+  /** Offene Rückfrage „Auch im Plan übernehmen?“ zu dieser Einheit. */
+  async planProposal(sessionId: string): Promise<PlanProposal | null> {
+    const entry = await (await this.store.database()).meta.get(PLAN_PROPOSAL_KEY);
+    const proposal = entry?.value as PlanProposal | undefined;
+    return proposal?.sessionId === sessionId ? proposal : null;
+  }
+
+  /** Die Rückfrage ist beantwortet (oder verlassen); sie erscheint nicht noch einmal. */
+  async clearPlanProposal(): Promise<void> {
+    await (await this.store.database()).meta.delete(PLAN_PROPOSAL_KEY);
   }
 
   /** Verwirft das Training ohne Einheit (FR-01, FR-02). */

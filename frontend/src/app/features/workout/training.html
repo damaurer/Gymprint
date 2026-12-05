@@ -93,6 +93,7 @@
             (markChange)="mark($event)"
             (modeChange)="setMode($event)"
             (intensityChange)="phaseIntensity($event)"
+            (restChange)="intervalRest($event)"
           />
         </li>
         @for (next of upcoming(exercise); track next.number) {
@@ -107,6 +108,37 @@
       }
     }
   </ol>
+</ng-template>
+
+<!-- Geräteeinstellungen unter dem Übungsnamen (#71): antippbar, geänderte Werte tragen „geändert“ -->
+<ng-template #equipmentRow let-exercise>
+  <button
+    type="button"
+    class="equipment-row"
+    data-testid="equipment-settings"
+    aria-haspopup="dialog"
+    [attr.aria-label]="equipmentLabel(exercise)"
+    (click)="editEquipment(exercise)"
+  >
+    <gp-icon name="settings" />
+    @if (exercise.equipmentSettings?.length) {
+      <span class="equipment-entries">
+        @for (entry of exercise.equipmentSettings; track entry.name; let last = $last) {
+          <span class="equipment-entry">
+            {{ entry.name }} <span class="gp-num">{{ entry.value }}</span>
+            @if (equipmentChanged(exercise).has(entry.name)) {
+              <span class="equipment-changed">{{ 'workout.equipment.changed' | translate }}</span>
+            }
+          </span>
+          @if (!last) {
+            <span aria-hidden="true">·</span>
+          }
+        }
+      </span>
+    } @else {
+      <span class="equipment-add">{{ 'workout.equipment.add' | translate }}</span>
+    }
+  </button>
 </ng-template>
 
 <ng-template #typeButton let-exercise let-index="index">
@@ -402,6 +434,10 @@
     <section class="center" aria-labelledby="workout-current">
       @if (current(); as exercise) {
         <h2 id="workout-current" class="current-name">{{ exercise.exerciseName }}</h2>
+        <ng-container
+          [ngTemplateOutlet]="equipmentRow"
+          [ngTemplateOutletContext]="{ $implicit: exercise }"
+        />
         <ng-container [ngTemplateOutlet]="groupBlock" />
         @if (active(); as active) {
           <div class="active-head">
@@ -423,6 +459,7 @@
             (markChange)="mark($event)"
             (modeChange)="setMode($event)"
             (intensityChange)="phaseIntensity($event)"
+            (restChange)="intervalRest($event)"
           />
         } @else if (!roundView()) {
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>
@@ -503,6 +540,10 @@
         </h2>
         @if (i === state().currentIndex) {
           <div class="panel" [id]="'workout-exercise-' + i">
+            <ng-container
+              [ngTemplateOutlet]="equipmentRow"
+              [ngTemplateOutletContext]="{ $implicit: exercise }"
+            />
             <ng-container [ngTemplateOutlet]="groupBlock" />
             <ng-container
               [ngTemplateOutlet]="setList"

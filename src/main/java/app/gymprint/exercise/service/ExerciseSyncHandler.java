@@ -66,10 +66,12 @@ public class ExerciseSyncHandler extends EntitySyncHandler<Exercise> {
 
     private final ExerciseRepository exercises;
     private final ObjectProvider<ExerciseUsage> usages;
+    private final ObjectProvider<ExerciseDeletionListener> deletionListeners;
 
     public ExerciseSyncHandler(
         ExerciseRepository exercises,
         ObjectProvider<ExerciseUsage> usages,
+        ObjectProvider<ExerciseDeletionListener> deletionListeners,
         SyncChangeRecorder changes,
         Clock clock,
         SyncProperties properties
@@ -77,6 +79,7 @@ public class ExerciseSyncHandler extends EntitySyncHandler<Exercise> {
         super(changes, clock, properties);
         this.exercises = exercises;
         this.usages = usages;
+        this.deletionListeners = deletionListeners;
     }
 
     @Override
@@ -218,6 +221,8 @@ public class ExerciseSyncHandler extends EntitySyncHandler<Exercise> {
         if (!usesOf(entity.getId(), entity.getOwnerId()).isEmpty()) {
             throw ExerciseErrors.inUse();
         }
+        // Persönliches zur Übung (z. B. Übungseinstellungen, #71) verschwindet mit ihr
+        deletionListeners.orderedStream().forEach(listener -> listener.beforeDelete(entity.getOwnerId(), entity.getId()));
         exercises.delete(entity);
     }
 

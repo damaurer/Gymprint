@@ -1,3 +1,4 @@
+import type { EquipmentEntry } from '../exercises/exercise-settings';
 import { normalizeKg } from '../format/weight';
 import { type MetricsExercise, type MetricsGroup, type MetricsTarget, totals } from './metrics';
 import type { LocalRecord } from '../offline/local-db';
@@ -83,7 +84,16 @@ export interface LoggedSet extends SetValues {
   readonly round?: number;
   /** AMRAP: Satz der angefangenen Runde am Ende des Zeitfensters (#70). */
   readonly partial?: boolean;
+  /**
+   * Im Training geänderte Zielwerte dieses Satzes (#71): Felder, deren Wert die Person gegenüber dem Zielsatz des Plans
+   * geändert hat (nicht gemessene Werte eines Timers). Grundlage der Frage „Auch im Plan übernehmen?“; geht nicht an
+   * den Server.
+   */
+  readonly adjusted?: readonly AdjustedField[];
 }
+
+/** Zielwerte, die im Training geändert werden können; `restSeconds` nur als Pausenphase eines Intervalls. */
+export type AdjustedField = PlanValueField | 'restSeconds';
 
 /** Kennzeichen des aktiven Satzes neben den Werten: Satzart, Anstrengung und Notiz (FA-LOG-04, FA-LOG-05). */
 export interface SetMark {
@@ -121,6 +131,28 @@ export interface WorkoutExercise {
   /** Satzart, Anstrengung und Notiz des aktiven Satzes; gelten nur für ihn (anders als `draft`). */
   readonly mark?: SetMark;
   /** Halten auf Zeit: Countdown oder Stoppuhr, gewählt in diesem Training (FA-TYPE-06). */
+  readonly timerMode?: TimerMode;
+  /** Intervall: im Training geänderte Pausenphase in Sekunden; gilt für diesen und die folgenden Sätze (#71). */
+  readonly intervalRest?: number;
+  /** Erfassungsart und Parameter beim Start (#71); beim Abschluss wird nur Geändertes als Übungseinstellung gespeichert. */
+  readonly settingBase?: SettingCandidate;
+  /** Geräteeinstellungen dieser Übung (FA-SET-EX-02), im Training geändert; gelten sofort. */
+  readonly equipmentSettings?: readonly EquipmentEntry[];
+  /** Geräteeinstellungen beim Start, für „geändert“ und das Speichern beim Abschluss. */
+  readonly equipmentSettingsAtStart?: readonly EquipmentEntry[];
+}
+
+/**
+ * Was von einer Übung im Training als Übungseinstellung gilt (#71, ADR 0044): Erfassungsart und ihre Parameter. Beim
+ * Start festgehalten und beim Abschluss verglichen (`core/workout/workout-settings.ts`).
+ */
+export interface SettingCandidate {
+  readonly trackingType: TrackingType;
+  readonly unilateral?: boolean;
+  readonly intervalWork?: number;
+  readonly intervalRest?: number;
+  readonly intervalRounds?: number;
+  readonly restIntensity?: number;
   readonly timerMode?: TimerMode;
 }
 
@@ -638,6 +670,60 @@ export function adjust(state: WorkoutState, field: ValueField, value: number): W
   });
 }
 
+/**
+ * Felder des aktiven Satzes, die die Person gegenüber dem Zielsatz geändert hat (#71): im Training geänderte Werte
+ * (`draft`, `carry`), die vom Ziel abweichen; gemessene Werte eines Timers zählen nicht. Beim Intervall auch die
+ * Pausenphase.
+ */
+function adjustedFields(
+  exercise: WorkoutExercise,
+  active: ActiveSet,
+  measured: SetValues | undefined,
+): AdjustedField[] {
+  const target = active.target;
+  if (!target) return [];
+  const fields: AdjustedField[] = valueFields(exercise.trackingType).filter((field) => {
+    if (measured?.[field] !== undefined) return false;
+    const changed = exercise.draft?.[field] ?? exercise.carry?.[field];
+    return changed !== undefined && changed !== target[field];
+  });
+  if (
+    exercise.trackingType === 'interval' &&
+    exercise.intervalRest !== undefined &&
+    exercise.intervalRest !== target.restSeconds
+  )
+    fields.push('restSeconds');
+  return fields;
+}
+
+/** Ändert die Pausenphase eines Intervalls im Training (#71); gilt für diesen und die folgenden Sätze. */
+export function adjustIntervalRest(state: WorkoutState, seconds: number): WorkoutState {
+  const exercise = state.exercises[state.currentIndex];
+  if (!exercise || exercise.trackingType !== 'interval' || isExerciseDone(exercise)) return state;
+  if (state.timer?.exerciseId === exercise.id) return state;
+  return replaceExercise(state, state.currentIndex, {
+    ...exercise,
+    intervalRest: Math.max(0, Math.round(seconds)),
+  });
+}
+
+/** Ersetzt die Geräteeinstellungen aller Übungen des Trainings mit dieser Übung (#71). */
+export function changeEquipmentSettings(
+  state: WorkoutState,
+  exerciseId: string,
+  entries: readonly EquipmentEntry[],
+): WorkoutState {
+  if (!state.exercises.some((exercise) => exercise.exerciseId === exerciseId)) return state;
+  return {
+    ...state,
+    exercises: state.exercises.map((exercise) =>
+      exercise.exerciseId === exerciseId
+        ? compact({ ...exercise, equipmentSettings: entries.length > 0 ? entries : undefined })
+        : exercise,
+    ),
+  };
+}
+
 /** Ergebnis von `completeSet`. */
 export interface Completion {
   readonly state: WorkoutState;
@@ -667,6 +753,7 @@ export function completeSet(
   if (!active) return null;
   const exercise = state.exercises[active.exerciseIndex]!;
   const alternating = isAlternating(exercise.groupType) && !!exercise.groupId;
+  const adjusted = adjustedFields(exercise, active, measured?.values);
   const set: LoggedSet = compact({
     id,
     ...active.values,
@@ -684,6 +771,7 @@ export function completeSet(
     completedAt,
     // Supersatz und Zirkel: Runde = Nummer des Satzes (#70)
     round: alternating && active.setType !== 'warmup' ? active.number : undefined,
+    adjusted: adjusted.length > 0 && active.setType !== 'warmup' ? adjusted : undefined,
   });
   const updated: WorkoutExercise = {
     ...exercise,
@@ -807,14 +895,22 @@ export function extendRest(
 
 // --- Timer des Satzes (#69) ---
 
-/** Ablauf des Intervalls für den aktiven Satz: Arbeitszeit und Runden wie vorbelegt, Pausenzeit aus dem Plan. */
-export function intervalPlanOf(active: ActiveSet): IntervalPlan {
+/**
+ * Ablauf des Intervalls für den aktiven Satz: Arbeitszeit und Runden wie vorbelegt, Pausenzeit wie im Training
+ * geändert (#71), sonst aus dem Plan.
+ */
+export function intervalPlanOf(active: ActiveSet, exercise?: WorkoutExercise): IntervalPlan {
   return {
     workSeconds: Math.max(
       active.values.durationSeconds ?? defaultValue('interval', 'durationSeconds'),
       1,
     ),
-    restSeconds: Math.max(active.target?.restSeconds ?? defaultValue('interval', 'restSeconds'), 0),
+    restSeconds: Math.max(
+      exercise?.intervalRest ??
+        active.target?.restSeconds ??
+        defaultValue('interval', 'restSeconds'),
+      0,
+    ),
     rounds: Math.max(active.values.rounds ?? defaultValue('interval', 'rounds'), 1),
   };
 }
@@ -854,7 +950,7 @@ export function startTimer(state: WorkoutState, setId: string, at: string): Work
       break;
     }
     case 'interval':
-      timer = { ...base, interval: intervalPlanOf(active) };
+      timer = { ...base, interval: intervalPlanOf(active, exercise) };
       break;
     default:
       timer = compact({ ...base, targetSeconds: active.target?.durationSeconds });
@@ -1334,6 +1430,7 @@ export function changeExerciseType(
     draft: undefined,
     mark: undefined,
     timerMode: undefined,
+    intervalRest: undefined,
   };
   if (exercise.loggedSets.length === 0)
     return replaceExercise(state, index, {

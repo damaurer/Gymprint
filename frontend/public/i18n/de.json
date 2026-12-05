@@ -66,6 +66,9 @@
     },
     "share": {
       "unavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch."
+    },
+    "settings": {
+      "exerciseUnavailable": "Die Übung ist für Übungseinstellungen nicht verfügbar."
     }
   },
   "design": {
@@ -436,7 +439,8 @@
       "targetSeconds": "Zielzeit",
       "inclinePercent": "Steigung",
       "calories": "Kalorien",
-      "heartRate": "Herzfrequenz"
+      "heartRate": "Herzfrequenz",
+      "intervalRest": "Pausenzeit"
     },
     "unit": {
       "reps": "Wdh.",
@@ -641,6 +645,17 @@
         "amrap": "AMRAP {{time}} · {{rounds}} Runden",
         "amrapPartial": "AMRAP {{time}} · {{rounds}} Runden + {{reps}} Wdh.",
         "emom": "EMOM {{minutes}} Min. · {{rounds}} Minuten erfasst"
+      },
+      "planProposal": {
+        "title": "Auch im Plan übernehmen?",
+        "text": "Du hast Zielwerte geändert. Deine Übungseinstellungen sind gespeichert; der Plan bleibt, wie er ist, außer du übernimmst die Werte.",
+        "exercise": "{{name}}: {{count}} Satz geändert",
+        "exercises": "{{name}}: {{count}} Sätze geändert",
+        "yes": "Ja",
+        "no": "Nur für mich merken",
+        "applied": "Zielwerte in den Plan übernommen.",
+        "kept": "Nur für dich gemerkt, der Plan bleibt unverändert.",
+        "nothing": "Der Plan hat sich inzwischen geändert; nichts übernommen."
       }
     },
     "completeSide": "Seite abschließen",
@@ -670,7 +685,7 @@
     "type": {
       "change": "Erfassungsart ändern: {{type}}",
       "perSide": "je Seite",
-      "note": "Die Wahl gilt für diese Übung in diesem Training. Bereits erfasste Sätze behalten ihre Art.",
+      "note": "Die Wahl gilt ab sofort und wird beim Abschluss als deine Übungseinstellung gespeichert. Bereits erfasste Sätze behalten ihre Art.",
       "changed": "Erfassungsart: {{type}}",
       "changedAfterSide": "Erst noch die rechte Seite, danach {{type}}"
     },
@@ -749,6 +764,12 @@
       "roundLabel": "Runde {{round}}",
       "partialLabel": "Angefangene Runde",
       "minuteLabel": "Minute {{minute}}"
+    },
+    "equipment": {
+      "changed": "geändert",
+      "add": "Geräteeinstellungen hinzufügen",
+      "label": "Geräteeinstellungen: {{settings}}. Ändern",
+      "saved": "Geräteeinstellungen geändert. Sie werden beim Abschluss gespeichert."
     }
   },
   "pwa": {

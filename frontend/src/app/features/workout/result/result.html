@@ -50,6 +50,52 @@
             </p>
           </section>
 
+          <!-- Einmalige Rückfrage bei geänderten Zielwerten (#71, E-35) -->
+          @if (proposal(); as proposal) {
+            <section
+              class="card proposal"
+              aria-labelledby="result-proposal"
+              data-testid="plan-proposal"
+            >
+              <h2 id="result-proposal" class="card-title">
+                {{ 'workout.result.planProposal.title' | translate }}
+              </h2>
+              <p class="proposal-text">{{ 'workout.result.planProposal.text' | translate }}</p>
+              <ul class="proposal-list" role="list">
+                @for (change of proposal.changes; track change.planExerciseId) {
+                  <li>
+                    {{
+                      (change.sets.length === 1
+                        ? 'workout.result.planProposal.exercise'
+                        : 'workout.result.planProposal.exercises'
+                      ) | translate: { name: change.exerciseName, count: change.sets.length }
+                    }}
+                  </li>
+                }
+              </ul>
+              <div class="proposal-actions">
+                <button
+                  gpButton
+                  type="button"
+                  data-testid="plan-proposal-yes"
+                  [disabled]="answering()"
+                  (click)="answer(true)"
+                >
+                  {{ 'workout.result.planProposal.yes' | translate }}
+                </button>
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  data-testid="plan-proposal-no"
+                  [disabled]="answering()"
+                  (click)="answer(false)"
+                >
+                  {{ 'workout.result.planProposal.no' | translate }}
+                </button>
+              </div>
+            </section>
+          }
+
           <dl class="tiles">
             <div class="tile">
               <dt>{{ 'workout.result.sets' | translate }}</dt>

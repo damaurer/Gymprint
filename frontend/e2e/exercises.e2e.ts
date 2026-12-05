@@ -186,7 +186,7 @@ test.describe('Eigene Übungen (#56)', () => {
     await expect(detail.getByText('eigen', { exact: true })).toBeVisible();
 
     // Ändern geht ebenfalls offline
-    await detail.getByRole('button', { name: 'Bearbeiten' }).click();
+    await detail.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
     await page.getByTestId('exercise-form-name').fill(`${name} breit`);
     await page.getByTestId('exercise-form-save').click();
     await expect(detail.getByRole('heading', { level: 2 })).toHaveText(`${name} breit`);
@@ -239,7 +239,7 @@ test.describe('Eigene Übungen (#56)', () => {
     await confirm.click();
     await expect(sheet).toBeHidden();
     await expect(detail.getByTestId('exercise-proposed')).toBeVisible();
-    await expect(detail.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
+    await expect(detail.getByRole('button', { name: 'Bearbeiten', exact: true })).toHaveCount(0);
 
     const other = await signInOtherPerson(browser);
     await openLibrary(other.page);

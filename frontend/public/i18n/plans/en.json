@@ -171,7 +171,9 @@
         "lead": "Which values you track per set for {{name}}.",
         "unilateral": "Unilateral",
         "unilateralHint": "Left and right separately, the side switches automatically.",
-        "note": "Only the types allowed for this exercise are offered. Your choice applies to this exercise in this plan."
+        "note": "Only the types allowed for this exercise are offered. Your choice applies to this exercise in this plan.",
+        "remember": "Remember as my exercise setting",
+        "rememberHint": "Then it also applies in other plans without their own tracking type."
       },
       "typeBadge": {
         "reps_weight": "kg",

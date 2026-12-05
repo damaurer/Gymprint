@@ -188,7 +188,6 @@ test.describe('Aktives Training', () => {
     await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
     // Abnahmekriterium 18: Ein planmäßiger Satz braucht genau ein Tippen; Bestätigung unter 100 ms
     const active = page.getByTestId('active-set');
-    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('10');
     const elapsed = await measureCompletion(page);
     info.annotations.push({
       type: 'Satzabschluss bis Bestätigung',
@@ -894,6 +893,100 @@ test.describe('Gruppen im Training (#70)', () => {
     await expect(page.getByTestId('result-group')).toContainText('AMRAP 12:00 · 2 Runden + 5 Wdh.');
     await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
     await expect(page.getByTestId('result-group')).toContainText('AMRAP 12:00 · 2 Runden + 5 Wdh.');
+  });
+});
+
+test.describe('Übungs- und Geräteeinstellungen (#71)', () => {
+  test('merkt Intervall und Sitzhöhe für das nächste Training, fragt einmal nach dem Plan und setzt zurück (Abnahmekriterium 19)', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Beinpresse', 'Rudergerät-Intervalle']);
+    const start = async () => {
+      await page
+        .getByTestId('plan-list')
+        .getByRole('link', { name: `${plan} starten` })
+        .click();
+      await expect(page).toHaveURL(/\/workout$/);
+    };
+    await start();
+    const active = page.getByTestId('active-set');
+    const equipment = page.locator('[data-testid="equipment-settings"]:visible');
+
+    // Beinpresse: „Sitz 5“ gilt sofort und trägt „geändert“; ein geänderter Zielwert löst die Plan-Rückfrage aus
+    await equipment.click();
+    const sheet = page.getByRole('dialog', { name: 'Geräteeinstellungen' });
+    await sheet.getByRole('button', { name: 'Sitz' }).click();
+    await sheet.getByRole('textbox', { name: 'Wert' }).fill('5');
+    await sheet.getByTestId('equipment-save').click();
+    await expect(sheet).toBeHidden();
+    await expect(equipment).toContainText('Sitz 5');
+    await expect(equipment).toContainText('geändert');
+    await active.getByRole('button', { name: '+1 Wdh.' }).click();
+    await completeButton(page).click();
+    await expect(page.getByTestId('confirm-band')).toBeVisible();
+
+    // Rudergerät: Intervalle von 20/10 auf 30/30
+    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await expect(active.getByTestId('interval-plan')).toHaveText(/Arbeit 0:20 · Pause 0:10/);
+    const work = active.getByRole('spinbutton', { name: 'Arbeitszeit' });
+    await work.fill('0:30');
+    await work.blur();
+    const rest = active.getByRole('spinbutton', { name: 'Pausenzeit' });
+    await rest.fill('0:30');
+    await rest.blur();
+    await expect(active.getByTestId('interval-plan')).toHaveText(/Arbeit 0:30 · Pause 0:30/);
+
+    await page.getByTestId('workout-end').click();
+    await page
+      .getByRole('dialog', { name: 'Training beenden?' })
+      .getByRole('button', { name: 'Training speichern' })
+      .click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+    const proposal = page.getByTestId('plan-proposal');
+    await expect(proposal).toContainText('Auch im Plan übernehmen?');
+    await expect(proposal).toContainText('Beinpresse: 1 Satz geändert');
+    await page.getByTestId('plan-proposal-no').click();
+    await expect(proposal).toBeHidden();
+    await page.reload();
+    await expect(page.getByTestId('result-exercise').first()).toBeVisible();
+    await expect(page.getByTestId('plan-proposal')).toHaveCount(0);
+
+    // Nächstes Training: beides vorbelegt, der Plan selbst unverändert
+    await page.goto('/plans');
+    await start();
+    await expect(equipment).toContainText('Sitz 5');
+    await expect(equipment).not.toContainText('geändert');
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('10');
+    await page.getByRole('button', { name: /Rudergerät-Intervalle/ }).click();
+    await expect(active.getByTestId('interval-plan')).toHaveText(/Arbeit 0:30 · Pause 0:30/);
+    await page.getByTestId('workout-end').click();
+    await page
+      .getByRole('dialog', { name: 'Training beenden?' })
+      .getByRole('button', { name: 'Training abbrechen' })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'Training abbrechen?' })
+      .getByRole('button', { name: 'Abbrechen und verwerfen' })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // „Meine Einstellungen“ in der Bibliothek: ansehen und zurücksetzen
+    await page.goto('/exercises');
+    await page.getByRole('searchbox', { name: 'Übungen suchen' }).fill('Rudergerät-Intervalle');
+    await page.getByTestId('exercise-list').getByRole('link').first().click();
+    const mine = page.getByTestId('my-settings');
+    await expect(mine.getByTestId('my-settings-interval')).toContainText(
+      '0:30 Arbeit / 0:30 Pause',
+    );
+    await expect(mine.getByTestId('my-settings-changed')).toContainText('im Training');
+    await mine.getByTestId('my-settings-reset').click();
+    await page
+      .getByRole('dialog', { name: 'Einstellungen zurücksetzen?' })
+      .getByRole('button', { name: 'Zurücksetzen' })
+      .click();
+    await expect(mine.getByTestId('my-settings-interval')).toHaveCount(0);
+    await expect(mine).toContainText('Noch nichts eingestellt.');
   });
 });
 

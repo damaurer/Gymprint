@@ -11,9 +11,19 @@ import { ExerciseLibraryService } from '../exercises/exercise-library.service';
 import { EXERCISE_USAGE } from '../exercises/own-exercise';
 import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/local-store.service';
 import type { Plan } from '../plans/plan';
+import { PlanService } from '../plans/plan.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
 import { provideTestTranslations } from '../../../testing/translations';
-import { ACTIVE_WORKOUT_ENTITY, WORKOUT_SESSION_ENTITY, activeSet, completeSet } from './workout';
+import { EQUIPMENT_SETTING_ENTITY, equipmentSettingId } from '../exercises/exercise-settings';
+import { ExerciseSettingsService } from '../exercises/exercise-settings.service';
+import {
+  ACTIVE_WORKOUT_ENTITY,
+  WORKOUT_SESSION_ENTITY,
+  activeSet,
+  adjust,
+  changeEquipmentSettings,
+  completeSet,
+} from './workout';
 import { workoutExportSection } from './workout-usage';
 import { WorkoutService } from './workout.service';
 
@@ -211,6 +221,64 @@ describe('WorkoutService', () => {
     const exported = await workoutExportSection.build(db!);
     expect(exported['session']).toHaveLength(1);
     expect(exported['activeWorkout']).toBeUndefined();
+  });
+
+  it('beendet auch, wenn der Abgleich währenddessen eine Einstellung anlegt (Prüfung #71)', async () => {
+    const { store, workouts } = setup();
+    const db = await store.open('p1');
+    const workout = await workouts.start(PLAN);
+    const state = changeEquipmentSettings(workout.state, BENCH, [{ name: 'Bank', value: '3' }]);
+    await workouts.save(workout, state);
+
+    // Ein anderes Gerät hat für die Übung schon Geräteeinstellungen; sie kommen an, nachdem die Operationen gebildet sind
+    const settings = TestBed.inject(ExerciseSettingsService);
+    const original = settings.changes.bind(settings);
+    const id = await equipmentSettingId('p1', BENCH);
+    vi.spyOn(settings, 'changes').mockImplementationOnce(async (...args) => {
+      const result = await original(...args);
+      await db!.records(EQUIPMENT_SETTING_ENTITY).put({
+        id,
+        exerciseId: BENCH,
+        gymId: null,
+        entries: [{ name: 'Bank', value: '2' }],
+        fieldClock: {},
+      });
+      return result;
+    });
+
+    const sessionId = await workouts.finish({ ...workout, state });
+    expect(await db!.records(WORKOUT_SESSION_ENTITY).get(sessionId)).toBeDefined();
+    expect(await workouts.current()).toBeNull();
+    expect((await db!.records(EQUIPMENT_SETTING_ENTITY).get(id))?.['entries']).toEqual([
+      { name: 'Bank', value: '3' },
+    ]);
+    const outbox = await db!.outbox.orderBy('seq').toArray();
+    expect(outbox.at(-1)).toMatchObject({ entity: EQUIPMENT_SETTING_ENTITY, op: 'UPDATE' });
+  });
+
+  it('fragt nach dem Plan nur, wenn „Ja“ die Zielwerte übernehmen kann (Prüfung #71)', async () => {
+    const { store, workouts } = setup();
+    await store.open('p1');
+    const plans = TestBed.inject(PlanService);
+    const plan = (await plans.get(await plans.create(PLAN)))!;
+    const finishAdjusted = async () => {
+      const workout = await workouts.start(plan);
+      const state = adjust(workout.state, 'reps', 10);
+      const done = completeSet(state, 's1', '2026-11-26T08:01:00.000Z')!.state;
+      return workouts.finish({ ...workout, state: done });
+    };
+
+    const asked = await finishAdjusted();
+    expect((await workouts.planProposal(asked))?.changes).toHaveLength(1);
+
+    // Einstellung „einseitig“: im Training Paare statt der zwei Sätze des Plans, „Ja“ könnte nichts übernehmen
+    await TestBed.inject(ExerciseSettingsService).save(
+      BENCH,
+      { trackingType: 'reps_weight', params: { unilateral: true } },
+      'configurator',
+    );
+    const notAsked = await finishAdjusted();
+    expect(await workouts.planProposal(notAsked)).toBeNull();
   });
 
   it('verwirft ohne Einheit (FR-02)', async () => {

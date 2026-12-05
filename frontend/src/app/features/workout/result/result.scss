@@ -324,3 +324,27 @@
   color: var(--gp-color-text-secondary);
   font: var(--gp-text-body-s);
 }
+
+/* „Auch im Plan übernehmen?“ (#71) */
+.proposal {
+  border: 1px solid var(--gp-color-action);
+  box-shadow: var(--gp-glow-action-soft);
+}
+
+.proposal-text {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.proposal-list {
+  display: grid;
+  gap: var(--gp-space-1);
+  margin: 0;
+  padding-inline-start: var(--gp-space-4);
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}

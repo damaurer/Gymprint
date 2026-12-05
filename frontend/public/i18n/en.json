@@ -66,6 +66,9 @@
     },
     "share": {
       "unavailable": "This link is not valid. It has expired, was revoked or is wrong."
+    },
+    "settings": {
+      "exerciseUnavailable": "This exercise is not available for exercise settings."
     }
   },
   "design": {
@@ -436,7 +439,8 @@
       "targetSeconds": "Target time",
       "inclinePercent": "Incline",
       "calories": "Calories",
-      "heartRate": "Heart rate"
+      "heartRate": "Heart rate",
+      "intervalRest": "Rest time"
     },
     "unit": {
       "reps": "reps",
@@ -641,6 +645,17 @@
         "amrap": "AMRAP {{time}} · {{rounds}} rounds",
         "amrapPartial": "AMRAP {{time}} · {{rounds}} rounds + {{reps}} reps",
         "emom": "EMOM {{minutes}} min · {{rounds}} minutes logged"
+      },
+      "planProposal": {
+        "title": "Update the plan too?",
+        "text": "You changed target values. Your exercise settings are saved; the plan stays as it is unless you apply the values.",
+        "exercise": "{{name}}: {{count}} set changed",
+        "exercises": "{{name}}: {{count}} sets changed",
+        "yes": "Yes",
+        "no": "Just remember for me",
+        "applied": "Target values applied to the plan.",
+        "kept": "Remembered for you, the plan stays unchanged.",
+        "nothing": "The plan has changed in the meantime; nothing applied."
       }
     },
     "completeSide": "Complete side",
@@ -670,7 +685,7 @@
     "type": {
       "change": "Change tracking type: {{type}}",
       "perSide": "per side",
-      "note": "This choice applies to this exercise in this workout. Sets already logged keep their type.",
+      "note": "The choice applies right away and is saved as your exercise setting when you finish. Sets already logged keep their type.",
       "changed": "Tracking type: {{type}}",
       "changedAfterSide": "Right side first, then {{type}}"
     },
@@ -749,6 +764,12 @@
       "roundLabel": "Round {{round}}",
       "partialLabel": "Started round",
       "minuteLabel": "Minute {{minute}}"
+    },
+    "equipment": {
+      "changed": "changed",
+      "add": "Add machine settings",
+      "label": "Machine settings: {{settings}}. Change",
+      "saved": "Machine settings changed. They are saved when you finish."
     }
   },
   "pwa": {

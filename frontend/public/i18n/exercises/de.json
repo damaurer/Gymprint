@@ -263,6 +263,61 @@
       "anyway": "Trotzdem vorschlagen",
       "confirm": "Vorschlagen",
       "done": "Für alle vorgeschlagen"
+    },
+    "equipment": {
+      "title": "Geräteeinstellungen",
+      "lead": "Wie du das Gerät für {{name}} einstellst, z. B. „Sitz 5“. Gilt für dieses Gym.",
+      "empty": "Noch keine Geräteeinstellungen.",
+      "name": "Einstellung",
+      "value": "Wert",
+      "remove": "Einstellung {{index}} entfernen",
+      "changed": "geändert",
+      "suggestions": "Vorschläge",
+      "suggest": {
+        "seat": "Sitz",
+        "backrest": "Rückenpolster",
+        "grip": "Griff",
+        "cable": "Kabelhöhe",
+        "pad": "Polster"
+      },
+      "add": "Eigene",
+      "save": "Übernehmen",
+      "cancel": "Abbrechen"
+    },
+    "mySettings": {
+      "title": "Meine Einstellungen",
+      "lead": "Gilt in allen Plänen. Erfassungsart-Parameter und Geräteeinstellungen kommen im Training von hier, Zielwerte aus dem Plan.",
+      "empty": "Noch nichts eingestellt. Was du im Training oder hier änderst, gilt beim nächsten Mal von selbst.",
+      "type": "Erfassungsart",
+      "typeDefault": "Wie im Plan bzw. Standard der Übung",
+      "changeType": "Erfassungsart ändern",
+      "perSide": "je Seite",
+      "interval": "Intervall",
+      "intervalValue": "{{work}} Arbeit / {{rest}} Pause × {{rounds}}",
+      "restIntensity": "Intensität der Pausenphase",
+      "timerMode": "Timer",
+      "timer": {
+        "countdown": "Countdown",
+        "stopwatch": "Stoppuhr"
+      },
+      "setCount": "Sätze",
+      "restSeconds": "Pause",
+      "equipment": "Geräteeinstellungen",
+      "equipmentNone": "Keine",
+      "editEquipment": "Geräteeinstellungen bearbeiten",
+      "fromPlan": "Werte aus diesem Plan übernehmen",
+      "fromPlanDone": "Als deine Übungseinstellung gespeichert.",
+      "reset": "Zurücksetzen",
+      "resetTitle": "Einstellungen zurücksetzen?",
+      "resetMessage": "Für {{name}} gelten danach wieder Plan und Standardwerte der Übung, auch die Geräteeinstellungen sind weg.",
+      "resetDone": "Einstellungen zurückgesetzt.",
+      "saved": "Einstellung gespeichert.",
+      "changed": "Zuletzt geändert {{date}} ({{source}})",
+      "source": {
+        "workout": "im Training",
+        "configurator": "im Konfigurator",
+        "agent": "vom KI-Trainer"
+      }
     }
   }
 }

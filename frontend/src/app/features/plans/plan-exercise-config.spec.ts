@@ -5,6 +5,8 @@ import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { of } from 'rxjs';
 
+import type { ExerciseSetting } from '../../core/exercises/exercise-settings';
+import { ExerciseSettingsService } from '../../core/exercises/exercise-settings.service';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { EXERCISE_HISTORY, type HistorySession } from '../../core/history/exercise-insight';
 import type { Plan, PlanExercise } from '../../core/plans/plan';
@@ -83,9 +85,11 @@ async function setup(
     wide?: boolean;
     choice?: TrackingTypeChoice;
     history?: HistorySession[];
+    settings?: Map<string, ExerciseSetting>;
   } = {},
 ) {
   let current = plan(options.exercises ?? [LAT_SETS]);
+  const settingSave = vi.fn().mockResolvedValue(undefined);
   const stored = signal<Plan[] | null>([current]);
   const plans = {
     plans: stored,
@@ -114,6 +118,18 @@ async function setup(
         provide: EXERCISE_HISTORY,
         useValue: { sessions: () => Promise.resolve(options.history ?? []) },
       },
+      ...(options.settings
+        ? [
+            {
+              provide: ExerciseSettingsService,
+              useValue: {
+                settings: signal(options.settings),
+                equipment: signal(new Map()),
+                save: settingSave,
+              },
+            },
+          ]
+        : []),
     ],
   });
   await result.fixture.whenStable();
@@ -131,7 +147,7 @@ async function setup(
     const calls = plans.update.mock.calls;
     return calls.at(-1)?.[1].exercises as PlanExercise[] | undefined;
   };
-  return { ...result, plans, open, navigate, toast, saved, settle };
+  return { ...result, plans, open, navigate, toast, saved, settle, settingSave };
 }
 
 const spin = (name: string) => screen.getByRole('spinbutton', { name }) as HTMLInputElement;
@@ -212,6 +228,38 @@ describe('PlanExerciseConfig', () => {
     expect(spin('Satz 1: Gewicht').value).toBe('20');
   });
 
+  it('remembers the tracking type without dropping stored parameters of the same type (Prüfung #71)', async () => {
+    const rower: PlanExercise = {
+      id: 'x2',
+      exerciseId: 'e2',
+      trackingType: 'endurance',
+      sets: [{ durationSeconds: 1200 }],
+    };
+    const { settingSave, settle } = await setup({
+      exercises: [rower],
+      planExerciseId: 'x2',
+      choice: { type: 'interval', unilateral: false, remember: true },
+      settings: new Map([
+        [
+          'e2',
+          {
+            id: 's2',
+            exerciseId: 'e2',
+            trackingType: 'interval' as const,
+            params: { intervalWork: 30, intervalRest: 30 },
+          },
+        ],
+      ]),
+    });
+    fireEvent.click(screen.getByTestId('config-type'));
+    await settle();
+    expect(settingSave).toHaveBeenCalledWith(
+      'e2',
+      { trackingType: 'interval', params: { intervalWork: 30, intervalRest: 30 } },
+      'configurator',
+    );
+  });
+
   it('plans a rowing machine as interval with the 40/20 × 10 preset (FA-TYPE-04)', async () => {
     const rower: PlanExercise = {
       id: 'x2',
@@ -230,6 +278,7 @@ describe('PlanExerciseConfig', () => {
       types: ['endurance', 'interval'],
       current: 'endurance',
       unilateral: false,
+      remember: true,
     });
     await settle();
     expect(screen.getByTestId('config-type').textContent).toContain('Intervall');

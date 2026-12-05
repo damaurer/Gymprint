@@ -40,6 +40,11 @@ public final class UserDataOrder {
     public static final int EXERCISES = 40;
 
     /**
+     * Übungs- und Geräteeinstellungen (#71): verweisen auf Übungen, also nach ihnen exportiert und vor ihnen gelöscht.
+     */
+    public static final int EXERCISE_SETTINGS = 45;
+
+    /**
      * Trainingspläne (#58): verweisen auf Übungen, also nach ihnen exportiert und vor ihnen gelöscht. Einheiten (#64)
      * verweisen auf Pläne und kommen danach.
      */
