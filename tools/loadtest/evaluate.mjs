@@ -3,7 +3,7 @@
 // des Lastgenerators (der Netzweg zum Generator gehört nicht zur Antwortzeit). Fragt Prometheus für das Zeitfenster
 // des Laufs ab, prüft die Schwellen aus docs/betrieb/leistung.md und schreibt einen Bericht (Markdown und JSON).
 //
-//   node evaluate.mjs --start <ISO> --end <ISO> --scenario mix|dauerlauf|sync-storm|ai|rivals|nightly [--out <datei>]
+//   node evaluate.mjs --start <ISO> --end <ISO> --scenario mix|dauerlauf|sync-storm|nachholen|ai|rivals|nightly [--out <datei>]
 //
 // PROMETHEUS_URL: Prometheus direkt (lokal http://127.0.0.1:9090) oder über Grafana per SSH-Tunnel
 // (http://127.0.0.1:3000/api/datasources/proxy/uid/prometheus mit PROMETHEUS_USER/PROMETHEUS_PASSWORD).
@@ -21,11 +21,34 @@ const share = (selector, le, r) =>
   `sum(increase(http_server_requests_seconds_bucket{${selector},le=~"${le}(\\\\.0+)?"}[${r}])) / sum(increase(http_server_requests_seconds_count{${selector}}[${r}]))`;
 const p95 = (selector, r, by = '') => `histogram_quantile(0.95, sum by (le${by ? `, ${by}` : ''}) (rate(http_server_requests_seconds_bucket{${selector}}[${r}])))`;
 
+/** Lesende Seiten der Änderungsfolge (#257): ganze Seiten ab 0, eigene Schwelle statt der Lese-Schwelle. */
+export const CHANGES = 'method="GET",uri="/api/sync/changes"';
+
+/**
+ * Nachholen (#257): Die Seiten sind groß (bis 500 Einheiten), deshalb gilt die Grenze für Schreiben (300 ms) statt der
+ * für gewöhnliches Lesen. Fehler und Wartende auf DB-Verbindungen wie überall.
+ */
+function catchUpChecks() {
+  return [
+    { id: 'catch-up-p95', title: 'Nachholen: 95 % der Seiten unter 300 ms', query: (r) => share(CHANGES, '0.3', r), ok: (v) => v >= 0.95, unit: 'ratio' },
+    { id: 'catch-up-p95-ms', title: 'Nachholen: p95 (interpoliert)', query: (r) => `${p95(CHANGES, r)} * 1000`, info: true, unit: 'ms' },
+    {
+      id: 'errors',
+      title: 'Serverfehler (5xx) unter 0,5 %',
+      query: (r) => `(sum(increase(http_server_requests_seconds_count{uri=~"/api/.+",status=~"5.."}[${r}])) or vector(0)) / sum(increase(http_server_requests_seconds_count{uri=~"/api/.+"}[${r}]))`,
+      ok: (v) => v < 0.005,
+      unit: 'ratio',
+    },
+    { id: 'db-pending', title: 'Wartende auf DB-Verbindung (Maximum)', query: (r) => `max(max_over_time(hikaricp_connections_pending[${r}]))`, ok: (v) => v < 5, unit: 'count' },
+  ];
+}
+
 /**
  * Prüfungen je Szenario. `query` erhält das Fenster des Laufs als PromQL-Dauer; `ok` bekommt den Wert (null = keine
  * Daten). `optional` heißt: ohne Daten nicht bestanden, aber auch nicht durchgefallen (z. B. Chat im Mix ohne KI).
  */
 export function checks(scenario) {
+  if (scenario === 'nachholen') return catchUpChecks();
   const base = [
     { id: 'read-p95', title: 'Lesen: 95 % unter 200 ms', query: (r) => share(READ, '0.2', r), ok: (v) => v >= 0.95, unit: 'ratio' },
     { id: 'write-p95', title: 'Schreiben: 95 % unter 300 ms', query: (r) => share(WRITE, '0.3', r), ok: (v) => v >= 0.95, unit: 'ratio' },

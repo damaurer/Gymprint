@@ -117,6 +117,9 @@ test('Auswertung: Prüfungen je Szenario, Zeitfenster und Bericht', () => {
     assert.ok(ids(scenario).includes('read-p95') && ids(scenario).includes('write-p95') && ids(scenario).includes('errors'));
   }
   assert.ok(ids('rivals').includes('rival-latency'));
+  // Nachholen (#257): eigene Schwelle für ganze Seiten, nicht die Lese-Schwelle
+  assert.ok(ids('nachholen').includes('catch-up-p95') && ids('nachholen').includes('errors') && !ids('nachholen').includes('read-p95'));
+  assert.match(checks('nachholen')[0].query('60s'), /uri="\/api\/sync\/changes".*le=~"0\.3/);
   assert.ok(ids('dauerlauf').includes('heap-growth'));
   assert.throws(() => checks('unbekannt'));
   // SSE zählt nicht als Lesen

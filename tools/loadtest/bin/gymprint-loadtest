@@ -9,7 +9,7 @@
 #   gymprint-loadtest run <szenario>          k6-Lauf, danach Auswertung am Server; Exitcode 1 bei verfehlter Schwelle
 #   gymprint-loadtest evaluate <szenario> <start> [<ende>]
 #
-# Szenarien: grundlast, dauerlauf, spitze, kurzlauf (Mischung aus mix.js), sync-storm, ai, ai-sample, rivals, nightly.
+# Szenarien: grundlast, dauerlauf, spitze, kurzlauf (Mischung aus mix.js), sync-storm, nachholen, ai, ai-sample, rivals, nightly.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -45,7 +45,7 @@ node_run() {
 scenario_file() {
   case "$1" in
     grundlast | dauerlauf | spitze | kurzlauf) echo mix.js ;;
-    sync-storm | ai | ai-sample | rivals | nightly) echo "$1.js" ;;
+    sync-storm | nachholen | ai | ai-sample | rivals | nightly) echo "$1.js" ;;
     *) die "unbekanntes Szenario: $1" ;;
   esac
 }

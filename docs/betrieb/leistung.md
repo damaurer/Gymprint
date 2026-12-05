@@ -68,6 +68,7 @@ Maßgeblich sind die Werte am Server (`evaluate.mjs`, Histogramme der App mit SL
 | Grundlast | `run grundlast` | 100 Personen, 30 Minuten | 95 % Lesen < 200 ms, 95 % Schreiben < 300 ms, 5xx < 0,5 %, Outbox < 60 s |
 | Dauerlauf | `run dauerlauf` | 100 Personen, 4 Stunden | wie Grundlast; Heap nach GC, Threads, offene Dateien und Lese-p95 der letzten gegen die erste halbe Stunde (nach 30 Minuten Aufwärmen) höchstens +20 %; Wartende auf DB-Verbindungen < 5 |
 | Sync-Sturm | `run sync-storm` | Grundlast und 100 Geräte mit je 50 Operationen gleichzeitig, danach derselbe Stapel noch einmal | jede Einheit genau einmal in der Änderungsfolge, Wiederholung aus dem Idempotenzspeicher, Grundlast-Schwellen |
+| Nachholen | `run nachholen` | 5 Geräte (`DEVICES`) lesen 3 Minuten lang die ganze Änderungsfolge ab 0 in Seiten zu 500 | 95 % der Seiten `GET /api/sync/changes` < 300 ms, jede Änderung mit Stand, 5xx < 0,5 %, Wartende auf DB-Verbindungen < 5 (#257) |
 | KI-Überlast und Ausfall | `run ai` | Grundlast, doppelt so viele Chats wie Plätze (`AI_SLOTS`), danach Anbieter aus (Stub 503) | `queued` mit Position gesehen, erste Zeichen ohne Warteschlange 95 % < 3 s, übrige API hält ihre Schwellen |
 | Stichprobe echter Anbieter | `run ai-sample` | 10 Chats, 3 Pläne (`SAMPLE_CHATS`, `SAMPLE_PLANS`) mit der echten Modellkonfiguration | erste Zeichen < 3 s, Plan < 30 s (NFA-03) |
 | Nachtlauf | `run nightly` im Nachtfenster (B4) | Chat während der Programmprüfung, 10 manuelle Vorschläge gleichzeitig | Vorschlag jeweils < 2 Minuten, keine Entscheidung nach 7 Uhr (`gymprint_program_nightly_late_total`), erste Zeichen < 3 s |
@@ -111,7 +112,7 @@ Eine Maschine mit 4 vCPU für App, Datenbank, Keycloak, Stubs und Generator; 20 
 | Fund | Messwert | Stand |
 |---|---|---|
 | Übersetzungen unkomprimiert (Server komprimiert kein JSON, BREACH) | `i18n/de.json` 74 KB auf dem Weg zum ersten Bild, alle 28 Dateien 451 KB | behoben in #126: `frontend/tools/precompress.mjs` legt `.gz` daneben, Spring liefert sie über `spring.web.resources.chain.compressed` (21 KB bzw. 134 KB). Test `tools/precompress.test.mjs` |
-| Änderungsfolge liest je Zeile einzeln (N+1) | Seite mit 500 Einheiten 0,9 s und 5 MB ohne Last, unter Last bis 4,2 s | #257 |
+| Änderungsfolge liest je Zeile einzeln (N+1) | Seite mit 500 Einheiten 0,9 s und 5 MB ohne Last, unter Last bis 4,2 s | behoben in #257: `SyncHandler.readAll` liest je Entität und Seite gebündelt, Einheiten in zwei Abfragen (Übungen, dann Sätze). Lokal am Server rund 780 → 140 ms je Seite mit 500 Einheiten (5,6 MB). Test `SyncCatchUpLoadIT` (gleich viele Abfragen bei 50 und 500 Einheiten, Median unter 300 ms), Szenario `nachholen`. Seitengröße bleibt 500: unter der Schwelle, und kleinere Seiten verlängern das Nachholen um Rundreisen |
 | Erster Seitenaufbau angemeldet: Prüfung von Konto und Einwilligung, danach drei Wellen kleiner Lazy-Chunks | LCP 3,8–5,3 s gedrosselt | #258; bis dahin vorläufige Grenzen je Seite in `e2e/performance.e2e.ts` (`PROVISIONAL`), die nur sinken dürfen |
 
 ### Offen
