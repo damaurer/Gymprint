@@ -38,15 +38,23 @@ public class AiAdminResource {
 
     private final AiAdminService admin;
     private final CurrentUserService currentUser;
+    private final app.gymprint.ai.service.AgentRunAdminService runs;
 
-    public AiAdminResource(AiAdminService admin, CurrentUserService currentUser) {
+    public AiAdminResource(AiAdminService admin, CurrentUserService currentUser, app.gymprint.ai.service.AgentRunAdminService runs) {
         this.admin = admin;
         this.currentUser = currentUser;
+        this.runs = runs;
     }
 
     @GetMapping
     public AiAdminService.Overview overview() {
         return admin.overview();
+    }
+
+    /** Die letzten Läufe aller Personen, nur technische Angaben (#103); keine Inhalte, keine Person. */
+    @GetMapping("/runs")
+    public java.util.List<app.gymprint.ai.service.AgentRunAdminService.RunSummary> runs() {
+        return runs.recent();
     }
 
     @PostMapping("/configs")

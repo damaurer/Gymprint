@@ -53,6 +53,7 @@ public class PushDispatcher {
     private final PushProperties properties;
     private final Clock clock;
     private final MeterRegistry meters;
+    private final app.gymprint.repository.DailyCounterStore counters;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
     PushDispatcher(
@@ -65,8 +66,10 @@ public class PushDispatcher {
         JsonMapper json,
         PushProperties properties,
         Clock clock,
-        MeterRegistry meters
+        MeterRegistry meters,
+        app.gymprint.repository.DailyCounterStore counters
     ) {
+        this.counters = counters;
         this.subscriptions = subscriptions;
         this.store = store;
         this.endpoints = endpoints;
@@ -223,8 +226,17 @@ public class PushDispatcher {
         }
     }
 
+    /** Präfix der Tageszähler je Ergebnis (#103): {@code push.delivered}, {@code push.gone}, {@code push.failed}. */
+    public static final String DELIVERY_COUNTER = "push.";
+
     private Outcome finish(Delivery delivery, Outcome outcome, String result) {
         meters.counter("gymprint.push.deliveries", "kind", delivery.occasion().kind(), "outcome", result).increment();
+        try {
+            // Zustellquote der Kennzahlenseite: nur Summen je Tag, kein Gerät, keine Person
+            counters.increment(java.time.LocalDate.ofInstant(clock.instant(), java.time.ZoneOffset.UTC), DELIVERY_COUNTER + outcome.name().toLowerCase(java.util.Locale.ROOT));
+        } catch (RuntimeException e) {
+            LOG.debug("Tageszähler der Zustellung nicht geschrieben ({})", e.getClass().getSimpleName());
+        }
         return outcome;
     }
 

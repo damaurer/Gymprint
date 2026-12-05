@@ -1,0 +1,19 @@
+# Aktive Konten für die Kennzahlen der Administration (#103, FA-ADM-05): Tag (UTC) der letzten Anfrage einer
+# angemeldeten Person, nur als Datum. Gezählt wird nur in Summe (7 und 30 Tage), nie je Person angezeigt.
+databaseChangeLog:
+  - changeSet:
+      id: account-0008-last-seen
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: user_profile
+            columns:
+              - column:
+                  name: last_seen_on
+                  type: date
+        - createIndex:
+            tableName: user_profile
+            indexName: ix_user_profile_last_seen_on
+            columns:
+              - column:
+                  name: last_seen_on

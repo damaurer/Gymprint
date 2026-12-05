@@ -1358,6 +1358,33 @@
       "prompt": "I cannot find the exercise “{{query}}” in the library. Do you know it? If so, please suggest it to me.",
       "offline": "Asking the coach needs a connection.",
       "disabled": "Turn on the AI coach in the settings to ask it."
+    },
+    "debug": {
+      "show": "Show debug",
+      "hide": "Hide debug",
+      "summary": "Debug",
+      "loading": "Loading debug data …",
+      "missing": "There is no debug data for this answer.",
+      "copy": "Copy",
+      "copied": "Debug data copied",
+      "copyFailed": "Could not copy",
+      "before": "Before the first model call",
+      "iteration": "Iteration {{n}}",
+      "prompt": "Prompt version {{version}}",
+      "mode": "Mode {{mode}}",
+      "stop": "End: {{stop}}",
+      "tokens": "{{prompt}} + {{completion}} tokens",
+      "kind": {
+        "request": "Anonymized request",
+        "completion": "Raw model output",
+        "tool_call": "Tool call",
+        "tool_result": "Result (truncated)",
+        "tool_mode": "Tool mode",
+        "route": "Plan request routing",
+        "prompt_limit": "Context budget reached",
+        "invalid_tool_call": "Invalid tool call",
+        "stop": "Loop stopped"
+      }
     }
   },
   "plan": {

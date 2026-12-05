@@ -9,6 +9,7 @@ import {
   type CoachNotice,
   type LiveRun,
 } from '../../core/coach/coach.service';
+import { CoachDebugService, type CoachDebug } from '../../core/coach/coach-debug.service';
 import type { ExerciseProposalRecord } from '../../core/coach/exercise-proposal';
 import { ExerciseProposalService } from '../../core/coach/exercise-proposal.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -42,7 +43,11 @@ function fakeCoach(messages: CoachMessage[] = []) {
 
 async function setup(
   messages: CoachMessage[] = [],
-  options: { aiEnabled?: boolean; proposals?: ExerciseProposalRecord[] } = {},
+  options: {
+    aiEnabled?: boolean;
+    proposals?: ExerciseProposalRecord[];
+    debug?: { available: boolean; data?: CoachDebug | null };
+  } = {},
 ) {
   const coach = fakeCoach(messages);
   const aiEnabled = signal(options.aiEnabled ?? true);
@@ -55,6 +60,14 @@ async function setup(
     accept: vi.fn(async () => ({ exerciseId: 'x1', created: true })),
     discard: vi.fn(async () => true),
   };
+  // Debug-Ansicht (#103): nur bei Rolle und Freigabe verfügbar
+  const shown = signal(false);
+  const debug = {
+    available: signal(options.debug?.available ?? false),
+    shown: computed(() => (options.debug?.available ?? false) && shown()),
+    toggle: vi.fn(() => shown.update((value) => !value)),
+    load: vi.fn(async () => options.debug?.data ?? null),
+  };
   const view = await render(Coach, {
     providers: [
       provideRouter([]),
@@ -62,9 +75,10 @@ async function setup(
       { provide: CoachService, useValue: coach },
       { provide: SettingsService, useValue: { aiEnabled } },
       { provide: ExerciseProposalService, useValue: proposals },
+      { provide: CoachDebugService, useValue: debug },
     ],
   });
-  return { ...view, coach, aiEnabled, proposals };
+  return { ...view, coach, aiEnabled, proposals, debug };
 }
 
 const QUESTION: CoachMessage = {
@@ -318,6 +332,76 @@ describe('Coach', () => {
         { ...WEB_ANSWER, actions: [{ ...WEB_ANSWER.actions[1], outcome: null }] },
       ]);
       expect(screen.getByText(/Übung im Web gesucht/)).toBeTruthy();
+    });
+  });
+
+  describe('Debug-Ansicht (#103)', () => {
+    const DEBUG: CoachDebug = {
+      format: 2,
+      promptVersion: 7,
+      toolMode: 'native',
+      stop: 'done',
+      ending: null,
+      iterations: 1,
+      promptTokens: 120,
+      completionTokens: 30,
+      trace: [
+        { iteration: 1, kind: 'request', label: 'Anonymized request', content: 'Hallo [Name]' },
+        {
+          iteration: 1,
+          kind: 'completion',
+          label: 'Raw completion 1',
+          content: 'Mach Kniebeugen.',
+          mode: 'native',
+          promptTokens: 120,
+          completionTokens: 30,
+          durationMs: 420,
+        },
+      ],
+    };
+
+    it('offers no debug menu item without role or release', async () => {
+      await setup([QUESTION, ANSWER]);
+      fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
+      expect(await screen.findByRole('menuitem', { name: 'Chat leeren' })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: 'Debug anzeigen' })).toBeNull();
+      expect(screen.queryByTestId('coach-debug')).toBeNull();
+    });
+
+    it('shows the anonymized iterations under each answer for administrators', async () => {
+      const { container, debug, fixture } = await setup([QUESTION, ANSWER], {
+        debug: { available: true, data: DEBUG },
+      });
+      expect(screen.queryByTestId('coach-debug')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Debug anzeigen' }));
+      fixture.detectChanges();
+      // nur unter der Antwort, nicht unter der Frage
+      const section = await screen.findByTestId('coach-debug');
+      expect(screen.getAllByTestId('coach-debug')).toHaveLength(1);
+      const details = section as HTMLDetailsElement;
+      details.open = true;
+      fireEvent(details, new Event('toggle'));
+      expect(await screen.findByText('Hallo [Name]')).toBeTruthy();
+      expect(debug.load).toHaveBeenCalledWith('a1');
+      expect(screen.getByText('Mach Kniebeugen.')).toBeTruthy();
+      expect(screen.getByRole('heading', { level: 3, name: 'Iteration 1' })).toBeTruthy();
+      expect(
+        screen.getByText(/Prompt-Version 7 · Modus native · Ende: done · 120 \+ 30 Tokens/),
+      ).toBeTruthy();
+      expect(screen.getByText(/· native · 120 \+ 30 Tokens · 420 ms/)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Kopieren' })).toBeTruthy();
+      await expectNoA11yViolations(container);
+    });
+
+    it('says so when an answer has no debug data', async () => {
+      await setup([QUESTION, ANSWER], { debug: { available: true, data: null } });
+      fireEvent.click(screen.getByRole('button', { name: 'Chat-Menü' }));
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Debug anzeigen' }));
+      const details = (await screen.findByTestId('coach-debug')) as HTMLDetailsElement;
+      details.open = true;
+      fireEvent(details, new Event('toggle'));
+      expect(await screen.findByText('Für diese Antwort gibt es keine Debug-Daten.')).toBeTruthy();
     });
   });
 });

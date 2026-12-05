@@ -547,9 +547,9 @@ Erreichbar über Einstellungen → „Administration".
 |---|---|
 | Übungsbibliothek | Geprüfte Übungen anlegen, ändern, deaktivieren. Import einer versionierten Übungsdatei mit Vorschau (neu, geändert, deaktiviert). **Übungsprüfung:** Liste der von Mitgliedern und vom Trainer ergänzten, ungeprüften Übungen mit Quellenlinks; je Eintrag freigeben, korrigieren, mit vorhandener Übung zusammenführen oder ablehnen. |
 | KI-Konfiguration | Anbieter, Modellname, Region, Schlüssel-Referenz, Kontextgröße, Temperatur, maximale Iterationen, Tageskontingent, Parallelität, Debug-Freigabe. „Verbindung testen" prüft Erreichbarkeit, Werkzeugaufrufe, JSON-Schema-Unterstützung und die Anonymisierung. Erst danach kann aktiviert werden. |
-| Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
+| Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse (Chat-Menü „Debug anzeigen“, je Antwort aufklappbar, „Kopieren“). Nur für eigene Läufe; Debug-Daten entstehen nur, wenn Freigabe und Rolle beim Absenden bestehen (ADR 0076). Unter „Letzte Läufe“ stehen die letzten 50 Läufe aller Personen nur mit technischen Angaben (Zeit, Zweck, Status, Fehlercode, Iterationen, Werkzeuge, Prüffehler, Dauer, Tokens), Kennung als kurzer Hash; zum Nachstellen den eigenen Chat nutzen. |
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
-| Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
+| Kennzahlen | Aktive Konten (7 und 30 Tage, täglich), KI-Anfragen pro Tag, Fehlerquote, Warteschlange und Zeit bis zum ersten Zeichen, Kontingent-Ablehnungen, Push-Zustellquote; Kacheln und Verlauf über 30 Tage (UTC-Tage), höchstens fünf Minuten alt, dieselben Kacheln als Messwert `gymprint.kpi`. Nur Summen je Tag, keine personenbezogenen Inhalte (ADR 0076). |
 | Betrieb | Betriebsansichten (Spring Boot Actuator): Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
 | Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. Gym-Vorlagen pflegen. |
 | Herstellerquellen (Ausbaustufe 2, nicht im MVP) | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
@@ -653,7 +653,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Programme | Signale (FR-31), Zeitfenster des nächtlichen Laufs, Höchstzahl manueller Auslösungen pro Tag | Startwerte laut FR-31, 01:00 bis 05:00 Uhr Ortszeit des Sportlers, 10 |
 | Feedback | URL der Issue-Seite | Link in den Einstellungen |
 | Logging | Log-Level, JSON-Ausgabe | `INFO`, JSON im Betrieb |
-| Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Idempotenzschlüssel | 90, 90, 30 |
+| Aufbewahrung | Tage für Agentenläufe, Debug-Daten, Tageszähler der Kennzahlen, Idempotenzschlüssel | 90, 90, 90, 30 |
 
 ## B5. Start, Stopp und Updates
 

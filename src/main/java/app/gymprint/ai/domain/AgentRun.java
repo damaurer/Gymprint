@@ -11,7 +11,7 @@ import java.util.UUID;
 /**
  * Ein Agentenlauf (#98, docs/02 §3.3, §3.7.1): Status, Zeitpunkte, Iterationen, Tokens und ein Fehlergrund. Er schreibt
  * die Assistentennachricht {@code messageId} und läuft unabhängig von jeder Verbindung. Enthält nie Inhalte außer der
- * anonymisierten Debug-Fassung, wenn die Konfiguration Debug erlaubt (für #103). Nach 90 Tagen gelöscht (TNFA-05).
+ * anonymisierten Debug-Fassung, wenn die Konfiguration Debug erlaubt und ein Administrator den Lauf gestartet hat (#103). Nach 90 Tagen gelöscht (TNFA-05).
  */
 @Entity
 @Table(name = "agent_run")
@@ -65,6 +65,10 @@ public class AgentRun extends OwnedEntity {
 
     @Column(name = "debug")
     private String debug;
+
+    /** Beim Absenden entschieden (#103): Debug in der Konfiguration erlaubt und die Person hat ROLE_ADMIN. */
+    @Column(name = "debug_enabled", nullable = false, updatable = false)
+    private boolean debugEnabled;
 
     protected AgentRun() {}
 
@@ -132,6 +136,15 @@ public class AgentRun extends OwnedEntity {
 
     public String getErrorKey() {
         return errorKey;
+    }
+
+    /** Schreibt dieser Lauf Debug-Daten (nur vor dem Speichern zu setzen)? */
+    public void enableDebug() {
+        this.debugEnabled = true;
+    }
+
+    public boolean isDebugEnabled() {
+        return debugEnabled;
     }
 
     public String getDebug() {

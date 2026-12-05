@@ -30,7 +30,7 @@ class UserProfileDataContributor implements UserDataContributor {
     }
 
     /** Exportierte Angaben; das Keycloak-Subject bleibt intern. */
-    record ProfileRecord(UUID id, String displayName, String email, String language, String timeZone, Instant createdAt) {
+    record ProfileRecord(UUID id, String displayName, String email, String language, String timeZone, Instant createdAt, java.time.LocalDate lastSeenOn) {
         static ProfileRecord of(UserProfile profile) {
             return new ProfileRecord(
                 profile.getId(),
@@ -38,7 +38,8 @@ class UserProfileDataContributor implements UserDataContributor {
                 profile.getEmail(),
                 profile.getLanguage(),
                 profile.getTimeZone(),
-                profile.getCreatedAt()
+                profile.getCreatedAt(),
+                profile.getLastSeenOn()
             );
         }
     }

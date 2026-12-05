@@ -303,7 +303,8 @@ class AgentLoopIT extends AbstractRepositoryIT {
     private record Finished(AgentRun run, ChatMessage message, String content, Collector client, List<ToolInvocation> invocations) {}
 
     private Finished run(TestUser user, String text) {
-        AgentRunService.StartedRun started = service.send(user.ownerId(), UUID.randomUUID(), text);
+        // Als Administrator, damit die Tests bei erlaubtem Debug die Debug-Daten sehen (#103)
+        AgentRunService.StartedRun started = service.send(user.ownerId(), UUID.randomUUID(), text, true);
         Collector client = new Collector();
         service.subscribe(user.ownerId(), started.runId(), client, null);
         await().atMost(Duration.ofSeconds(15)).until(client::completed);

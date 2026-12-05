@@ -28,6 +28,11 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'kpis',
+        loadComponent: () => import('./kpis').then((m) => m.AdminKpis),
+        data: page,
+      },
+      {
         path: 'config',
         loadComponent: () => import('./config').then((m) => m.AdminConfig),
         data: page,

@@ -1,0 +1,31 @@
+# Tageszähler ohne Personenbezug für die Kennzahlen der Administration (#103, ADR 0076, FA-ADM-05): je Tag (UTC) und
+# Name eine Summe, z. B. aktive Konten, Ablehnungen des KI-Kontingents oder Push-Zustellungen nach Ergebnis. Nie eine
+# Person, nie ein Inhalt; Zeilen älter als die Aufbewahrung löscht der Aufbewahrungsjob der KI (90 Tage).
+databaseChangeLog:
+  - changeSet:
+      id: core-0005-daily-counter
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: daily_counter
+            columns:
+              - column:
+                  name: day
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: daily_counter
+            columnNames: day, name
+            constraintName: pk_daily_counter

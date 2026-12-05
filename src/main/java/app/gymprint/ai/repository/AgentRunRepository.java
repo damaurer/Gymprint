@@ -14,5 +14,7 @@ public interface AgentRunRepository extends OwnedRepository<AgentRun> {
 
     Optional<AgentRun> findFirstByOwnerIdAndStatusIn(UUID ownerId, Collection<AgentRunStatus> statuses);
 
+    Optional<AgentRun> findFirstByOwnerIdAndMessageId(UUID ownerId, UUID messageId);
+
     boolean existsByOwnerIdAndConversationIdAndStatusIn(UUID ownerId, UUID conversationId, Collection<AgentRunStatus> statuses);
 }

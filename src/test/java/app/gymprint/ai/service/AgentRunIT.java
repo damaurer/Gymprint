@@ -461,6 +461,19 @@ class AgentRunIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void aFailedRunOfAnAdministratorKeepsItsDebugData() throws Exception {
+        // #103: gerade ein gescheiterter Lauf braucht die Debug-Ansicht; die gesendete anonymisierte Fassung bleibt
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, new AiModelConfig.Settings("mistral", "broken-" + UUID.randomUUID(), AiTestSupport.KEY_REF, "test", 128_000, new BigDecimal("0.30"), 8, 10, 2, true));
+        TestUser user = newUser();
+        AgentRunService.StartedRun started = service.send(user.ownerId(), UUID.randomUUID(), "Bitte um einen Rat für Test Person", true);
+        await().atMost(Duration.ofSeconds(10)).until(() -> runStatus(user, started.runId()) == AgentRunStatus.ERROR);
+
+        AgentRun run = inTx(() -> runs.requireOwned(started.runId(), user.ownerId()));
+        assertThat(run.getErrorKey()).isEqualTo("provider_error");
+        assertThat(run.getDebug()).contains("\"kind\":\"request\"", "Bitte um einen Rat").doesNotContain("Test Person");
+    }
+
+    @Test
     void theChatStreamOverMistralIsAnonymized() throws Exception {
         String model = "stream-chat-" + UUID.randomUUID();
         AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, new AiModelConfig.Settings("mistral", model, AiTestSupport.KEY_REF, "test", 128_000, new BigDecimal("0.30"), 8, 10, 2, false));
@@ -509,7 +522,8 @@ class AgentRunIT extends AbstractRepositoryIT {
     void debugEventsOnlyForAdministratorsWhenAllowed() {
         activate(10, 2, true);
         TestUser user = newUser();
-        AgentRunService.StartedRun started = send(user, UUID.randomUUID(), SLOW);
+        // Lauf eines Administrators (#103: Rolle und Freigabe prüft der Server beim Absenden)
+        AgentRunService.StartedRun started = service.send(user.ownerId(), UUID.randomUUID(), SLOW, true);
         Collector admin = new Collector(true);
         Collector person = new Collector(false);
         service.subscribe(user.ownerId(), started.runId(), admin, null);
@@ -546,9 +560,15 @@ class AgentRunIT extends AbstractRepositoryIT {
 
     @Test
     void runsToolCallsAndDebugDataOlderThan90DaysAreDeleted() {
+        activate(10, 2, true);
         TestUser user = newUser();
-        AgentRunService.StartedRun old = send(user, UUID.randomUUID(), FAST);
+        // Lauf eines Administrators mit Debug-Daten (#103)
+        AgentRunService.StartedRun old = service.send(user.ownerId(), UUID.randomUUID(), FAST, true);
         await().atMost(Duration.ofSeconds(10)).until(() -> runStatus(user, old.runId()) == AgentRunStatus.DONE);
+        assertThat(inTx(() -> runs.requireOwned(old.runId(), user.ownerId())).getDebug()).isNotBlank();
+        LocalDate oldDay = LocalDate.now().minusDays(120);
+        jdbc.update("insert into daily_counter (day, name, value) values (?, 'test.old', 1) on conflict do nothing", java.sql.Date.valueOf(oldDay));
+        jdbc.update("insert into daily_counter (day, name, value) values (?, 'test.recent', 1) on conflict do nothing", java.sql.Date.valueOf(LocalDate.now()));
         AgentRunService.StartedRun recent = send(user, UUID.randomUUID(), FAST);
         await().atMost(Duration.ofSeconds(10)).until(() -> runStatus(user, recent.runId()) == AgentRunStatus.DONE);
         UUID tool = UUID.randomUUID();
@@ -567,6 +587,9 @@ class AgentRunIT extends AbstractRepositoryIT {
         assertThat(inTx(() -> runs.existsByIdAndOwnerId(old.runId(), user.ownerId()))).isFalse();
         assertThat(inTx(() -> runs.existsByIdAndOwnerId(recent.runId(), user.ownerId()))).isTrue();
         assertThat(jdbc.queryForObject("select count(*) from tool_invocation where id = ?", Integer.class, tool)).isZero();
+        // Kennzahlen-Tage (#103): dieselbe Frist
+        assertThat(jdbc.queryForObject("select count(*) from daily_counter where name = 'test.old'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from daily_counter where name = 'test.recent'", Integer.class)).isOne();
         // Die Konversation bleibt bis „Verlauf leeren“
         assertThat(inTx(() -> messages.existsByIdAndOwnerId(old.assistantMessageId(), user.ownerId()))).isTrue();
     }

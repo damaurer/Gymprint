@@ -4,7 +4,11 @@ import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import app.gymprint.repository.DailyCounterStore;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,10 +22,17 @@ import org.springframework.stereotype.Component;
 @Component
 class AgentRunMetrics {
 
-    private final MeterRegistry meters;
+    /** Präfix der Tageszähler für Ablehnungen (#103), z. B. {@code ai.rejected.quota}. */
+    static final String REJECTED_COUNTER = "ai.rejected.";
 
-    AgentRunMetrics(MeterRegistry meters, AgentRunQueue queue) {
+    private final MeterRegistry meters;
+    private final DailyCounterStore counters;
+    private final Clock clock;
+
+    AgentRunMetrics(MeterRegistry meters, AgentRunQueue queue, DailyCounterStore counters, Clock clock) {
         this.meters = meters;
+        this.counters = counters;
+        this.clock = clock;
         Gauge.builder("gymprint.ai.run.queue.size", queue, AgentRunQueue::waitingCount).description("Wartende Agentenläufe").register(meters);
         Gauge.builder("gymprint.ai.run.active", queue, AgentRunQueue::runningCount).description("Laufende Agentenläufe").register(meters);
     }
@@ -48,7 +59,13 @@ class AgentRunMetrics {
         }
     }
 
+    /** Abgelehnte Nachricht; zählt zusätzlich den Tageszähler für die Kennzahlenseite (#103). */
     void rejected(String reason) {
         meters.counter("gymprint.ai.run.rejected", "reason", reason).increment();
+        try {
+            counters.increment(LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC), REJECTED_COUNTER + reason);
+        } catch (RuntimeException e) {
+            // Kennzahl verloren, die Ablehnung gilt trotzdem
+        }
     }
 }

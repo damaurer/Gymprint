@@ -280,4 +280,34 @@ describe('KI-Konfiguration (#96)', () => {
     );
     await waitFor(() => expect(toast).toHaveBeenCalledWith('KI-Trainer für alle ausgeschaltet.'));
   });
+
+  it('lists recent runs of everyone with technical details only (#103)', async () => {
+    const harness = await open$();
+    const runs = await waitFor(() => backend.expectOne('/api/admin/ai/runs'));
+    runs.flush([
+      {
+        ref: 'a1b2c3d4e5f6',
+        queuedAt: '2026-11-27T10:00:00Z',
+        purpose: 'chat',
+        status: 'error',
+        errorKey: 'timeout',
+        iterations: 2,
+        tools: ['generate_workout_plan'],
+        toolErrors: ['too_few_exercises'],
+        queueWaitMs: 40,
+        durationMs: 2500,
+        firstTokenMs: 900,
+        promptTokens: 1200,
+        completionTokens: 300,
+      },
+    ]);
+    harness.detectChanges();
+    const table = await screen.findByRole('table', { name: 'Letzte Läufe' });
+    expect(within(table).getByText('a1b2c3d4e5f6')).toBeTruthy();
+    expect(within(table).getByText('generate_workout_plan')).toBeTruthy();
+    expect(within(table).getByText('timeout, too_few_exercises')).toBeTruthy();
+    expect(within(table).getByText('Fehler')).toBeTruthy();
+    expect(within(table).getByText('2,5 s')).toBeTruthy();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
 });

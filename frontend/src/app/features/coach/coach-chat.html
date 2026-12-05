@@ -35,6 +35,16 @@
     <button gpMenuItem type="button" (triggered)="clear()">
       {{ 'coach.clear.action' | translate }}
     </button>
+    @if (debug.available()) {
+      <button
+        gpMenuItem
+        type="button"
+        data-testid="coach-debug-toggle"
+        (triggered)="debug.toggle()"
+      >
+        {{ (debug.shown() ? 'coach.debug.hide' : 'coach.debug.show') | translate }}
+      </button>
+    }
   </div>
 </ng-template>
 
@@ -125,6 +135,9 @@
             }
             @for (proposal of proposalsOf(message.id); track proposal.id) {
               <gp-exercise-proposal-card class="proposal" [proposal]="proposal" />
+            }
+            @if (debug.shown() && message.status !== 'streaming') {
+              <gp-coach-debug class="debug" [messageId]="message.id" />
             }
             @if (message.status === 'error') {
               <div class="failure" data-testid="coach-failure">

@@ -15,6 +15,8 @@ async function actAsAdmin(page: Page): Promise<void> {
       json: { ...account, authorities: [...account.authorities, 'ROLE_ADMIN'] },
     });
   });
+  // Letzte Läufe (#103): der Testserver verlangt die Rolle, hier leer vorgespielt
+  await page.route('/api/admin/ai/runs', (route) => route.fulfill({ json: [] }));
   await page.route('/api/admin/overview', (route) =>
     route.fulfill({
       json: { areas: [{ key: 'ai', openItems: 0 }], openItems: 0, keycloakConsoleUrl: null },
