@@ -1,13 +1,17 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Fitnessprofil (#105, docs/02 §4.3): erreichbar über Einstellungen → „Fitnessprofil“. Texte im Bereich `profile`,
+ * Diagrammtexte im Bereich `statistics`.
+ */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
+    canMatch: [withAreaTranslations('profile'), withAreaTranslations('statistics')],
+    loadComponent: () => import('./profile').then((m) => m.Profile),
     data: { title: 'area.profile', icon: 'target', back: '/settings' } satisfies PageData,
   },
 ];

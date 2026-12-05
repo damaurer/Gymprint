@@ -15,6 +15,7 @@ import app.gymprint.exercise.domain.MuscleGroup;
 import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.repository.ExerciseRepository;
 import app.gymprint.nutrition.service.NutritionIds;
+import app.gymprint.profile.service.ProfileIds;
 import app.gymprint.settings.service.ExerciseSettingIds;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.KeycloakBrowser;
@@ -150,6 +151,23 @@ class AccountDeletionIT extends AbstractRepositoryIT {
             pushOperation(browser, "food-entry", UUID.randomUUID(), Map.of("date", "2026-11-27", "name", "Quark", "kcal", 150, "meal", "snack"))
         );
         creators.put("nutrition_day", () -> pushOperation(browser, "nutrition-day", NutritionIds.day(owner, LocalDate.of(2026, 11, 27)), Map.of("date", "2026-11-27", "waterDeltaMl", 250)));
+        // Fitnessprofil (#105): Einwilligung, Profil, Messung, Einschränkung, Vorliebe, Notiz, Herkunft
+        creators.put("health_data_consent", () ->
+            jdbc.update("insert into health_data_consent (id, version, created_at, updated_at, owner_id, consent_version, granted_at) values (?, 0, now(), now(), ?, 1, now())", UUID.randomUUID(), owner)
+        );
+        creators.put("fitness_profile", () -> pushOperation(browser, "fitness-profile", owner, Map.of("mainGoal", "strength", "heightCm", 180)));
+        creators.put("body_measurement", () ->
+            pushOperation(browser, "body-measurement", ProfileIds.bodyMeasurement(owner, LocalDate.of(2026, 11, 27)), Map.of("date", "2026-11-27", "weightKg", 80))
+        );
+        creators.put("limitation", () -> pushOperation(browser, "limitation", owner, Map.of("bodyAreas", List.of("knee_left"))));
+        creators.put("exercise_preference", () -> {
+            UUID bench = jdbc.queryForObject("select id from exercise where slug = 'ex-bench-press'", UUID.class);
+            pushOperation(browser, "exercise-preference", ProfileIds.exercisePreference(owner, bench), Map.of("exerciseId", bench.toString(), "kind", "favorite"));
+        });
+        creators.put("training_note", () -> pushOperation(browser, "training-note", UUID.randomUUID(), Map.of("text", "Hindernislauf")));
+        creators.put("setting_provenance", () ->
+            jdbc.update("insert into setting_provenance (id, version, created_at, updated_at, owner_id, section, origin, recorded_at) values (?, 0, now(), now(), ?, 'goal', 'conversation', now())", UUID.randomUUID(), owner)
+        );
         // KI-Trainer (#98): Konversation mit Nachricht, Werkzeugaufruf, Lauf und Tageszähler
         UUID conversationId = UUID.randomUUID();
         UUID chatMessageId = UUID.randomUUID();

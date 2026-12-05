@@ -19,6 +19,12 @@ class ArchitectureTest {
     static final ArchRule aiDoesNotAccessRival = ArchitectureRules.AI_DOES_NOT_ACCESS_RIVAL;
 
     @ArchTest
+    static final ArchRule healthDataStaysInProfile = ArchitectureRules.HEALTH_DATA_STAYS_IN_PROFILE;
+
+    @ArchTest
+    static final ArchRule noAdminReadsProfile = ArchitectureRules.NO_ADMIN_READS_PROFILE;
+
+    @ArchTest
     static final ArchRule aiChangesDataOnlyThroughServices = ArchitectureRules.AI_CHANGES_DATA_ONLY_THROUGH_SERVICES;
 
     @ArchTest

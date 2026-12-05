@@ -2,6 +2,8 @@ package app.gymprint;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.gymprint.ai.archfixture.AiAdminReadsProfile;
+import app.gymprint.ai.archfixture.AiReadsHealthData;
 import app.gymprint.ai.archfixture.AiUsesForeignRepository;
 import app.gymprint.ai.archfixture.AiUsesOwnRepository;
 import app.gymprint.ai.archfixture.AiUsesRival;
@@ -113,5 +115,12 @@ class ArchitectureRulesDetectViolationsTest {
     void aiUsingRivalIsDetected() {
         JavaClasses classes = new ClassFileImporter().importClasses(AiUsesRival.class, RivalFixture.class);
         assertThat(ArchitectureRules.AI_DOES_NOT_ACCESS_RIVAL.evaluate(classes).hasViolation()).isTrue();
+    }
+
+    @Test
+    void healthDataOutsideProfileIsDetected() {
+        JavaClasses classes = new ClassFileImporter().importClasses(AiReadsHealthData.class, app.gymprint.profile.domain.BodyMeasurement.class);
+        assertThat(ArchitectureRules.HEALTH_DATA_STAYS_IN_PROFILE.evaluate(classes).hasViolation()).isTrue();
+        assertThat(ArchitectureRules.NO_ADMIN_READS_PROFILE.evaluate(new ClassFileImporter().importClasses(AiAdminReadsProfile.class)).hasViolation()).isTrue();
     }
 }

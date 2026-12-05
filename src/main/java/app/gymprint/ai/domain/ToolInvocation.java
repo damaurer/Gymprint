@@ -97,4 +97,9 @@ public class ToolInvocation extends OwnedEntity {
         this.success = success;
         this.durationMs = durationMs;
     }
+
+    /** Widerruf der Einwilligung in Gesundheitsangaben (#105): ersetzt das gespeicherte Ergebnis durch eine geschwärzte Fassung. */
+    public void redactResult(String redacted) {
+        this.result = redacted;
+    }
 }

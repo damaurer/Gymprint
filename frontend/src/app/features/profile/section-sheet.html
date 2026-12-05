@@ -1,0 +1,334 @@
+<div class="form">
+  <h2 class="title">{{ title() }}</h2>
+  <gp-provenance-line [provenance]="provenance()" />
+
+  @switch (section) {
+    @case ('goal') {
+      @for (field of goalFields; track field) {
+        <div
+          class="chips"
+          role="group"
+          [attr.aria-label]="
+            (field === 'mainGoal' ? 'profile.goal.main' : 'profile.goal.secondary') | translate
+          "
+        >
+          <h3 class="label">
+            {{
+              (field === 'mainGoal' ? 'profile.goal.main' : 'profile.goal.secondary') | translate
+            }}
+          </h3>
+          @for (goal of goals; track goal) {
+            <button
+              gpChip
+              type="button"
+              [selected]="draft()[field] === goal"
+              (click)="choose(field, goal)"
+            >
+              {{ 'profile.goal.value.' + goal | translate }}
+            </button>
+          }
+        </div>
+      }
+    }
+    @case ('experience') {
+      <div class="chips" role="group" [attr.aria-label]="'profile.experience.level' | translate">
+        @for (level of levels; track level) {
+          <button
+            gpChip
+            type="button"
+            [selected]="draft().experience === level"
+            (click)="choose('experience', level)"
+          >
+            {{ 'profile.experience.value.' + level | translate }}
+          </button>
+        }
+      </div>
+      <gp-field [label]="'profile.experience.years' | translate">
+        <input
+          gpInput
+          type="number"
+          inputmode="numeric"
+          data-testid="profile-training-years"
+          [min]="limits.trainingYears.min"
+          [max]="limits.trainingYears.max"
+          [value]="numbers().trainingYears"
+          (input)="setNumber('trainingYears', $any($event.target).value)"
+        />
+      </gp-field>
+    }
+    @case ('availability') {
+      <gp-field [label]="'profile.availability.days' | translate">
+        <input
+          gpInput
+          type="number"
+          inputmode="numeric"
+          data-testid="profile-days-per-week"
+          [min]="limits.daysPerWeek.min"
+          [max]="limits.daysPerWeek.max"
+          [value]="numbers().daysPerWeek"
+          (input)="setNumber('daysPerWeek', $any($event.target).value)"
+        />
+      </gp-field>
+      <gp-weekdays
+        [label]="'profile.availability.weekdays' | translate"
+        [value]="weekdays()"
+        (valueChange)="weekdays.set($event)"
+      />
+      <gp-field [label]="'profile.availability.minutes' | translate">
+        <input
+          gpInput
+          type="number"
+          inputmode="numeric"
+          data-testid="profile-session-minutes"
+          [min]="limits.sessionMinutes.min"
+          [max]="limits.sessionMinutes.max"
+          [value]="numbers().sessionMinutes"
+          (input)="setNumber('sessionMinutes', $any($event.target).value)"
+        />
+      </gp-field>
+    }
+    @case ('body') {
+      <div class="chips" role="group" [attr.aria-label]="'profile.body.sex' | translate">
+        <h3 class="label">{{ 'profile.body.sex' | translate }}</h3>
+        @for (sex of sexes; track sex) {
+          <button
+            gpChip
+            type="button"
+            [selected]="draft().sex === sex"
+            (click)="choose('sex', sex)"
+          >
+            {{ 'profile.body.sexValue.' + sex | translate }}
+          </button>
+        }
+        <p class="hint">{{ 'profile.body.sexHint' | translate }}</p>
+      </div>
+      @if (health()) {
+        <gp-field [label]="'profile.body.birthYear' | translate">
+          <input
+            gpInput
+            type="number"
+            inputmode="numeric"
+            data-testid="profile-birth-year"
+            [min]="limits.birthYear.min"
+            [max]="limits.birthYear.max"
+            [value]="numbers().birthYear"
+            (input)="setNumber('birthYear', $any($event.target).value)"
+          />
+        </gp-field>
+        <gp-field [label]="'profile.body.height' | translate">
+          <input
+            gpInput
+            type="number"
+            inputmode="numeric"
+            data-testid="profile-height"
+            [min]="limits.heightCm.min"
+            [max]="limits.heightCm.max"
+            [value]="numbers().heightCm"
+            (input)="setNumber('heightCm', $any($event.target).value)"
+          />
+        </gp-field>
+      } @else {
+        <p class="hint">{{ 'profile.page.locked' | translate }}</p>
+      }
+    }
+    @case ('performance') {
+      <p class="hint">{{ 'profile.performance.hint' | translate }}</p>
+      @for (lift of lifts; track lift) {
+        <gp-field
+          [label]="'profile.performance.maxIn' | translate: { name: liftName(lift), unit: unit() }"
+        >
+          <input
+            gpInput
+            type="number"
+            inputmode="decimal"
+            step="0.5"
+            min="0"
+            [attr.data-testid]="'profile-max-' + lift"
+            [value]="maxes()[lift]"
+            (input)="setMax(lift, $any($event.target).value)"
+          />
+        </gp-field>
+      }
+    }
+    @case ('limitations') {
+      <p class="hint">{{ 'profile.page.noDiagnosis' | translate }}</p>
+      <div class="chips" role="group" [attr.aria-label]="'profile.limitations.areas' | translate">
+        <h3 class="label">{{ 'profile.limitations.areas' | translate }}</h3>
+        @for (area of areas; track area) {
+          <button
+            gpChip
+            type="button"
+            [selected]="bodyAreas().includes(area)"
+            (click)="toggleArea(area)"
+          >
+            {{ 'profile.limitations.area.' + area | translate }}
+          </button>
+        }
+      </div>
+      <div
+        class="chips"
+        role="group"
+        [attr.aria-label]="'profile.limitations.movements' | translate"
+      >
+        <h3 class="label">{{ 'profile.limitations.movements' | translate }}</h3>
+        @for (movement of movements; track movement) {
+          <button
+            gpChip
+            type="button"
+            [selected]="avoided().includes(movement)"
+            (click)="toggleMovement(movement)"
+          >
+            {{ 'profile.limitations.movement.' + movement | translate }}
+          </button>
+        }
+      </div>
+      <gp-field
+        [label]="'profile.limitations.note' | translate"
+        [hint]="'profile.limitations.noteHint' | translate"
+      >
+        <textarea
+          gpInput
+          rows="3"
+          data-testid="profile-limitation-note"
+          maxlength="500"
+          [value]="limitationNote()"
+          (input)="limitationNote.set($any($event.target).value)"
+        ></textarea>
+      </gp-field>
+    }
+    @case ('preferences') {
+      @if (profiles.preferences().length === 0) {
+        <p class="hint">{{ 'profile.preferences.empty' | translate }}</p>
+      }
+      <ul class="list">
+        @for (preference of profiles.preferences(); track preference.id) {
+          <li class="item">
+            <span class="name">{{ exerciseName(preference.exerciseId) }}</span>
+            <gp-segmented
+              [label]="
+                'profile.preferences.kindOf'
+                  | translate: { name: exerciseName(preference.exerciseId) }
+              "
+              [options]="kindOptions()"
+              [value]="preference.kind"
+              (valueChange)="setKind(preference.exerciseId, $event)"
+            />
+            <button
+              gpButton="icon"
+              type="button"
+              [attr.aria-label]="
+                'profile.preferences.remove'
+                  | translate: { name: exerciseName(preference.exerciseId) }
+              "
+              (click)="removePreference(preference.exerciseId)"
+            >
+              <gp-icon name="trash" />
+            </button>
+          </li>
+        }
+      </ul>
+      <gp-field [label]="'profile.preferences.search' | translate">
+        <input
+          gpInput
+          type="search"
+          autocomplete="off"
+          maxlength="100"
+          data-testid="profile-preference-search"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </gp-field>
+      @if (results().length > 0) {
+        <ul class="list">
+          @for (exercise of results(); track exercise.id) {
+            <li>
+              <button
+                gpButton="text"
+                type="button"
+                class="result"
+                [attr.aria-label]="
+                  'profile.preferences.add' | translate: { name: exerciseName(exercise.id) }
+                "
+                (click)="addPreference(exercise.id)"
+              >
+                <gp-icon name="plus" />{{ exerciseName(exercise.id) }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @case ('notes') {
+      <ul class="list">
+        @for (note of profiles.notes(); track note.id) {
+          <li class="note">
+            <p class="note-text">{{ note.text }}</p>
+            <div class="note-actions">
+              <gp-switch
+                [label]="'profile.notes.active' | translate"
+                [value]="note.active"
+                (valueChange)="setNoteActive(note, $event)"
+              />
+              <button
+                gpButton="icon"
+                type="button"
+                [attr.aria-label]="'profile.notes.remove' | translate"
+                (click)="removeNote(note)"
+              >
+                <gp-icon name="trash" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+      <gp-field
+        [label]="'profile.notes.new' | translate"
+        [hint]="'profile.notes.newHint' | translate"
+      >
+        <textarea
+          gpInput
+          rows="2"
+          data-testid="profile-note-new"
+          maxlength="500"
+          [value]="newNote()"
+          (input)="newNote.set($any($event.target).value)"
+        ></textarea>
+      </gp-field>
+      <button
+        gpButton="secondary"
+        type="button"
+        data-testid="profile-note-add"
+        [disabled]="!newNote().trim()"
+        (click)="addNote()"
+      >
+        {{ 'profile.notes.add' | translate }}
+      </button>
+    }
+  }
+
+  @if (invalid()) {
+    <p class="error" role="alert">{{ 'profile.sheet.invalid' | translate }}</p>
+  }
+
+  @if (section === 'preferences' || section === 'notes') {
+    <button
+      gpButton
+      type="button"
+      size="training"
+      data-testid="profile-sheet-done"
+      (click)="close()"
+    >
+      {{ 'ui.sheet.close' | translate }}
+    </button>
+  } @else {
+    <button
+      gpButton
+      type="button"
+      size="training"
+      data-testid="profile-sheet-save"
+      (click)="save()"
+    >
+      {{ 'profile.sheet.save' | translate }}
+    </button>
+  }
+</div>

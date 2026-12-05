@@ -1,0 +1,160 @@
+{
+  "profile": {
+    "page": {
+      "intro": "Was der Trainer über dich weiß. Alles ist freiwillig; „keine Angabe“ ist völlig in Ordnung.",
+      "conversation": "Gespräch erneut führen",
+      "none": "keine Angabe",
+      "edit": "{{section}} bearbeiten",
+      "fromConversation": "aus dem Gespräch",
+      "fromConversationOn": "Aus dem Gespräch am {{date}}",
+      "locked": "Gesperrt, solange du der Verwendung von Gesundheitsangaben nicht zugestimmt hast.",
+      "noDiagnosis": "Gymprint stellt keine Diagnosen. Deine Angaben helfen dem Trainer nur, passende Übungen zu wählen. Bei Schmerzen oder Beschwerden hole dir ärztlichen Rat."
+    },
+    "section": {
+      "goal": "Ziel",
+      "experience": "Erfahrung",
+      "availability": "Verfügbarkeit",
+      "body": "Körperdaten",
+      "performance": "Leistungswerte",
+      "limitations": "Einschränkungen",
+      "preferences": "Vorlieben",
+      "notes": "Notizen"
+    },
+    "consent": {
+      "title": "Gesundheitsangaben",
+      "switch": "Gesundheitsangaben verwenden",
+      "since": "Eingewilligt am {{date}} · gilt für Körperdaten und Einschränkungen",
+      "scope": "Gilt für Körperdaten und Einschränkungen. Ohne Zustimmung bleiben sie leer und gehen nie an den Trainer.",
+      "offline": "Zustimmen geht nur mit Verbindung.",
+      "granted": "Zustimmung gespeichert",
+      "failed": "Zustimmung konnte nicht gespeichert werden.",
+      "revokeTitle": "Zustimmung widerrufen?",
+      "revokeMessage": "Ab dem nächsten Vorschlag verwendet der Trainer keine Gesundheitsangaben mehr; frühere Antworten werden geschwärzt. Deine Angaben kannst du behalten oder gleich löschen.",
+      "keep": "Widerrufen, Angaben behalten",
+      "purge": "Widerrufen und Angaben löschen",
+      "revoked": "Zustimmung widerrufen",
+      "purged": "Zustimmung widerrufen, Gesundheitsangaben werden gelöscht"
+    },
+    "goal": {
+      "main": "Hauptziel",
+      "secondary": "Nebenziel",
+      "value": {
+        "strength": "Kraft",
+        "hypertrophy": "Muskelaufbau",
+        "fat_loss": "Fett verlieren",
+        "endurance": "Ausdauer",
+        "general_fitness": "Allgemeine Fitness",
+        "mobility": "Beweglichkeit"
+      }
+    },
+    "experience": {
+      "level": "Erfahrung",
+      "years": "Trainingsjahre",
+      "yearsValue": "{{count}} Jahre Training",
+      "value": {
+        "beginner": "Einsteiger",
+        "intermediate": "Fortgeschritten",
+        "advanced": "Erfahren",
+        "expert": "Sehr erfahren"
+      }
+    },
+    "availability": {
+      "days": "Trainingstage pro Woche",
+      "daysValue": "{{count}} × pro Woche",
+      "weekdays": "Bevorzugte Tage",
+      "minutes": "Minuten je Einheit",
+      "minutesValue": "je {{count}} min"
+    },
+    "body": {
+      "birthYear": "Geburtsjahr",
+      "height": "Größe in cm",
+      "heightValue": "{{value}} cm",
+      "sex": "Geschlecht",
+      "sexHint": "Nur für die Anrede in Texten; geht nicht an den Trainer.",
+      "sexValue": {
+        "female": "weiblich",
+        "male": "männlich",
+        "diverse": "divers"
+      },
+      "weight": "Gewicht",
+      "bodyFat": "Körperfett",
+      "bodyFatValue": "{{value}} % Körperfett",
+      "measuredOn": "am {{date}}",
+      "addMeasurement": "Messung eintragen",
+      "measurementTitle": "Messung",
+      "date": "Datum",
+      "weightIn": "Gewicht in {{unit}}",
+      "bodyFatIn": "Körperfett in %",
+      "deleteMeasurement": "Messung löschen",
+      "deleted": "Messung gelöscht",
+      "chart": "Gewicht und Körperfett",
+      "chartSummary": "{{count}} Messungen, zuletzt {{last}}",
+      "chartDay": "Tag"
+    },
+    "performance": {
+      "hint": "Bekanntes Maximum für eine Wiederholung; der Trainer nimmt sonst Schätzungen aus deinen Einheiten.",
+      "maxIn": "{{name}} in {{unit}}"
+    },
+    "limitations": {
+      "areas": "Betroffene Bereiche",
+      "movements": "Bewegungen vermeiden",
+      "note": "Beschreibung",
+      "noteHint": "Zum Beispiel: Keine tiefen Kniebeugen, Schulter nach Operation.",
+      "since": "seit {{date}}",
+      "area": {
+        "neck": "Nacken",
+        "shoulder_left": "Schulter links",
+        "shoulder_right": "Schulter rechts",
+        "elbow": "Ellbogen",
+        "wrist": "Handgelenk",
+        "upper_back": "Oberer Rücken",
+        "lower_back": "Unterer Rücken",
+        "hip": "Hüfte",
+        "knee_left": "Knie links",
+        "knee_right": "Knie rechts",
+        "ankle": "Sprunggelenk",
+        "cardiovascular": "Herz und Kreislauf"
+      },
+      "movement": {
+        "overhead": "Über Kopf",
+        "jumping": "Springen",
+        "deep_knee_bend": "Tiefe Kniebeuge",
+        "spinal_loading": "Last auf der Wirbelsäule",
+        "running": "Laufen",
+        "kneeling": "Knien"
+      }
+    },
+    "preferences": {
+      "kind": {
+        "favorite": "Lieblingsübungen",
+        "disliked": "Lieber nicht",
+        "excluded": "Nie vorschlagen"
+      },
+      "kindShort": {
+        "favorite": "Mag ich",
+        "disliked": "Lieber nicht",
+        "excluded": "Nie"
+      },
+      "kindOf": "Vorliebe für {{name}}",
+      "remove": "{{name}} entfernen",
+      "search": "Übung suchen",
+      "add": "{{name}} hinzufügen",
+      "empty": "Noch keine Vorlieben. Suche eine Übung, um sie hinzuzufügen.",
+      "unknown": "Unbekannte Übung"
+    },
+    "notes": {
+      "new": "Neue Notiz",
+      "newHint": "Zum Beispiel: Hindernislauf im Mai, möchte Klimmzüge lernen.",
+      "add": "Notiz hinzufügen",
+      "active": "Für den Trainer verwenden",
+      "inactive": "pausiert",
+      "remove": "Notiz löschen",
+      "removed": "Notiz gelöscht"
+    },
+    "sheet": {
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "invalid": "Bitte prüfe die Werte."
+    }
+  }
+}

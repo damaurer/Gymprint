@@ -377,6 +377,35 @@ const MIGRATION_TESTS: Record<
     expect(ofMessage.map((proposal) => proposal.id)).toEqual(['p1']);
     db.close();
   },
+  19: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(18));
+    await before.open();
+    await before.records('exercise-proposal').put({ id: 'p1', messageId: 'm1', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(19));
+    await db.open();
+    expect(await db.records('exercise-proposal').count()).toBe(1);
+    await db.records('fitness-profile').put({ id: 'o1', mainGoal: 'strength', fieldClock: {} });
+    await db.records('body-measurement').bulkPut([
+      { id: 'b2', date: '2026-11-21', weightKg: 80, fieldClock: {} },
+      { id: 'b1', date: '2026-11-20', weightKg: 81, fieldClock: {} },
+    ]);
+    await db
+      .records('exercise-preference')
+      .put({ id: 'x1', exerciseId: 'e1', kind: 'favorite', fieldClock: {} });
+    await db.records('setting-provenance').put({ id: 's1', section: 'goal', fieldClock: {} });
+    for (const table of ['limitation', 'training-note', 'health-data-consent']) {
+      expect(await db.records(table).count()).toBe(0);
+    }
+    const history = await db.records('body-measurement').orderBy('date').toArray();
+    expect(history.map((entry) => entry.id)).toEqual(['b1', 'b2']);
+    expect(await db.records('exercise-preference').where('exerciseId').equals('e1').count()).toBe(
+      1,
+    );
+    expect(await db.records('setting-provenance').where('section').equals('goal').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

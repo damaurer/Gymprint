@@ -63,6 +63,13 @@ public final class UserDataOrder {
     public static final int EXERCISE_SETTINGS = 45;
 
     /**
+     * Fitnessprofil (#105): Profil, Körpermessungen, Einschränkungen, Übungsvorlieben, Notizen, Herkunft und
+     * Einwilligungen in Gesundheitsangaben. Vorlieben verweisen auf Übungen, also nach ihnen exportiert und vor ihnen
+     * gelöscht.
+     */
+    public static final int FITNESS_PROFILE = 47;
+
+    /**
      * Trainingspläne (#58): verweisen auf Übungen, also nach ihnen exportiert und vor ihnen gelöscht. Einheiten (#64)
      * verweisen auf Pläne und kommen danach.
      */

@@ -188,6 +188,12 @@
           } @placeholder {
             <div></div>
           }
+
+          @defer (on viewport) {
+            <gp-statistics-body [range]="view.range" />
+          } @placeholder {
+            <div></div>
+          }
         </div>
       }
     }

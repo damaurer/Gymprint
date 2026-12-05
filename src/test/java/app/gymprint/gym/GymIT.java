@@ -368,10 +368,16 @@ class GymIT extends AbstractRepositoryIT {
 
     // --- Helfer ---
 
+    /**
+     * Zufälliges Wort nur aus Buchstaben, die in keinem Suchwort dieser Tests vorkommen: Sonst teilt es Trigramme mit
+     * ihnen (beginnt es etwa mit „a“, findet „altstudio“ über {@code <%} auch „Zielstudio <token>“), und die Suche
+     * trifft zufällig mehr Gyms.
+     */
     private static String token() {
+        String letters = "bcjqvxz";
         StringBuilder token = new StringBuilder();
-        for (int i = 0; i < 8; i++) {
-            token.append((char) ('a' + ThreadLocalRandom.current().nextInt(26)));
+        for (int i = 0; i < 10; i++) {
+            token.append(letters.charAt(ThreadLocalRandom.current().nextInt(letters.length())));
         }
         return token.toString();
     }

@@ -66,6 +66,18 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @Autowired
     private UserGymPreferenceRepository preferences;
 
+    @Autowired
+    private app.gymprint.profile.service.HealthConsentService healthConsents;
+
+    @Autowired
+    private app.gymprint.profile.repository.FitnessProfileRepository fitnessProfiles;
+
+    @Autowired
+    private app.gymprint.profile.repository.LimitationRepository limitations;
+
+    @Autowired
+    private app.gymprint.profile.repository.TrainingNoteRepository trainingNotes;
+
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
@@ -103,6 +115,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         tools.put("get_nutrition_summary", "{}");
         tools.put("get_gym_equipment", "{}");
         tools.put("get_statistics", "{\"period\":\"all\"}");
+        tools.put("get_fitness_profile", "{}");
         tools.put("search_exercise_web", "{\"name\":\"Curl " + AiCanary.NAME + "\"}");
         return tools;
     }
@@ -127,6 +140,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
             "get_nutrition_summary",
             "get_gym_equipment",
             "get_statistics",
+            "get_fitness_profile",
         }
     )
     void noMarkerLeavesTheServerThroughACoachTool(String tool) throws Exception {
@@ -290,6 +304,22 @@ class AnonymizationIT extends AbstractRepositoryIT {
             UserGymPreference preference = new UserGymPreference(owner);
             preference.changeHomeGymId(gym.getId());
             preferences.saveAndFlush(preference);
+        });
+        // Fitnessprofil (#105): Einwilligung, Geburtsjahr, Notiz und Einschränkung mit Markierungen im Freitext
+        healthConsents.grant(owner, app.gymprint.profile.domain.HealthDataConsent.CURRENT_VERSION);
+        tx.executeWithoutResult(status -> {
+            app.gymprint.profile.domain.FitnessProfile fitness = new app.gymprint.profile.domain.FitnessProfile(owner);
+            fitness.changeBirthYear(Integer.parseInt(AiCanary.BIRTH_YEAR));
+            fitness.changeMainGoal("strength");
+            fitnessProfiles.saveAndFlush(fitness);
+            app.gymprint.profile.domain.Limitation limitation = new app.gymprint.profile.domain.Limitation(owner);
+            limitation.changeBodyAreas("knee_left");
+            limitation.changeNote(AiCanary.NAME + " hat seit dem Sturz in " + AiCanary.CITY + " Knieschmerzen, Tel. " + AiCanary.PHONE);
+            limitations.saveAndFlush(limitation);
+            app.gymprint.profile.domain.TrainingNote note = new app.gymprint.profile.domain.TrainingNote(UUID.randomUUID(), owner);
+            note.changeText("Hindernislauf mit " + AiCanary.NAME + ", Fragen an " + AiCanary.EMAIL);
+            note.changeOrigin("manual");
+            trainingNotes.saveAndFlush(note);
         });
         return owner;
     }

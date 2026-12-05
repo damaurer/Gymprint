@@ -135,6 +135,11 @@
     "plan": {
       "exerciseUnavailable": "This exercise is not available for this plan."
     },
+    "profile": {
+      "healthConsentRequired": "Body data and limitations need your agreement to the use of health information.",
+      "healthConsentOutdated": "The statement on health information has changed. Please reload the page.",
+      "exerciseUnavailable": "This exercise is not available."
+    },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",
       "exerciseUnavailable": "This exercise is not available for this workout."

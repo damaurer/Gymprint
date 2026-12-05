@@ -135,6 +135,11 @@
     "plan": {
       "exerciseUnavailable": "Die Übung ist in diesem Plan nicht verfügbar."
     },
+    "profile": {
+      "healthConsentRequired": "Für Körperdaten und Einschränkungen brauchst du die Zustimmung zur Verwendung von Gesundheitsangaben.",
+      "healthConsentOutdated": "Die Erklärung zu Gesundheitsangaben hat sich geändert. Bitte lade die Seite neu.",
+      "exerciseUnavailable": "Diese Übung steht nicht zur Verfügung."
+    },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",
       "exerciseUnavailable": "Die Übung ist für dieses Training nicht verfügbar."

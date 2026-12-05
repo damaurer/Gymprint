@@ -7,6 +7,7 @@ import app.gymprint.exercise.service.ExerciseSummaryDto;
 import app.gymprint.gym.service.GymExecutability;
 import app.gymprint.gym.service.GymReferences;
 import app.gymprint.plan.service.CoachPlanService;
+import app.gymprint.profile.service.ProfileService;
 import app.gymprint.web.rest.errors.NotFoundException;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -29,8 +30,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * {@code generate_workout_plan} (#100, docs/02 §3.7.3 bis §3.7.5): einen kompletten Plan erzeugen und als „KI Plan“
  * speichern, in einem Modellaufruf mit JSON-Schema ({@link PlanGenerator}). Kandidaten sind Übungen der Bibliothek der
- * Person; mit festem (oder genanntem) Gym nur dort ausführbare (FA-AI-03), ohne Gym verbreitete Geräte mit Hinweis
- * (E-24). Jede Ausgabe wird nachgeprüft; passt sie nicht, ein zweiter Versuch mit den Fehlern, danach ein
+ * Person ohne ausgeschlossene Übungen (FA-FIT-08); mit festem (oder genanntem) Gym nur dort ausführbare (FA-AI-03), ohne
+ * Gym verbreitete Geräte mit Hinweis (E-24). Jede Ausgabe wird nachgeprüft; passt sie nicht, ein zweiter Versuch mit den Fehlern, danach ein
  * deterministischer Plan aus den Kandidaten statt eines Fehlers. Kennzahlen {@code gymprint.ai.plan.duration} (Tag
  * {@code outcome}: model, retry, fallback) und {@code gymprint.ai.plan.candidates}, nie Inhalte.
  */
@@ -58,6 +59,7 @@ class GenerateWorkoutPlanTool implements CoachTool {
     private final GymExecutability executability;
     private final CoachPlanService plans;
     private final PlanGenerationProperties properties;
+    private final ProfileService profiles;
     private final JsonMapper json;
     private final ObjectProvider<MeterRegistry> meters;
 
@@ -68,6 +70,7 @@ class GenerateWorkoutPlanTool implements CoachTool {
         GymExecutability executability,
         CoachPlanService plans,
         PlanGenerationProperties properties,
+        ProfileService profiles,
         JsonMapper json,
         ObjectProvider<MeterRegistry> meters
     ) {
@@ -77,6 +80,7 @@ class GenerateWorkoutPlanTool implements CoachTool {
         this.executability = executability;
         this.plans = plans;
         this.properties = properties;
+        this.profiles = profiles;
         this.json = json;
         this.meters = meters;
     }
@@ -120,6 +124,9 @@ class GenerateWorkoutPlanTool implements CoachTool {
         } catch (NotFoundException e) {
             return ToolResult.error("unknown_reference", "Use only references from this conversation.");
         }
+        // Ausgeschlossene Übungen verwendet der Trainer nie (FA-FIT-08, #105)
+        Set<UUID> excluded = profiles.excludedExercises(request.ownerId());
+        pool = pool.stream().filter(candidate -> !excluded.contains(candidate.exercise().id())).toList();
         List<PlanGenerator.Candidate> catalog = PlanGenerator.select(pool, resolved, gymId.isPresent(), properties.maxCandidates());
         if (catalog.size() < PlanGenerator.MIN_EXERCISES) {
             return gymId.isPresent()

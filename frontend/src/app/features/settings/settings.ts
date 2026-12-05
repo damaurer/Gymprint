@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { SettingsService, UNDO_SECONDS, UndoSeconds } from '../../core/settings/settings.service';
+import { Icon } from '../../shared/icon/icon';
 import { InstallHint } from '../../shared/install/install-hint';
 import { Card } from '../../shared/ui/card/card';
 import { Switch } from '../../shared/ui/form/switch';
@@ -39,10 +41,12 @@ import { VoiceSettings } from './voice';
     DataSettings,
     GymSettings,
     HelpSettings,
+    Icon,
     ImportSettings,
     InstallHint,
     InvitationSettings,
     ReminderSettings,
+    RouterLink,
     StatisticsSettings,
     Switch,
     TranslatePipe,
@@ -69,6 +73,13 @@ import { VoiceSettings } from './voice';
           {{ 'settings.groups.coach' | translate }}
         </h2>
         <gp-card class="rows">
+          <a class="row" routerLink="/profile" data-testid="settings-profile">
+            <span class="text">
+              <span class="label">{{ 'settings.coach.profile' | translate }}</span>
+              <span class="hint">{{ 'settings.coach.profileHint' | translate }}</span>
+            </span>
+            <gp-icon name="chevron-right" />
+          </a>
           <gp-switch
             data-testid="settings-ai"
             [label]="'settings.coach.enabled' | translate"
@@ -198,6 +209,29 @@ import { VoiceSettings } from './voice';
     .rows {
       display: grid;
       gap: var(--gp-space-2);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: var(--gp-space-3);
+      min-height: var(--gp-touch-min);
+      color: var(--gp-color-text);
+      text-decoration: none;
+    }
+
+    .text {
+      display: grid;
+      flex: 1;
+    }
+
+    .hint {
+      color: var(--gp-color-text-muted);
+      font: var(--gp-text-body-s);
+    }
+
+    .row gp-icon {
+      color: var(--gp-color-text-muted);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

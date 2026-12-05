@@ -17,6 +17,8 @@
       "exercises": "Eigene Übungen"
     },
     "coach": {
+      "profile": "Fitnessprofil",
+      "profileHint": "Ziel, Erfahrung, Verfügbarkeit und Einschränkungen für den Trainer",
       "enabled": "KI-Trainer verwenden",
       "enabledHint": "Aus: Es gehen keine Daten an das Sprachmodell."
     },
