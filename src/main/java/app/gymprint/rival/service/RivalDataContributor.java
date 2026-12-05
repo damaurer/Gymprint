@@ -24,9 +24,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Datenvertrag des Kontrahenten-Modus (#115, #116, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen
- * und der Kontrahenten (nur Name und „verbunden seit“); eigene Mitteilungen und Reaktionen folgen mit #118 und #119,
- * Mitteilungen anderer nie.
+ * Datenvertrag des Kontrahenten-Modus (#115, #116, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen,
+ * der Kontrahenten (nur Name und „verbunden seit“), eigener Mitteilungen (#118), eigener Reaktionen (#119) und eigener
+ * Meldungen (#120); Mitteilungen und Reaktionen anderer nie (geprüft in {@code RivalPrivacyIT}, #122).
  *
  * <p>Der Import übernimmt nur die Einstellungen und nur, wenn es noch kein Profil gibt: Einwilligung und Modus kommen nie
  * aus einer Datei, sondern nur aus den drei Schritten; Verbindungen entstehen nur persönlich (docs/02 §3.9).
@@ -124,7 +124,10 @@ class RivalDataContributor implements UserDataContributor {
     /** Eine eigene Reaktion im Export (#119): Anlass, Zeitpunkt und der gesendete Text. Nie importiert. */
     record ReactionRecord(String kind, Instant reactedAt, String emoji, String textDe, String textEn) {}
 
-    /** Eine eigene Meldung im Export (#120): wen, warum, Beschreibung, ob die Verbindung endete, Stand. Nie importiert. */
+    /**
+     * Eine eigene Meldung im Export (#120): wen ({@code null}, wenn das Konto inzwischen gelöscht ist), warum,
+     * Beschreibung, ob die Verbindung endete, Stand. Nie importiert.
+     */
     record ReportRecord(String reportedName, String reason, String note, boolean ended, String status, Instant createdAt) {}
 
     @Override
@@ -170,7 +173,7 @@ class RivalDataContributor implements UserDataContributor {
         for (RivalReportStore.ReportRow report : reports.own(ownerId)) {
             writer.write(
                 REPORT_TYPE,
-                new ReportRecord(accounts.get(report.reportedId()).getDisplayName(), report.reason(), report.note(), report.ended(), report.status(), report.createdAt())
+                new ReportRecord(report.reportedId() == null ? null : accounts.get(report.reportedId()).getDisplayName(), report.reason(), report.note(), report.ended(), report.status(), report.createdAt())
             );
         }
     }

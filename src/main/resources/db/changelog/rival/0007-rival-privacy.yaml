@@ -1,0 +1,22 @@
+# Datenschutzpflichten des Kontrahenten-Modus (#122, docs/02 §3.8a „Aufbewahrung und Löschung“, ADR 0095).
+# rival_delivery und rival_reaction: Zustand archived = Zustellprotokoll (Zustand, Zeitpunkte des Sendens) nach 7 Tagen
+# verworfen; die Zeile bleibt als Verlauf bis zur Frist der Mitteilung (90 Tage, ADR 0091).
+# rival_report: Meldungen über eine gelöschte Person bleiben mit ihrem Ergebnis (reported_id leer); offene schließt die
+# Kontolöschung mit closure = account_deleted.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0007-rival-privacy
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              alter table rival_delivery drop constraint ck_rival_delivery_status;
+              alter table rival_delivery add constraint ck_rival_delivery_status check (status in ('pending', 'sending', 'sent', 'quiet', 'muted', 'overview', 'failed', 'archived'));
+              alter table rival_reaction drop constraint ck_rival_reaction_status;
+              alter table rival_reaction add constraint ck_rival_reaction_status check (status in ('pending', 'sending', 'sent', 'quiet', 'muted', 'overview', 'failed', 'archived'));
+              create index ix_rival_delivery_created_at_protocol on rival_delivery (created_at) where status <> 'archived';
+              create index ix_rival_reaction_reacted_at_protocol on rival_reaction (reacted_at) where status <> 'archived';
+              alter table rival_report alter column reported_id drop not null;
+              alter table rival_report drop constraint fk_rival_report_reported;
+              alter table rival_report add constraint fk_rival_report_reported foreign key (reported_id) references user_profile (id) on delete set null;
+              alter table rival_report add column closure varchar(16) constraint ck_rival_report_closure check (closure in ('account_deleted'))

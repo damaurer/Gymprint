@@ -119,7 +119,7 @@ export function reportOrigin(
                   <p class="meta">{{ 'admin.rivalReports.ended' | translate }}</p>
                 }
                 <div class="buttons">
-                  @if (!report.reported.excluded) {
+                  @if (!report.reported.excluded && report.reported.number !== null) {
                     <button
                       gpButton="danger"
                       type="button"
@@ -181,7 +181,7 @@ export function reportOrigin(
                   {{ title(report) }} · {{ member(report.reported.number) }}
                   <span class="meta">
                     · {{ report.resolvedAt ?? report.createdAt | gpDate: 'short' }} ·
-                    {{ report.result }}
+                    {{ resultText(report) }}
                   </span>
                 </span>
               </li>
@@ -402,7 +402,9 @@ export class AdminRivalReports {
     return reportTitle(report, (key, params) => this.t(key, params));
   }
 
-  protected member(number: number): string {
+  /** „Mitglied 4.812“; nach der Kontolöschung der Person „Gelöschtes Konto“ (#122). */
+  protected member(number: number | null): string {
+    if (number === null) return this.t('admin.rivalReports.deletedMember');
     return this.t('admin.rivalReports.member', { number: this.format.number(number) });
   }
 
@@ -438,6 +440,13 @@ export class AdminRivalReports {
     return parts.join(' · ');
   }
 
+  /** Ergebnis der Administration oder, wenn die Kontolöschung die Meldung geschlossen hat, der Hinweis darauf. */
+  protected resultText(report: RivalReport): string {
+    if (report.closure === 'account_deleted')
+      return this.t('admin.rivalReports.closedAccountDeleted');
+    return report.result ?? '';
+  }
+
   protected untilText(entry: RivalExclusion): string {
     return entry.until
       ? this.t('admin.moderation.until', { date: this.format.date(entry.until, 'long') })
@@ -445,6 +454,7 @@ export class AdminRivalReports {
   }
 
   protected async exclude(report: RivalReport): Promise<void> {
+    if (report.reported.number === null) return;
     const result = await this.sheets.open<RivalExcludeResult, RivalExcludeData>(RivalExcludeSheet, {
       label: this.t('admin.rivalReports.exclude.title'),
       data: { number: this.format.number(report.reported.number) },

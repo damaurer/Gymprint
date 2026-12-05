@@ -238,13 +238,14 @@ gymprint:
       cleanup-cron: ${GYMPRINT_RIVAL_PAIRING_CLEANUP_CRON:0 5 * * * *}
     # Mitteilungen (#118, ADR 0091): Bestleistungen 60 s sammeln, höchstens 3 Pushes je Training und Empfänger; Start
     # über 15 Minuten bzw. Bestleistung über 24 Stunden nach dem Satz nur im Verlauf; Versand alle 5 s mit ShedLock
-    # (Start sofort nach dem Eingang), Aufbewahrung 90 Tage
+    # (Start sofort nach dem Eingang), Aufbewahrung 90 Tage, Zustellprotokoll 7 Tage (#122, ADR 0095)
     events:
       collect-window: 60s
       max-record-pushes: 3
       late-start: 15m
       late-record: 24h
       retention: 90d
+      delivery-retention: 7d
       stuck-after: 10m
       dispatch-cron: ${GYMPRINT_RIVAL_EVENTS_DISPATCH_CRON:*/5 * * * * *}
       cleanup-cron: ${GYMPRINT_RIVAL_EVENTS_CLEANUP_CRON:0 50 3 * * *}

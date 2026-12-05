@@ -832,6 +832,8 @@
       },
       "by": "reported by member {{number}}",
       "byDeleted": "reported by a deleted account",
+      "deletedMember": "Deleted account",
+      "closedAccountDeleted": "Closed: the reported account was deleted",
       "auto": "automatic · {{count}} of {{limit}} in {{days}} days",
       "autoReactions": "automatic · {{count}} in 24 hours (limit {{limit}} per hour)",
       "autoOneDay": "automatic · {{count}} of {{limit}} in one day",

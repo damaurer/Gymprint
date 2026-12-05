@@ -264,13 +264,17 @@ public class RivalAdminService {
 
     // --- Meldungen
 
-    /** Eine Person aus Sicht der Administration: Nummer, Ausschluss und offene Meldungen über sie. */
-    public record SubjectDto(int number, boolean excluded, Instant excludedUntil, long openReports) {}
+    /**
+     * Eine Person aus Sicht der Administration: Nummer ({@code null}, wenn ihr Konto gelöscht ist, #122), Ausschluss und
+     * offene Meldungen über sie.
+     */
+    public record SubjectDto(Integer number, boolean excluded, Instant excludedUntil, long openReports) {}
 
     /**
      * Eine Meldung: Anlass, Herkunft ({@code member} oder {@code auto}), meldende Person als Nummer ({@code null} bei
      * automatischer Erkennung oder gelöschtem Konto), gemeldete Person als {@link SubjectDto}; bei {@code auto} Zahl,
-     * Grenze und Tage der Auffälligkeit. Nie ein Verlauf, nie ein Name.
+     * Grenze und Tage der Auffälligkeit; {@code closure} {@code account_deleted}, wenn die Kontolöschung der gemeldeten
+     * Person die Meldung geschlossen hat (dann ohne Ergebnis). Nie ein Verlauf, nie ein Name.
      */
     public record ReportDto(
         UUID id,
@@ -282,6 +286,7 @@ public class RivalAdminService {
         boolean ended,
         String status,
         String result,
+        String closure,
         Integer count,
         Integer limit,
         Integer days,
@@ -320,7 +325,9 @@ public class RivalAdminService {
     public ReportDto report(UUID id) {
         AdminReportRow row = reports.find(id).orElseThrow(NotFoundException::new);
         Set<UUID> persons = new HashSet<>();
-        persons.add(row.reportedId());
+        if (row.reportedId() != null) {
+            persons.add(row.reportedId());
+        }
         if (row.reporterId() != null) {
             persons.add(row.reporterId());
         }
@@ -328,9 +335,15 @@ public class RivalAdminService {
     }
 
     private ReportDto dto(AdminReportRow row, Map<UUID, Integer> numbers, Map<UUID, Long> openCounts, Instant now) {
-        RivalProfile profile = profiles.findByIdAndOwnerId(row.reportedId(), row.reportedId()).orElse(null);
+        // Nach der Kontolöschung der gemeldeten Person ohne Nummer und ohne Profil (#122)
+        RivalProfile profile = row.reportedId() == null ? null : profiles.findByIdAndOwnerId(row.reportedId(), row.reportedId()).orElse(null);
         boolean excluded = profile != null && profile.isExcluded(now);
-        SubjectDto reported = new SubjectDto(numbers.get(row.reportedId()), excluded, excluded ? profile.getExcludedUntil() : null, openCounts.getOrDefault(row.reportedId(), 0L));
+        SubjectDto reported = new SubjectDto(
+            row.reportedId() == null ? null : numbers.get(row.reportedId()),
+            excluded,
+            excluded ? profile.getExcludedUntil() : null,
+            row.reportedId() == null ? 0L : openCounts.getOrDefault(row.reportedId(), 0L)
+        );
         return new ReportDto(
             row.id(),
             row.reason(),
@@ -341,6 +354,7 @@ public class RivalAdminService {
             row.ended(),
             row.status(),
             row.result(),
+            row.closure(),
             row.autoCount(),
             row.autoLimit(),
             row.autoDays(),

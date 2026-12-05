@@ -171,6 +171,87 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent.get(1)).doesNotContain(owner.toString());
     }
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    /** Markierungen nur in Daten des Kontrahenten-Modus (#122): Name des Kontrahenten, Mitteilungen, Reaktionen. */
+    private static final List<String> RIVAL_MARKERS = List.of("Rivalia", "Zebrafink", "Lerchentag", "177.5", "177,5");
+
+    /**
+     * Abgrenzung zur KI zur Laufzeit (#122, FA-RIVAL-23, zusätzlich zur ArchUnit-Regel): Die Person hat einen Kontrahenten
+     * mit Mitteilungen, Bestleistung und Reaktionen in beide Richtungen; in keiner aufgezeichneten Anfrage des Agenten
+     * (Systemprompt, Nachrichten, Werkzeugergebnisse) steht etwas davon.
+     */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(
+        strings = {
+            "get_exercise_library",
+            "get_workout_history",
+            "get_existing_plans",
+            "generate_workout_plan",
+            "get_nutrition_summary",
+            "get_gym_equipment",
+            "get_statistics",
+            "get_fitness_profile",
+            "get_active_program",
+            "request_program_proposal",
+            "adapt_today_workout",
+        }
+    )
+    void noRivalDataReachesTheAgent(String tool) throws Exception {
+        UUID owner = canaryPerson();
+        rivalData(owner);
+        String model = "coach-" + tool + "-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            client.prompt().user("Wie stehe ich im Vergleich zu meinen Kontrahenten?").toolCallbacks(client.tools(registry.callbacks(owner, client.run()))).call().content();
+        }
+
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(2);
+        for (String body : sent) {
+            assertThat(body).as("Kontrahenten-Daten beim Anbieter").doesNotContain(RIVAL_MARKERS);
+        }
+    }
+
+    /** Kontrahent mit Start, Bestleistung, Zustellungen und Reaktionen in beide Richtungen, wie aus dem Modul {@code rival}. */
+    private void rivalData(UUID owner) {
+        UUID rival = newUser().ownerId();
+        jdbc.update("update user_profile set display_name = 'Rivalia Zebrafink' where id = ?", rival);
+        for (UUID person : List.of(owner, rival)) {
+            jdbc.update(
+                "insert into rival_profile (id, version, created_at, updated_at, owner_id, active, consent_version, consented_at, share_values, hide_details) values (?, 0, now(), now(), ?, true, 1, now(), true, false) on conflict do nothing",
+                person,
+                person
+            );
+        }
+        UUID[] pair = app.gymprint.rival.repository.RivalConnectionStore.order(owner, rival);
+        jdbc.update("insert into rival_connection (id, person_a, person_b, status, connected_at, created_at, updated_at) values (?, ?, ?, 'confirmed', now(), now(), now())", UUID.randomUUID(), pair[0], pair[1]);
+        UUID theirStart = UUID.randomUUID();
+        UUID theirRecord = UUID.randomUUID();
+        UUID ownStart = UUID.randomUUID();
+        String event = "insert into rival_event (id, owner_id, kind, workout_id, occurred_at, data, status, published_at, created_at) values (?, ?, ?, ?, now(), ?, 'published', now(), now())";
+        jdbc.update(event, theirStart, rival, "started", UUID.randomUUID(), "{\"planName\":\"Zebrafinktag\",\"exerciseCount\":3}");
+        jdbc.update(event, theirRecord, rival, "record", UUID.randomUUID(), "{}");
+        jdbc.update(event, ownStart, owner, "started", UUID.randomUUID(), "{\"planName\":\"Lerchentag\",\"exerciseCount\":2}");
+        jdbc.update(
+            "insert into rival_event_record (id, event_id, owner_id, set_id, kind, exercise_id, exercise_name, reps, value, unit, position) values (?, ?, ?, ?, 'heaviest_weight', ?, 'Zebrafink-Curl', 5, 177.5, 'kg', 0)",
+            UUID.randomUUID(),
+            theirRecord,
+            rival,
+            UUID.randomUUID(),
+            app.gymprint.exercise.domain.Exercise.libraryId("ex-bench-press")
+        );
+        String delivery = "insert into rival_delivery (id, event_id, recipient_id, status, created_at) values (?, ?, ?, 'sent', now())";
+        jdbc.update(delivery, UUID.randomUUID(), theirStart, owner);
+        jdbc.update(delivery, UUID.randomUUID(), theirRecord, owner);
+        jdbc.update(delivery, UUID.randomUUID(), ownStart, rival);
+        String reaction =
+            "insert into rival_reaction (id, event_id, owner_id, template_id, variant, emoji, text_de, text_en, version, status, reacted_at, created_at) values (?, ?, ?, '5a1c0001-0000-4000-8000-000000000001', 'neutral', null, ?, ?, 1, 'sent', now(), now())";
+        jdbc.update(reaction, UUID.randomUUID(), ownStart, rival, "Zebrafink jubelt", "Zebrafink cheers");
+        jdbc.update(reaction, UUID.randomUUID(), theirStart, owner, "Weiter so, Zebrafink", "Keep going, Zebrafink");
+    }
+
     @AfterAll
     static void removeStubs() throws Exception {
         for (String id : MAPPINGS) {
