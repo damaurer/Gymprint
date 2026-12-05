@@ -361,6 +361,28 @@ describe('CoachService', () => {
     });
   });
 
+  it('points to billing when the coach is locked for payment (#255)', async () => {
+    const context = setup();
+    await context.open();
+    const sent = context.coach.send('Frage');
+    context.http.expectOne({ method: 'POST' }).flush(
+      {
+        type: 'https://gymprint.app/problems/ai-unavailable',
+        errorKey: 'error.ai.unavailable',
+        reason: 'payment_required',
+      },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    expect(await sent).toBe(false);
+    await settle();
+
+    expect(context.coach.notice()).toEqual({ kind: 'unavailable', reason: 'payment_required' });
+    expect(context.coach.actionsNeeded().get('billing')).toEqual({
+      reason: 'coach.billing.reason',
+      target: '/settings/ai-usage',
+    });
+  });
+
   it('follows the run of another device on 409', async () => {
     const context = setup();
     await context.open();

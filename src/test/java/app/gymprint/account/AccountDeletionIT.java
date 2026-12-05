@@ -358,6 +358,31 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 owner
             )
         );
+        // Abrechnung (#255): Konto ohne Kundennummer (Abrechnung im Test aus), Zeitraum ohne Weitergabe, Meldung, Rechnung
+        creators.put("billing_account", () ->
+            jdbc.update(
+                "insert into billing_account (id, owner_id, status, carry_micros, deferred_months, open_cents, created_at, updated_at) values (?, ?, 'none', 0, 0, 0, now(), now())",
+                UUID.randomUUID(),
+                owner
+            )
+        );
+        creators.put("billing_exemption", () ->
+            jdbc.update("insert into billing_exemption (id, owner_id, starts_on, created_at) values (?, ?, current_date, now())", UUID.randomUUID(), owner)
+        );
+        creators.put("billing_usage_report", () ->
+            jdbc.update(
+                "insert into billing_usage_report (owner_id, usage_date, cost_micros, currency, eur_micros, cents, identifier, status, created_at) values (?, current_date, 1, 'USD', 1, 0, ?, 'empty', now())",
+                owner,
+                UUID.randomUUID()
+            )
+        );
+        creators.put("billing_invoice", () ->
+            jdbc.update(
+                "insert into billing_invoice (id, owner_id, ai_cents, fee_cents, outcome, status, created_at) values (?, ?, 0, 0, 'skipped', 'draft', now())",
+                "in_" + UUID.randomUUID(),
+                owner
+            )
+        );
         creators.put("ai_usage_day", () ->
             jdbc.update("insert into ai_usage_day (owner_id, usage_date, runs, updated_at) values (?, current_date, 1, now())", owner)
         );

@@ -10,3 +10,6 @@ updates.push.services.mozilla.com
 api.anthropic.com
 # Mistral, Region EU (ADR 0069), austauschbare Alternative
 api.mistral.ai
+# Abrechnung der KI-Kosten (#255, ADR 0112): Stripe-API und Referenzkurse der EZB
+api.stripe.com
+www.ecb.europa.eu

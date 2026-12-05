@@ -56,6 +56,9 @@ openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_OIDC
 openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_KC_ADMIN_CLIENT_SECRET  # auch für keycloak-config-cli
 sudo -u gymprint bin/gymprint-secret set GYMPRINT_VAPID_PRIVATE_KEY   # aus node frontend/tools/vapid-keys.mjs
 sudo -u gymprint bin/gymprint-secret set GYMPRINT_AI_KEY_ANTHROPIC    # API-Schlüssel aus der Claude Console (nie ein Abo-Zugang, ADR 0108)
+# nur mit Abrechnung der KI-Kosten (ADR 0112, docs/03 A13), Schlüssel des Live-Modus von Stripe
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_STRIPE_SECRET_KEY
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_STRIPE_WEBHOOK_SECRET
 sudo -u gymprint bin/gymprint-secret check
 ```
 

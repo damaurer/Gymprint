@@ -372,4 +372,73 @@ describe('KI-Konfiguration (#96)', () => {
     harness.detectChanges();
     expect(await screen.findByText('In diesem Monat keine Kosten.')).toBeTruthy();
   });
+  it('lists billing per member and lets the operator cover the costs (#255)', async () => {
+    const harness = await open$();
+    const first = await waitFor(() =>
+      backend.expectOne((request) => request.url === '/api/admin/billing'),
+    );
+    first.flush({
+      enabled: true,
+      configured: true,
+      passThroughDefault: true,
+      currency: 'EUR',
+      members: [
+        {
+          id: 'm1',
+          displayName: 'Sam Sportler',
+          email: 'sam@example.org',
+          passThrough: true,
+          exemptSince: null,
+          passThroughFrom: null,
+          status: 'overdue',
+          lastPaidAt: '2026-11-01T08:00:00Z',
+          lastPaidCents: 734,
+          openCents: 1250,
+        },
+        {
+          id: 'm2',
+          displayName: 'Ole Ohnekosten',
+          email: 'ole@example.org',
+          passThrough: false,
+          exemptSince: '2026-10-01',
+          passThroughFrom: null,
+          status: 'none',
+          lastPaidAt: null,
+          lastPaidCents: null,
+          openCents: 0,
+        },
+      ],
+    });
+    harness.detectChanges();
+    const table = await screen.findByRole('table', { name: 'Abrechnung der KI-Kosten' });
+    expect(within(table).getByText('Rechnung offen')).toBeTruthy();
+    expect(within(table).getByText(/12,50/)).toBeTruthy();
+    expect(within(table).getByText(/Trägt der Betreiber seit/)).toBeTruthy();
+    expect(screen.getByText(/Neue Mitglieder: Kosten werden weitergegeben/)).toBeTruthy();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+
+    fireEvent.click(within(table).getByRole('button', { name: 'Betreiber trägt' }));
+    harness.detectChanges();
+    fireEvent.click(await screen.findByTestId('billing-discard'));
+    fireEvent.click(screen.getByTestId('billing-save'));
+    const change = await waitFor(() =>
+      backend.expectOne(
+        (request) =>
+          request.method === 'PUT' && request.url === '/api/admin/billing/members/m1/pass-through',
+      ),
+    );
+    expect(change.request.body).toMatchObject({ passThrough: false, discardPending: true });
+    expect(change.request.body.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    change.flush({});
+    await waitFor(() =>
+      backend.expectOne('/api/admin/billing').flush({
+        enabled: true,
+        configured: true,
+        passThroughDefault: true,
+        currency: 'EUR',
+        members: [],
+      }),
+    );
+    expect(toast).toHaveBeenCalledWith('Gespeichert. Die Änderung steht im Protokoll.');
+  });
 });

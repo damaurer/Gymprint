@@ -1,0 +1,371 @@
+# Abrechnung der KI-Kosten über Stripe (#255, ADR 0112). Keine Zahlungsmitteldaten: Karten- und Kontodaten kennt nur
+# Stripe; Gymprint speichert Kunden- und Abo-Nummer, Zustand, Beträge in Cent und den Umrechnungskurs.
+databaseChangeLog:
+  - changeSet:
+      id: billing-0001-billing
+      author: gymprint
+      changes:
+        # Abrechnungskonto je Person (BillingAccount)
+        - createTable:
+            tableName: billing_account
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_billing_account
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_billing_account_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: stripe_customer_id
+                  type: varchar(64)
+              - column:
+                  name: stripe_subscription_id
+                  type: varchar(64)
+              # none, active, overdue, canceled (BillingStatus)
+              - column:
+                  name: status
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subscribed_on
+                  type: date
+              # Rest unter einem Cent aus der Umrechnung (Millionstel Euro), geht in den nächsten Tag
+              - column:
+                  name: carry_micros
+                  type: bigint
+                  constraints:
+                    nullable: false
+              # Monate in Folge unter dem Mindestbetrag übertragen
+              - column:
+                  name: deferred_months
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: terms_version
+                  type: integer
+              - column:
+                  name: terms_accepted_at
+                  type: timestamp with time zone
+              - column:
+                  name: last_paid_at
+                  type: timestamp with time zone
+              - column:
+                  name: last_paid_cents
+                  type: bigint
+              - column:
+                  name: open_cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: billing_account
+            indexName: ux_billing_account_owner_id
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: billing_account
+            indexName: ux_billing_account_stripe_customer_id
+            unique: true
+            columns:
+              - column:
+                  name: stripe_customer_id
+        # Zeiträume, in denen die Kostenweitergabe ausgesetzt ist (Administration); ends_on leer = offen
+        - createTable:
+            tableName: billing_exemption
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_billing_exemption
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_billing_exemption_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: starts_on
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_on
+                  type: date
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: billing_exemption
+            indexName: ix_billing_exemption_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        # Meldung des Verbrauchs eines Tages an Stripe (Meter-Event), genau eine je Person und Tag
+        - createTable:
+            tableName: billing_usage_report
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_billing_usage_report_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: usage_date
+                  type: date
+                  constraints:
+                    nullable: false
+              # KI-Kosten des Tages in der Währung des Anbieters (Millionstel) und Kurs der EZB (Einheiten je Euro)
+              - column:
+                  name: cost_micros
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rate
+                  type: numeric(14,6)
+              - column:
+                  name: eur_micros
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              # Schlüssel des Meter-Events (Stripe zählt ihn nur einmal)
+              - column:
+                  name: identifier
+                  type: uuid
+                  constraints:
+                    nullable: false
+              # pending, sent, empty, exempt, discarded
+              - column:
+                  name: status
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp with time zone
+        - addPrimaryKey:
+            tableName: billing_usage_report
+            columnNames: owner_id, usage_date
+            constraintName: pk_billing_usage_report
+        - createIndex:
+            tableName: billing_usage_report
+            indexName: ix_billing_usage_report_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: billing_usage_report
+            indexName: ix_billing_usage_report_usage_date
+            columns:
+              - column:
+                  name: usage_date
+        # Rechnungen von Stripe mit KI-Kosten, Gebühr und tatsächlicher Gebühr
+        - createTable:
+            tableName: billing_invoice
+            columns:
+              - column:
+                  name: id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_billing_invoice
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_billing_invoice_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: ai_cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fee_cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payment_kind
+                  type: varchar(20)
+              # charged, deferred, skipped
+              - column:
+                  name: outcome
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              # draft, paid, failed, overdue
+              - column:
+                  name: status
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_due_cents
+                  type: bigint
+              - column:
+                  name: actual_fee_cents
+                  type: bigint
+              - column:
+                  name: adjustment_cents
+                  type: bigint
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: paid_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: billing_invoice
+            indexName: ix_billing_invoice_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: billing_invoice
+            indexName: ix_billing_invoice_created_at
+            columns:
+              - column:
+                  name: created_at
+        # Verarbeitete Webhook-Ereignisse (Idempotenz), nur Nummer und Art
+        - createTable:
+            tableName: billing_webhook_event
+            columns:
+              - column:
+                  name: id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_billing_webhook_event
+              - column:
+                  name: type
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: received_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: billing_webhook_event
+            indexName: ix_billing_webhook_event_received_at
+            columns:
+              - column:
+                  name: received_at
+        # Abschluss gelöschter Konten: letzter Verbrauch melden, Abo kündigen (ohne Personenbezug)
+        - createTable:
+            tableName: billing_closure
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_billing_closure
+              - column:
+                  name: stripe_customer_id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stripe_subscription_id
+                  type: varchar(64)
+              - column:
+                  name: cents
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: identifier
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        # Referenzkurse der EZB (Einheiten der Währung je Euro)
+        - createTable:
+            tableName: exchange_rate
+            columns:
+              - column:
+                  name: rate_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rate
+                  type: numeric(14,6)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: exchange_rate
+            columnNames: rate_date, currency
+            constraintName: pk_exchange_rate

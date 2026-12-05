@@ -60,6 +60,47 @@ test.describe('Einstellungen', () => {
     await expect(page.getByTestId('ai-usage-months').getByRole('listitem')).toHaveCount(6);
   });
 
+  test('ohne Abrechnung kein Abschnitt; mit Abrechnung erst bestätigen, dann Zahlungsmittel hinterlegen (#255)', async ({
+    page,
+  }) => {
+    await openSettings(page);
+    await page.getByTestId('settings-usage').click();
+    await expect(page.getByTestId('ai-usage-total')).toBeVisible();
+    // Standard der Testumgebung: Abrechnung aus
+    await expect(page.getByTestId('billing')).toHaveCount(0);
+
+    await page.route('**/api/billing', (route) =>
+      route.fulfill({
+        json: {
+          enabled: true,
+          passThrough: true,
+          status: 'none',
+          termsVersion: 1,
+          termsAccepted: false,
+          lastPaidAt: null,
+          lastPaidCents: null,
+          openCents: 0,
+          minimumCents: 500,
+          currency: 'EUR',
+        },
+      }),
+    );
+    let checkout: unknown = null;
+    await page.route('**/api/billing/checkout', (route) => {
+      checkout = route.request().postDataJSON();
+      return route.fulfill({ status: 503, json: { errorKey: 'error.billing.unavailable' } });
+    });
+    await page.reload();
+    const billing = page.getByTestId('billing');
+    await expect(billing.getByRole('heading', { level: 2, name: 'Abrechnung' })).toBeVisible();
+    await billing.getByRole('button', { name: 'Zahlungsmittel hinterlegen' }).click();
+    await expect(billing.getByRole('alert')).toContainText('Kostenumlage');
+    await billing.getByRole('checkbox').check();
+    await billing.getByRole('button', { name: 'Zahlungsmittel hinterlegen' }).click();
+    await expect(billing.getByRole('alert')).toContainText('lässt sich gerade nicht öffnen');
+    expect(checkout).toEqual({ termsVersion: 1 });
+  });
+
   test('offline auf Gerät A geändert, erscheint nach Wiederverbindung auf Gerät B; Vibration bleibt je Gerät', async ({
     page,
     context,

@@ -122,6 +122,9 @@ gymprint:
       # Tests rufen Takt, Nacht und Ablauf selbst auf (ProgramAutomationIT)
       cron: "-"
       expiry-cron: "-"
+  # Abrechnung (#255): aus; BillingIT schaltet sie mit einem Fake von Stripe ein und ruft den Lauf selbst auf
+  billing:
+    report-cron: "-"
   rate-limits:
     ai-connection-test:
       capacity: 1000

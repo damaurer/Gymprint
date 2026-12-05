@@ -1184,6 +1184,47 @@
       "approveAllMessage": "{{count}} high-confidence suggestions will be approved and take effect immediately. All other items stay open.",
       "approvedAll": "{{approved}} approved, {{skipped}} skipped.",
       "empty": "No open manufacturer data review items."
+    },
+    "billing": {
+      "title": "AI cost billing",
+      "disabled": "Billing is off; the operator covers all AI costs.",
+      "enabled": "Billing through Stripe is on.",
+      "notConfigured": "Billing is on, but Stripe is not fully set up (key, price or webhook secret missing).",
+      "defaultOn": "New members: costs are passed on.",
+      "defaultOff": "New members: the operator covers the costs.",
+      "empty": "No members yet.",
+      "person": "Person",
+      "email": "Email",
+      "costs": "AI costs",
+      "status": "Payment",
+      "lastPaid": "Last paid",
+      "open": "Open",
+      "action": "Action",
+      "passThrough": "Passed on",
+      "operator": "Covered by operator",
+      "operatorSince": "Covered by operator since {{date}}",
+      "operatorUntil": "Covered by operator until {{date}}",
+      "statusValue": {
+        "none": "No payment method",
+        "active": "Active",
+        "overdue": "Invoice unpaid",
+        "canceled": "Subscription ended"
+      },
+      "from": "From",
+      "save": "Save",
+      "saved": "Saved. The change is in the log.",
+      "failed": "That didn't work.",
+      "suspend": {
+        "action": "Operator pays",
+        "title": "Cover the costs",
+        "hint": "From this day the operator covers the AI costs of {{person}}. Nothing more is reported to Stripe.",
+        "discard": "Also cover usage before this day that has not been billed yet"
+      },
+      "resume": {
+        "action": "Pass on",
+        "title": "Pass costs on again",
+        "hint": "From this day the AI costs of {{person}} are passed on. Without a payment method the AI coach is then locked for this person."
+      }
     }
   }
 }

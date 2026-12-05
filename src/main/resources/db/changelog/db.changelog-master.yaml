@@ -35,6 +35,8 @@ databaseChangeLog:
       path: db/changelog/program/
   - includeAll:
       path: db/changelog/rival/
+  - includeAll:
+      path: db/changelog/billing/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml

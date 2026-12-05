@@ -47,5 +47,12 @@ public class AiUnavailableException extends GymprintException {
          * Ton oder Bildern oder mit Text aus dem Kontrahenten-Modus.
          */
         NOT_ANONYMIZED,
+        /**
+         * Für die Person werden die Kosten weitergegeben, aber es ist kein Zahlungsmittel bei Stripe hinterlegt (#255);
+         * die Einstellungen bieten „Zahlungsmittel hinterlegen“ an.
+         */
+        PAYMENT_REQUIRED,
+        /** Eine Rechnung ist nach dem letzten Einzugsversuch offen (#255); frei, sobald sie bezahlt ist. */
+        PAYMENT_OVERDUE,
     }
 }

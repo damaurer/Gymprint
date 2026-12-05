@@ -58,6 +58,15 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 - **Drittland:** nein (bei Anbieterwechsel neu prüfen, neue Fassung der Hinweise).
 - **Fristen:** Agentenläufe und Tagesverbrauch 90 Tage; Konversation bis „Chat leeren“ oder Konto; offene Übungsvorschläge bis Ablauf.
 
+### V5a Umlage der KI-Kosten über Stripe (#255, ADR 0112)
+
+- **Zweck:** monatlicher Einzug der KI-Kosten (Kostenumlage ohne Gewinn), Sperre des KI-Trainers bei fehlendem Zahlungsmittel oder offener Rechnung.
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (bestätigte Vereinbarung zur Kostenumlage, Fassung `gymprint.billing.terms-version`).
+- **Daten:** Stripe-Kundennummer, Abo, Zahlungsstand, letzter Einzug und offener Betrag, Verbrauch je Tag in Euro mit EZB-Kurs, Rechnungen mit KI-Kosten und Gebühr, Art des Zahlungsmittels; Zeiträume ohne Weitergabe. Keine Zahlungsmitteldaten (erfasst nur Stripe), keine Inhalte oder Zwecke der KI-Nutzung.
+- **Empfänger:** Stripe [Stripe Payments Europe, Ltd., Irland] mit E-Mail-Adresse, Kundennummer, Beträgen; Administration mit Name, E-Mail und Zahlungsstand.
+- **Drittland:** möglich über Stripe Inc. (USA); [Grundlage prüfen, z. B. EU-US Data Privacy Framework].
+- **Fristen:** Meldungen und Rechnungen 25 Monate, Webhook-Ereignisse 30 Tage; bei Kontolöschung sofort (Schlussabrechnung ohne Personenbezug), bei Stripe nach den gesetzlichen Fristen.
+
 ### V6 Gyms, Geräte und Homegyms
 
 - **Zweck:** gemeinsame Gym-Datenbank, Ausführbarkeit von Übungen, aktuelles Gym, Missbrauchsabwehr.
@@ -113,6 +122,7 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 | [Anbieter zweiter Sicherungsstandort] | Sicherungen | Deutschland | AV-Vertrag [Datum] |
 | [Mailserver] | Einladungen, Passwort, Alarme | [Ort] | AV-Vertrag [Datum] |
 | [Anthropic PBC] | Sprachmodell (Claude) | USA | [DPA der Commercial Terms, Grundlage der Drittlandübermittlung prüfen] |
+| [Stripe Payments Europe, Ltd.] | Einzug der KI-Kosten (#255, ADR 0112): E-Mail, Kundennummer, Beträge; Zahlungsmitteldaten nur bei Stripe | Irland (Übermittlung in die USA möglich) | [Stripe Data Processing Agreement, Rolle prüfen] |
 | [Mistral AI SAS] | Sprachmodell (Alternative, nur wenn konfiguriert) | EU | [AV-Vertrag vorsorglich / nicht nötig wegen Anonymisierung, prüfen] |
 | [Suchmaschine] | Websuche nach Übungsnamen | [Ort] | keine personenbezogenen Daten |
 | Google, Apple, Mozilla, Microsoft | Push-Dienste | EU/USA | Nutzungsbedingungen der Dienste |

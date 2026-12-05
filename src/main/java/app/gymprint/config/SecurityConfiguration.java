@@ -64,8 +64,16 @@ public class SecurityConfiguration {
         logoutSuccess.setPostLogoutRedirectUri("{baseUrl}/welcome");
 
         http
-            // Das Share Target (#63) schickt das System ohne CSRF-Token; ohne Service Worker leitet SpaWebFilter nur weiter
-            .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/share-target")))
+            // Das Share Target (#63) schickt das System ohne CSRF-Token; ohne Service Worker leitet SpaWebFilter nur weiter.
+            // Webhooks von Stripe (#255) tragen statt eines CSRF-Tokens eine Signatur, die StripeWebhookService prüft.
+            .csrf(csrf ->
+                csrf
+                    .spa()
+                    .ignoringRequestMatchers(
+                        PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/share-target"),
+                        PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/public/billing/stripe/webhook")
+                    )
+            )
             .authorizeHttpRequests(auth ->
                 auth
                     // Proben für Betrieb und Container: nur der Status, Details nur für Admins (show-details)

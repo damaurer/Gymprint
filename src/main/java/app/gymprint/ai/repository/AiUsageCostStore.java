@@ -120,6 +120,24 @@ public class AiUsageCostStore {
         );
     }
 
+    /** Kosten eines Tages in einer Währung (Abrechnung #255). */
+    public record DayCost(LocalDate date, String currency, long costMicros, int unpricedCalls) {}
+
+    /** Kosten je Tag und Währung von {@code from} bis vor {@code until}, älteste zuerst (Abrechnung #255). */
+    public List<DayCost> daily(UUID ownerId, LocalDate from, LocalDate until) {
+        return jdbc.query(
+            """
+            select usage_date, currency, sum(cost_micros) as cost_micros, sum(unpriced_calls) as unpriced_calls
+            from ai_usage_cost where owner_id = ? and usage_date >= ? and usage_date < ?
+            group by usage_date, currency order by usage_date, currency
+            """,
+            (rs, row) -> new DayCost(rs.getDate(1).toLocalDate(), rs.getString(2), rs.getLong(3), rs.getInt(4)),
+            ownerId,
+            Date.valueOf(from),
+            Date.valueOf(until)
+        );
+    }
+
     /** Alle Einträge einer Person (Datenexport). */
     public void rows(UUID ownerId, Consumer<Row> sink) {
         jdbc.query(
