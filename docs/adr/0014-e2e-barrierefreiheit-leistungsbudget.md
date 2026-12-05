@@ -56,8 +56,8 @@ Deshalb misst `e2e/performance.e2e.ts` nur im Projekt `phone-chromium` selbst. D
 
 - **LCP:** aus `largest-contentful-paint`.
 - **Total Blocking Time:** als Näherung für INP, aus den langen Aufgaben nach dem ersten Bild.
-- **Grenzen:** LCP 2,5 s, TBT 200 ms. Bis #126 sind es Warnungen (Anmerkung im Bericht); mit `E2E_PERF_STRICT=1` sind sie Pflicht.
-- **Ergebnis:** steht in `target/e2e/performance.json`, im Artefakt und in der Zusammenfassung des Laufs.
+- **Grenzen:** LCP 2,5 s, TBT 200 ms. Bis #126 waren es Warnungen; seit #126 (ADR 0099) sind sie Pflicht, `E2E_PERF_STRICT=0` macht sie nur zum Nachmessen auf langsamen Rechnern wieder zu Warnungen. Gemessen werden `/welcome` sowie angemeldet `/`, `/workout`, `/plans`, `/history`, `/coach`, `/nutrition` und `/gyms/:id`; bis #258 mit vorläufigen Grenzen je Seite (`PROVISIONAL`).
+- **Ergebnis:** steht in `target/e2e/performance-public.json` und `performance-signed-in.json`, im Artefakt und in der Zusammenfassung des Laufs.
 
 Maurer hat diese Messung am 24.11.2026 statt Lighthouse CI bestätigt. Sollte Lighthouse später doch dazukommen, lässt sich die Messung austauschen; die Grenzen bleiben.
 

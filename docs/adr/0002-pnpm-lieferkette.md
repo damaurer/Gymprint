@@ -44,6 +44,8 @@ Build, Lint und Tests liefen schon unter #25 ohne diese Skripte. Ein neues Paket
 
 `pnpm audit --audit-level=high` läuft im Maven-Build direkt nach `pnpm install` (Ausführung `pnpm-audit`) und bricht bei Funden der Stufe hoch oder kritisch ab. Ein Fund, der in Gymprint nachweislich nicht ausnutzbar ist, darf ausgenommen werden: als GHSA-Kennung unter `auditConfig.ignoreGhsas` in `frontend/pnpm-workspace.yaml`, mit einem Kommentar aus Begründung und Ablaufdatum (höchstens drei Monate). pnpm kennt kein Ablaufdatum; abgelaufene Ausnahmen entfernt der nächste PR, der das Frontend berührt. Stand 24.11.2026: keine Ausnahme nötig (ein Fund mittlerer Stufe).
 
+Korrekturen in Unterabhängigkeiten, die der direkte Abhängige noch nicht übernommen hat, gehen über `overrides` in `frontend/pnpm-workspace.yaml`, mit Kommentar aus GHSA-Kennung, Pfad und Verträglichkeit des Bereichs. Stand 02.12.2026 (#126): `cross-spawn` 7.1.2 (kritisch, GHSA-ghv9-86vm-4v8m, Pfad `eslint > cross-spawn`, eslint verlangt `^7.0.6`); weil 7.1.2 jünger als 7 Tage war, steht sie bis 06.12.2026 in `minimumReleaseAgeExclude`. Die beiden mittleren Funde zu `minimatch` verschwanden mit typescript-eslint 8.74.0. `pnpm audit` meldet danach nichts mehr.
+
 Das Audit braucht Netzzugriff auf die Registry; offline hilft `-Dskip.frontend`.
 
 ### Update-Vorschläge

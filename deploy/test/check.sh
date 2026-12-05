@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Prüft die Betriebsdateien unter deploy/, ops/photon/, ops/monitoring/ und ops/backup/ (#53, #81, #123, #124, #125,
-# ADR 0028, ADR 0096, ADR 0097, ADR 0098): Skript-Tests,
-# Prüfung mit shellcheck, Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
+# Prüft die Betriebsdateien unter deploy/, ops/photon/, ops/monitoring/, ops/backup/ und tools/loadtest/ (#53, #81,
+# #123, #124, #125, #126, ADR 0028, ADR 0096, ADR 0097, ADR 0098, ADR 0099): Skript-Tests, Prüfung mit shellcheck,
+# Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
 # Braucht Docker. Aufruf: deploy/test/check.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -24,6 +24,9 @@ echo "== Tests für ops/photon/photon-index.sh"
 
 echo "== Überwachung (ops/monitoring, #124)"
 ../ops/monitoring/test/check.sh
+
+echo "== Lasttest-Suite (tools/loadtest, #126)"
+../tools/loadtest/test/check.sh
 
 echo "== shellcheck"
 docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy bin/gymprint-secret bin/gymprint-smoke bin/gymprint-egress-check \

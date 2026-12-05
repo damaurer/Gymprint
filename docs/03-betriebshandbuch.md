@@ -758,6 +758,8 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 - **„Anstieg“ und „ungewöhnlich“:** mehr als das Dreifache des Mittels der letzten 7 Tage mit einer Mindestzahl; „deutlicher Rückgang“ der Akzeptanz = mehr als 15 Prozentpunkte unter dem Wert vor 30 Tagen (`gymprint_kpi`).
 - **API-Latenz** ohne `/api/ai/**`, `/api/voice/**` und Ereignisströme, die eigene Prüfpunkte haben.
 
+**Leistung (#126, ADR 0099):** Lasttests mit Lastprofil, Bedienung und Ergebnissen in [`docs/betrieb/leistung.md`](betrieb/leistung.md); der Kurzlauf läuft wöchentlich und vor jedem Release gegen `staging`. Dashboard „Gymprint Leistung“: Anteil der Lese- und Schreibanfragen unter 200 bzw. 300 ms (SLO-Buckets von `http_server_requests_seconds`), Web Vitals aus dem Betrieb (`gymprint_web_vitals_lcp_milliseconds`, `_inp_milliseconds`, `gymprint_web_vitals_cls` je `route` und `device`), Kennzahlen für den Dauerlauf. `gymprint_ai_run_first_token_seconds` trägt `queued` (`yes` nach mehr als 500 ms Wartezeit auf einen Platz). PostgreSQL lädt `pg_stat_statements` für die Suche nach langsamen Abfragen.
+
 **Dashboards** (Grafana, Provisioning aus `ops/monitoring/grafana/`, Ordner „Gymprint“): Überblick, KI, Sprachbefehle, Programme, Push, Kontrahenten, Sync, Gyms und Photon, Infrastruktur. Logs mit Suche nach Korrelations-ID unter „Explore“ (Loki).
 
 **Metriken nach außen:** `/management/prometheus` beantwortet Gymprint nur mit dem Token aus `secrets/GYMPRINT_METRICS_TOKEN` (oder einer Admin-Sitzung), Caddy sperrt den Pfad von außen (404). Labels tragen nie Personen: `MetricsPrivacyFilter` ersetzt Werte, die wie UUID oder E-Mail aussehen, durch `redacted`; `MetricsPrivacyIT` prüft die Ausgabe.

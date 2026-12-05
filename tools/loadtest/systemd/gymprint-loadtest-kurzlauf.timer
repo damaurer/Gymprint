@@ -1,0 +1,11 @@
+# Kurzlauf wöchentlich (#126, ADR 0099); vor jedem Release zusätzlich von Hand (docs/betrieb/leistung.md)
+[Unit]
+Description=Gymprint Lasttest (Kurzlauf) wöchentlich
+
+[Timer]
+OnCalendar=Tue *-*-* 10:00:00
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

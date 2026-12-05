@@ -1,0 +1,10 @@
+# Nur für lokale Läufe (#126): fragt die lokal gestartete App alle 5 Sekunden ab.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: gymprint
+    metrics_path: /management/prometheus
+    authorization:
+      credentials_file: /etc/prometheus/metrics-token
+    static_configs:
+      - targets: ['127.0.0.1:8080']
