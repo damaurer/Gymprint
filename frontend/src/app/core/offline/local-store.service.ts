@@ -254,6 +254,33 @@ export class LocalStore {
     return this.database().then(run);
   }
 
+  /**
+   * Mehrere Änderungen in einer Transaktion: alle oder keine (z. B. Import eines Plans mit neuen eigenen Übungen,
+   * #63). Die Operationen stehen in dieser Reihenfolge in der Warteschlange.
+   */
+  writeAll(changes: readonly LocalChange[]): Promise<(LocalRecord | null)[]> {
+    const run = (db: LocalDb) => {
+      const tables = [...new Set(changes.map((change) => change.entity))].map((entity) =>
+        db.records(entity),
+      );
+      return this.track(
+        db
+          .transaction('rw', [...tables, db.outbox], async () => {
+            const records: (LocalRecord | null)[] = [];
+            for (const change of changes) records.push(await this.writeIn(db, change));
+            return records;
+          })
+          .then((records) => {
+            for (const listener of this.writeListeners) listener();
+            return records;
+          }),
+      );
+    };
+    const db = this.current();
+    if (db) return run(db);
+    return this.database().then(run);
+  }
+
   /** Meldet sich für jede erfolgreiche lokale Änderung an (Abgleich gebündelt danach, #50); Rückgabe meldet ab. */
   onWrite(listener: () => void): () => void {
     this.writeListeners.add(listener);

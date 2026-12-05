@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/formate/gymprint-plan.schema.json",
+  "title": "Gymprint-Plandatei",
+  "description": "Ein Trainingsplan als Datei (#63, FA-PLAN-09, ADR 0037). Export und Import laufen auf dem Gerät, auch offline. Globale Übungen stehen nur als Slug-ID im Plan; eigene Übungen bringen ihre Definition unter exercises mit. Die Datei enthält keine UUIDs von Plan, Planübungen, Gruppen oder Übungen und keine Angaben zur Person. Beim Import werden zusätzlich Plandateien aus LOCALlift gelesen (type localift-plan, version 1).",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "plan"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "gymprint-plan"
+    },
+    "version": {
+      "const": 1,
+      "description": "Erhöht sich, wenn eine Änderung einen älteren Import die Datei falsch lesen ließe."
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "name",
+        "exercises"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "strength",
+              "hypertrophy",
+              "endurance",
+              "mobility",
+              "full_body",
+              "upper_body",
+              "lower_body",
+              "push",
+              "pull",
+              "legs"
+            ]
+          },
+          "description": "Unbekannte Tags fallen beim Import weg."
+        },
+        "exercises": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/planExercise"
+          }
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "description": "Definitionen der eigenen Übungen, die der Plan verwendet (je Slug-ID einmal).",
+      "items": {
+        "$ref": "#/$defs/exerciseDefinition"
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "maxLength": 200
+    },
+    "params": {
+      "type": "object",
+      "maxProperties": 20,
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9]{0,39}$"
+      },
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean"
+        ]
+      }
+    },
+    "planExercise": {
+      "type": "object",
+      "required": [
+        "exercise",
+        "sets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exercise": {
+          "$ref": "#/$defs/slug",
+          "description": "Slug-ID der Übung; steht sie unter exercises, ist es eine eigene Übung des Absenders."
+        },
+        "trackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/params",
+          "description": "Parameter der Erfassungsart, z. B. restIntensity (ADR 0034)."
+        },
+        "group": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Schlüssel der Gruppe innerhalb der Datei (g1, g2, …); Planübungen einer Gruppe stehen hintereinander und haben dieselbe Art und dieselben Parameter (ADR 0035)."
+        },
+        "groupType": {
+          "enum": [
+            "superset",
+            "circuit",
+            "amrap",
+            "emom"
+          ]
+        },
+        "groupParams": {
+          "$ref": "#/$defs/params"
+        },
+        "sets": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/set"
+          }
+        }
+      },
+      "dependentRequired": {
+        "group": [
+          "groupType"
+        ]
+      }
+    },
+    "set": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Satzvorlage; nur die Felder, die die Erfassungsart braucht (TRACKING_SPECS). Einseitig: Paare mit side left und right.",
+      "properties": {
+        "weightKg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "kg mit einer Nachkommastelle"
+        },
+        "reps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 999,
+          "description": ""
+        },
+        "durationSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 21600,
+          "description": ""
+        },
+        "distanceMeters": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": ""
+        },
+        "rounds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 99,
+          "description": ""
+        },
+        "intensityValue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9999,
+          "description": ""
+        },
+        "intensityUnit": {
+          "enum": [
+            "level",
+            "watt",
+            "kmh"
+          ]
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "restSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600,
+          "description": ""
+        }
+      }
+    },
+    "exerciseDefinition": {
+      "type": "object",
+      "required": [
+        "slug",
+        "category",
+        "movementPattern",
+        "equipment",
+        "defaultTrackingType"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/slug"
+        },
+        "nameDe": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "descriptionDe": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "descriptionEn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "aliases": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "category": {
+          "enum": [
+            "push",
+            "pull",
+            "legs",
+            "hinge",
+            "core",
+            "olympic",
+            "kettlebell",
+            "calisthenics",
+            "conditioning",
+            "mobility"
+          ]
+        },
+        "movementPattern": {
+          "enum": [
+            "horizontal_press",
+            "vertical_press",
+            "chest_fly",
+            "horizontal_pull",
+            "vertical_pull",
+            "shoulder_raise",
+            "elbow_flexion",
+            "elbow_extension",
+            "squat",
+            "lunge",
+            "hinge",
+            "knee_extension",
+            "knee_flexion",
+            "calf_raise",
+            "hip_abduction",
+            "hip_adduction",
+            "carry",
+            "rotation",
+            "core_flexion",
+            "anti_extension",
+            "anti_rotation",
+            "olympic_lift",
+            "jump",
+            "sprint",
+            "cardio",
+            "mobility"
+          ]
+        },
+        "equipment": {
+          "enum": [
+            "barbell",
+            "ez_bar",
+            "trap_bar",
+            "dumbbell",
+            "kettlebell",
+            "cable",
+            "machine",
+            "cardio_machine",
+            "bodyweight",
+            "pull_up_bar",
+            "rings",
+            "suspension_trainer",
+            "band",
+            "medicine_ball",
+            "exercise_ball",
+            "foam_roller",
+            "ab_wheel",
+            "box",
+            "rope",
+            "sled",
+            "strongman_implement",
+            "other"
+          ]
+        },
+        "muscleGroups": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "chest",
+              "upper_chest",
+              "lats",
+              "upper_back",
+              "traps",
+              "rear_delts",
+              "side_delts",
+              "front_delts",
+              "biceps",
+              "triceps",
+              "forearms",
+              "neck",
+              "quads",
+              "hamstrings",
+              "glutes",
+              "calves",
+              "adductors",
+              "abductors",
+              "core",
+              "obliques",
+              "hip_flexors",
+              "lower_back",
+              "full_body"
+            ]
+          }
+        },
+        "difficulty": {
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced",
+            "expert",
+            null
+          ]
+        },
+        "defaultTrackingType": {
+          "enum": [
+            "reps_weight",
+            "reps_bodyweight",
+            "reps_assisted",
+            "hold_time",
+            "interval",
+            "endurance",
+            "weight_distance"
+          ]
+        },
+        "trackingTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "reps_weight",
+              "reps_bodyweight",
+              "reps_assisted",
+              "hold_time",
+              "interval",
+              "endurance",
+              "weight_distance"
+            ]
+          }
+        },
+        "unilateral": {
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "nameDe"
+          ]
+        },
+        {
+          "required": [
+            "nameEn"
+          ]
+        }
+      ]
+    }
+  }
+}

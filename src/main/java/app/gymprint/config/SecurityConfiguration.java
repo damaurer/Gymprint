@@ -13,6 +13,7 @@ import app.gymprint.web.rest.errors.ProblemResponseWriter;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -55,7 +56,8 @@ public class SecurityConfiguration {
         logoutSuccess.setPostLogoutRedirectUri("{baseUrl}/welcome");
 
         http
-            .csrf(csrf -> csrf.spa())
+            // Das Share Target (#63) schickt das System ohne CSRF-Token; ohne Service Worker leitet SpaWebFilter nur weiter
+            .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/share-target")))
             .authorizeHttpRequests(auth ->
                 auth
                     // Proben für Betrieb und Container: nur der Status, Details nur für Admins (show-details)

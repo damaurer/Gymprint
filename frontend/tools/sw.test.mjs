@@ -39,7 +39,10 @@ function fakeBuild() {
 }
 
 /** Nachgebaute Service-Worker-Umgebung mit Cache API und steuerbarem Netz. */
-function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windows = [], pushStatus = 200 } = {}) {
+function runWorker(
+  entries,
+  { online = true, indexedDB = new IDBFactory(), windows = [], pushStatus = 200 } = {},
+) {
   const listeners = {};
   const stores = new Map();
   // `responses`: feste Antworten des Netzes je Pfad, z. B. eine index.html einer anderen Version
@@ -50,13 +53,15 @@ function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windo
     return {
       put: async (url, response) => store.set(url, response),
       match: async (url) => store.get(url)?.clone(),
+      delete: async (url) => store.delete(url),
     };
   };
   const caches = {
     open: async (name) => cacheFor(name),
     keys: async () => [...stores.keys()],
     delete: async (name) => stores.delete(name),
-    match: async (url, { cacheName }) => (stores.has(cacheName) ? cacheFor(cacheName).match(url) : undefined),
+    match: async (url, { cacheName }) =>
+      stores.has(cacheName) ? cacheFor(cacheName).match(url) : undefined,
   };
   const fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
@@ -77,7 +82,23 @@ function runWorker(entries, { online = true, indexedDB = new IDBFactory(), windo
     clients: { claim: async () => state.claimed++, matchAll: async () => windows },
   };
   const { code, version } = injectManifest(COMPILED, entries);
-  vm.runInNewContext(code, { self, caches, fetch, indexedDB, URL, Response, Request, setTimeout, clearTimeout, Promise, Set, Error, String, JSON });
+  vm.runInNewContext(code, {
+    self,
+    caches,
+    fetch,
+    indexedDB,
+    URL,
+    Response,
+    Request,
+    Blob,
+    setTimeout,
+    clearTimeout,
+    Promise,
+    Set,
+    Error,
+    String,
+    JSON,
+  });
 
   async function dispatch(type, init = {}) {
     let pending;
@@ -123,7 +144,10 @@ describe('Service-Worker-Build', () => {
   it('ändert die Version, sobald sich eine Datei ändert', () => {
     const code = "const a = '__GP_PRECACHE__'; const b = '__GP_VERSION__';";
     const first = injectManifest(code, ENTRIES).version;
-    const second = injectManifest(code, [{ url: '/index.html', revision: 'bbb' }, ENTRIES[1]]).version;
+    const second = injectManifest(code, [
+      { url: '/index.html', revision: 'bbb' },
+      ENTRIES[1],
+    ]).version;
     assert.notEqual(first, second);
     assert.throws(() => injectManifest('const a = 1;', ENTRIES), /Platzhalter/);
   });
@@ -151,7 +175,10 @@ describe('Service Worker', () => {
     await worker.dispatch('message', { data: { type: 'SKIP_WAITING' }, ports: [] });
     assert.equal(worker.state.skipWaiting, 1);
     await worker.dispatch('activate');
-    assert.deepEqual([...worker.stores.keys()].sort(), ['andere-app', `gp-precache-${worker.version}`]);
+    assert.deepEqual([...worker.stores.keys()].sort(), [
+      'andere-app',
+      `gp-precache-${worker.version}`,
+    ]);
     assert.equal(worker.state.claimed, 1);
   });
 
@@ -160,7 +187,9 @@ describe('Service Worker', () => {
     await worker.dispatch('install');
     worker.state.online = false;
     for (const path of ['/', '/plans/42', '/settings']) {
-      const response = await worker.dispatch('fetch', { request: worker.request(path, 'navigate') });
+      const response = await worker.dispatch('fetch', {
+        request: worker.request(path, 'navigate'),
+      });
       assert.equal(await response.text(), 'network /index.html');
     }
   });
@@ -168,7 +197,9 @@ describe('Service Worker', () => {
   it('holt Navigationen mit Netz frisch (eigene CSP-Nonce je Antwort)', async () => {
     const worker = runWorker(ENTRIES);
     await worker.dispatch('install');
-    const response = await worker.dispatch('fetch', { request: worker.request('/plans', 'navigate') });
+    const response = await worker.dispatch('fetch', {
+      request: worker.request('/plans', 'navigate'),
+    });
     assert.equal(await response.text(), `network ${ORIGIN}/plans`);
   });
 
@@ -176,9 +207,12 @@ describe('Service Worker', () => {
     const worker = runWorker(ENTRIES);
     await worker.dispatch('install');
     const html = (script) =>
-      new Response(`<!doctype html><base href="/"><link rel="modulepreload" href="${script}"><script src="${script}" type="module"></script>`, {
-        headers: { 'Content-Type': 'text/html;charset=UTF-8' },
-      });
+      new Response(
+        `<!doctype html><base href="/"><link rel="modulepreload" href="${script}"><script src="${script}" type="module"></script>`,
+        {
+          headers: { 'Content-Type': 'text/html;charset=UTF-8' },
+        },
+      );
 
     worker.state.responses['/plans'] = () => html('main-NEUNEU12.js');
     const newer = await worker.dispatch('fetch', { request: worker.request('/plans', 'navigate') });
@@ -196,7 +230,8 @@ describe('Service Worker', () => {
     const failed = await worker.dispatch('fetch', { request: worker.request('/', 'navigate') });
     assert.equal(await failed.text(), 'network /index.html');
 
-    worker.state.responses['/'] = () => new Response(null, { status: 302, headers: { Location: '/oauth2/authorization/keycloak' } });
+    worker.state.responses['/'] = () =>
+      new Response(null, { status: 302, headers: { Location: '/oauth2/authorization/keycloak' } });
     const redirect = await worker.dispatch('fetch', { request: worker.request('/', 'navigate') });
     assert.equal(redirect.status, 302);
   });
@@ -224,7 +259,10 @@ function createDb(factory, name, stores) {
     const request = factory.open(name, 1);
     request.onupgradeneeded = () => {
       for (const [store, { keyPath, rows }] of Object.entries(stores)) {
-        const created = request.result.createObjectStore(store, keyPath ? { keyPath, autoIncrement: true } : undefined);
+        const created = request.result.createObjectStore(
+          store,
+          keyPath ? { keyPath, autoIncrement: true } : undefined,
+        );
         for (const [key, value] of rows) keyPath ? created.add(value) : created.put(value, key);
       }
     };
@@ -238,21 +276,81 @@ function createDb(factory, name, stores) {
 
 const outboxRow = (seq, id, status = 'pending') => [
   null,
-  { idempotencyKey: `k${seq}`, entity: 'example-note', id, op: 'UPDATE', patch: { text: `t${seq}` }, fieldClock: {}, clientTs: '2026-11-26T08:00:00Z', status, attempts: 0 },
+  {
+    idempotencyKey: `k${seq}`,
+    entity: 'example-note',
+    id,
+    op: 'UPDATE',
+    patch: { text: `t${seq}` },
+    fieldClock: {},
+    clientTs: '2026-11-26T08:00:00Z',
+    status,
+    attempts: 0,
+  },
 ];
 
 async function signedInDevice(rows) {
   const factory = new IDBFactory();
   await createDb(factory, 'gymprint-session', {
-    csrf: { rows: [['token', 'csrf-123'], ['dataDb', 'gymprint-data-abc']] },
+    csrf: {
+      rows: [
+        ['token', 'csrf-123'],
+        ['dataDb', 'gymprint-data-abc'],
+      ],
+    },
   });
   await createDb(factory, 'gymprint-data-abc', { outbox: { keyPath: 'seq', rows } });
   return factory;
 }
 
+describe('Share Target', () => {
+  const share = (form) => ({
+    request: new Request(ORIGIN + '/share-target', { method: 'POST', body: form }),
+  });
+
+  it('legt die geteilte Plandatei im eigenen Cache ab und öffnet den Import der Planliste', async () => {
+    const worker = runWorker(ENTRIES);
+    const form = new FormData();
+    form.append(
+      'file',
+      new Blob(['{"type":"gymprint-plan"}'], { type: 'application/json' }),
+      'Push A.gymprint.json',
+    );
+
+    const response = await worker.dispatch('fetch', share(form));
+
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('Location'), ORIGIN + '/plans?import=shared');
+    const stored = worker.stores.get('gp-share-target').get('/share-target/file');
+    assert.equal(await stored.text(), '{"type":"gymprint-plan"}');
+    assert.equal(decodeURIComponent(stored.headers.get('X-Gp-File-Name')), 'Push A.gymprint.json');
+    assert.deepEqual(worker.state.fetched, [], 'die Datei geht nie an den Server');
+  });
+
+  it('leert den Cache, wenn keine oder eine zu große Datei ankommt', async () => {
+    const worker = runWorker(ENTRIES);
+    const first = new FormData();
+    first.append('file', new Blob(['{}']), 'a.json');
+    await worker.dispatch('fetch', share(first));
+
+    const big = new FormData();
+    big.append('file', new Blob(['x'.repeat(1024 * 1024 + 1)]), 'big.json');
+    const response = await worker.dispatch('fetch', share(big));
+    assert.equal(response.status, 303);
+    assert.equal(worker.stores.get('gp-share-target').size, 0);
+
+    await worker.dispatch('fetch', share(new FormData()));
+    assert.equal(worker.stores.get('gp-share-target').size, 0);
+  });
+});
+
 describe('Background Sync', () => {
   it('überträgt die Warteschlange ohne offene App mit CSRF-Token und ohne Operationen hinter einer Ablehnung', async () => {
-    const indexedDB = await signedInDevice([outboxRow(1, 'n1', 'failed'), outboxRow(2, 'n1'), outboxRow(3, 'n2')]);
+    const indexedDB = await signedInDevice([
+      outboxRow(1, 'n1', 'failed'),
+      outboxRow(2, 'n1'),
+      outboxRow(3, 'n2'),
+    ]);
     const worker = runWorker(ENTRIES, { indexedDB });
     await worker.dispatch('sync', { tag: 'gymprint-sync' });
     assert.equal(worker.state.pushed.length, 1);
@@ -267,7 +365,10 @@ describe('Background Sync', () => {
   it('überlässt den Abgleich der offenen App', async () => {
     const messages = [];
     const indexedDB = await signedInDevice([outboxRow(1, 'n1')]);
-    const worker = runWorker(ENTRIES, { indexedDB, windows: [{ postMessage: (data) => messages.push(data) }] });
+    const worker = runWorker(ENTRIES, {
+      indexedDB,
+      windows: [{ postMessage: (data) => messages.push(data) }],
+    });
     await worker.dispatch('sync', { tag: 'gymprint-sync' });
     assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ type: 'SYNC' }]);
     assert.equal(worker.state.pushed.length, 0);

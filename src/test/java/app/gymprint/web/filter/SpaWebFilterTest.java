@@ -26,4 +26,10 @@ class SpaWebFilterTest {
     void detectsAppRoutes(String method, String path, boolean expected) {
         assertThat(SpaWebFilter.isAppRoute(new MockHttpServletRequest(method, path))).isEqualTo(expected);
     }
+
+    @ParameterizedTest
+    @CsvSource({ "POST, /share-target, true", "GET, /share-target, false", "POST, /share-target/x, false" })
+    void detectsTheShareTarget(String method, String path, boolean expected) {
+        assertThat(SpaWebFilter.isShareTarget(new MockHttpServletRequest(method, path))).isEqualTo(expected);
+    }
 }

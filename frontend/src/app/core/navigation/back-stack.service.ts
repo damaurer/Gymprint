@@ -134,8 +134,11 @@ export class BackStackService {
     entry.pushed = true;
   }
 
-  /** Wartet, bis eigene history.back()-Aufrufe verarbeitet sind. */
-  private settled(): Promise<void> {
+  /**
+   * Wartet, bis eigene history.back()-Aufrufe verarbeitet sind. Wer nach dem Schließen eines Sheets navigiert, wartet
+   * hierauf; sonst nähme das verspätete back() die neue Navigation wieder zurück.
+   */
+  settled(): Promise<void> {
     if (this.ownBacks === 0) return Promise.resolve();
     return new Promise((resolve) => this.waiting.push(resolve));
   }

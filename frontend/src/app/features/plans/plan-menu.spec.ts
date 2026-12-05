@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
+import { PlanFileService } from '../../core/plans/plan-file.service';
 import { PlanService } from '../../core/plans/plan.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -17,6 +18,8 @@ async function setup(confirmed = true) {
     duplicate: vi.fn().mockResolvedValue('p9'),
     remove: vi.fn().mockResolvedValue(undefined),
   };
+  const file = new File(['{}'], 'tag-a-push.gymprint.json', { type: 'application/json' });
+  const files = { export: vi.fn().mockResolvedValue(file) };
   const confirm = vi.fn().mockResolvedValue(confirmed);
   const close = vi.fn();
   const result = await render(PlanMenu, {
@@ -27,11 +30,12 @@ async function setup(confirmed = true) {
       { provide: DialogRef, useValue: { close } },
       { provide: PlanService, useValue: plans },
       { provide: ConfirmService, useValue: { confirm } },
+      { provide: PlanFileService, useValue: files },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const toast = vi.spyOn(TestBed.inject(ToastService), 'show');
-  return { ...result, plans, confirm, close, navigate, toast };
+  return { ...result, plans, files, file, confirm, close, navigate, toast };
 }
 
 describe('PlanMenu', () => {
@@ -65,6 +69,38 @@ describe('PlanMenu', () => {
       ShareSheet,
       expect.objectContaining({ data: { planId: 'p1', name: 'Tag A · Push' } }),
     );
+  });
+
+  it('exports the plan file through the share menu of the device (#63)', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const { files, file, close } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Als Datei exportieren' }));
+    expect(close).toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(share).toHaveBeenCalledWith({ files: [file], title: 'Tag A · Push' }),
+    );
+    expect(files.export).toHaveBeenCalledWith('p1');
+    delete (navigator as { canShare?: unknown }).canShare;
+    delete (navigator as { share?: unknown }).share;
+  });
+
+  it('downloads the plan file where files cannot be shared (#63)', async () => {
+    const { toast } = await setup();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    URL.createObjectURL = vi.fn().mockReturnValue('blob:plan');
+    URL.revokeObjectURL = vi.fn();
+    fireEvent.click(screen.getByRole('button', { name: 'Als Datei exportieren' }));
+    await vi.waitFor(() =>
+      expect(toast).toHaveBeenCalledWith('„tag-a-push.gymprint.json“ gespeichert.'),
+    );
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toBe('tag-a-push.gymprint.json');
+    expect(link.href).toBe('blob:plan');
+    click.mockRestore();
   });
 
   it('keeps the plan when the deletion is not confirmed', async () => {
