@@ -1,4 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
@@ -27,9 +28,21 @@ import {
   type Plan,
   type PlanDraft,
   type PlanExercise,
+  type PlanGroupType,
   type PlanTag,
 } from '../../core/plans/plan';
-import { moveItem, newPlanExercise, summarizeSets } from '../../core/plans/plan-exercise';
+import { newPlanExercise, summarizeSets } from '../../core/plans/plan-exercise';
+import {
+  dissolveGroup,
+  dropExercise,
+  groupExercises,
+  groupParam,
+  moveGroup,
+  planBlocks,
+  stepExercise,
+  type GroupParams,
+  type PlanBlock,
+} from '../../core/plans/plan-groups';
 import { PlanService, normalizeDraft } from '../../core/plans/plan.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
@@ -41,6 +54,7 @@ import { Field, Input } from '../../shared/ui/form/field';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { ExercisePicker, type ExercisePickerData } from './exercise-picker';
+import { GroupTypeSheet, type GroupTypeSheetData } from './group-type-sheet';
 import { planMinutes } from './plan-list';
 
 /** Wartezeit nach der letzten Eingabe in Name oder Beschreibung, bevor lokal gespeichert wird. */
@@ -53,6 +67,11 @@ const SAVE_DELAY_MS = 600;
  * speichern“ schreibt Offenes und kehrt zur Übersicht zurück. Reihenfolge per Ziehen (CDK) oder Tastatur am Ziehgriff
  * (Pfeiltasten, überall in der Zeile Alt+↑/↓, Klärung #23 Punkt 8), Entfernen mit Rückgängig, geschätzte Dauer live.
  * Ändert ein anderes Gerät den Plan, übernimmt der Bildschirm den neuen Stand, solange hier nichts ungespeichert ist.
+ *
+ * Gruppen (#61): „Auswählen“ schaltet die Zeilen auf Auswahl, „Gruppieren“ fragt die Art (Supersatz, Zirkel, AMRAP,
+ * EMOM) und fasst die gewählten Übungen zusammen. Eine Gruppe steht als Klammer mit Kopfzeile (Art und Kurzinfo, Link
+ * zum Gruppen-Konfigurator, ganze Gruppe verschieben, auflösen). Per Tastatur tritt eine Übung an der Grenze erst aus
+ * ihrer Gruppe aus bzw. in die benachbarte ein (`stepExercise`), beim Ziehen entscheidet die Lage (`dropExercise`).
  */
 @Component({
   selector: 'gp-plan-editor',
@@ -67,6 +86,7 @@ const SAVE_DELAY_MS = 600;
     Field,
     Icon,
     Input,
+    NgTemplateOutlet,
     NumberPipe,
     RouterLink,
     TranslatePipe,
@@ -165,22 +185,61 @@ const SAVE_DELAY_MS = 600;
               </p>
               <p class="gp-sr-only" id="plan-move-hint">{{ 'plans.edit.moveHint' | translate }}</p>
               @if (exercises().length > 0) {
+                <div class="tools" data-testid="plan-group-tools">
+                  @if (selecting()) {
+                    <p class="hint" role="status">
+                      {{
+                        (selected().length === 1
+                          ? 'plans.group.selectedOne'
+                          : 'plans.group.selected'
+                        ) | translate: { count: selected().length }
+                      }}
+                    </p>
+                    <button
+                      gpButton
+                      type="button"
+                      aria-haspopup="dialog"
+                      data-testid="plan-group"
+                      [disabled]="selected().length === 0"
+                      (click)="group()"
+                    >
+                      {{ 'plans.group.group' | translate }}
+                    </button>
+                    <button gpButton="text" type="button" (click)="stopSelecting()">
+                      {{ 'plans.group.cancel' | translate }}
+                    </button>
+                  } @else {
+                    <button
+                      gpButton="text"
+                      type="button"
+                      data-testid="plan-select"
+                      (click)="startSelecting()"
+                    >
+                      {{ 'plans.group.select' | translate }}
+                    </button>
+                  }
+                </div>
                 <ol
                   class="items"
                   cdkDropList
                   cdkDropListLockAxis="y"
                   data-testid="plan-exercise-list"
+                  [cdkDropListDisabled]="selecting()"
                   [attr.aria-label]="'plans.edit.listLabel' | translate"
                   (cdkDropListDropped)="dropped($event)"
                 >
-                  @for (exercise of exercises(); track exercise.id; let i = $index) {
-                    <li class="item" cdkDrag [attr.data-plan-exercise]="exercise.id">
+                  <!-- Zeile einer Planübung; im Listenelement deklariert, damit cdkDrag die Liste findet -->
+                  <ng-template #item let-exercise let-i="i" let-grouped="grouped">
+                    <li
+                      class="item"
+                      cdkDrag
+                      [class.grouped]="grouped"
+                      [attr.data-plan-exercise]="exercise.id"
+                    >
                       <button
                         class="handle"
                         type="button"
                         cdkDragHandle
-                        (keydown.alt.arrowup)="$event.preventDefault(); move(i, i - 1)"
-                        (keydown.alt.arrowdown)="$event.preventDefault(); move(i, i + 1)"
                         aria-describedby="plan-move-hint"
                         [attr.aria-label]="
                           'plans.edit.move'
@@ -191,25 +250,46 @@ const SAVE_DELAY_MS = 600;
                                   count: exercises().length,
                                 }
                         "
-                        (keydown.arrowup)="$event.preventDefault(); move(i, i - 1)"
-                        (keydown.arrowdown)="$event.preventDefault(); move(i, i + 1)"
+                        (keydown.alt.arrowup)="$event.preventDefault(); step(i, -1)"
+                        (keydown.alt.arrowdown)="$event.preventDefault(); step(i, 1)"
+                        (keydown.arrowup)="$event.preventDefault(); step(i, -1)"
+                        (keydown.arrowdown)="$event.preventDefault(); step(i, 1)"
                       >
                         <gp-icon name="drag-handle" />
                       </button>
-                      <a
-                        class="row"
-                        (keydown.alt.arrowup)="$event.preventDefault(); move(i, i - 1)"
-                        (keydown.alt.arrowdown)="$event.preventDefault(); move(i, i + 1)"
-                        [routerLink]="['/plans', planId(), 'exercise', exercise.id]"
-                      >
-                        <!-- Name = sichtbarer Text plus „einstellen“ (axe: label-content-name-mismatch) -->
-                        <span class="text">
-                          <span class="name">{{ exerciseName(exercise) }}</span>
-                          <span class="summary">{{ summary(exercise) }}</span>
-                          <span class="gp-sr-only">{{ 'plans.edit.configure' | translate }}</span>
-                        </span>
-                        <gp-icon name="chevron-right" />
-                      </a>
+                      @if (selecting()) {
+                        <button
+                          class="row"
+                          type="button"
+                          [attr.aria-pressed]="selected().includes(exercise.id)"
+                          (click)="toggleSelected(exercise.id)"
+                        >
+                          <span class="text">
+                            <span class="name">{{ exerciseName(exercise) }}</span>
+                            <span class="summary">{{ summary(exercise) }}</span>
+                          </span>
+                          <span class="check" [class.on]="selected().includes(exercise.id)">
+                            @if (selected().includes(exercise.id)) {
+                              <gp-icon name="check" />
+                            }
+                          </span>
+                        </button>
+                      } @else {
+                        <a
+                          class="row"
+                          (keydown.alt.arrowup)="$event.preventDefault(); step(i, -1)"
+                          (keydown.alt.arrowdown)="$event.preventDefault(); step(i, 1)"
+                          [routerLink]="['/plans', planId(), 'exercise', exercise.id]"
+                        >
+                          <!-- Name = sichtbarer Text plus „einstellen“ (axe: label-content-name-mismatch) -->
+                          <span class="text">
+                            <span class="name">{{ exerciseName(exercise) }}</span>
+                            <span class="summary">{{ summary(exercise) }}</span>
+                            <span class="gp-sr-only">{{ 'plans.edit.configure' | translate }}</span>
+                          </span>
+                          <gp-icon name="chevron-right" />
+                        </a>
+                      }
                       <button
                         gpButton="icon"
                         type="button"
@@ -217,12 +297,89 @@ const SAVE_DELAY_MS = 600;
                           'plans.edit.remove' | translate: { name: exerciseName(exercise) }
                         "
                         (click)="remove(i)"
-                        (keydown.alt.arrowup)="$event.preventDefault(); move(i, i - 1)"
-                        (keydown.alt.arrowdown)="$event.preventDefault(); move(i, i + 1)"
+                        (keydown.alt.arrowup)="$event.preventDefault(); step(i, -1)"
+                        (keydown.alt.arrowdown)="$event.preventDefault(); step(i, 1)"
                       >
                         <gp-icon name="close" />
                       </button>
                     </li>
+                  </ng-template>
+                  @for (block of blocks(); track blockKey(block)) {
+                    @if (block.kind === 'group') {
+                      <li
+                        class="group-head"
+                        data-testid="plan-group-head"
+                        [attr.data-plan-group]="block.groupId"
+                      >
+                        <a
+                          class="group-link"
+                          [routerLink]="['/plans', planId(), 'group', block.groupId]"
+                        >
+                          <span class="group-title">{{
+                            groupTitle(block.type, block.params)
+                          }}</span>
+                          <span class="gp-sr-only">{{ 'plans.edit.configure' | translate }}</span>
+                          <gp-icon name="chevron-right" />
+                        </a>
+                        <button
+                          gpButton="icon"
+                          type="button"
+                          [attr.aria-label]="
+                            'plans.group.moveUp'
+                              | translate: { name: groupTitle(block.type, block.params) }
+                          "
+                          data-move="up"
+                          [disabled]="block.members[0]!.index === 0"
+                          (click)="shiftGroup(block.groupId, -1)"
+                        >
+                          <gp-icon name="chevron-up" />
+                        </button>
+                        <button
+                          gpButton="icon"
+                          type="button"
+                          [attr.aria-label]="
+                            'plans.group.moveDown'
+                              | translate: { name: groupTitle(block.type, block.params) }
+                          "
+                          data-move="down"
+                          [disabled]="block.members.at(-1)!.index === exercises().length - 1"
+                          (click)="shiftGroup(block.groupId, 1)"
+                        >
+                          <gp-icon name="chevron-down" />
+                        </button>
+                        <button
+                          gpButton="text"
+                          type="button"
+                          data-testid="plan-group-dissolve"
+                          (click)="dissolve(block.groupId)"
+                        >
+                          <!-- Name beginnt mit dem sichtbaren Text (axe: label-content-name-mismatch) -->
+                          {{ 'plans.group.dissolve' | translate
+                          }}<span class="gp-sr-only"
+                            >: {{ groupTitle(block.type, block.params) }}</span
+                          >
+                        </button>
+                      </li>
+                      @for (member of block.members; track member.exercise.id) {
+                        <ng-container
+                          [ngTemplateOutlet]="item"
+                          [ngTemplateOutletContext]="{
+                            $implicit: member.exercise,
+                            i: member.index,
+                            grouped: true,
+                          }"
+                        />
+                      }
+                    } @else {
+                      <ng-container
+                        [ngTemplateOutlet]="item"
+                        [ngTemplateOutletContext]="{
+                          $implicit: block.exercise,
+                          i: block.index,
+                          grouped: false,
+                        }"
+                      />
+                    }
                   }
                 </ol>
               } @else {
@@ -391,6 +548,82 @@ const SAVE_DELAY_MS = 600;
       font: var(--gp-text-body-s);
     }
 
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--gp-space-2);
+    }
+
+    .tools .hint {
+      flex: 1;
+    }
+
+    /* Gruppe: Kopfzeile und Klammer links über alle ihre Übungen (#61) */
+    .group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-1);
+      margin-top: var(--gp-space-2);
+      padding-left: var(--gp-space-2);
+      border-left: 3px solid var(--gp-color-action);
+      border-top-left-radius: var(--gp-radius-s);
+    }
+
+    /* Auf dem Smartphone steht die Kurzinfo allein in der ersten Zeile, die Aktionen darunter */
+    .group-link {
+      display: flex;
+      flex: 1 1 14rem;
+      align-items: center;
+      gap: var(--gp-space-1);
+      min-width: 0;
+      min-height: var(--gp-touch-min);
+      color: var(--gp-color-action-text);
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .group-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item.grouped {
+      margin-left: 0;
+      border-left: 3px solid var(--gp-color-action);
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    button.row {
+      border: 0;
+      background: none;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .check {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--gp-color-outline);
+      border-radius: var(--gp-radius-s);
+      color: var(--gp-color-action-text);
+    }
+
+    .check.on {
+      border-color: var(--gp-color-action);
+      background: var(--gp-color-action-tint);
+    }
+
     .add {
       display: flex;
       align-items: center;
@@ -471,6 +704,9 @@ export class PlanEditor {
   protected readonly exercises = signal<readonly PlanExercise[]>([]);
   protected readonly nameError = signal(false);
   protected readonly minutes = computed(() => planMinutes({ exercises: this.exercises() }));
+  protected readonly blocks = computed(() => planBlocks(this.exercises()));
+  protected readonly selecting = signal(false);
+  protected readonly selected = signal<readonly string[]>([]);
 
   /** Übungen der Bibliothek nach ID, für Namen in der Liste (auch offline aus dem Spiegel). */
   private readonly byId = computed(
@@ -562,15 +798,11 @@ export class PlanEditor {
   }
 
   protected dropped(event: CdkDragDrop<unknown>): void {
-    this.move(event.previousIndex, event.currentIndex);
-  }
-
-  /** Verschiebt eine Übung, speichert, sagt die neue Position an und lässt den Fokus am Ziehgriff. */
-  protected move(from: number, to: number): void {
+    const { previousIndex: from, currentIndex: to } = event;
     const list = this.exercises();
-    if (to < 0 || to >= list.length || from === to) return;
-    const moved = list[from]!;
-    this.exercises.set(moveItem(list, from, to));
+    if (from === to || !list[from]) return;
+    const moved = list[from];
+    this.exercises.set(dropExercise(list, from, to));
     void this.flush();
     void this.announcer.announce(
       this.text('plans.edit.moved', {
@@ -579,10 +811,145 @@ export class PlanEditor {
         count: list.length,
       }),
     );
+  }
+
+  /**
+   * Ein Schritt per Tastatur: verschiebt die Übung oder lässt sie an der Grenze einer Gruppe aus- bzw. eintreten,
+   * speichert, sagt das Ergebnis an und lässt den Fokus am Ziehgriff.
+   */
+  protected step(index: number, delta: -1 | 1): void {
+    const list = this.exercises();
+    const item = list[index];
+    if (!item) return;
+    const groupOf = (id: string | undefined) => {
+      const block = this.blocks().find((b) => b.kind === 'group' && b.groupId === id);
+      return block?.kind === 'group' ? this.groupTitle(block.type, block.params) : '';
+    };
+    // Name der Gruppe, die verlassen wird, vor der Änderung bestimmen
+    const before = groupOf(item.groupId);
+    const result = stepExercise(list, index, delta);
+    if (result.change === 'none') return;
+    this.exercises.set(result.exercises);
+    void this.flush();
+    const name = this.exerciseName(item);
+    const message =
+      result.change === 'moved'
+        ? this.text('plans.edit.moved', { name, position: result.index + 1, count: list.length })
+        : result.change === 'joined'
+          ? this.text('plans.group.joined', { name, group: groupOf(result.groupId) })
+          : this.text('plans.group.left', { name, group: before });
+    void this.announcer.announce(message);
+    this.focusHandle(item.id);
+  }
+
+  protected blockKey(block: PlanBlock): string {
+    return block.kind === 'group' ? `group:${block.groupId}` : block.exercise.id;
+  }
+
+  /** „Supersatz · 3 Runden“, „AMRAP 12 Min.“, „EMOM 10 Min.“, dazu die Pause nach der Gruppe. */
+  protected groupTitle(type: PlanGroupType, params: GroupParams): string {
+    const main =
+      type === 'amrap'
+        ? this.text('plans.group.title.amrap', {
+            minutes: this.format.number(groupParam(params, 'timeCapSeconds') / 60),
+          })
+        : type === 'emom'
+          ? this.text('plans.group.title.emom', { minutes: groupParam(params, 'minutes') })
+          : this.text(`plans.group.title.${type}`, { rounds: groupParam(params, 'rounds') });
+    const rest = groupParam(params, 'restAfterSeconds');
+    if (!rest) return main;
+    return `${main} · ${this.text('plans.group.restAfter', { rest: this.format.duration(rest) })}`;
+  }
+
+  protected startSelecting(): void {
+    this.selected.set([]);
+    this.selecting.set(true);
+  }
+
+  protected stopSelecting(): void {
+    this.selecting.set(false);
+    this.selected.set([]);
+  }
+
+  protected toggleSelected(id: string): void {
+    this.selected.update((ids) =>
+      ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
+    );
+  }
+
+  /** „Gruppieren“: Art wählen, gewählte Übungen zusammenfassen, Gruppe ansagen. */
+  protected async group(): Promise<void> {
+    const ids = this.selected();
+    if (ids.length === 0) return;
+    const handle = this.sheets.open<PlanGroupType, GroupTypeSheetData>(GroupTypeSheet, {
+      label: this.text('plans.group.typeSheet.title'),
+      data: { count: ids.length },
+    });
+    const type = await handle.result;
+    if (!type) return;
+    const result = groupExercises(this.exercises(), ids, type);
+    this.exercises.set(result.exercises);
+    this.stopSelecting();
+    await this.flush();
+    const block = this.blocks().find((b) => b.kind === 'group' && b.groupId === result.groupId);
+    if (block?.kind === 'group')
+      void this.announcer.announce(
+        this.text('plans.group.grouped', { group: this.groupTitle(block.type, block.params) }),
+      );
+  }
+
+  /** Gruppe auflösen; die Übungen bleiben mit allen Sätzen, „Rückgängig“ stellt die Gruppe wieder her. */
+  protected dissolve(groupId: string): void {
+    const before = this.exercises();
+    const block = this.blocks().find((b) => b.kind === 'group' && b.groupId === groupId);
+    if (block?.kind !== 'group') return;
+    this.exercises.set(dissolveGroup(before, groupId));
+    void this.flush();
+    this.toasts.show(
+      this.text('plans.group.dissolved', { group: this.groupTitle(block.type, block.params) }),
+      {
+        actionLabel: this.text('plans.edit.undo'),
+        action: () => {
+          const ids = block.members.map((member) => member.exercise.id);
+          const current = this.exercises();
+          // Nur zurücksetzen, solange die Übungen noch ohne Gruppe hintereinander stehen
+          if (!ids.every((id) => current.some((e) => e.id === id && !e.groupId))) return;
+          const restored = new Map(block.members.map((m) => [m.exercise.id, m.exercise]));
+          this.exercises.set(current.map((e) => restored.get(e.id) ?? e));
+          void this.flush();
+        },
+      },
+    );
+  }
+
+  protected shiftGroup(groupId: string, delta: -1 | 1): void {
+    this.exercises.set(moveGroup(this.exercises(), groupId, delta));
+    void this.flush();
+    const block = this.blocks().find((b) => b.kind === 'group' && b.groupId === groupId);
+    if (block?.kind !== 'group') return;
+    void this.announcer.announce(
+      this.text('plans.group.groupMoved', {
+        group: this.groupTitle(block.type, block.params),
+        position: block.members[0]!.index + 1,
+        count: this.exercises().length,
+      }),
+    );
     afterNextRender(
       () =>
         this.host.nativeElement
-          .querySelector<HTMLElement>(`[data-plan-exercise="${moved.id}"] .handle`)
+          .querySelector<HTMLElement>(
+            `[data-plan-group="${groupId}"] [data-move="${delta < 0 ? 'up' : 'down'}"]`,
+          )
+          ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  private focusHandle(id: string): void {
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>(`[data-plan-exercise="${id}"] .handle`)
           ?.focus(),
       { injector: this.injector },
     );

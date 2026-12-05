@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
  *       beider Seiten bleiben erhalten.
  *   <li><b>Reihenfolge:</b> Die gemeinsamen Übungen folgen der Seite, die umsortiert hat; haben beide verschieden
  *       umsortiert, ist es ein Konflikt. Neue Übungen stehen hinter ihrem Vorgänger auf ihrer Seite.
+ *   <li><b>Gruppen</b> (#61): Gruppenart und -parameter stehen in jeder Planübung der Gruppe; Gruppieren, Auflösen
+ *       und Einstellen ändern also alle betroffenen Planübungen. Hängt eine Gruppe nach dem Zusammenführen nicht mehr
+ *       zusammen oder ist sie uneinheitlich, ist es ein Konflikt.
  * </ul>
  *
  * Ohne Konflikt entsteht der vollständige neue Stand; die Felder ohne Änderung im Patch kommen vom Server.
@@ -107,7 +110,8 @@ public final class PlanMerge {
         }
 
         Optional<List<UUID>> order = order(ids(base), ids(server), ids(mine), result.keySet());
-        return order.map(ids -> ids.stream().map(result::get).toList());
+        // Gruppen müssen danach noch zusammenhängen und gleich eingestellt sein (#61), sonst Konflikt
+        return order.map(ids -> ids.stream().map(result::get).toList()).filter(PlanGroups::consistent);
     }
 
     /** Reihenfolge der zusammengeführten Übungen; leer, wenn beide Seiten die gemeinsamen verschieden umsortiert haben. */

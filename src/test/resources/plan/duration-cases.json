@@ -1,5 +1,5 @@
 {
-  "description": "Geschätzte Plandauer (FR-04, ADR 0033): gemeinsame Testfälle für PlanDuration (Java) und estimatePlanDuration (TypeScript). Je Satz (Ausführungszeit + restSeconds) × rounds; Ausführungszeit = durationSeconds, sonst secondsPerSet (Runden wiederholen Arbeit und Pause, #60).",
+  "description": "Geschätzte Plandauer (FR-04, ADR 0033): gemeinsame Testfälle für PlanDuration (Java) und estimatePlanDuration (TypeScript). Je Satz (Ausführungszeit + restSeconds) × rounds; Ausführungszeit = durationSeconds, sonst secondsPerSet (Runden wiederholen Arbeit und Pause, #60). Gruppen (#61, ADR 0035): AMRAP timeCapSeconds bzw. EMOM minutes × 60, jeweils + restAfterSeconds; Supersatz und Zirkel je Runde r die Ausführung von Satz r jeder Übung (sonst der letzte, Paar links/rechts = ein Satz; ohne restSeconds, außer bei Sätzen mit rounds) + restAfterSeconds.",
   "cases": [
     { "name": "leerer Plan", "secondsPerSet": 45, "exercises": [], "expected": 0 },
     { "name": "Übung ohne Sätze", "secondsPerSet": 45, "exercises": [{ "sets": [] }], "expected": 0 },
@@ -59,6 +59,62 @@
       "secondsPerSet": 45,
       "exercises": [{ "sets": [{ "reps": 10, "side": "left", "restSeconds": 0 }, { "reps": 10, "side": "right", "restSeconds": 60 }] }],
       "expected": 150
+    },
+    {
+      "name": "Supersatz: 2 Übungen, 3 Runden, 90 s Pause nach der Runde",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 3, "restAfterSeconds": 90 }, "sets": [{ "reps": 10, "restSeconds": 60 }, { "reps": 10, "restSeconds": 60 }, { "reps": 10, "restSeconds": 60 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 3, "restAfterSeconds": 90 }, "sets": [{ "reps": 12, "restSeconds": 60 }, { "reps": 12, "restSeconds": 60 }, { "reps": 12, "restSeconds": 60 }] }
+      ],
+      "expected": 540
+    },
+    {
+      "name": "Supersatz: weniger Sätze als Runden, der letzte wiederholt sich",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 3, "restAfterSeconds": 60 }, "sets": [{ "durationSeconds": 30, "restSeconds": 30 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 3, "restAfterSeconds": 60 }, "sets": [{ "reps": 10 }, { "reps": 8 }] }
+      ],
+      "expected": 405
+    },
+    {
+      "name": "AMRAP 12 Min mit 3 Übungen, danach eine Übung ohne Gruppe",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "amrap", "groupParams": { "timeCapSeconds": 720, "restAfterSeconds": 120 }, "sets": [{ "reps": 10 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "amrap", "groupParams": { "timeCapSeconds": 720, "restAfterSeconds": 120 }, "sets": [{ "reps": 15 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "amrap", "groupParams": { "timeCapSeconds": 720, "restAfterSeconds": 120 }, "sets": [{ "reps": 20 }] },
+        { "sets": [{ "reps": 5, "restSeconds": 60 }] }
+      ],
+      "expected": 945
+    },
+    {
+      "name": "EMOM über 10 Minuten mit einer Übung",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "emom", "groupParams": { "minutes": 10 }, "sets": [{ "reps": 8, "restSeconds": 90 }] }
+      ],
+      "expected": 600
+    },
+    {
+      "name": "Zirkel mit Intervall und einseitiger Übung",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "circuit", "groupParams": { "rounds": 2, "restAfterSeconds": 30 }, "sets": [{ "durationSeconds": 20, "rounds": 4, "restSeconds": 10 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "circuit", "groupParams": { "rounds": 2, "restAfterSeconds": 30 }, "sets": [{ "reps": 10, "side": "left", "restSeconds": 0 }, { "reps": 10, "side": "right", "restSeconds": 60 }] }
+      ],
+      "expected": 480
+    },
+    {
+      "name": "zwei Gruppen hintereinander",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 2 }, "sets": [{ "reps": 10 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000001", "groupType": "superset", "groupParams": { "rounds": 2 }, "sets": [{ "reps": 10 }] },
+        { "groupId": "00000000-0000-4000-8000-000000000002", "groupType": "emom", "groupParams": { "minutes": 5, "restAfterSeconds": 60 }, "sets": [{ "reps": 5 }] }
+      ],
+      "expected": 540
     }
   ]
 }

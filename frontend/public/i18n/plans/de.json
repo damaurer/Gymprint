@@ -55,7 +55,7 @@
       "loading": "Plan wird geladen …",
       "listLabel": "Übungen im Plan",
       "move": "{{name}} verschieben, Position {{position}} von {{count}}",
-      "moveHint": "Mit Pfeil hoch und Pfeil runter verschieben, auch mit Alt und Pfeiltaste.",
+      "moveHint": "Mit Pfeil hoch und Pfeil runter verschieben, auch mit Alt und Pfeiltaste. Am Rand einer Gruppe tritt die Übung erst aus der Gruppe aus oder in die nächste ein.",
       "moved": "{{name}} ist jetzt auf Position {{position}} von {{count}}.",
       "remove": "{{name}} entfernen",
       "removed": "„{{name}}“ entfernt.",
@@ -220,6 +220,84 @@
           "default": "Pause",
           "interval": "Pause"
         }
+      }
+    },
+    "group": {
+      "select": "Auswählen",
+      "cancel": "Abbrechen",
+      "group": "Gruppieren",
+      "selected": "{{count}} Übungen ausgewählt",
+      "selectedOne": "1 Übung ausgewählt",
+      "dissolve": "Gruppe auflösen",
+      "moveUp": "Gruppe {{name}} nach oben",
+      "moveDown": "Gruppe {{name}} nach unten",
+      "grouped": "Gruppe angelegt: {{group}}.",
+      "dissolved": "{{group}} aufgelöst. Alle Sätze bleiben erhalten.",
+      "groupMoved": "{{group}} beginnt jetzt auf Position {{position}} von {{count}}.",
+      "joined": "{{name}} gehört jetzt zu {{group}}.",
+      "left": "{{name}} ist nicht mehr in {{group}}.",
+      "restAfter": "{{rest}} Pause danach",
+      "memberOf": "Teil von {{group}}.",
+      "title": {
+        "superset": "Supersatz · {{rounds}} Runden",
+        "circuit": "Zirkel · {{rounds}} Runden",
+        "amrap": "AMRAP {{minutes}} Min.",
+        "emom": "EMOM {{minutes}} Min."
+      },
+      "type": {
+        "superset": "Supersatz",
+        "circuit": "Zirkel",
+        "amrap": "AMRAP",
+        "emom": "EMOM"
+      },
+      "badge": {
+        "superset": "SS",
+        "circuit": "ZK",
+        "amrap": "AM",
+        "emom": "EM"
+      },
+      "hint": {
+        "superset": "Zwei oder mehr Übungen im Wechsel, Pause erst nach der Runde.",
+        "circuit": "Mehrere Übungen als Rundlauf, Pause erst nach jeder Runde.",
+        "amrap": "So viele Runden wie möglich in fester Zeit.",
+        "emom": "Jede Minute eine Aufgabe, der Rest der Minute ist Pause."
+      },
+      "explain": {
+        "superset": "Je Runde alle Übungen direkt nacheinander, erst danach die Pause.",
+        "circuit": "Je Runde alle Übungen als Rundlauf, erst danach die Pause.",
+        "amrap": "Die Übungen laufen reihum, bis das Zeitfenster vorbei ist. Gezählt werden die Runden.",
+        "emom": "Zu Beginn jeder Minute die nächste Übung der Gruppe; was von der Minute übrig ist, ist Pause."
+      },
+      "targets": {
+        "superset": "In Runde 1 gilt Satz 1 jeder Übung, in Runde 2 Satz 2 usw.; fehlt ein Satz, gilt der letzte. Pausen der Sätze entfallen.",
+        "circuit": "In Runde 1 gilt Satz 1 jeder Übung, in Runde 2 Satz 2 usw.; fehlt ein Satz, gilt der letzte. Pausen der Sätze entfallen.",
+        "amrap": "Ziel je Runde ist Satz 1 jeder Übung. Pausen der Sätze entfallen.",
+        "emom": "Aufgabe je Minute ist Satz 1 der jeweiligen Übung."
+      },
+      "typeSheet": {
+        "title": "Gruppe",
+        "lead": "Wie die {{count}} Übungen im Training ablaufen.",
+        "leadOne": "Wie die Übung im Training abläuft.",
+        "needsTwo": "Braucht mindestens zwei Übungen."
+      },
+      "config": {
+        "loading": "Gruppe wird geladen …",
+        "notFoundTitle": "Gruppe nicht im Plan",
+        "notFoundText": "Die Gruppe wurde aufgelöst oder der Plan gehört nicht zu deinem Konto.",
+        "type": "Art:",
+        "rounds": "Runden",
+        "roundsUnit": "Runden",
+        "timeCap": "Zeitfenster",
+        "minutes": "Dauer",
+        "minutesUnit": "Min.",
+        "restAfter": "Pause nach der Gruppe",
+        "restUnit": "Min:Sek",
+        "members": "Übungen der Gruppe",
+        "targetsLink": "Zielwerte einstellen",
+        "save": "Gruppe speichern",
+        "saved": "Gruppe gespeichert.",
+        "typeChanged": "Art: {{type}}",
+        "open": "Gruppe einstellen"
       }
     }
   }

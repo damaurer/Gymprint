@@ -346,7 +346,8 @@
     "plans": {
       "new": "Neuer Plan",
       "edit": "Plan bearbeiten",
-      "exercise": "Übung einstellen"
+      "exercise": "Übung einstellen",
+      "group": "Gruppe einstellen"
     },
     "history": "Historie",
     "historyDetail": "Einheit",

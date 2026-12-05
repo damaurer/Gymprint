@@ -12,6 +12,7 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ExercisePicker } from './exercise-picker';
+import { GroupTypeSheet } from './group-type-sheet';
 import { PlanEditor } from './plan-editor';
 
 const SQUAT = libraryExercise();
@@ -45,11 +46,11 @@ const PLAN: Plan = {
   ],
 };
 
-async function setup(id?: string, picked: string[] = []) {
-  const stored = signal<Plan[] | null>(id ? [PLAN] : []);
+async function setup(id?: string, picked: unknown = [], plan: Plan = PLAN) {
+  const stored = signal<Plan[] | null>(id ? [plan] : []);
   const plans = {
     plans: stored,
-    get: vi.fn(async (planId: string) => (planId === PLAN.id ? PLAN : undefined)),
+    get: vi.fn(async (planId: string) => (planId === plan.id ? plan : undefined)),
     create: vi.fn().mockResolvedValue('p-new'),
     update: vi.fn().mockResolvedValue(undefined),
   };
@@ -224,5 +225,119 @@ describe('PlanEditor', () => {
   it('names a missing plan', async () => {
     await setup('unknown');
     expect(screen.getByRole('heading', { name: 'Plan nicht gefunden' })).toBeTruthy();
+  });
+  describe('groups (#61)', () => {
+    const GROUPED: Plan = {
+      ...PLAN,
+      exercises: [
+        {
+          ...PLAN.exercises[0]!,
+          groupId: 'g1',
+          groupType: 'superset',
+          groupParams: { rounds: 3, restAfterSeconds: 90 },
+        },
+        {
+          ...PLAN.exercises[1]!,
+          groupId: 'g1',
+          groupType: 'superset',
+          groupParams: { rounds: 3, restAfterSeconds: 90 },
+        },
+        PLAN.exercises[2]!,
+      ],
+    };
+
+    it('groups selected exercises as a superset and shows the group as a bracket', async () => {
+      const { open, plans, fixture, container } = await setup('p1', 'superset');
+      fireEvent.click(screen.getByRole('button', { name: 'Auswählen' }));
+      await fixture.whenStable();
+      expect(screen.getByRole('button', { name: 'Gruppieren' })).toHaveProperty('disabled', true);
+      fireEvent.click(screen.getByRole('button', { name: /^Unterarmstütz\s?1 ×/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Kniebeuge\s?2 ×/ }));
+      await fixture.whenStable();
+      expect(screen.getByText('2 Übungen ausgewählt')).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: /^Kniebeuge\s?2 ×/ }).getAttribute('aria-pressed'),
+      ).toBe('true');
+      await expectNoA11yViolations(container);
+      fireEvent.click(screen.getByRole('button', { name: 'Gruppieren' }));
+      await vi.waitFor(() => expect(plans.update).toHaveBeenCalled());
+      expect(open).toHaveBeenCalledWith(GroupTypeSheet, {
+        label: 'Gruppe',
+        data: { count: 2 },
+      });
+      const saved = plans.update.mock.lastCall![1].exercises;
+      // Gewählte rücken an die Stelle der ersten: Kniebeuge, Unterarmstütz, dann Rudern
+      expect(saved.map((e: { id: string }) => e.id)).toEqual(['x1', 'x3', 'x2']);
+      expect(saved[0].groupId).toBe(saved[1].groupId);
+      expect(saved[0]).toMatchObject({
+        groupType: 'superset',
+        groupParams: { rounds: 2, restAfterSeconds: 90 },
+      });
+      expect(saved[2].groupId).toBeUndefined();
+      await fixture.whenStable();
+      const head = screen.getByTestId('plan-group-head');
+      expect(head.textContent).toContain('Supersatz · 2 Runden · 1:30 Pause danach');
+    });
+
+    it('links the group configurator, moves and dissolves groups without losing sets', async () => {
+      const { plans, fixture, toast, container } = await setup('p1', [], GROUPED);
+      const head = screen.getByTestId('plan-group-head');
+      expect(
+        within(head)
+          .getByRole('link', { name: /Supersatz · 3 Runden/ })
+          .getAttribute('href'),
+      ).toBe('/plans/p1/group/g1');
+      // 3 × (45 + 45 + 90) + (45 + 30) = 615 s ≈ 10 Min
+      expect(screen.getByTestId('plan-duration').textContent).toContain('ca. 10 Min');
+      await expectNoA11yViolations(container);
+
+      fireEvent.click(within(head).getByRole('button', { name: /nach unten$/ }));
+      const order = () =>
+        plans.update.mock.lastCall?.[1].exercises.map((e: { id: string }) => e.id);
+      await vi.waitFor(() => expect(order()).toEqual(['x3', 'x1', 'x2']));
+
+      fireEvent.click(screen.getByRole('button', { name: /^Gruppe auflösen: Supersatz/ }));
+      await vi.waitFor(() =>
+        expect(
+          plans.update.mock.lastCall![1].exercises.map((e: { groupId?: string }) => e.groupId),
+        ).toEqual([undefined, undefined, undefined]),
+      );
+      await fixture.whenStable();
+      const saved = plans.update.mock.lastCall![1].exercises;
+      expect(saved[2].sets).toEqual(PLAN.exercises[1]!.sets);
+      expect(screen.queryByTestId('plan-group-head')).toBeNull();
+      const [, options] = toast.mock.calls.at(-1)!;
+      options!.action!();
+      await fixture.whenStable();
+      expect(screen.getByTestId('plan-group-head')).toBeTruthy();
+    });
+
+    it('leaves and joins groups with the keyboard', async () => {
+      const { plans, fixture } = await setup('p1', [], GROUPED);
+      const handle = screen.getByRole('button', { name: /^Rudern am Kabel verschieben/ });
+      const last = () => plans.update.mock.lastCall?.[1].exercises;
+      fireEvent.keyDown(handle, { key: 'ArrowDown' });
+      await vi.waitFor(() => expect(last()?.[1]?.groupId).toBeUndefined());
+      await fixture.whenStable();
+      expect(last().map((e: { id: string }) => e.id)).toEqual(['x1', 'x2', 'x3']);
+      expect(document.activeElement?.getAttribute('aria-label')).toMatch(
+        /^Rudern am Kabel verschieben/,
+      );
+      fireEvent.keyDown(screen.getByRole('button', { name: /^Unterarmstütz verschieben/ }), {
+        key: 'ArrowUp',
+        altKey: true,
+      });
+      // Unterarmstütz tauscht mit Rudern (beide ohne Gruppe)
+      await vi.waitFor(() =>
+        expect(last().map((e: { id: string }) => e.id)).toEqual(['x1', 'x3', 'x2']),
+      );
+      await fixture.whenStable();
+      fireEvent.keyDown(screen.getByRole('button', { name: /^Unterarmstütz verschieben/ }), {
+        key: 'ArrowUp',
+      });
+      await vi.waitFor(() =>
+        expect(last()[1]).toMatchObject({ id: 'x3', groupId: 'g1', groupType: 'superset' }),
+      );
+    });
   });
 });

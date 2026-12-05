@@ -169,6 +169,28 @@ class PlanSyncIT extends AbstractRepositoryIT {
         invalid.add(plan("A", Map.of("id", UUID.randomUUID(), "exerciseId", BENCH, "groupType", "superset")));
         invalid.add(plan("A", Map.of("id", UUID.randomUUID(), "exerciseId", BENCH, "params", Map.of("nested", Map.of()))));
         invalid.add(plan("A", Map.of("id", UUID.randomUUID(), "exerciseId", BENCH, "colour", "blau")));
+        // Gruppen (#61): Parameter je Art, einheitlich und zusammenhängend
+        UUID g = UUID.randomUUID();
+        invalid.add(plan("A", group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "superset", Map.of())));
+        invalid.add(plan("A", group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "superset", Map.of("rounds", 0))));
+        invalid.add(plan("A", group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "superset", Map.of("rounds", 3, "minutes", 10))));
+        invalid.add(plan("A", group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "amrap", Map.of("timeCapSeconds", 30))));
+        invalid.add(plan("A", group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "emom", Map.of("minutes", 10, "restAfterSeconds", 4000))));
+        invalid.add(
+            plan(
+                "A",
+                group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "superset", Map.of("rounds", 3)),
+                group(ex(UUID.randomUUID(), SQUAT, 1, 60), g, "superset", Map.of("rounds", 4))
+            )
+        );
+        invalid.add(
+            plan(
+                "A",
+                group(ex(UUID.randomUUID(), BENCH, 1, 60), g, "superset", Map.of("rounds", 3)),
+                ex(UUID.randomUUID(), ROW, 1, 60),
+                group(ex(UUID.randomUUID(), SQUAT, 1, 60), g, "superset", Map.of("rounds", 3))
+            )
+        );
         UUID dup = UUID.randomUUID();
         invalid.add(plan("A", Map.of("id", dup, "exerciseId", BENCH), Map.of("id", dup, "exerciseId", SQUAT)));
         for (Map<String, Object> patch : invalid) {
@@ -183,6 +205,67 @@ class PlanSyncIT extends AbstractRepositoryIT {
         assertThat(push(owner, op(imported, "UPDATE", importedPlan.get("version").asLong(), Map.of("origin", "own"))).get("status").asString()).isEqualTo(
             "REJECTED"
         );
+    }
+
+    @Test
+    void groupsAndRoundFormatsSyncWithTheirDurationAndConflictOnOverlap() throws Exception {
+        TestUser user = newUser();
+        UUID id = UUID.randomUUID();
+        UUID superset = UUID.randomUUID();
+        UUID amrap = UUID.randomUUID();
+        UUID emom = UUID.randomUUID();
+        UUID three = UUID.randomUUID();
+        UUID four = UUID.randomUUID();
+        UUID five = UUID.randomUUID();
+        UUID six = UUID.randomUUID();
+        Map<String, Object> rounds3 = Map.of("rounds", 3, "restAfterSeconds", 90);
+        Map<String, Object> amrap12 = Map.of("timeCapSeconds", 720);
+        List<Map<String, Object>> exercises = List.of(
+            group(ex(one, BENCH, 3, 60), superset, "superset", rounds3),
+            group(ex(two, ROW, 3, 60), superset, "superset", rounds3),
+            group(ex(three, SQUAT, 1, 0), amrap, "amrap", amrap12),
+            group(ex(four, BENCH, 1, 0), amrap, "amrap", amrap12),
+            group(ex(five, ROW, 1, 0), amrap, "amrap", amrap12),
+            group(ex(six, SQUAT, 1, 90), emom, "emom", Map.of("minutes", 10))
+        );
+        JsonNode created = push(user, op(id, "CREATE", null, with(plan("Zirkel"), "exercises", exercises)));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        JsonNode server = created.get("server");
+        // Supersatz 3 × (45 + 45 + 90), AMRAP 720, EMOM 600 (FR-04, wie duration-cases.json)
+        assertThat(server.get("estimatedDurationSeconds").asInt()).isEqualTo(3 * (45 + 45 + 90) + 720 + 600);
+        assertThat(server.get("exercises").get(1).get("groupId").asString()).isEqualTo(superset.toString());
+        assertThat(server.get("exercises").get(1).get("groupParams").get("rounds").asInt()).isEqualTo(3);
+        assertThat(server.get("exercises").get(5).get("groupType").asString()).isEqualTo("emom");
+        long v0 = created.get("version").asLong();
+
+        // Gerät B ändert die Runden (alle Mitglieder), Gerät A auf derselben Basis die Sätze eines Mitglieds: Konflikt
+        Map<String, Object> rounds4 = Map.of("rounds", 4, "restAfterSeconds", 90);
+        List<Map<String, Object>> moreRounds = new ArrayList<>(exercises);
+        moreRounds.set(0, group(ex(one, BENCH, 3, 60), superset, "superset", rounds4));
+        moreRounds.set(1, group(ex(two, ROW, 3, 60), superset, "superset", rounds4));
+        JsonNode b = push(user, op(id, "UPDATE", v0, Map.of("exercises", moreRounds)));
+        assertThat(b.get("status").asString()).as(b.toString()).isEqualTo("APPLIED");
+        List<Map<String, Object>> memberSets = new ArrayList<>(exercises);
+        memberSets.set(1, group(ex(two, ROW, 5, 60), superset, "superset", rounds3));
+        assertThat(push(user, op(id, "UPDATE", v0, Map.of("exercises", memberSets))).get("status").asString()).isEqualTo("CONFLICT");
+
+        // Eine Änderung außerhalb der Gruppe auf derselben Basis wird zusammengeführt
+        List<Map<String, Object>> emomChanged = new ArrayList<>(exercises);
+        emomChanged.set(5, group(ex(six, SQUAT, 1, 90), emom, "emom", Map.of("minutes", 8)));
+        JsonNode merged = push(user, op(id, "UPDATE", v0, Map.of("exercises", emomChanged)));
+        assertThat(merged.get("status").asString()).as(merged.toString()).isEqualTo("APPLIED");
+        assertThat(merged.get("server").get("exercises").get(0).get("groupParams").get("rounds").asInt()).isEqualTo(4);
+        assertThat(merged.get("server").get("estimatedDurationSeconds").asInt()).isEqualTo(4 * (45 + 45 + 90) + 720 + 480);
+
+        // Gruppe auflösen behält alle Sätze
+        List<Map<String, Object>> dissolved = new ArrayList<>();
+        dissolved.add(ex(one, BENCH, 3, 60));
+        dissolved.add(ex(two, ROW, 3, 60));
+        dissolved.addAll(emomChanged.subList(2, 6));
+        JsonNode plain = push(user, op(id, "UPDATE", merged.get("version").asLong(), Map.of("exercises", dissolved)));
+        assertThat(plain.get("status").asString()).as(plain.toString()).isEqualTo("APPLIED");
+        assertThat(plain.get("server").get("exercises").get(0).has("groupId")).isFalse();
+        assertThat(plain.get("server").get("exercises").get(1).get("sets")).hasSize(3);
     }
 
     @Test
@@ -324,6 +407,14 @@ class PlanSyncIT extends AbstractRepositoryIT {
     private static Map<String, Object> with(Map<String, Object> fields, String field, Object value) {
         Map<String, Object> copy = new LinkedHashMap<>(fields);
         copy.put(field, value);
+        return copy;
+    }
+
+    private static Map<String, Object> group(Map<String, Object> exercise, UUID groupId, String type, Map<String, Object> params) {
+        Map<String, Object> copy = new LinkedHashMap<>(exercise);
+        copy.put("groupId", groupId);
+        copy.put("groupType", type);
+        copy.put("groupParams", params);
         return copy;
     }
 

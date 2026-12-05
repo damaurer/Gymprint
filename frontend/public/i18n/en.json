@@ -346,7 +346,8 @@
     "plans": {
       "new": "New plan",
       "edit": "Edit plan",
-      "exercise": "Configure exercise"
+      "exercise": "Configure exercise",
+      "group": "Configure group"
     },
     "history": "History",
     "historyDetail": "Session",

@@ -16,7 +16,7 @@ Pläne werden offline auf mehreren Geräten bearbeitet. Ändern zwei Geräte ver
 
 - Neues Fachmodul `plan` (`app.gymprint.plan`). Es hängt von `exercise` und `sync` ab, nicht umgekehrt.
 - `WorkoutPlan` (Eigentümer, Name bis 100 Zeichen, Beschreibung bis 2000, Tags aus der festen Liste nach FA-PLAN-03, geschätzte Dauer, Herkunft `own`/`ai_plan`/`ai_program`/`shared`/`imported`, archiviert) mit Tabelle `workout_plan_tag`.
-- `PlanExercise` (Tabelle `plan_exercise`, UUID vom Gerät, Position, Übung, Erfassungsart optional, Parameter als JSON-Objekt, Gruppe `groupId`/`groupType`/`groupParams` für #61) und die Satzvorlagen als Elementsammlung `plan_set_template` (Gewicht, Wiederholungen, Dauer, Distanz, Runden, Intensität mit Einheit `level`/`watt`/`kmh`, Seite `left`/`right`, Pause). Ungenutzte Felder bleiben leer. Grenzen: 50 Übungen je Plan, 30 Sätze je Übung, Parameter flach mit höchstens 20 Schlüsseln.
+- `PlanExercise` (Tabelle `plan_exercise`, UUID vom Gerät, Position, Übung, Erfassungsart optional, Parameter als JSON-Objekt, Gruppe `groupId`/`groupType`/`groupParams`, Regeln in ADR 0035) und die Satzvorlagen als Elementsammlung `plan_set_template` (Gewicht, Wiederholungen, Dauer, Distanz, Runden, Intensität mit Einheit `level`/`watt`/`kmh`, Seite `left`/`right`, Pause). Ungenutzte Felder bleiben leer. Grenzen: 50 Übungen je Plan, 30 Sätze je Übung, Parameter flach mit höchstens 20 Schlüsseln.
 - Die Version am Plan gilt für das ganze Aggregat. Hibernate erhöht sie nicht, wenn sich nur eine Planübung ändert; deshalb hält `content_hash` die SHA-256-Prüfsumme des Inhalts. Jede inhaltliche Änderung ändert sie und damit die Version.
 - Parameter (`params`, `groupParams`) stehen als JSON-Text in kanonischer Form (sortierte Schlüssel, ganze Zahlen ohne Nachkommastellen). Kein `jsonb`-Mapping in Hibernate: gleiche Inhalte sollen gleich vergleichen, und Hibernate bräuchte dafür Jackson 2.
 
@@ -53,7 +53,7 @@ Pläne werden offline auf mehreren Geräten bearbeitet. Ändern zwei Geräte ver
 ### Verweise auf Übungen und Löschen
 
 - `PlanExerciseUsage` ist zugleich `ExerciseUsage` (Löschschutz mit Plannamen, `countUses` für die Prüfliste) und `ExerciseMergeParticipant`. Beim Zusammenführen hängt es die Planübungen aller Personen um; jeder Plan bekommt eine neue Version und eine Meldung in der Änderungsfolge. Im Client meldet `planExerciseUsage` dasselbe aus der lokalen Tabelle (`EXERCISE_USAGE`).
-- Löschen eines Plans löscht Planübungen, Sätze und Fassungen. Abgeschlossene Trainings (#61 ff.) verweisen über einen nullbaren Fremdschlüssel mit `on delete set null` auf den Plan und speichern den Plannamen als Momentaufnahme (FA-PLAN-07). Bis dahin gibt es keine Trainings, die betroffen sein könnten.
+- Löschen eines Plans löscht Planübungen, Sätze und Fassungen. Abgeschlossene Trainings (#64 ff.; hier stand zunächst irrtümlich #61, korrigiert mit ADR 0035) verweisen über einen nullbaren Fremdschlüssel mit `on delete set null` auf den Plan und speichern den Plannamen als Momentaufnahme (FA-PLAN-07). Bis dahin gibt es keine Trainings, die betroffen sein könnten.
 - `PlanDataContributor` (`UserDataOrder.PLANS` = 50, nach den Übungen): Export im Format des Protokolls (Abschnitt `plans` in `docs/formate/gymprint-export.schema.json`). Der Import legt fehlende Pläne an und überschreibt nie; bei vergebener ID bekommen Plan, Planübungen und Gruppen neue UUIDs. Bei der Kontolöschung werden alle Pläne gelöscht.
 
 ## Konsequenzen

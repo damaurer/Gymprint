@@ -93,6 +93,44 @@ class PlanMergeTest {
         assertThat(merged).contains(server);
     }
 
+    @Test
+    void groupChangesCountAsChangesOfAllMembers() {
+        UUID group = UUID.randomUUID();
+        Map<String, Object> base = state("Push", ex(one, BENCH, 3, 90), ex(two, SQUAT, 3, 90), ex(three, BENCH, 3, 90));
+        Map<String, Object> grouped = patch(
+            Map.of("exercises", List.of(superset(ex(one, BENCH, 3, 90), group, 3), superset(ex(two, SQUAT, 3, 90), group, 3), ex(three, BENCH, 3, 90)))
+        );
+
+        // Anderes Gerät ändert eine Übung der neuen Gruppe: Konflikt
+        Map<String, Object> memberChanged = state("Push", ex(one, BENCH, 3, 90), ex(two, SQUAT, 5, 90), ex(three, BENCH, 3, 90));
+        assertThat(PlanMerge.merge(base, memberChanged, grouped)).isEmpty();
+
+        // Änderung außerhalb der Gruppe wird zusammengeführt
+        Map<String, Object> otherChanged = state("Push", ex(one, BENCH, 3, 90), ex(two, SQUAT, 3, 90), ex(three, BENCH, 1, 30));
+        Map<String, Object> merged = PlanMerge.merge(base, otherChanged, grouped).orElseThrow();
+        assertThat(merged.get("exercises")).isEqualTo(
+            CODEC.parse("exercises", List.of(superset(ex(one, BENCH, 3, 90), group, 3), superset(ex(two, SQUAT, 3, 90), group, 3), ex(three, BENCH, 1, 30)))
+        );
+
+        // Runden ändern (alle Mitglieder) gegen geänderte Sätze eines Mitglieds: Konflikt
+        Map<String, Object> groupedBase = state("Push", superset(ex(one, BENCH, 3, 90), group, 3), superset(ex(two, SQUAT, 3, 90), group, 3));
+        Map<String, Object> rounds = patch(Map.of("exercises", List.of(superset(ex(one, BENCH, 3, 90), group, 4), superset(ex(two, SQUAT, 3, 90), group, 4))));
+        Map<String, Object> setsChanged = state("Push", superset(ex(one, BENCH, 3, 90), group, 3), superset(ex(two, SQUAT, 2, 90), group, 3));
+        assertThat(PlanMerge.merge(groupedBase, setsChanged, rounds)).isEmpty();
+    }
+
+    @Test
+    void aMergeThatSplitsAGroupIsAConflict() {
+        UUID group = UUID.randomUUID();
+        Map<String, Object> base = state("Push", ex(one, BENCH, 3, 90), ex(two, SQUAT, 3, 90), ex(three, BENCH, 3, 90));
+        Map<String, Object> grouped = patch(
+            Map.of("exercises", List.of(superset(ex(one, BENCH, 3, 90), group, 3), superset(ex(two, SQUAT, 3, 90), group, 3), ex(three, BENCH, 3, 90)))
+        );
+        // Anderes Gerät hat nur umsortiert: three zwischen one und two würde die Gruppe trennen
+        Map<String, Object> reordered = state("Push", ex(one, BENCH, 3, 90), ex(three, BENCH, 3, 90), ex(two, SQUAT, 3, 90));
+        assertThat(PlanMerge.merge(base, reordered, grouped)).isEmpty();
+    }
+
     private static Map<String, Object> state(String name, Map<?, ?>... exercises) {
         Map<String, Object> raw = new LinkedHashMap<>();
         raw.put("name", name);
@@ -114,6 +152,14 @@ class PlanMergeTest {
             list.add(Map.of("weightKg", 60, "reps", 8, "restSeconds", rest));
         }
         return Map.of("id", id.toString(), "exerciseId", exerciseId.toString(), "sets", list);
+    }
+
+    private static Map<String, Object> superset(Map<String, Object> exercise, UUID group, int rounds) {
+        Map<String, Object> copy = new LinkedHashMap<>(exercise);
+        copy.put("groupId", group.toString());
+        copy.put("groupType", "superset");
+        copy.put("groupParams", Map.of("rounds", rounds, "restAfterSeconds", 90));
+        return copy;
     }
 
     private static List<UUID> ids(Map<String, Object> state) {

@@ -55,7 +55,7 @@
       "loading": "Loading plan …",
       "listLabel": "Exercises in this plan",
       "move": "Move {{name}}, position {{position}} of {{count}}",
-      "moveHint": "Move with arrow up and arrow down, also with Alt and an arrow key.",
+      "moveHint": "Move with arrow up and arrow down, also with Alt and an arrow key. At the edge of a group the exercise first leaves the group or joins the next one.",
       "moved": "{{name}} is now at position {{position}} of {{count}}.",
       "remove": "Remove {{name}}",
       "removed": "“{{name}}” removed.",
@@ -220,6 +220,84 @@
           "default": "rest",
           "interval": "rest"
         }
+      }
+    },
+    "group": {
+      "select": "Select",
+      "cancel": "Cancel",
+      "group": "Group",
+      "selected": "{{count}} exercises selected",
+      "selectedOne": "1 exercise selected",
+      "dissolve": "Ungroup",
+      "moveUp": "Move group {{name}} up",
+      "moveDown": "Move group {{name}} down",
+      "grouped": "Group created: {{group}}.",
+      "dissolved": "{{group}} ungrouped. All sets are kept.",
+      "groupMoved": "{{group}} now starts at position {{position}} of {{count}}.",
+      "joined": "{{name}} is now part of {{group}}.",
+      "left": "{{name}} is no longer in {{group}}.",
+      "restAfter": "{{rest}} rest afterwards",
+      "memberOf": "Part of {{group}}.",
+      "title": {
+        "superset": "Superset · {{rounds}} rounds",
+        "circuit": "Circuit · {{rounds}} rounds",
+        "amrap": "AMRAP {{minutes}} min",
+        "emom": "EMOM {{minutes}} min"
+      },
+      "type": {
+        "superset": "Superset",
+        "circuit": "Circuit",
+        "amrap": "AMRAP",
+        "emom": "EMOM"
+      },
+      "badge": {
+        "superset": "SS",
+        "circuit": "CI",
+        "amrap": "AM",
+        "emom": "EM"
+      },
+      "hint": {
+        "superset": "Two or more exercises back to back, rest only after the round.",
+        "circuit": "Several exercises in a loop, rest only after each round.",
+        "amrap": "As many rounds as possible in a fixed time.",
+        "emom": "One task every minute, the rest of the minute is rest."
+      },
+      "explain": {
+        "superset": "Each round, all exercises back to back, then the rest.",
+        "circuit": "Each round, all exercises in a loop, then the rest.",
+        "amrap": "The exercises rotate until the time window ends. Rounds are counted.",
+        "emom": "At the start of every minute the next exercise of the group; whatever is left of the minute is rest."
+      },
+      "targets": {
+        "superset": "Round 1 uses set 1 of each exercise, round 2 set 2 and so on; if a set is missing, the last one applies. Set rests are skipped.",
+        "circuit": "Round 1 uses set 1 of each exercise, round 2 set 2 and so on; if a set is missing, the last one applies. Set rests are skipped.",
+        "amrap": "The target per round is set 1 of each exercise. Set rests are skipped.",
+        "emom": "The task per minute is set 1 of the respective exercise."
+      },
+      "typeSheet": {
+        "title": "Group",
+        "lead": "How the {{count}} exercises run during the workout.",
+        "leadOne": "How the exercise runs during the workout.",
+        "needsTwo": "Needs at least two exercises."
+      },
+      "config": {
+        "loading": "Loading group …",
+        "notFoundTitle": "Group not in plan",
+        "notFoundText": "The group was ungrouped or the plan does not belong to your account.",
+        "type": "Type:",
+        "rounds": "Rounds",
+        "roundsUnit": "rounds",
+        "timeCap": "Time window",
+        "minutes": "Duration",
+        "minutesUnit": "min",
+        "restAfter": "Rest after the group",
+        "restUnit": "min:sec",
+        "members": "Exercises in the group",
+        "targetsLink": "set targets",
+        "save": "Save group",
+        "saved": "Group saved.",
+        "typeChanged": "Type: {{type}}",
+        "open": "Configure group"
       }
     }
   }
