@@ -147,6 +147,7 @@
         "all": "Alle Arten",
         "exercise": "Übungen",
         "equipment": "Geräte",
+        "catalog": "Herstellerdaten",
         "descriptions": "Beschreibungen"
       },
       "age": "Alter",
@@ -962,15 +963,7 @@
     "sources": {
       "title": "Herstellerquellen",
       "description": "Quellen für Herstellerdaten: Datei hochladen und im Probelauf prüfen, aktivieren, regelmäßig abfragen lassen und die Prüfpunkte der Abfrage entscheiden.",
-      "reviews": "Prüfpunkte der Abfrage",
-      "reviewsHint": "Unsichere Übungen und wahrscheinliche Dubletten von Mitgliederdatensätzen wirken erst nach der Freigabe. Unbekannte Gerätetypen stehen unter „Gerätetypen“.",
-      "noReviews": "Keine offenen Prüfpunkte.",
-      "kind": {
-        "uncertain-exercise": "Übung unklar",
-        "manufacturer-duplicate": "Wahrscheinliche Dublette"
-      },
       "exerciseText": "{{model}}: Der Hersteller nennt „{{text}}“. Welche Übung ist gemeint?",
-      "chooseExercise": "Übung suchen",
       "assign": "Zuordnen",
       "duplicateText": "„{{member}}“ (von Mitgliedern erfasst, in {{gyms}} Gyms) ist wahrscheinlich das Herstellermodell „{{model}}“.",
       "merge": "Zusammenführen",
@@ -1019,7 +1012,11 @@
         "success": "Erfolgreich",
         "partial": "Mit Fehlern",
         "failed": "Fehlgeschlagen",
-        "unchanged": "Unverändert"
+        "unchanged": "Unverändert",
+        "ended": "Beendet",
+        "lastFailed": "Abfrage fehlgeschlagen",
+        "open": "{{count}} Änderungen offen",
+        "current": "Aktuell"
       },
       "reason": {
         "empty": "Die Datei ist leer.",
@@ -1070,7 +1067,103 @@
       "save": "Speichern",
       "saved": "Quelle gespeichert.",
       "activated": "Quelle aktiv. Die nächste Abfrage läuft im Zeitfenster.",
-      "failed": "Das hat nicht geklappt."
+      "failed": "Das hat nicht geklappt.",
+      "nextRunColumn": "Nächste Abfrage",
+      "toReview": "Alle Prüfpunkte der Herstellerdaten in der Prüfliste",
+      "endedHint": "Beendet am {{date}}. Die Modelle sind eingestellt und gelten als von Mitgliedern erfasst; die Werte an den Gym-Geräten bleiben.",
+      "fileHint": "CSV (UTF-8) oder Excel (xlsx), höchstens 10 MB.",
+      "fileFormat": "Nur CSV- oder Excel-Dateien (xlsx).",
+      "missing": {
+        "license": "Lizenzhinweis fehlt (Abschnitt in docs/hersteller/quellen.md).",
+        "target": "Ziel nicht freigegeben.",
+        "trial": "Erst eine Datei hochladen und im Probelauf prüfen."
+      },
+      "end": "Quelle beenden",
+      "endTitle": "Quelle von {{name}} beenden?",
+      "endMessage": "{{models}} Modelle werden eingestellt, ihre Herstellerangaben gelöscht. Die Werte an {{equipment}} Gym-Geräten bleiben. Das lässt sich nicht rückgängig machen.",
+      "ended": "Quelle beendet.",
+      "runningHint": "Eine Abfrage läuft gerade. „Jetzt abfragen“ geht wieder, sobald sie fertig ist.",
+      "columns": "Spaltenzuordnung mit den ersten Zeilen",
+      "templateColumn": "Spalte der Vorlage",
+      "fileColumn": "Spalte in der Datei",
+      "firstValues": "Erste Werte",
+      "unmapped": "Nicht zugeordnete Spalten der Datei: {{names}}",
+      "notFound": "nicht gefunden",
+      "runTitle": "Abfrage vom {{date}} · {{status}}",
+      "models": "Modelle dieser Abfrage",
+      "model": "Modell",
+      "change": "Änderung",
+      "before": "Vorher",
+      "after": "Nachher",
+      "equipment": "Gym-Geräte",
+      "truncated": "Es werden nicht alle Modelle gezeigt; die Zähler oben zählen alle.",
+      "runReviews": "Prüfpunkte dieser Abfrage",
+      "reviewRun": "Prüfpunkte dieser Abfrage in der Prüfliste",
+      "reviewStatus": {
+        "open": "offen",
+        "approved": "freigegeben",
+        "dismissed": "verworfen"
+      },
+      "changeKind": {
+        "created": "Neu",
+        "updated": "Geändert",
+        "discontinued": "Eingestellt"
+      },
+      "modelStatus": {
+        "current": "aktuell",
+        "discontinued": "eingestellt"
+      },
+      "hold": "wartet auf Gerätetyp",
+      "field": {
+        "name": "Name",
+        "weightKind": "Gewichtsart",
+        "weightMin": "von",
+        "weightMax": "bis",
+        "weightStep": "Schritt",
+        "status": "Status",
+        "productLine": "Produktlinie",
+        "articleNumber": "Artikelnummer",
+        "adjustments": "Einstellungen",
+        "exercisesAdded": "Übungen ergänzt",
+        "typeHint": "Typ des Herstellers"
+      },
+      "kindFileOnly": "Datei (CSV oder Excel)"
+    },
+    "catalogReview": {
+      "title": "Herstellerdaten prüfen",
+      "description": "Prüfpunkte der Herstellerabfrage. Erst die Freigabe wirkt; bis dahin bleiben Modell, Übung oder Mitgliederdatensatz unverändert.",
+      "source": "Quelle",
+      "allSources": "Alle Quellen",
+      "onlyRun": "Nur Prüfpunkte einer Abfrage",
+      "allRuns": "Alle Abfragen",
+      "list": "Offene Prüfpunkte der Herstellerdaten",
+      "kind": {
+        "unknown-type": "Unbekannter Gerätetyp",
+        "uncertain-exercise": "Unsichere Übungszuordnung",
+        "manufacturer-duplicate": "Dublette eines Mitgliederdatensatzes"
+      },
+      "stale": "Seit über 14 Tagen offen",
+      "gyms": "In {{count}} Gyms",
+      "typeText": "{{model}}: Der Hersteller nennt den Typ „{{text}}“, den Gymprint nicht kennt.",
+      "suggestion": "Vorschlag: {{name}} · Sicherheit {{confidence}} · {{origin}}",
+      "origin": {
+        "rule": "Regel",
+        "model": "Sprachmodell"
+      },
+      "chooseType": "Gerätetyp",
+      "noType": "Typ wählen",
+      "assignType": "Typ zuweisen",
+      "ignoreModel": "Modell ignorieren",
+      "otherExercise": "Andere Übung wählen",
+      "memberRecord": "Von Mitgliedern erfasst",
+      "manufacturerRecord": "Herstellermodell",
+      "duplicateReason": "Wahrscheinlich dasselbe Gerät: Sicherheit {{confidence}} · {{origin}}. Freigeben hängt alle Gym-Geräte um, abweichende Werte bleiben.",
+      "approveAll": "Sichere Vorschläge freigeben ({{count}})",
+      "approveAllHint": "Nur Vorschläge mit einer Sicherheit ab 90 %.",
+      "approveAllTitle": "Vorschläge gesammelt freigeben?",
+      "approveAllMessage": "{{count}} Vorschläge mit hoher Sicherheit werden freigegeben und wirken sofort. Übrige Einträge bleiben offen.",
+      "approvedAll": "{{approved}} freigegeben, {{skipped}} übersprungen.",
+      "empty": "Keine offenen Prüfpunkte der Herstellerdaten."
     }
   }
 }

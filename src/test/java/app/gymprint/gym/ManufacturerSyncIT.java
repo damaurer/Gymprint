@@ -269,6 +269,116 @@ class ManufacturerSyncIT extends AbstractRepositoryIT {
         assertThat(reviews(admin, source)).isEmpty();
     }
 
+    /**
+     * #134: Prüfliste mit Filter nach Quelle, Abfrage und Art, Sammelfreigabe nur für sichere Vorschläge, Detail einer
+     * Abfrage mit Vorher und Nachher, Spaltenvorschau, Formatprüfung und „Quelle beenden“ (ADR 0103).
+     */
+    @Test
+    void administratorsReviewRunsApproveSafeSuggestionsAndEndASource() throws Exception {
+        TestUser admin = admin(newUser());
+        TestUser member = newUser();
+        String token = token();
+        String csv =
+            String.join(",", "article_number", "model_name", "equipment_type", "weight_kind", "weight_min", "weight_max", "weight_step", "weight_unit", "exercises") +
+            "\nEW-1,Leg Press 45°,Leg Press,plates,0,400,2.5,kg,Leg Press Calf Raises|Gänzlich unbekannte Übung " + token +
+            "\nEW-2,Glute Drive " + token + ",Hip Thrust Station Pro,plates,0,200,2.5,kg,\n";
+        UUID source = source(admin, manufacturer(admin, "Endwerk " + token));
+
+        // Probelauf mit Spaltenvorschau (erste Zeilen je Zielspalte); fremde Formate weist das Hochladen ab
+        JsonNode trial = upload(admin, source, csv, "2026-11-30");
+        JsonNode columns = trial.get("preview").get("columns");
+        JsonNode name = null;
+        for (JsonNode column : columns) {
+            if ("model_name".equals(column.get("column").asString())) {
+                name = column;
+            }
+        }
+        assertThat(name).isNotNull();
+        assertThat(name.get("fileColumn").asString()).isEqualTo("model_name");
+        assertThat(name.get("samples").get(0).asString()).isEqualTo("Leg Press 45°");
+        mockMvc
+            .perform(
+                post(BASE + "/" + source + "/files")
+                    .param("dataAsOf", "2026-11-30")
+                    .with(login(admin))
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .content(new byte[] { '%', 'P', 'D', 'F', '-', '1', 0, 1 })
+            )
+            .andExpect(status().isBadRequest());
+        // Der Probelauf hat ein Detail mit den neuen Modellen, aber keine Prüfpunkte (zurückgerollt)
+        JsonNode trialDetail = read(perform(admin, get(BASE + "/" + source + "/runs/" + id(trial)), null).andExpect(status().isOk()));
+        assertThat(trialDetail.get("changes")).hasSize(2);
+        assertThat(trialDetail.get("reviews")).isEmpty();
+
+        perform(admin, post(BASE + "/" + source + "/activate"), null).andExpect(status().isOk());
+        JsonNode run = read(perform(admin, post(BASE + "/" + source + "/run"), null).andExpect(status().isOk()));
+        assertThat(run.get("review").asInt()).isEqualTo(3);
+        UUID runId = id(run);
+        JsonNode detail = read(perform(admin, get(BASE + "/" + source + "/runs/" + runId), null).andExpect(status().isOk()));
+        assertThat(detail.get("changes")).hasSize(2);
+        assertThat(detail.get("changes").get(0).get("kind").asString()).isEqualTo("created");
+        assertThat(detail.get("reviews")).hasSize(3);
+        assertThat(sourceDto(admin, source).get("openReviews").asLong()).isEqualTo(3);
+        assertThat(sourceDto(admin, source).get("running").asBoolean()).isFalse();
+
+        // Filter: Quelle, Abfrage, Art; unbekannter Typ mit Vorschlag der Regel
+        JsonNode byRun = read(perform(admin, get(BASE + "/reviews").param("sourceId", source.toString()).param("runId", runId.toString()), null).andExpect(status().isOk()));
+        assertThat(byRun).hasSize(3);
+        JsonNode type = read(perform(admin, get(BASE + "/reviews").param("sourceId", source.toString()).param("kind", "unknown-type"), null).andExpect(status().isOk()));
+        assertThat(type).hasSize(1);
+        assertThat(type.get(0).get("suggestedDeviceTypeId").asString()).isEqualTo("eq-hip-thrust");
+        assertThat(type.get(0).get("suggestionOrigin").asString()).isEqualTo("rule");
+        assertThat(type.get(0).get("sourceName").asString()).isEqualTo("Endwerk " + token);
+        perform(admin, get(BASE + "/reviews").param("kind", "member-duplicate"), null).andExpect(status().isBadRequest());
+
+        // Sammelfreigabe: nur der sichere Übungsvorschlag wirkt, der unsichere und der Typ bleiben offen
+        JsonNode exercises = read(perform(admin, get(BASE + "/reviews").param("sourceId", source.toString()).param("kind", "uncertain-exercise"), null));
+        assertThat(exercises).hasSize(2);
+        List<String> ids = new ArrayList<>();
+        exercises.forEach(item -> ids.add(item.get("id").asString()));
+        ids.add(type.get(0).get("id").asString());
+        JsonNode bulk = read(perform(admin, post(BASE + "/reviews/approve-all"), Map.of("ids", ids)).andExpect(status().isOk()));
+        assertThat(bulk.get("approved").asInt()).isEqualTo(1);
+        assertThat(bulk.get("skipped").asInt()).isEqualTo(2);
+        UUID legPress = model(source, "EW-1");
+        assertThat(jdbc.queryForObject("select count(*) from equipment_model_exercise where equipment_model_id = ? and exercise_id = ?", Long.class, legPress, LEG_PRESS_CALF)).isEqualTo(1);
+
+        // Unbekannter Typ direkt in der Prüfliste zuweisen
+        perform(admin, post(BASE + "/reviews/" + id(type.get(0)) + "/approve"), Map.of("deviceTypeId", "eq-hip-thrust")).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("select catalog_hold from equipment_model where id = ?", Boolean.class, model(source, "EW-2"))).isFalse();
+
+        // Geänderte Fassung: Detail mit Vorher und Nachher und betroffenen Gym-Geräten
+        UUID gym = gym(member, "Endstudio " + token);
+        UUID device = id(adopt(member, gym, legPress, Map.of()));
+        upload(admin, source, csv.replace("plates,0,400,2.5", "plates,0,450,2.5"), "2026-12-01");
+        JsonNode changed = read(perform(admin, post(BASE + "/" + source + "/run"), null).andExpect(status().isOk()));
+        JsonNode update = read(perform(admin, get(BASE + "/" + source + "/runs/" + id(changed)), null)).get("changes").get(0);
+        assertThat(update.get("kind").asString()).isEqualTo("updated");
+        assertThat(update.get("before").get("weightMax").asString()).isEqualTo("400");
+        assertThat(update.get("after").get("weightMax").asString()).isEqualTo("450");
+        assertThat(update.get("equipment").asInt()).isEqualTo(1);
+
+        // Quelle beenden: Rückfrage mit Anzahl, falsche Anzahl = 409; danach eingestellt, ohne Herstellerangaben, Werte bleiben
+        JsonNode impact = read(perform(admin, get(BASE + "/" + source + "/end-impact"), null).andExpect(status().isOk()));
+        assertThat(impact.get("models").asLong()).isEqualTo(2);
+        assertThat(impact.get("equipment").asLong()).isEqualTo(1);
+        perform(admin, post(BASE + "/" + source + "/end"), Map.of("models", 1)).andExpect(status().isConflict());
+        JsonNode ended = read(perform(admin, post(BASE + "/" + source + "/end"), Map.of("models", 2)).andExpect(status().isOk()));
+        assertThat(ended.get("state").asString()).isEqualTo("ended");
+        assertThat(ended.get("attribution").isNull()).isTrue();
+        assertThat(jdbc.queryForObject("select count(*) from equipment_model where source_id = ?", Long.class, source)).isZero();
+        Map<String, Object> after = jdbc.queryForMap("select status, origin, external_id, article_number, product_line from equipment_model where id = ?", legPress);
+        assertThat(after.get("status")).isEqualTo("discontinued");
+        assertThat(after.get("origin")).isEqualTo("member");
+        assertThat(after.get("external_id")).isNull();
+        assertThat(after.get("article_number")).isNull();
+        assertThat(item(equipment(member, gym), device).get("weightMax").decimalValue()).isEqualByComparingTo("450");
+        assertThat(reviews(admin, source)).isEmpty();
+        perform(admin, post(BASE + "/" + source + "/run"), null).andExpect(status().isBadRequest());
+        perform(admin, post(BASE + "/" + source + "/end"), Map.of("models", 0)).andExpect(status().isBadRequest());
+    }
+
     // --- Hilfen ---
 
     private String sample() throws Exception {
@@ -333,7 +443,7 @@ class ManufacturerSyncIT extends AbstractRepositoryIT {
     }
 
     private List<JsonNode> reviews(TestUser admin, UUID source) throws Exception {
-        Set<String> models = Set.copyOf(jdbc.queryForList("select id::text from equipment_model where source_id = ?", String.class, source));
+        Set<String> models = new java.util.HashSet<>(jdbc.queryForList("select id::text from equipment_model where source_id = ?", String.class, source));
         List<JsonNode> items = new ArrayList<>();
         for (JsonNode item : read(perform(admin, get(BASE + "/reviews"), null).andExpect(status().isOk()))) {
             String suggested = item.get("suggestedModelId").isNull() ? null : item.get("suggestedModelId").asString();

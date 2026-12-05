@@ -34,10 +34,16 @@ class GymAdminAreas {
         return area(CATALOG, catalog::openSuggestions);
     }
 
-    /** Herstellerquellen (#133): pausierte Quellen und offene Prüfpunkte der Abfrage (Übungen, Dubletten). */
+    /** Herstellerquellen (#133): pausierte Quellen; ihre Prüfpunkte zählen seit #134 zur Prüfliste. */
     @Bean
     AdminArea manufacturerSourcesArea(app.gymprint.gym.service.manufacturer.ManufacturerSourceService sources) {
-        return area(MANUFACTURER_SOURCES, sources::openItems);
+        return area(MANUFACTURER_SOURCES, sources::pausedSources);
+    }
+
+    /** Prüfpunkte der Herstellerabfrage (unbekannter Typ, unsichere Übung, Dublette) in der Prüfliste (#134). */
+    @Bean
+    AdminArea manufacturerReviewArea(app.gymprint.gym.service.manufacturer.ManufacturerSourceService sources) {
+        return area(REVIEW, sources::openReviews);
     }
 
     private static AdminArea area(String key, java.util.function.LongSupplier open) {

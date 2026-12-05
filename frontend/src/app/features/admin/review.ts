@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { type LibraryExercise } from '../../core/exercises/exercise-library';
@@ -17,6 +19,7 @@ import { OriginBadge } from '../exercises/origin-badge';
 import { AdminApi, type EquipmentReviewItem, ReviewItem } from './admin-api';
 import { AdminOverviewStore } from './admin-overview.store';
 import { AdminPage } from './admin-page';
+import { AdminCatalogReview } from './catalog-review';
 import { AdminDescriptionReview } from './description-review';
 import {
   EquipmentModelSheet,
@@ -30,7 +33,7 @@ import {
 import { ExerciseEditData, ExerciseEditResult, ExerciseEditSheet } from './exercise-edit-sheet';
 import { MergeSheet, MergeSheetData } from './merge-sheet';
 
-type KindFilter = 'all' | 'exercise' | 'equipment' | 'descriptions';
+type KindFilter = 'all' | 'exercise' | 'equipment' | 'catalog' | 'descriptions';
 type AgeFilter = 'all' | 'day' | 'week' | 'month';
 
 const AGE_DAYS: Record<AgeFilter, number> = { all: 0, day: 1, week: 7, month: 30 };
@@ -40,11 +43,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Prüfliste der Administration (#57, FA-ADM-01, Benutzerhandbuch 12.1, Artboard `Admin`): Vorschläge von Mitgliedern
  * und vom Trainer, häufig verwendete zuerst. Je Eintrag Freigeben, Verwerfen, Korrigieren und Zusammenführen mit einer
  * vorhandenen Übung. Neue Gerätedatensätze (#90) mit Vorschlag und Grund (ähnliche Datensätze): Freigeben, Korrigieren,
- * Zusammenführen, Verwerfen. Filter nach Art und Alter. Alles nur online.
+ * Zusammenführen, Verwerfen. Prüfpunkte der Herstellerabfrage (#134) als eigene Art mit Filtern nach Quelle und
+ * Abfrage (`?source=…&run=…` wählt sie vor). Filter nach Art und Alter. Alles nur online.
  */
 @Component({
   selector: 'gp-admin-review',
   imports: [
+    AdminCatalogReview,
     AdminDescriptionReview,
     AdminPage,
     Button,
@@ -79,6 +84,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             </option>
             <option value="equipment" [selected]="kind() === 'equipment'">
               {{ 'admin.review.kinds.equipment' | translate }}
+            </option>
+            <option value="catalog" [selected]="kind() === 'catalog'">
+              {{ 'admin.review.kinds.catalog' | translate }}
             </option>
             <option value="descriptions" [selected]="kind() === 'descriptions'">
               {{ 'admin.review.kinds.descriptions' | translate }}
@@ -242,11 +250,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
       </ul>
       @if (
         kind() !== 'descriptions' &&
+        kind() !== 'catalog' &&
         loaded() &&
         visible().length === 0 &&
         visibleEquipment().length === 0
       ) {
         <p class="hint" role="status">{{ 'admin.review.empty' | translate }}</p>
+      }
+      @if (kind() === 'all' || kind() === 'catalog') {
+        <!-- Prüfpunkte der Herstellerabfrage (#134), eigene Filter nach Quelle, Abfrage und Art -->
+        <gp-admin-catalog-review [initialSource]="sourceParam()" [initialRun]="runParam()" />
       }
       @if (kind() === 'all' || kind() === 'descriptions') {
         <!-- Automatische Beschreibungen des Grundbestands (#104), ohne Altersfilter -->
@@ -328,7 +341,14 @@ export class AdminReview {
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
-  protected readonly kind = signal<KindFilter>('all');
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly sourceParam = computed(() => this.query()?.get('source') ?? null);
+  protected readonly runParam = computed(() => this.query()?.get('run') ?? null);
+  protected readonly kind = signal<KindFilter>(
+    this.sourceParam() || this.runParam() || this.query()?.get('kind') === 'catalog'
+      ? 'catalog'
+      : 'all',
+  );
   protected readonly age = signal<AgeFilter>('all');
 
   /** Filter nach Art und Alter; „älter als“ zeigt liegengebliebene Einträge. */

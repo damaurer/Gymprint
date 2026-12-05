@@ -352,12 +352,17 @@ public class ManufacturerSourceStore {
     }
 
     public List<RunRow> runs(UUID sourceId, int limit) {
+        return runs(sourceId, limit, null);
+    }
+
+    private List<RunRow> runs(UUID sourceId, int limit, UUID runId) {
         return jdbc.query(
             """
             select id, source_id, started_at, finished_at, data_as_of, status, trigger, trial, created, updated, discontinued, review, errors, error_kind,
               preview::text as preview
-            from catalog_sync_run where source_id = :source order by started_at desc, id desc limit :limit""",
-            new MapSqlParameterSource("source", sourceId).addValue("limit", limit),
+            from catalog_sync_run where source_id = :source and (cast(:run as uuid) is null or id = :run)
+            order by started_at desc, id desc limit :limit""",
+            new MapSqlParameterSource("source", sourceId).addValue("limit", limit).addValue("run", runId),
             (rs, i) -> {
                 Date asOf = rs.getDate("data_as_of");
                 return new RunRow(
@@ -378,6 +383,109 @@ public class ManufacturerSourceStore {
                     rs.getString("preview")
                 );
             }
+        );
+    }
+
+    public Optional<RunRow> run(UUID sourceId, UUID runId) {
+        return runs(sourceId, Integer.MAX_VALUE, runId).stream().findFirst();
+    }
+
+    /** Läuft gerade eine Abfrage der Quelle („Jetzt abfragen“ ist dann gesperrt)? */
+    public boolean running(UUID sourceId) {
+        Boolean running = jdbc.queryForObject(
+            "select exists (select 1 from catalog_sync_run where source_id = :source and status = 'running' and not trial)",
+            new MapSqlParameterSource("source", sourceId),
+            Boolean.class
+        );
+        return Boolean.TRUE.equals(running);
+    }
+
+    /** Ein Modell einer Abfrage: neu, geändert (Vorher und Nachher) oder eingestellt, mit betroffenen Gym-Geräten. */
+    public record ChangeRow(String kind, UUID modelId, String name, String before, String after, int equipment) {}
+
+    public void insertChanges(UUID runId, List<ChangeRow> changes) {
+        if (changes.isEmpty()) {
+            return;
+        }
+        MapSqlParameterSource[] batch = new MapSqlParameterSource[changes.size()];
+        for (int i = 0; i < changes.size(); i++) {
+            ChangeRow change = changes.get(i);
+            batch[i] = new MapSqlParameterSource()
+                .addValue("run", runId)
+                .addValue("position", i)
+                .addValue("kind", change.kind())
+                .addValue("model", change.modelId())
+                .addValue("name", change.name().length() > 200 ? change.name().substring(0, 200) : change.name())
+                .addValue("before", change.before())
+                .addValue("after", change.after())
+                .addValue("equipment", change.equipment());
+        }
+        jdbc.batchUpdate(
+            """
+            insert into catalog_sync_change (run_id, position, kind, equipment_model_id, name, before_values, after_values, equipment)
+            values (:run, :position, :kind, :model, :name, cast(:before as jsonb), cast(:after as jsonb), :equipment)""",
+            batch
+        );
+    }
+
+    public List<ChangeRow> changes(UUID runId, int limit) {
+        return jdbc.query(
+            """
+            select kind, equipment_model_id, name, before_values::text as before_values, after_values::text as after_values, equipment
+            from catalog_sync_change where run_id = :run order by position limit :limit""",
+            new MapSqlParameterSource("run", runId).addValue("limit", limit),
+            (rs, i) ->
+                new ChangeRow(
+                    rs.getString("kind"),
+                    rs.getObject("equipment_model_id", UUID.class),
+                    rs.getString("name"),
+                    rs.getString("before_values"),
+                    rs.getString("after_values"),
+                    rs.getInt("equipment")
+                )
+        );
+    }
+
+    // --- Beenden einer Quelle (#134, ADR 0103) ---
+
+    /** Wirkung des Beendens: Modelle der Quelle und Gym-Geräte mit diesen Modellen. */
+    public record EndImpact(long models, long equipment) {}
+
+    public EndImpact endImpact(UUID sourceId) {
+        return jdbc.queryForObject(
+            """
+            select (select count(*) from equipment_model where source_id = :source),
+              (select count(*) from gym_equipment ge join equipment_model m on m.id = ge.equipment_model_id where m.source_id = :source and ge.status <> 'removed')""",
+            new MapSqlParameterSource("source", sourceId),
+            (rs, i) -> new EndImpact(rs.getLong(1), rs.getLong(2))
+        );
+    }
+
+    /**
+     * Beendet die Quelle: Zustand {@code ended}, Datei, Plan und Quellenangabe weg. Ihre Modelle werden eingestellt,
+     * verlieren die Herstellerangaben (Artikelnummer, externe ID, Produktlinie, Quelle, Stand) und gelten als „von
+     * Mitgliedern erfasst“; die Werte an den Gym-Geräten bleiben. Liefert die IDs der Modelle.
+     */
+    public List<UUID> end(UUID sourceId, Instant now) {
+        MapSqlParameterSource params = new MapSqlParameterSource("source", sourceId).addValue("now", Timestamp.from(now));
+        jdbc.update(
+            """
+            update manufacturer_source set version = version + 1, updated_at = :now, state = 'ended', ended_at = :now, paused_at = null,
+              next_run_at = null, attribution = null, pending_content = null, pending_sha256 = null, pending_data_as_of = null,
+              pending_uploaded_at = null, trial_sha256 = null where id = :source""",
+            params
+        );
+        jdbc.update(
+            "update catalog_review_item set status = 'dismissed', closed_at = :now where source_id = :source and status = 'open'",
+            params
+        );
+        return jdbc.queryForList(
+            """
+            update equipment_model set version = version + 1, updated_at = :now, status = 'discontinued', origin = 'member', source_id = null,
+              article_number = null, external_id = null, product_line = null, source_as_of = null, source_updated_at = null
+            where source_id = :source returning id""",
+            params,
+            UUID.class
         );
     }
 
@@ -661,14 +769,34 @@ public class ManufacturerSourceStore {
 
     // --- Prüfpunkte ---
 
+    /**
+     * Herkunft eines Prüfpunkts: Abfrage ({@code runId}, im Probelauf {@code null}), Sicherheit des Vorschlags (0 bis 1,
+     * ohne Vorschlag {@code null}) und Herkunft des Vorschlags ({@code rule} oder {@code model}).
+     */
+    public record Suggestion(UUID runId, BigDecimal confidence, String origin) {
+        public static Suggestion of(UUID runId, double confidence) {
+            return new Suggestion(runId, BigDecimal.valueOf(Math.max(0, Math.min(1, confidence))).setScale(2, java.math.RoundingMode.HALF_UP), "rule");
+        }
+
+        public static Suggestion none(UUID runId) {
+            return new Suggestion(runId, null, null);
+        }
+
+        MapSqlParameterSource params() {
+            return new MapSqlParameterSource().addValue("run", runId).addValue("confidence", confidence, Types.NUMERIC).addValue("origin", origin);
+        }
+    }
+
     /** Unbekannter Gerätetyp eines Herstellermodells (höchstens ein offener je Datensatz). */
-    public boolean insertUnknownType(UUID modelId, String suggestedDeviceTypeId, UUID sourceId, String typeHint, Instant now) {
+    public boolean insertUnknownType(UUID modelId, String suggestedDeviceTypeId, UUID sourceId, String typeHint, Suggestion suggestion, Instant now) {
         return (
             jdbc.update(
                 """
-                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_device_type_id, source_id, detail_text, status)
-                values (:id, :now, 'unknown-type', :model, :type, :source, :detail, 'open') on conflict do nothing""",
-                new MapSqlParameterSource()
+                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_device_type_id, source_id, detail_text, status, run_id,
+                  confidence, suggestion_origin)
+                values (:id, :now, 'unknown-type', :model, :type, :source, :detail, 'open', :run, :confidence, :origin) on conflict do nothing""",
+                suggestion
+                    .params()
                     .addValue("id", UUID.randomUUID())
                     .addValue("now", Timestamp.from(now))
                     .addValue("model", modelId)
@@ -681,14 +809,16 @@ public class ManufacturerSourceStore {
     }
 
     /** Unsichere Übungszuordnung; je Datensatz und Text nur einmal (auch nicht nach dem Verwerfen). */
-    public boolean insertUncertainExercise(UUID modelId, String text, UUID suggestedExerciseId, UUID sourceId, Instant now) {
+    public boolean insertUncertainExercise(UUID modelId, String text, UUID suggestedExerciseId, UUID sourceId, Suggestion suggestion, Instant now) {
         return (
             jdbc.update(
                 """
-                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_exercise_id, source_id, detail_text, status)
-                select :id, :now, 'uncertain-exercise', :model, :exercise, :source, :text, 'open'
+                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_exercise_id, source_id, detail_text, status, run_id,
+                  confidence, suggestion_origin)
+                select :id, :now, 'uncertain-exercise', :model, :exercise, :source, :text, 'open', :run, :confidence, :origin
                 where not exists (select 1 from catalog_review_item r where r.equipment_model_id = :model and r.kind = 'uncertain-exercise' and r.detail_text = :text)""",
-                new MapSqlParameterSource()
+                suggestion
+                    .params()
                     .addValue("id", UUID.randomUUID())
                     .addValue("now", Timestamp.from(now))
                     .addValue("model", modelId)
@@ -701,15 +831,17 @@ public class ManufacturerSourceStore {
     }
 
     /** Wahrscheinliche Dublette: Mitgliederdatensatz {@code memberModelId} gleicht dem Herstellermodell. */
-    public boolean insertManufacturerDuplicate(UUID memberModelId, UUID manufacturerModelId, UUID sourceId, Instant now) {
+    public boolean insertManufacturerDuplicate(UUID memberModelId, UUID manufacturerModelId, UUID sourceId, Suggestion suggestion, Instant now) {
         return (
             jdbc.update(
                 """
-                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_model_id, source_id, status)
-                select :id, :now, 'manufacturer-duplicate', :member, :model, :source, 'open'
+                insert into catalog_review_item (id, created_at, kind, equipment_model_id, suggested_model_id, source_id, status, run_id, confidence,
+                  suggestion_origin)
+                select :id, :now, 'manufacturer-duplicate', :member, :model, :source, 'open', :run, :confidence, :origin
                 where not exists (select 1 from catalog_review_item r where r.kind = 'manufacturer-duplicate' and r.equipment_model_id = :member
                   and r.suggested_model_id = :model)""",
-                new MapSqlParameterSource()
+                suggestion
+                    .params()
                     .addValue("id", UUID.randomUUID())
                     .addValue("now", Timestamp.from(now))
                     .addValue("member", memberModelId)
@@ -724,10 +856,12 @@ public class ManufacturerSourceStore {
      * Mitgliederdatensätze, die einem Herstellermodell wahrscheinlich gleichen: gleiche Art, Hersteller zugeordnet oder
      * als Text gleich (normalisiert, auch Aliasnamen), Bezeichnung oder Modelltext ähnlich ab {@code threshold}.
      */
-    public List<UUID> memberDuplicates(UUID manufacturerId, Collection<String> manufacturerKeys, String typeId, String searchName, double threshold, int limit) {
-        return jdbc.queryForList(
+    public record DuplicateCandidate(UUID id, double score) {}
+
+    public List<DuplicateCandidate> memberDuplicates(UUID manufacturerId, Collection<String> manufacturerKeys, String typeId, String searchName, double threshold, int limit) {
+        return jdbc.query(
             """
-            select m.id from equipment_model m
+            select m.id, greatest(similarity(m.search_name, :name), word_similarity(:name, m.search_text)) as score from equipment_model m
             where m.origin = 'member' and m.review_status not in ('discarded', 'merged') and m.type_id = :type
               and (m.manufacturer_id = :manufacturer or m.search_manufacturer in (:keys))
               and greatest(similarity(m.search_name, :name), word_similarity(:name, m.search_text)) >= :threshold
@@ -739,7 +873,7 @@ public class ManufacturerSourceStore {
                 .addValue("name", searchName)
                 .addValue("threshold", threshold)
                 .addValue("limit", limit),
-            UUID.class
+            (rs, i) -> new DuplicateCandidate(rs.getObject("id", UUID.class), rs.getDouble("score"))
         );
     }
 
@@ -757,14 +891,27 @@ public class ManufacturerSourceStore {
         UUID suggestedExerciseId,
         String detailText,
         UUID sourceId,
-        long gyms
+        long gyms,
+        UUID runId,
+        String sourceName,
+        String suggestedDeviceTypeId,
+        BigDecimal confidence,
+        String suggestionOrigin,
+        String suggestedWeights,
+        String modelWeights
     ) {}
+
+    /** Prüfpunkte der Herstellerabfrage: unsichere Übung, Dublette, unbekannter Typ (nur aus einer Quelle). */
+    static final String REVIEW_KINDS = "(r.kind in ('uncertain-exercise', 'manufacturer-duplicate') or (r.kind = 'unknown-type' and r.source_id is not null))";
 
     private static final String REVIEW_SELECT = """
         select r.id, r.kind, r.created_at, m.id as model_id, m.name, m.manufacturer_text, m.model_text, r.suggested_model_id, s.name as suggested_name,
-          r.suggested_exercise_id, r.detail_text, r.source_id,
+          r.suggested_exercise_id, r.detail_text, r.source_id, r.run_id, r.suggested_device_type_id, r.confidence, r.suggestion_origin, sm.name as source_name,
+          concat_ws('|', m.weight_kind, m.weight_min, m.weight_max, m.weight_step) as model_weights,
+          concat_ws('|', s.weight_kind, s.weight_min, s.weight_max, s.weight_step) as suggested_weights,
           (select count(distinct ge.gym_id) from gym_equipment ge where ge.equipment_model_id = m.id) as gyms
-        from catalog_review_item r join equipment_model m on m.id = r.equipment_model_id left join equipment_model s on s.id = r.suggested_model_id""";
+        from catalog_review_item r join equipment_model m on m.id = r.equipment_model_id left join equipment_model s on s.id = r.suggested_model_id
+          left join manufacturer_source src on src.id = r.source_id left join manufacturer sm on sm.id = src.manufacturer_id""";
 
     private static ReviewRow review(ResultSet rs, int i) throws SQLException {
         return new ReviewRow(
@@ -780,22 +927,60 @@ public class ManufacturerSourceStore {
             rs.getObject("suggested_exercise_id", UUID.class),
             rs.getString("detail_text"),
             rs.getObject("source_id", UUID.class),
-            rs.getLong("gyms")
+            rs.getLong("gyms"),
+            rs.getObject("run_id", UUID.class),
+            rs.getString("source_name"),
+            rs.getString("suggested_device_type_id"),
+            rs.getBigDecimal("confidence"),
+            rs.getString("suggestion_origin"),
+            rs.getString("suggested_weights"),
+            rs.getString("model_weights")
         );
     }
 
-    public List<ReviewRow> openReviews(int limit) {
+    /** Offene Prüfpunkte, optional nach Quelle, Abfrage und Art gefiltert; meistgenutzte zuerst. */
+    public List<ReviewRow> openReviews(UUID sourceId, UUID runId, String kind, int limit) {
         return jdbc.query(
-            REVIEW_SELECT + " where r.status = 'open' and r.kind in ('uncertain-exercise', 'manufacturer-duplicate') order by gyms desc, r.created_at, r.id limit :limit",
-            new MapSqlParameterSource("limit", limit),
+            REVIEW_SELECT +
+            " where r.status = 'open' and " +
+            REVIEW_KINDS +
+            " and (cast(:source as uuid) is null or r.source_id = :source) and (cast(:run as uuid) is null or r.run_id = :run)" +
+            " and (cast(:kind as varchar) is null or r.kind = :kind) order by gyms desc, r.created_at, r.id limit :limit",
+            new MapSqlParameterSource("limit", limit).addValue("source", sourceId).addValue("run", runId).addValue("kind", kind),
             ManufacturerSourceStore::review
+        );
+    }
+
+    /** Offene Prüfpunkte je Quelle (Status „12 Änderungen offen“). */
+    public Map<UUID, Long> openReviewsBySource() {
+        Map<UUID, Long> counts = new HashMap<>();
+        jdbc.query(
+            "select r.source_id, count(*) from catalog_review_item r where r.status = 'open' and r.source_id is not null and " + REVIEW_KINDS + " group by r.source_id",
+            Map.of(),
+            rs -> {
+                counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
+            }
+        );
+        return counts;
+    }
+
+    /** Prüfpunkte einer Abfrage mit Zustand (offen, freigegeben, verworfen) für das Detail. */
+    public record RunReviewRow(UUID id, String kind, String status, String modelName, String detailText) {}
+
+    public List<RunReviewRow> runReviews(UUID runId, int limit) {
+        return jdbc.query(
+            """
+            select r.id, r.kind, r.status, m.name, r.detail_text from catalog_review_item r join equipment_model m on m.id = r.equipment_model_id
+            where r.run_id = :run order by r.created_at, r.id limit :limit""",
+            new MapSqlParameterSource("run", runId).addValue("limit", limit),
+            (rs, i) -> new RunReviewRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5))
         );
     }
 
     public Optional<ReviewRow> lockOpenReview(UUID id) {
         return jdbc
             .query(
-                REVIEW_SELECT + " where r.id = :id and r.status = 'open' and r.kind in ('uncertain-exercise', 'manufacturer-duplicate') for update of r",
+                REVIEW_SELECT + " where r.id = :id and r.status = 'open' and " + REVIEW_KINDS + " for update of r",
                 new MapSqlParameterSource("id", id),
                 ManufacturerSourceStore::review
             )
@@ -805,7 +990,7 @@ public class ManufacturerSourceStore {
 
     public long countOpenReviews() {
         Long count = jdbc.queryForObject(
-            "select count(*) from catalog_review_item where status = 'open' and kind in ('uncertain-exercise', 'manufacturer-duplicate')",
+            "select count(*) from catalog_review_item r where r.status = 'open' and " + REVIEW_KINDS,
             Map.of(),
             Long.class
         );

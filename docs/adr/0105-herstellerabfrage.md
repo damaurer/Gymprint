@@ -43,7 +43,7 @@ ADR 0103 hat entschieden, mit einer allgemeinen Datei-Quelle zu starten: Herstel
 
 - Logs und Vorschau enthalten nur Zählungen, Zeilennummern, Fehlerschlüssel und Modellnamen des Herstellers, nie Inhalte von Personen. Aktionen der Administration protokolliert `AdminAuditService`.
 - Metriken: `gymprint.catalog.sources.paused`, `gymprint.catalog.review.oldest-age` (Sekunden) und `gymprint.catalog.sync.runs{outcome}`, ohne Quelle oder Person als Label.
-- Das Beenden einer Quelle (Widerruf, Zustand `ended`) gehört zu #134.
+- Das Beenden einer Quelle (Widerruf, Zustand `ended`) gehört zu #134 (ADR 0106).
 
 ## Folgen
 

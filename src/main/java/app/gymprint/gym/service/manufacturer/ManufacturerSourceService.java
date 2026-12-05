@@ -5,7 +5,9 @@ import app.gymprint.exercise.service.ExerciseLibraryService;
 import app.gymprint.gym.repository.EquipmentCatalogStore;
 import app.gymprint.gym.repository.EquipmentStore;
 import app.gymprint.gym.repository.ManufacturerSourceStore;
+import app.gymprint.gym.repository.ManufacturerSourceStore.ChangeRow;
 import app.gymprint.gym.repository.ManufacturerSourceStore.Counts;
+import app.gymprint.gym.repository.ManufacturerSourceStore.EndImpact;
 import app.gymprint.gym.repository.ManufacturerSourceStore.ReviewRow;
 import app.gymprint.gym.repository.ManufacturerSourceStore.RunRow;
 import app.gymprint.gym.repository.ManufacturerSourceStore.SourceRow;
@@ -13,12 +15,14 @@ import app.gymprint.gym.service.EquipmentAdmin;
 import app.gymprint.gym.service.GymEquipmentService;
 import app.gymprint.gym.service.GymExecutability;
 import app.gymprint.gym.service.GymService;
+import app.gymprint.gym.service.catalog.EquipmentCatalogService;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.web.rest.errors.NotFoundException;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
+import java.math.BigDecimal;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
@@ -82,6 +86,11 @@ public class ManufacturerSourceService {
     static final String TARGET_REVIEW = "catalog-review-item";
     static final int MAX_RUNS = 50;
     static final int MAX_REVIEWS = 500;
+    static final int MAX_DETAIL = 1_000;
+    static final int PREVIEW_ROWS = 3;
+    /** Ab dieser Sicherheit gilt ein Vorschlag als „hoch“ und darf in die Sammelfreigabe (#134). */
+    public static final BigDecimal HIGH_CONFIDENCE = new BigDecimal("0.90");
+    static final Set<String> REVIEW_KINDS = Set.of("unknown-type", "uncertain-exercise", "manufacturer-duplicate");
     static final Pattern LICENSE_REF = Pattern.compile("^docs/hersteller/quellen\\.md#[a-z0-9-]{1,100}$");
     static final Pattern CREDENTIAL_REF = Pattern.compile("^GYMPRINT_[A-Z0-9_]{1,64}$");
     static final Set<String> KINDS = Set.of("file", "feed");
@@ -93,6 +102,7 @@ public class ManufacturerSourceService {
     private final FileManufacturerAdapter adapter;
     private final ManufacturerFeedClient feeds;
     private final EquipmentAdmin equipmentAdmin;
+    private final EquipmentCatalogService catalogService;
     private final ExerciseLibraryService library;
     private final GymExecutability executability;
     private final SyncChangeRecorder changes;
@@ -117,6 +127,7 @@ public class ManufacturerSourceService {
         FileManufacturerAdapter adapter,
         ManufacturerFeedClient feeds,
         EquipmentAdmin equipmentAdmin,
+        EquipmentCatalogService catalogService,
         ExerciseLibraryService library,
         GymExecutability executability,
         SyncChangeRecorder changes,
@@ -139,6 +150,7 @@ public class ManufacturerSourceService {
         this.adapter = adapter;
         this.feeds = feeds;
         this.equipmentAdmin = equipmentAdmin;
+        this.catalogService = catalogService;
         this.library = library;
         this.executability = executability;
         this.changes = changes;
@@ -200,8 +212,24 @@ public class ManufacturerSourceService {
         LocalDate pendingDataAsOf,
         Instant pendingUploadedAt,
         boolean trialPassed,
-        boolean targetAllowed
+        boolean targetAllowed,
+        long openReviews,
+        boolean running,
+        Instant endedAt
     ) {}
+
+    /** Detail einer Abfrage: Modelle mit Vorher und Nachher, Prüfpunkte mit Zustand; Fehler stehen in {@code run.preview}. */
+    public record RunDetailDto(RunDto run, List<ChangeDto> changes, boolean changesTruncated, List<RunReviewDto> reviews) {}
+
+    public record ChangeDto(String kind, UUID modelId, String name, Map<String, Object> before, Map<String, Object> after, int equipment) {}
+
+    public record RunReviewDto(UUID id, String kind, String status, String modelName, String detailText) {}
+
+    /** Wirkung des Beendens als Zahl (Rückfrage mit Anzahl). */
+    public record EndImpactDto(long models, long equipment) {}
+
+    /** Ergebnis der Sammelfreigabe: freigegeben und übersprungen (Vorschlag fehlt, Sicherheit zu niedrig, schon erledigt). */
+    public record BulkResultDto(int approved, int skipped) {}
 
     public record RunDto(
         UUID id,
@@ -233,7 +261,15 @@ public class ManufacturerSourceService {
         String suggestedModelName,
         UUID suggestedExerciseId,
         String detailText,
-        long gyms
+        long gyms,
+        UUID sourceId,
+        String sourceName,
+        UUID runId,
+        String suggestedDeviceTypeId,
+        BigDecimal confidence,
+        String suggestionOrigin,
+        String modelWeights,
+        String suggestedWeights
     ) {}
 
     /** Angaben einer Quelle beim Anlegen und Ändern. */
@@ -252,7 +288,64 @@ public class ManufacturerSourceService {
 
     @Transactional(readOnly = true)
     public List<SourceDto> sources() {
-        return store.sources().stream().map(this::dto).toList();
+        Map<UUID, Long> open = store.openReviewsBySource();
+        return store.sources().stream().map(row -> dto(row, open.getOrDefault(row.id(), 0L))).toList();
+    }
+
+    /** Detail einer Abfrage (#134): neue, geänderte und eingestellte Modelle, Prüfpunkte, Fehler (in der Vorschau). */
+    @Transactional(readOnly = true)
+    public RunDetailDto run(UUID sourceId, UUID runId) {
+        RunDto run = store.run(sourceId, runId).map(ManufacturerSourceService::dto).orElseThrow(NotFoundException::new);
+        List<ChangeRow> rows = store.changes(runId, MAX_DETAIL + 1);
+        List<ChangeDto> changes = rows
+            .stream()
+            .limit(MAX_DETAIL)
+            .map(row -> new ChangeDto(row.kind(), row.modelId(), row.name(), values(row.before()), values(row.after()), row.equipment()))
+            .toList();
+        boolean truncated = rows.size() > MAX_DETAIL || run.created() + run.updated() + run.discontinued() > changes.size();
+        List<RunReviewDto> reviews = store
+            .runReviews(runId, MAX_DETAIL)
+            .stream()
+            .map(row -> new RunReviewDto(row.id(), row.kind(), row.status(), row.modelName(), row.detailText()))
+            .toList();
+        return new RunDetailDto(run, changes, truncated, reviews);
+    }
+
+    @Transactional(readOnly = true)
+    public EndImpactDto endImpact(UUID id) {
+        store.source(id).orElseThrow(NotFoundException::new);
+        EndImpact impact = store.endImpact(id);
+        return new EndImpactDto(impact.models(), impact.equipment());
+    }
+
+    /**
+     * Beendet eine Quelle (Ende einer Vereinbarung, ADR 0103): Modelle eingestellt, Herstellerangaben gelöscht, die Werte
+     * an den Gym-Geräten bleiben (FR-19). {@code expectedModels} ist die Zahl aus der Rückfrage; hat sie sich seitdem
+     * geändert, gibt es 409 und eine neue Rückfrage.
+     */
+    @Transactional
+    public SourceDto end(UUID adminId, UUID id, long expectedModels) {
+        SourceRow source = store.lock(id).orElseThrow(NotFoundException::new);
+        if ("ended".equals(source.state())) {
+            throw SourceErrors.invalid();
+        }
+        if (store.running(id)) {
+            throw SourceErrors.running();
+        }
+        if (store.endImpact(id).models() != expectedModels) {
+            throw SourceErrors.conflict();
+        }
+        Instant now = clock.instant();
+        List<UUID> models = store.end(id, now);
+        List<UUID> gyms = new ArrayList<>();
+        for (EquipmentStore.TouchedEquipment item : equipment.touch(models, now)) {
+            changes.recordScoped(GymService.scope(item.gymId()), GymEquipmentService.ENTITY, item.id(), SyncChangeKind.UPDATED, item.version());
+            gyms.add(item.gymId());
+        }
+        executability.markDue(gyms.stream().distinct().toList());
+        catalog.bumpRevision();
+        audit.record(adminId, "manufacturer-source.end", TARGET, id, "models=" + models.size());
+        return dto(store.source(id).orElseThrow());
     }
 
     @Transactional(readOnly = true)
@@ -264,6 +357,16 @@ public class ManufacturerSourceService {
     @Transactional(readOnly = true)
     public long openItems() {
         return store.countPaused() + store.countOpenReviews();
+    }
+
+    @Transactional(readOnly = true)
+    public long pausedSources() {
+        return store.countPaused();
+    }
+
+    @Transactional(readOnly = true)
+    public long openReviews() {
+        return store.countOpenReviews();
     }
 
     // --- Pflege ---
@@ -311,6 +414,9 @@ public class ManufacturerSourceService {
      * geprüft; übernommen wird sie vom nächsten regelmäßigen Lauf oder mit „Jetzt abfragen“.
      */
     public RunDto upload(UUID adminId, UUID id, byte[] content, LocalDate dataAsOf) {
+        if (content != null && content.length > 0 && !FileManufacturerAdapter.looksLikeTable(content)) {
+            throw SourceErrors.fileInvalid();
+        }
         if (content == null || content.length == 0 || content.length > FileManufacturerAdapter.MAX_BYTES || dataAsOf == null) {
             throw SourceErrors.invalid();
         }
@@ -342,17 +448,18 @@ public class ManufacturerSourceService {
             content = content(source);
             asOf = asOf(source);
         } catch (ManufacturerFeedClient.FeedException e) {
-            return finishFailedTrial(source, now, e.reason(), null);
+            return finishFailedTrial(source, now, e.reason(), null, null);
         }
         if (content == null) {
             throw SourceErrors.nothingToCheck();
         }
         String sha = sha256(content);
+        Map<String, Object> columns = columns(content, source);
         ManufacturerAdapter.Result input;
         try {
             input = adapter.read(content, mapping(source.columnMapping()));
         } catch (ManufacturerFileException e) {
-            return finishFailedTrial(source, now, e.reason(), sha);
+            return finishFailedTrial(source, now, e.reason(), sha, columns);
         }
         ManufacturerSync.Outcome outcome = tx.execute(status -> {
             store.lock(id);
@@ -363,7 +470,12 @@ public class ManufacturerSourceService {
         UUID runId = UUID.randomUUID();
         tx.executeWithoutResult(status -> {
             store.insertRun(runId, id, now, "upload", true);
-            store.finishRun(runId, outcome.status(), outcome.counts(), asOf, sha, null, outcome.previewJson(), clock.instant());
+            Map<String, Object> preview = new LinkedHashMap<>(outcome.preview());
+            if (columns != null) {
+                preview.putAll(columns);
+            }
+            store.finishRun(runId, outcome.status(), outcome.counts(), asOf, sha, null, JSON.writeValueAsString(preview), clock.instant());
+            store.insertChanges(runId, outcome.changes());
             store.markTrial(id, sha);
             audit.record(adminId, "manufacturer-source.trial", TARGET, id, counts(outcome.counts()));
         });
@@ -371,11 +483,24 @@ public class ManufacturerSourceService {
         return dto(store.runs(id, 1).getFirst());
     }
 
-    private RunDto finishFailedTrial(SourceRow source, Instant now, String reason, String sha) {
+    /** Vorschau der Spaltenzuordnung (erste Zeilen), auch wenn die Datei später scheitert; unlesbar = ohne Vorschau. */
+    private Map<String, Object> columns(byte[] content, SourceRow source) {
+        try {
+            FileManufacturerAdapter.Columns columns = adapter.columns(content, mapping(source.columnMapping()), PREVIEW_ROWS);
+            Map<String, Object> preview = new LinkedHashMap<>();
+            preview.put("columns", columns.columns());
+            preview.put("unmapped", columns.unmapped());
+            return preview;
+        } catch (ManufacturerFileException e) {
+            return null;
+        }
+    }
+
+    private RunDto finishFailedTrial(SourceRow source, Instant now, String reason, String sha, Map<String, Object> columns) {
         UUID runId = UUID.randomUUID();
         tx.executeWithoutResult(status -> {
             store.insertRun(runId, source.id(), now, "upload", true);
-            store.finishRun(runId, "failed", new Counts(0, 0, 0, 0, 0), null, sha, reason, null, clock.instant());
+            store.finishRun(runId, "failed", new Counts(0, 0, 0, 0, 0), null, sha, reason, columns == null ? null : JSON.writeValueAsString(columns), clock.instant());
         });
         meters.counter("gymprint.catalog.sync.runs", "outcome", "trial-failed").increment();
         return dto(store.runs(source.id(), 1).getFirst());
@@ -434,6 +559,9 @@ public class ManufacturerSourceService {
         SourceRow source = store.source(id).orElseThrow(NotFoundException::new);
         if (!"active".equals(source.state())) {
             throw SourceErrors.invalid();
+        }
+        if (store.running(id)) {
+            throw SourceErrors.running();
         }
         tx.executeWithoutResult(status -> audit.record(adminId, "manufacturer-source.run", TARGET, id, null));
         UUID runId = execute(id, "manual");
@@ -505,8 +633,9 @@ public class ManufacturerSourceService {
             SourceRow locked = store.lock(id).orElseThrow(NotFoundException::new);
             jdbc.execute("set local statement_timeout = " + Math.max(1_000, timeout.toMillis()));
             store.insertRun(runId, id, now, trigger, false);
-            ManufacturerSync.Outcome result = sync.apply(locked, input, asOf, false, now);
+            ManufacturerSync.Outcome result = sync.apply(locked, input, asOf, false, now, runId);
             store.finishRun(runId, result.status(), result.counts(), asOf, sha, null, result.previewJson(), clock.instant());
+            store.insertChanges(runId, result.changes());
             store.recordSuccess(id, result.status(), sha, nextRun(now, locked.intervalDays()), clock.instant());
             if (locked.pausedAt() != null) {
                 store.resume(id, nextRun(now, locked.intervalDays()), clock.instant());
@@ -573,7 +702,49 @@ public class ManufacturerSourceService {
 
     @Transactional(readOnly = true)
     public List<ReviewDto> reviews() {
-        return store.openReviews(MAX_REVIEWS).stream().map(ManufacturerSourceService::dto).toList();
+        return reviews(null, null, null);
+    }
+
+    /** Offene Prüfpunkte der Herstellerabfrage, gefiltert nach Quelle, Abfrage und Art (#134). */
+    @Transactional(readOnly = true)
+    public List<ReviewDto> reviews(UUID sourceId, UUID runId, String kind) {
+        if (kind != null && !REVIEW_KINDS.contains(kind)) {
+            throw SourceErrors.invalid();
+        }
+        return store.openReviews(sourceId, runId, kind, MAX_REVIEWS).stream().map(ManufacturerSourceService::dto).toList();
+    }
+
+    /**
+     * Sammelfreigabe (#134): gibt die genannten Prüfpunkte frei, deren Vorschlag mindestens {@link #HIGH_CONFIDENCE}
+     * sicher ist; alle anderen bleiben offen und zählen als übersprungen. Jede Freigabe wirkt wie eine einzelne.
+     */
+    @Transactional
+    public BulkResultDto approveAll(UUID adminId, List<UUID> ids) {
+        if (ids == null || ids.isEmpty() || ids.size() > MAX_REVIEWS) {
+            throw SourceErrors.invalid();
+        }
+        int approved = 0;
+        int skipped = 0;
+        for (UUID id : ids.stream().distinct().toList()) {
+            ManufacturerSourceStore.ReviewRow row = store.lockOpenReview(id).orElse(null);
+            if (row == null || !highConfidence(row)) {
+                skipped++;
+                continue;
+            }
+            approve(adminId, row, null, null);
+            approved++;
+        }
+        audit.record(adminId, "catalog-review.approveAll", TARGET_REVIEW, null, "approved=" + approved + ";skipped=" + skipped);
+        return new BulkResultDto(approved, skipped);
+    }
+
+    static boolean highConfidence(ManufacturerSourceStore.ReviewRow row) {
+        boolean suggestion = switch (row.kind()) {
+            case "unknown-type" -> row.suggestedDeviceTypeId() != null;
+            case "uncertain-exercise" -> row.suggestedExerciseId() != null;
+            default -> row.suggestedModelId() != null;
+        };
+        return suggestion && row.confidence() != null && row.confidence().compareTo(HIGH_CONFIDENCE) >= 0;
     }
 
     /**
@@ -583,8 +754,23 @@ public class ManufacturerSourceService {
      */
     @Transactional
     public void approveReview(UUID adminId, UUID id, UUID exerciseId) {
-        ReviewRow row = store.lockOpenReview(id).orElseThrow(NotFoundException::new);
+        approveReview(adminId, id, exerciseId, null);
+    }
+
+    /** Wie oben; bei „unbekannter Gerätetyp“ gilt {@code deviceTypeId} (sonst der vorgeschlagene). */
+    @Transactional
+    public void approveReview(UUID adminId, UUID id, UUID exerciseId, String deviceTypeId) {
+        approve(adminId, store.lockOpenReview(id).orElseThrow(NotFoundException::new), exerciseId, deviceTypeId);
+    }
+
+    private void approve(UUID adminId, ReviewRow row, UUID exerciseId, String deviceTypeId) {
+        UUID id = row.id();
         Instant now = clock.instant();
+        if ("unknown-type".equals(row.kind())) {
+            // Typ zuweisen und Modell freigeben wie unter „Gerätetypen“ (#132); protokolliert dort
+            catalogService.approveSuggestion(adminId, id, deviceTypeId, null);
+            return;
+        }
         if ("uncertain-exercise".equals(row.kind())) {
             UUID exercise = exerciseId != null ? exerciseId : row.suggestedExerciseId();
             if (exercise == null || library.listedFacts(Set.of(exercise), false).isEmpty()) {
@@ -688,6 +874,10 @@ public class ManufacturerSourceService {
     }
 
     private SourceDto dto(SourceRow row) {
+        return dto(row, store.openReviewsBySource().getOrDefault(row.id(), 0L));
+    }
+
+    private SourceDto dto(SourceRow row, long openReviews) {
         String state = "active".equals(row.state()) && row.pausedAt() != null ? "paused" : row.state();
         return new SourceDto(
             row.id(),
@@ -710,7 +900,10 @@ public class ManufacturerSourceService {
             row.pendingDataAsOf(),
             row.pendingUploadedAt(),
             trialPassed(row),
-            !"feed".equals(row.kind()) || feeds.allowed(row.address())
+            !"feed".equals(row.kind()) || feeds.allowed(row.address()),
+            openReviews,
+            store.running(row.id()),
+            row.endedAt()
         );
     }
 
@@ -748,8 +941,21 @@ public class ManufacturerSourceService {
             row.suggestedModelName(),
             row.suggestedExerciseId(),
             row.detailText(),
-            row.gyms()
+            row.gyms(),
+            row.sourceId(),
+            row.sourceName(),
+            row.runId(),
+            row.suggestedDeviceTypeId(),
+            row.confidence(),
+            row.suggestionOrigin(),
+            row.modelWeights(),
+            row.suggestedWeights()
         );
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> values(String json) {
+        return json == null || json.isBlank() ? null : JSON.readValue(json, Map.class);
     }
 
     @SuppressWarnings("unchecked")

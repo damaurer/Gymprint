@@ -201,7 +201,8 @@
       "sourceTargetNotAllowed": "Ziel nicht freigegeben: Die Adresse steht nicht in der Freigabeliste für ausgehende Verbindungen.",
       "sourceTrialMissing": "Erst einen Probelauf mit den aktuellen Daten machen, dann aktivieren.",
       "sourceFileInvalid": "Die Datei ließ sich nicht lesen.",
-      "sourceNothingToCheck": "Erst eine Datei hochladen."
+      "sourceNothingToCheck": "Erst eine Datei hochladen.",
+      "sourceRunning": "Es läuft gerade eine Abfrage dieser Quelle. Bitte warten, bis sie fertig ist."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
