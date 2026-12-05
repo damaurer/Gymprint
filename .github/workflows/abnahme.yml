@@ -1,0 +1,176 @@
+# Abnahme-Suite (#128, ADR 0101): nächtlich alle automatisierten Abnahmekriterien aus docs/01 §9.
+# - abnahme: Playwright-Projekt `abnahme` gegen die gebaute App (Profil dev, Dienste aus compose.yaml),
+#   Video und Trace je Kriterium als Nachweis (Artefakt `abnahme-nachweise`).
+# - abnahme-ki-aufzeichnung: die KI-Kriterien über die Integrationstests mit aufgezeichneten Antworten
+#   (ReplayChatModel, ai/replay/*.json); kein Netz, kein Anbieter.
+# - abnahme-ki (nur manuell): Projekt `abnahme-ki` gegen staging mit dem dort aktiven echten Anbieter,
+#   Probe vor und nach einem Modell- oder Anbieterwechsel (docs/03 B5).
+# Härtung wie ci.yml: Actions per Commit-SHA, Rechte nur lesen, Zeitlimit je Job.
+name: Abnahme
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      ki:
+        description: 'Zusätzlich abnahme-ki gegen staging mit echtem Anbieter'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abnahme
+  cancel-in-progress: false
+
+jobs:
+  abnahme:
+    name: Abnahme (Browser)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/package.json
+      - name: pnpm über Corepack
+        working-directory: frontend
+        run: |
+          corepack enable
+          pnpm --version
+          echo "PNPM_STORE=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PNPM_STORE }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - name: Dienste starten
+        run: docker compose up -d --wait
+      - name: Frontend bauen
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: App bauen
+        run: ./mvnw -B package -DskipTests -Dskip.frontend -Dskip.trivy
+      - name: App starten
+        env:
+          # AK 1: Mitglieder dürfen einladen (auf staging in der Administration eingestellt)
+          GYMPRINT_INVITATION_MEMBER_QUOTA: '3'
+        run: |
+          app_jar=$(ls target/gymprint-*.jar | grep -v -- '-keycloak-theme\.jar$')
+          nohup java -jar "$app_jar" --spring.profiles.active=dev --spring.docker.compose.enabled=false > target/app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/management/health > /dev/null && exit 0
+            sleep 2
+          done
+          cat target/app.log
+          exit 1
+      - name: Browser installieren
+        working-directory: frontend
+        # ffmpeg kommt mit --with-deps und ist für die Videos nötig
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Abnahme
+        working-directory: frontend
+        run: pnpm abnahme --project=abnahme
+      - name: Ergebnis zusammenfassen
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f target/abnahme/ergebnis.json ] || exit 0
+          {
+            echo "## Abnahme $(date -u +%F) · Commit ${GITHUB_SHA::12}"
+            echo
+            echo '| Kriterium | Ergebnis |'
+            echo '|---|---|'
+            jq -r '.. | objects | select(has("specs")) | .specs[] | "| \(.title) | \(.tests[0].results[0].status // "skipped") |"' \
+              target/abnahme/ergebnis.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Nachweise ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: abnahme-nachweise
+          path: |
+            target/abnahme/
+            target/app.log
+          retention-days: 30
+          if-no-files-found: ignore
+
+  abnahme-ki-aufzeichnung:
+    name: Abnahme KI (Aufzeichnungen)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Die KI-Kriterien 3, 4, 8, 11, 16, 24, 25, 26, 28 und die Erinnerung (AK 5) mit aufgezeichneten Antworten;
+      # Zuordnung in docs/abnahme.md
+      - name: Integrationstests der KI-Kriterien
+        run: >
+          ./mvnw -B verify -Dskip.frontend -Dskip.trivy -Djacoco.skip=true -Dtest=KeineUnitTests -Dsurefire.failIfNoSpecifiedTests=false
+          -Dit.test='CoachToolsIT,AgentLoopIT,AgentRunIT,ProgramProposalIT,ProgramAutomationIT,ProgramProposalDecisionIT,OnboardingIT,ExerciseWebSearchIT,VoiceInterpretIT,AnonymizationIT,AccountDeletionIT,ReminderIT'
+          -Dfailsafe.failIfNoSpecifiedTests=false
+      - name: Berichte ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: abnahme-ki-aufzeichnung
+          path: target/failsafe-reports/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  abnahme-ki:
+    name: Abnahme KI (echter Anbieter, staging)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ki }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: staging
+    env:
+      CI: 'true'
+      E2E_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+      E2E_KEYCLOAK_URL: ${{ vars.STAGING_KEYCLOAK_URL }}
+      E2E_MAILPIT_URL: ${{ vars.STAGING_MAILPIT_URL }}
+      # Wegwerfkonten im Realm (docs/abnahme.md, Voraussetzungen)
+      E2E_KEYCLOAK_ADMIN: ${{ vars.STAGING_KEYCLOAK_ADMIN }}
+      E2E_KEYCLOAK_ADMIN_PASSWORD: ${{ secrets.STAGING_KEYCLOAK_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/package.json
+      - name: Abhängigkeiten
+        working-directory: frontend
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: Abnahme KI
+        working-directory: frontend
+        run: pnpm abnahme --project=abnahme-ki
+      - name: Nachweise ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: abnahme-ki-nachweise
+          path: target/abnahme/
+          retention-days: 90
+          if-no-files-found: ignore

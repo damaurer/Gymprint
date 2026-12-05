@@ -21,7 +21,8 @@
     "test:a11y": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/a11y.test.mjs",
     "a11y:docs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/shortcuts-doc.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/a11y-checklist.mjs",
     "budget": "node tools/bundle-budget.mjs",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "abnahme": "playwright test -c e2e/abnahme/playwright.config.ts"
   },
   "private": true,
   "packageManager": "pnpm@10.34.9",

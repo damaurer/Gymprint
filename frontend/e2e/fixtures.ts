@@ -200,14 +200,24 @@ export const test = base.extend<Fixtures>({
   ],
 });
 
-/** Keycloak aus compose.yaml; die Verwaltung (admin/admin) gibt es nur lokal und in der CI. */
+/**
+ * Keycloak aus compose.yaml; die Verwaltung (admin/admin) gibt es nur lokal und in der CI. Gegen staging (Abnahme,
+ * ADR 0101) kommen Adresse und Verwaltungskonto aus der Umgebung.
+ */
 const KEYCLOAK_URL = process.env['E2E_KEYCLOAK_URL'] ?? 'http://localhost:9080';
+const KEYCLOAK_ADMIN = process.env['E2E_KEYCLOAK_ADMIN'] ?? 'admin';
+const KEYCLOAK_ADMIN_PASSWORD = process.env['E2E_KEYCLOAK_ADMIN_PASSWORD'] ?? 'admin';
 
 /** Zugriff auf die Admin-API des Realms gymprint mit dem lokalen Verwaltungskonto. */
 export async function keycloakAdmin(): Promise<{ api: APIRequestContext; users: string }> {
   const login = await request.newContext({ baseURL: KEYCLOAK_URL });
   const token = await login.post('/realms/master/protocol/openid-connect/token', {
-    form: { grant_type: 'password', client_id: 'admin-cli', username: 'admin', password: 'admin' },
+    form: {
+      grant_type: 'password',
+      client_id: 'admin-cli',
+      username: KEYCLOAK_ADMIN,
+      password: KEYCLOAK_ADMIN_PASSWORD,
+    },
   });
   expect(token.ok()).toBe(true);
   const { access_token } = (await token.json()) as { access_token: string };

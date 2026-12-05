@@ -17,7 +17,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `ops/backup/` | Datensicherung (ADR 0098): PostgreSQL-Image mit pgBackRest `postgres/` (bauen und prüfen mit `build.sh`), Runbook `RESTORE.md`; auf dem Server `deploy/bin/gymprint-backup` (Vollsicherung, Wiederherstellungspunkt vor jedem Ausrollen, Prüfung, wöchentliche Probe `deploy/probe.compose.yaml`, Kennzahlen) und `deploy/bin/gymprint-realm-drift`; Protokoll der Proben `docs/betrieb/wiederherstellungsproben.md` |
 | `ops/monitoring/` | Überwachung (ADR 0097): Prometheus mit Regeln `prometheus/rules/` und promtool-Tests `prometheus/tests/`, Alertmanager (E-Mail), Grafana-Dashboards `grafana/dashboards/`, Loki, Alloy, Exporter; Prüfung von außen `external/`; Einrichtung `bin/gymprint-monitoring`; Prüfung `test/check.sh` (ohne Stapel) und `test/probe.test.sh` (Stapel mit Testalarmen); Anleitung `docs/betrieb/ueberwachung.md` |
 | `tools/loadtest/` | Lasttests (ADR 0099): `bin/gymprint-loadtest` (Node und k6 als Container), Vorbereitung `loadtest.mjs` (Konten, Anmeldung, Testdaten mit festem Startwert, Folge-Nummern), Szenarien und Schwellen `k6/`, Auswertung am Server `evaluate.mjs` (Prometheus), Stubs für KI-Anbieter und Web Push `stubs/`, Prüfung `test/check.sh`; Lastprofil und Ergebnisse `docs/betrieb/leistung.md` |
-| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, End-to-End; Prüfungen nur in PRs `develop` → `qs` und `qs` → `prod` oder von Hand, nach dem Merge nach `qs` Image signiert nach GHCR und Auslieferung auf staging; ADR 0111), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
+| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, End-to-End; Prüfungen nur in PRs `develop` → `qs` und `qs` → `prod` oder von Hand, nach dem Merge nach `qs` Image signiert nach GHCR und Auslieferung auf staging; ADR 0111), nächtliche Abnahme (`abnahme.yml`, ADR 0101), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
@@ -34,6 +34,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
 | Frontend-Tests (mit Kontrast-, Symbol-, Übersetzungs- und PWA-Prüfung) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
 | End-to-End-Tests gegen die gebaute App (Backend läuft oder wird gestartet) | `cd frontend && pnpm build && pnpm e2e` (einzelnes Gerät: `pnpm e2e --project=phone-chromium`) |
+| Abnahme-Suite (je Kriterium aus docs/01 §9 eine Datei, Video und Trace nach `target/abnahme`; KI-Kriterien gegen echten Anbieter mit `--project=abnahme-ki`; ADR 0101, Ergebnis in `docs/abnahme.md`) | `cd frontend && pnpm abnahme --project=abnahme` |
 | Leistungsbudget prüfen (initiales JS ≤ 250 KB gzip) | `cd frontend && pnpm budget` |
 | Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
