@@ -1,0 +1,212 @@
+// Gymprint Design-Tokens, Richtung „Neon Flow“ (Canvas-Artboards „Stil“ und „Tokens“, Stand 12.11.2026).
+// Die einzige Stelle mit festen Gestaltungswerten (ADR 0007). Komponenten verwenden nur var(--gp-*).
+//
+// Designs: Dunkel ist der Grundzustand. Hell gilt bei prefers-color-scheme: light und bei
+// [data-theme='light']; [data-theme='dark'] erzwingt dunkel. Beide Blöcke entstehen aus je einem
+// Mixin, damit Systemwahl und ausdrückliche Wahl nie auseinanderlaufen. Die Wahl in den
+// Einstellungen (#37) setzt nur das Attribut an <html>.
+//
+// Farben stehen vollständig im dunklen Mixin; das helle enthält nur, was sich ändert (die KI-Leuchteffekte
+// sind in beiden Designs gleich). Alles ohne Designbezug steht einmal in :root.
+// tools/contrast.test.mjs liest diese Datei und prüft die Kontraste beider Designs.
+
+@use 'breakpoints' as bp;
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  /* Farben: Flächen */
+  --gp-color-ground: #06070c;
+  --gp-color-surface: #0e1119;
+  --gp-color-surface-alt: #141822; /* abwechselnd getönte Listeneinträge */
+  --gp-color-control: #1a1f2b; /* Plus/Minus-Flächen, Balkenspur, ruhige Chips */
+  --gp-color-outline: rgba(255, 255, 255, 0.14);
+  --gp-color-scrim: rgba(3, 4, 8, 0.62);
+
+  /* Farben: Text */
+  --gp-color-text: #eef4ff;
+  --gp-color-text-strong: #f4fdff; /* Kennzahlen im Training, Kontrast mindestens 7:1 */
+  --gp-color-text-secondary: #c9d1e2;
+  --gp-color-text-muted: #96a0b5;
+
+  /* Farben: Bedeutung */
+  --gp-color-action: #22e6ff; /* nur die eine Aktion, die jetzt zu tun ist */
+  --gp-color-action-text: #22e6ff;
+  --gp-color-on-action: #001318;
+  --gp-color-action-tint: rgba(34, 230, 255, 0.12);
+  --gp-color-ai: #b65cff; /* alles, was vom KI-Trainer kommt */
+  --gp-color-ai-text: #c99bff;
+  --gp-color-ai-tint: rgba(182, 92, 255, 0.14);
+  --gp-color-ai-working: #4d9bff;
+  --gp-color-notice: #ffc24d; /* Hinweis, Aktion nötig, Bestleistung */
+  --gp-color-notice-text: #ffc24d;
+  --gp-color-notice-tint: rgba(255, 194, 77, 0.14);
+  --gp-color-error: #ff5d73;
+  --gp-color-error-text: #ff8a9a;
+
+  /* Diagramme: Töne der Akzentfarbe, zusätzlich immer Legende und Beschriftung */
+  --gp-chart-1: #22e6ff;
+  --gp-chart-2: #6da6ff;
+  --gp-chart-3: #b65cff;
+  --gp-chart-muted: #2a3142;
+
+  /* Licht statt Schatten */
+  --gp-glow-action: 0 0 26px rgba(34, 230, 255, 0.5);
+  --gp-glow-action-soft: 0 0 0 1px rgba(34, 230, 255, 0.3), 0 0 18px rgba(34, 230, 255, 0.18);
+  --gp-glow-action-strong: 0 0 0 1px rgba(34, 230, 255, 0.55), 0 0 36px rgba(34, 230, 255, 0.4);
+  --gp-glow-ai: 0 0 22px rgba(182, 92, 255, 0.55);
+  --gp-glow-ai-soft: 0 0 0 1px rgba(182, 92, 255, 0.3), 0 0 18px rgba(182, 92, 255, 0.18);
+  --gp-glow-ai-strong: 0 0 0 1px rgba(182, 92, 255, 0.55), 0 0 34px rgba(182, 92, 255, 0.38);
+  --gp-glow-text: 0 0 22px rgba(34, 230, 255, 0.55);
+  --gp-glass: rgba(8, 10, 16, 0.9); /* Navigation und schwebende Leisten, mit Weichzeichner 16px */
+  --gp-dots: rgba(150, 170, 210, 0.1); /* Punktraster im Hintergrund */
+}
+
+@mixin light-theme {
+  color-scheme: light;
+
+  --gp-color-ground: #f3f5fa;
+  --gp-color-surface: #ffffff;
+  --gp-color-surface-alt: #f8fafd;
+  --gp-color-control: #e4e8f0;
+  --gp-color-outline: rgba(11, 16, 32, 0.14);
+  --gp-color-scrim: rgba(11, 16, 32, 0.45);
+
+  --gp-color-text: #0b1020;
+  --gp-color-text-strong: #0b1020;
+  --gp-color-text-secondary: #3a4459;
+  --gp-color-text-muted: #566179;
+
+  --gp-color-action: #00b8d4;
+  --gp-color-action-text: #007a8f;
+  --gp-color-on-action: #001318;
+  --gp-color-action-tint: rgba(34, 230, 255, 0.12);
+  --gp-color-ai: #8a3df0;
+  --gp-color-ai-text: #7a2fe0;
+  --gp-color-ai-tint: rgba(138, 61, 240, 0.1);
+  --gp-color-ai-working: #4d9bff;
+  --gp-color-notice: #ffc24d;
+  --gp-color-notice-text: #8a5a00;
+  --gp-color-notice-tint: rgba(255, 194, 77, 0.14);
+  --gp-color-error: #c4203a;
+  --gp-color-error-text: #c4203a;
+
+  --gp-chart-1: #00b8d4;
+  --gp-chart-2: #3d7be0;
+  --gp-chart-3: #8a3df0;
+  --gp-chart-muted: #cbd2df;
+
+  --gp-glow-action: 0 0 24px rgba(0, 184, 212, 0.45);
+  --gp-glow-action-soft: 0 0 0 1px rgba(0, 160, 190, 0.25), 0 6px 18px rgba(0, 184, 212, 0.14);
+  --gp-glow-action-strong: 0 0 0 1px rgba(0, 160, 190, 0.5), 0 8px 30px rgba(0, 184, 212, 0.32);
+  --gp-glow-text: 0 0 18px rgba(0, 184, 212, 0.35);
+  --gp-glass: rgba(255, 255, 255, 0.92);
+  --gp-dots: rgba(20, 40, 80, 0.09);
+}
+
+// „Bewegung reduzieren“: kein Licht, keine Bewegung, Übergänge sofort (docs/04 §3).
+@mixin reduced-motion {
+  --gp-glow-action: none;
+  --gp-glow-action-soft: none;
+  --gp-glow-action-strong: none;
+  --gp-glow-ai: none;
+  --gp-glow-ai-soft: none;
+  --gp-glow-ai-strong: none;
+  --gp-glow-text: none;
+  --gp-motion-ring: none;
+  --gp-motion-flow: none;
+  --gp-motion-breathe: none;
+  --gp-motion-pulse: none;
+  --gp-motion-drift: none;
+  --gp-motion-transition: 0ms;
+}
+
+:root {
+  /* Schrift: lokal ausgeliefert (styles/_fonts.scss) */
+  --gp-font-display: 'Space Grotesk', system-ui, sans-serif; /* Zahlen und Titel */
+  --gp-font-text: 'Inter', system-ui, sans-serif;
+  --gp-font-numeric: tabular-nums;
+  --gp-text-metric-xl: 700 clamp(64px, 20vw, 104px) / 1 var(--gp-font-display); /* aktiver Satz, Countdown */
+  --gp-text-metric-l: 700 clamp(44px, 12vw, 64px) / 1 var(--gp-font-display); /* Hero-Kennzahl */
+  --gp-text-metric-m: 700 28px / 1.1 var(--gp-font-display);
+  --gp-text-title-l: 700 26px / 1.15 var(--gp-font-display);
+  --gp-text-title-m: 700 20px / 1.2 var(--gp-font-display);
+  --gp-text-body: 400 16px / 1.5 var(--gp-font-text); /* mindestens 16 px, sonst zoomt iOS */
+  --gp-text-body-s: 400 14px / 1.45 var(--gp-font-text);
+  --gp-text-label: 700 12px / 1.3 var(--gp-font-text); /* Großbuchstaben, Laufweite .12em */
+  --gp-tracking-label: 0.12em;
+  --gp-tracking-brand: 0.16em;
+
+  /* Abstände: Vielfache von 4 px */
+  --gp-space-1: 4px;
+  --gp-space-2: 8px;
+  --gp-space-3: 12px;
+  --gp-space-4: 16px;
+  --gp-space-5: 20px;
+  --gp-space-6: 24px;
+  --gp-space-8: 32px;
+  --gp-page-margin: 16px; /* ab 600 px: 24px, ab 1200 px: 32px */
+  --gp-content-max: 1440px;
+  --gp-touch-min: 48px;
+  --gp-mic-min: 64px;
+
+  /* Rundungen */
+  --gp-radius-s: 10px; /* kleine Schaltflächen */
+  --gp-radius-m: 14px; /* Listeneinträge, Eingabefelder */
+  --gp-radius-l: 18px; /* Karten */
+  --gp-radius-xl: 28px; /* Bottom Sheets */
+  --gp-radius-full: 999px; /* nur Chips, Mikrofon, schwebende Leiste */
+
+  /* Lichtfluss: Verlauf der Akzentfarbe, wandert über background-position */
+  --gp-flow-gradient: linear-gradient(
+    90deg,
+    #14c8e0 0%,
+    #22e6ff 35%,
+    #dffcff 50%,
+    #22e6ff 65%,
+    #14c8e0 100%
+  );
+
+  /* Maske für Lichtring und Rahmen: nur die Deckkraft zählt */
+  --gp-mask-opaque: #000;
+
+  /* Bewegung */
+  --gp-motion-ring: 5s linear infinite; /* Lichtring um die eine Aktion */
+  --gp-motion-flow: 3.5s linear infinite; /* Glanz in Schaltflächen und Fortschritt */
+  --gp-motion-breathe: 3.2s ease-in-out infinite;
+  --gp-motion-pulse: 2.2s ease-out infinite; /* Mikrofon hört zu */
+  --gp-motion-drift: 14s ease-in-out infinite; /* Farbnebel im Hintergrund */
+  --gp-motion-transition: 180ms ease-out; /* funktionale Übergänge */
+
+  @include bp.from(bp.$medium) {
+    --gp-page-margin: 24px;
+  }
+
+  @include bp.from(bp.$xlarge) {
+    --gp-page-margin: 32px;
+  }
+}
+
+:root,
+[data-theme='dark'] {
+  @include dark-theme;
+}
+
+[data-theme='light'] {
+  @include light-theme;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    @include light-theme;
+  }
+}
+
+// Steht zuletzt und deckt alle Selektoren oben ab, damit kein Design-Block die Werte zurücksetzt.
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme],
+  :root:not([data-theme='dark']) {
+    @include reduced-motion;
+  }
+}

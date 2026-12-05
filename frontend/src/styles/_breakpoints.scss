@@ -1,0 +1,13 @@
+// Haltepunkte aus docs/04 §3. Mobile First: Grundstile ohne Medienabfrage, Erweiterungen ab Mindestbreite.
+// SCSS-Variablen statt CSS-Variablen, weil Medienabfragen keine var() lesen können.
+// Verwendung in Komponenten: @use 'breakpoints' as bp; … @include bp.from(bp.$large) { … }
+
+$medium: 600px; // M: großes Smartphone quer, kleines Tablet
+$large: 900px; // L: Tablet quer, Navigationsschiene
+$xlarge: 1200px; // XL: Desktop, Seitenleiste
+
+@mixin from($min-width) {
+  @media (min-width: $min-width) {
+    @content;
+  }
+}

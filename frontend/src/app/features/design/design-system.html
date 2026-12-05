@@ -1,0 +1,99 @@
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">{{ 'design.eyebrow' | translate }}</p>
+    <h1>{{ 'design.title' | translate }}</h1>
+    <p>{{ 'design.intro' | translate }}</p>
+  </header>
+
+  <div class="themes">
+    @for (theme of themes; track theme) {
+      <section
+        #panel
+        class="panel"
+        [attr.data-theme]="theme"
+        [attr.aria-labelledby]="'theme-' + theme"
+      >
+        <h2 class="panel-title" [id]="'theme-' + theme">
+          {{ 'design.theme.' + theme | translate }}
+        </h2>
+
+        <h3 class="section-title">{{ 'design.section.colors' | translate }}</h3>
+        <ul class="colors" role="list">
+          @for (color of colors; track color) {
+            <li class="color">
+              <span class="swatch" [style.background]="'var(--gp-color-' + color + ')'"></span>
+              <span class="color-text">
+                <code>color-{{ color }}</code>
+                <span class="usage">{{ 'design.color.' + color | translate }}</span>
+              </span>
+              <code class="value">{{ values()[theme][color] }}</code>
+            </li>
+          }
+        </ul>
+
+        <h3 class="section-title">{{ 'design.section.typography' | translate }}</h3>
+        <ul class="typography" role="list">
+          @for (type of typography; track type.token) {
+            <li>
+              <span
+                class="type-sample"
+                [class.gp-num]="type.numeric"
+                [class.label]="type.token === 'text-label'"
+                [style.font]="'var(--gp-' + type.token + ')'"
+                >{{ 'design.sample.' + type.token | translate }}</span
+              >
+              <code>{{ type.token }}</code>
+            </li>
+          }
+        </ul>
+
+        <h3 class="section-title">{{ 'design.section.spacing' | translate }}</h3>
+        <ul class="spacing" role="list">
+          @for (space of spaces; track space) {
+            <li>
+              <span class="bar" [style.width]="'var(--gp-space-' + space + ')'"></span>
+              <code>space-{{ space }} · {{ space * 4 }} px</code>
+            </li>
+          }
+          <li>
+            <span class="bar bar-touch"></span>
+            <code>touch-min · 48 px</code>
+          </li>
+          <li>
+            <span class="bar bar-mic"></span>
+            <code>mic-min · 64 px</code>
+          </li>
+        </ul>
+
+        <h3 class="section-title">{{ 'design.section.radii' | translate }}</h3>
+        <ul class="radii" role="list">
+          @for (radius of radii; track radius) {
+            <li>
+              <span class="radius" [style.border-radius]="'var(--gp-radius-' + radius + ')'"></span>
+              <code>radius-{{ radius }}</code>
+            </li>
+          }
+        </ul>
+
+        <h3 class="section-title">{{ 'design.section.effects' | translate }}</h3>
+        <div class="effects">
+          <div class="effect-card gp-ring">
+            <span class="usage">{{ 'design.effect.ring' | translate }}</span>
+          </div>
+          <div class="effect-card gp-glow">
+            <span class="usage">{{ 'design.effect.glow' | translate }}</span>
+          </div>
+          <div class="effect-card gp-glow-ai">
+            <span class="usage">{{ 'design.effect.glowAi' | translate }}</span>
+          </div>
+          <div class="flow gp-flow" role="presentation"></div>
+          <span class="usage">{{ 'design.effect.flow' | translate }}</span>
+          <div class="mic">
+            <span class="mic-pulse gp-pulse"></span>
+            <span class="mic-core">{{ 'design.effect.listening' | translate }}</span>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</main>

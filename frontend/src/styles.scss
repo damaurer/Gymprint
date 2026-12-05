@@ -1,19 +1,6 @@
-/* Globale Grundstile. Farben, Abstände und Schriften nur über Design-Tokens (--gp-*, src/styles/tokens.css).
-   Ausbau des Designsystems folgt in #32. */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
-
-body {
-  background: var(--gp-color-ground);
-  color: var(--gp-color-text);
-  font: var(--gp-text-body);
-}
+// Globale Stile. Feste Werte nur in styles/tokens.scss; alles andere verwendet var(--gp-*).
+@use 'tokens';
+@use 'fonts';
+@use 'reset';
+@use 'base';
+@use 'effects';

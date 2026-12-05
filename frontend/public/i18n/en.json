@@ -25,5 +25,58 @@
       "email": "Please enter a valid email address.",
       "invalid": "Invalid value."
     }
+  },
+  "design": {
+    "eyebrow": "Gymprint · Design system",
+    "title": "Neon Flow",
+    "intro": "All design tokens from a single source, dark on the left and light on the right. With “Reduce motion” all light stands still.",
+    "theme": {
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "section": {
+      "colors": "Colours",
+      "typography": "Type",
+      "spacing": "Spacing · multiples of 4",
+      "radii": "Corner radii",
+      "effects": "Light and motion"
+    },
+    "color": {
+      "ground": "App background",
+      "surface": "Cards, sheets",
+      "surface-alt": "Alternating list rows",
+      "control": "Plus/minus, bar track",
+      "text": "Text and metrics",
+      "text-strong": "Metrics during training",
+      "text-secondary": "Explanations",
+      "text-muted": "Labels, units",
+      "action": "The one action (fill)",
+      "action-text": "Action as text and icon",
+      "on-action": "Text on the action fill",
+      "ai": "AI coach (light, fill)",
+      "ai-text": "AI coach as text",
+      "ai-working": "AI is working",
+      "notice": "Notice (fill)",
+      "notice-text": "Notice, personal best",
+      "error": "Error, always with text",
+      "error-text": "Error as text"
+    },
+    "sample": {
+      "text-metric-xl": "62.5",
+      "text-metric-l": "120",
+      "text-metric-m": "18,640",
+      "text-title-l": "Day B · Pull",
+      "text-title-m": "Day B · Pull",
+      "text-body": "Body text in Inter, at least 16 px.",
+      "text-body-s": "Small text for explanations.",
+      "text-label": "Label"
+    },
+    "effect": {
+      "ring": "Light ring: the one action",
+      "glow": "Glow: action",
+      "glowAi": "Glow: AI coach",
+      "flow": "Light flow: progress",
+      "listening": "listening"
+    }
   }
 }
