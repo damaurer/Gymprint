@@ -3,6 +3,8 @@ package app.gymprint.ai.service;
 import app.gymprint.ai.tool.ProgramSignals;
 import app.gymprint.program.service.ProgramAutomationService;
 import app.gymprint.program.service.ProgramProposalService;
+import app.gymprint.program.service.ProgramRules;
+import app.gymprint.program.service.ProgramRulesService;
 import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.workout.service.WorkoutHistoryService;
 import io.micrometer.core.instrument.Counter;
@@ -52,6 +54,9 @@ import org.springframework.stereotype.Service;
 public class ProgramAutomation {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProgramAutomation.class);
+
+    /** Abstand der letzten Plätze vom Ende des Zeitfensters; deckt einen Takt bis 15 Minuten ab (Standard 10). */
+    static final Duration SLOT_MARGIN = Duration.ofMinutes(15);
 
     /** Bis dahin soll die Nacht entschieden sein (TNFA-11). */
     static final LocalTime MORNING = LocalTime.of(7, 0);
@@ -106,6 +111,7 @@ public class ProgramAutomation {
     private final ProgramDecider decider;
     private final Starter starter;
     private final ProgramAutomationProperties properties;
+    private final ProgramRulesService rules;
     private final ObjectProvider<MeterRegistry> meters;
     private final Clock clock;
 
@@ -115,9 +121,11 @@ public class ProgramAutomation {
         ProgramDecider decider,
         Starter starter,
         ProgramAutomationProperties properties,
+        ProgramRulesService rules,
         ObjectProvider<MeterRegistry> meters,
         Clock clock
     ) {
+        this.rules = rules;
         this.automation = automation;
         this.history = history;
         this.decider = decider;
@@ -139,13 +147,15 @@ public class ProgramAutomation {
         // Datum in UTC plus ein Tag: in keiner Zeitzone ist die Nacht schon weiter
         LocalDate before = now.atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1);
         Map<Result, Integer> counts = new LinkedHashMap<>();
+        // Regeln einmal je Takt (#110): Änderungen der Administration wirken ab dem nächsten Takt
+        ProgramRules current = rules.current();
         // alle Kandidaten seitenweise: wessen Platz noch nicht erreicht ist, darf andere nicht verdrängen
         UUID after = null;
         List<UUID> page;
         do {
             page = automation.nightCandidates(before, after, properties.batchSize());
             for (UUID owner : page) {
-                Result result = safely(() -> nightIfDue(owner));
+                Result result = safely(() -> nightIfDue(owner, current));
                 counts.merge(result, 1, Integer::sum);
             }
             after = page.isEmpty() ? after : page.getLast();
@@ -166,24 +176,29 @@ public class ProgramAutomation {
     }
 
     /** Nachtlauf, wenn der Platz der Person im Zeitfenster erreicht ist und sie in dieser Nacht noch nicht dran war. */
-    Result nightIfDue(UUID ownerId) {
+    Result nightIfDue(UUID ownerId, ProgramRules current) {
         ZoneId zone = automation.zoneOf(ownerId);
         ZonedDateTime local = clock.instant().atZone(zone);
-        if (!due(ownerId, local.toLocalTime())) {
+        if (!due(ownerId, local.toLocalTime(), current)) {
             return Result.SKIPPED;
         }
         return night(ownerId, local.toLocalDate());
     }
 
-    /** Platz im Zeitfenster aus der ID, damit die Läufe über die Nacht verteilt sind. */
-    boolean due(UUID ownerId, LocalTime time) {
-        LocalTime start = properties.nightStart();
-        LocalTime end = properties.nightEnd();
+    /**
+     * Platz im Zeitfenster aus der ID, damit die Läufe über die Nacht verteilt sind. Die Plätze enden
+     * {@link #SLOT_MARGIN} vor dem Ende des Fensters (höchstens die Hälfte davon): Ein Platz kurz vor dem Ende läge sonst
+     * zwischen zwei Takten und käme in dieser Nacht nie dran.
+     */
+    static boolean due(UUID ownerId, LocalTime time, ProgramRules current) {
+        LocalTime start = current.nightStart();
+        LocalTime end = current.nightEnd();
         if (!end.isAfter(start)) {
             return false;
         }
         long minutes = Duration.between(start, end).toMinutes();
-        long offset = Math.floorMod(ownerId.hashCode(), Math.max(1, minutes));
+        long slots = minutes - Math.min(SLOT_MARGIN.toMinutes(), minutes / 2);
+        long offset = Math.floorMod(ownerId.hashCode(), Math.max(1, slots));
         LocalTime slot = start.plusMinutes(offset);
         return !time.isBefore(slot) && time.isBefore(end);
     }
@@ -229,23 +244,11 @@ public class ProgramAutomation {
         List<WorkoutHistoryService.ProgramHistorySession> sessions = state.versionStartedAt() == null ? List.of() : history.since(ownerId, state.versionStartedAt());
         Map<UUID, Integer> targets = new LinkedHashMap<>();
         state.days().forEach(day -> day.targetReps().forEach(targets::putIfAbsent));
-        ProgramAutomationProperties.Signals s = properties.signals();
+        // Schwellen und Schalter aus der Administration (#110): wirksam ab diesem Lauf
         List<ProgramSignals.Signal> signals = ProgramSignals.compute(
             new ProgramSignals.Input(targets, state.plannedPerWeek(), state.versionStartedAt(), state.moves(), state.acceptance().rate(), state.rejectionReasons(), sessions),
             now,
-            new ProgramSignals.Thresholds(
-                s.stagnatingExercises(),
-                s.exceedingExercises(),
-                s.exceedSessions(),
-                s.exceedReps(),
-                s.minAdherence(),
-                s.adherenceWeeks(),
-                s.minFulfilment(),
-                s.replacedTimes(),
-                s.moves(),
-                s.unchangedWeeks(),
-                s.maxRating()
-            )
+            ProgramSignals.Thresholds.of(rules.current())
         );
         List<String> keys = ProgramSignals.keys(signals);
         if (!ProgramSignals.anyTrigger(signals)) {

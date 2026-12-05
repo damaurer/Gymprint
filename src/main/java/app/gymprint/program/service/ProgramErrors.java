@@ -25,7 +25,21 @@ public final class ProgramErrors {
 
     public static final URI PROPOSAL_MIX = ProblemTypes.type("program-proposal-mix");
 
+    public static final URI VERSION_ACTIVE = ProblemTypes.type("program-version-active");
+
+    public static final URI VERSION_NOT_RESTORABLE = ProblemTypes.type("program-version-not-restorable");
+
     private ProgramErrors() {}
+
+    /** Rückkehr zur Version, die schon gilt (#110). */
+    static GymprintException versionActive() {
+        return new GymprintException(HttpStatus.CONFLICT, VERSION_ACTIVE, "error.program.versionActive");
+    }
+
+    /** Version ohne gespeicherten Inhalt (vor #110), aus einem anderen Programm oder ohne verwendbare Übungen. */
+    static GymprintException versionNotRestorable() {
+        return new GymprintException(HttpStatus.CONFLICT, VERSION_NOT_RESTORABLE, "error.program.versionNotRestorable");
+    }
 
     /** Vorschlag ist nicht mehr offen (angenommen, abgelehnt, ersetzt, in Erstellung oder fehlgeschlagen, #108). */
     static GymprintException proposalClosed() {

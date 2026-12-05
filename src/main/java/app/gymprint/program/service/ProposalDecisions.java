@@ -329,7 +329,7 @@ public class ProposalDecisions {
                 "agent",
                 proposal.getBasis(),
                 List.copyOf(days)
-            )
+            ).fromProposal(proposal.getId())
         );
         String status = kept.isEmpty() ? PlanProposal.ACCEPTED : PlanProposal.PARTIALLY_ACCEPTED;
         proposal.changeProgramId(activated.programId());

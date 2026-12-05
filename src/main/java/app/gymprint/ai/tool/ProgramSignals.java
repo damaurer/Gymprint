@@ -37,7 +37,10 @@ public final class ProgramSignals {
 
     private ProgramSignals() {}
 
-    /** Schwellen (siehe {@code ProgramAutomationProperties.Signals}). */
+    /**
+     * Schwellen (siehe {@code ProgramRules.Thresholds}, gepflegt in der Administration, #110); {@code minAcceptance}
+     * Schwelle der Akzeptanzquote (0 bis 1), {@code disabled} ausgeschaltete Signale.
+     */
     public record Thresholds(
         int stagnatingExercises,
         int exceedingExercises,
@@ -49,9 +52,57 @@ public final class ProgramSignals {
         int replacedTimes,
         int moves,
         int unchangedWeeks,
-        double maxRating
+        double maxRating,
+        double minAcceptance,
+        java.util.Set<String> disabled
     ) {
         public static final Thresholds DEFAULTS = new Thresholds(2, 2, 2, 3, 0.6, 2, 0.7, 3, 3, 8, 2.0);
+
+        public Thresholds {
+            disabled = disabled == null ? java.util.Set.of() : java.util.Set.copyOf(disabled);
+        }
+
+        public Thresholds(
+            int stagnatingExercises,
+            int exceedingExercises,
+            int exceedSessions,
+            int exceedReps,
+            double minAdherence,
+            int adherenceWeeks,
+            double minFulfilment,
+            int replacedTimes,
+            int moves,
+            int unchangedWeeks,
+            double maxRating
+        ) {
+            this(stagnatingExercises, exceedingExercises, exceedSessions, exceedReps, minAdherence, adherenceWeeks, minFulfilment, replacedTimes, moves, unchangedWeeks, maxRating, 0.5, java.util.Set.of());
+        }
+
+        /** Aus den Regeln der Administration (#110). */
+        public static Thresholds of(app.gymprint.program.service.ProgramRules rules) {
+            app.gymprint.program.service.ProgramRules.Thresholds t = rules.thresholds();
+            java.util.Set<String> off = new java.util.HashSet<>();
+            rules.signals().forEach((key, on) -> {
+                if (!on) {
+                    off.add(key);
+                }
+            });
+            return new Thresholds(
+                t.stagnatingExercises(),
+                t.exceedingExercises(),
+                t.exceedSessions(),
+                t.exceedReps(),
+                t.minAdherencePercent() / 100.0,
+                t.adherenceWeeks(),
+                t.minFulfilmentPercent() / 100.0,
+                t.replacedTimes(),
+                t.moves(),
+                t.unchangedWeeks(),
+                t.maxRating(),
+                rules.acceptancePercent() / 100.0,
+                off
+            );
+        }
     }
 
     /** Eingaben aus dem Modul {@code program}: Ziele je Übung, Tage pro Woche, Versionsbeginn, Verschiebungen, Akzeptanz. */
@@ -183,10 +234,11 @@ public final class ProgramSignals {
                 signals.add(new Signal(LOW_RATING, Map.of("average", BigDecimal.valueOf(average).setScale(1, java.math.RoundingMode.HALF_UP))));
             }
         }
-        if (input.acceptance().map(a -> a < 0.5).orElse(false)) {
+        if (input.acceptance().map(a -> a < t.minAcceptance()).orElse(false)) {
             signals.add(new Signal(LOW_ACCEPTANCE, Map.of("percent", Math.round(input.acceptance().get() * 100))));
         }
-        return List.copyOf(signals);
+        // ausgeschaltete Signale (Administration, #110) zählen nicht
+        return signals.stream().filter(signal -> !t.disabled().contains(signal.key())).toList();
     }
 
     /** Liegt ein Signal vor, das einen Modellaufruf rechtfertigt? */

@@ -35,10 +35,12 @@ public class ProgramSettingsSyncHandler extends EntitySyncHandler<ProgramSetting
     static final Set<String> FIELDS = Set.of("autoUpdate");
 
     private final ProgramSettingsRepository settings;
+    private final ProgramRulesService rules;
 
-    ProgramSettingsSyncHandler(ProgramSettingsRepository settings, SyncChangeRecorder changes, Clock clock, SyncProperties properties) {
+    ProgramSettingsSyncHandler(ProgramSettingsRepository settings, ProgramRulesService rules, SyncChangeRecorder changes, Clock clock, SyncProperties properties) {
         super(changes, clock, properties);
         this.settings = settings;
+        this.rules = rules;
     }
 
     @Override
@@ -99,6 +101,8 @@ public class ProgramSettingsSyncHandler extends EntitySyncHandler<ProgramSetting
         fields.put("manualTriggers", entity.getManualTriggers());
         fields.put("manualTriggersOn", entity.getManualTriggersOn() == null ? null : entity.getManualTriggersOn().toString());
         fields.put("gymId", entity.getGymId());
+        // Höchstzahl je Tag aus der Administration (#110), Stand beim Lesen
+        fields.put("manualLimit", rules.current().manualLimit());
         return fields;
     }
 

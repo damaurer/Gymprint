@@ -36,6 +36,41 @@ export interface AiRunSummary {
   readonly completionTokens: number;
 }
 
+/** Schwellen der Signale (#110, `ProgramRules.Thresholds`). */
+export interface ProgramThresholds {
+  readonly stagnatingExercises: number;
+  readonly exceedingExercises: number;
+  readonly exceedSessions: number;
+  readonly exceedReps: number;
+  readonly minAdherencePercent: number;
+  readonly adherenceWeeks: number;
+  readonly minFulfilmentPercent: number;
+  readonly replacedTimes: number;
+  readonly moves: number;
+  readonly unchangedWeeks: number;
+  readonly maxRating: number;
+}
+
+/** Regeln der Planaktualisierung (#110, FA-ADM-09, `ProgramRules`); Zeiten als `HH:mm`. */
+export interface ProgramRules {
+  readonly nightStart: string;
+  readonly nightEnd: string;
+  readonly manualLimit: number;
+  readonly validityDays: number;
+  readonly maxExchangePercent: number;
+  readonly acceptancePercent: number;
+  readonly signals: Readonly<Record<string, boolean>>;
+  readonly thresholds: ProgramThresholds;
+}
+
+/** `GET /api/admin/program-rules`: Regeln, Standard und Änderungsprotokoll. */
+export interface ProgramRulesOverview {
+  readonly version: number;
+  readonly rules: ProgramRules;
+  readonly defaults: ProgramRules;
+  readonly history: readonly AdminAuditEntry[];
+}
+
 /** Einheit einer Kennzahl (#103). */
 export type KpiUnit = 'count' | 'percent' | 'milliseconds';
 
@@ -836,6 +871,16 @@ export class AdminApi {
 
   aiRuns(): Promise<readonly AiRunSummary[]> {
     return firstValueFrom(this.http.get<readonly AiRunSummary[]>('/api/admin/ai/runs'));
+  }
+
+  programRules(): Promise<ProgramRulesOverview> {
+    return firstValueFrom(this.http.get<ProgramRulesOverview>('/api/admin/program-rules'));
+  }
+
+  changeProgramRules(version: number, rules: ProgramRules): Promise<ProgramRulesOverview> {
+    return firstValueFrom(
+      this.http.put<ProgramRulesOverview>('/api/admin/program-rules', { version, rules }),
+    );
   }
 
   kpis(): Promise<KpiOverview> {

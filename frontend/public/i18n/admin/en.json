@@ -637,7 +637,8 @@
       "section": {
         "accounts": "Accounts",
         "ai": "AI coach",
-        "push": "Push notifications"
+        "push": "Push notifications",
+        "program": "Programs"
       },
       "tile": {
         "accounts": {
@@ -654,6 +655,28 @@
         "push": {
           "delivery_rate_30d": "Delivery rate 30 days",
           "deliveries_30d": "Deliveries 30 days"
+        },
+        "program": {
+          "trigger_initial": "First programs (30 days)",
+          "trigger_manual": "Requested by users (30 days)",
+          "trigger_performance": "Based on performance (30 days)",
+          "trigger_profile_change": "After profile change (30 days)",
+          "trigger_gym_change": "After gym change (30 days)",
+          "trigger_follow_up": "Follow-up questions (30 days)",
+          "accepted_rate_30d": "Acceptance rate 30 days",
+          "partial_rate_30d": "Partial acceptance rate 30 days",
+          "rejected_rate_30d": "Rejection rate 30 days",
+          "failed_30d": "Failed (30 days)",
+          "expired_30d": "Expired (30 days)",
+          "reverts_30d": "Returns to an earlier version (30 days)",
+          "reason_stagnation": "Replacement reason plateau",
+          "reason_equipment_unavailable": "Replacement reason equipment missing",
+          "reason_new_limitation": "Replacement reason limitation",
+          "reason_goal_change": "Replacement reason goal change",
+          "reason_variety": "Replacement reason variety",
+          "reason_often_skipped": "Replacement reason often skipped",
+          "reason_user_request": "Replacement reason request",
+          "reason_new_program": "Replacement reason new program"
         }
       },
       "seriesName": {
@@ -670,7 +693,58 @@
         "push": {
           "delivery_rate": "Push delivery rate",
           "deliveries": "Push deliveries"
+        },
+        "program": {
+          "proposals": "Program proposals per day"
         }
+      }
+    },
+    "planUpdate": {
+      "title": "Plan updates",
+      "description": "Rules the coach follows when updating programs. Values apply from the next nightly run and the next request; every change is logged.",
+      "window": {
+        "title": "Nightly run window",
+        "hint": "In the person's local time, ending by 7 am at the latest, at least 30 minutes.",
+        "start": "Start",
+        "end": "End"
+      },
+      "limits": {
+        "title": "Limits"
+      },
+      "field": {
+        "manualLimit": "Manual requests per day",
+        "validityDays": "Proposal validity (days)",
+        "maxExchangePercent": "Maximum share of exercises to replace (%)",
+        "acceptancePercent": "Acceptance rate threshold (%)"
+      },
+      "signals": {
+        "title": "Signals of the nightly decision",
+        "hint": "Only enabled signals can trigger a case-by-case decision. Without a signal there is no model call."
+      },
+      "threshold": {
+        "stagnatingExercises": "From this many stalled exercises",
+        "exceedingExercises": "From this many exercises above target",
+        "exceedSessions": "Last sessions above target",
+        "exceedReps": "Reps above target",
+        "minAdherencePercent": "Adherence below (%)",
+        "adherenceWeeks": "No earlier than weeks",
+        "minFulfilmentPercent": "Plan completion below (%)",
+        "replacedTimes": "One exercise replaced this often",
+        "moves": "Moves in 28 days",
+        "unchangedWeeks": "Version older than weeks",
+        "maxRating": "Average rating at most"
+      },
+      "range": "Allowed {{min}} to {{max}}, default {{standard}}",
+      "invalid": "Value outside the limits",
+      "save": "Save",
+      "discard": "Discard",
+      "saved": "Saved. Applies from the next run.",
+      "saveFailed": "Saving did not work.",
+      "conflict": "Someone else changed the values in the meantime. The current values are loaded.",
+      "log": {
+        "title": "Change log",
+        "empty": "No changes yet.",
+        "changed": "Changed: {{fields}}"
       }
     }
   }

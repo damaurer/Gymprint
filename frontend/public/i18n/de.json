@@ -162,7 +162,10 @@
       "proposalOutdated": "Der Vorschlag passt nicht mehr zu deinem Programm.",
       "proposalManualChanges": "Du hast dein Programm seit dem Vorschlag selbst geändert.",
       "proposalMix": "Diese Auswahl ergibt kein gültiges Programm.",
-      "proposalRunning": "Ein Vorschlag wird gerade erstellt."
+      "proposalRunning": "Ein Vorschlag wird gerade erstellt.",
+      "versionActive": "Diese Version gilt schon.",
+      "versionNotRestorable": "Diese Version lässt sich nicht zurückholen.",
+      "rulesInvalid": "Ein Wert liegt außerhalb der erlaubten Grenzen."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",

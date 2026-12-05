@@ -44,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>FR-12: höchstens ein offener; ein neuer setzt einen offenen älteren auf „ersetzt“.</li>
  *   <li>FR-23: Gym des Programms aus der Anforderung, sonst aus {@link ProgramSettings}, sonst festes Gym bzw. der
  *       meistgenutzte Standort des Anbieters; gespeichert in {@link ProgramSettings}.</li>
- *   <li>FR-32: höchstens {@link #MANUAL_LIMIT} Anforderungen je Tag, serverseitig gezählt.</li>
+ *   <li>FR-32: höchstens {@link ProgramRules#manualLimit()} Anforderungen je Tag (Standard {@link #MANUAL_LIMIT}), serverseitig gezählt.</li>
  * </ul>
  */
 @Service
@@ -55,10 +55,10 @@ public class ProgramProposalService {
     public static final String ENTITY = "plan-proposal";
     public static final String CHANGE_ENTITY = "proposal-change";
 
-    /** Gültigkeit eines offenen Vorschlags (docs/02 §3.7.9 Schritt 7). */
+    /** Gültigkeit eines offenen Vorschlags (docs/02 §3.7.9 Schritt 7); Standard, gepflegt in {@link ProgramRules} (#110). */
     public static final Duration VALIDITY = Duration.ofDays(14);
 
-    /** Anforderungen durch die Person je Tag (FR-32). */
+    /** Anforderungen durch die Person je Tag (FR-32); Standard, gepflegt in {@link ProgramRules} (#110). */
     public static final int MANUAL_LIMIT = 10;
 
     /** Ab diesem Alter gilt ein Vorschlag in Erstellung nach einem Neustart als abgebrochen (TNFA-11: 2 Minuten). */
@@ -132,7 +132,8 @@ public class ProgramProposalService {
 
     /**
      * Alles, was der Vorschlagslauf vom Programm braucht (Momentaufnahme, NFA-11). {@code active} leer ohne Programm;
-     * {@code versionStart} Beginn der aktiven Version (Auswertung seit Versionsbeginn).
+     * {@code versionStart} Beginn der aktiven Version (Auswertung seit Versionsbeginn); {@code revertedToNumber} und
+     * {@code revertedOn}, wenn die aktive Version eine Rückkehr der Person ist (#110, FA-PROG-18).
      */
     public record ProposalContext(
         UUID proposalId,
@@ -150,7 +151,9 @@ public class ProgramProposalService {
         List<ManualChangeView> manualChanges,
         List<PreviousChange> previousChanges,
         String triggerRule,
-        String requestedKind
+        String requestedKind,
+        Integer revertedToNumber,
+        LocalDate revertedOn
     ) {
         public boolean hasProgram() {
             return programId != null && !days.isEmpty();
@@ -187,6 +190,7 @@ public class ProgramProposalService {
     private final ProgramSessions sessions;
     private final WeeklyPlanSource weekly;
     private final SyncChangeRecorder changes;
+    private final ProgramRulesService rules;
     private final JsonMapper json;
     private final Clock clock;
 
@@ -201,9 +205,11 @@ public class ProgramProposalService {
         GymReferences gyms,
         ProgramSessions sessions,
         SyncChangeRecorder changes,
+        ProgramRulesService rules,
         JsonMapper json,
         Clock clock
     ) {
+        this.rules = rules;
         this.proposals = proposals;
         this.proposalChanges = proposalChanges;
         this.store = store;
@@ -309,7 +315,7 @@ public class ProgramProposalService {
         }
         if (trigger.onDemand()) {
             LocalDate today = now.atZone(programs.zoneOf(ownerId, null)).toLocalDate();
-            if (!own.countManualTrigger(today, MANUAL_LIMIT)) {
+            if (!own.countManualTrigger(today, rules.current().manualLimit())) {
                 throw ProgramErrors.proposalLimit();
             }
         }
@@ -407,13 +413,15 @@ public class ProgramProposalService {
                 List.copyOf(manual),
                 List.copyOf(previous),
                 proposal.getTriggerRule(),
-                proposal.getRequestedKind()
+                proposal.getRequestedKind(),
+                active.map(ProgramService.ActiveProgram::revertedToNumber).orElse(null),
+                active.filter(program -> program.revertedToNumber() != null).map(ProgramService.ActiveProgram::validFrom).orElse(null)
             )
         );
     }
 
     /**
-     * Legt den fertigen Vorschlag ab: ein offener älterer wird „ersetzt“, dieser „offen“ für {@link #VALIDITY} mit seinen
+     * Legt den fertigen Vorschlag ab: ein offener älterer wird „ersetzt“, dieser „offen“ für {@link ProgramRules#validityDays()} mit seinen
      * Änderungen. {@code false}, wenn er nicht mehr erstellt wird (z. B. nach einem Neustart abgebrochen).
      */
     @Transactional
@@ -437,7 +445,7 @@ public class ProgramProposalService {
         proposal.changeExplanation(clip(result.explanation(), PlanProposal.MAX_EXPLANATION));
         proposal.changeProposedVersion(result.proposedVersion());
         proposal.changeBasis(result.basis());
-        proposal.changeValidUntil(now.plus(VALIDITY));
+        proposal.changeValidUntil(now.plus(Duration.ofDays(rules.current().validityDays())));
         proposal.changePreviousProposalId(open.map(PlanProposal::getId).orElse(proposal.getPreviousProposalId()));
         proposal.finish(now);
         proposal = proposals.saveAndFlush(proposal);

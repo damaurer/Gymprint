@@ -26,6 +26,7 @@ import {
   TODAY_WORKOUT_ENTITY,
   type TodayWorkout,
   type TrainingProgram,
+  type VersionHistoryEntry,
   type WeekMove,
   dateInWeek,
   daysOf,
@@ -41,6 +42,7 @@ import {
   toSettings,
   toTodayWorkout,
   toVersion,
+  versionHistory,
   weekdayOf,
 } from './program';
 import {
@@ -111,6 +113,37 @@ export function decisionError(error: unknown): ProposalDecisionError {
   if (error.status === 503 || error.status === 403) return { kind: 'unavailable' };
   if (error.status === 429) return { kind: 'limit' };
   return { kind: 'failed' };
+}
+
+/** Folgen einer Rückkehr (#110, `GET /api/program/versions/{id}/revert`). */
+export interface RevertPreview {
+  readonly targetVersionId: string;
+  readonly targetNumber: number;
+  readonly days: number;
+  readonly changedExercises: number;
+  readonly applied: number;
+  readonly notApplied: readonly {
+    readonly field: string;
+    readonly exerciseId: string | null;
+    readonly dayLabel: string | null;
+    readonly reason: string;
+  }[];
+}
+
+export type RevertError = 'offline' | 'active' | 'notRestorable' | 'failed';
+
+export type RevertResult =
+  | { readonly ok: true; readonly number: number; readonly notApplied: number }
+  | { readonly ok: false; readonly error: RevertError };
+
+/** Problem Details der Rückkehr auf die Fälle der Oberfläche. */
+export function revertError(error: unknown): RevertError {
+  if (!(error instanceof HttpErrorResponse)) return 'failed';
+  if (error.status === 0) return 'offline';
+  const key = ((error.error ?? {}) as Record<string, unknown>)['errorKey'];
+  if (key === 'error.program.versionActive') return 'active';
+  if (key === 'error.program.versionNotRestorable' || error.status === 404) return 'notRestorable';
+  return 'failed';
 }
 
 /** So lange und so oft fragt das Gerät nach, solange ein Vorschlag erstellt wird (TNFA-11: unter 2 Minuten). */
@@ -231,6 +264,58 @@ export class ProgramService {
       .filter((change) => change.proposalId === open.id)
       .sort((a, b) => a.position - b.position);
   });
+
+  /**
+   * Versionsverlauf des aktiven Programms, neueste zuerst (#110, FA-PROG-18); aus dem Spiegel, also auch offline.
+   * `undefined`, solange die lokale Kopie lädt.
+   */
+  readonly history = computed<VersionHistoryEntry[] | undefined>(() => {
+    const programs = this.programs();
+    if (programs === null) return undefined;
+    const program = programs.find((p) => p.status === 'active') ?? null;
+    return versionHistory(this.versions(), program, this.proposals());
+  });
+
+  /** Änderungen des Vorschlags `proposalId` in ihrer Reihenfolge (Lesefassung im Verlauf). */
+  changesOf(proposalId: string | null): ProposalChangeRecord[] {
+    if (!proposalId) return [];
+    return this.changeRecords()
+      .filter((change) => change.proposalId === proposalId)
+      .sort((a, b) => a.position - b.position);
+  }
+
+  /** Folgen einer Rückkehr zur Version `versionId`; nur online, sonst mit Fehler. */
+  async revertPreview(versionId: string): Promise<RevertPreview | { error: RevertError }> {
+    try {
+      return await firstValueFrom(
+        this.http.get<RevertPreview>(
+          `/api/program/versions/${encodeURIComponent(versionId)}/revert`,
+        ),
+      );
+    } catch (error) {
+      return { error: revertError(error) };
+    }
+  }
+
+  /**
+   * „Zu dieser Version zurückkehren“ (FA-PROG-18): neue, angenommene Version auf dem Server; eigene Änderungen seit
+   * der Zielversion bleiben, wo sie passen (FA-PROG-19). Nur online; ein laufendes Training bleibt unberührt.
+   */
+  async revertTo(versionId: string): Promise<RevertResult> {
+    try {
+      const result = await firstValueFrom(
+        this.http.post<{ number: number; notApplied: readonly unknown[] }>(
+          `/api/program/versions/${encodeURIComponent(versionId)}/revert`,
+          {},
+        ),
+      );
+      await this.sync.sync().catch(() => undefined);
+      this.tick();
+      return { ok: true, number: result.number, notApplied: result.notApplied.length };
+    } catch (error) {
+      return { ok: false, error: revertError(error) };
+    }
+  }
 
   /** `undefined`, solange die lokale Kopie lädt; `null` ohne aktives Programm. */
   readonly active = computed<ActiveProgramView | null | undefined>(() => {

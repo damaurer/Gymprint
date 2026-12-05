@@ -162,7 +162,10 @@
       "proposalOutdated": "The proposal no longer fits your program.",
       "proposalManualChanges": "You changed your program yourself since the proposal.",
       "proposalMix": "This selection does not result in a valid program.",
-      "proposalRunning": "A proposal is being created."
+      "proposalRunning": "A proposal is being created.",
+      "versionActive": "This version already applies.",
+      "versionNotRestorable": "This version cannot be restored.",
+      "rulesInvalid": "A value is outside the allowed limits."
     },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",

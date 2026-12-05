@@ -12,12 +12,15 @@ import app.gymprint.sync.service.SyncHandler;
 import app.gymprint.sync.service.SyncOperation;
 import app.gymprint.sync.service.SyncOutcome;
 import app.gymprint.workout.service.WorkoutCodec;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -40,7 +43,7 @@ final class ProgramReadHandlers {
         return state;
     }
 
-    static Map<String, Object> versionState(ProgramVersion version) {
+    static Map<String, Object> versionState(ProgramVersion version, JsonMapper json) {
         Map<String, Object> state = new LinkedHashMap<>();
         state.put("id", version.getId());
         state.put("version", version.getVersion());
@@ -52,7 +55,36 @@ final class ProgramReadHandlers {
         state.put("durationWeeks", version.getDurationWeeks());
         state.put("origin", version.getOrigin());
         state.put("endedAt", version.getEndedAt() == null ? null : version.getEndedAt().toString());
+        // Verlauf (#110): Vorschlag für die Änderungskarten, Zielversion und Bericht einer Rückkehr, Tage zum Beginn
+        state.put("proposalId", version.getProposalId());
+        state.put("revertedFromId", version.getRevertedFromId());
+        state.put("revertReport", version.getRevertReport() == null ? null : json.readTree(version.getRevertReport()));
+        state.put("restorable", version.getContent() != null && !version.getContent().isBlank());
+        state.put("days", contentSummary(version.getContent(), json));
         return state;
+    }
+
+    /** Tage der Version zum Beginn mit Übung und Satzzahl je Position (ohne Satzwerte); leer vor #110. */
+    static List<Map<String, Object>> contentSummary(String content, JsonMapper json) {
+        if (content == null || content.isBlank()) {
+            return List.of();
+        }
+        List<Map<String, Object>> days = new ArrayList<>();
+        for (JsonNode day : json.readTree(content)) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("label", day.path("label").asString(null));
+            item.put("weekday", day.hasNonNull("weekday") ? day.get("weekday").asInt() : null);
+            List<Map<String, Object>> exercises = new ArrayList<>();
+            for (JsonNode exercise : day.path("exercises")) {
+                Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("exerciseId", exercise.path("exerciseId").asString(null));
+                entry.put("sets", exercise.path("sets").size());
+                exercises.add(entry);
+            }
+            item.put("exercises", exercises);
+            days.add(item);
+        }
+        return days;
     }
 
     static Map<String, Object> todayState(TodayWorkout today, JsonMapper json) {
@@ -107,9 +139,11 @@ final class ProgramReadHandlers {
     static class ProgramVersionSyncHandler implements SyncHandler {
 
         private final ProgramVersionRepository versions;
+        private final JsonMapper json;
 
-        ProgramVersionSyncHandler(ProgramVersionRepository versions) {
+        ProgramVersionSyncHandler(ProgramVersionRepository versions, JsonMapper json) {
             this.versions = versions;
+            this.json = json;
         }
 
         @Override
@@ -129,12 +163,12 @@ final class ProgramReadHandlers {
 
         @Override
         public Optional<Map<String, Object>> read(UUID ownerId, UUID id) {
-            return versions.findByIdAndOwnerId(id, ownerId).map(ProgramReadHandlers::versionState);
+            return versions.findByIdAndOwnerId(id, ownerId).map(version -> versionState(version, json));
         }
 
         @Override
         public void snapshot(UUID ownerId, Consumer<Map<String, Object>> sink) {
-            versions.findAllByOwnerIdOrderByValidFromAscNumberAsc(ownerId).forEach(version -> sink.accept(versionState(version)));
+            versions.findAllByOwnerIdOrderByValidFromAscNumberAsc(ownerId).forEach(version -> sink.accept(versionState(version, json)));
         }
     }
 

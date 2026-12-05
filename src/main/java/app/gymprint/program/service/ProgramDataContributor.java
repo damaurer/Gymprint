@@ -95,7 +95,11 @@ class ProgramDataContributor implements UserDataContributor {
         String split,
         Integer durationWeeks,
         String origin,
-        Map<String, Object> basis
+        Map<String, Object> basis,
+        UUID proposalId,
+        UUID revertedFromId,
+        Map<String, Object> revertReport,
+        List<Map<String, Object>> content
     ) {}
 
     record DayRecord(UUID id, UUID versionId, UUID planId, String label, Integer weekday, int position) {}
@@ -191,7 +195,11 @@ class ProgramDataContributor implements UserDataContributor {
                     version.getSplit(),
                     version.getDurationWeeks(),
                     version.getOrigin(),
-                    json.readValue(version.getBasis(), MAP)
+                    json.readValue(version.getBasis(), MAP),
+                    version.getProposalId(),
+                    version.getRevertedFromId(),
+                    version.getRevertReport() == null ? null : json.readValue(version.getRevertReport(), MAP),
+                    version.getContent() == null ? null : json.readValue(version.getContent(), LIST)
                 )
             );
         }

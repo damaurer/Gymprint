@@ -1,0 +1,74 @@
+# Versionsverlauf, Rückkehr und Regeln der Planaktualisierung (#110, docs/02 §3.3, §3.7.9, ADR 0083).
+# program_version: Vorschlag, aus dem die Version entstand (Änderungskarten im Verlauf), Inhalt der Tage zum Beginn der
+# Version (Grundlage einer Rückkehr; ältere Versionen ohne Inhalt lassen sich nicht zurückholen), bei einer Rückkehr
+# die Zielversion und der Bericht über eigene Änderungen, die nicht mehr passten (nur Verweise und Zahlen).
+# program_rules: globale Regeln der Planaktualisierung (FA-ADM-09), genau eine Zeile; leere Werte = Standard.
+databaseChangeLog:
+  - changeSet:
+      id: program-0005-program-history-rules
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: program_version
+            columns:
+              - column:
+                  name: proposal_id
+                  type: uuid
+              - column:
+                  name: content
+                  type: text
+              - column:
+                  name: reverted_from_id
+                  type: uuid
+              - column:
+                  name: revert_report
+                  type: text
+        - createTable:
+            tableName: program_rules
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_program_rules
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rules
+                  type: text
+                  defaultValue: "{}"
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: program_rules
+            columns:
+              - column:
+                  name: id
+                  value: 00000000-0000-0000-0000-0000000000b1
+              - column:
+                  name: version
+                  valueNumeric: 0
+              - column:
+                  name: created_at
+                  valueComputed: now()
+              - column:
+                  name: updated_at
+                  valueComputed: now()
+              - column:
+                  name: rules
+                  value: "{}"

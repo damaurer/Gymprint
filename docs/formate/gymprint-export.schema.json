@@ -959,7 +959,7 @@
     },
     "programVersion": {
       "type": "object",
-      "required": ["id", "programId", "number", "validFrom", "endedAt", "explanation", "split", "durationWeeks", "origin", "basis"],
+      "required": ["id", "programId", "number", "validFrom", "endedAt", "explanation", "split", "durationWeeks", "origin", "basis", "proposalId", "revertedFromId", "revertReport", "content"],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -971,7 +971,11 @@
         "split": { "type": ["string", "null"], "maxLength": 60 },
         "durationWeeks": { "type": ["integer", "null"], "minimum": 1 },
         "origin": { "type": "string", "description": "agent, manual oder reverted" },
-        "basis": { "type": "object", "description": "Grundlage der Version (Anlass, Werte), von #107/#108 befüllt" }
+        "basis": { "type": "object", "description": "Grundlage der Version (Anlass, Werte), von #107/#108 befüllt" },
+        "proposalId": { "type": ["string", "null"], "format": "uuid", "description": "Vorschlag, aus dem die Version entstand (#110)" },
+        "revertedFromId": { "type": ["string", "null"], "format": "uuid", "description": "Zielversion einer Rückkehr (#110)" },
+        "revertReport": { "type": ["object", "null"], "description": "Rückkehr: übernommene und nicht passende eigene Änderungen (#110)" },
+        "content": { "type": ["array", "null"], "items": { "type": "object" }, "description": "Tage mit Plan und Übungen zum Beginn der Version (#110), leer vor #110" }
       }
     },
     "programDay": {
