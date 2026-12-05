@@ -8,7 +8,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 |---|---|
 | `pom.xml`, `src/main/java/app/gymprint` | Backend; Schichten und Fachmodule siehe ADR 0001 |
 | `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
-| `src/main/docker/keycloak` | Lokaler Realm `gymprint` (Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin`), auch für den Keycloak-Testcontainer |
+| `keycloak/` | Realm `gymprint` als Code für keycloak-config-cli (`realm/` für alle Umgebungen, `local/` Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin` mit TOTP-Pflicht), auch für den Keycloak-Testcontainer; ADR 0015, Betrieb in `docs/betrieb/keycloak.md` |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |

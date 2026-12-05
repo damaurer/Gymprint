@@ -177,11 +177,6 @@
             <testResource>
                 <directory>src/test/resources</directory>
             </testResource>
-            <!-- Derselbe Realm wie in compose.yaml, für den Keycloak-Testcontainer (KeycloakTestcontainer) -->
-            <testResource>
-                <directory>src/main/docker/keycloak</directory>
-                <targetPath>keycloak</targetPath>
-            </testResource>
         </testResources>
         <pluginManagement>
             <plugins>
