@@ -11,7 +11,7 @@ import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.repository.AgentRunRepository;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
 import app.gymprint.test.AbstractRepositoryIT;
@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Akzeptanzkriterien aus #253 (Geräteerkennung per Foto, ADR 0109) gegen {@code ReplayChatModel}
  * ({@code ai/replay/0114-equipment-photo.json}, Zuordnung über die Abmessungen des gesendeten Bildes) und den falschen
- * Anbieter aus {@code PhotonStubTestcontainer}: nur gültige Typ-IDs, Abgleich mit Herstellermodellen, Bild ohne
+ * Anbieter aus {@code WireMockTestcontainer}: nur gültige Typ-IDs, Abgleich mit Herstellermodellen, Bild ohne
  * Metadaten und verkleinert, nichts gespeichert, kein Aufruf ohne KI, eigene Ratenbegrenzung, keine Inhalte in Logs.
  */
 @ExtendWith(OutputCaptureExtension.class)
@@ -135,7 +135,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
         // Der falsche Anbieter antwortet nicht passend: 503, aber die Anfrage kam an
         recognize(user, withExif).andExpect(status().isServiceUnavailable());
 
-        List<String> sent = PhotonStubTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+        List<String> sent = WireMockTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
         assertThat(sent).hasSize(1);
         assertThat(sent.getFirst()).doesNotContain(GPS_MARKER).doesNotContain("Test Person");
         Matcher image = Pattern.compile("data:image/jpeg;base64,([A-Za-z0-9+/=]+)").matcher(sent.getFirst());
@@ -162,7 +162,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
             settings.changeAiEnabled(false);
             userSettings.save(settings);
         });
-        int before = PhotonStubTestcontainer.countRequests(COMPLETIONS);
+        int before = WireMockTestcontainer.countRequests(COMPLETIONS);
         recognize(user, jpeg(640, 480, true)).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.reason").value("user_disabled"));
         // Auch ein ungültiges Bild prüft der Server erst, wenn die KI erlaubt ist
         recognize(user, "kein bild".getBytes(StandardCharsets.UTF_8)).andExpect(status().isServiceUnavailable());
@@ -175,7 +175,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
             throw new IllegalStateException("Plattform-Einstellung fehlt");
         }));
         recognize(newUser(), jpeg(640, 480, false)).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.reason").value("globally_disabled"));
-        assertThat(PhotonStubTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
+        assertThat(WireMockTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
 
         // Ohne eigene Konfiguration hilft die des Chats nicht
         AiTestSupport.reset(tx, configs, platform);

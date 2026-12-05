@@ -26,7 +26,7 @@ Diese Liste hält fest, wovon die Planungsdokumente ausgehen. Stand 19.11.2026: 
 | E-20 | Scannen von Geräte-Codes | **Entschieden (12.11.2026):** Entfällt. Geräte werden über Suche bzw. Artikelnummer gefunden. | — |
 | E-21 | Umkreis der Gym-Erkennung | **Entschieden (12.11.2026):** Wie Annahme: 150 m, abhängig von der Ortungsgenauigkeit. | — |
 | E-22 | Ortsermittlung ohne Server | **Entschieden (12.11.2026):** Wie Annahme: Abgleich zuerst lokal mit gespiegelten Gyms, Serverabfrage mit gerundeten Koordinaten nur als Rückfall. | — |
-| E-23 | Geokodierung beim Anlegen | **Entschieden (12.11.2026):** Photon (Open Source, OpenStreetMap-Daten), selbst betrieben als Container auf dem Server in Deutschland; Adressvorschläge und Rückwärtssuche, keine Daten an Dritte, Quellenangabe „© OpenStreetMap-Mitwirkende“. | — |
+| E-23 | Geokodierung beim Anlegen | **Entschieden (12.11.2026):** Photon (Open Source, OpenStreetMap-Daten), selbst betrieben als Container auf dem Server in Deutschland; Adressvorschläge und Rückwärtssuche, keine Daten an Dritte, Quellenangabe „© OpenStreetMap-Mitwirkende“. **Geändert (05.12.2026, Maurer):** keine Geokodierung, Photon entfällt; Adresse nur von Hand, Koordinaten nur vom Standort des Geräts beim Anlegen vor Ort (ADR 0115). | — |
 | E-24 | Programm ohne festes Gym | **Entschieden (12.11.2026):** Wie Annahme: Agent nutzt allgemein verbreitete Geräte und weist auf fehlende Prüfung hin. | — |
 | E-25 | Spracherkennung | **Entschieden (12.11.2026):** Kleines Whisper-Modell auf dem Gerät (im Browser), für Chat, Erstgespräch und Sprachbefehle; kein Spracherkennungsdienst auf dem Server. | — |
 | E-26 | Sprachausgabe der Antworten | **Entschieden (14.11.2026):** Wie Annahme: Kann-Funktion über die Sprachausgabe des Browsers | — |

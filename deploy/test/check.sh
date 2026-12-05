@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prüft die Betriebsdateien unter deploy/, ops/photon/, ops/monitoring/, ops/backup/ und tools/loadtest/ (#53, #81,
+# Prüft die Betriebsdateien unter deploy/, ops/monitoring/, ops/backup/ und tools/loadtest/ (#53,
 # #123, #124, #125, #126, ADR 0028, ADR 0096, ADR 0097, ADR 0098, ADR 0099): Skript-Tests, Prüfung mit shellcheck,
 # Caddyfile, Squid, compose.yaml (Härtung, Netze) und die Probe von Caddy und Freigabeliste.
 # Seit #130 auch Startprüfung (bin/gymprint-start-check) und Wartungsseite (bin/gymprint-maintenance, maintenance/).
@@ -31,9 +31,6 @@ echo "ok    Werte der Wartungsseite stimmen mit den Tokens überein"
 echo "== Probe Caddy und ausgehender Proxy (Ereignisstrom ${GYMPRINT_SSE_SECONDS:-30} s)"
 test/proxy.test.sh
 
-echo "== Tests für ops/photon/photon-index.sh"
-../ops/photon/test/photon-index.test.sh
-
 echo "== Überwachung (ops/monitoring, #124)"
 ../ops/monitoring/test/check.sh
 
@@ -43,8 +40,7 @@ echo "== Lasttest-Suite (tools/loadtest, #126)"
 echo "== shellcheck"
 docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy bin/gymprint-secret bin/gymprint-smoke bin/gymprint-egress-check \
     bin/gymprint-backup bin/gymprint-start-check bin/gymprint-maintenance test/gymprint-start-check.test.sh test/gymprint-deploy.test.sh test/gymprint-backup.test.sh test/realm-drift.test.sh test/proxy.test.sh test/check.sh \
-    ../ops/backup/postgres/gymprint-postgres-entrypoint ../ops/backup/postgres/build.sh \
-    ../ops/photon/photon-index.sh ../ops/photon/healthcheck.sh ../ops/photon/test/photon-index.test.sh
+    ../ops/backup/postgres/gymprint-postgres-entrypoint ../ops/backup/postgres/build.sh
 
 echo "== Caddyfile"
 docker run --rm -e GYMPRINT_DOMAIN=staging.example.org -e GYMPRINT_ACME_EMAIL=ops@example.org \

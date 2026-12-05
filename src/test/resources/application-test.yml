@@ -67,12 +67,6 @@ gymprint:
       # Tests rufen den regelmäßigen Lauf selbst auf, mit verstellter Uhr (ManufacturerSyncIT)
       cron: "-"
       allowed-hosts: feeds.beispielwerk.example
-  geo:
-    # Ohne Stub keine Geokodierung; AbstractRepositoryIT setzt den WireMock-Stub (PhotonStubTestcontainer)
-    photon-url: ""
-    # Tests rufen Abfrage und Nachtragen selbst auf (GeoIT)
-    status-cron: "-"
-    backfill-cron: "-"
   push:
     # Schlüssel je Testlauf; simulierter Push-Dienst im Test (PushIT) über http://127.0.0.1
     generate-keys: true
@@ -95,8 +89,8 @@ gymprint:
     # Eine Person je Seite: Die Tests teilen sich die Datenbank, so laufen alle Läufe über das Blättern
     batch-size: 1
   ai:
-    # Mistral und Claude nur gegen WireMock (AiGatewayIT, AnthropicProviderIT): Region test zeigt auf den Stub aus
-    # PhotonStubTestcontainer
+    # Mistral und Claude nur gegen WireMock (AiGatewayIT, AnthropicProviderIT): Region test zeigt auf den WireMock aus
+    # WireMockTestcontainer
     allowed-providers: replay,anthropic,mistral
     read-timeout: 5s
     max-retries: 2

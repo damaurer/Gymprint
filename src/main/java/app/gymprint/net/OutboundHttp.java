@@ -14,8 +14,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
  * bekommen {@link ProxySelector#getDefault()} ausdrücklich (auch die Vorgabe des JDK), damit kein Client für ein externes
  * Ziel den Proxy mit {@code NO_PROXY} oder einem eigenen Selector umgeht.
  *
- * <p>Clients für Ziele im internen Netz (Photon) nehmen {@link #internal()}; ArchUnit verbietet, Clients anders zu
- * bauen ({@code OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP}).
+ * <p>ArchUnit verbietet, Clients anders zu bauen ({@code OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP}).
  */
 public final class OutboundHttp {
 
@@ -34,11 +33,6 @@ public final class OutboundHttp {
         ProxySelector selector = ProxySelector.getDefault();
         List<Proxy> proxies = selector == null ? List.of() : selector.select(target);
         return proxies.isEmpty() ? Proxy.NO_PROXY : proxies.getFirst();
-    }
-
-    /** Client für Dienste im internen Netz, nie über den Proxy (der sie nicht freigibt). */
-    public static HttpClient.Builder internal() {
-        return HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY);
     }
 
     /** {@link JdkClientHttpRequestFactory} für {@code RestClient} mit Zielen im Internet. */

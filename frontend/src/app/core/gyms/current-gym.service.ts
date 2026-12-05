@@ -301,7 +301,7 @@ export class CurrentGymService {
         else await this.openChoice(detection.hits);
         return;
       case 'none':
-        // Festes Gym bleibt; Angebot „Gym hier anlegen“ mit Adresse aus der Rückwärtssuche (FA-GYM-23, FA-GYM-25)
+        // Festes Gym bleibt; Angebot „Gym hier anlegen“ mit dem Standort als Koordinaten (FA-GYM-23, FA-GYM-25)
         this.here = { location, at: this.now().getTime() };
         this.toasts.show(this.text('gym.detect.nothing'), {
           actionLabel: this.text('gym.detect.createHere'),

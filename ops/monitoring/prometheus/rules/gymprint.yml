@@ -265,41 +265,6 @@ groups:
           summary: 'Nächtliche Prüfung scheitert bei {{ $value | humanizePercentage }}'
           description: 'Mehr als 5 % der nächtlichen Entscheidungen blieben offen (Trainer nicht verfügbar oder Fehler; 12 Stunden, mindestens 20).'
           runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#programnightlyerrorratehigh
-  - name: photon
-    rules:
-      - alert: GeocodingUnavailable
-        expr: 'max by (environment) (gymprint_geo_available) == 0'
-        for: 2m
-        labels:
-          severity: warning
-          component: app
-          b6: Photon
-        annotations:
-          summary: 'Photon nicht erreichbar'
-          description: 'Adressvorschläge und Rückwärtssuche fallen aus; die Eingabe von Hand geht weiter.'
-          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingunavailable
-      - alert: GeocodingSlow
-        expr: 'histogram_quantile(0.95, sum by (environment, le) (rate(gymprint_geo_requests_seconds_bucket{operation!="status"}[10m]))) > 1'
-        for: 10m
-        labels:
-          severity: warning
-          component: app
-          b6: Photon
-        annotations:
-          summary: 'Photon antwortet langsam (p95 {{ $value | humanizeDuration }})'
-          description: 'Das 95. Perzentil der Antwortzeit von Photon liegt über 1 s.'
-          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingslow
-      - alert: GeocodingIndexOld
-        expr: 'max by (environment) (gymprint_geo_index_age_seconds) > 60 * 86400'
-        for: 1h
-        labels:
-          severity: warning
-          component: app
-          b6: Photon
-        annotations:
-          summary: 'Index von Photon ist {{ $value | humanizeDuration }} alt'
-          description: 'Der Index ist älter als 60 Tage; der monatliche Wechsel (gymprint-photon-index.timer) läuft nicht.'
-          runbook_url: https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#geocodingindexold
   - name: moderation
     rules:
       - alert: GymAbuseReportStale

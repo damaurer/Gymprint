@@ -196,7 +196,7 @@ test.describe('Aktuelles Gym (#86)', () => {
     await expect(page.getByRole('dialog', { name: 'Gym wählen' })).toBeHidden();
   });
 
-  test('bietet ohne Treffer „Gym hier anlegen“ mit der Adresse aus dem Standort an', async ({
+  test('bietet ohne Treffer „Gym hier anlegen“ mit dem Standort als Koordinaten an', async ({
     browser,
   }, info) => {
     const { page } = await person(browser, info);
@@ -207,7 +207,8 @@ test.describe('Aktuelles Gym (#86)', () => {
     await expect(toast).toBeVisible();
     await page.getByRole('button', { name: 'Gym hier anlegen' }).click();
     await expect(page).toHaveURL(/\/gyms\/new\?here=1$/);
-    await expect(page.getByRole('textbox', { name: /^Ort/ })).toHaveValue('Köln');
+    await expect(page.getByText('Standort übernommen.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Standort nicht verwenden' })).toBeVisible();
     // Der Standort der Bestimmung genügt, keine zweite Abfrage
     expect(await geoCalls(page)).toBe(1);
   });

@@ -82,20 +82,6 @@ class OutboundProxyTest {
         assertThat(requests).containsExactly("CONNECT login.example.org:443 HTTP/1.1");
     }
 
-    @Test
-    void internalClientNeverUsesTheProxy() throws Exception {
-        // Ziel ist der Platzhalter selbst, aber als gewöhnlicher Server: Über einen Proxy käme "GET http://…" an
-        System.setProperty("http.proxyHost", "127.0.0.1");
-        System.setProperty("http.proxyPort", String.valueOf(proxy.getLocalPort()));
-        System.setProperty("http.nonProxyHosts", "");
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + proxy.getLocalPort() + "/status")).timeout(Duration.ofSeconds(5)).build();
-
-        HttpResponse<Void> response = OutboundHttp.internal().build().send(request, HttpResponse.BodyHandlers.discarding());
-
-        assertThat(response.statusCode()).isEqualTo(403);
-        assertThat(requests).containsExactly("GET /status HTTP/1.1");
-    }
-
     private void serve() {
         while (!proxy.isClosed()) {
             try (Socket socket = proxy.accept()) {
