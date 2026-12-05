@@ -12,7 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Alle Werkzeuge des Trainers in fester Reihenfolge ({@code @Order} der Beans, #99). Weitere Werkzeuge der folgenden
- * Aufgaben ({@code generate_workout_plan} #100, {@code search_exercise_web}/{@code propose_exercise} #102,
+ * Aufgaben ({@code search_exercise_web}/{@code propose_exercise} #102,
  * {@code get_fitness_profile} #105, {@code get_active_program} #106, {@code request_program_proposal} #107) kommen als
  * eine weitere Bean dazu.
  */
@@ -43,6 +43,11 @@ public class ToolRegistry {
 
     /** Werkzeuge als Spring-AI-Callbacks für einen Lauf; danach noch durch {@code AiGateway.Client.tools} wickeln. */
     public ToolCallback[] callbacks(UUID ownerId, AiRun run) {
-        return tools.stream().map(tool -> new CoachToolCallback(tool, ownerId, run, json)).toArray(ToolCallback[]::new);
+        return callbacks(ownerId, run, ToolSession.NONE);
+    }
+
+    /** Wie {@link #callbacks(UUID, AiRun)}, mit Originalnachricht und Modell des Laufs (#100). */
+    public ToolCallback[] callbacks(UUID ownerId, AiRun run, ToolSession session) {
+        return tools.stream().map(tool -> new CoachToolCallback(tool, ownerId, run, session, json)).toArray(ToolCallback[]::new);
     }
 }

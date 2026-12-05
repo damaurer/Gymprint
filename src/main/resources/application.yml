@@ -279,6 +279,10 @@ gymprint:
       # Kontextbudget der Agentenschleife (#99): so viele Tokens bleiben für die Antwort frei
       answer-reserve-tokens: 2048
       cleanup-cron: ${GYMPRINT_AI_RUNS_CLEANUP_CRON:0 40 3 * * *}
+    # Planerzeugung (#100): Kandidaten im Prompt (Stellschraube für die Dauer, NFA-03) und Temperatur
+    plan:
+      max-candidates: 40
+      temperature: 0.3
   rate-limits:
     # „Verbindung testen“ (#96): jeder Test ruft den Anbieter mehrmals auf
     ai-connection-test:

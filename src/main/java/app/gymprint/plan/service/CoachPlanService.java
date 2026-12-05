@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Planzugriff für die Werkzeuge des KI-Trainers (#99, docs/02 §3.7.5): vorhandene Pläne lesen und einem Plan genau eine
- * Übung anhängen. Geschrieben wird wie bei Import und Zusammenführung über {@link PlanSyncHandler} (Prüfung der
+ * Planzugriff für die Werkzeuge des KI-Trainers (#99, #100, docs/02 §3.7.5): vorhandene Pläne lesen, einem Plan genau eine
+ * Übung anhängen und erzeugte Pläne als „KI Plan“ anlegen. Geschrieben wird wie bei Import und Zusammenführung über {@link PlanSyncHandler} (Prüfung der
  * Übung, Fassung, Dauer) mit Meldung an die Änderungsfolge; ein Gerät mit älterem Stand führt beim nächsten Abgleich
  * zusammen. Löschen gibt es hier bewusst nicht (docs/02 §3.7.8).
  */
@@ -126,6 +126,45 @@ public class CoachPlanService {
         WorkoutPlan saved = handler.persist(plan, SyncChangeKind.UPDATED);
         UUID stored = saved.getExercises().getLast().getExerciseId();
         return new AddResult(Optional.of(new AddedExercise(saved.getId(), saved.getName(), stored, saved.getExercises().size())), null);
+    }
+
+    /** Eine Übung eines neuen Plans des Trainers mit gleichen Sätzen. */
+    public record NewPlanExercise(UUID exerciseId, int sets, Integer reps, Integer restSeconds) {}
+
+    /** Ergebnis von {@link #createAiPlan}. */
+    public record CreatedPlan(UUID planId, String name, List<UUID> exerciseIds) {}
+
+    /**
+     * Legt einen Plan des Trainers an (#100, FA-PLAN-11): Herkunft {@code ai_plan} („KI Plan“), gespeichert wie ein Import
+     * über {@link PlanSyncHandler} (Prüfung der Übungen, Dauer, Fassung) mit Meldung an die Änderungsfolge. Eine nicht
+     * verwendbare Übung ergibt {@code error.validation} und nichts wird gespeichert.
+     */
+    @Transactional
+    public CreatedPlan createAiPlan(UUID ownerId, String name, String description, List<NewPlanExercise> exercises) {
+        WorkoutPlan plan = new WorkoutPlan(UUID.randomUUID(), ownerId);
+        plan.changeOrigin(app.gymprint.plan.domain.PlanOrigin.AI_PLAN);
+        handler.apply(plan, "name", codec.parse("name", name));
+        if (description != null && !description.isBlank()) {
+            handler.apply(plan, "description", codec.parse("description", description));
+        }
+        List<Object> wire = new ArrayList<>();
+        for (NewPlanExercise exercise : exercises) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", UUID.randomUUID().toString());
+            item.put("exerciseId", exercise.exerciseId().toString());
+            List<Map<String, Object>> sets = new ArrayList<>();
+            for (int i = 0; i < exercise.sets(); i++) {
+                Map<String, Object> set = new LinkedHashMap<>();
+                putIfPresent(set, "reps", exercise.reps());
+                putIfPresent(set, "restSeconds", exercise.restSeconds());
+                sets.add(set);
+            }
+            item.put("sets", sets);
+            wire.add(item);
+        }
+        handler.apply(plan, "exercises", PlanCodec.exerciseList(codec.parse("exercises", wire)));
+        WorkoutPlan saved = handler.persist(plan, SyncChangeKind.CREATED);
+        return new CreatedPlan(saved.getId(), saved.getName(), saved.getExercises().stream().map(PlanExercise::getExerciseId).toList());
     }
 
     private static void putIfPresent(Map<String, Object> map, String key, Object value) {

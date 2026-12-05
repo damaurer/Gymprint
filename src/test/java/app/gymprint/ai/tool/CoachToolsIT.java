@@ -49,12 +49,13 @@ class CoachToolsIT extends AbstractRepositoryIT {
     private JsonMapper json;
 
     @Test
-    void registryHoldsExactlyTheEightToolsWithoutDeletingOrExternalOnes() {
+    void registryHoldsExactlyTheNineToolsWithoutDeletingOrExternalOnes() {
         assertThat(registry.tools().stream().map(CoachTool::name)).containsExactly(
             "get_exercise_library",
             "create_exercise",
             "get_workout_history",
             "get_existing_plans",
+            "generate_workout_plan",
             "add_exercise_to_plan",
             "get_nutrition_summary",
             "get_gym_equipment",
@@ -243,6 +244,166 @@ class CoachToolsIT extends AbstractRepositoryIT {
         }
     }
 
+    // --- Planerzeugung (#100) ---------------------------------------------------------------------------------------
+
+    @Autowired
+    private app.gymprint.exercise.service.ExerciseLibraryService library;
+
+    @Autowired
+    private app.gymprint.gym.service.GymExecutability executability;
+
+    private static final String PUSH = "Erstelle mir einen Push-Tag für Muskelaufbau mit Kurzhanteln";
+
+    @Test
+    void acceptanceCriterionThreeWithoutAModelBuildsAPlanDeterministically() throws Exception {
+        TestUser user = newUser();
+        JsonNode result;
+        try (Session session = session(user)) {
+            result = session.call("generate_workout_plan", "{\"goal\":\"" + PUSH + "\"}");
+        }
+        assertThat(result.get("success").asBoolean()).as(result.toString()).isTrue();
+        assertThat(result.get("planId").asString()).isEqualTo("P1");
+        assertThat(result.get("origin").asString()).isEqualTo("ai_plan");
+        assertThat(result.get("gymChecked").asBoolean()).isFalse();
+        assertThat(result.get("hint").asString()).contains("not checked against a gym");
+        assertThat(result.get("exercises")).hasSize(5);
+        assertThat(result.toString()).doesNotContainPattern("[0-9a-f]{8}-[0-9a-f]{4}-");
+        assertAcceptance(user, result);
+        assertThat(syncChanges(user.ownerId(), "plan")).isEqualTo(1);
+    }
+
+    /** Abnahmekriterium 3: gespeichert als „KI Plan“, 5 Übungen der Bibliothek, mit Kurzhanteln, Brust, Schultern und Trizeps. */
+    private CoachPlanService.PlanOverview assertAcceptance(TestUser user, JsonNode result) {
+        CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).stream().filter(p -> p.name().equals(result.get("planName").asString())).findFirst().orElseThrow();
+        assertThat(plan.origin()).isEqualTo("ai_plan");
+        assertThat(plan.exerciseIds()).hasSize(5).doesNotHaveDuplicates();
+        java.util.Map<UUID, app.gymprint.exercise.service.ExerciseSummaryDto> found = library.visible(plan.exerciseIds(), user.ownerId());
+        assertThat(found).hasSize(5);
+        assertThat(found.values()).allSatisfy(exercise -> assertThat(exercise.equipment()).isEqualTo("dumbbell"));
+        List<String> primary = found.values().stream().map(exercise -> exercise.muscleGroups().getFirst()).toList();
+        assertThat(primary).anyMatch(m -> m.equals("chest") || m.equals("upper_chest"));
+        assertThat(primary).anyMatch(m -> m.endsWith("_delts"));
+        assertThat(primary).contains("triceps");
+        // Fokus Muskelaufbau: Grundübungen 6-9 Wdh. und 90-120 s, Isolation 10-12 Wdh. und 60-75 s
+        for (JsonNode item : result.get("exercises")) {
+            boolean compound = item.get("type").asString().equals("compound");
+            assertThat(item.get("reps").asInt()).isBetween(compound ? 6 : 10, compound ? 9 : 12);
+            assertThat(item.get("restSeconds").asInt()).isBetween(compound ? 90 : 60, compound ? 120 : 75);
+            assertThat(item.get("sets").asInt()).isBetween(2, 5);
+        }
+        assertThat(result.get("exercises").get(0).get("type").asString()).as("Grundübungen zuerst").isEqualTo("compound");
+        return plan;
+    }
+
+    /** Modell, das je Position die erste erlaubte Übung wählt (aus dem Schema) oder vorgegebene Antworten gibt. */
+    private final class FakeModel implements ToolModel {
+
+        final List<String> answers;
+        final List<ToolModel.Structured> requests = new ArrayList<>();
+
+        FakeModel(String... answers) {
+            this.answers = new ArrayList<>(List.of(answers));
+        }
+
+        @Override
+        public java.util.Optional<String> complete(ToolModel.Structured request) {
+            requests.add(request);
+            String next = answers.isEmpty() ? "SCHEMA" : answers.removeFirst();
+            if ("FAIL".equals(next)) {
+                throw new IllegalStateException("provider down");
+            }
+            return java.util.Optional.of("SCHEMA".equals(next) ? fromSchema(request.schema()) : next);
+        }
+
+        private String fromSchema(String schema) {
+            JsonNode slots = json.readTree(schema).at("/properties/exercises/properties");
+            Map<String, Object> exercises = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonNode> slot : slots.properties()) {
+                JsonNode fields = slot.getValue().get("properties");
+                exercises.put(
+                    slot.getKey(),
+                    Map.of(
+                        "exerciseId",
+                        fields.at("/exerciseId/enum").get(0).asString(),
+                        "sets",
+                        4,
+                        "reps",
+                        fields.at("/reps/minimum").asInt(),
+                        "restSeconds",
+                        fields.at("/restSeconds/maximum").asInt()
+                    )
+                );
+            }
+            return json.writeValueAsString(Map.of("name", "Push vom Modell", "description", "Brust, Schultern und Trizeps.", "exercises", exercises));
+        }
+    }
+
+    @Test
+    void theModelFillsThePlanAndASecondAttemptGetsTheProblems() throws Exception {
+        TestUser user = newUser();
+        FakeModel model = new FakeModel("Hier ist dein Plan ohne JSON", "SCHEMA");
+        JsonNode result;
+        try (Session session = new Session(user, new ToolSession(PUSH, model))) {
+            result = session.call("generate_workout_plan", "{\"goal\":\"Push-Tag\"}");
+        }
+        assertThat(result.get("planName").asString()).as(result.toString()).isEqualTo("Push vom Modell");
+        assertThat(model.requests).hasSize(2);
+        ToolModel.Structured first = model.requests.getFirst();
+        assertThat(first.prompt()).contains("Ziel des Nutzers: Push-Tag", "Genau 5 Übungen").doesNotContain("ungültig");
+        assertThat(json.readTree(first.schema()).at("/properties/exercises/required")).hasSize(5);
+        assertThat(first.format()).contains("Antworte NUR mit JSON");
+        assertThat(model.requests.get(1).prompt()).contains("Deine vorige Antwort war ungültig: no JSON object");
+        // „Kurzhanteln“ stand nur in der Originalnachricht
+        assertAcceptance(user, result);
+        assertThat(result.get("exercises").get(0).get("sets").asInt()).isEqualTo(4);
+    }
+
+    @Test
+    void twoInvalidAnswersOrAFailingModelGiveADeterministicPlan() throws Exception {
+        TestUser user = newUser();
+        FakeModel invalid = new FakeModel("{\"name\":\"Nur Name\",\"exercises\":[{\"exerciseId\":\"ex-erfunden\"}]}", "{}");
+        JsonNode result;
+        try (Session session = new Session(user, new ToolSession(PUSH, invalid))) {
+            result = session.call("generate_workout_plan", "{\"goal\":\"" + PUSH + "\"}");
+        }
+        assertThat(invalid.requests).hasSize(2);
+        assertThat(result.get("planName").asString()).as("Name des Modells bleibt").isEqualTo("Nur Name");
+        assertAcceptance(user, result);
+
+        TestUser other = newUser();
+        FakeModel failing = new FakeModel("FAIL");
+        try (Session session = new Session(other, new ToolSession(PUSH, failing))) {
+            result = session.call("generate_workout_plan", "{\"goal\":\"" + PUSH + "\"}");
+        }
+        assertThat(failing.requests).hasSize(1);
+        assertThat(result.get("planName").asString()).isEqualTo("KI-Plan: Brust, Schultern, Trizeps");
+        assertAcceptance(other, result);
+    }
+
+    @Test
+    void withAFixedGymThePlanHoldsOnlyExercisesThatCanBeDoneThere() throws Exception {
+        TestUser user = newUser();
+        UUID gymId = gym(user, "Kellerstudio Halle");
+        Map<String, Object> preference = new LinkedHashMap<>();
+        preference.put("homeGymId", gymId.toString());
+        assertThat(pushOperation(user, "gym-preference", user.ownerId(), "CREATE", preference).get("status").asString()).isEqualTo("APPLIED");
+        executability.recalculate(gymId, true);
+        java.util.Set<UUID> executable = new java.util.HashSet<>(
+            executability.executable(user.ownerId(), gymId).exercises().stream().map(app.gymprint.gym.service.GymExecutability.ExecutableDto::exerciseId).toList()
+        );
+        JsonNode result;
+        try (Session session = session(user)) {
+            result = session.call("generate_workout_plan", "{\"goal\":\"Ganzkörper für Anfänger\",\"exerciseCount\":4}");
+            assertThat(result.get("success").asBoolean()).as(result.toString()).isTrue();
+            assertThat(session.call("generate_workout_plan", "{\"goal\":\"Push\",\"gym\":\"G9\"}").get("error").asString()).isEqualTo("unknown_reference");
+        }
+        assertThat(result.get("gymChecked").asBoolean()).isTrue();
+        assertThat(result.has("hint")).isFalse();
+        CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).getFirst();
+        assertThat(plan.exerciseIds()).hasSize(4).allSatisfy(id -> assertThat(executable).contains(id));
+        assertThat(executable).isNotEmpty();
+    }
+
     // --- Hilfen ------------------------------------------------------------------------------------------------------
 
     /** Ein Lauf mit den Werkzeugen, wie die Agentenschleife sie bekommt (Platzhalter hin und zurück). */
@@ -252,8 +413,12 @@ class CoachToolsIT extends AbstractRepositoryIT {
         private final Map<String, ToolCallback> callbacks = new LinkedHashMap<>();
 
         Session(TestUser user) {
+            this(user, ToolSession.NONE);
+        }
+
+        Session(TestUser user, ToolSession toolSession) {
             this.run = anonymizer.begin(user.ownerId(), AiTask.CHAT);
-            anonymizer.tools(run, registry.callbacks(user.ownerId(), run)).forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
+            anonymizer.tools(run, registry.callbacks(user.ownerId(), run, toolSession)).forEach(callback -> callbacks.put(callback.getToolDefinition().name(), callback));
         }
 
         JsonNode call(String tool, String arguments) {
