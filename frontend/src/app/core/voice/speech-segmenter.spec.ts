@@ -1,4 +1,4 @@
-import { FRAME_SAMPLES, FrameBuffer, SpeechSegmenter } from './speech-segmenter';
+import { FRAME_SAMPLES, FrameBuffer, RecordBuffer, SpeechSegmenter } from './speech-segmenter';
 
 const frame = (value = 0) => new Float32Array(FRAME_SAMPLES).fill(value);
 
@@ -63,5 +63,28 @@ describe('FrameBuffer', () => {
     buffer.clear();
     buffer.push(new Float32Array(511), (f) => frames.push(f));
     expect(frames).toHaveLength(2);
+  });
+});
+
+describe('RecordBuffer (Prüfung #74)', () => {
+  it('behält das Gesagte, wenn ein eigener Ton der App dazwischenkommt', () => {
+    const buffer = new RecordBuffer(16_000, 1_000);
+    buffer.push(new Float32Array(800).fill(0.1));
+    buffer.push(new Float32Array(400).fill(0.9), true);
+    buffer.push(new Float32Array(400).fill(0.2));
+    const samples = buffer.take()!;
+    expect(samples.length).toBe(1200);
+    expect(samples[0]).toBeCloseTo(0.1);
+    expect(samples[1199]).toBeCloseTo(0.2);
+    expect(buffer.take()).toBeNull();
+  });
+
+  it('verwirft zu kurze Aufnahmen und hört an der Höchstlänge auf', () => {
+    const buffer = new RecordBuffer(2_000, 1_000);
+    buffer.push(new Float32Array(500));
+    expect(buffer.take()).toBeNull();
+    buffer.push(new Float32Array(1_500));
+    buffer.push(new Float32Array(1_000));
+    expect(buffer.take()!.length).toBe(1_500);
   });
 });

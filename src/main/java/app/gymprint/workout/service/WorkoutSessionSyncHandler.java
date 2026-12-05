@@ -14,6 +14,7 @@ import app.gymprint.sync.service.SyncOperationType;
 import app.gymprint.sync.service.SyncOutcome;
 import app.gymprint.sync.service.SyncProperties;
 import app.gymprint.workout.domain.GymSource;
+import app.gymprint.workout.domain.InputMethod;
 import app.gymprint.workout.domain.LoggedSet;
 import app.gymprint.workout.domain.SessionExercise;
 import app.gymprint.workout.domain.WorkoutSession;
@@ -30,6 +31,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -320,6 +322,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
         if (completed) {
             compareClientMetrics(session);
+            countInputs(session);
             saved.getCompletesActiveWorkoutId().ifPresent(id -> activeWorkouts.completed(saved.getOwnerId(), id));
             events.publish(new SessionCompleted(saved.getOwnerId(), saved.getId(), saved.getPlanId(), saved.getStartedAt(), saved.getEndedAt()));
             records.forEach(events::publish);
@@ -351,6 +354,39 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         server.put("planFulfillmentPercent", totals.planFulfillmentPercent());
         boolean match = COMPARED_METRICS.stream().allMatch(key -> sameNumber(client.get(key), server.get(key)));
         Counter.builder("gymprint.workout.metrics").tag("result", match ? "match" : "mismatch").register(meters).increment();
+    }
+
+    /** Höchstwert je Zähler und Einheit; mehr kann ein Training nicht haben (Schutz gegen unsinnige Werte). */
+    static final int MAX_VOICE_COUNT = 10_000;
+
+    /**
+     * Kennzahlen der Sprachbefehle ohne Personenbezug (#74, docs/02 §4.3a Qualitätssicherung): Sätze je Eingabeweg
+     * ({@code gymprint.workout.sets}) und die Zähler des Geräts ({@code gymprint.voice.commands} mit {@code result} =
+     * {@code executed}, {@code undone}, {@code not_understood}). Nur Zahlen ohne Person, gespeichert wird nichts.
+     */
+    private void countInputs(WorkoutSession session) {
+        Map<InputMethod, Long> inputs = new EnumMap<>(InputMethod.class);
+        for (var exercise : session.getExercises()) {
+            for (var set : exercise.getSets()) {
+                inputs.merge(set.getInputMethod(), 1L, Long::sum);
+            }
+        }
+        inputs.forEach((input, count) ->
+            Counter.builder("gymprint.workout.sets").tag("input", input.wire()).register(meters).increment(count));
+        Map<?, ?> client = session.getClientMetrics();
+        if (client == null) {
+            return;
+        }
+        countVoice(client.get("voiceCommands"), "executed");
+        countVoice(client.get("voiceUndone"), "undone");
+        countVoice(client.get("voiceNotUnderstood"), "not_understood");
+    }
+
+    private void countVoice(Object value, String result) {
+        if (value instanceof Number number && number.doubleValue() > 0) {
+            double count = Math.min(Math.floor(number.doubleValue()), MAX_VOICE_COUNT);
+            Counter.builder("gymprint.voice.commands").tag("result", result).register(meters).increment(count);
+        }
     }
 
     private static boolean sameNumber(Object client, Object server) {

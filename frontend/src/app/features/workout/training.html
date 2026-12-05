@@ -191,8 +191,23 @@
         </button>
       }
     </div>
-  } @else if (replaceable(exercise) || skippable(exercise)) {
+  } @else if (replaceable(exercise) || skippable(exercise) || addable(exercise)) {
     <div class="exercise-actions">
+      @if (addable(exercise)) {
+        <!-- „Noch ein Satz“ (#74): ein Satz über den Plan hinaus, auch per Sprache -->
+        <button
+          gpButton="text"
+          type="button"
+          data-testid="add-set"
+          [attr.aria-label]="
+            'workout.actions.addSetLabel' | translate: { name: exercise.exerciseName }
+          "
+          (click)="addSetTo(index)"
+        >
+          <gp-icon name="plus" />
+          {{ 'workout.actions.addSet' | translate }}
+        </button>
+      }
       @if (replaceable(exercise)) {
         <button
           gpButton="text"
@@ -338,7 +353,38 @@
               </span>
             }
           </span>
-          @if (band.setId) {
+          @if (band.confirm) {
+            <!-- Rückfrage per Sprache (FA-VOICE-04, TrainingRueckfrage): große Flächen „Ja“ und „Nein“ -->
+            <button
+              gpButton="primary"
+              size="training"
+              type="button"
+              data-testid="voice-yes"
+              (click)="answer(true)"
+            >
+              {{ 'workout.voice.yes' | translate }}
+            </button>
+            <button
+              gpButton="secondary"
+              size="training"
+              type="button"
+              data-testid="voice-no"
+              (click)="answer(false)"
+            >
+              {{ 'workout.voice.no' | translate }}
+            </button>
+          } @else if (band.help) {
+            <button
+              gpButton="secondary"
+              size="training"
+              type="button"
+              data-testid="voice-commands"
+              aria-haspopup="dialog"
+              (click)="openCommands()"
+            >
+              {{ 'workout.voice.commandsButton' | translate }}
+            </button>
+          } @else if (band.setId || band.revert) {
             <button
               gpButton="secondary"
               size="training"

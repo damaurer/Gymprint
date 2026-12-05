@@ -3,7 +3,13 @@ import {
   type WorkoutExercise,
   type WorkoutState,
   activeSet,
+  addSet,
   adjust,
+  canAddSet,
+  countVoice,
+  lastLoggedSet,
+  loggedSetIds,
+  markVoiceSets,
   changeExerciseType,
   completeSet,
   correctSet,
@@ -646,5 +652,85 @@ describe('Erfassungsart im Training wechseln (FA-TYPE-03, #68)', () => {
   it('ändert nichts bei gleicher Wahl', () => {
     const current = state(exercise());
     expect(changeExerciseType(current, 0, 'reps_weight', false, 'new')).toBe(current);
+  });
+});
+
+describe('Satz hinzufügen und Sprachbefehle (#74)', () => {
+  function done(): WorkoutState {
+    let current = state(
+      exercise(),
+      exercise({ id: 'x2', exerciseId: 'row', exerciseName: 'Rudern' }),
+    );
+    current = adjust(current, 'weightKg', 62.5);
+    current = completeSet(current, 's1', AT)!.state;
+    current = completeSet(current, 's2', '2026-11-26T10:02:00.000Z')!.state;
+    return current;
+  }
+
+  it('fügt einer fertigen Übung einen Satz hinzu, vorbelegt mit dem letzten Satz', () => {
+    const before = done();
+    expect(before.currentIndex).toBe(1);
+    const next = addSet(before, 0, AT);
+    expect(next.currentIndex).toBe(0);
+    expect(next.exercises[0]!.extraSets).toBe(1);
+    expect(isExerciseDone(next.exercises[0]!)).toBe(false);
+    expect(plannedCount(next.exercises[0]!)).toBe(3);
+    expect(activeSet(next)).toMatchObject({ number: 3, values: { weightKg: 62.5, reps: 10 } });
+    const after = completeSet(next, 's3', AT)!;
+    expect(isExerciseDone(after.state.exercises[0]!)).toBe(true);
+    expect(after.set.adjusted).toBeUndefined();
+  });
+
+  it('fügt einseitig ein Paar hinzu und nicht in Gruppen oder übersprungenen Übungen', () => {
+    const sided = exercise({
+      targets: [
+        { reps: 10, side: 'left' },
+        { reps: 10, side: 'right' },
+      ],
+    });
+    expect(addSet(state(sided), 0, AT).exercises[0]!.extraSets).toBe(2);
+    expect(canAddSet(exercise({ groupId: 'g1', groupType: 'superset' }))).toBe(false);
+    expect(canAddSet(exercise({ skipped: { reason: 'other', at: AT } }))).toBe(false);
+    const grouped = state(exercise({ groupId: 'g1', groupType: 'superset' }));
+    expect(addSet(grouped, 0, AT)).toBe(grouped);
+  });
+
+  it('kennzeichnet neue Sätze als Sprache, findet den letzten Satz und zählt Befehle', () => {
+    const before = done();
+    const known = loggedSetIds(before);
+    expect(known).toEqual(new Set(['s1', 's2']));
+    const next = completeSet(addSet(before, 0, AT), 's3', '2026-11-26T10:05:00.000Z')!.state;
+    const marked = markVoiceSets(next, known);
+    expect(marked.exercises[0]!.loggedSets.map((set) => set.inputMethod)).toEqual([
+      'tap',
+      'tap',
+      'voice',
+    ]);
+    expect(markVoiceSets(marked, known)).toBe(marked);
+    expect(lastLoggedSet(marked)).toMatchObject({ exerciseIndex: 0, set: { id: 's3' } });
+    expect(lastLoggedSet(state(exercise()))).toBeNull();
+
+    const counted = countVoice(countVoice(marked, 'commands'), 'notUnderstood');
+    expect(counted.voiceStats).toEqual({ commands: 1, undone: 0, notUnderstood: 1 });
+    expect(readState(JSON.parse(JSON.stringify(counted))).voiceStats).toEqual(counted.voiceStats);
+    expect(
+      readState({ exercises: [], voiceStats: { commands: -1, undone: 'x' } }).voiceStats,
+    ).toEqual({
+      commands: 0,
+      undone: 0,
+      notUnderstood: 0,
+    });
+    const workout: ActiveWorkout = {
+      id: 'w1',
+      startedAt: AT,
+      planId: null,
+      planName: null,
+      state: counted,
+    };
+    expect(sessionPatch(workout, '2026-11-26T11:00:00.000Z')['clientMetrics']).toMatchObject({
+      voiceCommands: 1,
+      voiceUndone: 0,
+      voiceNotUnderstood: 1,
+    });
   });
 });

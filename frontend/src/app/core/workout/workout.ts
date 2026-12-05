@@ -190,6 +190,11 @@ export interface WorkoutExercise {
    * vom Server beim Zusammenführen gesetzt. Beide bleiben, bis die Person einen löscht oder beide behält.
    */
   readonly possibleDuplicateSetIds?: readonly string[];
+  /**
+   * Im Training hinzugefügte Sätze über die Zielsätze hinaus („Noch ein Satz“, #74), gezählt wie Arbeitssätze (einseitig
+   * je Seite). Sie stehen nicht im Plan und zählen nicht zur Planerfüllung; vorbelegt mit dem letzten Satz.
+   */
+  readonly extraSets?: number;
 }
 
 /**
@@ -238,6 +243,15 @@ export interface WorkoutState {
    * Satz, der hier steht, kommt dabei nicht zurück.
    */
   readonly removedSetIds?: readonly string[];
+  /** Zähler der Sprachbefehle ohne Personenbezug (#74); gehen beim Abschluss nur als Kennzahl an den Server. */
+  readonly voiceStats?: VoiceStats;
+}
+
+/** Sprachbefehle eines Trainings (docs/02 §4.3a Qualitätssicherung): ausgeführt, zurückgenommen, nicht verstanden. */
+export interface VoiceStats {
+  readonly commands: number;
+  readonly undone: number;
+  readonly notUnderstood: number;
 }
 
 /**
@@ -318,7 +332,85 @@ export function readState(value: unknown): WorkoutState {
     removedSetIds: Array.isArray(state.removedSetIds)
       ? state.removedSetIds.filter((id): id is string => typeof id === 'string')
       : undefined,
+    voiceStats: readVoiceStats(state.voiceStats),
   });
+}
+
+function readVoiceStats(value: unknown): VoiceStats | undefined {
+  const stats = value as Partial<VoiceStats> | undefined;
+  if (!stats || typeof stats !== 'object') return undefined;
+  const count = (key: keyof VoiceStats) => {
+    const number = stats[key];
+    return typeof number === 'number' && Number.isFinite(number) && number > 0
+      ? Math.floor(number)
+      : 0;
+  };
+  return {
+    commands: count('commands'),
+    undone: count('undone'),
+    notUnderstood: count('notUnderstood'),
+  };
+}
+
+/** Zählt einen Sprachbefehl (#74). */
+export function countVoice(state: WorkoutState, key: keyof VoiceStats): WorkoutState {
+  const stats = state.voiceStats ?? { commands: 0, undone: 0, notUnderstood: 0 };
+  return { ...state, voiceStats: { ...stats, [key]: stats[key] + 1 } };
+}
+
+/** Sätze, die nicht in `known` stehen, als „per Sprache erfasst“ kennzeichnen (FA-VOICE-10). */
+export function markVoiceSets(state: WorkoutState, known: ReadonlySet<string>): WorkoutState {
+  let changed = false;
+  const exercises = state.exercises.map((exercise) => {
+    if (exercise.loggedSets.every((set) => known.has(set.id) || set.inputMethod === 'voice'))
+      return exercise;
+    changed = true;
+    return {
+      ...exercise,
+      loggedSets: exercise.loggedSets.map((set) =>
+        known.has(set.id) ? set : { ...set, inputMethod: 'voice' as const },
+      ),
+    };
+  });
+  return changed ? { ...state, exercises } : state;
+}
+
+/** IDs aller erfassten Sätze. */
+export function loggedSetIds(state: WorkoutState): Set<string> {
+  return new Set(state.exercises.flatMap((exercise) => exercise.loggedSets.map((set) => set.id)));
+}
+
+/** Der zuletzt erfasste Satz des Trainings (für „Rückgängig“ und „Letzten Satz korrigieren“). */
+export function lastLoggedSet(
+  state: WorkoutState,
+): { readonly set: LoggedSet; readonly exerciseIndex: number } | null {
+  let best: { set: LoggedSet; exerciseIndex: number } | null = null;
+  state.exercises.forEach((exercise, exerciseIndex) => {
+    for (const set of exercise.loggedSets)
+      if (!best || set.completedAt >= best.set.completedAt) best = { set, exerciseIndex };
+  });
+  return best;
+}
+
+/** „Noch ein Satz“ (#74) geht bei Übungen außerhalb von Gruppen, die nicht übersprungen sind. */
+export function canAddSet(exercise: WorkoutExercise): boolean {
+  return !exercise.skipped && !exercise.groupId;
+}
+
+/**
+ * „Noch ein Satz“ (#74): ein Satz mehr für die Übung (einseitig ein Paar), die damit aktuell wird. Der Satz steht nicht
+ * im Plan und ist mit dem letzten Satz vorbelegt.
+ */
+export function addSet(state: WorkoutState, index: number, at: string): WorkoutState {
+  const exercise = state.exercises[index];
+  if (!exercise || !canAddSet(exercise)) return state;
+  // Fehlen noch Sätze, kommt der neue nach ihnen
+  const extra = (exercise.extraSets ?? 0) + (isSided(exercise) ? 2 : 1);
+  return {
+    ...replaceExercise(state, index, { ...exercise, extraSets: extra }),
+    currentIndex: index,
+    lastInputAt: at,
+  };
 }
 
 function readRoundClock(
@@ -590,8 +682,9 @@ export function isExerciseDone(exercise: WorkoutExercise): boolean {
  * beim Wechsel der Art nach reinen Aufwärmsätzen (`changeExerciseType`) und braucht keinen weiteren.
  */
 function requiredSets(exercise: WorkoutExercise): number {
-  if (exercise.targets.length > 0) return exercise.targets.length;
-  return exercise.loggedSets.length > 0 ? 0 : 1;
+  const extra = exercise.extraSets ?? 0;
+  if (exercise.targets.length > 0) return exercise.targets.length + extra;
+  return (exercise.loggedSets.length > 0 ? 0 : 1) + extra;
 }
 
 export function phaseOf(state: WorkoutState): WorkoutPhase {
@@ -636,9 +729,8 @@ export function setLabels(exercise: WorkoutExercise): SetLabel[] {
 export function plannedCount(exercise: WorkoutExercise): number {
   // Übersprungen (#72): Was nicht mehr kommt, zählt im Fortschritt nicht mit
   if (exercise.skipped) return doneCount(exercise);
-  const planned = isSided(exercise)
-    ? Math.ceil(exercise.targets.length / 2)
-    : exercise.targets.length;
+  const sets = exercise.targets.length + (exercise.extraSets ?? 0);
+  const planned = isSided(exercise) ? Math.ceil(sets / 2) : sets;
   return Math.max(planned, doneCount(exercise), Math.min(requiredSets(exercise), 1));
 }
 
@@ -679,11 +771,16 @@ export function activeSet(state: WorkoutState): ActiveSet | null {
   // Aufwärmen links verbraucht keinen Zielsatz: rechts gilt dann der Zielsatz der rechten Seite des nächsten Paars
   const targetIndex = pairedLeft?.setType === 'warmup' ? setIndex + 1 : setIndex;
   const target = exercise.targets[targetIndex];
+  // Hinzugefügter Satz ohne Zielsatz (#74): wie der letzte Arbeitssatz dieser Seite
+  const extra =
+    !target && targetIndex >= exercise.targets.length
+      ? [...workSets(exercise)].reverse().find((set) => set.side === side)
+      : undefined;
   const values = prefill(exercise.trackingType, {
     draft: exercise.draft,
     carry: exercise.carry,
     target,
-    previous: exercise.previous[targetIndex],
+    previous: exercise.previous[targetIndex] ?? (extra ? pickValues(extra) : undefined),
   });
   const labels = setLabels(exercise);
   const number = pairedLeft
@@ -1496,7 +1593,15 @@ export function sessionPatch(
         ),
       }),
     ),
-    clientMetrics,
+    // Sprachbefehle nur als Zähler ohne Personenbezug (#74); der Server speichert sie nicht
+    clientMetrics: workout.state.voiceStats
+      ? {
+          ...clientMetrics,
+          voiceCommands: workout.state.voiceStats.commands,
+          voiceUndone: workout.state.voiceStats.undone,
+          voiceNotUnderstood: workout.state.voiceStats.notUnderstood,
+        }
+      : clientMetrics,
   };
 }
 

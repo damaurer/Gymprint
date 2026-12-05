@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
@@ -44,6 +45,17 @@ import {
   timerElapsed,
 } from '../../core/workout/set-timer';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
+import { checkPlausible, resolveValues } from '../../core/voice/voice-action';
+import {
+  type SpokenValue,
+  type VoiceIntent,
+  type VoiceQuestion,
+  parseCommand,
+} from '../../core/voice/voice-command';
+import { VoiceFeedbackService } from '../../core/voice/voice-feedback.service';
+import { seconds as secondsOf } from '../../core/voice/voice-command';
+import type { VoiceLanguage } from '../../core/voice/voice-protocol';
+import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import {
   type RoundPosition,
   completeMinute,
@@ -70,6 +82,12 @@ import {
   type WorkoutState,
   activeSet,
   addExercises,
+  addSet,
+  canAddSet,
+  countVoice,
+  lastLoggedSet,
+  loggedSetIds,
+  markVoiceSets,
   keepDuplicates,
   possibleDuplicates,
   adjust,
@@ -121,6 +139,7 @@ import {
 import { replacementCandidates } from '../../core/workout/replacements';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
+import { SETTING_LIMITS } from '../../core/exercises/exercise-settings';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -148,12 +167,15 @@ import { SetText } from './set-text';
 import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
 import { VoiceIndicator, VoiceRow } from './voice-control';
+import { VoiceCommandsSheet } from './voice-commands-sheet';
 
 /** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */
 export const MAX_WORKOUT_EXERCISES = 60;
 
 /** So lange steht das Bestätigungsband mit „Rückgängig“ (FA-LOG-03, docs/02 §4.3a). */
 export const CONFIRM_BAND_MS = 5000;
+/** So lange wartet eine Rückfrage per Sprache auf „Ja“ oder „Nein“ (FA-VOICE-04). */
+export const QUESTION_BAND_MS = 15000;
 
 /** Platzhalter für die Abschlusszeit im vorberechneten Stand der Benachrichtigung; der Service Worker ersetzt ihn. */
 const NOTIFICATION_PLACEHOLDER_AT = new Date(0).toISOString();
@@ -190,6 +212,17 @@ interface Band {
   readonly text: string;
   /** Der Satz ist eine neue Bestleistung (FA-RES-04): „Neue Bestleistung · Schwerstes Gewicht: 102,5 kg × 5“. */
   readonly record?: string;
+  /**
+   * Stand vor einer Änderung per Sprache ohne neuen Satz (Wert, Überspringen, Satz hinzufügen, Korrektur, #74):
+   * „Rückgängig“ stellt ihn wieder her.
+   */
+  readonly revert?: WorkoutState;
+  /** Rückfrage (FA-VOICE-04, `TrainingRueckfrage`): „Ja“ führt den Befehl aus, „Nein“ verwirft ihn. */
+  readonly confirm?: () => void;
+  /** „Nicht verstanden“: Schaltfläche zur Befehlsübersicht. */
+  readonly help?: boolean;
+  /** Ergebnis eines Sprachbefehls (für die Kennzahl „Rückgängig nach Sprachbefehl“). */
+  readonly voice?: boolean;
 }
 
 /**
@@ -235,6 +268,8 @@ export class Training {
   private readonly history = inject(WorkoutHistory);
   private readonly recordText = inject(RecordText);
   private readonly settings = inject(SettingsService);
+  private readonly weightUnit = inject(PreferencesService).weightUnit;
+  private readonly feedback = inject(VoiceFeedbackService);
   /** Anstrengung und Notiz je Satz (FA-LOG-04), standardmäßig aus. */
   protected readonly logEffort = this.settings.logEffort;
   protected readonly logNote = this.settings.logNote;
@@ -263,7 +298,11 @@ export class Training {
   protected readonly phase = computed(() => phaseOf(this.state()));
   /** Sprachbefehle (#73): Mikrofonfläche nur mit eingeschalteten Sprachbefehlen und auf dem Gerät des Trainings. */
   protected readonly voiceShown = computed(() => this.device.voiceEnabled() && !this.readOnly());
-  protected readonly voiceActive = computed(() => !this.readOnly() && this.phase() !== 'finished');
+  /**
+   * Zugehört wird, bis das Training gespeichert ist (#74): auch nach dem letzten Satz, damit „Training beenden“,
+   * „Noch ein Satz“ und „Rückgängig“ per Sprache gehen.
+   */
+  protected readonly voiceActive = computed(() => !this.readOnly());
   protected readonly voiceNames = computed(
     () => this.state().exercises.map((exercise) => exercise.exerciseName),
     { equal: (a, b) => a.length === b.length && a.every((name, i) => name === b[i]) },
@@ -518,6 +557,10 @@ export class Training {
   private goalReached: string | null = null;
   /** Zuletzt gesehene Minute der Uhr (EMOM) bzw. ihr Ende, um Wechsel zu erkennen (#70). */
   private clockSeen: { startedAt: string; minute: number; ended: boolean } | null = null;
+  /** Während eines Sprachbefehls: Sätze davor; neue Sätze werden beim Speichern als „per Sprache“ gekennzeichnet. */
+  private voiceKnown: Set<string> | null = null;
+  /** Während eines Sprachbefehls: ob schon gespeichert wurde. */
+  private voicePersisted = false;
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -579,6 +622,16 @@ export class Training {
     const onMedia = () => this.columns.set(!!media?.matches);
     onMedia();
     media?.addEventListener('change', onMedia);
+
+    // Sprachbefehle (#74): erkannte Texte aus der Erkennung auf dem Gerät auswerten
+    const recognition = inject(VoiceRecognitionService);
+    recognition.texts.pipe(takeUntilDestroyed()).subscribe((text) => this.onVoice(text.text));
+    // Während einer Rückfrage lässt der Vorfilter „Ja“ und „Nein“ durch
+    effect(() => {
+      const asking = !!this.band()?.confirm;
+      untracked(() => recognition.expectsAnswer.set(asking));
+    });
+    inject(DestroyRef).onDestroy(() => recognition.expectsAnswer.set(false));
 
     const wakeLock = inject(WakeLockService);
     wakeLock.acquire();
@@ -1068,9 +1121,34 @@ export class Training {
   /** Rückgängig im Bestätigungsband (FA-LOG-03). */
   protected undo(): void {
     const band = this.band();
-    if (!band?.setId) return;
+    if (!band?.setId && !band?.revert) return;
     this.hideBand();
-    this.apply(undoSet(this.state(), band.setId));
+    const counted = band.voice ? countVoice(this.state(), 'undone') : this.state();
+    if (!band.revert) {
+      this.apply(undoSet(counted, band.setId!));
+      return;
+    }
+    // Per Sprache: Stand vor dem Befehl, auch die Werte (ein verhörtes „800 Kilo“ bleibt nicht im Satz stehen); ein
+    // erfasster Satz bleibt zurückgenommen, damit ihn das Zusammenführen nicht zurückholt
+    const removed = band.setId ? undoSet(counted, band.setId).removedSetIds : counted.removedSetIds;
+    const restored: WorkoutState = { ...band.revert, voiceStats: counted.voiceStats };
+    this.apply(removed ? { ...restored, removedSetIds: removed } : restored);
+  }
+
+  /** Rückfrage im Band: „Ja“ führt aus, „Nein“ verwirft (FA-VOICE-04). */
+  protected answer(yes: boolean): void {
+    const confirm = this.band()?.confirm;
+    if (!confirm) return;
+    this.hideBand();
+    if (yes) this.asVoice(confirm);
+  }
+
+  /** Befehlsübersicht (FA-VOICE-09). */
+  protected openCommands(): void {
+    this.sheets.open(VoiceCommandsSheet, {
+      data: null,
+      label: this.t('workout.voice.commands.title'),
+    });
   }
 
   protected select(index: number): void {
@@ -1152,6 +1230,21 @@ export class Training {
     this.restStatus.set(this.t('workout.skip.done', { name: exercise.exerciseName }));
   }
 
+  /** „Satz hinzufügen“ an einer fertigen Übung (#74); dieselbe Aktion wie „Noch ein Satz“ per Sprache. */
+  protected addable(exercise: WorkoutExercise): boolean {
+    return !this.readOnly() && canAddSet(exercise) && isExerciseDone(exercise);
+  }
+
+  protected addSetTo(index: number): void {
+    if (this.readOnly()) return;
+    const next = addSet(this.state(), index, this.clock().toISOString());
+    if (next === this.state()) return;
+    this.hideBand();
+    this.apply(next);
+    const active = activeSet(next);
+    if (active) this.restStatus.set(this.t('workout.voice.setAdded', { number: active.number }));
+  }
+
   /** „Doch trainieren“: Überspringen zurücknehmen. */
   protected unskip(index: number): void {
     if (this.readOnly()) return;
@@ -1219,6 +1312,402 @@ export class Training {
         ? this.t('workout.add.doneOne', { name: added[0]!.exerciseName })
         : this.t('workout.add.done', { count: added.length }),
     );
+  }
+
+  // --- Sprachbefehle (#74, docs/02 §4.3a Stufen 4 und 5) ---
+
+  private voiceLanguage(): VoiceLanguage {
+    return this.language() === 'en' ? 'en' : 'de';
+  }
+
+  /**
+   * Ein erkannter Text: Grundbefehl verstehen, prüfen und über dieselben Aktionen wie beim Tippen ausführen. Jede
+   * Ausführung bestätigt das Band (groß, mit „Rückgängig“), eine Ansage und Vibration (FA-VOICE-03).
+   */
+  private onVoice(text: string): void {
+    if (this.readOnly() || !this.voiceActive()) return;
+    const pending = this.band()?.confirm;
+    const intent = parseCommand(text, {
+      language: this.voiceLanguage(),
+      equipmentNames: this.current()?.equipmentSettings?.map((entry) => entry.name),
+      expectsAnswer: !!pending,
+    });
+    if (!intent) {
+      this.voiceNotUnderstood();
+      return;
+    }
+    if (intent.type === 'yes' || intent.type === 'no') {
+      if (!pending) {
+        this.voiceNotUnderstood();
+        return;
+      }
+      this.answer(intent.type === 'yes');
+      if (intent.type === 'no') this.voiceReply(this.t('workout.voice.discarded'));
+      return;
+    }
+    // Ein neuer Befehl ersetzt eine offene Rückfrage
+    if (pending) this.hideBand();
+    this.state.set(countVoice(this.state(), 'commands'));
+    this.asVoice(() => this.runVoice(intent));
+  }
+
+  /**
+   * Führt `run` als Sprachbefehl aus: neue Sätze bekommen den Eingabeweg „Sprache“, ein neues Band wird angesagt und
+   * zählt für „Rückgängig nach Sprachbefehl“.
+   */
+  private asVoice(run: () => void): void {
+    const before = this.band();
+    const snapshot = this.state();
+    this.voiceKnown = loggedSetIds(this.state());
+    this.voicePersisted = false;
+    try {
+      run();
+      if (!this.voicePersisted) this.persist();
+    } finally {
+      this.voiceKnown = null;
+    }
+    const band = this.band();
+    if (band && band !== before && !band.confirm && !band.help && !band.voice) {
+      // Ein per Sprache erfasster Satz wird mit „Rückgängig“ ganz zurückgenommen, auch seine Werte
+      this.band.set({
+        ...band,
+        voice: true,
+        revert: band.revert ?? (band.setId ? snapshot : undefined),
+      });
+      this.feedback.confirm(this.spoken(band.text), this.voiceLanguage());
+    }
+  }
+
+  private runVoice(intent: VoiceIntent): void {
+    const state = this.state();
+    const active = this.active();
+    const exercise = this.current();
+    switch (intent.type) {
+      case 'complete':
+        if (intent.values.length > 0) this.voiceComplete(intent.values);
+        else if (this.roundAction() === 'wait' || this.phase() === 'finished')
+          this.voiceReject('notPossible');
+        else this.primary();
+        return;
+      case 'lastTime': {
+        if (!active || !exercise) return this.voiceReject('noSet');
+        const previous = exercise.previous[active.setIndex];
+        if (!previous) return this.voiceReject('noLastTime');
+        const values: SetValues = {};
+        for (const field of valueFields(exercise.trackingType))
+          if (previous[field] !== undefined)
+            (values as Record<string, number>)[field] = previous[field]!;
+        return this.commitComplete(values);
+      }
+      case 'set':
+        return this.voiceSet(intent.values, false);
+      case 'delta':
+        if (
+          this.resting() &&
+          intent.values.every((value) => value.kind === 'time' && value.value > 0)
+        )
+          return this.voiceExtend(intent.values.reduce((sum, value) => sum + secondsOf(value), 0));
+        return this.voiceSet(intent.values, true);
+      case 'side':
+        if (!active?.side) return this.voiceReject('noSide');
+        if (active.side !== intent.side)
+          return this.voiceReject(active.side === 'left' ? 'leftFirst' : 'rightFirst');
+        return this.voiceComplete(intent.values);
+      case 'skipRest':
+        if (!this.resting()) return this.voiceReject('noRest');
+        this.skipRest();
+        return this.voiceBand(this.t('workout.rest.skipped'));
+      case 'extendRest':
+        return this.voiceExtend(intent.seconds);
+      case 'next':
+      case 'previous': {
+        this.move(intent.type === 'next' ? 1 : -1);
+        if (this.state().currentIndex === state.currentIndex) return this.voiceReject('noExercise');
+        return this.voiceBand(this.current()?.exerciseName ?? '');
+      }
+      case 'skip': {
+        if (!exercise || !this.skippable(exercise)) return this.voiceReject('notPossible');
+        this.apply(
+          skipExercise(
+            state,
+            state.currentIndex,
+            intent.reason,
+            undefined,
+            this.clock().toISOString(),
+          ),
+        );
+        return this.voiceBand(
+          `${this.t('workout.skip.done', { name: exercise.exerciseName })} · ${this.t('workout.skip.reason.' + intent.reason)}`,
+          state,
+        );
+      }
+      case 'replace':
+        if (!exercise || !this.replaceable(exercise)) return this.voiceReject('notPossible');
+        void this.replace(state.currentIndex);
+        return;
+      case 'addSet':
+        return this.voiceAddSet();
+      case 'undo':
+        return this.voiceUndo();
+      case 'correct':
+        return this.voiceCorrect(intent.values);
+      case 'ask':
+        return this.voiceAnswer(intent.question);
+      case 'start':
+        if (this.roundAction() === 'start') this.startRound();
+        else if (this.timed() && !this.timer()) this.startSetTimer();
+        else return this.voiceReject('notPossible');
+        return this.voiceBand(this.t('workout.timer.started'));
+      case 'stop':
+        if (!this.currentTimer()) return this.voiceReject('notPossible');
+        return this.stopSetTimer();
+      case 'round': {
+        const round = this.roundAction();
+        if (round === 'round') return this.completeRound();
+        if (round === 'minute') return this.completeMinute();
+        return this.voiceReject('notPossible');
+      }
+      case 'equipment':
+        return this.voiceEquipment(intent.name, intent.value);
+      case 'end':
+        return this.end();
+    }
+  }
+
+  /** Vergleichswerte der Plausibilitätsprüfung: letzter Satz der Übung, sonst letztes Training, sonst Vorbelegung. */
+  private reference(exercise: WorkoutExercise, values: SetValues, setIndex: number): SetValues {
+    const work = workSets(exercise);
+    return work.at(-1) ?? exercise.previous[setIndex] ?? values;
+  }
+
+  /** Prüft Werte und führt `run` aus, bei Zweifel erst nach „Ja“ (FA-VOICE-04). */
+  private checked(
+    exercise: WorkoutExercise,
+    values: SetValues,
+    reference: SetValues,
+    run: () => void,
+  ): void {
+    const result = checkPlausible(values, reference, {
+      unit: this.weightUnit(),
+      min: (field) => this.inputs.min(field),
+      max: (field) => this.inputs.max(field),
+      step: (field) => this.inputs.step(field, exercise),
+    });
+    if (result.kind === 'range') return this.voiceReject('range');
+    if (result.kind === 'ask') {
+      const text = this.t('workout.voice.question', {
+        value: this.describe({ [result.field]: result.value }, exercise),
+      });
+      this.showBand({ text, confirm: run }, QUESTION_BAND_MS);
+      this.feedback.ask(this.spoken(text), this.voiceLanguage());
+      return;
+    }
+    run();
+  }
+
+  private resolve(
+    spoken: readonly SpokenValue[],
+    exercise: WorkoutExercise,
+    current: SetValues,
+    delta = false,
+  ) {
+    return resolveValues(
+      spoken,
+      {
+        trackingType: exercise.trackingType,
+        fields: valueFields(exercise.trackingType),
+        current,
+        unit: this.weightUnit(),
+      },
+      delta,
+    );
+  }
+
+  /** „Acht mal achtzig“: Satz mit diesen Werten abschließen. */
+  private voiceComplete(spoken: readonly SpokenValue[]): void {
+    const active = this.active();
+    const exercise = this.current();
+    if (!active || !exercise) return this.voiceReject('noSet');
+    const values = this.resolve(spoken, exercise, active.values);
+    if (!values) return this.voiceNotUnderstood();
+    this.checked(exercise, values, this.reference(exercise, active.values, active.setIndex), () =>
+      this.commitComplete(values),
+    );
+  }
+
+  /** Werte in den aktiven Satz übernehmen, dann wie „Satz abschließen“. */
+  private commitComplete(values: SetValues): void {
+    let state = this.state();
+    for (const [field, value] of Object.entries(values) as [keyof SetValues, number][])
+      state = adjust(state, field, value);
+    this.state.set(state);
+    if (this.currentTimer()) this.stopSetTimer();
+    else this.complete();
+  }
+
+  /** „Zehn Wiederholungen“, „Plus zweieinhalb“: nur die Werte des aktiven Satzes ändern. */
+  private voiceSet(spoken: readonly SpokenValue[], delta: boolean): void {
+    const active = this.active();
+    const exercise = this.current();
+    if (!active || !exercise) return this.voiceReject('noSet');
+    const values = this.resolve(spoken, exercise, active.values, delta);
+    if (!values || Object.keys(values).length === 0) return this.voiceNotUnderstood();
+    this.checked(exercise, values, this.reference(exercise, active.values, active.setIndex), () => {
+      const before = this.state();
+      let state = before;
+      for (const [field, value] of Object.entries(values) as [keyof SetValues, number][])
+        state = adjust(state, field, value);
+      this.apply(state);
+      const next = activeSet(this.state());
+      this.voiceBand(
+        this.t('workout.voice.changed', { values: this.describe(next?.values, exercise) }),
+        before,
+      );
+    });
+  }
+
+  private voiceExtend(seconds: number): void {
+    if (seconds <= 0) return this.voiceNotUnderstood();
+    this.state.set(extendRest(this.state(), this.clock().toISOString(), seconds));
+    this.now.set(this.clock().getTime());
+    this.persist();
+    this.voiceBand(
+      this.t('workout.voice.restExtended', { duration: this.format.duration(seconds) }),
+    );
+  }
+
+  /** „Noch ein Satz“: an der aktuellen Übung bzw., solange sie nicht begonnen ist, an der zuletzt trainierten. */
+  private voiceAddSet(): void {
+    const state = this.state();
+    const current = this.current();
+    const last = lastLoggedSet(state);
+    const index =
+      current && current.loggedSets.length === 0 && last ? last.exerciseIndex : state.currentIndex;
+    const exercise = state.exercises[index];
+    if (!exercise || !canAddSet(exercise)) return this.voiceReject('notPossible');
+    this.apply(addSet(state, index, this.clock().toISOString()));
+    const active = activeSet(this.state());
+    this.voiceBand(
+      this.t('workout.voice.setAddedTo', {
+        number: active?.number ?? 1,
+        name: exercise.exerciseName,
+      }),
+      state,
+    );
+  }
+
+  /** „Rückgängig“: was das Band anbietet, sonst der zuletzt erfasste Satz. */
+  private voiceUndo(): void {
+    const band = this.band();
+    if (band?.setId || band?.revert) {
+      this.undo();
+      return this.voiceBand(this.t('workout.voice.undone'));
+    }
+    const last = lastLoggedSet(this.state());
+    if (!last) return this.voiceReject('nothing');
+    const state =
+      last.set.inputMethod === 'voice' ? countVoice(this.state(), 'undone') : this.state();
+    this.apply(undoSet(state, last.set.id));
+    this.voiceBand(this.t('workout.voice.undone'));
+  }
+
+  /** „Letzten Satz korrigieren auf sieben“ (FA-LOG-03). */
+  private voiceCorrect(spoken: readonly SpokenValue[]): void {
+    const last = lastLoggedSet(this.state());
+    if (!last) return this.voiceReject('nothing');
+    const exercise = this.state().exercises[last.exerciseIndex]!;
+    const current = pickValues(last.set);
+    const values = this.resolve(spoken, exercise, current);
+    if (!values) return this.voiceNotUnderstood();
+    this.checked(exercise, values, current, () => {
+      const before = this.state();
+      this.apply(correctSet(before, last.set.id, { ...current, ...values }, markOf(last.set)));
+      this.voiceBand(
+        this.t('workout.voice.corrected', {
+          values: this.describe({ ...current, ...values }, exercise),
+        }),
+        before,
+      );
+    });
+  }
+
+  /** Abfragen: Antwort als Anzeige und Ansage. */
+  private voiceAnswer(question: VoiceQuestion): void {
+    const exercise = this.current();
+    const active = this.active();
+    if (question === 'remaining') {
+      const left = (item: WorkoutExercise) => Math.max(plannedCount(item) - doneCount(item), 0);
+      const total = this.state().exercises.reduce((sum, item) => sum + left(item), 0);
+      return this.voiceBand(
+        this.t('workout.voice.answer.remaining', {
+          count: exercise ? left(exercise) : 0,
+          total,
+        }),
+      );
+    }
+    if (question === 'next') {
+      const next = this.nextSet();
+      return this.voiceBand(
+        next && exercise
+          ? `${exercise.exerciseName} · ${next}`
+          : this.t('workout.voice.answer.allDone'),
+      );
+    }
+    const previous = active && exercise ? exercise.previous[active.setIndex] : undefined;
+    this.voiceBand(
+      previous && exercise
+        ? this.t('workout.voice.answer.lastTime', { values: this.describe(previous, exercise) })
+        : this.t('workout.voice.reject.noLastTime'),
+    );
+  }
+
+  /** „Sitzhöhe fünf“: Geräteeinstellung der aktuellen Übung setzen (FA-SET-EX-02). */
+  private voiceEquipment(name: string, value: string): void {
+    const exercise = this.current();
+    if (!exercise) return this.voiceReject('notPossible');
+    const entries = exercise.equipmentSettings ?? [];
+    const key = name.toLocaleLowerCase();
+    const known = entries.find((entry) => entry.name.toLocaleLowerCase() === key);
+    if (!known && entries.length >= SETTING_LIMITS.entries) return this.voiceReject('notPossible');
+    const next = known
+      ? entries.map((entry) => (entry === known ? { name: entry.name, value } : entry))
+      : [...entries, { name, value }];
+    const before = this.state();
+    this.apply(changeEquipmentSettings(before, exercise.exerciseId, next));
+    this.voiceBand(this.t('workout.voice.equipment', { name: known?.name ?? name, value }), before);
+  }
+
+  /** Ergebnis eines Sprachbefehls ohne eigenes Band; `revert` macht es rückgängig. */
+  private voiceBand(text: string, revert?: WorkoutState): void {
+    this.showBand(revert ? { text, revert } : { text });
+    this.restStatus.set(text);
+  }
+
+  private voiceReject(reason: string): void {
+    this.voiceReply(this.t(`workout.voice.reject.${reason}`));
+  }
+
+  private voiceReply(text: string): void {
+    this.showBand({ text, voice: true });
+    this.feedback.ask(this.spoken(text), this.voiceLanguage());
+  }
+
+  /** „Nicht verstanden“ mit Befehlsübersicht (docs/02 §4.3a Stufe 4). */
+  private voiceNotUnderstood(): void {
+    this.state.set(countVoice(this.state(), 'notUnderstood'));
+    this.persist();
+    const text = this.t('workout.voice.notUnderstood');
+    this.showBand({ text, help: true });
+    this.feedback.ask(text, this.voiceLanguage());
+  }
+
+  /** Ansagetext: „80 kg × 8“ wird „80 kg mal 8“. */
+  private spoken(text: string): string {
+    return text
+      .replaceAll('×', ` ${this.t('workout.voice.times')} `)
+      .replace(/\s*·\s*/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   private libraryName(exercise: { nameDe: string; nameEn: string }): string {
@@ -1433,10 +1922,10 @@ export class Training {
     this.select(neighbour(this.state(), direction));
   }
 
-  private showBand(band: Band): void {
+  private showBand(band: Band, ms = CONFIRM_BAND_MS): void {
     clearTimeout(this.bandTimer);
     this.band.set(band);
-    this.bandTimer = setTimeout(() => this.band.set(null), CONFIRM_BAND_MS);
+    this.bandTimer = setTimeout(() => this.band.set(null), ms);
   }
 
   private hideBand(): void {
@@ -1574,6 +2063,11 @@ export class Training {
   private persist(): void {
     // Auf einem anderen Gerät läuft das Training: hier wird nichts gespeichert (#72)
     if (this.readOnly()) return;
+    // Per Sprache erfasste Sätze tragen den Eingabeweg (FA-VOICE-10)
+    if (this.voiceKnown) {
+      this.state.set(markVoiceSets(this.state(), this.voiceKnown));
+      this.voicePersisted = true;
+    }
     const state = this.state();
     this.lastStored = JSON.stringify(state);
     this.writes++;

@@ -138,3 +138,38 @@ export class FrameBuffer {
     this.filled = 0;
   }
 }
+
+/**
+ * Aufnahme der Sprechtaste (#73): sammelt Ton bis `take`, höchstens `maxSamples`. Kürzeres als `minSamples` ist kein
+ * Befehl (versehentliches Tippen). Ein eigener Ton der App während der Aufnahme (Pausenende, Ansage) setzt nur aus
+ * (`muted` in `push`), statt das bis dahin Gesagte zu verwerfen (Prüfung #74).
+ */
+export class RecordBuffer {
+  private parts: Float32Array[] = [];
+  private length = 0;
+
+  constructor(
+    private readonly maxSamples = SAMPLE_RATE * 15,
+    private readonly minSamples = SAMPLE_RATE / 4,
+  ) {}
+
+  /** Ton anhängen; während `muted` wird er ausgelassen, das Gesagte davor bleibt. */
+  push(samples: Float32Array, muted = false): void {
+    if (muted || this.length + samples.length > this.maxSamples) return;
+    this.parts.push(samples);
+    this.length += samples.length;
+  }
+
+  /** Die ganze Aufnahme, danach leer; `null`, wenn sie zu kurz ist. */
+  take(): Float32Array | null {
+    const parts = this.parts;
+    const length = this.length;
+    this.clear();
+    return length < this.minSamples ? null : concat(parts);
+  }
+
+  clear(): void {
+    this.parts = [];
+    this.length = 0;
+  }
+}
