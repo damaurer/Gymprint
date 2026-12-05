@@ -1,0 +1,67 @@
+:host {
+  --gp-avatar-size: var(--gp-touch-min);
+  --gp-avatar-tone: var(--gp-color-action);
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--gp-avatar-size);
+  height: var(--gp-avatar-size);
+  border-radius: var(--gp-radius-full);
+  background: color-mix(in srgb, var(--gp-avatar-tone) 24%, var(--gp-color-surface));
+  color: var(--gp-color-text);
+}
+
+.initials {
+  font: var(--gp-text-body-s);
+  font-family: var(--gp-font-display);
+  font-weight: 700;
+}
+
+:host(.tone-1) {
+  --gp-avatar-tone: var(--gp-color-ai);
+}
+
+:host(.tone-2) {
+  --gp-avatar-tone: var(--gp-color-ai-working);
+}
+
+:host(.tone-3) {
+  --gp-avatar-tone: var(--gp-color-notice);
+}
+
+:host(.tone-4) {
+  --gp-avatar-tone: var(--gp-chart-2);
+}
+
+:host(.tone-5) {
+  --gp-avatar-tone: var(--gp-color-error);
+}
+
+/* Zustand: Ring (Form) und Punkt (Position), zusätzlich im zugänglichen Namen */
+:host(.status-active) {
+  box-shadow:
+    0 0 0 2px var(--gp-color-ground),
+    0 0 0 4px var(--gp-color-action);
+}
+
+:host(.status-muted) {
+  outline: 2px dashed var(--gp-color-text-muted);
+  outline-offset: 2px;
+}
+
+.dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--gp-color-ground);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-action);
+}
+
+:host(.status-muted) .dot {
+  background: var(--gp-color-text-muted);
+}

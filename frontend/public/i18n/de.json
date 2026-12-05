@@ -80,5 +80,64 @@
       "flow": "Lichtfluss: Fortschritt",
       "listening": "hört zu"
     }
+  },
+  "ui": {
+    "numberInput": {
+      "decrease": "{{label}} um {{step}} {{unit}} verringern",
+      "increase": "{{label}} um {{step}} {{unit}} erhöhen"
+    },
+    "toast": {
+      "close": "Meldung schließen"
+    },
+    "avatar": {
+      "status": {
+        "active": "trainiert gerade",
+        "muted": "stummgeschaltet"
+      }
+    }
+  },
+  "devUi": {
+    "title": "Basisbausteine",
+    "intro": "Lebende Referenz für die Entwicklung, dunkel und hell nebeneinander.",
+    "section": {
+      "numberInput": "Zahleneingabe",
+      "buttons": "Schaltflächen",
+      "cards": "Karten und Kennzahlen",
+      "list": "Liste und Avatare",
+      "chips": "Chips",
+      "toast": "Toast",
+      "skeleton": "Platzhalter beim Laden",
+      "empty": "Leerer Zustand"
+    },
+    "sample": {
+      "weight": "Gewicht",
+      "kg": "kg",
+      "reps": "Wiederholungen",
+      "minutes": "min",
+      "repsUnit": "Wdh.",
+      "start": "Workout starten",
+      "secondary": "Später",
+      "text": "Alle Pläne",
+      "delete": "Löschen",
+      "search": "Suchen",
+      "setDone": "Satz fertig",
+      "today": "Heute",
+      "volume": "Volumen",
+      "sets": "Sätze",
+      "duration": "Dauer",
+      "narrow": "Schmale Karte",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Beine",
+      "showToast": "Toast zeigen",
+      "showToastAction": "Toast mit Aktion",
+      "toastSaved": "Gespeichert.",
+      "toastDeleted": "Plan gelöscht.",
+      "toastRestored": "Plan wiederhergestellt.",
+      "undo": "Rückgängig",
+      "emptyTitle": "Noch keine Pläne",
+      "emptyText": "Lege deinen ersten Plan an oder lass dir vom KI-Trainer einen vorschlagen.",
+      "emptyAction": "Plan anlegen"
+    }
   }
 }

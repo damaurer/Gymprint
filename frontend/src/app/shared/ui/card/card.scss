@@ -1,0 +1,8 @@
+:host {
+  display: grid;
+  gap: var(--gp-space-4);
+  padding: var(--gp-space-4);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+  container: gp-card / inline-size;
+}

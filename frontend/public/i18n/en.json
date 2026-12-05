@@ -80,5 +80,64 @@
       "flow": "Light flow: progress",
       "listening": "listening"
     }
+  },
+  "ui": {
+    "numberInput": {
+      "decrease": "Decrease {{label}} by {{step}} {{unit}}",
+      "increase": "Increase {{label}} by {{step}} {{unit}}"
+    },
+    "toast": {
+      "close": "Dismiss message"
+    },
+    "avatar": {
+      "status": {
+        "active": "training now",
+        "muted": "muted"
+      }
+    }
+  },
+  "devUi": {
+    "title": "Building blocks",
+    "intro": "Living reference for development, dark and light side by side.",
+    "section": {
+      "numberInput": "Number input",
+      "buttons": "Buttons",
+      "cards": "Cards and metrics",
+      "list": "List and avatars",
+      "chips": "Chips",
+      "toast": "Toast",
+      "skeleton": "Loading placeholders",
+      "empty": "Empty state"
+    },
+    "sample": {
+      "weight": "Weight",
+      "kg": "kg",
+      "reps": "Reps",
+      "minutes": "min",
+      "repsUnit": "reps",
+      "start": "Start workout",
+      "secondary": "Later",
+      "text": "All plans",
+      "delete": "Delete",
+      "search": "Search",
+      "setDone": "Set done",
+      "today": "Today",
+      "volume": "Volume",
+      "sets": "Sets",
+      "duration": "Duration",
+      "narrow": "Narrow card",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs",
+      "showToast": "Show toast",
+      "showToastAction": "Toast with action",
+      "toastSaved": "Saved.",
+      "toastDeleted": "Plan deleted.",
+      "toastRestored": "Plan restored.",
+      "undo": "Undo",
+      "emptyTitle": "No plans yet",
+      "emptyText": "Create your first plan or let the AI coach suggest one.",
+      "emptyAction": "Create plan"
+    }
   }
 }
