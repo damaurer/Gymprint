@@ -1,0 +1,225 @@
+package app.gymprint.exercise.repository;
+
+import java.sql.Array;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Lesende Abfragen der gemeinsamen Bibliothek über JDBC (#54, ADR 0029): Suche mit Trigramm-Index, Gesamtabzug,
+ * Version und Quellen. Die Listen einer Übung kommen als Arrays in derselben Zeile, damit eine Seite eine Abfrage ist.
+ *
+ * <p>Gemeinsam sind Übungen mit {@code visibility = 'public'}. Eigene Übungen (#56) kommen über den Eigentümer dazu;
+ * bis dahin gibt es keine.
+ */
+@Repository
+public class ExerciseLibraryStore {
+
+    /** In Suche und Filtern sichtbar: für alle, aktiv, weder abgelehnt noch zusammengeführt. */
+    private static final String LISTED = "e.visibility = 'public' and e.active and e.review_status in ('reviewed', 'unreviewed')";
+
+    private static final String COLUMNS = """
+        e.id, e.slug, e.name_de, e.name_en, e.name_de_translated, e.description_de, e.description_en, e.category,
+        e.movement_pattern, e.equipment, e.difficulty, e.default_tracking_type, e.unilateral, e.image_url, e.active,
+        e.origin, e.review_status, e.merged_into_id, e.source, e.source_ref, e.license, e.license_author, e.updated_at,
+        array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position) as aliases,
+        array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position) as muscle_groups,
+        array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position) as tracking_types
+        """;
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    public ExerciseLibraryStore(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Eine Übung, wie sie Suche und Gesamtabzug liefern; normierte Werte als {@code wire}-Strings. */
+    public record Row(
+        UUID id,
+        String slug,
+        String nameDe,
+        String nameEn,
+        boolean nameDeTranslated,
+        String descriptionDe,
+        String descriptionEn,
+        List<String> aliases,
+        String category,
+        String movementPattern,
+        String equipment,
+        List<String> muscleGroups,
+        String difficulty,
+        String defaultTrackingType,
+        List<String> trackingTypes,
+        boolean unilateral,
+        String imageUrl,
+        boolean active,
+        String origin,
+        String reviewStatus,
+        UUID mergedIntoId,
+        String source,
+        String sourceRef,
+        String license,
+        String licenseAuthor,
+        Instant updatedAt
+    ) {}
+
+    /**
+     * Suchanfrage: {@code query} ist schon normalisiert ({@code ExerciseSearchText}) oder leer; Listen leer heißt
+     * „kein Filter“. Werte innerhalb eines Filters sind oder-verknüpft, Filter untereinander und-verknüpft.
+     */
+    public record Criteria(
+        String query,
+        List<String> muscleGroups,
+        List<String> equipment,
+        List<String> difficulties,
+        List<String> categories,
+        List<String> trackingTypes,
+        boolean sortByGermanName,
+        int offset,
+        int limit
+    ) {}
+
+    public record Page(List<Row> rows, long total) {}
+
+    public record Version(String dataVersion, long revision, Instant updatedAt) {}
+
+    public record Source(String source, String name, String url, String license, Map<String, Long> exercisesByLicense) {}
+
+    public Page search(Criteria criteria) {
+        MapSqlParameterSource params = new MapSqlParameterSource();
+        StringBuilder where = new StringBuilder(LISTED);
+        String order;
+        String name = criteria.sortByGermanName() ? "e.name_de" : "e.name_en";
+        if (!criteria.query().isEmpty()) {
+            params.addValue("q", criteria.query());
+            params.addValue("like", "%" + criteria.query() + "%");
+            // <% (word_similarity über der Schwelle) und like nutzen beide den GIN-Trigramm-Index
+            where.append(" and (:q <% e.search_text or e.search_text like :like)");
+            // Treffergüte: bestes Wort zuerst, dann die kürzere Übung (Grundform vor Varianten), dann der Name
+            order = "word_similarity(:q, e.search_text) desc, similarity(:q, e.search_text) desc, " + name + ", e.slug";
+        } else {
+            order = name + ", e.slug";
+        }
+        filter(where, params, "muscle", criteria.muscleGroups(), "exists (select 1 from exercise_muscle_group m where m.exercise_id = e.id and m.muscle_group in (:muscle))");
+        filter(where, params, "equipment", criteria.equipment(), "e.equipment in (:equipment)");
+        filter(where, params, "difficulty", criteria.difficulties(), "e.difficulty in (:difficulty)");
+        filter(where, params, "category", criteria.categories(), "e.category in (:category)");
+        filter(where, params, "tracking", criteria.trackingTypes(), "exists (select 1 from exercise_tracking_type t where t.exercise_id = e.id and t.tracking_type in (:tracking))");
+        params.addValue("offset", criteria.offset());
+        params.addValue("limit", criteria.limit());
+
+        long[] total = { 0 };
+        List<Row> rows = jdbc.query(
+            "select " + COLUMNS + ", count(*) over () as total from exercise e where " + where + " order by " + order + " offset :offset limit :limit",
+            params,
+            (rs, i) -> {
+                total[0] = rs.getLong("total");
+                return ROW.mapRow(rs, i);
+            }
+        );
+        if (rows.isEmpty() && criteria.offset() > 0) {
+            // Seite hinter dem Ende: die Gesamtzahl trotzdem nennen
+            Long count = jdbc.queryForObject("select count(*) from exercise e where " + where, params, Long.class);
+            total[0] = count == null ? 0 : count;
+        }
+        return new Page(rows, total[0]);
+    }
+
+    private static void filter(StringBuilder where, MapSqlParameterSource params, String name, List<String> values, String condition) {
+        if (!values.isEmpty()) {
+            params.addValue(name, values);
+            where.append(" and ").append(condition);
+        }
+    }
+
+    /**
+     * Alle Übungen für alle, auch deaktivierte und zusammengeführte: Pläne und Historien behalten ihre Übung
+     * (FA-EXER-09), der Client leitet zusammengeführte auf {@code mergedIntoId} um.
+     */
+    public List<Row> allPublic() {
+        return jdbc.query("select " + COLUMNS + " from exercise e where e.visibility = 'public' order by e.slug", ROW);
+    }
+
+    public Version version() {
+        return jdbc.queryForObject(
+            "select data_version, revision, updated_at from exercise_library where id = 1",
+            Map.of(),
+            (rs, i) -> new Version(rs.getString(1), rs.getLong(2), rs.getTimestamp(3).toInstant())
+        );
+    }
+
+    /** Quellen in der Reihenfolge der Datendatei, mit der Zahl sichtbarer Übungen je Lizenz. */
+    public List<Source> sources() {
+        List<Source> sources = new ArrayList<>();
+        jdbc.query(
+            "select source, name, url, license from exercise_source order by position",
+            Map.of(),
+            rs -> {
+                sources.add(new Source(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), new LinkedHashMap<>()));
+            }
+        );
+        jdbc.query(
+            "select e.source, e.license, count(*) from exercise e where " + LISTED + " group by e.source, e.license order by count(*) desc, e.license",
+            Map.of(),
+            rs -> {
+                String source = rs.getString(1);
+                String license = rs.getString(2);
+                long count = rs.getLong(3);
+                sources.stream().filter(s -> s.source().equals(source)).findFirst().ifPresent(s -> s.exercisesByLicense().put(license, count));
+            }
+        );
+        return sources;
+    }
+
+    private static final RowMapper<Row> ROW = (rs, i) ->
+        new Row(
+            rs.getObject("id", UUID.class),
+            rs.getString("slug"),
+            rs.getString("name_de"),
+            rs.getString("name_en"),
+            rs.getBoolean("name_de_translated"),
+            rs.getString("description_de"),
+            rs.getString("description_en"),
+            strings(rs, "aliases"),
+            rs.getString("category"),
+            rs.getString("movement_pattern"),
+            rs.getString("equipment"),
+            strings(rs, "muscle_groups"),
+            rs.getString("difficulty"),
+            rs.getString("default_tracking_type"),
+            strings(rs, "tracking_types"),
+            rs.getBoolean("unilateral"),
+            rs.getString("image_url"),
+            rs.getBoolean("active"),
+            rs.getString("origin"),
+            rs.getString("review_status"),
+            rs.getObject("merged_into_id", UUID.class),
+            rs.getString("source"),
+            rs.getString("source_ref"),
+            rs.getString("license"),
+            rs.getString("license_author"),
+            rs.getTimestamp("updated_at").toInstant()
+        );
+
+    private static List<String> strings(ResultSet rs, String column) throws SQLException {
+        Array array = rs.getArray(column);
+        if (array == null) {
+            return List.of();
+        }
+        try {
+            return List.copyOf(Arrays.asList((String[]) array.getArray()));
+        } finally {
+            array.free();
+        }
+    }
+}

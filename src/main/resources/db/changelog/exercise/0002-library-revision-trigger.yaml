@@ -1,0 +1,61 @@
+# Bibliotheksversion (#54, ADR 0029)
+databaseChangeLog:
+  # Die Version ändert sich genau dann, wenn sich eine Übung für alle ändert: Trigger zählen jede Änderung an einer
+  # öffentlichen Übung (auch Wechsel von oder nach public) und an ihren Listen. So hält jede künftige Änderung (#56
+  # Vorschlag für alle, #57 Pflege) die Regel ein, ohne dass der Dienst daran denken muss.
+  - changeSet:
+      id: exercise-0002-library-revision-trigger
+      author: gymprint
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              create function exercise_library_touch() returns trigger language plpgsql as $$
+              begin
+                if (tg_op = 'INSERT' and new.visibility = 'public')
+                   or (tg_op = 'DELETE' and old.visibility = 'public')
+                   or (tg_op = 'UPDATE' and (old.visibility = 'public' or new.visibility = 'public') and old is distinct from new) then
+                  update exercise_library set revision = revision + 1, updated_at = now() where id = 1;
+                end if;
+                return null;
+              end
+              $$
+        - sql:
+            splitStatements: false
+            sql: |
+              create function exercise_library_touch_child() returns trigger language plpgsql as $$
+              begin
+                if exists (
+                  select 1 from exercise e
+                  where e.visibility = 'public'
+                    and e.id in (
+                      case when tg_op = 'DELETE' then null else new.exercise_id end,
+                      case when tg_op = 'INSERT' then null else old.exercise_id end
+                    )
+                ) then
+                  update exercise_library set revision = revision + 1, updated_at = now() where id = 1;
+                end if;
+                return null;
+              end
+              $$
+        - sql:
+            sql: create trigger tr_exercise_library_touch after insert or update or delete on exercise for each row execute function exercise_library_touch()
+        - sql:
+            sql: create trigger tr_exercise_alias_library_touch after insert or update or delete on exercise_alias for each row execute function exercise_library_touch_child()
+        - sql:
+            sql: create trigger tr_exercise_muscle_group_library_touch after insert or update or delete on exercise_muscle_group for each row execute function exercise_library_touch_child()
+        - sql:
+            sql: create trigger tr_exercise_tracking_type_library_touch after insert or update or delete on exercise_tracking_type for each row execute function exercise_library_touch_child()
+      rollback:
+        - sql:
+            sql: drop trigger if exists tr_exercise_tracking_type_library_touch on exercise_tracking_type
+        - sql:
+            sql: drop trigger if exists tr_exercise_muscle_group_library_touch on exercise_muscle_group
+        - sql:
+            sql: drop trigger if exists tr_exercise_alias_library_touch on exercise_alias
+        - sql:
+            sql: drop trigger if exists tr_exercise_library_touch on exercise
+        - sql:
+            sql: drop function if exists exercise_library_touch_child()
+        - sql:
+            sql: drop function if exists exercise_library_touch()

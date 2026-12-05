@@ -11,6 +11,8 @@ databaseChangeLog:
       path: db/changelog/sync/
   - includeAll:
       path: db/changelog/settings/
+  - includeAll:
+      path: db/changelog/exercise/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml

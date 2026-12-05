@@ -45,6 +45,9 @@ gymprint:
     account-export:
       capacity: 1000
       period: 1m
+    exercise-library:
+      capacity: 1000
+      period: 1m
     # Testroute /api/example-notes/limited (CrossCuttingIT)
     example:
       capacity: 2

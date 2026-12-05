@@ -93,6 +93,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `ai` | Agent, Werkzeuge, Prompt-Bausteine, Planerzeugung, LLM-Client, Agentenlauf-Verwaltung |
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `settings` | Einstellungen der Person (`UserSettings`, über alle Geräte synchronisiert), Kennzahlen der Einstellungen (ADR 0026) |
+| `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen und Vorschläge ab #56 |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
 | `gym` | Gyms, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen und Bestätigungen, Wirksamkeit von Meldungen, Änderungsverlauf, Rückgängig, Dublettenerkennung, Vorlagen, Moderation |
@@ -125,7 +126,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | UserSettings | Gewichtseinheit, Design, Sprache, Bewegung reduzieren, Wochenbeginn, KI aktiviert, Anstrengung und Notiz je Satz, Dauer von „Rückgängig“ (#51); Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) folgen mit #81. Leere Felder heißen „nicht gewählt“ (ADR 0026) | gehört zu UserProfile, ID = Profil-ID |
 | ConsentRecord | Version (`notice_version`), Zeitpunkt (`decided_at`), akzeptiert; je Bestätigung ein Datensatz (ADR 0020) | n:1 UserProfile, n:1 PrivacyNoticeVersion |
 | PrivacyNoticeVersion | Version (`notice_version`), Text (de, en) als Markdown, gültig ab (leer bei Entwürfen; aktivierte Fassungen sind unveränderlich, ADR 0020) | global |
-| Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
+| Exercise | UUID (beim Grundbestand aus der Slug-ID abgeleitet, ADR 0029), Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
 | WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
 | PlanExercise | Reihenfolge, Erfassungsart (optional, sonst aus Übungseinstellungen bzw. Übung), Parameter der Erfassungsart als JSON (z. B. Arbeitszeit, Pausenzeit, Runden), Gruppe für Supersatz bzw. Zirkel | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |
 | SetTemplate | Reihenfolge, Gewicht in kg (Zusatz- oder Unterstützungsgewicht je nach Art), Wiederholungen, Dauer in Sekunden, Distanz in Metern, Runden, Intensität (Wert und Einheit, z. B. Stufe, Watt, km/h), Seite, Pause in Sekunden; nicht benötigte Felder bleiben leer | n:1 PlanExercise |
@@ -582,6 +583,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - Beim Start lädt Liquibase die Startversion. Spätere Versionen importiert der Administrator über die Oberfläche oder eine Liquibase-Änderung.
 - Der Import gleicht über die Slug-ID ab: neue Übungen werden angelegt, bestehende aktualisiert, entfernte deaktiviert (nicht gelöscht).
 - Der Client spiegelt die Bibliothek nur neu, wenn sich die Version geändert hat.
+- Umsetzung (#54, ADR 0029): Import als Liquibase-`customChange` mit der Prüfsumme der Datei und `runOnChange`, eine neue Fassung wird also beim nächsten Start abgeglichen. Version = Fassung der Datei plus Zähler, den Trigger bei jeder Änderung an Übungen für alle erhöhen. Suche über einen in Java normalisierten Suchtext (Umlaute als `ae` und `a`) mit GIN-Trigramm-Index. Endpunkte: `GET /api/exercises` (Suche und Filter), `/api/exercises/{id}`, `/api/exercises/library-version`, `/api/exercises/library` (Gesamtabzug mit `ETag`, gzip), `/api/exercises/sources`.
 
 ---
 

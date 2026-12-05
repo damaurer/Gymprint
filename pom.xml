@@ -277,6 +277,32 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Übungs-Grundbestand (#54): die Datei bleibt unter docs/daten/ (eine Quelle für Planung und Import) und
+                 kommt beim Bauen in den Klassenpfad, wo der Liquibase-Import sie liest -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>exercise-library</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/db/data/exercise</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/docs/daten</directory>
+                                    <includes>
+                                        <include>uebungen-grundbestand.json</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>

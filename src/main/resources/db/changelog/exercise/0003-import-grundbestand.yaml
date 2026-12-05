@@ -1,0 +1,13 @@
+# Grundbestand der Übungsbibliothek (#54, docs/06, ADR 0029). Quelle ist docs/daten/uebungen-grundbestand.json; der
+# Build legt sie nach db/data/exercise/. Abgleich über die Slug-ID: neue anlegen, geänderte aktualisieren, fehlende
+# deaktivieren, nie löschen. Die Prüfsumme des Changesets ist der SHA-256 der Datei (ExerciseLibraryChange) und
+# runOnChange ist gesetzt: Eine neue Fassung der Datei wird beim nächsten Start abgeglichen, ohne neues Changeset.
+databaseChangeLog:
+  - changeSet:
+      id: exercise-0003-import-grundbestand
+      author: gymprint
+      runOnChange: true
+      changes:
+        - customChange:
+            class: app.gymprint.exercise.service.importer.ExerciseLibraryChange
+            resource: db/data/exercise/uebungen-grundbestand.json
