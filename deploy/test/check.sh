@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prüft die Betriebsdateien unter deploy/ (#53, ADR 0028): Skript-Tests, shellcheck, Caddyfile und compose.yaml.
+# Prüft die Betriebsdateien unter deploy/ und ops/photon/ (#53, #81, ADR 0028): Skript-Tests, shellcheck, Caddyfile
+# und compose.yaml.
 # Braucht Docker. Aufruf: deploy/test/check.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -10,8 +11,12 @@ CADDY=$(sed -n 's/^ *image: \(caddy:.*\)$/\1/p' compose.yaml)
 echo "== Tests für bin/gymprint-deploy"
 test/gymprint-deploy.test.sh
 
+echo "== Tests für ops/photon/photon-index.sh"
+../ops/photon/test/photon-index.test.sh
+
 echo "== shellcheck"
-docker run --rm -v "$PWD:/mnt:ro" -w /mnt "$SHELLCHECK" bin/gymprint-deploy test/gymprint-deploy.test.sh test/check.sh
+docker run --rm -v "$PWD/..:/mnt:ro" -w /mnt/deploy "$SHELLCHECK" bin/gymprint-deploy test/gymprint-deploy.test.sh test/check.sh \
+    ../ops/photon/photon-index.sh ../ops/photon/healthcheck.sh ../ops/photon/test/photon-index.test.sh
 
 echo "== Caddyfile"
 docker run --rm -e GYMPRINT_DOMAIN=staging.example.org -e GYMPRINT_ACME_EMAIL=ops@example.org \

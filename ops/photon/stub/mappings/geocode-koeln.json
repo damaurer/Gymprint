@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api",
+    "queryParameters": {
+      "q": {
+        "matches": "(?is).*(hohenzollernring 2, 50672 k(ö|oe)ln).*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json;charset=utf-8"
+    },
+    "bodyFileName": "geocode-koeln.json"
+  }
+}

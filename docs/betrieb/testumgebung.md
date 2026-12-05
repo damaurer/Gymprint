@@ -78,6 +78,22 @@ sudo systemctl daemon-reload && sudo systemctl enable --now gymprint-backup.time
 
 Sicherungen liegen unter `/opt/gymprint/backups/` auf dem Server (in Deutschland), die letzten 14 bleiben. Zweiter Standort und Point-in-Time-Recovery: #125.
 
+### 7a. Geokodierung mit Photon
+
+Photon läuft als eigener Container `photon` im internen Netz (#81, ADR 0054, docs/03 B5). Einmal einrichten, nachdem Gymprint das erste Mal lief (dann gibt es das Netz `gymprint_internal`):
+
+```bash
+sudo apt-get install -y zstd
+sudo -u gymprint cp -r <repo>/ops/photon /opt/gymprint/photon
+sudo -u gymprint cp /opt/gymprint/photon/photon.env.example /opt/gymprint/photon.env   # PHOTON_DUMP_URLS eintragen
+sudo -u gymprint /opt/gymprint/photon/photon-index.sh image
+sudo -u gymprint /opt/gymprint/photon/photon-index.sh update   # erster Index, ein bis zwei Stunden
+sudo cp /opt/gymprint/systemd/gymprint-photon-index.* /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now gymprint-photon-index.timer
+```
+
+`GYMPRINT_PHOTON_URL=http://photon:2322` steht in `gymprint.env`. Ohne laufenden Photon gibt es keine Adressvorschläge; Gymprint bleibt bereit, und Adressen lassen sich von Hand eingeben.
+
 ### 8. Erstes Ausrollen und Rücksprung proben
 
 1. Einen Pull Request auf `develop` mergen (oder den CI-Lauf auf `develop` neu starten). Der Job **Auslieferung staging** zeigt die Ausgabe des Skripts.

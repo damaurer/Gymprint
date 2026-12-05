@@ -1,9 +1,11 @@
 package app.gymprint.gym.repository;
 
 import app.gymprint.gym.domain.Gym;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -30,4 +32,8 @@ public interface GymRepository extends Repository<Gym, UUID> {
     @Modifying
     @Query("update Gym g set g.createdBy = null where g.createdBy = :ownerId")
     int anonymize(@Param("ownerId") UUID ownerId);
+
+    /** Gyms, deren fehlende Koordinaten jetzt aus der Adresse ermittelt werden sollen (#81), älteste Fälligkeit zuerst. */
+    @Query("select g.id from Gym g where g.geocodeDueAt <= :now and g.latitude is null order by g.geocodeDueAt, g.id")
+    List<UUID> findIdsDueForGeocoding(@Param("now") Instant now, Limit limit);
 }

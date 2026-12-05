@@ -28,7 +28,8 @@
       "UP": "Läuft",
       "DOWN": "Gestört",
       "OUT_OF_SERVICE": "Außer Betrieb",
-      "UNKNOWN": "Unbekannt"
+      "UNKNOWN": "Unbekannt",
+      "DEGRADED": "Eingeschränkt"
     },
     "health": {
       "title": "Gesundheit",

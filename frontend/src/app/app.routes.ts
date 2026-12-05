@@ -121,6 +121,7 @@ export const routes: Routes = [
       },
       {
         path: 'gyms',
+        canMatch: [withAreaTranslations('gyms')],
         loadChildren: () => import('./features/gyms/gyms.routes').then((m) => m.routes),
       },
       {

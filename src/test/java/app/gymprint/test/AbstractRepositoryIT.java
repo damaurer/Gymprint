@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.gymprint.account.service.ConsentService;
 import app.gymprint.account.service.PrivacyNoticeService;
 import app.gymprint.account.service.UserProfileService;
+import app.gymprint.config.PhotonStubTestcontainer;
 import app.gymprint.config.PostgresTestcontainer;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.Instant;
@@ -38,7 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(PostgresTestcontainer.class)
+@Import({ PostgresTestcontainer.class, PhotonStubTestcontainer.class })
 public abstract class AbstractRepositoryIT {
 
     @Autowired

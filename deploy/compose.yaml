@@ -11,6 +11,9 @@
 #
 # Nur Caddy ist von außen erreichbar (80, 443). Gymprint lauscht zusätzlich auf 127.0.0.1:8080 für die
 # Gesundheitsprüfung des Skripts; PostgreSQL ist nur im internen Netz.
+#
+# Photon (Geokodierung, #81) gehört nicht zu dieser Datei: ops/photon/photon-index.sh startet den Container photon
+# im Netz gymprint_internal und wechselt den Index ohne Ausfall über einen zweiten Container (docs/03 B5).
 name: gymprint
 services:
   postgresql:

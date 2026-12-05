@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
- * Zustand eines Dienstes (UP, DOWN, OUT_OF_SERVICE, UNKNOWN) als Punkt und Text, nie nur über Farbe
+ * Zustand eines Dienstes (UP, DOWN, OUT_OF_SERVICE, UNKNOWN, DEGRADED für eingeschränkt, z. B. Photon, #81) als Punkt und Text, nie nur über Farbe
  * (Artboard Admin, „Herstellerquellen“).
  */
 @Component({
@@ -54,7 +54,7 @@ export class StatusBadge {
   });
 
   protected readonly label = computed(() => {
-    const known = ['UP', 'DOWN', 'OUT_OF_SERVICE', 'UNKNOWN'];
+    const known = ['UP', 'DOWN', 'OUT_OF_SERVICE', 'UNKNOWN', 'DEGRADED'];
     return known.includes(this.status()) ? `admin.status.${this.status()}` : this.status();
   });
 }

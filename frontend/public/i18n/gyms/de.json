@@ -1,0 +1,12 @@
+{
+  "gyms": {
+    "address": {
+      "hint": "Ab drei Zeichen erscheinen Vorschläge. Du kannst die Adresse auch von Hand eingeben.",
+      "offline": "Ohne Verbindung gibt es keine Vorschläge. Gib die Adresse von Hand ein; die Koordinaten ergänzt Gymprint später.",
+      "suggestions": "Adressvorschläge",
+      "count": "{{count}} Vorschläge verfügbar. Mit den Pfeiltasten auswählen.",
+      "countOne": "1 Vorschlag verfügbar. Mit den Pfeiltasten auswählen.",
+      "attribution": "© OpenStreetMap-Mitwirkende"
+    }
+  }
+}

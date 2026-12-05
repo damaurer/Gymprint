@@ -12,7 +12,10 @@ public final class GymDtos {
 
     private GymDtos() {}
 
-    /** Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein. */
+    /**
+     * Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein. {@code coordinatesSource} ist
+     * {@code device} (vom Gerät), {@code address} (auf dem Server aus der Adresse ermittelt, #81) oder leer.
+     */
     public record GymDto(
         UUID id,
         long version,
@@ -25,6 +28,7 @@ public final class GymDtos {
         String country,
         Double latitude,
         Double longitude,
+        String coordinatesSource,
         String timeZone,
         String status,
         String kind
@@ -42,6 +46,7 @@ public final class GymDtos {
                 row.country(),
                 row.latitude(),
                 row.longitude(),
+                row.coordinatesSource(),
                 row.timeZone(),
                 row.status(),
                 row.kind()
@@ -62,6 +67,7 @@ public final class GymDtos {
             state.put("country", country);
             state.put("latitude", latitude);
             state.put("longitude", longitude);
+            state.put("coordinatesSource", coordinatesSource);
             state.put("timeZone", timeZone);
             state.put("status", status);
             state.put("kind", kind);

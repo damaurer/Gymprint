@@ -139,6 +139,9 @@
       "duplicate": "Dieses Gym gibt es vielleicht schon. Prüfe die Vorschläge oder lege es trotzdem an.",
       "providerUnavailable": "Diesen Anbieter gibt es nicht mehr."
     },
+    "geo": {
+      "unavailable": "Die Adressvorschläge sind gerade nicht verfügbar. Gib die Adresse von Hand ein."
+    },
     "settings": {
       "exerciseUnavailable": "Die Übung ist für Übungseinstellungen nicht verfügbar."
     }

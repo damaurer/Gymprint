@@ -68,3 +68,10 @@ databaseChangeLog:
               latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
               values ('b7c1e0f0-0000-4000-8000-000000000007', 0, now(), now(), 'Eisenhalle Prenzlauer Berg', null, 'Schönhauser Allee 80', '10439', 'Berlin', 'DE',
               52.548, 13.413, 'Europe/Berlin', 'active', 'public', 'eisenhalle prenzlauer berg', 'berlin', 'eisenhalle prenzlauer berg berlin')
+  - changeSet:
+      id: dev-data-gyms-coordinates-source
+      author: gymprint
+      comment: Koordinaten der Entwicklungs-Gyms gelten als vom Gerät (#81).
+      changes:
+        - sql:
+            sql: update gym set coordinates_source = 'device' where latitude is not null and coordinates_source is null

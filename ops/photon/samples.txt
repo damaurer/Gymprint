@@ -1,0 +1,9 @@
+# Stichprobe bekannter Adressen für den Wechsel des Index (#81, docs/03 B5): Suchtext | erwartete Postleitzahl.
+# Jede Zeile muss im neuen Index unter den ersten fünf Treffern stehen, sonst bleibt der alte Index aktiv.
+Hohenzollernring 2, Köln | 50672
+Schönhauser Allee 80, Berlin | 10439
+Marienplatz 1, München | 80331
+Jungfernstieg 1, Hamburg | 20354
+Zeil 1, Frankfurt am Main | 60313
+Mariahilfer Straße 1, Wien | 1060
+Bahnhofstrasse 1, Zürich | 8001

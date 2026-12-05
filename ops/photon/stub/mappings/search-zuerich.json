@@ -1,0 +1,19 @@
+{
+  "priority": 3,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api",
+    "queryParameters": {
+      "q": {
+        "matches": "(?is).*(z(ü|ue)rich|bahnhofstr).*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json;charset=utf-8"
+    },
+    "bodyFileName": "zuerich.json"
+  }
+}

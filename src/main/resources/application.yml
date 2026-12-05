@@ -172,7 +172,34 @@ gymprint:
     coordinate-decimals: 3
     nearby-max-radius-meters: 10000
     nearby-max-results: 20
+  # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
+  # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
+  geo:
+    # Leer = keine Geokodierung: Vorschläge ergeben 503, Adressen nur von Hand
+    photon-url: ${GYMPRINT_PHOTON_URL:http://localhost:2322}
+    timeout: 1s
+    # Nur Ergebnisse aus diesen Ländern; die Suche begrenzt Photon zusätzlich auf das Rechteck um DACH
+    countries: DE,AT,CH
+    bbox: 5.86,45.81,17.17,55.06
+    max-results: 5
+    # Standort für die Sortierung nach Nähe auf etwa 1 km gerundet
+    bias-decimals: 2
+    # Ausfallschutz: nach 5 Fehlschlägen in Folge 30 s lang sofort 503, dann eine Probeanfrage
+    failure-threshold: 5
+    open-duration: 30s
+    # Erreichbarkeit und Alter des Index für Gesundheit und Metriken (UTC); "-" schaltet den Lauf ab
+    status-cron: ${GYMPRINT_GEO_STATUS_CRON:30 * * * * *}
+    # Fehlende Koordinaten offline angelegter Gyms aus der Adresse nachtragen (UTC); "-" schaltet den Lauf ab
+    backfill-cron: ${GYMPRINT_GEO_BACKFILL_CRON:0 */5 * * * *}
+    backfill-batch-size: 50
+    backfill-max-attempts: 10
+    backfill-initial-delay: 5m
+    backfill-max-delay: 1d
   rate-limits:
+    # Adressvorschläge und Rückwärtssuche (#81); der Client entprellt die Eingabe (300 ms, ab 3 Zeichen)
+    geo:
+      capacity: 30
+      period: 1m
     # Ein Gerät sendet gebündelt, nach jeder Änderung und beim Start; großzügig, aber nicht unbegrenzt
     sync-push:
       capacity: 120

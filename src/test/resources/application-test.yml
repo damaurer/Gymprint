@@ -37,6 +37,12 @@ gymprint:
   statistics:
     # Tests rufen den Neuaufbau selbst auf (StatisticsIT)
     rebuild-cron: "-"
+  geo:
+    # Ohne Stub keine Geokodierung; AbstractRepositoryIT setzt den WireMock-Stub (PhotonStubTestcontainer)
+    photon-url: ""
+    # Tests rufen Abfrage und Nachtragen selbst auf (GeoIT)
+    status-cron: "-"
+    backfill-cron: "-"
   rate-limits:
     # Viele Einladungen in InvitationIT; die Begrenzung selbst prüft CrossCuttingIT
     invitations:

@@ -17,6 +17,7 @@ import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.web.rest.errors.NotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,6 +53,8 @@ public class GymService {
     private final GymWriteGuard guard;
     private final GymProperties properties;
     private final SyncChangeRecorder changes;
+    private final GymGeocoding geocoding;
+    private final Clock clock;
 
     public GymService(
         GymRepository gyms,
@@ -60,7 +63,9 @@ public class GymService {
         GymAccessPolicy policy,
         GymWriteGuard guard,
         GymProperties properties,
-        SyncChangeRecorder changes
+        SyncChangeRecorder changes,
+        GymGeocoding geocoding,
+        Clock clock
     ) {
         this.gyms = gyms;
         this.providers = providers;
@@ -69,6 +74,8 @@ public class GymService {
         this.guard = guard;
         this.properties = properties;
         this.changes = changes;
+        this.geocoding = geocoding;
+        this.clock = clock;
     }
 
     /** Bereich eines Gyms in der Änderungsfolge. */
@@ -213,10 +220,15 @@ public class GymService {
         gym.changeProviderId(provider == null ? null : provider.getId());
         gym.changeAddress(input.address());
         gym.changePostalCode(input.postalCode());
-        gym.changeCoordinates(input.latitude(), input.longitude());
+        // Ohne Koordinaten, aber mit Adresse: nach dem Commit aus der Adresse ermitteln (#81)
+        boolean geocode = input.latitude() == null && input.address() != null;
+        gym.changeCoordinates(input.latitude(), input.longitude(), geocode ? clock.instant() : null);
         gym.indexSearch(provider == null ? null : provider.getName());
         Gym saved = gyms.saveAndFlush(gym);
         changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        if (geocode) {
+            geocoding.requestAfterCommit(saved.getId());
+        }
         return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
     }
 

@@ -1,0 +1,40 @@
+# 0005-gym-geocoding (#81, ADR 0054)
+databaseChangeLog:
+  - changeSet:
+      id: gym-0005-gym-geocoding
+      author: gymprint
+      comment: >-
+        Herkunft der Koordinaten (vom Gerät oder aus der Adresse ermittelt) und Nachtragen fehlender Koordinaten über
+        die Geokodierung (Photon): Zahl der Versuche und Zeitpunkt des nächsten. Vorhandene Koordinaten gelten als vom
+        Gerät; Gyms ohne Koordinaten mit Ort kommen in die Warteliste.
+      changes:
+        - addColumn:
+            tableName: gym
+            columns:
+              - column:
+                  name: coordinates_source
+                  type: varchar(16)
+              - column:
+                  name: geocode_attempts
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: geocode_due_at
+                  type: timestamp with time zone
+        - sql:
+            sql: >-
+              update gym set coordinates_source = 'device' where latitude is not null;
+              update gym set geocode_due_at = now() where latitude is null and status <> 'merged';
+        - sql:
+            sql: >-
+              alter table gym add constraint ck_gym_coordinates_source check (coordinates_source is null
+              or latitude is not null and coordinates_source in ('device', 'address'))
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_geocode_due_at
+            columns:
+              - column:
+                  name: geocode_due_at
+            where: geocode_due_at is not null
