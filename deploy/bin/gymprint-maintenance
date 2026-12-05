@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Wartungsseite am Proxy ein- und ausschalten (#130, docs/betrieb/start.md, Notfallplan).
+#
+#   gymprint-maintenance on       Caddy antwortet mit der Wartungsseite (503, Retry-After); API mit Problem Details
+#   gymprint-maintenance off      wieder an Gymprint weiterleiten
+#   gymprint-maintenance status   zeigt, ob die Wartungsseite aktiv ist (Exitcode 0 = aus, 3 = an)
+#
+# Schalter ist die Datei maintenance/active; Caddy prüft sie bei jeder Anfrage (deploy/Caddyfile), ein Neustart ist
+# nicht nötig. Die Gesundheitsprüfung auf 127.0.0.1:8080 bleibt erreichbar: Ausrollen und Rücksprung gehen weiter.
+set -euo pipefail
+
+HOME_DIR="${GYMPRINT_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+FLAG="$HOME_DIR/maintenance/active"
+
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+
+[[ -f "$HOME_DIR/maintenance/www/index.html" ]] ||
+    { log "FEHLER: $HOME_DIR/maintenance/www fehlt (aus deploy/ des Release-Tags kopieren)" >&2; exit 1; }
+
+case "${1:-}" in
+    on)
+        # Caddy läuft als 65532 und muss die Datei nur sehen, nicht lesen
+        date -u +%Y-%m-%dT%H:%M:%SZ > "$FLAG.tmp"
+        chmod 0644 "$FLAG.tmp"
+        mv "$FLAG.tmp" "$FLAG"
+        log "Wartungsseite an"
+        ;;
+    off)
+        rm -f "$FLAG"
+        log "Wartungsseite aus"
+        ;;
+    status)
+        if [[ -f "$FLAG" ]]; then
+            log "Wartungsseite an seit $(cat "$FLAG")"
+            exit 3
+        fi
+        log "Wartungsseite aus"
+        ;;
+    *)
+        echo "Aufruf: gymprint-maintenance on | off | status" >&2
+        exit 2
+        ;;
+esac

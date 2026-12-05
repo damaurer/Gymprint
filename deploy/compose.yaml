@@ -164,6 +164,8 @@ services:
       - ./caddy/data:/data
       - ./caddy/config:/config
       - ./logs/caddy:/var/log/caddy
+      # Wartungsseite (www/) und Schalter active (bin/gymprint-maintenance, #130)
+      - ./maintenance:/srv/maintenance:ro
     tmpfs:
       - /tmp
     mem_limit: 256m

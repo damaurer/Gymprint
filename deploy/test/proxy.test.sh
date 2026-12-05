@@ -33,7 +33,9 @@ pass() { printf 'ok    %s\n' "$1"; }
 failed() { printf 'FAIL  %s\n' "$1"; FAILURES=$((FAILURES + 1)); }
 check() { if eval "$2"; then pass "$1"; else failed "$1"; fi; }
 
-mkdir -p "$WORK/data" "$WORK/config" "$WORK/logs"
+mkdir -p "$WORK/data" "$WORK/config" "$WORK/logs" "$WORK/maintenance"
+cp -r maintenance/www "$WORK/maintenance/"
+chmod -R a+rX "$WORK/maintenance"
 chmod 777 "$WORK/data" "$WORK/config" "$WORK/logs"
 printf 'allowed.example.org\n' > "$WORK/egress.local.txt"
 
@@ -44,7 +46,7 @@ docker run -d --name "$NAME-caddy" --network "$NAME" "${HARDENING[@]}" --cap-add
     --sysctl net.ipv4.ip_unprivileged_port_start=0 --tmpfs /tmp \
     -e GYMPRINT_DOMAIN=localhost -e GYMPRINT_ACME_EMAIL=ops@example.org -e GYMPRINT_ROBOTS=all -e GYMPRINT_ACCESS_LOG_KEEP=168h \
     -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$WORK/data:/data" -v "$WORK/config:/config" -v "$WORK/logs:/var/log/caddy" \
-    "$CADDY" > /dev/null
+    -v "$WORK/maintenance:/srv/maintenance:ro" "$CADDY" > /dev/null
 docker run -d --name "$NAME-egress" --network "$NAME" "${HARDENING[@]}" --user 13:13 --tmpfs /tmp --tmpfs /var/spool/squid \
     -v "$PWD/egress/squid.conf:/etc/squid/gymprint.conf:ro" -v "$PWD/egress/allowlist.txt:/etc/squid/allowlist.txt:ro" \
     -v "$WORK/egress.local.txt:/etc/squid/allowlist.local.txt:ro" --entrypoint /usr/sbin/squid "$SQUID" -f /etc/squid/gymprint.conf -N > /dev/null
@@ -77,6 +79,25 @@ client -H 'Accept-Encoding: gzip, br, zstd' -D - -o /dev/null https://localhost/
 check "keine Kompression am Proxy" "! grep -qi '^content-encoding:' $WORK/encoding.headers"
 check "Gesundheitsprüfung auf Port 8080 nur für /management/health" \
     "[[ \$(client -o /dev/null -w '%{http_code}' http://localhost:8080/management/health/readiness) == 200 && \$(client -o /dev/null -w '%{http_code}' http://localhost:8080/) == 404 ]]"
+
+echo "== Caddy: Wartungsseite (#130)"
+GYMPRINT_HOME="$WORK" bin/gymprint-maintenance on > /dev/null
+# Kopfzeilen und Inhalt zusammen (curl läuft im Container und schreibt nur auf die Standardausgabe)
+client -D - https://localhost/workout | tr -d '\r' > "$WORK/maint.headers" || true
+cp "$WORK/maint.headers" "$WORK/maint.html"
+client -D - https://localhost/api/sync/changes | tr -d '\r' > "$WORK/maint-api.headers" || true
+cp "$WORK/maint-api.headers" "$WORK/maint-api.json"
+check "Seite mit 503 und Retry-After" "grep -q '^HTTP/[0-9.]* 503' $WORK/maint.headers && grep -qi '^retry-after: 300' $WORK/maint.headers"
+check "Wartungsseite zweisprachig ausgeliefert" "grep -q 'wird gerade gewartet' $WORK/maint.html && grep -q 'under maintenance' $WORK/maint.html"
+check "CSP der Wartungsseite ohne Skripte und ohne unsafe-inline" \
+    "grep -qi \"^content-security-policy: default-src 'none'; style-src 'self'; frame-ancestors 'none'\" $WORK/maint.headers && ! grep -qi 'unsafe-inline' $WORK/maint.headers"
+check "HSTS und nosniff auch in der Wartung" "grep -qi '^strict-transport-security:' $WORK/maint.headers && grep -qi '^x-content-type-options: nosniff' $WORK/maint.headers"
+check "Stil der Wartungsseite erreichbar" "[[ \$(client -o /dev/null -w '%{http_code}' https://localhost/gymprint-maintenance.css) == 200 ]]"
+check "API antwortet mit Problem Details 503" \
+    "grep -q '^HTTP/[0-9.]* 503' $WORK/maint-api.headers && grep -qi '^content-type: application/problem+json' $WORK/maint-api.headers && grep -q '\"status\":503' $WORK/maint-api.json"
+check "Gesundheitsprüfung auf 8080 bleibt erreichbar" "[[ \$(client -o /dev/null -w '%{http_code}' http://localhost:8080/management/health/readiness) == 200 ]]"
+GYMPRINT_HOME="$WORK" bin/gymprint-maintenance off > /dev/null
+check "nach dem Ausschalten wieder die App" "[[ \$(client -o /dev/null -w '%{http_code}' https://localhost/) == 200 ]]"
 
 echo "== Caddy: Zugriffsprotokoll"
 client -o /dev/null -H 'Referer: https://geheim.example.org/ref' -H 'Authorization: Bearer GEHEIMES-BEARER' -H 'Cookie: SESSION=GEHEIME-SITZUNG' \

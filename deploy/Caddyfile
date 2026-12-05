@@ -27,6 +27,41 @@
 	@metrics path /management/prometheus /management/prometheus/*
 	respond @metrics 404
 
+	# Wartungsseite (#130, docs/betrieb/start.md): bin/gymprint-maintenance on legt maintenance/active an. Caddy prüft
+	# die Datei bei jeder Anfrage, ein Neustart ist nicht nötig. Alle Antworten sind 503 mit Retry-After: Die
+	# installierte App arbeitet offline weiter und die Warteschlange sendet nach der Wartung erneut (docs/02 §3.6).
+	# Die Gesundheitsprüfung auf 127.0.0.1:8080 bleibt unberührt, damit bin/gymprint-deploy weiter ausrollen kann.
+	@maintenance file {
+		root /srv/maintenance
+		try_files /active
+	}
+	handle @maintenance {
+		# Die Vorgaben oben (?…) greifen hier nicht, weil diese Antworten eigene Kopfzeilen setzen: hier vollständig
+		header {
+			Retry-After 300
+			Cache-Control no-store
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Content-Security-Policy "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		}
+		root * /srv/maintenance/www
+		@api path /api/*
+		handle @api {
+			header Content-Type application/problem+json
+			respond `{"type":"about:blank","title":"Service Unavailable","status":503,"detail":"maintenance"}` 503
+		}
+		handle /gymprint-maintenance.css {
+			file_server
+		}
+		handle {
+			rewrite * /index.html
+			file_server {
+				status 503
+			}
+		}
+	}
+
 	# Keine Kompression am Proxy: Statische Dateien komprimiert die App, API-Antworten bleiben unkomprimiert (BREACH).
 	reverse_proxy gymprint:8080 {
 		# Server-Sent Events (KI-Ereignisstrom /api/ai/runs/*/events, Kopplung /api/rivals/pairing/events) ohne
