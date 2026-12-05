@@ -21,7 +21,7 @@ test('AK 26: Homegym unsichtbar, Mitnutzung per Link mit Programm, Widerruf @ki'
   const anlegen = a.page.getByRole('dialog', { name: 'Homegym anlegen' });
   await anlegen.getByTestId('homegym-name').fill(name);
   await anlegen.getByTestId('homegym-create').click();
-  await expect(a.page).toHaveURL(/\/gyms\/[0-9a-f-]+\/setup$/);
+  await expect(a.page).toHaveURL(/\/gyms\/[0-9a-f-]+\/template$/);
   const gymId = a.page.url().split('/').at(-2)!;
   await abgeglichen(a.page);
 
@@ -73,17 +73,10 @@ test('AK 26: Homegym unsichtbar, Mitnutzung per Link mit Programm, Widerruf @ki'
   await a.page.getByTestId('gym-share').click();
   const wieder = a.page.getByRole('dialog', { name: 'Homegym teilen' });
   await wieder.getByTestId('gym-share-revoke').first().click();
-  const rueckfrage = a.page
-    .getByRole('dialog')
-    .filter({ hasText: /widerrufen/i })
-    .last();
-  if (
-    await rueckfrage
-      .getByRole('button', { name: /Widerrufen/ })
-      .isVisible()
-      .catch(() => false)
-  )
-    await rueckfrage.getByRole('button', { name: /Widerrufen/ }).click();
+  await a.page
+    .getByRole('dialog', { name: 'Link widerrufen?' })
+    .getByRole('button', { name: 'Widerrufen' })
+    .click();
   await wieder.getByTestId('gym-share-end').click();
   await a.page
     .getByRole('dialog', { name: 'Zugriff für alle beenden?' })
