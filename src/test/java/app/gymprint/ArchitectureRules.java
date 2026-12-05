@@ -46,6 +46,7 @@ final class ArchitectureRules {
         "gym",
         "importexport",
         "notification",
+        "nutrition",
         "profile",
         "program",
         "rival",

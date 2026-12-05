@@ -12,4 +12,9 @@ public enum ConflictRule {
     COMMUNITY,
     /** Nur der Server schreibt, Geräte spiegeln nur; jede Operation wird abgewiesen (Wochenwerte der Statistik, ADR 0050). */
     SERVER_ONLY,
+    /**
+     * Zähler: Operationen tragen Differenzen statt Werte, der Server addiert sie in Eingangsreihenfolge; die Idempotenz
+     * der Warteschlange sorgt dafür, dass jede genau einmal zählt (Wasser der Ernährung, #93, ADR 0066).
+     */
+    COUNTER,
 }

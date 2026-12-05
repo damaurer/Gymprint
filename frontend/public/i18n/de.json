@@ -68,6 +68,15 @@
       "work": "Arbeitszeit {{value}}",
       "sets": "{{count}} Sätze",
       "setsOne": "1 Satz"
+    },
+    "nutrition": {
+      "title": "Ernährung heute",
+      "open": "Öffnen",
+      "remaining": "kcal übrig",
+      "over": "kcal über dem Ziel",
+      "kcalLabel": "Kalorien gegessen, Anteil am Ziel",
+      "eaten": "{{eaten}} von {{goal}}",
+      "water": "Wasser {{water}} von {{goal}}"
     }
   },
   "error": {

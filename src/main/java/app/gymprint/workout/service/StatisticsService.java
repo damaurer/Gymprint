@@ -4,6 +4,7 @@ import app.gymprint.exercise.domain.MuscleGroup;
 import app.gymprint.exercise.domain.TrackingType;
 import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.exercise.service.ExerciseService;
+import app.gymprint.nutrition.service.NutritionStatistics;
 import app.gymprint.web.rest.errors.NotFoundException;
 import app.gymprint.workout.domain.PersonalRecord;
 import app.gymprint.workout.domain.SetType;
@@ -47,6 +48,7 @@ public class StatisticsService {
     private final WorkoutStore store;
     private final PersonalRecordRepository records;
     private final ExerciseService exercises;
+    private final NutritionStatistics nutrition;
     private final Clock clock;
     private final JsonMapper json;
 
@@ -56,6 +58,7 @@ public class StatisticsService {
         WorkoutStore store,
         PersonalRecordRepository records,
         ExerciseService exercises,
+        NutritionStatistics nutrition,
         Clock clock,
         JsonMapper json
     ) {
@@ -64,6 +67,7 @@ public class StatisticsService {
         this.store = store;
         this.records = records;
         this.exercises = exercises;
+        this.nutrition = nutrition;
         this.clock = clock;
         this.json = json;
     }
@@ -281,14 +285,17 @@ public class StatisticsService {
 
     // --- Ernährung ---
 
-    /** Kalorien und Protein je Tag gegen das Tagesziel (FA-STAT-12, Kann); leer, bis es Ernährung gibt (#93). */
-    public record NutritionDto(String period, String zone, LocalDate from, LocalDate to, Integer caloriesTarget, Integer proteinTargetGrams, List<Object> days) {}
+    /**
+     * Kalorien, Makronährstoffe und Wasser je Tag gegen das damals gültige Ziel (FA-STAT-12, Kann, #93); nur Tage mit
+     * Daten. {@code goals} sind die aktuellen Ziele.
+     */
+    public record NutritionDto(String period, String zone, LocalDate from, LocalDate to, NutritionStatistics.Goals goals, List<NutritionStatistics.Day> days) {}
 
     @Transactional
     public NutritionDto nutrition(UUID ownerId, StatisticsRules.Period period) {
         WeeklyStatsService.Basis basis = weeklyStats.basis(ownerId);
         StatisticsRules.Range range = rangeOf(ownerId, period, basis);
-        return new NutritionDto(period.wire(), basis.zone().getId(), range.from(), range.to(), null, null, List.of());
+        return new NutritionDto(period.wire(), basis.zone().getId(), range.from(), range.to(), nutrition.currentGoals(ownerId), nutrition.days(ownerId, range.from(), range.to()));
     }
 
     private StatisticsRules.Range rangeOf(UUID ownerId, StatisticsRules.Period period, WeeklyStatsService.Basis basis) {

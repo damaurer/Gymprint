@@ -48,6 +48,18 @@ export class FormatService {
       time: new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }),
       month: new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }),
       day: new Intl.DateTimeFormat(lang, { day: 'numeric' }),
+      kcal: new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }),
+      grams: new Intl.NumberFormat(lang, { style: 'unit', unit: 'gram', maximumFractionDigits: 1 }),
+      ml: new Intl.NumberFormat(lang, {
+        style: 'unit',
+        unit: 'milliliter',
+        maximumFractionDigits: 0,
+      }),
+      liters: new Intl.NumberFormat(lang, {
+        style: 'unit',
+        unit: 'liter',
+        maximumFractionDigits: 1,
+      }),
     };
   });
 
@@ -97,6 +109,23 @@ export class FormatService {
   }
 
   /** Relativ zu jetzt: „vor 12 Min.“, „gestern“; ab einer Woche das Datum. */
+  /** Energie „2.500 kcal“ (#93). */
+  kcal(value: number): string {
+    // „kilocalorie“ ist keine Einheit von `Intl`; das Zeichen „kcal“ ist in beiden Sprachen gleich
+    return `${this.formats().kcal.format(value)}\u00a0kcal`;
+  }
+
+  /** Makronährstoffe „112,5 g“, höchstens eine Nachkommastelle (#93). */
+  grams(value: number): string {
+    return this.formats().grams.format(value);
+  }
+
+  /** Wasser: unter einem Liter „750 ml“, sonst „1,5 l“ (#93); `unit: 'ml'` erzwingt Milliliter. */
+  water(ml: number, unit: 'auto' | 'ml' = 'auto'): string {
+    if (unit === 'ml' || Math.abs(ml) < 1000) return this.formats().ml.format(ml);
+    return this.formats().liters.format(ml / 1000);
+  }
+
   relative(date: Date | string | number, now: Date = new Date()): string {
     const then = new Date(date);
     const diff = (then.getTime() - now.getTime()) / 1000;

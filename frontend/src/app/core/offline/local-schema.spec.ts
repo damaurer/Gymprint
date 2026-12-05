@@ -306,6 +306,28 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('gym-member').where('gymId').equals('g3').count()).toBe(1);
     db.close();
   },
+  16: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(15));
+    await before.open();
+    await before.records('gym-member').put({ id: 'm1', gymId: 'g1', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(16));
+    await db.open();
+    expect(await db.records('gym-member').count()).toBe(1);
+    await db
+      .records('nutrition-day')
+      .put({ id: 'd1', date: '2026-11-27', waterMl: 250, fieldClock: {} });
+    await db.records('food-entry').bulkPut([
+      { id: 'e1', date: '2026-11-27', name: 'Quark', fieldClock: {} },
+      { id: 'e2', date: '2026-11-26', name: 'Reis', fieldClock: {} },
+    ]);
+    await db.records('nutrition-goals').put({ id: 'p1', kcal: 2500, fieldClock: {} });
+    expect(await db.records('food-entry').where('date').equals('2026-11-27').count()).toBe(1);
+    expect(await db.records('nutrition-day').where('date').equals('2026-11-27').count()).toBe(1);
+    expect(await db.records('nutrition-goals').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

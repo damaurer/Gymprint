@@ -1,0 +1,92 @@
+{
+  "nutrition": {
+    "page": {
+      "dayNav": "Choose day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "today": "Today · {{date}}",
+      "yesterday": "Yesterday · {{date}}"
+    },
+    "hero": {
+      "remaining": "Remaining",
+      "over": "Over goal",
+      "eatenLabel": "Calories eaten, share of goal",
+      "goal": "Goal",
+      "eaten": "Eaten",
+      "left": "Left"
+    },
+    "macros": {
+      "title": "Macronutrients",
+      "proteinG": "Protein",
+      "carbsG": "Carbohydrates",
+      "fatG": "Fat",
+      "of": "{{value}} of {{goal}}"
+    },
+    "water": {
+      "title": "Water",
+      "of": "of {{goal}}",
+      "add": "Add water",
+      "addAmount": "Add {{amount}} of water",
+      "undo": "Take back {{amount}} of water",
+      "undone": "{{amount}} of water taken back"
+    },
+    "timeline": {
+      "title": "Day",
+      "empty": "Nothing logged yet. Add your first meal.",
+      "edit": "{{name}}, {{kcal}}, edit",
+      "favorite": "{{name}} as favourite"
+    },
+    "frequent": {
+      "title": "Frequent",
+      "add": "Log {{name}}, {{kcal}}, again"
+    },
+    "history": {
+      "title": "Recent days",
+      "kcal": "{{value}} of {{goal}}"
+    },
+    "meal": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack"
+    },
+    "entry": {
+      "addTitle": "Add entry",
+      "editTitle": "Edit entry",
+      "meal": "Meal",
+      "name": "What?",
+      "nameError": "Please enter a name with at most 80 characters.",
+      "kcal": "Calories (kcal)",
+      "kcalError": "Please enter a whole number from 0 to 10,000.",
+      "proteinG": "Protein (g)",
+      "carbsG": "Carbohydrates (g)",
+      "fatG": "Fat (g)",
+      "gramsError": "Please enter a number from 0 to 1,000 or leave it empty.",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "added": "“{{name}}” logged",
+      "deleted": "“{{name}}” deleted"
+    },
+    "goals": {
+      "open": "Daily goals",
+      "title": "Daily goals",
+      "hint": "New goals apply from today. Past days keep their goals.",
+      "kcal": "Calories",
+      "proteinG": "Protein",
+      "carbsG": "Carbohydrates",
+      "fatG": "Fat",
+      "waterMl": "Water",
+      "save": "Save goals",
+      "saved": "Daily goals saved"
+    },
+    "unit": {
+      "kcal": "kcal",
+      "proteinG": "g",
+      "carbsG": "g",
+      "fatG": "g",
+      "waterMl": "ml"
+    },
+    "undo": "Undo"
+  }
+}

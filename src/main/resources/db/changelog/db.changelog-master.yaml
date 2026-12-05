@@ -25,6 +25,8 @@ databaseChangeLog:
       path: db/changelog/gym/
   - includeAll:
       path: db/changelog/notification/
+  - includeAll:
+      path: db/changelog/nutrition/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml

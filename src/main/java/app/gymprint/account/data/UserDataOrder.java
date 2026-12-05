@@ -46,6 +46,12 @@ public final class UserDataOrder {
     public static final int GYMS = 35;
 
     /**
+     * Ernährung (#93): Tagesziele, Tage und Einträge; hängen nur am Profil. Innerhalb des Abschnitts kommen Tage vor ihren
+     * Einträgen (beim Löschen danach).
+     */
+    public static final int NUTRITION = 38;
+
+    /**
      * Eigene Übungen (#56): vor Plänen, Einheiten und Gyms, die auf sie verweisen; beim Löschen also nach ihnen.
      * Vorschläge für alle werden dabei anonymisiert statt gelöscht.
      */

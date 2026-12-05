@@ -21,7 +21,9 @@ import {
   type OutboxEntry,
   type OutboxOp,
   COALESCED_ENTITIES,
+  COUNTER_FIELDS,
   NESTED_ENTITIES,
+  applyCounters,
   applyNested,
   localDbName,
 } from './local-db';
@@ -335,12 +337,18 @@ export class LocalStore {
       if (change.op === 'DELETE') {
         await table.delete(change.id);
       } else {
+        const counters = COUNTER_FIELDS[change.entity] ?? {};
         record = {
           ...existing,
           ...(change.op === 'COMMUNITY' && change.record ? change.record : patch),
           id: change.id,
-          fieldClock: { ...existing?.fieldClock, ...clocks },
+          fieldClock: {
+            ...existing?.fieldClock,
+            ...Object.fromEntries(Object.entries(clocks).filter(([field]) => !(field in counters))),
+          },
         };
+        // Zähler: lokal der neue Wert, an den Server nur die Differenz (#93)
+        applyCounters(change.entity, record, existing, patch);
         await table.put(record);
       }
       if (change.op === 'UPDATE' && COALESCED_ENTITIES.has(change.entity)) {

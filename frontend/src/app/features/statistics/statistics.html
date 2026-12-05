@@ -182,6 +182,12 @@
           } @placeholder {
             <gp-skeleton class="card wide" />
           }
+
+          @defer (on viewport) {
+            <gp-statistics-nutrition [period]="period()" />
+          } @placeholder {
+            <div></div>
+          }
         </div>
       }
     }

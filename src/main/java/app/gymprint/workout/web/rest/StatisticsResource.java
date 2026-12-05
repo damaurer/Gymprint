@@ -59,7 +59,7 @@ public class StatisticsResource {
         return statistics.records(currentUser.ownerId(), muscleGroup);
     }
 
-    /** Ernährung gegen das Tagesziel (FA-STAT-12); leer bis #93. */
+    /** Ernährung je Tag gegen das damals gültige Tagesziel (FA-STAT-12, #93). */
     @GetMapping("/nutrition")
     public NutritionDto nutrition(@RequestParam(required = false) @Size(max = 8) String period) {
         return statistics.nutrition(currentUser.ownerId(), StatisticsService.period(period));

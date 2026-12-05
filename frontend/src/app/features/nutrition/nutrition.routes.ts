@@ -1,13 +1,14 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/** Ernährung (#93, docs/02 §4.3): Tag in der URL (`/nutrition?day=2026-11-26`), Texte im Bereich `nutrition`. */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
+    canMatch: [withAreaTranslations('nutrition')],
+    loadComponent: () => import('./nutrition').then((m) => m.Nutrition),
     data: { title: 'nav.nutrition', icon: 'nutrition' } satisfies PageData,
   },
 ];

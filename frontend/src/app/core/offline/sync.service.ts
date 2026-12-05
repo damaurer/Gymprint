@@ -25,6 +25,7 @@ import {
   type OutboxEntry,
   RETRY_LATER_ERRORS,
   VERSION_CHECKED_ENTITIES,
+  applyCounters,
   applyNested,
 } from './local-db';
 import { COMMUNITY_RULES, SYNC_FOLLOW_UPS } from './sync-hooks';
@@ -472,6 +473,11 @@ export class SyncService {
       if (local && field in local) record[field] = local[field];
       const clock = local?.fieldClock[field];
       if (clock) record.fieldClock[field] = clock;
+    }
+    // Zähler: Serverwert plus die noch nicht bestätigten Differenzen dieses Geräts (#93)
+    for (const entry of pending) {
+      if (entry.status !== 'failed' && entry.patch)
+        applyCounters(entity, record, record, entry.patch);
     }
     await table.put(await withNestedPending(db, entity, record));
   }

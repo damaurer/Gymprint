@@ -27,6 +27,7 @@ import java.util.function.Consumer;
  *       ohne eigene Zusammenführung ist es ein Konflikt mit dem Serverstand.
  *   <li>{@link ConflictRule#APPEND_ONLY}: nur Anlegen.
  *   <li>{@link ConflictRule#COMMUNITY}: jede Änderung in Eingangsreihenfolge, ohne Prüfung.
+ *   <li>{@link ConflictRule#COUNTER}: wie {@code COMMUNITY}, aber für eigene Daten; {@link #set} addiert die Differenz.
  * </ul>
  *
  * Ein {@code CREATE} auf ein schon vorhandenes eigenes Objekt (verlorene Quittung) wird wie ein {@code UPDATE}
@@ -164,7 +165,7 @@ public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implem
                 }
                 patch.forEach((field, value) -> set(entity, field, value));
             }
-            case COMMUNITY -> patch.forEach((field, value) -> set(entity, field, value));
+            case COMMUNITY, COUNTER -> patch.forEach((field, value) -> set(entity, field, value));
             case FIELD_LATEST_WINS -> {
                 FieldClocks clocks = clocks(entity);
                 for (Map.Entry<String, Object> field : patch.entrySet()) {
