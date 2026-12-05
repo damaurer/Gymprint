@@ -22,13 +22,13 @@ import {
 export class PlanService {
   private readonly store = inject(LocalStore);
 
-  /** Alle Pläne der Person, nach Name sortiert; leer, solange die Datenbank nicht offen ist. */
-  readonly plans = this.store.live(
+  /** Alle Pläne der Person, nach Name sortiert; `null`, solange die Datenbank nicht offen ist. */
+  readonly plans = this.store.live<Plan[] | null>(
     async (db) =>
       (await db.records(PLAN_ENTITY).toArray())
         .map(toPlan)
         .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)),
-    [] as Plan[],
+    null,
   );
 
   async get(id: string): Promise<Plan | undefined> {
