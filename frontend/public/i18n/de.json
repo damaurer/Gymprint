@@ -460,7 +460,8 @@
         "rejected": "Eine Änderung wurde vom Server abgelehnt.",
         "rejectedWith": "Eine Änderung wurde abgelehnt: {{reason}}"
       }
-    }
+    },
+    "timeZoneAdopted": "Zeitzone auf {{zone}} umgestellt. Erinnerungen kommen jetzt zur Ortszeit dort."
   },
   "shortcuts": {
     "title": "Tastaturkürzel",

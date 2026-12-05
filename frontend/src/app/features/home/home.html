@@ -184,6 +184,7 @@
                 routerLink="/workout"
                 [queryParams]="{ plan: plan.id }"
                 data-testid="home-quick-start"
+                #quickStart
               >
                 <gp-icon name="play" />
                 {{ 'home.quick.start' | translate }}

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { AccountService } from './account.service';
+import { AccountService, DEVICE_TIME_ZONE_KEY } from './account.service';
 
 describe('AccountService', () => {
   let service: AccountService;
@@ -53,6 +53,48 @@ describe('AccountService', () => {
     expect(update.request.body).toEqual({ timeZone: zone });
     update.flush({ ...service.account(), timeZone: zone });
     expect(service.account()?.timeZone).toBe(zone);
+  });
+
+  it('adopts a new device time zone after a journey with a notice, but keeps a manual choice', async () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const account = {
+      id: 'p1',
+      login: 'anna',
+      name: 'Anna',
+      email: null,
+      language: 'de',
+      timeZone: 'Asia/Tokyo',
+      authorities: ['ROLE_USER'],
+      appVersion: null,
+    };
+    // Gerät war zuletzt in derselben Zone: eine von Hand gewählte Zone bleibt
+    localStorage.setItem(DEVICE_TIME_ZONE_KEY, zone);
+    const first = service.load();
+    http.expectOne('/api/account').flush(account);
+    await first;
+    http.expectNone('/api/account/time-zone');
+    expect(service.timeZoneAdopted()).toBeNull();
+
+    // Gerät meldet eine andere Zone als beim letzten Start: übernehmen
+    localStorage.setItem(DEVICE_TIME_ZONE_KEY, 'Pacific/Fiji');
+    const second = service.load();
+    http.expectOne('/api/account').flush(account);
+    await second;
+    const update = http.expectOne('/api/account/time-zone');
+    expect(update.request.body).toEqual({ timeZone: zone });
+    update.flush({ ...account, timeZone: zone });
+    expect(service.timeZoneAdopted()).toBe(zone);
+    expect(localStorage.getItem(DEVICE_TIME_ZONE_KEY)).toBe(zone);
+    localStorage.removeItem(DEVICE_TIME_ZONE_KEY);
+  });
+
+  it('changes the time zone by hand', async () => {
+    const result = service.changeTimeZone('America/New_York');
+    const update = http.expectOne('/api/account/time-zone');
+    expect(update.request.method).toBe('PUT');
+    update.flush({ id: 'p1', timeZone: 'America/New_York' });
+    await result;
+    expect(service.account()?.timeZone).toBe('America/New_York');
   });
 
   it('treats 401 as signed out', async () => {

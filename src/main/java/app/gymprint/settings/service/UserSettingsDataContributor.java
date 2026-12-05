@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,11 +30,18 @@ class UserSettingsDataContributor implements UserDataContributor {
     private final UserSettingsRepository settings;
     private final UserSettingsSyncHandler handler;
     private final SyncChangeRecorder changes;
+    private final ApplicationEventPublisher events;
 
-    UserSettingsDataContributor(UserSettingsRepository settings, UserSettingsSyncHandler handler, SyncChangeRecorder changes) {
+    UserSettingsDataContributor(
+        UserSettingsRepository settings,
+        UserSettingsSyncHandler handler,
+        SyncChangeRecorder changes,
+        ApplicationEventPublisher events
+    ) {
         this.settings = settings;
         this.handler = handler;
         this.changes = changes;
+        this.events = events;
     }
 
     /** Format im Export; Feldnamen wie im Sync-Protokoll. */
@@ -46,7 +54,13 @@ class UserSettingsDataContributor implements UserDataContributor {
         Boolean aiEnabled,
         Boolean logEffort,
         Boolean logNote,
-        Integer undoSeconds
+        Integer undoSeconds,
+        Boolean reminderEnabled,
+        String reminderTime,
+        Integer reminderDays,
+        Boolean notifyPlanProposal,
+        Boolean notifyProposalExpiring,
+        Boolean notifyCoachAnswer
     ) {
         static SettingsRecord of(UserSettings entity) {
             return new SettingsRecord(
@@ -58,7 +72,13 @@ class UserSettingsDataContributor implements UserDataContributor {
                 entity.getAiEnabled(),
                 entity.getLogEffort(),
                 entity.getLogNote(),
-                entity.getUndoSeconds()
+                entity.getUndoSeconds(),
+                entity.getReminderEnabled(),
+                entity.getReminderTime(),
+                entity.getReminderDays(),
+                entity.getNotifyPlanProposal(),
+                entity.getNotifyProposalExpiring(),
+                entity.getNotifyCoachAnswer()
             );
         }
     }
@@ -111,10 +131,17 @@ class UserSettingsDataContributor implements UserDataContributor {
                 fields.put("logEffort", record.logEffort());
                 fields.put("logNote", record.logNote());
                 fields.put("undoSeconds", record.undoSeconds());
+                fields.put("reminderEnabled", record.reminderEnabled());
+                fields.put("reminderTime", record.reminderTime());
+                fields.put("reminderDays", record.reminderDays());
+                fields.put("notifyPlanProposal", record.notifyPlanProposal());
+                fields.put("notifyProposalExpiring", record.notifyProposalExpiring());
+                fields.put("notifyCoachAnswer", record.notifyCoachAnswer());
                 // Gleiche Prüfung wie bei der Synchronisation, damit keine ungültigen Werte aus Dateien kommen
                 fields.entrySet().stream().filter(field -> Objects.nonNull(field.getValue())).forEach(field -> handler.set(entity, field.getKey(), field.getValue()));
                 UserSettings saved = settings.saveAndFlush(entity);
                 changes.record(ownerId, UserSettingsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+                events.publishEvent(new UserSettingsChangedEvent(ownerId));
             }
         }
         return new ImportResult(SECTION, created, existing, conflicts);

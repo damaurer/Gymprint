@@ -35,6 +35,18 @@ export interface UserSettings {
   /** Notiz je Satz erfassen (FA-LOG-04). */
   readonly logNote: boolean | null;
   readonly undoSeconds: UndoSeconds | null;
+  /** An Trainingstagen erinnern (FA-NOTI-01, #92). */
+  readonly reminderEnabled: boolean | null;
+  /** Ortszeit `HH:mm` in der Zeitzone des Profils (FA-NOTI-03). */
+  readonly reminderTime: string | null;
+  /** Wochentage als Bitmaske: Bit 0 = Montag bis Bit 6 = Sonntag. */
+  readonly reminderDays: number | null;
+  /** „Neuer Planvorschlag“ (#108). */
+  readonly notifyPlanProposal: boolean | null;
+  /** „Vorschlag läuft bald ab“ (#109). */
+  readonly notifyProposalExpiring: boolean | null;
+  /** „KI-Antwort fertig“ (#98). */
+  readonly notifyCoachAnswer: boolean | null;
 }
 
 export const SETTINGS_DEFAULTS = {
@@ -43,7 +55,22 @@ export const SETTINGS_DEFAULTS = {
   logEffort: false,
   logNote: false,
   undoSeconds: 10 as UndoSeconds,
+  reminderEnabled: false,
+  reminderTime: '18:00',
+  /** Montag, Mittwoch und Freitag wie auf dem Server (`UserSettings.DEFAULT_REMINDER_DAYS`). */
+  reminderDays: 0b0010101,
+  notify: true,
 } as const;
+
+/** ISO-Wochentage (1 = Montag) aus der Bitmaske. */
+export function daysFromMask(mask: number): (1 | 2 | 3 | 4 | 5 | 6 | 7)[] {
+  return ([1, 2, 3, 4, 5, 6, 7] as const).filter((day) => (mask & (1 << (day - 1))) !== 0);
+}
+
+/** Bitmaske aus ISO-Wochentagen. */
+export function maskFromDays(days: readonly number[]): number {
+  return days.reduce((mask, day) => (day >= 1 && day <= 7 ? mask | (1 << (day - 1)) : mask), 0);
+}
 
 /**
  * Pilot der Offline-Kette (#51, ADR 0026): Einstellungen lesen aus der lokalen Datenbank, schreiben über
@@ -72,6 +99,25 @@ export class SettingsService {
   readonly logNote = computed(() => this.stored()?.logNote ?? SETTINGS_DEFAULTS.logNote);
   readonly undoSeconds = computed(
     () => this.stored()?.undoSeconds ?? SETTINGS_DEFAULTS.undoSeconds,
+  );
+
+  readonly reminderEnabled = computed(
+    () => this.stored()?.reminderEnabled ?? SETTINGS_DEFAULTS.reminderEnabled,
+  );
+  readonly reminderTime = computed(
+    () => this.stored()?.reminderTime ?? SETTINGS_DEFAULTS.reminderTime,
+  );
+  readonly reminderDays = computed(
+    () => this.stored()?.reminderDays ?? SETTINGS_DEFAULTS.reminderDays,
+  );
+  readonly notifyPlanProposal = computed(
+    () => this.stored()?.notifyPlanProposal ?? SETTINGS_DEFAULTS.notify,
+  );
+  readonly notifyProposalExpiring = computed(
+    () => this.stored()?.notifyProposalExpiring ?? SETTINGS_DEFAULTS.notify,
+  );
+  readonly notifyCoachAnswer = computed(
+    () => this.stored()?.notifyCoachAnswer ?? SETTINGS_DEFAULTS.notify,
   );
 
   /** Überträgt jeden neuen Stand (auch von anderen Geräten) auf die Darstellung. */

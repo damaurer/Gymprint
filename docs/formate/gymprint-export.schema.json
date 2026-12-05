@@ -71,6 +71,15 @@
             "subscription": { "type": "array", "items": { "$ref": "#/$defs/pushSubscription" } }
           }
         },
+        "reminders": {
+          "description": "Trainingserinnerungen (#92, ADR 0065): nächster geplanter Zeitpunkt und das Versandprotokoll der letzten 30 Tage. Der Import übernimmt nichts; der nächste Zeitpunkt entsteht neu aus den Einstellungen und der Zeitzone.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schedule": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/reminderSchedule" } },
+            "dispatch": { "type": "array", "items": { "$ref": "#/$defs/reminderDispatch" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
           "type": "object",
@@ -340,7 +349,36 @@
         "aiEnabled": { "type": ["boolean", "null"] },
         "logEffort": { "type": ["boolean", "null"] },
         "logNote": { "type": ["boolean", "null"] },
-        "undoSeconds": { "enum": [5, 10, 20, null] }
+        "undoSeconds": { "enum": [5, 10, 20, null] },
+        "reminderEnabled": { "type": ["boolean", "null"] },
+        "reminderTime": { "type": ["string", "null"], "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "reminderDays": {
+          "description": "Wochentage als Bitmaske: Bit 0 = Montag bis Bit 6 = Sonntag (#92).",
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 127
+        },
+        "notifyPlanProposal": { "type": ["boolean", "null"] },
+        "notifyProposalExpiring": { "type": ["boolean", "null"] },
+        "notifyCoachAnswer": { "type": ["boolean", "null"] }
+      }
+    },
+    "reminderSchedule": {
+      "type": "object",
+      "required": ["nextReminderAt"],
+      "additionalProperties": false,
+      "properties": {
+        "nextReminderAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "reminderDispatch": {
+      "type": "object",
+      "required": ["scheduledAt", "outcome", "finishedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "outcome": { "enum": ["pending", "sent", "failed", "no-devices", "missed"] },
+        "finishedAt": { "$ref": "#/$defs/nullableTime" }
       }
     },
     "exercise": {

@@ -213,6 +213,14 @@ gymprint:
     max-attempts: 5
     initial-retry-delay: 2s
     max-retry-delay: 5m
+  # Trainingserinnerungen (#92, docs/03 „Erinnerungen“, ADR 0065): Versand jede Minute mit ShedLock, nach einem Ausfall
+  # bis 30 Minuten nachholen, Versandprotokoll 30 Tage
+  reminders:
+    cron: ${GYMPRINT_REMINDERS_CRON:0 * * * * *}
+    purge-cron: ${GYMPRINT_REMINDERS_PURGE_CRON:0 40 3 * * *}
+    catch-up: 30m
+    retention: 30d
+    default-zone: Europe/Berlin
   # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
   # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
   geo:

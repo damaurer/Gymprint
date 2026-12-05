@@ -14,7 +14,7 @@ import {
 } from '../offline/local-store.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
 import { PreferencesService } from '../preferences/preferences.service';
-import { SETTINGS_ENTITY, SettingsService } from './settings.service';
+import { SETTINGS_ENTITY, SettingsService, daysFromMask, maskFromDays } from './settings.service';
 
 function setup(account: { id: string } | null = { id: 'p1' }) {
   const factory = new IDBFactory();
@@ -133,5 +133,15 @@ describe('SettingsService', () => {
     expect(outbox.map(({ op, patch }) => ({ op, patch }))).toEqual([
       { op: 'UPDATE', patch: { logNote: true } },
     ]);
+  });
+});
+
+describe('reminder weekdays', () => {
+  it('maps ISO weekdays to the bit mask of the server and back', () => {
+    expect(maskFromDays([1, 3, 5])).toBe(0b0010101);
+    expect(maskFromDays([7])).toBe(64);
+    expect(maskFromDays([])).toBe(0);
+    expect(daysFromMask(0b1000001)).toEqual([1, 7]);
+    expect(daysFromMask(127)).toHaveLength(7);
   });
 });

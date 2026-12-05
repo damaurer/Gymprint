@@ -12,6 +12,12 @@ export const SETTINGS_EXPORT_FIELDS = [
   'logEffort',
   'logNote',
   'undoSeconds',
+  'reminderEnabled',
+  'reminderTime',
+  'reminderDays',
+  'notifyPlanProposal',
+  'notifyProposalExpiring',
+  'notifyCoachAnswer',
 ] as const;
 
 /** Einstellungen im Export ohne Server (#52): wie auf dem Server ohne ID, Version und Feld-Uhren; leer = `null`. */

@@ -11,18 +11,18 @@ import { Switch } from '../../shared/ui/form/switch';
 import { AccountSettings } from './account';
 import { AppearanceSettings } from './appearance';
 import { ChoiceOption, ChoiceRow } from './choice';
-import { DevicesRow } from './devices-row';
 import { DangerSettings } from './danger';
 import { DataSettings } from './data';
 import { GymSettings } from './gym';
 import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
+import { ReminderSettings } from './reminders';
 import { StatisticsSettings } from './statistics';
 import { VoiceSettings } from './voice';
 
 /**
  * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
- * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten) kommen mit ihrer Aufgabe dazu.
+ * Spalten. Gruppen späterer Module (Kontrahenten) kommen mit ihrer Aufgabe dazu; Erinnerungen seit #92.
  * Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen, Kennzahlen und Konto löschen
  * geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte. Datenexport und
  * Gefahrenbereich seit #52.
@@ -35,12 +35,12 @@ import { VoiceSettings } from './voice';
     Card,
     ChoiceRow,
     DangerSettings,
-    DevicesRow,
     DataSettings,
     GymSettings,
     HelpSettings,
     InstallHint,
     InvitationSettings,
+    ReminderSettings,
     StatisticsSettings,
     Switch,
     TranslatePipe,
@@ -53,6 +53,13 @@ import { VoiceSettings } from './voice';
           {{ 'settings.groups.statistics' | translate }}
         </h2>
         <gp-statistics-settings />
+      </section>
+
+      <section class="group" aria-labelledby="settings-reminders">
+        <h2 id="settings-reminders" class="group-title">
+          {{ 'settings.groups.reminders' | translate }}
+        </h2>
+        <gp-reminder-settings />
       </section>
 
       <section class="group" aria-labelledby="settings-coach">
@@ -119,7 +126,6 @@ import { VoiceSettings } from './voice';
         <h2 id="settings-app" class="group-title">{{ 'settings.groups.app' | translate }}</h2>
         <gp-appearance-settings />
         <gp-install-hint showStatus />
-        <gp-devices-row />
         <gp-data-settings />
       </section>
 

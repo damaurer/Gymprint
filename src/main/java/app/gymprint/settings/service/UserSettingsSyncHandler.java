@@ -21,6 +21,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -44,18 +46,34 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
         "aiEnabled",
         "logEffort",
         "logNote",
-        "undoSeconds"
+        "undoSeconds",
+        "reminderEnabled",
+        "reminderTime",
+        "reminderDays",
+        "notifyPlanProposal",
+        "notifyProposalExpiring",
+        "notifyCoachAnswer"
     );
     private static final Set<String> WEIGHT_UNITS = Set.of("kg", "lb");
     private static final Set<String> THEMES = Set.of("system", "light", "dark");
     private static final Set<String> LANGUAGES = Set.of("de", "en");
     private static final Set<Integer> UNDO_SECONDS = Set.of(5, 10, 20);
+    /** Ortszeit {@code HH:mm}, 00:00 bis 23:59. */
+    private static final Pattern TIME = Pattern.compile("([01]\\d|2[0-3]):[0-5]\\d");
 
     private final UserSettingsRepository settings;
+    private final ApplicationEventPublisher events;
 
-    public UserSettingsSyncHandler(UserSettingsRepository settings, SyncChangeRecorder changes, Clock clock, SyncProperties properties) {
+    public UserSettingsSyncHandler(
+        UserSettingsRepository settings,
+        SyncChangeRecorder changes,
+        Clock clock,
+        SyncProperties properties,
+        ApplicationEventPublisher events
+    ) {
         super(changes, clock, properties);
         this.settings = settings;
+        this.events = events;
     }
 
     @Override
@@ -112,6 +130,12 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
             case "logEffort" -> entity.changeLogEffort(bool(value));
             case "logNote" -> entity.changeLogNote(bool(value));
             case "undoSeconds" -> entity.changeUndoSeconds(number(value, UNDO_SECONDS));
+            case "reminderEnabled" -> entity.changeReminderEnabled(bool(value));
+            case "reminderTime" -> entity.changeReminderTime(time(value));
+            case "reminderDays" -> entity.changeReminderDays(days(value));
+            case "notifyPlanProposal" -> entity.changeNotifyPlanProposal(bool(value));
+            case "notifyProposalExpiring" -> entity.changeNotifyProposalExpiring(bool(value));
+            case "notifyCoachAnswer" -> entity.changeNotifyCoachAnswer(bool(value));
             default -> throw new IllegalArgumentException(field);
         }
     }
@@ -133,6 +157,12 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
         fields.put("logEffort", entity.getLogEffort());
         fields.put("logNote", entity.getLogNote());
         fields.put("undoSeconds", entity.getUndoSeconds());
+        fields.put("reminderEnabled", entity.getReminderEnabled());
+        fields.put("reminderTime", entity.getReminderTime());
+        fields.put("reminderDays", entity.getReminderDays());
+        fields.put("notifyPlanProposal", entity.getNotifyPlanProposal());
+        fields.put("notifyProposalExpiring", entity.getNotifyProposalExpiring());
+        fields.put("notifyCoachAnswer", entity.getNotifyCoachAnswer());
         return fields;
     }
 
@@ -148,7 +178,10 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
 
     @Override
     protected UserSettings save(UserSettings entity) {
-        return settings.saveAndFlush(entity);
+        UserSettings saved = settings.saveAndFlush(entity);
+        // Z. B. für den nächsten Erinnerungszeitpunkt (#92); in derselben Transaktion
+        events.publishEvent(new UserSettingsChangedEvent(saved.getOwnerId()));
+        return saved;
     }
 
     @Override
@@ -183,6 +216,26 @@ public class UserSettingsSyncHandler extends EntitySyncHandler<UserSettings> {
             return null;
         }
         if (value instanceof Number number && number.doubleValue() == number.intValue() && allowed.contains(number.intValue())) {
+            return number.intValue();
+        }
+        throw invalid();
+    }
+
+    private static String time(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String text && TIME.matcher(text).matches()) {
+            return text;
+        }
+        throw invalid();
+    }
+
+    private static Integer days(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number && number.doubleValue() == number.intValue() && number.intValue() >= 0 && number.intValue() <= 127) {
             return number.intValue();
         }
         throw invalid();

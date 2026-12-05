@@ -16,8 +16,10 @@ public enum PushOccasion {
     TEST("test", Urgency.NORMAL, Duration.ofMinutes(10)),
     /** Trainingserinnerung (#92): nach einem halben Tag ist sie überholt. */
     REMINDER("reminder", Urgency.NORMAL, Duration.ofHours(12)),
-    /** Neuer oder bald ablaufender Planvorschlag (FA-NOTI-07). */
+    /** Neuer Planvorschlag (#108). */
     PLAN_PROPOSAL("plan-proposal", Urgency.LOW, Duration.ofDays(1)),
+    /** Planvorschlag läuft bald ab (#109); eigener Schalter in den Einstellungen (#92). */
+    PLAN_PROPOSAL_EXPIRING("plan-proposal-expiring", Urgency.LOW, Duration.ofDays(1)),
     /** Fertige Antwort des KI-Trainers (FA-AI-09). */
     COACH_ANSWER("coach-answer", Urgency.NORMAL, Duration.ofHours(1)),
     /** Kontrahent hat ein Training gestartet: nützt nur sofort (TNFA-15). */

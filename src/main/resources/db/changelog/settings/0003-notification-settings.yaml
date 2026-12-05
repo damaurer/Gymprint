@@ -1,0 +1,31 @@
+# Erinnerungen und Benachrichtigungen (#92, docs/02 §3.3 UserSettings, ADR 0065): Erinnerung an oder aus, Uhrzeit als
+# Ortszeit „HH:mm“ in der Zeitzone des Profils, Wochentage als Bitmaske (Bit 0 = Montag bis Bit 6 = Sonntag) und je
+# Anlass ein Schalter. Leere Felder heißen wie bisher „nicht gewählt“ und bedeuten den Standard.
+databaseChangeLog:
+  - changeSet:
+      id: settings-0003-notification-settings
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: user_settings
+            columns:
+              - column:
+                  name: reminder_enabled
+                  type: boolean
+              - column:
+                  name: reminder_time
+                  type: varchar(5)
+              - column:
+                  name: reminder_days
+                  type: integer
+              - column:
+                  name: notify_plan_proposal
+                  type: boolean
+              - column:
+                  name: notify_proposal_expiring
+                  type: boolean
+              - column:
+                  name: notify_coach_answer
+                  type: boolean
+        - sql:
+            sql: alter table user_settings add constraint ck_user_settings_reminder_days check (reminder_days between 0 and 127)

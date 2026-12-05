@@ -4,6 +4,8 @@ import app.gymprint.account.data.UserDataRegistry;
 import app.gymprint.account.data.UserDataStatistic;
 import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -50,6 +52,72 @@ public class UserSettingsService {
     @Transactional(readOnly = true)
     public String language(UUID ownerId) {
         return settings.findByIdAndOwnerId(ownerId, ownerId).map(UserSettings::getLanguage).orElse(null);
+    }
+
+    /**
+     * Erinnerung und Schalter je Anlass (#92) mit Standardwerten für nicht gewählte Felder. Eine unlesbare Uhrzeit
+     * (kann nur aus alten Daten kommen) gilt als Standard.
+     */
+    @Transactional(readOnly = true)
+    public NotificationSettings notifications(UUID ownerId) {
+        return settings
+            .findByIdAndOwnerId(ownerId, ownerId)
+            .map(entity ->
+                new NotificationSettings(
+                    orDefault(entity.getReminderEnabled(), UserSettings.DEFAULT_REMINDER_ENABLED),
+                    time(entity.getReminderTime()),
+                    entity.getReminderDays() != null ? entity.getReminderDays() & 0x7f : UserSettings.DEFAULT_REMINDER_DAYS,
+                    orDefault(entity.getNotifyPlanProposal(), UserSettings.DEFAULT_NOTIFY),
+                    orDefault(entity.getNotifyProposalExpiring(), UserSettings.DEFAULT_NOTIFY),
+                    orDefault(entity.getNotifyCoachAnswer(), UserSettings.DEFAULT_NOTIFY)
+                )
+            )
+            .orElse(NotificationSettings.DEFAULTS);
+    }
+
+    private static boolean orDefault(Boolean value, boolean fallback) {
+        return value != null ? value : fallback;
+    }
+
+    private static LocalTime time(String value) {
+        try {
+            return value != null ? LocalTime.parse(value) : LocalTime.parse(UserSettings.DEFAULT_REMINDER_TIME);
+        } catch (DateTimeParseException e) {
+            return LocalTime.parse(UserSettings.DEFAULT_REMINDER_TIME);
+        }
+    }
+
+    /**
+     * Wirksame Einstellungen zu Benachrichtigungen (#92).
+     *
+     * @param reminderEnabled an Trainingstagen erinnern
+     * @param reminderTime Ortszeit der Erinnerung in der Zeitzone des Profils
+     * @param reminderDays Wochentage als Bitmaske, Bit 0 = Montag bis Bit 6 = Sonntag
+     * @param planProposal „Neuer Planvorschlag“
+     * @param proposalExpiring „Vorschlag läuft bald ab“
+     * @param coachAnswer „KI-Antwort fertig“
+     */
+    public record NotificationSettings(
+        boolean reminderEnabled,
+        LocalTime reminderTime,
+        int reminderDays,
+        boolean planProposal,
+        boolean proposalExpiring,
+        boolean coachAnswer
+    ) {
+        public static final NotificationSettings DEFAULTS = new NotificationSettings(
+            UserSettings.DEFAULT_REMINDER_ENABLED,
+            LocalTime.parse(UserSettings.DEFAULT_REMINDER_TIME),
+            UserSettings.DEFAULT_REMINDER_DAYS,
+            UserSettings.DEFAULT_NOTIFY,
+            UserSettings.DEFAULT_NOTIFY,
+            UserSettings.DEFAULT_NOTIFY
+        );
+
+        /** Ist der ISO-Wochentag (1 = Montag) gewählt? */
+        public boolean remindsOn(java.time.DayOfWeek day) {
+            return (reminderDays & (1 << (day.getValue() - 1))) != 0;
+        }
     }
 
     /** Kennzahlen für die Einstellungen (FA-SET-08) über die Zählung der Module. */

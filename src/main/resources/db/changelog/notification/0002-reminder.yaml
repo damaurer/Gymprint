@@ -1,0 +1,89 @@
+# Trainingserinnerungen (#92, docs/02 §3.3 ReminderDispatch, §3.8, ADR 0065). reminder_schedule hält je Person mit
+# eingeschalteter Erinnerung den nächsten Zeitpunkt in UTC; der Job liest nur fällige Zeilen über den Index.
+# reminder_dispatch ist das Protokoll je Person und geplantem Zeitpunkt: Der eindeutige Schlüssel verhindert, dass zwei
+# Instanzen oder zwei Läufe dieselbe Erinnerung versenden. outcome: pending, sent, failed, no-devices, missed (älter
+# als das Nachholfenster). Aufbewahrung 30 Tage.
+databaseChangeLog:
+  - changeSet:
+      id: notification-0002-reminder
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: reminder_schedule
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_reminder_schedule
+                    foreignKeyName: fk_reminder_schedule_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: next_reminder_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: reminder_schedule
+            indexName: ix_reminder_schedule_next_reminder_at
+            columns:
+              - column:
+                  name: next_reminder_at
+        - createTable:
+            tableName: reminder_dispatch
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_reminder_dispatch
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_reminder_dispatch_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: scheduled_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: outcome
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: finished_at
+                  type: timestamp with time zone
+              - column:
+                  name: devices
+                  type: integer
+              - column:
+                  name: delivered
+                  type: integer
+        - addUniqueConstraint:
+            tableName: reminder_dispatch
+            columnNames: owner_id, scheduled_at
+            constraintName: ux_reminder_dispatch_owner_id_scheduled_at
+        - createIndex:
+            tableName: reminder_dispatch
+            indexName: ix_reminder_dispatch_created_at
+            columns:
+              - column:
+                  name: created_at

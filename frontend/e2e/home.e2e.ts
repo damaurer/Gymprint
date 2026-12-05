@@ -248,6 +248,9 @@ test.describe('Dashboard (#76)', () => {
     await expect(quick).toContainText(b.name);
     await expect(quick).toContainText('letzte Gewichte vorgeladen');
     await expect(page.getByTestId('home-plans')).toContainText(a.name);
+    // Aus einer Trainingserinnerung (#92, FA-NOTI-04): Fokus liegt auf dem Schnellstart
+    await page.goto('/?start=quick');
+    await expect(quick.getByRole('link', { name: /Workout starten/ })).toBeFocused();
     await quick.getByRole('link', { name: /Workout starten/ }).click();
     await expect(page).toHaveURL(/\/workout$/);
     await expect(page.getByRole('heading', { level: 1, name: b.name })).toBeVisible();

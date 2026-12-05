@@ -11,6 +11,8 @@ export const LOGIN_URL = '/oauth2/authorization/keycloak';
 export const LOGOUT_URL = '/logout';
 /** Schlüssel im `sessionStorage` für das Ziel nach der Anmeldung. */
 export const LOGIN_RETURN_KEY = 'gymprint.loginReturn';
+/** Zuletzt gesehene Zeitzone dieses Geräts (`localStorage`), um eine Reise zu erkennen (#92). */
+export const DEVICE_TIME_ZONE_KEY = 'gp.deviceTimeZone';
 
 /** Nur Pfade dieser App, nie eine fremde Adresse (`//host`, `https:`). */
 function isOwnPath(path: string): boolean {
@@ -37,6 +39,13 @@ export class AccountService {
 
   private pending?: Promise<Account | null>;
   private readonly unverifiedState = signal(false);
+  private readonly adoptedZone = signal<string | null>(null);
+
+  /**
+   * Zeitzone, die die App gerade vom Gerät übernommen hat, weil sich die des Geräts geändert hat (Reise, #92); die
+   * Shell zeigt dazu einen kurzen Hinweis. `null` ohne Änderung.
+   */
+  readonly timeZoneAdopted = this.adoptedZone.asReadonly();
   /**
    * Die Person konnte nicht geladen werden (offline, Server gestört): Sitzung unbekannt, nicht abgemeldet. Die App
    * arbeitet dann mit der lokalen Kopie der zuletzt angemeldeten Person weiter (#49).
@@ -127,18 +136,37 @@ export class AccountService {
     form.submit();
   }
 
+  /** Zeitzone von Hand ändern (Einstellungen → Erinnerungen, #92); nur online. */
+  async changeTimeZone(timeZone: string): Promise<Account> {
+    const updated = await firstValueFrom(
+      this.http.put<Account>('/api/account/time-zone', { timeZone }),
+    );
+    this.accountState.set(updated);
+    return updated;
+  }
+
   /**
-   * Die Zeitzone kommt vom Gerät (Tagesgrenzen für Statistik und Erinnerungen, #43). Gesetzt wird sie nur, solange
-   * das Profil noch keine hat; ändern lässt sie sich danach in den Einstellungen.
+   * Die Zeitzone kommt vom Gerät (Tagesgrenzen für Statistik und Erinnerungen, #43, FA-NOTI-03). Hat das Profil noch
+   * keine, gilt die des Geräts. Danach übernimmt die App eine neue Zeitzone nur, wenn sich die des Geräts seit dem
+   * letzten Start geändert hat (Reise), mit kurzem Hinweis; eine von Hand gewählte Zeitzone bleibt sonst stehen.
    */
   private adoptDeviceTimeZone(account: Account): void {
-    if (account.timeZone !== null) return;
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!timeZone) return;
+    const lastSeen = readStorage(DEVICE_TIME_ZONE_KEY);
+    writeStorage(DEVICE_TIME_ZONE_KEY, timeZone);
+    const changed = lastSeen !== null && lastSeen !== timeZone;
+    if (account.timeZone !== null && (!changed || account.timeZone === timeZone)) return;
     this.http.put<Account>('/api/account/time-zone', { timeZone }).subscribe({
-      next: (updated) => this.accountState.set(updated),
+      next: (updated) => {
+        this.accountState.set(updated);
+        if (account.timeZone !== null) this.adoptedZone.set(timeZone);
+      },
       // Offline oder abgelehnt: beim nächsten Laden erneut
-      error: () => undefined,
+      error: () => {
+        if (lastSeen !== null) writeStorage(DEVICE_TIME_ZONE_KEY, lastSeen);
+        else removeStorage(DEVICE_TIME_ZONE_KEY);
+      },
     });
   }
 
@@ -146,5 +174,29 @@ export class AccountService {
     const token = readCsrfCookie();
     if (token && typeof indexedDB !== 'undefined')
       void storeCsrfToken(token).catch(() => undefined);
+  }
+}
+
+function readStorage(key: string): string | null {
+  try {
+    return globalThis.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    globalThis.localStorage.setItem(key, value);
+  } catch {
+    // Ohne Speicher (privater Modus): keine Reise-Erkennung
+  }
+}
+
+function removeStorage(key: string): void {
+  try {
+    globalThis.localStorage.removeItem(key);
+  } catch {
+    // wie oben
   }
 }

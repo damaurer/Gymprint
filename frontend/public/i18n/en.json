@@ -460,7 +460,8 @@
         "rejected": "The server rejected a change.",
         "rejectedWith": "A change was rejected: {{reason}}"
       }
-    }
+    },
+    "timeZoneAdopted": "Time zone changed to {{zone}}. Reminders now follow the local time there."
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
