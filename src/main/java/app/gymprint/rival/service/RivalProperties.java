@@ -13,14 +13,24 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *     Verbindungen, verhindert aber neue über der Grenze
  * @param pairing Grenzen der Kopplung per QR-Code und Zahlencode (E-68, E-70)
  * @param events Mitteilungen über Trainingsstart und Bestleistungen (#118, ADR 0091)
+ * @param reactions Reaktionen auf Mitteilungen (#119, ADR 0092)
  */
 @ConfigurationProperties(prefix = "gymprint.rival")
 public record RivalProperties(
     @DefaultValue("1") int consentVersion,
     @DefaultValue("100") int maxRivals,
     @DefaultValue Pairing pairing,
-    @DefaultValue Events events
+    @DefaultValue Events events,
+    @DefaultValue Reactions reactions
 ) {
+    /**
+     * @param perHour höchstens so viele gesendete (neue oder geänderte) Reaktionen je Person und Stunde; Zurücknehmen
+     *     zählt nicht (docs/02 §3.8a „Grenzen“)
+     * @param notificationActions so viele Vorlagen erscheinen als Aktionen in der Benachrichtigung (Plattformgrenze),
+     *     dazu „Mehr …“
+     */
+    public record Reactions(@DefaultValue("30") int perHour, @DefaultValue("2") int notificationActions) {}
+
     /**
      * @param collectWindow Bestleistungen desselben Trainings so lange sammeln, dann eine Mitteilung (FA-RIVAL-11)
      * @param maxRecordPushes höchstens so viele Bestleistungs-Pushes je Training und Empfänger, weitere nur im Verlauf

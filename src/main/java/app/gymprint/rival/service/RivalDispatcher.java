@@ -12,6 +12,8 @@ import app.gymprint.rival.repository.RivalEventStore.DeliveryStatus;
 import app.gymprint.rival.repository.RivalEventStore.EventRow;
 import app.gymprint.rival.repository.RivalEventStore.RecordRow;
 import app.gymprint.rival.repository.RivalProfileRepository;
+import app.gymprint.rival.repository.RivalReactionStore;
+import app.gymprint.rival.repository.RivalReactionStore.ReactionRow;
 import app.gymprint.settings.service.UserSettingsService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -73,6 +75,8 @@ public class RivalDispatcher implements DisposableBean {
     private final Clock clock;
     private final MeterRegistry meters;
     private final TransactionTemplate transactions;
+    private final RivalReactionStore reactions;
+    private final RivalReactionOptions reactionOptions;
     /** Sofortversand nach dem Commit, nicht im Thread der Anfrage bzw. der Outbox-Zustellung. */
     private final ExecutorService immediate = Executors.newVirtualThreadPerTaskExecutor();
 
@@ -88,8 +92,12 @@ public class RivalDispatcher implements DisposableBean {
         UserSettingsService settings,
         Clock clock,
         MeterRegistry meters,
-        PlatformTransactionManager transactionManager
+        PlatformTransactionManager transactionManager,
+        RivalReactionStore reactions,
+        RivalReactionOptions reactionOptions
     ) {
+        this.reactions = reactions;
+        this.reactionOptions = reactionOptions;
         this.store = store;
         this.connections = connections;
         this.profiles = profiles;
@@ -109,6 +117,7 @@ public class RivalDispatcher implements DisposableBean {
     public void dispatch() {
         publishDue();
         sendPending(null);
+        sendPendingReactions(null);
     }
 
     /** Veröffentlicht Sammlungen, deren Fenster abgelaufen ist; Zahl der veröffentlichten. */
@@ -245,10 +254,11 @@ public class RivalDispatcher implements DisposableBean {
             RivalTexts.Recipient target = new RivalTexts.Recipient(profile != null && profile.isHideDetails(), settings.weightUnit(recipient), accounts.timeZone(recipient));
             String sender = accounts.get(event.ownerId()).getDisplayName();
             PushOccasion occasion = RivalEventStore.STARTED.equals(event.kind()) ? PushOccasion.RIVAL_STARTED : PushOccasion.RIVAL_RECORD;
-            String topic = "rival-" + event.ownerId().toString().replace("-", "").substring(0, 24);
+            String topic = topic(event.ownerId());
             Instant received = event.publishedAt() == null ? event.createdAt() : event.publishedAt();
+            List<RivalReactionOptions.OptionDto> actions = target.hideDetails() ? List.of() : reactionOptions.forEvent(event, properties.reactions().notificationActions());
             return push
-                .send(recipient, null, occasion, topic, locale -> texts.push(event, records, names, sender, target, locale))
+                .send(recipient, null, occasion, topic, locale -> texts.push(event, records, names, sender, target, actions, locale))
                 .handle((outcomes, failure) -> {
                     DeliveryStatus status = failure != null ? DeliveryStatus.FAILED : outcome(outcomes);
                     finish(delivery, status, event.kind(), received);
@@ -294,6 +304,108 @@ public class RivalDispatcher implements DisposableBean {
             return value == null ? null : LocalTime.parse(value);
         } catch (DateTimeParseException e) {
             return null;
+        }
+    }
+
+    private static String topic(UUID sender) {
+        return "rival-" + sender.toString().replace("-", "").substring(0, 24);
+    }
+
+    // --- Reaktionen (#119, ADR 0092)
+
+    /**
+     * Zustand des Pushes einer Reaktion an den Absender der Mitteilung, beim Setzen festgelegt wie bei Mitteilungen:
+     * Modus des Empfängers aus → nur Verlauf; er hat die reagierende Person stummgeschaltet → stumm; Ruhezeit → still;
+     * sonst offen.
+     */
+    DeliveryStatus reactionStatus(EventRow event, UUID reactor, Instant now) {
+        UUID recipient = event.ownerId();
+        if (!access.isActive(recipient)) {
+            return DeliveryStatus.OVERVIEW;
+        }
+        if (connections.muted(recipient, reactor)) {
+            return DeliveryStatus.MUTED;
+        }
+        RivalProfile profile = profiles.findByIdAndOwnerId(recipient, recipient).orElse(null);
+        if (profile != null && RivalEventRules.quiet(time(profile.getQuietFrom()), time(profile.getQuietTo()), LocalTime.ofInstant(now, zone(recipient)))) {
+            return DeliveryStatus.QUIET;
+        }
+        return DeliveryStatus.PENDING;
+    }
+
+    void countReaction(DeliveryStatus status) {
+        meters.counter("gymprint.rival.reactions", "status", status.wire()).increment();
+    }
+
+    /** Nach dem Commit einer Reaktion: sofort senden (TNFA-15, 10 Sekunden), im eigenen Thread wie {@link #sendNow}. Wirft nie. */
+    public void sendReactionNow(UUID reactionId) {
+        try {
+            immediate.execute(() -> {
+                try {
+                    sendPendingReactions(reactionId);
+                } catch (RuntimeException e) {
+                    LOG.warn("Reaktion nicht sofort gesendet: {}", e.getClass().getSimpleName());
+                }
+            });
+        } catch (RuntimeException e) {
+            // Beim Herunterfahren abgelehnt: der nächste Lauf holt es nach
+            LOG.warn("Reaktion nicht sofort gesendet: {}", e.getClass().getSimpleName());
+        }
+    }
+
+    /** Sendet offene Reaktionen (alle oder eine); wartet, bis jede ein Ergebnis hat. */
+    public int sendPendingReactions(UUID reactionId) {
+        transactions.executeWithoutResult(status -> reactions.failStuck(clock.instant().minus(properties.events().stuckAfter())));
+        int sent = 0;
+        List<ReactionRow> claimed;
+        do {
+            claimed = transactions.execute(status -> reactions.claimPending(reactionId, BATCH, clock.instant()));
+            if (claimed == null || claimed.isEmpty()) {
+                break;
+            }
+            CompletableFuture.allOf(claimed.stream().map(this::sendReaction).toArray(CompletableFuture[]::new)).join();
+            sent += claimed.size();
+        } while (claimed.size() == BATCH);
+        return sent;
+    }
+
+    private CompletableFuture<Void> sendReaction(ReactionRow reaction) {
+        try {
+            EventRow event = store.find(reaction.eventId()).orElse(null);
+            if (event == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            UUID recipient = event.ownerId();
+            RivalProfile profile = profiles.findByIdAndOwnerId(recipient, recipient).orElse(null);
+            boolean hidden = profile != null && profile.isHideDetails();
+            String language = reactionOptions.language(recipient);
+            String sender = accounts.get(reaction.ownerId()).getDisplayName();
+            Instant received = reaction.reactedAt();
+            return push
+                .send(recipient, null, PushOccasion.RIVAL_REACTION, topic(reaction.ownerId()), locale -> texts.reactionPush(reaction, sender, hidden, language))
+                .handle((outcomes, failure) -> {
+                    DeliveryStatus status = failure != null ? DeliveryStatus.FAILED : outcome(outcomes);
+                    finishReaction(reaction, status, received);
+                    return null;
+                });
+        } catch (RuntimeException e) {
+            LOG.warn("Reaktion nicht gesendet: {}", e.getClass().getSimpleName());
+            finishReaction(reaction, DeliveryStatus.FAILED, null);
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    private void finishReaction(ReactionRow reaction, DeliveryStatus status, Instant received) {
+        Instant now = clock.instant();
+        try {
+            transactions.executeWithoutResult(tx -> reactions.finish(reaction.id(), reaction.version(), status, status == DeliveryStatus.SENT ? now : null));
+        } catch (RuntimeException e) {
+            LOG.warn("Zustand einer Reaktion nicht gespeichert: {}", e.getClass().getSimpleName());
+        }
+        countReaction(status);
+        if (status == DeliveryStatus.SENT && received != null) {
+            Duration latency = Duration.between(received, now);
+            Timer.builder("gymprint.rival.push.latency").tag("kind", "reaction").publishPercentiles(0.95).register(meters).record(latency.isNegative() ? Duration.ZERO : latency);
         }
     }
 

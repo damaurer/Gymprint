@@ -167,7 +167,26 @@
       "failed": "Die Mitteilungen konnten nicht geladen werden. Versuche es gleich noch einmal.",
       "emptyTitle": "Noch nichts Neues",
       "empty": "Hier erscheint, wenn deine Kontrahenten ein Training starten oder eine Bestleistung aufstellen.",
-      "late": "nachgemeldet"
+      "late": "nachgemeldet",
+      "react": "Reagieren",
+      "reactTo": "Auf die Mitteilung von {{name}} reagieren",
+      "yourReaction": "Deine Reaktion: {{text}}",
+      "reacted": "Reagiert"
+    },
+    "reaction": {
+      "title": "Reaktion wählen",
+      "loading": "Reaktionen werden geladen …",
+      "heading": "Deine Reaktion · so kommt sie bei {{name}} an",
+      "chosen": "gewählt",
+      "withdraw": "Zurücknehmen",
+      "sent": "Gesendet",
+      "undo": "Rückgängig",
+      "queued": "Wird gesendet, sobald du online bist",
+      "withdrawn": "Reaktion zurückgenommen",
+      "paused": "Der Kontrahenten-Modus ist pausiert. Schalte ihn ein, um zu reagieren.",
+      "offline": "Die Reaktionen lädt Gymprint, sobald du wieder online bist.",
+      "gone": "Auf diese Mitteilung kannst du nicht mehr reagieren.",
+      "failed": "Die Reaktionen konnten nicht geladen werden. Versuche es gleich noch einmal."
     }
   }
 }

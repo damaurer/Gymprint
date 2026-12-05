@@ -46,12 +46,14 @@ export interface OutboxEntry {
  * Ablehnungen, nach denen eine Operation nicht verworfen, sondern später mit neuem Idempotenzschlüssel erneut
  * gesendet wird (#82): Der Server speichert das Ergebnis unter dem Schlüssel, derselbe Schlüssel bliebe abgelehnt.
  * Wert: Zeitpunkt des nächsten Versuchs. Tageslimit der Gym-Pflege bis Mitternacht UTC (wie `Retry-After`),
- * Ausschluss nach einem Tag (er kann ablaufen).
+ * Ausschluss nach einem Tag (er kann ablaufen), Reaktionen über der Grenze je Stunde nach zehn Minuten.
  */
 export const RETRY_LATER_ERRORS: Readonly<Record<string, (now: Date) => Date>> = {
   'error.gym.dailyLimit': (now) =>
     new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)),
   'error.gym.banned': (now) => new Date(now.getTime() + 24 * 60 * 60_000),
+  // Reaktionen je Stunde (#119): in zehn Minuten erneut, die Grenze ist ein gleitendes Fenster
+  'error.rival.reactionLimit': (now) => new Date(now.getTime() + 10 * 60_000),
 };
 
 /**

@@ -119,13 +119,14 @@
           }
         },
         "rival": {
-          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen (#118) mit Anlass, Zeitpunkt und Bestleistungen; Reaktionen folgen (#119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
+          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen (#118) mit Anlass, Zeitpunkt und Bestleistungen; eigene Reaktionen (#119) mit Anlass, Zeitpunkt und gesendetem Text; Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } },
             "rivalConnection": { "type": "array", "items": { "$ref": "#/$defs/rivalConnection" } },
-            "rivalEvent": { "type": "array", "items": { "$ref": "#/$defs/rivalEvent" } }
+            "rivalEvent": { "type": "array", "items": { "$ref": "#/$defs/rivalEvent" } },
+            "rivalReaction": { "type": "array", "items": { "$ref": "#/$defs/rivalReaction" } }
           }
         },
         "gyms": {
@@ -279,6 +280,19 @@
             }
           }
         }
+      }
+    },
+    "rivalReaction": {
+      "description": "Eigene Reaktion auf eine Mitteilung eines Kontrahenten (#119): Anlass, Zeitpunkt, Emoji und der gesendete Text in beiden Sprachen. Nie die Mitteilung selbst oder das Geschlecht der Gegenseite. Wird nicht importiert.",
+      "type": "object",
+      "required": ["kind", "reactedAt", "emoji", "textDe", "textEn"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["started", "record"] },
+        "reactedAt": { "type": "string", "format": "date-time" },
+        "emoji": { "$ref": "#/$defs/nullableString" },
+        "textDe": { "type": "string" },
+        "textEn": { "type": "string" }
       }
     },
     "profile": {

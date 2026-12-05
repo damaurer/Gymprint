@@ -7,6 +7,7 @@ import app.gymprint.rival.repository.RivalEventStore.EventRow;
 import app.gymprint.rival.repository.RivalEventStore.FeedRow;
 import app.gymprint.rival.repository.RivalEventStore.RecordRow;
 import app.gymprint.rival.repository.RivalProfileRepository;
+import app.gymprint.rival.repository.RivalReactionStore;
 import app.gymprint.settings.service.UserSettingsService;
 import app.gymprint.workout.event.PersonalRecordAchieved;
 import app.gymprint.workout.event.RecordDetail;
@@ -64,6 +65,8 @@ public class RivalEventService {
     private final JsonMapper json;
     private final Clock clock;
     private final MeterRegistry meters;
+    private final RivalReactionStore reactions;
+    private final RivalReactionOptions reactionOptions;
 
     RivalEventService(
         RivalEventStore store,
@@ -76,8 +79,12 @@ public class RivalEventService {
         UserSettingsService settings,
         JsonMapper json,
         Clock clock,
-        MeterRegistry meters
+        MeterRegistry meters,
+        RivalReactionStore reactions,
+        RivalReactionOptions reactionOptions
     ) {
+        this.reactions = reactions;
+        this.reactionOptions = reactionOptions;
         this.store = store;
         this.access = access;
         this.dispatcher = dispatcher;
@@ -186,7 +193,7 @@ public class RivalEventService {
         return exerciseName.length() > 200 ? exerciseName.substring(0, 200) : exerciseName;
     }
 
-    private static void afterCommit(Runnable action) {
+    static void afterCommit(Runnable action) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             action.run();
             return;
@@ -201,8 +208,15 @@ public class RivalEventService {
         );
     }
 
-    /** Ein Eintrag der Liste unter {@code /rivals} mit fertigem Text. */
-    public record FeedEntryDto(UUID id, String kind, String sender, String text, Instant occurredAt, boolean late) {}
+    /**
+     * Ein Eintrag der Liste unter {@code /rivals} mit fertigem Text: eine Mitteilung ({@code started}, {@code record})
+     * mit der eigenen Reaktion darauf ({@code reaction}, sonst leer), oder eine Reaktion eines Kontrahenten auf eine
+     * eigene Mitteilung ({@code reaction} als Art, „reagiert: 👏 Respekt!“; darauf gibt es keine Reaktion).
+     */
+    public record FeedEntryDto(UUID id, String kind, String sender, String text, Instant occurredAt, boolean late, OwnReactionDto reaction) {}
+
+    /** Die eigene Reaktion auf eine Mitteilung, wie sie beim Absender ankam. */
+    public record OwnReactionDto(UUID templateId, String emoji, String text) {}
 
     /**
      * Mitteilungen der Kontrahenten an die Person, neueste zuerst (bis zur Übersicht in #120): nur, was ihr zugestellt
@@ -223,8 +237,21 @@ public class RivalEventService {
             List<RecordRow> records = RivalEventStore.RECORD.equals(event.kind()) ? store.records(event.id()) : List.of();
             Map<UUID, ExerciseNames> names = texts.names(records);
             String sender = texts.sender(accounts.get(event.ownerId()).getDisplayName(), locale);
-            result.add(new FeedEntryDto(event.id(), event.kind(), sender, texts.body(event, records, names, recipient, locale), event.occurredAt(), event.late()));
+            OwnReactionDto own = reactions
+                .find(event.id(), viewer)
+                .map(r -> new OwnReactionDto(r.templateId(), r.emoji(), r.text(reactionOptions.language(event.ownerId()))))
+                .orElse(null);
+            result.add(new FeedEntryDto(event.id(), event.kind(), sender, texts.body(event, records, names, recipient, locale), event.occurredAt(), event.late(), own));
         }
-        return result;
+        String lang = locale.getLanguage();
+        for (RivalReactionStore.ReactionRow reaction : reactions.received(viewer, FEED_LIMIT)) {
+            if (!readable.computeIfAbsent(reaction.ownerId(), sender -> access.canRead(viewer, sender))) {
+                continue;
+            }
+            String sender = texts.sender(accounts.get(reaction.ownerId()).getDisplayName(), locale);
+            result.add(new FeedEntryDto(reaction.id(), "reaction", sender, texts.reactionBody(reaction, lang), reaction.reactedAt(), false, null));
+        }
+        result.sort(java.util.Comparator.comparing(FeedEntryDto::occurredAt).reversed());
+        return result.size() > FEED_LIMIT ? List.copyOf(result.subList(0, FEED_LIMIT)) : result;
     }
 }

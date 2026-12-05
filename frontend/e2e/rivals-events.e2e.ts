@@ -1,10 +1,6 @@
-import { type Page } from '@playwright/test';
-
 import { expect, expectAccessible, test } from './fixtures';
-import { connectRivals } from './rivals-helpers';
+import { BENCH, benchPlan, connectRivals } from './rivals-helpers';
 import { type Seed, person, seed, synced } from './sessions';
-
-const BENCH = 'Bankdrücken LH';
 
 /** Frühere Einheit mit Bankdrücken 100 kg × 5 (eine Bestleistung wird erst ab zwei früheren mitgeteilt, FR-33). */
 function bench(daysAgo: number): Seed {
@@ -21,30 +17,6 @@ function bench(daysAgo: number): Seed {
       },
     ],
   };
-}
-
-/** Plan mit Bankdrücken anlegen (Bibliothek erst spiegeln); liefert den Namen. */
-async function benchPlan(page: Page): Promise<string> {
-  await page.goto('/exercises');
-  await expect(page.getByTestId('exercise-count')).toHaveText(/\d\.\d{3} Übungen/, {
-    timeout: 30_000,
-  });
-  const name = `Push ${Date.now().toString(36)}`;
-  await page.goto('/plans/new');
-  await page.getByTestId('plan-name').fill(name);
-  await page.getByTestId('plan-next').click();
-  await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}$/);
-  await page.getByTestId('plan-add-exercise').click();
-  const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
-  await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(BENCH);
-  const first = sheet.getByTestId('picker-list').getByRole('button').first();
-  await expect(first).toContainText(BENCH);
-  await first.click();
-  await sheet.getByTestId('picker-done').click();
-  await expect(sheet).toBeHidden();
-  await page.getByTestId('plan-save').click();
-  await expect(page).toHaveURL(/\/plans$/);
-  return name;
 }
 
 /**

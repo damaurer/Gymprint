@@ -17,6 +17,8 @@ public final class RivalErrors {
     public static final URI PAIRING_UNAVAILABLE = ProblemTypes.type("rival-pairing-unavailable");
     public static final URI PAIRING_DISPLAY_ENDED = ProblemTypes.type("rival-pairing-display-ended");
     public static final URI LIMIT_REACHED = ProblemTypes.type("rival-limit-reached");
+    public static final URI REACTION_LIMIT = ProblemTypes.type("rival-reaction-limit");
+    public static final URI REACTION_TEMPLATE = ProblemTypes.type("rival-reaction-template");
     public static final URI ALREADY_CONNECTED = ProblemTypes.type("rival-already-connected");
 
     private RivalErrors() {}
@@ -72,5 +74,23 @@ public final class RivalErrors {
     /** Beide sind schon verbunden. */
     static GymprintException alreadyConnected() {
         return new GymprintException(HttpStatus.CONFLICT, ALREADY_CONNECTED, "error.rival.alreadyConnected");
+    }
+
+    /**
+     * Mehr als die erlaubten Reaktionen je Stunde (429 mit {@code Retry-After}); über die Warteschlange sendet der
+     * Client später mit neuem Schlüssel erneut ({@code RETRY_LATER_ERRORS}).
+     */
+    static GymprintException reactionLimit(long retryAfterSeconds) {
+        return new GymprintException(HttpStatus.TOO_MANY_REQUESTS, REACTION_LIMIT, "error.rival.reactionLimit") {
+            @Override
+            public Long getRetryAfterSeconds() {
+                return Math.max(1, retryAfterSeconds);
+            }
+        };
+    }
+
+    /** Unbekannte, inaktive oder nicht zum Anlass passende Vorlage (400). */
+    static GymprintException reactionTemplate() {
+        return new GymprintException(HttpStatus.BAD_REQUEST, REACTION_TEMPLATE, "error.rival.reactionTemplate");
     }
 }

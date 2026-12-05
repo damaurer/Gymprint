@@ -19,8 +19,22 @@ describe('Toast', () => {
     const { service, fixture } = await setup();
     service.show('Gespeichert.');
     fixture.detectChanges();
-    expect(screen.getByRole('status').textContent).toContain('Gespeichert.');
+    const [top, bottom] = screen.getAllByRole('status');
+    expect(bottom!.textContent).toContain('Gespeichert.');
+    expect(top!.textContent).not.toContain('Gespeichert.');
     vi.advanceTimersByTime(5_000);
+    expect(service.toasts()).toEqual([]);
+  });
+
+  it('shows a toast at the top when asked (e.g. during a workout) for its own duration', async () => {
+    const { service, fixture } = await setup();
+    service.show('Sam reagiert: Respekt!', { placement: 'top', duration: 4_000 });
+    fixture.detectChanges();
+    const [top, bottom] = screen.getAllByRole('status');
+    expect(top!.classList).toContain('top');
+    expect(top!.textContent).toContain('Sam reagiert: Respekt!');
+    expect(bottom!.textContent).not.toContain('Sam reagiert');
+    vi.advanceTimersByTime(4_000);
     expect(service.toasts()).toEqual([]);
   });
 
