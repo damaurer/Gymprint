@@ -64,11 +64,7 @@
           [attr.data-set]="n + 1"
           [attr.data-type]="set.setType"
           [disabled]="readOnly()"
-          [attr.aria-label]="
-            ('workout.set.editLabel'
-              | translate: { label: name, values: describe(set, exercise) }) +
-            (doubtful.has(set.id) ? ', ' + ('workout.duplicates.badge' | translate) : '')
-          "
+          [attr.aria-label]="loggedSetName(set, exercise, name, doubtful.has(set.id), compact)"
           (click)="edit(exercise, set, name)"
         >
           <span class="set-number">{{ name }}</span>

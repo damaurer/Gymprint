@@ -144,12 +144,10 @@ describe('Statistics', () => {
 
   it('keeps the period in the URL', async () => {
     await setup(summary(WEEKS), '3m');
-    expect(screen.getByRole('button', { name: '3 Monate' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
+    expect(screen.getByRole('button', { name: '3 M' }).getAttribute('aria-pressed')).toBe('true');
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    fireEvent.click(screen.getByRole('button', { name: '1 Jahr' }));
+    fireEvent.click(screen.getByRole('button', { name: '1 J' }));
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { period: '1y' }, replaceUrl: true }),

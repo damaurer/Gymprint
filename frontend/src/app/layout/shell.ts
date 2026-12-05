@@ -186,13 +186,8 @@ export class Shell {
       }
     });
 
-    const unregister = inject(ShortcutService).register({
-      title: 'shortcuts.group.global',
-      shortcuts: [
-        // '?' meldet die App selbst an, damit es auch im Training gilt (registerHelpShortcut).
-        { keys: '/', description: 'shortcuts.global.search', run: () => this.search() },
-      ],
-    });
+    // '?' meldet die App selbst an, damit es auch im Training gilt (registerHelpShortcut).
+    const unregister = inject(ShortcutService).register('global', { search: () => this.search() });
     inject(DestroyRef).onDestroy(unregister);
   }
 

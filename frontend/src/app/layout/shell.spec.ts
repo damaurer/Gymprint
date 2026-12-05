@@ -12,6 +12,7 @@ import { PrivacyService } from '../core/privacy/privacy.service';
 import { RivalOverviewService } from '../core/rivals/rival-overview.service';
 import { RivalService } from '../core/rivals/rival.service';
 import { registerHelpShortcut } from '../core/shortcuts/help-shortcut';
+import { SHORTCUT_CATALOG } from '../core/shortcuts/shortcut-catalog';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
 import { CoachService } from '../core/coach/coach.service';
@@ -229,9 +230,11 @@ describe('Shell', () => {
     const harness = await RouterTestingHarness.create('/plans');
     fireEvent.keyDown(document.body, { key: '?', shiftKey: true });
     const dialog = await screen.findByRole('dialog', { name: 'Tastaturkürzel' });
-    expect(within(dialog).getByText('Diese Übersicht')).toBeTruthy();
-    // eine Gruppe „Global“ mit '/' aus dem Rahmen und '?' aus der App
-    expect(within(dialog).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    expect(within(dialog).getByText('Übersicht der Tastaturkürzel')).toBeTruthy();
+    // Alle Bereiche aus dem Katalog, zuerst „Überall“ mit '/' aus dem Rahmen und '?' aus der App
+    const groups = within(dialog).getAllByRole('heading', { level: 3 });
+    expect(groups).toHaveLength(SHORTCUT_CATALOG.length);
+    expect(groups[0].textContent).toBe('Überall');
     expect(within(dialog).getByText('Suchen')).toBeTruthy();
     fireEvent.keyDown(dialog, { key: 'Escape', keyCode: 27 });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

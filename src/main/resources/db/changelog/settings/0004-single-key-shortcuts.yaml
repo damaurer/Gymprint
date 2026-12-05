@@ -1,0 +1,13 @@
+# Schalter „Einzeltasten-Kürzel“ (#127, WCAG 2.1.4, ADR 0100). Leer heißt „nicht gewählt“ und bedeutet den Standard
+# (an).
+databaseChangeLog:
+  - changeSet:
+      id: settings-0004-single-key-shortcuts
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: user_settings
+            columns:
+              - column:
+                  name: single_key_shortcuts
+                  type: boolean

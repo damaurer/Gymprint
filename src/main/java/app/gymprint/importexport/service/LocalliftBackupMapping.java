@@ -506,6 +506,7 @@ final class LocalliftBackupMapping {
         record.put("notifyPlanProposal", null);
         record.put("notifyProposalExpiring", null);
         record.put("notifyCoachAnswer", null);
+        record.put("singleKeyShortcuts", null);
         return record;
     }
 

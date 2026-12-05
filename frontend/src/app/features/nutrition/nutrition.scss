@@ -56,12 +56,15 @@
 
 .hero-value {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--gp-space-2);
   margin: 0;
 }
 
 .big {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: var(--gp-text-metric-xl);
   color: var(--gp-color-text-strong);
 }
@@ -101,6 +104,7 @@
 
 .figures {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--gp-space-2);
   margin: 0;

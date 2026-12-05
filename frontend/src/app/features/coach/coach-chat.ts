@@ -234,13 +234,7 @@ export class CoachChat {
 
     // Spracheingabe per Tastatur (Klärung #23 Punkt 8): M außerhalb von Textfeldern, Strg+M überall
     const toggleMic = () => this.mic()?.toggle();
-    const unregister = inject(ShortcutService).register({
-      title: 'shortcuts.group.coach',
-      shortcuts: [
-        { keys: 'm', description: 'shortcuts.coach.mic', run: toggleMic },
-        { keys: 'Ctrl+m', description: 'shortcuts.coach.mic', run: toggleMic, inInputs: true },
-      ],
-    });
+    const unregister = inject(ShortcutService).register('coach', { mic: toggleMic });
     this.destroyRef.onDestroy(() => {
       unregister();
       this.readAloud.stop();

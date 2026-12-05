@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 
+import { TestBed } from '@angular/core/testing';
+
+import { ShortcutService } from '../../core/shortcuts/shortcut.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { AppearanceSettings } from './appearance';
@@ -61,5 +64,21 @@ describe('AppearanceSettings', () => {
     expect(screen.getByRole('button', { name: /Wochenbeginn/ }).textContent).toContain('Montag');
     await choose(/Wochenbeginn/, 'Sonntag', fixture);
     expect(screen.getByRole('button', { name: /Wochenbeginn/ }).textContent).toContain('Sonntag');
+  });
+
+  it('turns single-key shortcuts off and opens the shortcut overview (#127)', async () => {
+    const { fixture } = await setup();
+    const shortcuts = TestBed.inject(ShortcutService);
+    const toggle = screen.getByRole('switch', { name: /Einzeltasten-Kürzel/ });
+    expect(
+      toggle.getAttribute('aria-checked') ?? (toggle as HTMLInputElement).checked,
+    ).toBeTruthy();
+    fireEvent.click(toggle);
+    await fixture.whenStable();
+    expect(shortcuts.singleKeys()).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tastaturkürzel anzeigen' }));
+    const overview = await screen.findByRole('dialog', { name: 'Tastaturkürzel' });
+    expect(within(overview).getByTestId('single-keys-off')).toBeTruthy();
   });
 });

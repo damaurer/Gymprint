@@ -4,6 +4,7 @@ import { AccountService } from '../auth/account.service';
 import { WeightUnit } from '../format/weight';
 import { Language } from '../i18n/i18n.config';
 import { LocalChangeError, LocalStore } from '../offline/local-store.service';
+import { ShortcutService } from '../shortcuts/shortcut.service';
 import {
   DEFAULT_WEEK_START,
   PreferencesService,
@@ -47,6 +48,8 @@ export interface UserSettings {
   readonly notifyProposalExpiring: boolean | null;
   /** „KI-Antwort fertig“ (#98). */
   readonly notifyCoachAnswer: boolean | null;
+  /** Kürzel aus einer einzelnen Taste wie `/`, `?`, `N` zulassen (#127, WCAG 2.1.4). */
+  readonly singleKeyShortcuts: boolean | null;
 }
 
 export const SETTINGS_DEFAULTS = {
@@ -60,6 +63,7 @@ export const SETTINGS_DEFAULTS = {
   /** Montag, Mittwoch und Freitag wie auf dem Server (`UserSettings.DEFAULT_REMINDER_DAYS`). */
   reminderDays: 0b0010101,
   notify: true,
+  singleKeyShortcuts: true,
 } as const;
 
 /** ISO-Wochentage (1 = Montag) aus der Bitmaske. */
@@ -82,6 +86,7 @@ export class SettingsService {
   private readonly store = inject(LocalStore);
   private readonly account = inject(AccountService);
   private readonly preferences = inject(PreferencesService);
+  private readonly shortcuts = inject(ShortcutService);
   private readonly injector = inject(Injector);
   /** Änderungen nacheinander, damit aus zwei schnellen Wechseln nicht zweimal „anlegen“ wird. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -120,6 +125,10 @@ export class SettingsService {
     () => this.stored()?.notifyCoachAnswer ?? SETTINGS_DEFAULTS.notify,
   );
 
+  readonly singleKeyShortcuts = computed(
+    () => this.stored()?.singleKeyShortcuts ?? SETTINGS_DEFAULTS.singleKeyShortcuts,
+  );
+
   /** Überträgt jeden neuen Stand (auch von anderen Geräten) auf die Darstellung. */
   start(): void {
     if (this.started) return;
@@ -131,6 +140,14 @@ export class SettingsService {
       },
       { injector: this.injector },
     );
+    // Einzeltasten-Kürzel (#127) gelten über den Dienst der Kürzel, nicht über die Darstellung. Erst mit
+    // gelesenem Stand, sonst überschriebe der Standard kurz den gemerkten Wert dieses Geräts.
+    effect(
+      () => {
+        if (this.stored()) this.shortcuts.singleKeys.set(this.singleKeyShortcuts());
+      },
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -139,6 +156,9 @@ export class SettingsService {
    */
   update(patch: Partial<UserSettings>): Promise<void> {
     this.preferences.applySynced(patch);
+    if (typeof patch.singleKeyShortcuts === 'boolean') {
+      this.shortcuts.singleKeys.set(patch.singleKeyShortcuts);
+    }
     const work = this.queue.then(() => this.write(patch));
     this.queue = work.catch(() => undefined);
     return work;

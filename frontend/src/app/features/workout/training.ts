@@ -819,46 +819,15 @@ export class Training {
     const wakeLock = inject(WakeLockService);
     wakeLock.acquire();
 
-    const unregister = inject(ShortcutService).register({
-      title: 'workout.shortcuts.title',
-      shortcuts: [
-        {
-          keys: 'Enter',
-          description: 'workout.shortcuts.complete',
-          notOnControls: true,
-          run: () => this.primary(),
-        },
-        {
-          keys: ' ',
-          description: 'workout.shortcuts.complete',
-          notOnControls: true,
-          run: () => this.primary(),
-        },
-        {
-          keys: 'ArrowLeft',
-          description: 'workout.shortcuts.weightDown',
-          run: () => this.step('weightKg', -1),
-        },
-        {
-          keys: 'ArrowRight',
-          description: 'workout.shortcuts.weightUp',
-          run: () => this.step('weightKg', 1),
-        },
-        {
-          keys: 'ArrowUp',
-          description: 'workout.shortcuts.repsUp',
-          run: () => this.step('reps', 1),
-        },
-        {
-          keys: 'ArrowDown',
-          description: 'workout.shortcuts.repsDown',
-          run: () => this.step('reps', -1),
-        },
-        { keys: 'n', description: 'workout.shortcuts.next', run: () => this.move(1) },
-        { keys: 'p', description: 'workout.shortcuts.skipRest', run: () => this.skipRest() },
-        { keys: 'u', description: 'workout.shortcuts.undo', run: () => this.undo() },
-        { keys: 'Ctrl+z', description: 'workout.shortcuts.undo', run: () => this.undo() },
-      ],
+    const unregister = inject(ShortcutService).register('training', {
+      complete: () => this.primary(),
+      weightDown: () => this.step('weightKg', -1),
+      weightUp: () => this.step('weightKg', 1),
+      repsUp: () => this.step('reps', 1),
+      repsDown: () => this.step('reps', -1),
+      next: () => this.move(1),
+      skipRest: () => this.skipRest(),
+      undo: () => this.undo(),
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -881,6 +850,29 @@ export class Training {
 
   protected describe(values: SetValues | undefined, exercise: WorkoutExercise): string {
     return this.setText.describe(values, exercise.trackingType);
+  }
+
+  /**
+   * Name eines erfassten Satzes: der sichtbare Text in derselben Reihenfolge, dann „korrigieren“ (WCAG 2.5.3,
+   * der Name enthält die Beschriftung). In der kompakten Liste sind Bestleistung und „Erledigt“ nur für
+   * Screenreader da, sonst sichtbar.
+   */
+  protected loggedSetName(
+    set: LoggedSet,
+    exercise: WorkoutExercise,
+    label: string,
+    doubtful: boolean,
+    compact: boolean,
+  ): string {
+    const parts = [this.describe(set, exercise)];
+    if (set.setType === 'drop' || set.setType === 'failure')
+      parts.push(this.t(`workout.setType.${set.setType}`));
+    if (set.effort !== undefined)
+      parts.push(this.t('workout.effort.short', { value: this.format.number(set.effort, 1) }));
+    if (doubtful) parts.push(this.t('workout.duplicates.badge'));
+    if (this.recordSets().has(set.id)) parts.push(this.t('workout.record.badge'));
+    if (!compact) parts.push(this.t('workout.set.done'));
+    return this.t('workout.set.editLabel', { label, values: parts.join(' ') });
   }
 
   protected done(exercise: WorkoutExercise): boolean {

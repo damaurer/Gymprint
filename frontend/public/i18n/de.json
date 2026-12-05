@@ -572,11 +572,16 @@
     "group": {
       "global": "Überall",
       "coach": "KI-Trainer",
-      "onboarding": "Erstgespräch"
+      "onboarding": "Erstgespräch",
+      "chat": "Nachricht schreiben",
+      "proposal": "Planvorschlag prüfen",
+      "planEditor": "Plan bearbeiten",
+      "numberInput": "Große Zahleneingabe",
+      "overlay": "Blatt und Dialog"
     },
     "global": {
       "search": "Suchen",
-      "help": "Diese Übersicht"
+      "help": "Übersicht der Tastaturkürzel"
     },
     "key": {
       "ctrl": "Strg",
@@ -593,7 +598,31 @@
     },
     "onboarding": {
       "mic": "Spracheingabe starten oder beenden"
-    }
+    },
+    "chat": {
+      "send": "Nachricht senden",
+      "newLine": "Neue Zeile"
+    },
+    "proposal": {
+      "previous": "Vorherige Änderung",
+      "next": "Nächste Änderung",
+      "toggle": "Zwischen „Übernehmen“ und „Behalten“ wechseln"
+    },
+    "planEditor": {
+      "moveUp": "Übung nach oben verschieben",
+      "moveDown": "Übung nach unten verschieben"
+    },
+    "numberInput": {
+      "up": "Wert erhöhen",
+      "down": "Wert verringern",
+      "pageUp": "Wert in Fünferschritten erhöhen",
+      "pageDown": "Wert in Fünferschritten verringern"
+    },
+    "overlay": {
+      "close": "Schließen, der Fokus kehrt zum Auslöser zurück"
+    },
+    "singleKeysOff": "Einzeltasten-Kürzel sind in den Einstellungen ausgeschaltet. Es gelten nur Kürzel mit Strg bzw. ⌘ und die Tasten im fokussierten Bedienelement.",
+    "off": "(aus)"
   },
   "area": {
     "plans": {
@@ -767,7 +796,7 @@
       "of": "von {{total}}",
       "skip": "Überspringen",
       "extend": "+{{seconds}} s",
-      "extendLabel": "Pause um {{seconds}} Sekunden verlängern",
+      "extendLabel": "+{{seconds}} s: Pause verlängern",
       "started": "Pause gestartet: {{duration}}",
       "skipped": "Pause übersprungen",
       "over": "Pause vorbei"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, computed, inject } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
@@ -10,6 +10,8 @@ import {
   WeekStart,
 } from '../../core/preferences/preferences.service';
 import { SettingsService } from '../../core/settings/settings.service';
+import { openShortcutHelp } from '../../core/shortcuts/help-shortcut';
+import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { Switch } from '../../shared/ui/form/switch';
 import { ChoiceOption, ChoiceRow } from './choice';
@@ -23,7 +25,7 @@ const WEEK_STARTS: readonly WeekStart[] = [1, 6, 7];
  */
 @Component({
   selector: 'gp-appearance-settings',
-  imports: [Card, ChoiceRow, Switch, TranslatePipe],
+  imports: [Button, Card, ChoiceRow, Switch, TranslatePipe],
   template: `
     <gp-card class="rows">
       <gp-choice-row
@@ -40,6 +42,16 @@ const WEEK_STARTS: readonly WeekStart[] = [1, 6, 7];
         [value]="preferences.reduceMotion()"
         (valueChange)="settings.update({ reduceMotion: $event })"
       />
+      <gp-switch
+        data-testid="settings-single-keys"
+        [label]="'settings.appearance.singleKeys' | translate"
+        [hint]="'settings.appearance.singleKeysHint' | translate"
+        [value]="settings.singleKeyShortcuts()"
+        (valueChange)="settings.update({ singleKeyShortcuts: $event })"
+      />
+      <button gpButton="secondary" type="button" class="shortcuts" (click)="showShortcuts()">
+        {{ 'settings.appearance.shortcuts' | translate }}
+      </button>
       <gp-choice-row
         data-testid="settings-weight-unit"
         [label]="'settings.appearance.weightUnit' | translate"
@@ -74,6 +86,10 @@ const WEEK_STARTS: readonly WeekStart[] = [1, 6, 7];
       gap: var(--gp-space-2);
     }
 
+    .shortcuts {
+      justify-self: start;
+    }
+
     .example {
       display: grid;
       gap: var(--gp-space-1);
@@ -94,6 +110,12 @@ export class AppearanceSettings {
   protected readonly settings = inject(SettingsService);
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
+  private readonly injector = inject(Injector);
+
+  /** Übersicht auch ohne Einzeltasten-Kürzel und ohne Tastatur erreichbar (#127). */
+  protected showShortcuts(): void {
+    void openShortcutHelp(this.injector);
+  }
 
   /** Sprachnamen stehen immer in der eigenen Sprache („English“ auch in der deutschen Oberfläche). */
   protected readonly languages: readonly ChoiceOption<Language>[] = LANGUAGES.map((value) => ({
