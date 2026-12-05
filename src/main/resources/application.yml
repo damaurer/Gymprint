@@ -248,6 +248,13 @@ gymprint:
       stuck-after: 10m
       dispatch-cron: ${GYMPRINT_RIVAL_EVENTS_DISPATCH_CRON:*/5 * * * * *}
       cleanup-cron: ${GYMPRINT_RIVAL_EVENTS_CLEANUP_CRON:0 50 3 * * *}
+    # Automatische Meldungen (#121, ADR 0094): nachts Personen mit mindestens 50 neuen Verbindungen in 2 Tagen oder
+    # 100 gesendeten Reaktionen in 24 Stunden (Grenze 30 je Stunde); offene Meldung derselben Art verhindert eine zweite
+    anomalies:
+      connections: 50
+      connection-window: 2d
+      reactions: 100
+      cron: ${GYMPRINT_RIVAL_ANOMALIES_CRON:0 55 3 * * *}
   # Trainingserinnerungen (#92, docs/03 „Erinnerungen“, ADR 0065): Versand jede Minute mit ShedLock, nach einem Ausfall
   # bis 30 Minuten nachholen, Versandprotokoll 30 Tage
   reminders:

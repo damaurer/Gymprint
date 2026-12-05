@@ -260,7 +260,13 @@
       "alreadyConnected": "Ihr seid schon verbunden.",
       "reportLimit": "Du hast heute schon viele Meldungen gesendet. Versuch es morgen noch einmal.",
       "reactionLimit": "Du hast in der letzten Stunde schon viele Reaktionen gesendet. Versuch es gleich noch einmal.",
-      "reactionTemplate": "Diese Reaktion gibt es nicht mehr."
+      "reactionTemplate": "Diese Reaktion gibt es nicht mehr.",
+      "templateInvalid": "Bitte alle sechs Fassungen ausfüllen (höchstens 120 Zeichen).",
+      "templateLastActive": "Je Anlass muss mindestens eine Reaktion aktiv bleiben.",
+      "templateInUse": "Diese Reaktion wurde schon verwendet. Schalte sie ab, statt sie zu löschen.",
+      "templateOrder": "Die Liste hat sich inzwischen geändert. Der aktuelle Stand ist geladen.",
+      "reportClosed": "Diese Meldung ist schon geschlossen.",
+      "settingsInvalid": "Bitte eine ganze Zahl von 1 bis 1000 angeben."
     }
   },
   "design": {

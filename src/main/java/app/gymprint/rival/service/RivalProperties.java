@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param pairing Grenzen der Kopplung per QR-Code und Zahlencode (E-68, E-70)
  * @param events Mitteilungen über Trainingsstart und Bestleistungen (#118, ADR 0091)
  * @param reactions Reaktionen auf Mitteilungen (#119, ADR 0092)
+ * @param anomalies Schwellen der nächtlichen Erkennung auffälliger Muster (#121, ADR 0094)
  */
 @ConfigurationProperties(prefix = "gymprint.rival")
 public record RivalProperties(
@@ -21,8 +22,23 @@ public record RivalProperties(
     @DefaultValue("100") int maxRivals,
     @DefaultValue Pairing pairing,
     @DefaultValue Events events,
-    @DefaultValue Reactions reactions
+    @DefaultValue Reactions reactions,
+    @DefaultValue Anomalies anomalies
 ) {
+    /**
+     * @param connections so viele neue Verbindungen einer Person in {@code connectionWindow} ergeben eine Meldung
+     * @param connectionWindow Zeitraum für die neuen Verbindungen (ganze Tage)
+     * @param reactions so viele gesendete Reaktionen einer Person in 24 Stunden ergeben eine Meldung (Grenze je Stunde ist
+     *     30, also mehrere Stunden nahe der Grenze)
+     * @param cron Zeitplan des Laufs ({@code -} schaltet ab)
+     */
+    public record Anomalies(
+        @DefaultValue("50") int connections,
+        @DefaultValue("2d") Duration connectionWindow,
+        @DefaultValue("100") int reactions,
+        @DefaultValue("0 55 3 * * *") String cron
+    ) {}
+
     /**
      * @param perHour höchstens so viele gesendete (neue oder geänderte) Reaktionen je Person und Stunde; Zurücknehmen
      *     zählt nicht (docs/02 §3.8a „Grenzen“)

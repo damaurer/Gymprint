@@ -638,7 +638,8 @@
         "accounts": "Accounts",
         "ai": "AI coach",
         "push": "Push notifications",
-        "program": "Programs"
+        "program": "Programs",
+        "rivals": "Rivals"
       },
       "tile": {
         "accounts": {
@@ -677,6 +678,13 @@
           "reason_often_skipped": "Replacement reason often skipped",
           "reason_user_request": "Replacement reason request",
           "reason_new_program": "Replacement reason new program"
+        },
+        "rivals": {
+          "active_persons": "People in rival mode",
+          "connections": "Connections",
+          "events_30d": "Updates (30 days)",
+          "reactions_30d": "Reactions (30 days)",
+          "max_rivals": "Maximum per person"
         }
       },
       "seriesName": {
@@ -696,6 +704,11 @@
         },
         "program": {
           "proposals": "Program proposals per day"
+        },
+        "rivals": {
+          "connections_daily": "New connections per day",
+          "events_daily": "Updates per day",
+          "reactions_daily": "Reactions per day"
         }
       }
     },
@@ -746,6 +759,123 @@
         "empty": "No changes yet.",
         "changed": "Changed: {{fields}}"
       }
+    },
+    "reactions": {
+      "title": "Reaction templates",
+      "description": "Predefined reactions of rival mode. The first two active ones per occasion appear as buttons in the notification, all active ones in the reaction sheet. Changes apply immediately.",
+      "listsLabel": "Reactions per occasion",
+      "occasion": {
+        "started": "Workout start",
+        "record": "Personal record"
+      },
+      "badge": {
+        "started": "Workout start",
+        "record": "Personal record"
+      },
+      "occasionLabel": "Occasion",
+      "off": "off",
+      "inNotification": "in notification",
+      "add": "+ Add reaction",
+      "new": "New reaction",
+      "move": "Move {{name}}, position {{position}} of {{count}}",
+      "moveHint": "Use the arrow keys to move up or down.",
+      "moved": "{{name}} is now at position {{position}} of {{count}}.",
+      "editLabel": "Edit reaction",
+      "active": "Active",
+      "explain": "The text reaches the recipient exactly like this. The form follows their gender in the fitness profile; without one, neutral applies.",
+      "tableCaption": "Texts per language and form, all six required",
+      "language": "Language",
+      "languageName": {
+        "de": "German",
+        "en": "English"
+      },
+      "variant": {
+        "neutral": "neutral",
+        "female": "female",
+        "male": "male"
+      },
+      "example": "Example with form",
+      "exampleText": {
+        "neutral": "You're ahead today!",
+        "female": "You're the stronger one today!",
+        "male": "You're the stronger one today!"
+      },
+      "required": "Please fill in {{field}} (at most 120 characters).",
+      "emoji": "Emoji (optional)",
+      "save": "Save",
+      "discard": "Discard",
+      "delete": "Delete",
+      "deleteTitle": "Delete reaction?",
+      "deleteMessage": "“{{name}}” has never been used and will be deleted permanently.",
+      "deleted": "Reaction deleted",
+      "saved": "Saved. Applies immediately.",
+      "saveFailed": "Saving failed. Please try again.",
+      "conflict": "The template has changed in the meantime. The current state is loaded.",
+      "pick": "Pick or add a reaction on the left.",
+      "preview": {
+        "title": "Notification preview",
+        "label": "Version of the preview",
+        "app": "GYMPRINT · now",
+        "sender": "Sam",
+        "english": "EN"
+      }
+    },
+    "rivalReports": {
+      "title": "Rival reports",
+      "description": "Reports from members and automatically detected anomalies. People appear only as a number; you never see histories.",
+      "openTitle": "Rival reports · {{count}} open",
+      "none": "No open reports.",
+      "view": "View",
+      "reason": {
+        "many_connections": "Unusually many connections",
+        "many_reactions": "Unusually many reactions"
+      },
+      "by": "reported by member {{number}}",
+      "byDeleted": "reported by a deleted account",
+      "auto": "automatic · {{count}} of {{limit}} in {{days}} days",
+      "autoReactions": "automatic · {{count}} in 24 hours (limit {{limit}} per hour)",
+      "autoOneDay": "automatic · {{count}} of {{limit}} in one day",
+      "member": "Member {{number}}",
+      "reported": "Reported: {{member}}",
+      "openAbout": "{{count}} open reports about this person",
+      "openAboutOne": "1 open report about this person",
+      "excludedUntil": "excluded until {{date}}",
+      "excludedPermanent": "permanently excluded",
+      "ended": "The reporting person ended the connection.",
+      "excludeAction": "Exclude from rival mode",
+      "closeAction": "Close report",
+      "exclude": {
+        "title": "Exclude from rival mode",
+        "hint": "Member {{number}} can no longer turn the mode on, and no updates are created. Rivals only see “paused”. This closes the report.",
+        "reason": "Reason",
+        "reasonMissing": "Please give a reason.",
+        "duration": "Duration",
+        "save": "Exclude",
+        "done": "Excluded, report closed"
+      },
+      "close": {
+        "title": "Close report",
+        "result": "Result",
+        "hint": "Briefly note what was checked. Nobody involved is told.",
+        "resultMissing": "Please give a result.",
+        "save": "Close",
+        "done": "Report closed"
+      },
+      "exclusions": "Exclusions",
+      "noExclusions": "Nobody is excluded.",
+      "lift": "Lift",
+      "liftTitle": "Lift exclusion?",
+      "liftMessage": "{{member}} can then turn rival mode on again.",
+      "lifted": "Exclusion lifted",
+      "doneTitle": "Recently closed",
+      "kpis": "Figures and limit",
+      "kpisHint": "Totals only, no personal reference, at most five minutes old.",
+      "maxRivals": "Maximum rivals per person",
+      "maxHint": "1 to 1000, default {{standard}}. Applies to the next connection; existing connections stay.",
+      "maxInvalid": "Please enter a whole number from 1 to 1000.",
+      "maxSave": "Save",
+      "maxSaved": "Saved. Applies to the next connection.",
+      "failed": "That didn't work. Please try again."
     }
   }
 }

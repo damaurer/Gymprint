@@ -20,6 +20,8 @@ public final class RivalErrors {
     public static final URI REACTION_LIMIT = ProblemTypes.type("rival-reaction-limit");
     public static final URI REACTION_TEMPLATE = ProblemTypes.type("rival-reaction-template");
     public static final URI REPORT_LIMIT = ProblemTypes.type("rival-report-limit");
+    public static final URI TEMPLATE_CONFLICT = ProblemTypes.type("rival-template-conflict");
+    public static final URI REPORT_CLOSED = ProblemTypes.type("rival-report-closed");
     public static final URI ALREADY_CONNECTED = ProblemTypes.type("rival-already-connected");
 
     private RivalErrors() {}
@@ -98,5 +100,35 @@ public final class RivalErrors {
     /** Zu viele Meldungen an einem Tag (429), gegen Missbrauch der Meldung selbst. */
     static GymprintException reportLimit() {
         return new GymprintException(HttpStatus.TOO_MANY_REQUESTS, REPORT_LIMIT, "error.rival.reportLimit");
+    }
+
+    /** Vorlage mit fehlender oder zu langer Fassung (400 mit {@code field}, z. B. {@code deFemale}). */
+    static GymprintException templateInvalid(String field) {
+        return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.VALIDATION, "error.rival.templateInvalid") {
+            @Override
+            public java.util.Map<String, Object> getProperties() {
+                return java.util.Map.of("field", field);
+            }
+        };
+    }
+
+    /** Die letzte aktive Vorlage eines Anlasses lässt sich nicht abschalten oder löschen (409). */
+    static GymprintException templateLastActive() {
+        return new GymprintException(HttpStatus.CONFLICT, TEMPLATE_CONFLICT, "error.rival.templateLastActive");
+    }
+
+    /** Eine schon verwendete Vorlage bleibt (FA-RIVAL-14); abschalten statt löschen (409). */
+    static GymprintException templateInUse() {
+        return new GymprintException(HttpStatus.CONFLICT, TEMPLATE_CONFLICT, "error.rival.templateInUse");
+    }
+
+    /** Die neue Reihenfolge nennt nicht genau die Vorlagen des Anlasses (409, neu laden). */
+    static GymprintException templateOrder() {
+        return new GymprintException(HttpStatus.CONFLICT, TEMPLATE_CONFLICT, "error.rival.templateOrder");
+    }
+
+    /** Die Meldung ist schon geschlossen (409). */
+    static GymprintException reportClosed() {
+        return new GymprintException(HttpStatus.CONFLICT, REPORT_CLOSED, "error.rival.reportClosed");
     }
 }

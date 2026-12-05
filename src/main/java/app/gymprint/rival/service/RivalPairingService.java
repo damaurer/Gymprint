@@ -76,6 +76,9 @@ public class RivalPairingService {
 
     private final SyncChangeRecorder changes;
 
+    private final RivalCounters counters;
+    private final RivalSettingsService settings;
+
     RivalPairingService(
         RivalPairingStore pairings,
         RivalConnectionStore connections,
@@ -86,8 +89,12 @@ public class RivalPairingService {
         ApplicationEventPublisher events,
         PlatformTransactionManager transactions,
         Clock clock,
-        SyncChangeRecorder changes
+        SyncChangeRecorder changes,
+        RivalCounters counters,
+        RivalSettingsService settings
     ) {
+        this.counters = counters;
+        this.settings = settings;
         this.changes = changes;
         this.pairings = pairings;
         this.connections = connections;
@@ -307,7 +314,8 @@ public class RivalPairingService {
         if (existing.isPresent()) {
             return RivalConnectionStore.BLOCKED.equals(existing.get().status()) ? Failure.UNAVAILABLE : Failure.ALREADY_CONNECTED;
         }
-        int max = properties.maxRivals();
+        // Wert aus der Administration (#121); eine Senkung trennt nichts, verhindert nur neue Verbindungen darüber
+        int max = settings.maxRivals();
         if (connections.countConnected(scannerId) >= max || connections.countConnected(ownerId) >= max) {
             return Failure.LIMIT;
         }
@@ -358,6 +366,7 @@ public class RivalPairingService {
                 return Outcome.failed(failure, List.of(notice(other, RivalPairingNotice.NOT_CONNECTED, row.id())));
             }
             if (connections.insertConfirmed(UUID.randomUUID(), row.ownerId(), row.scannerId(), now)) {
+                counters.count(RivalCounters.CONNECTIONS, now);
                 // Spiegel der Stummschaltung beider Seiten (#120): neu, nicht stumm
                 changes.record(row.ownerId(), RivalContactService.MUTE_ENTITY, row.scannerId(), SyncChangeKind.CREATED, now.toEpochMilli());
                 changes.record(row.scannerId(), RivalContactService.MUTE_ENTITY, row.ownerId(), SyncChangeKind.CREATED, now.toEpochMilli());

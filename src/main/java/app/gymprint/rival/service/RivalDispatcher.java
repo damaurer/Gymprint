@@ -80,6 +80,8 @@ public class RivalDispatcher implements DisposableBean {
     /** Sofortversand nach dem Commit, nicht im Thread der Anfrage bzw. der Outbox-Zustellung. */
     private final ExecutorService immediate = Executors.newVirtualThreadPerTaskExecutor();
 
+    private final RivalCounters counters;
+
     RivalDispatcher(
         RivalEventStore store,
         RivalConnectionStore connections,
@@ -94,8 +96,10 @@ public class RivalDispatcher implements DisposableBean {
         MeterRegistry meters,
         PlatformTransactionManager transactionManager,
         RivalReactionStore reactions,
-        RivalReactionOptions reactionOptions
+        RivalReactionOptions reactionOptions,
+        RivalCounters counters
     ) {
+        this.counters = counters;
         this.reactions = reactions;
         this.reactionOptions = reactionOptions;
         this.store = store;
@@ -154,6 +158,7 @@ public class RivalDispatcher implements DisposableBean {
         boolean late = RivalEventRules.late(achieved, now, properties.events().lateRecord());
         boolean withValues = profiles.findByIdAndOwnerId(event.ownerId(), event.ownerId()).map(RivalProfile::isShareValues).orElse(RivalProfile.DEFAULT_SHARE_VALUES);
         store.publish(id, achieved, late, withValues, now);
+        counters.count(RivalCounters.EVENTS, now);
         createDeliveries(new EventRow(id, event.ownerId(), event.kind(), event.workoutId(), achieved, event.data(), late, RivalEventStore.PUBLISHED, event.createdAt(), now), now);
     }
 

@@ -45,8 +45,9 @@ class RivalEventJobs {
     @Transactional
     public void purge() {
         int removed = store.deleteCreatedBefore(clock.instant().minus(properties.events().retention()));
-        // Zeitpunkte für die Grenze je Stunde (#119); Reaktionen gehen mit ihren Mitteilungen
-        reactions.deleteSendsBefore(clock.instant().minus(java.time.Duration.ofHours(1)));
+        // Zeitpunkte für die Grenze je Stunde (#119) und die Erkennung auffällig vieler Reaktionen (#121); Reaktionen
+        // gehen mit ihren Mitteilungen
+        reactions.deleteSendsBefore(clock.instant().minus(RivalReactionService.SEND_RETENTION));
         LOG.info("Aufräumen Mitteilungen: {} entfernt", removed);
     }
 }

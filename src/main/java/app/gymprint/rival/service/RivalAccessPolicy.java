@@ -20,11 +20,13 @@ public class RivalAccessPolicy {
     private final RivalProfileRepository profiles;
     private final RivalProperties properties;
     private final RivalConnectionStore connections;
+    private final java.time.Clock clock;
 
-    RivalAccessPolicy(RivalProfileRepository profiles, RivalProperties properties, RivalConnectionStore connections) {
+    RivalAccessPolicy(RivalProfileRepository profiles, RivalProperties properties, RivalConnectionStore connections, java.time.Clock clock) {
         this.profiles = profiles;
         this.properties = properties;
         this.connections = connections;
+        this.clock = clock;
     }
 
     /** Aktuelle Fassung der Einwilligung. */
@@ -38,7 +40,8 @@ public class RivalAccessPolicy {
     }
 
     RivalStatus status(RivalProfile profile) {
-        if (profile.isExcluded()) {
+        // Ein befristeter Ausschluss endet von selbst (#121); danach ist der Modus aus, bis die Person ihn einschaltet
+        if (profile.isExcluded(clock.instant())) {
             return RivalStatus.EXCLUDED;
         }
         if (profile.getConsentVersion() == null) {

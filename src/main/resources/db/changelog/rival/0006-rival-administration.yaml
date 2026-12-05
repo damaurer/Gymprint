@@ -1,0 +1,38 @@
+# Administration des Kontrahenten-Modus (#121, docs/02 §3.3 ReactionTemplate, RivalReport, RivalProfile, ADR 0094).
+# rival_reaction_template.version: Versionsprüfung beim Bearbeiten in AdminReaktionen.
+# rival_profile.excluded_until: Ende eines befristeten Ausschlusses; leer bei excluded_at = dauerhaft.
+# rival_report: automatisch erkannte Auffälligkeiten (source = auto, ohne meldende Person) mit Zahl, Grenze und Zeitraum.
+# rival_subject: stabile Nummer je Person nur für die Administration („Mitglied 4 812“), zufällig, nicht aus der ID
+# ableitbar; geht mit dem Konto.
+# rival_setting: genau eine Zeile mit den Werten aus der Administration (Höchstzahl der Kontrahenten, E-66); leer = Standard
+# aus gymprint.rival.max-rivals.
+databaseChangeLog:
+  - changeSet:
+      id: rival-0006-rival-administration
+      author: gymprint
+      changes:
+        - sql:
+            sql: >-
+              alter table rival_reaction_template add column version bigint not null default 0;
+              alter table rival_profile add column excluded_until timestamp with time zone;
+              alter table rival_report drop constraint ck_rival_report_reason;
+              alter table rival_report add constraint ck_rival_report_reason check (reason in ('unwanted', 'reactions', 'name', 'other', 'many_connections', 'many_reactions'));
+              alter table rival_report add column source varchar(8) not null default 'member' constraint ck_rival_report_source check (source in ('member', 'auto'));
+              alter table rival_report add column auto_count integer;
+              alter table rival_report add column auto_limit integer;
+              alter table rival_report add column auto_days integer;
+              create index ix_rival_report_reported_id_reason on rival_report (reported_id, reason, created_at) where source = 'auto';
+              create table rival_subject (
+                user_id uuid not null constraint pk_rival_subject primary key constraint fk_rival_subject_user_profile references user_profile (id) on delete cascade,
+                number integer not null,
+                created_at timestamp with time zone not null
+              );
+              create unique index ux_rival_subject_number on rival_subject (number);
+              create table rival_setting (
+                id smallint not null constraint pk_rival_setting primary key constraint ck_rival_setting_id check (id = 1),
+                max_rivals integer constraint ck_rival_setting_max_rivals check (max_rivals between 1 and 1000),
+                version bigint not null,
+                updated_at timestamp with time zone not null
+              );
+              insert into rival_setting (id, max_rivals, version, updated_at) values (1, null, 0, now());
+              create index ix_rival_connection_connected_at on rival_connection (connected_at) where status = 'confirmed'

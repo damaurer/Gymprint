@@ -57,7 +57,11 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
       @if (status === 'excluded') {
         <p class="notice" role="status" data-testid="rival-settings-excluded">
-          {{ 'settings.rivals.excluded' | translate }}
+          @if (profile?.excludedUntil; as until) {
+            {{ 'settings.rivals.excludedUntil' | translate: { date: excludedUntilText(until) } }}
+          } @else {
+            {{ 'settings.rivals.excluded' | translate }}
+          }
         </p>
         @if (profile?.consentVersion) {
           <ng-container *ngTemplateOutlet="revokeCard" />
@@ -294,6 +298,10 @@ export class RivalSettings {
   protected readonly offline = inject(ConnectivityService).offline;
 
   protected readonly busy = signal(false);
+
+  protected excludedUntilText(until: string): string {
+    return this.format.date(until, 'long');
+  }
   protected readonly overview = signal<RivalOverview | null>(null);
   /** Schalter folgt dem Stand; ein Wechsel ohne Einwilligung springt zurück, bis die drei Schritte durch sind. */
   protected readonly mode = signal(false);

@@ -120,9 +120,9 @@ class RivalEventRulesTest {
         EventRow records = event("record", "{}", false);
         RecordRow bench = new RecordRow(UUID.randomUUID(), "heaviest_weight", BENCH, "Bench", 5, new BigDecimal("85.0"), "kg", null);
         Map<UUID, ExerciseNames> names = Map.of(BENCH, new ExerciseNames("Bankdrücken", "Bench press", "reps_weight"));
-        assertThat(texts.body(records, List.of(bench), names, kg, Locale.GERMAN)).isEqualTo("neue Bestleistung: Bankdrücken, 85 kg × 5");
+        assertThat(texts.body(records, List.of(bench), names, kg, Locale.GERMAN)).isEqualTo("Neue Bestleistung: Bankdrücken, 85 kg × 5");
         RivalTexts.Recipient lb = new RivalTexts.Recipient(false, "lb", ZoneId.of("Europe/Berlin"));
-        assertThat(texts.body(records, List.of(bench), names, lb, Locale.ENGLISH)).isEqualTo("new personal best: Bench press, 187.4 lb × 5");
+        assertThat(texts.body(records, List.of(bench), names, lb, Locale.ENGLISH)).isEqualTo("New personal best: Bench press, 187.4 lb × 5");
 
         RecordRow hold = new RecordRow(UUID.randomUUID(), "longest_hold", OWN, "Eigene Planke", null, new BigDecimal("95"), "s", null);
         RecordRow run = new RecordRow(UUID.randomUUID(), "longest_distance", OWN, "Eigene Planke", null, new BigDecimal("10500"), "m", null);
@@ -131,7 +131,7 @@ class RivalEventRulesTest {
         assertThat(texts.body(records, List.of(hold, run, pace, withoutValue), names, kg, Locale.GERMAN)).isEqualTo(
             "4 neue Bestleistungen: Eigene Planke, 1:35 min gehalten · Eigene Planke, 10,5 km · Eigene Planke, Tempo 4:50 /km und 1 weitere"
         );
-        assertThat(texts.body(records, List.of(withoutValue), names, kg, Locale.GERMAN)).isEqualTo("neue Bestleistung: Bankdrücken, meiste Wiederholungen");
+        assertThat(texts.body(records, List.of(withoutValue), names, kg, Locale.GERMAN)).isEqualTo("Neue Bestleistung: Bankdrücken, meiste Wiederholungen");
 
         // Details verbergen (FA-RIVAL-17): weder Name noch Übung noch Wert
         PushMessage hidden = texts.push(records, List.of(bench), names, "Alex", new RivalTexts.Recipient(true, "kg", ZoneId.of("Europe/Berlin")), Locale.GERMAN);

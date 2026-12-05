@@ -380,6 +380,7 @@
       "outdated": "The consent has changed. The mode rests until you agree to the new version.",
       "outdatedAction": "View new version",
       "excluded": "You have been excluded from rival mode.",
+      "excludedUntil": "You are excluded from rival mode until {{date}}. You can turn it on again afterwards.",
       "shareValues": "Share values with personal records",
       "shareValuesHint": "e.g. {{value}}",
       "hideDetails": "Hide details",

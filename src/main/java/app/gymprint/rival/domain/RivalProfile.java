@@ -58,6 +58,10 @@ public class RivalProfile extends OwnedEntity {
     @Column(name = "excluded_reason", length = 500)
     private String excludedReason;
 
+    /** Ende eines befristeten Ausschlusses (#121); leer bei gesetztem {@link #excludedAt} = dauerhaft. */
+    @Column(name = "excluded_until")
+    private Instant excludedUntil;
+
     /** Lesestand über alle Kontrahenten (#120): Mitteilungen und Reaktionen danach gelten als ungelesen. */
     @Column(name = "read_at")
     private Instant readAt;
@@ -142,14 +146,31 @@ public class RivalProfile extends OwnedEntity {
         return excludedReason;
     }
 
-    public boolean isExcluded() {
-        return excludedAt != null;
+    public Instant getExcludedUntil() {
+        return excludedUntil;
     }
 
-    /** Ausschluss setzen oder mit {@code null} aufheben (Administration, #121). */
-    public void exclude(Instant at, String reason) {
+    /** Ausschluss wirkt zum Zeitpunkt {@code now}: gesetzt und dauerhaft oder die Frist noch nicht abgelaufen. */
+    public boolean isExcluded(Instant now) {
+        return excludedAt != null && (excludedUntil == null || excludedUntil.isAfter(now));
+    }
+
+    /**
+     * Ausschluss durch die Administration (#121, FA-RIVAL-21): befristet bis {@code until} oder dauerhaft ({@code null}).
+     * Der Modus geht aus, damit die Person nach Ablauf einer Frist selbst wieder einschaltet.
+     */
+    public void exclude(Instant at, Instant until, String reason) {
         this.excludedAt = at;
-        this.excludedReason = at == null ? null : reason;
+        this.excludedUntil = until;
+        this.excludedReason = reason;
+        this.active = false;
+    }
+
+    /** Ausschluss aufheben; der Modus bleibt aus, bis die Person ihn einschaltet. */
+    public void liftExclusion() {
+        this.excludedAt = null;
+        this.excludedUntil = null;
+        this.excludedReason = null;
     }
 
     public Instant getReadAt() {

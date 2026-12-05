@@ -27,6 +27,8 @@ export interface RivalProfile {
   readonly consentVersion: number | null;
   readonly consentedAt: string | null;
   readonly excludedAt: string | null;
+  /** Ende eines befristeten Ausschlusses (#121); leer bei `excludedAt` = dauerhaft. */
+  readonly excludedUntil?: string | null;
   /** Lesestand der Übersicht (#120); synchronisiert, geht nur vorwärts. */
   readonly readAt?: string | null;
 }
@@ -43,12 +45,25 @@ export type RivalStatus = 'none' | 'outdated' | 'excluded' | 'paused' | 'active'
 export function rivalStatus(
   profile: RivalProfile | null | undefined,
   currentVersion = RIVAL_CONSENT_VERSION,
+  now = Date.now(),
 ): RivalStatus {
   if (!profile) return 'none';
-  if (profile.excludedAt) return 'excluded';
+  if (isExcluded(profile, now)) return 'excluded';
   if (profile.consentVersion == null) return 'none';
   if (profile.consentVersion !== currentVersion) return 'outdated';
   return profile.active ? 'active' : 'paused';
+}
+
+/**
+ * Wirkt ein Ausschluss der Administration (#121)? Dauerhaft oder bis `excludedUntil`; danach ist der Modus aus, und die
+ * Person darf ihn selbst wieder einschalten (wie `RivalProfile.isExcluded` auf dem Server).
+ */
+export function isExcluded(
+  profile: Pick<RivalProfile, 'excludedAt' | 'excludedUntil'>,
+  now = Date.now(),
+): boolean {
+  if (!profile.excludedAt) return false;
+  return !profile.excludedUntil || Date.parse(profile.excludedUntil) > now;
 }
 
 /** Gültige Einwilligung ohne Ausschluss: Übersicht, Verlauf und Einstellungen sind zugänglich. */

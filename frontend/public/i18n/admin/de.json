@@ -638,7 +638,8 @@
         "accounts": "Konten",
         "ai": "KI-Trainer",
         "push": "Push-Benachrichtigungen",
-        "program": "Programme"
+        "program": "Programme",
+        "rivals": "Kontrahenten"
       },
       "tile": {
         "accounts": {
@@ -677,6 +678,13 @@
           "reason_often_skipped": "Austauschgrund oft übersprungen",
           "reason_user_request": "Austauschgrund Wunsch",
           "reason_new_program": "Austauschgrund neues Programm"
+        },
+        "rivals": {
+          "active_persons": "Personen im Modus",
+          "connections": "Verbindungen",
+          "events_30d": "Mitteilungen (30 Tage)",
+          "reactions_30d": "Reaktionen (30 Tage)",
+          "max_rivals": "Höchstzahl je Person"
         }
       },
       "seriesName": {
@@ -696,6 +704,11 @@
         },
         "program": {
           "proposals": "Programmvorschläge je Tag"
+        },
+        "rivals": {
+          "connections_daily": "Neue Verbindungen je Tag",
+          "events_daily": "Mitteilungen je Tag",
+          "reactions_daily": "Reaktionen je Tag"
         }
       }
     },
@@ -746,6 +759,123 @@
         "empty": "Noch keine Änderungen.",
         "changed": "Geändert: {{fields}}"
       }
+    },
+    "reactions": {
+      "title": "Reaktionsvorlagen",
+      "description": "Vorgefertigte Reaktionen des Kontrahenten-Modus. Die ersten beiden aktiven je Anlass erscheinen als Schaltflächen in der Benachrichtigung, alle aktiven im Reaktionsblatt. Änderungen wirken sofort.",
+      "listsLabel": "Reaktionen je Anlass",
+      "occasion": {
+        "started": "Trainingsstart",
+        "record": "Bestleistung"
+      },
+      "badge": {
+        "started": "Trainingsstart",
+        "record": "Bestleistung"
+      },
+      "occasionLabel": "Anlass",
+      "off": "aus",
+      "inNotification": "in der Benachrichtigung",
+      "add": "+ Reaktion hinzufügen",
+      "new": "Neue Reaktion",
+      "move": "{{name}} verschieben, Position {{position}} von {{count}}",
+      "moveHint": "Mit den Pfeiltasten nach oben oder unten verschieben.",
+      "moved": "{{name}} steht jetzt an Position {{position}} von {{count}}.",
+      "editLabel": "Reaktion bearbeiten",
+      "active": "Aktiv",
+      "explain": "Der Text geht genau so an den Empfänger. Die Form richtet sich nach dessen Geschlecht im Fitnessprofil, ohne Angabe gilt neutral.",
+      "tableCaption": "Texte je Sprache und Form, alle sechs Pflicht",
+      "language": "Sprache",
+      "languageName": {
+        "de": "Deutsch",
+        "en": "Englisch"
+      },
+      "variant": {
+        "neutral": "neutral",
+        "female": "weiblich",
+        "male": "männlich"
+      },
+      "example": "Beispiel mit Form",
+      "exampleText": {
+        "neutral": "Heute bist du vorn!",
+        "female": "Heute bist du die Stärkere!",
+        "male": "Heute bist du der Stärkere!"
+      },
+      "required": "Bitte {{field}} ausfüllen (höchstens 120 Zeichen).",
+      "emoji": "Emoji (optional)",
+      "save": "Speichern",
+      "discard": "Verwerfen",
+      "delete": "Löschen",
+      "deleteTitle": "Reaktion löschen?",
+      "deleteMessage": "„{{name}}“ wurde noch nie verwendet und wird endgültig gelöscht.",
+      "deleted": "Reaktion gelöscht",
+      "saved": "Gespeichert. Gilt ab sofort.",
+      "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "conflict": "Die Vorlage wurde inzwischen geändert. Der aktuelle Stand ist geladen.",
+      "pick": "Eine Reaktion links wählen oder hinzufügen.",
+      "preview": {
+        "title": "Vorschau der Benachrichtigung",
+        "label": "Fassung der Vorschau",
+        "app": "GYMPRINT · jetzt",
+        "sender": "Sam",
+        "english": "EN"
+      }
+    },
+    "rivalReports": {
+      "title": "Kontrahenten-Meldungen",
+      "description": "Meldungen von Mitgliedern und automatisch erkannte Auffälligkeiten. Personen erscheinen nur als Nummer, Verläufe siehst du nie.",
+      "openTitle": "Kontrahenten-Meldungen · {{count}} offen",
+      "none": "Keine offenen Meldungen.",
+      "view": "Ansehen",
+      "reason": {
+        "many_connections": "Auffällig viele Verbindungen",
+        "many_reactions": "Auffällig viele Reaktionen"
+      },
+      "by": "gemeldet von Mitglied {{number}}",
+      "byDeleted": "gemeldet von einem gelöschten Konto",
+      "auto": "automatisch · {{count}} von {{limit}} in {{days}} Tagen",
+      "autoReactions": "automatisch · {{count}} in 24 Stunden (Grenze {{limit}} je Stunde)",
+      "autoOneDay": "automatisch · {{count}} von {{limit}} an einem Tag",
+      "member": "Mitglied {{number}}",
+      "reported": "Gemeldet: {{member}}",
+      "openAbout": "{{count}} offene Meldungen zu dieser Person",
+      "openAboutOne": "1 offene Meldung zu dieser Person",
+      "excludedUntil": "ausgeschlossen bis {{date}}",
+      "excludedPermanent": "dauerhaft ausgeschlossen",
+      "ended": "Die meldende Person hat die Verbindung beendet.",
+      "excludeAction": "Vom Modus ausschließen",
+      "closeAction": "Meldung schließen",
+      "exclude": {
+        "title": "Vom Kontrahenten-Modus ausschließen",
+        "hint": "Mitglied {{number}} kann den Modus nicht mehr einschalten, es entstehen keine Mitteilungen. Kontrahenten sehen nur „pausiert“. Die Meldung wird damit geschlossen.",
+        "reason": "Grund",
+        "reasonMissing": "Bitte einen Grund angeben.",
+        "duration": "Dauer",
+        "save": "Ausschließen",
+        "done": "Ausgeschlossen, Meldung geschlossen"
+      },
+      "close": {
+        "title": "Meldung schließen",
+        "result": "Ergebnis",
+        "hint": "Kurz festhalten, was geprüft wurde. Personen erfahren davon nichts.",
+        "resultMissing": "Bitte ein Ergebnis angeben.",
+        "save": "Schließen",
+        "done": "Meldung geschlossen"
+      },
+      "exclusions": "Ausschlüsse",
+      "noExclusions": "Niemand ist ausgeschlossen.",
+      "lift": "Aufheben",
+      "liftTitle": "Ausschluss aufheben?",
+      "liftMessage": "{{member}} kann den Kontrahenten-Modus danach wieder einschalten.",
+      "lifted": "Ausschluss aufgehoben",
+      "doneTitle": "Zuletzt geschlossen",
+      "kpis": "Kennzahlen und Höchstzahl",
+      "kpisHint": "Nur Summen ohne Personenbezug, höchstens fünf Minuten alt.",
+      "maxRivals": "Höchstzahl an Kontrahenten je Person",
+      "maxHint": "1 bis 1000, Standard {{standard}}. Gilt beim nächsten Verbinden; bestehende Verbindungen bleiben.",
+      "maxInvalid": "Bitte eine ganze Zahl von 1 bis 1000 angeben.",
+      "maxSave": "Speichern",
+      "maxSaved": "Gespeichert. Gilt beim nächsten Verbinden.",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
     }
   }
 }

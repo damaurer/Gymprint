@@ -82,7 +82,8 @@ class RivalDataContributor implements UserDataContributor {
         String quietTo,
         Integer consentVersion,
         Instant consentedAt,
-        Instant excludedAt
+        Instant excludedAt,
+        Instant excludedUntil
     ) {
         static ProfileRecord of(RivalProfile profile) {
             return new ProfileRecord(
@@ -93,7 +94,8 @@ class RivalDataContributor implements UserDataContributor {
                 profile.getQuietTo(),
                 profile.getConsentVersion(),
                 profile.getConsentedAt(),
-                profile.getExcludedAt()
+                profile.getExcludedAt(),
+                profile.getExcludedUntil()
             );
         }
 

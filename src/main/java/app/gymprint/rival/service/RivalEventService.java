@@ -51,6 +51,8 @@ public class RivalEventService {
     private final Clock clock;
     private final MeterRegistry meters;
 
+    private final RivalCounters counters;
+
     RivalEventService(
         RivalEventStore store,
         RivalAccessPolicy access,
@@ -58,8 +60,10 @@ public class RivalEventService {
         RivalProperties properties,
         JsonMapper json,
         Clock clock,
-        MeterRegistry meters
+        MeterRegistry meters,
+        RivalCounters counters
     ) {
+        this.counters = counters;
         this.store = store;
         this.access = access;
         this.dispatcher = dispatcher;
@@ -86,6 +90,7 @@ public class RivalEventService {
             return;
         }
         dispatcher.createDeliveries(store.find(id).orElseThrow(), now);
+        counters.count(RivalCounters.EVENTS, now);
         afterCommit(() -> dispatcher.sendNow(id));
     }
 

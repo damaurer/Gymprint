@@ -17,7 +17,7 @@ describe('RivalReactionSheet', () => {
     eventId: 'e1',
     recipient: 'Sam',
     kind: 'record',
-    event: 'neue Bestleistung: Bankdrücken, 85,0 kg × 5',
+    event: 'Neue Bestleistung: Bankdrücken, 85,0 kg × 5',
     occurredAt: new Date().toISOString(),
     options: [
       { templateId: 't1', emoji: '👏', text: 'Respekt!' },
@@ -70,7 +70,7 @@ describe('RivalReactionSheet', () => {
     const { view, reactions } = await setup();
     expect(await screen.findByText('Respekt!')).toBeTruthy();
     expect(screen.getByText('Starker Auftritt, Königin!')).toBeTruthy();
-    expect(screen.getByText(/neue Bestleistung: Bankdrücken/)).toBeTruthy();
+    expect(screen.getByText(/Neue Bestleistung: Bankdrücken/)).toBeTruthy();
     expect(screen.getByText('Deine Reaktion · so kommt sie bei Sam an')).toBeTruthy();
     expect(reactions.options).toHaveBeenCalledWith('e1', 'de');
     await expectNoA11yViolations(view.container);

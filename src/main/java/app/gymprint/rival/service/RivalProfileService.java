@@ -80,7 +80,8 @@ public class RivalProfileService {
         String quietTo,
         Integer consentVersion,
         Instant consentedAt,
-        boolean excluded
+        boolean excluded,
+        Instant excludedUntil
     ) {}
 
     /**
@@ -121,7 +122,7 @@ public class RivalProfileService {
             throw RivalErrors.consentOutdated();
         }
         RivalProfile existing = profiles.findByIdAndOwnerId(ownerId, ownerId).orElse(null);
-        if (existing != null && existing.isExcluded()) {
+        if (existing != null && existing.isExcluded(clock.instant())) {
             throw RivalErrors.excluded();
         }
         RivalProfile profile = existing == null ? new RivalProfile(ownerId) : existing;
@@ -161,7 +162,8 @@ public class RivalProfileService {
             profile.getQuietTo(),
             profile.getConsentVersion(),
             profile.getConsentedAt(),
-            profile.isExcluded()
+            profile.isExcluded(clock.instant()),
+            profile.isExcluded(clock.instant()) ? profile.getExcludedUntil() : null
         );
     }
 }

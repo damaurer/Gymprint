@@ -49,6 +49,18 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'reactions',
+        canMatch: [withAreaTranslations('rivals')],
+        loadComponent: () => import('./reactions').then((m) => m.AdminReactions),
+        data: page,
+      },
+      {
+        path: 'rival-reports',
+        canMatch: [withAreaTranslations('rivals')],
+        loadComponent: () => import('./rival-reports').then((m) => m.AdminRivalReports),
+        data: page,
+      },
+      {
         path: 'moderation',
         canMatch: [withAreaTranslations('gyms')],
         loadComponent: () => import('./moderation').then((m) => m.AdminModeration),
