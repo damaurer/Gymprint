@@ -48,13 +48,16 @@ Der Klickdummy unter [`klickdummy/`](klickdummy/) zeigt alle **88 Screens** des 
 Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 ```bash
-docker compose up -d                          # PostgreSQL und lokaler Keycloak (Realm gymprint)
-export GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only
-./mvnw spring-boot:run -Dskip.frontend        # Backend auf http://localhost:8080
+docker compose up -d                          # PostgreSQL, lokaler Keycloak (Realm gymprint) und Mailpit
+./mvnw spring-boot:run -Dskip.frontend        # Backend im Profil dev auf http://localhost:8080
 cd frontend && pnpm install && pnpm start     # Frontend mit Live-Reload auf http://localhost:4200
+docker compose stop                           # Dienste anhalten (Daten bleiben)
+docker compose down -v                        # Zurücksetzen: Datenbank leeren, Realm beim nächsten Start neu importieren
 ```
 
-Lokale Testkonten: `user` / `user` und `admin` / `admin`. Tests: `./mvnw verify` baut Backend und Frontend und führt alle Tests aus (Integrationstests mit Testcontainers). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
+Lokale Testkonten: `sportler1` / `sportler1` und `sportler2` / `sportler2` (Rolle Mitglied), `admin` / `admin` (Administration). E-Mails von Keycloak (z. B. „Passwort vergessen“) landen in Mailpit unter <http://localhost:8025>, die Keycloak-Verwaltung liegt unter <http://localhost:9080/admin> (`admin` / `admin`).
+
+Integrationstests starten PostgreSQL und Keycloak selbst über Testcontainers. Für schnelle Wiederholungen lokal `testcontainers.reuse.enable=true` in `~/.testcontainers.properties` eintragen; die Container bleiben dann zwischen den Läufen stehen. Tests: `./mvnw verify` baut Backend und Frontend und führt alle Tests aus (Integrationstests mit Testcontainers). Weitere Befehle und Arbeitsregeln stehen in [CLAUDE.md](CLAUDE.md), Versionen und Aufbau in [ADR 0001](docs/adr/0001-projektgeruest-und-versionen.md).
 
 ## Planungsdokumente
 

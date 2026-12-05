@@ -1,5 +1,13 @@
+# Profil test: Integrationstests gegen Testcontainers (PostgreSQL, Keycloak), keine laufenden Dienste nötig.
+spring:
+  liquibase:
+    contexts: test
+  docker:
+    compose:
+      enabled: false
 gymprint:
   oidc:
+    # Wird von KeycloakTestcontainer überschrieben, sobald ein Test Keycloak braucht
     issuer-uri: http://localhost:9080/realms/gymprint
     client-id: gymprint-web
-    client-secret: test-only
+    client-secret: gymprint-local-dev-only

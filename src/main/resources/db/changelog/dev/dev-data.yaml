@@ -1,0 +1,12 @@
+# Kleine Testdaten für die lokale Entwicklung. db.changelog-master.yaml bindet diese Datei mit dem
+# Kontext "dev" ein; sie läuft nur im Spring-Profil dev (spring.liquibase.contexts), nie im Test oder Betrieb.
+# Die Daten beziehen sich auf die Testkonten des lokalen Realms (sportler1, sportler2, admin);
+# Fachmodule ergänzen hier ihre Beispieldaten, sobald es Tabellen gibt (Konventionen in #30).
+databaseChangeLog:
+  - changeSet:
+      id: dev-data-start
+      author: gymprint
+      comment: Markiert den Beginn der Entwicklungsdaten.
+      changes:
+        - tagDatabase:
+            tag: dev-data
