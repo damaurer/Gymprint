@@ -2,6 +2,7 @@ package app.gymprint.workout.service;
 
 import app.gymprint.event.DomainEvents;
 import app.gymprint.exercise.service.ExerciseService;
+import app.gymprint.gym.service.GymReferences;
 import app.gymprint.plan.service.PlanReferences;
 import app.gymprint.sync.service.ConflictRule;
 import app.gymprint.sync.service.EntitySyncHandler;
@@ -111,6 +112,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     private final MeterRegistry meters;
     private final ExerciseService exercises;
     private final PlanReferences plans;
+    private final GymReferences gyms;
     private final ActiveWorkoutSyncHandler activeWorkouts;
     private final DomainEvents events;
     private final SyncChangeRecorder changes;
@@ -128,6 +130,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         MeterRegistry meters,
         ExerciseService exercises,
         PlanReferences plans,
+        GymReferences gyms,
         ActiveWorkoutSyncHandler activeWorkouts,
         DomainEvents events,
         SyncChangeRecorder changes,
@@ -146,6 +149,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         this.meters = meters;
         this.exercises = exercises;
         this.plans = plans;
+        this.gyms = gyms;
         this.activeWorkouts = activeWorkouts;
         this.events = events;
         this.changes = changes;
@@ -217,7 +221,8 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
             case "note" -> session.changeNote(WorkoutCodec.text(value, WorkoutSession.MAX_NOTE));
             case "programDayId" -> session.changeProgramDayId(WorkoutCodec.uuid(value, false));
             case "plannedFor" -> session.changePlannedFor(WorkoutCodec.date(value));
-            case "gymId" -> session.changeGymId(WorkoutCodec.uuid(value, false));
+            // Wie beim aktiven Training: nicht lesbar oder unbekannt wird leer, zusammengeführt zeigt auf das Ziel (#86)
+            case "gymId" -> session.changeGymId(gyms.target(session.getOwnerId(), WorkoutCodec.uuid(value, false)).orElse(null));
             case "gymSource" -> session.changeGymSource(value == null ? null : WorkoutCodec.wire(GymSource.class, value));
             case "exercises" -> session.replaceExercises(exercisesOf(session.getOwnerId(), value));
             case "clientMetrics" -> session.reportClientMetrics(value instanceof Map<?, ?> map ? map : null);

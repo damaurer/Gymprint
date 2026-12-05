@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
 import type { SetSide, SetTemplate } from '../../core/plans/plan';
@@ -176,6 +176,10 @@ const SIDES: readonly SetSide[] = ['left', 'right'];
           [value]="inputs.shown(active().values, field)"
           (valueChange)="change(field, inputs.stored(field, $event))"
         />
+        @if (field === 'weightKg' && stepHint(); as hint) {
+          <!-- Schritte vom Gerät im Gym (#86, FA-LOG-02) -->
+          <p class="step-hint" data-testid="weight-step">{{ hint }}</p>
+        }
       }
     }
     @if (logOnly().length > 0) {
@@ -275,6 +279,12 @@ const SIDES: readonly SetSide[] = ['left', 'right'];
       font: var(--gp-text-body-s);
     }
 
+    .step-hint {
+      margin: 0;
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
     .add-weight {
       justify-self: center;
     }
@@ -304,6 +314,17 @@ export class ActiveSet {
   private readonly text = inject(SetText);
   protected readonly inputs = inject(ValueInputs);
   protected readonly format = inject(FormatService);
+  private readonly translate = inject(TranslateService);
+
+  /** „2,5-kg-Schritte · Kabelturm“, wenn der Schritt vom Gerät im Gym kommt (nur in kg). */
+  protected readonly stepHint = computed(() => {
+    const device = this.exercise().weightStep;
+    if (!device || this.inputs.step('weightKg', this.exercise()) !== device.kg) return null;
+    return this.translate.instant('workout.set.deviceStep', {
+      step: this.format.number(device.kg, 2),
+      device: device.device,
+    }) as string;
+  });
 
   readonly exercise = input.required<WorkoutExercise>();
   readonly active = input.required<ActiveSetState>();

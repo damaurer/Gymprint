@@ -122,7 +122,7 @@ class ExerciseSettingIT extends AbstractRepositoryIT {
         // Unbekannte bzw. fremde eigene Übung
         UUID foreignExercise = saveOwnExercise(other.ownerId());
         assertThat(pushOne(owner, op(ExerciseSettingSyncHandler.ENTITY, ExerciseSettingIds.exerciseSetting(owner.ownerId(), foreignExercise), "CREATE", Map.of("exerciseId", foreignExercise), Instant.now())).get("errorKey").asString()).isEqualTo("error.settings.exerciseUnavailable");
-        // Ungültige Werte, andere Übung, Gym vor #80, Löschen
+        // Ungültige Werte, andere Übung, Löschen (Gym: WorkoutGymIT)
         for (Map<String, Object> patch : List.<Map<String, Object>>of(
             Map.of("setCount", 0),
             Map.of("restSeconds", 4000),
@@ -135,7 +135,6 @@ class ExerciseSettingIT extends AbstractRepositoryIT {
         }
         UUID equipmentId = ExerciseSettingIds.equipmentSetting(owner.ownerId(), ROWER, null);
         for (Map<String, Object> patch : List.<Map<String, Object>>of(
-            Map.of("exerciseId", ROWER, "gymId", UUID.randomUUID()),
             Map.of("exerciseId", ROWER, "entries", List.of(Map.of("name", "", "value", "1"))),
             Map.of("exerciseId", ROWER, "entries", List.of(Map.of("name", "Sitz", "value", "1"), Map.of("name", "sitz", "value", "2"))),
             Map.of("exerciseId", ROWER, "entries", List.of(Map.of("name", "x".repeat(41), "value", "1")))

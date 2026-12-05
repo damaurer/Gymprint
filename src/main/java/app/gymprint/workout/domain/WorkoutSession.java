@@ -62,7 +62,7 @@ public class WorkoutSession extends OwnedEntity {
     @Column(name = "planned_for")
     private LocalDate plannedFor;
 
-    /** Verweis auf das Gym; Fremdschlüssel kommt mit dem Modul {@code gym} (#80). */
+    /** Gym der Einheit (#86, FA-GYM-28); Fremdschlüssel mit {@code on delete set null}. */
     @Column(name = "gym_id")
     private UUID gymId;
 

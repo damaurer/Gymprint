@@ -1,6 +1,7 @@
 package app.gymprint.settings.service;
 
 import app.gymprint.exercise.service.ExerciseService;
+import app.gymprint.gym.service.GymReferences;
 import app.gymprint.settings.domain.UserEquipmentSetting;
 import app.gymprint.settings.repository.UserEquipmentSettingRepository;
 import app.gymprint.sync.service.ConflictRule;
@@ -17,6 +18,7 @@ import app.gymprint.web.rest.errors.NotFoundException;
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -26,8 +28,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Geräteeinstellungen in der Synchronisation (#71, FA-SET-EX-02, ADR 0044): „neuester gewinnt“ je Feld, die Liste
- * {@code entries} als Ganzes. Die ID ist aus Person, Übung und Gym abgeleitet ({@link ExerciseSettingIds}). Bis es
- * Gyms gibt (#80, #86) sind Gym und Gerät immer leer („ohne Gym“). Zurücksetzen heißt, die Liste zu leeren.
+ * {@code entries} als Ganzes. Die ID ist aus Person, Übung und Gym abgeleitet ({@link ExerciseSettingIds}). Seit #86
+ * gibt es Einträge je Gym (E-34): Das Gym steht beim Anlegen fest, muss für die Person lesbar sein (sonst 404) und
+ * bleibt danach unverändert; leer heißt „ohne Gym“. Das Gerät im Gym bleibt leer. Zurücksetzen heißt, die Liste zu
+ * leeren.
  */
 @Component
 public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipmentSetting> {
@@ -38,12 +42,14 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
 
     private final UserEquipmentSettingRepository settings;
     private final ExerciseService exercises;
+    private final GymReferences gyms;
     private final SyncChangeRecorder changes;
     private final JsonMapper json;
 
     public EquipmentSettingSyncHandler(
         UserEquipmentSettingRepository settings,
         ExerciseService exercises,
+        GymReferences gyms,
         SyncChangeRecorder changes,
         Clock clock,
         SyncProperties properties,
@@ -52,6 +58,7 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
         super(changes, clock, properties);
         this.settings = settings;
         this.exercises = exercises;
+        this.gyms = gyms;
         this.changes = changes;
         this.json = json;
     }
@@ -72,24 +79,32 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
             throw SyncErrors.operationNotAllowed();
         }
         Map<String, Object> patch = operation.patchOrEmpty();
-        if (patch.get("gymId") != null || patch.get("gymEquipmentId") != null) {
-            // Gym und Gerät ordnet erst das Training zu (#86); der Fremdschlüssel auf gym besteht seit #80
+        if (patch.get("gymEquipmentId") != null) {
+            // Das Gerät im Gym ordnet die Einstellung (noch) nicht zu; das Gym schon (#86)
             throw SettingValues.invalid();
         }
-        if (operation.op() == SyncOperationType.CREATE && find(ownerId, operation.id()).isEmpty()) {
+        Optional<UserEquipmentSetting> stored = find(ownerId, operation.id());
+        if (stored.isPresent() && patch.containsKey("gymId") && !Objects.equals(stored.get().getGymId(), patch.get("gymId") == null ? null : SettingValues.uuid(patch.get("gymId")))) {
+            // Das Gym ist Teil der ID und bleibt nach dem Anlegen fest
+            throw SettingValues.invalid();
+        }
+        if (operation.op() == SyncOperationType.CREATE && stored.isEmpty()) {
             if (patch.get("exerciseId") == null) {
                 throw SettingValues.invalid();
             }
             UUID exercise = SettingValues.uuid(patch.get("exerciseId"));
-            if (!ExerciseSettingIds.equipmentSetting(ownerId, exercise, null).equals(operation.id())) {
+            UUID gym = patch.get("gymId") == null ? null : SettingValues.uuid(patch.get("gymId"));
+            if (!ExerciseSettingIds.equipmentSetting(ownerId, exercise, gym).equals(operation.id())) {
+                throw new NotFoundException();
+            }
+            if (gym != null && !gyms.readable(ownerId, gym)) {
                 throw new NotFoundException();
             }
             if (!exercises.referenceable(ownerId, exercise).map(exercise::equals).orElse(false)) {
                 throw SettingErrors.exerciseUnavailable();
             }
         }
-        Optional<UserEquipmentSetting> existing = find(ownerId, operation.id());
-        return super.apply(ownerId, existing.isPresent() ? SettingValues.withoutExerciseId(operation, existing.get().getExerciseId()) : operation);
+        return super.apply(ownerId, stored.isPresent() ? SettingValues.withoutExerciseId(operation, stored.get().getExerciseId()) : operation);
     }
 
     @Override
@@ -122,8 +137,9 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
                 }
                 entity.changeExerciseId(exercise);
             }
-            // Bis #86 nur leer erlaubt (geprüft in apply)
-            case "gymId", "gymEquipmentId" -> {
+            // Gym: nur beim Anlegen, geprüft in apply (lesbar, Teil der ID); Gerät: nur leer
+            case "gymId" -> entity.changeGymId(value == null ? null : SettingValues.uuid(value));
+            case "gymEquipmentId" -> {
                 if (value != null) {
                     throw SettingValues.invalid();
                 }
@@ -175,8 +191,14 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
 
     /** Legt einen Datensatz außerhalb der Warteschlange an (Import, Zusammenführen) und meldet ihn. */
     UserEquipmentSetting create(UUID ownerId, UUID exerciseId, Map<String, Object> fields, FieldClocks clocks) {
-        UserEquipmentSetting entity = new UserEquipmentSetting(ExerciseSettingIds.equipmentSetting(ownerId, exerciseId, null), ownerId);
+        return create(ownerId, exerciseId, null, fields, clocks);
+    }
+
+    /** Wie {@link #create(UUID, UUID, Map, FieldClocks)}, für ein Gym (#86); das Gym prüft der Aufrufer ({@link #gymReadable}). */
+    UserEquipmentSetting create(UUID ownerId, UUID exerciseId, UUID gymId, Map<String, Object> fields, FieldClocks clocks) {
+        UserEquipmentSetting entity = new UserEquipmentSetting(ExerciseSettingIds.equipmentSetting(ownerId, exerciseId, gymId), ownerId);
         entity.changeExerciseId(exerciseId);
+        entity.changeGymId(gymId);
         fields.forEach((field, value) -> {
             if (("entries".equals(field) || "changedAt".equals(field)) && value != null) {
                 set(entity, field, value);
@@ -186,6 +208,11 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
         UserEquipmentSetting saved = settings.saveAndFlush(entity);
         changes.record(ownerId, ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
         return saved;
+    }
+
+    /** Darf die Person das Gym lesen (Import von Einstellungen je Gym)? */
+    boolean gymReadable(UUID ownerId, UUID gymId) {
+        return gyms.readable(ownerId, gymId);
     }
 
     /** Entfernt einen Datensatz außerhalb der Warteschlange (Löschen der Übung, Zusammenführen). */

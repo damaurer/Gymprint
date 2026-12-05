@@ -14,7 +14,10 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { FormatService } from '../../core/format/format.service';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
+import { GymStore } from '../../core/gyms/gym.service';
 import { type BackIntercept, BackStackService } from '../../core/navigation/back-stack.service';
+import type { Plan } from '../../core/plans/plan';
 import { PlanService } from '../../core/plans/plan.service';
 import { RestNotificationService } from '../../core/workout/rest-notification.service';
 import {
@@ -114,6 +117,8 @@ export class Workout {
   private readonly router = inject(Router);
   private readonly backStack = inject(BackStackService);
   private readonly notifications = inject(RestNotificationService);
+  private readonly currentGym = inject(CurrentGymService);
+  private readonly gyms = inject(GymStore);
   /** Fängt die Zurück-Geste ab, sobald das Training steht (erst nach dem Start, sonst führte Zurück erneut dorthin). */
   private intercept: BackIntercept | null = null;
   private finished = false;
@@ -133,6 +138,8 @@ export class Workout {
   });
 
   constructor() {
+    // Direkt ins Training geöffnet (ohne Rahmen): die Bestimmung des Gyms startet auch hier
+    this.currentGym.start();
     // Jeder Start-Parameter wird genau einmal behandelt, auch wenn sich das Training währenddessen ändert
     let handled: string | null = null;
     effect(() => {
@@ -186,11 +193,11 @@ export class Workout {
           });
           if (discard) {
             await this.workouts.discard(running);
-            await this.workouts.start(plan);
+            await this.begin(plan);
           }
         }
       } else {
-        await this.workouts.start(plan);
+        await this.begin(plan);
       }
       this.startState.set('idle');
       // Ohne Parameter: Neuladen zeigt das Training, statt erneut zu starten
@@ -200,6 +207,17 @@ export class Workout {
       this.startState.set('idle');
       throw error;
     }
+  }
+
+  /**
+   * Startet mit dem aktuellen Gym (#86, FA-GYM-27): Gym und Art der Bestimmung bzw. „ohne Gym“ stehen am Training;
+   * der zuletzt genutzte Standort des Anbieters wird fortgeschrieben (FA-GYM-24).
+   */
+  private async begin(plan: Plan): Promise<void> {
+    const gym = this.currentGym.current();
+    await this.workouts.start(plan, gym);
+    const known = gym.gymId ? this.currentGym.known(gym.gymId) : null;
+    if (known) void this.gyms.markUsed(known).catch(() => undefined);
   }
 
   /**

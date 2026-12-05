@@ -16,6 +16,14 @@
     <button gpButton="secondary" type="button" data-testid="workout-end" (click)="end()">
       {{ 'workout.end' | translate }}
     </button>
+    <!-- Gym des Trainings und Hinweis vor dem ersten Satz (#86, TrainingHinweis) -->
+    <gp-training-gym
+      [name]="gymName()"
+      [notice]="gymNotice()"
+      (changeGym)="changeGym()"
+      (review)="reviewGym()"
+      (acknowledge)="acknowledgeGym()"
+    />
   }
 </header>
 

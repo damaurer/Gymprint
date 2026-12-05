@@ -34,6 +34,7 @@ import { Icon } from '../shared/icon/icon';
 import { Logo } from '../shared/logo/logo';
 import { Button } from '../shared/ui/button/button';
 import { Skeleton } from '../shared/ui/skeleton/skeleton';
+import { CurrentGymService } from '../core/gyms/current-gym.service';
 import { ToastService } from '../shared/ui/toast/toast.service';
 import { MainNav, NavMode } from './main-nav';
 import { pageOf } from './page';
@@ -111,7 +112,13 @@ export class Shell {
   protected readonly account = inject(AccountService);
 
   constructor() {
-    this.account.ensureLoaded().catch(() => undefined);
+    // Aktuelles Gym (#86): mit Zustimmung einmal beim Öffnen bestimmen, im Hintergrund (auch offline; die
+    // Bestimmung wartet auf die Datenbank der Person)
+    const currentGym = inject(CurrentGymService);
+    this.account
+      .ensureLoaded()
+      .catch(() => undefined)
+      .finally(() => currentGym.start());
     preloadWorkout();
     let first = true;
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {

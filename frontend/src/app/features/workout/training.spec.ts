@@ -2,6 +2,9 @@ import { signal } from '@angular/core';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { CurrentGymService } from '../../core/gyms/current-gym.service';
+import type { GymEquipment } from '../../core/gyms/equipment';
+import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
@@ -59,6 +62,16 @@ const WORKOUT: ActiveWorkout = {
 
 const START_NOW = Date.parse('2026-11-26T08:23:41.000Z');
 
+/** Gerät im Gym des Trainings (#86): Kabelzug mit 5-kg-Schritten. */
+const DEVICE = {
+  id: 'eq-1',
+  gymId: 'gym-1',
+  name: 'Kabelturm',
+  weightStep: 5,
+  status: 'available',
+  exerciseIds: [],
+} as unknown as GymEquipment;
+
 async function setup(
   workout: ActiveWorkout = WORKOUT,
   sheetResult?: unknown,
@@ -71,8 +84,10 @@ async function setup(
     service?: Record<string, unknown>;
     sheets?: unknown[];
     voice?: { listen?: boolean; offline?: boolean };
-    /** Im festen Gym ausführbare Übungen (#85); fehlt = kein Gym. */
+    /** Im Gym des Trainings ausführbare Übungen (#85, #86); fehlt = keine Geräte, keine Prüfung. */
     executable?: string[];
+    /** Geräte im Gym des Trainings (#86, Gewichtsschritte). */
+    equipment?: GymEquipment[];
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -98,6 +113,13 @@ async function setup(
   const voice = fakeVoice();
   const feedback = { confirm: vi.fn(), ask: vi.fn() };
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
+  const currentGym = {
+    current: signal({ gymId: workout.gymId ?? null, source: workout.gymSource ?? 'none' }),
+    name: signal<string | null>(null),
+    detecting: signal(false),
+    known: (id: string) => (id === 'gym-1' ? { id, name: 'Studio Mitte' } : null),
+    openChoice: vi.fn().mockResolvedValue(undefined),
+  };
   // Mehrere Sheets nacheinander (Ersetzen, dann Übungsauswahl): je Aufruf das nächste Ergebnis
   for (const value of options.sheets ?? [])
     open.mockReturnValueOnce({ result: Promise.resolve(value), close: vi.fn() });
@@ -131,9 +153,24 @@ async function setup(
       {
         provide: ExecutabilityService,
         useValue: {
-          inMyGym: signal(options.executable ? new Set(options.executable) : null),
+          inMyGym: signal(null),
+          executableIn: () =>
+            options.executable?.map((exerciseId) => ({
+              exerciseId,
+              equipmentIds: (options.equipment ?? [DEVICE]).map((item) => item.id),
+              anywhere: false,
+            })) ?? null,
+          refresh: vi.fn().mockResolvedValue(true),
         },
       },
+      {
+        provide: EquipmentStore,
+        useValue: {
+          inGym: () => (options.executable ? (options.equipment ?? [DEVICE]) : []),
+          refresh: vi.fn().mockResolvedValue(true),
+        },
+      },
+      { provide: CurrentGymService, useValue: currentGym },
       {
         provide: ExerciseLibraryService,
         useValue: {
@@ -171,6 +208,7 @@ async function setup(
     signals,
     notifications,
     voice,
+    currentGym,
     feedback,
   };
 }
@@ -1347,7 +1385,7 @@ describe('Training', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       expect(open.mock.calls[0]![1].data.name).toBe('Klimmzüge');
-      expect(replacement).toHaveBeenCalledWith(WORKOUT.state.exercises[0], 'e-row');
+      expect(replacement).toHaveBeenCalledWith(WORKOUT.state.exercises[0], 'e-row', null);
       const saved = save.mock.calls.at(-1)![1];
       expect(saved.exercises[0]).toMatchObject({
         exerciseName: 'Rudern',
@@ -1369,7 +1407,7 @@ describe('Training', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       expect(open.mock.calls[0]![1].data.inPlan).toEqual(['e-a', 'e-b']);
-      expect(addedExercises).toHaveBeenCalledWith(['e-c']);
+      expect(addedExercises).toHaveBeenCalledWith(['e-c'], null);
       const saved = save.mock.calls.at(-1)![1];
       expect(saved.exercises).toHaveLength(3);
       expect(saved.exercises[2]).toMatchObject({ exerciseName: 'Face Pulls', added: true });
@@ -1676,6 +1714,77 @@ describe('Training', () => {
       fixture.detectChanges();
       expect(lastSaved(save).exercises[0]!.extraSets).toBe(1);
       expect(progress()).toBe('2 von 4 Sätzen');
+    });
+  });
+
+  describe('Gym im Training (#86)', () => {
+    const IN_GYM: ActiveWorkout = { ...WORKOUT, gymId: 'gym-1', gymSource: 'location' };
+    const WITHOUT_GYM: ActiveWorkout = { ...WORKOUT, withoutGym: true, gymSource: 'none' };
+    const lastSaved = (save: ReturnType<typeof vi.fn>): WorkoutState => save.mock.calls.at(-1)![1];
+
+    it('zeigt ohne Gym einmal „Ausführbarkeit nicht geprüft“; „Verstanden“ merkt es sich im Training', async () => {
+      const { fixture, save } = await setup(WITHOUT_GYM);
+      expect(screen.getByTestId('gym-chip').textContent).toContain('Ohne Gym');
+      const notice = screen.getByTestId('training-notice');
+      expect(notice.dataset['kind']).toBe('withoutGym');
+      expect(notice.textContent).toContain('Ohne Gym: Ausführbarkeit nicht geprüft');
+      await expectNoA11yViolations(fixture.nativeElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Verstanden' }));
+      fixture.detectChanges();
+      expect(screen.queryByTestId('training-notice')).toBeNull();
+      expect(lastSaved(save).gymNotice).toBe('none');
+    });
+
+    it('zeigt bei Trainings von vor #86 keinen Hinweis', async () => {
+      await setup(WORKOUT);
+      expect(screen.queryByTestId('training-notice')).toBeNull();
+    });
+
+    it('kennzeichnet im Gym nicht ausführbare Übungen; „Trotzdem behalten“ lässt sie im Training', async () => {
+      const { fixture, save, open } = await setup(IN_GYM, undefined, [], {
+        executable: ['e-a'],
+        sheets: [{ index: 1, action: 'keep' }],
+      });
+      expect(screen.getByTestId('gym-chip').textContent).toContain('Studio Mitte');
+      expect(screen.getByTestId('training-notice').textContent).toContain(
+        '1 Übung ist in diesem Gym nicht möglich',
+      );
+      const statuses = screen.getAllByTestId('exercise-status');
+      expect(statuses).toHaveLength(1);
+      expect(statuses[0]!.textContent).toContain('In diesem Gym nicht möglich');
+      await expectNoA11yViolations(fixture.nativeElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Ersatz ansehen' }));
+      await vi.waitFor(() => expect(lastSaved(save).exercises[1]!.gymKept).toBe('gym-1'));
+      expect(open).toHaveBeenCalledTimes(1);
+      fixture.detectChanges();
+      expect(open.mock.calls[0]![1].data).toMatchObject({
+        gym: 'Studio Mitte',
+        items: [{ index: 1, name: 'Latzug' }],
+      });
+      expect(lastSaved(save).exercises[1]!.gymKept).toBe('gym-1');
+      expect(lastSaved(save).exercises).toHaveLength(2);
+      expect(screen.queryByTestId('training-notice')).toBeNull();
+    });
+
+    it('übernimmt die Gewichtsschritte vom Gerät und zeigt sie am Gewichtsfeld', async () => {
+      const { save } = await setup(IN_GYM, undefined, [], { executable: ['e-a', 'e-b'] });
+      expect(lastSaved(save).exercises[0]!.weightStep).toEqual({ kg: 5, device: 'Kabelturm' });
+      expect(screen.getByTestId('weight-step').textContent).toContain('5-kg-Schritte · Kabelturm');
+    });
+
+    it('wechselt das Gym über den Chip ohne „Gym anlegen“', async () => {
+      const changeGym = vi.fn().mockResolvedValue(undefined);
+      const { fixture, currentGym } = await setup(WITHOUT_GYM, undefined, [], {
+        service: { changeGym },
+      });
+      currentGym.openChoice.mockImplementation(async () => {
+        currentGym.current.set({ gymId: 'gym-1', source: 'chosen' });
+        return { gymId: 'gym-1', gym: { id: 'gym-1', name: 'Studio Mitte' } };
+      });
+      fireEvent.click(screen.getByTestId('gym-chip'));
+      await fixture.whenStable();
+      expect(currentGym.openChoice).toHaveBeenCalledWith(undefined, { withoutCreate: true });
+      expect(changeGym).toHaveBeenCalledWith(WITHOUT_GYM, { gymId: 'gym-1', source: 'chosen' });
     });
   });
 });

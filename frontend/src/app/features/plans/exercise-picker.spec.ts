@@ -101,10 +101,10 @@ describe('ExercisePicker', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('hides the gym chip with a hint without home gym', async () => {
+  it('hides the gym chip with a hint without current gym', async () => {
     await setup();
     expect(screen.queryByRole('button', { name: 'In meinem Gym ausführbar' })).toBeNull();
-    expect(screen.getByTestId('picker-no-gym').textContent).toContain('festes Gym');
+    expect(screen.getByTestId('picker-no-gym').textContent).toContain('Wähle ein Gym');
   });
 
   it('stops at the plan limit', async () => {

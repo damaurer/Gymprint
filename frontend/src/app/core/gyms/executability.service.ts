@@ -19,7 +19,7 @@ import {
   type OverrideRef,
   computeExecutable,
 } from './executability';
-import { GymStore } from './gym.service';
+import { CurrentGymService } from './current-gym.service';
 
 /** Name wie `GymExerciseOverrideSyncHandler` (ADR 0058). */
 export const GYM_EXERCISE_OVERRIDE_ENTITY = 'gym-exercise-override';
@@ -67,7 +67,7 @@ export function equipmentRef(item: GymEquipment): EquipmentRef {
  * Der Status der Geräte ist der für die Person: Eigene Meldungen gelten sofort. Anpassungen gehen als
  * Gemeinschaftsoperation über die Warteschlange.
  *
- * „Mein Gym“ ist bis #86 das feste Gym.
+ * „Mein Gym“ ist seit #86 das aktuelle Gym (`CurrentGymService`).
  */
 @Injectable({ providedIn: 'root' })
 export class ExecutabilityService {
@@ -76,7 +76,7 @@ export class ExecutabilityService {
   private readonly sync = inject(SyncService);
   private readonly connectivity = inject(ConnectivityService);
   private readonly equipment = inject(EquipmentStore);
-  private readonly gyms = inject(GymStore);
+  private readonly currentGym = inject(CurrentGymService);
   private readonly library = inject(ExerciseLibraryService);
 
   /** Wirksame Anpassungen aller bekannten Gyms. */
@@ -98,8 +98,8 @@ export class ExecutabilityService {
           .map((exercise) => ({ id: exercise.id, equipment: exercise.equipment }));
   });
 
-  /** Das Gym für den Filter „in meinem Gym ausführbar“ (bis #86 das feste Gym); `null` ohne. */
-  readonly myGymId = computed(() => this.gyms.homeGymId());
+  /** Das Gym für den Filter „in meinem Gym ausführbar“: das aktuelle Gym (#86); `null` ohne. */
+  readonly myGymId = computed(() => this.currentGym.current().gymId);
 
   /** Ausführbare Übungen des eigenen Gyms als Menge; `null` ohne Gym oder solange die Bibliothek lädt. */
   readonly inMyGym = computed<ReadonlySet<string> | null>(() => {

@@ -286,6 +286,21 @@ export class GymStore {
     }).then(() => allowed);
   }
 
+  /**
+   * Zuletzt genutzter Standort des Anbieters (FA-GYM-24), beim Trainingsstart fortgeschrieben (#86). Nur für Gyms, die
+   * der Server kennt; ohne Änderung wird nichts geschrieben.
+   */
+  markUsed(gym: Gym): Promise<void> {
+    const providerId = gym.providerId;
+    if (!providerId || gym.version === undefined || gym.status === 'merged')
+      return Promise.resolve();
+    return this.writePreference((current) =>
+      current?.lastUsed[providerId] === gym.id
+        ? null
+        : { lastUsed: { ...(current?.lastUsed ?? {}), [providerId]: gym.id } },
+    );
+  }
+
   /** Klärt ein offline angelegtes Gym mit Dublette: `server` übernimmt das vorhandene, `local` legt trotzdem an. */
   resolveDuplicate(conflictId: string, choice: 'local' | 'server'): Promise<void> {
     return this.sync.resolve(conflictId, choice);

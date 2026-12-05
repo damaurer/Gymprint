@@ -22,8 +22,8 @@ const LOG_ONLY: Readonly<Partial<Record<ValueField, { step: number; max: number 
 
 /**
  * Eingabemaße der Satzwerte im Training (aktiver Satz und Korrektur): Einheit, Schritt und Grenzen je Feld. Gewicht
- * erscheint in der gewählten Einheit und wird in kg gespeichert; Gewichtsschritte nach Equipment (#86 bringt die
- * Schritte der Gym-Geräte).
+ * erscheint in der gewählten Einheit und wird in kg gespeichert; Gewichtsschritte vom Gerät im Gym (#86), sonst nach
+ * Equipment-Klasse.
  */
 @Injectable({ providedIn: 'root' })
 export class ValueInputs {
@@ -47,8 +47,16 @@ export class ValueInputs {
     }
   }
 
-  step(field: ValueField, exercise: Pick<WorkoutExercise, 'equipment' | 'trackingType'>): number {
-    if (field === 'weightKg') return weightStep(exercise.equipment, this.weightUnit());
+  step(
+    field: ValueField,
+    exercise: Pick<WorkoutExercise, 'equipment' | 'trackingType' | 'weightStep'>,
+  ): number {
+    if (field === 'weightKg') {
+      // Schritt des Geräts im Gym (#86); Geräte führen kg, in lb gelten die Standardwerte
+      const device = exercise.weightStep;
+      if (device && this.weightUnit() === 'kg') return device.kg;
+      return weightStep(exercise.equipment, this.weightUnit());
+    }
     return LOG_ONLY[field]?.step ?? fieldStep(field as SetField, exercise.trackingType);
   }
 

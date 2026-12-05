@@ -20,7 +20,7 @@ export class LocationError extends Error {
 
 /**
  * Fragt den Standort einmal ab (Geolocation-API, höchstens 10 s, darf eine Minute alt sein). Die Freigabe gilt nur für
- * diese Abfrage; eine dauerhafte Zustimmung zur automatischen Erkennung folgt in #86. In Tests ersetzt.
+ * diese Abfrage; die dauerhafte Zustimmung zur automatischen Erkennung hält `CurrentGymService` (#86). In Tests ersetzt.
  */
 export const CURRENT_LOCATION = new InjectionToken<() => Promise<OneTimeLocation>>(
   'CURRENT_LOCATION',

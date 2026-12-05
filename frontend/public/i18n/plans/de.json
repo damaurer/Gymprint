@@ -99,7 +99,7 @@
       "addOne": "1 hinzufügen",
       "done": "Fertig",
       "myGym": "In meinem Gym ausführbar",
-      "noGym": "Hinterlege ein festes Gym, um nach ausführbaren Übungen zu filtern."
+      "noGym": "Wähle ein Gym, um nach ausführbaren Übungen zu filtern."
     },
     "config": {
       "loading": "Übung wird geladen …",
