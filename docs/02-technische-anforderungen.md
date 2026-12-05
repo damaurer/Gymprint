@@ -94,6 +94,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `settings` | Einstellungen der Person (`UserSettings`, über alle Geräte synchronisiert), Kennzahlen der Einstellungen (ADR 0026) |
 | `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen (Eigentümer nullbar, Sync-Handler, Datenauskunft), Vorschlag für alle und Duplikatprüfung (ADR 0031); Administration: Prüfliste, Pflege, Zusammenführen und Import neuer Fassungen mit Vorschau (ADR 0032) |
+| `plan` | Trainingspläne mit Planübungen und Satzvorlagen, Synchronisation mit Versionsprüfung und Drei-Wege-Zusammenführung, geschätzte Dauer, Verwendung von Übungen (ADR 0033) |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
 | `gym` | Gyms, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen und Bestätigungen, Wirksamkeit von Meldungen, Änderungsverlauf, Rückgängig, Dublettenerkennung, Vorlagen, Moderation |
@@ -127,7 +128,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ConsentRecord | Version (`notice_version`), Zeitpunkt (`decided_at`), akzeptiert; je Bestätigung ein Datensatz (ADR 0020) | n:1 UserProfile, n:1 PrivacyNoticeVersion |
 | PrivacyNoticeVersion | Version (`notice_version`), Text (de, en) als Markdown, gültig ab (leer bei Entwürfen; aktivierte Fassungen sind unveränderlich, ADR 0020) | global |
 | Exercise | UUID (beim Grundbestand aus der Slug-ID abgeleitet, ADR 0029), Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |
-| WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, von KI erzeugt, archiviert | n:1 UserProfile, 1:n PlanExercise |
+| WorkoutPlan | Name, Beschreibung, Tags, geschätzte Dauer, Herkunft (eigen, KI-Plan, KI-Programm, geteilt, importiert), archiviert; Fassungen je Version für die Zusammenführung (ADR 0033) | n:1 UserProfile, 1:n PlanExercise |
 | PlanExercise | Reihenfolge, Erfassungsart (optional, sonst aus Übungseinstellungen bzw. Übung), Parameter der Erfassungsart als JSON (z. B. Arbeitszeit, Pausenzeit, Runden), Gruppe für Supersatz bzw. Zirkel | n:1 WorkoutPlan, n:1 Exercise, 1:n SetTemplate |
 | SetTemplate | Reihenfolge, Gewicht in kg (Zusatz- oder Unterstützungsgewicht je nach Art), Wiederholungen, Dauer in Sekunden, Distanz in Metern, Runden, Intensität (Wert und Einheit, z. B. Stufe, Watt, km/h), Seite, Pause in Sekunden; nicht benötigte Felder bleiben leer | n:1 PlanExercise |
 | UserExerciseSetting | Erfassungsart, Parameter als JSON, Satzanzahl, Pause, zuletzt geändert, Herkunft (Training, Konfigurator, Agent) | n:1 UserProfile, n:1 Exercise, eindeutig je Person und Übung |
@@ -282,7 +283,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 |---|---|
 | Aktives Training, Ernährungseinträge, Einstellungen, Übungseinstellungen | Je Feld „neuester gewinnt“ anhand des Änderungszeitpunkts. |
 | Abgeschlossene Einheiten | Kein Konflikt beim Anlegen; Korrekturen nach „neuester gewinnt“ je Satz. |
-| Pläne und Programme | Versionsprüfung. Betreffen beide Änderungen unterschiedliche Teile (z. B. unterschiedliche Übungen), wird automatisch zusammengeführt; sonst zeigt die App beide Fassungen und lässt wählen (FA-PWA-05). |
+| Pläne und Programme | Versionsprüfung. Betreffen beide Änderungen unterschiedliche Teile (z. B. unterschiedliche Übungen), wird automatisch zusammengeführt; sonst zeigt die App beide Fassungen und lässt wählen (FA-PWA-05). Pläne: Drei-Wege-Vergleich gegen die gespeicherte Fassung der Basisversion, je Planfeld und je Planübung (UUID), Löschen gewinnt (ADR 0033). |
 | Gym-Daten (Community) | Jede Änderung ist eine eigene Operation und wird in Eingangsreihenfolge angewendet und im Verlauf protokolliert; Rückgängig bleibt möglich. |
 | Löschen gegen Ändern | Löschen gewinnt, die Änderung wird der Person als verworfen angezeigt. |
 

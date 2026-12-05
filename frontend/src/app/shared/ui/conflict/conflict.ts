@@ -112,6 +112,8 @@ export type ConflictVersion = 'local' | 'server';
     .field dd {
       margin: 0;
       overflow-wrap: anywhere;
+      /* Mehrzeilige Werte, z. B. die Übungen eines Plans */
+      white-space: pre-line;
     }
 
     .differs dd {

@@ -56,6 +56,14 @@
           "properties": {
             "exercise": { "type": "array", "items": { "$ref": "#/$defs/exercise" } }
           }
+        },
+        "plans": {
+          "description": "Trainingspläne (#58, ADR 0033) mit Planübungen und Satzvorlagen; Felder wie im Sync-Protokoll. Der Import legt fehlende Pläne an und überschreibt nie vorhandene; ist die ID vergeben, bekommen Plan und Planübungen neue. Auf dem Gerät gespiegelt (IndexedDB-Tabelle plan).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "plan": { "type": "array", "items": { "$ref": "#/$defs/plan" } }
+          }
         }
       }
     }
@@ -137,6 +145,58 @@
         "unilateral": { "type": "boolean" },
         "visibility": { "enum": ["private", "public"] },
         "reviewStatus": { "enum": ["reviewed", "unreviewed", "rejected", "merged"] }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["id", "name", "description", "tags", "origin", "archived", "estimatedDurationSeconds", "exercises"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": ["string", "null"], "maxLength": 2000 },
+        "tags": { "type": "array", "uniqueItems": true, "items": { "enum": ["strength", "hypertrophy", "endurance", "mobility", "full_body", "upper_body", "lower_body", "push", "pull", "legs"] } },
+        "origin": { "enum": ["own", "ai_plan", "ai_program", "shared", "imported"] },
+        "archived": { "type": "boolean" },
+        "estimatedDurationSeconds": { "type": "integer", "minimum": 0, "description": "FR-04; beim Import neu berechnet" },
+        "exercises": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/planExercise" } }
+      }
+    },
+    "planExercise": {
+      "type": "object",
+      "required": ["id", "exerciseId", "sets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "exerciseId": { "type": "string", "format": "uuid", "description": "Übung für alle oder eigene Übung (Abschnitt exercises)" },
+        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
+        "params": { "$ref": "#/$defs/planParams" },
+        "groupId": { "type": "string", "format": "uuid" },
+        "groupType": { "enum": ["superset", "circuit", "amrap", "emom"] },
+        "groupParams": { "$ref": "#/$defs/planParams" },
+        "sets": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/setTemplate" } }
+      }
+    },
+    "planParams": {
+      "type": "object",
+      "maxProperties": 20,
+      "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9]{0,39}$" },
+      "additionalProperties": { "type": ["number", "string", "boolean"] }
+    },
+    "setTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Nur die Felder, die die Erfassungsart braucht; Gewicht in kg mit einer Nachkommastelle",
+      "properties": {
+        "weightKg": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "reps": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "durationSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
+        "distanceMeters": { "type": "number", "minimum": 0, "maximum": 1000000 },
+        "rounds": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "intensityValue": { "type": "number", "minimum": 0 },
+        "intensityUnit": { "enum": ["level", "watt", "kmh"] },
+        "side": { "enum": ["left", "right"] },
+        "restSeconds": { "type": "integer", "minimum": 0, "maximum": 3600 }
       }
     }
   }

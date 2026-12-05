@@ -1,0 +1,58 @@
+{
+  "description": "Geschätzte Plandauer (FR-04, ADR 0033): gemeinsame Testfälle für PlanDuration (Java) und estimatePlanDuration (TypeScript). Ausführungszeit je Satz = durationSeconds, sonst secondsPerSet; mal rounds; plus restSeconds.",
+  "cases": [
+    { "name": "leerer Plan", "secondsPerSet": 45, "exercises": [], "expected": 0 },
+    { "name": "Übung ohne Sätze", "secondsPerSet": 45, "exercises": [{ "sets": [] }], "expected": 0 },
+    {
+      "name": "drei Sätze mit 90 s Pause",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "weightKg": 80, "reps": 5, "restSeconds": 90 }, { "weightKg": 80, "reps": 5, "restSeconds": 90 }, { "weightKg": 80, "reps": 5, "restSeconds": 90 }] }],
+      "expected": 405
+    },
+    {
+      "name": "zwei Übungen, Satz ohne Pause",
+      "secondsPerSet": 45,
+      "exercises": [
+        { "sets": [{ "reps": 10, "restSeconds": 60 }, { "reps": 10, "restSeconds": 60 }] },
+        { "sets": [{ "reps": 12 }] }
+      ],
+      "expected": 255
+    },
+    {
+      "name": "Halten auf Zeit",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "durationSeconds": 60, "restSeconds": 30 }, { "durationSeconds": 60, "restSeconds": 30 }, { "durationSeconds": 60, "restSeconds": 30 }] }],
+      "expected": 270
+    },
+    {
+      "name": "Intervall mit Runden",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "durationSeconds": 20, "rounds": 8, "restSeconds": 10, "intensityValue": 8, "intensityUnit": "level" }] }],
+      "expected": 170
+    },
+    {
+      "name": "Runden ohne Dauer",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "reps": 10, "rounds": 3, "restSeconds": 60 }] }],
+      "expected": 195
+    },
+    {
+      "name": "Ausdauer 30 Minuten",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "durationSeconds": 1800, "distanceMeters": 5000 }] }],
+      "expected": 1800
+    },
+    {
+      "name": "andere Ausführungszeit je Satz",
+      "secondsPerSet": 30,
+      "exercises": [{ "sets": [{ "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }, { "reps": 8, "restSeconds": 60 }] }],
+      "expected": 360
+    },
+    {
+      "name": "einseitig, je Seite ein Satz",
+      "secondsPerSet": 45,
+      "exercises": [{ "sets": [{ "reps": 10, "side": "left", "restSeconds": 0 }, { "reps": 10, "side": "right", "restSeconds": 60 }] }],
+      "expected": 150
+    }
+  ]
+}

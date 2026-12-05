@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../core/format/format.service';
+import { CONFLICT_PRESENTERS } from '../core/offline/conflict-presenter';
 import { ConnectivityService } from '../core/offline/connectivity.service';
 import type { ConflictEntry } from '../core/offline/local-db';
 import { LocalStore } from '../core/offline/local-store.service';
@@ -106,6 +107,7 @@ export class SyncDetails {
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
   private readonly conflictSheet = inject(ConflictService);
+  private readonly presenters = inject(CONFLICT_PRESENTERS);
 
   protected readonly lastSync = computed(() => {
     const last = this.sync.lastSync();
@@ -132,10 +134,11 @@ export class SyncDetails {
   }
 
   protected async choose(conflict: ConflictEntry): Promise<void> {
+    const presenter = this.presenters.find((item) => item.entity === conflict.entity);
     const fields = Object.keys(conflict.local ?? {}).map((field) => ({
-      label: field,
-      local: display(conflict.local?.[field]),
-      server: display(conflict.server?.[field]),
+      label: presenter ? presenter.label(field) : field,
+      local: (presenter?.display ?? display)(field, conflict.local?.[field]),
+      server: (presenter?.display ?? display)(field, conflict.server?.[field]),
     }));
     const choice = await this.conflictSheet.choose({
       title: this.text('shell.sync.kind.conflict'),
@@ -154,7 +157,7 @@ export class SyncDetails {
   }
 }
 
-function display(value: unknown): string {
+function display(_field: string, value: unknown): string {
   if (value === undefined || value === null || value === '') return '–';
   return typeof value === 'string' ? value : JSON.stringify(value);
 }

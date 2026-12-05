@@ -1,6 +1,7 @@
 package app.gymprint.exercise.service;
 
 import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.domain.ExerciseVisibility;
 import app.gymprint.exercise.domain.ExerciseSearchText;
 import app.gymprint.exercise.repository.ExerciseLibraryStore;
 import app.gymprint.exercise.repository.ExerciseRepository;
@@ -10,6 +11,7 @@ import app.gymprint.web.rest.errors.NotFoundException;
 import app.gymprint.exercise.domain.ReviewStatus;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,18 @@ public class ExerciseService {
         this.store = store;
         this.changes = changes;
         this.clock = clock;
+    }
+
+    /**
+     * Darf die Person in einem Plan (oder später einem Training) auf die Übung verweisen? Erlaubt sind Übungen für
+     * alle, auch deaktivierte (bestehende Verweise bleiben gültig), und eigene Übungen. Eine zusammengeführte Übung
+     * liefert ihr Ziel (FA-EXER-09); Ketten zieht die Administration flach. Leer bei fremden und unbekannten IDs.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> referenceable(UUID ownerId, UUID exerciseId) {
+        return exercises
+            .findVisible(exerciseId, ownerId, ExerciseVisibility.PUBLIC)
+            .map(exercise -> exercise.getMergedIntoId() != null ? exercise.getMergedIntoId() : exercise.getId());
     }
 
     /** Ähnliche Übungen für alle zu einer eigenen Übung der Person (Namen beider Sprachen und Aliasnamen). */

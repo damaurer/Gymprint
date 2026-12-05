@@ -64,6 +64,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       exercise: 'id',
     },
   },
+  {
+    version: 6,
+    description: 'Trainingspläne (#58)',
+    stores: {
+      // Ganze Pläne mit Übungen und Sätzen; Name wie PlanSyncHandler.ENTITY
+      plan: 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

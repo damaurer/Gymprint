@@ -421,4 +421,88 @@ describe('SyncService', () => {
     });
     await changes(http);
   });
+
+  describe('version-checked plans', () => {
+    async function twoPendingUpdates(db: LocalDb) {
+      await db.records('plan').put({ id: 'p1', version: 4, name: 'Push', fieldClock: {} });
+      const base = { entity: 'plan', id: 'p1', op: 'UPDATE' as const, baseVersion: 4 };
+      // Die erste ging schon einmal hinaus (attempts 1), deshalb nicht zusammengefasst
+      await db.outbox.add({
+        ...base,
+        idempotencyKey: 'k1',
+        patch: { name: 'Push A' },
+        clientTs: '2026-11-26T07:00:00Z',
+        status: 'pending',
+        attempts: 1,
+      });
+      await db.outbox.add({
+        ...base,
+        idempotencyKey: 'k2',
+        patch: { exercises: [] },
+        clientTs: '2026-11-26T07:01:00Z',
+        status: 'pending',
+        attempts: 0,
+      });
+    }
+
+    it('sends one operation per plan and batch and rebases the next one after the receipt', async () => {
+      const { db, sync, http } = await setup();
+      await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await twoPendingUpdates(db);
+
+      const running = sync.sync();
+      const first = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'p1', version: 5, name: 'Push A' }, 5)),
+      );
+      expect(first.map((op) => op.idempotencyKey)).toEqual(['k1']);
+      const second = await push(http, (ops) =>
+        ops.map((op) => applied(op, { id: 'p1', version: 6, exercises: [] }, 6)),
+      );
+      expect(second).toEqual([expect.objectContaining({ idempotencyKey: 'k2', baseVersion: 5 })]);
+      await changes(http);
+      await running;
+      expect(await db.records('plan').get('p1')).toMatchObject({ version: 6 });
+    });
+
+    it('keeps the old base when the server merged changes of another device', async () => {
+      const { db, sync, http } = await setup();
+      await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await twoPendingUpdates(db);
+
+      const running = sync.sync();
+      await push(http, (ops) => ops.map((op) => applied(op, { id: 'p1', name: 'Push A' }, 7)));
+      const second = await push(http, (ops) => ops.map((op) => applied(op, { id: 'p1' }, 8)));
+      expect(second[0].baseVersion).toBe(4);
+      await changes(http);
+      await running;
+    });
+
+    it('shows later unsent changes together with the conflicting one', async () => {
+      const { db, sync, http } = await setup();
+      await db.syncState.put({ key: 'changes', seq: 0, at: '2026-11-26T07:00:00Z' });
+      await twoPendingUpdates(db);
+
+      const running = sync.sync();
+      await push(http, (ops) =>
+        ops.map((op) => ({
+          idempotencyKey: op.idempotencyKey,
+          status: 'CONFLICT' as const,
+          entity: op.entity,
+          id: op.id,
+          version: 7,
+          server: { id: 'p1', version: 7, name: 'Push B', exercises: [{ id: 'e1' }] },
+        })),
+      );
+      await changes(http);
+      await running;
+
+      expect(await db.outbox.count()).toBe(0);
+      const [conflict] = await db.conflicts.toArray();
+      expect(conflict).toMatchObject({
+        kind: 'conflict',
+        local: { name: 'Push A', exercises: [] },
+      });
+      expect(await db.records('plan').get('p1')).toMatchObject({ version: 7, name: 'Push B' });
+    });
+  });
 });
