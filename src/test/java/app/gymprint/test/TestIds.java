@@ -12,7 +12,10 @@ public final class TestIds {
         return UUID.randomUUID();
     }
 
-    /** Neuer Eigentümer (entspricht dem {@code sub} einer Anmeldung). */
+    /**
+     * Neue Eigentümer-ID ohne Profil, nur wo kein Fremdschlüssel greift (z. B. Abfragen mit fremder ID). Für Daten,
+     * die gespeichert werden, {@link AbstractRepositoryIT#newOwner()} verwenden.
+     */
     public static UUID owner() {
         return UUID.randomUUID();
     }

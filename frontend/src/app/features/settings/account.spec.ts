@@ -21,6 +21,9 @@ describe('AccountSettings', () => {
       email: 'sportler1@example.org',
       authorities: [],
       appVersion: null,
+      id: 'p1',
+      language: 'de',
+      timeZone: 'Europe/Berlin',
     });
     await loaded;
     const logout = vi.spyOn(account, 'logout').mockImplementation(() => undefined);

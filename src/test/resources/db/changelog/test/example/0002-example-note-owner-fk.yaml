@@ -1,0 +1,16 @@
+# Vorlage für den Eigentümer (#43): owner_id verweist auf user_profile. Ohne ON DELETE CASCADE, weil die
+# Kontolöschung über die UserDataContributor in fester Reihenfolge läuft. Alte Testzeilen ohne Profil
+# (wiederverwendeter Testcontainer) werden vorher entfernt; das gilt nur für diese Testtabelle.
+databaseChangeLog:
+  - changeSet:
+      id: example-0002-example-note-owner-fk
+      author: gymprint
+      changes:
+        - delete:
+            tableName: example_note
+        - addForeignKeyConstraint:
+            constraintName: fk_example_note_user_profile
+            baseTableName: example_note
+            baseColumnNames: owner_id
+            referencedTableName: user_profile
+            referencedColumnNames: id

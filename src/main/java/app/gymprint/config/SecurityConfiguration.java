@@ -1,5 +1,7 @@
 package app.gymprint.config;
 
+import app.gymprint.account.service.ProfileSyncOidcUserService;
+import app.gymprint.account.service.UserProfileService;
 import app.gymprint.security.AuthoritiesConstants;
 import app.gymprint.security.ContentSecurityPolicyHeaderWriter;
 import app.gymprint.security.KeycloakAuthoritiesMapper;
@@ -45,7 +47,8 @@ public class SecurityConfiguration {
         ClientRegistrationRepository clientRegistrations,
         ProblemResponseWriter problems,
         OAuth2AuthorizedClientManager authorizedClients,
-        FindByIndexNameSessionRepository<? extends Session> sessions
+        FindByIndexNameSessionRepository<? extends Session> sessions,
+        UserProfileService profiles
     ) throws Exception {
         // Abmelden per Formular-POST mit CSRF: Gymprint-Sitzung endet, dann RP-initiierter Logout bei Keycloak (#42)
         var logoutSuccess = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
@@ -64,7 +67,14 @@ public class SecurityConfiguration {
                     .anyRequest()
                     .permitAll()
             )
-            .oauth2Login(login -> login.userInfoEndpoint(userInfo -> userInfo.userAuthoritiesMapper(new KeycloakAuthoritiesMapper())))
+            .oauth2Login(login ->
+                login.userInfoEndpoint(userInfo ->
+                    userInfo
+                        .userAuthoritiesMapper(new KeycloakAuthoritiesMapper())
+                        // Gymprint-Profil bei jeder Anmeldung anlegen bzw. aus dem ID-Token abgleichen (#43)
+                        .oidcUserService(new ProfileSyncOidcUserService(profiles))
+                )
+            )
             .oauth2Client(Customizer.withDefaults())
             .logout(logout -> logout.logoutSuccessHandler(logoutSuccess))
             // Keycloak meldet beendete SSO-Sitzungen an /logout/connect/back-channel/keycloak

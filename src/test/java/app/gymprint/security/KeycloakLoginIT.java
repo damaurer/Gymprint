@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.gymprint.config.KeycloakTestcontainer;
 import app.gymprint.config.PostgresTestcontainer;
 import app.gymprint.test.InsecureLocalCookies;
+import app.gymprint.test.KeycloakBrowser;
 import dasniko.testcontainers.keycloak.KeycloakContainer;
 import java.io.IOException;
 import java.net.URI;
@@ -14,18 +15,24 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.keycloak.admin.client.resource.ClientResource;
+import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.representations.idm.ClientRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -44,6 +51,9 @@ class KeycloakLoginIT {
 
     @Autowired
     private KeycloakContainer keycloak;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private final HttpClient http = HttpClient.newBuilder()
         .cookieHandler(new InsecureLocalCookies())
@@ -75,6 +85,48 @@ class KeycloakLoginIT {
     }
 
     @Test
+    void signInCreatesProfileAndTakesOverChangesFromKeycloakOnNextSignIn() throws Exception {
+        UserResource sportler2 = realm().users().get(realm().users().search("sportler2", true).getFirst().getId());
+        UserRepresentation original = sportler2.toRepresentation();
+        try {
+            String first = accountAfterFreshSignIn("sportler2");
+            assertThat(first).contains("\"name\":\"Sina Sportlerin\"").contains("\"email\":\"sportler2@localhost.test\"");
+            String id = com.jayway.jsonpath.JsonPath.read(first, "$.id");
+            assertThat(jdbc.queryForObject("select count(*) from user_profile where keycloak_subject = ?", Long.class, original.getId())).isEqualTo(1);
+
+            // In Keycloak geändert: Name, E-Mail und Sprache gelten ab der nächsten Anmeldung
+            UserRepresentation changed = sportler2.toRepresentation();
+            changed.setLastName("Neumann");
+            changed.setEmail("sina.neu@localhost.test");
+            changed.setAttributes(Map.of("locale", List.of("en")));
+            sportler2.update(changed);
+            sportler2.logout();
+
+            String second = accountAfterFreshSignIn("sportler2");
+            assertThat(second)
+                .contains("\"id\":\"" + id + "\"")
+                .contains("\"name\":\"Sina Neumann\"")
+                .contains("\"email\":\"sina.neu@localhost.test\"")
+                .contains("\"language\":\"en\"");
+        } finally {
+            Map<String, List<String>> attributes = new HashMap<>(original.getAttributes() != null ? original.getAttributes() : Map.of());
+            attributes.put("locale", List.of());
+            original.setAttributes(attributes);
+            sportler2.update(original);
+            sportler2.logout();
+        }
+    }
+
+    /** Anmeldung in einem neuen Browser (ohne Keycloak-Cookies), danach GET /api/account. */
+    private String accountAfterFreshSignIn(String username) throws Exception {
+        KeycloakBrowser browser = new KeycloakBrowser(port, keycloak.getAuthServerUrl());
+        browser.signIn(username, username);
+        HttpResponse<String> account = browser.get("/api/account");
+        assertThat(account.statusCode()).isEqualTo(200);
+        return account.body();
+    }
+
+    @Test
     void adminMustSetUpSecondFactorBeforeSigningIn() throws Exception {
         // Administratoren brauchen einen zweiten Faktor (#41); ohne eingerichteten Faktor verlangt Keycloak die Einrichtung
         HttpResponse<String> result = submitLogin(followToLoginPage().body(), "admin", "admin");
@@ -90,6 +142,10 @@ class KeycloakLoginIT {
         // Keycloak zeigt das Formular erneut statt zur App zurückzuleiten
         assertThat(result.statusCode()).isEqualTo(200);
         assertThat(get("/api/account").statusCode()).isEqualTo(401);
+    }
+
+    private RealmResource realm() {
+        return keycloak.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
     }
 
     /** Meldet sich an und liefert die Antwort von GET /api/account. */

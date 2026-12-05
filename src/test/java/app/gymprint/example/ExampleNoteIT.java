@@ -3,8 +3,10 @@ package app.gymprint.example;
 import static app.gymprint.example.ExampleNoteBuilder.aNote;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,16 +16,18 @@ import app.gymprint.example.service.ExampleNoteDto;
 import app.gymprint.example.service.ExampleNoteService;
 import app.gymprint.test.AbstractRepositoryIT;
 import app.gymprint.test.TestIds;
+import app.gymprint.test.TestUser;
+import app.gymprint.web.rest.errors.NotFoundException;
 import jakarta.persistence.EntityManager;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.test.web.servlet.MockMvc;
 
-/** Akzeptanzkriterien aus #30 am Beispielmodul: ein INSERT, Auditing, Version, Konflikt, Eigentümerprinzip. */
+/** Akzeptanzkriterien aus #30 und #43 am Beispielmodul: ein INSERT, Auditing, Version, Konflikt, Eigentümerprinzip. */
 class ExampleNoteIT extends AbstractRepositoryIT {
 
     @Autowired
@@ -33,17 +37,15 @@ class ExampleNoteIT extends AbstractRepositoryIT {
     private ExampleNoteService service;
 
     @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
     private EntityManager entityManager;
 
     @Test
     void clientIdIsSavedWithExactlyOneInsert() {
         UUID clientId = TestIds.id();
+        UUID owner = newOwner();
         statistics().clear();
 
-        tx.executeWithoutResult(status -> notes.save(aNote().withId(clientId).build()));
+        tx.executeWithoutResult(status -> notes.save(aNote().withId(clientId).ownedBy(owner).build()));
 
         assertThat(statistics().getPrepareStatementCount()).as("SQL-Anweisungen insgesamt").isEqualTo(1);
         assertThat(statistics().getEntityInsertCount()).isEqualTo(1);
@@ -52,7 +54,7 @@ class ExampleNoteIT extends AbstractRepositoryIT {
 
     @Test
     void auditingAndVersionAreMaintained() throws InterruptedException {
-        UUID owner = TestIds.owner();
+        UUID owner = newOwner();
         ExampleNoteDto created = service.create(owner, null, "Bankdrücken");
         assertThat(created.version()).isZero();
         assertThat(created.createdAt()).isNotNull().isEqualTo(created.updatedAt());
@@ -67,7 +69,7 @@ class ExampleNoteIT extends AbstractRepositoryIT {
 
     @Test
     void staleVersionFailsWithConflict() {
-        UUID owner = TestIds.owner();
+        UUID owner = newOwner();
         UUID id = tx.execute(status -> notes.save(aNote().ownedBy(owner).build()).getId());
         // Zwei Geräte haben denselben Stand geladen
         ExampleNote first = tx.execute(status -> notes.findByIdAndOwnerId(id, owner).orElseThrow());
@@ -86,23 +88,51 @@ class ExampleNoteIT extends AbstractRepositoryIT {
 
     @Test
     void foreignIdIsNotFound() throws Exception {
-        UUID owner = TestIds.owner();
-        UUID id = service.create(owner, null, "Meine Notiz").id();
+        TestUser sportler1 = newUser();
+        UUID id = service.create(sportler1.ownerId(), null, "Meine Notiz").id();
 
-        assertThat(service.find(TestIds.owner(), id)).isEmpty();
+        assertThat(service.find(newOwner(), id)).isEmpty();
         mockMvc
-            .perform(get("/api/example-notes/{id}", id).with(oidcLogin().idToken(token -> token.subject(owner.toString()))))
+            .perform(get("/api/example-notes/{id}", id).with(sportler1.login()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.text").value("Meine Notiz"))
             .andExpect(jsonPath("$.ownerId").doesNotExist());
-        mockMvc
-            .perform(get("/api/example-notes/{id}", id).with(oidcLogin().idToken(token -> token.subject(TestIds.owner().toString()))))
-            .andExpect(status().isNotFound());
+        // Eine Zeile je Ressource (Definition of Done in #2): lesen und ändern ergeben für die zweite Person 404
+        expectNotFoundForOtherUser(get("/api/example-notes/{id}", id));
+        expectNotFoundForOtherUser(put("/api/example-notes/{id}", id).contentType(MediaType.APPLICATION_JSON).content("{\"version\": 0, \"text\": \"fremd\"}"));
+        assertThat(service.find(sportler1.ownerId(), id)).get().extracting(ExampleNoteDto::text).isEqualTo("Meine Notiz");
+    }
+
+    @Test
+    void ownerComesFromTheSignInNotFromTheRequest() throws Exception {
+        TestUser sportler1 = newUser();
+        TestUser sportler2 = newUser();
+        // Ein eingeschmuggelter Eigentümer im Inhalt wird ignoriert
+        String body = "{\"text\": \"Notiz\", \"ownerId\": \"" + sportler2.ownerId() + "\"}";
+        String id = com.jayway.jsonpath.JsonPath.read(
+            mockMvc
+                .perform(post("/api/example-notes").with(sportler1.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(),
+            "$.id"
+        );
+        assertThat(notes.findByIdAndOwnerId(UUID.fromString(id), sportler1.ownerId())).isPresent();
+        assertThat(notes.findByIdAndOwnerId(UUID.fromString(id), sportler2.ownerId())).isEmpty();
+    }
+
+    @Test
+    void requireOwnedThrowsNotFoundForForeignIds() {
+        UUID owner = newOwner();
+        UUID id = service.create(owner, null, "Notiz").id();
+        assertThat(notes.requireOwned(id, owner).getText()).isEqualTo("Notiz");
+        assertThatThrownBy(() -> notes.requireOwned(id, newOwner())).isInstanceOf(NotFoundException.class);
     }
 
     @Test
     void equalsAndHashCodeDoNotLoadProxies() {
-        UUID owner = TestIds.owner();
+        UUID owner = newOwner();
         UUID id = tx.execute(status -> notes.save(aNote().ownedBy(owner).build()).getId());
         ExampleNote loaded = tx.execute(status -> notes.findByIdAndOwnerId(id, owner).orElseThrow());
         // Nach dem Commit ist der Proxy abgehängt und nicht geladen; Laden würde jetzt scheitern

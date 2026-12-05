@@ -89,6 +89,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `service` | Fachlogik, Transaktionen, DTOs und Mapper (MapStruct) |
 | `web.rest` | REST-Controller, Fehlerbehandlung nach RFC 7807 (Problem Details) |
 | `security` | OIDC-Konfiguration, Rollen-Mapping aus Keycloak, Hilfsfunktion für den aktuellen Benutzer |
+| `account` | Gymprint-Profil (`UserProfile`), Abgleich mit Keycloak bei der Anmeldung, aktueller Eigentümer (`CurrentUserService`), Datenvertrag der Module (`UserDataContributor`, ADR 0018) |
 | `ai` | Agent, Werkzeuge, Prompt-Bausteine, Planerzeugung, LLM-Client, Agentenlauf-Verwaltung |
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
@@ -106,7 +107,7 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 
 - Jede benutzerbezogene Tabelle hat eine Spalte `owner_id`, die auf das Gymprint-Benutzerprofil verweist.
 - Der Eigentümer wird **immer** aus dem Sicherheitskontext ermittelt, nie aus Request-Parametern.
-- Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Methoden ohne Einschränkung gibt es nicht.
+- Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Methoden ohne Einschränkung gibt es nicht. Umsetzung (ADR 0018): Entitäten erben von `OwnedEntity`, Repositories von `OwnedRepository`; ArchUnit prüft jede Methode.
 - Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
 - **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer Homegyms: diese sind nur für den Eigentümer und für Mitnutzende lesbar, die über einen Teilen-Link beigetreten sind). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf Homegyms der Eigentümer und, falls beim Teilen erlaubt, die Mitnutzenden. Homegyms erscheinen weder in der Suche noch in der Standortabfrage anderer Personen. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.

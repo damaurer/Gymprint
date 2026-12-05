@@ -23,6 +23,9 @@
       "max": "Der Wert ist zu groß.",
       "email": "Bitte eine gültige E-Mail-Adresse.",
       "invalid": "Ungültige Angabe."
+    },
+    "account": {
+      "invalidTimeZone": "Diese Zeitzone kennt Gymprint nicht."
     }
   },
   "design": {

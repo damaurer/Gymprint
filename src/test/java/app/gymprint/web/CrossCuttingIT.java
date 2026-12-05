@@ -26,16 +26,12 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** Akzeptanzkriterien aus #31: Problem Details, Logs, Sicherheitsheader, Ratenbegrenzung. */
 @ExtendWith(OutputCaptureExtension.class)
 class CrossCuttingIT extends AbstractRepositoryIT {
-
-    @Autowired
-    private MockMvc mockMvc;
 
     @Autowired
     private JdbcTemplate jdbc;

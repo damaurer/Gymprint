@@ -9,10 +9,16 @@ import app.gymprint.ai.repository.AiOwnRepositoryFixture;
 import app.gymprint.example.repository.ExampleNoteRepository;
 import app.gymprint.rival.archfixture.RivalFixture;
 import archfixture.domain.BadEntity;
+import archfixture.domain.OwnFieldEntity;
+import archfixture.domain.OwnedFixtureEntity;
 import archfixture.repository.BadRepository;
+import archfixture.repository.GoodOwnedRepository;
+import archfixture.repository.LeakyRepository;
+import archfixture.repository.PlainOwnedRepository;
 import archfixture.web.BadController;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.EvaluationResult;
 import org.junit.jupiter.api.Test;
 
 /** Gegenprobe: Die Regeln melden absichtliche Verstöße aus {@code archfixture} (außerhalb von app.gymprint, damit Spring sie nicht findet). */
@@ -33,6 +39,49 @@ class ArchitectureRulesDetectViolationsTest {
     @Test
     void entityWithoutBaseClassIsDetected() {
         assertThat(ArchitectureRules.ENTITIES_EXTEND_ABSTRACT_ENTITY.evaluate(fixture).hasViolation()).isTrue();
+    }
+
+    @Test
+    void repositoryOfOwnedEntityWithoutOwnedRepositoryIsDetected() {
+        JavaClasses classes = new ClassFileImporter().importClasses(PlainOwnedRepository.class, GoodOwnedRepository.class, OwnedFixtureEntity.class);
+        EvaluationResult result = ArchitectureRules.OWNED_ENTITY_REPOSITORIES_EXTEND_OWNED_REPOSITORY.evaluate(classes);
+        assertThat(result.getFailureReport().getDetails()).singleElement().asString().contains(PlainOwnedRepository.class.getName());
+    }
+
+    @Test
+    void repositoryMethodWithoutOwnerIsDetected() {
+        JavaClasses classes = new ClassFileImporter().importClasses(LeakyRepository.class, GoodOwnedRepository.class, OwnedFixtureEntity.class);
+        EvaluationResult result = ArchitectureRules.OWNED_REPOSITORY_METHODS_ARE_OWNER_BOUND.evaluate(classes);
+        // findById, …OwnerIdOrName, …OwnerIdNot, OwnerId nur in OrderBy und @Query ohne ownerId; GoodOwnedRepository ist erlaubt
+        assertThat(result.getFailureReport().getDetails())
+            .hasSize(5)
+            .anySatisfy(detail -> assertThat(detail).contains("findAllByOwnerIdNot("))
+            .anySatisfy(detail -> assertThat(detail).contains("findTop10ByOrderByOwnerIdAsc("))
+            .anySatisfy(detail -> assertThat(detail).contains("LeakyRepository.findById("))
+            .anySatisfy(detail -> assertThat(detail).contains("findAllByOwnerIdOrName("))
+            .anySatisfy(detail -> assertThat(detail).contains("byName("))
+            .noneSatisfy(detail -> assertThat(detail).contains("GoodOwnedRepository"));
+    }
+
+    @Test
+    void derivedQueryNamesAreOwnerBoundOnlyWithEqualityOnOwnerId() {
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findByIdAndOwnerId")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findFirstByOwnerIdOrderByNoticeVersionDescDecidedAtDesc")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("deleteAllByOwnerIdAndVisibility")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("existsByOwnerIdIsAndName")).isTrue();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("countByOwnerIdNot")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOwnerIdIn")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOwnerIdIsNotNull")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByPreviousOwnerId")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByOrderByOwnerId")).isFalse();
+        assertThat(ArchitectureRules.isOwnerBoundDerivedQuery("findAllByNameOrOwnerId")).isFalse();
+    }
+
+    @Test
+    void ownOwnerIdFieldIsDetected() {
+        JavaClasses classes = new ClassFileImporter().importClasses(OwnFieldEntity.class, OwnedFixtureEntity.class);
+        EvaluationResult result = ArchitectureRules.OWNED_ENTITIES_EXTEND_OWNED_ENTITY.evaluate(classes);
+        assertThat(result.getFailureReport().getDetails()).singleElement().asString().contains(OwnFieldEntity.class.getName());
     }
 
     @Test

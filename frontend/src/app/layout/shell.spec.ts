@@ -66,6 +66,9 @@ describe('Shell', () => {
       email: null,
       authorities: ['ROLE_USER'],
       appVersion: null,
+      id: 'p1',
+      language: 'de',
+      timeZone: 'Europe/Berlin',
     });
     TestBed.configureTestingModule({
       providers: [

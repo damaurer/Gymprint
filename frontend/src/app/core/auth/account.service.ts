@@ -49,6 +49,7 @@ export class AccountService {
       this.unverified = false;
       this.expired.set(false);
       this.rememberCsrfToken();
+      this.adoptDeviceTimeZone(account);
       return account;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {
@@ -92,6 +93,21 @@ export class AccountService {
     }
     document.body.append(form);
     form.submit();
+  }
+
+  /**
+   * Die Zeitzone kommt vom Gerät (Tagesgrenzen für Statistik und Erinnerungen, #43). Gesetzt wird sie nur, solange
+   * das Profil noch keine hat; ändern lässt sie sich danach in den Einstellungen.
+   */
+  private adoptDeviceTimeZone(account: Account): void {
+    if (account.timeZone !== null) return;
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!timeZone) return;
+    this.http.put<Account>('/api/account/time-zone', { timeZone }).subscribe({
+      next: (updated) => this.accountState.set(updated),
+      // Offline oder abgelehnt: beim nächsten Laden erneut
+      error: () => undefined,
+    });
   }
 
   private rememberCsrfToken(): void {
