@@ -6,7 +6,7 @@ import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
 import { AccountService } from '../auth/account.service';
-import { EXERCISE_USAGE } from '../exercises/own-exercise';
+import { EXERCISE_USAGE } from '../exercises/exercise-usage';
 import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/local-store.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
 import { PLAN_ENTITY, type PlanDraft } from './plan';

@@ -1,0 +1,4 @@
+// Schriften als eigene Datei `fonts.css` ohne Einbindung in index.html (#278, ADR 0114): `loadFonts`
+// (core/performance/fonts.ts) hängt sie nach der ersten Seite ein, damit sie beim ersten Besuch nicht mit main.js
+// um die Leitung konkurrieren.
+@use 'fonts';

@@ -1,7 +1,8 @@
 // Schriften lokal aus dem eigenen Build (offline, ohne Fremd-CDN, CSP font-src 'self').
 // Quelle: @fontsource-variable/inter und @fontsource-variable/space-grotesk (SIL OFL 1.1), je eine
 // variable WOFF2-Datei für Latin und Latin Extended; angular.json kopiert genau diese vier Dateien
-// nach /fonts. Die Latin-Dateien lädt index.html vorab, Latin Extended nur bei Bedarf (unicode-range).
+// nach /fonts. Latin Extended lädt nur bei Bedarf (unicode-range). Eingebunden über `fonts.css`, das `loadFonts` erst nach
+// der ersten Seite einhängt (#278, ADR 0114); bis dahin gilt die Ersatzschrift aus den Tokens.
 
 @font-face {
   font-family: 'Inter';

@@ -258,7 +258,9 @@ export class SyncService {
       const state = await db.syncState.get(SYNC_STATE_KEY);
       const scope = await db.syncState.get(SCOPE_STATE_KEY);
       const position =
-        state && scope ? { since: state.seq, scopeSince: scope.seq } : await this.loadSnapshot(db);
+        state && scope
+          ? { since: state.seq, scopeSince: scope.seq }
+          : await this.loadSnapshot(db, state !== undefined || scope !== undefined);
       await this.push(db);
       try {
         await this.pull(db, position);
@@ -279,8 +281,13 @@ export class SyncService {
     }
   }
 
-  /** Erstbefüllung: vollständiger Stand und die Folge-Nummer, ab der danach nur noch Änderungen kommen. */
-  private async loadSnapshot(db: LocalDb): Promise<FeedPosition> {
+  /**
+   * Erstbefüllung: vollständiger Stand und die Folge-Nummer, ab der danach nur noch Änderungen kommen. `prune` löscht,
+   * was lokal liegt, aber nicht mehr auf dem Server ist; nur auf einem Gerät mit früherem Stand. Beim ersten Mal liegt
+   * lokal nur, was Seiten schon online gelesen haben (z. B. Geräte oder Verlauf eines Gyms außerhalb des Spiegels), und
+   * das bleibt (#278: die Seite ist oft vor dem Snapshot fertig).
+   */
+  private async loadSnapshot(db: LocalDb, prune: boolean): Promise<FeedPosition> {
     const snapshot = await firstValueFrom(this.http.get<Snapshot>('/api/sync/snapshot'));
     const tables = Object.keys(snapshot.entities)
       .filter((entity) => hasTable(db, entity))
@@ -291,6 +298,7 @@ export class SyncService {
         const ids = new Set(records.map((record) => String(record['id'])));
         for (const record of records) await this.applyServer(db, table.name, record);
         // Was lokal liegt, aber weder auf dem Server noch in der Warteschlange ist, ist woanders gelöscht.
+        if (!prune) continue;
         for (const local of await table.toArray()) {
           if (!ids.has(local.id) && (await pendingFor(db, table.name, local.id)).length === 0)
             await table.delete(local.id);
@@ -330,7 +338,7 @@ export class SyncService {
         }),
       );
     }
-    await this.pull(db, await this.loadSnapshot(db));
+    await this.pull(db, await this.loadSnapshot(db, true));
   }
 
   /** Überträgt die Warteschlange in Reihenfolge, je Stapel höchstens 200 Operationen. */

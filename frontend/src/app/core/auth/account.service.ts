@@ -1,7 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { FirstRenderService } from '../performance/first-render.service';
 import { Account } from './account';
 import { CSRF_FIELD, maskCsrfToken, readCsrfCookie } from './csrf';
 import { storeCsrfToken } from './csrf-store';
@@ -27,6 +28,7 @@ function isOwnPath(path: string): boolean {
 @Injectable({ providedIn: 'root' })
 export class AccountService {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
   private readonly accountState = signal<Account | null>(null);
   private readonly expired = signal(false);
 
@@ -71,7 +73,11 @@ export class AccountService {
       this.expired.set(false);
       this.rememberCsrfToken();
       rememberSession(true);
-      this.adoptDeviceTimeZone(account);
+      // Nach der ersten Seite (#278): Die Zeitzone des Geräts zu lesen lädt die Zeitzonendaten der Intl-API, beim
+      // ersten Besuch auf einem langsamen Gerät spürbar vor dem ersten Bild
+      void this.injector
+        .get(FirstRenderService)
+        .whenDone.then(() => this.adoptDeviceTimeZone(account));
       return account;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {

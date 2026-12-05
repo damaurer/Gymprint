@@ -14,18 +14,15 @@ import { expect, signedIn, test } from './fixtures';
  */
 const BUDGET = { lcp: 2500, tbt: 200 };
 /**
- * Vorläufige Grenzen bis zur Behebung (#258), knapp über den Messwerten nach den Verbesserungen aus #258 (Vorwärmen
- * der Route, Rahmen im main-Bundle, Sheets ohne CDK beim Start, Bibliothek nach der ersten Seite); sie dürfen nur
- * sinken. Eine Seite, die das Budget wieder einhält, gehört hier heraus.
+ * Vorläufige Grenzen bis zur Behebung (#278), knapp über den Messwerten nach #258 und #278 (Vorabladen je Route im
+ * HTML mit `main.js` zuerst, Brotli, Schriften nach der ersten Seite); sie dürfen nur sinken. Eine Seite, die das
+ * Budget wieder einhält, gehört hier heraus (seit #278: `/plans`, `/history`, `/nutrition`; `/coach` liegt meist knapp darunter, streut aber bis 2,5 s).
  */
 const PROVISIONAL: Record<string, { lcp: number; tbt: number }> = {
-  '/': { lcp: 4000, tbt: 200 },
-  '/workout': { lcp: 4000, tbt: 200 },
-  '/plans': { lcp: 3500, tbt: 200 },
-  '/history': { lcp: 3000, tbt: 200 },
-  '/coach': { lcp: 3500, tbt: 200 },
-  '/nutrition': { lcp: 3500, tbt: 200 },
-  '/gyms/:id': { lcp: 4700, tbt: 200 },
+  '/': { lcp: 3400, tbt: 200 },
+  '/workout': { lcp: 3300, tbt: 200 },
+  '/coach': { lcp: 2800, tbt: 200 },
+  '/gyms/:id': { lcp: 3300, tbt: 200 },
 };
 const REPORT = join(__dirname, '../../target/e2e/performance.json');
 const STRICT = process.env['E2E_PERF_STRICT'] !== '0';

@@ -13,7 +13,8 @@ import { SyncService } from '../offline/sync.service';
 import { PAGE_RELOAD } from '../pwa/pwa-update.service';
 import { EXERCISE_LIBRARY_TABLE } from './exercise-library';
 import { ExerciseLibraryService } from './exercise-library.service';
-import { EXERCISE_USAGE, type ExerciseDraft, OWN_EXERCISE_ENTITY, draftOf } from './own-exercise';
+import { EXERCISE_USAGE } from './exercise-usage';
+import { type ExerciseDraft, OWN_EXERCISE_ENTITY, draftOf } from './own-exercise';
 import { ownExerciseExportSection } from './own-exercise-export';
 import { NotSyncedError, OwnExerciseService } from './own-exercise.service';
 

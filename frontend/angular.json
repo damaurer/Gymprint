@@ -46,7 +46,12 @@
             ],
             "styles": [
               "node_modules/@angular/cdk/overlay-prebuilt.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "src/font-faces.scss",
+                "bundleName": "fonts",
+                "inject": false
+              }
             ],
             "outputPath": {
               "base": "../target/classes/static",

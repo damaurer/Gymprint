@@ -7,7 +7,6 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -30,20 +29,14 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
 import { AccountService } from '../core/auth/account.service';
-import { CoachService } from '../core/coach/coach.service';
-import { ExerciseProposalService } from '../core/coach/exercise-proposal.service';
-import { ProgramService } from '../core/program/program.service';
-import { RivalOverviewService } from '../core/rivals/rival-overview.service';
-import { RivalReactionService } from '../core/rivals/rival-reaction.service';
-import { RivalService } from '../core/rivals/rival.service';
 import { CoachChat } from '../features/coach/coach-chat';
+import { FirstRenderService } from '../core/performance/first-render.service';
 import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 import { ShortcutService } from '../core/shortcuts/shortcut.service';
 import { Icon } from '../shared/icon/icon';
 import { Logo } from '../shared/logo/logo';
 import { Button } from '../shared/ui/button/button';
 import { Skeleton } from '../shared/ui/skeleton/skeleton';
-import { CurrentGymService } from '../core/gyms/current-gym.service';
 import { ToastService } from '../shared/ui/toast/toast.service';
 import { MainNav, NavMode } from './main-nav';
 import { pageOf } from './page';
@@ -52,7 +45,6 @@ import { StatusBar } from './status-bar';
 import { DeviceSettingsService } from '../core/settings/device-settings.service';
 
 /** Schlüssel für „Aktion nötig“ an der KI-Schaltfläche bei offenem Planvorschlag (#108). */
-export const PROGRAM_PROPOSAL_ACTION = 'program-proposal';
 
 const LARGE = '(min-width: 900px)';
 const XLARGE = '(min-width: 1200px)';
@@ -127,38 +119,9 @@ export class Shell {
   protected readonly account = inject(AccountService);
 
   constructor() {
-    // Aktuelles Gym (#86): mit Zustimmung einmal beim Öffnen bestimmen, im Hintergrund (auch offline; die
-    // Bestimmung wartet auf die Datenbank der Person)
-    const currentGym = inject(CurrentGymService);
-    this.account
-      .ensureLoaded()
-      .catch(() => undefined)
-      .finally(() => currentGym.start());
     preloadWorkout();
-    // KI-Store (#101): laufende Antwort wieder aufnehmen, Zustand der KI-Schaltfläche, Toast
-    inject(CoachService).start();
-    // Kontrahenten-Modus (#115): Eintrag in der Navigation nur bei eingeschaltetem Modus
-    inject(RivalService).start();
-    // Reaktionen (#119): Toast während des Trainings und Stand aus dem Service Worker
-    inject(RivalReactionService).start();
-    // Übersicht (#120): Kontrahenten laden, Punkt und Zähler „ungelesen“
-    inject(RivalOverviewService).start();
-    // Offene Übungsvorschläge des Trainers (#102) melden „Aktion nötig“
-    inject(ExerciseProposalService);
-    // Offener Planvorschlag (#108, FA-PROG-16): gelbe KI-Schaltfläche, bis entschieden ist
-    const programs = inject(ProgramService);
-    const coach = inject(CoachService);
-    effect(() => {
-      const open = programs.openProposal() !== null;
-      untracked(() => {
-        if (open)
-          coach.requireAction(PROGRAM_PROPOSAL_ACTION, {
-            reason: 'programProposal.action.reason',
-            target: '/program/proposal',
-          });
-        else coach.resolveAction(PROGRAM_PROPOSAL_ACTION);
-      });
-    });
+    // Hintergrundaufgaben (aktuelles Gym, KI-Store, Kontrahenten, Vorschläge) erst nach der ersten Seite (#278)
+    startBackgroundAfterFirstRender(this.injector);
     // Neue Zeitzone vom Gerät übernommen (Reise, #92): kurzer Hinweis
     effect(() => {
       const zone = this.account.timeZoneAdopted();
@@ -242,13 +205,29 @@ export class Shell {
 }
 
 /**
- * Lädt das Training nach dem Login im Hintergrund vor (docs/04 §9), damit es auch ohne Netz sofort startet: wenn der
- * Browser untätig ist, sonst nach kurzer Pause. Der Service Worker hält die Dateien danach offline bereit.
+ * Lädt das Training nach dem Login im Hintergrund vor (docs/04 §9), damit es auch ohne Netz sofort startet: erst wenn die
+ * erste Seite samt Daten steht (`FirstRenderService`, #278), sonst konkurriert es beim ersten Besuch mit ihr um die
+ * Leitung. Der Service Worker hält die Dateien danach offline bereit.
  */
+function startBackgroundAfterFirstRender(injector: Injector): void {
+  const firstRender = inject(FirstRenderService);
+  let started = false;
+  effect(() => {
+    if (!firstRender.done() || started) return;
+    started = true;
+    untracked(
+      () =>
+        void import('./shell-background')
+          .then(({ startShellBackground }) => startShellBackground(injector))
+          .catch(() => undefined),
+    );
+  });
+}
+
 function preloadWorkout(): void {
-  const load = () => void import('../features/workout/workout').catch(() => undefined);
-  afterNextRender(() => {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 5000 });
-    else setTimeout(load, 2000);
+  const firstRender = inject(FirstRenderService);
+  effect(() => {
+    if (firstRender.done())
+      untracked(() => void import('../features/workout/workout').catch(() => undefined));
   });
 }

@@ -58,6 +58,7 @@ export class PreferencesService {
       const language = this.language();
       this.document.documentElement.lang = language;
       this.translate.use(language);
+      rememberLanguageForServer(this.document, language);
     });
 
     effect(() => {
@@ -157,4 +158,16 @@ function isTheme(value: string): value is ThemeChoice {
 
 function isWeekStart(value: number): value is WeekStart {
   return Number.isInteger(value) && value >= 1 && value <= 7;
+}
+
+/** Cookie mit der Sprache dieses Geräts; der Server lädt damit die passenden Übersetzungen vorab (#278, ADR 0114). */
+export const LANGUAGE_COOKIE = 'gymprint-lang';
+
+function rememberLanguageForServer(document: Document, language: Language): void {
+  const secure = document.location?.protocol === 'https:' ? '; Secure' : '';
+  try {
+    document.cookie = `${LANGUAGE_COOKIE}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  } catch {
+    // Ohne Cookies lädt der Server die Sprache des Browsers vorab
+  }
 }

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { FirstRenderService } from '../performance/first-render.service';
 import { AccountService, DEVICE_TIME_ZONE_KEY } from './account.service';
 
 describe('AccountService', () => {
@@ -10,7 +11,12 @@ describe('AccountService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // Erste Seite schon da: Die Zeitzone wird sofort übernommen (#278)
+        { provide: FirstRenderService, useValue: { whenDone: Promise.resolve() } },
+      ],
     });
     service = TestBed.inject(AccountService);
     http = TestBed.inject(HttpTestingController);

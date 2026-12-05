@@ -39,4 +39,21 @@ class StaticCacheFilterTest {
         assertThat(StaticCacheFilter.IMMUTABLE).isEqualTo("max-age=31536000, public, immutable");
         assertThat(StaticCacheFilter.REVALIDATE).isEqualTo("no-cache");
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        nullValues = "-",
+        value = {
+            "gzip, deflate, br, zstd | br, gzip, deflate, zstd",
+            "br, gzip | br, gzip",
+            "gzip, BR;q=0.9 | BR;q=0.9, gzip",
+            "gzip, br;q=0 | gzip, br;q=0",
+            "gzip, deflate | gzip, deflate",
+            "- | -",
+        }
+    )
+    void prefersBrotliWhenTheBrowserAcceptsIt(String header, String expected) {
+        assertThat(StaticCacheFilter.brotliFirst(header)).isEqualTo(expected);
+    }
 }
