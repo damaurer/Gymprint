@@ -1,0 +1,176 @@
+{
+  "onboarding": {
+    "chat": {
+      "title": "Dein erster Plan",
+      "form": "Formular",
+      "history": "Gesprächsverlauf",
+      "understood": "Verstanden: {{values}}",
+      "enough": "Reicht so, erstell den Plan",
+      "chips": "Antwortvorschläge"
+    },
+    "progress": {
+      "summary": "Zusammenfassung",
+      "done": "Fertig",
+      "almost": "Gleich geschafft",
+      "one": "Noch etwa eine Frage",
+      "many": "Noch etwa {{count}} Fragen"
+    },
+    "locked": {
+      "title": "Gespräch gerade nicht möglich",
+      "text": "Der KI-Trainer ist ausgeschaltet. Mit dem Formular kommst du genauso zu deinen Angaben.",
+      "offline": "Das Gespräch braucht eine Verbindung. Das Formular geht auch offline.",
+      "form": "Formular öffnen"
+    },
+    "from": {
+      "me": "Du:",
+      "coach": "Trainer:"
+    },
+    "consent": {
+      "title": "Darf ich das speichern?",
+      "text": "Du hast Beschwerden erwähnt. Das sind Gesundheitsangaben. Ich verwende sie nur für deinen Plan, wenn du zustimmst.",
+      "hint": "Du kannst das im Fitnessprofil jederzeit ändern.",
+      "grant": "Ja, verwenden",
+      "decline": "Nein, nicht speichern"
+    },
+    "result": {
+      "generating": "Plan wird erstellt …",
+      "leave": "Du kannst die App verlassen. Der fertige Vorschlag erscheint hier und unter Programm.",
+      "ready": "Dein Planvorschlag ist fertig.",
+      "open": "Vorschlag ansehen",
+      "failed": "Der Vorschlag konnte nicht erstellt werden. Unter Programm kannst du es erneut versuchen.",
+      "decided": "Über diesen Vorschlag hast du schon entschieden.",
+      "saved": "Deine Angaben sind gespeichert.",
+      "program": "Zum Programm",
+      "profile": "Angaben im Fitnessprofil ansehen"
+    },
+    "cancel": {
+      "action": "Gespräch abbrechen",
+      "title": "Gespräch abbrechen?",
+      "message": "Deine Antworten aus diesem Gespräch werden nicht gespeichert.",
+      "confirm": "Abbrechen",
+      "done": "Das Gespräch ist abgebrochen. Es wurde nichts gespeichert.",
+      "restart": "Neu beginnen"
+    },
+    "notice": {
+      "unavailable": "Der Trainer ist gerade nicht erreichbar. Nutze das Formular oder versuch es später.",
+      "offline": "Keine Verbindung. Das Formular geht auch offline.",
+      "busy": "Der Trainer arbeitet noch an einer Antwort.",
+      "quota": "Für heute sind keine Nachrichten an den Trainer mehr frei.",
+      "rateLimited": "Zu viele Nachrichten in kurzer Zeit. Warte einen Moment.",
+      "closed": "Dieses Gespräch ist schon beendet.",
+      "invalid": "Diese Angabe passt nicht. Bitte prüfe den Wert.",
+      "healthConsent": "Einschränkungen gehen nur mit deiner Zustimmung zu Gesundheitsangaben.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "dismiss": "Hinweis schließen"
+    },
+    "input": {
+      "label": "Deine Antwort",
+      "placeholder": "Antwort schreiben …",
+      "mic": "Sprechen (folgt bald)",
+      "send": "Senden"
+    },
+    "known": {
+      "title": "Was ich bisher weiß",
+      "empty": "Noch nichts. Erzähl einfach los.",
+      "uncertain": "unsicher"
+    },
+    "summary": {
+      "title": "Zusammenfassung",
+      "group": {
+        "goal": "Ziel",
+        "availability": "Verfügbarkeit",
+        "gym": "Gym",
+        "limitations": "Einschränkungen",
+        "preferences": "Vorlieben",
+        "notes": "Notizen"
+      },
+      "assumed": "Annahme",
+      "change": "Ändern",
+      "changeField": "{{field}} ändern",
+      "confirm": "Stimmt so, Plan erstellen"
+    },
+    "field": {
+      "goal": "Ziel",
+      "secondary_goal": "Nebenziel",
+      "experience": "Erfahrung",
+      "training_years": "Trainingsjahre",
+      "days_per_week": "Tage pro Woche",
+      "preferred_days": "Bevorzugte Tage",
+      "session_minutes": "Dauer je Einheit",
+      "gym": "Gym",
+      "location_detection": "Gym automatisch erkennen",
+      "limitations": "Einschränkungen",
+      "preferences": "Vorlieben",
+      "exclusions": "Ausgeschlossene Übungen",
+      "auto_update": "Automatisch nach Leistung",
+      "notes": "Notizen"
+    },
+    "value": {
+      "none": "Keine",
+      "missing": "Fehlt noch",
+      "years": "{{count}} Jahre",
+      "days": "{{count}} Tage",
+      "minutes": "{{count}} Minuten",
+      "weekday": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      },
+      "yes": "Ja",
+      "no": "Nein",
+      "gymNone": "Ohne festes Gym",
+      "gymChoice": "Mehrere Gyms möglich",
+      "provider": "Anbieter",
+      "gym": "Festes Gym",
+      "favorites": "mag: {{names}}",
+      "disliked": "meidet: {{names}}"
+    },
+    "sheet": {
+      "gymSearch": "Name des Gyms oder der Kette",
+      "gymHint": "Ich suche das passende Gym.",
+      "healthLocked": "Einschränkungen lassen sich erst mit deiner Zustimmung zu Gesundheitsangaben eintragen.",
+      "favorites": "Übungen, die du magst",
+      "disliked": "Übungen, die du meidest",
+      "listHint": "Mehrere mit Komma trennen.",
+      "notesHint": "Eine Notiz je Zeile.",
+      "range": "Bitte einen Wert von {{min}} bis {{max}} eingeben.",
+      "save": "Übernehmen",
+      "clear": "Entfernen"
+    },
+    "form": {
+      "title": "Dein erster Plan",
+      "step": "Schritt {{index}} von {{count}}",
+      "goal": "Was möchtest du vor allem erreichen?",
+      "experience": "Wie viel Erfahrung hast du mit Krafttraining?",
+      "level": {
+        "beginner": "Neu dabei oder lange Pause",
+        "intermediate": "Regelmäßig seit einigen Monaten",
+        "advanced": "Mehrere Jahre mit Plan",
+        "expert": "Viele Jahre, sehr sicher in der Technik"
+      },
+      "time": "Wie oft und wie lange möchtest du trainieren?",
+      "daysUnit": "Tage",
+      "minutesUnit": "Minuten",
+      "gym": "Wo trainierst du?",
+      "gymSearch": "Gym suchen",
+      "fixedGym": "Festes Gym",
+      "provider": "Alle Standorte von {{provider}}",
+      "detection": "Soll die App dein Gym beim Start eines Trainings erkennen?",
+      "detectionHint": "Dafür fragt die App einmal nach deinem Standort. Er wird nicht gespeichert und gilt nur für dieses Gerät.",
+      "detectionYes": "Ja, Gym erkennen",
+      "detectionNo": "Nein, ich wähle selbst",
+      "done": "Danke, deine Angaben sind gespeichert.",
+      "doneOnline": "Jetzt kann ich deinen ersten Plan vorschlagen.",
+      "doneOffline": "Sobald du wieder online bist, kannst du unter Programm deinen ersten Plan anfordern.",
+      "request": "Plan erstellen lassen",
+      "profile": "Zum Fitnessprofil",
+      "next": "Weiter",
+      "skip": "Überspringen",
+      "back": "Zurück"
+    }
+  }
+}

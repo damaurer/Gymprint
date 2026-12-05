@@ -15,6 +15,8 @@ import historyDe from '../../public/i18n/history/de.json';
 import historyEn from '../../public/i18n/history/en.json';
 import nutritionDe from '../../public/i18n/nutrition/de.json';
 import nutritionEn from '../../public/i18n/nutrition/en.json';
+import onboardingDe from '../../public/i18n/onboarding/de.json';
+import onboardingEn from '../../public/i18n/onboarding/en.json';
 import plansDe from '../../public/i18n/plans/de.json';
 import plansEn from '../../public/i18n/plans/en.json';
 import profileDe from '../../public/i18n/profile/de.json';
@@ -52,6 +54,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...nutritionDe,
         ...profileDe,
         ...programDe,
+        ...onboardingDe,
       });
       translate.setTranslation('en', {
         ...en,
@@ -66,6 +69,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...nutritionEn,
         ...profileEn,
         ...programEn,
+        ...onboardingEn,
       });
       // jsdom meldet en-US; Tests laufen unabhängig davon auf Deutsch.
       if (forceGerman) inject(PreferencesService).language.set('de');

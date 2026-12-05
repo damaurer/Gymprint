@@ -14,6 +14,8 @@ export interface ConversationRecord {
   readonly id: string;
   readonly title: string | null;
   readonly lastActivityAt: string;
+  /** Konversation eines Erstgesprächs (#112); der Chat zeigt sie nicht. Fehlt bei älteren Spiegeln. */
+  readonly onboarding?: boolean;
 }
 
 export interface ChatMessageRecord {

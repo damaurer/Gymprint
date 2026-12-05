@@ -101,7 +101,8 @@ describe('Consent', () => {
     backend
       .expectOne({ method: 'POST', url: '/api/account/consent' })
       .flush({ ...firstTime, acceptedVersion: 2, required: false });
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/'));
+    // ohne eigenes Ziel führt die erste Bestätigung ins Erstgespräch (#112)
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/onboarding'));
   });
 
   it('explains a new version and shows the full text', async () => {

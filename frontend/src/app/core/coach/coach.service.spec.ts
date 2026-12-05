@@ -428,6 +428,36 @@ describe('CoachService', () => {
     expect(context.calls).toHaveLength(1);
   });
 
+  it('leaves the conversations of the first-plan conversation out of the chat (#112)', async () => {
+    const context = setup();
+    await context.open();
+    const db = await context.store.database();
+    await db.records(CONVERSATION_ENTITY).put({
+      id: 'chat',
+      title: null,
+      lastActivityAt: '2026-11-27T07:00:00Z',
+      fieldClock: {},
+    });
+    await db.records(CONVERSATION_ENTITY).put({
+      id: 'onb',
+      title: null,
+      lastActivityAt: '2026-11-27T08:00:00Z',
+      onboarding: true,
+      fieldClock: {},
+    });
+    await db.records(CHAT_MESSAGE_ENTITY).put({
+      ...message('o1', 'assistant', 'Halb', '2026-11-27T08:00:00Z'),
+      conversationId: 'onb',
+      status: 'streaming',
+      runId: 'r9',
+    });
+    await settle();
+    expect(context.coach.conversationId()).toBe('chat');
+    context.coach.start();
+    await settle();
+    expect(context.calls).toHaveLength(0);
+  });
+
   it('sends nothing offline or when the coach is switched off', async () => {
     const off = setup({ aiEnabled: false });
     await off.open();

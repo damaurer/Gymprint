@@ -121,8 +121,15 @@ export class ProfileService {
     return this.provenance().find((entry) => entry.section === section) ?? null;
   }
 
-  /** Ändert Profilfelder; nur die geänderten gehen an den Server. */
-  saveProfile(next: Partial<ProfileFields>): Promise<void> {
+  /**
+   * Ändert Profilfelder; nur die geänderten gehen an den Server. `origin: 'form'` (Formular des Erstgesprächs, #112,
+   * FA-ONB-16) setzt auf dem Server die Herkunft „Formular“ statt sie aufzuheben.
+   */
+  saveProfile(next: Partial<ProfileFields>, options: { origin?: 'form' } = {}): Promise<void> {
+    const mark = (patch: Record<string, unknown>) =>
+      options.origin && Object.keys(patch).length > 0
+        ? { ...patch, origin: options.origin }
+        : patch;
     return this.enqueue(async () => {
       const id = await this.profileId();
       if (!id) return;
@@ -130,8 +137,8 @@ export class ProfileService {
       const existing = await db.records(FITNESS_PROFILE_ENTITY).get(id);
       const changed = changedFields(toProfile(existing), next);
       if (Object.keys(changed).length === 0) return;
-      await this.upsert(db, FITNESS_PROFILE_ENTITY, id, wireFields(changed), (stored) =>
-        wireFields(changedFields(toProfile(stored), next)),
+      await this.upsert(db, FITNESS_PROFILE_ENTITY, id, mark(wireFields(changed)), (stored) =>
+        mark(wireFields(changedFields(toProfile(stored), next))),
       );
     });
   }

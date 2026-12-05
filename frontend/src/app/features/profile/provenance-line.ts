@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormatService } from '../../core/format/format.service';
 import type { Provenance } from '../../core/profile/profile';
 
-/** Herkunft eines Abschnitts (#105): „Aus dem Gespräch am 12.11.“ und, falls vorhanden, das Zitat. */
+/** Herkunft eines Abschnitts (#105): „Aus dem Gespräch am 12.11.“ und, falls vorhanden, das Zitat; „Aus dem Formular am …“ (#112). */
 @Component({
   selector: 'gp-provenance-line',
   imports: [TranslatePipe],
@@ -19,6 +19,13 @@ import type { Provenance } from '../../core/profile/profile';
           @if (provenance.quote) {
             <q class="quote">{{ provenance.quote }}</q>
           }
+        </p>
+      } @else if (provenance.origin === 'form') {
+        <p class="line" data-testid="profile-provenance">
+          <span class="when">{{
+            'profile.page.fromFormOn'
+              | translate: { date: format.date(provenance.recordedAt, 'short') }
+          }}</span>
         </p>
       }
     }

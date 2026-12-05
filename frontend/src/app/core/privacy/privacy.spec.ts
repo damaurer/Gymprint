@@ -144,6 +144,37 @@ describe('privacy', () => {
       expect(TestBed.inject(PrivacyService).status()?.required).toBe(true);
     });
 
+    it('waits for a running navigation, so the target after sign-in is not lost', async () => {
+      // Nach der Anmeldung: Der Start auf „/“ leitet zum geteilten Plan weiter, während eine Anfrage 403 bekommt
+      let release!: () => void;
+      const gate = new Promise<boolean>((resolve) => (release = () => resolve(true)));
+      const router = TestBed.inject(Router);
+      router.resetConfig([
+        { path: 'share/:token', canMatch: [() => gate], children: [] },
+        { path: 'consent', children: [] },
+      ]);
+      const navigation = router.navigateByUrl('/share/abc');
+      await Promise.resolve();
+      expect(router.currentNavigation()).not.toBeNull();
+      const navigate = vi.spyOn(router, 'navigate');
+      const request = firstValueFrom(TestBed.inject(HttpClient).get('/api/push/vapid-public-key'));
+      backend
+        .expectOne('/api/push/vapid-public-key')
+        .flush(
+          { type: '/problems/consent-required', errorKey: 'error.privacy.consentRequired' },
+          { status: 403, statusText: 'Forbidden' },
+        );
+      await expect(request).rejects.toMatchObject({ status: 403 });
+      expect(navigate).not.toHaveBeenCalled();
+      release();
+      expect(await navigation).toBe(true);
+      await vi.waitFor(() =>
+        expect(navigate).toHaveBeenCalledWith(['/consent'], {
+          queryParams: { returnUrl: '/share/abc' },
+        }),
+      );
+    });
+
     it('never interrupts an active workout', async () => {
       const router = TestBed.inject(Router);
       vi.spyOn(router, 'url', 'get').mockReturnValue('/workout');

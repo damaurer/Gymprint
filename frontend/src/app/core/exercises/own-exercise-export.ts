@@ -19,6 +19,8 @@ export const OWN_EXERCISE_EXPORT_FIELDS = [
   'unilateral',
   'visibility',
   'reviewStatus',
+  // Quellen der Websuche (#75), wie `ExerciseRecord.sourceLinks`; eigene Übungen meist leer
+  'sourceLinks',
 ] as const;
 
 /**

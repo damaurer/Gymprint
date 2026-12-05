@@ -151,6 +151,12 @@ public class OnboardingStore {
     public record FieldDto(String field, boolean required, String status, Object value, Double confidence, String quote) {}
 
     /**
+     * Nachricht des Gesprächs (#112): Das Erstgespräch geht nur online, deshalb liest der Client den Verlauf mit dem
+     * Stand statt aus dem Spiegel. {@code runId} verbindet eine entstehende Antwort mit ihrem Ereignisstrom.
+     */
+    public record MessageDto(UUID id, String role, String content, Instant sentAt, String status, String errorKey, UUID runId) {}
+
+    /**
      * Stand des Erstgesprächs für den Client (#112): Status, offene Frage mit Antwortvorschlägen, Felder, Annahmen,
      * Einwilligung im Gespräch und der erste Vorschlag nach der Bestätigung.
      */
@@ -160,6 +166,7 @@ public class OnboardingStore {
         String status,
         boolean repeated,
         int questions,
+        int remaining,
         QuestionDto pending,
         List<FieldDto> fields,
         List<String> assumptions,
@@ -167,7 +174,8 @@ public class OnboardingStore {
         boolean working,
         UUID proposalId,
         Instant startedAt,
-        Instant endedAt
+        Instant endedAt,
+        List<MessageDto> messages
     ) {}
 
     OnboardingDto dto(OnboardingConversation onboarding, OnboardingState state) {
@@ -189,6 +197,7 @@ public class OnboardingStore {
             onboarding.getStatus().wire(),
             onboarding.isRepeated(),
             onboarding.getQuestions(),
+            remaining(onboarding, state),
             pending,
             fields,
             List.copyOf(state.assumptions),
@@ -196,8 +205,53 @@ public class OnboardingStore {
             state.turn != null,
             onboarding.getProposalId(),
             onboarding.getStartedAt(),
-            onboarding.getEndedAt()
+            onboarding.getEndedAt(),
+            messages
+                .findAllByOwnerIdAndConversationIdOrderBySentAtAscIdAsc(onboarding.getOwnerId(), onboarding.getConversationId())
+                .stream()
+                .map(message ->
+                    new MessageDto(
+                        message.getId(),
+                        message.getRole().wire(),
+                        message.getContent(),
+                        message.getSentAt(),
+                        message.getStatus().wire(),
+                        message.getErrorKey(),
+                        message.getRunId()
+                    )
+                )
+                .toList()
         );
+    }
+
+    /**
+     * Geschätzte Zahl der noch offenen Fragen für „Noch etwa 3 Fragen“ (#112): offene oder unsichere Pflichtfelder,
+     * noch nie angefragte optionale Felder, Widersprüche und eine offene Einwilligung; höchstens so viele, wie bis zur
+     * Grenze von etwa zehn Fragen bleiben. Im erneuten Gespräch eine („Was hat sich geändert?“), danach keine.
+     */
+    static int remaining(OnboardingConversation onboarding, OnboardingState state) {
+        if (!onboarding.getStatus().open() || onboarding.getStatus() == OnboardingStatus.SUMMARY) {
+            return 0;
+        }
+        if (onboarding.isRepeated()) {
+            return 1;
+        }
+        int open = state.contradictions.size();
+        for (OnboardingField field : OnboardingField.REQUIRED) {
+            if (!state.known(field)) {
+                open++;
+            }
+        }
+        for (OnboardingField field : OnboardingField.ASKED) {
+            OnboardingState.Field entry = state.fields.get(field.wire());
+            if (entry == null || (!entry.known() && entry.asked == 0 && !OnboardingState.CONSENT_NEEDED.equals(entry.status))) {
+                open++;
+            }
+        }
+        if (OnboardingState.CONSENT_OPEN.equals(state.consent)) {
+            open++;
+        }
+        return Math.max(0, Math.min(open, OnboardingRules.MAX_QUESTIONS - state.questions));
     }
 
     /** Ist das Gespräch noch offen? Sonst 409. */

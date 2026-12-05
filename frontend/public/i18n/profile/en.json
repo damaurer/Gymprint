@@ -7,6 +7,7 @@
       "edit": "Edit {{section}}",
       "fromConversation": "from the conversation",
       "fromConversationOn": "From the conversation on {{date}}",
+      "fromFormOn": "From the form on {{date}}",
       "locked": "Locked as long as you have not agreed to the use of health information.",
       "noDiagnosis": "Gymprint makes no diagnoses. Your information only helps the coach choose suitable exercises. If you have pain or symptoms, seek medical advice."
     },

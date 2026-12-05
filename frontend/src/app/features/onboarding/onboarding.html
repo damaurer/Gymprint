@@ -1,0 +1,253 @@
+<div class="layout">
+  <section class="chat" aria-labelledby="onboarding-title">
+    <div class="head">
+      <div class="who">
+        <h2 id="onboarding-title" class="title">{{ 'onboarding.chat.title' | translate }}</h2>
+        @if (!locked() && progress()) {
+          <p class="progress" data-testid="onboarding-progress">{{ progress() }}</p>
+        }
+      </div>
+      <a class="form-link" routerLink="form" data-testid="onboarding-form-link">{{
+        'onboarding.chat.form' | translate
+      }}</a>
+    </div>
+
+    @if (locked()) {
+      <gp-empty-state
+        icon="ai"
+        data-testid="onboarding-locked"
+        [title]="'onboarding.locked.title' | translate"
+        [text]="(online() ? 'onboarding.locked.text' : 'onboarding.locked.offline') | translate"
+      >
+        <a gpEmptyAction gpButton routerLink="form">{{ 'onboarding.locked.form' | translate }}</a>
+      </gp-empty-state>
+    } @else {
+      <h3 class="gp-sr-only">{{ 'onboarding.chat.history' | translate }}</h3>
+      <ol class="messages" role="list" data-testid="onboarding-messages">
+        @for (message of messages(); track message.id) {
+          <li class="message" [class.mine]="message.role === 'user'">
+            <span class="gp-sr-only">{{
+              (message.role === 'user' ? 'onboarding.from.me' : 'onboarding.from.coach') | translate
+            }}</span>
+            @if (message.role === 'user') {
+              <p class="bubble">{{ message.content }}</p>
+              @if (understood(message); as text) {
+                <button
+                  type="button"
+                  class="understood"
+                  data-testid="onboarding-understood"
+                  [disabled]="onboarding.busy() || !onboarding.open()"
+                  (click)="correctUnderstood(message)"
+                >
+                  <gp-icon name="check" />
+                  {{ 'onboarding.chat.understood' | translate: { values: text } }}
+                </button>
+              }
+            } @else if (message.content) {
+              <gp-markdown
+                class="answer"
+                links="coach"
+                [source]="message.content"
+                [headingLevel]="4"
+              />
+            } @else if (message.status === 'streaming') {
+              <span class="typing" aria-hidden="true"><span></span><span></span><span></span></span>
+            }
+          </li>
+        }
+      </ol>
+
+      @if (consentCard()) {
+        <gp-card class="consent" data-testid="onboarding-consent">
+          <h3 class="consent-title">{{ 'onboarding.consent.title' | translate }}</h3>
+          <p>{{ 'onboarding.consent.text' | translate }}</p>
+          <p class="hint">{{ 'onboarding.consent.hint' | translate }}</p>
+          <div class="consent-actions">
+            <button gpButton type="button" (click)="consent(true)">
+              {{ 'onboarding.consent.grant' | translate }}
+            </button>
+            <button gpButton="secondary" type="button" (click)="consent(false)">
+              {{ 'onboarding.consent.decline' | translate }}
+            </button>
+          </div>
+        </gp-card>
+      }
+
+      @if (state(); as current) {
+        @if (current.status === 'summary') {
+          <gp-onboarding-summary
+            [onboarding]="current"
+            [disabled]="onboarding.busy()"
+            (edit)="edit($event)"
+            (confirm)="confirm()"
+          />
+        }
+        @if (current.status === 'confirmed') {
+          <gp-card class="result" data-testid="onboarding-result">
+            @if (proposal(); as proposal) {
+              @if (proposal === 'generating') {
+                <p class="result-text">
+                  <span class="typing" aria-hidden="true"
+                    ><span></span><span></span><span></span
+                  ></span>
+                  {{ 'onboarding.result.generating' | translate }}
+                </p>
+                <p class="hint">{{ 'onboarding.result.leave' | translate }}</p>
+              } @else if (proposal === 'open') {
+                <p class="result-text">{{ 'onboarding.result.ready' | translate }}</p>
+                <a gpButton routerLink="/program/proposal" data-testid="onboarding-proposal">
+                  {{ 'onboarding.result.open' | translate }}
+                </a>
+              } @else {
+                <p class="result-text" data-testid="onboarding-proposal-closed">
+                  {{
+                    (proposal === 'failed'
+                      ? 'onboarding.result.failed'
+                      : 'onboarding.result.decided'
+                    ) | translate
+                  }}
+                </p>
+                <a gpButton="secondary" routerLink="/program">{{
+                  'onboarding.result.program' | translate
+                }}</a>
+              }
+            } @else {
+              <p class="result-text">{{ 'onboarding.result.saved' | translate }}</p>
+              <a gpButton="secondary" routerLink="/program">{{
+                'onboarding.result.program' | translate
+              }}</a>
+            }
+            <a routerLink="/profile" data-testid="onboarding-profile">{{
+              'onboarding.result.profile' | translate
+            }}</a>
+          </gp-card>
+        }
+        @if (current.status === 'cancelled') {
+          <gp-card class="result" data-testid="onboarding-cancelled">
+            <p class="result-text">{{ 'onboarding.cancel.done' | translate }}</p>
+            <button gpButton="secondary" type="button" (click)="restart()">
+              {{ 'onboarding.cancel.restart' | translate }}
+            </button>
+          </gp-card>
+        }
+      }
+      <span #end class="end"></span>
+    }
+    <p class="gp-sr-only" aria-live="polite">{{ announcement() }}</p>
+
+    @if (!locked()) {
+      <div class="bottom">
+        @if (chips().length > 0) {
+          <ul class="chips" role="list" [attr.aria-label]="'onboarding.chat.chips' | translate">
+            @for (chip of chips(); track chip.value) {
+              <li>
+                <button gpChip type="button" class="answer-chip" (click)="this.chip(chip)">
+                  {{ chip.label }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (onboarding.notice(); as notice) {
+          <div class="notice" role="alert" data-testid="onboarding-notice">
+            <gp-icon name="alert" />
+            <p>{{ 'onboarding.notice.' + notice | translate }}</p>
+            @if (notice === 'unavailable' || notice === 'offline') {
+              <a gpButton="secondary" routerLink="form">{{
+                'onboarding.locked.form' | translate
+              }}</a>
+            }
+            <button
+              gpButton="icon"
+              type="button"
+              [attr.aria-label]="'onboarding.notice.dismiss' | translate"
+              (click)="onboarding.dismissNotice()"
+            >
+              <gp-icon name="close" />
+            </button>
+          </div>
+        }
+        @if (onboarding.open() || state()?.proposalId) {
+          <form class="composer" (submit)="submit($event)">
+            <textarea
+              #field
+              gpInput
+              class="field"
+              rows="1"
+              enterkeyhint="send"
+              data-testid="onboarding-input"
+              [attr.aria-label]="'onboarding.input.label' | translate"
+              [maxLength]="maxLength"
+              [placeholder]="'onboarding.input.placeholder' | translate"
+              [value]="draft()"
+              (input)="onInput($event)"
+              (keydown)="onKeydown($event)"
+            ></textarea>
+            <button
+              gpButton="icon"
+              type="button"
+              class="mic"
+              disabled
+              [attr.aria-label]="'onboarding.input.mic' | translate"
+            >
+              <gp-icon name="mic" />
+            </button>
+            <button
+              gpButton="icon"
+              type="submit"
+              class="send"
+              [disabled]="!canSubmit()"
+              [attr.aria-label]="'onboarding.input.send' | translate"
+            >
+              <gp-icon name="arrow-right" />
+            </button>
+          </form>
+        }
+        @if (onboarding.open()) {
+          <button gpButton="text" type="button" class="cancel" (click)="cancel()">
+            {{ 'onboarding.cancel.action' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (!locked()) {
+    <aside class="known" aria-labelledby="onboarding-known" data-testid="onboarding-known">
+      <h3 id="onboarding-known" class="known-title">{{ 'onboarding.known.title' | translate }}</h3>
+      @if (known().length > 0) {
+        <ul class="known-list" role="list">
+          @for (entry of known(); track entry.field) {
+            <li class="known-row">
+              <span class="known-name">{{ 'onboarding.field.' + entry.field | translate }}</span>
+              <span class="known-value">
+                {{ entry.text }}
+                @if (entry.assumed) {
+                  <span class="tag">{{ 'onboarding.summary.assumed' | translate }}</span>
+                } @else if (entry.uncertain) {
+                  <span class="tag">{{ 'onboarding.known.uncertain' | translate }}</span>
+                }
+              </span>
+              @if (onboarding.open()) {
+                <button
+                  gpButton="text"
+                  type="button"
+                  [disabled]="onboarding.busy()"
+                  [attr.aria-label]="
+                    'onboarding.summary.changeField'
+                      | translate: { field: ('onboarding.field.' + entry.field | translate) }
+                  "
+                  (click)="edit(entry.field)"
+                >
+                  {{ 'onboarding.summary.change' | translate }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="hint">{{ 'onboarding.known.empty' | translate }}</p>
+      }
+    </aside>
+  }
+</div>

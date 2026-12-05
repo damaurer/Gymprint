@@ -261,8 +261,12 @@ export class Consent {
     this.busy.set(true);
     this.message.set(null);
     try {
+      const first = !this.renewal();
       await this.privacy.accept(notice.noticeVersion);
-      await this.router.navigateByUrl(safeTarget(this.returnUrl()));
+      // Nach der ersten Bestätigung führt die App ins Erstgespräch (#112, FA-ONB-01), außer ein Link (etwa zu
+      // einem geteilten Homegym) hat ein eigenes Ziel
+      const target = safeTarget(this.returnUrl());
+      await this.router.navigateByUrl(first && target === '/' ? '/onboarding' : target);
     } catch (error) {
       this.agreed.set(false);
       this.message.set(messageFor(error));

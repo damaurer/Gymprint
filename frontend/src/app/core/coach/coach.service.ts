@@ -183,12 +183,25 @@ export class CoachService {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
 
-  private readonly conversations = this.store.live<ConversationRecord[]>(
+  /** Alle gespiegelten Konversationen, auch die der Erstgespräche (#112). */
+  private readonly allConversations = this.store.live<ConversationRecord[]>(
     async (db) =>
       ((await db.records(CONVERSATION_ENTITY).toArray()) as unknown as ConversationRecord[]).sort(
         byLastActivity,
       ),
     [],
+  );
+  /** Konversationen des Chats: Erstgespräche führt `/onboarding` (#112). */
+  private readonly conversations = computed(() =>
+    this.allConversations().filter((conversation) => !conversation.onboarding),
+  );
+  private readonly onboardingConversations = computed(
+    () =>
+      new Set(
+        this.allConversations()
+          .filter((conversation) => conversation.onboarding)
+          .map((conversation) => conversation.id),
+      ),
   );
   private readonly mirror = this.store.live<ChatMessageRecord[] | null>(
     async (db) =>
@@ -451,11 +464,15 @@ export class CoachService {
       this.follow(stored);
       return;
     }
+    const onboarding = this.onboardingConversations();
     const streaming = [...(this.mirror() ?? [])]
       .reverse()
       .find(
         (message) =>
-          message.status === 'streaming' && message.runId && !this.finished.has(message.runId),
+          message.status === 'streaming' &&
+          message.runId &&
+          !this.finished.has(message.runId) &&
+          !onboarding.has(message.conversationId),
       );
     if (streaming?.runId)
       this.follow({
