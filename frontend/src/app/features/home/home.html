@@ -1,13 +1,284 @@
-<section class="home">
-  <h2 class="title">{{ 'home.title' | translate }}</h2>
-  <p>{{ 'home.subtitle' | translate }}</p>
+<section class="home" [class.empty]="empty()">
+  <header class="head">
+    <div class="hello">
+      <p class="date" data-testid="home-date">{{ date() }}</p>
+      <h2 class="greeting">
+        @if (empty() && name(); as name) {
+          {{ 'home.welcome' | translate: { name } }}
+        } @else {
+          {{ greeting() | translate }}
+        }
+      </h2>
+    </div>
+    <span class="status" [class.offline]="offline()" data-testid="home-status">
+      <span class="dot" aria-hidden="true"></span>
+      {{ (offline() ? 'home.status.offline' : 'home.status.ready') | translate }}
+    </span>
+    <!-- Platz für Gym-Chip (#86) und „Heute fällig“ bzw. „Nächster Trainingstag“ (#106) -->
+    @if (!empty()) {
+      <nav class="links" [attr.aria-label]="'home.links' | translate">
+        <a routerLink="/statistics" data-testid="home-statistics">{{
+          'home.statistics' | translate
+        }}</a>
+      </nav>
+    }
+  </header>
 
-  @if (accountService.account(); as account) {
-    <p data-testid="signed-in">
-      {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
-    </p>
+  <!-- Platz für die Karte „Neuer Plan vorgeschlagen“ bzw. das aktive Programm (#108) -->
+
+  @if (view(); as view) {
+    @if (empty()) {
+      <gp-card class="welcome" [highlight]="true" data-testid="home-empty">
+        <p class="eyebrow">{{ 'home.empty.eyebrow' | translate }}</p>
+        <h3 class="welcome-title">{{ 'home.empty.title' | translate }}</h3>
+        <p class="welcome-text">{{ 'home.empty.text' | translate }}</p>
+        <a gpButton routerLink="/plans/new" data-testid="home-first-plan">{{
+          'home.empty.action' | translate
+        }}</a>
+        <a class="ai-link" routerLink="/coach">
+          <gp-icon name="sparkle" />
+          {{ 'home.empty.ai' | translate }}
+        </a>
+      </gp-card>
+      <p class="later">{{ 'home.empty.later' | translate }}</p>
+    } @else {
+      <div class="columns">
+        <div class="col col-stats">
+          @if (view.sessionCount > 0) {
+            <gp-card class="hero" data-testid="home-week">
+              <h3 class="label">{{ 'home.week.title' | translate }}</h3>
+              <p class="hero-figure">
+                <span class="hero-value gp-num" data-testid="home-week-volume">{{
+                  volume(view.week.totals.volumeKg)
+                }}</span>
+                <span class="hero-unit">{{ unit() }}</span>
+              </p>
+              <ul class="facts" role="list">
+                <li>
+                  <span class="gp-num fact-value" data-testid="home-week-duration">{{
+                    hours(view.week.totals.durationSeconds)
+                  }}</span>
+                  {{ 'home.week.hours' | translate }}
+                </li>
+                <li>
+                  <span class="gp-num fact-value" data-testid="home-week-sets">{{
+                    format.number(view.week.totals.setCount)
+                  }}</span>
+                  {{
+                    (view.week.totals.setCount === 1 ? 'home.week.setsOne' : 'home.week.sets')
+                      | translate
+                  }}
+                </li>
+                <li>
+                  <span class="gp-num fact-value" data-testid="home-week-sessions">{{
+                    format.number(view.week.totals.sessionCount)
+                  }}</span>
+                  {{
+                    (view.week.totals.sessionCount === 1
+                      ? 'home.week.sessionsOne'
+                      : 'home.week.sessions'
+                    ) | translate
+                  }}
+                </li>
+              </ul>
+              @if (view.week.totals.workSeconds > 0 || view.week.totals.distanceMeters > 0) {
+                <p class="endurance gp-num" data-testid="home-week-endurance">
+                  {{ 'home.week.endurance' | translate }}
+                  @if (view.week.totals.workSeconds > 0) {
+                    {{ format.duration(view.week.totals.workSeconds) }}
+                  }
+                  @if (view.week.totals.distanceMeters > 0) {
+                    @if (view.week.totals.workSeconds > 0) {
+                      ·
+                    }
+                    {{ format.distance(view.week.totals.distanceMeters) }}
+                  }
+                </p>
+              }
+            </gp-card>
+
+            <gp-card class="streak" data-testid="home-streak">
+              <div class="streak-head">
+                <h3 class="label">{{ 'home.streak.title' | translate }}</h3>
+                <p class="streak-value" data-testid="home-streak-value">
+                  {{
+                    (view.streak.weeks === 1 ? 'home.streak.weeksOne' : 'home.streak.weeks')
+                      | translate: { count: view.streak.weeks }
+                  }}
+                </p>
+              </div>
+              <ol class="bars" [attr.aria-label]="'home.streak.days' | translate">
+                @for (bar of bars(); track bar.day.date) {
+                  <li
+                    class="bar"
+                    [class.trained]="bar.day.sessionCount > 0"
+                    [class.today]="bar.today"
+                    [class.future]="bar.future"
+                    [attr.aria-current]="bar.today ? 'date' : null"
+                    data-testid="home-day"
+                  >
+                    <span class="track" aria-hidden="true">
+                      <span class="fill" [style.height.%]="bar.percent"></span>
+                    </span>
+                    <span class="day" aria-hidden="true">{{ bar.label }}</span>
+                    <span class="gp-sr-only">{{ barLabel(bar) }}</span>
+                  </li>
+                }
+              </ol>
+              <p class="hint">
+                {{
+                  (view.weeklyTarget === 1 ? 'home.streak.ruleOne' : 'home.streak.rule')
+                    | translate: { count: view.weeklyTarget }
+                }}
+              </p>
+            </gp-card>
+          } @else {
+            <gp-card class="first" data-testid="home-no-sessions">
+              <p>{{ 'home.empty.later' | translate }}</p>
+            </gp-card>
+          }
+        </div>
+
+        <div class="col col-start">
+          @if (active(); as workout) {
+            <gp-card class="active" data-testid="home-active">
+              <div class="active-text">
+                <h3 class="label">{{ 'home.active.title' | translate }}</h3>
+                <p class="active-name">{{ planName(workout.planName) }}</p>
+                <p class="active-time gp-num">
+                  {{ 'home.active.elapsed' | translate: { minutes: elapsed() } }}
+                </p>
+              </div>
+              <a gpButton routerLink="/workout" data-testid="home-resume">{{
+                'home.active.resume' | translate
+              }}</a>
+            </gp-card>
+          }
+
+          <!-- Platz für die Kontrahenten-Karte (#120) -->
+
+          @if (suggested(); as plan) {
+            <gp-card class="quick" [highlight]="!active()" data-testid="home-quick">
+              <h3 class="label quick-label">{{ 'home.quick.title' | translate }}</h3>
+              <p class="quick-name" data-testid="home-quick-plan">{{ plan.name }}</p>
+              <p class="quick-meta">
+                {{
+                  (plan.exercises.length === 1 ? 'home.quick.exercisesOne' : 'home.quick.exercises')
+                    | translate: { count: plan.exercises.length }
+                }}
+                @if (minutes(plan); as minutes) {
+                  · {{ 'home.quick.minutes' | translate: { minutes } }}
+                }
+                · {{ 'home.quick.preloaded' | translate }}
+              </p>
+              <a
+                [gpButton]="active() ? 'secondary' : 'primary'"
+                class="quick-start"
+                routerLink="/workout"
+                [queryParams]="{ plan: plan.id }"
+                data-testid="home-quick-start"
+              >
+                <gp-icon name="play" />
+                {{ 'home.quick.start' | translate }}
+              </a>
+              <a class="other" routerLink="/plans">{{ 'home.quick.other' | translate }}</a>
+            </gp-card>
+          } @else if (suggested() === null) {
+            <gp-card class="quick" data-testid="home-no-plan">
+              <h3 class="label quick-label">{{ 'home.quick.title' | translate }}</h3>
+              <p class="quick-meta">{{ 'home.quick.noPlan' | translate }}</p>
+              <a gpButton routerLink="/plans/new">{{ 'home.empty.action' | translate }}</a>
+            </gp-card>
+          }
+
+          @if (otherPlans().length > 0) {
+            <section class="plans" aria-labelledby="home-plans-title" data-testid="home-plans">
+              <div class="section-head">
+                <h3 class="label" id="home-plans-title">{{ 'home.plans.title' | translate }}</h3>
+                <a routerLink="/plans">{{ 'home.plans.all' | translate }}</a>
+              </div>
+              <ul class="plan-row" role="list">
+                @for (plan of otherPlans(); track plan.id) {
+                  <li class="plan" data-testid="home-plan">
+                    <span class="plan-text">
+                      <span class="plan-name">{{ plan.name }}</span>
+                      <span class="plan-meta gp-num">
+                        {{
+                          (plan.exercises.length === 1
+                            ? 'home.quick.exercisesOne'
+                            : 'home.quick.exercises'
+                          ) | translate: { count: plan.exercises.length }
+                        }}
+                        @if (minutes(plan); as minutes) {
+                          · {{ 'home.plans.minutes' | translate: { minutes } }}
+                        }
+                      </span>
+                    </span>
+                    @if (plan.exercises.length > 0) {
+                      <a
+                        gpButton="icon"
+                        class="plan-start"
+                        routerLink="/workout"
+                        [queryParams]="{ plan: plan.id }"
+                        [attr.aria-label]="'home.plans.start' | translate: { name: plan.name }"
+                      >
+                        <gp-icon name="play" />
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+
+        <div class="col col-recent">
+          @if (view.recent.length > 0) {
+            <section class="recent" aria-labelledby="home-recent-title" data-testid="home-recent">
+              <div class="section-head">
+                <h3 class="label" id="home-recent-title">{{ 'home.recent.title' | translate }}</h3>
+                <a routerLink="/history" data-testid="home-history">{{
+                  'home.recent.all' | translate
+                }}</a>
+              </div>
+              <ul class="recent-list" role="list">
+                @for (session of view.recent; track session.id) {
+                  <li>
+                    <a
+                      class="recent-item"
+                      [routerLink]="['/history', session.id]"
+                      data-testid="home-recent-item"
+                    >
+                      <span class="recent-text">
+                        <span class="recent-name">{{ planName(session.planName) }}</span>
+                        <span class="recent-date">
+                          {{ format.date(session.startedAt, 'weekday') }},
+                          {{ format.date(session.startedAt, 'short') }}
+                        </span>
+                      </span>
+                      <span class="recent-figures gp-num">
+                        @if (session.totals.volumeKg > 0) {
+                          <span class="recent-volume">{{
+                            format.weight(session.totals.volumeKg)
+                          }}</span>
+                        }
+                        <span class="recent-meta">{{ meta(session) }}</span>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+          <!-- Platz für die kompakte Ernährungsübersicht des Tages (#93, Desktop) -->
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="loading" aria-busy="true">
+      <gp-skeleton class="block" />
+      <gp-skeleton class="block" />
+      <gp-skeleton class="block" />
+    </div>
   }
-  <a gpButton="secondary" routerLink="/history" data-testid="home-history">{{
-    'home.history' | translate
-  }}</a>
 </section>

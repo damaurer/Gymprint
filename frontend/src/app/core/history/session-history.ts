@@ -111,7 +111,7 @@ export function historyEntries(records: readonly LocalRecord[]): HistoryEntry[] 
       startedAt: String(record['startedAt']),
       endedAt: String(record['endedAt']),
       planName: typeof record['planName'] === 'string' ? record['planName'] : null,
-      totals: totalsOf(record),
+      totals: sessionTotals(record),
       preview: historyExercises(record)
         .filter((exercise) => exercise.sets.length > 0)
         .slice(0, PREVIEW_EXERCISES),
@@ -196,7 +196,7 @@ function historySet(set: Record<string, unknown>): HistorySet {
   };
 }
 
-function totalsOf(record: LocalRecord): MetricsTotals {
+export function sessionTotals(record: LocalRecord): MetricsTotals {
   if (!serverMetrics(record))
     return totals(String(record['startedAt']), String(record['endedAt']), metricsExercises(record));
   const number = (field: string) => Number(record[field] ?? 0);

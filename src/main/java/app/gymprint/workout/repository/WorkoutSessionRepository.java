@@ -2,6 +2,8 @@ package app.gymprint.workout.repository;
 
 import app.gymprint.repository.OwnedRepository;
 import app.gymprint.workout.domain.WorkoutSession;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +13,35 @@ import org.springframework.data.repository.query.Param;
 /** Abgeschlossene Einheiten einer Person (#64); nur eigentümergebundene Methoden (ADR 0018). */
 public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession> {
     List<WorkoutSession> findAllByOwnerIdOrderByStartedAtAscIdAsc(UUID ownerId);
+
+    /** Kennzahlen aller Einheiten ohne Übungen und Sätze, für das Dashboard (#76). */
+    @Query(
+        "select s.id as id, s.planName as planName, s.startedAt as startedAt, s.endedAt as endedAt, s.durationSeconds as durationSeconds,"
+            + " s.setCount as setCount, s.volumeKg as volumeKg, s.workSeconds as workSeconds, s.distanceMeters as distanceMeters"
+            + " from WorkoutSession s where s.ownerId = :ownerId"
+    )
+    List<SessionSummary> findSummaries(@Param("ownerId") UUID ownerId);
+
+    /** Kennzahlen einer Einheit (Projektion für {@link #findSummaries}). */
+    interface SessionSummary {
+        UUID getId();
+
+        String getPlanName();
+
+        Instant getStartedAt();
+
+        Instant getEndedAt();
+
+        int getDurationSeconds();
+
+        int getSetCount();
+
+        BigDecimal getVolumeKg();
+
+        int getWorkSeconds();
+
+        BigDecimal getDistanceMeters();
+    }
 
     /** Einheit, zu der eine Übung der Einheit gehört. */
     @Query("select s from WorkoutSession s join s.exercises e where e.id = :exerciseId and s.ownerId = :ownerId")

@@ -226,5 +226,15 @@ export async function signInOtherPerson(
   await page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ }).check();
   await page.getByRole('button', { name: /Bestätigen & fortfahren/ }).click();
   await page.waitForURL((url) => url.pathname === '/');
+  await forgetDevice(page);
   return { context, page };
+}
+
+/**
+ * Entfernt die Gerätekennung (`DEVICE_ID_KEY`) aus dem Browser, bevor ein Test den Zustand als Anmeldung für weitere
+ * Kontexte übernimmt. Das Dashboard (#76) legt sie schon beim ersten Besuch an; sonst wären alle so geöffneten
+ * „Geräte“ dasselbe Gerät (FA-WORK-11).
+ */
+export async function forgetDevice(page: Page): Promise<void> {
+  await page.evaluate(() => localStorage.removeItem('gp.deviceId'));
 }

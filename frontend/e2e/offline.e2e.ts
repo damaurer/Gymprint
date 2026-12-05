@@ -84,7 +84,7 @@ test.describe('Abgleich und Offline-Anzeige', () => {
     context,
   }) => {
     await page.goto('/');
-    await expect(page.getByTestId('signed-in')).toBeVisible();
+    await expect(page.getByTestId('home-status')).toBeVisible();
     // Erstbefüllung: Danach steht die Folge-Nummer des Servers in der lokalen Datenbank
     await expect.poll(() => syncedSeq(page)).not.toBeNull();
     const status = page.getByRole('status').filter({ hasText: 'Offline' });

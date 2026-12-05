@@ -14,7 +14,7 @@ import { BackStackService } from '../../core/navigation/back-stack.service';
 import { normalizeSearchText } from '../../core/exercises/exercise-search';
 import { NumberPipe } from '../../core/format/format.pipes';
 import type { Plan } from '../../core/plans/plan';
-import { estimatePlanDuration } from '../../core/plans/plan-duration';
+import { planMinutes } from '../../core/plans/plan-duration';
 import { PLAN_FILE_ACCEPT } from '../../core/plans/plan-file';
 import { PlanFileService } from '../../core/plans/plan-file.service';
 import { PlanService } from '../../core/plans/plan.service';
@@ -32,11 +32,8 @@ import { PlanMenu, type PlanMenuData } from './plan-menu';
 export const SHARED_IMPORT_PARAM = 'import';
 export const SHARED_IMPORT_VALUE = 'shared';
 
-/** Geschätzte Dauer in ganzen Minuten, mindestens eine, sobald der Plan Sätze hat. */
-export function planMinutes(plan: Pick<Plan, 'exercises'>): number {
-  const seconds = estimatePlanDuration(plan.exercises);
-  return seconds === 0 ? 0 : Math.max(1, Math.round(seconds / 60));
-}
+/** Geschätzte Dauer in ganzen Minuten (aus `core/plans/plan-duration`, auch für das Dashboard). */
+export { planMinutes };
 
 /**
  * Bildschirm `Plaene` (#59, docs/04 §5.4): Suchfeld, Plankarten mit Name, Herkunftskennzeichen (FA-PLAN-11), Tags,

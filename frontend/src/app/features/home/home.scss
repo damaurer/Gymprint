@@ -1,10 +1,408 @@
+@use 'breakpoints' as bp;
+
 .home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gp-space-4);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--gp-space-2) var(--gp-space-3);
+}
+
+.date,
+.label,
+.eyebrow {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.greeting {
+  margin: var(--gp-space-1) 0 0;
+  font: var(--gp-text-title-l);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  margin-top: var(--gp-space-4);
+  padding: var(--gp-space-1) var(--gp-space-3);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-surface);
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gp-color-action);
+  }
+
+  &.offline .dot {
+    background: var(--gp-color-text-muted);
+  }
+}
+
+.links {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--gp-space-4);
+
+  a {
+    color: var(--gp-color-action-text);
+    font-weight: 600;
+  }
+}
+
+.columns,
+.col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gp-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+// Smartphone: eine Spalte in der Reihenfolge Kennzahlen, Training, Schnellstart, Pläne, letzte Einheiten
+.col-stats {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.hero-figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gp-space-1);
+  margin: 0;
+}
+
+.hero-value {
+  font: var(--gp-text-metric-l);
+  color: var(--gp-color-text-strong);
+}
+
+.hero-unit {
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-1) var(--gp-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}
+
+.fact-value {
+  color: var(--gp-color-text-strong);
+  font-weight: 700;
+}
+
+.endurance,
+.hint,
+.later,
+.first p,
+.quick-meta,
+.plan-meta,
+.recent-date,
+.recent-meta,
+.active-time {
+  margin: 0;
+  color: var(--gp-color-text-muted);
+  font: var(--gp-text-body-s);
+}
+
+.streak-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+}
+
+.streak-value {
+  margin: 0;
+  font: var(--gp-text-title-m);
+  color: var(--gp-color-text-strong);
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--gp-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  justify-items: center;
+  gap: var(--gp-space-1);
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 40px;
+  height: 56px;
+}
+
+.fill {
+  width: 100%;
+  min-height: 6px;
+  border-radius: var(--gp-radius-s);
+  background: var(--gp-color-control);
+}
+
+.trained .fill {
+  background: var(--gp-color-action);
+}
+
+.today:not(.trained) .fill {
+  min-height: 100%;
+  border: 1px dashed var(--gp-color-outline);
+  background: transparent;
+}
+
+.day {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.today .day {
+  color: var(--gp-color-action-text);
+  font-weight: 700;
+}
+
+.active {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.active-text {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.active-name,
+.quick-name,
+.plan-name,
+.recent-name {
+  margin: 0;
+  font-weight: 700;
+  color: var(--gp-color-text-strong);
+}
+
+.quick-label {
+  color: var(--gp-color-action-text);
+}
+
+.quick-name {
+  font: var(--gp-text-title-l);
+}
+
+.quick-start {
+  width: 100%;
+  justify-content: center;
+  text-transform: uppercase;
+  letter-spacing: var(--gp-tracking-label);
+}
+
+.other {
+  justify-self: center;
+  color: var(--gp-color-text-secondary);
+}
+
+.welcome {
   justify-items: start;
+}
+
+.welcome-title {
+  margin: 0;
+  font: var(--gp-text-title-l);
+}
+
+.welcome-text {
+  margin: 0;
+  color: var(--gp-color-text-secondary);
+}
+
+.welcome [gpButton] {
+  width: 100%;
+  justify-content: center;
+}
+
+.eyebrow {
+  color: var(--gp-color-action-text);
+}
+
+.ai-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  justify-self: center;
+  color: var(--gp-color-ai-text);
+  font-weight: 600;
+}
+
+.later {
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--gp-space-3);
+  margin-bottom: var(--gp-space-3);
+
+  a {
+    color: var(--gp-color-action-text);
+    font-weight: 600;
+  }
+}
+
+// „Meine Pläne“ auf dem Smartphone als wischbare Kartenreihe (docs/04 §5.3)
+.plan-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 70%);
+  gap: var(--gp-space-3);
+  margin: 0;
+  padding: 0 0 var(--gp-space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+  scroll-snap-align: start;
+}
+
+.plan-text,
+.recent-text,
+.recent-figures {
+  display: grid;
+  gap: var(--gp-space-1);
+  min-width: 0;
+}
+
+.recent-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--gp-radius-l);
+  overflow: hidden;
+}
+
+// abwechselnd getönt statt Linien (docs/04 §5.3)
+.recent-list li:nth-child(odd) .recent-item {
+  background: var(--gp-color-surface);
+}
+
+.recent-list li:nth-child(even) .recent-item {
+  background: var(--gp-color-surface-alt);
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-3);
+  min-height: 48px;
+  padding: var(--gp-space-3) var(--gp-space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.recent-figures {
+  justify-items: end;
+  text-align: end;
+}
+
+.recent-volume {
+  font-weight: 700;
+  color: var(--gp-color-text-strong);
+}
+
+.loading {
+  display: grid;
+  gap: var(--gp-space-4);
+
+  .block {
+    height: 120px;
+  }
+}
+
+.empty {
   max-width: 40rem;
 }
 
-.title {
-  font: var(--gp-text-title-m);
+// Tablet (`MainTablet`): zwei Spalten; Pläne als Liste
+@include bp.from(bp.$large) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'stats start'
+      'recent start';
+    align-items: start;
+  }
+
+  .col-stats {
+    grid-area: stats;
+  }
+
+  .col-start {
+    grid-area: start;
+  }
+
+  .col-recent {
+    grid-area: recent;
+  }
+
+  .plan-row {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+    padding: 0;
+  }
+}
+
+// Desktop (`Desktop`): drei Spalten
+@include bp.from(bp.$xlarge) {
+  .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'stats start recent';
+  }
+
+  .col-stats {
+    grid-template-columns: 1fr;
+  }
 }

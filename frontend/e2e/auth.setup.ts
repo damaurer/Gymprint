@@ -34,5 +34,7 @@ setup('Anmeldung sportler1', async ({ page, baseURL }) => {
     required: boolean;
   };
   expect(after.required).toBe(false);
+  // Ohne Gerätekennung (`DEVICE_ID_KEY`), sonst wären alle Kontexte mit dieser Anmeldung dasselbe Gerät (#72, #76)
+  await page.evaluate(() => localStorage.removeItem('gp.deviceId'));
   await page.context().storageState({ path: AUTH_FILE });
 });

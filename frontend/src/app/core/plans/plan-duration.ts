@@ -90,3 +90,9 @@ function setRows(sets: readonly SetTemplate[]): SetTemplate[][] {
   }
   return rows;
 }
+
+/** Geschätzte Dauer in ganzen Minuten für Plankarten (mindestens 1, ohne Sätze 0). */
+export function planMinutes(plan: { readonly exercises: readonly DurationExercise[] }): number {
+  const seconds = estimatePlanDuration(plan.exercises);
+  return seconds === 0 ? 0 : Math.max(1, Math.round(seconds / 60));
+}

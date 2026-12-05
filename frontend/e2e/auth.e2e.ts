@@ -19,7 +19,7 @@ test.describe('Anmeldung und Abmeldung', () => {
 
     // Bei der ersten Anmeldung (frische Datenbank, z. B. in der CI) zuerst die Datenschutzhinweise (#45)
     const agree = page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ });
-    await expect(page.getByTestId('signed-in').or(agree)).toBeVisible();
+    await expect(page.getByTestId('home-status').or(agree)).toBeVisible();
     if (await agree.isVisible()) {
       await expect(page).toHaveURL(/\/consent/);
       await agree.check();
@@ -28,7 +28,7 @@ test.describe('Anmeldung und Abmeldung', () => {
 
     // Dashboard nach der Anmeldung
     await expect(page).toHaveURL((url) => url.pathname === '/');
-    await expect(page.getByTestId('signed-in')).toContainText('Angemeldet als');
+    await expect(page.getByTestId('home-status')).toBeVisible();
 
     // Für die App nur das Sitzungscookie (HttpOnly) und das CSRF-Token, keine Tokens von Keycloak.
     // Die Cookies von Keycloak selbst gelten nur für dessen Pfad /realms/… (lokal derselbe Host).
@@ -64,6 +64,6 @@ test.describe('Willkommensseite angemeldet', () => {
   test('leitet ins Dashboard weiter', async ({ page }) => {
     await page.goto('/welcome');
     await expect(page).toHaveURL((url) => url.pathname === '/');
-    await expect(page.getByTestId('signed-in')).toBeVisible();
+    await expect(page.getByTestId('home-status')).toBeVisible();
   });
 });
