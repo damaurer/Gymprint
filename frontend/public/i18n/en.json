@@ -155,7 +155,8 @@
       "exerciseUnavailable": "This exercise is not available."
     },
     "program": {
-      "missing": "There is no active program yet."
+      "missing": "There is no active program yet.",
+      "proposalLimit": "You cannot request another program proposal today. Please try again tomorrow."
     },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",
@@ -1516,6 +1517,50 @@
       "replaceLabel": "Replace {{name}}",
       "keep": "Keep anyway",
       "keepLabel": "Keep {{name}} anyway"
+    }
+  },
+  "programProposal": {
+    "start": {
+      "title": "No program yet",
+      "text": "The coach puts together a weekly program from your profile, gym and history.",
+      "action": "Have a program created"
+    },
+    "sheet": {
+      "title": "Have a program created",
+      "text": "The coach only uses exercises that work in this gym. You will see the proposal before anything changes.",
+      "gym": "Gym for the program",
+      "source": {
+        "fixed": "Fixed gym",
+        "provider": "Location of your provider",
+        "home": "Home gym"
+      },
+      "none": "Without gym",
+      "noneHint": "Without a gym the coach plans with common equipment (barbells, dumbbells, cables, machines). It does not check whether everything is available in your gym.",
+      "confirm": "Create",
+      "cancel": "Cancel"
+    },
+    "generating": {
+      "title": "Being created …",
+      "text": "This usually takes less than two minutes. You can keep using the app."
+    },
+    "open": {
+      "title": "Your program proposal is ready",
+      "exercises": "{{count}} exercises",
+      "notChecked": "Not checked against a gym: common equipment.",
+      "review": "Reviewing and accepting follows shortly; until then your program stays as it is.",
+      "show": "View proposal"
+    },
+    "failed": {
+      "title": "That did not work",
+      "text": "The coach could not create a valid proposal right now.",
+      "retry": "Try again"
+    },
+    "error": {
+      "offline": "Only possible with a connection.",
+      "limit": "You cannot request another program proposal today.",
+      "unavailable": "The AI coach is not available right now.",
+      "gym": "This gym is no longer available.",
+      "failed": "That did not work. Please try again in a moment."
     }
   }
 }

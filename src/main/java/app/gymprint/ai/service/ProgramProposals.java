@@ -1,0 +1,167 @@
+package app.gymprint.ai.service;
+
+import app.gymprint.ai.domain.AgentRun;
+import app.gymprint.ai.domain.AiTask;
+import app.gymprint.ai.tool.ProgramProposalJob;
+import app.gymprint.ai.tool.ToolModel;
+import app.gymprint.program.service.ProgramProposalService;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.client.ChatClientAttributes;
+import org.springframework.ai.chat.metadata.Usage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+/**
+ * Programmvorschläge anfordern (#107, docs/02 §3.7.9): prüft den KI-Zugang (sonst 503 ohne Vorschlag), legt den
+ * Vorschlag „in Erstellung“ an (höchstens einer je Person, Grenze je Tag) und reiht die Erstellung als
+ * Hintergrundaufgabe in die Warteschlange der Läufe ein ({@link AgentRun#PRIORITY_BACKGROUND}, der Chat hat Vorrang).
+ * Die Erstellung selbst ({@link ProgramProposalJob}) bekommt hier ihre Modelle, beide im selben Lauf von
+ * {@link AiGateway} (Anonymisierung, Ausfallschutz). Kennzahlen {@code gymprint.program.proposal.duration} (Tags
+ * {@code trigger}, {@code outcome}) und {@code gymprint.program.proposal.failures} (Tag {@code reason}), nie Inhalte.
+ */
+@Service
+public class ProgramProposals {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ProgramProposals.class);
+
+    private final ProgramProposalService proposals;
+    private final ProgramProposalJob job;
+    private final AiGateway gateway;
+    private final AiAccessGuard guard;
+    private final AgentRunQueue queue;
+    private final CoachQuota quota;
+    private final ObjectProvider<MeterRegistry> meters;
+
+    ProgramProposals(
+        ProgramProposalService proposals,
+        ProgramProposalJob job,
+        AiGateway gateway,
+        AiAccessGuard guard,
+        AgentRunQueue queue,
+        CoachQuota quota,
+        ObjectProvider<MeterRegistry> meters
+    ) {
+        this.proposals = proposals;
+        this.job = job;
+        this.gateway = gateway;
+        this.guard = guard;
+        this.queue = queue;
+        this.quota = quota;
+        this.meters = meters;
+    }
+
+    /**
+     * Fordert einen Vorschlag an. Läuft schon einer, kommt dieser zurück (keine zweite Erstellung).
+     *
+     * @throws AiUnavailableException Trainer aus oder nicht eingerichtet (503)
+     */
+    public ProgramProposalService.Started request(UUID ownerId, ProgramProposalService.Trigger trigger, ProgramProposalService.GymRequest gym, String feedback) {
+        guard.check(ownerId, AiTask.PLAN_GENERATION.purpose());
+        ProgramProposalService.Started started = proposals.begin(ownerId, trigger, gym, feedback);
+        if (started.created()) {
+            UUID proposalId = started.proposalId();
+            String wire = trigger.wire();
+            queue.submit(ownerId, AgentRun.PRIORITY_BACKGROUND, () -> generate(ownerId, proposalId, wire));
+        }
+        return started;
+    }
+
+    /** Führt die Erstellung aus; jeder Fehler endet als „fehlgeschlagen“ mit Grund (für die Betreuung, TNFA-12). */
+    void generate(UUID ownerId, UUID proposalId, String trigger) {
+        long began = System.nanoTime();
+        String outcome;
+        AtomicLong promptTokens = new AtomicLong();
+        AtomicLong completionTokens = new AtomicLong();
+        try (AiGateway.Client client = gateway.client(ownerId, AiTask.PLAN_GENERATION)) {
+            ToolModel selection = request -> {
+                ChatResponse response = client
+                    .prompt()
+                    .user(request.prompt())
+                    .options(ChatOptions.builder().maxTokens(request.maxTokens()).temperature(request.temperature()))
+                    .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+                    .advisors(advisor ->
+                        advisor
+                            .param(ChatClientAttributes.STRUCTURED_OUTPUT_SCHEMA.getKey(), request.schema())
+                            .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
+                            .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), request.format())
+                    )
+                    .call()
+                    .chatResponse();
+                return text(response, promptTokens, completionTokens);
+            };
+            ProgramProposalJob.TextModel explanation = (prompt, maxTokens) -> {
+                ChatResponse response = client
+                    .prompt()
+                    .user(prompt)
+                    .options(ChatOptions.builder().maxTokens(maxTokens).temperature(0.4))
+                    .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+                    .call()
+                    .chatResponse();
+                return text(response, promptTokens, completionTokens);
+            };
+            ProgramProposalJob.Outcome result = job.run(ownerId, proposalId, client.run(), selection, explanation);
+            outcome = result.status();
+            if ("failed".equals(result.status())) {
+                failure(result.reason());
+            }
+        } catch (AiUnavailableException e) {
+            outcome = "failed";
+            proposals.fail(ownerId, proposalId, "ai_unavailable", null);
+            failure("ai_unavailable");
+        } catch (RuntimeException e) {
+            // nur die Art des Fehlers, nie Inhalte (TNFA-05)
+            LOG.warn("Programmvorschlag fehlgeschlagen ({})", e.getClass().getSimpleName());
+            outcome = "failed";
+            proposals.fail(ownerId, proposalId, "error", null);
+            failure("error");
+        } finally {
+            if (promptTokens.get() > 0 || completionTokens.get() > 0) {
+                try {
+                    quota.tokens(ownerId, promptTokens.get(), completionTokens.get());
+                } catch (RuntimeException e) {
+                    LOG.warn("Tokens des Programmvorschlags nicht gezählt ({})", e.getClass().getSimpleName());
+                }
+            }
+        }
+        String finalOutcome = outcome;
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            Timer.builder("gymprint.program.proposal.duration")
+                .description("Dauer einer Programmerstellung (TNFA-11: unter 2 Minuten)")
+                .tag("trigger", trigger)
+                .tag("outcome", finalOutcome)
+                .register(registry)
+                .record(Duration.ofNanos(System.nanoTime() - began));
+        }
+    }
+
+    private void failure(String reason) {
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            Counter.builder("gymprint.program.proposal.failures").description("Fehlgeschlagene Programmvorschläge").tag("reason", reason == null ? "unknown" : reason).register(registry).increment();
+        }
+    }
+
+    private static Optional<String> text(ChatResponse response, AtomicLong promptTokens, AtomicLong completionTokens) {
+        if (response == null || response.getResult() == null || response.getResult().getOutput() == null) {
+            return Optional.empty();
+        }
+        Usage usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        if (usage != null) {
+            promptTokens.addAndGet(usage.getPromptTokens() == null ? 0 : usage.getPromptTokens());
+            completionTokens.addAndGet(usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens());
+        }
+        return Optional.ofNullable(response.getResult().getOutput().getText());
+    }
+}

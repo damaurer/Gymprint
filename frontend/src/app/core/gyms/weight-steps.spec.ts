@@ -1,3 +1,4 @@
+import fixtures from '../../../../../docs/formate/gewichtsschritte-fixtures.json';
 import type { GymEquipment } from './equipment';
 import { deviceStep, roundToStep } from './weight-steps';
 
@@ -32,15 +33,10 @@ describe('Gewichtsschritte vom Gerät (#86, FA-LOG-02)', () => {
     expect(deviceStep('row', null, equipment)).toBeNull();
   });
 
-  it.each([
-    [61, 2.5, 60],
-    [61.3, 2.5, 62.5],
-    [1, 5, 5],
-    [0, 5, 0],
-    [22.6, 1.25, 22.5],
-    [60, undefined, 60],
-    [60, 0, 60],
-  ])('rundet %f kg auf %s-kg-Schritte zu %f (FR-17)', (value, step, expected) => {
-    expect(roundToStep(value, step)).toBe(expected);
-  });
+  it.each(fixtures.cases)(
+    'rundet $valueKg kg auf $stepKg-kg-Schritte zu $expectedKg (FR-17, gemeinsame Fälle)',
+    ({ valueKg, stepKg, expectedKg }) => {
+      expect(roundToStep(valueKg, stepKg ?? undefined)).toBe(expectedKg);
+    },
+  );
 });

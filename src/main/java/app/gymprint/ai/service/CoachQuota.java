@@ -38,6 +38,12 @@ public class CoachQuota {
         usage.release(ownerId, LocalDate.ofInstant(now, zone(ownerId)), now);
     }
 
+    /** Tokens eines Aufrufs außerhalb eines Agentenlaufs (Programmvorschlag, #107) zum Tag der Person. */
+    public void tokens(UUID ownerId, long promptTokens, long completionTokens) {
+        Instant now = clock.instant();
+        usage.addTokens(ownerId, LocalDate.ofInstant(now, zone(ownerId)), promptTokens, completionTokens, now);
+    }
+
     /** Beginn des nächsten Tages in der Zeitzone der Person (für {@code resetAt} im Fehler 429). */
     public Instant resetAt(UUID ownerId) {
         ZoneId zone = zone(ownerId);

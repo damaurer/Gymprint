@@ -60,12 +60,11 @@
       "lastDecision": "Last occasion",
       "none": "none yet",
       "now": "Update now",
-      "soon": "Comes with the coach's program proposals."
+      "nowHint": "Requests a new proposal from the coach. You decide whether to accept it."
     },
     "empty": {
       "title": "No program yet",
-      "text": "Let the coach create a program for you. It spreads your plans across the week and shows what is due today.",
-      "action": "Have a program created"
+      "text": "Let the coach create a program for you. It spreads your plans across the week and shows what is due today."
     }
   }
 }

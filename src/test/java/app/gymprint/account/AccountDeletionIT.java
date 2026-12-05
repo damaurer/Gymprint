@@ -148,6 +148,22 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 programDay[0]
             )
         );
+        // Programmvorschlag (#107) mit einer Änderung
+        creators.put("plan_proposal", () -> {
+            UUID proposal = UUID.randomUUID();
+            jdbc.update(
+                "insert into plan_proposal (id, version, created_at, updated_at, owner_id, status, trigger_kind, kind, proposed_version, basis, started_at) values (?, 0, now(), now(), ?, 'failed', 'manual', 'new', '{}', '{}', now())",
+                proposal,
+                owner
+            );
+            jdbc.update(
+                "insert into proposal_change (id, version, created_at, updated_at, owner_id, proposal_id, position, kind, reason, explanation, facts, decision) values (?, 0, now(), now(), ?, ?, 0, 'day', 'new_program', 'Erklaerung', '[]', 'open')",
+                UUID.randomUUID(),
+                owner,
+                proposal
+            );
+        });
+        creators.put("proposal_change", () -> {});
         creators.put("today_workout", () -> assertThat(todayWorkouts.adapt(owner, 30)).isPresent());
         creators.put("active_workout", () -> pushWorkout(browser, "active-workout", Map.of("startedAt", Instant.now().toString(), "planId", planId.toString(), "state", Map.of())));
         creators.put("workout_session", () -> pushWorkout(browser, "workout-session", session(planId)));

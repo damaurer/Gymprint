@@ -49,7 +49,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
     private JsonMapper json;
 
     @Test
-    void registryHoldsExactlyTheThirteenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
+    void registryHoldsExactlyTheFourteenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
         assertThat(registry.tools().stream().map(CoachTool::name)).containsExactly(
             "get_exercise_library",
             "search_exercise_web",
@@ -63,6 +63,7 @@ class CoachToolsIT extends AbstractRepositoryIT {
             "get_statistics",
             "get_fitness_profile",
             "get_active_program",
+            "request_program_proposal",
             "adapt_today_workout"
         );
         assertThat(registry.tools()).allSatisfy(tool -> {
@@ -493,6 +494,25 @@ class CoachToolsIT extends AbstractRepositoryIT {
         CoachPlanService.PlanOverview plan = tx.execute(status -> plans.overview(user.ownerId())).getFirst();
         assertThat(plan.exerciseIds()).hasSize(4).allSatisfy(id -> assertThat(executable).contains(id));
         assertThat(executable).isNotEmpty();
+    }
+
+    @Autowired
+    private app.gymprint.ai.repository.AiModelConfigRepository aiConfigs;
+
+    @Autowired
+    private app.gymprint.ai.repository.AiPlatformSettingRepository aiPlatform;
+
+    /** #107: Ohne Trainer kein Vorschlag; ein fremdes Gym ist ein unbekannter Verweis. Den Lauf prüft {@code ProgramProposalIT}. */
+    @Test
+    void aProgramProposalNeedsTheCoachAndKnownReferences() throws Exception {
+        app.gymprint.ai.AiTestSupport.reset(tx, aiConfigs, aiPlatform);
+        TestUser user = newUser();
+        try (Session session = session(user)) {
+            JsonNode result = session.call("request_program_proposal", "{\"wish\":\"Mehr Beine\"}");
+            assertThat(result.get("error").asString()).as(result.toString()).isEqualTo("unavailable");
+            assertThat(session.call("request_program_proposal", "{\"gym\":\"G9\"}").has("error")).isTrue();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from plan_proposal where owner_id = ?", Integer.class, user.ownerId())).isZero();
     }
 
     // --- Hilfen ------------------------------------------------------------------------------------------------------

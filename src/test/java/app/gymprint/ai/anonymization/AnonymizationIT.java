@@ -124,6 +124,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         tools.put("get_fitness_profile", "{}");
         tools.put("search_exercise_web", "{\"name\":\"Curl " + AiCanary.NAME + "\"}");
         tools.put("get_active_program", "{}");
+        tools.put("request_program_proposal", "{\"wish\":\"Mehr Beine für " + AiCanary.NAME + ", Mail an " + AiCanary.EMAIL + "\"}");
         tools.put("adapt_today_workout", "{\"minutes\":30}");
         return tools;
     }
@@ -150,6 +151,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
             "get_statistics",
             "get_fitness_profile",
             "get_active_program",
+            "request_program_proposal",
             "adapt_today_workout",
         }
     )

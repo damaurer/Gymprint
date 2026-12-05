@@ -154,7 +154,7 @@ describe('Program', () => {
     const { view } = await setup();
     await waitFor(() => screen.getByTestId('program-empty'));
     expect(screen.getByRole('heading', { name: 'Noch kein Programm' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Programm erstellen lassen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Programm erstellen lassen' })).toBeTruthy();
     await expectNoA11yViolations(view.container);
   });
 

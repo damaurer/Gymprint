@@ -14,7 +14,7 @@ import reactor.core.publisher.Sinks;
  * Wer sich verbindet, erhält atomar zuerst den Stand (Ereignisse nach {@code Last-Event-ID} oder einen
  * {@code snapshot}) und danach jedes weitere Ereignis.
  */
-final class RunChannel {
+final class RunChannel implements AgentRunQueue.Queued {
 
     private final UUID ownerId;
     private final UUID runId;
@@ -56,11 +56,13 @@ final class RunChannel {
         return messageId;
     }
 
-    int priority() {
+    @Override
+    public int priority() {
         return priority;
     }
 
-    long order() {
+    @Override
+    public long order() {
         return order;
     }
 

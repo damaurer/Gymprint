@@ -10,7 +10,14 @@ public final class ProgramErrors {
 
     public static final URI NO_PROGRAM = ProblemTypes.type("program-missing");
 
+    public static final URI PROPOSAL_LIMIT = ProblemTypes.type("program-proposal-limit");
+
     private ProgramErrors() {}
+
+    /** Zu viele angeforderte Vorschläge heute (#107, FR-32). */
+    static GymprintException proposalLimit() {
+        return new GymprintException(HttpStatus.TOO_MANY_REQUESTS, PROPOSAL_LIMIT, "error.program.proposalLimit");
+    }
 
     static GymprintException invalid() {
         return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.VALIDATION, "error.validation");

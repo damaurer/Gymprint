@@ -1,9 +1,13 @@
 package app.gymprint.gym.service;
 
 import app.gymprint.gym.domain.GymStatus;
+import app.gymprint.gym.domain.UserGymPreference;
 import app.gymprint.gym.repository.GymEquipmentRepository;
+import app.gymprint.gym.repository.GymMemberRepository;
+import app.gymprint.gym.repository.GymRepository;
 import app.gymprint.gym.repository.UserGymPreferenceRepository;
 import app.gymprint.gym.repository.GymStore;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -23,12 +27,70 @@ public class GymReferences {
 
     private final GymEquipmentRepository equipment;
     private final UserGymPreferenceRepository preferences;
+    private final GymRepository gyms;
+    private final GymMemberRepository members;
 
-    GymReferences(GymStore store, GymAccessPolicy policy, GymEquipmentRepository equipment, UserGymPreferenceRepository preferences) {
+    GymReferences(
+        GymStore store,
+        GymAccessPolicy policy,
+        GymEquipmentRepository equipment,
+        UserGymPreferenceRepository preferences,
+        GymRepository gyms,
+        GymMemberRepository members
+    ) {
         this.store = store;
         this.policy = policy;
         this.equipment = equipment;
         this.preferences = preferences;
+        this.gyms = gyms;
+        this.members = members;
+    }
+
+    /** Höchstzahl der Standorte eines Anbieters in {@link #programChoices}. */
+    public static final int MAX_PROVIDER_LOCATIONS = 50;
+
+    /**
+     * Ein Gym zur Auswahl für das Programm (#107, FR-23); {@code source} {@code fixed} (festes Gym), {@code provider}
+     * (Standort des hinterlegten Anbieters) oder {@code home} (eigenes oder mitgenutztes Homegym, #89).
+     */
+    public record GymChoice(UUID gymId, String name, String city, String source) {}
+
+    /**
+     * Gyms, aus denen die Person das Gym des Programms wählt (#107, FR-23): festes Gym, Standorte des Anbieters (mit dem
+     * zuletzt genutzten), eigene und mitgenutzte Homegyms; nur lesbare, ohne Doppelte.
+     *
+     * @param lastUsedOfProvider zuletzt genutzter Standort des Anbieters (ADR 0059), sonst leer
+     */
+    public record ProgramChoices(UUID fixedGymId, UUID providerId, UUID lastUsedOfProvider, List<GymChoice> choices) {}
+
+    @Transactional(readOnly = true)
+    public ProgramChoices programChoices(UUID viewer) {
+        Optional<UserGymPreference> preference = preferences.findByIdAndOwnerId(viewer, viewer);
+        UUID fixed = fixedGym(viewer).orElse(null);
+        UUID provider = preference.map(UserGymPreference::getProviderId).orElse(null);
+        java.util.LinkedHashMap<UUID, GymChoice> choices = new java.util.LinkedHashMap<>();
+        if (fixed != null) {
+            store.find(policy.visibleTo(viewer), fixed).ifPresent(row -> choices.put(row.id(), new GymChoice(row.id(), row.name(), row.city(), "fixed")));
+        }
+        UUID lastUsed = null;
+        if (provider != null) {
+            lastUsed = preference.map(p -> p.getLastUsed().get(provider)).flatMap(id -> target(viewer, id)).orElse(null);
+            List<UUID> locations = store.idsOfProvider(policy.listedFor(viewer), provider);
+            List<UUID> limited = locations.size() > MAX_PROVIDER_LOCATIONS ? locations.subList(0, MAX_PROVIDER_LOCATIONS) : locations;
+            java.util.Set<UUID> wanted = new java.util.LinkedHashSet<>(limited);
+            if (lastUsed != null) {
+                wanted.add(lastUsed);
+            }
+            for (GymStore.GymRow row : store.findAll(policy.visibleTo(viewer), wanted)) {
+                choices.putIfAbsent(row.id(), new GymChoice(row.id(), row.name(), row.city(), "provider"));
+            }
+        }
+        java.util.Set<UUID> home = new java.util.LinkedHashSet<>(gyms.findHomeIds(viewer));
+        members.findAllByOwnerIdOrderByIdAsc(viewer).forEach(member -> home.add(member.getGymId()));
+        for (GymStore.GymRow row : store.findAll(policy.visibleTo(viewer), home)) {
+            choices.putIfAbsent(row.id(), new GymChoice(row.id(), row.name(), row.city(), "home"));
+        }
+        return new ProgramChoices(fixed, provider, lastUsed, List.copyOf(choices.values()));
     }
 
     /**

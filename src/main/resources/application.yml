@@ -366,6 +366,10 @@ gymprint:
     ai-exercise-description:
       capacity: 30
       period: 1h
+    # Programmvorschlag anfordern (#107); fachlich zusätzlich höchstens 10 je Tag (FR-32)
+    program-proposal:
+      capacity: 20
+      period: 1h
     # „Test senden“ (#91); jede Anfrage geht an alle Geräte der Person
     push-test:
       capacity: 10

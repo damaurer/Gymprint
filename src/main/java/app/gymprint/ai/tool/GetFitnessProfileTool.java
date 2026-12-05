@@ -37,7 +37,7 @@ class GetFitnessProfileTool implements CoachTool {
 
     private static final String SCHEMA = ToolSchema.object().toJson();
 
-    private static final Map<String, HealthRestriction> AREAS = Map.ofEntries(
+    static final Map<String, HealthRestriction> AREAS = Map.ofEntries(
         Map.entry("neck", HealthRestriction.NECK),
         Map.entry("shoulder_left", HealthRestriction.SHOULDER),
         Map.entry("shoulder_right", HealthRestriction.SHOULDER),

@@ -155,7 +155,8 @@
       "exerciseUnavailable": "Diese Übung steht nicht zur Verfügung."
     },
     "program": {
-      "missing": "Es gibt noch kein aktives Programm."
+      "missing": "Es gibt noch kein aktives Programm.",
+      "proposalLimit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern. Versuche es morgen wieder."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",
@@ -1516,6 +1517,50 @@
       "replaceLabel": "{{name}} ersetzen",
       "keep": "Trotzdem behalten",
       "keepLabel": "{{name}} trotzdem behalten"
+    }
+  },
+  "programProposal": {
+    "start": {
+      "title": "Noch kein Programm",
+      "text": "Der Trainer stellt dir aus Profil, Gym und Verlauf ein Wochenprogramm zusammen.",
+      "action": "Programm erstellen lassen"
+    },
+    "sheet": {
+      "title": "Programm erstellen lassen",
+      "text": "Der Trainer nutzt nur Übungen, die in diesem Gym gehen. Du siehst den Vorschlag, bevor sich etwas ändert.",
+      "gym": "Gym des Programms",
+      "source": {
+        "fixed": "Festes Gym",
+        "provider": "Standort deines Anbieters",
+        "home": "Homegym"
+      },
+      "none": "Ohne Gym",
+      "noneHint": "Ohne Gym plant der Trainer mit verbreiteten Geräten (Lang- und Kurzhanteln, Kabelzug, Maschinen). Ob alles in deinem Studio geht, prüft er dann nicht.",
+      "confirm": "Erstellen lassen",
+      "cancel": "Abbrechen"
+    },
+    "generating": {
+      "title": "Wird erstellt …",
+      "text": "Das dauert meist unter zwei Minuten. Du kannst die App solange weiter nutzen."
+    },
+    "open": {
+      "title": "Dein Programmvorschlag ist fertig",
+      "exercises": "{{count}} Übungen",
+      "notChecked": "Nicht gegen ein Gym geprüft: verbreitete Geräte.",
+      "review": "Ansehen und übernehmen folgt in Kürze; bis dahin bleibt dein Programm, wie es ist.",
+      "show": "Vorschlag ansehen"
+    },
+    "failed": {
+      "title": "Das hat nicht geklappt",
+      "text": "Der Trainer konnte gerade keinen gültigen Vorschlag erstellen.",
+      "retry": "Erneut versuchen"
+    },
+    "error": {
+      "offline": "Nur mit Verbindung möglich.",
+      "limit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern.",
+      "unavailable": "Der KI-Trainer ist gerade nicht verfügbar.",
+      "gym": "Dieses Gym ist nicht mehr verfügbar.",
+      "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal."
     }
   }
 }

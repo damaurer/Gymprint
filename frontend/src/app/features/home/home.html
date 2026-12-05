@@ -164,6 +164,10 @@
 
           <!-- Platz für die Kontrahenten-Karte (#120) -->
 
+          @if (withoutProgram()) {
+            <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+          }
+
           @if (due()?.weekDone && !active()) {
             <gp-card class="quick done" data-testid="home-week-done">
               <h3 class="label quick-label">{{ 'home.due.weekDone' | translate }}</h3>
