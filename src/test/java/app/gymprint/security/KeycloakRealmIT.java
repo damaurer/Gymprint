@@ -27,6 +27,7 @@ import org.keycloak.representations.idm.RealmRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.util.JsonSerialization;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.MountableFile;
 
 /**
  * Akzeptanzkriterien aus #41 gegen einen leeren Keycloak: Realm als Code mit keycloak-config-cli, idempotent,
@@ -39,7 +40,12 @@ class KeycloakRealmIT {
 
     private static final Pattern FORM_ACTION = Pattern.compile("<form[^>]*action=\"([^\"]+)\"");
 
-    private static final KeycloakContainer KEYCLOAK = new KeycloakContainer(KeycloakTestcontainer.IMAGE);
+    private static final KeycloakContainer KEYCLOAK = new KeycloakContainer(KeycloakTestcontainer.IMAGE).withCopyFileToContainer(
+        MountableFile.forHostPath(KeycloakTestcontainer.THEME),
+        "/opt/keycloak/themes/gymprint"
+    );
+
+    private static final Pattern STYLESHEET = Pattern.compile("<link href=\"([^\"]+/css/gymprint\\.css)\"");
 
     private static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.33.1").withExposedPorts(8025);
 
@@ -107,8 +113,25 @@ class KeycloakRealmIT {
         assertThat(centralRealm.getDefaultLocale()).isEqualTo("de");
         assertThat(centralRealm.getSupportedLocales()).containsExactlyInAnyOrder("de", "en");
         assertThat(centralRealm.getBrowserFlow()).isEqualTo("gymprint-browser");
+        assertThat(centralRealm.getLoginTheme()).isEqualTo("gymprint");
+        assertThat(centralRealm.getEmailTheme()).isEqualTo("gymprint");
         assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).identityProviders().findAll())
             .allSatisfy(provider -> assertThat(provider.isEnabled()).isFalse());
+    }
+
+    /** #47: Die Anmeldeseite kommt im Gymprint-Stil auf Deutsch, Stil und Schriften liefert Keycloak selbst aus. */
+    @Test
+    void loginPageUsesTheGymprintTheme() throws Exception {
+        HttpResponse<String> loginPage = get(realmUrl() + "/protocol/openid-connect/auth?" + authorizationQuery());
+        assertThat(loginPage.body()).contains("lang=\"de\"", "Angemeldet bleiben", "Gymprint ist nur auf Einladung nutzbar");
+        Matcher stylesheet = STYLESHEET.matcher(loginPage.body());
+        assertThat(stylesheet.find()).as("gymprint.css auf der Anmeldeseite").isTrue();
+        String css = KEYCLOAK.getAuthServerUrl() + stylesheet.group(1).replaceFirst("^https?://[^/]+", "");
+        HttpResponse<String> style = get(css);
+        assertThat(style.statusCode()).isEqualTo(200);
+        assertThat(style.body()).contains("var(--gp-color-action)").doesNotContain("fonts.googleapis");
+        assertThat(get(css.replace("/css/gymprint.css", "/css/tokens.css")).body()).contains("--gp-color-ground");
+        assertThat(get(css.replace("/css/gymprint.css", "/fonts/inter-latin-wght-normal.woff2")).statusCode()).isEqualTo(200);
     }
 
     @Test

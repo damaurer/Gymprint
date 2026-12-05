@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.MountableFile;
 
 /**
  * Keycloak für Integrationstests mit demselben Realm wie lokal und im Betrieb ({@code keycloak/realm/}, angewendet mit
@@ -25,13 +26,19 @@ public class KeycloakTestcontainer {
 
     public static final String REALM = "gymprint";
 
+    /** Login- und E-Mail-Theme aus dem Repository (#47). */
+    public static final String THEME = "keycloak/theme/src/main/resources/theme/gymprint";
+
     /** Mailpit für E-Mails aus Keycloak, z. B. Einladungen (#46); Abfragen über {@link Mailpit}. */
     public static final GenericContainer<?> MAILPIT = new GenericContainer<>(Mailpit.IMAGE).withExposedPorts(8025).withReuse(true);
 
     @Bean
     KeycloakContainer keycloak() {
         MAILPIT.start();
-        KeycloakContainer keycloak = new KeycloakContainer(IMAGE).withReuse(true);
+        KeycloakContainer keycloak = new KeycloakContainer(IMAGE)
+            // Theme „gymprint“ wie im Betrieb (#47)
+            .withCopyFileToContainer(MountableFile.forHostPath(THEME), "/opt/keycloak/themes/gymprint")
+            .withReuse(true);
         // Vor der App starten und den Realm anwenden; ein zweites start() durch Spring ist wirkungslos
         keycloak.start();
         KeycloakRealmConfig.apply(keycloak, true, Map.of("GYMPRINT_SMTP_HOST", MAILPIT.getContainerInfo().getNetworkSettings().getIpAddress()));

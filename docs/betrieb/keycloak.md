@@ -51,14 +51,24 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 | `GYMPRINT_SMTP_HOST`, `GYMPRINT_SMTP_FROM` | ja | Mailserver und Absender |
 | `GYMPRINT_SMTP_PORT`, `…_AUTH`, `…_USER`, `…_PASSWORD`, `…_SSL`, `…_STARTTLS` | nein | Vorgaben 587, Anmeldung an, STARTTLS an |
 | `GYMPRINT_KC_SSL_REQUIRED` | nein | Vorgabe `external` |
-| `GYMPRINT_KC_LOGIN_THEME`, `GYMPRINT_KC_EMAIL_THEME` | nein | Bis #47 die Standard-Themes |
+| `GYMPRINT_KC_LOGIN_THEME`, `GYMPRINT_KC_EMAIL_THEME` | nein | Vorgabe `gymprint` (#47); `keycloak.v2` bzw. `keycloak` nur zur Fehlersuche |
 | `GYMPRINT_IDP_GOOGLE_CLIENT_ID`, `…_SECRET` | nein | Nur, wenn der Anbieter eingeschaltet wird |
 
 Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerhalb des Repositories. Erzeugen etwa mit `openssl rand -base64 32`.
 
 ### Einladungen
 
-Gymprint lädt über den Service-Account `gymprint-admin-client` ein (ADR 0021). Keycloak verschickt die E-Mail „Konto aktualisieren“ mit dem Link zum Passwort setzen über den SMTP-Server des Realms; danach führt der Link auf `GYMPRINT_BASE_URL/welcome`, das deshalb als Redirect-URI von `gymprint-web` eingetragen ist. Kommt eine Einladung nicht an, zuerst den SMTP-Server des Realms prüfen (Realm-Einstellungen, E-Mail, Test senden).
+Gymprint lädt über den Service-Account `gymprint-admin-client` ein (ADR 0021). Keycloak verschickt die E-Mail „Deine Einladung zu Gymprint“ mit dem Link zum Passwort setzen über den SMTP-Server des Realms; danach führt der Link auf `GYMPRINT_BASE_URL/welcome`, das deshalb als Redirect-URI von `gymprint-web` eingetragen ist. Kommt eine Einladung nicht an, zuerst den SMTP-Server des Realms prüfen (Realm-Einstellungen, E-Mail, Test senden).
+
+### Theme „gymprint“
+
+Anmeldeseiten und E-Mails kommen im Gymprint-Design (#47, ADR 0022). Das Theme muss im Keycloak installiert sein, bevor keycloak-config-cli es im Realm einträgt:
+
+1. JAR aus dem Release nehmen (`gymprint-<version>-keycloak-theme.jar`) oder bauen: `./mvnw package -DskipTests -Dskip.frontend`, Ergebnis `target/gymprint-<version>-keycloak-theme.jar`.
+2. Nach `/opt/keycloak/providers/` kopieren und Keycloak neu bauen und starten (`kc.sh build`, bei Images mit eigenem Dockerfile `COPY` in diesen Ordner).
+3. Realm anwenden; `loginTheme` und `emailTheme` stehen auf `gymprint`.
+
+Das Theme ändert nur Stil und Texte, alle Seiten kommen aus `keycloak.v2` bzw. `base`. Nach einem Keycloak-Update deshalb nur kurz Anmeldung, Passwort setzen und zweiten Faktor ansehen; Seiten und ihre Logik muss niemand nachziehen. Schriften und Bilder liefert Keycloak selbst aus, das Theme lädt nichts von fremden Servern.
 
 ### Absprung aus der Administration
 
@@ -66,4 +76,4 @@ Gymprint verwaltet keine Benutzer selbst (FA-ADM-06). Die Seite „Benutzer“ u
 
 ## Lokal
 
-`docker compose up -d` startet Keycloak und danach den Dienst `keycloak-config`, der `keycloak/realm/` und `keycloak/local/` (Testkonten) anwendet. Lokal gilt keine Passwortrichtlinie, weil die Testpasswörter den Benutzernamen entsprechen. `admin` muss bei der ersten Anmeldung TOTP einrichten, z. B. mit einer Authenticator-App. Nach `docker compose down -v` beginnt das von vorn.
+`docker compose up -d` startet Keycloak mit dem Theme aus `keycloak/theme/` (als Verzeichnis eingebunden; Änderungen an CSS und Texten zeigt Keycloak ohne Neustart) und danach den Dienst `keycloak-config`, der `keycloak/realm/` und `keycloak/local/` (Testkonten) anwendet. Lokal gilt keine Passwortrichtlinie, weil die Testpasswörter den Benutzernamen entsprechen. `admin` muss bei der ersten Anmeldung TOTP einrichten, z. B. mit einer Authenticator-App. Nach `docker compose down -v` beginnt das von vorn.

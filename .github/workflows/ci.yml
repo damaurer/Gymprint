@@ -190,7 +190,9 @@ jobs:
         run: ./mvnw -B package -DskipTests -Dskip.frontend -Dskip.trivy
       - name: App starten
         run: |
-          nohup java -jar target/gymprint-*.jar --spring.profiles.active=dev --spring.docker.compose.enabled=false > target/app.log 2>&1 &
+          # Neben der App liegt das Keycloak-Theme als zweites JAR (#47)
+          app_jar=$(ls target/gymprint-*.jar | grep -v -- '-keycloak-theme\.jar$')
+          nohup java -jar "$app_jar" --spring.profiles.active=dev --spring.docker.compose.enabled=false > target/app.log 2>&1 &
           for i in $(seq 1 60); do
             curl -sf http://localhost:8080/management/health > /dev/null && exit 0
             sleep 2

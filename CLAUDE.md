@@ -9,6 +9,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `pom.xml`, `src/main/java/app/gymprint` | Backend; Schichten und Fachmodule siehe ADR 0001 |
 | `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
 | `keycloak/` | Realm `gymprint` als Code für keycloak-config-cli (`realm/` für alle Umgebungen, `local/` Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin` mit TOTP-Pflicht), auch für den Keycloak-Testcontainer; ADR 0015, Betrieb in `docs/betrieb/keycloak.md` |
+| `keycloak/theme/` | Login- und E-Mail-Theme `gymprint` (nur Stil und Texte über `keycloak.v2`/`base`), gebaut als `target/gymprint-<version>-keycloak-theme.jar`; `tokens.css` und Schriften erzeugt `node tools/keycloak-theme.mjs` (ADR 0022) |
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
@@ -67,7 +68,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 
 - Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).
 - Keine generischen CRUD-Ressourcen nach außen; Benutzer nur in Keycloak (FA-ADM-06).
-- Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`).
+- Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`). Nach Änderungen an den Tokens `node tools/keycloak-theme.mjs`, sonst bricht `pnpm test:ci`.
 - Bausteine aus `frontend/src/app/shared/ui/` (ADR 0009) statt eigener Varianten; Referenz unter `/dev/ui` (nur `pnpm start`). Komponententests mit Testing Library über Rollen und Namen und `expectNoA11yViolations()` (axe) aus `src/testing/a11y.ts`. Neue Bildschirme bekommen einen E2E-Test unter `frontend/e2e/<bereich>.e2e.ts` mit `test` aus `e2e/fixtures.ts`; axe prüft dort automatisch hell und dunkel (ADR 0014).
 - Overlays und Formulare (ADR 0010): Rückfragen über `ConfirmService`, Erfassungsmasken und Aktionslisten über `SheetService` (Bottom Sheet, ab 900 px Dialog, Zurück-Geste über `BackStackService`), Felder als `gp-field` mit `[gpInput]`; kein eigenes Overlay neben Angular CDK.
 - App-Rahmen (ADR 0011): neue Bereiche als `features/<bereich>/<bereich>.routes.ts` per `loadChildren`, Titel und Zurück-Ziel über `data` (`PageData`), Seiteninhalt beginnt bei `h2`; Kopfzeilenaktion über `*gpHeaderAction`; Tastaturkürzel nur über `ShortcutService.register`, nie über eigene `keydown`-Listener am Dokument.

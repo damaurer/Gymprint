@@ -254,6 +254,29 @@
                 <groupId>org.cyclonedx</groupId>
                 <artifactId>cyclonedx-maven-plugin</artifactId>
             </plugin>
+            <!-- Keycloak-Theme „gymprint“ (#47, ADR 0022) als eigenes JAR für /opt/keycloak/providers:
+                 target/gymprint-<version>-keycloak-theme.jar; lokal bindet compose.yaml das Verzeichnis direkt ein -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>keycloak-theme</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>keycloak-theme</classifier>
+                            <classesDirectory>${project.basedir}/keycloak/theme/src/main/resources</classesDirectory>
+                            <skipIfEmpty>false</skipIfEmpty>
+                            <archive>
+                                <addMavenDescriptor>false</addMavenDescriptor>
+                            </archive>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
