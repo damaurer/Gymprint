@@ -82,10 +82,13 @@ clients:
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: false
     frontchannelLogout: false
-    # Nur die eigene Adresse je Umgebung; GYMPRINT_DEV_URL lokal für ng serve, sonst gleich GYMPRINT_BASE_URL
+    # Nur die eigene Adresse je Umgebung; GYMPRINT_DEV_URL lokal für ng serve, sonst gleich GYMPRINT_BASE_URL.
+    # /welcome: Ziel nach dem Passwort setzen über den Einladungslink (#46)
     redirectUris:
       - $(env:GYMPRINT_BASE_URL)/login/oauth2/code/keycloak
       - $(env:GYMPRINT_DEV_URL)/login/oauth2/code/keycloak
+      - $(env:GYMPRINT_BASE_URL)/welcome
+      - $(env:GYMPRINT_DEV_URL)/welcome
     webOrigins:
       - $(env:GYMPRINT_BASE_URL)
       - $(env:GYMPRINT_DEV_URL)

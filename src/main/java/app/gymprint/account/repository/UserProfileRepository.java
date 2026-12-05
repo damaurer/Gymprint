@@ -1,6 +1,8 @@
 package app.gymprint.account.repository;
 
 import app.gymprint.account.domain.UserProfile;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
@@ -41,4 +43,14 @@ public interface UserProfileRepository extends Repository<UserProfile, UUID> {
     int insertIfAbsent(@Param("id") UUID id, @Param("subject") String keycloakSubject);
 
     void deleteById(UUID ownerId);
+
+    /** Anzeigenamen einladender Personen für die Liste der Einladungen (#46); keine weiteren Angaben. */
+    @Query("select p.id as id, p.displayName as displayName from UserProfile p where p.id in :ids")
+    List<ProfileName> findNamesByIdIn(@Param("ids") Collection<UUID> ids);
+
+    interface ProfileName {
+        UUID getId();
+
+        String getDisplayName();
+    }
 }

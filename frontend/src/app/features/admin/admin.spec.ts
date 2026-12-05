@@ -25,6 +25,7 @@ const OVERVIEW = {
   areas: [
     { key: 'privacy', openItems: 0 },
     { key: 'operations', openItems: 0 },
+    { key: 'invitations', openItems: 0 },
     { key: 'users', openItems: 2 },
   ],
   openItems: 2,
@@ -68,7 +69,7 @@ describe('Administration', () => {
   });
 
   /** Lädt die Seite; die Übersetzungsdatei des Bereichs liefern die Testübersetzungen schon mit. */
-  async function open(url: string): Promise<RouterTestingHarness> {
+  async function open$(url: string): Promise<RouterTestingHarness> {
     const harness = RouterTestingHarness.create();
     await waitFor(() => backend.match('/i18n/admin/de.json').forEach((r) => r.flush({})));
     const ready = await harness;
@@ -80,7 +81,7 @@ describe('Administration', () => {
   }
 
   it('shows only the areas the server reports, with open items', async () => {
-    const harness = await open('/admin');
+    const harness = await open$('/admin');
     await waitFor(() => backend.expectOne('/management/health').flush({ status: 'UP' }));
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/admin/health');
@@ -94,6 +95,7 @@ describe('Administration', () => {
       'Metriken',
       'Konfiguration',
       'Log-Level',
+      'Einladungen',
       'Benutzer · 2 offene Punkte',
     ]);
     await waitFor(() =>
@@ -104,7 +106,7 @@ describe('Administration', () => {
   });
 
   it('shows health per service with details', async () => {
-    const harness = await open('/admin/health');
+    const harness = await open$('/admin/health');
     await waitFor(() =>
       backend.expectOne('/management/health').flush({
         status: 'UP',
@@ -126,7 +128,7 @@ describe('Administration', () => {
   });
 
   it('shows a disturbed service although Actuator answers with 503', async () => {
-    const harness = await open('/admin/health');
+    const harness = await open$('/admin/health');
     await waitFor(() =>
       backend.expectOne('/management/health').flush(
         {
@@ -146,7 +148,7 @@ describe('Administration', () => {
   });
 
   it('resets the selection when the server rejects a log level and offers no inherit for ROOT', async () => {
-    const harness = await open('/admin/loggers');
+    const harness = await open$('/admin/loggers');
     const loggers = {
       levels: ['OFF', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'],
       loggers: { ROOT: { configuredLevel: 'INFO', effectiveLevel: 'INFO' } },
@@ -164,7 +166,7 @@ describe('Administration', () => {
   });
 
   it('changes a log level at once', async () => {
-    const harness = await open('/admin/loggers');
+    const harness = await open$('/admin/loggers');
     const loggers = {
       levels: ['OFF', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'],
       loggers: {
@@ -191,7 +193,7 @@ describe('Administration', () => {
   });
 
   it('links to the Keycloak console for users', async () => {
-    const harness = await open('/admin/users');
+    const harness = await open$('/admin/users');
     harness.detectChanges();
     const link = await screen.findByRole('link', { name: /Keycloak-Konsole öffnen/ });
     expect(link.getAttribute('href')).toBe(OVERVIEW.keycloakConsoleUrl);
@@ -201,7 +203,7 @@ describe('Administration', () => {
 
   it('shows rows as cards on a phone', async () => {
     stubWidth(390);
-    const harness = await open('/admin/metrics');
+    const harness = await open$('/admin/metrics');
     await waitFor(() =>
       backend
         .expectOne('/management/metrics')
@@ -227,7 +229,7 @@ describe('Administration', () => {
       validFrom: '2026-11-20T08:00:00Z',
     };
     const draft = { ...active, id: 'n2', noticeVersion: 2, validFrom: null };
-    const harness = await open('/admin/privacy');
+    const harness = await open$('/admin/privacy');
     await waitFor(() => backend.expectOne('/api/admin/privacy-notices').flush([active]));
     harness.detectChanges();
     expect(
@@ -278,5 +280,99 @@ describe('Administration', () => {
         .expectOne({ method: 'POST', url: '/api/admin/privacy-notices/n2/activate' })
         .flush({ ...draft, version: 2, validFrom: '2026-11-25T08:00:00Z' }),
     );
+  });
+
+  it('invites, filters by status, revokes after confirmation and changes the member quota', async () => {
+    vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    const open = {
+      id: 'i1',
+      email: 'neu@example.org',
+      status: 'OPEN',
+      byAdmin: true,
+      invitedByName: 'Ada Admin',
+      sentAt: '2026-11-20T08:00:00Z',
+      expiresAt: '2026-11-27T08:00:00Z',
+      closedAt: null,
+    };
+    const accepted = { ...open, id: 'i2', email: 'da@example.org', status: 'ACCEPTED' };
+    const harness = await open$('/admin/invitations');
+    await waitFor(() => backend.expectOne('/api/admin/invitations').flush([open, accepted]));
+    backend.expectOne('/api/admin/invitations/policy').flush({ memberQuota: 0 });
+    harness.detectChanges();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Einladungen' })).toBeTruthy();
+    const table = screen.getByRole('table', { name: 'Einladungen' });
+    expect(await within(table).findByText('Offen')).toBeTruthy();
+    expect(within(table).getAllByText('Administration (Ada Admin)')).toHaveLength(2);
+
+    // Filter: nur angenommene
+    const filter = screen.getByRole('combobox', { name: 'Status' });
+    fireEvent.change(filter, { target: { value: 'ACCEPTED' } });
+    harness.detectChanges();
+    expect(within(table).queryByRole('button', { name: 'neu@example.org' })).toBeNull();
+    expect(within(table).getByRole('button', { name: 'da@example.org' })).toBeTruthy();
+    fireEvent.change(filter, { target: { value: 'ALL' } });
+    harness.detectChanges();
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+
+    // Einladen über das Sheet
+    fireEvent.click(screen.getByRole('button', { name: 'Person einladen' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Person einladen' });
+    const email = within(sheet).getByRole('textbox', { name: /E-Mail-Adresse/ });
+    fireEvent.input(email, { target: { value: 'kein-at' } });
+    // jsdom schickt das Formular beim Klick auf die Absende-Schaltfläche nicht ab
+    fireEvent.submit(email.closest('form')!);
+    expect(await within(sheet).findByText('Bitte eine gültige E-Mail-Adresse.')).toBeTruthy();
+    fireEvent.input(email, { target: { value: ' gast@example.org ' } });
+    fireEvent.submit(email.closest('form')!);
+    const invite = await waitFor(() =>
+      backend.expectOne({ method: 'POST', url: '/api/admin/invitations' }),
+    );
+    expect(invite.request.body).toEqual({ email: 'gast@example.org' });
+    invite.flush({ ...open, id: 'i3', email: 'gast@example.org' });
+    await waitFor(() =>
+      backend
+        .expectOne('/api/admin/invitations')
+        .flush([{ ...open, id: 'i3', email: 'gast@example.org' }, open, accepted]),
+    );
+    backend.expectOne('/api/admin/invitations/policy').flush({ memberQuota: 0 });
+    harness.detectChanges();
+
+    // Widerrufen mit Rückfrage
+    fireEvent.click(await screen.findByRole('button', { name: 'Widerrufen' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Einladung widerrufen?' });
+    expect(within(dialog).getByText(/gast@example.org/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Widerrufen' }));
+    await waitFor(() =>
+      backend
+        .expectOne({ method: 'POST', url: '/api/admin/invitations/i3/revoke' })
+        .flush({ ...open, id: 'i3', email: 'gast@example.org', status: 'REVOKED' }),
+    );
+    harness.detectChanges();
+    await waitFor(() => expect(screen.getByText(/lassen sich nicht mehr ändern/)).toBeTruthy());
+
+    // Kontingent für Mitglieder
+    fireEvent.input(screen.getByRole('spinbutton', { name: /Kontingent je Mitglied/ }), {
+      target: { value: '3' },
+    });
+    harness.detectChanges();
+    fireEvent.click(screen.getByRole('button', { name: 'Kontingent speichern' }));
+    const policy = backend.expectOne({ method: 'PUT', url: '/api/admin/invitations/policy' });
+    expect(policy.request.body).toEqual({ memberQuota: 3 });
+    policy.flush({ memberQuota: 3 });
+    const save = () =>
+      screen.getByRole('button', { name: 'Kontingent speichern' }) as HTMLButtonElement;
+    await waitFor(() => {
+      harness.detectChanges();
+      expect(save().disabled).toBe(true);
+    });
+
+    // Ein geleertes Feld ist keine 0: nichts speichern
+    const quota = screen.getByRole('spinbutton', { name: /Kontingent je Mitglied/ });
+    fireEvent.input(quota, { target: { value: '5' } });
+    harness.detectChanges();
+    expect(save().disabled).toBe(false);
+    fireEvent.input(quota, { target: { value: '' } });
+    harness.detectChanges();
+    expect(save().disabled).toBe(true);
   });
 });

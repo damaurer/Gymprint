@@ -1,0 +1,98 @@
+# Einladungen per E-Mail (#46, FA-AUTH-02, FA-AUTH-09, docs/02 §3.5).
+databaseChangeLog:
+  - changeSet:
+      id: account-0005-invitation
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: invitation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_invitation
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    nullable: false
+              # Einladende Person; bleibt leer, wenn deren Konto gelöscht wird
+              - column:
+                  name: invited_by
+                  type: uuid
+              - column:
+                  name: by_admin
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: keycloak_user_id
+                  type: varchar(64)
+              - column:
+                  name: sent_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: closed_at
+                  type: timestamp with time zone
+        - addForeignKeyConstraint:
+            baseTableName: invitation
+            baseColumnNames: invited_by
+            constraintName: fk_invitation_user_profile
+            referencedTableName: user_profile
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - sql:
+            sql: alter table invitation add constraint ck_invitation_status check (status in ('OPEN', 'ACCEPTED', 'EXPIRED', 'REVOKED'))
+        - createIndex:
+            tableName: invitation
+            indexName: ix_invitation_invited_by
+            columns:
+              - column:
+                  name: invited_by
+        - createIndex:
+            tableName: invitation
+            indexName: ix_invitation_status_expires_at
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: expires_at
+        - createIndex:
+            tableName: invitation
+            indexName: ix_invitation_keycloak_user_id
+            columns:
+              - column:
+                  name: keycloak_user_id
+        # Höchstens eine offene Einladung je E-Mail, auch bei gleichzeitigen Anfragen
+        - sql:
+            sql: create unique index ux_invitation_email_open on invitation (email) where status = 'OPEN'

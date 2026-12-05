@@ -113,6 +113,26 @@
       "saved": "Draft saved.",
       "activated": "Version activated.",
       "failed": "That did not work. Please try again."
+    },
+    "invitations": {
+      "title": "Invitations",
+      "description": "Registration by invitation only. People set their password through a link from Keycloak; expired and revoked invitations leave no account behind.",
+      "invite": "Invite someone",
+      "filter": "Status",
+      "all": "All",
+      "list": "Invitations",
+      "email": "Email",
+      "status": "Status",
+      "invitedBy": "Invited by",
+      "byAdmin": "Administration ({{name}})",
+      "sentAt": "Sent",
+      "expiresAt": "Valid until",
+      "empty": "No invitations.",
+      "quotaTitle": "Invitations by members",
+      "quota": "Quota per member",
+      "quotaHint": "Open and accepted invitations count; 0 turns invitations by members off.",
+      "saveQuota": "Save quota",
+      "quotaSaved": "Quota saved."
     }
   }
 }

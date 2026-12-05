@@ -60,6 +60,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Logs nur über SLF4J, nie mit Inhalten oder Request-Bodies; neue Abfrageparameter sind im Anfrageprotokoll automatisch maskiert.
 - Teure oder missbrauchbare Endpunkte bekommen `@RateLimited` und eine Grenze unter `gymprint.rate-limits`.
 - CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce.
+- Geplante Aufgaben mit `@Scheduled` (Zeitplan als Eigenschaft, `-` schaltet ab) und `@SchedulerLock` (ShedLock, Tabelle `shedlock`), Uhr immer über die `Clock`-Bean (ADR 0021).
 - Architekturregeln in `src/test/java/app/gymprint/ArchitectureRules.java`.
 
 ## Feste Regeln

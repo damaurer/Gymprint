@@ -14,7 +14,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,10 +21,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.keycloak.admin.client.resource.ClientResource;
 import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -63,20 +60,7 @@ class KeycloakLoginIT {
 
     @BeforeEach
     void allowRedirectToRandomPort() {
-        // Der Realm erlaubt nur die festen Ports 8080 und 4200; der Test läuft auf einem zufälligen Port
-        ClientResource client = keycloak
-            .getKeycloakAdminClient()
-            .realm(KeycloakTestcontainer.REALM)
-            .clients()
-            .get(keycloak.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).clients().findByClientId("gymprint-web").getFirst().getId());
-        ClientRepresentation representation = client.toRepresentation();
-        List<String> redirectUris = new ArrayList<>(representation.getRedirectUris());
-        String testUri = "http://localhost:" + port + "/*";
-        if (!redirectUris.contains(testUri)) {
-            redirectUris.add(testUri);
-            representation.setRedirectUris(redirectUris);
-            client.update(representation);
-        }
+        KeycloakTestcontainer.allowRedirectsTo(keycloak, port);
     }
 
     @Test

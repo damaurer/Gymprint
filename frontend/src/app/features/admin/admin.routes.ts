@@ -43,6 +43,11 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'invitations',
+        loadComponent: () => import('./invitations').then((m) => m.AdminInvitations),
+        data: page,
+      },
+      {
         path: 'users',
         loadComponent: () => import('./users').then((m) => m.AdminUsers),
         data: page,

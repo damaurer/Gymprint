@@ -24,6 +24,15 @@
       "logoutHint": "Signing out ends the session on this device and with the sign-in service. Data not yet synced stays on this device.",
       "logout": "Sign out",
       "admin": "Administration"
+    },
+    "invitations": {
+      "title": "Invitations",
+      "quota": "{{used}} of {{quota}} invitations used.",
+      "invite": "Invite someone",
+      "list": "Your invitations",
+      "sentAt": "Sent on {{date}}",
+      "resendFor": "Resend invitation to {{email}}",
+      "revokeFor": "Revoke invitation to {{email}}"
     }
   }
 }

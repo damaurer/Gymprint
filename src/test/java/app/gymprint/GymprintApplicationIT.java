@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.gymprint.config.PostgresTestcontainer;
 import app.gymprint.security.AuthoritiesConstants;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.info.BuildProperties;
@@ -49,7 +50,10 @@ class GymprintApplicationIT {
             .perform(
                 get("/api/account").with(
                     oidcLogin()
-                        .idToken(token -> token.claim("preferred_username", "anna").claim("name", "Anna Test"))
+                        // Eigenes Subject: Andere Tests melden sich mit dem Standard-Subject "user" ohne Namen an
+                        .idToken(token ->
+                            token.subject(UUID.randomUUID().toString()).claim("preferred_username", "anna").claim("name", "Anna Test")
+                        )
                         .authorities(new SimpleGrantedAuthority(AuthoritiesConstants.USER))
                 )
             )

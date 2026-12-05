@@ -8,6 +8,9 @@ gymprint:
   oidc:
     # Geheimnis des lokalen Clients (compose.yaml, keycloak-config); gilt nur für den lokalen Keycloak
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:gymprint-local-dev-only}
+  keycloak-admin:
+    # Geheimnis des lokalen Admin-Clients (compose.yaml); gilt nur für den lokalen Keycloak
+    client-secret: ${GYMPRINT_KC_ADMIN_CLIENT_SECRET:gymprint-admin-local-dev-only}
 logging:
   structured:
     format:

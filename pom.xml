@@ -25,6 +25,7 @@
         <archunit.version>1.5.0</archunit.version>
         <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
         <bucket4j.version>8.22.0</bucket4j.version>
+        <shedlock.version>7.11.0</shedlock.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
         <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
@@ -90,6 +91,17 @@
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-core</artifactId>
             <version>${bucket4j.version}</version>
+        </dependency>
+        <!-- Geplante Aufgaben nur auf einer Instanz (Tabelle shedlock), ADR 0021 -->
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-spring</artifactId>
+            <version>${shedlock.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-provider-jdbc-template</artifactId>
+            <version>${shedlock.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>

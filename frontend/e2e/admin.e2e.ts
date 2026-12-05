@@ -21,6 +21,7 @@ async function actAsAdmin(page: Page): Promise<void> {
       json: {
         areas: [
           { key: 'operations', openItems: 0 },
+          { key: 'invitations', openItems: 0 },
           { key: 'users', openItems: 0 },
         ],
         openItems: 0,
@@ -84,6 +85,7 @@ test.describe('Administration als Admin', () => {
       'Metriken',
       'Konfiguration',
       'Log-Level',
+      'Einladungen',
       'Benutzer',
     ]);
 
@@ -113,5 +115,55 @@ test.describe('Administration als Admin', () => {
     const link = page.getByRole('link', { name: /Keycloak-Konsole öffnen/ });
     await expect(link).toHaveAttribute('href', 'http://localhost:9080/admin/gymprint/console/');
     await expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  test('lädt per E-Mail ein und widerruft nach Rückfrage', async ({ page }) => {
+    await actAsAdmin(page);
+    const invitation = {
+      id: 'i1',
+      email: 'gast@example.org',
+      status: 'OPEN',
+      byAdmin: true,
+      invitedByName: 'Sportler Eins',
+      sentAt: '2026-11-25T08:00:00Z',
+      expiresAt: '2026-12-02T08:00:00Z',
+      closedAt: null,
+    };
+    let list: (typeof invitation)[] = [];
+    let invited: unknown = null;
+    await page.route('/api/admin/invitations/policy', (route) =>
+      route.fulfill({ json: { memberQuota: 0 } }),
+    );
+    await page.route('/api/admin/invitations', async (route) => {
+      if (route.request().method() === 'POST') {
+        invited = route.request().postDataJSON();
+        list = [invitation];
+        await route.fulfill({ status: 201, json: invitation });
+        return;
+      }
+      await route.fulfill({ json: list });
+    });
+    await page.route('/api/admin/invitations/i1/revoke', (route) => {
+      list = [{ ...invitation, status: 'REVOKED' }];
+      return route.fulfill({ json: list[0] });
+    });
+
+    await page.goto('/admin/invitations');
+    await expect(page.getByRole('heading', { level: 2, name: 'Einladungen' })).toBeVisible();
+    await expect(page.getByText('Keine Einladungen.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Person einladen' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Person einladen' });
+    await sheet.getByRole('textbox', { name: /E-Mail-Adresse/ }).fill('gast@example.org');
+    await sheet.getByRole('button', { name: 'Einladung senden' }).click();
+    await expect(sheet).toBeHidden();
+    expect(invited).toEqual({ email: 'gast@example.org' });
+    await expect(page.getByRole('button', { name: 'gast@example.org' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Widerrufen' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Einladung widerrufen?' });
+    await confirm.getByRole('button', { name: 'Widerrufen' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(page.getByText(/lassen sich nicht mehr ändern/)).toBeVisible();
   });
 });

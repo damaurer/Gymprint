@@ -105,6 +105,29 @@ gymprint:
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
+  # Service-Account für Einladungen (#46); Adresse der Admin-API aus gymprint.oidc.issuer-uri
+  keycloak-admin:
+    client-id: ${GYMPRINT_KC_ADMIN_CLIENT_ID:gymprint-admin-client}
+    client-secret: ${GYMPRINT_KC_ADMIN_CLIENT_SECRET:}
+  # Einladungen (#46, docs/03 B4)
+  invitations:
+    # Gleich actionTokenGeneratedByAdminLifespan im Realm
+    validity: ${GYMPRINT_INVITATION_VALIDITY:7d}
+    # Standard, bis die Administration das Kontingent ändert (FA-AUTH-10)
+    member-quota: ${GYMPRINT_INVITATION_MEMBER_QUOTA:0}
+    # Nach dem Passwort setzen zurück zu Gymprint; im Realm als Redirect-URI von gymprint-web erlaubt
+    redirect-uri: ${GYMPRINT_BASE_URL:http://localhost:8080}/welcome
+    client-id: ${gymprint.oidc.client-id}
+    # Täglich abgelaufene Einladungen aufräumen (UTC); "-" schaltet den Lauf ab
+    cleanup-cron: ${GYMPRINT_INVITATION_CLEANUP_CRON:0 15 3 * * *}
+  rate-limits:
+    # Jede Einladung verschickt eine E-Mail über den zentralen Keycloak
+    invitations:
+      capacity: 30
+      period: 1h
+    member-invitations:
+      capacity: 5
+      period: 1d
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.
