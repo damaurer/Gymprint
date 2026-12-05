@@ -1,0 +1,79 @@
+<ng-template #cell let-row let-key="key">
+  @if (templates().get(key); as template) {
+    <ng-container *ngTemplateOutlet="template; context: context(row)" />
+  } @else {
+    {{ text(row, key) }}
+  }
+</ng-template>
+
+<ng-template #title let-row>
+  @if (selectable()) {
+    <button
+      type="button"
+      class="select"
+      [attr.aria-current]="isSelected(row) || null"
+      (click)="rowSelect.emit(row)"
+    >
+      <ng-container *ngTemplateOutlet="cell; context: { $implicit: row, key: head().key }" />
+    </button>
+  } @else {
+    <ng-container *ngTemplateOutlet="cell; context: { $implicit: row, key: head().key }" />
+  }
+</ng-template>
+
+@if (table()) {
+  <table>
+    <caption class="gp-sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [class.numeric]="column.numeric">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track rowKey()(row)) {
+        <tr [class.selected]="isSelected(row)">
+          <th scope="row">
+            <ng-container *ngTemplateOutlet="title; context: { $implicit: row }" />
+          </th>
+          @for (column of rest(); track column.key) {
+            <td [class.numeric]="column.numeric">
+              <ng-container
+                *ngTemplateOutlet="cell; context: { $implicit: row, key: column.key }"
+              />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <ul class="cards" [attr.aria-label]="caption()">
+    @for (row of rows(); track rowKey()(row)) {
+      <li class="card" [class.selected]="isSelected(row)">
+        <span class="card-title">
+          <ng-container *ngTemplateOutlet="title; context: { $implicit: row }" />
+        </span>
+        @if (rest().length) {
+          <dl>
+            @for (column of rest(); track column.key) {
+              <div class="field">
+                <dt>{{ column.label }}</dt>
+                <dd [class.numeric]="column.numeric">
+                  <ng-container
+                    *ngTemplateOutlet="cell; context: { $implicit: row, key: column.key }"
+                  />
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+      </li>
+    }
+  </ul>
+}

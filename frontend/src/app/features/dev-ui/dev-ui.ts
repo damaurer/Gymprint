@@ -20,6 +20,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { Metric, Metrics } from '../../shared/ui/card/metrics';
 import { Chip } from '../../shared/ui/chip/chip';
+import { DataTable } from '../../shared/ui/data-table/data-table';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { List } from '../../shared/ui/list/list';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
@@ -51,6 +52,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
     Button,
     Card,
     Chip,
+    DataTable,
     EmptyState,
     Icon,
     List,
@@ -73,6 +75,12 @@ export class DevUi {
   /** Beispielnamen (Eigennamen, keine Übersetzung) */
   protected readonly people = ['Mia Berger', 'Sam Okafor', 'Ben Otto'];
   protected readonly aiStates = ['ready', 'working', 'action', 'error'] as const;
+  /** Tabelle ab Stufe M, darunter Karten (ADR 0019) */
+  protected readonly tableRows = [
+    { name: 'Kniebeuge', sets: 5 },
+    { name: 'Bankdrücken', sets: 4 },
+  ];
+  protected readonly tableKey = (row: { name: string }) => row.name;
   protected readonly reminders = signal(true);
   protected readonly unit = signal<string | null>('kg');
   protected readonly days = signal<readonly IsoWeekday[]>([1, 3, 5]);

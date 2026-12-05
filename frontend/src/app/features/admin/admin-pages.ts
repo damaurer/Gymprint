@@ -1,0 +1,23 @@
+/**
+ * Seiten der Administration (#44). Ein Eintrag erscheint erst, wenn der Server seinen Bereich meldet
+ * (`AdminArea`-Bean je Modul, Feature-Schalter); spätere Aufgaben ergänzen hier Pfad und Route.
+ * Reihenfolge wie im Artboard `Admin`: Prüfaufgaben zuerst, Betrieb und Benutzer am Ende.
+ */
+export interface AdminPage {
+  /** Pfad unter /admin. */
+  readonly path: string;
+  /** Übersetzungsschlüssel des Namens. */
+  readonly label: string;
+  /** Bereich auf dem Server (`AdminArea.key`); bestimmt Sichtbarkeit und Zähler. */
+  readonly area: string;
+}
+
+export const ADMIN_PAGES: readonly AdminPage[] = [
+  // Kommende Bereiche (Schlüssel und Namen unter admin.nav): review, moderation, exercises, invitations,
+  // privacy, ai, planUpdate, reactions, rivalReports, kpis
+  { path: 'health', label: 'admin.nav.health', area: 'operations' },
+  { path: 'metrics', label: 'admin.nav.metrics', area: 'operations' },
+  { path: 'config', label: 'admin.nav.config', area: 'operations' },
+  { path: 'loggers', label: 'admin.nav.loggers', area: 'operations' },
+  { path: 'users', label: 'admin.nav.users', area: 'users' },
+];

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { AccountService } from '../../core/auth/account.service';
@@ -31,6 +32,34 @@ describe('AccountSettings', () => {
     expect(await screen.findByText('Angemeldet als Sportler Eins.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
     expect(logout).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('link', { name: 'Administration' })).toBeNull();
     await expectNoA11yViolations(container);
+  });
+
+  it('offers the administration only to admins', async () => {
+    await render(AccountSettings, {
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestTranslations(),
+      ],
+    });
+    const loaded = TestBed.inject(AccountService).load();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/account')
+      .flush({
+        id: 'p1',
+        login: 'admin',
+        name: 'Ada Admin',
+        email: null,
+        language: 'de',
+        timeZone: 'Europe/Berlin',
+        authorities: ['ROLE_ADMIN', 'ROLE_USER'],
+        appVersion: null,
+      });
+    await loaded;
+    const link = await screen.findByRole('link', { name: 'Administration' });
+    expect(link.getAttribute('href')).toBe('/admin');
   });
 });

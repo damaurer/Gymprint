@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
+import { ADMIN_ROLE } from '../../core/auth/auth.guard';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 
 /** Konto in den Einstellungen (#42): angemeldete Person und Abmelden; Profil und Daten folgen mit #43 und #51. */
 @Component({
   selector: 'gp-account-settings',
-  imports: [Button, Card, TranslatePipe],
+  imports: [Button, Card, RouterLink, TranslatePipe],
   template: `
     <gp-card>
       <h2 class="title">{{ 'settings.account.title' | translate }}</h2>
@@ -20,8 +22,13 @@ import { Card } from '../../shared/ui/card/card';
           <p class="email">{{ person.email }}</p>
         }
       }
+      @if (isAdmin()) {
+        <a gpButton="secondary" routerLink="/admin">
+          {{ 'settings.account.admin' | translate }}
+        </a>
+      }
       <p class="hint">{{ 'settings.account.logoutHint' | translate }}</p>
-      <button gpButton variant="secondary" type="button" (click)="account.logout()">
+      <button gpButton="secondary" type="button" (click)="account.logout()">
         {{ 'settings.account.logout' | translate }}
       </button>
     </gp-card>
@@ -47,4 +54,8 @@ import { Card } from '../../shared/ui/card/card';
 })
 export class AccountSettings {
   protected readonly account = inject(AccountService);
+  /** Einstieg in die Administration (#44), nur mit ROLE_ADMIN. */
+  protected readonly isAdmin = computed(
+    () => this.account.account()?.authorities.includes(ADMIN_ROLE) ?? false,
+  );
 }

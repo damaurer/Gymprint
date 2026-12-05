@@ -1,0 +1,85 @@
+{
+  "admin": {
+    "loadFailed": "The data could not be loaded. Please check the connection and try again.",
+    "refresh": "Refresh",
+    "filter": "Filter",
+    "detail": "Details",
+    "more": "{{count}} more. Narrow the filter further.",
+    "nav": {
+      "label": "Administration areas",
+      "open": "open items",
+      "review": "Review list",
+      "moderation": "Moderation",
+      "exercises": "Exercises",
+      "invitations": "Invitations",
+      "privacy": "Privacy notices",
+      "ai": "AI configuration",
+      "planUpdate": "Plan updates",
+      "reactions": "Reaction templates",
+      "rivalReports": "Rival reports",
+      "kpis": "Key figures",
+      "health": "Health",
+      "metrics": "Metrics",
+      "config": "Configuration",
+      "loggers": "Log levels",
+      "users": "Users"
+    },
+    "status": {
+      "UP": "Running",
+      "DOWN": "Down",
+      "OUT_OF_SERVICE": "Out of service",
+      "UNKNOWN": "Unknown"
+    },
+    "health": {
+      "title": "Health",
+      "description": "State of the application and its services such as database, disk space and sign-in service.",
+      "overall": "Overall",
+      "components": "Services",
+      "component": "Service",
+      "status": "State",
+      "noDetails": "No further details.",
+      "selectHint": "Choose a service to see its details."
+    },
+    "metrics": {
+      "title": "Metrics",
+      "description": "Measurements of the running application, such as requests, memory and connections.",
+      "name": "Metric",
+      "group": "Group",
+      "tags": "Tags",
+      "noValues": "No measurements.",
+      "selectHint": "Choose a metric to see its values."
+    },
+    "config": {
+      "title": "Configuration",
+      "description": "All settings of the running application with their source. Secrets are hidden.",
+      "profiles": "Active profiles",
+      "filterHint": "By name or source, e.g. “gymprint” or “application.yml”.",
+      "name": "Name",
+      "value": "Value",
+      "source": "Source"
+    },
+    "loggers": {
+      "title": "Log levels",
+      "description": "Changes take effect immediately and last until the next restart.",
+      "filterHint": "Without a filter, only configured loggers are listed.",
+      "name": "Logger",
+      "configured": "Configured",
+      "effective": "Effective",
+      "inherit": "Inherit",
+      "levelFor": "Log level for {{name}}",
+      "changed": "Log level for {{name}} changed.",
+      "changeFailed": "The log level could not be changed."
+    },
+    "users": {
+      "title": "Users",
+      "description": "Gymprint does not manage users itself. That happens in the console of the Keycloak sign-in service.",
+      "lock": "Lock and unlock accounts",
+      "roles": "Assign roles, e.g. administration",
+      "password": "Reset passwords and manage the second factor",
+      "open": "Open Keycloak console",
+      "newWindow": "(opens in a new window)",
+      "notConfigured": "The address of the Keycloak console is not set up (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
+      "notPublic": "The console should not be publicly reachable, only from the internal network or via VPN."
+    }
+  }
+}

@@ -75,12 +75,23 @@ management:
     web:
       base-path: /management
       exposure:
-        # loggers: Log-Level zur Laufzeit ändern (nur ROLE_ADMIN, SecurityConfiguration)
-        include: health, info, prometheus, loggers
+        # Betriebsansichten unter /admin (#44): alles außer den Proben nur ROLE_ADMIN (SecurityConfiguration)
+        include: health, info, prometheus, loggers, metrics, env, configprops
   endpoint:
     health:
       probes:
         enabled: true
+      # Öffentlich nur der Status; Komponenten und Details sehen Admins
+      show-details: when-authorized
+      show-components: when-authorized
+      roles: ROLE_ADMIN
+    # Werte nur für Admins und nur nach SecretMaskingSanitizer (Geheimnisse bleiben ******)
+    env:
+      show-values: when-authorized
+      roles: ROLE_ADMIN
+    configprops:
+      show-values: when-authorized
+      roles: ROLE_ADMIN
   info:
     build:
       enabled: true
@@ -91,6 +102,9 @@ gymprint:
     issuer-uri: ${GYMPRINT_OIDC_ISSUER_URI:http://localhost:9080/realms/gymprint}
     client-id: ${GYMPRINT_OIDC_CLIENT_ID:gymprint-web}
     client-secret: ${GYMPRINT_OIDC_CLIENT_SECRET:}
+  admin:
+    # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
+    keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.

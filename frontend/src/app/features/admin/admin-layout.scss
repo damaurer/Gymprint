@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: var(--gp-space-6);
+}
+
+.areas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Bereiche wie Chips (Artboard Admin), aber als Links mit aria-current */
+.area {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-1);
+  min-height: var(--gp-touch-min);
+  padding: 0 var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-surface);
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  text-decoration: none;
+
+  &.active {
+    border-color: var(--gp-color-action);
+    /* Tönung auf der Kartenfläche: so geprüft im Kontrasttest (action-text auf action-tint/surface) */
+    background:
+      linear-gradient(var(--gp-color-action-tint), var(--gp-color-action-tint)),
+      var(--gp-color-surface);
+    color: var(--gp-color-action-text);
+  }
+}
+
+.error {
+  color: var(--gp-color-error-text);
+}

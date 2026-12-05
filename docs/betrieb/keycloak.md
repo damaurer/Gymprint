@@ -56,6 +56,10 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 
 Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerhalb des Repositories. Erzeugen etwa mit `openssl rand -base64 32`.
 
+### Absprung aus der Administration
+
+Gymprint verwaltet keine Benutzer selbst (FA-ADM-06). Die Seite „Benutzer“ unter `/admin/users` verlinkt die Keycloak-Konsole; die Adresse kommt aus `GYMPRINT_KEYCLOAK_CONSOLE_URL` (Gymprint, nicht keycloak-config-cli), z. B. `https://sso.intern.example.org/admin/gymprint/console/`. Lokal ist `http://localhost:9080/admin/gymprint/console/` vorgegeben. Die Konsole soll nur aus dem internen Netz oder über VPN erreichbar sein (docs/03 B9).
+
 ## Lokal
 
 `docker compose up -d` startet Keycloak und danach den Dienst `keycloak-config`, der `keycloak/realm/` und `keycloak/local/` (Testkonten) anwendet. Lokal gilt keine Passwortrichtlinie, weil die Testpasswörter den Benutzernamen entsprechen. `admin` muss bei der ersten Anmeldung TOTP einrichten, z. B. mit einer Authenticator-App. Nach `docker compose down -v` beginnt das von vorn.

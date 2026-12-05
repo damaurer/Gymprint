@@ -58,9 +58,11 @@ public class SecurityConfiguration {
             .csrf(csrf -> csrf.spa())
             .authorizeHttpRequests(auth ->
                 auth
-                    .requestMatchers("/management/health", "/management/health/**", "/management/info")
+                    // Proben für Betrieb und Container: nur der Status, Details nur für Admins (show-details)
+                    .requestMatchers("/management/health", "/management/health/liveness", "/management/health/readiness")
                     .permitAll()
-                    .requestMatchers("/management/**")
+                    // Betriebsansichten und Administration (#44)
+                    .requestMatchers("/management/**", "/api/admin/**")
                     .hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers("/api/**")
                     .authenticated()
@@ -83,7 +85,9 @@ public class SecurityConfiguration {
             .exceptionHandling(exceptions ->
                 exceptions
                     .defaultAuthenticationEntryPointFor(problems::unauthorized, PathPatternRequestMatcher.pathPattern("/api/**"))
+                    .defaultAuthenticationEntryPointFor(problems::unauthorized, PathPatternRequestMatcher.pathPattern("/management/**"))
                     .defaultAccessDeniedHandlerFor(problems::forbidden, PathPatternRequestMatcher.pathPattern("/api/**"))
+                    .defaultAccessDeniedHandlerFor(problems::forbidden, PathPatternRequestMatcher.pathPattern("/management/**"))
             )
             .headers(headers ->
                 headers

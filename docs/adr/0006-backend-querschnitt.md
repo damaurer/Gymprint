@@ -49,7 +49,7 @@ Alle Fehler unter `/api/**` sind Problem Details (RFC 9457, `application/problem
 
 ### Actuator
 
-`/management/health/liveness` und `/readiness` sowie `/management/info` öffentlich, alles andere (u. a. `prometheus`, `loggers`) nur `ROLE_ADMIN`. Die Abschottung über das interne Netz regelt der Reverse Proxy (docs/03).
+`/management/health/liveness` und `/readiness` sowie `/management/info` öffentlich, alles andere (u. a. `prometheus`, `loggers`) nur `ROLE_ADMIN`. Nachtrag #44 (ADR 0019): `/management/info` ist nur noch für `ROLE_ADMIN`; `/management/health` bleibt öffentlich, zeigt dort aber nur den Status. Die Abschottung über das interne Netz regelt der Reverse Proxy (docs/03).
 
 ### Architekturregeln (ArchUnit)
 

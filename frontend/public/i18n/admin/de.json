@@ -1,0 +1,85 @@
+{
+  "admin": {
+    "loadFailed": "Die Daten ließen sich nicht laden. Bitte prüfe die Verbindung und versuche es noch einmal.",
+    "refresh": "Aktualisieren",
+    "filter": "Filtern",
+    "detail": "Details",
+    "more": "{{count}} weitere. Grenze den Filter weiter ein.",
+    "nav": {
+      "label": "Bereiche der Administration",
+      "open": "offene Punkte",
+      "review": "Prüfliste",
+      "moderation": "Moderation",
+      "exercises": "Übungen",
+      "invitations": "Einladungen",
+      "privacy": "Datenschutzhinweise",
+      "ai": "KI-Konfiguration",
+      "planUpdate": "Planaktualisierung",
+      "reactions": "Reaktionsvorlagen",
+      "rivalReports": "Kontrahenten-Meldungen",
+      "kpis": "Kennzahlen",
+      "health": "Gesundheit",
+      "metrics": "Metriken",
+      "config": "Konfiguration",
+      "loggers": "Log-Level",
+      "users": "Benutzer"
+    },
+    "status": {
+      "UP": "Läuft",
+      "DOWN": "Gestört",
+      "OUT_OF_SERVICE": "Außer Betrieb",
+      "UNKNOWN": "Unbekannt"
+    },
+    "health": {
+      "title": "Gesundheit",
+      "description": "Zustand der Anwendung und ihrer Dienste wie Datenbank, Speicherplatz und Anmeldedienst.",
+      "overall": "Gesamt",
+      "components": "Dienste",
+      "component": "Dienst",
+      "status": "Zustand",
+      "noDetails": "Keine weiteren Angaben.",
+      "selectHint": "Wähle einen Dienst, um seine Angaben zu sehen."
+    },
+    "metrics": {
+      "title": "Metriken",
+      "description": "Messwerte der laufenden Anwendung, etwa Anfragen, Speicher und Verbindungen.",
+      "name": "Metrik",
+      "group": "Gruppe",
+      "tags": "Merkmale",
+      "noValues": "Keine Messwerte.",
+      "selectHint": "Wähle eine Metrik, um ihre Werte zu sehen."
+    },
+    "config": {
+      "title": "Konfiguration",
+      "description": "Alle Einstellungen der laufenden Anwendung mit ihrer Quelle. Geheimnisse sind ausgeblendet.",
+      "profiles": "Aktive Profile",
+      "filterHint": "Nach Name oder Quelle, z. B. „gymprint“ oder „application.yml“.",
+      "name": "Name",
+      "value": "Wert",
+      "source": "Quelle"
+    },
+    "loggers": {
+      "title": "Log-Level",
+      "description": "Änderungen wirken sofort und gelten bis zum nächsten Neustart.",
+      "filterHint": "Ohne Filter stehen nur die eingestellten Logger da.",
+      "name": "Logger",
+      "configured": "Eingestellt",
+      "effective": "Wirksam",
+      "inherit": "Erben",
+      "levelFor": "Log-Level für {{name}}",
+      "changed": "Log-Level für {{name}} geändert.",
+      "changeFailed": "Das Log-Level ließ sich nicht ändern."
+    },
+    "users": {
+      "title": "Benutzer",
+      "description": "Gymprint verwaltet Benutzer nicht selbst. Das geschieht in der Konsole des Anmeldedienstes Keycloak.",
+      "lock": "Konten sperren und entsperren",
+      "roles": "Rollen vergeben, z. B. Administration",
+      "password": "Passwort zurücksetzen und zweiten Faktor verwalten",
+      "open": "Keycloak-Konsole öffnen",
+      "newWindow": "(öffnet in neuem Fenster)",
+      "notConfigured": "Die Adresse der Keycloak-Konsole ist nicht eingerichtet (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
+      "notPublic": "Die Konsole soll nicht öffentlich erreichbar sein, sondern nur aus dem internen Netz oder über VPN."
+    }
+  }
+}
