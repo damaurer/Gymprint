@@ -27,6 +27,13 @@ export const routes: Routes = [
     data: { title: 'settings.gym.mine', back: '/settings' } satisfies PageData,
   },
   {
+    // Geräte mit Benachrichtigungen und Offline-Daten dieses Geräts (#91, FA-SET-09)
+    path: 'devices',
+    canMatch: [withAreaTranslations('settings')],
+    loadComponent: () => import('./devices').then((m) => m.Devices),
+    data: { title: 'settings.devices.title', back: '/settings' } satisfies PageData,
+  },
+  {
     // Quellen und Lizenzen der Übungen, Schriften und Symbole (#55), auch offline
     path: 'about',
     canMatch: [withAreaTranslations('settings'), withAreaTranslations('exercises')],

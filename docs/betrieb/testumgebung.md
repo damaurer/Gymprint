@@ -144,4 +144,5 @@ Prüfpunkte:
 - [ ] Update: nach dem nächsten Ausrollen erscheint der Hinweis auf eine neue Version, nach Bestätigung läuft sie.
 - [ ] Datenexport lädt eine Datei, auch offline.
 - [ ] Abmelden mit leerer Warteschlange, erneut anmelden.
-- [ ] Mit den späteren Aufgaben ergänzen: Mikrofon und Spracherkennung (#73), Standort (#86), Web Push inklusive iOS als installierte App (#91, #92), Kamera und QR-Code (#117).
+- [ ] Web Push (#91): VAPID-Schlüssel in `gymprint.env` gesetzt. Je Gerät (Android Chrome, iOS ab 16.4 als installierte App, Desktop) unter Einstellungen → Geräte „Benachrichtigungen aktivieren“, dann App schließen und von einem anderen Gerät „Test senden“: Die Benachrichtigung kommt bei geschlossener App an, Antippen öffnet Einstellungen → Geräte. Ein Gerät in der Liste entfernen: Es erhält danach keinen Test mehr. Abmelden: Das Gerät erhält nichts mehr. Erlaubnis im Browser blockieren: Die App zeigt die Schritte zur Freigabe; iOS in Safari ohne Installation zeigt den Installationshinweis.
+- [ ] Mit den späteren Aufgaben ergänzen: Mikrofon und Spracherkennung (#73), Standort (#86), Erinnerungen per Web Push (#92), Kamera und QR-Code (#117).

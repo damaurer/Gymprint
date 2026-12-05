@@ -487,7 +487,8 @@ Der KI-Trainer erhält keine Daten aus dem Kontrahenten-Modus.
 3. Die Erinnerung kommt auch bei geschlossener App, in der eigenen Zeitzone. Antippen öffnet Gymprint.
 4. „Test senden" prüft die Zustellung.
 5. Ist die Erlaubnis blockiert, zeigt die App, wo sie in den Browser- bzw. Systemeinstellungen freigegeben wird.
-6. Unter „Geräte" sind alle Geräte mit Benachrichtigungen aufgeführt und einzeln entfernbar.
+6. Unter „Einstellungen → Geräte" sind alle Geräte mit Benachrichtigungen aufgeführt und einzeln entfernbar; „Dieses Gerät" ist markiert. Dort stehen auch die Offline-Daten dieses Geräts (Größe, dauerhafter Speicher, Löschen).
+7. Beim Abmelden wird das Abonnement dieses Geräts entfernt.
 
 Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Planname, Dauer und Satzanzahl. Weitere Benachrichtigungen (neuer Planvorschlag, Vorschlag läuft bald ab, KI-Antwort fertig) lassen sich einzeln ein- und ausschalten. Mitteilungen von Kontrahenten haben eigene Einstellungen (Ruhezeiten, Stummschalten, Details verbergen, siehe A9b.5).
 
@@ -621,7 +622,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI | Zeitlimit pro Lauf | Startwert 120 Sekunden |
 | KI | Tageskontingent | Läufe pro Person und Tag |
 | KI | API-Schlüssel | nur bei externem Anbieter, nach Freigabe |
-| Push | VAPID Public Key, Private Key, Kontakt | Kontakt-Adresse des Betreibers |
+| Push | VAPID-Schlüsselpaar `GYMPRINT_VAPID_PUBLIC_KEY` und `GYMPRINT_VAPID_PRIVATE_KEY` (Base64url, erzeugen mit `node frontend/tools/vapid-keys.mjs`, nur im Geheimnisspeicher), Kontakt `GYMPRINT_VAPID_SUBJECT`; Freigabeliste der Push-Dienste (`gymprint.push.allowed-hosts`), Wiederholungen bei 429 und 5xx (ADR 0064). Ohne Schlüssel bietet die App keine Benachrichtigungen vom Server an | Kontakt-Adresse des Betreibers (`mailto:`); Freigabe FCM, Apple, Mozilla, Windows; 5 Versuche ab 2 Sekunden, höchstens 5 Minuten Abstand |
 | Erinnerungen | Scheduler aktiv | auf genau einer Instanz oder mit Datenbanksperre |
 | Programme | Scheduler aktiv, Zeitfenster nächtlicher Läufe | Startwert 01:00 bis 06:00 Uhr, Läufe werden verteilt |
 | Programme | Priorität und Anteil am Agent-Executor | Startwert höchstens die Hälfte der Plätze für Hintergrundläufe |
@@ -723,6 +724,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
 - Abhängigkeits- und Image-Prüfung bei jedem Build, kritische Lücken innerhalb von 7 Tagen beheben.
 - Client-Secrets und VAPID-Schlüssel jährlich oder bei Verdacht rotieren. Beim Rotieren der VAPID-Schlüssel müssen sich alle Geräte neu für Push registrieren (geschieht beim nächsten App-Start automatisch).
+- **VAPID-Schlüssel wechseln** (ADR 0064): Neues Paar mit `node frontend/tools/vapid-keys.mjs` erzeugen, beide Werte im Geheimnisspeicher ersetzen und Gymprint neu starten (der Start prüft, dass die Schlüssel zusammengehören). Bestehende Abonnements gelten nur für den alten öffentlichen Schlüssel: Bis ein Gerät die App wieder öffnet, lehnen die Push-Dienste Zustellungen an es ab (Metrik `gymprint.push.deliveries`, Ergebnis `failed`). Beim Öffnen vergleicht die App den Schlüssel und abonniert neu, ohne Zutun der Person. Geräte, die lange nicht geöffnet werden, erhalten bis dahin nichts.
 - Keycloak-Admin-Konsole nicht öffentlich erreichbar, Administratoren mit zweitem Faktor.
 - Rate-Limits am Proxy für Login und API, zusätzlich KI-Kontingente in der Anwendung.
 - Content Security Policy, HSTS, X-Content-Type-Options und Referrer-Policy am Proxy oder in der Anwendung setzen.

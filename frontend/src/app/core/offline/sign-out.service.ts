@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { AccountService } from '../auth/account.service';
+import { PushService } from '../notifications/push.service';
 import { LocalStore } from './local-store.service';
 
 export interface SignOutOptions {
@@ -21,6 +22,7 @@ export class SignOutService {
   private readonly store = inject(LocalStore);
   private readonly confirmService = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
+  private readonly push = inject(PushService);
 
   /** `false`, wenn die Person abgebrochen hat. */
   async signOut({ deleteLocalData = false }: SignOutOptions = {}): Promise<boolean> {
@@ -48,6 +50,8 @@ export class SignOutService {
       // Kam in der Zwischenzeit doch eine Änderung dazu, bleibt alles stehen.
       if (!(await this.store.deleteLocalData())) return this.signOut({ deleteLocalData });
     }
+    // Dieses Gerät erhält danach keine Benachrichtigungen dieses Kontos mehr (#91)
+    await this.push.beforeSignOut();
     // Nach dem Abmelden öffnet ein Start ohne Verbindung keine Kopie mehr von selbst (geteilte Geräte).
     this.store.forgetLastUsed();
     this.account.logout();

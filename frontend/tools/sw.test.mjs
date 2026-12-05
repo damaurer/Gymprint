@@ -77,6 +77,10 @@ function runWorker(
     const url = typeof input === 'string' ? input : input.url;
     state.fetched.push(url);
     if (!state.online) throw new TypeError('Failed to fetch');
+    if (url === '/api/push/subscriptions') {
+      state.pushed.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+      return new Response('{}', { status: state.subscriptionStatus ?? 200 });
+    }
     if (url === '/api/sync/push') {
       state.pushed.push({ headers: init.headers, body: JSON.parse(init.body) });
       return new Response('[]', { status: pushStatus });
@@ -631,14 +635,19 @@ describe('Service Worker: Sprachpaket (#73)', () => {
   it('lädt fehlende Dateien, Downloads mit Prüfsumme und die Listen vom Netz', async () => {
     const worker = runWorker(ENTRIES);
     worker.stores.set('gp-voice', new Map([['/voice/runtime/w.js', new Response('alt')]]));
-    const missing = await worker.dispatch('fetch', { request: worker.request('/voice/runtime/x.js') });
+    const missing = await worker.dispatch('fetch', {
+      request: worker.request('/voice/runtime/x.js'),
+    });
     assert.equal(await missing.text(), `network ${ORIGIN}/voice/runtime/x.js`);
     // Mit ?sha= lädt die Seite selbst, am Cache vorbei
     assert.equal(
       await worker.dispatch('fetch', { request: worker.request('/voice/runtime/w.js?sha=1') }),
       undefined,
     );
-    assert.equal(await worker.dispatch('fetch', { request: worker.request('/voice/runtime.json') }), undefined);
+    assert.equal(
+      await worker.dispatch('fetch', { request: worker.request('/voice/runtime.json') }),
+      undefined,
+    );
     assert.equal(
       await worker.dispatch('fetch', { request: worker.request('/voice/models/model.json') }),
       undefined,
@@ -651,5 +660,104 @@ describe('Service Worker: Sprachpaket (#73)', () => {
     worker.stores.set('gp-voice', new Map());
     await worker.dispatch('activate');
     assert.ok(worker.stores.has('gp-voice'));
+  });
+});
+
+describe('Web Push (#91)', () => {
+  const push = (payload) => ({
+    data: {
+      json: () => (typeof payload === 'string' ? JSON.parse(payload) : payload),
+      text: () => String(payload),
+    },
+  });
+
+  it('zeigt jede Nachricht an, mit interner Ziel-Route und Aktionen', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch(
+      'push',
+      push({
+        kind: 'reminder',
+        title: 'Zeit fürs Training',
+        body: 'Push A wartet',
+        url: '/workout',
+        tag: 'gp-reminder',
+        actions: [{ action: 'later', title: 'Später', url: '/settings/devices' }],
+      }),
+    );
+    const [shown] = worker.state.notifications;
+    assert.equal(shown.title, 'Zeit fürs Training');
+    assert.equal(shown.options.body, 'Push A wartet');
+    assert.equal(shown.options.tag, 'gp-reminder');
+    assert.equal(shown.options.data.url, '/workout');
+    assert.deepEqual(JSON.parse(JSON.stringify(shown.options.actions)), [
+      { action: 'later', title: 'Später' },
+    ]);
+  });
+
+  it('zeigt auch bei unlesbarer Nutzlast eine Benachrichtigung und öffnet fremde Ziele nie', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('push', push('kein json'));
+    await worker.dispatch('push', push({ title: 'X', url: 'https://evil.example/' }));
+    await worker.dispatch('push', push({ title: 'Y', url: '//evil.example/workout' }));
+    assert.deepEqual(
+      worker.state.notifications.map((n) => [n.title, n.options.data.url]),
+      [
+        ['Gymprint', '/'],
+        ['X', '/'],
+        ['Y', '/'],
+      ],
+    );
+  });
+
+  it('öffnet beim Antippen den Bereich der Nachricht oder der Aktion', async () => {
+    const worker = runWorker(ENTRIES);
+    const data = {
+      kind: 'push',
+      type: 'test',
+      url: '/settings/devices',
+      actions: [{ action: 'history', url: '/history' }],
+    };
+    const notification = { data, close: () => undefined };
+    await worker.dispatch('notificationclick', { action: '', notification });
+    await worker.dispatch('notificationclick', { action: 'history', notification });
+    await worker.dispatch('notificationclick', {
+      action: '',
+      notification: { data: { ...data, url: '/admin' }, close: () => undefined },
+    });
+    assert.deepEqual(worker.state.opened, [
+      ORIGIN + '/settings/devices',
+      ORIGIN + '/history',
+      ORIGIN + '/',
+    ]);
+  });
+
+  it('meldet ein erneuertes Abonnement mit altem Endpoint und CSRF-Token', async () => {
+    const indexedDB = await signedInDevice([]);
+    const worker = runWorker(ENTRIES, { indexedDB });
+    const subscription = (endpoint) => ({
+      endpoint,
+      options: { applicationServerKey: new Uint8Array([4]).buffer },
+      toJSON: () => ({ endpoint, keys: { p256dh: 'p-' + endpoint, auth: 'a' } }),
+      unsubscribe: async () => (worker.state.unsubscribed = endpoint),
+    });
+    await worker.dispatch('pushsubscriptionchange', {
+      oldSubscription: subscription('https://fcm.googleapis.com/alt'),
+      newSubscription: subscription('https://fcm.googleapis.com/neu'),
+    });
+    assert.equal(worker.state.pushed.length, 1);
+    assert.equal(worker.state.pushed[0].headers['X-XSRF-TOKEN'], 'csrf-123');
+    assert.deepEqual(worker.state.pushed[0].body, {
+      endpoint: 'https://fcm.googleapis.com/neu',
+      keys: { p256dh: 'p-https://fcm.googleapis.com/neu', auth: 'a' },
+      previousEndpoint: 'https://fcm.googleapis.com/alt',
+    });
+
+    // Gerät woanders entfernt: das neue Abonnement wieder aufgeben
+    worker.state.subscriptionStatus = 404;
+    await worker.dispatch('pushsubscriptionchange', {
+      oldSubscription: subscription('https://fcm.googleapis.com/neu'),
+      newSubscription: subscription('https://fcm.googleapis.com/dritt'),
+    });
+    assert.equal(worker.state.unsubscribed, 'https://fcm.googleapis.com/dritt');
   });
 });

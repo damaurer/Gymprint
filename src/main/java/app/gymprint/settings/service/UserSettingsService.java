@@ -43,6 +43,15 @@ public class UserSettingsService {
             .orElse(UserSettings.DEFAULT_WEEK_START);
     }
 
+    /**
+     * Gewählte Sprache der App ({@code de} oder {@code en}), z. B. für Texte von Benachrichtigungen (#91); {@code null},
+     * wenn die Person keine gewählt hat (dann gilt die Sprache des Geräts).
+     */
+    @Transactional(readOnly = true)
+    public String language(UUID ownerId) {
+        return settings.findByIdAndOwnerId(ownerId, ownerId).map(UserSettings::getLanguage).orElse(null);
+    }
+
     /** Kennzahlen für die Einstellungen (FA-SET-08) über die Zählung der Module. */
     public StatisticsDto statistics(UUID ownerId) {
         Map<UserDataStatistic, Long> totals = registry.statistics(ownerId);

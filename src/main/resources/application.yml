@@ -39,6 +39,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
+  messages:
+    basename: i18n/notification
+    fallback-to-system-locale: false
   docker:
     compose:
       # Lokal startet ./mvnw spring-boot:run die Dienste aus compose.yaml (PostgreSQL, Keycloak, Mailpit)
@@ -196,6 +200,19 @@ gymprint:
       bulk-min-equipment: ${GYMPRINT_GYM_ANOMALY_BULK_MIN_EQUIPMENT:10}
       flip-flop-window: ${GYMPRINT_GYM_ANOMALY_FLIP_FLOP_WINDOW:P7D}
       flip-flops: ${GYMPRINT_GYM_ANOMALY_FLIP_FLOPS:3}
+  # Web Push (#91, docs/03 B4 „Push“, ADR 0064): VAPID-Schlüsselpaar nur aus dem Geheimnisspeicher (erzeugen mit
+  # `node frontend/tools/vapid-keys.mjs`); ohne Schlüssel bietet die App keine Benachrichtigungen vom Server an
+  push:
+    vapid-public-key: ${GYMPRINT_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${GYMPRINT_VAPID_PRIVATE_KEY:}
+    subject: ${GYMPRINT_VAPID_SUBJECT:mailto:betrieb@gymprint.app}
+    # Freigabeliste der Push-Dienste (Chrome/Android, Safari/iOS, Firefox, Edge); führender Punkt = Unterdomänen
+    allowed-hosts: fcm.googleapis.com,.push.apple.com,updates.push.services.mozilla.com,.notify.windows.com
+    timeout: 10s
+    # Bei 429, 5xx und Netzfehlern: bis zu 5 Versuche, Abstand ab 2 s verdoppelt, Retry-After geht vor
+    max-attempts: 5
+    initial-retry-delay: 2s
+    max-retry-delay: 5m
   # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
   # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
   geo:
@@ -270,6 +287,14 @@ gymprint:
     # Vorschau und Übernahme geteilter Pläne (#62); bremst das Durchprobieren von Tokens
     shared-plans:
       capacity: 30
+      period: 1h
+    # Anlegen und Erneuern von Push-Abonnements (#91): beim Öffnen der App und nach pushsubscriptionchange
+    push-subscriptions:
+      capacity: 60
+      period: 1h
+    # „Test senden“ (#91); jede Anfrage geht an alle Geräte der Person
+    push-test:
+      capacity: 10
       period: 1h
     # Vorschau und Mitnutzen geteilter Homegyms (#89); bremst das Durchprobieren von Tokens
     gym-shares:

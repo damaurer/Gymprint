@@ -63,6 +63,14 @@
             }
           }
         },
+        "push": {
+          "description": "Geräte mit Benachrichtigungen (#91, ADR 0064): Bezeichnung, Plattform und Zeitpunkte. Endpoint und Schlüssel des Push-Dienstes gehören zum Gerät und bleiben auf dem Server. Der Import übernimmt nichts; jedes Gerät abonniert neu.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subscription": { "type": "array", "items": { "$ref": "#/$defs/pushSubscription" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
           "type": "object",
@@ -291,6 +299,18 @@
         "reason": { "type": ["string", "null"] },
         "until": { "$ref": "#/$defs/nullableTime" },
         "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "pushSubscription": {
+      "type": "object",
+      "required": ["id", "deviceLabel", "platform", "createdAt", "lastSuccessAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "deviceLabel": { "$ref": "#/$defs/nullableString" },
+        "platform": { "$ref": "#/$defs/nullableString" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastSuccessAt": { "$ref": "#/$defs/nullableTime" }
       }
     },
     "settings": {

@@ -11,13 +11,13 @@ import { Switch } from '../../shared/ui/form/switch';
 import { AccountSettings } from './account';
 import { AppearanceSettings } from './appearance';
 import { ChoiceOption, ChoiceRow } from './choice';
+import { DevicesRow } from './devices-row';
 import { DangerSettings } from './danger';
 import { DataSettings } from './data';
 import { GymSettings } from './gym';
 import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
 import { StatisticsSettings } from './statistics';
-import { StorageSettings } from './storage';
 import { VoiceSettings } from './voice';
 
 /**
@@ -35,13 +35,13 @@ import { VoiceSettings } from './voice';
     Card,
     ChoiceRow,
     DangerSettings,
+    DevicesRow,
     DataSettings,
     GymSettings,
     HelpSettings,
     InstallHint,
     InvitationSettings,
     StatisticsSettings,
-    StorageSettings,
     Switch,
     TranslatePipe,
     VoiceSettings,
@@ -119,7 +119,7 @@ import { VoiceSettings } from './voice';
         <h2 id="settings-app" class="group-title">{{ 'settings.groups.app' | translate }}</h2>
         <gp-appearance-settings />
         <gp-install-hint showStatus />
-        <gp-storage-settings />
+        <gp-devices-row />
         <gp-data-settings />
       </section>
 

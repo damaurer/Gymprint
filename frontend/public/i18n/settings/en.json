@@ -56,7 +56,15 @@
       "notPersisted": "The browser has not granted persistent storage. When space runs low, it may delete data that has not been sent yet.",
       "unknown": "The browser does not report how much space is used.",
       "pending": "Changes not sent yet: {{count}}",
-      "noPending": "All changes have been sent."
+      "noPending": "All changes have been sent.",
+      "persist": "Keep data permanently",
+      "delete": "Delete offline data",
+      "deleteOffline": "Online only: without a connection the app could not start afterwards.",
+      "deleteTitle": "Delete offline data?",
+      "deleteMessage": "This device's data will be deleted and then loaded again from the server. Everything in your account stays.",
+      "deleteConfirm": "Delete",
+      "deletePendingMessage": "{{count}} changes have not been sent yet and will be lost. Better wait until you are online again.",
+      "deletePendingConfirm": "Delete anyway"
     },
     "account": {
       "signedInAs": "Signed in as {{name}}.",
@@ -187,6 +195,88 @@
       "favorites": "{{count}} favourites",
       "questions": "Gym questions after training",
       "questionsHint": "At most one “Is this still right?” question about a device. Applies to this device only."
+    },
+    "devices": {
+      "title": "Devices",
+      "rowOn": "Notifications on for this device, offline data",
+      "rowOff": "Notifications and offline data",
+      "failed": "That didn't work. Please try again later.",
+      "groups": {
+        "push": "Notifications",
+        "storage": "Offline data"
+      },
+      "push": {
+        "title": "This device",
+        "on": "Notifications are on for this device.",
+        "explain": "Gymprint can remind and notify you even when the app is closed, e.g. for workout reminders, plan suggestions and answers from the AI coach. You choose which occasions. Your browser will ask for permission next.",
+        "enable": "Turn on notifications",
+        "enabled": "Notifications are on.",
+        "disable": "Turn off on this device",
+        "test": "Send test",
+        "testSent": "Test notification sent to {{count}} device(s).",
+        "blocked": "Notifications are blocked for Gymprint. To allow them:",
+        "iosInstall": "On iPhone and iPad, notifications only arrive in the installed app. Add Gymprint to your home screen and open it from there.",
+        "unavailable": "Notifications are not set up on this server.",
+        "unsupported": "This browser cannot receive notifications from the server."
+      },
+      "blocked": {
+        "chromeAndroid": {
+          "1": "In Chrome, tap the site settings icon next to the address.",
+          "2": "Choose “Permissions”, then “Notifications”.",
+          "3": "Set it to “Allow” and reload Gymprint."
+        },
+        "firefoxAndroid": {
+          "1": "In Firefox, tap the lock next to the address.",
+          "2": "Choose “Notifications” and allow them.",
+          "3": "Reload Gymprint."
+        },
+        "samsung": {
+          "1": "In Samsung Internet, open the menu, then “Settings” → “Sites and downloads”.",
+          "2": "Choose “Notifications” and allow them for Gymprint.",
+          "3": "Reload Gymprint."
+        },
+        "iosApp": {
+          "1": "Open the Settings app on your iPhone or iPad.",
+          "2": "Choose “Notifications”, then “Gymprint”.",
+          "3": "Turn on “Allow Notifications” and open Gymprint again."
+        },
+        "chromeDesktop": {
+          "1": "In Chrome, click the site settings icon left of the address.",
+          "2": "Set “Notifications” to “Allow”.",
+          "3": "Reload Gymprint. Also check that your operating system allows notifications from Chrome."
+        },
+        "edge": {
+          "1": "In Edge, click the lock left of the address.",
+          "2": "Under “Permissions for this site”, set notifications to “Allow”.",
+          "3": "Reload Gymprint."
+        },
+        "firefox": {
+          "1": "In Firefox, click the permissions icon left of the address.",
+          "2": "Remove the block for “Send notifications”.",
+          "3": "Reload Gymprint and turn notifications on again."
+        },
+        "safariMac": {
+          "1": "In Safari, open “Settings” → “Websites” → “Notifications”.",
+          "2": "Set Gymprint to “Allow”.",
+          "3": "Reload Gymprint."
+        },
+        "other": {
+          "1": "Open your browser's site settings for Gymprint.",
+          "2": "Allow notifications.",
+          "3": "Reload Gymprint."
+        }
+      },
+      "list": {
+        "title": "Devices with notifications",
+        "current": "This device",
+        "unnamed": "Unknown device",
+        "lastDelivery": "Last delivered {{when}}",
+        "noDelivery": "Nothing delivered yet",
+        "remove": "Remove {{device}}",
+        "empty": "No device has turned on notifications yet.",
+        "offline": "The device list is only available online.",
+        "failed": "The devices could not be loaded."
+      }
     }
   }
 }
