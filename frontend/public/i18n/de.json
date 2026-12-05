@@ -140,6 +140,7 @@
       "unknownEntity": "Diese Art von Daten kennt der Server nicht. Bitte aktualisiere die App.",
       "unknownField": "Diese Angabe kennt der Server nicht. Bitte aktualisiere die App.",
       "operationNotAllowed": "Diese Änderung ist hier nicht möglich.",
+      "changesExpired": "Der Stand auf diesem Gerät ist zu alt. Die App lädt deine Daten neu.",
       "dependencyFailed": "Nicht übernommen, weil eine frühere Änderung daran gescheitert ist.",
       "deleted": "Nicht übernommen: Das wurde inzwischen auf einem anderen Gerät gelöscht."
     },

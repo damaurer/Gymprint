@@ -1,0 +1,11 @@
+# Realm-Abgleich wöchentlich (#125, ADR 0098, docs/03 B7)
+[Unit]
+Description=Gymprint Realm-Abgleich wöchentlich
+
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

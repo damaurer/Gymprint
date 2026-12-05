@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests für bin/gymprint-deploy und bin/gymprint-secret mit Platzhaltern für docker, cosign und curl (#53, ADR 0028).
+# Tests für bin/gymprint-deploy und bin/gymprint-secret mit Platzhaltern für docker, cosign, curl und
+# bin/gymprint-backup (#53, ADR 0028; Sicherung vor dem Ausrollen #125, ADR 0098).
 # Aufruf: deploy/test/gymprint-deploy.test.sh  (braucht nur bash, flock und coreutils)
 set -euo pipefail
 
@@ -11,6 +12,7 @@ A="sha256:$(printf 'a%.0s' {1..64})"
 B="sha256:$(printf 'b%.0s' {1..64})"
 C="sha256:$(printf 'c%.0s' {1..64})"
 REPO=registry.example/gymprint
+DB_IMAGE="registry.example/gymprint-postgres@sha256:$(printf 'd%.0s' {1..64})"
 
 FAILURES=0
 pass() { printf 'ok    %s\n' "$1"; }
@@ -21,8 +23,10 @@ setup() {
     HOME_DIR="$WORK/home-$RANDOM"
     STUBS="$WORK/stubs-$RANDOM"
     mkdir -p "$HOME_DIR" "$STUBS"
-    touch "$HOME_DIR/.env" "$HOME_DIR/egress.local.txt" "$STUBS/unsigned" "$STUBS/unhealthy" "$STUBS/calls"
+    touch "$HOME_DIR/egress.local.txt" "$STUBS/unsigned" "$STUBS/unhealthy" "$STUBS/calls" "$STUBS/backup-fails"
+    printf 'GYMPRINT_DB_IMAGE=%s\n' "$DB_IMAGE" > "$HOME_DIR/.env"
     mkdir -p "$HOME_DIR/secrets" && printf 'x' > "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD"
+    mkdir -p "$HOME_DIR/secrets-backup" && printf 'x' > "$HOME_DIR/secrets-backup/GYMPRINT_BACKUP_CIPHER_PASS"
 
     # docker: merkt sich das gestartete Image, liefert eine Datenbank und einen Dump
     cat > "$STUBS/docker" <<EOF
@@ -31,8 +35,13 @@ echo "docker \$*" >> "$STUBS/calls"
 case "\$*" in
     *" up -d "*) grep -o 'sha256:[0-9a-f]*' "$HOME_DIR/state/image.env" > "$STUBS/running" ;;
     *" ps -q postgresql") echo db0 ;;
-    *" exec -T postgresql pg_dump "*) echo DUMP ;;
 esac
+EOF
+    # gymprint-backup: merkt sich den Aufruf, scheitert, wenn backup-fails nicht leer ist
+    cat > "$STUBS/backup" <<EOF
+#!/usr/bin/env bash
+echo "backup \$*" >> "$STUBS/calls"
+[[ ! -s "$STUBS/backup-fails" ]]
 EOF
     # cosign: unsigniert sind die Digests in unsigned
     cat > "$STUBS/cosign" <<EOF
@@ -45,13 +54,13 @@ EOF
 #!/usr/bin/env bash
 [[ -f "$STUBS/running" ]] && ! grep -qF "\$(cat "$STUBS/running")" "$STUBS/unhealthy"
 EOF
-    chmod +x "$STUBS"/docker "$STUBS"/cosign "$STUBS"/curl
+    chmod +x "$STUBS"/docker "$STUBS"/cosign "$STUBS"/curl "$STUBS"/backup
 }
 
 run() {
-    GYMPRINT_HOME="$HOME_DIR" GYMPRINT_DOCKER="$STUBS/docker" GYMPRINT_COSIGN="$STUBS/cosign" GYMPRINT_CURL="$STUBS/curl" \
-        GYMPRINT_IMAGE_REPOSITORY="$REPO" GYMPRINT_COSIGN_IDENTITY="https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop" \
-        GYMPRINT_HEALTH_TIMEOUT=1 GYMPRINT_HEALTH_INTERVAL=0.2 GYMPRINT_BACKUP_KEEP="${KEEP:-14}" \
+    GYMPRINT_HOME="$HOME_DIR" GYMPRINT_DOCKER="$STUBS/docker" GYMPRINT_COSIGN="$STUBS/cosign" GYMPRINT_CURL="$STUBS/curl" GYMPRINT_BACKUP="$STUBS/backup" \
+        GYMPRINT_IMAGE_REPOSITORY="$REPO" GYMPRINT_COSIGN_IDENTITY="https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs" \
+        GYMPRINT_HEALTH_TIMEOUT=1 GYMPRINT_HEALTH_INTERVAL=0.2 \
         "$SCRIPT" "$@" > "$WORK/out" 2>&1
 }
 
@@ -63,14 +72,16 @@ check "erstes Ausrollen gelingt" "run deploy $A"
 check "laufendes Image mit Digest in image.env" "[[ \$(state image.env) == GYMPRINT_IMAGE=$REPO@$A ]]"
 check "current ist A, kein previous" "[[ \$(state current) == $A && -z \$(state previous) ]]"
 check "Signatur mit Identität und Aussteller geprüft" \
-    "grep -q -- 'cosign verify $REPO@$A --certificate-identity https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop --certificate-oidc-issuer https://token.actions.githubusercontent.com' $STUBS/calls"
+    "grep -q -- 'cosign verify $REPO@$A --certificate-identity https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs --certificate-oidc-issuer https://token.actions.githubusercontent.com' $STUBS/calls"
 check "Pull per Digest" "grep -q -- 'docker pull --quiet $REPO@$A' $STUBS/calls"
+check "Signatur des Datenbank-Images geprüft" "grep -q -- 'cosign verify $DB_IMAGE --certificate-identity' $STUBS/calls"
+check "erstes Ausrollen ohne laufende Datenbank sichert nicht" "! grep -q '^backup ' $STUBS/calls"
 
 # --- Zweites Ausrollen mit Sicherung
 check "zweites Ausrollen gelingt" "run deploy $B"
 check "current B, previous A" "[[ \$(state current) == $B && \$(state previous) == $A ]]"
-check "Sicherung vor dem Ausrollen" "[[ \$(cat $HOME_DIR/backups/gymprint-*.dump) == DUMP ]]"
-check "Sicherung nur für den Eigentümer lesbar" "[[ \$(stat -c %a $HOME_DIR/backups/gymprint-*.dump) == 600 ]]"
+check "Sicherung mit Wiederherstellungspunkt des neuen Images vor dem Ausrollen" "grep -qx 'backup pre-deploy bbbbbbbbbbbb' $STUBS/calls"
+check "Sicherung vor dem Start" "[[ \$(grep -n 'backup pre-deploy' $STUBS/calls | tail -n 1 | cut -d: -f1) -lt \$(grep -n ' up -d ' $STUBS/calls | tail -n 1 | cut -d: -f1) ]]"
 
 # --- Rücksprung
 check "Rücksprung gelingt" "run rollback"
@@ -119,6 +130,9 @@ setup
 rm "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD"
 check "ohne Datenbank-Passwort in secrets/ abgelehnt" "! run deploy $A && grep -q 'GYMPRINT_DB_PASSWORD fehlt' $WORK/out && [[ -z \$(state current) ]]"
 setup
+rm "$HOME_DIR/secrets-backup/GYMPRINT_BACKUP_CIPHER_PASS"
+check "ohne Schlüssel der Datensicherung abgelehnt" "! run deploy $A && grep -q 'GYMPRINT_BACKUP_CIPHER_PASS fehlt' $WORK/out"
+setup
 rm "$HOME_DIR/egress.local.txt"
 check "ohne egress.local.txt abgelehnt" "! run deploy $A && grep -q 'egress.local.txt fehlt' $WORK/out && ! grep -q 'pull' $STUBS/calls"
 
@@ -127,7 +141,7 @@ setup
 RELEASE='^https://github\.com/damaurer/Gymprint/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
 check "Identität als Muster hat Vorrang" "GYMPRINT_COSIGN_IDENTITY_REGEXP='$RELEASE' run deploy $A && grep -qF -- \"--certificate-identity-regexp $RELEASE --certificate-oidc-issuer\" $STUBS/calls"
 check "Muster passt nur auf Release-Tags" \
-    "[[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/tags/v1.2.3 =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/heads/v1 =~ \$RELEASE ]]"
+    "[[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/tags/v1.2.3 =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/qs =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/heads/v1 =~ \$RELEASE ]]"
 
 # --- Geheimnisse (bin/gymprint-secret, #123)
 SECRET="$(dirname "$SCRIPT")/gymprint-secret"
@@ -140,15 +154,28 @@ check "Wert erscheint nicht in der Ausgabe" "! grep -q geheim $WORK/out"
 check "list nennt nur Namen" "GYMPRINT_HOME=$HOME_DIR $SECRET list | grep -qx GYMPRINT_OIDC_CLIENT_SECRET && ! GYMPRINT_HOME=$HOME_DIR $SECRET list | grep -q geheim"
 check "check meldet fehlende Pflichtwerte" "! GYMPRINT_HOME=$HOME_DIR $SECRET check > $WORK/out 2>&1 && grep -q 'fehlt: GYMPRINT_KC_ADMIN_CLIENT_SECRET' $WORK/out"
 check "ungültiger Name abgelehnt" "! printf 'x' | GYMPRINT_HOME=$HOME_DIR $SECRET set ../etc/passwd 2>/dev/null"
+check "Schlüssel der Datensicherung getrennt in secrets-backup/" \
+    "printf 'k' | GYMPRINT_HOME=$HOME_DIR GYMPRINT_SECRETS_GID=$GID $SECRET set GYMPRINT_BACKUP_S3_KEY > /dev/null && [[ -s $HOME_DIR/secrets-backup/GYMPRINT_BACKUP_S3_KEY && ! -e $HOME_DIR/secrets/GYMPRINT_BACKUP_S3_KEY ]]"
+check "list nennt auch Schlüssel der Datensicherung" "GYMPRINT_HOME=$HOME_DIR $SECRET list | grep -qx GYMPRINT_BACKUP_S3_KEY"
 check "leerer Wert abgelehnt" "! printf '' | GYMPRINT_HOME=$HOME_DIR GYMPRINT_SECRETS_GID=$GID $SECRET set GYMPRINT_AI_KEY_MISTRAL 2>/dev/null"
 
-# --- Aufbewahrung der Sicherungen
+# --- Sicherung scheitert: Ausrollen bricht ab, bevor etwas geändert ist (#125)
 setup
 run deploy "$A"
-for i in 1 2 3; do touch "$HOME_DIR/backups/gymprint-2026010${i}T000000Z.dump"; done
-check "Sicherung mit Aufbewahrung" "KEEP=2 run backup"
-check "nur die zwei neuesten Sicherungen bleiben" \
-    "[[ \$(ls $HOME_DIR/backups | wc -l) == 2 && ! -e $HOME_DIR/backups/gymprint-20260101T000000Z.dump && ! -e $HOME_DIR/backups/gymprint-20260102T000000Z.dump ]]"
+echo fail > "$STUBS/backup-fails"
+check "gescheiterte Sicherung bricht das Ausrollen ab" "! run deploy $B && grep -q 'Sicherung vor dem Ausrollen fehlgeschlagen' $WORK/out"
+check "nach gescheiterter Sicherung läuft A unverändert" "[[ \$(state current) == $A && \$(cat $STUBS/running) == $A ]]"
+
+# --- Datenbank-Image nur mit Digest und Signatur (#125)
+setup
+printf 'GYMPRINT_DB_IMAGE=registry.example/gymprint-postgres:18\n' > "$HOME_DIR/.env"
+check "Datenbank-Image ohne Digest abgelehnt" "! run deploy $A && grep -q 'GYMPRINT_DB_IMAGE ohne Digest' $WORK/out && [[ -z \$(state current) ]]"
+setup
+: > "$HOME_DIR/.env"
+check "ohne Datenbank-Image abgelehnt" "! run deploy $A && grep -q 'GYMPRINT_DB_IMAGE fehlt' $WORK/out"
+setup
+echo "${DB_IMAGE#*@}" >> "$STUBS/unsigned"
+check "unsigniertes Datenbank-Image abgelehnt" "! run deploy $A && ! grep -q 'pull --quiet' $STUBS/calls"
 
 if ((FAILURES > 0)); then
     printf '\n%d Prüfung(en) fehlgeschlagen\n' "$FAILURES"

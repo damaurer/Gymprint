@@ -38,7 +38,9 @@ x-hardening: &hardening
 services:
   postgresql:
     <<: *hardening
-    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    # PostgreSQL mit pgBackRest (#125, ADR 0098), gebaut aus ops/backup/postgres und signiert wie die Anwendung;
+    # immer mit Digest aus .env, bin/gymprint-deploy prüft die Signatur vor jedem Start
+    image: ${GYMPRINT_DB_IMAGE:?GYMPRINT_DB_IMAGE fehlt in .env (ghcr.io/…/gymprint-postgres@sha256:…)}
     # Benutzer postgres des Images; das Volume gehört ihm schon, das Passwort liest es aus secrets/
     user: '999:999'
     group_add: ['10001']
@@ -46,17 +48,31 @@ services:
       POSTGRES_DB: gymprint
       POSTGRES_USER: gymprint
       POSTGRES_PASSWORD_FILE: /run/secrets/gymprint/GYMPRINT_DB_PASSWORD
+      # Zweites Repository (S3, zweites Rechenzentrum in Deutschland); Schlüssel nur in secrets/
+      GYMPRINT_BACKUP_S3_BUCKET: ${GYMPRINT_BACKUP_S3_BUCKET:-}
+      GYMPRINT_BACKUP_S3_ENDPOINT: ${GYMPRINT_BACKUP_S3_ENDPOINT:-}
+      GYMPRINT_BACKUP_S3_REGION: ${GYMPRINT_BACKUP_S3_REGION:-}
+      GYMPRINT_BACKUP_S3_URI_STYLE: ${GYMPRINT_BACKUP_S3_URI_STYLE:-host}
+      GYMPRINT_BACKUP_RETENTION_DAYS: ${GYMPRINT_BACKUP_RETENTION_DAYS:-30}
     volumes:
       - postgresql-data:/var/lib/postgresql
+      # repo1 (lokal) und Spool der asynchronen WAL-Archivierung
+      - pgbackrest-repo:/var/lib/pgbackrest
+      - pgbackrest-spool:/var/spool/pgbackrest
       - ./secrets:/run/secrets/gymprint:ro
+      # Schlüssel der Datensicherung, nur hier (bin/gymprint-secret)
+      - ./secrets-backup:/run/secrets/backup:ro
     tmpfs:
       - /var/run/postgresql
       - /tmp
+      # Konfiguration von pgBackRest mit Schlüsseln, nur im Speicher (Einstiegspunkt des Images)
+      - /run/pgbackrest:uid=999,gid=999,mode=0700
     shm_size: 256m
     mem_limit: 4g
     cpus: 2
     pids_limit: 512
-    networks: [internal]
+    # backup: nur für repo2 (S3); die Firewall des Servers lässt aus diesem Netz nur den S3-Endpunkt zu (ADR 0098)
+    networks: [internal, backup]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U gymprint -d gymprint']
       interval: 5s
@@ -169,6 +185,13 @@ networks:
   app:
     internal: true
   public: {}
+  # Nur PostgreSQL für repo2 (S3); feste Adressen, damit die Firewall (DOCKER-USER) nur den S3-Endpunkt erlaubt
+  backup:
+    ipam:
+      config:
+        - subnet: ${GYMPRINT_BACKUP_SUBNET:-172.30.125.0/24}
 
 volumes:
   postgresql-data:
+  pgbackrest-repo:
+  pgbackrest-spool:

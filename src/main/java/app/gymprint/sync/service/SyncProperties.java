@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param changesLimit Vorgabe für {@code changes}, wenn der Client kein {@code limit} sendet
  * @param maxChangesLimit Obergrenze für {@code limit}
  * @param idempotencyRetention so lange bleibt ein Ergebnis zu einem Idempotenzschlüssel gespeichert
- * @param cleanupCron Zeitplan für das Aufräumen alter Schlüssel ({@code -} schaltet ab)
+ * @param changeRetention so lange bleibt die Änderungsfolge; ältere Stände erhalten 410 und laden neu (#125)
  */
 @ConfigurationProperties("gymprint.sync")
 public record SyncProperties(
@@ -18,5 +18,5 @@ public record SyncProperties(
     int changesLimit,
     int maxChangesLimit,
     Duration idempotencyRetention,
-    String cleanupCron
+    Duration changeRetention
 ) {}

@@ -863,6 +863,183 @@ tests:
               summary: '1 Meldungen zu Gyms älter als 7 Tage'
               description: 'Offene Meldungen warten seit über 7 Tagen auf die Administration.'
               runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#gymreportsoverdue'
+  # Datensicherung (#125): Vollsicherung je Repository älter als 26 Stunden
+  - name: BackupFullMissing
+    interval: 1h
+    input_series:
+      - series: 'gymprint_backup_last_full_success_timestamp_seconds{repo="2",instance="node-exporter:9100",job="node"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 26h
+        alertname: BackupFullMissing
+        exp_alerts: []
+      - eval_time: 27h
+        alertname: BackupFullMissing
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', repo: '2', severity: 'critical'}
+            exp_annotations:
+              summary: 'Keine Vollsicherung in repo2 seit 1d 3h 0m 0s'
+              description: 'Die tägliche Vollsicherung (repo1) bzw. ihre Kopie im zweiten Rechenzentrum (repo2) ist älter als 26 Stunden.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupfullmissing'
+  # WAL-Archivierung: letzter Versuch fehlgeschlagen und seit mehr als 10 Minuten nichts archiviert
+  - name: WalArchivingFailing
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_wal_last_archived_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '60x20'
+      - series: 'gymprint_backup_wal_last_failed_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '0 0 0 120 180 240 300 360 420 480 540 600 660 720 780 840'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: WalArchivingFailing
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: WalArchivingFailing
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'critical'}
+            exp_annotations:
+              summary: 'WAL-Archivierung schlägt fehl'
+              description: 'Seit mehr als 10 Minuten wird keine WAL-Datei archiviert, der letzte Versuch ist fehlgeschlagen; ohne Archiv keine Wiederherstellung auf einen Zeitpunkt (RPO 15 Minuten).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#walarchivingfailing'
+  - name: WalArchivingFailing (kein Alarm ohne Fehlschlag)
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_wal_last_archived_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '60x60'
+      - series: 'gymprint_backup_wal_last_failed_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: WalArchivingFailing
+        exp_alerts: []
+  - name: BackupVerifyFailed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_verify_result{instance="node-exporter:9100",job="node"}'
+        values: '1 1 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BackupVerifyFailed
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: BackupVerifyFailed
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'critical'}
+            exp_annotations:
+              summary: 'Prüfung der Sicherungen mit Fehlern'
+              description: 'pgbackrest verify hat in mindestens einem Repository fehlerhafte Dateien gefunden.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupverifyfailed'
+  - name: RestoreProbeFailed
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_probe_result{instance="node-exporter:9100",job="node"}'
+        values: '1 0'
+      - series: 'gymprint_backup_probe_last_run_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '0 60'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: RestoreProbeFailed
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: RestoreProbeFailed
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'critical'}
+            exp_annotations:
+              summary: 'Wiederherstellungsprobe fehlgeschlagen oder ausgeblieben'
+              description: 'Die wöchentliche Probe aus repo2 ist fehlgeschlagen oder seit mehr als 8 Tagen nicht gelaufen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#restoreprobefailed'
+  - name: RestoreProbeFailed (ausgeblieben)
+    interval: 1d
+    input_series:
+      - series: 'gymprint_backup_probe_result{instance="node-exporter:9100",job="node"}'
+        values: '1x10'
+      - series: 'gymprint_backup_probe_last_run_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 8d
+        alertname: RestoreProbeFailed
+        exp_alerts: []
+      - eval_time: 9d
+        alertname: RestoreProbeFailed
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'critical'}
+            exp_annotations:
+              summary: 'Wiederherstellungsprobe fehlgeschlagen oder ausgeblieben'
+              description: 'Die wöchentliche Probe aus repo2 ist fehlgeschlagen oder seit mehr als 8 Tagen nicht gelaufen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#restoreprobefailed'
+  - name: BackupRepoFull
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_repo_usage_ratio{repo="1",instance="node-exporter:9100",job="node"}'
+        values: '0.85x40'
+      - series: 'gymprint_backup_repo_usage_ratio{repo="2",instance="node-exporter:9100",job="node"}'
+        values: '0.5x40'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: BackupRepoFull
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: BackupRepoFull
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', repo: '1', severity: 'warning'}
+            exp_annotations:
+              summary: 'repo1 zu 85% belegt'
+              description: 'Ein Repository der Datensicherung ist zu mehr als 80 % belegt (repo1: Volume, repo2: Kontingent).'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backuprepofull'
+  - name: BackupMetricsStale
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_metrics_timestamp_seconds{instance="node-exporter:9100",job="node"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: BackupMetricsStale
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: BackupMetricsStale
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'warning'}
+            exp_annotations:
+              summary: 'Kennzahlen der Datensicherung veraltet'
+              description: 'gymprint-backup metrics läuft seit mehr als 15 Minuten nicht; die übrigen Alarme der Datensicherung sehen keinen aktuellen Stand.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#backupmetricsstale'
+  - name: RealmDrift
+    interval: 1m
+    input_series:
+      - series: 'gymprint_backup_realm_drift_result{instance="node-exporter:9100",job="node"}'
+        values: '0 1'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: RealmDrift
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: RealmDrift
+        exp_alerts:
+          - exp_labels: {b6: 'Datensicherung', component: 'infra', severity: 'warning'}
+            exp_annotations:
+              summary: 'Realm weicht vom Repository ab'
+              description: 'Der wöchentliche Realm-Export unterscheidet sich vom Stand in keycloak/realm/gymprint.yaml.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#realmdrift'
+  # Aufbewahrung (#125): 48 Stunden ohne Erfolg je Regel
+  - name: RetentionStalled
+    interval: 1h
+    input_series:
+      - series: 'gymprint_retention_last_success_seconds{rule="sync-changes",instance="gymprint:8080",job="gymprint"}'
+        values: '0x60'
+      - series: 'gymprint_retention_last_success_seconds{rule="ai-runs",instance="gymprint:8080",job="gymprint"}'
+        values: '0 3600 7200 10800 14400 18000 21600 25200 28800 32400 36000 39600 43200 46800 50400 54000 57600 61200 64800 68400 72000 75600 79200 82800 86400 90000 93600 97200 100800 104400 108000 111600 115200 118800 122400 126000 129600 133200 136800 140400 144000 147600 151200 154800 158400 162000 165600 169200 172800 176400 180000'
+    alert_rule_test:
+      - eval_time: 48h
+        alertname: RetentionStalled
+        exp_alerts: []
+      - eval_time: 49h
+        alertname: RetentionStalled
+        exp_alerts:
+          - exp_labels: {b6: 'Aufbewahrung', component: 'app', rule: 'sync-changes', severity: 'warning'}
+            exp_annotations:
+              summary: 'Aufbewahrungsregel sync-changes seit 2d 1h 0m 0s ohne Erfolg'
+              description: 'Eine Aufbewahrungsregel hat seit mehr als 48 Stunden nicht erfolgreich gelöscht; Daten bleiben länger als zugesagt.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#retentionstalled'
   - name: DiskSpaceLow
     interval: 1m
     input_series:

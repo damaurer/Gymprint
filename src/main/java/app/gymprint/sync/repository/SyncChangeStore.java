@@ -122,6 +122,50 @@ public class SyncChangeStore {
 
     public void deleteAllByOwnerId(UUID ownerId) {
         jdbc.update("delete from sync_change where owner_id = ?", ownerId);
+        jdbc.update("delete from sync_change_floor where owner_id = ?", ownerId);
+    }
+
+    /**
+     * Aufbewahrung (#125): löscht höchstens {@code limit} Änderungen vor {@code before} und hebt in derselben Anweisung
+     * die Untergrenze je Person bzw. Bereich ({@code sync_change_floor}) auf die höchste gelöschte Folge-Nummer.
+     * Liefert die Zahl der Zeilen.
+     */
+    public int deleteOlderThan(java.time.Instant before, int limit) {
+        Integer removed = jdbc.queryForObject(
+            "with removed as (delete from sync_change where ctid = any(array(select ctid from sync_change where changed_at < ? limit ?)) returning seq, owner_id, scope), " +
+            "owners as (insert into sync_change_floor (id, owner_id, seq) select gen_random_uuid(), owner_id, max(seq) from removed where owner_id is not null group by owner_id " +
+            "on conflict (owner_id) where owner_id is not null do update set seq = greatest(sync_change_floor.seq, excluded.seq) returning 1), " +
+            "scopes as (insert into sync_change_floor (id, scope, seq) select gen_random_uuid(), scope, max(seq) from removed where scope is not null group by scope " +
+            "on conflict (scope) where scope is not null do update set seq = greatest(sync_change_floor.seq, excluded.seq) returning 1) " +
+            "select count(*) from removed",
+            Integer.class,
+            Timestamp.from(before),
+            limit
+        );
+        return removed == null ? 0 : removed;
+    }
+
+    /**
+     * Höchste gelöschte Folge-Nummer der Person (0 ohne): Ein Gerät mit kleinerem Stand hat Änderungen verpasst, die
+     * es nicht mehr gibt, und lädt neu (410).
+     */
+    public long floor(UUID ownerId) {
+        return jdbc.queryForList("select seq from sync_change_floor where owner_id = ?", Long.class, ownerId).stream().findFirst().orElse(0L);
+    }
+
+    /** Höchste gelöschte Folge-Nummer der genannten Bereiche (0 ohne). */
+    public long scopeFloor(java.util.Collection<String> scopes) {
+        if (scopes.isEmpty()) {
+            return 0;
+        }
+        Long seq = jdbc.queryForObject("select coalesce(max(seq), 0) from sync_change_floor where scope = any(?)", Long.class, (Object) scopes.toArray(String[]::new));
+        return seq == null ? 0 : seq;
+    }
+
+    /** Höchste gelöschte Folge-Nummer aller Bereiche (0 ohne); Untergrenze für {@code scopeSeq} der Erstbefüllung. */
+    public long maxScopeFloor() {
+        Long seq = jdbc.queryForObject("select coalesce(max(seq), 0) from sync_change_floor where scope is not null", Long.class);
+        return seq == null ? 0 : seq;
     }
 
     /** Fester 64-Bit-Schlüssel für die Sperre je Person. */

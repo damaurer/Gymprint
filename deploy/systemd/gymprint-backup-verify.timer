@@ -1,0 +1,12 @@
+# Prüfung der Sicherungen wöchentlich (#125, ADR 0098, docs/03 B7)
+[Unit]
+Description=Gymprint Prüfung der Sicherungen wöchentlich
+
+[Timer]
+OnCalendar=Sun *-*-* 09:00:00
+Persistent=true
+RandomizedDelaySec=5m
+Unit=gymprint-backup@verify.service
+
+[Install]
+WantedBy=timers.target

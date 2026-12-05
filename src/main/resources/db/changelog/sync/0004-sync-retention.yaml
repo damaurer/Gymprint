@@ -1,0 +1,42 @@
+# Aufbewahrung der Änderungsfolge (#125, docs/02 §3.8a): sync_change nach 90 Tagen löschen. Je Person bzw. Bereich
+# steht die höchste gelöschte Folge-Nummer in sync_change_floor; ein Gerät mit älterem Stand erhält 410 und lädt den
+# Stand neu. Geräte, die regelmäßig abgleichen, merken davon nichts.
+databaseChangeLog:
+  - changeSet:
+      id: sync-0004-sync-retention
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: sync_change_floor
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_sync_change_floor
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_sync_change_floor_user_profile
+                    references: user_profile(id)
+              - column:
+                  name: scope
+                  type: varchar(64)
+              - column:
+                  name: seq
+                  type: bigint
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: |
+              alter table sync_change_floor add constraint ck_sync_change_floor_owner_or_scope check ((owner_id is null) <> (scope is null));
+              create unique index ux_sync_change_floor_owner_id on sync_change_floor (owner_id) where owner_id is not null;
+              create unique index ux_sync_change_floor_scope on sync_change_floor (scope) where scope is not null;
+        - createIndex:
+            tableName: sync_change
+            indexName: ix_sync_change_changed_at
+            columns:
+              - column:
+                  name: changed_at

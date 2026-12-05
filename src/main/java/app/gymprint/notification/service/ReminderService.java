@@ -3,6 +3,7 @@ package app.gymprint.notification.service;
 import app.gymprint.account.service.TimeZoneChangedEvent;
 import app.gymprint.account.service.UserProfileService;
 import app.gymprint.notification.repository.ReminderStore;
+import app.gymprint.repository.RestoreEventStore;
 import app.gymprint.notification.repository.ReminderStore.Due;
 import app.gymprint.plan.service.PlanReferences.PlanSummary;
 import app.gymprint.program.service.ProgramScheduleChanged;
@@ -48,7 +49,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Pull“). Neu gerechnet wird dann auch nach jeder Änderung am Wochenplan und nach jedem Abschluss.
  *
  * <p>Nach einem Ausfall holt der Job bis {@link ReminderProperties#catchUp()} verspätet nach; ältere Erinnerungen
- * entfallen ({@code missed}). Protokolliert werden nur Zahlen, nie Plannamen oder Texte (TNFA-05). Metriken:
+ * entfallen ({@code missed}), ebenso Erinnerungen von vor einer Wiederherstellung der Datenbank (#125, TNFA-15). Protokolliert werden nur Zahlen, nie Plannamen oder Texte (TNFA-05). Metriken:
  * {@code gymprint.reminders} (Ergebnis je Erinnerung) und {@code gymprint.reminders.delay} (Verspätung gegenüber dem
  * geplanten Zeitpunkt).
  */
@@ -84,6 +85,7 @@ public class ReminderService {
     private final Clock clock;
     private final MeterRegistry meters;
     private final TransactionTemplate transactions;
+    private final RestoreEventStore restores;
 
     ReminderService(
         ReminderStore store,
@@ -96,8 +98,10 @@ public class ReminderService {
         ReminderProperties properties,
         Clock clock,
         MeterRegistry meters,
-        PlatformTransactionManager transactionManager
+        PlatformTransactionManager transactionManager,
+        RestoreEventStore restores
     ) {
+        this.restores = restores;
         this.store = store;
         this.settings = settings;
         this.profiles = profiles;
@@ -206,7 +210,9 @@ public class ReminderService {
             return Optional.empty();
         }
         Instant window = now.minus(properties.catchUp());
-        boolean late = due.scheduledAt().isBefore(window);
+        // Nach einer Wiederherstellung (#125): Ob eine Erinnerung vor diesem Zeitpunkt schon hinausging, weiß die
+        // zurückgespielte Datenbank nicht; sie entfällt wie eine verpasste, statt doppelt zu kommen
+        boolean late = due.scheduledAt().isBefore(window) || !restores.mayNotify(due.scheduledAt());
         UUID id = UUID.randomUUID();
         boolean taken = store.claim(id, due.ownerId(), due.scheduledAt(), late ? MISSED : PENDING, now);
         Instant base = due.scheduledAt().isAfter(window) ? due.scheduledAt() : window;
@@ -285,10 +291,5 @@ public class ReminderService {
     private ZoneId zone(UUID ownerId) {
         ZoneId zone = profiles.timeZone(ownerId);
         return zone != null ? zone : properties.defaultZone();
-    }
-
-    /** Aufbewahrung des Protokolls. */
-    public int purge(Instant now) {
-        return store.purge(now.minus(properties.retention()));
     }
 }

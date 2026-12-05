@@ -8,7 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.gymprint.account.data.UserDataRegistry;
 import app.gymprint.notification.FakePushService;
-import app.gymprint.rival.service.RivalEventJobs;
+import app.gymprint.retention.RetentionJob;
+import app.gymprint.retention.RetentionPolicy.Cadence;
 import app.gymprint.rival.service.RivalStatus;
 import app.gymprint.test.TestUser;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -40,7 +41,7 @@ class RivalPrivacyIT extends AbstractRivalPrivacyIT {
     private static FakePushService pushService;
 
     @Autowired
-    private RivalEventJobs jobs;
+    private RetentionJob retention;
 
     @Autowired
     private MeterRegistry meters;
@@ -80,7 +81,7 @@ class RivalPrivacyIT extends AbstractRivalPrivacyIT {
         double reactions = meters.counter("gymprint.rival.retention", "kind", "reaction").count();
         double protocols = meters.counter("gymprint.rival.retention", "kind", "protocol").count();
 
-        jobs.purge();
+        retention.run(Cadence.DAILY);
 
         // Nach 90 Tagen alles weg
         assertThat(count("select count(*) from rival_event where id = ?", old)).isZero();
@@ -101,7 +102,7 @@ class RivalPrivacyIT extends AbstractRivalPrivacyIT {
         assertThat(meters.counter("gymprint.rival.retention", "kind", "reaction").count()).isGreaterThanOrEqualTo(reactions + 1);
         assertThat(meters.counter("gymprint.rival.retention", "kind", "protocol").count()).isGreaterThanOrEqualTo(protocols + 2);
         // Ein zweiter Lauf ändert nichts mehr an diesen Zeilen
-        jobs.purge();
+        retention.run(Cadence.DAILY);
         assertThat(count("select count(*) from rival_delivery where event_id = ?", week)).isOne();
     }
 

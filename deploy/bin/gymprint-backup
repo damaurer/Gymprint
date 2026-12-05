@@ -1,0 +1,270 @@
+#!/usr/bin/env bash
+# Datensicherung und Wiederherstellung von Gymprint mit pgBackRest (#125, ADR 0098, docs/03 B7, ops/backup/RESTORE.md).
+#
+#   gymprint-backup stanza               Stanza anlegen bzw. prüfen (einmalig nach der Einrichtung, idempotent)
+#   gymprint-backup full                 Vollsicherung in repo1, danach in repo2 (täglich, Timer gymprint-backup-full)
+#   gymprint-backup pre-deploy <tag>     inkrementelle Sicherung und Wiederherstellungspunkt release-<tag>
+#                                        (ruft bin/gymprint-deploy vor jedem Ausrollen; Fehler bricht das Ausrollen ab)
+#   gymprint-backup verify               Sicherungen beider Repositories prüfen (wöchentlich)
+#   gymprint-backup metrics              Kennzahlen für node_exporter schreiben (alle 5 Minuten)
+#   gymprint-backup probe [--repo N]     Wiederherstellungsprobe aus repo2 (wöchentlich, docs/03 B7)
+#   gymprint-backup post-restore         nach einer Wiederherstellung, vor dem Start von Gymprint: neue Sync-Epoche,
+#                                        Sperre für alte Benachrichtigungen, Abgleich mit Keycloak als Probelauf
+#   gymprint-backup reconcile [--apply --allow N]
+#                                        Stand des Abgleichs zeigen bzw. Löschen bis N Konten freigeben
+#
+# Inhalte der Datenbank erscheinen nie in der Ausgabe; der Abgleich nennt nur Zahlen (TNFA-05).
+set -euo pipefail
+
+HOME_DIR="${GYMPRINT_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+if [[ -f "$HOME_DIR/deploy.env" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME_DIR/deploy.env"
+fi
+
+DOCKER="${GYMPRINT_DOCKER:-docker}"
+STATE="$HOME_DIR/state"
+METRICS_DIR="${GYMPRINT_BACKUP_METRICS_DIR:-$STATE/metrics}"
+METRICS_FILE="$METRICS_DIR/gymprint_backup.prom"
+RESULTS="$STATE/backup"
+PROBE_TIMEOUT="${GYMPRINT_PROBE_TIMEOUT:-900}"
+
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+fail() { log "FEHLER: $*" >&2; exit 1; }
+
+compose() {
+    # shellcheck disable=SC2086 # GYMPRINT_DOCKER darf aus mehreren Wörtern bestehen
+    $DOCKER compose --project-directory "$HOME_DIR" -f "$HOME_DIR/compose.yaml" \
+        --env-file "$HOME_DIR/.env" --env-file "$STATE/image.env" "$@"
+}
+
+pgbackrest() { compose exec -T postgresql pgbackrest --stanza=gymprint "$@"; }
+psql_db() { compose exec -T postgresql psql -U gymprint -d gymprint -v ON_ERROR_STOP=1 -qAt "$@"; }
+
+repo2_configured() { grep -q '^GYMPRINT_BACKUP_S3_BUCKET=.\+' "$HOME_DIR/.env" 2>/dev/null; }
+
+# Ergebnis eines Laufs für die Kennzahlen merken: <name> <0|1>
+remember() {
+    mkdir -p "$RESULTS"
+    printf '%s %s\n' "$2" "$(date -u +%s)" > "$RESULTS/$1.tmp"
+    mv "$RESULTS/$1.tmp" "$RESULTS/$1"
+}
+recalled() { cat "$RESULTS/$1" 2>/dev/null || true; }
+
+stanza() {
+    log "Stanza gymprint anlegen bzw. prüfen"
+    pgbackrest stanza-create
+    pgbackrest check
+}
+
+full() {
+    log "Vollsicherung repo1"
+    pgbackrest --repo=1 --type=full backup
+    if repo2_configured; then
+        log "Vollsicherung repo2"
+        pgbackrest --repo=2 --type=full backup
+    fi
+    metrics
+}
+
+pre_deploy() {
+    local tag="${1:-}"
+    [[ "$tag" =~ ^[A-Za-z0-9._-]{1,48}$ ]] || fail "Ungültiger Name für den Wiederherstellungspunkt: erwartet Buchstaben, Ziffern, . _ -"
+    log "Sicherung vor dem Ausrollen ($tag)"
+    pgbackrest --repo=1 --type=incr backup || fail "Sicherung vor dem Ausrollen fehlgeschlagen"
+    log "Wiederherstellungspunkt release-$tag"
+    psql_db -c "select pg_create_restore_point('release-$tag')" > /dev/null ||
+        fail "Wiederherstellungspunkt release-$tag nicht angelegt"
+    # WAL mit dem Punkt sofort archivieren, damit er auch in repo2 liegt
+    psql_db -c "select pg_switch_wal()" > /dev/null || true
+}
+
+verify() {
+    local ok=1 repo
+    for repo in 1 2; do
+        [[ "$repo" == 2 ]] && ! repo2_configured && continue
+        log "Prüfe repo$repo"
+        if ! pgbackrest --repo="$repo" verify; then
+            log "repo$repo: Prüfung mit Fehlern" >&2
+            ok=0
+        fi
+    done
+    remember verify "$ok"
+    metrics
+    ((ok == 1)) || fail "Prüfung der Sicherungen mit Fehlern"
+}
+
+# Kennzahlen für node_exporter (Textfile-Collector, docs/03 B6). Schreibt atomar; node_exporter liest die Datei.
+metrics() {
+    local info archiver now
+    now="$(date -u +%s)"
+    info="$(pgbackrest --output=json info 2> /dev/null || echo '[]')"
+    archiver="$(psql_db -c "select coalesce(extract(epoch from last_archived_time)::bigint, 0), coalesce(extract(epoch from last_failed_time)::bigint, 0) from pg_stat_archiver" 2> /dev/null || echo '0|0')"
+    local repo1_bytes repo2_quota
+    repo1_bytes="$(compose exec -T postgresql df -B1 --output=size,used /var/lib/pgbackrest 2> /dev/null | tail -n 1 || true)"
+    repo2_quota="$(sed -n 's/^GYMPRINT_BACKUP_REPO2_QUOTA_BYTES=\([0-9]*\)$/\1/p' "$HOME_DIR/.env" | tail -n 1)"
+    mkdir -p "$METRICS_DIR"
+    python3 - "$info" "$archiver" "$repo1_bytes" "${repo2_quota:-0}" "$now" "$(recalled verify)" "$(recalled probe)" "$(recalled realm-drift)" "$(repo2_configured && echo 1 || echo 0)" > "$METRICS_FILE.tmp" <<'PY'
+import json, sys
+
+info_text, archiver, repo1_df, repo2_quota, now, verify, probe, drift, repo2 = sys.argv[1:]
+lines = []
+
+
+def metric(name, help_text, kind, samples):
+    lines.append(f"# HELP {name} {help_text}")
+    lines.append(f"# TYPE {name} {kind}")
+    for labels, value in samples:
+        label_text = ",".join(f'{key}="{val}"' for key, val in labels.items())
+        lines.append(f"{name}{{{label_text}}} {value}" if label_text else f"{name} {value}")
+
+
+try:
+    stanzas = json.loads(info_text)
+except json.JSONDecodeError:
+    stanzas = []
+last_full, repo_bytes = {"1": 0, "2": 0}, {"1": 0, "2": 0}
+for stanza in stanzas:
+    for backup in stanza.get("backup", []):
+        repo = str(backup.get("database", {}).get("repo-key", 1))
+        repo_bytes[repo] = repo_bytes.get(repo, 0) + int(backup.get("info", {}).get("repository", {}).get("delta", 0) or 0)
+        if backup.get("type") == "full":
+            last_full[repo] = max(last_full.get(repo, 0), int(backup.get("timestamp", {}).get("stop", 0) or 0))
+repos = ["1", "2"] if repo2 == "1" else ["1"]
+metric("gymprint_backup_last_full_success_timestamp_seconds", "Ende der letzten Vollsicherung je Repository", "gauge",
+       [({"repo": repo}, last_full.get(repo, 0)) for repo in repos])
+archived, failed = (archiver.strip().split("|") + ["0", "0"])[:2]
+metric("gymprint_backup_wal_last_archived_timestamp_seconds", "Letzte erfolgreich archivierte WAL-Datei", "gauge", [({}, archived or 0)])
+metric("gymprint_backup_wal_last_failed_timestamp_seconds", "Letzter Fehlschlag der WAL-Archivierung", "gauge", [({}, failed or 0)])
+usage = []
+parts = repo1_df.split()
+if len(parts) == 2 and int(parts[0]) > 0:
+    usage.append(({"repo": "1"}, round(int(parts[1]) / int(parts[0]), 4)))
+if repo2 == "1" and int(repo2_quota or 0) > 0:
+    usage.append(({"repo": "2"}, round(repo_bytes.get("2", 0) / int(repo2_quota), 4)))
+metric("gymprint_backup_repo_usage_ratio", "Belegung des Repositorys (repo1 Volume, repo2 gegen das Kontingent)", "gauge", usage)
+for result, last_run, stored, help_text in (
+    ("gymprint_backup_verify_result", "gymprint_backup_verify_last_run_timestamp_seconds", verify,
+     "Letzte Prüfung der Sicherungen ohne Fehler (1) oder mit Fehlern (0)"),
+    ("gymprint_backup_probe_result", "gymprint_backup_probe_last_run_timestamp_seconds", probe,
+     "Letzte Wiederherstellungsprobe bestanden (1) oder nicht (0)"),
+    ("gymprint_backup_realm_drift_result", "gymprint_backup_realm_drift_last_run_timestamp_seconds", drift,
+     "Letzter Vergleich des Realms: 0 = wie im Repository, 1 = abweichend"),
+):
+    if stored.strip():
+        value, at = stored.split()
+        metric(result, help_text, "gauge", [({}, value)])
+        metric(last_run, f"Zeitpunkt: {help_text}", "gauge", [({}, at)])
+metric("gymprint_backup_metrics_timestamp_seconds", "Zeitpunkt dieser Kennzahlen", "gauge", [({}, now)])
+print("\n".join(lines))
+PY
+    chmod 644 "$METRICS_FILE.tmp"
+    mv "$METRICS_FILE.tmp" "$METRICS_FILE"
+}
+
+# Wiederherstellungsprobe (docs/03 B7): neueste Sicherung aus repo2 in einen frischen Container, prüfen, Schema
+# vergleichen, Gymprint ohne Zeitpläne, Push und Netz dagegen starten, alles wieder löschen, Ergebnis als Kennzahl.
+probe() {
+    local repo=2
+    if [[ "${1:-}" == --repo ]]; then repo="${2:?--repo braucht 1 oder 2}"; fi
+    [[ "$repo" == 1 || "$repo" == 2 ]] || fail "--repo 1 oder 2"
+    if [[ "$repo" == 2 ]] && ! repo2_configured; then
+        log "repo2 nicht eingerichtet, Probe aus repo1"
+        repo=1
+    fi
+    local project="gymprint-probe"
+    local probe_compose=("$DOCKER" compose -p "$project" --project-directory "$HOME_DIR" -f "$HOME_DIR/probe.compose.yaml"
+        --env-file "$HOME_DIR/.env" --env-file "$STATE/image.env")
+    cleanup() { "${probe_compose[@]}" down -v --remove-orphans > /dev/null 2>&1 || true; }
+    trap cleanup EXIT
+    cleanup
+    local result=0
+    if GYMPRINT_PROBE_REPO="$repo" probe_run "${probe_compose[@]}"; then
+        result=1
+        log "Wiederherstellungsprobe aus repo$repo bestanden"
+    else
+        log "Wiederherstellungsprobe aus repo$repo fehlgeschlagen" >&2
+    fi
+    cleanup
+    trap - EXIT
+    remember probe "$result"
+    metrics || true
+    ((result == 1))
+}
+
+probe_run() {
+    local run=("$@")
+    log "Probe: Wiederherstellung aus repo$GYMPRINT_PROBE_REPO"
+    GYMPRINT_PROBE_REPO="$GYMPRINT_PROBE_REPO" "${run[@]}" run --rm restore || return 1
+    GYMPRINT_PROBE_REPO="$GYMPRINT_PROBE_REPO" "${run[@]}" up -d --wait postgresql || return 1
+    log "Probe: pg_amcheck"
+    "${run[@]}" exec -T postgresql pg_amcheck -U gymprint -d gymprint --heapallindexed --no-dependent-toast --quiet || return 1
+    log "Probe: Schema gegen die laufende Datenbank"
+    local expected actual
+    expected="$(psql_db -c "select count(*) from databasechangelog")"
+    actual="$("${run[@]}" exec -T postgresql psql -U gymprint -d gymprint -qAt -c "select count(*) from databasechangelog")"
+    if [[ "$expected" != "$actual" ]]; then
+        log "Probe: $actual Changesets wiederhergestellt, laufende Datenbank hat $expected (Sicherung älter als das letzte Ausrollen?)" >&2
+        [[ "$actual" -le "$expected" ]] || return 1
+    fi
+    log "Probe: Gymprint gegen die wiederhergestellte Datenbank starten"
+    "${run[@]}" up -d gymprint || return 1
+    local deadline=$((SECONDS + PROBE_TIMEOUT))
+    while ((SECONDS < deadline)); do
+        if "${run[@]}" run --rm --no-deps probe-check > /dev/null 2>&1; then
+            return 0
+        fi
+        sleep 5
+    done
+    log "Probe: Gymprint nicht bereit nach ${PROBE_TIMEOUT}s" >&2
+    return 1
+}
+
+post_restore() {
+    local target="${1:-unbekannt}"
+    [[ "$target" =~ ^[A-Za-z0-9:._+-]{1,64}$ ]] || fail "Ungültiges Ziel (Zeitpunkt oder Wiederherstellungspunkt)"
+    log "Wiederherstellung festhalten (Ziel $target): neue Sync-Epoche, Sperre alter Benachrichtigungen, Abgleich als Probelauf"
+    psql_db -c "insert into restore_event (id, restored_at, target, reconcile_dry_run) values (gen_random_uuid(), now(), '$target', true) returning id"
+}
+
+reconcile() {
+    if [[ "${1:-}" != --apply ]]; then
+        psql_db -F ' ' -c "select id, restored_at, reconcile_status, coalesce(reconcile_found::text, '-'), coalesce(reconcile_deleted::text, '-') from restore_event order by restored_at desc limit 5" |
+            while read -r id at status found deleted; do
+                printf 'Wiederherstellung %s (%s): Abgleich %s, ohne Keycloak-Konto %s, gelöscht %s\n' "$id" "$at" "$status" "$found" "$deleted"
+            done
+        return 0
+    fi
+    [[ "${2:-}" == --allow && "${3:-}" =~ ^[0-9]{1,6}$ ]] || fail "Aufruf: reconcile --apply --allow <Anzahl>"
+    local allow="$3"
+    log "Abgleich der neuesten Wiederherstellung freigeben: höchstens $allow Konten löschen"
+    psql_db -c "update restore_event set reconcile_dry_run = false, reconcile_allow = $allow, reconcile_status = 'pending' where id = (select id from restore_event order by restored_at desc limit 1)" > /dev/null
+}
+
+main() {
+    mkdir -p "$STATE"
+    [[ -f "$HOME_DIR/.env" ]] || fail "$HOME_DIR/.env fehlt (Vorlage .env.example)"
+    local command="${1:-}"
+    shift || true
+    # Nie zwei Läufe gleichzeitig (eigene Sperre; gymprint-deploy ruft pre-deploy unter seiner Sperre auf)
+    exec 8> "$STATE/.backup-lock"
+    flock -w 3600 8 || fail "Ein anderer Sicherungslauf hält die Sperre"
+    case "$command" in
+        stanza) stanza ;;
+        full) full ;;
+        pre-deploy) pre_deploy "$@" ;;
+        verify) verify ;;
+        metrics) metrics ;;
+        probe) probe "$@" ;;
+        post-restore) post_restore "$@" ;;
+        reconcile) reconcile "$@" ;;
+        realm-drift-result)
+            [[ "${1:-}" =~ ^[01]$ ]] || fail "realm-drift-result 0|1"
+            remember realm-drift "$1"
+            metrics || true
+            ;;
+        *) fail "Unbekannter Befehl. Erlaubt: stanza | full | pre-deploy <tag> | verify | metrics | probe | post-restore <ziel> | reconcile" ;;
+    esac
+}
+
+main "$@"

@@ -1,0 +1,12 @@
+# Realm-Export wöchentlich mit dem Stand im Repository vergleichen (#125, ADR 0098, docs/03 B7). Zugang zu Keycloak
+# wie keycloak-config-cli aus /opt/gymprint/keycloak-export.env (nur root und gymprint lesbar), erwarteter Stand
+# /opt/gymprint/keycloak/gymprint.yaml (mit jedem Release aus keycloak/realm/ kopieren).
+[Unit]
+Description=Gymprint Realm-Abgleich
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=gymprint
+EnvironmentFile=/opt/gymprint/keycloak-export.env
+ExecStart=/opt/gymprint/bin/gymprint-realm-drift --expected /opt/gymprint/keycloak/gymprint.yaml --export-dir /opt/gymprint/backups/realm --record /opt/gymprint/bin/gymprint-backup

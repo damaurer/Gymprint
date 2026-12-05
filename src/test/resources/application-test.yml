@@ -31,12 +31,16 @@ gymprint:
   invitations:
     # Tests rufen den Lauf selbst auf, mit verstellter Uhr
     cleanup-cron: "-"
-  sync:
-    cleanup-cron: "-"
   events:
     # Tests rufen den Nachhol-Lauf selbst auf (OutboxIT); sofort nach dem Commit wird trotzdem zugestellt
     retry-cron: "-"
-    cleanup-cron: "-"
+  # Tests rufen die Aufbewahrung selbst auf (RetentionPoliciesIT)
+  retention:
+    daily-cron: "-"
+    hourly-cron: "-"
+  restore:
+    # Tests rufen den Abgleich selbst auf (RestoreIT)
+    reconcile-cron: "-"
   account-deletion:
     # Tests rufen den Lauf selbst auf, mit verstellter Uhr
     retry-cron: "-"
@@ -69,14 +73,12 @@ gymprint:
     events:
       # Tests rufen Veröffentlichen und Versand selbst auf (RivalEventIT), mit verstellter Uhr
       dispatch-cron: "-"
-      cleanup-cron: "-"
     anomalies:
       # RivalAdminIT ruft die Erkennung selbst auf
       cron: "-"
   reminders:
     # Tests rufen den Versand selbst auf, mit festen Zeitpunkten (ReminderIT)
     cron: "-"
-    purge-cron: "-"
     # Eine Person je Seite: Die Tests teilen sich die Datenbank, so laufen alle Läufe über das Blättern
     batch-size: 1
   ai:
@@ -88,12 +90,11 @@ gymprint:
     max-retry-delay: 50ms
     failure-threshold: 3
     open-duration: 1h
-    # Kurzes Zeitlimit für AgentRunIT; Aufbewahrung ruft der Test selbst auf
+    # Kurzes Zeitlimit für AgentRunIT
     runs:
       timeout: 3s
       flush-interval: 100ms
       heartbeat: 1s
-      cleanup-cron: "-"
   program:
     automation:
       # Tests rufen Takt, Nacht und Ablauf selbst auf (ProgramAutomationIT)

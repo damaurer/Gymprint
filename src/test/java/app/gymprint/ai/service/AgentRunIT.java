@@ -86,7 +86,7 @@ class AgentRunIT extends AbstractRepositoryIT {
     private AgentRunService service;
 
     @Autowired
-    private AgentRunRetentionJob retention;
+    private app.gymprint.retention.RetentionJob retention;
 
     @Autowired
     private AiModelConfigRepository configs;
@@ -582,7 +582,7 @@ class AgentRunIT extends AbstractRepositoryIT {
         );
         jdbc.update("update agent_run set created_at = ? where id = ?", java.sql.Timestamp.from(Instant.now().minus(Duration.ofDays(91))), old.runId());
 
-        retention.purge();
+        retention.run(app.gymprint.retention.RetentionPolicy.Cadence.DAILY);
 
         assertThat(inTx(() -> runs.existsByIdAndOwnerId(old.runId(), user.ownerId()))).isFalse();
         assertThat(inTx(() -> runs.existsByIdAndOwnerId(recent.runId(), user.ownerId()))).isTrue();

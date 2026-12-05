@@ -41,7 +41,7 @@ Operation: `idempotencyKey`, `entity`, `id`, `baseVersion`, `op` (`CREATE`, `UPD
 - Zuerst wird der Schlüssel in `idempotency_key` beansprucht (`insert … on conflict do nothing`), am Ende das Ergebnis als JSON-Text gespeichert. Text statt `jsonb`, damit die Antwort beim zweiten Mal Zeichen für Zeichen gleich ist.
 - Gibt es den Schlüssel schon, kommt das gespeicherte Ergebnis zurück. Läuft dieselbe Operation gerade parallel, wartet die Datenbank am eindeutigen Schlüssel auf deren Ende.
 - Lehnt ein Handler ab, wird alles aus der Transaktion zurückgerollt und die Ablehnung in einer neuen Transaktion gespeichert. Savepoints würden den Zustand von Hibernate nicht zurücksetzen.
-- Der Schlüssel gilt je Person; die Aufbewahrung beträgt 30 Tage (`IdempotencyCleanupJob`, täglich, ShedLock).
+- Der Schlüssel gilt je Person; die Aufbewahrung beträgt 30 Tage (`IdempotencyCleanupJob`, täglich, ShedLock). Seit #125 Aufbewahrungsregel `idempotency-keys` im gemeinsamen Lauf (ADR 0098); die Änderungsfolge selbst gilt seitdem 90 Tage, ältere Stände erhalten 410.
 - Scheitert eine Operation (`REJECTED`, `FAILED`), bekommen spätere Operationen auf dasselbe Objekt `error.sync.dependencyFailed`; alle anderen laufen weiter.
 
 ### Lückenlose Änderungsfolge

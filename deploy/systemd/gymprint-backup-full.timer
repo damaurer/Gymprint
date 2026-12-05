@@ -1,0 +1,12 @@
+# Vollsicherung täglich (repo1, danach repo2) (#125, ADR 0098, docs/03 B7)
+[Unit]
+Description=Gymprint Vollsicherung täglich (repo1, danach repo2)
+
+[Timer]
+OnCalendar=*-*-* 22:30:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=gymprint-backup@full.service
+
+[Install]
+WantedBy=timers.target

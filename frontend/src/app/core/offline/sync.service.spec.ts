@@ -567,6 +567,112 @@ describe('SyncService', () => {
     });
   });
 
+  describe('restore of the server (#125)', () => {
+    async function synced(db: LocalDb, epoch = 'initial') {
+      await db.syncState.put({ key: 'changes', seq: 40, at: '' });
+      await db.syncState.put({ key: 'scope', seq: 0, at: '' });
+      await db.meta.put({ key: 'syncEpoch', value: epoch });
+      await db.records('workout-session').bulkPut([
+        {
+          id: 'recent',
+          version: 2,
+          fieldClock: {},
+          startedAt: '2026-11-25T18:00:00Z',
+          endedAt: '2026-11-25T19:00:00Z',
+          planName: 'Push',
+          rating: null,
+          durationSeconds: 3600,
+          exercises: [{ id: 'e1', sets: [{ id: 'x1', reps: 10 }] }],
+        },
+        {
+          id: 'old',
+          version: 1,
+          fieldClock: {},
+          startedAt: '2026-11-24T06:00:00Z',
+          endedAt: '2026-11-24T07:00:00Z',
+          exercises: [],
+        },
+      ]);
+    }
+
+    it('remembers the epoch of the first answer without reloading', async () => {
+      const { db, sync, http } = await setup();
+      await db.syncState.put({ key: 'changes', seq: 3, at: '' });
+      await db.syncState.put({ key: 'scope', seq: 0, at: '' });
+
+      const running = sync.sync();
+      (await request(http, 'GET', '/api/sync/changes')).flush({
+        changes: [],
+        next: 3,
+        more: false,
+        epoch: 'initial',
+      });
+      await running;
+
+      expect((await db.meta.get('syncEpoch'))?.value).toBe('initial');
+    });
+
+    it('resends sessions of the last 24 hours and reloads when the epoch changes', async () => {
+      const { db, sync, http } = await setup();
+      await synced(db);
+
+      const running = sync.sync();
+      (await request(http, 'GET', '/api/sync/changes')).flush({
+        changes: [],
+        next: 12,
+        more: false,
+        epoch: 'r1',
+      });
+      const resent = await push(http, (ops) => ops.map((op) => applied(op, {})));
+      await snapshot(http, { 'workout-session': [{ id: 'recent', version: 1 }] }, 12);
+      await changes(http, [], 12);
+      await running;
+
+      expect(resent).toEqual([
+        {
+          idempotencyKey: expect.any(String),
+          entity: 'workout-session',
+          id: 'recent',
+          op: 'CREATE',
+          clientTs: '2026-11-26T08:00:00.000Z',
+          patch: {
+            startedAt: '2026-11-25T18:00:00Z',
+            endedAt: '2026-11-25T19:00:00Z',
+            planName: 'Push',
+            exercises: [{ id: 'e1', sets: [{ id: 'x1', reps: 10 }] }],
+          },
+        },
+      ]);
+      expect((await db.records('workout-session').toArray()).map((r) => r.id)).toEqual(['recent']);
+      expect(await db.syncState.get('changes')).toMatchObject({ seq: 12 });
+      expect(sync.failed()).toBe(false);
+    });
+
+    it('takes the same path when the server no longer keeps changes this old (410)', async () => {
+      const { db, sync, http } = await setup();
+      await synced(db, 'r1');
+      await db.meta.delete('syncEpoch');
+
+      const running = sync.sync();
+      (await request(http, 'GET', '/api/sync/changes')).flush(
+        { errorKey: 'error.sync.changesExpired' },
+        { status: 410, statusText: 'Gone' },
+      );
+      const resent = await push(http, (ops) => ops.map((op) => applied(op, {})));
+      (await request(http, 'GET', '/api/sync/snapshot')).flush({
+        seq: 50,
+        epoch: 'r1',
+        entities: {},
+      });
+      await changes(http, [], 50);
+      await running;
+
+      expect(resent.map((op) => op.id)).toEqual(['recent']);
+      expect((await db.meta.get('syncEpoch'))?.value).toBe('r1');
+      expect(await db.syncState.get('changes')).toMatchObject({ seq: 50 });
+    });
+  });
+
   it('keeps pending set corrections when their session arrives from the server (#75)', async () => {
     const { store, db, sync, http } = await setup();
     await db.syncState.put({ key: 'changes', seq: 0, at: '' });

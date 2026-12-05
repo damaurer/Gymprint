@@ -1,0 +1,114 @@
+# Wiederherstellungsprobe (#125, ADR 0098, docs/03 B7): eigenes Compose-Projekt gymprint-probe, nur über
+# bin/gymprint-backup probe (Timer wöchentlich). Spielt die neueste Sicherung aus repo2 (oder repo1) in ein frisches
+# Volume, startet PostgreSQL ohne Archivierung und Gymprint ohne Zeitpläne in einem Netz ohne Verbindung nach außen
+# (kein Push, keine E-Mail, kein KI-Anbieter); danach löscht das Skript alles (down -v).
+name: gymprint-probe
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-db: &db
+  <<: *hardening
+  image: ${GYMPRINT_DB_IMAGE:?GYMPRINT_DB_IMAGE fehlt in .env}
+  user: '999:999'
+  group_add: ['10001']
+  environment:
+    POSTGRES_DB: gymprint
+    POSTGRES_USER: gymprint
+    POSTGRES_PASSWORD_FILE: /run/secrets/gymprint/GYMPRINT_DB_PASSWORD
+    GYMPRINT_BACKUP_S3_BUCKET: ${GYMPRINT_BACKUP_S3_BUCKET:-}
+    GYMPRINT_BACKUP_S3_ENDPOINT: ${GYMPRINT_BACKUP_S3_ENDPOINT:-}
+    GYMPRINT_BACKUP_S3_REGION: ${GYMPRINT_BACKUP_S3_REGION:-}
+    GYMPRINT_BACKUP_S3_URI_STYLE: ${GYMPRINT_BACKUP_S3_URI_STYLE:-host}
+    # Die Probe archiviert nie und schreibt nie in ein Repository
+    GYMPRINT_BACKUP_ARCHIVE: 'off'
+  volumes:
+    - probe-data:/var/lib/postgresql
+    # repo1 nur lesend aus dem Hauptprojekt
+    - gymprint_pgbackrest-repo:/var/lib/pgbackrest:ro
+    - ./secrets:/run/secrets/gymprint:ro
+    - ./secrets-backup:/run/secrets/backup:ro
+  tmpfs:
+    - /var/run/postgresql
+    - /tmp
+    - /run/pgbackrest:uid=999,gid=999,mode=0700
+    - /var/spool/pgbackrest:uid=999,gid=999,mode=0700
+  mem_limit: 2g
+  cpus: 1
+  pids_limit: 256
+
+services:
+  # Einmalig: neueste Sicherung bis zu ihrem konsistenten Ende zurückspielen (--type=immediate), danach Ende
+  restore:
+    <<: *db
+    command:
+      - bash
+      - -c
+      - >-
+        mkdir -p "$$PGDATA" && chmod 700 "$$PGDATA" &&
+        pgbackrest --stanza=gymprint --repo=${GYMPRINT_PROBE_REPO:-2} --type=immediate --target-action=promote
+        --archive-mode=off --log-level-console=warn restore
+    networks: [backup]
+
+  postgresql:
+    <<: *db
+    command: ['postgres', '-c', 'archive_mode=off']
+    # WAL bis zum Ende der Sicherung holt restore_command aus dem Repository
+    networks: [backup, probe]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gymprint -d gymprint && psql -U gymprint -d gymprint -qAt -c "select not pg_is_in_recovery()" | grep -q t']
+      interval: 5s
+      timeout: 5s
+      retries: 120
+
+  gymprint:
+    <<: *hardening
+    image: ${GYMPRINT_IMAGE:?GYMPRINT_IMAGE fehlt}
+    group_add: ['10001']
+    env_file:
+      - gymprint.env
+    environment:
+      GYMPRINT_DB_URL: jdbc:postgresql://postgresql:5432/gymprint
+      GYMPRINT_DB_USERNAME: gymprint
+      GYMPRINT_BASE_URL: https://probe.invalid
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/gymprint/
+      # Keine geplanten Aufgaben: kein Versand, keine Aufbewahrung, kein Abgleich mit Keycloak (#125)
+      GYMPRINT_SCHEDULING_ENABLED: 'false'
+    volumes:
+      - ./secrets:/run/secrets/gymprint:ro
+    tmpfs:
+      - /tmp:size=256m
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 1024
+    networks: [probe]
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  # Fragt die Bereitschaft von Gymprint ab (bash /dev/tcp, das Image der Anwendung hat keine Shell)
+  probe-check:
+    <<: *db
+    entrypoint: ['bash', '-c']
+    command:
+      - >-
+        exec 3<>/dev/tcp/gymprint/8080 &&
+        printf 'GET /management/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+        head -n 1 <&3 | grep -q ' 200 '
+    volumes: []
+    tmpfs: [/tmp]
+    networks: [probe]
+
+networks:
+  probe:
+    internal: true
+  backup:
+    name: gymprint_backup
+    external: true
+
+volumes:
+  probe-data:
+  gymprint_pgbackrest-repo:
+    external: true

@@ -1,0 +1,12 @@
+# Kennzahlen der Datensicherung alle 5 Minuten (#125, ADR 0098, docs/03 B7)
+[Unit]
+Description=Gymprint Kennzahlen der Datensicherung alle 5 Minuten
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+RandomizedDelaySec=30s
+Unit=gymprint-backup@metrics.service
+
+[Install]
+WantedBy=timers.target

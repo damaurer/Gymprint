@@ -7,7 +7,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Einladungen (#46). Die Administration sieht alle; Mitglieder nur über die Methoden mit {@code InvitedBy}, die
@@ -41,4 +45,16 @@ public interface InvitationRepository extends Repository<Invitation, UUID> {
     long deleteAllByKeycloakUserId(String keycloakUserId);
 
     long countByInvitedByAndByAdminFalseAndStatusIn(UUID invitedBy, Collection<InvitationStatus> statuses);
+
+    /**
+     * Aufbewahrung (#125): höchstens {@code limit} abgelaufene oder widerrufene Einladungen, die vor {@code before}
+     * geschlossen wurden. Eigene Transaktion je Stapel.
+     */
+    @Modifying
+    @Transactional
+    @Query(
+        value = "delete from invitation where ctid = any(array(select ctid from invitation where status in ('EXPIRED', 'REVOKED') and closed_at < :before limit :limit))",
+        nativeQuery = true
+    )
+    int deleteClosedBefore(@Param("before") Instant before, @Param("limit") int limit);
 }

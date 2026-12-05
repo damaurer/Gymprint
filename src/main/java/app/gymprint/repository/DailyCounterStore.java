@@ -61,7 +61,7 @@ public class DailyCounterStore {
     }
 
     /** Löscht Tage vor {@code before}. */
-    public int deleteOlderThan(LocalDate before) {
-        return jdbc.update("delete from daily_counter where day < ?", Date.valueOf(before));
+    public int deleteOlderThan(LocalDate before, int limit) {
+        return jdbc.update("delete from daily_counter where ctid = any(array(select ctid from daily_counter where day < ? limit ?))", Date.valueOf(before), limit);
     }
 }

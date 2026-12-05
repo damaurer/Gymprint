@@ -16,7 +16,7 @@ class AgentLoopTest {
     private final AgentLoop loop = new AgentLoop(
         null,
         null,
-        new AgentRunProperties(Duration.ofSeconds(120), Duration.ofMillis(500), Duration.ofSeconds(15), Duration.ofMinutes(5), 20, Duration.ofDays(90), "-", 2, 2048),
+        new AgentRunProperties(Duration.ofSeconds(120), Duration.ofMillis(500), Duration.ofSeconds(15), Duration.ofMinutes(5), 20, Duration.ofDays(90), 2, 2048),
         null,
         JsonMapper.builder().build(),
         null,

@@ -634,7 +634,7 @@ Die Produktion nutzt dieselben Dateien wie die Testumgebung mit eigener `.env` (
 
 Die Testumgebung `staging` läuft wie die spätere Produktion mit Docker Compose auf einem Server in Deutschland (ADR 0028): Caddy als Reverse Proxy mit automatischem TLS, Gymprint und PostgreSQL als Container mit eigenem Volume, Dateien unter `deploy/`. Sie hat eine eigene Subdomain, eine eigene Datenbank und den eigenen Realm `gymprint-staging` im zentralen Keycloak; Konten nur über Einladungen, Mails über einen echten SMTP-Dienst, `X-Robots-Tag: noindex, nofollow` für alle Antworten.
 
-- **Auslieferung:** Nach jedem grünen CI-Lauf auf `develop` baut die CI das Image, signiert es mit cosign und ruft auf dem Server `bin/gymprint-deploy deploy <digest>` auf. Das Skript prüft die Signatur, sichert die Datenbank, startet das Image (Liquibase läuft beim Start) und wartet auf readiness; startet es nicht, läuft wieder das vorherige.
+- **Auslieferung:** Nach jedem Merge des geprüften Pull Requests von `develop` nach `qs` (ADR 0111) baut die CI das Image, signiert es mit cosign und ruft auf dem Server `bin/gymprint-deploy deploy <digest>` auf. Das Skript prüft die Signatur, sichert die Datenbank, startet das Image (Liquibase läuft beim Start) und wartet auf readiness; startet es nicht, läuft wieder das vorherige.
 - **Rücksprung:** `bin/gymprint-deploy rollback` startet das vorherige Image mit denselben Prüfungen; `status` zeigt beide Digests und die letzten Läufe.
 - **Einrichten, Bedienung und Checkliste für Gerätetests** (Android, iOS ab 16.4 als installierte App, Desktop): [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
 
@@ -651,12 +651,15 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | OIDC | Client-ID, Client-Secret | `gymprint-web`; dasselbe Secret erhält keycloak-config-cli (B3, [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)) |
 | Keycloak-Admin | Client-ID, Client-Secret | `gymprint-admin-client` für Einladungen und Kontolöschung: `GYMPRINT_KC_ADMIN_CLIENT_ID` (Vorgabe `gymprint-admin-client`), `GYMPRINT_KC_ADMIN_CLIENT_SECRET` (gleicher Wert wie für keycloak-config-cli) |
 | Einladungen | Adresse, Gültigkeit, Kontingent, Aufräumlauf | `GYMPRINT_BASE_URL` (Ziel nach dem Passwort setzen: `<Adresse>/welcome`), `GYMPRINT_INVITATION_VALIDITY` (7d), `GYMPRINT_INVITATION_MEMBER_QUOTA` (Standard 0, danach in der Administration), `GYMPRINT_INVITATION_CLEANUP_CRON` (täglich 03:15 UTC; Sperre über ShedLock, ADR 0021) |
+| Aufbewahrung | Gemeinsamer Löschlauf (#125, ADR 0098, Tabelle in B8): `GYMPRINT_RETENTION_DAILY_CRON`, `GYMPRINT_RETENTION_HOURLY_CRON` (UTC, `-` schaltet ab, Sperre über ShedLock); Fristen `GYMPRINT_SYNC_CHANGE_RETENTION` (Änderungsfolge, ältere Stände laden neu), `GYMPRINT_INVITATION_RETENTION` (geschlossene Einladungen) | täglich 03:30, stündlich zur Minute 5; 90 Tage; 90 Tage |
+| Wiederherstellung | Abgleich der Konten mit Keycloak nach einer Wiederherstellung (B7): `GYMPRINT_RESTORE_RECONCILE_CRON` (Prüfung offener Wiederherstellungen), `GYMPRINT_RESTORE_RECONCILE_LIMIT` (mehr Profile ohne Keycloak-Konto stoppen den Abgleich); `GYMPRINT_SCHEDULING_ENABLED=false` schaltet alle geplanten Aufgaben ab (nur für die Wiederherstellungsprobe) | alle 5 Minuten; 10; an |
+| Datensicherung | pgBackRest im Datenbank-Image (`GYMPRINT_DB_IMAGE` per Digest in `.env`): `GYMPRINT_BACKUP_S3_BUCKET`, `_ENDPOINT`, `_REGION` (leer = nur repo1), `GYMPRINT_BACKUP_RETENTION_DAYS`, `GYMPRINT_BACKUP_REPO2_QUOTA_BYTES`, `GYMPRINT_BACKUP_SUBNET`; Schlüssel `GYMPRINT_BACKUP_CIPHER_PASS`, `GYMPRINT_BACKUP_REPO2_CIPHER_PASS`, `GYMPRINT_BACKUP_S3_KEY`, `GYMPRINT_BACKUP_S3_KEY_SECRET` als Dateien in `secrets-backup/` (nur PostgreSQL liest sie) | 30 Tage; Netz 172.30.125.0/24 |
 | Kontolöschung | Nachholen in Keycloak | `GYMPRINT_ACCOUNT_DELETION_RETRY_CRON` (jede Minute fällige Einträge prüfen, UTC; Sperre über ShedLock, ADR 0027) |
 | Sitzung | Lebensdauer | an Keycloak-SSO angelehnt, z. B. 30 Tage bei „Angemeldet bleiben" |
 | KI | Endpunkt, Modell | Startwerte; danach über Admin-Bereich änderbar |
 | KI | Parallelität | gleichzeitige Agentenläufe gesamt |
 | KI | Zeitlimit pro Lauf | Startwert 120 Sekunden |
-| KI | Agentenläufe `gymprint.ai.runs.*` (ADR 0071): Zwischenspeichern, Herzschlag, Höchstdauer eines Ereignisstroms, Verlauf an das Modell, Aufbewahrung, Löschlauf `GYMPRINT_AI_RUNS_CLEANUP_CRON` (`-` schaltet ab); Ratenbegrenzung `gymprint.rate-limits.ai-messages` | 500 ms; 15 s; 5 min; 20 Nachrichten; 90 Tage für Läufe, Werkzeugaufrufe und Tageszähler; täglich 03:40; 60 Nachrichten je Stunde und Person. Ereignisstrom braucht am Proxy abgeschaltete Pufferung (`X-Accel-Buffering: no` setzt der Server) |
+| KI | Agentenläufe `gymprint.ai.runs.*` (ADR 0071): Zwischenspeichern, Herzschlag, Höchstdauer eines Ereignisstroms, Verlauf an das Modell, Aufbewahrung (gelöscht vom gemeinsamen Lauf, B8); Ratenbegrenzung `gymprint.rate-limits.ai-messages` | 500 ms; 15 s; 5 min; 20 Nachrichten; 90 Tage für Läufe, Werkzeugaufrufe und Tageszähler; 60 Nachrichten je Stunde und Person. Ereignisstrom braucht am Proxy abgeschaltete Pufferung (`X-Accel-Buffering: no` setzt der Server) |
 | KI | Tageskontingent | Läufe pro Person und Tag |
 | KI | Websuche nach Übungen (ADR 0075): Adresse einer Suchmaschine mit SearXNG-JSON (`GYMPRINT_AI_WEB_SEARCH_URL`, leer = aus; Freigabe in #123), Zeitlimit, Treffer und Zeichen je Treffer, Suchen je Lauf; Ablauf offener Vorschauen `GYMPRINT_AI_EXERCISE_PROPOSALS_EXPIRY_CRON` (`-` schaltet ab); Ratenbegrenzung `gymprint.rate-limits.ai-exercise-description` | aus; 5 s; 5 Treffer, 800 Zeichen; 2 Suchen; Vorschauen gelten 7 Tage, stündlich zur Minute 5; 30 Beschreibungen je Stunde und Person. Jede Websuche und jede Beschreibung zählt zum Tageskontingent |
 | KI | API-Schlüssel | nur bei externem Anbieter, nach Freigabe: als Umgebungsvariable `GYMPRINT_AI_KEY_<NAME>` im Geheimnisspeicher, in der Administration nur der Name (ADR 0069) |
@@ -690,7 +693,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung** (ADR 0028, ADR 0096):
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen, neue Freigaben); geänderte Dateien unter `deploy/` auf den Server kopieren.
-  2. Release-Tag `vX.Y.Z` auf `main`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
+  2. Release-Tag `vX.Y.Z` auf `prod`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
   3. Nach der Freigabe ruft die CI `bin/gymprint-deploy deploy <digest>` auf: Signatur prüfen, Datenbank sichern (B7), Image per Digest starten (Liquibase beim Start), auf readiness warten, sonst automatisch zurück.
   4. Smoke-Test von außen (`bin/gymprint-smoke`, Header, TLS, readiness).
   5. Clients erhalten den Update-Hinweis automatisch über den Service Worker.
@@ -735,6 +738,8 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Herstellerabfrage (Ausbaustufe 2) | Ergebnis je Quelle, Prüfliste | Fehlschlag einer Quelle dreimal in Folge, Prüfliste länger als 14 Tage unbearbeitet |
 | Gym-Pflege | Änderungen und Rückgängig `gymprint_gym_changes_total` (`type`), Missbrauchsmeldungen `gymprint_gym_abuse_reports_total` (`reason`), offene `gymprint_gym_abuse_reports_open` und überfällige `gymprint_gym_abuse_reports_overdue`, Auffälligkeiten `gymprint_gym_anomalies_total` (`kind`) und offene Prüfpunkte `gymprint_gym_anomalies_open`, Meldungen `gymprint_gym_equipment_reports_total` (`event`), offene Meldungen `gymprint_gym_equipment_reports_pending`, Antworten auf „Stimmt das noch?“ `gymprint_gym_equipment_question_answers_total` | ungewöhnlicher Anstieg, offene Meldungen älter als 7 Tage |
 | Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
+| Datensicherung | `gymprint_backup_*` aus `bin/gymprint-backup metrics` (node_exporter, Textfile): letzte Vollsicherung je Repository, WAL-Archivierung, Prüfung, Wiederherstellungsprobe, Belegung, Realm-Abgleich | Vollsicherung oder Kopie in repo2 älter als 26 Stunden, WAL-Archivierung seit 10 Minuten fehlerhaft, Fehler bei `verify`, Probe fehlgeschlagen oder älter als 8 Tage, Repository über 80 %, Realm abweichend |
+| Aufbewahrung | `gymprint_retention_last_success_seconds`, `gymprint_retention_deleted_total`, `gymprint_retention_failures_total` je Regel (B8) | eine Regel 48 Stunden ohne Erfolg |
 | Speicherplatz | Datenbank-Volume | über 80 % |
 | Zertifikate | Proxy | Ablauf in weniger als 14 Tagen |
 | Überwachung | Ziele der Überwachung, Versand des Alertmanager, Auswertung der Regeln | Ziel fehlt 5 Minuten, jede fehlgeschlagene Benachrichtigung, jede fehlerhafte Regel |
@@ -766,10 +771,13 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Datenbank `gymprint` | Vollsicherung plus kontinuierliche WAL-Archivierung (Point-in-Time-Recovery) | täglich voll, WAL laufend | 30 Tage |
 | Photon-Index | keine Sicherung nötig, wird aus dem OpenStreetMap-Auszug neu aufgebaut | — | — |
 | Konfiguration und Geheimnisse | im Geheimnisspeicher versioniert | bei Änderung | dauerhaft |
-| Realm-Export | aus Keycloak exportieren und im Repository versionieren (ohne Geheimnisse) | bei Änderung | dauerhaft |
+| Realm-Export | Realm als Code im Repository (`keycloak/realm/`, ohne Geheimnisse); wöchentlich mit dem laufenden Keycloak abgeglichen | bei Änderung, Abgleich wöchentlich | dauerhaft |
 
-- Sicherungen verschlüsselt und an einem zweiten Standort in Deutschland ablegen.
-- Wiederherstellung quartalsweise auf einer Testumgebung üben.
+- **Umsetzung** (#125, ADR 0098): pgBackRest im eigenen Datenbank-Image (gebaut, mit Trivy geprüft und signiert wie die Anwendung). WAL-Archivierung asynchron, spätestens alle 5 Minuten (`archive_timeout` 300). repo1 im Volume `pgbackrest-repo` auf dem Server, repo2 in S3 in einem zweiten Rechenzentrum in Deutschland, beide mit aes-256-cbc verschlüsselt, Aufbewahrung zeitbasiert 30 Tage. PostgreSQL erreicht S3 über das eigene Netz `backup` mit Firewall-Regel (pgBackRest kann keinen HTTP-Proxy).
+- **Zeitplan** (systemd, `bin/gymprint-backup`): Vollsicherung täglich 22:30 (außerhalb der Nachtläufe 01:00 bis 05:00), `verify` sonntags 09:00, automatische Wiederherstellungsprobe aus repo2 sonntags 10:00 (`deploy/probe.compose.yaml`: Zurückspielen, `pg_amcheck`, Gymprint ohne geplante Aufgaben in einem internen Netz starten, readiness), Kennzahlen alle 5 Minuten, Realm-Abgleich montags 07:00 (`bin/gymprint-realm-drift`, nur Pfade, keine Werte). Alarme in B10a.
+- **Vor jedem Ausrollen** sichert `bin/gymprint-deploy` (inkrementell) und setzt einen benannten Wiederherstellungspunkt `release-<digest>`; scheitert das, bricht das Ausrollen ab.
+- **Wiederherstellung:** Runbook [`ops/backup/RESTORE.md`](../ops/backup/RESTORE.md) mit Szenario A (Server verloren, aus repo2) und B (Fehler nach dem Ausrollen, Wiederherstellungspunkt oder Zeitpunkt). Danach legt `bin/gymprint-backup post-restore` einen Eintrag `restore_event` an: neue Sync-Epoche (Geräte senden Warteschlange, Einheiten der letzten 24 Stunden und ein laufendes Training erneut und laden neu; ältere Stände erhalten 410), keine Benachrichtigungen für Anlässe vor der Wiederherstellung, Abgleich der Konten mit Keycloak zuerst als Probelauf (Stopp bei unvollständiger Liste oder mehr als 10 Konten; Freigabe mit `bin/gymprint-backup reconcile --apply --allow N`).
+- Wiederherstellung quartalsweise von Hand auf der Testumgebung üben, Protokoll in [`docs/betrieb/wiederherstellungsproben.md`](betrieb/wiederherstellungsproben.md).
 - **Zielwerte:** Datenverlust höchstens 15 Minuten (RPO), Wiederanlauf innerhalb von 4 Stunden (RTO).
 - Offline-Daten auf den Geräten sind keine Sicherung; sie werden bei der nächsten Verbindung übertragen.
 
@@ -777,7 +785,24 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
 - **Auskunft:** Personen nutzen „Daten exportieren". Für Anfragen auf anderem Weg erzeugt ein Administrator den Export im Namen der Person nach Identitätsprüfung.
 - **Löschung:** Personen nutzen „Konto löschen". Gymprint löscht die Daten sofort, beendet alle Sitzungen und löscht das Konto in Keycloak. War Keycloak nicht erreichbar, versucht Gymprint es automatisch weiter (Abstand 1 Minute bis 6 Stunden); die Administration zeigt solche Löschungen unter „Benutzer“ als offene Punkte, das Log als Warnung mit der ID des Eintrags. Bleibt ein Eintrag stehen, Keycloak und den Service-Account `gymprint-admin-client` prüfen. Gelöschte Daten verschwinden aus Sicherungen nach Ablauf der Aufbewahrungsfrist.
-- **Aufbewahrung:** Automatische Bereinigung von Agentenläufen, Debug-Daten, Idempotenzschlüsseln und versendeten Erinnerungen nach den konfigurierten Fristen.
+- **Aufbewahrung** (#125, ADR 0098): Ein gemeinsamer Lauf (`RetentionJob`, nachts 03:30 UTC, `GYMPRINT_RETENTION_DAILY_CRON`; stündliche Regeln 5 Minuten nach jeder vollen Stunde, `GYMPRINT_RETENTION_HOURLY_CRON`) bereinigt alle Regeln aus der Tabelle unten. Jede Regel löscht in Stapeln zu 1.000 Zeilen je Transaktion über einen Zeitindex. Metriken je Regel: `gymprint_retention_deleted_total{rule}`, `gymprint_retention_failures_total{rule}` und `gymprint_retention_last_success_seconds{rule}` (Alarm nach 48 Stunden ohne Erfolg, B10a). Die Tabelle ist mit den Regeln im Code abgeglichen (`RetentionPoliciesIT`); eine neue Regel braucht eine Zeile hier und einen Fall in `RetentionPoliciesIT`.
+
+  | Regel | Daten | Frist | Takt | Einstellung |
+  |---|---|---|---|---|
+  | `ai-runs` | Agentenläufe samt Debug-Spur und Werkzeugaufrufe (die Konversation bleibt bis „Verlauf leeren“) | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `ai-usage-days` | Tagesverbrauch des KI-Kontingents je Person | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `daily-counters` | Tageszähler der Kennzahlen ohne Personenbezug | 90 Tage | täglich | `gymprint.ai.runs.retention` |
+  | `idempotency-keys` | Idempotenzschlüssel der Synchronisation | 30 Tage | täglich | `gymprint.sync.idempotency-retention` |
+  | `sync-changes` | Änderungsfolge der Synchronisation; ältere Stände eines Geräts erhalten danach 410 und laden neu | 90 Tage | täglich | `GYMPRINT_SYNC_CHANGE_RETENTION` |
+  | `domain-events` | zugestellte Domänenereignisse der Outbox | 7 Tage | täglich | `gymprint.events.retention` |
+  | `reminder-dispatches` | Versandnachweise der Erinnerungen | 30 Tage | täglich | `gymprint.reminders.retention` |
+  | `rival-events` | Mitteilungen des Kontrahenten-Modus samt Bestleistungen, Reaktionen und Zustellungen | 90 Tage | täglich | `gymprint.rival.events.retention` |
+  | `rival-delivery-protocol` | Zustellprotokoll (Zustand und Zeitpunkte des Sendens) wird `archived` | 7 Tage | täglich | `gymprint.rival.events.delivery-retention` |
+  | `rival-reaction-sends` | Zeitpunkte gesendeter Reaktionen (Grenze je Stunde) | 1 Tag | täglich | fest |
+  | `rival-pairing` | abgelaufene Kopplungstoken, Anzeigen (nach 1 Stunde) und Fehlversuche (nach dem Zählfenster) | nach Ablauf | stündlich | `gymprint.rival.pairing.code-failure-window` |
+  | `invitations` | abgelaufene und zurückgezogene Einladungen | 90 Tage | täglich | `GYMPRINT_INVITATION_RETENTION` |
+
+  Außerhalb der Anwendung: Logs 14 Tage (Loki und Journal), Metriken 62 Tage (Prometheus), Sicherungen 30 Tage (pgBackRest, B7). Gelöschte Konten verschwinden aus den Sicherungen nach deren Frist; nach einer Wiederherstellung löscht der Abgleich mit Keycloak sie erneut (B7).
 - **KI:** Das Sprachmodell wird von einem externen Anbieter bezogen. Es werden nur anonymisierte Daten übermittelt (siehe technische Anforderungen 3.7.16). Der Anbieter ist frei wählbar, weil die Daten nicht zuordenbar sind; umso wichtiger ist, dass die Anonymisierung nachweislich funktioniert (Test bei jedem Wechsel, Überwachung in B6). Die Datenschutzhinweise nennen den Anbieter und das Restrisiko bei freien Texten. Bei Anbieterwechsel neue Version der Datenschutzhinweise.
 - **Logs und Metriken:** Logs 14 Tage in Loki (danach gelöscht; das Journal des Servers hält sie ebenfalls höchstens 14 Tage, `MaxRetentionSec`), Metriken 62 Tage, beide auf dem Server. Metriken enthalten keine Personenbezüge (B6).
 - **Standort der Daten:** Datenbank, Sicherungen und Logs liegen auf Servern in Deutschland; der zweite Sicherungsstandort liegt ebenfalls in Deutschland.
@@ -1146,6 +1171,62 @@ Warnung, Prüfpunkt „Akzeptanz“ (B6). Die Annahmequote (ganz oder teilweise,
 
 - **Mögliche Ursachen:** Neues Modell oder neue Regeln mit schlechteren Vorschlägen, geänderter Prompt
 - **Maßnahme:** Dashboard „Programme“ (Annahmequote, Ablehnungsgründe); letzte Änderungen an Modell, `program_rules` oder Prompt prüfen und ggf. zurücknehmen.
+
+### BackupFullMissing
+
+kritisch, Prüfpunkt „Datensicherung“ (B6). Die tägliche Vollsicherung in repo1 oder ihre Kopie in repo2 ist älter als 26 Stunden.
+
+- **Mögliche Ursachen:** Timer `gymprint-backup-full.timer` aus, Lauf abgebrochen (Speicher, Sperre), repo2 nicht erreichbar (Firewall, Zugangsdaten, Kontingent)
+- **Maßnahme:** `journalctl -u gymprint-backup@full`, `systemctl list-timers 'gymprint-backup*'`; Lauf von Hand mit `bin/gymprint-backup full`. Bei repo2: Netz `gymprint_backup` und Freigabe in der Firewall, `secrets-backup/GYMPRINT_BACKUP_S3_*`.
+
+### WalArchivingFailing
+
+kritisch, Prüfpunkt „Datensicherung“ (B6). Seit mehr als 10 Minuten wird keine WAL-Datei archiviert, der letzte Versuch ist fehlgeschlagen.
+
+- **Mögliche Ursachen:** repo1-Volume voll, Schlüssel geändert ohne Neustart, Stanza fehlt (`stanza` nicht ausgeführt), Spool voll
+- **Maßnahme:** `docker logs gymprint-postgresql-1` (Meldungen von `archive-push`), `bin/gymprint-backup stanza`. Nicht archivierte WAL-Dateien bleiben in `pg_wal` und füllen das Datenbank-Volume: zügig beheben (DiskSpaceLow beobachten).
+
+### BackupVerifyFailed
+
+kritisch, Prüfpunkt „Datensicherung“ (B6). `pgbackrest verify` hat fehlerhafte Dateien gefunden.
+
+- **Mögliche Ursachen:** beschädigtes Volume, unvollständige Übertragung nach repo2, manuell gelöschte Dateien im Repository
+- **Maßnahme:** Ausgabe in `journalctl -u gymprint-backup@verify`; sofort eine neue Vollsicherung (`bin/gymprint-backup full`) und danach `verify` erneut. Bis dahin gilt die betroffene Sicherung als unbrauchbar.
+
+### RestoreProbeFailed
+
+kritisch, Prüfpunkt „Datensicherung“ (B6). Die wöchentliche Wiederherstellungsprobe ist fehlgeschlagen oder seit mehr als 8 Tagen nicht gelaufen.
+
+- **Mögliche Ursachen:** Sicherung in repo2 unvollständig, Schlüssel für repo2 falsch, Image von Gymprint startet nicht gegen den Stand der Sicherung, Timer aus
+- **Maßnahme:** `journalctl -u gymprint-backup@probe` zeigt den Schritt (Zurückspielen, pg_amcheck, Schema, Start); Probe von Hand mit `bin/gymprint-backup probe`, aus repo1 mit `--repo 1`. Reste entfernt `docker compose -p gymprint-probe down -v`.
+
+### BackupRepoFull
+
+Warnung, Prüfpunkt „Datensicherung“ (B6). Ein Repository ist zu mehr als 80 % belegt.
+
+- **Mögliche Ursachen:** Datenbank gewachsen, Aufbewahrung von 30 Tagen größer als geplant, Kontingent in repo2 zu klein (`GYMPRINT_BACKUP_REPO2_QUOTA_BYTES`)
+- **Maßnahme:** `docker compose exec postgresql pgbackrest --stanza=gymprint info`; Volume bzw. Kontingent vergrößern. Die Aufbewahrung nicht unter 30 Tage senken (Zusage in B7).
+
+### BackupMetricsStale
+
+Warnung, Prüfpunkt „Datensicherung“ (B6). `bin/gymprint-backup metrics` läuft seit mehr als 15 Minuten nicht.
+
+- **Mögliche Ursachen:** Timer `gymprint-backup-metrics.timer` aus, Sperre durch einen langen Lauf, Datenbank-Container gestoppt
+- **Maßnahme:** `systemctl status gymprint-backup-metrics.timer`, `journalctl -u gymprint-backup@metrics`. Solange der Alarm feuert, sehen die übrigen Alarme der Datensicherung nur den alten Stand.
+
+### RealmDrift
+
+Warnung, Prüfpunkt „Datensicherung“ (B6). Der wöchentliche Realm-Export unterscheidet sich von `keycloak/realm/gymprint.yaml`.
+
+- **Mögliche Ursachen:** Einstellung in der Konsole geändert, Release ohne erneutes Anwenden von keycloak-config-cli, `/opt/gymprint/keycloak/gymprint.yaml` nicht nachgezogen
+- **Maßnahme:** `journalctl -u gymprint-realm-drift` nennt die Pfade; keycloak-config-cli erneut anwenden (`docs/betrieb/keycloak.md`) oder die Änderung ins Repository übernehmen. Exporte liegen unter `/opt/gymprint/backups/realm/`.
+
+### RetentionStalled
+
+Warnung, Prüfpunkt „Aufbewahrung“ (B6). Eine Aufbewahrungsregel (B8) hat seit mehr als 48 Stunden nicht erfolgreich gelöscht.
+
+- **Mögliche Ursachen:** Lauf scheitert (Log `Aufbewahrung … fehlgeschlagen` mit Regelname), Sperre `retention-daily` hängt, Zeitplan auf `-` gesetzt
+- **Maßnahme:** Loki nach `RetentionJob` filtern, `gymprint_retention_failures_total{rule=…}`; die Regel löscht beim nächsten Lauf alles Fällige nach, in Stapeln zu 1.000.
 
 ### DiskSpaceLow
 

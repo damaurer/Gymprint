@@ -57,7 +57,6 @@ public record RivalProperties(
      *     des Sendens); danach steht sie nur noch als Verlauf (#122, ADR 0095)
      * @param stuckAfter eine Zustellung, die so lange beim Senden hängt (Prozess beendet), gilt als fehlgeschlagen
      * @param dispatchCron fällige Sammlungen veröffentlichen und offene Zustellungen senden ({@code -} schaltet ab)
-     * @param cleanupCron alte Mitteilungen löschen ({@code -} schaltet ab)
      */
     public record Events(
         @DefaultValue("60s") Duration collectWindow,
@@ -67,8 +66,7 @@ public record RivalProperties(
         @DefaultValue("90d") Duration retention,
         @DefaultValue("7d") Duration deliveryRetention,
         @DefaultValue("10m") Duration stuckAfter,
-        @DefaultValue("*/5 * * * * *") String dispatchCron,
-        @DefaultValue("0 40 3 * * *") String cleanupCron
+        @DefaultValue("*/5 * * * * *") String dispatchCron
     ) {}
 
     /**
@@ -81,7 +79,6 @@ public record RivalProperties(
      * @param codeFailureWindow Zeitraum für die Fehlversuche
      * @param streamTimeout Höchstdauer des Ereignisstroms, danach verbindet der Client neu
      * @param heartbeat Abstand der Kommentare im Ereignisstrom, damit Proxys die Verbindung offen halten
-     * @param cleanupCron Aufräumen abgelaufener und verbrauchter Einträge ({@code -} schaltet ab)
      */
     public record Pairing(
         @DefaultValue("15s") Duration tokenValidity,
@@ -92,7 +89,6 @@ public record RivalProperties(
         @DefaultValue("5") int codeFailures,
         @DefaultValue("10m") Duration codeFailureWindow,
         @DefaultValue("8m") Duration streamTimeout,
-        @DefaultValue("15s") Duration heartbeat,
-        @DefaultValue("0 5 * * * *") String cleanupCron
+        @DefaultValue("15s") Duration heartbeat
     ) {}
 }

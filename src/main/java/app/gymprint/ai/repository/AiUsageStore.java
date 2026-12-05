@@ -97,7 +97,7 @@ public class AiUsageStore {
     }
 
     /** Tage vor {@code before} (Aufbewahrung wie Läufe). */
-    public int deleteOlderThan(LocalDate before) {
-        return jdbc.update("delete from ai_usage_day where usage_date < ?", Date.valueOf(before));
+    public int deleteOlderThan(LocalDate before, int limit) {
+        return jdbc.update("delete from ai_usage_day where ctid = any(array(select ctid from ai_usage_day where usage_date < ? limit ?))", Date.valueOf(before), limit);
     }
 }

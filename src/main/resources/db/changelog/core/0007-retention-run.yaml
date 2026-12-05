@@ -1,0 +1,25 @@
+# Nachweis der Aufbewahrung (#125, docs/03 B8): je Regel der letzte erfolgreiche Lauf (RetentionJob).
+databaseChangeLog:
+  - changeSet:
+      id: core-0007-retention-run
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: retention_run
+            columns:
+              - column:
+                  name: rule
+                  type: varchar(64)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_retention_run
+              - column:
+                  name: last_success_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_removed
+                  type: bigint
+                  constraints:
+                    nullable: false

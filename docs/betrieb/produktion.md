@@ -27,7 +27,7 @@ Internet ──443──▶ caddy ──(app)──▶ gymprint ──(internal)
 ```bash
 sudo groupadd --gid 10001 gymprint-secrets
 sudo useradd --system --create-home --home-dir /opt/gymprint --groups docker,gymprint-secrets gymprint
-sudo -u gymprint git -C /tmp clone --depth 1 --branch main https://github.com/damaurer/Gymprint.git gymprint-src
+sudo -u gymprint git -C /tmp clone --depth 1 --branch prod https://github.com/damaurer/Gymprint.git gymprint-src
 sudo -u gymprint cp -r /tmp/gymprint-src/deploy/. /opt/gymprint/
 cd /opt/gymprint
 sudo -u gymprint cp .env.example .env
@@ -86,13 +86,13 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 ### 7. Sicherung, Photon, Monitoring
 
-- Sicherung: `systemd/gymprint-backup.*` wie in testumgebung.md Abschnitt 7; zweiter Standort und Point-in-Time-Recovery mit #125.
+- Sicherung: pgBackRest wie in testumgebung.md Abschnitt 7 (#125, ADR 0098): eigene Schlüssel und eigener Bucket für die Produktion, repo2 in einem zweiten Rechenzentrum in Deutschland. Schlüssel und alle übrigen Geheimnisse (auch die VAPID-Schlüssel) zusätzlich versioniert im Geheimnisspeicher der Betreiber; ohne sie ist repo2 nach Verlust des Servers nicht lesbar. Wiederherstellung: [`ops/backup/RESTORE.md`](../../ops/backup/RESTORE.md).
 - Photon: testumgebung.md Abschnitt 7a. Der Container hängt im Netz `gymprint_internal` und hat keinen Weg ins Internet; die Auszüge lädt das Skript auf dem Host.
 - Überwachung (Prometheus, Alertmanager, Grafana, Loki) und Prüfung von außen: [`ueberwachung.md`](ueberwachung.md).
 
 ### 8. Erstes Ausrollen
 
-1. Release erstellen: Tag `vX.Y.Z` auf `main` pushen. `release.yml` baut, prüft, signiert und wartet dann auf die Freigabe in `production`.
+1. Release erstellen: Tag `vX.Y.Z` auf `prod` pushen. `release.yml` baut, prüft, signiert und wartet dann auf die Freigabe in `production`.
 2. Freigeben (Actions → Lauf → „Review deployments“). Der Job ruft `deploy <digest>` auf und danach `bin/gymprint-smoke` von außen.
 3. Abnahme (unten) durchgehen.
 
@@ -114,7 +114,7 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
 
 | Aufgabe | Befehl (als `gymprint` in `/opt/gymprint`) |
 |---|---|
-| Neues Release | Tag `vX.Y.Z` auf `main`, in GitHub freigeben |
+| Neues Release | Tag `vX.Y.Z` auf `prod`, in GitHub freigeben |
 | Laufendes und vorheriges Image | `bin/gymprint-deploy status` |
 | Rücksprung | `bin/gymprint-deploy rollback` (gleiche Prüfungen, vorher Sicherung) |
 | Prüfung von außen | `bin/gymprint-smoke https://gymprint.<domain>` |

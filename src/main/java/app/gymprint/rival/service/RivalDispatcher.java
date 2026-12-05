@@ -1,5 +1,6 @@
 package app.gymprint.rival.service;
 
+import app.gymprint.repository.RestoreEventStore;
 import app.gymprint.account.service.UserProfileService;
 import app.gymprint.exercise.service.ExerciseService.ExerciseNames;
 import app.gymprint.notification.service.PushDispatcher;
@@ -81,6 +82,7 @@ public class RivalDispatcher implements DisposableBean {
     private final ExecutorService immediate = Executors.newVirtualThreadPerTaskExecutor();
 
     private final RivalCounters counters;
+    private final RestoreEventStore restores;
 
     RivalDispatcher(
         RivalEventStore store,
@@ -97,8 +99,10 @@ public class RivalDispatcher implements DisposableBean {
         PlatformTransactionManager transactionManager,
         RivalReactionStore reactions,
         RivalReactionOptions reactionOptions,
-        RivalCounters counters
+        RivalCounters counters,
+        RestoreEventStore restores
     ) {
+        this.restores = restores;
         this.counters = counters;
         this.reactions = reactions;
         this.reactionOptions = reactionOptions;
@@ -271,6 +275,11 @@ public class RivalDispatcher implements DisposableBean {
             PushOccasion occasion = RivalEventStore.STARTED.equals(event.kind()) ? PushOccasion.RIVAL_STARTED : PushOccasion.RIVAL_RECORD;
             String topic = topic(event.ownerId());
             Instant received = event.publishedAt() == null ? event.createdAt() : event.publishedAt();
+            if (!restores.mayNotify(received)) {
+                // Von vor einer Wiederherstellung (#125, TNFA-15): vielleicht schon zugestellt, deshalb nur Verlauf
+                finish(delivery, DeliveryStatus.OVERVIEW, event.kind(), null);
+                return CompletableFuture.completedFuture(null);
+            }
             List<RivalReactionOptions.OptionDto> actions = target.hideDetails() ? List.of() : reactionOptions.forEvent(event, properties.reactions().notificationActions());
             return push
                 .send(recipient, null, occasion, topic, locale -> texts.push(event, records, names, sender, target, actions, locale))
@@ -396,6 +405,11 @@ public class RivalDispatcher implements DisposableBean {
             String language = reactionOptions.language(recipient);
             String sender = accounts.get(reaction.ownerId()).getDisplayName();
             Instant received = reaction.reactedAt();
+            if (!restores.mayNotify(received)) {
+                // Von vor einer Wiederherstellung (#125, TNFA-15): vielleicht schon zugestellt, deshalb nur Verlauf
+                finishReaction(reaction, DeliveryStatus.OVERVIEW, null);
+                return CompletableFuture.completedFuture(null);
+            }
             return push
                 .send(recipient, null, PushOccasion.RIVAL_REACTION, topic(reaction.ownerId()), locale -> texts.reactionPush(reaction, sender, hidden, language))
                 .handle((outcomes, failure) -> {

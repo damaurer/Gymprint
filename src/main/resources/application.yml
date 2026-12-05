@@ -120,6 +120,9 @@ management:
         gymprint.ai.run.queue.wait: 5m
 
 gymprint:
+  # Geplante Aufgaben (ADR 0021); aus nur für die Wiederherstellungsprobe (#125, ops/backup/bin/gymprint-backup probe)
+  scheduling:
+    enabled: ${GYMPRINT_SCHEDULING_ENABLED:true}
   metrics:
     # Token, mit dem Prometheus die Metriken abruft (#124); Datei secrets/GYMPRINT_METRICS_TOKEN, leer = kein Abruf
     scrape-token: ${GYMPRINT_METRICS_TOKEN:}
@@ -153,6 +156,8 @@ gymprint:
     client-id: ${gymprint.oidc.client-id}
     # Täglich abgelaufene Einladungen aufräumen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_INVITATION_CLEANUP_CRON:0 15 3 * * *}
+    # Abgelaufene und widerrufene Einladungen (E-Mail einer dritten Person) so lange nach dem Schließen (#125)
+    retention: ${GYMPRINT_INVITATION_RETENTION:90d}
   # Import einer Sicherung (#94, ADR 0067): größte Datei und höchstens so viele Datensätze
   import:
     max-size: 50MB
@@ -164,6 +169,11 @@ gymprint:
     batch-size: 50
     # Jede Minute fällige Einträge prüfen (UTC); "-" schaltet den Lauf ab
     retry-cron: ${GYMPRINT_ACCOUNT_DELETION_RETRY_CRON:0 * * * * *}
+  # Nach einer Wiederherstellung (#125, docs/03 B7): Abgleich der Profile mit Keycloak; Probelauf ist Standard,
+  # mehr als reconcile-limit Profile ohne Keycloak-Konto stoppen den Abgleich ohne Freigabe
+  restore:
+    reconcile-cron: ${GYMPRINT_RESTORE_RECONCILE_CRON:0 */5 * * * *}
+    reconcile-limit: ${GYMPRINT_RESTORE_RECONCILE_LIMIT:10}
   # Synchronisation der Offline-Kopie (#48, ADR 0023)
   sync:
     # So weit darf die Uhr eines Geräts vorgehen; spätere Zeitpunkte gelten als jetzt plus diese Spanne
@@ -172,8 +182,13 @@ gymprint:
     max-changes-limit: 1000
     # Ergebnisse je Idempotenzschlüssel (docs/02 §3.3)
     idempotency-retention: 30d
-    # Täglich alte Schlüssel entfernen (UTC); "-" schaltet den Lauf ab
-    cleanup-cron: ${GYMPRINT_SYNC_CLEANUP_CRON:0 45 3 * * *}
+    # Änderungsfolge (#125, docs/02 §3.8a); ältere Stände erhalten 410 und laden neu
+    change-retention: ${GYMPRINT_SYNC_CHANGE_RETENTION:90d}
+  # Aufbewahrungsfristen (#125, docs/03 B8): alle Regeln nächtlich im Fenster aus B4, Kopplungstoken stündlich (UTC);
+  # "-" schaltet einen Lauf ab. Die Fristen stehen bei den Modulen.
+  retention:
+    daily-cron: ${GYMPRINT_RETENTION_DAILY_CRON:0 30 3 * * *}
+    hourly-cron: ${GYMPRINT_RETENTION_HOURLY_CRON:0 5 * * * *}
   # Domänenereignisse über die Outbox (#64, ADR 0038)
   events:
     # Nicht zugestellte Ereignisse nachholen, z. B. nach einem Neustart (UTC); "-" schaltet den Lauf ab
@@ -182,10 +197,8 @@ gymprint:
     initial-retry-delay: 30s
     max-retry-delay: 1h
     max-attempts: 20
-    # Zugestellte Ereignisse zur Nachverfolgung aufbewahren
+    # Zugestellte Ereignisse zur Nachverfolgung aufbewahren (Regel domain-events, #125)
     retention: 7d
-    # Täglich alte zugestellte Ereignisse entfernen (UTC); "-" schaltet den Lauf ab
-    cleanup-cron: ${GYMPRINT_EVENTS_CLEANUP_CRON:0 50 3 * * *}
   # Statistik (#77, ADR 0050): Wochenwerte von Personen neu aufbauen, deren Werte fehlen oder nach älteren Regeln
   # gerechnet sind (UTC); "-" schaltet den Lauf ab
   statistics:
@@ -257,7 +270,6 @@ gymprint:
       code-failure-window: 10m
       stream-timeout: 8m
       heartbeat: 15s
-      cleanup-cron: ${GYMPRINT_RIVAL_PAIRING_CLEANUP_CRON:0 5 * * * *}
     # Mitteilungen (#118, ADR 0091): Bestleistungen 60 s sammeln, höchstens 3 Pushes je Training und Empfänger; Start
     # über 15 Minuten bzw. Bestleistung über 24 Stunden nach dem Satz nur im Verlauf; Versand alle 5 s mit ShedLock
     # (Start sofort nach dem Eingang), Aufbewahrung 90 Tage, Zustellprotokoll 7 Tage (#122, ADR 0095)
@@ -270,7 +282,6 @@ gymprint:
       delivery-retention: 7d
       stuck-after: 10m
       dispatch-cron: ${GYMPRINT_RIVAL_EVENTS_DISPATCH_CRON:*/5 * * * * *}
-      cleanup-cron: ${GYMPRINT_RIVAL_EVENTS_CLEANUP_CRON:0 50 3 * * *}
     # Automatische Meldungen (#121, ADR 0094): nachts Personen mit mindestens 50 neuen Verbindungen in 2 Tagen oder
     # 100 gesendeten Reaktionen in 24 Stunden (Grenze 30 je Stunde); offene Meldung derselben Art verhindert eine zweite
     anomalies:
@@ -282,7 +293,6 @@ gymprint:
   # bis 30 Minuten nachholen, Versandprotokoll 30 Tage
   reminders:
     cron: ${GYMPRINT_REMINDERS_CRON:0 * * * * *}
-    purge-cron: ${GYMPRINT_REMINDERS_PURGE_CRON:0 40 3 * * *}
     catch-up: 30m
     retention: 30d
     default-zone: Europe/Berlin
@@ -354,7 +364,6 @@ gymprint:
       retention: 90d
       # Kontextbudget der Agentenschleife (#99): so viele Tokens bleiben für die Antwort frei
       answer-reserve-tokens: 2048
-      cleanup-cron: ${GYMPRINT_AI_RUNS_CLEANUP_CRON:0 40 3 * * *}
     # Planerzeugung (#100): Kandidaten im Prompt (Stellschraube für die Dauer, NFA-03) und Temperatur
     plan:
       max-candidates: 40

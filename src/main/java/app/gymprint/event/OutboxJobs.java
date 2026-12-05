@@ -1,6 +1,5 @@
 package app.gymprint.event;
 
-import java.time.Clock;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,8 +9,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Regelmäßige Läufe der Outbox (#64, ADR 0038): fällige Ereignisse nachholen (nach dem Start und danach laufend) und
- * zugestellte nach der Aufbewahrungsfrist löschen.
+ * Regelmäßige Läufe der Outbox (#64, ADR 0038): fällige Ereignisse nachholen (nach dem Start und danach laufend).
+ * Zugestellte löscht die Regel {@code domain-events} nach der Aufbewahrungsfrist ({@link EventRetention}, #125).
  */
 @Component
 class OutboxJobs {
@@ -19,15 +18,11 @@ class OutboxJobs {
     private static final Logger LOG = LoggerFactory.getLogger(OutboxJobs.class);
 
     private final OutboxDispatcher dispatcher;
-    private final OutboxStore store;
     private final EventProperties properties;
-    private final Clock clock;
 
-    OutboxJobs(OutboxDispatcher dispatcher, OutboxStore store, EventProperties properties, Clock clock) {
+    OutboxJobs(OutboxDispatcher dispatcher, EventProperties properties) {
         this.dispatcher = dispatcher;
-        this.store = store;
         this.properties = properties;
-        this.clock = clock;
     }
 
     /** Nach einem Neustart: Ereignisse, die vor dem Ende des Prozesses committet, aber nicht zugestellt wurden. */
@@ -45,12 +40,5 @@ class OutboxJobs {
         if (delivered > 0) {
             LOG.info("{} Ereignis(se) nachträglich zugestellt", delivered);
         }
-    }
-
-    @Scheduled(cron = "${gymprint.events.cleanup-cron}", zone = "UTC")
-    @SchedulerLock(name = "domain-event-cleanup", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
-    void removeDelivered() {
-        int removed = store.deleteDeliveredBefore(clock.instant().minus(properties.retention()));
-        LOG.info("{} zugestellte Ereignisse entfernt", removed);
     }
 }

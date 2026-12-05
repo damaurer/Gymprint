@@ -12,7 +12,7 @@ Der Kontrahenten-Modus ist die einzige Stelle, an der Mitglieder Daten voneinand
 
 ## Entscheidung
 
-### Aufbewahrung (`RivalEventJobs.purge`, ShedLock `rival-events-cleanup`)
+### Aufbewahrung (`RivalEventJobs.purge`, ShedLock `rival-events-cleanup`; seit #125 Regeln `rival-events`, `rival-delivery-protocol` und `rival-reaction-sends` im gemeinsamen Lauf, ADR 0098)
 
 - Nach `gymprint.rival.events.retention` (90 Tage) löscht der nächtliche Lauf Mitteilungen samt Bestleistungen, Zustellungen und Reaktionen (Kaskade), wie bisher.
 - Neu nach `gymprint.rival.events.delivery-retention` (7 Tage): Das **Zustellprotokoll** einer Zustellung und einer Reaktion (Zustand `sent`, `quiet`, `muted`, `overview`, `failed`, Zeitpunkte `claimed_at`, `sent_at`) wird verworfen; die Zeile bleibt mit Zustand `archived` als Verlauf des Empfängers. Damit gilt die Frist aus docs/02 §3.8a für das, was ein Protokoll ist, ohne den Verlauf zu verlieren, der nach ADR 0091 an der Zustellung hängt. Eine Zustellung, die nach 7 Tagen noch aussteht, geht nicht mehr hinaus.
@@ -44,4 +44,4 @@ Der Abschnitt zum Modus (Zweck, Rechtsgrundlage, Daten, Empfänger, Fristen, Wid
 ## Folgen
 
 - Neue Daten des Modus brauchen eine Zeile in der Matrix (CSV und docs/03 A9b.7) und eine Prüfung in `RivalAccessMatrixIT.sees`.
-- Neue Tabellen mit Zuständen des Versands bekommen `archived` und hängen sich in `RivalEventJobs.purge` ein.
+- Neue Tabellen mit Zuständen des Versands bekommen `archived` und hängen sich in `RivalEventJobs.purge` ein (seit #125: in `RivalRetention` als `RetentionPolicy`).
