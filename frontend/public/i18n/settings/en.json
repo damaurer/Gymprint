@@ -25,7 +25,9 @@
       "undo": "Offer “Undo”",
       "undoSeconds": "{{seconds}} seconds",
       "vibration": "Vibration",
-      "vibrationHint": "Applies to this device only."
+      "vibrationHint": "Applies to this device only.",
+      "restSound": "Sound when rest ends",
+      "restSoundHint": "Applies to this device only."
     },
     "appearance": {
       "theme": "Theme",

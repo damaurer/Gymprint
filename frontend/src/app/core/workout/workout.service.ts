@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 
 import { ExerciseLibraryService } from '../exercises/exercise-library.service';
 import type { LibraryExercise } from '../exercises/exercise-library';
@@ -17,6 +17,9 @@ import {
   toActiveWorkout,
 } from './workout';
 import { WorkoutHistory } from './workout-history';
+
+/** Nachricht des Service Workers nach „Satz abschließen“ in der Benachrichtigung (`sw.ts`). */
+export const WORKOUT_CHANGED_MESSAGE = 'WORKOUT_CHANGED';
 
 /**
  * Aktives Training (#65, docs/02 §4.2): Der Stand im Gerät ist die einzige Quelle der Wahrheit. Jede Änderung geht
@@ -44,6 +47,18 @@ export class WorkoutService {
     (db) => openWorkout(db),
     undefined,
   );
+
+  constructor() {
+    // Satz aus der Pausen-Benachrichtigung (#66): Der Service Worker schrieb direkt in IndexedDB
+    const container = inject(DOCUMENT).defaultView?.navigator.serviceWorker;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; id?: unknown } | null;
+      if (data?.type === WORKOUT_CHANGED_MESSAGE && typeof data.id === 'string')
+        void this.store.refresh(ACTIVE_WORKOUT_ENTITY, data.id);
+    };
+    container?.addEventListener('message', onMessage);
+    inject(DestroyRef).onDestroy(() => container?.removeEventListener('message', onMessage));
+  }
 
   /** Liest das laufende Training direkt (z. B. vor einem Start). */
   async current(): Promise<ActiveWorkout | null> {
@@ -115,20 +130,21 @@ export class WorkoutService {
   }
 
   /**
-   * Beendet das Training als Einheit (FA-WORK-09; Zusammenfassung und Abbruch-Sheet mit #66). Einheit und Löschen
-   * des aktiven Trainings stehen in einer Transaktion: Der Server löscht es schon beim Anlegen der Einheit, das
-   * Löschen danach ist dort „schon erledigt“, hält es aber lokal gelöscht, bis alles übertragen ist.
+   * Beendet das Training als Einheit (FA-WORK-09). Einheit und Löschen des aktiven Trainings stehen in einer
+   * Transaktion: Der Server löscht es schon beim Anlegen der Einheit, das Löschen danach ist dort „schon erledigt“,
+   * hält es aber lokal gelöscht, bis alles übertragen ist. `endedAt` ist ein nach FA-RES-01 vorverlegtes Ende; es
+   * wird als „Ende korrigiert“ gekennzeichnet.
    */
-  async finish(workout: ActiveWorkout): Promise<string> {
+  async finish(workout: ActiveWorkout, correctedEnd?: string): Promise<string> {
     const id = crypto.randomUUID();
-    const endedAt = this.now().toISOString();
+    const endedAt = correctedEnd ?? this.now().toISOString();
     await this.enqueue(() =>
       this.store.writeAll([
         {
           entity: WORKOUT_SESSION_ENTITY,
           id,
           op: 'CREATE',
-          patch: sessionPatch(workout, endedAt),
+          patch: sessionPatch(workout, endedAt, correctedEnd !== undefined),
         },
         { entity: ACTIVE_WORKOUT_ENTITY, id: workout.id, op: 'DELETE' },
       ]),

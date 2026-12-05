@@ -46,7 +46,16 @@ function runWorker(
   const listeners = {};
   const stores = new Map();
   // `responses`: feste Antworten des Netzes je Pfad, z. B. eine index.html einer anderen Version
-  const state = { online, skipWaiting: 0, claimed: 0, fetched: [], pushed: [], responses: {} };
+  const state = {
+    online,
+    skipWaiting: 0,
+    claimed: 0,
+    fetched: [],
+    pushed: [],
+    responses: {},
+    notifications: [],
+    opened: [],
+  };
   const cacheFor = (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
@@ -79,7 +88,14 @@ function runWorker(
     location: new URL(ORIGIN),
     addEventListener: (type, listener) => (listeners[type] = listener),
     skipWaiting: async () => state.skipWaiting++,
-    clients: { claim: async () => state.claimed++, matchAll: async () => windows },
+    clients: {
+      claim: async () => state.claimed++,
+      matchAll: async () => windows,
+      openWindow: async (url) => state.opened.push(url),
+    },
+    registration: {
+      showNotification: async (title, options) => state.notifications.push({ title, options }),
+    },
   };
   const { code, version } = injectManifest(COMPILED, entries);
   vm.runInNewContext(code, {
@@ -98,6 +114,7 @@ function runWorker(
     Error,
     String,
     JSON,
+    crypto: globalThis.crypto,
   });
 
   async function dispatch(type, init = {}) {
@@ -386,5 +403,175 @@ describe('Background Sync', () => {
     const indexedDB = await signedInDevice([outboxRow(1, 'n1')]);
     const worker = runWorker(ENTRIES, { indexedDB, pushStatus: 503 });
     await assert.rejects(worker.dispatch('sync', { tag: 'gymprint-sync' }), /push 503/);
+  });
+});
+
+describe('Pausen-Benachrichtigung', () => {
+  const REST_STARTED = '2026-11-26T10:00:00.000Z';
+  const loggedSet = { id: 's1', weightKg: 60, reps: 10, setType: 'normal', inputMethod: 'tap' };
+  const before = {
+    exercises: [
+      { id: 'x1', loggedSets: [{ ...loggedSet, completedAt: REST_STARTED }] },
+      { id: 'x2', loggedSets: [] },
+    ],
+    currentIndex: 0,
+    rest: { startedAt: REST_STARTED, endsAt: '2026-11-26T10:01:30.000Z', seconds: 90 },
+  };
+  const data = {
+    kind: 'rest',
+    workoutId: 'w1',
+    guard: { exerciseIndex: 0, setIndex: 1, restStartedAt: REST_STARTED },
+    setId: 's2',
+    state: {
+      exercises: [
+        {
+          id: 'x1',
+          loggedSets: [
+            { ...loggedSet, completedAt: REST_STARTED },
+            {
+              ...loggedSet,
+              id: 's2',
+              inputMethod: 'notification',
+              completedAt: '1970-01-01T00:00:00.000Z',
+            },
+          ],
+        },
+        { id: 'x2', loggedSets: [] },
+      ],
+      currentIndex: 1,
+      rest: {
+        startedAt: '1970-01-01T00:00:00.000Z',
+        endsAt: '1970-01-01T00:01:30.000Z',
+        seconds: 90,
+      },
+      lastInputAt: '1970-01-01T00:00:00.000Z',
+    },
+    restSeconds: 90,
+    language: 'de',
+    followUp: {
+      title: 'Satz 2 erfasst · 60 kg × 10',
+      body: 'Pause bis {end} · Nächster Satz: Latzug',
+    },
+  };
+
+  async function deviceWithWorkout(workoutState = before) {
+    const factory = new IDBFactory();
+    await createDb(factory, 'gymprint-session', {
+      csrf: {
+        rows: [
+          ['token', 'csrf-123'],
+          ['dataDb', 'gymprint-data-abc'],
+        ],
+      },
+    });
+    await createDb(factory, 'gymprint-data-abc', {
+      outbox: { keyPath: 'seq', rows: [] },
+      'active-workout': {
+        keyPath: 'id',
+        rows: [
+          [null, { id: 'w1', version: 3, fieldClock: { planName: 'x' }, state: workoutState }],
+        ],
+      },
+    });
+    return factory;
+  }
+
+  function readStore(factory, store) {
+    return new Promise((resolve, reject) => {
+      const open = factory.open('gymprint-data-abc');
+      open.onsuccess = () => {
+        const request = open.result.transaction(store).objectStore(store).getAll();
+        request.onsuccess = () => {
+          open.result.close();
+          resolve(JSON.parse(JSON.stringify(request.result)));
+        };
+        request.onerror = () => reject(request.error);
+      };
+    });
+  }
+
+  const click = (action, notificationData = data) => {
+    let closed = false;
+    return {
+      init: { action, notification: { data: notificationData, close: () => (closed = true) } },
+      closed: () => closed,
+    };
+  };
+
+  it('schließt den Satz ohne offene App ab: Stand und Operation in IndexedDB, danach Übertragung', async () => {
+    const indexedDB = await deviceWithWorkout();
+    const worker = runWorker(ENTRIES, { indexedDB });
+    const event = click('complete-set');
+    await worker.dispatch('notificationclick', event.init);
+
+    assert.equal(event.closed(), true);
+    const [record] = await readStore(indexedDB, 'active-workout');
+    const sets = record.state.exercises[0].loggedSets;
+    assert.equal(sets.length, 2);
+    assert.equal(sets[1].inputMethod, 'notification');
+    assert.notEqual(sets[1].completedAt, '1970-01-01T00:00:00.000Z');
+    assert.equal(record.state.lastInputAt, sets[1].completedAt);
+    assert.equal(record.state.currentIndex, 1);
+    assert.equal(record.expandedExerciseId, 'x2');
+    assert.equal(record.state.rest.startedAt, sets[1].completedAt);
+    assert.equal(
+      Date.parse(record.state.rest.endsAt) - Date.parse(record.state.rest.startedAt),
+      90_000,
+    );
+    assert.equal(record.fieldClock.planName, 'x');
+    assert.equal(record.fieldClock.state, sets[1].completedAt);
+
+    const [entry] = await readStore(indexedDB, 'outbox');
+    assert.equal(entry.entity, 'active-workout');
+    assert.equal(entry.id, 'w1');
+    assert.equal(entry.op, 'UPDATE');
+    assert.equal(entry.baseVersion, 3);
+    assert.equal(entry.status, 'pending');
+    assert.deepEqual(entry.patch.state, record.state);
+
+    // Background Sync ohne offene App überträgt gleich
+    assert.equal(worker.state.pushed.length, 1);
+    assert.equal(worker.state.pushed[0].body.operations[0].id, 'w1');
+    assert.equal(worker.state.notifications.length, 1);
+    assert.equal(worker.state.notifications[0].title, 'Satz 2 erfasst · 60 kg × 10');
+    assert.match(
+      worker.state.notifications[0].options.body,
+      /^Pause bis \d\d:\d\d · Nächster Satz: Latzug$/,
+    );
+    assert.deepEqual(worker.state.opened, []);
+  });
+
+  it('meldet der offenen App die Änderung, damit sie den Stand neu liest', async () => {
+    const indexedDB = await deviceWithWorkout();
+    const messages = [];
+    const worker = runWorker(ENTRIES, {
+      indexedDB,
+      windows: [{ postMessage: (message) => messages.push(message) }],
+    });
+    await worker.dispatch('notificationclick', click('complete-set').init);
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [
+      { type: 'WORKOUT_CHANGED', id: 'w1' },
+      { type: 'SYNC' },
+    ]);
+  });
+
+  it('schreibt nichts und öffnet die App, wenn das Training nicht mehr in dieser Pause steht', async () => {
+    const indexedDB = await deviceWithWorkout({ ...before, rest: undefined });
+    const worker = runWorker(ENTRIES, { indexedDB });
+    await worker.dispatch('notificationclick', click('complete-set').init);
+    const [record] = await readStore(indexedDB, 'active-workout');
+    assert.equal(record.state.exercises[0].loggedSets.length, 1);
+    assert.deepEqual(await readStore(indexedDB, 'outbox'), []);
+    assert.deepEqual(worker.state.opened, [ORIGIN + '/workout']);
+  });
+
+  it('öffnet beim Tippen auf die Benachrichtigung das Training bzw. das Ziel', async () => {
+    const worker = runWorker(ENTRIES);
+    await worker.dispatch('notificationclick', click('', data).init);
+    await worker.dispatch(
+      'notificationclick',
+      click('', { kind: 'open', url: '/history/s1' }).init,
+    );
+    assert.deepEqual(worker.state.opened, [ORIGIN + '/workout', ORIGIN + '/history/s1']);
   });
 });

@@ -7,13 +7,21 @@ import {
   completeSet,
   correctSet,
   deleteSet,
+  extendRest,
+  isResting,
+  lastInput,
   neighbour,
   phaseOf,
   prefill,
   progressOf,
   readState,
+  restAfter,
+  restRemaining,
   selectExercise,
   sessionPatch,
+  skipRest,
+  suggestedEnd,
+  summarize,
   undoSet,
   valueFields,
 } from './workout';
@@ -311,5 +319,112 @@ describe('sessionPatch', () => {
         },
       ],
     });
+  });
+});
+
+describe('Pause (FA-WORK-04)', () => {
+  const t = (iso: string) => Date.parse(iso);
+
+  it('startet nach jedem Satz die Pause aus dem Plan, als Zeitstempel', () => {
+    const result = completeSet(state(exercise(), exercise({ id: 'x2' })), 'a', AT)!;
+    expect(result.restSeconds).toBe(90);
+    expect(result.state.rest).toEqual({
+      startedAt: AT,
+      endsAt: '2026-11-26T10:01:30.000Z',
+      seconds: 90,
+    });
+    expect(result.state.lastInputAt).toBe(AT);
+    expect(restRemaining(result.state, t('2026-11-26T10:01:00.000Z'))).toBe(30_000);
+    expect(isResting(result.state, t('2026-11-26T10:01:30.000Z'))).toBe(false);
+  });
+
+  it('nimmt ohne Planwert den Standard der Art und kennt keine Satzpause bei Intervall und Ausdauer', () => {
+    expect(restAfter('reps_weight', { reps: 8 })).toBe(90);
+    expect(restAfter('hold_time', undefined)).toBe(60);
+    expect(restAfter('reps_weight', { reps: 8, restSeconds: 0 })).toBe(0);
+    expect(restAfter('interval', { restSeconds: 10 })).toBe(0);
+    expect(restAfter('endurance', undefined)).toBe(0);
+  });
+
+  it('startet nach dem letzten Satz des Trainings keine Pause', () => {
+    const done = complete(state(exercise()), 2);
+    expect(phaseOf(done)).toBe('finished');
+    expect(done.rest).toBeUndefined();
+  });
+
+  it('verlängert um 30 s, überspringt und verliert die Pause beim Rückgängig', () => {
+    const resting = completeSet(state(exercise()), 'a', AT)!.state;
+    const later = '2026-11-26T10:00:40.000Z';
+    const extended = extendRest(resting, later);
+    expect(extended.rest).toEqual({
+      startedAt: AT,
+      endsAt: '2026-11-26T10:02:00.000Z',
+      seconds: 120,
+    });
+    // Abgelaufen: „+30 s“ beginnt eine neue kurze Pause
+    expect(extendRest(resting, '2026-11-26T10:05:00.000Z').rest).toEqual({
+      startedAt: '2026-11-26T10:05:00.000Z',
+      endsAt: '2026-11-26T10:05:30.000Z',
+      seconds: 30,
+    });
+    const skipped = skipRest(extended, later);
+    expect(skipped.rest).toBeUndefined();
+    expect(skipped.lastInputAt).toBe(later);
+    expect(undoSet(resting, 'a').rest).toBeUndefined();
+  });
+
+  it('liest die Pause von anderen Geräten und verwirft unbrauchbare', () => {
+    const rest = { startedAt: AT, endsAt: '2026-11-26T10:01:30.000Z', seconds: 90 };
+    expect(readState({ exercises: [], currentIndex: 0, rest, lastInputAt: AT })).toEqual({
+      exercises: [],
+      currentIndex: 0,
+      rest,
+      lastInputAt: AT,
+    });
+    expect(readState({ exercises: [], rest: { startedAt: 'x' }, lastInputAt: 3 })).toEqual({
+      exercises: [],
+      currentIndex: 0,
+    });
+  });
+});
+
+describe('Training beenden', () => {
+  const workout = (overrides: Partial<WorkoutState> = {}): ActiveWorkout => ({
+    id: 'w1',
+    startedAt: '2026-11-26T09:30:00.000Z',
+    planId: 'p1',
+    planName: 'Push',
+    state: { ...complete(state(exercise(), exercise({ id: 'x2' })), 3), ...overrides },
+  });
+
+  it('fasst Zeit, Sätze, Volumen, aktive Zeit und Pausenzeit nach FR-28 zusammen', () => {
+    expect(summarize(workout(), AT)).toEqual({
+      durationSeconds: 1800,
+      activeSeconds: 135,
+      pauseSeconds: 1665,
+      sets: 3,
+      volumeKg: 1800,
+      openExercises: 1,
+      openSets: 1,
+    });
+    // Aktive Zeit nie länger als die Dauer
+    expect(summarize(workout(), '2026-11-26T09:31:00.000Z').activeSeconds).toBe(60);
+  });
+
+  it('schlägt nach mehr als 30 Minuten ohne Eingabe das Ende nach der letzten Eingabe vor (FA-RES-01)', () => {
+    const w = workout({ lastInputAt: '2026-11-26T10:02:00.000Z' });
+    expect(lastInput(w)).toBe('2026-11-26T10:02:00.000Z');
+    expect(suggestedEnd(w, Date.parse('2026-11-26T10:32:00.000Z'))).toBeNull();
+    expect(suggestedEnd(w, Date.parse('2026-11-26T10:32:01.000Z'))).toBe(
+      '2026-11-26T10:02:00.000Z',
+    );
+    // Ohne Satz zählt der Start
+    const empty: ActiveWorkout = { ...w, state: state(exercise()) };
+    expect(lastInput(empty)).toBe('2026-11-26T09:30:00.000Z');
+  });
+
+  it('kennzeichnet ein korrigiertes Ende in der Einheit', () => {
+    expect(sessionPatch(workout(), AT, true)).toMatchObject({ endedAt: AT, endCorrected: true });
+    expect(sessionPatch(workout(), AT)).not.toHaveProperty('endCorrected');
   });
 });

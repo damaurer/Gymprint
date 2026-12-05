@@ -5,6 +5,8 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
+import { RestNotificationService } from '../../core/workout/rest-notification.service';
+import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import type { ActiveWorkout, WorkoutExercise } from '../../core/workout/workout';
 import { WorkoutService } from '../../core/workout/workout.service';
@@ -46,7 +48,18 @@ const WORKOUT: ActiveWorkout = {
   },
 };
 
+const START_NOW = Date.parse('2026-11-26T08:23:41.000Z');
+
 async function setup(workout: ActiveWorkout = WORKOUT, sheetResult?: unknown) {
+  const clock = { now: START_NOW };
+  const signals = { prime: vi.fn(), restEnded: vi.fn() };
+  const notifications = {
+    shouldAsk: vi.fn().mockReturnValue(false),
+    request: vi.fn().mockResolvedValue(undefined),
+    decline: vi.fn(),
+    showRest: vi.fn().mockResolvedValue(undefined),
+    closeRest: vi.fn().mockResolvedValue(undefined),
+  };
   const save = vi.fn().mockResolvedValue(undefined);
   const vibrate = vi.fn();
   const acquire = vi.fn();
@@ -59,8 +72,10 @@ async function setup(workout: ActiveWorkout = WORKOUT, sheetResult?: unknown) {
       { provide: WorkoutService, useValue: { save } },
       { provide: LocalStore, useValue: { pendingChanges: signal(0) } },
       { provide: ConnectivityService, useValue: { offline: signal(true) } },
-      { provide: LOCAL_NOW, useValue: () => new Date('2026-11-26T08:23:41.000Z') },
+      { provide: LOCAL_NOW, useValue: () => new Date(clock.now) },
       { provide: DeviceSettingsService, useValue: { vibrate } },
+      { provide: RestSignalService, useValue: signals },
+      { provide: RestNotificationService, useValue: notifications },
       { provide: WakeLockService, useValue: { acquire, release } },
       { provide: SheetService, useValue: { open } },
       { provide: ExerciseLibraryService, useValue: { find: vi.fn().mockResolvedValue(undefined) } },
@@ -68,7 +83,24 @@ async function setup(workout: ActiveWorkout = WORKOUT, sheetResult?: unknown) {
   });
   const finish = vi.fn();
   result.fixture.componentInstance.finish.subscribe(finish);
-  return { ...result, save, vibrate, acquire, release, open, finish };
+  return {
+    ...result,
+    save,
+    vibrate,
+    acquire,
+    release,
+    open,
+    finish,
+    clock,
+    signals,
+    notifications,
+  };
+}
+
+/** Die Pausenanzeige erscheint erst nach dem Bild mit dem Bestätigungsband. */
+async function painted(fixture: { detectChanges(): void }): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  fixture.detectChanges();
 }
 
 function progress(): string | null {
@@ -225,5 +257,222 @@ describe('Training', () => {
     fixture.componentRef.setInput('workout', updated);
     fixture.detectChanges();
     expect(screen.getByRole('button', { name: /Latzug/, expanded: true })).toBeTruthy();
+  });
+
+  it('startet nach dem Satz die Pause aus dem Plan, verlängert sie und überspringt sie (FA-WORK-04)', async () => {
+    const plan: ActiveWorkout = {
+      ...WORKOUT,
+      state: {
+        ...WORKOUT.state,
+        exercises: [
+          exercise('a', 'Klimmzüge', {
+            targets: [
+              { weightKg: 60, reps: 10, restSeconds: 120 },
+              { weightKg: 60, reps: 10 },
+            ],
+          }),
+          WORKOUT.state.exercises[1]!,
+        ],
+      },
+    };
+    const { fixture, save, container } = await setup(plan);
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    await painted(fixture);
+    const timer = screen.getByRole('timer', { name: 'Restzeit der Pause' });
+    expect(within(timer).getByTestId('rest-countdown').textContent?.trim()).toBe('2:00');
+    expect(timer.textContent).toContain('von 2:00');
+    expect(screen.getByTestId('rest-next').textContent).toContain('Satz 2 · 60 kg × 10');
+    expect(screen.getByTestId('rest-status').textContent).toContain('Pause gestartet');
+    expect(save.mock.calls.at(-1)![1].rest).toEqual({
+      startedAt: '2026-11-26T08:23:41.000Z',
+      endsAt: '2026-11-26T08:25:41.000Z',
+      seconds: 120,
+    });
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause um 30 Sekunden verlängern' }));
+    fixture.detectChanges();
+    expect(screen.getByTestId('rest-countdown').textContent?.trim()).toBe('2:30');
+    expect(save.mock.calls.at(-1)![1].rest.seconds).toBe(150);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Überspringen' }));
+    fixture.detectChanges();
+    expect(screen.queryByTestId('rest')).toBeNull();
+    expect(save.mock.calls.at(-1)![1].rest).toBeUndefined();
+  });
+
+  it('meldet das Ende der Pause zum Endzeitpunkt mit Signal und Ansage (FA-WORK-07)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      const { fixture, clock, signals } = await setup();
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fixture.detectChanges();
+      clock.now += 60_000;
+      vi.advanceTimersByTime(60_000);
+      fixture.detectChanges();
+      expect(signals.prime).toHaveBeenCalled();
+      // Uhr statt Zählung: Restzeit aus dem Endzeitpunkt
+      expect(screen.getByTestId('rest-countdown').textContent?.trim()).toBe('0:30');
+      expect(signals.restEnded).not.toHaveBeenCalled();
+      clock.now += 30_000;
+      vi.advanceTimersByTime(30_000);
+      fixture.detectChanges();
+      expect(signals.restEnded).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId('rest')).toBeNull();
+      expect(screen.getByTestId('rest-status').textContent).toContain('Pause vorbei');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('übernimmt eine schon abgelaufene Pause still (Neuladen) und rechnet eine laufende aus der Uhr', async () => {
+    const running: ActiveWorkout = {
+      ...WORKOUT,
+      state: {
+        ...WORKOUT.state,
+        rest: {
+          startedAt: '2026-11-26T08:22:41.000Z',
+          endsAt: '2026-11-26T08:24:11.000Z',
+          seconds: 90,
+        },
+      },
+    };
+    const second = await setup(running);
+    expect(screen.getByTestId('rest-countdown').textContent?.trim()).toBe('0:30');
+
+    const expired: ActiveWorkout = {
+      ...running,
+      state: {
+        ...running.state,
+        rest: { ...running.state.rest!, endsAt: '2026-11-26T08:23:00.000Z' },
+      },
+    };
+    second.fixture.componentRef.setInput('workout', expired);
+    second.fixture.detectChanges();
+    expect(screen.queryByTestId('rest')).toBeNull();
+    expect(second.signals.restEnded).not.toHaveBeenCalled();
+  });
+
+  it('überspringt die Pause mit der Taste P', async () => {
+    const { fixture } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    await painted(fixture);
+    expect(screen.getByTestId('rest')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'p' });
+    fixture.detectChanges();
+    expect(screen.queryByTestId('rest')).toBeNull();
+  });
+
+  it('fragt in der ersten Pause nach Benachrichtigungen', async () => {
+    const { fixture, notifications } = await setup();
+    notifications.shouldAsk.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    await painted(fixture);
+    fireEvent.click(screen.getByRole('button', { name: 'Benachrichtigungen erlauben' }));
+    expect(notifications.request).toHaveBeenCalled();
+  });
+
+  it('zeigt die Pausen-Benachrichtigung nur im Hintergrund, mit vorberechnetem nächsten Stand', async () => {
+    const { fixture, notifications } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(notifications.showRest).toHaveBeenCalledTimes(1);
+      const notice = notifications.showRest.mock.calls[0]![0];
+      expect(notice.title).toMatch(/^Pause bis \d\d:25$/);
+      expect(notice.body).toBe('Nächster Satz: Klimmzüge · Satz 2 · 60 kg × 10');
+      expect(notice.actionTitle).toBe('Satz abschließen');
+      expect(notice.data.guard).toEqual({
+        exerciseIndex: 0,
+        setIndex: 1,
+        restStartedAt: '2026-11-26T08:23:41.000Z',
+      });
+      const logged = notice.data.state.exercises[0].loggedSets;
+      expect(logged).toHaveLength(2);
+      expect(logged[1]).toMatchObject({ id: notice.data.setId, inputMethod: 'notification' });
+      // Nach dem letzten Satz der Übung geht es mit Latzug weiter
+      expect(notice.data.state.currentIndex).toBe(1);
+      expect(notice.data.followUp.title).toBe('Satz 2 erfasst · 60 kg × 10');
+      expect(notice.data.followUp.body).toContain('Latzug · Satz 1');
+    } finally {
+      visibility.mockRestore();
+    }
+    document.dispatchEvent(new Event('visibilitychange'));
+    await fixture.whenStable();
+    expect(notifications.closeRest).toHaveBeenCalled();
+  });
+
+  it('meldet nach einem Satz ohne Pause den nächsten Satz, nicht „Alle Sätze erfasst“', async () => {
+    // Satz 2 hat im Plan keine Pause (wie die linke Seite einseitiger Sätze)
+    const workout: ActiveWorkout = {
+      ...WORKOUT,
+      state: {
+        ...WORKOUT.state,
+        exercises: [
+          exercise('a', 'Klimmzüge', {
+            targets: [
+              { weightKg: 60, reps: 10, restSeconds: 90 },
+              { weightKg: 60, reps: 10, restSeconds: 0 },
+              { weightKg: 60, reps: 10, restSeconds: 90 },
+            ],
+          }),
+          WORKOUT.state.exercises[1]!,
+        ],
+      },
+    };
+    const { fixture, notifications } = await setup(workout);
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      const notice = notifications.showRest.mock.calls[0]![0];
+      expect(notice.data.restSeconds).toBe(0);
+      expect(notice.data.followUp.body).toBe('Nächster Satz: Klimmzüge · Satz 3 · 60 kg × 10');
+    } finally {
+      visibility.mockRestore();
+    }
+  });
+
+  it('erneuert die Benachrichtigung im Hintergrund, wenn sich der Stand anderswo ändert', async () => {
+    const { fixture, notifications } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture.whenStable();
+      expect(notifications.showRest).toHaveBeenCalledTimes(1);
+
+      // Anderes Gerät ändert das Gewicht des nächsten Satzes; die Pause läuft weiter
+      const state = fixture.componentInstance['state']();
+      const [first, second] = state.exercises;
+      fixture.componentRef.setInput('workout', {
+        ...WORKOUT,
+        state: { ...state, exercises: [{ ...first!, draft: { weightKg: 65 } }, second!] },
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(notifications.showRest).toHaveBeenCalledTimes(2);
+      const notice = notifications.showRest.mock.calls[1]![0];
+      expect(notice.data.state.exercises[0].loggedSets[1].weightKg).toBe(65);
+
+      // Satz aus der Benachrichtigung ohne weitere Pause (Service Worker): dessen Bestätigung bleibt stehen
+      notifications.closeRest.mockClear();
+      const withoutRest = { ...state };
+      delete (withoutRest as { rest?: unknown }).rest;
+      fixture.componentRef.setInput('workout', { ...WORKOUT, state: withoutRest });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(notifications.closeRest).toHaveBeenCalled();
+      expect(notifications.closeRest.mock.calls.every(([keep]) => keep === true)).toBe(true);
+    } finally {
+      visibility.mockRestore();
+    }
   });
 });

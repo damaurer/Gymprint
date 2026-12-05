@@ -63,16 +63,41 @@ export interface WorkoutExercise {
   readonly draft?: SetValues;
 }
 
+/**
+ * Pause nach einem Satz (FA-WORK-04, #66). Nur Zeitstempel, nie gezählte Intervalle: Die Restzeit ergibt sich immer
+ * aus `endsAt` und der Uhr, deshalb stimmt sie nach Bildschirmsperre, Hintergrund, Neuladen und auf einem anderen
+ * Gerät (docs/02 §4.3a). Dieselbe Uhr nutzen später Halten, Intervall, AMRAP und EMOM.
+ */
+export interface RestTimer {
+  /** ISO 8601, Abschluss des Satzes davor. */
+  readonly startedAt: string;
+  /** ISO 8601; „+30 s“ verschiebt ihn. */
+  readonly endsAt: string;
+  /** Gesamtlänge mit Verlängerungen, für den Ring und „von 2:00“. */
+  readonly seconds: number;
+}
+
 /** Stand des aktiven Trainings, wie er in `active-workout.state` gespeichert und übertragen wird. */
 export interface WorkoutState {
   readonly exercises: readonly WorkoutExercise[];
   /** Index der aktuellen (aufgeklappten) Übung. */
   readonly currentIndex: number;
+  /** Laufende oder zuletzt abgelaufene Pause; fehlt nach „Überspringen“ und vor dem ersten Satz. */
+  readonly rest?: RestTimer;
+  /** Letzte Eingabe (ISO 8601) für das vergessene Ende (FA-RES-01). */
+  readonly lastInputAt?: string;
 }
+
+/** Verlängerung der Pause mit „+30 s“ (FA-WORK-04). */
+export const REST_EXTENSION_SECONDS = 30;
+/** Ohne Eingabe länger als diese Zeit gilt das Ende als vergessen (FA-RES-01). */
+export const FORGOTTEN_END_MS = 30 * 60 * 1000;
+/** Ausführungszeit eines Satzes ohne Zeitangaben (FR-28, wie `SessionCalculator.SECONDS_PER_SET`). */
+export const SECONDS_PER_SET = 45;
 
 /**
  * Zustände des Ablaufs: `ready` vor dem ersten Satz, `set` mit aktivem Satz, `finished` wenn alle geplanten Sätze
- * erfasst sind. „Übung fertig“ ist der Übergang, der zur nächsten Übung wechselt; die Pause kommt mit #66.
+ * erfasst sind. „Übung fertig“ ist der Übergang, der zur nächsten Übung wechselt; die Pause (`rest`) liegt quer dazu.
  */
 export type WorkoutPhase = 'ready' | 'set' | 'finished';
 
@@ -107,10 +132,23 @@ export function readState(value: unknown): WorkoutState {
       }))
     : [];
   const index = typeof state.currentIndex === 'number' ? state.currentIndex : 0;
-  return {
+  return compact({
     exercises,
     currentIndex: Math.min(Math.max(index, 0), Math.max(exercises.length - 1, 0)),
-  };
+    rest: readRest(state.rest),
+    lastInputAt: isInstant(state.lastInputAt) ? state.lastInputAt : undefined,
+  });
+}
+
+function readRest(value: unknown): RestTimer | undefined {
+  const rest = value as Partial<RestTimer> | undefined;
+  if (!rest || !isInstant(rest.startedAt) || !isInstant(rest.endsAt)) return undefined;
+  const seconds = typeof rest.seconds === 'number' && rest.seconds > 0 ? rest.seconds : 0;
+  return { startedAt: rest.startedAt, endsAt: rest.endsAt, seconds };
+}
+
+function isInstant(value: unknown): value is string {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value));
 }
 
 /** Felder, die der aktive Satz je Erfassungsart zeigt (ohne Pause); Gewicht zuerst wie im Artboard „Training“. */
@@ -215,11 +253,14 @@ export interface Completion {
   readonly number: number;
   /** Die Übung ist fertig, die Anzeige ist zur nächsten gewechselt (FA-WORK-06). */
   readonly advanced: boolean;
+  /** Länge der Pause, die mit dem Satz beginnt; 0 ohne Pause (letzter Satz, Intervall, Ausdauer). */
+  readonly restSeconds: number;
 }
 
 /**
  * Schließt den aktiven Satz mit seinen vorbelegten bzw. geänderten Werten ab (FA-LOG-01). Geänderte Werte gelten
- * danach für die folgenden Sätze; ist die Übung fertig, wird die nächste offene Übung aktuell (FA-WORK-06).
+ * danach für die folgenden Sätze; ist die Übung fertig, wird die nächste offene Übung aktuell (FA-WORK-06). Danach
+ * startet die Pause aus dem Plan (FA-WORK-04), außer nach dem letzten Satz des Trainings.
  */
 export function completeSet(
   state: WorkoutState,
@@ -251,13 +292,83 @@ export function completeSet(
   let next = replaceExercise(state, active.exerciseIndex, updated);
   const advanced = isExerciseDone(updated);
   if (advanced) next = { ...next, currentIndex: nextOpen(next, active.exerciseIndex) };
+  const restSeconds =
+    phaseOf(next) === 'finished' ? 0 : restAfter(exercise.trackingType, active.target);
+  next = withRest(
+    { ...next, lastInputAt: completedAt },
+    restSeconds > 0 ? startRest(completedAt, restSeconds) : undefined,
+  );
   return {
     state: next,
     set,
     exerciseIndex: active.exerciseIndex,
     number: active.setIndex + 1,
     advanced,
+    restSeconds,
   };
+}
+
+/**
+ * Pause nach einem Satz in Sekunden: Planwert des Satzes, sonst Standard der Erfassungsart. Intervall (Pause ist eine
+ * Phase im Satz) und Ausdauer kennen keine Satzpause; ihr Timer kommt mit #69.
+ */
+export function restAfter(type: TrackingType, target: SetTemplate | undefined): number {
+  if (type === 'interval' || !TRACKING_SPECS[type].fields.includes('restSeconds')) return 0;
+  const seconds = target?.restSeconds ?? defaultValue(type, 'restSeconds');
+  return Math.max(0, Math.round(seconds));
+}
+
+export function startRest(at: string, seconds: number): RestTimer {
+  return {
+    startedAt: at,
+    endsAt: new Date(Date.parse(at) + seconds * 1000).toISOString(),
+    seconds,
+  };
+}
+
+/** Restzeit der Pause in Millisekunden; 0 ohne oder nach der Pause. */
+export function restRemaining(state: WorkoutState, now: number): number {
+  return state.rest ? Math.max(0, Date.parse(state.rest.endsAt) - now) : 0;
+}
+
+export function isResting(state: WorkoutState, now: number): boolean {
+  return restRemaining(state, now) > 0;
+}
+
+/** „Überspringen“ (FA-WORK-04): Die Pause endet sofort. */
+export function skipRest(state: WorkoutState, at: string): WorkoutState {
+  if (!state.rest) return state;
+  return withRest({ ...state, lastInputAt: at }, undefined);
+}
+
+/** „+30 s“ (FA-WORK-04): verlängert die laufende Pause; eine abgelaufene beginnt mit 30 s neu. */
+export function extendRest(
+  state: WorkoutState,
+  at: string,
+  seconds = REST_EXTENSION_SECONDS,
+): WorkoutState {
+  const now = Date.parse(at);
+  const rest = state.rest;
+  const next: RestTimer =
+    rest && Date.parse(rest.endsAt) > now
+      ? {
+          ...rest,
+          endsAt: new Date(Date.parse(rest.endsAt) + seconds * 1000).toISOString(),
+          seconds: rest.seconds + seconds,
+        }
+      : startRest(at, seconds);
+  return { ...state, rest: next, lastInputAt: at };
+}
+
+/** Merkt eine Eingabe (Wert, Wechsel der Übung, Korrektur) für das vergessene Ende (FA-RES-01). */
+export function touch(state: WorkoutState, at: string): WorkoutState {
+  return { ...state, lastInputAt: at };
+}
+
+function withRest(state: WorkoutState, rest: RestTimer | undefined): WorkoutState {
+  const others: WorkoutState = { ...state };
+  delete (others as { rest?: RestTimer }).rest;
+  return rest ? { ...others, rest } : others;
 }
 
 /**
@@ -276,7 +387,8 @@ export function undoSet(state: WorkoutState, setId: string): WorkoutState {
     loggedSets: exercise.loggedSets.filter((item) => item.id !== setId),
     draft: pickValues(set),
   });
-  return { ...restored, currentIndex: index };
+  // Die Pause gehörte zum zurückgenommenen Satz
+  return withRest({ ...restored, currentIndex: index }, undefined);
 }
 
 /** Korrigiert die Werte eines erfassten Satzes (FA-LOG-03), auch nach dem Wechsel zur nächsten Übung. */
@@ -360,14 +472,96 @@ export function pickValues(set: SetValues): SetValues {
   });
 }
 
-/** Die Einheit beim Beenden, wie `WorkoutSessionSyncHandler` sie anlegt (Übungen und Sätze in `exercises`). */
-export function sessionPatch(workout: ActiveWorkout, endedAt: string): Record<string, unknown> {
+/** Zusammenfassung im Sheet „Training beenden“ (FA-WORK-09, Zeiten nach FR-28 wie `SessionCalculator.totals`). */
+export interface WorkoutSummary {
+  readonly durationSeconds: number;
+  readonly activeSeconds: number;
+  readonly pauseSeconds: number;
+  readonly sets: number;
+  /** Volumen in kg: Gewicht × Wiederholungen der Sätze mit Gewicht, ohne Aufwärmsätze. */
+  readonly volumeKg: number;
+  /** Noch offene Übungen und Sätze („Noch offen: 2 Übungen mit 7 Sätzen“). */
+  readonly openExercises: number;
+  readonly openSets: number;
+}
+
+export function summarize(workout: ActiveWorkout, endedAt: string): WorkoutSummary {
+  const durationSeconds = Math.max(
+    0,
+    Math.floor((Date.parse(endedAt) - Date.parse(workout.startedAt)) / 1000),
+  );
+  let active = 0;
+  let sets = 0;
+  let volume = 0;
+  let openExercises = 0;
+  let openSets = 0;
+  for (const exercise of workout.state.exercises) {
+    const open = Math.max(exercise.targets.length - exercise.loggedSets.length, 0);
+    if (open > 0) {
+      openExercises++;
+      openSets += open;
+    }
+    for (const set of exercise.loggedSets) {
+      sets++;
+      active += set.durationSeconds ?? SECONDS_PER_SET;
+      if (
+        exercise.trackingType === 'reps_weight' &&
+        set.setType !== 'warmup' &&
+        set.weightKg !== undefined &&
+        set.reps !== undefined
+      )
+        volume += set.weightKg * set.reps;
+    }
+  }
+  const activeSeconds = Math.min(active, durationSeconds);
+  return {
+    durationSeconds,
+    activeSeconds,
+    pauseSeconds: durationSeconds - activeSeconds,
+    sets,
+    volumeKg: Math.round(volume * 10) / 10,
+    openExercises,
+    openSets,
+  };
+}
+
+/** Zeitpunkt der letzten Eingabe: gemerkte Eingabe, letzter Satz oder der Start. */
+export function lastInput(workout: ActiveWorkout): string {
+  let latest = workout.startedAt;
+  const consider = (value: string | undefined) => {
+    if (value && Date.parse(value) > Date.parse(latest)) latest = value;
+  };
+  consider(workout.state.lastInputAt);
+  for (const exercise of workout.state.exercises)
+    for (const set of exercise.loggedSets) consider(set.completedAt);
+  return latest;
+}
+
+/**
+ * Vergessenes Ende (FA-RES-01): Liegt die letzte Eingabe mehr als 30 Minuten zurück, schlägt die App das Ende nach
+ * der letzten Eingabe vor; sonst `null`.
+ */
+export function suggestedEnd(workout: ActiveWorkout, now: number): string | null {
+  const last = lastInput(workout);
+  return now - Date.parse(last) > FORGOTTEN_END_MS ? last : null;
+}
+
+/**
+ * Die Einheit beim Beenden, wie `WorkoutSessionSyncHandler` sie anlegt (Übungen und Sätze in `exercises`).
+ * `endCorrected` kennzeichnet ein nach FA-RES-01 vorverlegtes Ende.
+ */
+export function sessionPatch(
+  workout: ActiveWorkout,
+  endedAt: string,
+  endCorrected = false,
+): Record<string, unknown> {
   return {
     activeWorkoutId: workout.id,
     planId: workout.planId,
     planName: workout.planName,
     startedAt: workout.startedAt,
     endedAt,
+    ...(endCorrected ? { endCorrected: true } : {}),
     exercises: workout.state.exercises.map((exercise) =>
       compact({
         id: exercise.id,

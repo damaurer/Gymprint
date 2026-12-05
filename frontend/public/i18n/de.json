@@ -462,11 +462,6 @@
       "cancel": "Zurück"
     },
     "save": {
-      "title": "Training beenden?",
-      "message": "{{count}} Sätze in {{duration}}. Das Training wird als Einheit gespeichert.",
-      "messageOne": "1 Satz in {{duration}}. Das Training wird als Einheit gespeichert.",
-      "confirm": "Training speichern",
-      "cancel": "Weitertrainieren",
       "done": "Training gespeichert"
     },
     "empty": {
@@ -486,7 +481,56 @@
       "repsUp": "Mehr Wiederholungen",
       "repsDown": "Weniger Wiederholungen",
       "next": "Nächste Übung",
-      "undo": "Rückgängig"
+      "undo": "Rückgängig",
+      "skipRest": "Pause überspringen"
+    },
+    "rest": {
+      "title": "Pause",
+      "label": "Restzeit der Pause",
+      "next": "Nächster Satz",
+      "of": "von {{total}}",
+      "skip": "Überspringen",
+      "extend": "+{{seconds}} s",
+      "extendLabel": "Pause um {{seconds}} Sekunden verlängern",
+      "started": "Pause gestartet: {{duration}}",
+      "skipped": "Pause übersprungen",
+      "over": "Pause vorbei"
+    },
+    "notification": {
+      "restUntil": "Pause bis {{time}}",
+      "restOver": "Pause vorbei",
+      "next": "Nächster Satz: {{exercise}} · Satz {{number}} · {{values}}",
+      "logged": "Satz {{number}} erfasst · {{values}}",
+      "followUp": "Pause bis {end} · {{next}}",
+      "allDone": "Alle Sätze erfasst. Öffne Gymprint, um das Training zu speichern.",
+      "ask": "Pause auch auf dem Sperrbildschirm anzeigen? Gymprint meldet das Pausenende und du kannst den nächsten Satz direkt aus der Benachrichtigung abschließen, wo dein Gerät das kann.",
+      "allow": "Benachrichtigungen erlauben",
+      "notNow": "Nicht jetzt"
+    },
+    "finishSheet": {
+      "title": "Training beenden?",
+      "time": "Zeit",
+      "sets": "Sätze",
+      "volume": "Volumen",
+      "times": "Aktiv {{active}} · Pause {{pause}}",
+      "open": "Noch offen: {{exercises}} Übungen mit {{sets}} Sätzen.",
+      "openOne": "Noch offen: 1 Übung mit {{sets}} Sätzen.",
+      "forgotten": "Seit über 30 Minuten keine Eingabe. Vergessen zu beenden? Vorschlag: Ende um {{time}}, nach der letzten Eingabe.",
+      "correctEnd": "Ende nach der letzten Eingabe setzen",
+      "save": "Training speichern",
+      "continue": "Weitertrainieren",
+      "discard": "Training abbrechen"
+    },
+    "abort": {
+      "title": "Training abbrechen?",
+      "message": "Erfasste Sätze: {{count}}. Der Fortschritt geht verloren, es wird keine Einheit gespeichert.",
+      "confirm": "Abbrechen und verwerfen",
+      "cancel": "Zurück zum Training",
+      "done": "Training abgebrochen"
+    },
+    "saved": {
+      "body": "{{duration}} · {{count}} Sätze",
+      "bodyOne": "{{duration}} · 1 Satz"
     }
   },
   "pwa": {

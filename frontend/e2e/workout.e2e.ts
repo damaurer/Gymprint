@@ -55,13 +55,44 @@ async function createPlan(page: Page, queries: string[]): Promise<string> {
   const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   for (const query of queries) {
     await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
-    await sheet.getByTestId('picker-list').getByRole('button').first().click();
+    // Erst klicken, wenn die Liste zur Suche passt; sonst landet ein Treffer der vorigen Suche im Plan
+    const first = sheet.getByTestId('picker-list').getByRole('button').first();
+    await expect(first).toContainText(query);
+    await first.click();
   }
   await sheet.getByTestId('picker-done').click();
   await expect(sheet).toBeHidden();
   await page.getByTestId('plan-save').click();
   await expect(page).toHaveURL(/\/plans$/);
   return name;
+}
+
+/** Wiederholungen im Entwurf der aktuellen Übung, wie sie in der lokalen Datenbank stehen. */
+function storedDraftReps(page: Page): Promise<number | undefined> {
+  return page.evaluate(async () => {
+    const names = (await indexedDB.databases())
+      .map((db) => db.name ?? '')
+      .filter((name) => name.startsWith('gymprint-data-'));
+    for (const name of names) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      if (!db.objectStoreNames.contains('active-workout')) continue;
+      const rows = await new Promise<
+        { state?: { exercises: { draft?: { reps?: number } }[]; currentIndex: number } }[]
+      >((resolve, reject) => {
+        const request = db.transaction('active-workout').objectStore('active-workout').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      const state = rows[0]?.state;
+      if (state) return state.exercises[state.currentIndex]?.draft?.reps;
+    }
+    return undefined;
+  });
 }
 
 function completeButton(page: Page) {
@@ -122,6 +153,8 @@ test.describe('Aktives Training', () => {
       '0 von 9 Sätzen',
     );
 
+    // Der Hinweis „Plan gespeichert.“ liegt sonst über der Daumenzone
+    await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
     // Abnahmekriterium 18: Ein planmäßiger Satz braucht genau ein Tippen; Bestätigung unter 100 ms
     const active = page.getByTestId('active-set');
     await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('10');
@@ -162,6 +195,8 @@ test.describe('Aktives Training', () => {
     // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
     await active.getByRole('button', { name: '+1 Wdh.' }).click();
     await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
+    // Erst neu laden, wenn der Wert in IndexedDB steht (die Transaktion braucht unter Drosselung etwas)
+    await expect.poll(() => storedDraftReps(page)).toBe(11);
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
     await expect(
@@ -210,7 +245,8 @@ test.describe('Aktives Training', () => {
     await page.getByTestId('finish').click();
     const confirm = page.getByRole('dialog', { name: 'Training beenden?' });
     await confirm.getByRole('button', { name: 'Training speichern' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    // Danach die Detailansicht der Einheit (FA-WORK-12, Inhalt mit #67)
+    await expect(page).toHaveURL(/\/history\/[0-9a-f-]{36}$/);
     await expect(page.getByText('Training gespeichert')).toBeVisible();
     await page.goto('/workout');
     await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
@@ -289,5 +325,175 @@ test.describe('Aktives Training', () => {
       'step',
     );
     await expect(page.getByRole('heading', { level: 2, name: 'Kniebeuge' })).toBeVisible();
+  });
+
+  test('Pause läuft über Neuladen weiter, endet zur richtigen Zeit und lässt sich verlängern und überspringen', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    await page.clock.install();
+    const plan = await createPlan(page, ['Bankdrücken', 'Kniebeuge']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+
+    // FA-WORK-04: Nach dem Satz startet die Pause aus dem Plan (90 s), der nächste Satz steht schon darüber
+    await completeButton(page).click();
+    const countdown = page.getByTestId('rest-countdown');
+    await expect(countdown).toHaveText(/^1:(30|29|28)$/);
+    await expect(page.getByTestId('rest-next')).toContainText('Satz 2');
+    await expect(page.getByTestId('rest-status')).toHaveText(/Pause gestartet/);
+    await page.getByTestId('rest-extend').click();
+    await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
+
+    // Neuladen: Die Restzeit kommt aus dem gespeicherten Endzeitpunkt
+    await page.reload();
+    await expect(countdown).toHaveText(/^(2:00|1:5\d)$/);
+    await page.clock.fastForward('01:00');
+    await expect(countdown).toHaveText(/^(1:00|0:5\d)$/);
+    await page.clock.fastForward('01:01');
+    await expect(page.getByTestId('rest')).toBeHidden();
+    await expect(page.getByTestId('rest-status')).toHaveText('Pause vorbei');
+
+    // Überspringen beendet die nächste Pause sofort
+    await completeButton(page).click();
+    await expect(page.getByTestId('rest')).toBeVisible();
+    await page.getByTestId('rest-skip').click();
+    await expect(page.getByTestId('rest')).toBeHidden();
+  });
+
+  test('schließt den nächsten Satz aus der Pausen-Benachrichtigung ab und überträgt ihn (FA-LOG-07)', async ({
+    browser,
+  }, info) => {
+    test.skip(
+      !info.project.name.includes('chromium'),
+      'Zugriff auf den Service Worker nur in Chromium',
+    );
+    const { context, page, device } = await person(browser, info);
+    await context.grantPermissions(['notifications']);
+    const plan = await createPlan(page, ['Bankdrücken']);
+    await waitForServiceWorker(page);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await completeButton(page).click();
+
+    // Schon erlaubt: keine Frage in der Pause
+    await expect(page.getByTestId('rest')).toBeVisible();
+    await expect(page.getByTestId('notification-ask')).toBeHidden();
+
+    // Bildschirm gesperrt bzw. App im Hintergrund
+    const setVisibility = (state: 'hidden' | 'visible') =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          get: () => value,
+        });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, state);
+    await setVisibility('hidden');
+    const [worker] = context.serviceWorkers();
+    expect(worker).toBeTruthy();
+    const titles = () =>
+      worker!.evaluate(async () => {
+        const scope = self as unknown as ServiceWorkerGlobalScope;
+        return (await scope.registration.getNotifications({ tag: 'gp-rest' })).map(
+          (item) => item.title + ' | ' + item.body,
+        );
+      });
+    await expect
+      .poll(titles)
+      .toEqual([expect.stringMatching(/^Pause bis \d\d:\d\d \| Nächster Satz: .+ · Satz 2 · .+$/)]);
+
+    // „Satz abschließen“ in der Benachrichtigung (der Service Worker schreibt selbst in IndexedDB)
+    await worker!.evaluate(async () => {
+      const scope = self as unknown as ServiceWorkerGlobalScope;
+      const [notification] = await scope.registration.getNotifications({ tag: 'gp-rest' });
+      scope.dispatchEvent(
+        new NotificationEvent('notificationclick', {
+          notification: notification!,
+          action: 'complete-set',
+        }),
+      );
+    });
+    // Die App im Hintergrund liest den neuen Stand und bietet gleich den dritten Satz an
+    await expect
+      .poll(titles)
+      .toEqual([expect.stringMatching(/^Pause bis \d\d:\d\d \| Nächster Satz: .+ · Satz 3 · .+$/)]);
+
+    await setVisibility('visible');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '2 von 3 Sätzen',
+    );
+    await expect(page.getByTestId('rest')).toBeVisible();
+    await expect(page.getByTestId('workout-sync')).toHaveText('Alles übertragen', {
+      timeout: 20_000,
+    });
+    const other = await device();
+    const pageB = await other.newPage();
+    await pageB.goto('/workout');
+    await expect(pageB.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '2 von 3 Sätzen',
+    );
+    await other.close();
+  });
+
+  test('bricht mit zweiter Bestätigung ab, ohne eine Einheit zu speichern (FR-02)', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await completeButton(page).click();
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await expect(sheet.getByTestId('summary-sets')).toHaveText('1');
+    await expect(sheet.getByTestId('summary-open')).toContainText('1 Übung mit 2 Sätzen');
+
+    // Weitertrainieren schließt nur
+    await sheet.getByRole('button', { name: 'Weitertrainieren' }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByTestId('workout-end').click();
+    await page
+      .getByRole('dialog', { name: 'Training beenden?' })
+      .getByRole('button', { name: 'Training abbrechen' })
+      .click();
+    const warning = page.getByRole('dialog', { name: 'Training abbrechen?' });
+    await expect(warning).toContainText('keine Einheit gespeichert');
+    await warning.getByRole('button', { name: 'Abbrechen und verwerfen' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText('Training abgebrochen')).toBeVisible();
+    await page.goto('/workout');
+    await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
+  });
+
+  test('schlägt nach 30 Minuten ohne Eingabe das Ende nach der letzten Eingabe vor (FA-RES-01)', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    await page.clock.install();
+    const plan = await createPlan(page, ['Bankdrücken']);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await completeButton(page).click();
+    const lastInput = await page.evaluate(() =>
+      new Intl.DateTimeFormat('de', { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+    );
+    await page.clock.fastForward('31:00');
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await expect(sheet.getByTestId('end-correction')).toContainText(`Ende um ${lastInput}`);
+    await sheet.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/history\/[0-9a-f-]{36}$/);
   });
 });

@@ -19,7 +19,11 @@ describe('DeviceSettingsService', () => {
     TestBed.tick();
     device.vibrate(50);
     expect(vibrate).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(localStorage.getItem('gp.device') ?? '{}')).toEqual({ vibration: false });
+    expect(JSON.parse(localStorage.getItem('gp.device') ?? '{}')).toEqual({
+      vibration: false,
+      restSound: true,
+      notificationsAsked: false,
+    });
   });
 
   it('starts from the stored choice', () => {

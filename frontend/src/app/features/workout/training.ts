@@ -21,6 +21,11 @@ import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { ShortcutService } from '../../core/shortcuts/shortcut.service';
+import {
+  type RestNotice,
+  RestNotificationService,
+} from '../../core/workout/rest-notification.service';
+import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import {
   type ActiveWorkout,
@@ -34,13 +39,17 @@ import {
   completeSet,
   correctSet,
   deleteSet,
+  extendRest,
   isExerciseDone,
   neighbour,
   nextOpen,
   phaseOf,
   pickValues,
   progressOf,
+  restRemaining,
   selectExercise,
+  skipRest,
+  touch,
   undoSet,
   valueFields,
 } from '../../core/workout/workout';
@@ -49,12 +58,25 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ActiveSet, type ValueChange } from './active-set';
+import { RestTimer } from './rest-timer';
 import { SetEditSheet, type SetEditResult, type SetEditSheetData } from './set-edit-sheet';
 import { SetText } from './set-text';
 import { ValueInputs } from './value-inputs';
 
 /** So lange steht das Bestätigungsband mit „Rückgängig“ (FA-LOG-03, docs/02 §4.3a). */
 export const CONFIRM_BAND_MS = 5000;
+
+/** Platzhalter für die Abschlusszeit im vorberechneten Stand der Benachrichtigung; der Service Worker ersetzt ihn. */
+const NOTIFICATION_PLACEHOLDER_AT = new Date(0).toISOString();
+
+/** Takt während der Pause, damit der Countdown nie eine Sekunde hinterherläuft; sonst jede Sekunde. */
+const REST_TICK_MS = 250;
+
+/** Nach dem nächsten gezeichneten Bild (ohne `requestAnimationFrame` sofort im nächsten Durchlauf). */
+function afterPaint(window: Window | null, run: () => void): void {
+  if (window?.requestAnimationFrame) window.requestAnimationFrame(() => setTimeout(run));
+  else setTimeout(run);
+}
 
 /** Tablet-Ansicht in drei Spalten (Artboard `TabletTraining`); darunter und auf dem Desktop eine Spalte. */
 const COLUMNS_QUERY = '(min-width: 900px) and (max-width: 1199.98px)';
@@ -72,11 +94,11 @@ interface Band {
  */
 @Component({
   selector: 'gp-training',
-  imports: [ActiveSet, Button, Icon, NgTemplateOutlet, TranslatePipe],
+  imports: [ActiveSet, Button, Icon, NgTemplateOutlet, RestTimer, TranslatePipe],
   templateUrl: './training.html',
   styleUrl: './training.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.columns]': 'columns()' },
+  host: { '[class.columns]': 'columns()', '[class.resting]': 'resting() && !columns()' },
 })
 export class Training {
   private readonly workouts = inject(WorkoutService);
@@ -88,7 +110,10 @@ export class Training {
   private readonly setText = inject(SetText);
   private readonly language = inject(PreferencesService).language;
   private readonly clock = inject(LOCAL_NOW);
-  private readonly window = inject(DOCUMENT).defaultView;
+  private readonly document = inject(DOCUMENT);
+  private readonly window = this.document.defaultView;
+  private readonly signal = inject(RestSignalService);
+  protected readonly notifications = inject(RestNotificationService);
   protected readonly inputs = inject(ValueInputs);
 
   readonly workout = input.required<ActiveWorkout>();
@@ -118,6 +143,30 @@ export class Training {
   protected readonly elapsed = computed(() =>
     this.format.clock((this.now() - Date.parse(this.workout().startedAt)) / 1000),
   );
+  /** Restzeit der Pause in Millisekunden; 0 ohne Pause. */
+  protected readonly restLeft = computed(() => restRemaining(this.state(), this.now()));
+  protected readonly resting = computed(() => this.restLeft() > 0);
+  /** Der nächste Satz, schon vorbereitet („Satz 4 · 62,5 kg × 8“). */
+  protected readonly nextSet = computed(() => {
+    const active = this.active();
+    const exercise = active ? this.state().exercises[active.exerciseIndex] : undefined;
+    if (!active || !exercise) return null;
+    return this.translate.instant('workout.band.logged', {
+      number: active.setIndex + 1,
+      values: this.describe(active.values, exercise),
+    }) as string;
+  });
+  /**
+   * Die Pausenanzeige erscheint erst nach dem Bild mit dem Bestätigungsband, damit der Satzabschluss unter 100 ms
+   * sichtbar bleibt (Abnahmekriterium 18).
+   */
+  protected readonly restReady = signal(true);
+  /** Live-Bereich nur für Start und Ende der Pause (docs/04 §8), nicht für den Countdown. */
+  protected readonly restStatus = signal('');
+  /** Frage nach Benachrichtigungen beim ersten Training, während einer Pause (#66). */
+  protected readonly askNotifications = computed(
+    () => this.resting() && this.notifications.shouldAsk(),
+  );
   protected readonly syncState = computed(() =>
     this.offline() ? 'offline' : this.pending() > 0 ? 'pending' : 'synced',
   );
@@ -127,6 +176,9 @@ export class Training {
   /** Zuletzt gespeicherter bzw. übernommener Stand als JSON, um eigene Echos zu erkennen. */
   private lastStored = '';
   private bandTimer: ReturnType<typeof setTimeout> | undefined;
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Pause, deren Ende schon gemeldet wurde (Endzeitpunkt), damit Neuladen nicht erneut vibriert. */
+  private scheduledRest: string | null = null;
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -141,7 +193,26 @@ export class Training {
       untracked(() => void this.loadDescription(exercise.exerciseId, language));
     });
 
+    // Ende der Pause zum Endzeitpunkt melden; eine schon abgelaufene (Neuladen, anderes Gerät) still übernehmen
+    effect(() => {
+      const rest = this.state().rest;
+      untracked(() => this.scheduleRestEnd(rest?.endsAt ?? null));
+    });
+
+    // Berechnet wird immer aus der Uhr; der Takt sorgt nur für das Neuzeichnen
     const tick = setInterval(() => this.now.set(this.clock().getTime()), 1000);
+    let fastTick: ReturnType<typeof setInterval> | undefined;
+    effect(() => {
+      const resting = this.resting();
+      untracked(() => {
+        clearInterval(fastTick);
+        fastTick = resting
+          ? setInterval(() => this.now.set(this.clock().getTime()), REST_TICK_MS)
+          : undefined;
+      });
+    });
+    const onVisibility = () => void this.updateNotification();
+    this.document.addEventListener('visibilitychange', onVisibility);
     const media = this.window?.matchMedia?.(COLUMNS_QUERY);
     const onMedia = () => this.columns.set(!!media?.matches);
     onMedia();
@@ -186,6 +257,7 @@ export class Training {
           run: () => this.step('reps', -1),
         },
         { keys: 'n', description: 'workout.shortcuts.next', run: () => this.move(1) },
+        { keys: 'p', description: 'workout.shortcuts.skipRest', run: () => this.skipRest() },
         { keys: 'u', description: 'workout.shortcuts.undo', run: () => this.undo() },
         { keys: 'Ctrl+z', description: 'workout.shortcuts.undo', run: () => this.undo() },
       ],
@@ -193,7 +265,11 @@ export class Training {
 
     inject(DestroyRef).onDestroy(() => {
       clearInterval(tick);
+      clearInterval(fastTick);
       clearTimeout(this.bandTimer);
+      clearTimeout(this.restTimer);
+      this.document.removeEventListener('visibilitychange', onVisibility);
+      void this.notifications.closeRest();
       media?.removeEventListener('change', onMedia);
       wakeLock.release();
       unregister();
@@ -239,9 +315,22 @@ export class Training {
 
   /** „Satz abschließen“ (FA-LOG-01): ein Tippen, sofort sichtbar bestätigt, danach gespeichert. */
   protected complete(): void {
+    this.restReady.set(false);
+    afterPaint(this.window, () => {
+      this.restReady.set(true);
+      // Audio erst nach dem Bild wecken (kostet beim ersten Mal spürbar Zeit); die Bedienung gilt dann noch
+      this.signal.prime();
+    });
     const result = completeSet(this.state(), crypto.randomUUID(), this.clock().toISOString());
     if (!result) return;
     this.state.set(result.state);
+    this.now.set(this.clock().getTime());
+    if (result.restSeconds > 0)
+      this.restStatus.set(
+        this.translate.instant('workout.rest.started', {
+          duration: this.format.duration(result.restSeconds),
+        }) as string,
+      );
     const exercise = result.state.exercises[result.exerciseIndex]!;
     this.showBand({
       setId: result.set.id,
@@ -256,8 +345,26 @@ export class Training {
   }
 
   protected change(change: ValueChange): void {
-    this.state.set(adjust(this.state(), change.field, change.value));
+    this.apply(adjust(this.state(), change.field, change.value));
+  }
+
+  /** „Überspringen“ bzw. Taste P (FA-WORK-04). */
+  protected skipRest(): void {
+    if (!this.resting()) return;
+    this.restStatus.set(this.translate.instant('workout.rest.skipped') as string);
+    this.state.set(skipRest(this.state(), this.clock().toISOString()));
     this.persist();
+  }
+
+  /** „+30 s“ (FA-WORK-04). */
+  protected extendRest(): void {
+    this.state.set(extendRest(this.state(), this.clock().toISOString()));
+    this.now.set(this.clock().getTime());
+    this.persist();
+  }
+
+  protected async allowNotifications(): Promise<void> {
+    await this.notifications.request();
   }
 
   /** Rückgängig im Bestätigungsband (FA-LOG-03). */
@@ -265,13 +372,11 @@ export class Training {
     const band = this.band();
     if (!band) return;
     this.hideBand();
-    this.state.set(undoSet(this.state(), band.setId));
-    this.persist();
+    this.apply(undoSet(this.state(), band.setId));
   }
 
   protected select(index: number): void {
-    this.state.set(selectExercise(this.state(), index));
-    this.persist();
+    this.apply(selectExercise(this.state(), index));
   }
 
   /** Erfassten Satz korrigieren oder löschen (FA-LOG-03). */
@@ -282,12 +387,11 @@ export class Training {
     }).result;
     if (!result) return;
     if (this.band()?.setId === set.id) this.hideBand();
-    this.state.set(
+    this.apply(
       result.action === 'delete'
         ? deleteSet(this.state(), set.id)
         : correctSet(this.state(), set.id, result.values),
     );
-    this.persist();
   }
 
   protected end(): void {
@@ -322,7 +426,125 @@ export class Training {
     this.band.set(null);
   }
 
+  // --- Pause und Benachrichtigung ---
+
+  private scheduleRestEnd(endsAt: string | null): void {
+    if (endsAt === this.scheduledRest) return;
+    clearTimeout(this.restTimer);
+    this.scheduledRest = endsAt;
+    const left = endsAt ? Date.parse(endsAt) - this.clock().getTime() : 0;
+    if (endsAt && left > 0) {
+      this.restTimer = setTimeout(() => this.restEnded(), left);
+    } else {
+      // Die Bestätigung des Service Workers („Satz 2 erfasst“, „Alle Sätze erfasst“) bleibt stehen
+      void this.notifications.closeRest(true);
+    }
+    void this.updateNotification(true);
+  }
+
+  /** Pause vorbei (FA-WORK-07): Vibration, Ton, Ansage; im Hintergrund eine zweite Benachrichtigung. */
+  private restEnded(): void {
+    this.now.set(this.clock().getTime());
+    this.signal.restEnded();
+    this.restStatus.set(this.translate.instant('workout.rest.over') as string);
+    if (this.document.visibilityState === 'hidden') void this.showNotification(true);
+  }
+
+  /**
+   * Die Pausen-Benachrichtigung steht nur, solange die App nicht zu sehen ist (Bildschirm gesperrt, im Hintergrund);
+   * in der App zeigt die Pausenanzeige alles selbst. `keepConfirmation`: eine Bestätigung des Service Workers nach
+   * „Satz abschließen“ nicht mitschließen (nur wenn sich der Stand im Hintergrund geändert hat).
+   */
+  private async updateNotification(keepConfirmation = false): Promise<void> {
+    if (
+      this.document.visibilityState === 'hidden' &&
+      restRemaining(this.state(), this.clock().getTime()) > 0
+    )
+      await this.showNotification(false);
+    else await this.notifications.closeRest(keepConfirmation);
+  }
+
+  private showNotification(alert: boolean): Promise<void> {
+    return this.notifications.showRest(this.restNotice(alert));
+  }
+
+  /**
+   * Text und Daten der Pausen-Benachrichtigung: Pausenende als Uhrzeit (eine sekundengenaue Restzeit ist in
+   * Benachrichtigungen nicht verlässlich), nächster Satz mit Werten und der vorberechnete Stand für die Aktion.
+   */
+  private restNotice(alert: boolean): RestNotice {
+    const state = this.state();
+    const active = activeSet(state);
+    const exercise = active ? state.exercises[active.exerciseIndex] : undefined;
+    const title = alert
+      ? this.t('workout.notification.restOver')
+      : this.t('workout.notification.restUntil', {
+          time: this.format.date(state.rest?.endsAt ?? this.clock(), 'time'),
+        });
+    if (!active || !exercise || !state.rest) return { title, body: '', alert };
+    const body = this.t('workout.notification.next', {
+      exercise: exercise.exerciseName,
+      number: active.setIndex + 1,
+      values: this.describe(active.values, exercise),
+    });
+    const setId = crypto.randomUUID();
+    const result = completeSet(state, setId, NOTIFICATION_PLACEHOLDER_AT, 'notification');
+    if (!result) return { title, body, alert };
+    const logged = this.t('workout.notification.logged', {
+      number: result.number,
+      values: this.describe(result.set, exercise),
+    });
+    return {
+      title,
+      body,
+      alert,
+      actionTitle: this.t('workout.complete'),
+      data: {
+        kind: 'rest',
+        workoutId: this.workout().id,
+        guard: {
+          exerciseIndex: active.exerciseIndex,
+          setIndex: active.setIndex,
+          restStartedAt: state.rest.startedAt,
+        },
+        setId,
+        state: result.state,
+        restSeconds: result.restSeconds,
+        language: this.language(),
+        followUp: { title: logged, body: this.followUpBody(result.state, result.restSeconds) },
+      },
+    };
+  }
+
+  /**
+   * Text nach „Satz abschließen“ aus der Benachrichtigung: nächster Satz, mit Pausenende (`{end}` setzt der Service
+   * Worker), wenn eine Pause beginnt. Ohne Pause (linke Seite einseitiger Sätze, Pause 0 im Plan) nur der nächste
+   * Satz; „Alle Sätze erfasst“ erst, wenn wirklich kein Satz mehr offen ist.
+   */
+  private followUpBody(state: WorkoutState, restSeconds: number): string {
+    if (phaseOf(state) === 'finished') return this.t('workout.notification.allDone');
+    const following = activeSet(state);
+    const exercise = following ? state.exercises[following.exerciseIndex] : undefined;
+    if (!following || !exercise) return '';
+    const next = this.t('workout.notification.next', {
+      exercise: exercise.exerciseName,
+      number: following.setIndex + 1,
+      values: this.describe(following.values, exercise),
+    });
+    return restSeconds > 0 ? this.t('workout.notification.followUp', { next }) : next;
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
+
   // --- Speichern und Übernehmen ---
+
+  /** Neuer Stand aus einer Eingabe: merkt die Eingabe (FA-RES-01) und speichert. */
+  private apply(state: WorkoutState): void {
+    this.state.set(touch(state, this.clock().toISOString()));
+    this.persist();
+  }
 
   private persist(): void {
     const state = this.state();
@@ -336,7 +558,8 @@ export class Training {
 
   private adopt(workout: ActiveWorkout): void {
     const json = JSON.stringify(workout.state);
-    if (workout.id !== this.workoutId) {
+    const external = workout.id === this.workoutId;
+    if (!external) {
       this.workoutId = workout.id;
       this.hideBand();
     } else if (this.writes > 0 || json === this.lastStored) {
@@ -344,6 +567,8 @@ export class Training {
     }
     this.lastStored = json;
     this.state.set(workout.state);
+    // Anderes Gerät oder Service Worker: Die Benachrichtigung trägt sonst einen veralteten vorberechneten Stand
+    if (external && this.document.visibilityState === 'hidden') void this.updateNotification(true);
   }
 
   private async loadDescription(exerciseId: string, language: string): Promise<void> {

@@ -462,11 +462,6 @@
       "cancel": "Back"
     },
     "save": {
-      "title": "Finish workout?",
-      "message": "{{count}} sets in {{duration}}. The workout is saved as a session.",
-      "messageOne": "1 set in {{duration}}. The workout is saved as a session.",
-      "confirm": "Save workout",
-      "cancel": "Keep training",
       "done": "Workout saved"
     },
     "empty": {
@@ -486,7 +481,56 @@
       "repsUp": "More reps",
       "repsDown": "Fewer reps",
       "next": "Next exercise",
-      "undo": "Undo"
+      "undo": "Undo",
+      "skipRest": "Skip rest"
+    },
+    "rest": {
+      "title": "Rest",
+      "label": "Rest time left",
+      "next": "Next set",
+      "of": "of {{total}}",
+      "skip": "Skip",
+      "extend": "+{{seconds}} s",
+      "extendLabel": "Extend rest by {{seconds}} seconds",
+      "started": "Rest started: {{duration}}",
+      "skipped": "Rest skipped",
+      "over": "Rest is over"
+    },
+    "notification": {
+      "restUntil": "Rest until {{time}}",
+      "restOver": "Rest is over",
+      "next": "Next set: {{exercise}} · set {{number}} · {{values}}",
+      "logged": "Set {{number}} logged · {{values}}",
+      "followUp": "Rest until {end} · {{next}}",
+      "allDone": "All sets logged. Open Gymprint to save the workout.",
+      "ask": "Show your rest on the lock screen too? Gymprint tells you when rest is over, and where your device supports it you can log the next set right from the notification.",
+      "allow": "Allow notifications",
+      "notNow": "Not now"
+    },
+    "finishSheet": {
+      "title": "Finish workout?",
+      "time": "Time",
+      "sets": "Sets",
+      "volume": "Volume",
+      "times": "Active {{active}} · rest {{pause}}",
+      "open": "Still open: {{exercises}} exercises with {{sets}} sets.",
+      "openOne": "Still open: 1 exercise with {{sets}} sets.",
+      "forgotten": "No input for more than 30 minutes. Forgot to finish? Suggested end: {{time}}, after your last input.",
+      "correctEnd": "End after the last input",
+      "save": "Save workout",
+      "continue": "Keep training",
+      "discard": "Cancel workout"
+    },
+    "abort": {
+      "title": "Cancel workout?",
+      "message": "Logged sets: {{count}}. Your progress will be lost and no session is saved.",
+      "confirm": "Cancel and discard",
+      "cancel": "Back to workout",
+      "done": "Workout cancelled"
+    },
+    "saved": {
+      "body": "{{duration}} · {{count}} sets",
+      "bodyOne": "{{duration}} · 1 set"
     }
   },
   "pwa": {
