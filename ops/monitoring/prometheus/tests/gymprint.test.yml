@@ -1021,6 +1021,42 @@ tests:
               description: 'Der wöchentliche Realm-Export unterscheidet sich vom Stand in keycloak/realm/gymprint.yaml.'
               runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#realmdrift'
   # Aufbewahrung (#125): 48 Stunden ohne Erfolg je Regel
+  # ManufacturerSourcePaused: sobald eine Quelle pausiert (nach drei Fehlschlägen in Folge), ohne Wartezeit
+  - name: ManufacturerSourcePaused
+    interval: 1m
+    input_series:
+      - series: 'gymprint_catalog_sources_paused{instance="gymprint:8080",job="gymprint"}'
+        values: '0 0 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ManufacturerSourcePaused
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ManufacturerSourcePaused
+        exp_alerts:
+          - exp_labels: {b6: 'Herstellerabfrage (Ausbaustufe 2)', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: '1 Herstellerquelle(n) pausiert'
+              description: 'Eine Herstellerquelle ist dreimal in Folge fehlgeschlagen oder von Hand angehalten; ihre Daten veralten. Grund im Protokoll unter Administration → Herstellerquellen.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#manufacturersourcepaused'
+  # CatalogReviewStale: ältester offener Prüfpunkt über 14 Tage, nicht genau bei 14 Tagen
+  - name: CatalogReviewStale
+    interval: 1m
+    input_series:
+      - series: 'gymprint_catalog_review_oldest_age_seconds{instance="gymprint:8080",job="gymprint"}'
+        values: '1209600 1209660'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: CatalogReviewStale
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: CatalogReviewStale
+        exp_alerts:
+          - exp_labels: {b6: 'Herstellerabfrage (Ausbaustufe 2)', component: 'app', severity: 'warning'}
+            exp_annotations:
+              summary: 'Prüfliste des Gerätekatalogs seit 14d 0h 1m 0s offen'
+              description: 'Der älteste offene Prüfpunkt (unbekannter Typ, unsichere Übung, Dublette) ist älter als 14 Tage; Herstellerdaten wirken erst nach der Freigabe.'
+              runbook_url: 'https://github.com/damaurer/Gymprint/blob/develop/docs/03-betriebshandbuch.md#catalogreviewstale'
   - name: RetentionStalled
     interval: 1h
     input_series:

@@ -460,6 +460,19 @@ public class EquipmentCatalogStore {
         );
     }
 
+    /**
+     * Hebt die Sperre eines Herstellermodells mit bisher unbekanntem Gerätetyp auf (#133, FA-HERST-05): grobe Art aus dem
+     * freigegebenen Typ, danach geprüft und in der Gerätesuche. Ohne Sperre ändert sich nichts.
+     */
+    public void releaseHold(UUID modelId, String kindId, Instant now) {
+        jdbc.update(
+            """
+            update equipment_model set catalog_hold = false, review_status = 'reviewed', type_id = :kind, version = version + 1, updated_at = :now
+            where id = :id and catalog_hold""",
+            new MapSqlParameterSource("id", modelId).addValue("kind", kindId).addValue("now", Timestamp.from(now))
+        );
+    }
+
     public void assignManufacturer(UUID modelId, UUID manufacturerId) {
         jdbc.update(
             "update equipment_model set manufacturer_id = :manufacturer where id = :id",

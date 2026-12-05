@@ -675,6 +675,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Spracherkennung | Ordner mit Whisper und Silero VAD, den Gymprint unter `/voice/models/` ausliefert (`GYMPRINT_VOICE_MODEL_LOCATION`, z. B. `file:/srv/gymprint/voice/`). Anlegen bzw. aktualisieren einmalig mit `node frontend/tools/voice-model.mjs fetch <ordner>` (lädt von Hugging Face und schreibt `model.json` mit Prüfsummen); die Geräte laden nur vom eigenen Server (ADR 0046). Leer = keine Sprachbefehle | whisper-tiny q8 und Silero VAD v5, rund 46 MB; dazu die Laufzeit aus dem Build (rund 15 MB); Deutsch und Englisch |
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen (`GYMPRINT_GYM_REPORT_EFFECTIVE_AFTER`), Tage bis „ungeprüft“, Tage bis zur erneuten Frage „Stimmt das noch?“, Lauf für fällige Meldungen (`GYMPRINT_GYM_REPORTS_CRON`, Sperre über ShedLock), Tageslimit an Änderungen je Person (ADR 0060) | Startwerte 48 Stunden, 90 Tage, 30 Tage, stündlich, 100 |
+| Herstellerabfrage | Quellen in der Administration (Herstellerquellen, ADR 0105); Zeitplan `gymprint.gym.manufacturer-sync.cron` mit Zeitzone und Fensterbeginn (`-` schaltet ab, Sperre über ShedLock), Zeitlimit je Lauf, Pause nach Fehlschlägen in Folge, Wartezeit nach Fehlschlag (verdoppelt, höchstens), Schwelle für Dubletten; Hosts der Datenfeeds `GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS` (zusätzlich in `egress.local.txt`), Zugangsdaten je Feed als Geheimnis `GYMPRINT_…` (Name in der Quelle) | alle 15 Minuten von 2 bis 5 Uhr Europe/Berlin, Fenster ab 2:00; 10 Minuten; 3; 1 Stunde, höchstens 24 Stunden; Ähnlichkeit 0,5; keine Feeds |
 | Geokodierung | Adresse von Photon im internen Netz (`GYMPRINT_PHOTON_URL`, im Betrieb `http://photon:2322`; leer = keine Vorschläge, Eingabe nur von Hand), Zeitlimit je Anfrage, Länder und Begrenzung, Höchstzahl Vorschläge, Ausfallschutz, Ratenlimit je Person, Nachtragen fehlender Koordinaten (`GYMPRINT_GEO_BACKFILL_CRON`), Abfrage von Erreichbarkeit und Index (`GYMPRINT_GEO_STATUS_CRON`); Einstellungen des Index-Skripts in `/opt/gymprint/photon.env` (ADR 0054) | Startwerte 1 Sekunde, DE/AT/CH, 5 Vorschläge, nach 5 Fehlschlägen 30 Sekunden Pause, 30 Anfragen je Minute, alle 5 Minuten bis zu 10 Versuche je Gym, jede Minute |
 | Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten (Ausbaustufe 2) | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
@@ -747,7 +748,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 
 Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Trainings-, Ernährungs- oder Chatinhalte.
 
-**Umsetzung (#124, ADR 0097):** Jeder Prüfpunkt hat Alarme in `ops/monitoring/prometheus/rules/gymprint.yml` (Label `b6` = Zeile oben, Tests mit promtool unter `prometheus/tests/`) und einen Eintrag in B10a; „Herstellerabfrage“ folgt mit Ausbaustufe 2. `ops/monitoring/test/check.sh` prüft Abdeckung, Verweise, Metriknamen und Konfiguration, `test/probe.test.sh` den laufenden Stapel samt Testalarmen per E-Mail. Festlegungen zu den Schwellen:
+**Umsetzung (#124, ADR 0097):** Jeder Prüfpunkt hat Alarme in `ops/monitoring/prometheus/rules/gymprint.yml` (Label `b6` = Zeile oben, Tests mit promtool unter `prometheus/tests/`) und einen Eintrag in B10a; „Herstellerabfrage“ seit #133 (ADR 0105). `ops/monitoring/test/check.sh` prüft Abdeckung, Verweise, Metriknamen und Konfiguration, `test/probe.test.sh` den laufenden Stapel samt Testalarmen per E-Mail. Festlegungen zu den Schwellen:
 
 - **Erreichbarkeit:** Blackbox prüft Liveness und Readiness direkt sowie die öffentliche Adresse über Caddy alle 30 s; zwei Fehlversuche = 30 s Dauer. Den Ausfall des ganzen Servers meldet die Prüfung von außen.
 - **Keycloak:** Erreichbarkeit der OIDC-Konfiguration über den ausgehenden Proxy, Fehlerrate aus `gymprint_auth_logins_total` (`outcome`, `error`).
@@ -1227,6 +1228,20 @@ Warnung, Prüfpunkt „Datensicherung“ (B6). Der wöchentliche Realm-Export un
 
 - **Mögliche Ursachen:** Einstellung in der Konsole geändert, Release ohne erneutes Anwenden von keycloak-config-cli, `/opt/gymprint/keycloak/gymprint.yaml` nicht nachgezogen
 - **Maßnahme:** `journalctl -u gymprint-realm-drift` nennt die Pfade; keycloak-config-cli erneut anwenden (`docs/betrieb/keycloak.md`) oder die Änderung ins Repository übernehmen. Exporte liegen unter `/opt/gymprint/backups/realm/`.
+
+### ManufacturerSourcePaused
+
+Warnung, Prüfpunkt „Herstellerabfrage (Ausbaustufe 2)“ (B6). Mindestens eine Herstellerquelle ist pausiert: dreimal in Folge fehlgeschlagen (ADR 0105) oder von Hand angehalten. Ihre Daten bleiben auf dem letzten Stand, Geräte zeigen weiter „Herstellerdaten, Stand …“.
+
+- **Mögliche Ursachen:** Datei mit geändertem Aufbau (Spalten fehlen, Formeln, HTML), Feed nicht erreichbar oder nicht freigegeben, Zugangsdaten abgelaufen (`credentials-rejected`) oder fehlen im Geheimnisspeicher, Abrufgrenze der Quelle
+- **Maßnahme:** Administration → Herstellerquellen, Protokoll der Quelle (Grund je Lauf). Datei: korrigierte Fassung hochladen (Probelauf), dann „Jetzt abfragen“. Feed: Host in `egress.local.txt` und `GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS`, Zugangsdaten mit `bin/gymprint-secret`; danach „Jetzt abfragen“ (ein Erfolg hebt die Pause auf) oder „Fortsetzen“. Bleibt eine Quelle dauerhaft aus, beim Hersteller nachfragen (docs/hersteller/quellen.md).
+
+### CatalogReviewStale
+
+Warnung, Prüfpunkt „Herstellerabfrage (Ausbaustufe 2)“ (B6). Der älteste offene Prüfpunkt des Gerätekatalogs (unbekannter Gerätetyp, unsichere Übung, wahrscheinliche Dublette eines Mitgliederdatensatzes) ist älter als 14 Tage.
+
+- **Mögliche Ursachen:** neue Herstellerdatei mit vielen unbekannten Typen, Prüfliste nicht bearbeitet
+- **Maßnahme:** Administration → Gerätetypen (unbekannte Typen) und Herstellerquellen (Übungen, Dubletten) abarbeiten. Bis zur Freigabe sind Modelle ohne Typ nicht auffindbar und unsichere Übungen fehlen am Gerät.
 
 ### RetentionStalled
 

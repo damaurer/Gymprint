@@ -88,9 +88,7 @@ import {
               </p>
               <p class="what">{{ describe(change) }}</p>
               <p class="by">
-                {{
-                  (change.byAdmin ? 'gyms.history.byAdmin' : 'gyms.history.byMember') | translate
-                }}
+                {{ byKey(change) | translate }}
                 @if (change.revertsId) {
                   · {{ 'gyms.history.isRevert' | translate }}
                 }
@@ -406,6 +404,14 @@ export class GymHistory {
     if (day === today) return this.text('gyms.history.today');
     if (day === yesterday) return this.text('gyms.history.yesterday');
     return this.format.date(`${day}T12:00:00`, 'short');
+  }
+
+  /** Wer geändert hat, ohne Person: Administration, Herstellerdaten (#133) oder „ein Mitglied“. */
+  protected byKey(change: GymChange): string {
+    if (change.byAdmin) return 'gyms.history.byAdmin';
+    return change.kind === 'manufacturer-data'
+      ? 'gyms.history.byManufacturer'
+      : 'gyms.history.byMember';
   }
 
   protected time(change: GymChange): string {

@@ -93,6 +93,18 @@ public class EquipmentModel extends AbstractEntity {
     @Column(name = "manufacturer_id", insertable = false, updatable = false)
     private UUID manufacturerId;
 
+    /** Quelle der Herstellerdaten (#133), sonst leer; schreibt nur die Herstellerabfrage. */
+    @Column(name = "source_id", insertable = false, updatable = false)
+    private UUID sourceId;
+
+    /** Stand der Herstellerdaten (FA-HERST-07): Datum der Datei bzw. des Laufs, der das Modell zuletzt geändert hat. */
+    @Column(name = "source_as_of", insertable = false, updatable = false)
+    private java.time.LocalDate sourceAsOf;
+
+    /** Von einer Quelle angelegt, aber unwirksam bis zur Freigabe in der Prüfliste (FA-HERST-05). */
+    @Column(name = "catalog_hold", insertable = false, updatable = false)
+    private boolean catalogHold;
+
     @Column(name = "search_name", nullable = false)
     private String searchName;
 
@@ -179,8 +191,17 @@ public class EquipmentModel extends AbstractEntity {
 
     /** Setzt die Suchspalten aus Bezeichnung, Hersteller- und Modelltext; jede Änderung daran ruft es auf. */
     private void indexSearch() {
-        this.searchName = GymSearchText.normalize(name);
-        this.searchManufacturer = GymSearchText.normalize(manufacturerText);
+        SearchColumns columns = searchColumns(name, manufacturerText, modelText);
+        this.searchName = columns.name();
+        this.searchManufacturer = columns.manufacturer();
+        this.searchText = columns.text();
+    }
+
+    /** Suchspalten eines Datensatzes; auch für Datensätze, die per JDBC entstehen (Herstellerabfrage, #133). */
+    public record SearchColumns(String name, String manufacturer, String text) {}
+
+    public static SearchColumns searchColumns(String name, String manufacturerText, String modelText) {
+        String searchName = GymSearchText.normalize(name);
         StringBuilder text = new StringBuilder(searchName);
         for (String part : new String[] { manufacturerText, modelText }) {
             String normalized = GymSearchText.normalize(part);
@@ -188,7 +209,7 @@ public class EquipmentModel extends AbstractEntity {
                 text.append(' ').append(normalized);
             }
         }
-        this.searchText = text.toString().strip();
+        return new SearchColumns(searchName, GymSearchText.normalize(manufacturerText), text.toString().strip());
     }
 
     public String getName() {
@@ -305,6 +326,18 @@ public class EquipmentModel extends AbstractEntity {
 
     public UUID getManufacturerId() {
         return manufacturerId;
+    }
+
+    public UUID getSourceId() {
+        return sourceId;
+    }
+
+    public java.time.LocalDate getSourceAsOf() {
+        return sourceAsOf;
+    }
+
+    public boolean isCatalogHold() {
+        return catalogHold;
     }
 
     public boolean exercisesMissing() {

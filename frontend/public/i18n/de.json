@@ -197,7 +197,11 @@
       "mergeTarget": "Diese beiden Gyms lassen sich nicht zusammenführen.",
       "catalogImportInvalid": "Die Datei passt zu keinem Format des Gerätekatalogs.",
       "catalogImportOutdated": "Der Katalog hat sich seit der Vorschau geändert. Bitte die Datei neu hochladen.",
-      "manufacturerDuplicate": "Einen Hersteller mit diesem Namen gibt es schon."
+      "manufacturerDuplicate": "Einen Hersteller mit diesem Namen gibt es schon.",
+      "sourceTargetNotAllowed": "Ziel nicht freigegeben: Die Adresse steht nicht in der Freigabeliste für ausgehende Verbindungen.",
+      "sourceTrialMissing": "Erst einen Probelauf mit den aktuellen Daten machen, dann aktivieren.",
+      "sourceFileInvalid": "Die Datei ließ sich nicht lesen.",
+      "sourceNothingToCheck": "Erst eine Datei hochladen."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",

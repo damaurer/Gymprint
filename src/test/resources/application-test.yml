@@ -1,5 +1,11 @@
 # Profil test: Integrationstests gegen Testcontainers (PostgreSQL, Keycloak), keine laufenden Dienste nötig.
 spring:
+  datasource:
+    hikari:
+      # Jeder zwischengespeicherte Testkontext behält seinen Pool; ungenutzte Verbindungen nach 10 s schließen, damit
+      # die Kontexte zusammen unter max_connections (100) des geteilten PostgreSQL-Containers bleiben
+      minimum-idle: 1
+      idle-timeout: 10000
   liquibase:
     contexts: test
     # Echtes Schema plus Tabellen des Beispielmoduls (src/test/resources/db/changelog/test/)
@@ -57,6 +63,10 @@ gymprint:
     catalog:
       # Tests rufen den Vorschlagslauf selbst auf (EquipmentCatalogIT)
       suggestion-cron: "-"
+    manufacturer-sync:
+      # Tests rufen den regelmäßigen Lauf selbst auf, mit verstellter Uhr (ManufacturerSyncIT)
+      cron: "-"
+      allowed-hosts: feeds.beispielwerk.example
   geo:
     # Ohne Stub keine Geokodierung; AbstractRepositoryIT setzt den WireMock-Stub (PhotonStubTestcontainer)
     photon-url: ""

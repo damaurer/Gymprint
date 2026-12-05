@@ -136,7 +136,7 @@ Erzeugt aus `frontend/e2e/screens.ts` mit `pnpm a11y:docs`; `pnpm test:a11y` bri
 | Zahlencode | Verbinden: Zahlencode | `rivals-connect.e2e.ts` | axe ohne Befund |
 | Admin | Administration: Prüfliste | `admin.e2e.ts`, `admin-exercises.e2e.ts` | axe ohne Befund |
 | AdminModeration | Administration: Moderation | `admin-moderation.e2e.ts` | axe ohne Befund |
-| AdminHerstellerquellen | Administration: Herstellerquellen | – | Ausnahme: Noch nicht gebaut; entsteht mit Ausbaustufe 2 (#131 ff.) und bekommt dort seinen E2E-Test |
+| AdminHerstellerquellen | Administration: Herstellerquellen | `admin-manufacturer-sources.e2e.ts` | axe ohne Befund |
 | AdminKi | Administration: KI-Konfiguration | `admin-ai.e2e.ts` | axe ohne Befund |
 | AdminReaktionen | Administration: Reaktionsvorlagen | `admin-rivals.e2e.ts` | axe ohne Befund |
 | Stil | Stil: Neon Flow | Route `/design` in `accessibility.e2e.ts` | axe ohne Befund |
@@ -206,5 +206,4 @@ Issue mit Bezug auf #127.
 | Einstellungen (Übersicht der Kürzel) | 2.1.1 Tastatur (axe `scrollable-region-focusable`) | gering | Die lange Liste im Sheet ließ sich nicht per Tastatur scrollen | behoben: Übersicht fokussierbar und als Region benannt |
 | Profil, Ernaehrung, Einstellungen, Stil/Tokens | 1.4.4 Text 200 % | mittel | Lange Wörter in Schalterzeilen und Abschnittstiteln sowie große Kennzahlen verbreiterten die Seite | behoben: Umbruch in `gp-switch`, Profil, Ernährung und Musterseite |
 | alle | 2.1.4 Einzeltasten-Kürzel | mittel | `/`, `?`, `N`, `P`, `U`, `M` und Leertaste ließen sich nicht abschalten | behoben: Schalter „Einzeltasten-Kürzel“ |
-| AdminHerstellerquellen | – | – | Bildschirm noch nicht gebaut | kommt mit Ausbaustufe 2 (#131 ff.) |
 | alle | Screenreader, Studio-Test, reale Geräte | – | Nicht in der Cloud-Umgebung durchführbar | #260 |
