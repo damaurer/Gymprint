@@ -1,0 +1,28 @@
+{
+  "name": "gymprint-voice-spike",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Spike #40: Spracherkennung mit Whisper im Browser. Kein Produktionscode, nicht Teil des App-Builds.",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24.21.0 <25",
+    "pnpm": ">=10.34.9 <11"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "start": "node tools/build.mjs && node tools/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "fetch-models": "node tools/fetch-models.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@ricky0123/vad-web": "0.0.31",
+    "@transcribe/shout": "1.0.7",
+    "@transcribe/transcriber": "3.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
