@@ -181,6 +181,26 @@
       "unknownFormat": "Gymprint does not know this file format. Choose a Gymprint or LOCALlift backup (JSON).",
       "unsupportedVersion": "The backup comes from a newer app version. Please update Gymprint.",
       "tooLarge": "The file is too large (at most {{maxMb}} MB)."
+    },
+    "ai": {
+      "unavailable": "The AI coach is not available right now.",
+      "providerBlocked": "This provider is blocked in this environment.",
+      "providerUnknown": "This provider does not exist.",
+      "regionUnknown": "No address is approved for this region.",
+      "keyMissing": "The key is missing from the secret store.",
+      "keyReferenceInvalid": "The key reference must start with GYMPRINT_AI_KEY_.",
+      "purposeUnknown": "This purpose does not exist.",
+      "notTested": "Pass the connection test for this state first, then activate.",
+      "activeNeedsTest": "This change affects the connection of an active configuration. Create a new one, test it and then activate it.",
+      "activeNotDeletable": "An active configuration cannot be deleted.",
+      "check": {
+        "unexpected": "The answer did not match the expectation.",
+        "unauthorized": "Key rejected.",
+        "rejected": "Request rejected.",
+        "unavailable": "Provider overloaded or disrupted.",
+        "unreachable": "Provider not reachable.",
+        "failed": "Failed."
+      }
     }
   },
   "design": {

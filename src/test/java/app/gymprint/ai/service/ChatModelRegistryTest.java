@@ -1,0 +1,60 @@
+package app.gymprint.ai.service;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.Clock;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClientRequest;
+import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
+import org.springframework.core.env.StandardEnvironment;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Beratungskette (#96): {@link AiRequestAdvisor} (Anonymisierung ab #97) muss innerhalb der Werkzeugschleife sitzen. */
+class ChatModelRegistryTest {
+
+    @Test
+    void requestAdvisorsMustRunAfterTheResilienceAdvisor() {
+        assertThatThrownBy(() -> registry(advisor(AiResilienceAdvisor.ORDER)))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("test-advisor");
+        assertThatCode(() -> registry(advisor(AiResilienceAdvisor.ORDER + 1))).doesNotThrowAnyException();
+    }
+
+    private static ChatModelRegistry registry(AiRequestAdvisor advisor) {
+        AiProperties properties = new AiProperties(List.of("replay"), null, null, null, 0, null, null, 3, java.time.Duration.ofSeconds(30), null, null);
+        StaticListableBeanFactory beans = new StaticListableBeanFactory();
+        return new ChatModelRegistry(
+            List.of(),
+            properties,
+            new AiSecrets(new StandardEnvironment()),
+            new AiUsage(beans.getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), Clock.systemUTC()),
+            Clock.systemUTC(),
+            JsonMapper.builder().build(),
+            beans.getBeanProvider(io.micrometer.observation.ObservationRegistry.class),
+            List.of(advisor)
+        );
+    }
+
+    private static AiRequestAdvisor advisor(int order) {
+        return new AiRequestAdvisor() {
+            @Override
+            public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+                return chain.nextCall(request);
+            }
+
+            @Override
+            public String getName() {
+                return "test-advisor";
+            }
+
+            @Override
+            public int getOrder() {
+                return order;
+            }
+        };
+    }
+}

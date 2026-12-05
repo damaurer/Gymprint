@@ -14,4 +14,7 @@ public interface AdminAuditEventRepository extends Repository<AdminAuditEvent, U
     List<AdminAuditEvent> findAllByOrderByCreatedAtDesc(Limit limit);
 
     List<AdminAuditEvent> findAllByTargetIdOrderByCreatedAtDesc(UUID targetId, Limit limit);
+
+    /** Änderungsprotokoll eines Bereichs, z. B. der KI-Konfiguration (#96). */
+    List<AdminAuditEvent> findAllByTargetTypeInOrderByCreatedAtDesc(java.util.Collection<String> targetTypes, Limit limit);
 }

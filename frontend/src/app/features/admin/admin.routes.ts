@@ -62,6 +62,11 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'ai',
+        loadComponent: () => import('./ai').then((m) => m.AdminAi),
+        data: page,
+      },
+      {
         path: 'privacy',
         loadComponent: () => import('./privacy').then((m) => m.AdminPrivacy),
         data: page,

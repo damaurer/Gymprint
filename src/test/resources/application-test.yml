@@ -68,7 +68,19 @@ gymprint:
     purge-cron: "-"
     # Eine Person je Seite: Die Tests teilen sich die Datenbank, so laufen alle Läufe über das Blättern
     batch-size: 1
+  ai:
+    # Mistral nur gegen WireMock (AiGatewayIT): Region test zeigt auf den Stub aus PhotonStubTestcontainer
+    allowed-providers: replay,mistral
+    read-timeout: 5s
+    max-retries: 2
+    initial-retry-delay: 10ms
+    max-retry-delay: 50ms
+    failure-threshold: 3
+    open-duration: 1h
   rate-limits:
+    ai-connection-test:
+      capacity: 1000
+      period: 1m
     push-subscriptions:
       capacity: 1000
       period: 1m
