@@ -6,7 +6,8 @@
       "history": "Gesprächsverlauf",
       "understood": "Verstanden: {{values}}",
       "enough": "Reicht so, erstell den Plan",
-      "chips": "Antwortvorschläge"
+      "chips": "Antwortvorschläge",
+      "menu": "Menü des Erstgesprächs"
     },
     "progress": {
       "summary": "Zusammenfassung",
@@ -66,7 +67,6 @@
     "input": {
       "label": "Deine Antwort",
       "placeholder": "Antwort schreiben …",
-      "mic": "Sprechen (folgt bald)",
       "send": "Senden"
     },
     "known": {

@@ -1,4 +1,4 @@
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuItemCheckbox, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Directive } from '@angular/core';
 
 /**
@@ -28,3 +28,17 @@ export class Menu {}
   host: { class: 'gp-menu-item' },
 })
 export class MenuItem {}
+
+/** Schalter im Menü (`menuitemcheckbox`, z. B. „Antworten vorlesen“, #114); `checked` setzt `aria-checked`. */
+@Directive({
+  selector: '[gpMenuItemCheckbox]',
+  hostDirectives: [
+    {
+      directive: CdkMenuItemCheckbox,
+      inputs: ['cdkMenuItemChecked: checked'],
+      outputs: ['cdkMenuItemTriggered: triggered'],
+    },
+  ],
+  host: { class: 'gp-menu-item' },
+})
+export class MenuItemCheckbox {}

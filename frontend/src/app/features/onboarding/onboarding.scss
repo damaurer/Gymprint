@@ -238,6 +238,10 @@
   }
 }
 
+.voice-status {
+  padding-inline: var(--gp-space-3);
+}
+
 .composer {
   display: flex;
   align-items: flex-end;

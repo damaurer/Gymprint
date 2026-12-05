@@ -355,6 +355,10 @@ a.action {
   color: var(--gp-color-notice-text);
 }
 
+.voice-status {
+  padding-inline: var(--gp-space-3);
+}
+
 .composer {
   display: flex;
   align-items: flex-end;

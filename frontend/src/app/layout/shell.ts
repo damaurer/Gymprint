@@ -46,6 +46,7 @@ import { MainNav, NavMode } from './main-nav';
 import { pageOf } from './page';
 import { ShellStateService } from './shell-state.service';
 import { StatusBar } from './status-bar';
+import { DeviceSettingsService } from '../core/settings/device-settings.service';
 
 /** Schlüssel für „Aktion nötig“ an der KI-Schaltfläche bei offenem Planvorschlag (#108). */
 export const PROGRAM_PROPOSAL_ACTION = 'program-proposal';
@@ -86,6 +87,7 @@ export class Shell {
   private readonly translate = inject(TranslateService);
   private readonly updates = inject(PwaUpdateService);
   private readonly toasts = inject(ToastService);
+  private readonly device = inject(DeviceSettingsService);
 
   private readonly breakpoints = toSignal(
     inject(BreakpointObserver)
@@ -208,9 +210,16 @@ export class Shell {
     }).result;
   }
 
-  /** Langes Drücken der KI-Schaltfläche: Spracheingabe, bis #114 nur der Chat. */
+  /**
+   * Langes Drücken der KI-Schaltfläche (docs/04 §4.1, Benutzerhandbuch 7.1, #114): Chat öffnen (auf dem Desktop das
+   * Seitenpanel) und sofort die Aufnahme starten, mit Vibration. Offline oder bei ausgeschaltetem Trainer zeigt der
+   * Chat seinen Hinweis statt aufzunehmen.
+   */
   protected onAiLongPress(): void {
-    void this.router.navigateByUrl('/coach');
+    this.device.vibrate(50);
+    this.state.dictationRequested.set(true);
+    if (this.mode() === 'sidebar' && !this.aiActive()) this.state.aiPanelOpen.set(true);
+    else void this.router.navigateByUrl('/coach');
   }
 
   /** Seitenpanel des KI-Trainers auf dem Desktop auf- und zuklappen (Zustand je Gerät). */

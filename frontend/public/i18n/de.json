@@ -541,7 +541,9 @@
   "shortcuts": {
     "title": "Tastaturkürzel",
     "group": {
-      "global": "Überall"
+      "global": "Überall",
+      "coach": "KI-Trainer",
+      "onboarding": "Erstgespräch"
     },
     "global": {
       "search": "Suchen",
@@ -556,6 +558,12 @@
       "pageUp": "Bild ↑",
       "pageDown": "Bild ↓",
       "escape": "Esc"
+    },
+    "coach": {
+      "mic": "Spracheingabe starten oder beenden"
+    },
+    "onboarding": {
+      "mic": "Spracheingabe starten oder beenden"
     }
   },
   "area": {
@@ -1361,7 +1369,6 @@
     "input": {
       "label": "Nachricht an den Trainer",
       "placeholder": "Frag deinen Trainer",
-      "mic": "Spracheingabe (folgt)",
       "send": "Senden",
       "stop": "Stopp"
     },
@@ -1739,6 +1746,38 @@
       "switch": "Festes Gym wechseln",
       "dismiss": "Nicht jetzt",
       "done": "Festes Gym gewechselt. Der Vorschlag wird erstellt."
+    }
+  },
+  "voiceInput": {
+    "button": {
+      "start": "Spracheingabe starten",
+      "stop": "Aufnahme beenden",
+      "starting": "Mikrofon wird vorbereitet",
+      "transcribing": "Wird in Text umgewandelt",
+      "download": "Spracheingabe: Sprachmodell laden",
+      "downloading": "Sprachmodell wird geladen"
+    },
+    "listening": "Hört zu · {{time}}",
+    "transcribing": "Wird in Text umgewandelt …",
+    "downloading": "Sprachmodell wird geladen · {{percent}} %",
+    "slow": "Spracheingabe ist auf diesem Gerät zu langsam. Tippen geht wie immer.",
+    "denied": "Das Mikrofon ist blockiert. Erlaube es in den Website-Einstellungen des Browsers (Symbol links neben der Adresse) bzw. in den Einstellungen des Geräts unter Gymprint.",
+    "error": "Die Spracheingabe geht gerade nicht. Tippen geht wie immer.",
+    "nothing": "Nichts verstanden. Versuch es noch einmal oder tippe.",
+    "live": {
+      "recording": "Aufnahme läuft"
+    },
+    "readAloud": "Antworten vorlesen",
+    "permission": {
+      "title": "Mikrofon verwenden?",
+      "message": "Gymprint wandelt deine Sprache auf diesem Gerät in Text um. Die Aufnahme verlässt das Gerät nie und wird danach sofort verworfen. Gleich fragt dein Browser nach der Erlaubnis.",
+      "confirm": "Weiter"
+    },
+    "download": {
+      "title": "Sprachmodell laden?",
+      "message": "Für die Spracheingabe lädt Gymprint einmalig ein Sprachmodell (rund {{size}} MB) auf dieses Gerät. Danach geht sie auch ohne Netz.",
+      "messageWifi": "Für die Spracheingabe lädt Gymprint einmalig ein Sprachmodell (rund {{size}} MB) auf dieses Gerät, nur im WLAN. Danach geht sie auch ohne Netz.",
+      "confirm": "Laden"
     }
   }
 }

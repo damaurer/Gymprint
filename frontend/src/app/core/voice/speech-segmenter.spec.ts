@@ -88,3 +88,20 @@ describe('RecordBuffer (Prüfung #74)', () => {
     expect(buffer.take()!.length).toBe(1_500);
   });
 });
+
+describe('RecordBuffer – Spracheingabe (#114)', () => {
+  it('nimmt bis zur gesetzten Höchstdauer auf und ist nach der Übergabe leer', () => {
+    const buffer = new RecordBuffer();
+    buffer.limit(60);
+    for (let second = 0; second < 61; second++) buffer.push(new Float32Array(16_000).fill(0.1));
+    const samples = buffer.take();
+    // Die 61. Sekunde passt nicht mehr hinein
+    expect(samples?.length).toBe(60 * 16_000);
+    // Kein Ton bleibt im Speicher zurück
+    expect(buffer.take()).toBeNull();
+
+    buffer.limit(15);
+    for (let second = 0; second < 20; second++) buffer.push(new Float32Array(16_000));
+    expect(buffer.take()?.length).toBe(15 * 16_000);
+  });
+});

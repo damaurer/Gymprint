@@ -36,7 +36,15 @@ import { Button } from '../../shared/ui/button/button';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Input } from '../../shared/ui/form/field';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
-import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
+import { Menu, MenuItem, MenuItemCheckbox, MenuTrigger } from '../../shared/ui/menu/menu';
+import { VoiceInput, VoiceInputStatus } from '../../shared/voice-input/voice-input';
+import { LocaleService } from '../../core/i18n/locale.service';
+import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { PlanService } from '../../core/plans/plan.service';
+import { ShortcutService } from '../../core/shortcuts/shortcut.service';
+import { DictationContext } from '../../core/voice/dictation.service';
+import { ReadAloudService } from '../../core/voice/read-aloud.service';
+import { VoiceLanguage } from '../../core/voice/voice-protocol';
 import { CoachDebugService } from '../../core/coach/coach-debug.service';
 import { CoachDebugView } from './coach-debug';
 import { ExerciseProposalCard } from './exercise-proposal-card';
@@ -92,9 +100,12 @@ const FAILURE_ALIASES: Readonly<Record<string, string>> = {
     MarkdownView,
     Menu,
     MenuItem,
+    MenuItemCheckbox,
     MenuTrigger,
     RouterLink,
     TranslatePipe,
+    VoiceInput,
+    VoiceInputStatus,
   ],
   templateUrl: './coach-chat.html',
   styleUrl: './coach-chat.scss',
@@ -111,7 +122,8 @@ export class CoachChat {
   protected readonly debug = inject(CoachDebugService);
   protected readonly online = inject(ConnectivityService).online;
   protected readonly aiEnabled = inject(SettingsService).aiEnabled;
-  protected readonly aiState = inject(ShellStateService).aiState;
+  private readonly shell = inject(ShellStateService);
+  protected readonly aiState = this.shell.aiState;
   private readonly proposals = inject(ExerciseProposalService);
   private readonly confirms = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
@@ -119,6 +131,11 @@ export class CoachChat {
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  /** „Antworten vorlesen“ (FA-ONB-17, #114). */
+  protected readonly readAloud = inject(ReadAloudService);
+  private readonly plans = inject(PlanService);
+  private readonly library = inject(ExerciseLibraryService);
+  private readonly language = inject(LocaleService).language;
 
   protected readonly quickActions = QUICK_ACTIONS;
   protected readonly maxLength = COACH_MAX_TEXT;
@@ -127,6 +144,7 @@ export class CoachChat {
   protected readonly announcement = signal('');
 
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+  private readonly mic = viewChild<VoiceInput>('mic');
   private readonly end = viewChild<ElementRef<HTMLElement>>('end');
   /** Das Ende des Verlaufs ist sichtbar: neue Teile scrollen mit. */
   private stick = true;
@@ -149,22 +167,45 @@ export class CoachChat {
   });
   protected readonly position = computed(() => this.coach.run()?.position ?? 0);
 
+  private readonly speechLanguage = computed<VoiceLanguage>(() =>
+    this.language() === 'en' ? 'en' : 'de',
+  );
+  /** Anfangskontext der Spracheingabe: Übungen der eigenen, nicht archivierten Pläne (#114). */
+  protected readonly dictationContext = computed<DictationContext>(() => {
+    const language = this.speechLanguage();
+    const ids = new Set(
+      (this.plans.plans() ?? [])
+        .filter((plan) => !plan.archived)
+        .flatMap((plan) => plan.exercises.map((exercise) => exercise.exerciseId)),
+    );
+    const terms = (this.library.exercises() ?? [])
+      .filter((exercise) => ids.has(exercise.id))
+      .map((exercise) => (language === 'en' ? exercise.nameEn : exercise.nameDe));
+    return { language, terms };
+  });
+
   constructor() {
     const detach = this.coach.attachView();
     this.destroyRef.onDestroy(detach);
 
     // Live-Bereich: „Der Trainer schreibt …“ zu Beginn, die ganze Antwort am Ende
     let previous: string | null = null;
+    let watched: string | null = null;
     effect(() => {
       const run = this.coach.run();
       const phase = run?.phase ?? null;
       if (phase === previous) return;
       previous = phase;
       untracked(() => {
+        if ((phase === 'queued' || phase === 'running') && run) watched = run.runId;
         if (phase === 'running')
           this.announcement.set(this.translate.instant('coach.live.writing'));
-        else if (phase === 'done' && run) this.announcement.set(run.content);
-        else if (phase === 'error' && run)
+        else if (phase === 'done' && run) {
+          this.announcement.set(run.content);
+          // Vorlesen nur, was dieser Chat entstehen sah, und nur die fertige Antwort
+          if (run.content && watched === run.runId)
+            this.readAloud.read(run.content, this.speechLanguage());
+        } else if (phase === 'error' && run)
           this.announcement.set(this.translate.instant(this.errorText(run.errorKey)));
       });
     });
@@ -176,6 +217,33 @@ export class CoachChat {
         if (this.stick)
           queueMicrotask(() => this.end()?.nativeElement.scrollIntoView?.({ block: 'end' }));
       });
+    });
+
+    // Langes Drücken der KI-Schaltfläche (#114): Aufnahme sofort starten; gesperrt zeigt der Chat seinen Hinweis
+    effect(() => {
+      const requested = this.shell.dictationRequested();
+      const mic = this.mic();
+      const locked = this.locked();
+      // Erst entscheiden, wenn bekannt ist, ob es ein Mikrofon gibt (Stand des Sprachpakets)
+      if (!requested || (!locked && (!mic || !mic.settled()))) return;
+      untracked(() => {
+        this.shell.dictationRequested.set(false);
+        if (!locked) mic?.start();
+      });
+    });
+
+    // Spracheingabe per Tastatur (Klärung #23 Punkt 8): M außerhalb von Textfeldern, Strg+M überall
+    const toggleMic = () => this.mic()?.toggle();
+    const unregister = inject(ShortcutService).register({
+      title: 'shortcuts.group.coach',
+      shortcuts: [
+        { keys: 'm', description: 'shortcuts.coach.mic', run: toggleMic },
+        { keys: 'Ctrl+m', description: 'shortcuts.coach.mic', run: toggleMic, inInputs: true },
+      ],
+    });
+    this.destroyRef.onDestroy(() => {
+      unregister();
+      this.readAloud.stop();
     });
 
     afterNextRender(() => {
@@ -213,6 +281,22 @@ export class CoachChat {
     const field = event.target as HTMLTextAreaElement;
     this.draft.set(field.value);
     this.grow(field);
+    // Eine neue Eingabe stoppt das Vorlesen
+    this.readAloud.stop();
+  }
+
+  /** Erkannter Text der Spracheingabe: ans Eingabefeld anhängen, nie senden (FA-AI-12). */
+  protected insert(text: string): void {
+    const current = this.draft();
+    const next = (current.trim() ? `${current.trimEnd()} ${text}` : text).slice(0, this.maxLength);
+    this.draft.set(next);
+    const field = this.field()?.nativeElement;
+    if (field) {
+      field.value = next;
+      this.grow(field);
+      field.focus();
+      field.setSelectionRange(next.length, next.length);
+    }
   }
 
   /** Enter sendet, Umschalt+Enter macht eine neue Zeile (Klärung #23 Punkt 8). */
@@ -227,6 +311,7 @@ export class CoachChat {
     if (!this.canSubmit()) return;
     const text = this.draft();
     this.stick = true;
+    this.readAloud.stop();
     if (await this.coach.send(text)) {
       this.draft.set('');
       const field = this.field()?.nativeElement;
