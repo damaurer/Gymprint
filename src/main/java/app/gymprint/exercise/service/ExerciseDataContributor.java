@@ -71,7 +71,8 @@ class ExerciseDataContributor implements UserDataContributor {
         List<String> trackingTypes,
         boolean unilateral,
         String visibility,
-        String reviewStatus
+        String reviewStatus,
+        List<String> sourceLinks
     ) {
         static ExerciseRecord of(Exercise entity) {
             return new ExerciseRecord(
@@ -90,7 +91,8 @@ class ExerciseDataContributor implements UserDataContributor {
                 entity.getTrackingTypes().stream().map(WireValue::wire).toList(),
                 entity.isUnilateral(),
                 entity.getVisibility().wire(),
-                entity.getReviewStatus().wire()
+                entity.getReviewStatus().wire(),
+                List.copyOf(entity.getSourceLinks())
             );
         }
 

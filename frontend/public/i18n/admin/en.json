@@ -182,7 +182,8 @@
       "mergeChoose": "Choose",
       "mergeNone": "No matching exercise.",
       "mergeConfirmTitle": "Merge?",
-      "mergeConfirm": "Merge “{{source}}” into “{{target}}”? This cannot be undone."
+      "mergeConfirm": "Merge “{{source}}” into “{{target}}”? This cannot be undone.",
+      "webSources": "Found on the web by the AI coach and summarised from these sources; please check name, muscle groups and description:"
     },
     "exercises": {
       "title": "Exercise library",

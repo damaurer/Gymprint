@@ -117,6 +117,8 @@ describe('ExerciseLibrary', () => {
     expect(screen.getByRole('link', { name: 'Selbst anlegen' }).getAttribute('href')).toBe(
       '/exercises/new?name=Landmine%20Meadows',
     );
+    // „Trainer fragen“ (#102) daneben; ohne eingeschalteten Trainer gesperrt mit Grund
+    expect(screen.getByRole('button', { name: 'Trainer fragen' })).toBeTruthy();
     await expectNoA11yViolations(container);
 
     fireEvent.click(screen.getByRole('button', { name: 'Suche und Filter zurücksetzen' }));

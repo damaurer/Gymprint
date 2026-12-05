@@ -197,4 +197,24 @@ describe('ExerciseDetail', () => {
     expect(screen.queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Als eigene Variante kopieren' })).toBeTruthy();
   });
+
+  it('marks an exercise found by the coach as unreviewed and links its sources (#102)', async () => {
+    const found = libraryExercise({
+      id: 'o3',
+      origin: 'agent',
+      visibility: 'public',
+      reviewStatus: 'unreviewed',
+      source: 'agent',
+      license: 'agent',
+      sourceLinks: ['https://www.muskelguide.example.de/jefferson-curl'],
+    });
+    const { container } = await setup('o3', [found], { own: ['o3'] });
+    expect(screen.getByTestId('exercise-proposed').textContent).toContain('im Web gefunden');
+    expect(screen.getAllByText('vom Trainer ergänzt, ungeprüft').length).toBeGreaterThan(0);
+    expect(screen.getByText('Vom KI-Trainer aus Webquellen zusammengefasst')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'muskelguide.example.de' });
+    expect(link.getAttribute('href')).toBe('https://www.muskelguide.example.de/jefferson-curl');
+    expect(link.getAttribute('rel')).toContain('noopener');
+    await expectNoA11yViolations(container);
+  });
 });

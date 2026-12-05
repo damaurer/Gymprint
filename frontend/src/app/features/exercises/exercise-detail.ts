@@ -48,6 +48,8 @@ export function muscleText(translate: TranslateService, exercise: LibraryExercis
 const OWN_LICENSE = 'eigen';
 /** Quelle und Lizenz eigener Übungen und Vorschläge von Mitgliedern (#56). */
 const MEMBER_LICENSE = 'member';
+/** Lizenz einer Übung, die der Trainer aus Webquellen zusammengefasst hat (#102, `Exercise.AGENT_SOURCE`). */
+const AGENT_LICENSE = 'agent';
 
 /**
  * Bildschirm `UebungDetail` (#55, docs/04 §5.9): Name, Kennzeichen, Ausführung in der App-Sprache mit Rückfall auf
@@ -100,7 +102,12 @@ const MEMBER_LICENSE = 'member';
 
         @if (own() && e.visibility === 'public') {
           <p class="notice" role="note" data-testid="exercise-proposed">
-            {{ 'exercises.detail.proposedByYou' | translate }}
+            {{
+              (e.origin === 'agent'
+                ? 'exercises.detail.proposedByCoach'
+                : 'exercises.detail.proposedByYou'
+              ) | translate
+            }}
           </p>
         }
         @if (uses(); as list) {
@@ -259,6 +266,8 @@ const MEMBER_LICENSE = 'member';
                       {{ 'exercises.detail.licenseOwn' | translate }}
                     } @else if (e.license === memberLicense) {
                       {{ 'exercises.detail.licenseMember' | translate }}
+                    } @else if (e.license === agentLicense) {
+                      {{ 'exercises.detail.licenseAgent' | translate }}
                     } @else {
                       {{ e.license }}
                     }
@@ -268,6 +277,22 @@ const MEMBER_LICENSE = 'member';
                         'exercises.detail.licenseAuthor' | translate: { author: e.licenseAuthor }
                       }}
                     }
+                  </dd>
+                </div>
+              }
+              @if (e.sourceLinks?.length) {
+                <div>
+                  <dt>{{ 'exercises.detail.sourceLinks' | translate }}</dt>
+                  <dd>
+                    <ul class="links" role="list" data-testid="exercise-source-links">
+                      @for (link of e.sourceLinks; track link) {
+                        <li>
+                          <a [href]="link" target="_blank" rel="noopener noreferrer nofollow">{{
+                            host(link)
+                          }}</a>
+                        </li>
+                      }
+                    </ul>
                   </dd>
                 </div>
               }
@@ -400,6 +425,16 @@ const MEMBER_LICENSE = 'member';
       margin: 0;
     }
 
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gp-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      overflow-wrap: anywhere;
+    }
+
     .facts div {
       display: grid;
       gap: 2px;
@@ -441,6 +476,7 @@ export class ExerciseDetail {
   readonly id = input<string>();
   protected readonly ownLicense = OWN_LICENSE;
   protected readonly memberLicense = MEMBER_LICENSE;
+  protected readonly agentLicense = AGENT_LICENSE;
   protected readonly busy = signal(false);
   /** Verwendungen nach einem abgewiesenen Löschen (FA-EXER-06). */
   protected readonly uses = signal<readonly ExerciseUse[] | null>(null);
@@ -571,6 +607,15 @@ export class ExerciseDetail {
   private go(commands: unknown[], queryParams?: Record<string, string>): void {
     this.sheetRef?.close();
     void this.router.navigate(commands, { queryParams });
+  }
+
+  /** Quelle als Name des Hosts, die volle Adresse steht im Link (#102). */
+  protected host(link: string): string {
+    try {
+      return new URL(link).hostname.replace(/^www\./, '');
+    } catch {
+      return link;
+    }
   }
 
   protected sourceName(source: string): string {

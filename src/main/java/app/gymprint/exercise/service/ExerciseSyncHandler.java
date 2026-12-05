@@ -195,6 +195,7 @@ public class ExerciseSyncHandler extends EntitySyncHandler<Exercise> {
         fields.put("reviewStatus", entity.getReviewStatus().wire());
         fields.put("active", entity.isActive());
         fields.put("mergedIntoId", entity.getMergedIntoId());
+        fields.put("sourceLinks", List.copyOf(entity.getSourceLinks()));
         return fields;
     }
 

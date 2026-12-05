@@ -9,7 +9,8 @@ import java.util.UUID;
 
 /**
  * Übung mit allen Angaben für Detail und Gesamtabzug (#54). Normierte Werte stehen als technische Werte
- * ({@code reps_weight}); die Anzeige übersetzt der Client. {@code licenseAuthor} ist bei CC-BY-SA zu nennen.
+ * ({@code reps_weight}); die Anzeige übersetzt der Client. {@code licenseAuthor} ist bei CC-BY-SA zu nennen,
+ * {@code sourceLinks} nennt die Webseiten einer vom Trainer ergänzten Übung (#102).
  * {@code visibility} ist {@code private} nur bei eigenen Übungen, die allein ihr Eigentümer sieht (#56); wer sie
  * angelegt hat, steht nie in der Antwort.
  */
@@ -40,7 +41,8 @@ public record ExerciseDto(
     String sourceRef,
     String license,
     String licenseAuthor,
-    Instant updatedAt
+    Instant updatedAt,
+    List<String> sourceLinks
 ) {
     static ExerciseDto of(ExerciseLibraryStore.Row row) {
         return new ExerciseDto(
@@ -70,7 +72,8 @@ public record ExerciseDto(
             row.sourceRef(),
             row.license(),
             row.licenseAuthor(),
-            row.updatedAt()
+            row.updatedAt(),
+            row.sourceLinks()
         );
     }
 
@@ -102,7 +105,8 @@ public record ExerciseDto(
             exercise.getSourceRef(),
             exercise.getLicense(),
             exercise.getLicenseAuthor(),
-            exercise.getUpdatedAt()
+            exercise.getUpdatedAt(),
+            List.copyOf(exercise.getSourceLinks())
         );
     }
 }

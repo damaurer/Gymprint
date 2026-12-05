@@ -123,6 +123,9 @@
                 }
               </ul>
             }
+            @for (proposal of proposalsOf(message.id); track proposal.id) {
+              <gp-exercise-proposal-card class="proposal" [proposal]="proposal" />
+            }
             @if (message.status === 'error') {
               <div class="failure" data-testid="coach-failure">
                 <gp-icon name="alert" />

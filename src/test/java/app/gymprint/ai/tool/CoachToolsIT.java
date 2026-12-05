@@ -49,9 +49,10 @@ class CoachToolsIT extends AbstractRepositoryIT {
     private JsonMapper json;
 
     @Test
-    void registryHoldsExactlyTheNineToolsWithoutDeletingOrExternalOnes() {
+    void registryHoldsExactlyTheTenToolsWithoutDeletingOnesAndOnlyTheLimitedWebSearch() {
         assertThat(registry.tools().stream().map(CoachTool::name)).containsExactly(
             "get_exercise_library",
+            "search_exercise_web",
             "create_exercise",
             "get_workout_history",
             "get_existing_plans",
@@ -62,7 +63,11 @@ class CoachToolsIT extends AbstractRepositoryIT {
             "get_statistics"
         );
         assertThat(registry.tools()).allSatisfy(tool -> {
-            assertThat(tool.name()).doesNotContain("delete", "remove", "web", "http");
+            assertThat(tool.name()).doesNotContain("delete", "remove", "http");
+            // Nach außen geht nur die begrenzte Websuche (#102), kein allgemeiner Abruf von Adressen
+            if (!tool.name().equals("search_exercise_web")) {
+                assertThat(tool.name()).doesNotContain("web");
+            }
             JsonNode schema = json.readTree(tool.inputSchema());
             assertThat(schema.get("type").asString()).isEqualTo("object");
             assertThat(tool.description()).isNotBlank();

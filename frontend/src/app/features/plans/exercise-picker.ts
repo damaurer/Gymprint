@@ -23,6 +23,7 @@ import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PLAN_LIMITS } from '../../core/plans/plan';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
+import { AskCoach } from '../../shared/ask-coach/ask-coach';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 
@@ -44,7 +45,7 @@ const ROW_HEIGHT = 72;
  */
 @Component({
   selector: 'gp-exercise-picker',
-  imports: [Button, Chip, Icon, NumberPipe, ScrollingModule, TranslatePipe],
+  imports: [AskCoach, Button, Chip, Icon, NumberPipe, ScrollingModule, TranslatePipe],
   template: `
     <h2 class="title">{{ 'plans.picker.title' | translate }}</h2>
     <p class="counter" role="status" data-testid="picker-count">
@@ -168,6 +169,10 @@ const ROW_HEIGHT = 72;
         </cdk-virtual-scroll-viewport>
       } @else {
         <p class="hint" data-testid="picker-empty">{{ 'plans.picker.empty' | translate }}</p>
+        @if (query().trim(); as search) {
+          <!-- Unbekannte Übung: der Trainer sucht sie im Web (#102) -->
+          <gp-ask-coach [query]="search" (asked)="done()" />
+        }
       }
     }
 

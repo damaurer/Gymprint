@@ -182,7 +182,8 @@
       "mergeChoose": "Diese wählen",
       "mergeNone": "Keine passende Übung.",
       "mergeConfirmTitle": "Zusammenführen?",
-      "mergeConfirm": "„{{source}}“ in „{{target}}“ zusammenführen? Das lässt sich nicht rückgängig machen."
+      "mergeConfirm": "„{{source}}“ in „{{target}}“ zusammenführen? Das lässt sich nicht rückgängig machen.",
+      "webSources": "Vom KI-Trainer im Web gefunden und aus diesen Quellen zusammengefasst; Name, Muskelgruppen und Beschreibung bitte prüfen:"
     },
     "exercises": {
       "title": "Übungsbibliothek",

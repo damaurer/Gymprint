@@ -12,17 +12,20 @@ import app.gymprint.ai.domain.ChatMessage;
 import app.gymprint.ai.domain.ChatMessageStatus;
 import app.gymprint.ai.domain.ChatRole;
 import app.gymprint.ai.domain.Conversation;
+import app.gymprint.ai.domain.ExerciseProposal;
 import app.gymprint.ai.domain.ToolInvocation;
 import app.gymprint.ai.repository.AgentRunRepository;
 import app.gymprint.ai.repository.AiUsageStore;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ConversationRepository;
+import app.gymprint.ai.repository.ExerciseProposalRepository;
 import app.gymprint.ai.repository.ToolInvocationRepository;
 import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -31,8 +34,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Datenvertrag des KI-Trainers (#98, #52): Der Export enthält Konversationen, Nachrichten, Werkzeugaufrufe, Läufe (ohne
- * Debug-Daten) und Tageszähler. Der Import übernimmt Konversationen und Nachrichten (fremde IDs ersetzt, eine beim
- * Export entstehende Antwort als abgebrochen); Läufe, Werkzeugaufrufe und Zähler gehören zum damaligen Betrieb und
+ * Debug-Daten), Vorschauen recherchierter Übungen (#102) und Tageszähler. Der Import übernimmt Konversationen und Nachrichten (fremde IDs ersetzt, eine beim
+ * Export entstehende Antwort als abgebrochen); Läufe, Werkzeugaufrufe, Vorschauen und Zähler gehören zum damaligen Betrieb und
  * bleiben weg. Die Kontolöschung entfernt alles.
  */
 @Component
@@ -46,28 +49,38 @@ class CoachDataContributor implements UserDataContributor {
     private final AgentRunRepository runs;
     private final AiUsageStore usage;
     private final SyncChangeRecorder changes;
+    private final ExerciseProposalRepository proposals;
+    private final ExerciseProposalService proposalService;
+
+    private final java.time.Clock clock;
 
     CoachDataContributor(
+        ExerciseProposalRepository proposals,
+        ExerciseProposalService proposalService,
         ConversationRepository conversations,
         ChatMessageRepository messages,
         ToolInvocationRepository tools,
         AgentRunRepository runs,
         AiUsageStore usage,
-        SyncChangeRecorder changes
+        SyncChangeRecorder changes,
+        java.time.Clock clock
     ) {
+        this.clock = clock;
         this.conversations = conversations;
         this.messages = messages;
         this.tools = tools;
         this.runs = runs;
         this.usage = usage;
         this.changes = changes;
+        this.proposals = proposals;
+        this.proposalService = proposalService;
     }
 
     record ConversationRecord(UUID id, String title, Instant lastActivityAt) {}
 
     record MessageRecord(UUID id, UUID conversationId, String role, String content, Instant sentAt, String status, String errorKey) {}
 
-    record ToolInvocationRecord(UUID id, UUID messageId, String toolName, String arguments, String result, boolean success, Integer durationMs, Instant createdAt) {}
+    record ToolInvocationRecord(UUID id, UUID messageId, String toolName, String arguments, String result, boolean success, Integer durationMs, String outcome, Instant createdAt) {}
 
     record RunRecord(
         UUID id,
@@ -84,6 +97,19 @@ class CoachDataContributor implements UserDataContributor {
         String errorKey
     ) {}
 
+    /** Vorschau einer recherchierten Übung (#102): Felder wie bei Übungen, nur Links der Quellen. */
+    record ExerciseProposalRecord(
+        UUID id,
+        UUID messageId,
+        String status,
+        Map<String, Object> exercise,
+        List<String> sourceLinks,
+        Instant createdAt,
+        Instant expiresAt,
+        Instant decidedAt,
+        UUID exerciseId
+    ) {}
+
     record UsageRecord(LocalDate date, int runs, long promptTokens, long completionTokens) {}
 
     @Override
@@ -98,7 +124,7 @@ class CoachDataContributor implements UserDataContributor {
 
     @Override
     public Set<Class<?>> entities() {
-        return Set.of(Conversation.class, ChatMessage.class, ToolInvocation.class, AgentRun.class);
+        return Set.of(Conversation.class, ChatMessage.class, ToolInvocation.class, AgentRun.class, ExerciseProposal.class);
     }
 
     @Override
@@ -135,6 +161,7 @@ class CoachDataContributor implements UserDataContributor {
                         tool.getResult(),
                         tool.isSuccess(),
                         tool.getDurationMs(),
+                        tool.getOutcome(),
                         tool.getCreatedAt()
                     )
                 )
@@ -157,6 +184,24 @@ class CoachDataContributor implements UserDataContributor {
                         run.getPromptTokens(),
                         run.getCompletionTokens(),
                         run.getErrorKey()
+                    )
+                )
+            );
+        proposals
+            .findAllByOwnerIdOrderByCreatedAtAscIdAsc(ownerId)
+            .forEach(proposal ->
+                writer.write(
+                    "exerciseProposal",
+                    new ExerciseProposalRecord(
+                        proposal.getId(),
+                        proposal.getMessageId(),
+                        proposal.statusAt(clock.instant()).wire(),
+                        proposalService.definition(proposal),
+                        proposalService.sourceLinks(proposal),
+                        proposal.getCreatedAt(),
+                        proposal.getExpiresAt(),
+                        proposal.getDecidedAt(),
+                        proposal.getExerciseId()
                     )
                 )
             );
@@ -245,6 +290,7 @@ class CoachDataContributor implements UserDataContributor {
 
     @Override
     public void deleteAll(UUID ownerId) {
+        proposals.deleteAllByOwnerId(ownerId);
         tools.deleteAllByOwnerId(ownerId);
         runs.deleteAllByOwnerId(ownerId);
         messages.deleteAllByOwnerId(ownerId);

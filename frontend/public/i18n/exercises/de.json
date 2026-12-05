@@ -39,7 +39,7 @@
       "reviewed": "geprüft",
       "unreviewed": "ungeprüft",
       "member": "Mitglieder, ungeprüft",
-      "agent": "Trainer, ungeprüft",
+      "agent": "vom Trainer ergänzt, ungeprüft",
       "own": "eigen"
     },
     "detail": {
@@ -91,14 +91,18 @@
       "deleteTitle": "Übung löschen?",
       "deleteText": "„{{name}}“ wird auf allen Geräten gelöscht.",
       "deleted": "Übung gelöscht",
-      "licenseMember": "Beitrag eines Mitglieds"
+      "licenseMember": "Beitrag eines Mitglieds",
+      "proposedByCoach": "Der KI-Trainer hat diese Übung im Web gefunden und für alle vorgeschlagen. Bis die Administration sie prüft, ist sie als „vom Trainer ergänzt, ungeprüft“ gekennzeichnet und lässt sich nicht mehr ändern.",
+      "licenseAgent": "Vom KI-Trainer aus Webquellen zusammengefasst",
+      "sourceLinks": "Gefunden bei"
     },
     "source": {
       "locallift": "LOCALlift (eigener Bestand)",
       "free-exercise-db": "free-exercise-db",
       "wger": "wger Workout Manager",
       "gymprint": "Eigene Ergänzungen",
-      "member": "Mitglieder"
+      "member": "Mitglieder",
+      "agent": "KI-Trainer (Websuche)"
     },
     "muscleFilter": {
       "chest": "Brust",
@@ -252,7 +256,20 @@
       "notEditable": "Diese Übung kannst du nicht bearbeiten. Kopiere sie als eigene Variante.",
       "created": "Übung angelegt",
       "updated": "Übung gespeichert",
-      "variantSuffix": "Variante"
+      "variantSuffix": "Variante",
+      "generate": "Beschreibung generieren",
+      "generating": "Wird generiert …",
+      "generateDisabled": "Schalte den KI-Trainer in den Einstellungen ein, um eine Beschreibung zu generieren.",
+      "generateNeedsName": "Gib zuerst einen Namen ein.",
+      "suggestion": "Vorschlag des Trainers",
+      "suggestionUse": "Übernehmen",
+      "suggestionDiscard": "Verwerfen",
+      "generateError": {
+        "offline": "Keine Verbindung. Versuche es später noch einmal.",
+        "quota": "Das Tageskontingent des KI-Trainers ist aufgebraucht.",
+        "unavailable": "Der KI-Trainer steht gerade nicht zur Verfügung.",
+        "failed": "Das hat nicht geklappt. Versuche es später noch einmal."
+      }
     },
     "propose": {
       "title": "Für alle vorschlagen",

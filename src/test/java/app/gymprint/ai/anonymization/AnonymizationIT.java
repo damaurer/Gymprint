@@ -103,6 +103,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         tools.put("get_nutrition_summary", "{}");
         tools.put("get_gym_equipment", "{}");
         tools.put("get_statistics", "{\"period\":\"all\"}");
+        tools.put("search_exercise_web", "{\"name\":\"Curl " + AiCanary.NAME + "\"}");
         return tools;
     }
 
