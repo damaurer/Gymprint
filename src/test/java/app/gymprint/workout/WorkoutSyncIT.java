@@ -164,9 +164,10 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
                 }
             }
         }
-        // Kennzahlen: Volumen ohne Aufwärmsatz, Arbeitszeit (Intervall je Runde) und Distanz der Zeit- und Streckenarten
+        // Kennzahlen: Volumen ohne Aufwärmsatz, Arbeitszeit (Intervall je Runde) und Distanz der Zeit- und Streckenarten;
+        // links und rechts beim einarmigen Rudern zählen als ein Satz (#68)
         assertThat(stored.get("durationSeconds").asInt()).isEqualTo(2700);
-        assertThat(stored.get("setCount").asInt()).isEqualTo(10);
+        assertThat(stored.get("setCount").asInt()).isEqualTo(9);
         assertThat(stored.get("volumeKg").decimalValue()).isEqualByComparingTo("1070");
         assertThat(stored.get("workSeconds").asInt()).isEqualTo(60 + 160 + 1200 + 25);
         assertThat(stored.get("distanceMeters").decimalValue()).isEqualByComparingTo("4230.5");
@@ -592,6 +593,57 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void lessAssistanceAndMoreAddedWeightArePersonalRecords() throws Exception {
+        TestUser user = newUser();
+        Instant first = Instant.now().minus(3, ChronoUnit.DAYS);
+        UUID earlier = UUID.randomUUID();
+        push(
+            user,
+            op(
+                "workout-session",
+                earlier,
+                "CREATE",
+                session(
+                    first,
+                    null,
+                    null,
+                    List.of(
+                        exercise(ASSISTED, "Klimmzug unterstützt", "reps_assisted", set(Map.of("weightKg", 25, "reps", 8))),
+                        exercise(SIT_UP, "Sit-up", "reps_bodyweight", set(Map.of("weightKg", 5, "reps", 20)))
+                    )
+                )
+            )
+        );
+        assertThat(records(user, ASSISTED, SIT_UP)).containsExactlyInAnyOrder("least_assistance/8=25.0@" + earlier, "heaviest_weight/20=5.0@" + earlier, "most_reps/0=20.0@" + earlier);
+
+        UUID later = UUID.randomUUID();
+        Map<String, Object> lessHelp = set(Map.of("weightKg", 20, "reps", 8));
+        JsonNode created = push(
+            user,
+            op(
+                "workout-session",
+                later,
+                "CREATE",
+                session(
+                    first.plus(1, ChronoUnit.DAYS),
+                    null,
+                    null,
+                    List.of(
+                        exercise(ASSISTED, "Klimmzug unterstützt", "reps_assisted", set(Map.of("weightKg", 30, "reps", 8)), lessHelp),
+                        exercise(SIT_UP, "Sit-up", "reps_bodyweight", set(Map.of("weightKg", 7.5, "reps", 20)))
+                    )
+                )
+            )
+        );
+        JsonNode stored = created.get("server");
+        // Weniger Unterstützung ist Fortschritt (FA-TYPE-09), mehr Zusatzgewicht bei Körpergewicht ebenso
+        assertThat(stored.get("personalRecords")).extracting(node -> node.get("kind").asString()).containsExactly("least_assistance", "heaviest_weight");
+        assertThat(stored.get("personalRecords").get(0).get("setId").asString()).isEqualTo(lessHelp.get("id"));
+        assertThat(stored.get("personalRecords").get(0).get("value").decimalValue()).isEqualByComparingTo("20");
+        assertThat(records(user, ASSISTED, SIT_UP)).contains("least_assistance/8=20.0@" + later, "heaviest_weight/20=7.5@" + later);
+    }
+
+    @Test
     void importAndMergeRecalculateRecordsWithoutEvents() throws Exception {
         TestUser user = newUser();
         Instant start = Instant.now().minus(5, ChronoUnit.DAYS);
@@ -634,6 +686,16 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
             user.ownerId(),
             BENCH,
             SQUAT
+        );
+    }
+
+    private List<String> records(TestUser user, UUID first, UUID second) {
+        return jdbc.query(
+            "select kind, reps, value, session_id from personal_record where owner_id = ? and exercise_id in (?, ?)",
+            (rs, row) -> rs.getString(1) + "/" + rs.getInt(2) + "=" + rs.getBigDecimal(3).setScale(1) + "@" + rs.getObject(4, UUID.class),
+            user.ownerId(),
+            first,
+            second
         );
     }
 

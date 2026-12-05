@@ -5,6 +5,7 @@ import { LocalStore } from '../offline/local-store.service';
 import type { TrackingType } from '../plans/set-fields';
 import {
   type Bests,
+  type ExerciseSummary,
   type MetricsExercise,
   type MetricsSet,
   type MetricsTarget,
@@ -13,6 +14,7 @@ import {
   RECORD_KINDS,
   bestSet,
   bests,
+  exerciseSummary,
   personalRecords,
   tenths,
   totals,
@@ -32,17 +34,32 @@ export interface ResultRecord {
   readonly weightKg?: number;
 }
 
-/** Was sich gegenüber dem letzten Mal geändert hat: Gewicht, Wiederholungen, Zeit, Runden oder Distanz. */
-export type ComparisonField = 'weightKg' | 'reps' | 'durationSeconds' | 'rounds' | 'distanceMeters';
+/**
+ * Was sich gegenüber dem letzten Mal geändert hat: Gewicht, Wiederholungen, Zeit, Runden, Distanz oder (bei
+ * Unterstützung, FA-TYPE-09) das Unterstützungsgewicht, bei dem weniger besser ist.
+ */
+export type ComparisonField =
+  'weightKg' | 'assistKg' | 'reps' | 'durationSeconds' | 'rounds' | 'distanceMeters';
 
 /** Zeile „Im Vergleich zum letzten Mal“ (FA-RES-02): mehr, gleich oder weniger je Übung. */
 export interface Comparison {
   readonly exerciseId: string;
   readonly exerciseName: string;
+  /** Besser, gleich oder schlechter (bei Unterstützung heißt weniger besser). */
   readonly direction: 'up' | 'same' | 'down';
   readonly field?: ComparisonField;
   /** Unterschied im Feld (positiv: mehr), Gewicht in kg. */
   readonly delta?: number;
+}
+
+/** Übung im Ergebnis mit ihren Kennzahlen je Erfassungsart (#68, FA-TYPE-02). */
+export interface ExerciseResult {
+  readonly exerciseId: string;
+  readonly exerciseName: string;
+  readonly trackingType: TrackingType;
+  readonly summary: ExerciseSummary;
+  /** Werte des besten Sets für die Anzeige. */
+  readonly bestSet?: MetricsSet;
 }
 
 /** Ergebnis einer Einheit für den Bildschirm `Ergebnis` (#67). */
@@ -53,6 +70,7 @@ export interface SessionResult {
   readonly endedAt: string;
   readonly totals: MetricsTotals;
   readonly records: readonly ResultRecord[];
+  readonly exercises: readonly ExerciseResult[];
   /** `null`, wenn es keine frühere Einheit desselben Plans bzw. Programmtags gibt. */
   readonly comparisons: readonly Comparison[] | null;
   /** Mit Plan bzw. Programmtag gibt es (spätestens beim nächsten Mal) einen Vergleich; ein freies Training hat keinen. */
@@ -87,6 +105,7 @@ export function metricsExercises(record: LocalRecord): MetricsExercise[] {
       ...numbers(set),
       id: String(set['id']),
       ...(typeof set['setType'] === 'string' ? { setType: set['setType'] } : {}),
+      ...(typeof set['side'] === 'string' ? { side: set['side'] } : {}),
       ...(typeof set['startedAt'] === 'string' ? { startedAt: set['startedAt'] } : {}),
       ...(typeof set['completedAt'] === 'string' ? { completedAt: set['completedAt'] } : {}),
     })),
@@ -171,6 +190,17 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
     endedAt,
     totals: sessionTotals,
     records,
+    exercises: exercises.map((exercise, index) => {
+      const summary = exerciseSummary(exercise.trackingType, exercise.sets);
+      const best = exercise.sets.find((set) => set.id === summary.bestSetId);
+      return {
+        exerciseId: exercise.key,
+        exerciseName: stored[index]?.exerciseName ?? '?',
+        trackingType: exercise.trackingType,
+        summary,
+        ...(best ? { bestSet: best } : {}),
+      };
+    }),
     comparisons: previous ? compare(stored, exercises, metricsExercises(previous)) : null,
     comparable: !!record['programDayId'] || !!record['planId'],
     skipped: stored
@@ -248,12 +278,16 @@ function difference(
   now: readonly MetricsSet[],
   before: readonly MetricsSet[],
 ): Omit<Comparison, 'exerciseId' | 'exerciseName'> | null {
-  if (type === 'reps_weight') {
-    const a = bestSet(now);
-    const b = bestSet(before);
+  if (type === 'reps_weight' || type === 'reps_bodyweight' || type === 'reps_assisted') {
+    // Bestes Set wie in `metrics.ts`: Gewicht bzw. Zusatzgewicht, bei Unterstützung weniger, dann Wiederholungen
+    const a = bestSet(now, type);
+    const b = bestSet(before, type);
     if (!a || !b) return null;
-    const weight = tenths(a.weightKg!) - tenths(b.weightKg!);
-    if (weight !== 0) return change('weightKg', weight / 10);
+    const weight = tenths(a.weightKg ?? 0) - tenths(b.weightKg ?? 0);
+    if (weight !== 0)
+      return type === 'reps_assisted'
+        ? { direction: weight < 0 ? 'up' : 'down', field: 'assistKg', delta: weight / 10 }
+        : change('weightKg', weight / 10);
     return change('reps', (a.reps ?? 0) - (b.reps ?? 0));
   }
   const field: ComparisonField =

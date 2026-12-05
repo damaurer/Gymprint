@@ -301,3 +301,26 @@
     max-width: 480px;
   }
 }
+
+.exercise-list {
+  display: grid;
+  gap: var(--gp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise {
+  display: grid;
+  gap: 2px;
+}
+
+.exercise-name {
+  font-weight: 600;
+}
+
+.exercise-main,
+.exercise-sides {
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}

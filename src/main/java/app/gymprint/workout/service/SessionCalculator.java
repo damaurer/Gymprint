@@ -120,6 +120,7 @@ public class SessionCalculator {
                         row.distanceMeters(),
                         row.rounds(),
                         null,
+                        null,
                         null
                     )
                 );
@@ -156,7 +157,8 @@ public class SessionCalculator {
                         set.getDistanceMeters(),
                         set.getRounds(),
                         set.getStartedAt(),
-                        set.getCompletedAt()
+                        set.getCompletedAt(),
+                        set.getSide()
                     )
                 )
                 .toList();

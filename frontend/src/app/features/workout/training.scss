@@ -211,6 +211,31 @@
   margin-block: var(--gp-space-2);
 }
 
+.active-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gp-space-2);
+}
+
+.type-button {
+  font: var(--gp-text-body-s);
+}
+
+.set-kind {
+  margin-inline-start: var(--gp-space-2);
+  padding: 0 var(--gp-space-2);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-action-tint);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-s);
+}
+
+.set.warmup .set-values {
+  color: var(--gp-color-text-secondary);
+}
+
 .active-title {
   margin: 0;
   color: var(--gp-color-text-secondary);

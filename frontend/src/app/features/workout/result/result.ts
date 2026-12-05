@@ -12,6 +12,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { Icon } from '../../../shared/icon/icon';
 import type { IconName } from '../../../shared/icon/icon-names';
 import { RecordText } from '../record-text';
+import { SummaryText } from '../summary-text';
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
@@ -19,7 +20,8 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
  * Ergebnis nach dem Training (Artboards `Ergebnis`, `ErgebnisTablet`, `ErgebnisDesktop`; docs/04 §5.8a, FA-RES-02
  * bis FA-RES-05, #67). Vollbild nach dem Speichern: Gesamtdauer als Hero-Kennzahl, aktive Zeit und Pause, Kacheln
  * mit Sätzen, Volumen bzw. Arbeitszeit und Distanz und der Planerfüllung, neue Bestleistungen als Karten, „Im
- * Vergleich zum letzten Mal“ je Übung, Bewertung und Notiz; unten fest „Fertig“. Ab Tablet zweispaltig. Die Werte
+ * Vergleich zum letzten Mal“ je Übung, Kennzahlen je Übung nach Erfassungsart mit Seitenvergleich (#68), Bewertung
+ * und Notiz; unten fest „Fertig“. Ab Tablet zweispaltig. Die Werte
  * kommen aus der lokalen Einheit, also auch offline; nach dem Abgleich gelten die des Servers.
  */
 @Component({
@@ -36,6 +38,7 @@ export class Result {
   private readonly toasts = inject(ToastService);
   protected readonly format = inject(FormatService);
   protected readonly records = inject(RecordText);
+  protected readonly summaries = inject(SummaryText);
   protected readonly ratings = RATINGS;
 
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
@@ -89,8 +92,18 @@ export class Result {
 
   /** Für Screenreader: „mehr“, „gleich“, „weniger“ vor dem Wert, das Pfeilsymbol ist nur Schmuck. */
   protected comparisonLabel(comparison: Comparison): string {
+    // Bei Unterstützung ist weniger besser: „besser“ statt „mehr“
+    const assist = comparison.field === 'assistKg';
     const word =
-      comparison.direction === 'up' ? 'more' : comparison.direction === 'down' ? 'less' : 'same';
+      comparison.direction === 'up'
+        ? assist
+          ? 'better'
+          : 'more'
+        : comparison.direction === 'down'
+          ? assist
+            ? 'worse'
+            : 'less'
+          : 'same';
     const text = this.translate.instant(`workout.result.${word}`) as string;
     return comparison.direction === 'same'
       ? `${comparison.exerciseName}: ${text}`

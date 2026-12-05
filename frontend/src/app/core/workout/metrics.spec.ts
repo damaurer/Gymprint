@@ -1,11 +1,13 @@
 import fixtures from '../../../../../docs/formate/kennzahlen-fixtures.json';
 import {
+  type ExerciseSummary,
   type MetricsExercise,
   type MetricsTotals,
   type PersonalRecord,
   bestSet,
   bests,
   estimatedMax,
+  exerciseSummary,
   pace,
   personalRecords,
   totals,
@@ -17,19 +19,32 @@ interface SessionCase {
   endedAt: string;
   exercises: MetricsExercise[];
   previous: MetricsExercise[];
-  expected: { totals: MetricsTotals; bestSets: (string | null)[]; records: PersonalRecord[] };
+  expected: {
+    totals: MetricsTotals;
+    bestSets: (string | null)[];
+    summaries?: ExerciseSummary[];
+    records: PersonalRecord[];
+  };
 }
 
 describe('workout metrics', () => {
-  // Dieselben Fälle prüft WorkoutMetricsTest auf dem Server (#67)
+  // Dieselben Fälle prüft WorkoutMetricsTest auf dem Server (#67, #68)
   for (const testCase of fixtures.sessions as unknown as SessionCase[]) {
     it(`matches the shared case: ${testCase.name}`, () => {
       expect(totals(testCase.startedAt, testCase.endedAt, testCase.exercises)).toEqual(
         testCase.expected.totals,
       );
-      expect(testCase.exercises.map((exercise) => bestSet(exercise.sets)?.id ?? null)).toEqual(
-        testCase.expected.bestSets,
-      );
+      expect(
+        testCase.exercises.map(
+          (exercise) => bestSet(exercise.sets, exercise.trackingType)?.id ?? null,
+        ),
+      ).toEqual(testCase.expected.bestSets);
+      if (testCase.expected.summaries)
+        expect(
+          testCase.exercises.map((exercise) =>
+            exerciseSummary(exercise.trackingType, exercise.sets),
+          ),
+        ).toEqual(testCase.expected.summaries);
       expect(personalRecords(testCase.exercises, bests(testCase.previous))).toEqual(
         testCase.expected.records,
       );

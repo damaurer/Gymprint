@@ -414,11 +414,14 @@
       "ofTotal": "Satz {{number}} von {{total}}",
       "done": "erledigt",
       "open": "offen",
-      "editLabel": "Satz {{number}}: {{values}}, korrigieren",
+      "editLabel": "{{label}}: {{values}}, korrigieren",
       "target": "Ziel {{values}}",
       "noTarget": "Kein Ziel im Plan",
       "quick": "Wiederholungen schnell anpassen",
-      "quickReps": "{{delta}} Wdh."
+      "quickReps": "{{delta}} Wdh.",
+      "warmupTitle": "Aufwärmsatz",
+      "addWeight": "+ Zusatzgewicht",
+      "perSide": "{{values}} je Seite"
     },
     "field": {
       "weightKg": "Gewicht",
@@ -426,7 +429,9 @@
       "durationSeconds": "Dauer",
       "distanceMeters": "Distanz",
       "rounds": "Runden",
-      "intensityValue": "Intensität"
+      "intensityValue": "Intensität",
+      "addedWeight": "Zusatzgewicht",
+      "assistWeight": "Unterstützung"
     },
     "unit": {
       "reps": "Wdh.",
@@ -438,14 +443,17 @@
     "value": {
       "weightReps": "{{weight}} × {{reps}}",
       "reps": "{{count}} Wdh.",
-      "rounds": "{{count}} Runden"
+      "rounds": "{{count}} Runden",
+      "repsAdded": "{{count}} Wdh. + {{weight}}",
+      "repsAssisted": "{{count}} Wdh. · {{weight}} Unterstützung"
     },
     "band": {
       "logged": "Satz {{number}} · {{values}}",
-      "undo": "Rückgängig"
+      "undo": "Rückgängig",
+      "loggedWarmup": "Aufwärmsatz · {{values}}"
     },
     "edit": {
-      "title": "Satz {{number}} korrigieren",
+      "title": "{{label}} korrigieren",
       "save": "Speichern",
       "delete": "Satz löschen"
     },
@@ -539,6 +547,7 @@
       "kind": {
         "heaviest_weight": "Schwerstes Gewicht",
         "estimated_max": "Geschätztes Maximum",
+        "least_assistance": "Geringste Unterstützung",
         "most_reps": "Meiste Wiederholungen",
         "longest_hold": "Längste Haltezeit",
         "longest_distance": "Größte Distanz",
@@ -578,7 +587,8 @@
         "reps": "{{value}} Wdh.",
         "rounds": "{{value}} Runden",
         "durationSeconds": "{{value}}",
-        "distanceMeters": "{{value}}"
+        "distanceMeters": "{{value}}",
+        "assistKg": "{{value}} Unterstützung"
       },
       "skipped": "Übersprungen: {{names}}",
       "replaced": "Ersetzt: {{names}}",
@@ -596,7 +606,53 @@
       "localValues": "Im Gerät berechnet; der Server prüft beim Abgleich nach.",
       "done": "Fertig",
       "missingTitle": "Training nicht gefunden",
-      "missingText": "Diese Einheit gibt es auf diesem Gerät nicht (mehr)."
+      "missingText": "Diese Einheit gibt es auf diesem Gerät nicht (mehr).",
+      "exercises": "Übungen",
+      "better": "besser",
+      "worse": "schlechter",
+      "exercise": {
+        "sets": "{{count}} Sätze",
+        "setsOne": "1 Satz",
+        "reps": "{{count}} Wdh. gesamt",
+        "work": "Arbeitszeit {{value}}",
+        "volume": "Volumen {{value}}",
+        "best": "Bestes Set {{values}}",
+        "leastAssist": "Geringste Unterstützung {{values}}",
+        "warmups": "{{count}} Aufwärmsätze",
+        "warmupOne": "1 Aufwärmsatz",
+        "sides": "Links {{left}} · Rechts {{right}}"
+      }
+    },
+    "completeSide": "Seite abschließen",
+    "side": {
+      "left": "Links",
+      "right": "Rechts",
+      "active": "jetzt"
+    },
+    "setType": {
+      "label": "Satzart",
+      "toggle": "Satzart: {{type}}. Tippen ändert sie.",
+      "normal": "Normal",
+      "warmup": "Aufwärmen",
+      "drop": "Drop-Satz",
+      "failure": "Bis Versagen"
+    },
+    "effort": {
+      "label": "Anstrengung (RPE)",
+      "value": "RPE {{value}}",
+      "reserve": "{{count}} Wdh. in Reserve",
+      "short": "RPE {{value}}"
+    },
+    "note": {
+      "label": "Notiz zum Satz",
+      "placeholder": "z. B. Griff enger"
+    },
+    "type": {
+      "change": "Erfassungsart ändern: {{type}}",
+      "perSide": "je Seite",
+      "note": "Die Wahl gilt für diese Übung in diesem Training. Bereits erfasste Sätze behalten ihre Art.",
+      "changed": "Erfassungsart: {{type}}",
+      "changedAfterSide": "Erst noch die rechte Seite, danach {{type}}"
     }
   },
   "pwa": {

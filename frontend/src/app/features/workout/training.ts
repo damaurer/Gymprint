@@ -18,7 +18,9 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import { FormatService } from '../../core/format/format.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
+import { isTrackingType, type TrackingType } from '../../core/plans/set-fields';
 import { PreferencesService } from '../../core/preferences/preferences.service';
+import { SettingsService } from '../../core/settings/settings.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { ShortcutService } from '../../core/shortcuts/shortcut.service';
 import {
@@ -31,35 +33,50 @@ import { WakeLockService } from '../../core/workout/wake-lock.service';
 import {
   type ActiveWorkout,
   type LoggedSet,
+  type SetLabel,
+  type SetMark,
   type SetValues,
   type ValueField,
   type WorkoutExercise,
   type WorkoutState,
   activeSet,
   adjust,
+  changeExerciseType,
   completeSet,
   correctSet,
   deleteSet,
+  doneCount,
   extendRest,
   isExerciseDone,
+  isSided,
+  markOf,
+  markSet,
   metricsOf,
   neighbour,
   nextOpen,
   phaseOf,
   pickValues,
+  plannedCount,
   progressOf,
   restRemaining,
   selectExercise,
+  setLabels,
   skipRest,
   touch,
   undoSet,
   valueFields,
+  workSets,
 } from '../../core/workout/workout';
 import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import {
+  type TrackingTypeChoice,
+  TrackingTypeSheet,
+  type TrackingTypeSheetData,
+} from '../plans/tracking-type-sheet';
 import { ActiveSet, type ValueChange } from './active-set';
 import { RecordText } from './record-text';
 import { RestTimer } from './rest-timer';
@@ -111,7 +128,7 @@ export class Training {
   private readonly library = inject(ExerciseLibraryService);
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
-  private readonly format = inject(FormatService);
+  protected readonly format = inject(FormatService);
   private readonly device = inject(DeviceSettingsService);
   private readonly setText = inject(SetText);
   private readonly language = inject(PreferencesService).language;
@@ -123,6 +140,10 @@ export class Training {
   protected readonly inputs = inject(ValueInputs);
   private readonly history = inject(WorkoutHistory);
   private readonly recordText = inject(RecordText);
+  private readonly settings = inject(SettingsService);
+  /** Anstrengung und Notiz je Satz (FA-LOG-04), standardmäßig aus. */
+  protected readonly logEffort = this.settings.logEffort;
+  protected readonly logNote = this.settings.logNote;
 
   readonly workout = input.required<ActiveWorkout>();
   /** „Beenden“ bzw. „Training beenden“: Die Seite fragt nach und speichert (#66 bringt das Sheet). */
@@ -159,10 +180,11 @@ export class Training {
     const active = this.active();
     const exercise = active ? this.state().exercises[active.exerciseIndex] : undefined;
     if (!active || !exercise) return null;
-    return this.translate.instant('workout.band.logged', {
-      number: active.setIndex + 1,
-      values: this.describe(active.values, exercise),
-    }) as string;
+    return this.loggedText(
+      { number: active.number, side: active.side, warmup: active.setType === 'warmup' },
+      active.values,
+      exercise,
+    );
   });
   /**
    * Die Pausenanzeige erscheint erst nach dem Bild mit dem Bestätigungsband, damit der Satzabschluss unter 100 ms
@@ -308,17 +330,84 @@ export class Training {
     return isExerciseDone(exercise);
   }
 
+  /** Geplante Sätze, wie die Person sie zählt (einseitig Paare). */
   protected total(exercise: WorkoutExercise): number {
-    return Math.max(exercise.targets.length, exercise.loggedSets.length, 1);
+    return plannedCount(exercise);
   }
 
-  /** Geplante Sätze nach dem aktiven (gedämpft, „offen“). */
+  /** Fertige Sätze (einseitig erst mit beiden Seiten, ohne Aufwärmsätze). */
+  protected doneSets(exercise: WorkoutExercise): number {
+    return doneCount(exercise);
+  }
+
+  /** Geplante Sätze nach dem aktiven (gedämpft, „offen“); einseitig je Paar mit den Werten der linken Seite. */
   protected upcoming(exercise: WorkoutExercise): { number: number; text: string }[] {
-    const from = exercise.loggedSets.length + 1;
-    return exercise.targets.slice(from).map((target, offset) => ({
-      number: from + offset + 1,
-      text: this.describe(target, exercise),
-    }));
+    const work = workSets(exercise).length;
+    // Ein Aufwärmsatz verbraucht keinen Zielsatz: Der nächste Arbeitssatz steht dann noch aus
+    const warmup = this.active()?.setType === 'warmup';
+    if (!isSided(exercise)) {
+      const from = warmup ? work : work + 1;
+      return exercise.targets.slice(from).map((target, offset) => ({
+        number: from + offset + 1,
+        text: this.describe(target, exercise),
+      }));
+    }
+    // Paare ab dem nächsten nach dem aktiven
+    const firstOpen = warmup ? work + (work % 2) : work + (work % 2 === 0 ? 2 : 1);
+    const result: { number: number; text: string }[] = [];
+    for (let index = firstOpen; index < exercise.targets.length; index += 2)
+      result.push({
+        number: index / 2 + 1,
+        text: this.t('workout.set.perSide', {
+          values: this.describe(exercise.targets[index], exercise),
+        }),
+      });
+    return result;
+  }
+
+  /** Beschriftungen der erfassten Sätze: „Satz 2“, „Satz 2 · Links“, „Aufwärmen“. */
+  protected labels(exercise: WorkoutExercise): SetLabel[] {
+    return setLabels(exercise);
+  }
+
+  protected labelText(label: SetLabel | undefined): string {
+    if (!label) return '';
+    const name = label.warmup
+      ? this.t('workout.setType.warmup')
+      : this.t('workout.set.number', { number: label.number });
+    return label.side ? `${name} · ${this.t('workout.side.' + label.side)}` : name;
+  }
+
+  /** „Satz 3 erfasst · 62,5 kg × 9“, „Satz 1 · Links erfasst …“, „Aufwärmsatz erfasst …“. */
+  private loggedText(label: SetLabel, values: SetValues, exercise: WorkoutExercise): string {
+    return this.t(label.warmup ? 'workout.band.loggedWarmup' : 'workout.band.logged', {
+      number: label.side
+        ? `${label.number} · ${this.t('workout.side.' + label.side)}`
+        : label.number,
+      values: this.describe(values, exercise),
+    });
+  }
+
+  /** Titel des aktiven Satzes: „Satz 2 von 3“, einseitig mit Seite, beim Aufwärmen „Aufwärmsatz“. */
+  protected activeTitle(exercise: WorkoutExercise): string {
+    const active = this.active();
+    if (!active) return '';
+    const title =
+      active.setType === 'warmup'
+        ? this.t('workout.set.warmupTitle')
+        : this.t('workout.set.ofTotal', { number: active.number, total: this.total(exercise) });
+    return active.side ? `${title} · ${this.t('workout.side.' + active.side)}` : title;
+  }
+
+  /** Einseitig links: „Seite abschließen“ wechselt zur rechten Seite (FA-TYPE-07). */
+  protected completeLabel(): string {
+    return this.active()?.side === 'left' ? 'workout.completeSide' : 'workout.complete';
+  }
+
+  /** Name der Erfassungsart für den Knopf zum Wechseln (FA-TYPE-03). */
+  protected typeName(exercise: WorkoutExercise): string {
+    const name = this.t(`exercises.value.trackingType.${exercise.trackingType}`);
+    return isSided(exercise) ? `${name} · ${this.t('workout.type.perSide')}` : name;
   }
 
   // --- Aktionen ---
@@ -357,10 +446,11 @@ export class Training {
     const record = this.recordSets().get(result.set.id);
     this.showBand({
       setId: result.set.id,
-      text: this.translate.instant('workout.band.logged', {
-        number: result.number,
-        values: this.describe(result.set, exercise),
-      }) as string,
+      text: this.loggedText(
+        { number: result.number, side: result.set.side, warmup: result.set.setType === 'warmup' },
+        result.set,
+        exercise,
+      ),
       record: record
         ? (this.translate.instant('workout.record.band', {
             text: this.recordText.describe(record),
@@ -374,6 +464,62 @@ export class Training {
 
   protected change(change: ValueChange): void {
     this.apply(adjust(this.state(), change.field, change.value));
+  }
+
+  /** Satzart, Anstrengung oder Notiz des aktiven Satzes (FA-LOG-04, FA-LOG-05). */
+  protected mark(mark: SetMark): void {
+    this.apply(markSet(this.state(), mark));
+  }
+
+  /**
+   * Erfassungsart dieser Übung für dieses Training wechseln (FA-TYPE-03) mit dem Sheet aus #60, nur unter den für die
+   * Übung erlaubten Arten; die dauerhafte Übernahme folgt mit #71.
+   */
+  protected async changeType(index: number): Promise<void> {
+    const exercise = this.state().exercises[index];
+    if (!exercise) return;
+    const found = await this.library.find(exercise.exerciseId);
+    const types = [
+      ...new Set<TrackingType>(
+        [found?.defaultTrackingType, ...(found?.trackingTypes ?? []), exercise.trackingType].filter(
+          (type): type is TrackingType => isTrackingType(type),
+        ),
+      ),
+    ];
+    const choice = await this.sheets.open<TrackingTypeChoice, TrackingTypeSheetData>(
+      TrackingTypeSheet,
+      {
+        label: this.t('plans.config.typeSheet.title'),
+        data: {
+          name: exercise.exerciseName,
+          types,
+          current: exercise.trackingType,
+          unilateral: isSided(exercise),
+          note: 'workout.type.note',
+        },
+      },
+    ).result;
+    if (!choice) return;
+    const current = this.state().exercises[index];
+    if (current?.id !== exercise.id) return;
+    this.hideBand();
+    const before = this.state();
+    const next = changeExerciseType(
+      before,
+      index,
+      choice.type,
+      choice.unilateral,
+      crypto.randomUUID(),
+    );
+    this.apply(next);
+    // Ein angefangener einseitiger Satz bleibt in der bisherigen Art, die neue gilt ab dem nächsten
+    const afterSide =
+      next.exercises.length > before.exercises.length && next.currentIndex === index;
+    this.restStatus.set(
+      this.t(afterSide ? 'workout.type.changedAfterSide' : 'workout.type.changed', {
+        type: this.t(`exercises.value.trackingType.${choice.type}`),
+      }),
+    );
   }
 
   /** „Überspringen“ bzw. Taste P (FA-WORK-04). */
@@ -407,18 +553,26 @@ export class Training {
     this.apply(selectExercise(this.state(), index));
   }
 
-  /** Erfassten Satz korrigieren oder löschen (FA-LOG-03). */
-  protected async edit(exercise: WorkoutExercise, set: LoggedSet, number: number): Promise<void> {
+  /** Erfassten Satz korrigieren oder löschen (FA-LOG-03), auch Satzart, Anstrengung und Notiz. */
+  protected async edit(exercise: WorkoutExercise, set: LoggedSet, label: string): Promise<void> {
     const result = await this.sheets.open<SetEditResult, SetEditSheetData>(SetEditSheet, {
-      label: this.translate.instant('workout.edit.title', { number }) as string,
-      data: { exercise, number, values: pickValues(set), intensityUnit: set.intensityUnit },
+      label: this.t('workout.edit.title', { label }),
+      data: {
+        exercise,
+        label,
+        values: pickValues(set),
+        intensityUnit: set.intensityUnit,
+        mark: { ...markOf(set), setType: set.setType },
+        showEffort: this.logEffort() || set.effort !== undefined,
+        showNote: this.logNote() || set.note !== undefined,
+      },
     }).result;
     if (!result) return;
     if (this.band()?.setId === set.id) this.hideBand();
     this.apply(
       result.action === 'delete'
         ? deleteSet(this.state(), set.id)
-        : correctSet(this.state(), set.id, result.values),
+        : correctSet(this.state(), set.id, result.values, result.mark),
     );
   }
 
@@ -512,14 +666,14 @@ export class Training {
     if (!active || !exercise || !state.rest) return { title, body: '', alert };
     const body = this.t('workout.notification.next', {
       exercise: exercise.exerciseName,
-      number: active.setIndex + 1,
+      number: this.numberText(active.number, active.side),
       values: this.describe(active.values, exercise),
     });
     const setId = crypto.randomUUID();
     const result = completeSet(state, setId, NOTIFICATION_PLACEHOLDER_AT, 'notification');
     if (!result) return { title, body, alert };
     const logged = this.t('workout.notification.logged', {
-      number: result.number,
+      number: this.numberText(result.number, result.set.side),
       values: this.describe(result.set, exercise),
     });
     return {
@@ -556,10 +710,15 @@ export class Training {
     if (!following || !exercise) return '';
     const next = this.t('workout.notification.next', {
       exercise: exercise.exerciseName,
-      number: following.setIndex + 1,
+      number: this.numberText(following.number, following.side),
       values: this.describe(following.values, exercise),
     });
     return restSeconds > 0 ? this.t('workout.notification.followUp', { next }) : next;
+  }
+
+  /** „2“ bzw. einseitig „2 · Links“. */
+  private numberText(number: number, side: string | undefined): string | number {
+    return side ? `${number} · ${this.t('workout.side.' + side)}` : number;
   }
 
   private t(key: string, params?: Record<string, unknown>): string {

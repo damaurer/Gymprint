@@ -1,5 +1,5 @@
 {
-  "description": "Gemeinsame Fälle der Kennzahlen und Bestleistungen einer Einheit (#67, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
+  "description": "Gemeinsame Fälle der Kennzahlen, Übersichten je Übung und Bestleistungen einer Einheit (#67, #68, docs/02 §3.7.15). Geprüft von WorkoutMetricsTest (Server) und metrics.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Gewichte in kg, Distanzen in m, Zeiten in s, Tempo in s je km; Übungen und Sätze mit kurzen Schlüsseln statt UUIDs.",
   "estimatedMax": [
     { "weightKg": 100, "reps": 5, "expected": 116.7 },
     { "weightKg": 100, "reps": 1, "expected": 100 },
@@ -58,6 +58,18 @@
           "planFulfillmentPercent": 67
         },
         "bestSets": ["b2"],
+        "summaries": [
+          {
+            "setCount": 3,
+            "warmupCount": 1,
+            "repsTotal": 14,
+            "volumeKg": 1400,
+            "workSeconds": 0,
+            "distanceMeters": 0,
+            "bestSetId": "b2",
+            "sides": null
+          }
+        ],
         "records": [
           { "key": "bench", "setId": "b2", "kind": "heaviest_weight", "reps": 5, "value": 100 },
           { "key": "bench", "setId": "b2", "kind": "estimated_max", "value": 116.7 }
@@ -152,7 +164,7 @@
           "distanceMeters": 0,
           "planFulfillmentPercent": 60
         },
-        "bestSets": [null, null, null],
+        "bestSets": [null, null, "u2"],
         "records": [{ "key": "pushup", "setId": "u2", "kind": "most_reps", "value": 20 }]
       }
     },
@@ -268,6 +280,111 @@
         "records": [
           { "key": "squat", "setId": "s4", "kind": "heaviest_weight", "reps": 1, "value": 107 },
           { "key": "squat", "setId": "s3", "kind": "estimated_max", "value": 120 }
+        ]
+      }
+    },
+    {
+      "name": "Unterstützung, Körpergewicht mit Zusatzgewicht, Aufwärmsatz und einseitig mit Seitenvergleich",
+      "startedAt": "2026-11-26T17:00:00Z",
+      "endedAt": "2026-11-26T17:40:00Z",
+      "exercises": [
+        {
+          "key": "pullup",
+          "trackingType": "reps_assisted",
+          "targets": [{ "reps": 8 }, { "reps": 8 }],
+          "sets": [
+            { "id": "a0", "setType": "warmup", "weightKg": 40, "reps": 8 },
+            { "id": "a1", "weightKg": 25, "reps": 8 },
+            { "id": "a2", "weightKg": 22.5, "reps": 8 }
+          ]
+        },
+        {
+          "key": "dips",
+          "trackingType": "reps_bodyweight",
+          "sets": [
+            { "id": "d1", "reps": 12 },
+            { "id": "d2", "weightKg": 10, "reps": 8 },
+            { "id": "d3", "setType": "drop", "weightKg": 10, "reps": 9 }
+          ]
+        },
+        {
+          "key": "lunge",
+          "trackingType": "reps_weight",
+          "targets": [{ "reps": 10 }, { "reps": 10 }, { "reps": 10 }, { "reps": 10 }],
+          "sets": [
+            { "id": "l1", "side": "left", "weightKg": 20, "reps": 10 },
+            { "id": "l2", "side": "right", "weightKg": 20, "reps": 10 },
+            { "id": "l3", "side": "left", "weightKg": 20, "reps": 10 },
+            { "id": "l4", "side": "right", "weightKg": 20, "reps": 8 }
+          ]
+        }
+      ],
+      "previous": [
+        {
+          "key": "pullup",
+          "trackingType": "reps_assisted",
+          "sets": [
+            { "id": "p1", "weightKg": 30, "reps": 8 },
+            { "id": "p2", "weightKg": 25, "reps": 10 },
+            { "id": "p3", "setType": "warmup", "weightKg": 10, "reps": 10 }
+          ]
+        },
+        {
+          "key": "dips",
+          "trackingType": "reps_bodyweight",
+          "sets": [
+            { "id": "p4", "reps": 15 },
+            { "id": "p5", "weightKg": 7.5, "reps": 10 }
+          ]
+        }
+      ],
+      "expected": {
+        "totals": {
+          "durationSeconds": 2400,
+          "activeSeconds": 450,
+          "pauseSeconds": 1950,
+          "setCount": 8,
+          "volumeKg": 760,
+          "workSeconds": 0,
+          "distanceMeters": 0,
+          "planFulfillmentPercent": 83
+        },
+        "bestSets": ["a2", "d3", "l1"],
+        "summaries": [
+          {
+            "setCount": 2,
+            "warmupCount": 1,
+            "repsTotal": 16,
+            "volumeKg": null,
+            "workSeconds": 0,
+            "distanceMeters": 0,
+            "bestSetId": "a2",
+            "sides": null
+          },
+          {
+            "setCount": 3,
+            "warmupCount": 0,
+            "repsTotal": 29,
+            "volumeKg": null,
+            "workSeconds": 0,
+            "distanceMeters": 0,
+            "bestSetId": "d3",
+            "sides": null
+          },
+          {
+            "setCount": 2,
+            "warmupCount": 0,
+            "repsTotal": 38,
+            "volumeKg": 760,
+            "workSeconds": 0,
+            "distanceMeters": 0,
+            "bestSetId": "l1",
+            "sides": { "left": { "reps": 20, "durationSeconds": 0 }, "right": { "reps": 18, "durationSeconds": 0 } }
+          }
+        ],
+        "records": [
+          { "key": "pullup", "setId": "a2", "kind": "least_assistance", "reps": 8, "value": 22.5 },
+          { "key": "dips", "setId": "d3", "kind": "heaviest_weight", "reps": 9, "value": 10 }
         ]
       }
     }

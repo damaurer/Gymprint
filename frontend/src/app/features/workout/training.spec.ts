@@ -5,6 +5,7 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
+import { SettingsService } from '../../core/settings/settings.service';
 import { RestNotificationService } from '../../core/workout/rest-notification.service';
 import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
@@ -16,6 +17,7 @@ import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { SetEditSheet } from './set-edit-sheet';
+import { TrackingTypeSheet } from '../plans/tracking-type-sheet';
 import { CONFIRM_BAND_MS, Training } from './training';
 
 function exercise(
@@ -56,6 +58,7 @@ async function setup(
   workout: ActiveWorkout = WORKOUT,
   sheetResult?: unknown,
   previous: MetricsExercise[] = [],
+  options: { logEffort?: boolean; logNote?: boolean; library?: unknown } = {},
 ) {
   const clock = { now: START_NOW };
   const signals = { prime: vi.fn(), restEnded: vi.fn() };
@@ -84,7 +87,17 @@ async function setup(
       { provide: RestNotificationService, useValue: notifications },
       { provide: WakeLockService, useValue: { acquire, release } },
       { provide: SheetService, useValue: { open } },
-      { provide: ExerciseLibraryService, useValue: { find: vi.fn().mockResolvedValue(undefined) } },
+      {
+        provide: ExerciseLibraryService,
+        useValue: { find: vi.fn().mockResolvedValue(options.library) },
+      },
+      {
+        provide: SettingsService,
+        useValue: {
+          logEffort: signal(options.logEffort ?? false),
+          logNote: signal(options.logNote ?? false),
+        },
+      },
       {
         provide: WorkoutHistory,
         useValue: { bestsBefore: vi.fn().mockResolvedValue(bests(previous)) },
@@ -517,5 +530,210 @@ describe('Training', () => {
     } finally {
       visibility.mockRestore();
     }
+  });
+
+  describe('Erfassungsarten I (#68)', () => {
+    function single(overrides: Partial<WorkoutExercise>): ActiveWorkout {
+      return {
+        ...WORKOUT,
+        state: { exercises: [exercise('a', 'Übung', overrides)], currentIndex: 0 },
+      };
+    }
+
+    it('schaltet die Satzart mit einem Tippen um; ein Aufwärmsatz zählt nicht als Satz (FA-LOG-05)', async () => {
+      const { fixture, save, container } = await setup(single({}));
+      const toggle = () => screen.getByTestId('set-type');
+      expect(toggle().getAttribute('aria-label')).toBe('Satzart: Normal. Tippen ändert sie.');
+      fireEvent.click(toggle());
+      fixture.detectChanges();
+      expect(toggle().textContent?.trim()).toBe('Aufwärmen');
+      expect(screen.getByText('Aufwärmsatz')).toBeTruthy();
+      // Der Aufwärmsatz verbraucht keinen Zielsatz: Beide Arbeitssätze stehen noch als offen da
+      const upcoming = () =>
+        [...container.querySelectorAll('.set.upcoming .set-number')].map((item) =>
+          item.textContent?.trim(),
+        );
+      expect(upcoming()).toEqual(['Satz 1', 'Satz 2']);
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain('Aufwärmsatz · 60 kg × 10');
+      expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets[0].setType).toBe('warmup');
+      // Danach wieder ein normaler Satz 1 von 2
+      expect(toggle().textContent?.trim()).toBe('Normal');
+      expect(screen.getByText('Satz 1 von 2')).toBeTruthy();
+      expect(progress()).toBe('0 von 2 Sätzen');
+      expect(
+        screen.getByRole('button', { name: /^Aufwärmen: 60 kg × 10, korrigieren$/ }),
+      ).toBeTruthy();
+      await expectNoA11yViolations(container);
+    });
+
+    it('zeigt Anstrengung und Notiz nur, wenn sie eingeschaltet sind, und speichert sie am Satz (FA-LOG-04)', async () => {
+      await setup(single({}));
+      expect(screen.queryByRole('group', { name: 'Anstrengung (RPE)' })).toBeNull();
+      expect(screen.queryByRole('textbox', { name: 'Notiz zum Satz' })).toBeNull();
+    });
+
+    it('erfasst Anstrengung und Notiz, wenn eingeschaltet', async () => {
+      const { fixture, save, container } = await setup(single({}), undefined, [], {
+        logEffort: true,
+        logNote: true,
+      });
+      const scale = screen.getByRole('group', { name: 'Anstrengung (RPE)' });
+      fireEvent.click(within(scale).getByRole('button', { name: 'RPE 8,5' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('effort-rir').textContent?.trim()).toBe('1,5 Wdh. in Reserve');
+      const note = screen.getByRole('textbox', { name: 'Notiz zum Satz' });
+      fireEvent.change(note, { target: { value: ' Griff eng ' } });
+      fixture.detectChanges();
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fixture.detectChanges();
+      expect(save.mock.calls.at(-1)![1].exercises[0].loggedSets[0]).toMatchObject({
+        effort: 8.5,
+        note: 'Griff eng',
+      });
+      // Der nächste Satz beginnt ohne Anstrengung und Notiz
+      expect(
+        within(screen.getByRole('group', { name: 'Anstrengung (RPE)' }))
+          .getByRole('button', { name: 'RPE 8,5' })
+          .getAttribute('aria-pressed'),
+      ).toBe('false');
+      await expectNoA11yViolations(container);
+    });
+
+    it('erfasst einseitig je Seite: „Seite abschließen“ wechselt zur rechten Seite (FA-TYPE-07)', async () => {
+      const { fixture, container } = await setup(
+        single({
+          targets: [
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+          ],
+        }),
+      );
+      const sides = screen.getByTestId('sides');
+      expect(sides.querySelector('[data-side="left"]')?.getAttribute('aria-current')).toBe('step');
+      expect(screen.getByText('Satz 1 von 2 · Links')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Seite abschließen' }));
+      fixture.detectChanges();
+      expect(screen.getByTestId('confirm-band').textContent).toContain(
+        'Satz 1 · Links · 20 kg × 10',
+      );
+      // Keine Pause zwischen den Seiten
+      expect(screen.queryByTestId('rest')).toBeNull();
+      expect(
+        screen
+          .getByTestId('sides')
+          .querySelector('[data-side="right"]')
+          ?.getAttribute('aria-current'),
+      ).toBe('step');
+      expect(screen.getByRole('button', { name: /Übung/ }).textContent).toContain('0 von 2');
+      fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+      fixture.detectChanges();
+      await painted(fixture);
+      expect(screen.getByTestId('rest')).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: /^Satz 1 · Rechts: 20 kg × 10, korrigieren$/ }),
+      ).toBeTruthy();
+      await expectNoA11yViolations(container);
+    });
+
+    it('beendet beim Wechsel der Art nach der linken Seite erst den Satz in der bisherigen Art (FA-TYPE-03)', async () => {
+      const { fixture, save } = await setup(
+        single({
+          targets: [
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+            { weightKg: 20, reps: 10, side: 'left', restSeconds: 0 },
+            { weightKg: 20, reps: 10, side: 'right', restSeconds: 90 },
+          ],
+        }),
+        { type: 'reps_weight', unilateral: false },
+        [],
+        {
+          library: {
+            id: 'e-a',
+            defaultTrackingType: 'reps_weight',
+            trackingTypes: ['reps_weight'],
+          },
+        },
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Seite abschließen' }));
+      fixture.detectChanges();
+      fireEvent.click(screen.getByTestId('change-type'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const exercises = save.mock.calls.at(-1)![1].exercises;
+      expect(exercises).toHaveLength(2);
+      expect(exercises[1].targets).toEqual([{ weightKg: 20, reps: 10, restSeconds: 90 }]);
+      // Die rechte Seite ist weiter dran, die Ansage sagt, wann die neue Art gilt
+      expect(screen.getByText('Satz 1 von 1 · Rechts')).toBeTruthy();
+      expect(screen.getByText(/^Erst noch die rechte Seite, danach /)).toBeTruthy();
+    });
+
+    it('zeigt bei Körpergewicht Wiederholungen groß und das Zusatzgewicht eingeklappt, bei Unterstützung das Unterstützungsgewicht', async () => {
+      const { fixture } = await setup(
+        single({
+          trackingType: 'reps_bodyweight',
+          equipment: 'bodyweight',
+          targets: [{ reps: 12 }],
+        }),
+      );
+      const active = screen.getByTestId('active-set');
+      expect(within(active).queryByRole('spinbutton', { name: 'Zusatzgewicht' })).toBeNull();
+      fireEvent.click(within(active).getByRole('button', { name: '+ Zusatzgewicht' }));
+      fixture.detectChanges();
+      expect(within(active).getByRole('spinbutton', { name: 'Zusatzgewicht' })).toBeTruthy();
+      fixture.destroy();
+    });
+
+    it('beschriftet bei Unterstützung das Gewicht als Unterstützung', async () => {
+      await setup(
+        single({
+          trackingType: 'reps_assisted',
+          equipment: 'machine',
+          targets: [{ weightKg: 25, reps: 8 }],
+        }),
+      );
+      const active = screen.getByTestId('active-set');
+      expect(within(active).getByRole('spinbutton', { name: 'Unterstützung' })).toHaveProperty(
+        'value',
+        '25',
+      );
+      expect(within(active).getByText('Ziel 8 Wdh. · 25 kg Unterstützung')).toBeTruthy();
+    });
+
+    it('wechselt die Erfassungsart dieser Übung mit dem Sheet, nur unter den erlaubten Arten (FA-TYPE-03)', async () => {
+      const { open, fixture, save } = await setup(
+        single({}),
+        { type: 'reps_assisted', unilateral: false },
+        [],
+        {
+          library: {
+            id: 'e-a',
+            defaultTrackingType: 'reps_weight',
+            trackingTypes: ['reps_weight', 'reps_assisted'],
+          },
+        },
+      );
+      fireEvent.click(screen.getByTestId('change-type'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(open).toHaveBeenCalledWith(
+        TrackingTypeSheet,
+        expect.objectContaining({
+          data: expect.objectContaining({
+            types: ['reps_weight', 'reps_assisted'],
+            current: 'reps_weight',
+            note: 'workout.type.note',
+          }),
+        }),
+      );
+      expect(save.mock.calls.at(-1)![1].exercises[0].trackingType).toBe('reps_assisted');
+      expect(
+        within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Unterstützung' }),
+      ).toBeTruthy();
+    });
   });
 });

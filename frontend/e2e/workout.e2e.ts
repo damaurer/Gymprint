@@ -568,3 +568,80 @@ test.describe('Ergebnis (#67)', () => {
     await expect(page.getByRole('textbox', { name: 'Notiz' })).toHaveValue('Schulter frei');
   });
 });
+
+test.describe('Erfassungsarten I (#68)', () => {
+  test('erfasst Körpergewicht, Unterstützung und einseitig mit je einem Tippen, Aufwärmsatz ohne Volumen', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, [
+      'Liegestütz',
+      'Klimmzug mit Unterstützung',
+      'Einseitige Ausfallschritte',
+    ]);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    const active = page.getByTestId('active-set');
+
+    // Körpergewicht: Wiederholungen groß, Zusatzgewicht eingeklappt; ein Aufwärmsatz zählt nicht als Satz
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toBeVisible();
+    await expect(active.getByRole('button', { name: '+ Zusatzgewicht' })).toBeVisible();
+    await active.getByTestId('set-type').click();
+    await expect(active.getByTestId('set-type')).toHaveText('Aufwärmen');
+    await completeButton(page).click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Aufwärmsatz');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '0 von 9 Sätzen',
+    );
+    await completeButton(page).click();
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 von 9 Sätzen',
+    );
+
+    // Unterstützung: Unterstützungsgewicht statt Zusatzgewicht
+    await page.getByRole('button', { name: /Klimmzug mit Unterstützung/ }).click();
+    await expect(active.getByRole('spinbutton', { name: 'Unterstützung' })).toBeVisible();
+    await completeButton(page).click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1');
+
+    // Einseitig: „Seite abschließen“ wechselt zur rechten Seite, erst dann ist der Satz fertig
+    await page.getByRole('button', { name: /Einseitige Ausfallschritte/ }).click();
+    await expect(active.getByTestId('sides')).toBeVisible();
+    await expect(active.locator('[data-side="left"]')).toHaveAttribute('aria-current', 'step');
+    await page.getByRole('button', { name: 'Seite abschließen' }).click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 · Links');
+    await expect(active.locator('[data-side="right"]')).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '2 von 9 Sätzen',
+    );
+    await completeButton(page).click();
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 · Rechts');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '3 von 9 Sätzen',
+    );
+
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await sheet.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+
+    // Ergebnis: je Art die passenden Kennzahlen, Seitenvergleich, Aufwärmsatz in der Einheit (5 Einträge, 4 Sätze)
+    const rows = page.getByTestId('result-exercise');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText('1 Satz · 10 Wdh. gesamt');
+    await expect(rows.first()).toContainText('1 Aufwärmsatz');
+    await expect(rows.nth(1)).toContainText('Geringste Unterstützung');
+    await expect(page.getByTestId('result-sides')).toHaveText('Links 10 Wdh. · Rechts 10 Wdh.');
+    await expect(page.getByTestId('result-sets')).toHaveText('4');
+    // Nach dem Abgleich dieselben Werte vom Server
+    await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
+    await expect(page.getByTestId('result-sets')).toHaveText('4');
+  });
+});

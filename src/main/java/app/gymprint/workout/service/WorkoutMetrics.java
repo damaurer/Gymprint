@@ -1,6 +1,7 @@
 package app.gymprint.workout.service;
 
 import app.gymprint.exercise.domain.TrackingType;
+import app.gymprint.plan.domain.SetSide;
 import app.gymprint.workout.domain.SetType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -30,12 +31,19 @@ import java.util.Objects;
  *   <li>Planerfüllung (FR-29): Normale Sätze in Reihenfolge gegen die Zielsätze; erfüllt mit mindestens 90 % der
  *       Zielwiederholungen bzw. Zielzeit (und Zieldistanz), beim Intervall je Runde. Ersetzte Übungen zählen als
  *       erfüllt, übersprungene nicht; Übungen ohne Zielsätze zählen nicht. Ohne geplante Sätze {@code null}.
- *   <li>Bestes Set (FR-05): höchstes Gewicht, bei Gleichstand mehr Wiederholungen, sonst der frühere Satz.
+ *   <li>Sätze (FR-25): Einseitig zählt ein Paar aus linker und rechter Seite als ein Satz (FA-TYPE-07).
+ *   <li>Bestes Set (FR-05) je Erfassungsart: höchstes Gewicht (Körpergewicht: Zusatzgewicht, fehlend 0), bei
+ *       Unterstützung das geringste Unterstützungsgewicht (FA-TYPE-09); bei Gleichstand mehr Wiederholungen, sonst der
+ *       frühere Satz.
  *   <li>Geschätztes Maximum (FR-30, E-38): Epley, nur 1 bis 12 Wiederholungen, bei einer Wiederholung das Gewicht.
  *   <li>Bestleistungen (FA-RES-04) ohne Aufwärmsätze, je Übung und Art höchstens eine: Der beste Wert der Einheit
  *       übertrifft den besten Wert früherer Einheiten; ohne früheren Wert gibt es keine. Schwerstes Gewicht gilt je
- *       Wiederholungszahl: schwerer als alles, was früher mit mindestens so vielen Wiederholungen bewegt wurde.
- *       Beim Tempo (Sekunden je Kilometer) ist weniger besser.
+ *       Wiederholungszahl: schwerer als alles, was früher mit mindestens so vielen Wiederholungen bewegt wurde (auch
+ *       das Zusatzgewicht bei Körpergewicht). Geringste Unterstützung gilt ebenso je Wiederholungszahl: weniger als
+ *       alles, was früher mit mindestens so vielen Wiederholungen nötig war. Beim Tempo (Sekunden je Kilometer) ist
+ *       weniger besser.
+ *   <li>Übersicht je Übung (#68): Sätze, Aufwärmsätze, Wiederholungen gesamt, Volumen, Arbeitszeit, Distanz, bestes
+ *       Set und bei einseitigen Sätzen der Seitenvergleich (Wiederholungen und Zeit je Seite), ohne Aufwärmsätze.
  * </ul>
  */
 public final class WorkoutMetrics {
@@ -54,6 +62,7 @@ public final class WorkoutMetrics {
     public enum RecordKind {
         HEAVIEST_WEIGHT("kg", true),
         ESTIMATED_MAX("kg", true),
+        LEAST_ASSISTANCE("kg", false),
         MOST_REPS("reps", true),
         LONGEST_HOLD("s", true),
         LONGEST_DISTANCE("m", true),
@@ -95,7 +104,8 @@ public final class WorkoutMetrics {
         BigDecimal distanceMeters,
         Integer rounds,
         Instant startedAt,
-        Instant completedAt
+        Instant completedAt,
+        SetSide side
     ) {
         boolean warmup() {
             return setType == SetType.WARMUP;
@@ -122,7 +132,26 @@ public final class WorkoutMetrics {
         Integer planFulfillmentPercent
     ) {}
 
-    /** Ein Wert, der eine Bestleistung sein kann; {@code reps} nur beim schwersten Gewicht. */
+    /** Wiederholungen und Zeit einer Seite im Seitenvergleich. */
+    public record SideTotals(int reps, int durationSeconds) {}
+
+    /**
+     * Übersicht einer Übung der Einheit (#68) ohne Aufwärmsätze; {@code repsTotal} nur bei Arten mit Wiederholungen,
+     * {@code volumeKg} nur bei Wiederholungen mit Gewicht, {@code left}/{@code right} nur bei Sätzen mit Seite.
+     */
+    public record Summary(
+        int setCount,
+        int warmupCount,
+        Integer repsTotal,
+        BigDecimal volumeKg,
+        int workSeconds,
+        BigDecimal distanceMeters,
+        String bestSetId,
+        SideTotals left,
+        SideTotals right
+    ) {}
+
+    /** Ein Wert, der eine Bestleistung sein kann; {@code reps} nur beim schwersten Gewicht und der Unterstützung. */
     public record Candidate(RecordKind kind, Integer reps, BigDecimal value) {}
 
     /** Neue Bestleistung einer Einheit. */
@@ -140,8 +169,12 @@ public final class WorkoutMetrics {
         long work = 0;
         long distanceTenths = 0;
         for (Exercise exercise : exercises) {
+            Set before = null;
             for (Set set : exercise.sets()) {
-                sets++;
+                if (!secondSide(before, set)) {
+                    sets++;
+                }
+                before = set;
                 active += activeSeconds(exercise.trackingType(), set);
                 if (exercise.trackingType() == TrackingType.REPS_WEIGHT && !set.warmup() && set.weightKg() != null && set.reps() != null) {
                     volumeTenths += tenths(set.weightKg()) * set.reps();
@@ -163,6 +196,11 @@ public final class WorkoutMetrics {
             BigDecimal.valueOf(distanceTenths, 1),
             planFulfillment(exercises)
         );
+    }
+
+    /** Rechte Seite direkt nach der linken: Beide zusammen sind ein Satz (FA-TYPE-07). */
+    static boolean secondSide(Set before, Set set) {
+        return set.side() == SetSide.RIGHT && before != null && before.side() == SetSide.LEFT;
     }
 
     static long activeSeconds(TrackingType type, Set set) {
@@ -251,23 +289,97 @@ public final class WorkoutMetrics {
 
     // --- Bestes Set, geschätztes Maximum, Tempo ---
 
-    /** Bestes Set (FR-05) ohne Aufwärmsätze; {@code null} ohne Satz mit Gewicht. */
+    /** Bestes Set (FR-05) bei Wiederholungen mit Gewicht ohne Aufwärmsätze; {@code null} ohne Satz mit Gewicht. */
     public static Set bestSet(List<Set> sets) {
+        return bestSet(TrackingType.REPS_WEIGHT, sets);
+    }
+
+    /**
+     * Bestes Set (FR-05) ohne Aufwärmsätze je Erfassungsart: Körpergewicht nach Zusatzgewicht (fehlend 0),
+     * Unterstützung nach geringster Unterstützung (fehlend 0), sonst nach Gewicht (nur Sätze mit Gewicht); bei
+     * Gleichstand mehr Wiederholungen. {@code null}, wenn kein Satz zählt.
+     */
+    public static Set bestSet(TrackingType type, List<Set> sets) {
         Set best = null;
         for (Set set : sets) {
-            if (set.warmup() || set.weightKg() == null) {
+            if (set.warmup()) {
+                continue;
+            }
+            BigDecimal weight = set.weightKg();
+            if (type == TrackingType.REPS_BODYWEIGHT || type == TrackingType.REPS_ASSISTED) {
+                weight = weight == null ? BigDecimal.ZERO : weight;
+            } else if (weight == null) {
                 continue;
             }
             if (best == null) {
                 best = set;
                 continue;
             }
-            int compared = set.weightKg().compareTo(best.weightKg());
+            BigDecimal bestWeight = best.weightKg() == null ? BigDecimal.ZERO : best.weightKg();
+            int compared = Long.compare(tenths(weight), tenths(bestWeight));
+            if (type == TrackingType.REPS_ASSISTED) {
+                compared = -compared;
+            }
             if (compared > 0 || (compared == 0 && reps(set) > reps(best))) {
                 best = set;
             }
         }
         return best;
+    }
+
+    /** Übersicht einer Übung der Einheit (#68). */
+    public static Summary summary(TrackingType type, List<Set> sets) {
+        int count = 0;
+        int warmups = 0;
+        long reps = 0;
+        boolean anyReps = false;
+        long volumeTenths = 0;
+        long work = 0;
+        long distanceTenths = 0;
+        boolean sided = false;
+        int[] left = new int[2];
+        int[] right = new int[2];
+        Set before = null;
+        for (Set set : sets) {
+            if (set.warmup()) {
+                warmups++;
+                continue;
+            }
+            if (!secondSide(before, set)) {
+                count++;
+            }
+            before = set;
+            if (set.reps() != null) {
+                reps += set.reps();
+                anyReps = true;
+            }
+            if (type == TrackingType.REPS_WEIGHT && set.weightKg() != null && set.reps() != null) {
+                volumeTenths += tenths(set.weightKg()) * set.reps();
+            }
+            work += workSeconds(type, set);
+            if (set.distanceMeters() != null) {
+                distanceTenths += tenths(set.distanceMeters());
+            }
+            if (set.side() != null) {
+                sided = true;
+                int[] side = set.side() == SetSide.LEFT ? left : right;
+                side[0] += reps(set);
+                side[1] += set.durationSeconds() == null ? 0 : set.durationSeconds();
+            }
+        }
+        boolean withReps = type == TrackingType.REPS_WEIGHT || type == TrackingType.REPS_BODYWEIGHT || type == TrackingType.REPS_ASSISTED;
+        Set best = bestSet(type, sets);
+        return new Summary(
+            count,
+            warmups,
+            withReps || anyReps ? (int) reps : null,
+            type == TrackingType.REPS_WEIGHT ? BigDecimal.valueOf(volumeTenths, 1) : null,
+            (int) Math.min(work, Integer.MAX_VALUE),
+            BigDecimal.valueOf(distanceTenths, 1),
+            best == null ? null : best.id(),
+            sided ? new SideTotals(left[0], left[1]) : null,
+            sided ? new SideTotals(right[0], right[1]) : null
+        );
     }
 
     /** Geschätztes Maximum nach Epley in kg mit einer Nachkommastelle; {@code null} außerhalb 1 bis 12 Wiederholungen. */
@@ -316,7 +428,17 @@ public final class WorkoutMetrics {
             }
             case REPS_BODYWEIGHT -> {
                 if (set.reps() != null && set.reps() > 0) {
+                    if (set.weightKg() != null && set.weightKg().signum() > 0) {
+                        result.add(new Candidate(RecordKind.HEAVIEST_WEIGHT, set.reps(), set.weightKg().setScale(1, RoundingMode.HALF_UP)));
+                    }
                     result.add(new Candidate(RecordKind.MOST_REPS, null, BigDecimal.valueOf(set.reps())));
+                }
+            }
+            case REPS_ASSISTED -> {
+                // Fortschritt heißt weniger Unterstützung (FA-TYPE-09), je Wiederholungszahl; ohne Gewicht keine
+                if (set.reps() != null && set.reps() > 0) {
+                    BigDecimal assist = set.weightKg() == null ? BigDecimal.ZERO : set.weightKg();
+                    result.add(new Candidate(RecordKind.LEAST_ASSISTANCE, set.reps(), assist.setScale(1, RoundingMode.HALF_UP)));
                 }
             }
             case HOLD_TIME -> {
@@ -339,7 +461,7 @@ public final class WorkoutMetrics {
                 }
             }
             default -> {
-                // Unterstützung: weniger ist besser, das Gewicht allein ist keine Bestleistung
+                // Keine weiteren Arten
             }
         }
         return result;
@@ -353,10 +475,15 @@ public final class WorkoutMetrics {
 
         private final Map<RecordKind, BigDecimal> values = new EnumMap<>(RecordKind.class);
         private final Map<Integer, BigDecimal> heaviestByReps = new LinkedHashMap<>();
+        private final Map<Integer, BigDecimal> leastAssistByReps = new LinkedHashMap<>();
 
         public void add(Candidate candidate) {
             if (candidate.kind() == RecordKind.HEAVIEST_WEIGHT) {
                 heaviestByReps.merge(candidate.reps(), candidate.value(), (a, b) -> a.max(b));
+                return;
+            }
+            if (candidate.kind() == RecordKind.LEAST_ASSISTANCE) {
+                leastAssistByReps.merge(candidate.reps(), candidate.value(), (a, b) -> a.min(b));
                 return;
             }
             BigDecimal current = values.get(candidate.kind());
@@ -370,6 +497,17 @@ public final class WorkoutMetrics {
             BigDecimal best = null;
             for (Map.Entry<Integer, BigDecimal> entry : heaviestByReps.entrySet()) {
                 if (entry.getKey() >= reps && (best == null || entry.getValue().compareTo(best) > 0)) {
+                    best = entry.getValue();
+                }
+            }
+            return best;
+        }
+
+        /** Geringste Unterstützung früherer Sätze mit mindestens {@code reps} Wiederholungen. */
+        BigDecimal leastAssistAtLeast(int reps) {
+            BigDecimal best = null;
+            for (Map.Entry<Integer, BigDecimal> entry : leastAssistByReps.entrySet()) {
+                if (entry.getKey() >= reps && (best == null || entry.getValue().compareTo(best) < 0)) {
                     best = entry.getValue();
                 }
             }
@@ -438,17 +576,24 @@ public final class WorkoutMetrics {
             BigDecimal heaviest = before.heaviestAtLeast(candidate.reps());
             return heaviest != null && candidate.value().compareTo(heaviest) > 0;
         }
+        if (candidate.kind() == RecordKind.LEAST_ASSISTANCE) {
+            BigDecimal least = before.leastAssistAtLeast(candidate.reps());
+            return least != null && candidate.value().compareTo(least) < 0;
+        }
         BigDecimal value = before.get(candidate.kind());
         return value != null && candidate.kind().better(candidate.value(), value);
     }
 
-    /** Besser als die bisher gewählte Bestleistung der Einheit; beim Gewicht bei Gleichstand mehr Wiederholungen. */
+    /**
+     * Besser als die bisher gewählte Bestleistung der Einheit; bei Gewicht und Unterstützung bei Gleichstand mehr
+     * Wiederholungen.
+     */
     private static boolean improves(Candidate candidate, Record current) {
         if (candidate.kind().better(candidate.value(), current.value())) {
             return true;
         }
         return (
-            candidate.kind() == RecordKind.HEAVIEST_WEIGHT &&
+            (candidate.kind() == RecordKind.HEAVIEST_WEIGHT || candidate.kind() == RecordKind.LEAST_ASSISTANCE) &&
             candidate.value().compareTo(current.value()) == 0 &&
             Objects.requireNonNullElse(candidate.reps(), 0) > Objects.requireNonNullElse(current.reps(), 0)
         );
