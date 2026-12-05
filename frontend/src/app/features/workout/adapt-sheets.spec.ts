@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import type { Type } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -7,14 +6,15 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ReplaceSheet, type ReplaceSheetData } from './replace-sheet';
 import { SkipSheet } from './skip-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 async function sheet<T>(component: Type<T>, data: unknown) {
   const close = vi.fn();
   const result = await render(component, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
-      { provide: DIALOG_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
     ],
   });
   return { ...result, close };

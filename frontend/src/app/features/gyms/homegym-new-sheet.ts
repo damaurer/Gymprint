@@ -1,10 +1,10 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { HOMEGYM_DEFAULT_NAME_KEY, HOMEGYM_NAME_MAX } from '../../core/gyms/homegym';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /**
  * „Homegym anlegen“ (#89, FA-GYM-18): nur ein Name, vorbelegt mit „Homegym“. Keine Adresse; das Homegym erscheint nie
@@ -60,7 +60,7 @@ import { Field, Input } from '../../shared/ui/form/field';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomegymNewSheet {
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
   private readonly translate = inject(TranslateService);
   protected readonly max = HOMEGYM_NAME_MAX;
 

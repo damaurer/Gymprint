@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -11,6 +10,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { HomegymShareSheet } from './homegym-share-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const NOW = new Date('2026-11-27T08:00:00Z');
 
@@ -41,8 +41,8 @@ async function setup(links: GymShareLink[] = [], members = 2) {
   const result = await render(HomegymShareSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DIALOG_DATA, useValue: { gymId: 'h1', name: 'Garage' } },
-      { provide: DialogRef, useValue: { close: vi.fn() } },
+      { provide: SHEET_DATA, useValue: { gymId: 'h1', name: 'Garage' } },
+      { provide: SheetRef, useValue: { close: vi.fn() } },
       { provide: HomegymShareService, useValue: shares },
       { provide: ConfirmService, useValue: { confirm } },
       { provide: LOCAL_NOW, useValue: () => NOW },

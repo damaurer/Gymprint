@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -15,6 +14,7 @@ import {
   type BillingOverview,
   type BillingPassThroughChange,
 } from './admin-api';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 interface BillingRow {
   readonly member: BillingMember;
@@ -103,8 +103,8 @@ export interface BillingPassThroughData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BillingPassThroughSheet {
-  protected readonly ref = inject<DialogRef<BillingPassThroughChange>>(DialogRef);
-  protected readonly data = inject<BillingPassThroughData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<BillingPassThroughChange>>(SheetRef);
+  protected readonly data = inject<BillingPassThroughData>(SHEET_DATA);
   protected readonly from = signal(this.data.today);
   protected readonly discard = signal(false);
 

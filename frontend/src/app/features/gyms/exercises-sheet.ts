@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { ExerciseChooser } from './exercise-chooser';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ExercisesSheetData {
   readonly typeId: string;
@@ -96,8 +96,8 @@ export interface ExercisesSheetResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExercisesSheet {
-  protected readonly ref = inject<DialogRef<ExercisesSheetResult>>(DialogRef);
-  protected readonly data = inject<ExercisesSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<ExercisesSheetResult>>(SheetRef);
+  protected readonly data = inject<ExercisesSheetData>(SHEET_DATA);
   protected readonly selected = signal<readonly string[]>([]);
   protected readonly onlyHere = signal(false);
 }

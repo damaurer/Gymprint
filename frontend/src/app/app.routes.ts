@@ -5,6 +5,7 @@ import { guestGuard, signedInGuard } from './core/auth/auth.guard';
 import { withAreaTranslations } from './core/i18n/area-translations';
 import { consentGuard } from './core/privacy/consent.guard';
 import { PageData } from './layout/page';
+import { Shell } from './layout/shell';
 
 /**
  * Routen nach docs/02 §4.3. Jeder Bereich ist eine eigene Routendatei und wird erst beim Aufruf
@@ -68,10 +69,10 @@ export const routes: Routes = [
     data: { title: 'devUi.title' } satisfies PageData,
   },
   {
-    // Der Rahmen ist selbst nachgeladen: Training und Willkommensseite brauchen ihn nicht.
+    // Der Rahmen gehört zum main-Bundle (#258, ADR 0113): Jeder angemeldete Bildschirm außer dem Training braucht ihn.
     path: '',
     canMatch: [signedInGuard, consentGuard],
-    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
+    component: Shell,
     children: [
       {
         path: '',

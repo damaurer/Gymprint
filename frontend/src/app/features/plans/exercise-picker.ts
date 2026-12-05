@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
@@ -26,6 +25,7 @@ import { Icon } from '../../shared/icon/icon';
 import { AskCoach } from '../../shared/ask-coach/ask-coach';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ExercisePickerData {
   /** Übungen, die schon im Plan stehen (Kennzeichen „im Plan“). */
@@ -331,8 +331,8 @@ const ROW_HEIGHT = 72;
   host: { '[style.--picker-row-height]': "rowHeight + 'px'" },
 })
 export class ExercisePicker {
-  private readonly data = inject<ExercisePickerData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<string[]>>(DialogRef);
+  private readonly data = inject<ExercisePickerData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<string[]>>(SheetRef);
   private readonly library = inject(ExerciseLibraryService);
   private readonly language = inject(PreferencesService).language;
   private readonly translate = inject(TranslateService);

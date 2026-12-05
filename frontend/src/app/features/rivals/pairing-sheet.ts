@@ -1,4 +1,3 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -7,6 +6,7 @@ import { Icon } from '../../shared/icon/icon';
 import { Avatar } from '../../shared/ui/avatar/avatar';
 import { Button } from '../../shared/ui/button/button';
 import { ConnectFlow } from './connect-flow';
+import { SHEET_DATA } from '../../shared/ui/sheet/sheet-ref';
 
 /** Handlung je Fehler (docs/04 §5.22, docs/07 11.10). */
 const ERROR_ACTIONS = {
@@ -218,7 +218,7 @@ const ERROR_ACTIONS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalPairingSheet {
-  protected readonly flow = inject<ConnectFlow>(DIALOG_DATA);
+  protected readonly flow = inject<ConnectFlow>(SHEET_DATA);
 
   protected readonly view = this.flow.pairing;
   protected readonly firstName = computed(() => this.view()?.name?.split(/\s+/)[0] ?? '');

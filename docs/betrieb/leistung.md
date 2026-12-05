@@ -82,7 +82,7 @@ Maßgeblich sind die Werte am Server (`evaluate.mjs`, Histogramme der App mit SL
 
 ## Browser und Geräte
 
-- **Leistungsbudget im Browser** (ADR 0014, seit #126 Pflicht): `frontend/e2e/performance.e2e.ts` misst gedrosselt (4× CPU, 150 ms, 1,6 Mbit/s) beim ersten Besuch `/welcome` sowie angemeldet `/`, `/workout`, `/plans`, `/history`, `/coach`, `/nutrition` und `/gyms/:id`; Ziel LCP < 2,5 s, TBT < 200 ms. Bis #258 gelten vorläufige Grenzen je Seite (`PROVISIONAL`, knapp über den Messwerten), die nur sinken dürfen. Initiales JavaScript ≤ 250 KB gzip prüft `pnpm budget`.
+- **Leistungsbudget im Browser** (ADR 0014, seit #126 Pflicht): `frontend/e2e/performance.e2e.ts` misst gedrosselt (4× CPU, 150 ms, 1,6 Mbit/s) beim ersten Besuch `/welcome` sowie angemeldet `/`, `/workout`, `/plans`, `/history`, `/coach`, `/nutrition` und `/gyms/:id`; Ziel LCP < 2,5 s, TBT < 200 ms. Bis das Ziel angemeldet erreicht ist (#258, ADR 0113), gelten vorläufige Grenzen je Seite (`PROVISIONAL`, knapp über den Messwerten), die nur sinken dürfen. Initiales JavaScript ≤ 250 KB gzip prüft `pnpm budget`.
 - **Messung im Betrieb:** Die App meldet LCP, INP und CLS anonym an `POST /api/public/vitals`; der Server führt nur Histogramme je Bereich (erstes Segment der Route) und Geräteklasse (`gymprint.web.vitals.*`). Ziel wie Google: 75 % unter 2,5 s (LCP), 200 ms (INP), 0,1 (CLS).
 - **Reale Geräte** (einmal vor dem Start, gedrosseltes 4G, installierte PWA): Protokoll unten.
 
@@ -113,7 +113,7 @@ Eine Maschine mit 4 vCPU für App, Datenbank, Keycloak, Stubs und Generator; 20 
 |---|---|---|
 | Übersetzungen unkomprimiert (Server komprimiert kein JSON, BREACH) | `i18n/de.json` 74 KB auf dem Weg zum ersten Bild, alle 28 Dateien 451 KB | behoben in #126: `frontend/tools/precompress.mjs` legt `.gz` daneben, Spring liefert sie über `spring.web.resources.chain.compressed` (21 KB bzw. 134 KB). Test `tools/precompress.test.mjs` |
 | Änderungsfolge liest je Zeile einzeln (N+1) | Seite mit 500 Einheiten 0,9 s und 5 MB ohne Last, unter Last bis 4,2 s | behoben in #257: `SyncHandler.readAll` liest je Entität und Seite gebündelt, Einheiten in zwei Abfragen (Übungen, dann Sätze). Lokal am Server rund 780 → 140 ms je Seite mit 500 Einheiten (5,6 MB). Test `SyncCatchUpLoadIT` (gleich viele Abfragen bei 50 und 500 Einheiten, Median unter 300 ms), Szenario `nachholen`. Seitengröße bleibt 500: unter der Schwelle, und kleinere Seiten verlängern das Nachholen um Rundreisen |
-| Erster Seitenaufbau angemeldet: Prüfung von Konto und Einwilligung, danach drei Wellen kleiner Lazy-Chunks | LCP 3,8–5,3 s gedrosselt | #258; bis dahin vorläufige Grenzen je Seite in `e2e/performance.e2e.ts` (`PROVISIONAL`), die nur sinken dürfen |
+| Erster Seitenaufbau angemeldet: Prüfung von Konto und Einwilligung, danach drei Wellen kleiner Lazy-Chunks | LCP 3,8–5,3 s gedrosselt | verbessert in #258 (ADR 0113: Route vorwärmen, Rahmen im main-Bundle, Sheets ohne CDK beim Start, Bibliothek nach der ersten Seite, Schriften ohne Preload): `/welcome` 2,4 s, angemeldet 2,8–4,4 s, TBT unter 200 ms. Rest offen: viele kleine Lazy-Chunks je Bildschirm, Gym-Daten auf `/gyms/:id`; vorläufige Grenzen (`PROVISIONAL`) auf die neuen Werte gesenkt |
 
 ### Offen
 

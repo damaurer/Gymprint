@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -8,6 +7,7 @@ import { PlanFileService, type PlanImportPreview } from '../../core/plans/plan-f
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface PlanImportSheetData {
   /** Gewählte oder über das Teilen-Menü übergebene Datei; `null`, wenn das Teilen keine Datei mitbrachte. */
@@ -165,8 +165,8 @@ type ViewState =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanImportSheet {
-  private readonly data = inject<PlanImportSheetData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  private readonly data = inject<PlanImportSheetData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
   private readonly files = inject(PlanFileService);
   private readonly language = inject(PreferencesService).language;
 

@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { GOAL_LIMITS, type NutritionGoals } from '../../core/nutrition/nutrition';
 import { Button } from '../../shared/ui/button/button';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const STEPS: Readonly<Record<keyof NutritionGoals, number>> = {
   kcal: 50,
@@ -60,11 +60,11 @@ const STEPS: Readonly<Record<keyof NutritionGoals, number>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutritionGoalsSheet {
-  private readonly ref = inject<DialogRef<NutritionGoals>>(DialogRef);
+  private readonly ref = inject<SheetRef<NutritionGoals>>(SheetRef);
   protected readonly fields = ['kcal', 'proteinG', 'carbsG', 'fatG', 'waterMl'] as const;
   protected readonly steps = STEPS;
   protected readonly limits = GOAL_LIMITS;
-  protected readonly values = signal<NutritionGoals>(inject<NutritionGoals>(DIALOG_DATA));
+  protected readonly values = signal<NutritionGoals>(inject<NutritionGoals>(SHEET_DATA));
 
   protected set(field: keyof NutritionGoals, value: number): void {
     this.values.update((values) => ({ ...values, [field]: Math.round(value) }));

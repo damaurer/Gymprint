@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +25,7 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** So viele Übungen je Kandidat sichtbar, der Rest hinter „Alle zeigen“. */
 export const PHOTO_EXERCISES_SHOWN = 6;
@@ -435,6 +435,6 @@ export interface EquipmentPhotoSheetData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentPhotoSheet {
-  protected readonly data = inject<EquipmentPhotoSheetData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly data = inject<EquipmentPhotoSheetData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
 }

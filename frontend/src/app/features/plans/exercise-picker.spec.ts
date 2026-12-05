@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -9,6 +8,7 @@ import { libraryExercise } from '../../../testing/exercises';
 import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ExercisePicker, type ExercisePickerData } from './exercise-picker';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const SQUAT = libraryExercise();
 const ROW = libraryExercise({
@@ -43,8 +43,8 @@ async function setup(
         fakeExecutability({ inGym: (id) => (id === 'g1' ? [TOWER] : []), exercises, myGymId }),
       ),
       provideTestTranslations(),
-      { provide: DIALOG_DATA, useValue: data },
-      { provide: DialogRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
       {
         provide: ExerciseLibraryService,
         useValue: { exercises, refresh: vi.fn() },

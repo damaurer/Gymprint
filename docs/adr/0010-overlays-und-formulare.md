@@ -18,7 +18,7 @@ Für Rückfragen, Menüs, Erfassungsmasken und Einstellungen fehlten Bausteine m
 
 ### Sheet und Dialog sind ein Baustein
 
-`SheetService.open(Komponente, { label, data })` liefert `{ result, close }`. Unter 900 px (Stufe L) ist es ein Bottom Sheet am unteren Rand, ab 900 px ein zentrierter Dialog bis 560 px Breite; beim Drehen oder Verbreitern wechselt die Position ohne neues Öffnen. Die Hülle `SheetContainer` erweitert `CdkDialogContainer` (Fokusfalle, `aria-modal`, Fokus zurück, Esc) und ergänzt oben einen Griff: Antippen schließt, Ziehen ab 96 px nach unten schließt. Der Griff ist eine Schaltfläche mit Namen, das Wischen also nur Abkürzung.
+`SheetService.open(Komponente, { label, data })` liefert `{ result, close }`. Unter 900 px (Stufe L) ist es ein Bottom Sheet am unteren Rand, ab 900 px ein zentrierter Dialog bis 560 px Breite; beim Drehen oder Verbreitern wechselt die Position ohne neues Öffnen. Die Hülle `SheetContainer` erweitert `CdkDialogContainer` (Fokusfalle, `aria-modal`, Fokus zurück, Esc) und ergänzt oben einen Griff: Antippen schließt, Ziehen ab 96 px nach unten schließt. Der Griff ist eine Schaltfläche mit Namen, das Wischen also nur Abkürzung. Seit #258 (ADR 0113) lädt `SheetService` den CDK-Dialog erst beim ersten Öffnen; Inhalte nehmen `SheetRef` und `SHEET_DATA` (`shared/ui/sheet/sheet-ref.ts`) statt `DialogRef` und `DIALOG_DATA`.
 
 `ConfirmService.confirm()` baut darauf auf und liefert nur bei ausdrücklicher Bestätigung `true`. Gefahraktionen bekommen `danger`; `requireText` verlangt die Eingabe eines Worts (Kontolöschung, FA-ADM).
 

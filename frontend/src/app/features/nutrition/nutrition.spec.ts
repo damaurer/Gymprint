@@ -175,12 +175,12 @@ describe('parseAmount', () => {
 describe('NutritionEntrySheet', () => {
   it('only saves a valid entry and keeps comma decimals', async () => {
     const close = vi.fn();
-    const { DialogRef, DIALOG_DATA } = await import('@angular/cdk/dialog');
+    const { SheetRef, SHEET_DATA } = await import('../../shared/ui/sheet/sheet-ref');
     const view = await render(NutritionEntrySheet, {
       providers: [
         provideTestTranslations(),
-        { provide: DialogRef, useValue: { close } },
-        { provide: DIALOG_DATA, useValue: { meal: 'lunch' } },
+        { provide: SheetRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { meal: 'lunch' } },
       ],
     });
 

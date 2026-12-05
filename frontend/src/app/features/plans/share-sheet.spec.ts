@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -12,6 +11,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { ShareSheet } from './share-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const NOW = new Date('2026-11-26T08:00:00Z');
 
@@ -40,8 +40,8 @@ async function setup(links: SharedPlanLink[] = [], confirmed = true) {
   const result = await render(ShareSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DIALOG_DATA, useValue: { planId: 'p1', name: 'Tag A · Push' } },
-      { provide: DialogRef, useValue: { close: vi.fn() } },
+      { provide: SHEET_DATA, useValue: { planId: 'p1', name: 'Tag A · Push' } },
+      { provide: SheetRef, useValue: { close: vi.fn() } },
       { provide: SharedPlanService, useValue: shares },
       { provide: ConfirmService, useValue: { confirm } },
       { provide: LOCAL_NOW, useValue: () => NOW },

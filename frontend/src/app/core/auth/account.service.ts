@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { Account } from './account';
 import { CSRF_FIELD, maskCsrfToken, readCsrfCookie } from './csrf';
 import { storeCsrfToken } from './csrf-store';
+import { rememberSession } from './session-hint';
 
 /** Seiten des Servers für Anmeldung und Abmeldung (Spring Security, #42). */
 export const LOGIN_URL = '/oauth2/authorization/keycloak';
@@ -69,10 +70,12 @@ export class AccountService {
       this.unverifiedState.set(false);
       this.expired.set(false);
       this.rememberCsrfToken();
+      rememberSession(true);
       this.adoptDeviceTimeZone(account);
       return account;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {
+        rememberSession(false);
         this.accountState.set(null);
         this.unverifiedState.set(false);
         return null;
@@ -102,6 +105,8 @@ export class AccountService {
         // Ohne Speicher (privater Modus mit Sperre): Anmeldung trotzdem, nur ohne Rückkehr
       }
     }
+    // Nach der Anmeldung leitet der Server auf `/`: dessen Bausteine schon beim Start laden (#258)
+    rememberSession(true);
     globalThis.location.assign(LOGIN_URL);
   }
 
@@ -121,6 +126,7 @@ export class AccountService {
    * (RP-initiiert) und Keycloak leitet zur Willkommensseite zurück.
    */
   logout(): void {
+    rememberSession(false);
     const form = document.createElement('form');
     form.method = 'post';
     form.action = LOGOUT_URL;

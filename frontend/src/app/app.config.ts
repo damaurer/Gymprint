@@ -19,6 +19,7 @@ import { provideExerciseLibrary } from './core/exercises/provide-exercise-librar
 import { provideI18n } from './core/i18n/i18n.config';
 import { provideLocalStore } from './core/offline/provide-local-store';
 import { PushService } from './core/notifications/push.service';
+import { provideRouteWarmup } from './core/performance/route-warmup';
 import { WebVitalsService } from './core/performance/web-vitals.service';
 import { provideSync } from './core/offline/provide-sync';
 import { consentInterceptor } from './core/privacy/consent.interceptor';
@@ -67,6 +68,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(WebVitalsService).start();
     }),
+    // Bereichstexte der aufgerufenen Seite parallel zu Sitzung und Einwilligung laden (#258)
+    provideRouteWarmup(routes),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };

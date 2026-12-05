@@ -1,8 +1,8 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Antwort am Ende des Anlegens. */
 export type FinishChoice = 'home' | 'favorite' | 'skip';
@@ -48,5 +48,5 @@ export type FinishChoice = 'home' | 'favorite' | 'skip';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinishSheet {
-  protected readonly ref = inject<DialogRef<FinishChoice>>(DialogRef);
+  protected readonly ref = inject<SheetRef<FinishChoice>>(SheetRef);
 }

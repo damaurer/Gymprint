@@ -1,8 +1,8 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export type RevokeChoice = 'keep' | 'purge';
 
@@ -53,7 +53,7 @@ export type RevokeChoice = 'keep' | 'purge';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileRevokeSheet {
-  private readonly ref = inject<DialogRef<RevokeChoice>>(DialogRef);
+  private readonly ref = inject<SheetRef<RevokeChoice>>(SheetRef);
 
   protected close(choice: RevokeChoice): void {
     this.ref.close(choice);

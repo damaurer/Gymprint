@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { computed, signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -8,6 +7,7 @@ import { GymStore } from '../../core/gyms/gym.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { GymChoiceSheet } from './gym-choice-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 function gym(id: string, name: string, overrides: Partial<Gym> = {}): Gym {
   return {
@@ -43,8 +43,8 @@ async function setup(data: GymChoiceData, preference = { homeGymId: 'home', prov
   const result = await render(GymChoiceSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
-      { provide: DIALOG_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
       {
         provide: GymStore,
         useValue: {

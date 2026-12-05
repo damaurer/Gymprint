@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { AdminApi, type AdminGym } from './admin-api';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Länge eines Ausschlusses; `permanent` = bis zur Aufhebung. */
 export const BAN_DURATIONS = ['7', '30', '90', 'permanent'] as const;
@@ -83,8 +83,8 @@ export function banUntil(duration: BanDuration, now = Date.now()): string | null
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BanSheet {
-  protected readonly ref = inject<DialogRef<BanSheetResult>>(DialogRef);
-  protected readonly data = inject<BanSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<BanSheetResult>>(SheetRef);
+  protected readonly data = inject<BanSheetData>(SHEET_DATA);
   protected readonly durations = BAN_DURATIONS;
   protected readonly reasonMax = BAN_REASON_MAX;
   protected readonly reason = signal('');
@@ -159,8 +159,8 @@ export interface GymPickData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymPickSheet {
-  protected readonly ref = inject<DialogRef<AdminGym>>(DialogRef);
-  protected readonly data = inject<GymPickData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<AdminGym>>(SheetRef);
+  protected readonly data = inject<GymPickData>(SHEET_DATA);
   private readonly api = inject(AdminApi);
 
   protected readonly query = signal('');

@@ -1,8 +1,8 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface GymMenuData {
   readonly name: string;
@@ -167,6 +167,6 @@ export type GymMenuChoice = 'history' | 'edit' | 'report' | 'share' | 'delete' |
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymMenu {
-  protected readonly data = inject<GymMenuData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<GymMenuChoice>>(DialogRef);
+  protected readonly data = inject<GymMenuData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<GymMenuChoice>>(SheetRef);
 }

@@ -31,7 +31,7 @@ import { GymPage } from './gym-page';
 import { GymSearch } from './gym-search';
 import { HomegymNewSheet } from './homegym-new-sheet';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
-import { DialogRef } from '@angular/cdk/dialog';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const MITTE: Gym = {
   id: 'g1',
@@ -344,7 +344,7 @@ describe('HomegymNewSheet', () => {
   it('suggests “Homegym” and returns the trimmed name', async () => {
     const close = vi.fn();
     const { container } = await render(HomegymNewSheet, {
-      providers: [provideTestTranslations(), { provide: DialogRef, useValue: { close } }],
+      providers: [provideTestTranslations(), { provide: SheetRef, useValue: { close } }],
     });
     const name = screen.getByRole('textbox', { name: /Name/ });
     expect((name as HTMLInputElement).value).toBe('Homegym');

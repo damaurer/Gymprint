@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import type { WorkoutSummary } from '../../core/workout/workout';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { FinishSheet, type FinishSheetData } from './finish-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const SUMMARY: WorkoutSummary = {
   durationSeconds: 23 * 60 + 41,
@@ -23,8 +23,8 @@ async function setup(data: FinishSheetData) {
   const result = await render(FinishSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
-      { provide: DIALOG_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
     ],
   });
   return { ...result, close };

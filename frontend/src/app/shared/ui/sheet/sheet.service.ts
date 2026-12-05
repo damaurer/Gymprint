@@ -1,11 +1,9 @@
-import { Dialog, DialogRef } from '@angular/cdk/dialog';
-import { createBlockScrollStrategy, createGlobalPositionStrategy } from '@angular/cdk/overlay';
-import { DestroyRef, Injectable, Injector, Type, inject } from '@angular/core';
+import { DestroyRef, Injectable, Injector, Type, effect, inject, untracked } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { firstValueFrom, filter } from 'rxjs';
+import { filter } from 'rxjs';
 
 import { BackStackService } from '../../../core/navigation/back-stack.service';
-import { SheetContainer } from './sheet-container';
+import { FirstRenderService } from '../../../core/performance/first-render.service';
 
 export interface SheetOptions<D> {
   /** Name des Sheets für Screenreader (übersetzt), z. B. der Titel. */
@@ -22,17 +20,36 @@ export interface SheetHandle<R> {
 /** Ab Stufe L (docs/04 §3, §4.2) wird das Sheet ein zentrierter Dialog. */
 export const DIALOG_QUERY = '(min-width: 900px)';
 
+type SheetOpener = typeof import('./sheet-opener');
+let opener: Promise<SheetOpener> | undefined;
+
+/**
+ * Lädt Dialog, Overlay und Sheet-Hülle (`sheet-opener`) einmal nach (#258). Der Rahmen ruft das nach der ersten
+ * Seite im Leerlauf auf, damit das erste Sheet ohne Wartezeit aufgeht.
+ */
+export function loadSheetOpener(): Promise<SheetOpener> {
+  opener ??= import('./sheet-opener').catch((error: unknown) => {
+    opener = undefined;
+    throw error;
+  });
+  return opener;
+}
+
+interface Closable {
+  close(result?: unknown): void;
+}
+
 /**
  * Öffnet Komponenten als Bottom Sheet bzw. ab 900 px als Dialog (#35). Inhalt bekommt die Daten über
  * DIALOG_DATA und schließt mit DialogRef.close(ergebnis). Jedes Sheet steht im BackStackService,
- * damit die Zurück-Geste zuerst das Sheet schließt.
+ * damit die Zurück-Geste zuerst das Sheet schließt. Der CDK-Dialog selbst wird beim ersten Öffnen nachgeladen
+ * (`loadSheetOpener`, #258); bis dahin gilt ein Schließen als Abbruch, bevor das Sheet erscheint.
  */
 @Injectable({ providedIn: 'root' })
 export class SheetService {
-  private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
   private readonly backStack = inject(BackStackService);
-  private readonly openRefs = new Set<DialogRef<unknown>>();
+  private readonly openRefs = new Set<Closable>();
   private navigating = false;
 
   constructor() {
@@ -47,44 +64,43 @@ export class SheetService {
         this.navigating = false;
       });
     inject(DestroyRef).onDestroy(() => subscription?.unsubscribe());
+    // Nach der ersten Seite im Leerlauf vorladen, damit das erste Sheet sofort aufgeht
+    const firstRender = inject(FirstRenderService);
+    effect(() => {
+      if (firstRender.done()) untracked(() => void loadSheetOpener().catch(() => undefined));
+    });
   }
 
   open<R = unknown, D = unknown, C = unknown>(
     component: Type<C>,
     options: SheetOptions<D>,
   ): SheetHandle<R> {
-    const media = matchMedia(DIALOG_QUERY);
-    const ref = this.dialog.open<R, D, C>(component, {
-      container: SheetContainer,
-      data: options.data,
-      ariaLabel: options.label,
-      ariaModal: true,
-      autoFocus: 'dialog',
-      restoreFocus: true,
-      closeOnNavigation: false,
-      hasBackdrop: true,
-      backdropClass: 'gp-sheet-backdrop',
-      panelClass: 'gp-sheet-pane',
-      positionStrategy: this.position(media.matches),
-      scrollStrategy: createBlockScrollStrategy(this.injector),
-    });
-    this.openRefs.add(ref as DialogRef<unknown>);
-
-    const onBreakpoint = (event: MediaQueryListEvent) =>
-      ref.overlayRef.updatePositionStrategy(this.position(event.matches));
-    media.addEventListener('change', onBreakpoint);
-
-    const entry = this.backStack.push(() => ref.close());
-    const result = firstValueFrom(ref.closed).finally(() => {
-      media.removeEventListener('change', onBreakpoint);
-      this.openRefs.delete(ref as DialogRef<unknown>);
-      this.backStack.release(entry, { restoreHistory: !this.navigating });
-    });
-    return { result, close: (value?: R) => ref.close(value) };
-  }
-
-  private position(dialog: boolean) {
-    const strategy = createGlobalPositionStrategy(this.injector).centerHorizontally();
-    return dialog ? strategy.centerVertically() : strategy.bottom('0');
+    let target: Closable | undefined;
+    let cancelled = false;
+    let early: R | undefined;
+    // Bis der Dialog geladen ist, merkt sich das Schließen nur das Ergebnis
+    const pending: Closable = {
+      close: (value?: unknown) => {
+        if (target) return target.close(value);
+        cancelled = true;
+        early = value as R | undefined;
+      },
+    };
+    this.openRefs.add(pending);
+    const entry = this.backStack.push(() => pending.close());
+    const result = loadSheetOpener()
+      .then(({ openSheet }) => {
+        if (cancelled) return early;
+        const sheet = openSheet<R, D, C>(this.injector, component, options);
+        target = sheet.ref as Closable;
+        return sheet.closed;
+      })
+      // Ohne nachladbaren Dialog (offline ohne Vorab-Cache) bleibt es beim Abbruch
+      .catch(() => undefined)
+      .finally(() => {
+        this.openRefs.delete(pending);
+        this.backStack.release(entry, { restoreHistory: !this.navigating });
+      });
+    return { result, close: (value?: R) => pending.close(value) };
   }
 }

@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -9,6 +8,7 @@ import { FormatService } from '../../core/format/format.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 interface Row {
   readonly gym: Gym;
@@ -165,8 +165,8 @@ interface Group {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymChoiceSheet {
-  protected readonly ref = inject<DialogRef<GymChoice>>(DialogRef);
-  protected readonly data = inject<GymChoiceData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<GymChoice>>(SheetRef);
+  protected readonly data = inject<GymChoiceData>(SHEET_DATA);
   private readonly store = inject(GymStore);
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);

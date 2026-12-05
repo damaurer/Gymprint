@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { BAN_DURATIONS, type BanDuration, banUntil } from './moderation-sheets';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Wie auf dem Server (`RivalAdminService.MAX_REASON`). */
 export const RIVAL_REASON_MAX = 500;
@@ -78,8 +78,8 @@ export interface RivalExcludeResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalExcludeSheet {
-  protected readonly ref = inject<DialogRef<RivalExcludeResult>>(DialogRef);
-  protected readonly data = inject<RivalExcludeData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<RivalExcludeResult>>(SheetRef);
+  protected readonly data = inject<RivalExcludeData>(SHEET_DATA);
   protected readonly durations = BAN_DURATIONS;
   protected readonly reasonMax = RIVAL_REASON_MAX;
   protected readonly reason = signal('');
@@ -136,7 +136,7 @@ export class RivalExcludeSheet {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalCloseSheet {
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
   protected readonly reasonMax = RIVAL_REASON_MAX;
   protected readonly result = signal('');
   protected readonly showError = signal(false);

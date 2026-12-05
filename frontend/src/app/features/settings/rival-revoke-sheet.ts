@@ -1,9 +1,9 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export type RivalRevokeChoice = 'revoke' | 'pause';
 
@@ -94,6 +94,6 @@ export interface RivalRevokeData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalRevokeSheet {
-  protected readonly ref = inject<DialogRef<RivalRevokeChoice>>(DialogRef);
-  protected readonly data = inject<RivalRevokeData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<RivalRevokeChoice>>(SheetRef);
+  protected readonly data = inject<RivalRevokeData>(SHEET_DATA);
 }

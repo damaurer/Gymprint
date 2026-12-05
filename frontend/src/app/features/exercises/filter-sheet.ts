@@ -1,4 +1,3 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -11,6 +10,7 @@ import {
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { ExerciseLibraryView, type FilterGroup } from './library-view';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Übersetzungsschlüssel eines Filterwerts. */
 export function filterLabel(group: FilterGroup, value: string): string {
@@ -106,7 +106,7 @@ export function filterLabel(group: FilterGroup, value: string): string {
 })
 export class ExerciseFilterSheet {
   protected readonly view = inject(ExerciseLibraryView);
-  protected readonly ref = inject(DialogRef);
+  protected readonly ref = inject(SheetRef);
   protected readonly label = filterLabel;
   protected readonly groups: readonly { key: FilterGroup; values: readonly string[] }[] = [
     { key: 'muscle', values: Object.keys(MUSCLE_FILTERS) },

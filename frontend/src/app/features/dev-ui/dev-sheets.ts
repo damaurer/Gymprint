@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -8,6 +7,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { Segmented } from '../../shared/ui/form/segmented';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Nachbau des Artboards „PlanMenue“ aus Basisbausteinen (#35). */
 @Component({
@@ -78,8 +78,8 @@ import { NumberInput } from '../../shared/ui/number-input/number-input';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DevPlanMenu {
-  protected readonly data = inject<string>(DIALOG_DATA);
-  protected readonly ref = inject(DialogRef);
+  protected readonly data = inject<string>(SHEET_DATA);
+  protected readonly ref = inject(SheetRef);
   protected readonly actions: readonly { key: string; icon: IconName }[] = [
     { key: 'edit', icon: 'edit' },
     { key: 'duplicate', icon: 'copy' },
@@ -144,7 +144,7 @@ export class DevPlanMenu {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DevNutritionEntry {
-  private readonly ref = inject(DialogRef);
+  private readonly ref = inject(SheetRef);
   protected readonly meal = signal<string | null>('lunch');
   protected readonly food = signal('');
   protected readonly touched = signal(false);

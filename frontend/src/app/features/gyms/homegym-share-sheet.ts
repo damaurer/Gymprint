@@ -1,4 +1,3 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -29,6 +28,7 @@ import { Field, Input } from '../../shared/ui/form/field';
 import { Segmented, type SegmentOption } from '../../shared/ui/form/segmented';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { SHEET_DATA } from '../../shared/ui/sheet/sheet-ref';
 
 export interface HomegymShareData {
   readonly gymId: string;
@@ -231,7 +231,7 @@ export interface HomegymShareData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomegymShareSheet implements OnInit {
-  protected readonly data = inject<HomegymShareData>(DIALOG_DATA);
+  protected readonly data = inject<HomegymShareData>(SHEET_DATA);
   private readonly shares = inject(HomegymShareService);
   private readonly translate = inject(TranslateService);
   private readonly format = inject(FormatService);

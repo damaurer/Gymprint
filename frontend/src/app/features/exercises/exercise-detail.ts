@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -30,6 +29,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { OriginBadge } from './origin-badge';
 import { ProposeSheet, type ProposeSheetData, type ProposeSheetResult } from './propose-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Daten, wenn das Detail als Sheet geöffnet ist (Smartphone). */
 export interface ExerciseDetailData {
@@ -470,8 +470,8 @@ export class ExerciseDetail {
   private readonly connectivity = inject(ConnectivityService);
   private readonly translate = inject(TranslateService);
   protected readonly lang = inject(PreferencesService).language;
-  private readonly data = inject<ExerciseDetailData | null>(DIALOG_DATA, { optional: true });
-  private readonly sheetRef = inject(DialogRef, { optional: true });
+  private readonly data = inject<ExerciseDetailData | null>(SHEET_DATA, { optional: true });
+  private readonly sheetRef = inject(SheetRef, { optional: true });
   private readonly own$ = inject(OwnExerciseService);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);

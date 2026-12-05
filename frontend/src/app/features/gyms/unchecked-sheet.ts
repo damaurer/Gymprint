@@ -1,8 +1,8 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Antwort bei „Fertig“ der Abhakliste. */
 export type UncheckedChoice = 'drop' | 'keep';
@@ -45,5 +45,5 @@ export type UncheckedChoice = 'drop' | 'keep';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UncheckedSheet {
-  protected readonly ref = inject<DialogRef<UncheckedChoice>>(DialogRef);
+  protected readonly ref = inject<SheetRef<UncheckedChoice>>(SheetRef);
 }

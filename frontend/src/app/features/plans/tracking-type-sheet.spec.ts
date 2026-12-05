@@ -1,18 +1,18 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { TrackingTypeSheet, type TrackingTypeSheetData } from './tracking-type-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 async function setup(data: Partial<TrackingTypeSheetData> = {}) {
   const close = vi.fn();
   const result = await render(TrackingTypeSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
+      { provide: SheetRef, useValue: { close } },
       {
-        provide: DIALOG_DATA,
+        provide: SHEET_DATA,
         useValue: {
           name: 'Latzug breit',
           types: ['reps_weight', 'reps_assisted'],

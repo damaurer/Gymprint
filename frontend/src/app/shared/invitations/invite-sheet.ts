@@ -1,9 +1,9 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../ui/button/button';
 import { Field, Input } from '../ui/form/field';
+import { SheetRef } from '../ui/sheet/sheet-ref';
 
 /** Einfache Prüfung im Client; die eigentliche Prüfung macht der Server (@Email). */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,7 +65,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteSheet {
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
   protected readonly email = signal('');
   protected readonly touched = signal(false);
   private readonly valid = computed(() => EMAIL.test(this.email().trim()));

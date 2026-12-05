@@ -1,9 +1,9 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, Injectable, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../button/button';
 import { SheetService } from '../sheet/sheet.service';
+import { SHEET_DATA, SheetRef } from '../sheet/sheet-ref';
 
 /** Ein Feld mit beiden Fassungen, schon für die Anzeige aufbereitet (übersetzt, formatiert). */
 export interface ConflictField {
@@ -125,8 +125,8 @@ export type ConflictVersion = 'local' | 'server';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Conflict {
-  protected readonly data = inject<ConflictOptions>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<ConflictVersion>>(DialogRef);
+  protected readonly data = inject<ConflictOptions>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<ConflictVersion>>(SheetRef);
   protected readonly versions: readonly ConflictVersion[] = ['local', 'server'];
 }
 

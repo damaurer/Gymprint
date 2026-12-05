@@ -1,16 +1,16 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { provideTestTranslations } from '../../../testing/translations';
 import { EndSheet, type EndSheetData, toLocalInput } from './end-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 async function setup(data: EndSheetData) {
   const close = vi.fn();
   await render(EndSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
-      { provide: DIALOG_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
     ],
   });
   return { close };

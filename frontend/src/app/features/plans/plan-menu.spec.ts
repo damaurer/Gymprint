@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -12,6 +11,7 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { PlanMenu } from './plan-menu';
 import { ShareSheet } from './share-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 async function setup(confirmed = true) {
   const plans = {
@@ -26,8 +26,8 @@ async function setup(confirmed = true) {
     providers: [
       provideTestTranslations(),
       provideRouter([]),
-      { provide: DIALOG_DATA, useValue: { id: 'p1', name: 'Tag A · Push' } },
-      { provide: DialogRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: { id: 'p1', name: 'Tag A · Push' } },
+      { provide: SheetRef, useValue: { close } },
       { provide: PlanService, useValue: plans },
       { provide: ConfirmService, useValue: { confirm } },
       { provide: PlanFileService, useValue: files },

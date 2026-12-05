@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -11,6 +10,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { RivalReactionSheet } from './reaction-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 describe('RivalReactionSheet', () => {
   const OPTIONS: RivalReactionOptions = {
@@ -52,8 +52,8 @@ describe('RivalReactionSheet', () => {
     const view = await render(RivalReactionSheet, {
       providers: [
         provideTestTranslations(),
-        { provide: DialogRef, useValue: { close } },
-        { provide: DIALOG_DATA, useValue: { eventId: 'e1' } },
+        { provide: SheetRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { eventId: 'e1' } },
         { provide: RivalReactionService, useValue: reactions },
         { provide: RivalService, useValue: { active: signal(options.active ?? true) } },
         { provide: ToastService, useValue: toasts },

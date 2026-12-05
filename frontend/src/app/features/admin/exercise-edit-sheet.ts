@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -23,6 +22,7 @@ import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
 import { Switch } from '../../shared/ui/form/switch';
 import type { ExerciseFields } from './admin-api';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** `create`: neue Übung für alle; `change`: Übung ändern; `correct`: Vorschlag korrigieren und freigeben. */
 export type ExerciseEditMode = 'create' | 'change' | 'correct';
@@ -317,8 +317,8 @@ const MAX_ALIASES = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExerciseEditSheet {
-  protected readonly ref = inject<DialogRef<ExerciseEditResult>>(DialogRef);
-  protected readonly data = inject<ExerciseEditData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<ExerciseEditResult>>(SheetRef);
+  protected readonly data = inject<ExerciseEditData>(SHEET_DATA);
   private readonly translate = inject(TranslateService);
 
   protected readonly maxName = MAX_NAME;

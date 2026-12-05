@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,6 +8,7 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Button } from '../../shared/ui/button/button';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { OriginBadge } from './origin-badge';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ProposeSheetData {
   readonly id: string;
@@ -139,8 +139,8 @@ type State = 'loading' | 'ready' | 'notSynced' | 'failed';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProposeSheet {
-  protected readonly ref = inject<DialogRef<ProposeSheetResult>>(DialogRef);
-  protected readonly data = inject<ProposeSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<ProposeSheetResult>>(SheetRef);
+  protected readonly data = inject<ProposeSheetData>(SHEET_DATA);
   private readonly own = inject(OwnExerciseService);
   protected readonly lang = inject(PreferencesService).language;
 

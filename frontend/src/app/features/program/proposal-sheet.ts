@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { ProposalGyms } from '../../core/program/program';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { Button } from '../../shared/ui/button/button';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Wert für „Ohne Gym“ in der Auswahl. */
 export const WITHOUT_GYM = 'none';
@@ -150,8 +150,8 @@ export interface ProposalSheetChoice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramProposalSheet {
-  protected readonly data = inject<ProposalGyms>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<ProposalSheetChoice>>(DialogRef);
+  protected readonly data = inject<ProposalGyms>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<ProposalSheetChoice>>(SheetRef);
   protected readonly offline = inject(ConnectivityService).offline;
   protected readonly without = WITHOUT_GYM;
 
