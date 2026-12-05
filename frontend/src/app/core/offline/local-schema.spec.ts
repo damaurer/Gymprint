@@ -229,6 +229,25 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('gym-preference').count()).toBe(1);
     db.close();
   },
+  12: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(11));
+    await before.open();
+    await before.records('gym').put({ id: 'g1', name: 'Studio Mitte', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(12));
+    await db.open();
+    expect(await db.records('gym').count()).toBe(1);
+    await db.records('gym-equipment').bulkPut([
+      { id: 'e1', gymId: 'g1', modelId: 'm1', fieldClock: {} },
+      { id: 'e2', gymId: 'g2', modelId: 'm1', fieldClock: {} },
+    ]);
+    await db.records('equipment-model').put({ id: 'm1', name: 'Kabelzug', fieldClock: {} });
+    expect(await db.records('gym-equipment').where('gymId').equals('g1').count()).toBe(1);
+    expect(await db.records('gym-equipment').where('modelId').equals('m1').count()).toBe(2);
+    expect(await db.records('equipment-model').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

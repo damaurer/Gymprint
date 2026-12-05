@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
 /**
  * Gyms (#82, docs/02 §4.3): Suche (`GymSuche`), Anlegen (`GymNameOrt`) und Gym-Seite (`Gym`), je ein eigener
- * Bildschirm; Geräte pflegen (#84) und Verlauf (#88) folgen mit ihren Aufgaben.
+ * Bildschirm; dazu Geräteliste beim Einrichten, Abhakliste der Kopie, `GeraetNeu` und `GeraetBearbeiten` (#84). Der
+ * Verlauf (#88) folgt mit seiner Aufgabe.
  */
 export const routes: Routes = [
   {
@@ -13,6 +15,40 @@ export const routes: Routes = [
     path: 'new',
     loadComponent: () => import('./gym-new').then((m) => m.GymNew),
     data: { title: 'area.gymNew', back: '/gyms' } satisfies PageData,
+  },
+  {
+    // Geräteliste beim Einrichten („Schritt 2 von 2“, #84)
+    path: ':id/setup',
+    loadComponent: () => import('./gym-setup').then((m) => m.GymSetup),
+    data: { title: 'area.gymSetup', back: (params) => `/gyms/${params['id']}` } satisfies PageData,
+  },
+  {
+    // Kopie eines anderen Gyms als Abhakliste (#84, FA-GYM-07)
+    path: ':id/copy/:sourceId',
+    loadComponent: () => import('./gym-checklist').then((m) => m.GymChecklist),
+    data: {
+      title: 'area.gymChecklist',
+      back: (params) => `/gyms/${params['id']}/setup`,
+    } satisfies PageData,
+  },
+  {
+    // `?name=`, `?area=`, `?return=setup`; Übungsnamen und -werte aus dem Bereich `exercises`
+    path: ':id/equipment/new',
+    canMatch: [withAreaTranslations('exercises')],
+    loadComponent: () => import('./equipment-new').then((m) => m.EquipmentNew),
+    data: {
+      title: 'area.equipmentNew',
+      back: (params) => `/gyms/${params['id']}`,
+    } satisfies PageData,
+  },
+  {
+    path: ':id/equipment/:equipmentId',
+    canMatch: [withAreaTranslations('exercises')],
+    loadComponent: () => import('./equipment-edit').then((m) => m.EquipmentEdit),
+    data: {
+      title: 'area.equipmentEdit',
+      back: (params) => `/gyms/${params['id']}`,
+    } satisfies PageData,
   },
   {
     path: ':id/edit',

@@ -493,7 +493,11 @@
     "admin": "Administration",
     "welcome": "Welcome",
     "privacy": "Privacy",
-    "privacyNotice": "Privacy notice"
+    "privacyNotice": "Privacy notice",
+    "gymSetup": "Set up gym",
+    "gymChecklist": "Set up gym",
+    "equipmentNew": "New equipment",
+    "equipmentEdit": "Edit equipment"
   },
   "workout": {
     "title": "Workout",

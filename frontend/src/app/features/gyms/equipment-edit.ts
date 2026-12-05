@@ -1,0 +1,475 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { FormatService } from '../../core/format/format.service';
+import {
+  DEFAULT_EQUIPMENT_TYPES,
+  EQUIPMENT_LIMITS,
+  EQUIPMENT_STATUSES,
+  type EquipmentModel,
+  type EquipmentStatus,
+  type EquipmentType,
+  type EquipmentValues,
+  type GymEquipment,
+  WEIGHT_FIELDS,
+  type WeightField,
+  blankToNull,
+} from '../../core/gyms/equipment';
+import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { PreferencesService } from '../../core/preferences/preferences.service';
+import { Icon } from '../../shared/icon/icon';
+import { Button } from '../../shared/ui/button/button';
+import { Chip } from '../../shared/ui/chip/chip';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Field, Input } from '../../shared/ui/form/field';
+import { NumberInput } from '../../shared/ui/number-input/number-input';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ExercisesSheet, type ExercisesSheetData } from './exercises-sheet';
+import { EquipmentText } from './equipment-text';
+import { GymBadge } from './gym-badge';
+import { rangeInvalid } from './weight-range';
+
+type Weights = Record<WeightField, number | null>;
+
+/**
+ * Bildschirm `GeraetBearbeiten` (#84, FA-GYM-04, FR-19/-20, FA-HERST-07): große Zahleneingaben für Gewicht von, bis und
+ * Schrittweite, Anzahl und Bereich; abweichende Werte tragen „weicht vom Gerätedatensatz ab“ mit „Wert des Datensatzes
+ * wiederherstellen“. Status als drei Chips, die gleich eine Meldung senden; Herkunft und Stand als kleine Zeile.
+ * Darunter die Übungen des Geräts; „Übungen ergänzen“ ordnet sie dem Gerät überall zu (gemeinsamer Datensatz,
+ * FA-GYM-32). Gym-bezogenes Ergänzen und „Ausschließen“ kommen mit der Ausführbarkeit (#85).
+ */
+@Component({
+  selector: 'gp-equipment-edit',
+  imports: [
+    Button,
+    Chip,
+    EmptyState,
+    Field,
+    GymBadge,
+    Icon,
+    Input,
+    NumberInput,
+    Skeleton,
+    TranslatePipe,
+  ],
+  template: `
+    @if (item(); as device) {
+      <article class="page" data-testid="equipment-edit">
+        <header class="head">
+          <p class="label">{{ 'gyms.edit.label' | translate }}</p>
+          <h2 class="name">{{ device.name }}</h2>
+          <p class="origin">{{ origin(device) }}</p>
+          @if (device.unverified) {
+            <div class="unverified">
+              <gp-gym-badge kind="warning">{{
+                'gyms.equipment.unverified' | translate
+              }}</gp-gym-badge>
+              <button gpButton="secondary" type="button" (click)="confirm(device)">
+                <gp-icon name="check" />{{ 'gyms.equipment.confirm' | translate }}
+              </button>
+            </div>
+          }
+        </header>
+
+        <section class="section" aria-labelledby="equipment-weights">
+          <h3 id="equipment-weights" class="label">{{ 'gyms.edit.weights' | translate }}</h3>
+          @if (hasWeights()) {
+            @for (field of weightFields; track field) {
+              <div class="weight">
+                <gp-number-input
+                  [label]="'gyms.equipment.' + field | translate"
+                  unit="kg"
+                  [step]="field === 'weightStep' ? 0.25 : (weights().weightStep ?? 2.5)"
+                  [min]="field === 'weightStep' ? 0.25 : 0"
+                  [max]="limit"
+                  [value]="weights()[field] ?? 0"
+                  (valueChange)="setWeight(field, $event)"
+                />
+                @if (deviates(device, field); as modelValue) {
+                  <p class="deviates" role="note">
+                    <gp-icon name="warning" />
+                    {{ 'gyms.edit.deviates' | translate: { value: modelValue } }}
+                    <button gpButton="text" type="button" (click)="restore(field)">
+                      {{ 'gyms.edit.restore' | translate }}
+                    </button>
+                  </p>
+                }
+              </div>
+            }
+            @if (invalid()) {
+              <p class="error" role="alert">{{ 'gyms.equipment.rangeInvalid' | translate }}</p>
+            }
+          } @else {
+            <button gpButton="secondary" type="button" (click)="startWeights()">
+              <gp-icon name="plus" />{{ 'gyms.equipment.rangeAdd' | translate }}
+            </button>
+          }
+          <gp-number-input
+            [label]="'gyms.equipment.quantityLabel' | translate"
+            [unit]="'gyms.equipment.quantityUnit' | translate"
+            [min]="1"
+            [max]="maxQuantity"
+            [value]="quantity()"
+            (valueChange)="quantity.set($event)"
+          />
+          <gp-field [label]="'gyms.equipment.area' | translate">
+            <input
+              gpInput
+              type="text"
+              maxlength="100"
+              [value]="area()"
+              (input)="area.set($any($event.target).value)"
+            />
+          </gp-field>
+        </section>
+
+        <section class="section" aria-labelledby="equipment-status">
+          <h3 id="equipment-status" class="label">{{ 'gyms.edit.status' | translate }}</h3>
+          <div class="chips" role="group" [attr.aria-labelledby]="'equipment-status'">
+            @for (status of statuses; track status) {
+              <button
+                gpChip
+                type="button"
+                [selected]="device.status === status"
+                [attr.aria-pressed]="device.status === status"
+                (click)="report(device, status)"
+              >
+                {{ 'gyms.equipment.status.' + status | translate }}
+              </button>
+            }
+          </div>
+          @if (device.ownReport) {
+            <p class="hint">{{ 'gyms.edit.ownReport' | translate }}</p>
+          }
+        </section>
+
+        <section class="section" aria-labelledby="equipment-exercises">
+          <h3 id="equipment-exercises" class="label">
+            {{ 'gyms.edit.exercises' | translate: { count: exerciseNames().length } }}
+          </h3>
+          @if (device.exerciseIds.length === 0) {
+            <p class="hint">{{ 'gyms.edit.exercisesMissing' | translate }}</p>
+          } @else {
+            <ul class="exercises" data-testid="equipment-edit-exercises">
+              @for (name of exerciseNames(); track $index) {
+                <li>{{ name }}</li>
+              }
+            </ul>
+          }
+          <button
+            gpButton="secondary"
+            type="button"
+            data-testid="equipment-add-exercises"
+            (click)="addExercises(device)"
+          >
+            <gp-icon name="plus" />{{ 'gyms.edit.addExercises' | translate }}
+          </button>
+          <p class="hint">{{ 'gyms.edit.everywhere' | translate }}</p>
+        </section>
+
+        <div class="footer">
+          <button
+            gpButton="primary"
+            type="button"
+            data-testid="equipment-edit-save"
+            [disabled]="invalid()"
+            (click)="save(device)"
+          >
+            {{ 'gyms.edit.save' | translate }}
+          </button>
+        </div>
+      </article>
+    } @else if (missing()) {
+      <gp-empty-state
+        icon="location"
+        [title]="'gyms.edit.notFoundTitle' | translate"
+        [text]="'gyms.edit.notFound' | translate"
+      />
+    } @else {
+      <gp-skeleton />
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+      max-width: 40rem;
+    }
+
+    .page,
+    .section {
+      display: grid;
+      gap: var(--gp-space-4);
+    }
+
+    .page {
+      gap: var(--gp-space-6);
+    }
+
+    .head {
+      display: grid;
+      gap: var(--gp-space-1);
+    }
+
+    .label {
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+      color: var(--gp-color-text-muted);
+    }
+
+    .name {
+      font: var(--gp-text-title-l);
+      overflow-wrap: anywhere;
+    }
+
+    .origin,
+    .hint {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .unverified {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-3);
+      margin-top: var(--gp-space-2);
+    }
+
+    .weight {
+      display: grid;
+      gap: var(--gp-space-1);
+    }
+
+    .deviates {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-2);
+      color: var(--gp-color-notice-text);
+      font: var(--gp-text-body-s);
+      --gp-icon-size: 16px;
+    }
+
+    .error {
+      color: var(--gp-color-error-text);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gp-space-2);
+    }
+
+    .exercises {
+      display: grid;
+      gap: var(--gp-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .exercises li {
+      padding: var(--gp-space-3) var(--gp-space-4);
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface);
+    }
+
+    .footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      padding: var(--gp-space-3) 0;
+      background: var(--gp-color-ground);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EquipmentEdit {
+  private readonly store = inject(EquipmentStore);
+  private readonly library = inject(ExerciseLibraryService);
+  private readonly language = inject(PreferencesService).language;
+  private readonly format = inject(FormatService);
+  private readonly sheets = inject(SheetService);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
+  private readonly text = inject(EquipmentText);
+
+  /** Routenparameter: Gym und Gerät. */
+  readonly id = input.required<string>();
+  readonly equipmentId = input.required<string>();
+
+  protected readonly weightFields = WEIGHT_FIELDS;
+  protected readonly statuses = EQUIPMENT_STATUSES;
+  protected readonly limit = EQUIPMENT_LIMITS.weight;
+  protected readonly maxQuantity = EQUIPMENT_LIMITS.quantity;
+
+  private readonly loaded = signal(false);
+  private readonly model = signal<EquipmentModel | null>(null);
+  private readonly types = signal<readonly EquipmentType[]>(DEFAULT_EQUIPMENT_TYPES);
+  /** Eingaben; `null` bei einem Gewicht heißt „Wert des Datensatzes“. */
+  protected readonly weights = signal<Weights>({
+    weightMin: null,
+    weightMax: null,
+    weightStep: null,
+  });
+  private readonly restored = signal<ReadonlySet<WeightField>>(new Set());
+  protected readonly quantity = signal(1);
+  protected readonly area = signal('');
+  private initialized: string | null = null;
+
+  protected readonly item = computed(() => this.store.item(this.equipmentId()));
+  protected readonly missing = computed(() => this.loaded() && this.item() === null);
+  protected readonly hasWeights = computed(() =>
+    WEIGHT_FIELDS.some((field) => this.weights()[field] !== null),
+  );
+  protected readonly invalid = computed(() =>
+    rangeInvalid(this.weights().weightMin, this.weights().weightMax),
+  );
+
+  protected readonly exerciseNames = computed(() => {
+    const all = this.library.exercises() ?? [];
+    const de = this.language() === 'de';
+    // Nicht auflösbare Übungen (z. B. eine abgelehnte eigene Übung einer anderen Person) still überspringen
+    return (this.item()?.exerciseIds ?? [])
+      .map((id) => all.find((item) => item.id === id))
+      .filter((exercise) => exercise !== undefined)
+      .map((exercise) => (de ? exercise.nameDe : exercise.nameEn));
+  });
+
+  constructor() {
+    void this.store.types().then((types) => this.types.set(types));
+    effect(() => {
+      const gymId = this.id();
+      untracked(() => void this.store.refresh(gymId).finally(() => this.loaded.set(true)));
+    });
+    // Eingaben einmal aus dem Gerät belegen, den Datensatz für „Wert des Datensatzes“ dazuladen
+    effect(() => {
+      const device = this.item();
+      if (!device || this.initialized === device.id) return;
+      this.initialized = device.id;
+      untracked(() => {
+        this.weights.set({
+          weightMin: device.weightMin,
+          weightMax: device.weightMax,
+          weightStep: device.weightStep,
+        });
+        this.quantity.set(device.quantity);
+        this.area.set(device.area ?? '');
+        void this.store
+          .model(device.modelId)
+          .then((model) => this.model.set(model))
+          .catch(() => undefined);
+      });
+    });
+  }
+
+  protected origin(device: GymEquipment): string {
+    const origin = this.t(`gyms.edit.origin.${device.origin ?? 'member'}`);
+    return device.modelUpdatedAt
+      ? this.t('gyms.edit.originStand', {
+          origin,
+          date: this.format.date(device.modelUpdatedAt, 'year'),
+        })
+      : origin;
+  }
+
+  /** Wert des Datensatzes als Text, wenn das Gerät hier abweicht und er bekannt ist; sonst leer. */
+  protected deviates(device: GymEquipment, field: WeightField): string | null {
+    if (this.restored().has(field) || !device[`${field}Custom`]) return null;
+    const value = this.model()?.[field];
+    return value === null || value === undefined
+      ? this.t('gyms.edit.deviatesUnknown')
+      : `${this.text.kg(value)} kg`;
+  }
+
+  protected setWeight(field: WeightField, value: number): void {
+    this.weights.update((weights) => ({ ...weights, [field]: value }));
+    this.restored.update((set) => new Set([...set].filter((item) => item !== field)));
+  }
+
+  protected restore(field: WeightField): void {
+    const value = this.model()?.[field] ?? null;
+    this.weights.update((weights) => ({ ...weights, [field]: value }));
+    this.restored.update((set) => new Set([...set, field]));
+  }
+
+  protected startWeights(): void {
+    this.weights.set({ weightMin: 5, weightMax: 100, weightStep: 5 });
+  }
+
+  protected async confirm(device: GymEquipment): Promise<void> {
+    await this.store.confirm(device);
+    this.toast.show(this.t('gyms.equipment.confirmed', { name: device.name }));
+  }
+
+  protected async report(device: GymEquipment, status: EquipmentStatus): Promise<void> {
+    if (device.status === status) return;
+    if (status === 'removed' && device.unverified) await this.store.remove(device);
+    else await this.store.report(device, status);
+    this.toast.show(this.t(`gyms.equipment.reported.${status}`, { name: device.name }));
+  }
+
+  protected async addExercises(device: GymEquipment): Promise<void> {
+    const type = this.types().find((item) => item.id === device.typeId);
+    const picked = await this.sheets.open<string[], ExercisesSheetData>(ExercisesSheet, {
+      label: this.t('gyms.edit.addExercises'),
+      data: {
+        typeId: device.typeId,
+        libraryEquipment: type?.libraryEquipment ?? [],
+        exclude: device.exerciseIds,
+        limit: EQUIPMENT_LIMITS.exercises - device.exerciseIds.length,
+      },
+    }).result;
+    if (!picked || picked.length === 0) return;
+    await this.store.addExercises(device.modelId, picked);
+    this.toast.show(
+      this.t(picked.length === 1 ? 'gyms.edit.addedOne' : 'gyms.edit.added', {
+        count: picked.length,
+      }),
+    );
+  }
+
+  protected async save(device: GymEquipment): Promise<void> {
+    const values: { -readonly [K in keyof EquipmentValues]: EquipmentValues[K] } = {};
+    if (this.quantity() !== device.quantity) values.quantity = this.quantity();
+    const area = blankToNull(this.area());
+    if (area !== (device.area ?? null)) values.area = area;
+    const restored = this.restored();
+    for (const field of WEIGHT_FIELDS) {
+      const value = this.weights()[field];
+      if (restored.has(field)) {
+        if (device[`${field}Custom`]) values[field] = null;
+      } else if (value !== device[field] && value !== null) {
+        values[field] = value;
+      }
+    }
+    const model = this.model();
+    await this.store.update(device, values, {
+      weightMin: model?.weightMin ?? null,
+      weightMax: model?.weightMax ?? null,
+      weightStep: model?.weightStep ?? null,
+    });
+    this.toast.show(this.t('gyms.edit.saved', { name: device.name }));
+    await this.router.navigate(['/gyms', this.id()], { replaceUrl: true });
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
+}

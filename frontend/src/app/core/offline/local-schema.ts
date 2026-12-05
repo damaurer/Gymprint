@@ -118,6 +118,17 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'gym-preference': 'id',
     },
   },
+  {
+    version: 12,
+    description: 'Gym-Geräte und Gerätedatensätze (#84)',
+    stores: {
+      // Namen wie GymEquipmentSyncHandler (gemeinsame Daten im Bereich des Gyms, mit den Angaben des Datensatzes) und
+      // EquipmentModelSyncHandler (nur auf diesem Gerät erfasste oder ergänzte Datensätze, Stand der Antwort);
+      // Indizes für den Bestand eines Gyms und die Geräte eines Datensatzes
+      'gym-equipment': 'id, gymId, modelId',
+      'equipment-model': 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

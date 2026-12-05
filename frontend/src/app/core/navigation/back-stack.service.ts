@@ -143,6 +143,15 @@ export class BackStackService {
     return new Promise((resolve) => this.waiting.push(resolve));
   }
 
+  /**
+   * Vor einer Navigation direkt nach dem Schließen eines Sheets: wartet auf dessen history.back() und den nächsten
+   * Task, in dem der Router das popstate abgleicht; sonst überholte es die Navigation und nähme sie zurück.
+   */
+  async beforeNavigation(): Promise<void> {
+    await this.settled();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+
   private onPopState(): void {
     if (this.ownBacks > 0) {
       this.ownBacks--;

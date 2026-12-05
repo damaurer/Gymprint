@@ -1,16 +1,17 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import type { DuplicateCandidate, Gym, GymPreference } from '../../core/gyms/gym';
+import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
 import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { ConflictChoiceService } from '../../layout/conflict-choice.service';
 import { LocalStore } from '../../core/offline/local-store.service';
-import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { MyGym } from '../settings/my-gym';
@@ -101,6 +102,15 @@ function providers(
     { provide: CURRENT_LOCATION, useValue: locate },
     { provide: LocalStore, useValue: { database: vi.fn() } },
     { provide: ConflictChoiceService, useValue: { choose: vi.fn() } },
+    {
+      provide: EquipmentStore,
+      useValue: {
+        items: signal([]),
+        localStates: signal(new Map()),
+        inGym: () => [],
+        refresh: vi.fn(async () => true),
+      },
+    },
   ];
 }
 
@@ -255,12 +265,10 @@ describe('GymNew', () => {
     await expectNoA11yViolations(fixture.nativeElement);
   });
 
-  it('requires name and town, creates the gym and asks how it is used', async () => {
+  it('requires name and town, creates the gym and continues to the equipment list', async () => {
     const store = fakeStore();
-    const sheets = { open: vi.fn(() => ({ result: Promise.resolve('home') })) };
-    const { fixture } = await render(GymNew, {
-      providers: [...providers(store), { provide: SheetService, useValue: sheets }],
-    });
+    const { fixture } = await render(GymNew, { providers: providers(store) });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
     await fixture.whenStable();
@@ -281,14 +289,9 @@ describe('GymNew', () => {
         createDespiteDuplicates: false,
       }),
     );
-    await fixture.whenStable();
-    expect(screen.getByRole('heading', { name: 'Geräte' })).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: /Als Kopie eines anderen Gyms starten/ }),
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
-    await vi.waitFor(() => expect(store.setHomeGym).toHaveBeenCalledWith('new-id'));
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(['/gyms', 'new-id', 'setup'], { replaceUrl: true }),
+    );
   });
 });
 

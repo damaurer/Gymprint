@@ -1,6 +1,15 @@
 import { type Page } from '@playwright/test';
 
-import { expect, expectAccessible, localRecord, signedIn, syncedSeq, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  localRecord,
+  signedIn,
+  syncedSeq,
+  test,
+  waitForServiceWorker,
+} from './fixtures';
+import { person, synced } from './sessions';
 
 test.use(signedIn);
 
@@ -67,9 +76,9 @@ test.describe('Gyms', () => {
     await page.getByRole('textbox', { name: /^Ort/ }).fill(`Ort ${token}`);
     await page.getByTestId('gym-next').click();
 
-    await expect(
-      page.getByRole('heading', { level: 2, name: 'Geräte', exact: true }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
+    await expect(page.getByText('Gym anlegen · Schritt 2 von 2')).toBeVisible();
+    await expect(page.getByTestId('gym-setup-count')).toHaveText('0 Geräte erfasst');
     await expect(page.getByTestId('gym-copy')).toBeVisible();
     await expectAccessible(page);
     await page.getByTestId('gym-done').click();
@@ -93,5 +102,139 @@ test.describe('Gyms', () => {
     await openSearch(page);
     await page.getByRole('searchbox', { name: 'Gym oder Ort' }).fill(name);
     await expect(page.getByTestId('gym-results').getByRole('link', { name })).toBeVisible();
+  });
+});
+
+/** Legt ein Gym an und landet auf „Schritt 2 von 2“ (#84). */
+async function createGym(page: Page, name: string, city: string): Promise<string> {
+  await page.goto('/gyms/new');
+  await page.getByRole('textbox', { name: /^Name/ }).fill(name);
+  await page.getByRole('textbox', { name: /^Ort/ }).fill(city);
+  await page.getByTestId('gym-next').click();
+  await expect(page).toHaveURL(/\/gyms\/[0-9a-f-]{36}\/setup$/);
+  await expect(page.getByTestId('gym-setup-count')).toHaveText('0 Geräte erfasst');
+  return page.url().split('/').at(-2)!;
+}
+
+/** Erfasst über „Gerät hinzufügen“ ein neues Gerät (`GeraetNeu`) mit Art Kabelzug und den ersten beiden Übungen. */
+async function createEquipment(page: Page, name: string): Promise<string[]> {
+  await page.getByTestId('equipment-add').click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('searchbox', { name: 'Gerät suchen' }).fill(name);
+  await sheet.getByRole('button', { name: `„${name}“ als neues Gerät erfassen` }).click();
+  await expect(page).toHaveURL(/\/equipment\/new\?/);
+  await expect(page.getByTestId('equipment-name')).toHaveValue(name);
+  // Das Optionsfeld liegt unter seiner Karte; geklickt wird die Karte wie beim Antippen
+  await page.locator('label', { has: page.getByRole('radio', { name: /Kabelzug/ }) }).click();
+  await expect(page.getByRole('radio', { name: /Kabelzug/ })).toBeChecked();
+  // Smartphone: drei Schritte; ab 900 px alles auf einer Seite
+  for (let step = 0; step < 2 && (await page.getByTestId('equipment-next').isVisible()); step++)
+    await page.getByTestId('equipment-next').click();
+  await expect(page.getByRole('heading', { name: 'Passend zu „Kabelzug“' })).toBeVisible();
+  const list = page.getByTestId('equipment-exercises');
+  const names: string[] = [];
+  for (const index of [0, 1]) {
+    const item = list.getByRole('button').nth(index);
+    names.push((await item.locator('.name').textContent())!.trim());
+    await item.click();
+  }
+  await expect(page.getByTestId('equipment-new-count')).toContainText('2 Übungen gewählt');
+  await expectAccessible(page);
+  await page.getByTestId('equipment-new-save').click();
+  return names;
+}
+
+test.describe('Gym einrichten und Geräte pflegen', () => {
+  // Je Test neue Personen: die Projekte laufen parallel, das Tageslimit gilt je Person
+  test.describe.configure({ timeout: 120_000 });
+  test('Abnahmekriterium 27: B übernimmt das Gerät von A in drei Eingaben ohne Neuerfassung', async ({
+    browser,
+  }, testInfo) => {
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    const deviceName = `Kabelturm ${token}`;
+
+    // Person A: Gym anlegen, neues Gerät mit zwei Übungen erfassen
+    const a = await person(browser, testInfo);
+    await createGym(a.page, `Alphahalle ${token}`, `Aachen ${token}`);
+    await expectAccessible(a.page);
+    const exercises = await createEquipment(a.page, deviceName);
+    await expect(a.page).toHaveURL(/\/setup$/);
+    await expect(a.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(a.page.getByTestId('gym-setup')).toContainText(deviceName);
+    await synced(a.page);
+    await a.page.context().close();
+
+    // Person B: eigenes Gym, „Gerät hinzufügen“ – Suche, Auswahl, Speichern
+    const b = await person(browser, testInfo);
+    const gymB = await createGym(b.page, `Betahalle ${token}`, `Bonn ${token}`);
+    await b.page.getByTestId('equipment-add').click();
+    const sheet = b.page.getByRole('dialog');
+    await sheet.getByRole('searchbox', { name: 'Gerät suchen' }).fill(token); // 1
+    const result = sheet
+      .getByTestId('equipment-results')
+      .getByRole('button', { name: new RegExp(deviceName) });
+    await expect(result).toContainText('2 Übungen');
+    await expectAccessible(b.page);
+    await result.click(); // 2
+    await expect(sheet.getByTestId('equipment-chosen')).toContainText(deviceName);
+    await sheet.getByTestId('equipment-save').click(); // 3
+    await expect(sheet).toBeHidden();
+    await expect(b.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await synced(b.page);
+
+    // Übungen kommen mit: die Bearbeitung zeigt beide, ohne dass B sie eingegeben hat
+    await b.page.goto(`/gyms/${gymB}`);
+    await expect(b.page.getByTestId('gym-equipment-count')).toHaveText('1');
+    const row = b.page.getByTestId('gym-page').getByText(deviceName);
+    await expect(row).toBeVisible();
+    await expectAccessible(b.page);
+    await row.click();
+    await expect(b.page).toHaveURL(new RegExp(`/gyms/${gymB}/equipment/[0-9a-f-]{36}$`));
+    const assigned = b.page.getByTestId('equipment-edit-exercises');
+    for (const name of exercises) await expect(assigned).toContainText(name);
+    await expectAccessible(b.page);
+
+    // Abhakliste: ein weiteres Gym von B als Kopie von A
+    await createGym(b.page, `Gammahalle ${token}`, `Gera ${token}`);
+    await b.page.getByTestId('gym-copy').click();
+    const source = b.page.getByRole('dialog');
+    await source.getByRole('searchbox').fill(`Alphahalle ${token}`);
+    await source.getByRole('button', { name: 'Wählen' }).first().click();
+    await expect(b.page).toHaveURL(/\/copy\/[0-9a-f-]{36}$/);
+    await expect(b.page.getByTestId('checklist-count')).toHaveText('0 Geräte ausgewählt');
+    await expectAccessible(b.page);
+    await b.page.getByRole('checkbox', { name: new RegExp(deviceName) }).check();
+    await expect(b.page.getByTestId('checklist-count')).toHaveText('1 Gerät ausgewählt');
+    await b.page.getByTestId('checklist-done').click();
+    await expect(b.page).toHaveURL(/\/setup$/);
+    await expect(b.page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(b.page.getByTestId('gym-setup')).toContainText(deviceName);
+    await b.page.context().close();
+  });
+
+  test('erfasst ohne Verbindung ein Gerät; nach dem Abgleich sieht es ein zweites Gerät', async ({
+    browser,
+  }, testInfo) => {
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    const deviceName = `Beinpresse ${token}`;
+    const { page, device } = await person(browser, testInfo);
+    const gymId = await createGym(page, `E2E ${token} Offline`, `Ort ${token}`);
+    await synced(page);
+    await waitForServiceWorker(page);
+
+    await page.context().setOffline(true);
+    await createEquipment(page, deviceName);
+    await expect(page.getByTestId('gym-setup-count')).toHaveText('1 Gerät erfasst');
+    await expect(page.getByTestId('gym-setup')).toContainText('wird übertragen');
+    await page.context().setOffline(false);
+    await synced(page);
+    await expect(page.getByTestId('gym-setup')).not.toContainText('wird übertragen');
+
+    const second = await (await device()).newPage();
+    await second.goto(`/gyms/${gymId}`);
+    await expect(second.getByTestId('gym-equipment-count')).toHaveText('1');
+    await expect(second.getByTestId('gym-page')).toContainText(deviceName);
+    await second.context().close();
+    await page.context().close();
   });
 });

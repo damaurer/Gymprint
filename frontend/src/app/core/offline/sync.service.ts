@@ -556,9 +556,14 @@ export class SyncService {
           ? String(conflict.server['id'])
           : null;
       if (serverId === conflict.objectId) return;
+      // Abgelehnte Änderung an einem Objekt, das der Server kennt (z. B. Meldung an einem Gym-Gerät, #84): Das Objekt
+      // bleibt; den Stand des Servers bringt der nächste Abgleich bzw. das nächste Laden.
+      const existing = hasTable(db, conflict.entity)
+        ? await db.records(conflict.entity).get(conflict.objectId)
+        : undefined;
+      if (existing?.version !== undefined) return;
       await rule?.adopt(db, conflict.objectId, serverId);
-      if (hasTable(db, conflict.entity))
-        await db.records(conflict.entity).delete(conflict.objectId);
+      if (existing) await db.records(conflict.entity).delete(conflict.objectId);
     });
     if (choice === 'local') void this.sync();
   }
