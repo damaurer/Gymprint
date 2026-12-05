@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -194,6 +195,19 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     @Override
     protected Optional<WorkoutSession> find(UUID ownerId, UUID id) {
         return sessions.findByIdAndOwnerId(id, ownerId);
+    }
+
+    /**
+     * Eine Seite der Änderungsfolge mit vielen Einheiten (Nachholen nach langer Pause, zweites Gerät, Import) in zwei
+     * Abfragen statt einer je Einheit, Übung und Satzliste (#257).
+     */
+    @Override
+    protected List<WorkoutSession> findAll(UUID ownerId, Collection<UUID> ids) {
+        List<WorkoutSession> found = sessions.findAllWithExercises(ownerId, ids);
+        if (!found.isEmpty()) {
+            sessions.fetchSetsOf(ownerId, ids);
+        }
+        return found;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package app.gymprint.sync.service;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +27,19 @@ public interface SyncHandler {
 
     /** Aktueller Stand eines Objekts für {@code changes}; leer, wenn es nicht (mehr) existiert. */
     Optional<Map<String, Object>> read(UUID ownerId, UUID id);
+
+    /**
+     * Aktueller Stand mehrerer Objekte für eine Seite von {@code changes} (#257); IDs ohne Objekt fehlen im Ergebnis.
+     * Standard: einzeln über {@link #read}. Entitäten mit vielen Änderungen je Seite (Einheiten, Wochenwerte) lesen
+     * gebündelt, damit die Zahl der Abfragen nicht mit der Zahl der Zeilen wächst.
+     */
+    default Map<UUID, Map<String, Object>> readAll(UUID ownerId, Collection<UUID> ids) {
+        Map<UUID, Map<String, Object>> result = new LinkedHashMap<>();
+        for (UUID id : ids) {
+            read(ownerId, id).ifPresent(state -> result.put(id, state));
+        }
+        return result;
+    }
 
     /** Alle Objekte der Person für die Erstbefüllung, eines nach dem anderen. */
     void snapshot(UUID ownerId, Consumer<Map<String, Object>> sink);

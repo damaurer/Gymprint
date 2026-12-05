@@ -8,6 +8,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,6 +52,16 @@ public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implem
     protected abstract Set<String> fields();
 
     protected abstract Optional<E> find(UUID ownerId, UUID id);
+
+    /**
+     * Mehrere Objekte der Person für {@link #readAll} (#257); fremde und unbekannte IDs fehlen. Standard: einzeln über
+     * {@link #find}; Handler mit vielen Änderungen je Seite laden gebündelt.
+     */
+    protected List<E> findAll(UUID ownerId, Collection<UUID> ids) {
+        List<E> found = new ArrayList<>();
+        ids.forEach(id -> find(ownerId, id).ifPresent(found::add));
+        return found;
+    }
 
     /** Ist die ID schon vergeben, auch bei einer anderen Person? Das Ergebnis dringt nie nach außen. */
     protected abstract boolean idTaken(UUID id);
@@ -120,9 +131,19 @@ public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implem
         };
     }
 
+    /** Endgültig, damit {@link #readAll} denselben Stand liefert (#257). */
     @Override
-    public Optional<Map<String, Object>> read(UUID ownerId, UUID id) {
+    public final Optional<Map<String, Object>> read(UUID ownerId, UUID id) {
         return find(ownerId, id).map(this::state);
+    }
+
+    @Override
+    public Map<UUID, Map<String, Object>> readAll(UUID ownerId, Collection<UUID> ids) {
+        Map<UUID, Map<String, Object>> result = new java.util.LinkedHashMap<>();
+        if (!ids.isEmpty()) {
+            findAll(ownerId, ids).forEach(entity -> result.put(entity.getId(), state(entity)));
+        }
+        return result;
     }
 
     @Override

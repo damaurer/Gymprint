@@ -113,14 +113,28 @@ public class SyncFeedService {
         });
     }
 
+    /**
+     * Stand je Zeile; je Entität ein gebündeltes Lesen über {@link SyncHandler#readAll} (#257), damit eine Seite nicht
+     * eine Abfrage je Zeile kostet. Gelöschte und inzwischen gelöschte Objekte haben keinen Stand.
+     */
     private List<ChangeDto> dtos(UUID ownerId, List<SyncChangeStore.Row> rows) {
+        Map<String, java.util.Set<UUID>> idsByEntity = new java.util.LinkedHashMap<>();
+        for (SyncChangeStore.Row row : rows) {
+            if (SyncChangeKind.valueOf(row.kind()) != SyncChangeKind.DELETED) {
+                idsByEntity.computeIfAbsent(row.entity(), entity -> new java.util.LinkedHashSet<>()).add(row.entityId());
+            }
+        }
+        Map<String, Map<UUID, Map<String, Object>>> states = new java.util.HashMap<>();
+        idsByEntity.forEach((entity, ids) ->
+            states.put(entity, handlers.find(entity).map(handler -> handler.readAll(ownerId, ids)).orElse(Map.of()))
+        );
         return rows
             .stream()
             .map(row -> {
                 SyncChangeKind kind = SyncChangeKind.valueOf(row.kind());
                 Map<String, Object> data = kind == SyncChangeKind.DELETED
                     ? null
-                    : handlers.find(row.entity()).flatMap(handler -> handler.read(ownerId, row.entityId())).orElse(null);
+                    : states.getOrDefault(row.entity(), Map.of()).get(row.entityId());
                 return new ChangeDto(row.seq(), row.entity(), row.entityId(), kind, row.version(), row.changedAt(), data);
             })
             .toList();

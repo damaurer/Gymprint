@@ -4,6 +4,7 @@ import app.gymprint.repository.OwnedRepository;
 import app.gymprint.workout.domain.WorkoutSession;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,24 @@ import org.springframework.data.repository.query.Param;
 /** Abgeschlossene Einheiten einer Person (#64); nur eigentümergebundene Methoden (ADR 0018). */
 public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession> {
     List<WorkoutSession> findAllByOwnerIdOrderByStartedAtAscIdAsc(UUID ownerId);
+
+    /**
+     * Mehrere Einheiten mit ihren Übungen in einer Abfrage, für eine Seite der Änderungsfolge (#257). Die Sätze lädt
+     * {@link #fetchSetsOf} danach in einer zweiten Abfrage (zwei Listen auf einmal lassen sich nicht holen).
+     */
+    @Query(
+        "select distinct s from WorkoutSession s left join fetch s.exercises e where s.ownerId = :ownerId and s.id in :ids order by s.id, e.position"
+    )
+    List<WorkoutSession> findAllWithExercises(@Param("ownerId") UUID ownerId, @Param("ids") Collection<UUID> ids);
+
+    /**
+     * Initialisiert die Sätze der Übungen dieser Einheiten im Persistenzkontext (#257); das Ergebnis selbst wird nicht
+     * gebraucht. Nur zusammen mit {@link #findAllWithExercises} in derselben Transaktion.
+     */
+    @Query(
+        "select distinct e from SessionExercise e left join fetch e.sets st where e.session.ownerId = :ownerId and e.session.id in :ids order by e.id, st.position"
+    )
+    List<app.gymprint.workout.domain.SessionExercise> fetchSetsOf(@Param("ownerId") UUID ownerId, @Param("ids") Collection<UUID> ids);
 
     /** IDs der Einheiten in zeitlicher Reihenfolge, ohne sie zu laden (Neuberechnung großer Verläufe, #94). */
     @Query("select s.id from WorkoutSession s where s.ownerId = :ownerId order by s.startedAt asc, s.id asc")
