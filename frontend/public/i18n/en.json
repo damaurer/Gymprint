@@ -121,7 +121,8 @@
       "skeleton": "Loading placeholders",
       "empty": "Empty state",
       "overlays": "Sheets and dialogs",
-      "forms": "Forms"
+      "forms": "Forms",
+      "frame": "Frame"
     },
     "sample": {
       "weight": "Weight",
@@ -195,7 +196,108 @@
       "year": "Year",
       "more": "More actions",
       "tooltip": "Volume = weight × reps, across all sets",
-      "tooltipTrigger": "What is volume?"
+      "tooltipTrigger": "What is volume?",
+      "planProposal": "Plan proposal"
+    }
+  },
+  "app": {
+    "name": "Gymprint"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "homeBrand": "Gymprint, go to home",
+    "plans": "Plans",
+    "statistics": "Statistics",
+    "rivals": "Rivals",
+    "nutrition": "Nutrition",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "account": "Account",
+    "rivalsUnread": "new messages from rivals",
+    "rivalsUnreadCount": "{{count}} new messages"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "back": "Back",
+    "loading": "Loading …",
+    "list": "List",
+    "detail": "Detail",
+    "ai": {
+      "name": "AI coach",
+      "state": {
+        "ready": "ready",
+        "working": "working",
+        "action": "action needed",
+        "error": "error"
+      }
+    },
+    "status": {
+      "offline": "Offline – everything except AI available",
+      "pendingOne": "{{count}} change not synced",
+      "pendingOther": "{{count}} changes not synced",
+      "conflictOne": "{{count}} conflict",
+      "conflictOther": "{{count}} conflicts",
+      "update": "New version available",
+      "reload": "Reload"
+    },
+    "placeholder": {
+      "text": "This area is being built.",
+      "example": "Sample entry"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "group": {
+      "global": "Everywhere"
+    },
+    "global": {
+      "search": "Search",
+      "help": "This overview"
+    },
+    "key": {
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "shift": "Shift",
+      "space": "Space",
+      "enter": "Enter",
+      "pageUp": "Page ↑",
+      "pageDown": "Page ↓",
+      "escape": "Esc"
+    }
+  },
+  "area": {
+    "plans": {
+      "new": "New plan",
+      "edit": "Edit plan",
+      "exercise": "Configure exercise"
+    },
+    "history": "History",
+    "historyDetail": "Session",
+    "exercises": "Exercise library",
+    "share": "Shared plan",
+    "program": "My program",
+    "programProposal": "Plan proposal",
+    "programHistory": "Version history",
+    "profile": "Fitness profile",
+    "onboarding": "First conversation",
+    "gyms": "Gyms",
+    "gym": "Gym",
+    "gymNew": "Add gym",
+    "gymEdit": "Maintain equipment",
+    "gymHistory": "Change history",
+    "rivalsConnect": "Add rival",
+    "rival": "Rival",
+    "admin": "Administration",
+    "welcome": "Welcome"
+  },
+  "workout": {
+    "title": "Workout",
+    "leave": {
+      "title": "Leave workout?",
+      "message": "Your workout stays saved and keeps running. You can come back later.",
+      "confirm": "Leave",
+      "cancel": "Keep training"
     }
   }
 }

@@ -120,6 +120,19 @@
           <gp-skeleton shape="card" />
         </div>
 
+        <h3>{{ 'devUi.section.frame' | translate }}</h3>
+        <div class="row">
+          @for (state of aiStates; track state) {
+            <gp-ai-button [state]="state" />
+          }
+        </div>
+        <gp-ai-button
+          variant="entry"
+          state="action"
+          [detail]="'devUi.sample.planProposal' | translate"
+        />
+        <gp-status-bar [offline]="true" [pending]="3" [conflicts]="1" [updateAvailable]="true" />
+
         <h3>{{ 'devUi.section.overlays' | translate }}</h3>
         <div class="row">
           <button gpButton="secondary" type="button" (click)="openPlanMenu()">

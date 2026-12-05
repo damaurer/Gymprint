@@ -101,7 +101,7 @@ Der Bereich **Kontrahenten** hat keinen eigenen Platz in der Bottom-Navigation, 
 
 ### 4.3 Desktop (Stufe XL)
 
-- Ausgeklappte **Seitenleiste** links mit Logo, Navigation (bei eingeschaltetem Modus einschließlich „Kontrahenten“ mit Zähler ungelesener Mitteilungen), darunter der KI-Trainer-Eintrag mit Statusanzeige und ganz unten Konto und Abmelden.
+- Ausgeklappte **Seitenleiste** links mit Logo, Navigation (Home, Pläne, **Statistik**, bei eingeschaltetem Modus „Kontrahenten“ mit Zähler ungelesener Mitteilungen, Ernährung, Einstellungen), darunter der KI-Trainer-Eintrag mit Statusanzeige und ganz unten Konto und Abmelden. Statistik steht nur hier als eigener Eintrag; auf Smartphone und Tablet führt der Weg über das Dashboard (Klärung #23 Punkt 6).
 - Optional ein **rechtes Seitenpanel** für den KI-Trainer: Der Chat kann neben jedem Bildschirm geöffnet bleiben, z. B. neben der Planbearbeitung, damit die Person dem Trainer Anweisungen gibt und das Ergebnis sofort sieht.
 - Inhalte sind auf eine maximale Breite begrenzt und zentriert, damit Zeilen lesbar bleiben.
 - Tastaturkürzel für häufige Aktionen (z. B. neue Suche, Satz abschließen), mit Übersicht über die Hilfe.

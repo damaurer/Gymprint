@@ -1,0 +1,68 @@
+<a class="skip" href="#main" (click)="skipToContent($event)">{{ 'shell.skip' | translate }}</a>
+
+@if (mode() !== 'bar') {
+  <gp-main-nav
+    class="side"
+    [mode]="mode()"
+    [aiActive]="aiActive()"
+    (aiLongPress)="onAiLongPress()"
+  />
+}
+
+<div class="column">
+  <header class="header" [class.brand]="page().brand">
+    @if (page().back; as back) {
+      <a
+        gpButton="icon"
+        class="back"
+        [routerLink]="back"
+        [attr.aria-label]="'shell.back' | translate"
+      >
+        <gp-icon name="chevron-left" />
+      </a>
+    } @else if (mode() === 'bar' || (page().brand && mode() === 'rail')) {
+      <span class="mark" [class.with-wordmark]="page().brand" aria-hidden="true">
+        <gp-logo [decorative]="true" />
+        @if (page().brand) {
+          <span class="wordmark">GYMPRINT</span>
+        }
+      </span>
+    }
+    <h1 #heading class="title" tabindex="-1" [class.gp-sr-only]="page().brand">
+      {{ page().title | translate }}
+    </h1>
+    <div class="action">
+      <ng-container [ngTemplateOutlet]="state.headerAction()" />
+    </div>
+  </header>
+
+  <gp-status-bar
+    class="status"
+    [offline]="state.offline()"
+    [pending]="state.pendingChanges()"
+    [conflicts]="state.conflicts()"
+    [updateAvailable]="state.updateAvailable()"
+  />
+
+  <main id="main" class="main" tabindex="-1" [attr.aria-busy]="loading() || null">
+    @if (loading()) {
+      <div class="loading">
+        <span class="gp-sr-only">{{ 'shell.loading' | translate }}</span>
+        <gp-skeleton class="text short" />
+        <gp-skeleton class="card" />
+        <gp-skeleton class="card" />
+      </div>
+    }
+    <div class="outlet" [hidden]="loading()">
+      <router-outlet />
+    </div>
+  </main>
+</div>
+
+@if (mode() === 'sidebar' && state.aiPanelOpen()) {
+  <aside class="ai-panel" [attr.aria-label]="'shell.ai.name' | translate"></aside>
+}
+
+@if (mode() === 'bar') {
+  <gp-main-nav mode="bar" [aiActive]="aiActive()" (aiLongPress)="onAiLongPress()" />
+}

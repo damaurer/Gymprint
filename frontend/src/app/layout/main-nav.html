@@ -1,0 +1,87 @@
+<nav class="nav" [attr.aria-label]="'nav.label' | translate">
+  @if (mode() !== 'bar') {
+    <a class="brand" routerLink="/" [attr.aria-label]="'nav.homeBrand' | translate">
+      <gp-logo [decorative]="true" />
+      @if (mode() === 'sidebar') {
+        <span class="wordmark" aria-hidden="true">GYMPRINT</span>
+      }
+    </a>
+  }
+
+  @if (mode() === 'rail') {
+    <gp-ai-button
+      class="ai"
+      [state]="state.aiState()"
+      [detail]="state.aiDetail()"
+      [active]="aiActive()"
+      (longPress)="aiLongPress.emit()"
+    />
+  }
+
+  <ul class="items" role="list">
+    @for (item of items(); track item.path) {
+      @if (mode() === 'bar' && $index === 2) {
+        <li class="ai-slot">
+          <gp-ai-button
+            [state]="state.aiState()"
+            [detail]="state.aiDetail()"
+            [active]="aiActive()"
+            (longPress)="aiLongPress.emit()"
+          />
+        </li>
+      }
+      <li>
+        <a
+          class="item"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >
+          <span class="icon">
+            <gp-icon [name]="item.icon" />
+            @if (
+              unread() > 0 &&
+              ((mode() === 'bar' && item.path === '/') ||
+                (mode() === 'rail' && item.path === '/rivals'))
+            ) {
+              <span class="dot" aria-hidden="true"></span>
+            }
+          </span>
+          <span class="label">{{ item.label | translate }}</span>
+          @if (unread() > 0 && mode() === 'bar' && item.path === '/') {
+            <span class="gp-sr-only">, {{ 'nav.rivalsUnread' | translate }}</span>
+          }
+          @if (unread() > 0 && item.path === '/rivals') {
+            @if (mode() === 'sidebar') {
+              <span class="count gp-num" aria-hidden="true">{{ unread() }}</span>
+            }
+            <span class="gp-sr-only"
+              >, {{ 'nav.rivalsUnreadCount' | translate: { count: unread() } }}</span
+            >
+          }
+        </a>
+      </li>
+    }
+  </ul>
+
+  @if (mode() === 'sidebar') {
+    <gp-ai-button
+      variant="entry"
+      class="ai-entry gp-ring"
+      [state]="state.aiState()"
+      [detail]="state.aiDetail()"
+      [active]="aiActive()"
+      (longPress)="aiLongPress.emit()"
+    />
+
+    <div class="account">
+      @if (account.account(); as person) {
+        <span class="person">{{ person.name ?? person.login }}</span>
+        <a class="logout" href="/logout">{{ 'nav.logout' | translate }}</a>
+      } @else {
+        <span class="person">{{ 'nav.account' | translate }}</span>
+      }
+    </div>
+  }
+</nav>

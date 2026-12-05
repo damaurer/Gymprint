@@ -17,6 +17,7 @@ export const ICON_NAMES = [
   'chevron-up',
   'close',
   'cloud-check',
+  'cloud-off',
   'copy',
   'download',
   'drag-handle',
@@ -54,4 +55,4 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = '047bf95eddbd';
+export const ICON_SPRITE_VERSION = 'ee6ccd220cd6';

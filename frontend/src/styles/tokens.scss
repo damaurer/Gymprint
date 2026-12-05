@@ -152,6 +152,11 @@
   --gp-stepper-size: 64px; /* Plus/Minus der großen Zahleneingabe (Artboard „Training“) */
   --gp-chip-height: 32px; /* sichtbar; Trefferfläche bleibt 48 px */
   --gp-nav-height: 72px; /* Bottom-Navigation, Abstand für Toasts und schwebende Leisten */
+  --gp-header-height: 56px; /* Kopfzeile auf dem Smartphone, zuzüglich Sicherheitsbereich */
+  --gp-rail-width: 92px; /* Navigationsschiene ab Stufe L */
+  --gp-sidebar-width: 248px; /* Seitenleiste ab Stufe XL */
+  --gp-ai-panel-width: 400px; /* rechtes KI-Seitenpanel ab Stufe XL (#101) */
+  --gp-ai-button-size: 64px; /* KI-Schaltfläche in der Bottom-Navigation */
   --gp-mic-min: 64px;
 
   /* Rundungen */

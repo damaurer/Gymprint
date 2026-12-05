@@ -1,4 +1,5 @@
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 interface Entry {
   readonly id: number;
@@ -7,9 +8,25 @@ interface Entry {
   inHistory: boolean;
 }
 
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
+
+/** Abfangen der Zurück-Geste, z. B. im aktiven Training (#36). */
+export interface BackIntercept {
+  /**
+   * Verlässt die Seite tatsächlich: geht hinter den abfangenden Eintrag zurück. War die Seite der
+   * Einstieg in die App (Direktaufruf, Neuladen, PWA-Start), führt der Weg stattdessen zur Startseite,
+   * statt die App zu verlassen oder stehen zu bleiben.
+   */
+  leave(): Promise<void>;
+  /** Hebt das Abfangen auf, z. B. beim Verlassen über einen Link. */
+  dispose(): void;
+}
+
 /**
  * Stapel für alles, was die Zurück-Geste vor dem Seitenwechsel schließen soll (docs/04 §7):
- * Sheets und Dialoge (#35), später Detailbereich und Training (#36).
+ * zuerst Sheets und Dialoge (#35), dann der Detailbereich, dann der Bildschirm. Der Detailbereich
+ * hat eine eigene Route (/history/:id), die Zurück-Geste führt also ohne Eintrag hier zur Liste.
+ * Das Training fängt die Geste mit `intercept` ab und fragt nach, statt unbemerkt zu verlassen.
  *
  * Jeder Eintrag legt einen Eintrag in der Browser-Historie an (gleiche URL). Die Zurück-Geste
  * nimmt ihn wieder heraus und schließt das oberste Element. Schließt sich das Element auf anderem
@@ -24,13 +41,17 @@ interface Entry {
 @Injectable({ providedIn: 'root' })
 export class BackStackService {
   private readonly window = inject(DOCUMENT).defaultView!;
+  private readonly router = inject(Router);
   private readonly entries: Entry[] = [];
   private nextId = 0;
   /** Anzahl eigener history.back()-Aufrufe, deren popstate nichts schließen darf. */
   private ownBacks = 0;
+  private readonly waiting: (() => void)[] = [];
 
   constructor() {
-    this.window.addEventListener('popstate', () => this.onPopState());
+    const listener = () => this.onPopState();
+    this.window.addEventListener('popstate', listener);
+    inject(DestroyRef).onDestroy(() => this.window.removeEventListener('popstate', listener));
   }
 
   get size(): number {
@@ -60,11 +81,62 @@ export class BackStackService {
     }
   }
 
+  /**
+   * Fängt die Zurück-Geste ab, solange die Seite steht: `onBack` läuft statt des Seitenwechsels,
+   * danach ist der Eintrag wieder scharf. Mit `leave()` geht es wirklich zurück.
+   */
+  intercept(onBack: () => void): BackIntercept {
+    let id = -1;
+    let active = true;
+    const arm = () => {
+      id = this.push(() => {
+        if (!active) return;
+        arm();
+        onBack();
+      });
+    };
+    arm();
+    return {
+      leave: async () => {
+        active = false;
+        // Eine eben geschlossene Rückfrage nimmt ihren Eintrag erst nach dem Ergebnis zurück.
+        await nextTask();
+        await this.settled();
+        // Vor der Seite liegt nur dann ein Eintrag der App, wenn der Router schon vorher navigiert hat.
+        const hasPrevious = !!this.router.lastSuccessfulNavigation()?.previousNavigation;
+        if (hasPrevious) {
+          this.release(id, { restoreHistory: false });
+          // abfangender Eintrag und der Eintrag der Seite selbst
+          this.window.history.go(-2);
+          return;
+        }
+        // Abfangenden Eintrag zurücknehmen, dann den Eintrag der Seite durch die Startseite ersetzen.
+        this.release(id);
+        await this.settled();
+        // Der Router gleicht popstate erst im nächsten Task ab; sonst überholte das die Navigation.
+        await nextTask();
+        await this.router.navigateByUrl('/', { replaceUrl: true });
+      },
+      dispose: () => {
+        active = false;
+        this.release(id, { restoreHistory: false });
+      },
+    };
+  }
+
+  /** Wartet, bis eigene history.back()-Aufrufe verarbeitet sind. */
+  private settled(): Promise<void> {
+    if (this.ownBacks === 0) return Promise.resolve();
+    return new Promise((resolve) => this.waiting.push(resolve));
+  }
+
   private onPopState(): void {
     if (this.ownBacks > 0) {
       this.ownBacks--;
-      if (this.ownBacks === 0)
+      if (this.ownBacks === 0) {
         this.entries.filter((e) => !e.inHistory).forEach((e) => this.pushHistory(e));
+        this.waiting.splice(0).forEach((resolve) => resolve());
+      }
       return;
     }
     this.entries.pop()?.close();
