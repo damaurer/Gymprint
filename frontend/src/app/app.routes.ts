@@ -63,7 +63,7 @@ export const routes: Routes = [
   {
     // Lebende Referenz der Basisbausteine (#34), nur im Entwicklungsbuild (pnpm start)
     path: 'dev/ui',
-    canMatch: [() => isDevMode()],
+    canMatch: [() => isDevMode(), withAreaTranslations('statistics')],
     loadComponent: () => import('./features/dev-ui/dev-ui').then((m) => m.DevUi),
     data: { title: 'devUi.title' } satisfies PageData,
   },

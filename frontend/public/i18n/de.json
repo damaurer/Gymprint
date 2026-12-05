@@ -245,7 +245,8 @@
       "overlays": "Sheets und Dialoge",
       "forms": "Formulare",
       "frame": "Rahmen",
-      "table": "Tabelle"
+      "table": "Tabelle",
+      "charts": "Diagramme"
     },
     "sample": {
       "weight": "Gewicht",
@@ -325,6 +326,39 @@
     "table": {
       "name": "Übung",
       "sets": "Sätze"
+    },
+    "chart": {
+      "frequency": "Häufigkeit",
+      "frequencyStatement": "3,2 Trainings pro Woche, Ziel 3",
+      "frequencySummary": "Säulendiagramm: zwölf Wochen, zwei Wochen unter dem Ziel von drei Trainings",
+      "trainings": "Trainings",
+      "week": "Woche",
+      "date": "Datum",
+      "time": "Trainingszeit",
+      "timeSummary": "Gestapelte Säulen: Trainingszeit je Woche, aufgeteilt in Kraft, Intervall und Ausdauer",
+      "strength": "Kraft",
+      "interval": "Intervall",
+      "cardio": "Ausdauer",
+      "progress": "Fortschritt · Latzug breit",
+      "progressStatement": "Bestes Gewicht +7,5 kg in neun Wochen",
+      "progressSummary": "Liniendiagramm: bestes Gewicht steigt von 55 auf 62,5 Kilogramm, drei Bestleistungen, ein Programmwechsel",
+      "bestWeight": "Bestes Gewicht",
+      "record": "Bestleistung",
+      "programChange": "Programmwechsel",
+      "program2": "Programm 2",
+      "muscles": "Muskelgruppen",
+      "musclesSummary": "Sätze je Muskelgruppe, Brust am häufigsten, Beine vernachlässigt",
+      "muscleGroup": "Muskelgruppe",
+      "chest": "Brust",
+      "back": "Rücken",
+      "shoulders": "Schultern",
+      "arms": "Arme",
+      "legs": "Beine",
+      "neglected": "Seit drei Wochen kaum trainiert",
+      "calendar": "Kalender",
+      "calendarSummary": "Monatsraster: Trainingstage in diesem Monat, abgestuft nach Trainingszeit",
+      "calendarYear": "Kalender, Jahr",
+      "calendarYearSummary": "Jahresraster: Trainingstage der letzten zwölf Monate, abgestuft nach Trainingszeit"
     }
   },
   "app": {

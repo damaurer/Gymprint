@@ -1,0 +1,49 @@
+@use 'chart-svg';
+
+.rank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gp-space-1) var(--gp-space-3);
+  font: var(--gp-text-body-s);
+}
+
+.name {
+  color: var(--gp-color-text);
+  overflow-wrap: anywhere;
+}
+
+.value {
+  color: var(--gp-color-text-secondary);
+  font-variant-numeric: var(--gp-font-numeric);
+  text-align: end;
+}
+
+.track {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-control);
+}
+
+.fill {
+  fill: var(--gp-chart-1);
+}
+
+.neglected .fill {
+  fill: var(--gp-chart-muted);
+}
+
+.hint {
+  grid-column: 1 / -1;
+  color: var(--gp-color-notice-text);
+}

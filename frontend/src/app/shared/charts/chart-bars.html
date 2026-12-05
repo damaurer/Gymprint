@@ -1,0 +1,103 @@
+<gp-chart-frame [label]="label()" [readout]="readout()" [columns]="columns()" [rows]="rows()">
+  <svg
+    class="chart"
+    role="img"
+    tabindex="0"
+    [attr.aria-label]="summary()"
+    [attr.aria-describedby]="hintId"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+    [attr.height]="height()"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+  >
+    <g aria-hidden="true">
+      @for (tick of tickText(); track tick.value) {
+        <line
+          class="grid"
+          [attr.x1]="left()"
+          [attr.x2]="width()"
+          [attr.y1]="y()(tick.value)"
+          [attr.y2]="y()(tick.value)"
+        />
+        <text class="tick" text-anchor="end" [attr.x]="left() - 6" [attr.y]="y()(tick.value) + 4">
+          {{ tick.text }}
+        </text>
+      }
+    </g>
+    <g class="enter" aria-hidden="true">
+      @for (bar of bars(); track bar.index) {
+        @for (part of bar.parts; track part.key) {
+          <rect
+            class="bar"
+            [class]="'tone-' + part.tone"
+            [class.single]="!stacked()"
+            [class.muted]="bar.muted"
+            [class.current]="bar.index === current()"
+            [class.active]="bar.index === active()"
+            rx="3"
+            [attr.x]="bar.x"
+            [attr.y]="part.y"
+            [attr.width]="bar.width"
+            [attr.height]="part.height"
+          />
+        }
+        @if (bar.index === active()) {
+          <rect
+            class="focus-ring"
+            rx="4"
+            [attr.x]="bar.x - 2"
+            [attr.y]="PAD_TOP - 2"
+            [attr.width]="bar.width + 4"
+            [attr.height]="bottom() - PAD_TOP + 4"
+          />
+        }
+      }
+    </g>
+    @if (targetY() !== null) {
+      <g aria-hidden="true">
+        <line
+          class="target"
+          [attr.x1]="left()"
+          [attr.x2]="width()"
+          [attr.y1]="targetY()"
+          [attr.y2]="targetY()"
+        />
+        <text class="target-label" text-anchor="end" [attr.x]="width()" [attr.y]="targetY()! - 5">
+          {{ targetText() }}
+        </text>
+      </g>
+    }
+    <g aria-hidden="true">
+      @for (tick of xTicks(); track tick.index) {
+        <text
+          class="tick"
+          [attr.text-anchor]="tick.anchor"
+          [attr.x]="tick.x"
+          [attr.y]="height() - 4"
+        >
+          {{ tick.label }}
+        </text>
+      }
+    </g>
+  </svg>
+  <p class="gp-sr-only" [id]="hintId">{{ 'chart.hint' | translate }}</p>
+  @if (stacked()) {
+    <div gpChartLegend role="group" class="chips" [attr.aria-label]="'chart.legend' | translate">
+      @for (s of series(); track s.key) {
+        <button
+          gpChip
+          type="button"
+          [class]="'tone-' + tone(s)"
+          [selected]="!hidden().has(s.key)"
+          (click)="toggle(s.key)"
+        >
+          <span class="swatch" aria-hidden="true"></span>{{ s.label }}
+        </button>
+      }
+    </div>
+  }
+</gp-chart-frame>

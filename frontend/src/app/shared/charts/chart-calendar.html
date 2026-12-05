@@ -1,0 +1,59 @@
+<gp-chart-frame [label]="label()" [readout]="readout()" [columns]="columns()" [rows]="rows()">
+  <svg
+    class="chart"
+    [class.year]="layout() === 'year'"
+    role="img"
+    tabindex="0"
+    [attr.aria-label]="summary()"
+    [attr.aria-describedby]="hintId"
+    [attr.viewBox]="'0 0 ' + svgWidth() + ' ' + svgHeight()"
+    [attr.width]="svgWidth()"
+    [attr.height]="svgHeight()"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (click)="pickAt($event)"
+  >
+    <g aria-hidden="true">
+      @for (day of weekdays(); track day.key) {
+        <text class="tick" [attr.text-anchor]="day.anchor" [attr.x]="day.x" [attr.y]="day.y">
+          {{ day.label }}
+        </text>
+      }
+      @for (month of months(); track month.key) {
+        <text class="tick" [attr.x]="month.x" [attr.y]="HEAD - 6">{{ month.label }}</text>
+      }
+    </g>
+    <g class="enter" aria-hidden="true">
+      @for (cell of cells(); track cell.date) {
+        <rect
+          class="cell"
+          [class]="'level-' + cell.level"
+          [attr.x]="cell.x"
+          [attr.y]="cell.y"
+          [attr.width]="size()"
+          [attr.height]="size()"
+          [attr.rx]="size() > 16 ? 5 : 2"
+          [attr.data-index]="cell.index"
+        />
+      }
+      @if (activeCell(); as cell) {
+        <rect
+          class="focus-ring"
+          [attr.x]="cell.x - 1.5"
+          [attr.y]="cell.y - 1.5"
+          [attr.width]="size() + 3"
+          [attr.height]="size() + 3"
+          [attr.rx]="size() > 16 ? 6 : 3"
+        />
+      }
+    </g>
+  </svg>
+  <p class="gp-sr-only" [id]="hintId">{{ 'chart.calendarHint' | translate }}</p>
+  <div gpChartLegend class="scale" aria-hidden="true">
+    <span class="key">{{ 'chart.less' | translate }}</span>
+    @for (step of levels; track step) {
+      <span class="level-swatch" [class]="'level-' + step"></span>
+    }
+    <span class="key">{{ 'chart.more' | translate }}</span>
+  </div>
+</gp-chart-frame>

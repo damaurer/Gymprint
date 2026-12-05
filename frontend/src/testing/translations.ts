@@ -17,6 +17,8 @@ import privacyDe from '../../public/i18n/privacy/de.json';
 import privacyEn from '../../public/i18n/privacy/en.json';
 import settingsDe from '../../public/i18n/settings/de.json';
 import settingsEn from '../../public/i18n/settings/en.json';
+import statisticsDe from '../../public/i18n/statistics/de.json';
+import statisticsEn from '../../public/i18n/statistics/en.json';
 
 /**
  * Echte Übersetzungen für Komponententests, ohne HTTP-Loader: Deutsch als Standard, Englisch für
@@ -37,6 +39,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...exercisesDe,
         ...plansDe,
         ...historyDe,
+        ...statisticsDe,
       });
       translate.setTranslation('en', {
         ...en,
@@ -46,6 +49,7 @@ export function provideTestTranslations({ forceGerman = true }: { forceGerman?: 
         ...exercisesEn,
         ...plansEn,
         ...historyEn,
+        ...statisticsEn,
       });
       // jsdom meldet en-US; Tests laufen unabhängig davon auf Deutsch.
       if (forceGerman) inject(PreferencesService).language.set('de');

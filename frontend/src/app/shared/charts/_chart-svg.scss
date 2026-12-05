@@ -1,0 +1,88 @@
+// Gemeinsame Stile der SVG-Diagramme (#78): Farben und Abstände nur aus Tokens (ADR 0007, ADR 0051).
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  border-radius: var(--gp-radius-s);
+  font-family: var(--gp-font-text);
+  // Waagerechtes Wischen wählt Werte, senkrecht scrollt die Seite weiter.
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--gp-color-action);
+    outline-offset: 4px;
+  }
+}
+
+.tick {
+  fill: var(--gp-color-text-muted);
+  font-size: 11px;
+  font-variant-numeric: var(--gp-font-numeric);
+}
+
+.grid {
+  stroke: var(--gp-color-outline);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.target {
+  stroke: var(--gp-color-notice);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.target-label {
+  fill: var(--gp-color-notice-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tone-1 {
+  --gp-chart-tone: var(--gp-chart-1);
+}
+
+.tone-2 {
+  --gp-chart-tone: var(--gp-chart-2);
+}
+
+.tone-3 {
+  --gp-chart-tone: var(--gp-chart-3);
+}
+
+// Einblenden nur ohne „Bewegung reduzieren“: das Token ist dann `none` (styles/tokens.scss).
+.enter {
+  animation: gp-chart-enter var(--gp-motion-chart);
+}
+
+@keyframes gp-chart-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+// Legende: Farbfeld plus Text, nie nur Farbe
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  color: var(--gp-color-text-secondary);
+  font: var(--gp-text-body-s);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--gp-chart-tone, var(--gp-chart-1));
+}

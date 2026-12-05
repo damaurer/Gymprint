@@ -12,6 +12,7 @@ import { IsoWeekday, Weekdays } from '../../shared/ui/form/weekdays';
 import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Tooltip } from '../../shared/ui/tooltip/tooltip';
+import { DevCharts } from './dev-charts';
 import { DevNutritionEntry, DevPlanMenu } from './dev-sheets';
 import { AiButton } from '../../layout/ai-button';
 import { StatusBar } from '../../layout/status-bar';
@@ -36,6 +37,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
   imports: [
     ActionBar,
     AiButton,
+    DevCharts,
     StatusBar,
     Field,
     Input,

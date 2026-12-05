@@ -1,0 +1,56 @@
+@use 'chart-svg';
+
+.chart {
+  max-width: 100%;
+  width: auto;
+}
+
+.cell {
+  cursor: pointer;
+}
+
+// Vier Abstufungen der Akzentfarbe nach Trainingszeit, ohne Training die ruhige Fläche (docs/04 §5.8b)
+.level-0 {
+  fill: var(--gp-color-control);
+  background: var(--gp-color-control);
+}
+
+.level-1 {
+  fill: color-mix(in srgb, var(--gp-chart-1) 30%, var(--gp-color-control));
+  background: color-mix(in srgb, var(--gp-chart-1) 30%, var(--gp-color-control));
+}
+
+.level-2 {
+  fill: color-mix(in srgb, var(--gp-chart-1) 55%, var(--gp-color-control));
+  background: color-mix(in srgb, var(--gp-chart-1) 55%, var(--gp-color-control));
+}
+
+.level-3 {
+  fill: color-mix(in srgb, var(--gp-chart-1) 78%, var(--gp-color-control));
+  background: color-mix(in srgb, var(--gp-chart-1) 78%, var(--gp-color-control));
+}
+
+.level-4 {
+  fill: var(--gp-chart-1);
+  background: var(--gp-chart-1);
+}
+
+.focus-ring {
+  fill: none;
+  stroke: var(--gp-color-text);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.scale {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-1);
+}
+
+.level-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
