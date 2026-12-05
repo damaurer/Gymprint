@@ -65,4 +65,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule gymDtosHaveNoPerson = ArchitectureRules.GYM_DTOS_HAVE_NO_PERSON;
+
+    @ArchTest
+    static final ArchRule outboundHttpOnlyThroughOutboundHttp = ArchitectureRules.OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP;
 }

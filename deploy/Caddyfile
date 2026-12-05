@@ -1,34 +1,66 @@
-# Reverse Proxy für Gymprint (#53, ADR 0028): TLS automatisch über Let's Encrypt, Weiterleitung an die App.
-# Sicherheitsheader (CSP, HSTS, X-Content-Type-Options, Referrer-Policy) setzt die App selbst (ADR 0006).
+# Reverse Proxy für Gymprint (#53, ADR 0028; Produktion #123, ADR 0096): TLS automatisch über Let's Encrypt,
+# Weiterleitung an die App. Die Sicherheitsheader (CSP mit Nonce, HSTS, X-Content-Type-Options, Referrer-Policy,
+# Permissions-Policy, frame-ancestors) setzt die App selbst (ADR 0006); Caddy ergänzt sie nur für eigene Antworten
+# (z. B. 502, solange die App startet) und entfernt den Server-Header.
 {
 	email {$GYMPRINT_ACME_EMAIL}
 	# Keine Verwaltungs-API von außen
 	admin off
+	# TLS 1.2 und 1.3 mit den Standard-Suiten von Caddy (docs/03 B9, SSL Labs A)
+	servers {
+		protocols h1 h2 h3
+	}
 }
 
 {$GYMPRINT_DOMAIN} {
-	# Testumgebung nicht in Suchmaschinen (#53); in der Produktion (#123) GYMPRINT_ROBOTS=all setzen
+	# Testumgebung nicht in Suchmaschinen (#53); in der Produktion GYMPRINT_ROBOTS=all
 	header X-Robots-Tag "{$GYMPRINT_ROBOTS}"
+	header {
+		-Server
+		?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+	}
 
-	# Keine Kompression am Proxy: Statische Dateien komprimiert die App, API-Antworten bleiben unkomprimiert (BREACH)
+	# Keine Kompression am Proxy: Statische Dateien komprimiert die App, API-Antworten bleiben unkomprimiert (BREACH).
 	reverse_proxy gymprint:8080 {
-		# Server-Sent Events des KI-Ereignisstroms ohne Pufferung (docs/03 B3 Schritt 8)
+		# Server-Sent Events (KI-Ereignisstrom /api/ai/runs/*/events, Kopplung /api/rivals/pairing/events) ohne
+		# Pufferung; die App sendet alle 15 s einen Herzschlag, ein Strom dauert höchstens 5 Minuten (docs/03 B3).
 		flush_interval -1
 		transport http {
-			read_timeout 5m
+			read_timeout 6m
 		}
 	}
 
-	# Zugriffsprotokoll ohne Abfrageparameter (docs/03 B8: Koordinaten des Umkreis-Endpunkts, TNFA-05).
-	# Cookie und Authorization schwärzt Caddy von sich aus.
+	# Zugriffsprotokoll ohne Abfrageparameter (Koordinaten, Codes, TNFA-05), ohne Referer und Location, IP-Adressen
+	# gekürzt (IPv4 /24, IPv6 /48), Dateien nach GYMPRINT_ACCESS_LOG_KEEP gelöscht (NFA-05, docs/03 B8).
+	# Cookie, Set-Cookie und Authorization schwärzt Caddy von sich aus.
 	log {
-		output stdout
+		output file /var/log/caddy/access.log {
+			roll_size 20MiB
+			roll_keep 10
+			roll_keep_for {$GYMPRINT_ACCESS_LOG_KEEP:168h}
+		}
 		format filter {
 			wrap json
 			fields {
 				request>uri regexp "\?.*$" ""
 				request>headers>Referer delete
+				resp_headers>Location delete
+				request>remote_ip ip_mask 24 48
+				request>client_ip ip_mask 24 48
 			}
 		}
+	}
+}
+
+# Gesundheitsprüfung für bin/gymprint-deploy, nur auf 127.0.0.1:8080 des Servers veröffentlicht (compose.yaml)
+http://:8080 {
+	handle /management/health/* {
+		reverse_proxy gymprint:8080
+	}
+	handle {
+		respond 404
 	}
 }

@@ -1,6 +1,6 @@
 # Testumgebung `staging` einrichten und betreiben
 
-Die Testumgebung bekommt jeden grünen Stand von `develop` automatisch (#53, ADR 0028). Sie läuft mit denselben Dateien wie später die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy), `deploy/Caddyfile` und das Skript `deploy/bin/gymprint-deploy`. Kurzfassung im Betriebshandbuch: docs/03 B3a.
+Die Testumgebung bekommt jeden grünen Stand von `develop` automatisch (#53, ADR 0028). Sie läuft mit denselben Dateien wie die Produktion: `deploy/compose.yaml` (PostgreSQL, Gymprint, Caddy, ausgehender Proxy), `deploy/Caddyfile`, `deploy/egress/` und die Skripte unter `deploy/bin/`. Härtung, Freigabeliste und Geheimnisse wie in der Produktion (ADR 0096, [produktion.md](produktion.md)). Kurzfassung im Betriebshandbuch: docs/03 B3a.
 
 ## Einmal einrichten
 
@@ -14,20 +14,27 @@ Die Testumgebung bekommt jeden grünen Stand von `develop` automatisch (#53, ADR
 ### 2. Dateien
 
 ```bash
-sudo useradd --system --create-home --home-dir /opt/gymprint --groups docker gymprint
+sudo groupadd --gid 10001 gymprint-secrets
+sudo useradd --system --create-home --home-dir /opt/gymprint --groups docker,gymprint-secrets gymprint
 sudo -u gymprint git -C /tmp clone --depth 1 --branch develop https://github.com/damaurer/Gymprint.git gymprint-src
 sudo -u gymprint cp -r /tmp/gymprint-src/deploy/. /opt/gymprint/
 cd /opt/gymprint
 sudo -u gymprint cp .env.example .env
 sudo -u gymprint cp gymprint.env.example gymprint.env
 sudo -u gymprint cp deploy.env.example deploy.env
+sudo -u gymprint cp egress.local.txt.example egress.local.txt
 sudo chmod 600 .env gymprint.env
+sudo install -d -o 65532 -g 65532 -m 700 caddy/data caddy/config logs/caddy
+openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_DB_PASSWORD
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_OIDC_CLIENT_SECRET
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_KC_ADMIN_CLIENT_SECRET
 ```
 
-- `.env`: Domain, Kontaktadresse für Let's Encrypt, Datenbank-Passwort (`openssl rand -base64 32`). `GYMPRINT_ROBOTS` bleibt `noindex, nofollow`.
-- `gymprint.env`: Issuer des Realms `gymprint-staging`, beide Client-Geheimnisse, Adresse der Keycloak-Konsole.
+- `.env`: Domain, Kontaktadresse für Let's Encrypt. `GYMPRINT_ROBOTS` bleibt `noindex, nofollow`.
+- `gymprint.env`: Issuer des Realms `gymprint-staging`, Adresse der Keycloak-Konsole. Geheimnisse nur über `bin/gymprint-secret` in `secrets/`, nie in diesen Dateien.
+- `egress.local.txt`: Host des zentralen Keycloak (ausgehende Freigabeliste).
 - `deploy.env`: bleibt für die Testumgebung wie in der Vorlage (Signatur von `ci.yml` auf `develop`).
-- Ändern sich `compose.yaml`, `Caddyfile` oder das Skript im Repository, die Dateien auf dem Server von Hand nachziehen und `bin/gymprint-deploy deploy <laufender Digest>` aufrufen. Eine geänderte `Caddyfile` erkennt Compose dabei nicht (eingehängte Datei, Verwaltungs-API aus): danach zusätzlich `docker compose --env-file .env --env-file state/image.env restart caddy`. Die CI überträgt nur Images, keine Dateien.
+- Ändern sich `compose.yaml`, `Caddyfile` oder das Skript im Repository, die Dateien auf dem Server von Hand nachziehen und `bin/gymprint-deploy deploy <laufender Digest>` aufrufen. Eine geänderte `Caddyfile` erkennt Compose dabei nicht (eingehängte Datei, Verwaltungs-API aus): danach zusätzlich `docker compose --env-file .env --env-file state/image.env restart caddy`. Die CI überträgt nur Images, keine Dateien. Nach Änderungen an `egress/` oder `egress.local.txt`: `restart egress` und `bin/gymprint-egress-check`. Eine Testumgebung vom Stand #53 zieht nach [produktion.md, „Umstellung“](produktion.md#umstellung-einer-bestehenden-testumgebung) um.
 
 ### 3. Zugriff auf die Registry
 

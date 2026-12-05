@@ -13,6 +13,7 @@ import org.springframework.core.serializer.support.DeserializingConverter;
 import org.springframework.core.serializer.support.SerializingConverter;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
+import org.springframework.security.oauth2.client.endpoint.RestClientRefreshTokenTokenResponseClient;
 import org.springframework.security.oauth2.client.oidc.session.OidcSessionRegistry;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
@@ -44,10 +45,14 @@ public class SessionConfiguration implements BeanClassLoaderAware {
 
     /** Erneuert das Access-Token mit dem Refresh-Token, eine Minute vor Ablauf (TokenRefreshFilter). */
     @Bean
-    OAuth2AuthorizedClientManager authorizedClientManager(ClientRegistrationRepository registrations, OAuth2AuthorizedClientRepository clients) {
+    OAuth2AuthorizedClientManager authorizedClientManager(
+        ClientRegistrationRepository registrations,
+        OAuth2AuthorizedClientRepository clients,
+        RestClientRefreshTokenTokenResponseClient refreshTokens
+    ) {
         var provider = OAuth2AuthorizedClientProviderBuilder.builder()
             .authorizationCode()
-            .refreshToken(refresh -> refresh.clockSkew(Duration.ofMinutes(1)))
+            .refreshToken(refresh -> refresh.clockSkew(Duration.ofMinutes(1)).accessTokenResponseClient(refreshTokens))
             .build();
         var manager = new DefaultOAuth2AuthorizedClientManager(registrations, clients);
         manager.setAuthorizedClientProvider(provider);

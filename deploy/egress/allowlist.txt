@@ -1,0 +1,10 @@
+# Feste Freigaben für ausgehende Verbindungen (#123, ADR 0096). EgressAllowlistTest prüft, dass alle Push-Dienste aus
+# gymprint.push.allowed-hosts und alle Adressen aus gymprint.ai.regions hier stehen.
+#
+# Web Push (ADR 0064): Chrome/Edge (FCM), Safari, Firefox, Windows
+fcm.googleapis.com
+.push.apple.com
+updates.push.services.mozilla.com
+.notify.windows.com
+# LLM-Anbieter (ADR 0069): Mistral, Region EU
+api.mistral.ai

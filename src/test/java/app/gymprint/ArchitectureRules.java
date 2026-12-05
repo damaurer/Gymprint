@@ -22,6 +22,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.net.http.HttpClient;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -32,6 +33,9 @@ import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 
 /** Architekturregeln aus ADR 0001, ADR 0005 und docs/02 §3.1; geprüft in {@link ArchitectureTest}. */
 final class ArchitectureRules {
@@ -240,6 +244,27 @@ final class ArchitectureRules {
         .areAnnotatedWith(Entity.class)
         .should()
         .resideInAPackage("..domain..")
+        .allowEmptyShould(true);
+
+    /**
+     * HTTP-Clients nur über {@code app.gymprint.net.OutboundHttp} (#123, ADR 0096): Der JDK-Client ginge sonst ohne den
+     * ausgehenden Proxy und scheiterte in der Produktion; {@code RestClient.create()} und {@code new RestTemplate()}
+     * wählten den Client selbst.
+     */
+    static final ArchRule OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP = noClasses()
+        .that()
+        .resideOutsideOfPackage("app.gymprint.net")
+        .should()
+        .callMethod(HttpClient.class, "newBuilder")
+        .orShould()
+        .callMethod(HttpClient.class, "newHttpClient")
+        .orShould()
+        .callConstructor(JdkClientHttpRequestFactory.class)
+        .orShould()
+        .callMethod(RestClient.class, "create")
+        .orShould()
+        .callConstructor(RestTemplate.class)
+        .because("ausgehende Verbindungen gehen nur über den Proxy mit Freigabeliste (docs/03 B4)")
         .allowEmptyShould(true);
 
     static final ArchRule NO_FIELD_INJECTION = noClasses()

@@ -2,8 +2,8 @@ package app.gymprint.ai.service;
 
 import app.gymprint.ai.domain.AiModelConfig;
 import app.gymprint.ai.domain.AiPurpose;
+import app.gymprint.net.OutboundHttp;
 import io.micrometer.observation.ObservationRegistry;
-import java.net.ProxySelector;
 import java.net.http.HttpClient;
 import java.util.Map;
 import java.util.Set;
@@ -67,7 +67,7 @@ class MistralProviderFactory implements AiProviderFactory {
         }
         // HTTP/2 nur über TLS (ALPN); ohne TLS (nur Tests gegen WireMock) kein Upgrade-Versuch auf h2c
         HttpClient.Version version = baseUrl.startsWith("https:") ? HttpClient.Version.HTTP_2 : HttpClient.Version.HTTP_1_1;
-        HttpClient http = HttpClient.newBuilder().version(version).connectTimeout(properties.connectTimeout()).proxy(ProxySelector.getDefault()).build();
+        HttpClient http = OutboundHttp.external().version(version).connectTimeout(properties.connectTimeout()).build();
         JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
         requests.setReadTimeout(properties.readTimeout());
         MistralAiApi api = MistralAiApi.builder()

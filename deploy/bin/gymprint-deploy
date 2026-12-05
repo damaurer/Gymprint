@@ -38,6 +38,14 @@ compose() {
         --env-file "$HOME_DIR/.env" --env-file "$STATE/image.env" "$@"
 }
 
+# Dateien, die nur auf dem Server liegen (#123): ohne sie startet der Stapel nicht oder ohne Freigaben
+preflight() {
+    [[ -s "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD" ]] ||
+        fail "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD fehlt (bin/gymprint-secret set GYMPRINT_DB_PASSWORD), nichts geändert"
+    [[ -f "$HOME_DIR/egress.local.txt" ]] ||
+        fail "$HOME_DIR/egress.local.txt fehlt (Vorlage egress.local.txt.example), nichts geändert"
+}
+
 valid_digest() { [[ "$1" =~ ^sha256:[0-9a-f]{64}$ ]]; }
 
 current() { cat "$STATE/current" 2>/dev/null || true; }
@@ -111,6 +119,7 @@ deploy() {
     valid_digest "$digest" || fail "Ungültiger Digest: erwartet sha256:<64 Hex-Zeichen>"
     local ref="$REPOSITORY@$digest" old
     old="$(current)"
+    preflight
 
     verify_signature "$ref"
     log "Lade $ref"
@@ -128,7 +137,7 @@ deploy() {
         return 0
     fi
 
-    log "readiness nach ${HEALTH_TIMEOUT}s nicht erreicht" >&2
+    log "Start fehlgeschlagen oder readiness nach ${HEALTH_TIMEOUT}s nicht erreicht" >&2
     printf '%s %s-fehlgeschlagen %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$reason" "$digest" >> "$STATE/history.log"
     if [[ -n "$old" && "$old" != "$digest" ]]; then
         log "Rücksprung auf $REPOSITORY@$old" >&2

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests für bin/gymprint-deploy mit Platzhaltern für docker, cosign und curl (#53, ADR 0028).
+# Tests für bin/gymprint-deploy und bin/gymprint-secret mit Platzhaltern für docker, cosign und curl (#53, ADR 0028).
 # Aufruf: deploy/test/gymprint-deploy.test.sh  (braucht nur bash, flock und coreutils)
 set -euo pipefail
 
@@ -21,7 +21,8 @@ setup() {
     HOME_DIR="$WORK/home-$RANDOM"
     STUBS="$WORK/stubs-$RANDOM"
     mkdir -p "$HOME_DIR" "$STUBS"
-    touch "$HOME_DIR/.env" "$STUBS/unsigned" "$STUBS/unhealthy" "$STUBS/calls"
+    touch "$HOME_DIR/.env" "$HOME_DIR/egress.local.txt" "$STUBS/unsigned" "$STUBS/unhealthy" "$STUBS/calls"
+    mkdir -p "$HOME_DIR/secrets" && printf 'x' > "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD"
 
     # docker: merkt sich das gestartete Image, liefert eine Datenbank und einen Dump
     cat > "$STUBS/docker" <<EOF
@@ -112,6 +113,34 @@ check "Rücksprung ohne vorheriges Image auf frischem Server abgelehnt" "setup; 
 setup
 check "ohne eingerichtete Prüfung abgelehnt" \
     "! GYMPRINT_HOME=$HOME_DIR GYMPRINT_DOCKER=$STUBS/docker GYMPRINT_COSIGN=$STUBS/cosign GYMPRINT_CURL=$STUBS/curl $SCRIPT deploy $A > $WORK/out 2>&1 && grep -q 'Keine Signaturprüfung' $WORK/out"
+
+# --- Dateien nur auf dem Server (#123)
+setup
+rm "$HOME_DIR/secrets/GYMPRINT_DB_PASSWORD"
+check "ohne Datenbank-Passwort in secrets/ abgelehnt" "! run deploy $A && grep -q 'GYMPRINT_DB_PASSWORD fehlt' $WORK/out && [[ -z \$(state current) ]]"
+setup
+rm "$HOME_DIR/egress.local.txt"
+check "ohne egress.local.txt abgelehnt" "! run deploy $A && grep -q 'egress.local.txt fehlt' $WORK/out && ! grep -q 'pull' $STUBS/calls"
+
+# --- Produktion: nur Images aus release.yml auf Tags (#123)
+setup
+RELEASE='^https://github\.com/damaurer/Gymprint/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+check "Identität als Muster hat Vorrang" "GYMPRINT_COSIGN_IDENTITY_REGEXP='$RELEASE' run deploy $A && grep -qF -- \"--certificate-identity-regexp $RELEASE --certificate-oidc-issuer\" $STUBS/calls"
+check "Muster passt nur auf Release-Tags" \
+    "[[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/tags/v1.2.3 =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/ci.yml@refs/heads/develop =~ \$RELEASE ]] && ! [[ https://github.com/damaurer/Gymprint/.github/workflows/release.yml@refs/heads/v1 =~ \$RELEASE ]]"
+
+# --- Geheimnisse (bin/gymprint-secret, #123)
+SECRET="$(dirname "$SCRIPT")/gymprint-secret"
+setup
+GID="$(id -g)"
+check "Geheimnis ablegen" "printf 'geheim\\n' | GYMPRINT_HOME=$HOME_DIR GYMPRINT_SECRETS_GID=$GID $SECRET set GYMPRINT_OIDC_CLIENT_SECRET > $WORK/out"
+check "Datei ohne Zeilenende, Rechte 0440" \
+    "[[ \$(cat $HOME_DIR/secrets/GYMPRINT_OIDC_CLIENT_SECRET) == geheim && \$(stat -c %a $HOME_DIR/secrets/GYMPRINT_OIDC_CLIENT_SECRET) == 440 ]]"
+check "Wert erscheint nicht in der Ausgabe" "! grep -q geheim $WORK/out"
+check "list nennt nur Namen" "GYMPRINT_HOME=$HOME_DIR $SECRET list | grep -qx GYMPRINT_OIDC_CLIENT_SECRET && ! GYMPRINT_HOME=$HOME_DIR $SECRET list | grep -q geheim"
+check "check meldet fehlende Pflichtwerte" "! GYMPRINT_HOME=$HOME_DIR $SECRET check > $WORK/out 2>&1 && grep -q 'fehlt: GYMPRINT_KC_ADMIN_CLIENT_SECRET' $WORK/out"
+check "ungültiger Name abgelehnt" "! printf 'x' | GYMPRINT_HOME=$HOME_DIR $SECRET set ../etc/passwd 2>/dev/null"
+check "leerer Wert abgelehnt" "! printf '' | GYMPRINT_HOME=$HOME_DIR GYMPRINT_SECRETS_GID=$GID $SECRET set GYMPRINT_AI_KEY_MISTRAL 2>/dev/null"
 
 # --- Aufbewahrung der Sicherungen
 setup

@@ -63,7 +63,16 @@ const PROPOSAL = {
   updatedAt: '2026-11-25T10:00:00Z',
 };
 
-const COUNTS = { created: 1, updated: 2, deactivated: 0, unchanged: 1517, kept: 0 };
+// Vollständig wie ImportCounts (seit #104 mit Beschreibungen und Konflikten); fehlende Felder lassen die Vorschau scheitern
+const COUNTS = {
+  created: 1,
+  updated: 2,
+  deactivated: 0,
+  unchanged: 1517,
+  kept: 0,
+  descriptions: 0,
+  conflicts: 0,
+};
 
 test.describe('Administration der Übungsbibliothek', () => {
   test.use(signedIn);
@@ -140,6 +149,8 @@ test.describe('Administration der Übungsbibliothek', () => {
         updated: [],
         deactivated: [],
         kept: [],
+        descriptions: [],
+        conflicts: [],
       },
     };
     let log: unknown[] = [];

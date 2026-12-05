@@ -1,7 +1,7 @@
 package app.gymprint.ai.service;
 
+import app.gymprint.net.OutboundHttp;
 import java.io.IOException;
-import java.net.ProxySelector;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -34,7 +34,7 @@ class SearxngWebSearch implements WebSearchPort {
     SearxngWebSearch(WebSearchProperties properties, JsonMapper json) {
         this.properties = properties;
         this.json = json;
-        this.http = HttpClient.newBuilder().proxy(ProxySelector.getDefault()).connectTimeout(properties.timeout()).followRedirects(HttpClient.Redirect.NEVER).build();
+        this.http = OutboundHttp.external().connectTimeout(properties.timeout()).followRedirects(HttpClient.Redirect.NEVER).build();
     }
 
     @Override

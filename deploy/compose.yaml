@@ -1,30 +1,61 @@
-# Betrieb von Gymprint auf einem Server in Deutschland mit Docker Compose (#53, ADR 0028).
-# Gilt zuerst für die Testumgebung staging; die Produktion (#123) nutzt dieselben Dateien mit eigener .env.
+# Betrieb von Gymprint auf einem Server in Deutschland mit Docker Compose (#53, ADR 0028; Härtung #123, ADR 0096).
+# Gilt für die Testumgebung staging und die Produktion; sie unterscheiden sich nur in .env, gymprint.env,
+# deploy.env, egress.local.txt und secrets/.
 #
-# Auf dem Server liegt dieses Verzeichnis unter /opt/gymprint (Anleitung: docs/betrieb/testumgebung.md).
-# Gestartet wird nie von Hand mit einem Tag, sondern über bin/gymprint-deploy: Das Skript prüft die Signatur
-# des Images, schreibt die Adresse mit Digest nach state/image.env und startet danach neu.
+# Auf dem Server liegt dieses Verzeichnis unter /opt/gymprint (Anleitungen: docs/betrieb/produktion.md,
+# docs/betrieb/testumgebung.md). Gestartet wird nie von Hand mit einem Tag, sondern über bin/gymprint-deploy:
+# Das Skript prüft die Signatur des Images, schreibt die Adresse mit Digest nach state/image.env und startet neu.
 #
 #   bin/gymprint-deploy deploy sha256:<digest>   neues Image ausrollen (ruft die CI über SSH auf)
 #   bin/gymprint-deploy rollback                 auf das vorherige Image zurück
 #   bin/gymprint-deploy status                   laufendes und vorheriges Image anzeigen
 #
-# Nur Caddy ist von außen erreichbar (80, 443). Gymprint lauscht zusätzlich auf 127.0.0.1:8080 für die
-# Gesundheitsprüfung des Skripts; PostgreSQL ist nur im internen Netz.
+# Netze: Nur Caddy (80, 443) und der ausgehende Proxy egress hängen am Netz public. Gymprint, PostgreSQL und
+# Photon liegen in Netzen ohne Verbindung nach außen; Gymprint erreicht das Internet nur über egress, der nur
+# freigegebene Domains durchlässt (egress/allowlist.txt und egress.local.txt). Die Gesundheitsprüfung des Skripts
+# läuft über Caddy auf 127.0.0.1:8080 (nur /management/health/*).
+#
+# Härtung: kein Container als root, Wurzeldateisystem schreibgeschützt (beschreibbar nur Volumes und tmpfs), keine
+# Capabilities, keine neuen Rechte, Ressourcengrenzen nach docs/03 B2, kein Docker-Socket in Containern.
+# Geheimnisse liegen als Dateien in secrets/ (Gruppe 10001, Rechte 0440, bin/gymprint-secret), nie in .env.
 #
 # Photon (Geokodierung, #81) gehört nicht zu dieser Datei: ops/photon/photon-index.sh startet den Container photon
 # im Netz gymprint_internal und wechselt den Index ohne Ausfall über einen zweiten Container (docs/03 B5).
 name: gymprint
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+  logging:
+    # Docker-Logs der Container (Anwendung als JSON ohne Inhalte, ADR 0006) nur begrenzt auf dem Server
+    driver: local
+    options:
+      max-size: 20m
+      max-file: '5'
+
 services:
   postgresql:
+    <<: *hardening
     image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
-    restart: unless-stopped
+    # Benutzer postgres des Images; das Volume gehört ihm schon, das Passwort liest es aus secrets/
+    user: '999:999'
+    group_add: ['10001']
     environment:
       POSTGRES_DB: gymprint
       POSTGRES_USER: gymprint
-      POSTGRES_PASSWORD: ${GYMPRINT_DB_PASSWORD:?GYMPRINT_DB_PASSWORD fehlt in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/gymprint/GYMPRINT_DB_PASSWORD
     volumes:
       - postgresql-data:/var/lib/postgresql
+      - ./secrets:/run/secrets/gymprint:ro
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    shm_size: 256m
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 512
     networks: [internal]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U gymprint -d gymprint']
@@ -33,53 +64,107 @@ services:
       retries: 10
 
   gymprint:
-    # Immer mit Digest; kommt aus state/image.env (bin/gymprint-deploy), nie aus einem beweglichen Tag
+    <<: *hardening
+    # Immer mit Digest; kommt aus state/image.env (bin/gymprint-deploy), nie aus einem beweglichen Tag.
+    # Läuft als 65532 (Image), Gruppe 10001 nur zum Lesen von secrets/.
     image: ${GYMPRINT_IMAGE:?GYMPRINT_IMAGE fehlt, Start nur über bin/gymprint-deploy}
-    restart: unless-stopped
+    group_add: ['10001']
     env_file:
       - gymprint.env
     environment:
       GYMPRINT_DB_URL: jdbc:postgresql://postgresql:5432/gymprint
       GYMPRINT_DB_USERNAME: gymprint
-      GYMPRINT_DB_PASSWORD: ${GYMPRINT_DB_PASSWORD}
       GYMPRINT_BASE_URL: https://${GYMPRINT_DOMAIN:?GYMPRINT_DOMAIN fehlt in .env}
       GYMPRINT_SECURE_COOKIES: 'true'
-    ports:
-      - '127.0.0.1:8080:8080'
-    networks: [internal, edge]
+      # Geheimnisse als Eigenschaften aus den Dateien in secrets/ (Dateiname = Variable, z. B. GYMPRINT_DB_PASSWORD)
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/gymprint/
+      # Ins Internet nur über den Proxy mit Freigabeliste; interne Dienste direkt (ADR 0096)
+      JDK_JAVA_OPTIONS: >-
+        -Dhttps.proxyHost=egress -Dhttps.proxyPort=3128 -Dhttp.proxyHost=egress -Dhttp.proxyPort=3128
+        -Dhttp.nonProxyHosts=localhost|127.0.0.1|postgresql|photon|photon-next
+    volumes:
+      - ./secrets:/run/secrets/gymprint:ro
+      # Modell der Spracherkennung (GYMPRINT_VOICE_MODEL_LOCATION=file:/srv/voice/), docs/03 B4
+      - ./voice:/srv/voice:ro
+    tmpfs:
+      # Arbeitsverzeichnis von Tomcat und temporäre Dateien
+      - /tmp:size=256m
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 1024
+    networks: [internal, app]
     depends_on:
       postgresql:
         condition: service_healthy
+      egress:
+        condition: service_started
     # Kein Healthcheck im Container: Das Distroless-Image hat keine Shell. bin/gymprint-deploy fragt
-    # /management/health/readiness über 127.0.0.1:8080 ab.
+    # /management/health/readiness über Caddy auf 127.0.0.1:8080 ab.
     stop_grace_period: 30s
 
+  # Ausgehender HTTP-Proxy mit Domain-Freigabe (docs/02 §1, docs/03 B4): nur CONNECT auf 443 zu freigegebenen Domains
+  egress:
+    <<: *hardening
+    image: ubuntu/squid:6.13-25.04_beta@sha256:3de2e64f0ca6efdac3e98557607dc0f23050037f3885016d5d5bfcf9950501b8
+    # Benutzer proxy des Images; ohne Cache, PID-Datei und Logdateien braucht Squid nichts Beschreibbares
+    user: '13:13'
+    entrypoint: ['/usr/sbin/squid', '-f', '/etc/squid/gymprint.conf', '-N']
+    volumes:
+      - ./egress/squid.conf:/etc/squid/gymprint.conf:ro
+      - ./egress/allowlist.txt:/etc/squid/allowlist.txt:ro
+      - ./egress.local.txt:/etc/squid/allowlist.local.txt:ro
+    tmpfs:
+      - /tmp
+      - /var/spool/squid
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    networks: [app, public]
+
   caddy:
+    <<: *hardening
     image: caddy:2.11.2@sha256:25cdc846626b62d05f6b633b9b40c2c9f6ef89b515dc76133cefd920f7dbe562
-    restart: unless-stopped
+    # Ohne root: Ports unter 1024 über den Namespace-Parameter. Das Programm im Image trägt die Datei-Capability
+    # NET_BIND_SERVICE; ohne sie in der Begrenzungsmenge verweigert der Kernel den Start. Wirksam wird sie nicht
+    # (kein root, no-new-privileges).
+    user: '65532:65532'
+    cap_add: [NET_BIND_SERVICE]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     environment:
       GYMPRINT_DOMAIN: ${GYMPRINT_DOMAIN}
       GYMPRINT_ACME_EMAIL: ${GYMPRINT_ACME_EMAIL:?GYMPRINT_ACME_EMAIL fehlt in .env}
       GYMPRINT_ROBOTS: ${GYMPRINT_ROBOTS:-noindex, nofollow}
+      GYMPRINT_ACCESS_LOG_KEEP: ${GYMPRINT_ACCESS_LOG_KEEP:-168h}
     ports:
       - '80:80'
       - '443:443'
       - '443:443/udp'
+      # Nur die Gesundheitsprüfung von bin/gymprint-deploy
+      - '127.0.0.1:8080:8080'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    networks: [edge]
+      # Zertifikate und Zustand; Verzeichnisse gehören 65532 (docs/betrieb/produktion.md)
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+      - ./logs/caddy:/var/log/caddy
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 256
+    networks: [app, public]
     depends_on:
       - gymprint
 
 networks:
-  # Datenbank ohne Verbindung nach außen
+  # Datenbank und Photon ohne Verbindung nach außen
   internal:
     internal: true
-  edge: {}
+  # Gymprint mit Caddy und dem ausgehenden Proxy, ebenfalls ohne Verbindung nach außen
+  app:
+    internal: true
+  public: {}
 
 volumes:
   postgresql-data:
-  caddy-data:
-  caddy-config:

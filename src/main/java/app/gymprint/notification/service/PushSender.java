@@ -1,5 +1,6 @@
 package app.gymprint.notification.service;
 
+import app.gymprint.net.OutboundHttp;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -29,7 +30,7 @@ class PushSender {
         this.timeout = properties.timeout();
         this.clock = clock;
         // Push-Dienste antworten direkt; Weiterleitungen würden die Freigabeliste umgehen
-        this.http = HttpClient.newBuilder().connectTimeout(timeout).followRedirects(HttpClient.Redirect.NEVER).build();
+        this.http = OutboundHttp.external().connectTimeout(timeout).followRedirects(HttpClient.Redirect.NEVER).build();
     }
 
     /**

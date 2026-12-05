@@ -13,8 +13,8 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025), Photon-Stub (http://localhost:2322) |
 | `ops/photon/` | Photon-Image, Index-Wechsel `photon-index.sh`, Stichprobe, WireMock-Stub `stub/` (ADR 0054) |
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
-| `deploy/` | Betrieb auf dem Server (ADR 0028): `compose.yaml` (PostgreSQL, Gymprint per Digest, Caddy), `Caddyfile`, `bin/gymprint-deploy` (Signatur prüfen, sichern, ausrollen, Rücksprung), Vorlagen `*.example`; Prüfung `deploy/test/check.sh`; Anleitung `docs/betrieb/testumgebung.md` |
-| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung, End-to-End; auf `develop` danach Image signiert nach GHCR und Auslieferung auf staging), Release (`release.yml`), Dependabot; ADR 0004 |
+| `deploy/` | Betrieb auf dem Server (ADR 0028, gehärtet ADR 0096): `compose.yaml` (PostgreSQL, Gymprint per Digest, Caddy, ausgehender Proxy `egress`; ohne root, schreibgeschützt, interne Netze), `Caddyfile`, `egress/` (Squid, Freigabeliste), `bin/gymprint-deploy` (Signatur prüfen, sichern, ausrollen, Rücksprung), `bin/gymprint-secret` (Geheimnisse in `secrets/`), `bin/gymprint-smoke` (Prüfung von außen), `bin/gymprint-egress-check`, Vorlagen `*.example`; Prüfung `deploy/test/check.sh`; Anleitungen `docs/betrieb/produktion.md`, `docs/betrieb/testumgebung.md` |
+| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung, End-to-End; auf `develop` danach Image signiert nach GHCR und Auslieferung auf staging), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
@@ -76,7 +76,8 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Fehler als Problem Details mit `type` aus `ProblemTypes` und `errorKey`; fachliche Fehler als Unterklasse von `GymprintException`, Schlüssel in `public/i18n/de.json` und `en.json`. Fremde IDs: `NotFoundException` (404).
 - Logs nur über SLF4J, nie mit Inhalten oder Request-Bodies; neue Abfrageparameter sind im Anfrageprotokoll automatisch maskiert.
 - Teure oder missbrauchbare Endpunkte bekommen `@RateLimited` und eine Grenze unter `gymprint.rate-limits`.
-- CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce.
+- HTTP-Clients nur über `app.gymprint.net.OutboundHttp` (`external()` über den ausgehenden Proxy, `internal()` für Dienste im internen Netz; ArchUnit `OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP`); neue externe Ziele in `deploy/egress/allowlist.txt` (`EgressAllowlistTest`) bzw. `egress.local.txt` (ADR 0096).
+- CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce. Jeder E2E-Test bricht bei einem CSP-Verstoß ab (Fixture `checkCspViolations`).
 - Geplante Aufgaben mit `@Scheduled` (Zeitplan als Eigenschaft, `-` schaltet ab) und `@SchedulerLock` (ShedLock, Tabelle `shedlock`), Uhr immer über die `Clock`-Bean (ADR 0021).
 - Architekturregeln in `src/test/java/app/gymprint/ArchitectureRules.java`.
 

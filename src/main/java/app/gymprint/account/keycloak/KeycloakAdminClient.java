@@ -1,5 +1,6 @@
 package app.gymprint.account.keycloak;
 
+import app.gymprint.net.OutboundHttp;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.net.URI;
 import java.time.Clock;
@@ -11,7 +12,6 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -55,9 +55,8 @@ public class KeycloakAdminClient {
         this.clock = clock;
         this.tokenUri = issuerUri + "/protocol/openid-connect/token";
         this.adminUri = adminUri(issuerUri);
-        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory();
-        requests.setReadTimeout(Duration.ofSeconds(15));
-        this.http = RestClient.builder().requestFactory(requests).build();
+        // Zentraler Keycloak liegt außerhalb: über den ausgehenden Proxy (#123)
+        this.http = RestClient.builder().requestFactory(OutboundHttp.externalRequests(Duration.ofSeconds(10), Duration.ofSeconds(15))).build();
         // Jeder Aufruf der Admin-API mit dem Token des Service-Accounts
         this.admin = http
             .mutate()

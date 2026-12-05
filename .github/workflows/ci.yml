@@ -328,6 +328,10 @@ jobs:
       group: staging-deploy
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/bin
       # Der Schlüssel darf auf dem Server nur bin/gymprint-deploy aufrufen (authorized_keys mit command= und restrict)
       - name: Auf staging ausrollen
         env:
@@ -344,10 +348,8 @@ jobs:
           chmod 600 ~/.ssh/staging
           ssh -i ~/.ssh/staging -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
             "$SSH_USER@$SSH_HOST" "deploy $DIGEST"
+      # Gleicher Smoke-Test wie in der Produktion (#123), nur mit noindex
       - name: Von außen prüfen
         env:
           STAGING_URL: ${{ vars.STAGING_URL }}
-        run: |
-          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$STAGING_URL/management/health/readiness"
-          curl -fsSI "$STAGING_URL/" | tee /tmp/headers
-          grep -qi '^x-robots-tag: noindex' /tmp/headers || { echo "::error::X-Robots-Tag noindex fehlt"; exit 1; }
+        run: deploy/bin/gymprint-smoke "$STAGING_URL" --robots noindex

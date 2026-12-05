@@ -14,6 +14,7 @@ import app.gymprint.notification.archfixture.NotificationUsesRivalPolicy;
 import app.gymprint.notification.archfixture.NotificationUsesRivalProfile;
 import app.gymprint.rival.archfixture.RivalFixture;
 import archfixture.domain.BadEntity;
+import archfixture.net.DirectHttpClient;
 import archfixture.domain.OwnFieldEntity;
 import archfixture.domain.OwnedFixtureEntity;
 import archfixture.repository.BadRepository;
@@ -132,5 +133,11 @@ class ArchitectureRulesDetectViolationsTest {
         JavaClasses classes = new ClassFileImporter().importClasses(AiReadsHealthData.class, app.gymprint.profile.domain.BodyMeasurement.class);
         assertThat(ArchitectureRules.HEALTH_DATA_STAYS_IN_PROFILE.evaluate(classes).hasViolation()).isTrue();
         assertThat(ArchitectureRules.NO_ADMIN_READS_PROFILE.evaluate(new ClassFileImporter().importClasses(AiAdminReadsProfile.class)).hasViolation()).isTrue();
+    }
+
+    @Test
+    void httpClientWithoutOutboundHttpIsDetected() {
+        EvaluationResult result = ArchitectureRules.OUTBOUND_HTTP_ONLY_THROUGH_OUTBOUND_HTTP.evaluate(new ClassFileImporter().importClasses(DirectHttpClient.class));
+        assertThat(result.getFailureReport().getDetails()).hasSize(2);
     }
 }

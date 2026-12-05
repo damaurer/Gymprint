@@ -18,6 +18,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
@@ -49,7 +50,8 @@ public class SecurityConfiguration {
         ProblemResponseWriter problems,
         OAuth2AuthorizedClientManager authorizedClients,
         FindByIndexNameSessionRepository<? extends Session> sessions,
-        UserProfileService profiles
+        UserProfileService profiles,
+        RestClientAuthorizationCodeTokenResponseClient authorizationCodeTokens
     ) throws Exception {
         // Abmelden per Formular-POST mit CSRF: Gymprint-Sitzung endet, dann RP-initiierter Logout bei Keycloak (#42)
         var logoutSuccess = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
@@ -75,12 +77,15 @@ public class SecurityConfiguration {
                     .permitAll()
             )
             .oauth2Login(login ->
-                login.userInfoEndpoint(userInfo ->
-                    userInfo
-                        .userAuthoritiesMapper(new KeycloakAuthoritiesMapper())
-                        // Gymprint-Profil bei jeder Anmeldung anlegen bzw. aus dem ID-Token abgleichen (#43)
-                        .oidcUserService(new ProfileSyncOidcUserService(profiles))
-                )
+                login
+                    // Token-Abfrage über den ausgehenden Proxy (#123, OidcClientConfiguration)
+                    .tokenEndpoint(token -> token.accessTokenResponseClient(authorizationCodeTokens))
+                    .userInfoEndpoint(userInfo ->
+                        userInfo
+                            .userAuthoritiesMapper(new KeycloakAuthoritiesMapper())
+                            // Gymprint-Profil bei jeder Anmeldung anlegen bzw. aus dem ID-Token abgleichen (#43)
+                            .oidcUserService(new ProfileSyncOidcUserService(profiles))
+                    )
             )
             .oauth2Client(Customizer.withDefaults())
             // Neue Sitzung (neue Zeile in http_session) statt nur neuer ID: Spring Session JDBC schreibt beim Speichern

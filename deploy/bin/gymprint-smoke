@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Prüfung von außen nach jedem Ausrollen (#123, ADR 0096, docs/03 B5): HTTPS, Weiterleitung von HTTP, alte
+# TLS-Versionen abgelehnt, Sicherheitsheader vollständig, Betriebsendpunkte geschützt, readiness.
+#
+#   gymprint-smoke https://gymprint.example.org [--robots all|noindex]
+#
+# Läuft in der CI nach dem Ausrollen und von jedem Rechner mit curl. Die externe Bewertung (SSL Labs, Header-Prüfung)
+# ersetzt sie nicht; die Abnahme in docs/betrieb/produktion.md nennt beide.
+set -euo pipefail
+
+CURL="${GYMPRINT_CURL:-curl}"
+URL="${1:?Aufruf: gymprint-smoke https://<domain> [--robots all|noindex]}"
+URL="${URL%/}"
+ROBOTS="all"
+if [[ "${2:-}" == "--robots" ]]; then
+    ROBOTS="${3:?--robots braucht all oder noindex}"
+fi
+[[ "$URL" =~ ^https://[a-z0-9.-]+(:[0-9]+)?$ ]] || { echo "FEHLER: erwartet https://<domain> ohne Pfad" >&2; exit 2; }
+HOST="${URL#https://}"
+
+FAILURES=0
+ok() { printf 'ok    %s\n' "$1"; }
+bad() { printf 'FAIL  %s\n' "$1"; FAILURES=$((FAILURES + 1)); }
+set -f # keine Dateinamen-Erweiterung in den Optionen aus GYMPRINT_CURL
+# shellcheck disable=SC2086 # GYMPRINT_CURL darf zusätzliche Optionen enthalten (z. B. --resolve für die Probe)
+fetch() { $CURL -sS --max-time 15 "$@"; }
+
+# Gesundheit
+if fetch -f --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null "$URL/management/health/readiness"; then
+    ok "readiness"
+else
+    bad "readiness nicht erreichbar"
+fi
+
+# Sicherheitsheader der Startseite (App) und einer API-Antwort
+headers="$(fetch -D - -o /dev/null "$URL/" | tr -d '\r')"
+header() { grep -i "^$1:" <<< "$headers" | head -n 1 | cut -d: -f2- | sed 's/^ *//'; }
+expect() {
+    local name="$1" pattern="$2" value
+    value="$(header "$name")"
+    if [[ -n "$value" ]] && grep -Eq -- "$pattern" <<< "$value"; then ok "$name"; else bad "$name: '${value}' passt nicht zu $pattern"; fi
+}
+expect Strict-Transport-Security 'max-age=(3153[6-9][0-9]{3}|[4-9][0-9]{7}|[0-9]{9,})'
+expect X-Content-Type-Options '^nosniff$'
+expect Referrer-Policy '^strict-origin-when-cross-origin$'
+expect Permissions-Policy 'camera=\(self\).*microphone=\(self\).*geolocation=\(self\)'
+expect Content-Security-Policy "frame-ancestors 'none'"
+expect Content-Security-Policy "script-src 'self'( 'wasm-unsafe-eval')?;"
+expect Content-Security-Policy "object-src 'none'"
+csp="$(header Content-Security-Policy)"
+if grep -q "'unsafe-inline'\|'unsafe-eval'" <<< "$csp"; then bad "CSP erlaubt unsafe-inline oder unsafe-eval"; else ok "CSP ohne unsafe-inline"; fi
+if [[ "$ROBOTS" == "noindex" ]]; then expect X-Robots-Tag '^noindex'; else expect X-Robots-Tag '^all$'; fi
+if [[ -n "$(header Server)" ]]; then bad "Server-Header vorhanden"; else ok "kein Server-Header"; fi
+
+# HTTP leitet auf HTTPS um
+location="$(fetch -o /dev/null -w '%{http_code} %{redirect_url}' "http://$HOST/" || true)"
+if [[ "$location" =~ ^30[178]\ https://$HOST/ ]]; then ok "HTTP leitet auf HTTPS um"; else bad "HTTP-Weiterleitung: $location"; fi
+
+# TLS 1.1 und älter abgelehnt
+if fetch --tls-max 1.1 -o /dev/null "$URL/" 2>/dev/null; then bad "TLS 1.1 angenommen"; else ok "TLS 1.1 abgelehnt"; fi
+
+# Betriebsendpunkte nur mit Anmeldung, Gesundheit ohne Details
+status="$(fetch -o /dev/null -w '%{http_code}' "$URL/management/prometheus" || true)"
+if [[ "$status" == 401 || "$status" == 403 ]]; then ok "/management/prometheus geschützt"; else bad "/management/prometheus antwortet $status"; fi
+health="$(fetch "$URL/management/health" || true)"
+if grep -q '"components"' <<< "$health"; then bad "/management/health zeigt Details"; else ok "/management/health ohne Details"; fi
+
+if ((FAILURES > 0)); then
+    printf '\n%d Prüfung(en) fehlgeschlagen\n' "$FAILURES" >&2
+    exit 1
+fi
+printf '\nSmoke-Test bestanden: %s\n' "$URL"
