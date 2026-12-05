@@ -30,6 +30,8 @@ import { EquipmentUpkeepService } from '../../core/gyms/equipment-upkeep.service
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { deviceStep } from '../../core/gyms/weight-steps';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { shareableRecord } from '../../core/rivals/rival-events';
+import { RivalService } from '../../core/rivals/rival.service';
 import { LOCAL_NOW, LocalStore } from '../../core/offline/local-store.service';
 import { isTrackingType, type TrackingType } from '../../core/plans/set-fields';
 import { PreferencesService } from '../../core/preferences/preferences.service';
@@ -40,7 +42,13 @@ import {
   type RestNotice,
   RestNotificationService,
 } from '../../core/workout/rest-notification.service';
-import { type Bests, type PersonalRecord, personalRecords } from '../../core/workout/metrics';
+import {
+  type Bests,
+  type PersonalRecord,
+  bestsKey,
+  personalRecords,
+  previousBest,
+} from '../../core/workout/metrics';
 import { RestSignalService } from '../../core/workout/rest-signal.service';
 import {
   type SetTimer,
@@ -251,6 +259,8 @@ interface Band {
   readonly text: string;
   /** Der Satz ist eine neue Bestleistung (FA-RES-04): „Neue Bestleistung · Schwerstes Gewicht: 102,5 kg × 5“. */
   readonly record?: string;
+  /** Die Bestleistung geht an die Kontrahenten (#118, gleiche Regeln wie der Server): „Wird deinen Kontrahenten mitgeteilt“. */
+  readonly rivals?: boolean;
   /**
    * Stand vor einer Änderung per Sprache ohne neuen Satz (Wert, Überspringen, Satz hinzufügen, Korrektur, #74):
    * „Rückgängig“ stellt ihn wieder her.
@@ -338,6 +348,7 @@ export class Training {
   readonly takeOver = output<void>();
 
   protected readonly offline = inject(ConnectivityService).offline;
+  private readonly rivals = inject(RivalService);
   protected readonly pending = inject(LocalStore).pendingChanges;
 
   protected readonly state = signal<WorkoutState>({ exercises: [], currentIndex: 0 });
@@ -459,6 +470,8 @@ export class Training {
   );
   /** Bisherige Bestwerte aus der lokalen Historie, geladen beim Übernehmen eines Trainings (#67). */
   private readonly bests = signal<Map<string, Bests> | null>(null);
+  /** Frühere Einheiten je Übung aus der lokalen Historie (Mitteilung an Kontrahenten ab zwei, #118). */
+  private readonly priorSessions = signal<Map<string, number> | null>(null);
   /**
    * Sätze dieses Trainings, die eine neue Bestleistung sind, nach denselben Regeln wie im Ergebnis und auf dem Server
    * (`metrics.ts`): je Übung und Art der beste Satz, wenn er den bisherigen Bestwert übertrifft.
@@ -1011,11 +1024,7 @@ export class Training {
         result.set,
         exercise,
       ),
-      record: record
-        ? (this.translate.instant('workout.record.band', {
-            text: this.recordText.describe(record),
-          }) as string)
-        : undefined,
+      ...this.recordBand(record),
     });
     // Kurz bei jedem Satz, doppelt beim Wechsel zur nächsten Übung (FA-WORK-06, FA-WORK-07, abschaltbar)
     this.device.vibrate(result.advanced ? [40, 60, 40] : 40);
@@ -1203,9 +1212,7 @@ export class Training {
     this.showBand({
       setId: result.set.id,
       text,
-      record: record
-        ? this.t('workout.record.band', { text: this.recordText.describe(record) })
-        : undefined,
+      ...this.recordBand(record),
     });
     this.restStatus.set(text);
     if (!silent) {
@@ -2474,6 +2481,30 @@ export class Training {
       .finally(() => this.writes--);
   }
 
+  /**
+   * Band einer neuen Bestleistung (FA-RES-04); bei eingeschaltetem Kontrahenten-Modus mit dem Hinweis, dass sie
+   * mitgeteilt wird, nach denselben Regeln wie der Server (`shareableRecord`, FR-33): Art, mindestens zwei frühere
+   * Trainings mit der Übung, plausibler Wert. Ob gerade Kontrahenten verbunden sind, weiß das Gerät nicht.
+   */
+  private recordBand(record: PersonalRecord | undefined): Pick<Band, 'record' | 'rivals'> {
+    if (!record) return {};
+    const text = this.t('workout.record.band', { text: this.recordText.describe(record) });
+    if (!this.rivals.active()) return { record: text };
+    const exercise = this.state().exercises.find((candidate) =>
+      candidate.loggedSets.some((set) => set.id === record.setId),
+    );
+    const before = exercise
+      ? this.bests()?.get(bestsKey(record.key, exercise.trackingType))
+      : undefined;
+    const shared = shareableRecord(
+      record.kind,
+      record.value,
+      previousBest(record, before),
+      this.priorSessions()?.get(record.key),
+    );
+    return shared ? { record: text, rivals: true } : { record: text };
+  }
+
   private adopt(workout: ActiveWorkout): void {
     const json = JSON.stringify(workout.state);
     const external = workout.id === this.workoutId;
@@ -2486,6 +2517,13 @@ export class Training {
         .bestsBefore(workout.startedAt)
         .then((bests) => {
           if (this.workoutId === workout.id) this.bests.set(bests);
+        })
+        .catch(() => undefined);
+      this.priorSessions.set(null);
+      void this.history
+        .sessionCountsBefore(workout.startedAt)
+        .then((counts) => {
+          if (this.workoutId === workout.id) this.priorSessions.set(counts);
         })
         .catch(() => undefined);
       const unsaved = this.takeUnsaved(workout);

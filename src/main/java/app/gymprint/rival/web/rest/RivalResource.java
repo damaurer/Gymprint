@@ -1,6 +1,8 @@
 package app.gymprint.rival.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.rival.service.RivalEventService;
+import app.gymprint.rival.service.RivalEventService.FeedEntryDto;
 import app.gymprint.rival.service.RivalProfileService;
 import app.gymprint.rival.service.RivalProfileService.OverviewDto;
 import app.gymprint.rival.service.RivalProfileService.PreviewDto;
@@ -8,6 +10,7 @@ import app.gymprint.rival.service.RivalProfileService.RivalProfileDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,10 +31,12 @@ public class RivalResource {
 
     private final CurrentUserService currentUser;
     private final RivalProfileService rivals;
+    private final RivalEventService events;
 
-    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals) {
+    public RivalResource(CurrentUserService currentUser, RivalProfileService rivals, RivalEventService events) {
         this.currentUser = currentUser;
         this.rivals = rivals;
+        this.events = events;
     }
 
     /** Fassung des gezeigten Texts und der Schalter aus Schritt 2. */
@@ -47,6 +52,15 @@ public class RivalResource {
     @GetMapping("/preview")
     public PreviewDto preview(@RequestParam(defaultValue = "de") String language) {
         return rivals.preview(currentUser.ownerId(), language);
+    }
+
+    /**
+     * Mitteilungen der Kontrahenten an die Person (#118), neueste zuerst, mit fertigem Text in der Sprache der
+     * Oberfläche; bis zur Übersicht (#120) die Liste unter {@code /rivals}.
+     */
+    @GetMapping("/events")
+    public List<FeedEntryDto> events(@RequestParam(defaultValue = "de") String language) {
+        return events.feed(currentUser.ownerId(), language);
     }
 
     /** „Zustimmen und einschalten“. */

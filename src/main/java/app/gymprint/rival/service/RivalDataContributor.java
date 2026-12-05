@@ -9,6 +9,7 @@ import app.gymprint.account.data.UserDataWriter;
 import app.gymprint.account.service.UserProfileService;
 import app.gymprint.rival.domain.RivalProfile;
 import app.gymprint.rival.repository.RivalConnectionStore;
+import app.gymprint.rival.repository.RivalEventStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -18,6 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Datenvertrag des Kontrahenten-Modus (#115, #116, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen
@@ -33,20 +35,27 @@ class RivalDataContributor implements UserDataContributor {
     static final String SECTION = "rival";
     static final String TYPE = "rivalProfile";
     static final String CONNECTION_TYPE = "rivalConnection";
+    static final String EVENT_TYPE = "rivalEvent";
 
     private final RivalProfileRepository profiles;
     private final RivalDataEraser eraser;
     private final SyncChangeRecorder changes;
     private final RivalConnectionStore connections;
     private final UserProfileService accounts;
+    private final RivalEventStore rivalEvents;
+    private final JsonMapper json;
 
     RivalDataContributor(
         RivalProfileRepository profiles,
         RivalDataEraser eraser,
         SyncChangeRecorder changes,
         RivalConnectionStore connections,
-        UserProfileService accounts
+        UserProfileService accounts,
+        RivalEventStore rivalEvents,
+        JsonMapper json
     ) {
+        this.rivalEvents = rivalEvents;
+        this.json = json;
         this.connections = connections;
         this.accounts = accounts;
         this.profiles = profiles;
@@ -92,6 +101,14 @@ class RivalDataContributor implements UserDataContributor {
     /** Ein Kontrahent im Export: nur der Name und seit wann (docs/02 §3.9); ein Import stellt keine Verbindung her. */
     record ConnectionRecord(String name, Instant connectedAt) {}
 
+    /**
+     * Eine eigene Mitteilung im Export (#118): Anlass, Zeitpunkt, nachgemeldet; beim Start Bezeichnung und Übungszahl,
+     * bei Bestleistungen Übung, Art und Wert (leer, wenn Werte nicht geteilt wurden). Nie importiert.
+     */
+    record EventRecord(String kind, Instant occurredAt, boolean late, String planName, Integer exerciseCount, java.util.List<EventItem> records) {}
+
+    record EventItem(String exerciseName, String kind, Integer reps, java.math.BigDecimal value, String unit) {}
+
     @Override
     public int getOrder() {
         return UserDataOrder.RIVAL;
@@ -112,6 +129,24 @@ class RivalDataContributor implements UserDataContributor {
         profiles.findByIdAndOwnerId(ownerId, ownerId).map(ProfileRecord::of).ifPresent(record -> writer.write(TYPE, record));
         for (var connection : connections.listConnected(ownerId)) {
             writer.write(CONNECTION_TYPE, new ConnectionRecord(accounts.get(connection.other(ownerId)).getDisplayName(), connection.connectedAt()));
+        }
+        for (RivalEventStore.EventRow event : rivalEvents.own(ownerId)) {
+            var data = json.readTree(event.data());
+            writer.write(
+                EVENT_TYPE,
+                new EventRecord(
+                    event.kind(),
+                    event.occurredAt(),
+                    event.late(),
+                    data.path("planName").isString() ? data.path("planName").asString() : null,
+                    data.path("exerciseCount").isNumber() ? data.path("exerciseCount").asInt() : null,
+                    rivalEvents
+                        .records(event.id())
+                        .stream()
+                        .map(record -> new EventItem(record.exerciseName(), record.kind(), record.reps(), record.value(), record.unit()))
+                        .toList()
+                )
+            );
         }
     }
 
@@ -154,6 +189,6 @@ class RivalDataContributor implements UserDataContributor {
 
     @Override
     public long count(UUID ownerId) {
-        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId);
+        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId) + rivalEvents.countOwn(ownerId);
     }
 }

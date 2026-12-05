@@ -808,7 +808,8 @@
       "pace": "{{time}} /km",
       "estimateFrom": "{{value}} (aus {{set}})",
       "paceOver": "{{time}} /km über {{distance}}",
-      "roundsIn": "{{count}} Runden in {{time}}"
+      "roundsIn": "{{count}} Runden in {{time}}",
+      "rivals": "Wird deinen Kontrahenten mitgeteilt"
     },
     "result": {
       "title": "Ergebnis",
@@ -1248,6 +1249,10 @@
       "title": "Auf zwei Geräten erfasst",
       "text": "Diese Sätze kamen gleichzeitig von zwei Geräten. Ist einer doppelt, tippe ihn an und lösche ihn.",
       "keep": "Beide behalten"
+    },
+    "rivals": {
+      "started": "Deine Kontrahenten wissen Bescheid",
+      "startedOffline": "Dein Trainingsstart wird deinen Kontrahenten nachgemeldet"
     }
   },
   "pwa": {

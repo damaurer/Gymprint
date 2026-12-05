@@ -840,6 +840,29 @@ public final class WorkoutMetrics {
         return result;
     }
 
+    /**
+     * Bisheriger Bestwert, den eine Bestleistung der Einheit übertrifft (#118, Plausibilität im Kontrahenten-Modus);
+     * {@code null}, wenn keiner zu finden ist.
+     */
+    public static BigDecimal previousValue(List<Exercise> exercises, Record record, Map<String, Bests> previous) {
+        for (Exercise exercise : exercises) {
+            if (!exercise.key().equals(record.key())) {
+                continue;
+            }
+            Bests before = previous.get(bestsKey(exercise.key(), exercise.trackingType()));
+            if (before == null) {
+                continue;
+            }
+            BigDecimal value = qualified(record.kind())
+                ? before.atLeast(record.kind(), Objects.requireNonNullElse(record.reps(), 0))
+                : before.get(record.kind());
+            if (value != null && record.kind().better(record.value(), value)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
     private static boolean beats(Candidate candidate, Bests before) {
         if (qualified(candidate.kind())) {
             BigDecimal value = before.atLeast(candidate.kind(), qualifier(candidate));

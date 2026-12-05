@@ -18,6 +18,7 @@ import { WakeLockService } from '../../core/workout/wake-lock.service';
 import type { ActiveWorkout, WorkoutExercise, WorkoutState } from '../../core/workout/workout';
 import { type MetricsExercise, bests } from '../../core/workout/metrics';
 import { WorkoutHistory } from '../../core/workout/workout-history';
+import { RivalService } from '../../core/rivals/rival.service';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { VoicePackageService } from '../../core/voice/voice-package.service';
 import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
@@ -98,6 +99,8 @@ async function setup(
     equipment?: GymEquipment[];
     /** Gym des Programms (#109). */
     programGymId?: string;
+    /** Kontrahenten-Modus eingeschaltet und frühere Einheiten je Übung (#118). */
+    rivals?: { active: boolean; priorSessions?: Record<string, number> };
     /** Antwort des Sprachmodells (#113); fehlt = Grundbefehle. */
     interpret?: (context: InterpretContext) => Promise<Interpretation | null>;
     coach?: { canSend?: boolean };
@@ -228,8 +231,14 @@ async function setup(
       },
       {
         provide: WorkoutHistory,
-        useValue: { bestsBefore: vi.fn().mockResolvedValue(bests(previous)) },
+        useValue: {
+          bestsBefore: vi.fn().mockResolvedValue(bests(previous)),
+          sessionCountsBefore: vi
+            .fn()
+            .mockResolvedValue(new Map(Object.entries(options.rivals?.priorSessions ?? {}))),
+        },
       },
+      { provide: RivalService, useValue: { active: signal(options.rivals?.active ?? false) } },
     ],
   });
   const finish = vi.fn();
@@ -326,6 +335,36 @@ describe('Training', () => {
     fixture.detectChanges();
     expect(screen.queryByTestId('record-band')).toBeNull();
     await expectNoA11yViolations(container);
+  });
+
+  it('sagt bei einer Bestleistung, dass die Kontrahenten sie erfahren, nach den Regeln des Servers (#118)', async () => {
+    const previous: MetricsExercise[] = [
+      { key: 'e-a', trackingType: 'reps_weight', sets: [{ id: 'old', weightKg: 57.5, reps: 10 }] },
+    ];
+    const shared = await setup(WORKOUT, undefined, previous, {
+      rivals: { active: true, priorSessions: { 'e-a': 2 } },
+    });
+    await shared.fixture.whenStable();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    shared.fixture.detectChanges();
+    expect(screen.getByTestId('record-rivals').textContent).toContain(
+      'Wird deinen Kontrahenten mitgeteilt',
+    );
+    await expectNoA11yViolations(shared.container);
+  });
+
+  it('teilt eine Bestleistung nach nur einem früheren Training nicht mit (FR-33)', async () => {
+    const previous: MetricsExercise[] = [
+      { key: 'e-a', trackingType: 'reps_weight', sets: [{ id: 'old', weightKg: 57.5, reps: 10 }] },
+    ];
+    const few = await setup(WORKOUT, undefined, previous, {
+      rivals: { active: true, priorSessions: { 'e-a': 1 } },
+    });
+    await few.fixture.whenStable();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    few.fixture.detectChanges();
+    expect(screen.getByTestId('record-band')).toBeTruthy();
+    expect(screen.queryByTestId('record-rivals')).toBeNull();
   });
 
   it('meldet ohne frühere Einheit keine Bestleistung', async () => {

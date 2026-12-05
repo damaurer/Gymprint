@@ -2,13 +2,14 @@ import { Routes } from '@angular/router';
 
 import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { rivalActiveGuard, rivalConsentGuard } from '../../core/rivals/rival.guard';
-import { AreaListPlaceholder, AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
 /**
  * Routen des Bereichs (docs/02 §4.3). Einschalten in drei Schritten unter `consent` (#115); alles andere nur mit
  * gültiger Einwilligung ohne Ausschluss, `connect` (Verbinden, #117) zusätzlich nur bei eingeschaltetem Modus.
- * Übersicht und Kontrahent bleiben Platzhalter bis zu ihren Aufgaben (#118, #120).
+ * Bis zur Übersicht (#120) zeigt `/rivals` die Mitteilungen der Kontrahenten (#118, Ziel der Pushes); der einzelne
+ * Kontrahent bleibt Platzhalter.
  */
 export const routes: Routes = [
   {
@@ -27,15 +28,16 @@ export const routes: Routes = [
   },
   {
     path: '',
+    pathMatch: 'full',
+    canMatch: [withAreaTranslations('rivals')],
     canActivate: [rivalConsentGuard],
-    component: AreaListPlaceholder,
+    loadComponent: () => import('./feed').then((m) => m.RivalFeed),
     data: { title: 'nav.rivals', icon: 'rivals' } satisfies PageData,
-    children: [
-      {
-        path: ':id',
-        component: AreaPlaceholder,
-        data: { title: 'area.rival', icon: 'rivals', back: '/rivals' } satisfies PageData,
-      },
-    ],
+  },
+  {
+    path: ':id',
+    canActivate: [rivalConsentGuard],
+    component: AreaPlaceholder,
+    data: { title: 'area.rival', icon: 'rivals', back: '/rivals' } satisfies PageData,
   },
 ];

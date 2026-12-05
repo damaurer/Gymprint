@@ -808,7 +808,8 @@
       "pace": "{{time}} /km",
       "estimateFrom": "{{value}} (from {{set}})",
       "paceOver": "{{time}} /km over {{distance}}",
-      "roundsIn": "{{count}} rounds in {{time}}"
+      "roundsIn": "{{count}} rounds in {{time}}",
+      "rivals": "Your rivals will be told"
     },
     "result": {
       "title": "Result",
@@ -1248,6 +1249,10 @@
       "title": "Logged on two devices",
       "text": "These sets came from two devices at the same time. If one is a duplicate, tap it and delete it.",
       "keep": "Keep both"
+    },
+    "rivals": {
+      "started": "Your rivals know you're training",
+      "startedOffline": "Your rivals will be told once you're back online"
     }
   },
   "pwa": {

@@ -153,15 +153,14 @@ describe('Shell', () => {
     expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull();
   });
 
-  it('uses the rail on a tablet and shows the list next to the detail', async () => {
+  it('uses the rail on a tablet with the back target of a detail page', async () => {
     stubWidth(1024);
+    // Seit #118 ist /rivals die Liste der Mitteilungen; Liste neben Detail prüft list-detail.spec.ts, die Sichtbarkeit
+    // ab 900 px die Sichtprüfung.
     await RouterTestingHarness.create('/rivals/r1');
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     expect(within(nav).queryByRole('link', { name: 'Statistik' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Zurück' }).getAttribute('href')).toBe('/rivals');
-    // jsdom wertet keine Medienabfragen aus; die Sichtbarkeit ab 900 px prüft die Sichtprüfung.
-    expect(document.querySelector('section[aria-label="Liste"]')).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Detail' })).toBeTruthy();
   });
 
   it('sends signed-out people to the welcome page and back', async () => {

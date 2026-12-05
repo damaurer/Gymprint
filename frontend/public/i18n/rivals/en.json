@@ -158,6 +158,16 @@
         "title": "No internet connection",
         "text": "Connecting only works online, for both of you. It continues here once you're back online."
       }
+    },
+    "feed": {
+      "title": "News from your rivals",
+      "loading": "Loading updates …",
+      "offlineTitle": "Offline right now",
+      "offline": "You'll see your rivals' updates once you're back online.",
+      "failed": "The updates couldn't be loaded. Please try again shortly.",
+      "emptyTitle": "Nothing new yet",
+      "empty": "This is where you'll see when your rivals start a workout or set a personal record.",
+      "late": "reported later"
     }
   }
 }

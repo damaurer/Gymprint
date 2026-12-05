@@ -158,6 +158,16 @@
         "title": "Keine Internetverbindung",
         "text": "Verbinden geht nur online, bei euch beiden. Sobald du wieder verbunden bist, geht es hier weiter."
       }
+    },
+    "feed": {
+      "title": "Neues von deinen Kontrahenten",
+      "loading": "Mitteilungen werden geladen …",
+      "offlineTitle": "Gerade offline",
+      "offline": "Die Mitteilungen deiner Kontrahenten siehst du, sobald du wieder online bist.",
+      "failed": "Die Mitteilungen konnten nicht geladen werden. Versuche es gleich noch einmal.",
+      "emptyTitle": "Noch nichts Neues",
+      "empty": "Hier erscheint, wenn deine Kontrahenten ein Training starten oder eine Bestleistung aufstellen.",
+      "late": "nachgemeldet"
     }
   }
 }

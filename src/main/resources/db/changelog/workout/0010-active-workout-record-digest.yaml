@@ -1,0 +1,13 @@
+# Fingerabdruck der zuletzt gemeldeten neuen Bestleistungen im laufenden Training (#118, WorkoutRecordsChanged): nur der
+# Server schreibt ihn, er geht nicht an die Geräte.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0010-active-workout-record-digest
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: active_workout
+            columns:
+              - column:
+                  name: record_digest
+                  type: varchar(64)

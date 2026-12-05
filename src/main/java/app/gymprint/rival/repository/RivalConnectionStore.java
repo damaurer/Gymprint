@@ -72,6 +72,16 @@ public class RivalConnectionStore {
         return find(person, other).filter(row -> CONFIRMED.equals(row.status())).isPresent();
     }
 
+    /** Hat {@code person} die Mitteilungen von {@code other} stummgeschaltet (FA-RIVAL-17, umschalten mit #120)? */
+    public boolean muted(UUID person, UUID other) {
+        UUID[] ordered = order(person, other);
+        String column = ordered[0].equals(person) ? "muted_by_a" : "muted_by_b";
+        return jdbc
+            .queryForList("select " + column + " from rival_connection where person_a = :a and person_b = :b", pair(person, other), Boolean.class)
+            .stream()
+            .anyMatch(Boolean.TRUE::equals);
+    }
+
     /** Zahl der bestätigten Verbindungen der Person. */
     public long countConnected(UUID person) {
         Long count = jdbc.queryForObject(
