@@ -127,16 +127,16 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-AUTH-04 | Beim ersten Login wird ein Gymprint-Benutzerprofil aus den Keycloak-Angaben angelegt (Name, E-Mail, Sprache). | M | N |
 | FA-AUTH-05 | Optional kann die Anmeldung über externe Identitätsanbieter (z. B. Google, Apple) in Keycloak freigeschaltet werden. | K | N |
 | FA-AUTH-06 | Vor der ersten Nutzung muss der Sportler die Datenschutzhinweise bestätigen. Die Zustimmung wird mit Version und Zeitpunkt gespeichert. Ändert sich die Version, wird erneut gefragt. | M | V (in LOCALlift lokal gespeichert) |
-| FA-AUTH-07 | Die Datenschutzhinweise erklären transparent: Speicherung auf dem Server, Verarbeitung durch den serverseitigen KI-Trainer, optionale Erinnerungen per Push, sowie für den Kontrahenten-Modus, welche Angaben an Kontrahenten gehen (eigene Einwilligung, FA-RIVAL-02). | M | V |
-| FA-AUTH-08 | Ein Sportler kann sein Konto samt aller Daten selbst löschen. Die Löschung wird doppelt bestätigt und entfernt auch das Keycloak-Konto. | M | V (in LOCALlift „Alle Daten löschen") |
+| FA-AUTH-07 | Die Datenschutzhinweise erklären transparent: Speicherung auf dem Server, Verarbeitung durch den serverseitigen KI-Trainer, optionale Erinnerungen per Push, sowie für den Kontrahenten-Modus, welche Angaben an Kontrahenten gehen (eigene Einwilligung, FA-RIVAL-02). Der Text der ersten Produktionsfassung liegt in `docs/datenschutz/` (Deutsch und Englisch) mit Verarbeitungsverzeichnis und Schwellwertanalyse zur Datenschutz-Folgenabschätzung. | M | V |
+| FA-AUTH-08 | Ein Sportler kann sein Konto samt aller Daten selbst löschen. Die Löschung wird doppelt bestätigt und entfernt auch das Keycloak-Konto. Gemeinsame Beiträge (Gyms, Geräte, für alle vorgeschlagene Übungen) bleiben ohne Bezug zur Person erhalten (FA-GYM-01, FA-EXER-10). | M | V (in LOCALlift „Alle Daten löschen") |
 
 ### 4.2 Dashboard
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-DASH-01 | Anzeige des heutigen Gesamtvolumens, der Trainingsdauer und der Satzanzahl. | M | Ü |
-| FA-DASH-02 | Streak-Zähler: Anzahl aufeinanderfolgender Trainingstage bis heute. | M | Ü |
-| FA-DASH-03 | Wochenaktivität der letzten 7 Tage als Balkenreihe. | M | Ü |
+| FA-DASH-01 | Anzeige des Volumens der laufenden Woche als Hauptkennzahl, darunter Trainingszeit und Satzanzahl der Woche; Ausdauerwerte (Arbeitszeit, Strecke) stehen getrennt. Das Volumen eines einzelnen Trainings steht im Ergebnis und in der Historie. (Klärung #23 Punkt 9, E-81) | M | V |
+| FA-DASH-02 | Streak-Zähler in **Wochen**: Anzahl zusammenhängend erfüllter Wochen bis heute (Regel FR-03). (Klärung #23 Punkt 10, E-82) | M | V |
+| FA-DASH-03 | Wochenaktivität der laufenden Kalenderwoche als Balkenreihe (Höhe nach Trainingszeit, heute ohne Training gestrichelt). | M | V |
 | FA-DASH-04 | Schnellstart: Start des zuletzt genutzten oder nächsten Plans mit vorgeladenen letzten Gewichten. Ohne Plan führt der Button zur Planerstellung. | M | Ü |
 | FA-DASH-05 | Hinweis auf ein laufendes aktives Training mit Sprung zurück ins Training. | M | Ü |
 | FA-DASH-06 | Die drei letzten Trainingseinheiten mit Volumen, Dauer und Satzanzahl. | M | Ü |
@@ -281,7 +281,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
 | FA-STAT-01 | Zeitraum wählbar: 4 Wochen, 3 Monate, 6 Monate, 1 Jahr, gesamt. Alle Diagramme und Kennzahlen folgen dem gewählten Zeitraum. | M | N |
-| FA-STAT-02 | **Kennzahlen oben:** Anzahl Trainings, Trainingszeit gesamt, durchschnittliche Dauer je Training, Trainingstreue (erreichte gegen geplante Einheiten), längste Streak, Anzahl neuer Bestleistungen, jeweils mit Veränderung zum vorherigen gleich langen Zeitraum. | M | N |
+| FA-STAT-02 | **Kennzahlen oben:** Anzahl Trainings, Trainingszeit gesamt, durchschnittliche Dauer je Training, Trainingstreue (erreichte gegen geplante Einheiten), aktuelle und längste Streak in Wochen (FR-03; die längste ist die längste Folge erfüllter Wochen im Zeitraum), Anzahl neuer Bestleistungen, jeweils mit Veränderung zum vorherigen gleich langen Zeitraum. | M | N |
 | FA-STAT-03 | **Trainingshäufigkeit:** Diagramm der Trainings je Woche mit der geplanten Anzahl als Ziellinie. | M | N |
 | FA-STAT-04 | **Trainingszeit:** Diagramm der Trainingszeit je Woche, aufgeteilt in Kraft, Intervall und Ausdauer, optional mit Anteil aktiver Zeit. | M | N |
 | FA-STAT-05 | **Volumen:** Diagramm des Volumens je Woche, wahlweise gesamt oder aufgeteilt nach Muskelgruppen. | M | N |
@@ -305,7 +305,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-EXER-03 | Name und Beschreibung sind mehrsprachig (Deutsch, Englisch). | M | V |
 | FA-EXER-04 | Sportler suchen und filtern nach Freitext, Muskelgruppe, Equipment und Schwierigkeit. | M | Ü |
 | FA-EXER-05 | **Händisch erweitern:** Sportler legen eigene Übungen an, bearbeiten und löschen sie. Eigene Übungen sind zunächst nur für sie sichtbar. | M | Ü |
-| FA-EXER-10 | Eine eigene Übung kann **für alle vorgeschlagen** werden. Übungen, die einem gemeinsam genutzten Gerät zugeordnet werden (FA-GYM-31), werden automatisch vorgeschlagen. Vorgeschlagene Übungen sind für alle sofort auffindbar und nutzbar, tragen aber das Kennzeichen „von Mitgliedern, ungeprüft“, bis ein Administrator sie geprüft, bei Bedarf korrigiert oder mit einer vorhandenen Übung zusammengeführt hat. | M | N |
+| FA-EXER-10 | Eine eigene Übung kann **für alle vorgeschlagen** werden. Übungen, die einem gemeinsam genutzten Gerät zugeordnet werden (FA-GYM-31), werden automatisch vorgeschlagen. Vorgeschlagene Übungen sind für alle sofort auffindbar und nutzbar, tragen aber das Kennzeichen „von Mitgliedern, ungeprüft“, bis ein Administrator sie geprüft, bei Bedarf korrigiert oder mit einer vorhandenen Übung zusammengeführt hat. Löscht die vorschlagende Person ihr Konto, bleibt eine vorgeschlagene Übung ohne Bezug zur Person erhalten (anonymisiert wie Gym-Beiträge, FA-GYM-01); nur private eigene Übungen werden gelöscht. (Klärung #23 Punkt 11, E-83) | M | N |
 | FA-EXER-11 | **Erweitern durch den Agenten:** Fragt ein Sportler nach einer Übung, die es in der Bibliothek nicht gibt (im Chat, im Erstgespräch, beim Planwunsch oder über „Übung nicht gefunden? Trainer fragen“ in der Suche), sucht der Agent im Web danach. Findet er verlässliche Angaben, legt er die Übung an: Name, Beschreibung der Ausführung in eigenen Worten, Muskelgruppen, Equipment, Bewegungsmuster, Schwierigkeit, Erfassungsart, in Deutsch und Englisch. | M | N |
 | FA-EXER-12 | Eine vom Agenten angelegte Übung zeigt ihre **Herkunft und Quellen**: Kennzeichen „vom Trainer ergänzt, ungeprüft“ und die Links der verwendeten Webseiten. Der Sportler sieht die Übung vor dem Speichern als Vorschau und bestätigt sie; er kann sie danach sofort verwenden. Sie wird wie in FA-EXER-10 für alle vorgeschlagen. | M | N |
 | FA-EXER-13 | Findet der Agent nichts Verlässliches oder widersprechen sich die Quellen, legt er **keine** Übung an und erfindet nichts. Er sagt das, nennt ähnliche vorhandene Übungen und bietet an, die Übung von Hand anzulegen. | M | N |
@@ -349,6 +349,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-AI-15 | Ohne Netzverbindung ist der Chat gesperrt und zeigt einen verständlichen Hinweis. | M | N |
 | FA-AI-16 | Pro Sportler läuft höchstens eine Anfrage gleichzeitig. Ein Tageskontingent verhindert übermäßige Nutzung. | M | N |
 | FA-AI-17 | Administratoren können eine Debug-Ansicht aktivieren, die Agenten-Schritte, Werkzeugaufrufe und Ergebnisse zeigt. Für Sportler ist sie nicht sichtbar. | S | V (in LOCALlift für alle) |
+| FA-AI-18 | **Training von heute anpassen:** Sagt der Sportler, wie viel Zeit er heute hat (z. B. „Ich habe heute nur 30 Minuten“), erstellt der Trainer eine kürzere Fassung des fälligen Trainingstags nur für heute (10 bis 180 Minuten). Gekürzt wird nach festen Regeln: Grundübungen bleiben zuerst erhalten, dann werden Sätze und lange Pausen verringert, zuletzt Übungen entfernt; mindestens eine Übung bleibt. Plan und Programm bleiben unverändert, je Tag gibt es höchstens eine solche Fassung. Der Chat zeigt den Chip „Kurzes Training für heute erstellt“, das Dashboard die Fassung unter „Heute fällig“. (#106) | S | N |
 
 ### 4.10 Erinnerungen und Benachrichtigungen
 
@@ -423,7 +424,7 @@ Jedes eingerichtete Gym wird mit seinen Geräten dauerhaft gespeichert. **Die Sp
 | FA-GYM-32 | **Einmal erfassen, überall wählen:** Ein so erfasstes Gerät steht danach allen Mitgliedern in der Gerätesuche zur Verfügung. Andere können es in ihr Gym übernehmen, ohne die Angaben erneut einzugeben, und fehlende Angaben oder Übungen ergänzen. Ergänzungen an den gemeinsamen Angaben folgen den Regeln der gemeinsamen Pflege (Verlauf, Rückgängig). | M | N |
 | FA-GYM-33 | Für die Auswahl der Übungen hilft die App nur beim Finden: Die Bibliothek ist nach der gewählten Art des Geräts vorsortiert und durchsuchbar. Eine automatische Zuordnung ohne Bestätigung findet im MVP nicht statt. | M | N |
 | FA-GYM-10 | **Pflege nebenbei im Training:** Kann eine Übung im aktiven Training nicht ausgeführt werden, wählt die Person einen Grund (Gerät belegt, defekt, nicht vorhanden). „Defekt" und „nicht vorhanden" werden als Hinweis zum Gerät gespeichert, ohne dass die Person das Training verlassen muss. | M | N |
-| FA-GYM-11 | **Ein-Tipp-Bestätigung:** Nach einem Training fragt die App höchstens einmal zu einem Gerät, dessen Angaben lange nicht bestätigt wurden: „Stimmt das noch?" mit den Antworten „Ja", „Defekt", „Nicht mehr da", „Überspringen". Die Frage lässt sich in den Einstellungen abschalten. | M | N |
+| FA-GYM-11 | **Ein-Tipp-Bestätigung:** Nach einem Training fragt die App höchstens einmal zu einem Gerät, dessen Angaben lange nicht bestätigt wurden: „Stimmt das noch?". Die Antworten hängen vom Zustand des Geräts ab: bei einem Gerät in Betrieb „Ja", „Defekt", „Nicht mehr da", bei einem als defekt gemeldeten Gerät „Ja, noch defekt", „Läuft wieder", „Nicht mehr da"; dazu immer „Überspringen" (dasselbe Gerät wird dann 14 Tage nicht erneut erfragt). Die Frage lässt sich in den Einstellungen abschalten. (Klärung #23 Punkt 2, E-74) | M | N |
 | FA-GYM-12 | **Aktualitätsanzeige:** Jedes Gerät zeigt, wann es zuletzt bestätigt wurde. Angaben, die länger als 90 Tage nicht bestätigt wurden, sind als „ungeprüft" gekennzeichnet. | M | N |
 | FA-GYM-13 | **Bestätigung durch andere:** Die Meldung „defekt" oder „nicht mehr da" wirkt für die meldende Person sofort. Für alle anderen wird sie wirksam, sobald eine zweite Person sie bestätigt oder 48 Stunden ohne Widerspruch vergangen sind. „Wieder verfügbar" wirkt sofort für alle. | M | N |
 | FA-GYM-14 | Jede Änderung wird im Änderungsverlauf des Gyms gespeichert (Zeitpunkt, Art, alter und neuer Wert). Andere sehen keine Namen, nur „von einem Mitglied". Jede Änderung kann von einer anderen Person rückgängig gemacht werden. | M | N |
@@ -606,7 +607,7 @@ Die Liste ist erweiterbar. Jede Übung der Bibliothek erhält eine Standard-Erfa
 |---|---|
 | FR-01 | Ein Sportler hat höchstens ein aktives Training. Ein neuer Start fragt, ob das laufende fortgesetzt oder verworfen wird. |
 | FR-02 | Ein Training gilt erst als Trainingseinheit, wenn es beendet wurde. Abgebrochene Trainings werden nicht gespeichert. |
-| FR-03 | Die Streak zählt Kalendertage in der Zeitzone des Sportlers. Ein Tag zählt, wenn mindestens eine Einheit an ihm beendet wurde. |
+| FR-03 | Die Streak zählt **Wochen** (Wochenbeginn aus den Einstellungen) in der Zeitzone des Sportlers. Eine Woche zählt, wenn in ihr mindestens die geplante Zahl an Einheiten beendet wurde; ohne Programm reicht eine Einheit. Gezählt werden zusammenhängend erfüllte Wochen bis zur Vorwoche; die laufende Woche zählt mit, sobald sie erfüllt ist, und unterbricht die Streak nicht, solange sie noch läuft. Eine Einheit zählt am Tag ihres Endes. Geplante Ruhetage unterbrechen nichts. (Klärung #23 Punkt 10, E-82) |
 | FR-04 | Geschätzte Plandauer = Summe aller Pausenzeiten plus eine feste Ausführungszeit pro Satz (Startwert 45 Sekunden, konfigurierbar). |
 | FR-05 | Das beste Set einer Übung ist der Satz mit dem höchsten Gewicht, bei Gleichstand mit mehr Wiederholungen. |
 | FR-06 | Gewichte werden in kg mit einer Nachkommastelle gespeichert. Die Umrechnung in lbs erfolgt nur in der Anzeige. |

@@ -193,6 +193,8 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | ProgramVersion | Versionsnummer, gültig ab, Gesamterklärung, Split, Laufzeit, Grundlage (Momentaufnahme der verwendeten Daten als JSON: Gerätebestand, Profilstand, Zeitraum und Kennzahlen der Historie), Herkunft (Agent, manuell, Rückkehr zu früherer Version) | n:1 TrainingProgram, 1:n ProgramDay |
 | ProgramDay | Bezeichnung (z. B. „Tag A Push"), Wochentag im Wochenplan, Reihenfolge | n:1 ProgramVersion, 1:1 WorkoutPlan |
 | ScheduleOverride | Woche, Programmtag, Art (verschoben, getauscht, ausgelassen), neues Datum | n:1 UserProfile, n:1 ProgramDay; für dauerhafte Änderung wird der Wochentag am ProgramDay geändert |
+| ProgramManualChange | Programmtag, Übung (optional), Feld, Wert vorher, Wert nachher (kurze normierte Angaben, nie Freitext), Zeitpunkt. Entsteht beim Bearbeiten des Plans eines Programmtags und bei dauerhaften Verschiebungen; Vorschläge lesen es, damit der Agent bewusste Entscheidungen respektiert (#106, FA-PROG-19, ADR 0079) | n:1 UserProfile, n:1 ProgramDay |
+| TodayWorkout | Kürzere Fassung des fälligen Tags nur für heute: Plan, Tag, Zeitbudget, geschätzte Dauer, Übungen mit Sätzen und Pause; schreibt nur der Server (#106, FA-AI-18) | n:1 UserProfile; höchstens eine je Tag |
 | PersonalRecord | Übung, Art der Bestleistung (z. B. schwerstes Gewicht bei n Wiederholungen, geschätztes Maximum, meiste Wiederholungen, längste Zeit, bestes Tempo, meiste Runden), Wert, Datum, Einheit | n:1 UserProfile, n:1 Exercise, n:1 LoggedSet bzw. WorkoutSession |
 | WeeklyStats | Woche, Trainings, geplante Trainings, Trainingszeit je Art, aktive Zeit, Volumen gesamt und je Muskelgruppe, Sätze je Muskelgruppe, Distanz, Bestleistungen, Planerfüllung | n:1 UserProfile; vorberechnete Aggregation, wird beim Speichern bzw. Ändern einer Einheit aktualisiert |
 | PlanProposal | Status (in Erstellung, offen, angenommen, teilweise angenommen, abgelehnt, abgelaufen, ersetzt, fehlgeschlagen), Auslöser (erstmalig, Leistungsdaten mit auslösender Regel, manuell, Profiländerung, Gymänderung, Rückfrage), gültig bis, Gesamterklärung, Ablehnungsgrund, vorgeschlagene Version als JSON | n:1 TrainingProgram, n:1 AgentRun, optional n:1 vorheriger Vorschlag |
@@ -205,7 +207,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | RivalReaction | Reaktionsvorlage, Zeitpunkt, ausgelieferte Fassung (neutral, weiblich, männlich) | n:1 RivalEvent, n:1 UserProfile (reagierende Person); höchstens eine je Ereignis und Person |
 | ReactionTemplate | Anlass (Trainingsstart, Bestleistung), Reihenfolge, Text je Sprache (de, en) und Fassung (neutral, weiblich, männlich), Emoji (optional), aktiv | global, gepflegt durch Administratoren; inaktive Vorlagen bleiben für bestehende Reaktionen lesbar |
 | RivalDelivery | Empfänger, Ereignis oder Reaktion, Status (versendet, still wegen Ruhezeit, stumm, nur Übersicht, fehlgeschlagen), Zeitpunkt | n:1 UserProfile; verhindert Doppelversand, zugleich Verlauf des Empfängers, Aufbewahrung mit dem Ereignis 90 Tage (ADR 0091) |
-| RivalReport | Gemeldete Person, Anlass (Missbrauch der Reaktionen, Belästigung, Sonstiges), Status (offen, erledigt), Ergebnis | n:1 UserProfile (meldende Person, nach außen anonym) |
+| RivalReport | Gemeldete Person, Anlass (unerwünschte Verbindung, Missbrauch der Reaktionen, unpassender Name, Sonstiges; automatisch erkannt: auffällig viele Verbindungen, auffällig viele Reaktionen), Herkunft (Mitglied, automatisch erkannt mit Zahl, Grenze und Zeitraum), Notiz, Verbindung beendet ja/nein, Status (offen, erledigt), Ergebnis (#121, ADR 0094) | n:1 UserProfile (meldende Person, nach außen nur als Nummer; bei Kontolöschung leer, die Meldung bleibt) |
 
 Indizes mindestens auf `owner_id` in allen Benutzertabellen, auf `(owner_id, started_at)` bei WorkoutSession, auf `(owner_id, date)` bei NutritionDay und auf den Volltext von Exercise-Namen (PostgreSQL `pg_trgm` für unscharfe Suche).
 
@@ -236,7 +238,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Fitnessprofil | Notizen zum Training lesen, ändern, löschen; Herkunft je Angabe lesen; Profil lesen und ändern, Körpermessungen, Einschränkungen, Vorlieben, Einwilligung für Gesundheitsangaben erteilen und widerrufen |
 | Programm | aktives Programm mit Version und Erklärung, Versionsverlauf, Aktualisierungseinstellungen, Vorschlag anfordern, offenen Vorschlag lesen, Vorschlag annehmen (ganz oder mit Entscheidungen je Änderung), ablehnen mit Grund, Rückfrage stellen, zu früherer Version zurückkehren |
 | Kontrahenten | Eigenes Kontrahentenprofil lesen und ändern (Modus, Werte mitteilen, Ruhezeiten, Details verbergen), Einwilligung erteilen und widerrufen (der Widerruf löscht Verbindungen sowie eigene Mitteilungen und Reaktionen), QR-Token erzeugen und erneuern (nur mit gültiger Einwilligung, sonst HTTP 403 mit Hinweis auf das Einschalten; liefert Token, Zahlencode, Ablauf), Token oder Zahlencode einlösen (ebenfalls nur mit Einwilligung; liefert den Namen der Gegenseite zur Bestätigung), Kopplung bestätigen oder ablehnen, Status einer Kopplung abfragen (für die zeigende Person, über den Ereignisstrom), Kontrahenten auflisten, Verlauf je Kontrahent und gesamt (paginiert, 90 Tage), Reaktionsvorlagen für ein Ereignis mit den Texten in der Fassung für den Empfänger, Reaktion setzen, ändern, zurücknehmen, stummschalten, Verbindung beenden, blockieren, Blockierung aufheben, melden |
-| Admin | Reaktionsvorlagen pflegen, Meldungen zum Kontrahenten-Modus (vom Modus ausschließen), Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, JHipster-Management-Endpunkte |
+| Admin | Reaktionsvorlagen pflegen, Meldungen zum Kontrahenten-Modus (vom Modus ausschließen), Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, Management-Endpunkte (Spring Boot Actuator unter `/management`, ADR 0006, ADR 0019) |
 
 Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
 
@@ -273,7 +275,7 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Historie und Statistik | Aus der lokalen Kopie berechnet (gleiche Regeln wie auf dem Server), die vorberechneten Wochenwerte werden mitgespiegelt. |
 | Teilen | Link kann offline erzeugt werden (client-erzeugtes, zufälliges Token); er wird beim nächsten Abgleich registriert und ist erst danach für andere nutzbar. |
 | Import und Export | Offline möglich; Import wird lokal ausgewertet und synchronisiert. |
-| Kontrahenten | Liste, Verlauf und Reaktionsvorlagen werden gespiegelt und sind offline lesbar. Ein offline gestartetes Training und offline erzielte Bestleistungen erzeugen RivalEvents erst auf dem Server beim Abgleich; der Client sendet keine eigenen Mitteilungen. Reaktionen sind offline wählbar und laufen über die Warteschlange. Verbinden ist nur online möglich. |
+| Kontrahenten | Liste und Verlauf liegen im Lese-Cache (90 Tage) und sind offline lesbar. Reaktionsvorlagen werden nicht roh gespiegelt, sondern die fertige Auswahl je Mitteilung in der Fassung der empfangenden Person (ADR 0092, ADR 0093); so sieht der Client nie das Geschlecht. Ein offline gestartetes Training und offline erzielte Bestleistungen erzeugen RivalEvents erst auf dem Server beim Abgleich; der Client sendet keine eigenen Mitteilungen. Reaktionen sind offline wählbar und laufen über die Warteschlange. Verbinden ist nur online möglich. |
 | Nur online | KI (Chat, Erstgespräch, Vorschläge, Beschreibungen), neuen Kontrahenten verbinden, Anmeldung und Einladung bei Keycloak, Kontolöschung, Übernahme fremder geteilter Pläne, Suche nach nicht gespiegelten Gyms. Schaltflächen sind offline deaktiviert und erklären warum. |
 
 **Erstbefüllung und Abgleich:** Nach der Anmeldung lädt der Client einen vollständigen Stand der eigenen Daten. Danach holt er nur noch Änderungen seit seiner letzten Änderungsfolge-Nummer (SyncChange) und sendet eigene Änderungen über die Warteschlange. Abgleich beim App-Start, beim Online-Ereignis, nach jeder Änderung (gebündelt) und über Background Sync, wo verfügbar. Nach einem Fehler wartet der Client mit wachsendem Abstand (2 s bis 5 min, mit Zufallsanteil); Konflikte, verworfene und abgelehnte Änderungen sammelt er in einem Konfliktspeicher, den die Statuszeile anzeigt (ADR 0025).
@@ -349,18 +351,18 @@ Alle Werkzeuge laufen im Namen des Benutzers, der den Lauf gestartet hat. Die Be
 |---|---|---|
 | `get_exercise_library` | Übungen suchen | Freitext, Muskelgruppe, Equipment, Limit (Standard 20, höchstens 50) |
 | `create_exercise` | eigene Übung anlegen | Name, Muskelgruppen, Equipment, Kategorie, Tags, Beschreibung |
-| `search_exercise_web` (neu) | unbekannte Übung im Web recherchieren (nur wenn `get_exercise_library` nichts Passendes liefert) | Name der Übung, Sprache |
-| `propose_exercise` (neu) | recherchierte Übung als Vorschau vorlegen; gespeichert wird erst nach Bestätigung des Sportlers | strukturierte Übungsdaten nach Schema, Quellenlinks |
+| `search_exercise_web` | unbekannte Übung im Web recherchieren (nur wenn `get_exercise_library` nichts Passendes liefert) und als Vorschau vorlegen; gespeichert wird erst nach Bestätigung des Sportlers (ADR 0075; ein eigenes Werkzeug `propose_exercise` gibt es nicht) | Name der Übung, Sprache |
 | `get_workout_history` | letzte Einheiten lesen | Anzahl (Standard 5, höchstens 20) |
 | `get_existing_plans` | vorhandene Pläne lesen | keine |
 | `generate_workout_plan` | Plan erzeugen und speichern (siehe 3.7.4) | Ziel, Muskelgruppen, Equipment, Anzahl Übungen (3 bis 8) |
 | `add_exercise_to_plan` | Übung zu Plan hinzufügen, fehlende Übung anlegen | Plan-ID, Übungs-ID oder Name, Sätze |
-| `get_nutrition_summary` (neu) | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
-| `get_gym_equipment` (neu) | Geräte und ausführbare Übungen des aktuellen bzw. festen Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard aktuelles bzw. festes Gym), Muskelgruppe |
-| `get_fitness_profile` (neu) | Fitnessprofil lesen; Gesundheitsangaben nur bei Einwilligung | keine |
-| `get_statistics` (neu) | Kennzahlen und Verläufe für einen Zeitraum bzw. eine Übung lesen | Zeitraum, Übung (optional), Kennzahl |
-| `get_active_program` (neu) | aktives Programm mit Version und Erklärung lesen | keine |
-| `request_program_proposal` (neu) | einen Programmvorschlag anstoßen (läuft als eigener Hintergrundlauf, siehe 3.7.9) | Hinweis oder Wunsch des Sportlers |
+| `get_nutrition_summary` | Ernährung der letzten Tage zusammenfassen | Anzahl Tage |
+| `get_gym_equipment` | Geräte und ausführbare Übungen des aktuellen bzw. festen Gyms oder eines gewählten Gyms lesen | Gym (optional, Standard aktuelles bzw. festes Gym), Muskelgruppe |
+| `get_fitness_profile` | Fitnessprofil lesen; Gesundheitsangaben nur bei Einwilligung | keine |
+| `get_statistics` | Kennzahlen und Verläufe für einen Zeitraum bzw. eine Übung lesen | Zeitraum, Übung (optional), Kennzahl |
+| `get_active_program` | aktives Programm mit Version und Erklärung lesen | keine |
+| `request_program_proposal` | einen Programmvorschlag anstoßen (läuft als eigener Hintergrundlauf, siehe 3.7.9) | Hinweis oder Wunsch des Sportlers |
+| `adapt_today_workout` | kürzere Fassung des fälligen Trainingstags nur für heute (FA-AI-18, #106, ADR 0079): Kürzung deterministisch in `TodayWorkoutService` (Grundübungen zuerst behalten, dann Sätze, Pausen über 90 s, zuletzt Übungen); Plan und Programm bleiben unverändert, je Tag höchstens eine Fassung; Chip „Kurzes Training für heute erstellt“ | Zeitbudget in Minuten (10 bis 180) |
 
 Ist ein aktuelles oder festes Gym gesetzt, filtert `generate_workout_plan` die Kandidaten zusätzlich auf die dort ausführbaren Übungen.
 
@@ -428,7 +430,8 @@ Auslöser werden entprellt: Mehrere Ereignisse innerhalb von 24 Stunden führen 
 - **Teilweise Annahme:** Abgelehnte Änderungen werden auf den bisherigen Stand zurückgesetzt, bevor die Version entsteht. Die Prüfung aus Schritt 5 läuft erneut, damit die Mischung gültig bleibt (z. B. kein Tag ohne Übungen).
 - **Ablehnung:** Status „abgelehnt", optional mit Grund. Die bisherige Version bleibt aktiv. Die Akzeptanzquote wird neu berechnet und geht mit dem Ablehnungsgrund in die nächste nächtliche Einzelfallentscheidung ein (FR-18, FR-31).
 - **Rückfrage:** Der Wunsch wird als ProposalFeedback gespeichert und löst einen neuen Ablauf mit Auslöser „Rückfrage" aus; der Wunsch geht als zusätzliche Bedingung in Schritt 3 (z. B. Übung ausschließen) bzw. Schritt 4 ein.
-- **Ablauf der Gültigkeit:** Täglicher Job setzt abgelaufene Vorschläge auf „abgelaufen" und sendet eine einmalige Erinnerung.
+- **Ablauf der Gültigkeit:** Ein stündlicher Job (`ProgramAutomationJob`, `…expiry-cron`) setzt abgelaufene Vorschläge auf „abgelaufen" und sendet zwei Tage vor Ablauf eine einmalige Erinnerung (Benachrichtigung „Vorschlag läuft bald ab"). (#109, ADR 0082)
+- **Schalter „Automatisch nach Leistung":** standardmäßig **aus**. Aus heißt: keine automatischen Vorschläge jeder Art (weder nächtlich noch aus Profil- oder Gymänderungen); „Jetzt aktualisieren" bleibt. (#109, ADR 0082)
 - **Konkurrierende Änderung:** Hat der Sportler das Programm nach Erstellung des Vorschlags manuell geändert, wird er bei der Annahme darauf hingewiesen; manuelle Änderungen bleiben erhalten, sofern der Vorschlag die Position nicht ausdrücklich betrifft.
 
 **Betrieb des Ablaufs**
@@ -506,12 +509,14 @@ Das Erstgespräch nutzt die Agenteninfrastruktur des Chats (Agentenlauf, Ereigni
 - Ein erneutes Gespräch lädt die gespeicherten Werte als „bestätigt“ vor und fragt nur nach Änderungen.
 - Das Formular als Alternative schreibt dieselben Felder mit Herkunft „Formular“.
 - Das Gespräch ist in Deutsch und Englisch verfügbar; die Antwortsprache folgt der App-Sprache.
+- **Schwärzen von Gesundheitsangaben (#111, ADR 0084):** Erkennt die Extraktion eine Stelle zu Beschwerden, Verletzungen oder Körperdaten, fragt der Trainer zuerst nach der Einwilligung. Bis dahin sieht das Modell die Stelle nur geschwärzt; im Gesprächsstand stehen nur ihre Positionen. Wird die Einwilligung abgelehnt oder bleibt sie offen, schwärzt der Server die Stelle auch in der gespeicherten Nachricht (`OnboardingStore.redact`); der Wortlaut bleibt nirgends erhalten.
 - Regressionstests mit festen Gesprächsverläufen prüfen, dass bekannte Felder nicht erneut erfragt, Widersprüche erkannt und ohne Einwilligung keine Gesundheitsangaben gespeichert werden.
 - Eigene Metriken: Anzahl Rückfragen bis zur Bestätigung, Abbruchquote, Anteil Audio, Anteil Korrekturen in der Zusammenfassung.
 
 #### 3.7.15 Wochenplan, Ergebnis und Statistik
 
-- **Nächster fälliger Tag** wird nach FR-27 aus Wochenplan, ScheduleOverride und abgeschlossenen Einheiten berechnet, serverseitig für Dashboard und Erinnerungen und clientseitig (offline) mit denselben Regeln; beide Implementierungen werden mit derselben Testtabelle geprüft.
+- **Nächster fälliger Tag** wird nach FR-27 aus Wochenplan, ScheduleOverride und abgeschlossenen Einheiten berechnet, serverseitig für Dashboard und Erinnerungen und clientseitig (offline) mit denselben Regeln (`ScheduleRules` bzw. `core/program/schedule.ts`); beide Implementierungen werden mit derselben Testtabelle `docs/formate/faelliger-tag-fixtures.json` geprüft (#106, ADR 0079). Dasselbe Muster gilt für Dashboard (`dashboard-fixtures.json`), Statistik (`statistik-fixtures.json`) und Kennzahlen (`kennzahlen-fixtures.json`).
+- **Streak** in Wochen nach FR-03 (Klärung #23 Punkt 10): Dashboard und Statistik nutzen dieselbe Regel; die geplante Zahl je Woche kommt aus dem Programm, ohne Programm ist sie eins.
 - **Erinnerungen** lesen den Wochenplan mit Verschiebungen und versenden „Heute: Tag B Pull“ zur eingestellten Uhrzeit.
 - **Ergebnis:** Aktive Zeit, Pausenzeit, Planerfüllung, Bestleistungen und Vergleich mit dem letzten gleichen Trainingstag werden im Client sofort beim Beenden berechnet (offline verfügbar) und beim Abgleich auf dem Server verbindlich nachberechnet. Abweichungen gewinnt der Server; der Client übernimmt sie still.
 - **Bestleistungen** werden beim Speichern einer Einheit je Erfassungsart ermittelt und in PersonalRecord geführt. Wird eine Einheit korrigiert oder gelöscht, werden die betroffenen Bestleistungen neu berechnet.
