@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "appearance": {
+      "title": "Darstellung",
+      "hint": "Gilt sofort; gespeichert auf diesem Gerät.",
+      "language": "Sprache",
+      "weightUnit": "Gewichtseinheit",
+      "theme": "Design",
+      "themeSystem": "System",
+      "themeLight": "Hell",
+      "themeDark": "Dunkel",
+      "themeHint": "„System“ folgt der Einstellung des Geräts, auch bei „Bewegung reduzieren“.",
+      "example": "Beispiel",
+      "exampleText": "{{weight}} · {{duration}} · {{date}}"
+    }
+  }
+}

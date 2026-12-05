@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "appearance": {
+      "title": "Appearance",
+      "hint": "Applies immediately; saved on this device.",
+      "language": "Language",
+      "weightUnit": "Weight unit",
+      "theme": "Theme",
+      "themeSystem": "System",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeHint": "“System” follows your device settings, including “Reduce motion”.",
+      "example": "Example",
+      "exampleText": "{{weight}} · {{duration}} · {{date}}"
+    }
+  }
+}

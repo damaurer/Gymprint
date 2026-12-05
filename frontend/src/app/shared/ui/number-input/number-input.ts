@@ -8,10 +8,9 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { map } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { LocaleService } from '../../../core/i18n/locale.service';
 import { Icon } from '../../icon/icon';
 
 let nextId = 0;
@@ -46,13 +45,7 @@ export class NumberInput {
   protected readonly id = `gp-number-input-${nextId++}`;
   protected readonly draft = signal<string | null>(null);
 
-  private readonly translate = inject(TranslateService);
-  private readonly language = toSignal(
-    this.translate.onLangChange.pipe(map((event) => event.lang)),
-    {
-      initialValue: this.translate.getCurrentLang() ?? 'de',
-    },
-  );
+  private readonly language = inject(LocaleService).language;
   private readonly format = computed(
     () => new Intl.NumberFormat(this.language(), { maximumFractionDigits: 2, useGrouping: false }),
   );

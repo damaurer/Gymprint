@@ -1,13 +1,14 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { withAreaTranslations } from '../../core/i18n/area-translations';
 import { PageData } from '../../layout/page';
+import { Settings } from './settings';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
-    data: { title: 'nav.settings', icon: 'settings' } satisfies PageData,
+    canMatch: [withAreaTranslations('settings')],
+    component: Settings,
+    data: { title: 'nav.settings' } satisfies PageData,
   },
 ];

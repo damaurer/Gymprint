@@ -78,12 +78,12 @@
         <h3>{{ 'devUi.section.list' | translate }}</h3>
         <ul gpList>
           <li>
-            <gp-avatar name="Mia Berger" status="active" /> Mia Berger ·
+            <gp-avatar [name]="people[0]" status="active" /> {{ people[0] }} ·
             {{ 'ui.avatar.status.active' | translate }}
           </li>
-          <li><gp-avatar name="Sam Okafor" /> Sam Okafor</li>
+          <li><gp-avatar [name]="people[1]" /> {{ people[1] }}</li>
           <li>
-            <gp-avatar name="Ben Otto" status="muted" /> Ben Otto ·
+            <gp-avatar [name]="people[2]" status="muted" /> {{ people[2] }} ·
             {{ 'ui.avatar.status.muted' | translate }}
           </li>
         </ul>

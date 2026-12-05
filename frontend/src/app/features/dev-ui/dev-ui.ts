@@ -70,6 +70,8 @@ export class DevUi {
   protected readonly reps = signal(9);
   protected readonly selectedChip = signal('push');
 
+  /** Beispielnamen (Eigennamen, keine Übersetzung) */
+  protected readonly people = ['Mia Berger', 'Sam Okafor', 'Ben Otto'];
   protected readonly aiStates = ['ready', 'working', 'action', 'error'] as const;
   protected readonly reminders = signal(true);
   protected readonly unit = signal<string | null>('kg');
