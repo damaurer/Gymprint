@@ -3,6 +3,8 @@ package app.gymprint.exercise.domain;
 import app.gymprint.domain.AbstractEntity;
 import app.gymprint.domain.OptionallyOwned;
 import app.gymprint.exercise.domain.WireValueConverters.CategoryConverter;
+import app.gymprint.exercise.domain.WireValueConverters.DescriptionGapConverter;
+import app.gymprint.exercise.domain.WireValueConverters.DescriptionOriginConverter;
 import app.gymprint.exercise.domain.WireValueConverters.DifficultyConverter;
 import app.gymprint.exercise.domain.WireValueConverters.EquipmentConverter;
 import app.gymprint.exercise.domain.WireValueConverters.MovementPatternConverter;
@@ -87,6 +89,30 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
 
     @Column(name = "description_en")
     private String descriptionEn;
+
+    /** Herkunft der deutschen Beschreibung (#104, ADR 0077); nur beim Grundbestand, sonst leer. */
+    @Convert(converter = DescriptionOriginConverter.class)
+    @Column(name = "description_de_origin")
+    private DescriptionOrigin descriptionDeOrigin;
+
+    @Convert(converter = DescriptionOriginConverter.class)
+    @Column(name = "description_en_origin")
+    private DescriptionOrigin descriptionEnOrigin;
+
+    /**
+     * Die Administration hat über die deutsche Beschreibung entschieden (freigegeben, bearbeitet oder verworfen); ein
+     * späterer Import überschreibt sie dann nicht (#104, ADR 0077).
+     */
+    @Column(name = "description_de_reviewed_at")
+    private Instant descriptionDeReviewedAt;
+
+    @Column(name = "description_en_reviewed_at")
+    private Instant descriptionEnReviewedAt;
+
+    /** Grund, warum der Stapellauf keine Beschreibung liefern konnte (#104); leer, wenn keiner vermerkt ist. */
+    @Convert(converter = DescriptionGapConverter.class)
+    @Column(name = "description_gap")
+    private DescriptionGap descriptionGap;
 
     @ElementCollection
     @CollectionTable(name = "exercise_alias", joinColumns = @JoinColumn(name = "exercise_id"))
@@ -270,6 +296,81 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
 
     public String getDescriptionEn() {
         return descriptionEn;
+    }
+
+    public String getDescription(DescriptionLanguage language) {
+        return language == DescriptionLanguage.DE ? descriptionDe : descriptionEn;
+    }
+
+    public DescriptionOrigin getDescriptionOrigin(DescriptionLanguage language) {
+        return language == DescriptionLanguage.DE ? descriptionDeOrigin : descriptionEnOrigin;
+    }
+
+    public Instant getDescriptionReviewedAt(DescriptionLanguage language) {
+        return language == DescriptionLanguage.DE ? descriptionDeReviewedAt : descriptionEnReviewedAt;
+    }
+
+    public DescriptionGap getDescriptionGap() {
+        return descriptionGap;
+    }
+
+    /** Automatisch erzeugt und noch nicht von der Administration entschieden: Hinweis in {@code UebungDetail}. */
+    public boolean isDescriptionUnreviewed(DescriptionLanguage language) {
+        DescriptionOrigin origin = getDescriptionOrigin(language);
+        return getDescription(language) != null && origin != null && origin.automatic() && getDescriptionReviewedAt(language) == null;
+    }
+
+    /** Freigeben (#104): Der Text bleibt, wie er ist, und übersteht spätere Importe. */
+    public void approveDescription(DescriptionLanguage language, Instant now) {
+        if (!isDescriptionUnreviewed(language)) {
+            throw new IllegalStateException("nichts freizugeben");
+        }
+        setDescription(language, getDescription(language), getDescriptionOrigin(language), now);
+    }
+
+    /**
+     * Bearbeiten (#104): neuer Text der Administration, gilt als geprüft. Nur beim Grundbestand, denn nur dort gibt es
+     * eine Herkunft je Text.
+     */
+    public void editDescription(DescriptionLanguage language, String text, Instant now) {
+        if (origin != ExerciseOrigin.LIBRARY || text == null || text.isBlank()) {
+            throw new IllegalStateException("nicht bearbeitbar");
+        }
+        setDescription(language, text.strip(), DescriptionOrigin.EDITED, now);
+        if (descriptionDe != null && descriptionEn != null) {
+            descriptionGap = null;
+        }
+    }
+
+    /**
+     * Verwerfen (#104): Der automatische Text entfällt; es gilt wieder der Text der anderen Sprache bzw. keiner. Die
+     * Entscheidung übersteht spätere Importe.
+     */
+    public void discardDescription(DescriptionLanguage language, Instant now) {
+        if (!isDescriptionUnreviewed(language)) {
+            throw new IllegalStateException("nichts zu verwerfen");
+        }
+        setDescription(language, null, null, now);
+    }
+
+    /** Korrektur der Administration über das Formular (#57): ein geänderter Text gilt als bearbeitet und geprüft. */
+    public void markDescriptionEdited(DescriptionLanguage language, Instant now) {
+        if (origin == ExerciseOrigin.LIBRARY) {
+            String text = getDescription(language);
+            setDescription(language, text, text == null ? null : DescriptionOrigin.EDITED, now);
+        }
+    }
+
+    private void setDescription(DescriptionLanguage language, String text, DescriptionOrigin textOrigin, Instant reviewedAt) {
+        if (language == DescriptionLanguage.DE) {
+            descriptionDe = text;
+            descriptionDeOrigin = textOrigin;
+            descriptionDeReviewedAt = reviewedAt;
+        } else {
+            descriptionEn = text;
+            descriptionEnOrigin = textOrigin;
+            descriptionEnReviewedAt = reviewedAt;
+        }
     }
 
     public List<String> getAliases() {

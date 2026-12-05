@@ -53,6 +53,11 @@ class EquipmentExerciseUsage implements ExerciseUsage, ExerciseMergeParticipant,
     }
 
     @Override
+    public java.util.Map<UUID, Long> countAllUses() {
+        return store.countModelsByExercise();
+    }
+
+    @Override
     public long reassign(UUID fromExerciseId, UUID toExerciseId) {
         List<UUID> models = store.reassignExercise(fromExerciseId, toExerciseId, clock.instant());
         touch(models);

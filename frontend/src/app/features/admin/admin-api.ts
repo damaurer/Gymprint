@@ -316,6 +316,10 @@ export interface ImportCounts {
   readonly unchanged: number;
   /** Von der Administration geändert; der Import lässt sie unverändert. */
   readonly kept: number;
+  /** Übungen mit geänderter Beschreibung (#104). */
+  readonly descriptions: number;
+  /** Beschreibungen, über die die Administration entschieden hat und die die Datei anders hätte; sie bleiben (#104). */
+  readonly conflicts: number;
 }
 
 export interface ImportSample {
@@ -341,7 +345,31 @@ export interface ExerciseImport {
     readonly updated: readonly ImportSample[];
     readonly deactivated: readonly ImportSample[];
     readonly kept: readonly ImportSample[];
+    readonly descriptions: readonly ImportSample[];
+    readonly conflicts: readonly ImportSample[];
   } | null;
+}
+
+/** Sprache einer Übungsbeschreibung. */
+export type DescriptionLanguage = 'de' | 'en';
+
+/**
+ * Eintrag der Prüfliste „Beschreibungen“ (#104, ADR 0077): Übung des Grundbestands mit automatischem, ungeprüftem Text
+ * (`unreviewed`) oder ohne Text (`missing`) je Sprache; `gap` nennt den Grund einer Lücke aus dem Stapellauf.
+ */
+export interface DescriptionReviewItem {
+  readonly exercise: LibraryExercise;
+  readonly version: number;
+  readonly uses: number;
+  readonly gap: 'ambiguous' | 'checks_failed' | null;
+  readonly unreviewed: readonly DescriptionLanguage[];
+  readonly missing: readonly DescriptionLanguage[];
+}
+
+/** Prüfliste „Beschreibungen“: höchstens 500 Einträge, `total` nennt alle. */
+export interface DescriptionReview {
+  readonly total: number;
+  readonly items: readonly DescriptionReviewItem[];
 }
 
 /** Felder wie im Sync-Protokoll eigener Übungen. */
@@ -550,6 +578,39 @@ export class AdminApi {
 
   reviewList(): Promise<ReviewItem[]> {
     return firstValueFrom(this.http.get<ReviewItem[]>('/api/admin/exercises/review'));
+  }
+
+  /** Prüfliste „Beschreibungen“ (#104), häufig verwendete zuerst. */
+  descriptionReview(): Promise<DescriptionReview> {
+    return firstValueFrom(this.http.get<DescriptionReview>('/api/admin/exercises/descriptions'));
+  }
+
+  /** Beschreibung freigeben bzw. verwerfen (#104). */
+  descriptionAction(
+    item: Pick<DescriptionReviewItem, 'exercise' | 'version'>,
+    language: DescriptionLanguage,
+    action: 'approve' | 'discard',
+  ): Promise<AdminExercise> {
+    return firstValueFrom(
+      this.http.post<AdminExercise>(
+        `/api/admin/exercises/${item.exercise.id}/descriptions/${language}/${action}`,
+        { version: item.version },
+      ),
+    );
+  }
+
+  /** Beschreibung bearbeiten (#104): neuer Text, gilt als geprüft. */
+  editDescription(
+    item: Pick<DescriptionReviewItem, 'exercise' | 'version'>,
+    language: DescriptionLanguage,
+    text: string,
+  ): Promise<AdminExercise> {
+    return firstValueFrom(
+      this.http.put<AdminExercise>(
+        `/api/admin/exercises/${item.exercise.id}/descriptions/${language}`,
+        { version: item.version, text },
+      ),
+    );
   }
 
   adminExercise(id: string): Promise<AdminExercise> {

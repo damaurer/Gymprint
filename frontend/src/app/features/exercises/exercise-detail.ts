@@ -142,6 +142,12 @@ const AGENT_LICENSE = 'agent';
               <p class="hint">{{ 'exercises.detail.descriptionOther' | translate }}</p>
             }
             <p class="text" [attr.lang]="text.fallback ? text.lang : null">{{ text.value }}</p>
+            @if (text.note) {
+              <!-- Ungeprüfter Text des Trainers (#104), bis die Administration ihn freigibt -->
+              <p class="hint" data-testid="description-note">
+                {{ 'exercises.detail.descriptionNote.' + text.note | translate }}
+              </p>
+            }
           } @else {
             <p class="hint">{{ 'exercises.detail.descriptionMissing' | translate }}</p>
           }
@@ -537,17 +543,30 @@ export class ExerciseDetail {
     );
   }
 
-  protected description(
-    exercise: LibraryExercise,
-  ): { value: string; fallback: boolean; lang: string } | null {
+  /**
+   * Text in der Sprache der Oberfläche, sonst der der anderen (`fallback`). `note` nennt einen automatischen,
+   * ungeprüften Text des Trainers (#104): „Automatisch übersetzt“ bzw. „Vom Trainer verfasst“.
+   */
+  protected description(exercise: LibraryExercise): {
+    value: string;
+    fallback: boolean;
+    lang: string;
+    note: 'translated' | 'generated' | null;
+  } | null {
     const de = exercise.descriptionDe?.trim() || null;
     const en = exercise.descriptionEn?.trim() || null;
+    const shown = (lang: 'de' | 'en', value: string, fallback: boolean) => ({
+      value,
+      fallback,
+      lang,
+      note: descriptionNote(exercise, lang),
+    });
     if (this.lang() === 'de') {
-      if (de) return { value: de, fallback: false, lang: 'de' };
-      return en ? { value: en, fallback: true, lang: 'en' } : null;
+      if (de) return shown('de', de, false);
+      return en ? shown('en', en, true) : null;
     }
-    if (en) return { value: en, fallback: false, lang: 'en' };
-    return de ? { value: de, fallback: true, lang: 'de' } : null;
+    if (en) return shown('en', en, false);
+    return de ? shown('de', de, true) : null;
   }
 
   protected usesText(uses: readonly ExerciseUse[]): string {
@@ -641,4 +660,15 @@ export class ExerciseDetail {
       );
     }
   }
+}
+
+/** Hinweis zu einem automatischen Text, solange die Administration ihn nicht geprüft hat (#104). */
+export function descriptionNote(
+  exercise: LibraryExercise,
+  lang: 'de' | 'en',
+): 'translated' | 'generated' | null {
+  const origin = lang === 'de' ? exercise.descriptionDeOrigin : exercise.descriptionEnOrigin;
+  const reviewed = lang === 'de' ? exercise.descriptionDeReviewed : exercise.descriptionEnReviewed;
+  if (reviewed) return null;
+  return origin === 'translated' || origin === 'generated' ? origin : null;
 }

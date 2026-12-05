@@ -1,6 +1,8 @@
 package app.gymprint.exercise.service.importer;
 
 import app.gymprint.exercise.domain.Category;
+import app.gymprint.exercise.domain.DescriptionGap;
+import app.gymprint.exercise.domain.DescriptionOrigin;
 import app.gymprint.exercise.domain.Difficulty;
 import app.gymprint.exercise.domain.Equipment;
 import app.gymprint.exercise.domain.MovementPattern;
@@ -28,6 +30,9 @@ public record ExerciseLibraryFile(String version, List<Source> sources, List<Ent
     /** ID-Konvention aus docs/01 §5: englisch, kebab-case, Präfix {@code ex-}. */
     private static final Pattern SLUG = Pattern.compile("ex-[a-z0-9]+(-[a-z0-9]+)*");
 
+    /** Quelle, deren Texte nicht übernommen werden (E-55): Beschreibungen nur vom Trainer oder der Administration. */
+    static final String WGER = "wger";
+
     public record Source(String source, String name, String url, String license) {}
 
     public record Entry(
@@ -37,6 +42,9 @@ public record ExerciseLibraryFile(String version, List<Source> sources, List<Ent
         boolean nameDeTranslated,
         String descriptionDe,
         String descriptionEn,
+        DescriptionOrigin descriptionDeOrigin,
+        DescriptionOrigin descriptionEnOrigin,
+        DescriptionGap descriptionGap,
         List<String> aliases,
         Category category,
         MovementPattern movementPattern,
@@ -88,14 +96,20 @@ public record ExerciseLibraryFile(String version, List<Source> sources, List<Ent
                 throw new IllegalArgumentException("muscle groups or tracking types incomplete in " + slug);
             }
             String difficulty = optional(node, "difficulty");
+            String descriptionDe = optional(node, "descriptionDe");
+            String descriptionEn = optional(node, "descriptionEn");
+            String gap = optional(node, "descriptionGap");
             exercises.add(
                 new Entry(
                     slug,
                     required(node, "nameDe", slug),
                     required(node, "nameEn", slug),
                     "uebersetzt".equals(optional(node, "nameDeSource")),
-                    optional(node, "descriptionDe"),
-                    optional(node, "descriptionEn"),
+                    descriptionDe,
+                    descriptionEn,
+                    descriptionOrigin(descriptionDe, optional(node, "descriptionDeSource"), source, slug),
+                    descriptionOrigin(descriptionEn, optional(node, "descriptionEnSource"), source, slug),
+                    gap == null ? null : DescriptionGap.ofFile(gap),
                     strings(node, "aliases"),
                     value(node, "category", Category.class, slug),
                     value(node, "movementPattern", MovementPattern.class, slug),
@@ -117,6 +131,24 @@ public record ExerciseLibraryFile(String version, List<Source> sources, List<Ent
             throw new IllegalArgumentException("no exercises");
         }
         return new ExerciseLibraryFile(version, List.copyOf(sources), List.copyOf(exercises));
+    }
+
+    /**
+     * Herkunft eines Textes (#104, ADR 0077): ohne Angabe gilt ein vorhandener Text als aus der Quelle übernommen.
+     * Texte aus wger gibt es nicht (E-55); eine Herkunft ohne Text ist ein Fehler der Datei.
+     */
+    private static DescriptionOrigin descriptionOrigin(String text, String value, String source, String slug) {
+        if (text == null) {
+            if (value != null) {
+                throw new IllegalArgumentException("description source without text in " + slug);
+            }
+            return null;
+        }
+        DescriptionOrigin origin = value == null ? DescriptionOrigin.SOURCE : DescriptionOrigin.ofFile(value);
+        if (origin == DescriptionOrigin.SOURCE && WGER.equals(source)) {
+            throw new IllegalArgumentException("wger description text in " + slug);
+        }
+        return origin;
     }
 
     private static ReviewStatus reviewStatus(String value, String slug) {

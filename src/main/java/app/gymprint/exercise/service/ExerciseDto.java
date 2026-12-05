@@ -1,5 +1,6 @@
 package app.gymprint.exercise.service;
 
+import app.gymprint.exercise.domain.DescriptionLanguage;
 import app.gymprint.exercise.domain.Exercise;
 import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.exercise.repository.ExerciseLibraryStore;
@@ -12,7 +13,10 @@ import java.util.UUID;
  * ({@code reps_weight}); die Anzeige übersetzt der Client. {@code licenseAuthor} ist bei CC-BY-SA zu nennen,
  * {@code sourceLinks} nennt die Webseiten einer vom Trainer ergänzten Übung (#102).
  * {@code visibility} ist {@code private} nur bei eigenen Übungen, die allein ihr Eigentümer sieht (#56); wer sie
- * angelegt hat, steht nie in der Antwort.
+ * angelegt hat, steht nie in der Antwort. {@code descriptionDeOrigin} bzw. {@code descriptionEnOrigin} nennen beim
+ * Grundbestand die Herkunft des Textes ({@code source}, {@code translated}, {@code generated}, {@code edited}),
+ * {@code descriptionDeReviewed} bzw. {@code descriptionEnReviewed}, ob die Administration ihn geprüft hat (#104): Ein
+ * automatischer, ungeprüfter Text bekommt im Client einen Hinweis.
  */
 public record ExerciseDto(
     UUID id,
@@ -42,7 +46,11 @@ public record ExerciseDto(
     String license,
     String licenseAuthor,
     Instant updatedAt,
-    List<String> sourceLinks
+    List<String> sourceLinks,
+    String descriptionDeOrigin,
+    String descriptionEnOrigin,
+    boolean descriptionDeReviewed,
+    boolean descriptionEnReviewed
 ) {
     static ExerciseDto of(ExerciseLibraryStore.Row row) {
         return new ExerciseDto(
@@ -73,7 +81,11 @@ public record ExerciseDto(
             row.license(),
             row.licenseAuthor(),
             row.updatedAt(),
-            row.sourceLinks()
+            row.sourceLinks(),
+            row.descriptionDeOrigin(),
+            row.descriptionEnOrigin(),
+            row.descriptionDeReviewed(),
+            row.descriptionEnReviewed()
         );
     }
 
@@ -106,7 +118,15 @@ public record ExerciseDto(
             exercise.getLicense(),
             exercise.getLicenseAuthor(),
             exercise.getUpdatedAt(),
-            List.copyOf(exercise.getSourceLinks())
+            List.copyOf(exercise.getSourceLinks()),
+            wire(exercise.getDescriptionOrigin(DescriptionLanguage.DE)),
+            wire(exercise.getDescriptionOrigin(DescriptionLanguage.EN)),
+            exercise.getDescriptionReviewedAt(DescriptionLanguage.DE) != null,
+            exercise.getDescriptionReviewedAt(DescriptionLanguage.EN) != null
         );
+    }
+
+    private static String wire(WireValue value) {
+        return value == null ? null : value.wire();
     }
 }

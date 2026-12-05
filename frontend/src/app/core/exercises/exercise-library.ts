@@ -33,8 +33,18 @@ export interface LibraryExercise {
   licenseAuthor: string | null;
   /** Webquellen einer Übung vom Trainer (#102, höchstens fünf); fehlt in älteren Spiegeln. */
   sourceLinks?: string[];
+  /**
+   * Herkunft der Beschreibungen beim Grundbestand (#104); `translated` und `generated` sind vom Trainer und tragen
+   * einen Hinweis, bis die Administration sie prüft (`…Reviewed`). Fehlt in älteren Spiegeln.
+   */
+  descriptionDeOrigin?: DescriptionOrigin | null;
+  descriptionEnOrigin?: DescriptionOrigin | null;
+  descriptionDeReviewed?: boolean;
+  descriptionEnReviewed?: boolean;
   updatedAt: string;
 }
+
+export type DescriptionOrigin = 'source' | 'translated' | 'generated' | 'edited';
 
 export type ExerciseOrigin = 'library' | 'member' | 'agent';
 export type ExerciseVisibility = 'public' | 'private';

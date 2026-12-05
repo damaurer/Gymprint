@@ -182,6 +182,31 @@ class AiGatewayIT extends AbstractRepositoryIT {
             .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.PROVIDER_BLOCKED));
     }
 
+    /** Stapellauf ohne Person (#104): dieselben Sperren, nur für die eine Aufgabe, Tokens aus der Antwort. */
+    @Test
+    void theBatchWithoutAPersonHonoursTheSwitchesAndCountsTokens() throws Exception {
+        int before = requests();
+        assertThatThrownBy(() -> gateway.withoutPerson(AiTask.CHAT)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> gateway.withoutPerson(AiTask.LIBRARY_DESCRIPTION))
+            .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.NOT_CONFIGURED));
+
+        AiTestSupport.activate(tx, entityManager, configs, AiPurpose.CHAT, AiTestSupport.mistral("mistral-test"));
+        tx.executeWithoutResult(status -> platform.findById(app.gymprint.ai.domain.AiPlatformSetting.ID).orElseThrow().changeCoachEnabled(false));
+        assertThatThrownBy(() -> gateway.withoutPerson(AiTask.LIBRARY_DESCRIPTION))
+            .isInstanceOfSatisfying(AiUnavailableException.class, e -> assertThat(e.reason()).isEqualTo(AiUnavailableException.Reason.GLOBALLY_DISABLED));
+        assertThat(requests()).isEqualTo(before);
+
+        tx.executeWithoutResult(status -> platform.findById(app.gymprint.ai.domain.AiPlatformSetting.ID).orElseThrow().changeCoachEnabled(true));
+        app.gymprint.ai.batch.LibraryDescriptionBatch.Answer answer = new app.gymprint.ai.batch.GatewayDescriptionModel(gateway).call(
+            "System",
+            "Übung: \"Bankdrücken\""
+        );
+        assertThat(answer.text()).isEqualTo("OK");
+        assertThat(answer.promptTokens()).isEqualTo(5);
+        assertThat(answer.completionTokens()).isEqualTo(1);
+        assertThat(requests()).isEqualTo(before + 1);
+    }
+
     @Test
     void promptsAndAnswersAppearInNoLogAndNoObservation(CapturedOutput output) throws Exception {
         UUID owner = newOwner();

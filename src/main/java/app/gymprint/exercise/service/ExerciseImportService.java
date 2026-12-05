@@ -67,8 +67,18 @@ public class ExerciseImportService {
     /** Übung in der Vorschau. */
     public record PreviewExercise(String slug, String nameDe, String nameEn) {}
 
-    /** Beispiele je Art, höchstens {@link #PREVIEW_SAMPLE}. */
-    public record PreviewSamples(List<PreviewExercise> created, List<PreviewExercise> updated, List<PreviewExercise> deactivated, List<PreviewExercise> kept) {}
+    /**
+     * Beispiele je Art, höchstens {@link #PREVIEW_SAMPLE}; {@code descriptions} mit geänderter Beschreibung,
+     * {@code conflicts} mit Texten, die die Administration entschieden hat und die der Import deshalb lässt (#104).
+     */
+    public record PreviewSamples(
+        List<PreviewExercise> created,
+        List<PreviewExercise> updated,
+        List<PreviewExercise> deactivated,
+        List<PreviewExercise> kept,
+        List<PreviewExercise> descriptions,
+        List<PreviewExercise> conflicts
+    ) {}
 
     /**
      * Import im Protokoll bzw. als Vorschau. {@code olderThanCurrent}: Die Fassung ist älter als die der Bibliothek.
@@ -124,13 +134,15 @@ public class ExerciseImportService {
         audit.record(actorId, "exercise.import", TARGET, id, "dataVersion=" + file.version() + ";" + describe(result));
         // Nur Zählungen, keine Inhalte (TNFA-05)
         LOG.info(
-            "Exercise library {} imported by administration: {} created, {} updated, {} deactivated, {} unchanged, {} kept",
+            "Exercise library {} imported by administration: {} created, {} updated, {} deactivated, {} unchanged, {} kept, {} descriptions, {} conflicts",
             file.version(),
             result.created(),
             result.updated(),
             result.deactivated(),
             result.unchanged(),
-            result.kept()
+            result.kept(),
+            result.descriptions(),
+            result.conflicts()
         );
         return dto(imports.find(id).orElseThrow(), null);
     }
@@ -189,7 +201,9 @@ public class ExerciseImportService {
                     return new PreviewExercise(slug, name[0], name[1]);
                 })
                 .toList(),
-            sample(details.kept(), fromFile)
+            sample(details.kept(), fromFile),
+            sample(details.descriptions(), fromFile),
+            sample(details.conflicts(), fromFile)
         );
     }
 
@@ -216,11 +230,11 @@ public class ExerciseImportService {
     }
 
     private static Counts counts(ExerciseLibraryImporter.Result result) {
-        return new Counts(result.created(), result.updated(), result.deactivated(), result.unchanged(), result.kept());
+        return new Counts(result.created(), result.updated(), result.deactivated(), result.unchanged(), result.kept(), result.descriptions(), result.conflicts());
     }
 
     private static String describe(Counts counts) {
-        return "created=" + counts.created() + ";updated=" + counts.updated() + ";deactivated=" + counts.deactivated() + ";unchanged=" + counts.unchanged() + ";kept=" + counts.kept();
+        return "created=" + counts.created() + ";updated=" + counts.updated() + ";deactivated=" + counts.deactivated() + ";unchanged=" + counts.unchanged() + ";kept=" + counts.kept() + ";descriptions=" + counts.descriptions() + ";conflicts=" + counts.conflicts();
     }
 
     private static String sha256(byte[] content) {

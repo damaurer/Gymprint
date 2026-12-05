@@ -144,7 +144,8 @@
       "kinds": {
         "all": "All kinds",
         "exercise": "Exercises",
-        "equipment": "Devices"
+        "equipment": "Devices",
+        "descriptions": "Descriptions"
       },
       "age": "Age",
       "ages": {
@@ -184,6 +185,52 @@
       "mergeConfirmTitle": "Merge?",
       "mergeConfirm": "Merge “{{source}}” into “{{target}}”? This cannot be undone.",
       "webSources": "Found on the web by the AI coach and summarised from these sources; please check name, muscle groups and description:"
+    },
+    "descriptions": {
+      "title": "Descriptions",
+      "description": "Texts of the base library translated or written by the coach, and missing languages, most used first. Until approved, members see a note. No later import overwrites approved, edited or discarded texts.",
+      "list": "Open descriptions",
+      "empty": "No open descriptions.",
+      "more": "Show more",
+      "language": {
+        "de": "German",
+        "en": "English"
+      },
+      "origin": {
+        "source": "from the source",
+        "translated": "translated automatically",
+        "generated": "written by the coach",
+        "edited": "edited",
+        "reviewed": "reviewed",
+        "missing": "missing"
+      },
+      "gap": {
+        "ambiguous": "Coach was unsure (ambiguous name)",
+        "checks_failed": "Failed the automatic checks"
+      },
+      "none": "No text.",
+      "approve": "Approve",
+      "edit": "Edit",
+      "write": "Write text",
+      "discard": "Discard",
+      "save": "Save",
+      "approved": "Description approved.",
+      "saved": "Description saved.",
+      "discarded": "Description discarded.",
+      "discardTitle": "Discard description?",
+      "discardMessage": {
+        "de": "The German text for “{{name}}” is removed; the English one applies again, or none.",
+        "en": "The English text for “{{name}}” is removed; the German one applies again, or none."
+      },
+      "editTitle": {
+        "de": "German description: {{name}}",
+        "en": "English description: {{name}}"
+      },
+      "text": {
+        "de": "German text",
+        "en": "English text"
+      },
+      "original": "Text in the other language"
     },
     "exercises": {
       "title": "Exercise library",
@@ -247,6 +294,8 @@
           "updated": "Changed",
           "deactivated": "Deactivated",
           "kept": "Changed by administration, kept",
+          "descriptions": "Descriptions changed",
+          "conflicts": "Reviewed description kept (conflict)",
           "unchanged": "Unchanged"
         },
         "examples": "examples",
@@ -265,7 +314,7 @@
           "executed": "Done",
           "discarded": "Discarded"
         },
-        "summary": "{{created}} new, {{updated}} changed, {{deactivated}} deactivated, {{kept}} kept",
+        "summary": "{{created}} new, {{updated}} changed, {{deactivated}} deactivated, {{kept}} kept, {{descriptions}} descriptions",
         "empty": "No imports through the administration yet."
       }
     },

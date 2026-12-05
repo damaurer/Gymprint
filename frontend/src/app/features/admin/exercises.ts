@@ -46,6 +46,8 @@ const COUNT_KEYS: readonly (keyof ImportCounts)[] = [
   'updated',
   'deactivated',
   'kept',
+  'descriptions',
+  'conflicts',
   'unchanged',
 ];
 
@@ -325,7 +327,14 @@ export class AdminExercises {
 
   protected readonly statuses: readonly StatusFilter[] = ['all', 'active', 'inactive'];
   protected readonly countKeys = COUNT_KEYS;
-  protected readonly sampleKeys = ['created', 'updated', 'deactivated', 'kept'] as const;
+  protected readonly sampleKeys = [
+    'created',
+    'updated',
+    'deactivated',
+    'kept',
+    'descriptions',
+    'conflicts',
+  ] as const;
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilter>('all');
   protected readonly selectedId = signal<string | null>(null);

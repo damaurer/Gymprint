@@ -98,4 +98,20 @@ public final class WireValueConverters {
             super(ReviewStatus.class);
         }
     }
+
+    @Converter
+    public static class DescriptionOriginConverter extends Base<DescriptionOrigin> {
+
+        public DescriptionOriginConverter() {
+            super(DescriptionOrigin.class);
+        }
+    }
+
+    @Converter
+    public static class DescriptionGapConverter extends Base<DescriptionGap> {
+
+        public DescriptionGapConverter() {
+            super(DescriptionGap.class);
+        }
+    }
 }

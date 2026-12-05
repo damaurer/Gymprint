@@ -32,6 +32,9 @@ import java.util.UUID;
  * Administration (#57) denselben Abgleich nutzen; die Transaktion gehört dem Aufrufer. Der Prüfstatus wird beim
  * Abgleich nie herabgesetzt: Was die Administration geprüft, abgelehnt oder zusammengeführt hat, bleibt so; „geprüft“
  * aus der Datei wird übernommen.
+ *
+ * <p>Beschreibungen tragen je Sprache ihre Herkunft (#104, ADR 0077). Hat die Administration über einen Text
+ * entschieden (freigegeben, bearbeitet oder verworfen), bleibt er; weicht die Datei ab, zählt die Übung als Konflikt.
  */
 public final class ExerciseLibraryImporter {
 
@@ -40,10 +43,12 @@ public final class ExerciseLibraryImporter {
     /**
      * Anzahl je Ergebnis; {@code changed()} ist genau dann wahr, wenn sich eine Übung geändert hat. {@code kept} zählt
      * Übungen, die die Administration angelegt oder korrigiert hat und die der Import deshalb nicht anfasst (#57).
+     * {@code descriptions} zählt Übungen mit geänderter Beschreibung (auch neue mit Text), {@code conflicts} Übungen, deren
+     * Beschreibung die Administration entschieden hat und die die Datei anders hätte (#104, ADR 0077).
      */
-    public record Result(int created, int updated, int deactivated, int unchanged, int kept) {
+    public record Result(int created, int updated, int deactivated, int unchanged, int kept, int descriptions, int conflicts) {
         public Result(int created, int updated, int deactivated, int unchanged) {
-            this(created, updated, deactivated, unchanged, 0);
+            this(created, updated, deactivated, unchanged, 0, 0, 0);
         }
 
         public boolean changed() {
@@ -52,7 +57,15 @@ public final class ExerciseLibraryImporter {
     }
 
     /** Ergebnis mit den Slug-IDs je Art, für die Vorschau in der Administration (#57). */
-    public record Details(Result result, List<String> created, List<String> updated, List<String> deactivated, List<String> kept) {}
+    public record Details(
+        Result result,
+        List<String> created,
+        List<String> updated,
+        List<String> deactivated,
+        List<String> kept,
+        List<String> descriptions,
+        List<String> conflicts
+    ) {}
 
     /** Alles, was der Abgleich vergleicht; Zeitstempel und Version gehören nicht dazu. */
     private record Values(
@@ -61,6 +74,9 @@ public final class ExerciseLibraryImporter {
         boolean nameDeTranslated,
         String descriptionDe,
         String descriptionEn,
+        String descriptionDeOrigin,
+        String descriptionEnOrigin,
+        String descriptionGap,
         List<String> aliases,
         String category,
         String movementPattern,
@@ -77,13 +93,18 @@ public final class ExerciseLibraryImporter {
         String searchText,
         boolean active
     ) {
-        static Values of(Entry entry) {
+        /** {@code origins}: Die Spalten zur Herkunft gibt es schon (exercise-0007); sonst bleiben sie leer. */
+        static Values of(Entry entry, boolean origins) {
+            boolean complete = entry.descriptionDe() != null && entry.descriptionEn() != null;
             return new Values(
                 entry.nameDe(),
                 entry.nameEn(),
                 entry.nameDeTranslated(),
                 entry.descriptionDe(),
                 entry.descriptionEn(),
+                origins ? wire(entry.descriptionDeOrigin()) : null,
+                origins ? wire(entry.descriptionEnOrigin()) : null,
+                origins && !complete ? wire(entry.descriptionGap()) : null,
                 entry.aliases(),
                 entry.category().wire(),
                 entry.movementPattern().wire(),
@@ -105,9 +126,55 @@ public final class ExerciseLibraryImporter {
         boolean sameLists(Values other) {
             return aliases.equals(other.aliases) && muscleGroups.equals(other.muscleGroups) && trackingTypes.equals(other.trackingTypes);
         }
+
+        boolean sameDescriptions(Values other) {
+            return (
+                Objects.equals(descriptionDe, other.descriptionDe) &&
+                Objects.equals(descriptionEn, other.descriptionEn) &&
+                Objects.equals(descriptionDeOrigin, other.descriptionDeOrigin) &&
+                Objects.equals(descriptionEnOrigin, other.descriptionEnOrigin) &&
+                Objects.equals(descriptionGap, other.descriptionGap)
+            );
+        }
+
+        /** Deutsche bzw. englische Beschreibung samt Herkunft aus {@code kept}; eine fehlende Lücke entfällt. */
+        Values withDescription(boolean de, Values kept) {
+            String textDe = de ? kept.descriptionDe : descriptionDe;
+            String textEn = de ? descriptionEn : kept.descriptionEn;
+            return new Values(
+                nameDe,
+                nameEn,
+                nameDeTranslated,
+                textDe,
+                textEn,
+                de ? kept.descriptionDeOrigin : descriptionDeOrigin,
+                de ? descriptionEnOrigin : kept.descriptionEnOrigin,
+                textDe != null && textEn != null ? null : descriptionGap,
+                aliases,
+                category,
+                movementPattern,
+                equipment,
+                muscleGroups,
+                difficulty,
+                defaultTrackingType,
+                trackingTypes,
+                unilateral,
+                source,
+                sourceRef,
+                license,
+                licenseAuthor,
+                searchText,
+                active
+            );
+        }
+
+        private static String wire(WireValue value) {
+            return value == null ? null : value.wire();
+        }
     }
 
-    private record Existing(UUID id, Values values, String reviewStatus, boolean curated) {}
+    /** {@code reviewedDe}, {@code reviewedEn}: Die Administration hat über den Text entschieden (#104). */
+    private record Existing(UUID id, Values values, String reviewStatus, boolean curated, boolean reviewedDe, boolean reviewedEn) {}
 
     public Result importFile(Connection connection, ExerciseLibraryFile file) throws SQLException {
         return importWithDetails(connection, file).result();
@@ -118,22 +185,28 @@ public final class ExerciseLibraryImporter {
      * ({@code curated_at}), bleiben unverändert und werden auch nicht deaktiviert (ADR 0032).
      */
     public Details importWithDetails(Connection connection, ExerciseLibraryFile file) throws SQLException {
-        Map<String, Existing> existing = loadLibrary(connection);
+        boolean origins = hasDescriptionOrigins(connection);
+        Map<String, Existing> existing = loadLibrary(connection, origins);
         List<String> createdSlugs = new ArrayList<>();
         List<String> updatedSlugs = new ArrayList<>();
         List<String> deactivatedSlugs = new ArrayList<>();
         List<String> keptSlugs = new ArrayList<>();
+        List<String> descriptionSlugs = new ArrayList<>();
+        List<String> conflictSlugs = new ArrayList<>();
         int unchanged = 0;
         Set<String> slugs = new HashSet<>();
         for (Entry entry : file.exercises()) {
             slugs.add(entry.slug());
-            Values values = Values.of(entry);
+            Values values = Values.of(entry, origins);
             Existing current = existing.get(entry.slug());
             if (current == null) {
                 UUID id = Exercise.libraryId(entry.slug());
-                insert(connection, id, entry.slug(), values, entry.reviewStatus().wire());
+                insert(connection, id, entry.slug(), values, entry.reviewStatus().wire(), origins);
                 insertLists(connection, id, values);
                 createdSlugs.add(entry.slug());
+                if (values.descriptionDe() != null || values.descriptionEn() != null) {
+                    descriptionSlugs.add(entry.slug());
+                }
                 continue;
             }
             if (current.curated()) {
@@ -144,6 +217,17 @@ public final class ExerciseLibraryImporter {
                 }
                 continue;
             }
+            // Texte, über die die Administration entschieden hat, bleiben; abweichende Texte der Datei sind Konflikte
+            Values fromFile = values;
+            if (current.reviewedDe() && !Objects.equals(current.values().descriptionDe(), values.descriptionDe())) {
+                values = values.withDescription(true, current.values());
+            }
+            if (current.reviewedEn() && !Objects.equals(current.values().descriptionEn(), values.descriptionEn())) {
+                values = values.withDescription(false, current.values());
+            }
+            if (!values.sameDescriptions(fromFile)) {
+                conflictSlugs.add(entry.slug());
+            }
             String reviewStatus = current.reviewStatus();
             if (entry.reviewStatus() == ReviewStatus.REVIEWED && ReviewStatus.UNREVIEWED.wire().equals(reviewStatus)) {
                 reviewStatus = ReviewStatus.REVIEWED.wire();
@@ -152,7 +236,10 @@ public final class ExerciseLibraryImporter {
                 unchanged++;
                 continue;
             }
-            update(connection, current.id(), values, reviewStatus);
+            if (!current.values().sameDescriptions(values)) {
+                descriptionSlugs.add(entry.slug());
+            }
+            update(connection, current.id(), values, reviewStatus, origins);
             if (!current.values().sameLists(values)) {
                 deleteLists(connection, current.id());
                 insertLists(connection, current.id(), values);
@@ -169,7 +256,15 @@ public final class ExerciseLibraryImporter {
             deactivatedSlugs.add(slug);
         }
         upsertSources(connection, file.sources());
-        Result result = new Result(createdSlugs.size(), updatedSlugs.size(), deactivatedSlugs.size(), unchanged, keptSlugs.size());
+        Result result = new Result(
+            createdSlugs.size(),
+            updatedSlugs.size(),
+            deactivatedSlugs.size(),
+            unchanged,
+            keptSlugs.size(),
+            descriptionSlugs.size(),
+            conflictSlugs.size()
+        );
         if (result.changed()) {
             // Die Zählung selbst übernehmen die Trigger (exercise-0002); hier nur die Fassung der Datei
             try (PreparedStatement statement = connection.prepareStatement("update exercise_library set data_version = ? where id = 1")) {
@@ -177,11 +272,34 @@ public final class ExerciseLibraryImporter {
                 statement.executeUpdate();
             }
         }
-        return new Details(result, List.copyOf(createdSlugs), List.copyOf(updatedSlugs), List.copyOf(deactivatedSlugs), List.copyOf(keptSlugs));
+        return new Details(
+            result,
+            List.copyOf(createdSlugs),
+            List.copyOf(updatedSlugs),
+            List.copyOf(deactivatedSlugs),
+            List.copyOf(keptSlugs),
+            List.copyOf(descriptionSlugs),
+            List.copyOf(conflictSlugs)
+        );
     }
 
-    private static Map<String, Existing> loadLibrary(Connection connection) throws SQLException {
+    /** Die Spalten zur Herkunft der Beschreibungen kommen erst mit exercise-0007; beim ersten Start läuft der Import davor. */
+    private static boolean hasDescriptionOrigins(Connection connection) throws SQLException {
+        try (
+            PreparedStatement statement = connection.prepareStatement(
+                "select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'exercise' and column_name = 'description_gap'"
+            );
+            ResultSet rs = statement.executeQuery()
+        ) {
+            return rs.next();
+        }
+    }
+
+    private static Map<String, Existing> loadLibrary(Connection connection, boolean origins) throws SQLException {
         Map<String, Existing> rows = new HashMap<>();
+        String originColumns = origins
+            ? "e.description_de_origin, e.description_en_origin, e.description_gap, e.description_de_reviewed_at is not null, e.description_en_reviewed_at is not null"
+            : "null, null, null, false, false";
         String sql = """
             select e.id, e.slug, e.name_de, e.name_en, e.name_de_translated, e.description_de, e.description_en, e.category,
                    e.movement_pattern, e.equipment, e.difficulty, e.default_tracking_type, e.unilateral, e.source, e.source_ref,
@@ -190,9 +308,10 @@ public final class ExerciseLibraryImporter {
                    (to_jsonb(e) ->> 'curated_at') is not null,
                    array(select a.alias from exercise_alias a where a.exercise_id = e.id order by a.position),
                    array(select m.muscle_group from exercise_muscle_group m where m.exercise_id = e.id order by m.position),
-                   array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position)
+                   array(select t.tracking_type from exercise_tracking_type t where t.exercise_id = e.id order by t.position),
+                   %s
             from exercise e where e.origin = ?
-            """;
+            """.formatted(originColumns);
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, LIBRARY);
             try (ResultSet rs = statement.executeQuery()) {
@@ -203,6 +322,9 @@ public final class ExerciseLibraryImporter {
                         rs.getBoolean(5),
                         rs.getString(6),
                         rs.getString(7),
+                        rs.getString(25),
+                        rs.getString(26),
+                        rs.getString(27),
                         strings(rs.getArray(22)),
                         rs.getString(8),
                         rs.getString(9),
@@ -219,43 +341,60 @@ public final class ExerciseLibraryImporter {
                         rs.getString(18),
                         rs.getBoolean(19)
                     );
-                    rows.put(rs.getString(2), new Existing(rs.getObject(1, UUID.class), values, rs.getString(20), rs.getBoolean(21)));
+                    rows.put(
+                        rs.getString(2),
+                        new Existing(rs.getObject(1, UUID.class), values, rs.getString(20), rs.getBoolean(21), rs.getBoolean(28), rs.getBoolean(29))
+                    );
                 }
             }
         }
         return rows;
     }
 
-    private static void insert(Connection connection, UUID id, String slug, Values values, String reviewStatus) throws SQLException {
+    private static void insert(Connection connection, UUID id, String slug, Values values, String reviewStatus, boolean origins) throws SQLException {
         String sql = """
             insert into exercise (id, version, created_at, updated_at, slug, name_de, name_en, name_de_translated, description_de,
                 description_en, category, movement_pattern, equipment, difficulty, default_tracking_type, unilateral, source,
-                source_ref, license, license_author, search_text, active, origin, visibility, review_status)
-            values (?, 0, now(), now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true, 'library', 'public', ?)
-            """;
+                source_ref, license, license_author, search_text, active, origin, visibility, review_status%s)
+            values (?, 0, now(), now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true, 'library', 'public', ?%s)
+            """.formatted(origins ? ", description_de_origin, description_en_origin, description_gap" : "", origins ? ", ?, ?, ?" : "");
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setObject(1, id);
             statement.setString(2, slug);
             int next = bindValues(statement, 3, values);
-            statement.setString(next, reviewStatus);
+            statement.setString(next++, reviewStatus);
+            if (origins) {
+                bindOrigins(statement, next, values);
+            }
             statement.executeUpdate();
         }
     }
 
-    private static void update(Connection connection, UUID id, Values values, String reviewStatus) throws SQLException {
+    private static void update(Connection connection, UUID id, Values values, String reviewStatus, boolean origins) throws SQLException {
         String sql = """
             update exercise set version = version + 1, updated_at = now(), name_de = ?, name_en = ?, name_de_translated = ?,
                 description_de = ?, description_en = ?, category = ?, movement_pattern = ?, equipment = ?, difficulty = ?,
                 default_tracking_type = ?, unilateral = ?, source = ?, source_ref = ?, license = ?, license_author = ?,
-                search_text = ?, active = true, review_status = ?
+                search_text = ?, active = true, review_status = ?%s
             where id = ?
-            """;
+            """.formatted(origins ? ", description_de_origin = ?, description_en_origin = ?, description_gap = ?" : "");
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             int next = bindValues(statement, 1, values);
-            statement.setString(next, reviewStatus);
-            statement.setObject(next + 1, id);
+            statement.setString(next++, reviewStatus);
+            if (origins) {
+                next = bindOrigins(statement, next, values);
+            }
+            statement.setObject(next, id);
             statement.executeUpdate();
         }
+    }
+
+    private static int bindOrigins(PreparedStatement statement, int start, Values values) throws SQLException {
+        int i = start;
+        setNullable(statement, i++, values.descriptionDeOrigin());
+        setNullable(statement, i++, values.descriptionEnOrigin());
+        setNullable(statement, i++, values.descriptionGap());
+        return i;
     }
 
     /** Bindet die Spalten von {@code name_de} bis {@code search_text}; liefert den nächsten freien Index. */

@@ -1,6 +1,7 @@
 package app.gymprint.exercise.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -23,6 +24,14 @@ public interface ExerciseUsage {
      */
     default long countUses(UUID exerciseId) {
         return 0;
+    }
+
+    /**
+     * {@link #countUses} für alle Übungen auf einmal, nur Übungen mit Verwendung (#104: Prüfliste „Beschreibungen“
+     * mit über tausend Einträgen). Ohne Angabe leer.
+     */
+    default Map<UUID, Long> countAllUses() {
+        return Map.of();
     }
 
     /**

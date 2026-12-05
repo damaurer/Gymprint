@@ -1,12 +1,16 @@
 package app.gymprint.exercise.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.exercise.domain.DescriptionLanguage;
+import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.exercise.service.ExerciseAdminService;
+import app.gymprint.exercise.service.ExerciseAdminService.DescriptionReviewDto;
 import app.gymprint.exercise.service.ExerciseAdminService.AdminExerciseDto;
 import app.gymprint.exercise.service.ExerciseAdminService.MergeResultDto;
 import app.gymprint.exercise.service.ExerciseAdminService.ReviewItemDto;
 import app.gymprint.exercise.service.ExerciseImportService;
 import app.gymprint.exercise.service.ExerciseImportService.ImportDto;
+import app.gymprint.web.rest.errors.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -51,10 +55,44 @@ public class ExerciseAdminResource {
 
     public record MergeRequest(@NotNull Long version, @NotNull UUID targetId) {}
 
+    public record DescriptionRequest(@NotNull Long version, @NotNull String text) {}
+
     /** Offene Vorschläge, häufig verwendete zuerst. */
     @GetMapping("/review")
     public List<ReviewItemDto> review() {
         return admin.reviewList();
+    }
+
+    /** Prüfliste „Beschreibungen“ (#104): automatische, ungeprüfte und fehlende Texte, häufig verwendete zuerst. */
+    @GetMapping("/descriptions")
+    public DescriptionReviewDto descriptions() {
+        return admin.descriptionReview();
+    }
+
+    /** Beschreibung freigeben; {@code language} ist {@code de} oder {@code en}. */
+    @PostMapping("/{id}/descriptions/{language}/approve")
+    public AdminExerciseDto approveDescription(@PathVariable UUID id, @PathVariable String language, @Valid @RequestBody VersionRequest request) {
+        return admin.approveDescription(currentUser.ownerId(), id, language(language), request.version());
+    }
+
+    /** Beschreibung bearbeiten: neuer Text, gilt als geprüft. */
+    @PutMapping("/{id}/descriptions/{language}")
+    public AdminExerciseDto editDescription(@PathVariable UUID id, @PathVariable String language, @Valid @RequestBody DescriptionRequest request) {
+        return admin.editDescription(currentUser.ownerId(), id, language(language), request.version(), request.text());
+    }
+
+    /** Beschreibung verwerfen: Es gilt wieder der Text der anderen Sprache bzw. keiner. */
+    @PostMapping("/{id}/descriptions/{language}/discard")
+    public AdminExerciseDto discardDescription(@PathVariable UUID id, @PathVariable String language, @Valid @RequestBody VersionRequest request) {
+        return admin.discardDescription(currentUser.ownerId(), id, language(language), request.version());
+    }
+
+    private static DescriptionLanguage language(String value) {
+        try {
+            return WireValue.parse(DescriptionLanguage.class, value);
+        } catch (IllegalArgumentException e) {
+            throw new NotFoundException();
+        }
     }
 
     /** Übung für alle mit Stand; private Übungen ergeben 404. */
