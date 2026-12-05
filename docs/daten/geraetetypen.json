@@ -1,0 +1,3039 @@
+{
+  "version": "2026.12.1",
+  "hinweis": "Gerätetypen des Gerätekatalogs (#132, ADR 0104). Gepflegt wie die Übungsbibliothek: Änderungen nur hier, Import beim Start über Liquibase oder über die Administration. Startbestand von Claude aus den Equipment-Angaben der Übungsbibliothek entworfen; Prüfung durch Maurer offen.",
+  "deviceTypes": [
+    {
+      "id": "eq-dumbbells",
+      "kind": "eq-free-weight",
+      "nameDe": "Kurzhanteln (Satz)",
+      "nameEn": "Dumbbells (set)",
+      "libraryEquipment": [
+        "dumbbell"
+      ],
+      "weightKind": "set",
+      "weightMin": 1,
+      "weightMax": 50,
+      "weightStep": 2,
+      "adjustments": [],
+      "synonyms": [
+        "Dumbbells",
+        "Kurzhanteln",
+        "Dumbbell Set",
+        "Hantelsatz"
+      ]
+    },
+    {
+      "id": "eq-dumbbells-adjustable",
+      "kind": "eq-free-weight",
+      "nameDe": "Verstellbare Kurzhanteln",
+      "nameEn": "Adjustable dumbbells",
+      "libraryEquipment": [
+        "dumbbell"
+      ],
+      "weightKind": "set",
+      "weightMin": 2,
+      "weightMax": 40,
+      "weightStep": 2,
+      "adjustments": [],
+      "synonyms": [
+        "Adjustable Dumbbells",
+        "Verstellbare Hanteln",
+        "Selectorized Dumbbells"
+      ]
+    },
+    {
+      "id": "eq-barbell-olympic",
+      "kind": "eq-free-weight",
+      "nameDe": "Langhantel (olympisch)",
+      "nameEn": "Olympic barbell",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Olympic Bar",
+        "Barbell",
+        "Langhantel",
+        "Hantelstange"
+      ]
+    },
+    {
+      "id": "eq-barbell-fixed",
+      "kind": "eq-free-weight",
+      "nameDe": "Feste Langhanteln",
+      "nameEn": "Fixed barbells",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "set",
+      "weightMin": 10,
+      "weightMax": 50,
+      "weightStep": 5,
+      "adjustments": [],
+      "synonyms": [
+        "Fixed Barbells",
+        "Studio Barbells",
+        "Fertighanteln"
+      ]
+    },
+    {
+      "id": "eq-ez-bar",
+      "kind": "eq-free-weight",
+      "nameDe": "SZ-Stange",
+      "nameEn": "EZ curl bar",
+      "libraryEquipment": [
+        "ez_bar"
+      ],
+      "weightKind": "plates",
+      "weightMin": 7.5,
+      "weightMax": 100,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "EZ Bar",
+        "SZ-Stange",
+        "Curl Bar"
+      ]
+    },
+    {
+      "id": "eq-ez-bar-fixed",
+      "kind": "eq-free-weight",
+      "nameDe": "Feste SZ-Hanteln",
+      "nameEn": "Fixed EZ bars",
+      "libraryEquipment": [
+        "ez_bar"
+      ],
+      "weightKind": "set",
+      "weightMin": 10,
+      "weightMax": 50,
+      "weightStep": 5,
+      "adjustments": [],
+      "synonyms": [
+        "Fixed EZ Bars",
+        "SZ-Fertighanteln"
+      ]
+    },
+    {
+      "id": "eq-trap-bar",
+      "kind": "eq-free-weight",
+      "nameDe": "Trap Bar",
+      "nameEn": "Trap bar",
+      "libraryEquipment": [
+        "trap_bar"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Trap Bar",
+        "Hex Bar",
+        "Hexbar"
+      ]
+    },
+    {
+      "id": "eq-safety-squat-bar",
+      "kind": "eq-free-weight",
+      "nameDe": "Safety Squat Bar",
+      "nameEn": "Safety squat bar",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 25,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Safety Squat Bar",
+        "SSB"
+      ]
+    },
+    {
+      "id": "eq-multigrip-bar",
+      "kind": "eq-free-weight",
+      "nameDe": "Multigrip-Stange",
+      "nameEn": "Multi-grip bar",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 15,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Swiss Bar",
+        "Football Bar",
+        "Multi Grip Bar"
+      ]
+    },
+    {
+      "id": "eq-axle-bar",
+      "kind": "eq-free-weight",
+      "nameDe": "Axle-Stange",
+      "nameEn": "Axle bar",
+      "libraryEquipment": [
+        "strongman_implement",
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 15,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Axle",
+        "Axle Bar",
+        "Fat Bar"
+      ]
+    },
+    {
+      "id": "eq-kettlebells",
+      "kind": "eq-free-weight",
+      "nameDe": "Kettlebells",
+      "nameEn": "Kettlebells",
+      "libraryEquipment": [
+        "kettlebell"
+      ],
+      "weightKind": "set",
+      "weightMin": 4,
+      "weightMax": 48,
+      "weightStep": 4,
+      "adjustments": [],
+      "synonyms": [
+        "Kettlebells",
+        "Kugelhanteln"
+      ]
+    },
+    {
+      "id": "eq-weight-plates",
+      "kind": "eq-free-weight",
+      "nameDe": "Hantelscheiben",
+      "nameEn": "Weight plates",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "set",
+      "weightMin": 1.25,
+      "weightMax": 25,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Weight Plates",
+        "Hantelscheiben",
+        "Bumper Plates"
+      ]
+    },
+    {
+      "id": "eq-medicine-balls",
+      "kind": "eq-free-weight",
+      "nameDe": "Medizinbälle",
+      "nameEn": "Medicine balls",
+      "libraryEquipment": [
+        "medicine_ball"
+      ],
+      "weightKind": "set",
+      "weightMin": 1,
+      "weightMax": 10,
+      "weightStep": 1,
+      "adjustments": [],
+      "synonyms": [
+        "Medicine Balls",
+        "Medizinbälle"
+      ]
+    },
+    {
+      "id": "eq-slam-balls",
+      "kind": "eq-free-weight",
+      "nameDe": "Slam Balls",
+      "nameEn": "Slam balls",
+      "libraryEquipment": [
+        "medicine_ball"
+      ],
+      "weightKind": "set",
+      "weightMin": 3,
+      "weightMax": 30,
+      "weightStep": 3,
+      "adjustments": [],
+      "synonyms": [
+        "Slam Balls"
+      ]
+    },
+    {
+      "id": "eq-wall-balls",
+      "kind": "eq-free-weight",
+      "nameDe": "Wall Balls",
+      "nameEn": "Wall balls",
+      "libraryEquipment": [
+        "medicine_ball"
+      ],
+      "weightKind": "set",
+      "weightMin": 3,
+      "weightMax": 12,
+      "weightStep": 1,
+      "adjustments": [],
+      "synonyms": [
+        "Wall Balls"
+      ]
+    },
+    {
+      "id": "eq-sandbag",
+      "kind": "eq-free-weight",
+      "nameDe": "Sandsack (Training)",
+      "nameEn": "Training sandbag",
+      "libraryEquipment": [
+        "strongman_implement",
+        "other"
+      ],
+      "weightKind": "set",
+      "weightMin": 10,
+      "weightMax": 100,
+      "weightStep": 10,
+      "adjustments": [],
+      "synonyms": [
+        "Sandbag",
+        "Power Bag",
+        "Sandsack"
+      ]
+    },
+    {
+      "id": "eq-weight-vest",
+      "kind": "eq-free-weight",
+      "nameDe": "Gewichtsweste",
+      "nameEn": "Weight vest",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "set",
+      "weightMin": 5,
+      "weightMax": 30,
+      "weightStep": 5,
+      "adjustments": [],
+      "synonyms": [
+        "Weight Vest",
+        "Gewichtsweste"
+      ]
+    },
+    {
+      "id": "eq-dip-belt",
+      "kind": "eq-free-weight",
+      "nameDe": "Dip-Gürtel",
+      "nameEn": "Dip belt",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Dip Belt",
+        "Gewichtsgürtel"
+      ]
+    },
+    {
+      "id": "eq-landmine",
+      "kind": "eq-free-weight",
+      "nameDe": "Landmine",
+      "nameEn": "Landmine",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 150,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Landmine",
+        "Core Trainer"
+      ]
+    },
+    {
+      "id": "eq-flat-bench",
+      "kind": "eq-free-weight",
+      "nameDe": "Flachbank",
+      "nameEn": "Flat bench",
+      "libraryEquipment": [
+        "dumbbell",
+        "barbell"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Flat Bench",
+        "Flachbank",
+        "Utility Bench"
+      ]
+    },
+    {
+      "id": "eq-adjustable-bench",
+      "kind": "eq-free-weight",
+      "nameDe": "Schrägbank (verstellbar)",
+      "nameEn": "Adjustable bench",
+      "libraryEquipment": [
+        "dumbbell",
+        "barbell"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Sitzneigung",
+          "nameEn": "Seat angle"
+        }
+      ],
+      "synonyms": [
+        "Adjustable Bench",
+        "Multi Adjustable Bench",
+        "Schrägbank",
+        "FID Bench"
+      ]
+    },
+    {
+      "id": "eq-decline-bench",
+      "kind": "eq-free-weight",
+      "nameDe": "Negativbank",
+      "nameEn": "Decline bench",
+      "libraryEquipment": [
+        "dumbbell",
+        "barbell"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Neigung",
+          "nameEn": "Incline"
+        }
+      ],
+      "synonyms": [
+        "Decline Bench",
+        "Negativbank"
+      ]
+    },
+    {
+      "id": "eq-preacher-bench",
+      "kind": "eq-free-weight",
+      "nameDe": "Scottbank",
+      "nameEn": "Preacher bench",
+      "libraryEquipment": [
+        "ez_bar",
+        "dumbbell",
+        "barbell"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Preacher Bench",
+        "Scottbank",
+        "Preacher Curl Bench",
+        "Curlpult"
+      ]
+    },
+    {
+      "id": "eq-bench-press-station",
+      "kind": "eq-free-weight",
+      "nameDe": "Bankdrückstation (flach)",
+      "nameEn": "Flat bench press station",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Ablagehöhe",
+          "nameEn": "J-hook height"
+        }
+      ],
+      "synonyms": [
+        "Olympic Flat Bench",
+        "Bench Press",
+        "Bankdrückbank"
+      ]
+    },
+    {
+      "id": "eq-incline-bench-press-station",
+      "kind": "eq-free-weight",
+      "nameDe": "Bankdrückstation (schräg)",
+      "nameEn": "Incline bench press station",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Olympic Incline Bench",
+        "Incline Bench Press"
+      ]
+    },
+    {
+      "id": "eq-decline-bench-press-station",
+      "kind": "eq-free-weight",
+      "nameDe": "Bankdrückstation (negativ)",
+      "nameEn": "Decline bench press station",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Beinrolle",
+          "nameEn": "Leg roller"
+        }
+      ],
+      "synonyms": [
+        "Olympic Decline Bench",
+        "Decline Bench Press"
+      ]
+    },
+    {
+      "id": "eq-power-rack",
+      "kind": "eq-free-weight",
+      "nameDe": "Power Rack",
+      "nameEn": "Power rack",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Ablagehöhe",
+          "nameEn": "J-hook height"
+        },
+        {
+          "nameDe": "Sicherheitsablage",
+          "nameEn": "Safety arms"
+        }
+      ],
+      "synonyms": [
+        "Power Rack",
+        "Power Cage",
+        "Squat Cage"
+      ]
+    },
+    {
+      "id": "eq-half-rack",
+      "kind": "eq-free-weight",
+      "nameDe": "Half Rack",
+      "nameEn": "Half rack",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Ablagehöhe",
+          "nameEn": "J-hook height"
+        },
+        {
+          "nameDe": "Sicherheitsablage",
+          "nameEn": "Safety arms"
+        }
+      ],
+      "synonyms": [
+        "Half Rack",
+        "Rack"
+      ]
+    },
+    {
+      "id": "eq-squat-rack",
+      "kind": "eq-free-weight",
+      "nameDe": "Kniebeugenständer",
+      "nameEn": "Squat stand",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Ablagehöhe",
+          "nameEn": "J-hook height"
+        }
+      ],
+      "synonyms": [
+        "Squat Rack",
+        "Squat Stand",
+        "Kniebeugenständer"
+      ]
+    },
+    {
+      "id": "eq-lifting-platform",
+      "kind": "eq-free-weight",
+      "nameDe": "Gewichtheberplattform",
+      "nameEn": "Lifting platform",
+      "libraryEquipment": [
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Lifting Platform",
+        "Deadlift Platform",
+        "Heberplattform"
+      ]
+    },
+    {
+      "id": "eq-leg-press-45",
+      "kind": "eq-machine",
+      "nameDe": "Beinpresse 45°",
+      "nameEn": "Leg press 45°",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 500,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Fußplatte",
+          "nameEn": "Footplate"
+        }
+      ],
+      "synonyms": [
+        "Leg Press",
+        "Leg Press 45",
+        "Beinpresse",
+        "Linear Leg Press",
+        "Incline Leg Press"
+      ]
+    },
+    {
+      "id": "eq-leg-press-seated",
+      "kind": "eq-machine",
+      "nameDe": "Beinpresse sitzend (Steckgewicht)",
+      "nameEn": "Seated leg press (selectorized)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 10,
+      "weightMax": 300,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Seated Leg Press",
+        "Selectorized Leg Press",
+        "Beinpresse sitzend"
+      ]
+    },
+    {
+      "id": "eq-leg-press-horizontal",
+      "kind": "eq-machine",
+      "nameDe": "Beinpresse horizontal (Scheiben)",
+      "nameEn": "Horizontal leg press (plate-loaded)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        }
+      ],
+      "synonyms": [
+        "Horizontal Leg Press",
+        "Plate Loaded Leg Press"
+      ]
+    },
+    {
+      "id": "eq-hack-squat",
+      "kind": "eq-machine",
+      "nameDe": "Hackenschmidt-Maschine",
+      "nameEn": "Hack squat",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Schulterpolster",
+          "nameEn": "Shoulder pads"
+        }
+      ],
+      "synonyms": [
+        "Hack Squat",
+        "Hackenschmidt",
+        "Hackenschmidt-Maschine"
+      ]
+    },
+    {
+      "id": "eq-pendulum-squat",
+      "kind": "eq-machine",
+      "nameDe": "Pendel-Kniebeuge",
+      "nameEn": "Pendulum squat",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Pendulum Squat"
+      ]
+    },
+    {
+      "id": "eq-belt-squat",
+      "kind": "eq-machine",
+      "nameDe": "Belt Squat",
+      "nameEn": "Belt squat",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Belt Squat",
+        "Hip Belt Squat"
+      ]
+    },
+    {
+      "id": "eq-v-squat",
+      "kind": "eq-machine",
+      "nameDe": "V-Squat (liegend)",
+      "nameEn": "V-squat (lying)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "V-Squat",
+        "Super Squat",
+        "Lying Squat"
+      ]
+    },
+    {
+      "id": "eq-smith-machine",
+      "kind": "eq-machine",
+      "nameDe": "Multipresse",
+      "nameEn": "Smith machine",
+      "libraryEquipment": [
+        "machine",
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sicherheitsablage",
+          "nameEn": "Safety arms"
+        }
+      ],
+      "synonyms": [
+        "Smith Machine",
+        "Multipresse",
+        "Multi Press",
+        "Multipresse (Smith)"
+      ]
+    },
+    {
+      "id": "eq-leg-extension",
+      "kind": "eq-machine",
+      "nameDe": "Beinstrecker",
+      "nameEn": "Leg extension",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Schienbeinpolster",
+          "nameEn": "Shin pad"
+        },
+        {
+          "nameDe": "Bewegungsbereich",
+          "nameEn": "Range of motion"
+        }
+      ],
+      "synonyms": [
+        "Leg Extension",
+        "Beinstrecker",
+        "Quadriceps Machine"
+      ]
+    },
+    {
+      "id": "eq-leg-curl-seated",
+      "kind": "eq-machine",
+      "nameDe": "Beinbeuger sitzend",
+      "nameEn": "Seated leg curl",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Schienbeinpolster",
+          "nameEn": "Shin pad"
+        },
+        {
+          "nameDe": "Bewegungsbereich",
+          "nameEn": "Range of motion"
+        }
+      ],
+      "synonyms": [
+        "Leg Curl",
+        "Seated Leg Curl",
+        "Beinbeuger",
+        "Beinbeuger sitzend"
+      ]
+    },
+    {
+      "id": "eq-leg-curl-lying",
+      "kind": "eq-machine",
+      "nameDe": "Beinbeuger liegend",
+      "nameEn": "Lying leg curl",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Schienbeinpolster",
+          "nameEn": "Shin pad"
+        }
+      ],
+      "synonyms": [
+        "Lying Leg Curl",
+        "Prone Leg Curl",
+        "Beinbeuger liegend"
+      ]
+    },
+    {
+      "id": "eq-leg-curl-standing",
+      "kind": "eq-machine",
+      "nameDe": "Beinbeuger stehend",
+      "nameEn": "Standing leg curl",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 60,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Schienbeinpolster",
+          "nameEn": "Shin pad"
+        }
+      ],
+      "synonyms": [
+        "Standing Leg Curl",
+        "Kneeling Leg Curl",
+        "Beinbeuger stehend"
+      ]
+    },
+    {
+      "id": "eq-leg-extension-curl",
+      "kind": "eq-machine",
+      "nameDe": "Beinstrecker und -beuger (kombiniert)",
+      "nameEn": "Leg extension/curl combo",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Rückenlehne",
+          "nameEn": "Backrest"
+        },
+        {
+          "nameDe": "Schienbeinpolster",
+          "nameEn": "Shin pad"
+        }
+      ],
+      "synonyms": [
+        "Leg Extension/Leg Curl",
+        "Leg Extension Curl",
+        "Beinstrecker/Beinbeuger"
+      ]
+    },
+    {
+      "id": "eq-hip-abduction",
+      "kind": "eq-machine",
+      "nameDe": "Abduktorenmaschine",
+      "nameEn": "Hip abduction machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Bewegungsbereich",
+          "nameEn": "Range of motion"
+        }
+      ],
+      "synonyms": [
+        "Hip Abduction",
+        "Abductor",
+        "Abduktor",
+        "Outer Thigh"
+      ]
+    },
+    {
+      "id": "eq-hip-adduction",
+      "kind": "eq-machine",
+      "nameDe": "Adduktorenmaschine",
+      "nameEn": "Hip adduction machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Bewegungsbereich",
+          "nameEn": "Range of motion"
+        }
+      ],
+      "synonyms": [
+        "Hip Adduction",
+        "Adductor",
+        "Adduktor",
+        "Inner Thigh"
+      ]
+    },
+    {
+      "id": "eq-abductor-adductor",
+      "kind": "eq-machine",
+      "nameDe": "Ab- und Adduktorenmaschine",
+      "nameEn": "Abductor/adductor combo",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Bewegungsbereich",
+          "nameEn": "Range of motion"
+        }
+      ],
+      "synonyms": [
+        "Abductor/Adductor",
+        "Inner/Outer Thigh",
+        "Ab-/Adduktor"
+      ]
+    },
+    {
+      "id": "eq-glute-kickback",
+      "kind": "eq-machine",
+      "nameDe": "Glute-Kickback-Maschine",
+      "nameEn": "Glute kickback machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Brustpolster",
+          "nameEn": "Chest pad"
+        }
+      ],
+      "synonyms": [
+        "Glute Kickback",
+        "Glute Machine",
+        "Glute Isolator",
+        "Gesäßmaschine"
+      ]
+    },
+    {
+      "id": "eq-hip-thrust",
+      "kind": "eq-machine",
+      "nameDe": "Hip-Thrust-Maschine",
+      "nameEn": "Hip thrust machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Rückenpolster",
+          "nameEn": "Back pad"
+        }
+      ],
+      "synonyms": [
+        "Hip Thrust",
+        "Hip Thrust Machine",
+        "Glute Drive",
+        "Glute Bridge Machine"
+      ]
+    },
+    {
+      "id": "eq-multi-hip",
+      "kind": "eq-machine",
+      "nameDe": "Multi-Hip",
+      "nameEn": "Multi hip",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Hebelarmhöhe",
+          "nameEn": "Lever height"
+        }
+      ],
+      "synonyms": [
+        "Multi Hip",
+        "Multi-Hip",
+        "Total Hip"
+      ]
+    },
+    {
+      "id": "eq-calf-raise-standing",
+      "kind": "eq-machine",
+      "nameDe": "Wadenmaschine stehend",
+      "nameEn": "Standing calf raise",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 10,
+      "weightMax": 200,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Schulterpolster",
+          "nameEn": "Shoulder pads"
+        }
+      ],
+      "synonyms": [
+        "Standing Calf",
+        "Standing Calf Raise",
+        "Wadenheben stehend"
+      ]
+    },
+    {
+      "id": "eq-calf-raise-seated",
+      "kind": "eq-machine",
+      "nameDe": "Wadenmaschine sitzend",
+      "nameEn": "Seated calf raise",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Kniepolster",
+          "nameEn": "Knee pad"
+        }
+      ],
+      "synonyms": [
+        "Seated Calf",
+        "Seated Calf Raise",
+        "Wadenheben sitzend"
+      ]
+    },
+    {
+      "id": "eq-donkey-calf",
+      "kind": "eq-machine",
+      "nameDe": "Donkey-Wadenmaschine",
+      "nameEn": "Donkey calf machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Donkey Calf",
+        "Donkey Calf Raise"
+      ]
+    },
+    {
+      "id": "eq-reverse-hyper",
+      "kind": "eq-machine",
+      "nameDe": "Reverse Hyper",
+      "nameEn": "Reverse hyper",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 150,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Reverse Hyper",
+        "Reverse Hyperextension"
+      ]
+    },
+    {
+      "id": "eq-glute-ham-developer",
+      "kind": "eq-other",
+      "nameDe": "Glute-Ham-Bank (GHD)",
+      "nameEn": "Glute ham developer",
+      "libraryEquipment": [
+        "machine",
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Fußplatte",
+          "nameEn": "Footplate"
+        }
+      ],
+      "synonyms": [
+        "GHD",
+        "Glute Ham Developer",
+        "Glute Ham Raise"
+      ]
+    },
+    {
+      "id": "eq-chest-press",
+      "kind": "eq-machine",
+      "nameDe": "Brustpresse (Steckgewicht)",
+      "nameEn": "Chest press (selectorized)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Griffposition",
+          "nameEn": "Handle position"
+        }
+      ],
+      "synonyms": [
+        "Chest Press",
+        "Brustpresse",
+        "Seated Chest Press"
+      ]
+    },
+    {
+      "id": "eq-chest-press-plate",
+      "kind": "eq-machine",
+      "nameDe": "Brustpresse (Scheiben)",
+      "nameEn": "Chest press (plate-loaded)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Iso-Lateral Chest Press",
+        "Plate Loaded Chest Press",
+        "Leverage Chest Press",
+        "Horizontal Bench Press"
+      ]
+    },
+    {
+      "id": "eq-incline-chest-press",
+      "kind": "eq-machine",
+      "nameDe": "Schräg-Brustpresse",
+      "nameEn": "Incline chest press",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 250,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Incline Chest Press",
+        "Incline Press",
+        "Iso-Lateral Incline Press"
+      ]
+    },
+    {
+      "id": "eq-decline-chest-press",
+      "kind": "eq-machine",
+      "nameDe": "Negativ-Brustpresse",
+      "nameEn": "Decline chest press",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 250,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Decline Chest Press",
+        "Decline Press",
+        "Iso-Lateral Decline Press"
+      ]
+    },
+    {
+      "id": "eq-pec-deck",
+      "kind": "eq-machine",
+      "nameDe": "Butterfly",
+      "nameEn": "Pec deck",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Armposition",
+          "nameEn": "Arm position"
+        }
+      ],
+      "synonyms": [
+        "Pec Deck",
+        "Butterfly",
+        "Pec Fly",
+        "Chest Fly"
+      ]
+    },
+    {
+      "id": "eq-pec-deck-rear-delt",
+      "kind": "eq-machine",
+      "nameDe": "Butterfly und Reverse Butterfly",
+      "nameEn": "Pec fly/rear delt combo",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Armposition",
+          "nameEn": "Arm position"
+        }
+      ],
+      "synonyms": [
+        "Pec Fly/Rear Delt",
+        "Pec Deck/Rear Delt",
+        "Butterfly/Reverse"
+      ]
+    },
+    {
+      "id": "eq-rear-delt",
+      "kind": "eq-machine",
+      "nameDe": "Reverse Butterfly",
+      "nameEn": "Rear delt machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Rear Delt",
+        "Reverse Fly",
+        "Reverse Butterfly"
+      ]
+    },
+    {
+      "id": "eq-shoulder-press",
+      "kind": "eq-machine",
+      "nameDe": "Schulterpresse (Steckgewicht)",
+      "nameEn": "Shoulder press (selectorized)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Shoulder Press",
+        "Schulterpresse",
+        "Overhead Press Machine"
+      ]
+    },
+    {
+      "id": "eq-shoulder-press-plate",
+      "kind": "eq-machine",
+      "nameDe": "Schulterpresse (Scheiben)",
+      "nameEn": "Shoulder press (plate-loaded)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Iso-Lateral Shoulder Press",
+        "Plate Loaded Shoulder Press",
+        "Leverage Shoulder Press"
+      ]
+    },
+    {
+      "id": "eq-lateral-raise",
+      "kind": "eq-machine",
+      "nameDe": "Seitheben-Maschine",
+      "nameEn": "Lateral raise machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 80,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Lateral Raise",
+        "Seitheben",
+        "Deltoid Raise"
+      ]
+    },
+    {
+      "id": "eq-lat-pulldown",
+      "kind": "eq-machine",
+      "nameDe": "Latzug",
+      "nameEn": "Lat pulldown",
+      "libraryEquipment": [
+        "cable",
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Knieroller",
+          "nameEn": "Knee roller"
+        }
+      ],
+      "synonyms": [
+        "Lat Pulldown",
+        "Latzug",
+        "Pulldown",
+        "Lat Pull"
+      ]
+    },
+    {
+      "id": "eq-lat-pulldown-plate",
+      "kind": "eq-machine",
+      "nameDe": "Latzug (Scheiben)",
+      "nameEn": "Lat pulldown (plate-loaded)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Knieroller",
+          "nameEn": "Knee roller"
+        }
+      ],
+      "synonyms": [
+        "Iso-Lateral Pulldown",
+        "Plate Loaded Lat Pulldown",
+        "Front Pulldown"
+      ]
+    },
+    {
+      "id": "eq-seated-row",
+      "kind": "eq-machine",
+      "nameDe": "Rudermaschine (Steckgewicht)",
+      "nameEn": "Seated row machine (selectorized)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Brustpolster",
+          "nameEn": "Chest pad"
+        }
+      ],
+      "synonyms": [
+        "Seated Row",
+        "Row Machine",
+        "Rudermaschine",
+        "Chest Supported Row"
+      ]
+    },
+    {
+      "id": "eq-row-plate",
+      "kind": "eq-machine",
+      "nameDe": "Rudermaschine (Scheiben)",
+      "nameEn": "Row machine (plate-loaded)",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 250,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Brustpolster",
+          "nameEn": "Chest pad"
+        }
+      ],
+      "synonyms": [
+        "Iso-Lateral Row",
+        "Plate Loaded Row",
+        "Low Row Machine"
+      ]
+    },
+    {
+      "id": "eq-high-row",
+      "kind": "eq-machine",
+      "nameDe": "High Row",
+      "nameEn": "High row",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "High Row",
+        "Iso-Lateral High Row"
+      ]
+    },
+    {
+      "id": "eq-t-bar-row",
+      "kind": "eq-machine",
+      "nameDe": "T-Bar-Rudern",
+      "nameEn": "T-bar row",
+      "libraryEquipment": [
+        "machine",
+        "barbell"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Brustpolster",
+          "nameEn": "Chest pad"
+        }
+      ],
+      "synonyms": [
+        "T-Bar Row",
+        "T-Bar",
+        "T-Hantel-Rudern"
+      ]
+    },
+    {
+      "id": "eq-pullover",
+      "kind": "eq-machine",
+      "nameDe": "Pullover-Maschine",
+      "nameEn": "Pullover machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Pullover",
+        "Pullover Machine"
+      ]
+    },
+    {
+      "id": "eq-assisted-dip-chin",
+      "kind": "eq-machine",
+      "nameDe": "Dip- und Klimmzug-Assistent",
+      "nameEn": "Assisted dip/chin",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Kniepolster",
+          "nameEn": "Knee pad"
+        }
+      ],
+      "synonyms": [
+        "Assisted Dip Chin",
+        "Assisted Dip/Chin",
+        "Assisted Pull-Up",
+        "Gravitron",
+        "Klimmzughilfe"
+      ]
+    },
+    {
+      "id": "eq-seated-dip",
+      "kind": "eq-machine",
+      "nameDe": "Dip-Maschine (sitzend)",
+      "nameEn": "Seated dip machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 10,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Seated Dip",
+        "Dip Machine",
+        "Triceps Press"
+      ]
+    },
+    {
+      "id": "eq-triceps-extension",
+      "kind": "eq-machine",
+      "nameDe": "Trizepsmaschine",
+      "nameEn": "Triceps extension machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Triceps Extension",
+        "Trizepsmaschine",
+        "Triceps Machine"
+      ]
+    },
+    {
+      "id": "eq-biceps-curl",
+      "kind": "eq-machine",
+      "nameDe": "Bizepsmaschine",
+      "nameEn": "Biceps curl machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Biceps Curl",
+        "Bizepsmaschine",
+        "Arm Curl"
+      ]
+    },
+    {
+      "id": "eq-preacher-curl-machine",
+      "kind": "eq-machine",
+      "nameDe": "Scott-Curl-Maschine",
+      "nameEn": "Preacher curl machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 100,
+      "weightStep": 1.25,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Preacher Curl Machine",
+        "Iso-Lateral Preacher Curl"
+      ]
+    },
+    {
+      "id": "eq-ab-crunch",
+      "kind": "eq-machine",
+      "nameDe": "Bauchmaschine",
+      "nameEn": "Abdominal crunch machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Abdominal Crunch",
+        "Ab Crunch",
+        "Bauchmaschine",
+        "Abdominal"
+      ]
+    },
+    {
+      "id": "eq-rotary-torso",
+      "kind": "eq-machine",
+      "nameDe": "Rotationsmaschine",
+      "nameEn": "Rotary torso",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 100,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Startposition",
+          "nameEn": "Start position"
+        }
+      ],
+      "synonyms": [
+        "Rotary Torso",
+        "Torso Rotation",
+        "Rotation"
+      ]
+    },
+    {
+      "id": "eq-back-extension-machine",
+      "kind": "eq-machine",
+      "nameDe": "Rückenstrecker-Maschine",
+      "nameEn": "Back extension machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Fußstütze",
+          "nameEn": "Footrest"
+        }
+      ],
+      "synonyms": [
+        "Back Extension",
+        "Lower Back",
+        "Rückenstrecker"
+      ]
+    },
+    {
+      "id": "eq-shrug-machine",
+      "kind": "eq-machine",
+      "nameDe": "Shrug-Maschine",
+      "nameEn": "Shrug machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Shrug",
+        "Shrug Machine"
+      ]
+    },
+    {
+      "id": "eq-deadlift-machine",
+      "kind": "eq-machine",
+      "nameDe": "Kreuzheben-Maschine",
+      "nameEn": "Deadlift machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Deadlift Machine",
+        "Ground Base Deadlift",
+        "Leverage Deadlift"
+      ]
+    },
+    {
+      "id": "eq-neck-machine",
+      "kind": "eq-machine",
+      "nameDe": "Nackenmaschine",
+      "nameEn": "Neck machine",
+      "libraryEquipment": [
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 60,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Neck",
+        "Neck Machine",
+        "4-Way Neck"
+      ]
+    },
+    {
+      "id": "eq-cable-tower",
+      "kind": "eq-cable",
+      "nameDe": "Kabelturm (verstellbar)",
+      "nameEn": "Adjustable cable column",
+      "libraryEquipment": [
+        "cable"
+      ],
+      "weightKind": "stack",
+      "weightMin": 2.5,
+      "weightMax": 100,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Seilzughöhe",
+          "nameEn": "Pulley height"
+        }
+      ],
+      "synonyms": [
+        "Cable Column",
+        "Adjustable Pulley",
+        "Kabelturm",
+        "Cable Tower",
+        "Single Cable"
+      ]
+    },
+    {
+      "id": "eq-cable-crossover",
+      "kind": "eq-cable",
+      "nameDe": "Kabelzugstation (Crossover)",
+      "nameEn": "Cable crossover",
+      "libraryEquipment": [
+        "cable"
+      ],
+      "weightKind": "stack",
+      "weightMin": 2.5,
+      "weightMax": 100,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Seilzughöhe",
+          "nameEn": "Pulley height"
+        }
+      ],
+      "synonyms": [
+        "Cable Crossover",
+        "Cable Cross",
+        "Kabelzugstation",
+        "Crossover"
+      ]
+    },
+    {
+      "id": "eq-functional-trainer",
+      "kind": "eq-cable",
+      "nameDe": "Functional Trainer",
+      "nameEn": "Functional trainer",
+      "libraryEquipment": [
+        "cable"
+      ],
+      "weightKind": "stack",
+      "weightMin": 2.5,
+      "weightMax": 90,
+      "weightStep": 2.5,
+      "adjustments": [
+        {
+          "nameDe": "Seilzughöhe",
+          "nameEn": "Pulley height"
+        }
+      ],
+      "synonyms": [
+        "Functional Trainer",
+        "Dual Adjustable Pulley",
+        "Dual Pulley"
+      ]
+    },
+    {
+      "id": "eq-low-row",
+      "kind": "eq-cable",
+      "nameDe": "Ruderzug (Kabel)",
+      "nameEn": "Seated cable row",
+      "libraryEquipment": [
+        "cable"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Fußstütze",
+          "nameEn": "Footrest"
+        }
+      ],
+      "synonyms": [
+        "Low Row",
+        "Seated Cable Row",
+        "Ruderzug",
+        "Cable Row"
+      ]
+    },
+    {
+      "id": "eq-lat-row-combo",
+      "kind": "eq-cable",
+      "nameDe": "Latzug und Ruderzug (kombiniert)",
+      "nameEn": "Lat pulldown/low row combo",
+      "libraryEquipment": [
+        "cable"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 150,
+      "weightStep": 5,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Knieroller",
+          "nameEn": "Knee roller"
+        }
+      ],
+      "synonyms": [
+        "Lat Pulldown/Low Row",
+        "Pulldown/Row",
+        "Lat/Row"
+      ]
+    },
+    {
+      "id": "eq-multi-station",
+      "kind": "eq-cable",
+      "nameDe": "Kraftstation (Multistation)",
+      "nameEn": "Multi-station",
+      "libraryEquipment": [
+        "cable",
+        "machine"
+      ],
+      "weightKind": "stack",
+      "weightMin": 5,
+      "weightMax": 120,
+      "weightStep": 5,
+      "adjustments": [],
+      "synonyms": [
+        "Multi Station",
+        "Multistation",
+        "Kraftstation",
+        "Multi Gym"
+      ]
+    },
+    {
+      "id": "eq-treadmill",
+      "kind": "eq-cardio",
+      "nameDe": "Laufband",
+      "nameEn": "Treadmill",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Geschwindigkeit",
+          "nameEn": "Speed"
+        },
+        {
+          "nameDe": "Neigung",
+          "nameEn": "Incline"
+        }
+      ],
+      "synonyms": [
+        "Treadmill",
+        "Laufband"
+      ]
+    },
+    {
+      "id": "eq-curved-treadmill",
+      "kind": "eq-cardio",
+      "nameDe": "Curved Treadmill",
+      "nameEn": "Curved treadmill",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Curved Treadmill",
+        "Manual Treadmill",
+        "Skillrun"
+      ]
+    },
+    {
+      "id": "eq-bike-upright",
+      "kind": "eq-cardio",
+      "nameDe": "Fahrradergometer",
+      "nameEn": "Upright bike",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Widerstand",
+          "nameEn": "Resistance"
+        }
+      ],
+      "synonyms": [
+        "Upright Bike",
+        "Ergometer",
+        "Fahrradergometer",
+        "Exercise Bike"
+      ]
+    },
+    {
+      "id": "eq-bike-recumbent",
+      "kind": "eq-cardio",
+      "nameDe": "Liegeergometer",
+      "nameEn": "Recumbent bike",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Sitzposition",
+          "nameEn": "Seat position"
+        },
+        {
+          "nameDe": "Widerstand",
+          "nameEn": "Resistance"
+        }
+      ],
+      "synonyms": [
+        "Recumbent Bike",
+        "Liegeergometer",
+        "Liegerad"
+      ]
+    },
+    {
+      "id": "eq-bike-indoor",
+      "kind": "eq-cardio",
+      "nameDe": "Indoor-Cycling-Rad",
+      "nameEn": "Indoor cycle",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        },
+        {
+          "nameDe": "Lenkerhöhe",
+          "nameEn": "Handlebar height"
+        }
+      ],
+      "synonyms": [
+        "Indoor Cycle",
+        "Spinning Bike",
+        "Spinningrad",
+        "Indoor-Cycling"
+      ]
+    },
+    {
+      "id": "eq-air-bike",
+      "kind": "eq-cardio",
+      "nameDe": "Air Bike",
+      "nameEn": "Air bike",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Sitzhöhe",
+          "nameEn": "Seat height"
+        }
+      ],
+      "synonyms": [
+        "Air Bike",
+        "Assault Bike",
+        "Fan Bike",
+        "Echo Bike"
+      ]
+    },
+    {
+      "id": "eq-elliptical",
+      "kind": "eq-cardio",
+      "nameDe": "Crosstrainer",
+      "nameEn": "Elliptical",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Widerstand",
+          "nameEn": "Resistance"
+        }
+      ],
+      "synonyms": [
+        "Elliptical",
+        "Cross Trainer",
+        "Crosstrainer"
+      ]
+    },
+    {
+      "id": "eq-rower",
+      "kind": "eq-cardio",
+      "nameDe": "Rudergerät",
+      "nameEn": "Rowing machine",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Luftklappe",
+          "nameEn": "Damper"
+        }
+      ],
+      "synonyms": [
+        "Rower",
+        "Rowing Machine",
+        "Rudergerät",
+        "Rowing Ergometer"
+      ]
+    },
+    {
+      "id": "eq-ski-erg",
+      "kind": "eq-cardio",
+      "nameDe": "Ski-Ergometer",
+      "nameEn": "Ski ergometer",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Luftklappe",
+          "nameEn": "Damper"
+        }
+      ],
+      "synonyms": [
+        "SkiErg",
+        "Ski Erg",
+        "Ski-Ergometer"
+      ]
+    },
+    {
+      "id": "eq-stair-climber",
+      "kind": "eq-cardio",
+      "nameDe": "Stepper",
+      "nameEn": "Stepper",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Widerstand",
+          "nameEn": "Resistance"
+        }
+      ],
+      "synonyms": [
+        "Stepper",
+        "Stair Climber",
+        "Climber"
+      ]
+    },
+    {
+      "id": "eq-stepmill",
+      "kind": "eq-cardio",
+      "nameDe": "Treppensteiger (Stepmill)",
+      "nameEn": "Stepmill",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Geschwindigkeit",
+          "nameEn": "Speed"
+        }
+      ],
+      "synonyms": [
+        "Stepmill",
+        "StairMaster",
+        "Treppensteiger",
+        "Stair Mill"
+      ]
+    },
+    {
+      "id": "eq-arm-ergometer",
+      "kind": "eq-cardio",
+      "nameDe": "Armergometer",
+      "nameEn": "Arm ergometer",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Widerstand",
+          "nameEn": "Resistance"
+        }
+      ],
+      "synonyms": [
+        "Arm Ergometer",
+        "Upper Body Ergometer",
+        "Armergometer"
+      ]
+    },
+    {
+      "id": "eq-vertical-climber",
+      "kind": "eq-cardio",
+      "nameDe": "Vertical Climber",
+      "nameEn": "Vertical climber",
+      "libraryEquipment": [
+        "cardio_machine"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Vertical Climber",
+        "VersaClimber"
+      ]
+    },
+    {
+      "id": "eq-pull-up-bar",
+      "kind": "eq-other",
+      "nameDe": "Klimmzugstange",
+      "nameEn": "Pull-up bar",
+      "libraryEquipment": [
+        "pull_up_bar"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Pull-Up Bar",
+        "Chin-Up Bar",
+        "Klimmzugstange"
+      ]
+    },
+    {
+      "id": "eq-dip-station",
+      "kind": "eq-other",
+      "nameDe": "Dipstation (Barren)",
+      "nameEn": "Dip station",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Dip Station",
+        "Dip Bars",
+        "Parallel Bars",
+        "Barren"
+      ]
+    },
+    {
+      "id": "eq-power-tower",
+      "kind": "eq-other",
+      "nameDe": "Power Tower",
+      "nameEn": "Power tower",
+      "libraryEquipment": [
+        "pull_up_bar",
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Power Tower",
+        "Knee Raise Station",
+        "Chin/Dip/Leg Raise",
+        "Vertical Knee Raise"
+      ]
+    },
+    {
+      "id": "eq-captains-chair",
+      "kind": "eq-other",
+      "nameDe": "Beinhebestation",
+      "nameEn": "Captain's chair",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Captain's Chair",
+        "Leg Raise Station",
+        "Beinhebestation"
+      ]
+    },
+    {
+      "id": "eq-back-extension-bench",
+      "kind": "eq-other",
+      "nameDe": "Hyperextension-Bank",
+      "nameEn": "Back extension bench",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Hüftpolster",
+          "nameEn": "Hip pad"
+        }
+      ],
+      "synonyms": [
+        "Hyperextension",
+        "45 Degree Back Extension",
+        "Roman Chair",
+        "Hyperextension-Bank"
+      ]
+    },
+    {
+      "id": "eq-ab-bench",
+      "kind": "eq-other",
+      "nameDe": "Bauchbank",
+      "nameEn": "Ab bench",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Neigung",
+          "nameEn": "Incline"
+        }
+      ],
+      "synonyms": [
+        "Ab Bench",
+        "Sit-Up Bench",
+        "Decline Ab Bench",
+        "Bauchbank"
+      ]
+    },
+    {
+      "id": "eq-gymnastic-rings",
+      "kind": "eq-other",
+      "nameDe": "Turnringe",
+      "nameEn": "Gymnastic rings",
+      "libraryEquipment": [
+        "rings"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Rings",
+        "Gymnastic Rings",
+        "Turnringe"
+      ]
+    },
+    {
+      "id": "eq-suspension-trainer",
+      "kind": "eq-other",
+      "nameDe": "Schlingentrainer",
+      "nameEn": "Suspension trainer",
+      "libraryEquipment": [
+        "suspension_trainer"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Suspension Trainer",
+        "TRX",
+        "Schlingentrainer"
+      ]
+    },
+    {
+      "id": "eq-resistance-bands",
+      "kind": "eq-other",
+      "nameDe": "Widerstandsbänder",
+      "nameEn": "Resistance bands",
+      "libraryEquipment": [
+        "band"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Resistance Bands",
+        "Bands",
+        "Widerstandsbänder",
+        "Fitnessbänder"
+      ]
+    },
+    {
+      "id": "eq-exercise-ball",
+      "kind": "eq-other",
+      "nameDe": "Gymnastikball",
+      "nameEn": "Exercise ball",
+      "libraryEquipment": [
+        "exercise_ball"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Exercise Ball",
+        "Swiss Ball",
+        "Gymnastikball",
+        "Stability Ball"
+      ]
+    },
+    {
+      "id": "eq-foam-roller",
+      "kind": "eq-other",
+      "nameDe": "Faszienrolle",
+      "nameEn": "Foam roller",
+      "libraryEquipment": [
+        "foam_roller"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Foam Roller",
+        "Faszienrolle"
+      ]
+    },
+    {
+      "id": "eq-ab-wheel",
+      "kind": "eq-other",
+      "nameDe": "Bauchroller",
+      "nameEn": "Ab wheel",
+      "libraryEquipment": [
+        "ab_wheel"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Ab Wheel",
+        "Ab Roller",
+        "Bauchroller"
+      ]
+    },
+    {
+      "id": "eq-plyo-box",
+      "kind": "eq-other",
+      "nameDe": "Plyo-Box",
+      "nameEn": "Plyo box",
+      "libraryEquipment": [
+        "box"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Plyo Box",
+        "Jump Box",
+        "Sprungbox"
+      ]
+    },
+    {
+      "id": "eq-step-platform",
+      "kind": "eq-other",
+      "nameDe": "Step-Brett",
+      "nameEn": "Step platform",
+      "libraryEquipment": [
+        "box",
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [
+        {
+          "nameDe": "Höhe",
+          "nameEn": "Height"
+        }
+      ],
+      "synonyms": [
+        "Step",
+        "Aerobic Step",
+        "Step-Brett"
+      ]
+    },
+    {
+      "id": "eq-battle-rope",
+      "kind": "eq-other",
+      "nameDe": "Battle Rope",
+      "nameEn": "Battle rope",
+      "libraryEquipment": [
+        "rope"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Battle Rope",
+        "Battle Ropes"
+      ]
+    },
+    {
+      "id": "eq-jump-rope",
+      "kind": "eq-other",
+      "nameDe": "Springseil",
+      "nameEn": "Jump rope",
+      "libraryEquipment": [
+        "rope"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Jump Rope",
+        "Skipping Rope",
+        "Springseil"
+      ]
+    },
+    {
+      "id": "eq-climbing-rope",
+      "kind": "eq-other",
+      "nameDe": "Kletterseil",
+      "nameEn": "Climbing rope",
+      "libraryEquipment": [
+        "rope"
+      ],
+      "weightKind": "bodyweight",
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Climbing Rope",
+        "Kletterseil",
+        "Tau"
+      ]
+    },
+    {
+      "id": "eq-sled",
+      "kind": "eq-other",
+      "nameDe": "Schlitten (Prowler)",
+      "nameEn": "Sled",
+      "libraryEquipment": [
+        "sled"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Sled",
+        "Prowler",
+        "Push Sled",
+        "Schlitten"
+      ]
+    },
+    {
+      "id": "eq-sledgehammer",
+      "kind": "eq-other",
+      "nameDe": "Vorschlaghammer",
+      "nameEn": "Sledgehammer",
+      "libraryEquipment": [
+        "sled",
+        "strongman_implement",
+        "other"
+      ],
+      "weightKind": "set",
+      "weightMin": 4,
+      "weightMax": 12,
+      "weightStep": 2,
+      "adjustments": [],
+      "synonyms": [
+        "Sledgehammer",
+        "Vorschlaghammer"
+      ]
+    },
+    {
+      "id": "eq-tire",
+      "kind": "eq-other",
+      "nameDe": "Reifen",
+      "nameEn": "Tire",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Tire",
+        "Tyre",
+        "Reifen"
+      ]
+    },
+    {
+      "id": "eq-atlas-stones",
+      "kind": "eq-other",
+      "nameDe": "Atlas Stones",
+      "nameEn": "Atlas stones",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": "set",
+      "weightMin": 40,
+      "weightMax": 160,
+      "weightStep": 10,
+      "adjustments": [],
+      "synonyms": [
+        "Atlas Stones",
+        "Atlas Stone"
+      ]
+    },
+    {
+      "id": "eq-log",
+      "kind": "eq-other",
+      "nameDe": "Log",
+      "nameEn": "Log bar",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": "plates",
+      "weightMin": 30,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Log",
+        "Log Bar"
+      ]
+    },
+    {
+      "id": "eq-yoke",
+      "kind": "eq-other",
+      "nameDe": "Yoke",
+      "nameEn": "Yoke",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": "plates",
+      "weightMin": 50,
+      "weightMax": 400,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Yoke"
+      ]
+    },
+    {
+      "id": "eq-keg",
+      "kind": "eq-other",
+      "nameDe": "Keg",
+      "nameEn": "Keg",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": "set",
+      "weightMin": 40,
+      "weightMax": 150,
+      "weightStep": 10,
+      "adjustments": [],
+      "synonyms": [
+        "Keg"
+      ]
+    },
+    {
+      "id": "eq-farmers-handles",
+      "kind": "eq-other",
+      "nameDe": "Farmer's-Walk-Griffe",
+      "nameEn": "Farmer's walk handles",
+      "libraryEquipment": [
+        "strongman_implement"
+      ],
+      "weightKind": "plates",
+      "weightMin": 20,
+      "weightMax": 200,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Farmer's Walk",
+        "Farmers Handles"
+      ]
+    },
+    {
+      "id": "eq-chains",
+      "kind": "eq-other",
+      "nameDe": "Ketten",
+      "nameEn": "Chains",
+      "libraryEquipment": [
+        "strongman_implement",
+        "other"
+      ],
+      "weightKind": "set",
+      "weightMin": 5,
+      "weightMax": 40,
+      "weightStep": 5,
+      "adjustments": [],
+      "synonyms": [
+        "Chains",
+        "Ketten"
+      ]
+    },
+    {
+      "id": "eq-rickshaw",
+      "kind": "eq-other",
+      "nameDe": "Rickshaw",
+      "nameEn": "Rickshaw",
+      "libraryEquipment": [
+        "strongman_implement",
+        "other"
+      ],
+      "weightKind": "plates",
+      "weightMin": 30,
+      "weightMax": 300,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Rickshaw"
+      ]
+    },
+    {
+      "id": "eq-wrist-roller",
+      "kind": "eq-other",
+      "nameDe": "Unterarmroller",
+      "nameEn": "Wrist roller",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Wrist Roller",
+        "Unterarmroller"
+      ]
+    },
+    {
+      "id": "eq-balance-board",
+      "kind": "eq-other",
+      "nameDe": "Balance Board",
+      "nameEn": "Balance board",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Balance Board",
+        "Wobble Board",
+        "Therapiekreisel"
+      ]
+    },
+    {
+      "id": "eq-agility-set",
+      "kind": "eq-other",
+      "nameDe": "Hürden und Kegel",
+      "nameEn": "Hurdles and cones",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Hurdles",
+        "Cones",
+        "Agility Ladder",
+        "Koordinationsleiter"
+      ]
+    },
+    {
+      "id": "eq-heavy-bag",
+      "kind": "eq-other",
+      "nameDe": "Boxsack",
+      "nameEn": "Heavy bag",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Heavy Bag",
+        "Punching Bag",
+        "Boxsack"
+      ]
+    },
+    {
+      "id": "eq-neck-harness",
+      "kind": "eq-other",
+      "nameDe": "Nackengeschirr",
+      "nameEn": "Neck harness",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": "plates",
+      "weightMin": 0,
+      "weightMax": 50,
+      "weightStep": 1.25,
+      "adjustments": [],
+      "synonyms": [
+        "Neck Harness",
+        "Head Harness",
+        "Nackengeschirr"
+      ]
+    },
+    {
+      "id": "eq-mat",
+      "kind": "eq-other",
+      "nameDe": "Matte",
+      "nameEn": "Mat",
+      "libraryEquipment": [
+        "other",
+        "bodyweight"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Mat",
+        "Matte",
+        "Gymnastikmatte"
+      ]
+    },
+    {
+      "id": "eq-stretching-station",
+      "kind": "eq-other",
+      "nameDe": "Dehnstation",
+      "nameEn": "Stretching station",
+      "libraryEquipment": [
+        "other"
+      ],
+      "weightKind": null,
+      "weightMin": null,
+      "weightMax": null,
+      "weightStep": null,
+      "adjustments": [],
+      "synonyms": [
+        "Stretching Station",
+        "Stretch Trainer",
+        "Dehnstation"
+      ]
+    }
+  ]
+}

@@ -23,7 +23,8 @@
       "config": "Konfiguration",
       "loggers": "Log-Level",
       "users": "Benutzer",
-      "catalog": "Gerätekatalog"
+      "catalog": "Gerätekatalog",
+      "deviceCatalog": "Gerätetypen"
     },
     "status": {
       "UP": "Läuft",
@@ -878,6 +879,84 @@
       "maxSave": "Speichern",
       "maxSaved": "Gespeichert. Gilt beim nächsten Verbinden.",
       "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+    },
+    "deviceCatalog": {
+      "title": "Gerätetypen und Hersteller",
+      "description": "Feine Gerätetypen mit ihrer Zuordnung zu Übungen, Vorschläge für Gerätedatensätze der Mitglieder, Hersteller und Import neuer Fassungen der Katalogdateien.",
+      "suggestions": "Vorschläge zur Prüfung",
+      "suggestionsHint": "Bis zur Freigabe gilt für einen Datensatz nur seine grobe Art. Ein freigegebener Typ wirkt sofort in allen Gyms mit dem Gerät.",
+      "runSuggestions": "Vorschläge jetzt suchen",
+      "suggestionsRun": "{{deviceTypes}} Datensätze geprüft, {{withSuggestion}} mit Vorschlag, {{manufacturersAssigned}} Hersteller zugeordnet, {{manufacturerReview}} Hersteller zur Prüfung.",
+      "noSuggestions": "Keine offenen Vorschläge.",
+      "inGyms": "in {{count}} Gyms",
+      "deviceType": "Gerätetyp",
+      "chooseType": "Typ wählen",
+      "manufacturerSuggestion": "Vorgeschlagener Hersteller: {{name}}",
+      "dismiss": "Verwerfen",
+      "approved": "Freigegeben.",
+      "dismissed": "Verworfen.",
+      "types": "Gerätetypen",
+      "searchTypes": "Gerätetyp suchen",
+      "kind": "Art",
+      "required": "Notwendig für",
+      "optional": "Zubehör für",
+      "state": "Zustand",
+      "active": "Aktiv",
+      "inactive": "Abgeschaltet",
+      "models": "{{count}} Datensätze",
+      "curated": "von der Administration geändert",
+      "activate": "Einschalten",
+      "deactivate": "Abschalten",
+      "deactivateTitle": "Gerätetyp abschalten?",
+      "deactivateTitleMessage": "Der Typ macht danach keine Übung mehr ausführbar. {{gyms}} Datensätze haben ihn; ihre eigenen Übungen bleiben.",
+      "assignments": "Übungen",
+      "role": {
+        "required": "notwendig",
+        "optional": "Zubehör",
+        "removed": "entfernt"
+      },
+      "byAdmin": "Administration",
+      "removeExercise": "{{name}} entfernen",
+      "remove": "Entfernen",
+      "noAssignments": "Noch keine Übungen zugeordnet.",
+      "addExercise": "Übung hinzufügen",
+      "asRequired": "Notwendig",
+      "asOptional": "Zubehör",
+      "impactTitle": "Zuordnung ändern?",
+      "impact": "Betrifft {{gyms}} Gyms und {{athletes}} Sportler.",
+      "apply": "Übernehmen",
+      "assignmentSaved": "Zuordnung gespeichert.",
+      "typeSaved": "Gerätetyp gespeichert.",
+      "manufacturers": "Hersteller",
+      "manufacturerName": "Name",
+      "country": "Land",
+      "source": "Herkunft",
+      "sources": {
+        "wikidata": "Wikidata",
+        "manuell": "Datei",
+        "admin": "Administration"
+      },
+      "addManufacturer": "Hersteller anlegen",
+      "manufacturerSaved": "Hersteller gespeichert.",
+      "imports": "Katalogdateien einspielen",
+      "importHint": "Gerätetypen, Zuordnung oder Hersteller als JSON-Datei. Zuerst gibt es eine Vorschau als Probelauf; Änderungen der Administration bleiben stehen.",
+      "importFile": "Datei wählen",
+      "kinds": {
+        "device-types": "Gerätetypen",
+        "assignments": "Zuordnung",
+        "manufacturers": "Hersteller"
+      },
+      "currentVersion": "Aktuelle Fassung: {{version}}",
+      "counts": "{{created}} neu, {{updated}} geändert, {{removed}} entfernt, {{unchanged}} unverändert, {{kept}} bleiben wegen Änderungen der Administration.",
+      "execute": "Einspielen",
+      "discardImport": "Verwerfen",
+      "imported": "Eingespielt.",
+      "importStatus": {
+        "previewed": "Vorschau",
+        "executed": "eingespielt",
+        "discarded": "verworfen"
+      },
+      "failed": "Das hat nicht geklappt."
     }
   }
 }

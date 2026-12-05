@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Bereiche der Administration aus dem Modul {@code gym} (#90, ADR 0063): {@code moderation} (offene Meldungen und
  * Hinweise öffentlicher Gyms), {@code review} (ungeprüfte Gerätedatensätze, zählt zur Prüfliste der Übungen dazu) und
- * {@code catalog} (Gerätekatalog, ohne offene Punkte).
+ * {@code catalog} (Gerätekatalog, offene Vorschläge für Typ und Hersteller seit #132).
  */
 @Configuration(proxyBeanMethods = false)
 class GymAdminAreas {
@@ -26,9 +26,10 @@ class GymAdminAreas {
         return area(REVIEW, equipment::openReviewItems);
     }
 
+    /** Seit #132 mit offenen Vorschlägen für Gerätetyp und Hersteller der Gerätedatensätze. */
     @Bean
-    AdminArea equipmentCatalogArea() {
-        return () -> CATALOG;
+    AdminArea equipmentCatalogArea(app.gymprint.gym.service.catalog.EquipmentCatalogService catalog) {
+        return area(CATALOG, catalog::openSuggestions);
     }
 
     private static AdminArea area(String key, java.util.function.LongSupplier open) {

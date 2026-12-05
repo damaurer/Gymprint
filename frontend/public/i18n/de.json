@@ -194,7 +194,10 @@
       "readOnly": "Du nutzt dieses Homegym nur zum Ansehen mit. Melden kannst du nur „Defekt“.",
       "shareUnavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch.",
       "moderationClosed": "Diese Meldung wurde schon bearbeitet.",
-      "mergeTarget": "Diese beiden Gyms lassen sich nicht zusammenführen."
+      "mergeTarget": "Diese beiden Gyms lassen sich nicht zusammenführen.",
+      "catalogImportInvalid": "Die Datei passt zu keinem Format des Gerätekatalogs.",
+      "catalogImportOutdated": "Der Katalog hat sich seit der Vorschau geändert. Bitte die Datei neu hochladen.",
+      "manufacturerDuplicate": "Einen Hersteller mit diesem Namen gibt es schon."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",

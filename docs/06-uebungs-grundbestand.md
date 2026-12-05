@@ -72,3 +72,7 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | Schwierigkeit | bei 645 Einträgen leer | in der Prüfung ergänzen |
 | Ähnliche Übungen | nahe Varianten sind bewusst getrennt geblieben; echte Dubletten mit sehr unterschiedlichen Namen können noch enthalten sein | Zusammenführen in der Prüfung |
 | Bilder | keine | spätere Ausbaustufe |
+
+## 6. Gerätetypen
+
+Die Equipment-Felder der Übungen sind die Grundlage der globalen Zuordnung zu Gerätetypen (#132, ADR 0104). Wer eine Übung hinzufügt oder ihr Equipment ändert, lässt danach `node tools/geraetetypen/vorschlag.mjs` laufen und entscheidet neue offene Fälle in `docs/daten/geraetetypen-offen.md`; die CI prüft, dass `docs/daten/geraetetypen-uebungen.json` aktuell ist.

@@ -23,7 +23,8 @@
       "config": "Configuration",
       "loggers": "Log levels",
       "users": "Users",
-      "catalog": "Equipment catalog"
+      "catalog": "Equipment catalog",
+      "deviceCatalog": "Device types"
     },
     "status": {
       "UP": "Running",
@@ -878,6 +879,84 @@
       "maxSave": "Save",
       "maxSaved": "Saved. Applies to the next connection.",
       "failed": "That didn't work. Please try again."
+    },
+    "deviceCatalog": {
+      "title": "Device types and manufacturers",
+      "description": "Fine-grained device types with their exercises, suggestions for members' equipment records, manufacturers and imports of new catalogue file versions.",
+      "suggestions": "Suggestions to review",
+      "suggestionsHint": "Until approved, a record only counts as its coarse kind. An approved type applies at once in every gym with the device.",
+      "runSuggestions": "Look for suggestions now",
+      "suggestionsRun": "{{deviceTypes}} records checked, {{withSuggestion}} with a suggestion, {{manufacturersAssigned}} manufacturers assigned, {{manufacturerReview}} manufacturers to review.",
+      "noSuggestions": "No open suggestions.",
+      "inGyms": "in {{count}} gyms",
+      "deviceType": "Device type",
+      "chooseType": "Choose a type",
+      "manufacturerSuggestion": "Suggested manufacturer: {{name}}",
+      "dismiss": "Dismiss",
+      "approved": "Approved.",
+      "dismissed": "Dismissed.",
+      "types": "Device types",
+      "searchTypes": "Search device types",
+      "kind": "Kind",
+      "required": "Required for",
+      "optional": "Accessory for",
+      "state": "State",
+      "active": "Active",
+      "inactive": "Switched off",
+      "models": "{{count}} records",
+      "curated": "changed by the administration",
+      "activate": "Switch on",
+      "deactivate": "Switch off",
+      "deactivateTitle": "Switch off device type?",
+      "deactivateTitleMessage": "The type will no longer make any exercise doable. {{gyms}} records use it; their own exercises stay.",
+      "assignments": "Exercises",
+      "role": {
+        "required": "required",
+        "optional": "accessory",
+        "removed": "removed"
+      },
+      "byAdmin": "administration",
+      "removeExercise": "Remove {{name}}",
+      "remove": "Remove",
+      "noAssignments": "No exercises assigned yet.",
+      "addExercise": "Add exercise",
+      "asRequired": "Required",
+      "asOptional": "Accessory",
+      "impactTitle": "Change assignment?",
+      "impact": "Affects {{gyms}} gyms and {{athletes}} athletes.",
+      "apply": "Apply",
+      "assignmentSaved": "Assignment saved.",
+      "typeSaved": "Device type saved.",
+      "manufacturers": "Manufacturers",
+      "manufacturerName": "Name",
+      "country": "Country",
+      "source": "Source",
+      "sources": {
+        "wikidata": "Wikidata",
+        "manuell": "File",
+        "admin": "Administration"
+      },
+      "addManufacturer": "Add manufacturer",
+      "manufacturerSaved": "Manufacturer saved.",
+      "imports": "Import catalogue files",
+      "importHint": "Device types, assignments or manufacturers as a JSON file. A dry-run preview comes first; changes made by the administration stay.",
+      "importFile": "Choose file",
+      "kinds": {
+        "device-types": "Device types",
+        "assignments": "Assignments",
+        "manufacturers": "Manufacturers"
+      },
+      "currentVersion": "Current version: {{version}}",
+      "counts": "{{created}} new, {{updated}} changed, {{removed}} removed, {{unchanged}} unchanged, {{kept}} kept because of changes by the administration.",
+      "execute": "Import",
+      "discardImport": "Discard",
+      "imported": "Imported.",
+      "importStatus": {
+        "previewed": "preview",
+        "executed": "imported",
+        "discarded": "discarded"
+      },
+      "failed": "That didn't work."
     }
   }
 }

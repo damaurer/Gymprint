@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/schemas/hersteller.schema.json",
+  "title": "Gymprint-Hersteller",
+  "description": "Aufbau von docs/daten/hersteller.json (#132, ADR 0103, ADR 0104). Stammdaten aus Wikidata (CC0) oder von Hand, nie Logos. Geprüft von EquipmentCatalogFiles.",
+  "type": "object",
+  "required": [
+    "version",
+    "manufacturers"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "manufacturers": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "country",
+          "website",
+          "wikidataId",
+          "source",
+          "aliases"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mf-[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO 3166-1 Alpha-2."
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https://",
+            "maxLength": 300
+          },
+          "wikidataId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^Q[1-9][0-9]*$"
+          },
+          "source": {
+            "enum": [
+              "wikidata",
+              "manuell"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Weitere Schreibweisen für die Zuordnung freier Herstellertexte."
+          }
+        }
+      }
+    }
+  }
+}

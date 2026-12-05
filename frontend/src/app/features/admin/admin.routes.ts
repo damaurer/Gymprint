@@ -73,6 +73,12 @@ export const routes: Routes = [
         data: page,
       },
       {
+        path: 'device-catalog',
+        canMatch: [withAreaTranslations('exercises'), withAreaTranslations('gyms')],
+        loadComponent: () => import('./device-catalog').then((m) => m.AdminDeviceCatalog),
+        data: page,
+      },
+      {
         path: 'exercises',
         canMatch: [withAreaTranslations('exercises')],
         loadComponent: () => import('./exercises').then((m) => m.AdminExercises),

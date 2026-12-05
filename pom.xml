@@ -326,6 +326,27 @@
                             </resources>
                         </configuration>
                     </execution>
+                    <!-- Gerätekatalog (#132, ADR 0104): Gerätetypen, Zuordnung und Hersteller wie der Grundbestand -->
+                    <execution>
+                        <id>equipment-catalog</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/db/data/gym</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/docs/daten</directory>
+                                    <includes>
+                                        <include>geraetetypen.json</include>
+                                        <include>geraetetypen-uebungen.json</include>
+                                        <include>hersteller.json</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

@@ -194,7 +194,10 @@
       "readOnly": "You can only view this home gym. You can only report equipment as defective.",
       "shareUnavailable": "This link is not valid. It has expired, been revoked or is incorrect.",
       "moderationClosed": "This report has already been handled.",
-      "mergeTarget": "These two gyms cannot be merged."
+      "mergeTarget": "These two gyms cannot be merged.",
+      "catalogImportInvalid": "The file does not match any format of the equipment catalogue.",
+      "catalogImportOutdated": "The catalogue changed since the preview. Please upload the file again.",
+      "manufacturerDuplicate": "A manufacturer with this name already exists."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",

@@ -20,6 +20,8 @@ import {
   computeExecutable,
 } from './executability';
 import { CurrentGymService } from './current-gym.service';
+import { type EquipmentCatalog, exercisesWithType } from './equipment-catalog';
+import { EquipmentCatalogService } from './equipment-catalog.service';
 
 /** Name wie `GymExerciseOverrideSyncHandler` (ADR 0058). */
 export const GYM_EXERCISE_OVERRIDE_ENTITY = 'gym-exercise-override';
@@ -55,9 +57,19 @@ export function toExerciseOverride(raw: Record<string, unknown>): ExerciseOverri
   };
 }
 
-/** Gerät für die Regel: Status für die Person (ihre offene Meldung geht vor, FR-11). */
-export function equipmentRef(item: GymEquipment): EquipmentRef {
-  return { id: item.id, status: item.status, exerciseIds: item.exerciseIds };
+/**
+ * Gerät für die Regel: Status für die Person (ihre offene Meldung geht vor, FR-11); Übungen des Datensatzes und die
+ * notwendigen seines Gerätetyps aus dem Katalog (#132, wie `ExecutabilityStore.equipment`).
+ */
+export function equipmentRef(
+  item: GymEquipment,
+  catalog: EquipmentCatalog | null = null,
+): EquipmentRef {
+  return {
+    id: item.id,
+    status: item.status,
+    exerciseIds: exercisesWithType(item.exerciseIds, item.deviceTypeId, catalog),
+  };
 }
 
 /**
@@ -78,6 +90,7 @@ export class ExecutabilityService {
   private readonly equipment = inject(EquipmentStore);
   private readonly currentGym = inject(CurrentGymService);
   private readonly library = inject(ExerciseLibraryService);
+  private readonly catalog = inject(EquipmentCatalogService);
 
   /** Wirksame Anpassungen aller bekannten Gyms. */
   readonly overrides = this.store.live(
@@ -130,7 +143,12 @@ export class ExecutabilityService {
             equipmentId: item.equipmentId,
           }))
       : [];
-    return computeExecutable(listed, items.map(equipmentRef), overrides);
+    const catalog = this.catalog.catalog();
+    return computeExecutable(
+      listed,
+      items.map((item) => equipmentRef(item, catalog)),
+      overrides,
+    );
   }
 
   /** Anpassungen eines Gyms (lokal). */

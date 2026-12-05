@@ -70,6 +70,8 @@ export interface EquipmentModel {
   readonly version?: number;
   readonly name: string;
   readonly typeId: string;
+  /** Feiner Gerätetyp aus dem Katalog (#132, ADR 0104); fehlt, solange keiner freigegeben ist. */
+  readonly deviceTypeId?: string | null;
   readonly manufacturerText: string | null;
   readonly modelText: string | null;
   readonly weightKind: WeightKind | null;
@@ -98,6 +100,8 @@ export interface GymEquipment {
   readonly modelId: string;
   readonly name: string;
   readonly typeId: string;
+  /** Feiner Gerätetyp des Datensatzes (#132); seine notwendigen Übungen gelten zusätzlich (`EquipmentCatalogService`). */
+  readonly deviceTypeId?: string | null;
   readonly manufacturerText: string | null;
   readonly modelText: string | null;
   readonly weightKind: WeightKind | null;
@@ -244,6 +248,7 @@ export function adoptedEquipment(
     modelId: model.id,
     name: model.name,
     typeId: model.typeId,
+    deviceTypeId: model.deviceTypeId ?? null,
     manufacturerText: model.manufacturerText,
     modelText: model.modelText,
     weightKind: model.weightKind,

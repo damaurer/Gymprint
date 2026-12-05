@@ -112,12 +112,23 @@ public class ExecutabilityStore {
         );
     }
 
-    /** Geräte eines Gyms mit wirksamem Status und den Übungen ihres Datensatzes. */
+    /**
+     * Geräte eines Gyms mit wirksamem Status und den Übungen ihres Datensatzes, dazu die notwendigen Übungen der globalen
+     * Zuordnung seines feinen Gerätetyps (#132, FR-11, ADR 0104; nur aktive Typen). Die Vereinigung nimmt keinem Gerät
+     * eine Übung weg; Anpassungen je Gym wirken danach in {@code ExecutabilityRules} wie bisher.
+     */
     public List<EquipmentRef> equipment(UUID gymId) {
         return jdbc.query(
             """
-            select ge.id, ge.status, array_remove(array_agg(e.exercise_id order by e.exercise_id), null) as exercise_ids
-            from gym_equipment ge left join equipment_model_exercise e on e.equipment_model_id = ge.equipment_model_id
+            select ge.id, ge.status, array_remove(array_agg(distinct x.exercise_id order by x.exercise_id), null) as exercise_ids
+            from gym_equipment ge
+            join equipment_model m on m.id = ge.equipment_model_id
+            left join lateral (
+              select e.exercise_id from equipment_model_exercise e where e.equipment_model_id = m.id
+              union
+              select d.exercise_id from device_type_exercise d join device_type t on t.id = d.device_type_id
+              where d.device_type_id = m.device_type_id and d.role = 'required' and t.active
+            ) x on true
             where ge.gym_id = :gym group by ge.id, ge.status order by ge.id""",
             new MapSqlParameterSource("gym", gymId),
             (rs, i) -> new EquipmentRef(rs.getObject("id", UUID.class).toString(), rs.getString("status"), strings(rs.getArray("exercise_ids")))
@@ -163,6 +174,20 @@ public class ExecutabilityStore {
                         .addValue("now", Timestamp.from(now))
                 )
                 .toArray(SqlParameterSource[]::new)
+        );
+    }
+
+    /** Gyms mit Geräten dieser feinen Gerätetypen (#132: globale Zuordnung geändert). */
+    public List<UUID> gymsWithDeviceTypes(Collection<String> deviceTypeIds) {
+        if (deviceTypeIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.queryForList(
+            """
+            select distinct ge.gym_id from gym_equipment ge join equipment_model m on m.id = ge.equipment_model_id
+            where m.device_type_id in (:types) order by 1""",
+            new MapSqlParameterSource("types", deviceTypeIds),
+            UUID.class
         );
     }
 
