@@ -14,7 +14,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -91,6 +94,16 @@ public class SessionExercise extends AbstractEntity {
     @Column(name = "replaced_exercise_name")
     private String replacedExerciseName;
 
+    /**
+     * Person und Start der Einheit als Kopie für den Index der Verläufe je Übung (#77, ADR 0050); gesetzt beim
+     * Speichern, nie vom Client. Kein eigenes Eigentum: Die Übung gehört zur Einheit.
+     */
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private UUID sessionOwnerId;
+
+    @Column(name = "performed_at", nullable = false)
+    private Instant performedAt;
+
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
     @BatchSize(size = 50)
@@ -105,6 +118,15 @@ public class SessionExercise extends AbstractEntity {
 
     void attachTo(WorkoutSession session) {
         this.session = session;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void copyFromSession() {
+        if (session != null) {
+            sessionOwnerId = session.getOwnerId();
+            performedAt = session.getStartedAt();
+        }
     }
 
     public WorkoutSession getSession() {

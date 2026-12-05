@@ -1,0 +1,191 @@
+# Statistik (#77, ADR 0050): Wochenwerte je Person (WeeklyStats, docs/02 §3.7.15), in derselben Transaktion wie
+# Abschluss, Korrektur und Löschen einer Einheit fortgeschrieben, sowie der Index für Verläufe je Übung (Person, Übung,
+# Zeitpunkt). Dafür trägt jede Übung einer Einheit die Person und den Start der Einheit als Kopie.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0006-weekly-stats
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: session_exercise
+            columns:
+              # Kopie aus workout_session (unveränderlich nach dem Anlegen), nur für den Index der Verläufe
+              - column:
+                  name: owner_id
+                  type: uuid
+              - column:
+                  name: performed_at
+                  type: timestamp with time zone
+        - sql:
+            sql: >-
+              update session_exercise e set owner_id = w.owner_id, performed_at = w.started_at
+              from workout_session w where w.id = e.session_id
+        - addNotNullConstraint:
+            tableName: session_exercise
+            columnName: owner_id
+            columnDataType: uuid
+        - addNotNullConstraint:
+            tableName: session_exercise
+            columnName: performed_at
+            columnDataType: timestamp with time zone
+        - addForeignKeyConstraint:
+            baseTableName: session_exercise
+            baseColumnNames: owner_id
+            referencedTableName: user_profile
+            referencedColumnNames: id
+            constraintName: fk_session_exercise_user_profile
+        # Beginnt mit owner_id und ersetzt damit ix_session_exercise_owner_id
+        - createIndex:
+            tableName: session_exercise
+            indexName: ix_session_exercise_owner_id_exercise_id_performed_at
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: exercise_id
+              - column:
+                  name: performed_at
+        # Einheiten einer Woche (eine Einheit zählt am Tag ihres Endes)
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_owner_id_ended_at
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: ended_at
+        - createTable:
+            tableName: weekly_stat
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_weekly_stat
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_weekly_stat_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              # Erster Tag der Woche in der Zeitzone der Person
+              - column:
+                  name: week_start
+                  type: date
+                  constraints:
+                    nullable: false
+              # Grundlage der Rechnung: Zeitzone, Wochenbeginn (1 = Montag) und Regelversion; weicht eine ab, wird neu aufgebaut
+              - column:
+                  name: zone
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: week_start_day
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rules_version
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: session_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              # Geplante Einheiten aus dem Programm (#106); leer ohne Programm
+              - column:
+                  name: planned_count
+                  type: integer
+              - column:
+                  name: duration_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: strength_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: interval_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: endurance_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: set_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: volume_kg
+                  type: numeric(14,1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: distance_meters
+                  type: numeric(14,1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: personal_record_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              # Summe und Anzahl der Planerfüllungen (Prozent) der Einheiten mit geplanten Sätzen
+              - column:
+                  name: plan_fulfillment_sum
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: plan_fulfillment_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              # JSON-Liste je Hauptmuskelgruppe: group, sets, volumeKg
+              - column:
+                  name: muscle_groups
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: weekly_stat
+            indexName: ux_weekly_stat_owner_id_week_start
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: week_start

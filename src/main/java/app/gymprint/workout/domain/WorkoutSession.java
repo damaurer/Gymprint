@@ -113,6 +113,10 @@ public class WorkoutSession extends OwnedEntity {
     @BatchSize(size = 50)
     private List<SessionExercise> exercises = new ArrayList<>();
 
+    /** Ende vor einer Korrektur (#77, Wochenwerte); nur in der Transaktion der Korrektur. */
+    @Transient
+    private Instant endedAtBefore;
+
     /** Nur beim Anlegen: aktives Training, das mit dieser Einheit endet. */
     @Transient
     private UUID completesActiveWorkoutId;
@@ -219,7 +223,15 @@ public class WorkoutSession extends OwnedEntity {
     }
 
     public void changeEndedAt(Instant endedAt) {
+        if (!isNew() && endedAtBefore == null && this.endedAt != null && !this.endedAt.equals(endedAt)) {
+            endedAtBefore = this.endedAt;
+        }
         this.endedAt = endedAt;
+    }
+
+    /** Ende vor einer Korrektur in dieser Transaktion, damit auch die Woche des alten Endes neu gerechnet wird (#77). */
+    public Optional<Instant> getEndedAtBefore() {
+        return Optional.ofNullable(endedAtBefore);
     }
 
     public void changeEndCorrected(boolean endCorrected) {

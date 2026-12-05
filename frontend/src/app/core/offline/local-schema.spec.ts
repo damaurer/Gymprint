@@ -188,6 +188,29 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('equipment-setting').where('exerciseId').equals('e1').count()).toBe(1);
     db.close();
   },
+  10: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(9));
+    await before.open();
+    await before.records('exercise-setting').put({ id: 'a', exerciseId: 'e1', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(10));
+    await db.open();
+    expect(await db.records('exercise-setting').count()).toBe(1);
+    await db
+      .records('weekly-stat')
+      .put({ id: 'w1', weekStart: '2026-11-16', sessionCount: 2, fieldClock: {} });
+    await db
+      .records('weekly-stat')
+      .put({ id: 'w2', weekStart: '2026-11-23', sessionCount: 1, fieldClock: {} });
+    const recent = await db
+      .records('weekly-stat')
+      .where('weekStart')
+      .aboveOrEqual('2026-11-20')
+      .toArray();
+    expect(recent.map((week) => week.id)).toEqual(['w2']);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

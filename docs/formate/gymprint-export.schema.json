@@ -103,7 +103,7 @@
           }
         },
         "workouts": {
-          "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert. Aktuelle Bestwerte (#67) sind abgeleitet: Sie werden exportiert, aber nicht importiert, sondern nach dem Import neu berechnet.",
+          "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert. Aktuelle Bestwerte (#67) und Wochenwerte der Statistik (#77) sind abgeleitet: Sie werden exportiert, aber nicht importiert, sondern nach dem Import neu berechnet.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -119,6 +119,10 @@
             "personalRecord": {
               "type": "array",
               "items": { "$ref": "#/$defs/personalRecord" }
+            },
+            "weeklyStat": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/weeklyStat" }
             }
           }
         }
@@ -745,6 +749,65 @@
         "reps": { "type": ["integer", "null"], "minimum": 1 },
         "value": { "type": "number", "minimum": 0 },
         "unit": { "enum": ["kg", "reps", "s", "m", "s_per_km", "rounds"] }
+      }
+    },
+    "weeklyStat": {
+      "type": "object",
+      "description": "Wochenwerte der Statistik (#77, ADR 0050): je Woche mit Einheiten (erster Tag in der Zeitzone der Person) Anzahl, Trainingszeit nach Art, aktive Zeit, Sätze, Volumen, Distanz, neue Bestleistungen, Planerfüllung und Sätze und Volumen je Hauptmuskelgruppe. Abgeleitet, wird nicht importiert",
+      "required": [
+        "id",
+        "weekStart",
+        "zone",
+        "weekStartDay",
+        "rulesVersion",
+        "sessionCount",
+        "plannedCount",
+        "durationSeconds",
+        "strengthSeconds",
+        "intervalSeconds",
+        "enduranceSeconds",
+        "activeSeconds",
+        "setCount",
+        "volumeKg",
+        "distanceMeters",
+        "personalRecordCount",
+        "planFulfillmentSum",
+        "planFulfillmentCount",
+        "muscleGroups"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "weekStart": { "type": "string", "format": "date" },
+        "zone": { "type": "string" },
+        "weekStartDay": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "rulesVersion": { "type": "integer", "minimum": 1 },
+        "sessionCount": { "type": "integer", "minimum": 1 },
+        "plannedCount": { "type": ["integer", "null"], "minimum": 0 },
+        "durationSeconds": { "type": "integer", "minimum": 0 },
+        "strengthSeconds": { "type": "integer", "minimum": 0 },
+        "intervalSeconds": { "type": "integer", "minimum": 0 },
+        "enduranceSeconds": { "type": "integer", "minimum": 0 },
+        "activeSeconds": { "type": "integer", "minimum": 0 },
+        "setCount": { "type": "integer", "minimum": 0 },
+        "volumeKg": { "type": "number", "minimum": 0 },
+        "distanceMeters": { "type": "number", "minimum": 0 },
+        "personalRecordCount": { "type": "integer", "minimum": 0 },
+        "planFulfillmentSum": { "type": "integer", "minimum": 0 },
+        "planFulfillmentCount": { "type": "integer", "minimum": 0 },
+        "muscleGroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["group", "sets", "volumeKg"],
+            "additionalProperties": false,
+            "properties": {
+              "group": { "type": "string" },
+              "sets": { "type": "integer", "minimum": 0 },
+              "volumeKg": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
       }
     },
     "personalRecord": {

@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Einmalige Neuberechnung nach Änderungen ohne Domänenereignis (Entscheidung vom 26.11.2026, ADR 0040): Import und
  * Zusammenführen von Übungen melden nichts, damit Kontrahenten und Programm sie nicht als Training sehen. Damit
- * Bestleistungen (und ab den Statistik-Aufgaben die Wochenwerte) trotzdem stimmen, rechnet dieser Dienst die
+ * Bestleistungen und Wochenwerte (#77) trotzdem stimmen, rechnet dieser Dienst die
  * Einheiten der Person in zeitlicher Reihenfolge und ihre Bestwerte neu. Geänderte Einheiten bekommen eine neue
  * Version und eine Meldung an die Änderungsfolge; Ereignisse entstehen keine.
  */
@@ -22,13 +22,16 @@ public class WorkoutRecalculation {
     private final SessionCalculator calculator;
     private final WorkoutSessionSyncHandler sessionHandler;
     private final PersonalRecordService personalRecords;
+    private final WeeklyStatsService weeklyStats;
 
     WorkoutRecalculation(
         WorkoutSessionRepository sessions,
         SessionCalculator calculator,
         WorkoutSessionSyncHandler sessionHandler,
-        PersonalRecordService personalRecords
+        PersonalRecordService personalRecords,
+        WeeklyStatsService weeklyStats
     ) {
+        this.weeklyStats = weeklyStats;
         this.sessions = sessions;
         this.calculator = calculator;
         this.sessionHandler = sessionHandler;
@@ -46,6 +49,7 @@ public class WorkoutRecalculation {
             }
         }
         personalRecords.rebuild(ownerId);
+        weeklyStats.rebuild(ownerId);
     }
 
     private static boolean sameTotals(SessionTotals a, SessionTotals b) {

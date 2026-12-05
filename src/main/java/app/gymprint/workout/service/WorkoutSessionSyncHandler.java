@@ -57,6 +57,8 @@ import tools.jackson.databind.json.JsonMapper;
  *       Sätze über {@link LoggedSetSyncHandler}. Übungen, Start und Plan bleiben, wie sie angelegt wurden. Jede
  *       Korrektur berechnet neu und meldet {@link SessionCorrected}.
  *   <li>Löschen meldet {@link SessionDeleted}.
+ *   <li>Abschluss, Korrektur und Löschen schreiben in derselben Transaktion die Wochenwerte fort
+ *       ({@link WeeklyStatsService}, #77).
  *   <li>Ein Plan, den die Person nicht (mehr) hat, wird als {@code null} gespeichert; der Planname bleibt
  *       (FA-PLAN-07). Wird der Plan später gelöscht, leert der Fremdschlüssel den Verweis.
  * </ul>
@@ -104,6 +106,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     private final WorkoutCodec codec;
     private final SessionCalculator calculator;
     private final PersonalRecordService personalRecords;
+    private final WeeklyStatsService weeklyStats;
     private final MeterRegistry meters;
     private final ExerciseService exercises;
     private final PlanReferences plans;
@@ -120,6 +123,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         WorkoutCodec codec,
         SessionCalculator calculator,
         PersonalRecordService personalRecords,
+        WeeklyStatsService weeklyStats,
         MeterRegistry meters,
         ExerciseService exercises,
         PlanReferences plans,
@@ -137,6 +141,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         this.codec = codec;
         this.calculator = calculator;
         this.personalRecords = personalRecords;
+        this.weeklyStats = weeklyStats;
         this.meters = meters;
         this.exercises = exercises;
         this.plans = plans;
@@ -320,6 +325,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         }
         WorkoutSession saved = sessions.saveAndFlush(session);
         personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
+        weeklyStats.refresh(session);
         if (completed) {
             compareClientMetrics(session);
             countInputs(session);
@@ -408,6 +414,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         session.revise(clock.instant());
         WorkoutSession saved = sessions.saveAndFlush(session);
         personalRecords.refresh(saved.getOwnerId(), SessionCalculator.exerciseIds(saved));
+        weeklyStats.refresh(session);
         changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         events.publish(new SessionCorrected(saved.getOwnerId(), saved.getId()));
     }
@@ -433,6 +440,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         var exerciseIds = SessionCalculator.exerciseIds(session);
         sessions.deleteByIdAndOwnerId(session.getId(), session.getOwnerId());
         personalRecords.refresh(session.getOwnerId(), exerciseIds);
+        weeklyStats.refresh(session);
         events.publish(new SessionDeleted(session.getOwnerId(), session.getId()));
     }
 

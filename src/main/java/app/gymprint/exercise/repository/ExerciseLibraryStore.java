@@ -200,6 +200,26 @@ public class ExerciseLibraryStore {
         return jdbc.query("select " + COLUMNS + " from exercise e where e.visibility = 'public' order by e.slug", ROW);
     }
 
+    /**
+     * Hauptmuskelgruppe (die erste) je Übung im Wire-Format, für die Statistik (#77): Übungen für alle und eigene der
+     * Person; nur Normwerte, keine Inhalte.
+     */
+    public Map<UUID, String> mainMuscleGroups(UUID ownerId, java.util.Collection<UUID> ids) {
+        Map<UUID, String> result = new LinkedHashMap<>();
+        if (ids.isEmpty()) {
+            return result;
+        }
+        jdbc.query(
+            "select g.exercise_id, g.muscle_group from exercise_muscle_group g join exercise e on e.id = g.exercise_id " +
+                "where g.position = 0 and g.exercise_id in (:ids) and (e.visibility = 'public' or e.owner_id = :ownerId)",
+            new MapSqlParameterSource().addValue("ids", ids).addValue("ownerId", ownerId),
+            (ResultSet rs) -> {
+                result.put(rs.getObject(1, UUID.class), rs.getString(2));
+            }
+        );
+        return result;
+    }
+
     public Version version() {
         return jdbc.queryForObject(
             "select data_version, revision, updated_at from exercise_library where id = 1",

@@ -129,6 +129,12 @@ public class ExerciseService {
             .map(exercise -> exercise.getMergedIntoId() != null ? exercise.getMergedIntoId() : exercise.getId());
     }
 
+    /** Hauptmuskelgruppe je Übung (Wire-Format) für die Statistik (#77); fremde eigene Übungen fehlen. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> mainMuscleGroups(UUID ownerId, Collection<UUID> exerciseIds) {
+        return store.mainMuscleGroups(ownerId, exerciseIds);
+    }
+
     /** Ähnliche Übungen für alle zu einer eigenen Übung der Person (Namen beider Sprachen und Aliasnamen). */
     @Transactional(readOnly = true)
     public List<ExerciseSummaryDto> similar(UUID ownerId, UUID id) {
