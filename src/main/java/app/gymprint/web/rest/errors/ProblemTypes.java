@@ -19,6 +19,8 @@ public final class ProblemTypes {
     public static final URI TOO_MANY_REQUESTS = type("too-many-requests");
     public static final URI BAD_REQUEST = type("bad-request");
     public static final URI INTERNAL = type("internal");
+    /** Einwilligung in die aktuellen Datenschutzhinweise fehlt (#45); der Client leitet auf die Hinweise um. */
+    public static final URI CONSENT_REQUIRED = type("consent-required");
 
     /** Name der Eigenschaft mit dem i18n-Schlüssel, z. B. {@code error.validation}. */
     public static final String ERROR_KEY = "errorKey";

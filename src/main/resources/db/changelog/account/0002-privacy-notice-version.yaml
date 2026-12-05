@@ -1,0 +1,52 @@
+# Fassungen der Datenschutzhinweise (#45, FA-AUTH-06, FA-ADM-03, docs/02 §3.3). Global, ohne Eigentümer.
+# valid_from ist bei Entwürfen leer; aktivierte Fassungen ändert der Dienst nie.
+databaseChangeLog:
+  - changeSet:
+      id: account-0002-privacy-notice-version
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: privacy_notice_version
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_privacy_notice_version
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notice_version
+                  type: integer
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: ux_privacy_notice_version_notice_version
+              - column:
+                  name: text_de
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text_en
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_from
+                  type: timestamp with time zone

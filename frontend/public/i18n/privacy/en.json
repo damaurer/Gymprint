@@ -1,0 +1,47 @@
+{
+  "privacy": {
+    "consent": {
+      "title": "Your data at Gymprint",
+      "renewalTitle": "New privacy notice",
+      "renewalHint": "The privacy notice has changed. Please read the new version (version {{version}}) and confirm it.",
+      "points": {
+        "storage": {
+          "title": "Stored on the server",
+          "text": "Plans, workouts and profile are stored on a server in Germany."
+        },
+        "ai": {
+          "title": "AI processing on the server",
+          "text": "The coach runs on the server. The language model only receives anonymised data."
+        },
+        "sharing": {
+          "title": "No sharing with third parties",
+          "text": "Other members cannot see you. Only what you share via a link is shared."
+        },
+        "reminders": {
+          "title": "Reminders are optional",
+          "text": "You decide later whether and when Gymprint reminds you."
+        }
+      },
+      "readNotice": "Read privacy notice",
+      "noticeLabel": "Privacy notice",
+      "closeNotice": "Back to confirmation",
+      "agree": "I have read the privacy notice and agree.",
+      "decline": "Decline",
+      "confirm": "Confirm & continue",
+      "declineTitle": "Sign out without agreeing?",
+      "declineMessage": "You cannot use Gymprint without agreeing. You can sign in and agree at any time.",
+      "declineConfirm": "Sign out",
+      "declineCancel": "Back",
+      "loadFailed": "The privacy notice could not be loaded.",
+      "retry": "Load again",
+      "offline": "Gymprint needs a connection to confirm. Please try again in a moment.",
+      "outdated": "A new version has been published in the meantime. Please read it and confirm again.",
+      "failed": "Confirming did not work. Please try again."
+    },
+    "notice": {
+      "version": "Version {{version}} · valid from {{date}}",
+      "offline": "Offline: you are seeing the version stored on this device.",
+      "unavailable": "The privacy notice is not stored on this device yet. Open this page once with a connection."
+    }
+  }
+}

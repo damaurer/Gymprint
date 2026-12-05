@@ -26,6 +26,12 @@
     },
     "account": {
       "invalidTimeZone": "Diese Zeitzone kennt Gymprint nicht."
+    },
+    "privacy": {
+      "consentRequired": "Bitte bestätige zuerst die aktuellen Datenschutzhinweise.",
+      "consentOutdated": "In der Zwischenzeit gibt es eine neue Fassung der Datenschutzhinweise.",
+      "noticeLocked": "Aktive Datenschutzhinweise lassen sich nicht mehr ändern.",
+      "draftExists": "Es gibt schon einen Entwurf. Aktiviere ihn, bevor du die nächste Fassung anlegst."
     }
   },
   "design": {
@@ -298,7 +304,9 @@
     "rivalsConnect": "Kontrahent hinzufügen",
     "rival": "Kontrahent",
     "admin": "Administration",
-    "welcome": "Willkommen"
+    "welcome": "Willkommen",
+    "privacy": "Datenschutz",
+    "privacyNotice": "Datenschutzhinweise"
   },
   "workout": {
     "title": "Training",

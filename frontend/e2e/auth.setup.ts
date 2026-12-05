@@ -2,7 +2,11 @@ import { expect, test as setup } from '@playwright/test';
 
 import { AUTH_FILE } from './paths';
 
-/** Meldet `sportler1` einmal über Keycloak an und speichert den Zustand für alle Tests (storageState). */
+/**
+ * Meldet `sportler1` einmal über Keycloak an und speichert den Zustand für alle Tests (storageState). Bei der ersten
+ * Anmeldung (frische Datenbank, z. B. in der CI) und nach einer neuen Fassung bestätigt die Person die
+ * Datenschutzhinweise über die echte Abfrage (#45).
+ */
 setup('Anmeldung sportler1', async ({ page, baseURL }) => {
   const appOrigin = new URL(baseURL ?? 'http://localhost:8080').origin;
   await page.goto('/oauth2/authorization/keycloak');
@@ -15,5 +19,20 @@ setup('Anmeldung sportler1', async ({ page, baseURL }) => {
   );
   const account = await page.request.get('/api/account');
   expect(account.ok()).toBe(true);
+  const consent = (await (await page.request.get('/api/account/consent')).json()) as {
+    required: boolean;
+  };
+  if (consent.required) {
+    await page.goto('/consent');
+    await page
+      .getByRole('checkbox', { name: /Datenschutzhinweise gelesen|privacy notice/ })
+      .check();
+    await page.getByRole('button', { name: /Bestätigen & fortfahren|Confirm & continue/ }).click();
+    await page.waitForURL((url) => url.pathname === '/');
+  }
+  const after = (await (await page.request.get('/api/account/consent')).json()) as {
+    required: boolean;
+  };
+  expect(after.required).toBe(false);
   await page.context().storageState({ path: AUTH_FILE });
 });

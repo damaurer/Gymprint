@@ -26,6 +26,12 @@
     },
     "account": {
       "invalidTimeZone": "Gymprint does not know this time zone."
+    },
+    "privacy": {
+      "consentRequired": "Please confirm the current privacy notice first.",
+      "consentOutdated": "A new version of the privacy notice has been published in the meantime.",
+      "noticeLocked": "An active privacy notice can no longer be changed.",
+      "draftExists": "There is already a draft. Activate it before creating the next version."
     }
   },
   "design": {
@@ -298,7 +304,9 @@
     "rivalsConnect": "Add rival",
     "rival": "Rival",
     "admin": "Administration",
-    "welcome": "Welcome"
+    "welcome": "Welcome",
+    "privacy": "Privacy",
+    "privacyNotice": "Privacy notice"
   },
   "workout": {
     "title": "Workout",

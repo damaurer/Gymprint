@@ -17,6 +17,15 @@ test.describe('Anmeldung und Abmeldung', () => {
     await page.locator('#password').fill(USER);
     await page.locator('#kc-login').click();
 
+    // Bei der ersten Anmeldung (frische Datenbank, z. B. in der CI) zuerst die Datenschutzhinweise (#45)
+    const agree = page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ });
+    await expect(page.getByTestId('signed-in').or(agree)).toBeVisible();
+    if (await agree.isVisible()) {
+      await expect(page).toHaveURL(/\/consent/);
+      await agree.check();
+      await page.getByRole('button', { name: 'Bestätigen & fortfahren' }).click();
+    }
+
     // Dashboard nach der Anmeldung
     await expect(page).toHaveURL((url) => url.pathname === '/');
     await expect(page.getByTestId('signed-in')).toContainText('Angemeldet als');

@@ -2,18 +2,21 @@ import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { guestGuard, signedInGuard } from './core/auth/auth.guard';
+import { withAreaTranslations } from './core/i18n/area-translations';
+import { consentGuard } from './core/privacy/consent.guard';
 import { PageData } from './layout/page';
 
 /**
  * Routen nach docs/02 §4.3. Jeder Bereich ist eine eigene Routendatei und wird erst beim Aufruf
- * geladen (docs/04 §9); bis dahin zeigt der Rahmen ein Skeleton. Alles im Rahmen verlangt eine Anmeldung
- * (#42); weitere Guards (Einwilligung, Kontrahenten-Modus, Gym-Pflege, Admin) ergänzen #45, #115 und #44.
+ * geladen (docs/04 §9); bis dahin zeigt der Rahmen ein Skeleton. Alles im Rahmen und das Training verlangen eine
+ * Anmeldung (#42) und die Einwilligung in die aktuellen Datenschutzhinweise (#45); Admin (#44) und
+ * Kontrahenten-Modus (#115) schützen ihre Bereiche selbst.
  */
 export const routes: Routes = [
   {
     // Aktives Training im Vollbild, ohne Kopfzeile und Navigation
     path: 'workout',
-    canMatch: [signedInGuard],
+    canMatch: [signedInGuard, consentGuard],
     loadComponent: () =>
       import('./features/workout/workout-placeholder').then((m) => m.WorkoutPlaceholder),
     data: { title: 'workout.title' } satisfies PageData,
@@ -24,6 +27,13 @@ export const routes: Routes = [
     canMatch: [guestGuard],
     loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
     data: { title: 'area.welcome' } satisfies PageData,
+  },
+  {
+    // Bestätigung der Datenschutzhinweise vor der Nutzung (#45), ohne Rahmen
+    path: 'consent',
+    canMatch: [signedInGuard, withAreaTranslations('privacy')],
+    loadComponent: () => import('./features/privacy/consent').then((m) => m.Consent),
+    data: { title: 'area.privacy' } satisfies PageData,
   },
   {
     // Musterseite des Designsystems (#32), ohne Anmeldung und ohne Daten
@@ -41,7 +51,7 @@ export const routes: Routes = [
   {
     // Der Rahmen ist selbst nachgeladen: Training und Willkommensseite brauchen ihn nicht.
     path: '',
-    canMatch: [signedInGuard],
+    canMatch: [signedInGuard, consentGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       {
