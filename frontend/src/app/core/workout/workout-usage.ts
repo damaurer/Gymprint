@@ -2,7 +2,7 @@ import type { LocalExportSection } from '../data/user-data-export';
 import type { LocalExerciseUsage } from '../exercises/own-exercise';
 import type { LocalRecord } from '../offline/local-db';
 import { WEEKLY_STAT_ENTITY } from '../statistics/statistics';
-import { ACTIVE_WORKOUT_ENTITY, WORKOUT_SESSION_ENTITY } from './workout';
+import { ACTIVE_WORKOUT_ENTITY, WORKOUT_SESSION_ENTITY } from './workout-entities';
 
 /** Planname, sonst Startdatum (UTC) wie `WorkoutStore.sessionLabelsUsing` auf dem Server. */
 function label(record: LocalRecord): string {

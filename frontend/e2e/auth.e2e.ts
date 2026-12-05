@@ -33,12 +33,17 @@ test.describe('Anmeldung und Abmeldung', () => {
     await expect(page).toHaveURL((url) => url.pathname === '/');
     await expect(page.getByTestId('home-status')).toBeVisible();
 
-    // Für die App nur das Sitzungscookie (HttpOnly) und das CSRF-Token, keine Tokens von Keycloak.
+    // Für die App nur das Sitzungscookie (HttpOnly), das CSRF-Token und die Gerätesprache (ADR 0114), keine Tokens
+    // von Keycloak.
     // Die Cookies von Keycloak selbst gelten nur für dessen Pfad /realms/… (lokal derselbe Host).
     const appCookies = (await context.cookies(page.url())).filter(
       (c) => !c.path.startsWith('/realms'),
     );
-    expect(appCookies.map((c) => c.name).sort()).toEqual(['SESSION', 'XSRF-TOKEN']);
+    expect(appCookies.map((c) => c.name).sort()).toEqual([
+      'SESSION',
+      'XSRF-TOKEN',
+      'gymprint-lang',
+    ]);
     expect(appCookies.find((c) => c.name === 'SESSION')).toMatchObject({
       httpOnly: true,
       sameSite: 'Lax',

@@ -3,9 +3,14 @@ package app.gymprint.web.filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.http.CacheControl;
@@ -17,6 +22,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * ein Jahr; alles andere (Service Worker, Manifest, Schriften, Übersetzungen, Symbole) prüft der Browser bei jedem
  * Abruf nach. {@code index.html} setzt {@link SpaWebFilter} ({@code no-store}, wegen der Nonce). Antworten des Servers
  * (API, Anmeldung, Betrieb) behalten die Vorgabe von Spring Security.
+ *
+ * <p>Außerdem stellt der Filter bei Dateien der App Brotli in {@code Accept-Encoding} nach vorn (#278, ADR 0114): Spring
+ * ({@code EncodedResourceResolver}) nimmt die erste vorab komprimierte Fassung in der Reihenfolge des Browsers, und
+ * Browser nennen {@code gzip} vor {@code br}.
  */
 public class StaticCacheFilter extends OncePerRequestFilter {
 
@@ -36,7 +45,47 @@ public class StaticCacheFilter extends OncePerRequestFilter {
         if (value != null) {
             response.setHeader(HttpHeaders.CACHE_CONTROL, value);
         }
-        chain.doFilter(request, response);
+        String acceptEncoding = request.getHeader(HttpHeaders.ACCEPT_ENCODING);
+        String preferred = value == null ? acceptEncoding : brotliFirst(acceptEncoding);
+        chain.doFilter(preferred == null || preferred.equals(acceptEncoding) ? request : withAcceptEncoding(request, preferred), response);
+    }
+
+    /** {@code br} als erste Angabe, sonst unverändert; abgelehntes {@code br;q=0} bleibt stehen. */
+    static String brotliFirst(String acceptEncoding) {
+        if (acceptEncoding == null) {
+            return null;
+        }
+        List<String> codings = new ArrayList<>(Arrays.stream(acceptEncoding.split(",")).map(String::trim).filter(c -> !c.isEmpty()).toList());
+        int brotli = -1;
+        for (int i = 0; i < codings.size(); i++) {
+            String coding = codings.get(i);
+            int parameters = coding.indexOf(';');
+            if ((parameters < 0 ? coding : coding.substring(0, parameters)).trim().equalsIgnoreCase("br")) {
+                brotli = i;
+                break;
+            }
+        }
+        if (brotli <= 0 || codings.get(brotli).replace(" ", "").matches("(?i)br;q=0(\\.0*)?")) {
+            return acceptEncoding;
+        }
+        codings.addFirst(codings.remove(brotli));
+        return String.join(", ", codings);
+    }
+
+    private static HttpServletRequest withAcceptEncoding(HttpServletRequest request, String acceptEncoding) {
+        return new HttpServletRequestWrapper(request) {
+            @Override
+            public String getHeader(String name) {
+                return HttpHeaders.ACCEPT_ENCODING.equalsIgnoreCase(name) ? acceptEncoding : super.getHeader(name);
+            }
+
+            @Override
+            public Enumeration<String> getHeaders(String name) {
+                return HttpHeaders.ACCEPT_ENCODING.equalsIgnoreCase(name)
+                    ? Collections.enumeration(List.of(acceptEncoding))
+                    : super.getHeaders(name);
+            }
+        };
     }
 
     /** Wert für {@code Cache-Control} oder {@code null}, wenn die Anfrage keine Datei der App ist. */

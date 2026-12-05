@@ -120,9 +120,33 @@ describe('SyncService', () => {
     now = new Date('2026-11-26T08:00:00Z');
   });
 
+  it('keeps on the first snapshot what pages already read online (#278)', async () => {
+    const { db, sync, http } = await setup();
+    await db.records(NOTE).put({ id: 'read-online', text: 'online', fieldClock: {} });
+
+    const first = sync.sync();
+    await snapshot(http, { [NOTE]: [] }, 3);
+    await changes(http, [], 3);
+    await first;
+
+    expect((await db.records(NOTE).toArray()).map((record) => record.id)).toEqual(['read-online']);
+  });
+
+  it('removes on a later snapshot what the server no longer has', async () => {
+    const { db, sync, http } = await setup();
+    await db.syncState.put({ key: 'changes', seq: 4, at: '' });
+    await db.records(NOTE).put({ id: 'gone', text: 'alt', fieldClock: {} });
+
+    const running = sync.sync();
+    await snapshot(http, { [NOTE]: [{ id: 'n1', version: 1, text: 'Server' }] }, 5);
+    await changes(http, [], 5);
+    await running;
+
+    expect((await db.records(NOTE).toArray()).map((record) => record.id)).toEqual(['n1']);
+  });
+
   it('loads a snapshot first, then only changes since its sequence number', async () => {
     const { db, sync, http } = await setup();
-    await db.records(NOTE).put({ id: 'gone', text: 'alt', fieldClock: {} });
 
     const first = sync.sync();
     await snapshot(

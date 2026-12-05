@@ -22,6 +22,8 @@ import { PushService } from './core/notifications/push.service';
 import { provideRouteWarmup } from './core/performance/route-warmup';
 import { WebVitalsService } from './core/performance/web-vitals.service';
 import { provideSync } from './core/offline/provide-sync';
+import { provideFonts } from './core/performance/fonts';
+import { networkActivityInterceptor } from './core/performance/network-activity';
 import { consentInterceptor } from './core/privacy/consent.interceptor';
 import { PreferencesService } from './core/preferences/preferences.service';
 import { InstallService } from './core/pwa/install.service';
@@ -40,9 +42,17 @@ export const appConfig: ApplicationConfig = {
       // 401 = Sitzung abgelaufen: Hinweis zeigen, lokale Daten behalten (#42);
       // 403 consent-required = neue Datenschutzhinweise: zur Abfrage (#45);
       // Korrelations-ID je Anfrage an den Server (TNFA-06, #124)
-      withInterceptors([requestIdInterceptor, unauthorizedInterceptor, consentInterceptor]),
+      // Offene Anfragen für den Abschluss der ersten Seite (#278)
+      withInterceptors([
+        requestIdInterceptor,
+        unauthorizedInterceptor,
+        consentInterceptor,
+        networkActivityInterceptor,
+      ]),
     ),
     provideI18n(),
+    // Schriften nach der ersten Seite, mit Service Worker sofort (#278)
+    provideFonts(),
     // Sprache, Einheit und Design vor dem ersten Bild setzen (gespeicherte Wahl, sonst Browser)
     provideAppInitializer(() => {
       inject(PreferencesService);

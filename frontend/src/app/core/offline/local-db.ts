@@ -316,7 +316,7 @@ export class LocalDb extends Dexie {
   ) {
     // Kein automatisches Öffnen bei erstem Zugriff außerhalb von open(): Fehler sollen an einer Stelle auflaufen.
     super(name, { ...dependencies, autoOpen: false });
-    for (const migration of migrations) {
+    for (const migration of declaredVersions(migrations)) {
       const version = this.version(migration.version).stores(migration.stores);
       if (migration.upgrade) version.upgrade(migration.upgrade);
     }
@@ -326,6 +326,25 @@ export class LocalDb extends Dexie {
   records(entity: string): Table<LocalRecord, string> {
     return this.table(entity);
   }
+}
+
+/**
+ * Fasst die Migrationen für Dexie zusammen (#278, ADR 0114): Jede Versionsangabe kostet beim Öffnen Rechenzeit (Dexie
+ * zerlegt das Schema jeder Version neu, bei 24 Versionen rund ein Drittel des Öffnens bei gedrosselter CPU). Dexie
+ * vergleicht beim Upgrade das vorhandene Schema mit dem erklärten, Zwischenstände braucht es nur vor einem `upgrade`.
+ * Erklärt werden deshalb nur Versionen mit `upgrade` und die letzte, jeweils mit dem bis dahin aufgelaufenen Schema
+ * (gelöschte Tabellen bleiben als `null` stehen).
+ */
+export function declaredVersions(migrations: readonly LocalMigration[]): LocalMigration[] {
+  const declared: LocalMigration[] = [];
+  const cumulative: Record<string, string | null> = {};
+  migrations.forEach((migration, index) => {
+    Object.assign(cumulative, migration.stores);
+    if (migration.upgrade || index === migrations.length - 1) {
+      declared.push({ ...migration, stores: { ...cumulative } });
+    }
+  });
+  return declared;
 }
 
 /** Präfix aller Datenbanken mit Daten einer Person. */

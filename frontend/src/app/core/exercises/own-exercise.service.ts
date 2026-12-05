@@ -6,9 +6,9 @@ import { LocalStore } from '../offline/local-store.service';
 import { SyncService } from '../offline/sync.service';
 import type { LibraryExercise } from './exercise-library';
 import { ExerciseLibraryService } from './exercise-library.service';
+import { EXERCISE_USAGE } from './exercise-usage';
 import {
   DRAFT_FIELDS,
-  EXERCISE_USAGE,
   type ExerciseDraft,
   type ExerciseUse,
   OWN_EXERCISE_ENTITY,

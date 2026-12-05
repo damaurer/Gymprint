@@ -27,9 +27,7 @@ import {
 import { GYM_SOURCES, type GymSource } from '../gyms/current-gym';
 import { roundToStep } from '../gyms/weight-steps';
 
-/** Namen im Sync-Protokoll und der lokalen Tabellen (`ActiveWorkoutSyncHandler`, `WorkoutSessionSyncHandler`). */
-export const ACTIVE_WORKOUT_ENTITY = 'active-workout';
-export const WORKOUT_SESSION_ENTITY = 'workout-session';
+export { ACTIVE_WORKOUT_ENTITY, WORKOUT_SESSION_ENTITY } from './workout-entities';
 
 export type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 /** Reihenfolge beim Umschalten mit einem Tippen (FA-LOG-05). */

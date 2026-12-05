@@ -8,7 +8,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { AccountService } from '../auth/account.service';
 import { EXERCISE_HISTORY } from '../history/exercise-insight';
 import { ExerciseLibraryService } from '../exercises/exercise-library.service';
-import { EXERCISE_USAGE } from '../exercises/own-exercise';
+import { EXERCISE_USAGE } from '../exercises/exercise-usage';
 import { INDEXED_DB, LOCAL_NOW, LocalStore, STORAGE_MANAGER } from '../offline/local-store.service';
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';

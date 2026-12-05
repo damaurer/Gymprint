@@ -3,6 +3,7 @@ package app.gymprint.web.filter;
 import app.gymprint.security.CspNonce;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -13,12 +14,17 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.WebUtils;
 
 /**
  * Liefert {@code index.html} für die Startseite und alle Pfade der Angular-App (ohne Dateiendung, nicht API, nicht
  * Anmeldung, nicht Betrieb), damit der Angular-Router echte Pfade wie {@code /plans/42} bedienen kann. Dabei ersetzt
- * der Filter den Platzhalter {@link CspNonce#PLACEHOLDER} durch die Nonce der Anfrage (ADR 0006). Ein POST auf das
+ * der Filter den Platzhalter {@link CspNonce#PLACEHOLDER} durch die Nonce der Anfrage (ADR 0006) und setzt für
+ * angemeldete Personen die Vorabladehinweise der Seite ({@link RoutePreloads}, #278). Ein POST auf das
  * Share Target ohne Service Worker leitet er auf die Planliste weiter (#63).
  */
 public class SpaWebFilter extends OncePerRequestFilter {
@@ -33,7 +39,11 @@ public class SpaWebFilter extends OncePerRequestFilter {
     /** Dort meldet der Import-Dialog, dass keine Datei ankam. */
     static final String SHARE_TARGET_REDIRECT = "/plans?import=shared";
 
+    private static final String HEAD_END = "</head>";
+
     private volatile String indexHtml;
+
+    private volatile RoutePreloads preloads;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -51,7 +61,14 @@ public class SpaWebFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        byte[] body = html.replace(CspNonce.PLACEHOLDER, CspNonce.of(request)).getBytes(StandardCharsets.UTF_8);
+        html = html.replace(CspNonce.PLACEHOLDER, CspNonce.of(request));
+        if (!"/index.html".equals(path(request))) {
+            // Der Service Worker speichert /index.html für alle Seiten, deshalb nur bei echten Seitenaufrufen (#278)
+            String links = preloads()
+                .links(path(request), signedIn(), deviceLanguage(request), request.getHeader(HttpHeaders.ACCEPT_LANGUAGE), RoutePreloads.mainScript(html));
+            html = html.replace(HEAD_END, links + HEAD_END);
+        }
+        byte[] body = html.getBytes(StandardCharsets.UTF_8);
         response.setContentType(MediaType.TEXT_HTML_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         // Jede Antwort hat eine eigene Nonce; index.html darf deshalb nie aus einem Cache kommen
@@ -82,6 +99,26 @@ public class SpaWebFilter extends OncePerRequestFilter {
 
     private static String path(HttpServletRequest request) {
         return request.getRequestURI().substring(request.getContextPath().length());
+    }
+
+    /** Angemeldet heißt hier nur: Die Sitzung trägt eine Anmeldung (für die Vorabladehinweise, #278). */
+    private static boolean signedIn() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken);
+    }
+
+    private static String deviceLanguage(HttpServletRequest request) {
+        Cookie cookie = WebUtils.getCookie(request, RoutePreloads.LANGUAGE_COOKIE);
+        return cookie == null ? null : cookie.getValue();
+    }
+
+    private RoutePreloads preloads() {
+        RoutePreloads cached = preloads;
+        if (cached == null) {
+            cached = RoutePreloads.load();
+            preloads = cached;
+        }
+        return cached;
     }
 
     /** {@code index.html} aus dem Frontend-Build; {@code null}, wenn ohne Frontend gebaut wurde. */
