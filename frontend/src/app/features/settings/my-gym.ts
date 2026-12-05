@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import type { Gym } from '../../core/gyms/gym';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { GymStore } from '../../core/gyms/gym.service';
+import { type GymContribution, GymContributionApi } from '../../core/gyms/gym-contribution';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Switch } from '../../shared/ui/form/switch';
 import { Button } from '../../shared/ui/button/button';
@@ -14,7 +24,8 @@ import { List } from '../../shared/ui/list/list';
 /**
  * Einstellungen → „Mein Gym“ (#82, FA-GYM-17): festes Gym bzw. Anbieter mit „Wechseln“ und „Entfernen“, Favoriten
  * mit „Entfernen“, Schalter „Gym automatisch erkennen“ (#86, nur dieses Gerät). Geht offline; festes Gym und Favoriten
- * laufen über die Warteschlange auf alle Geräte.
+ * laufen über die Warteschlange auf alle Geräte. „Meine Mitwirkung“ (#90, FA-GYM-20): bestätigte und gepflegte Geräte,
+ * nur online und nur für die Person selbst.
  */
 @Component({
   selector: 'gp-my-gym',
@@ -82,6 +93,26 @@ import { List } from '../../shared/ui/list/list';
         <p class="hint">{{ 'gyms.mine.noFavorites' | translate }}</p>
       }
     </section>
+    <section class="group" aria-labelledby="my-gym-contribution">
+      <h2 id="my-gym-contribution" class="label">
+        {{ 'gyms.mine.contributionTitle' | translate }}
+      </h2>
+      <gp-card class="card" data-testid="my-gym-contribution">
+        @if (contribution(); as value) {
+          <p class="value">
+            {{ 'gyms.mine.contribution' | translate: value }}
+          </p>
+          <p class="hint">{{ 'gyms.mine.contributionHint' | translate }}</p>
+        } @else if (offline()) {
+          <p class="hint">{{ 'gyms.mine.contributionOffline' | translate }}</p>
+        } @else if (contributionFailed()) {
+          <p class="hint">{{ 'gyms.mine.contributionFailed' | translate }}</p>
+        } @else {
+          <p class="hint">{{ 'gyms.mine.contributionLoading' | translate }}</p>
+        }
+      </gp-card>
+    </section>
+
     <section class="group" aria-labelledby="my-gym-detect">
       <h2 id="my-gym-detect" class="label">{{ 'gym.detect.title' | translate }}</h2>
       <gp-card class="card">
@@ -154,7 +185,21 @@ export class MyGym {
   protected readonly current = inject(CurrentGymService);
   private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
+  private readonly contributions = inject(GymContributionApi);
+  protected readonly offline = inject(ConnectivityService).offline;
   protected readonly revision = signal(0);
+  protected readonly contribution = signal<GymContribution | null>(null);
+  protected readonly contributionFailed = signal(false);
+
+  constructor() {
+    // Laden, sobald online (auch nach dem Wiederverbinden), bis ein Stand da ist
+    effect(() => {
+      if (this.offline()) return;
+      untracked(() => {
+        if (this.contribution() === null) void this.loadContribution();
+      });
+    });
+  }
 
   protected readonly home = computed(() => {
     const id = this.store.homeGymId();
@@ -192,6 +237,15 @@ export class MyGym {
     });
     if (agreed) await this.current.setConsent(true);
     else this.revision.update((value) => value + 1);
+  }
+
+  private async loadContribution(): Promise<void> {
+    try {
+      this.contribution.set(await this.contributions.load());
+      this.contributionFailed.set(false);
+    } catch {
+      this.contributionFailed.set(true);
+    }
   }
 
   private text(key: string): string {

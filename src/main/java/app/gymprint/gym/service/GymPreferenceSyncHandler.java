@@ -225,6 +225,38 @@ public class GymPreferenceSyncHandler extends EntitySyncHandler<UserGymPreferenc
             });
     }
 
+    /**
+     * Zusammenführen (#90): ersetzt das Gym in festem Gym, Favoriten und „zuletzt genutzt“ durch das Ziel; doppelte
+     * Favoriten fallen weg. Liefert, ob sich etwas geändert hat.
+     */
+    boolean reassignGym(UUID ownerId, UUID fromGymId, UUID toGymId) {
+        return preferences
+            .findByIdAndOwnerId(ownerId, ownerId)
+            .map(entity -> {
+                boolean changed = false;
+                if (fromGymId.equals(entity.getHomeGymId())) {
+                    entity.changeHomeGymId(toGymId);
+                    changed = true;
+                }
+                if (entity.getFavorites().contains(fromGymId)) {
+                    entity.changeFavorites(new ArrayList<>(new LinkedHashSet<>(entity.getFavorites().stream().map(id -> fromGymId.equals(id) ? toGymId : id).toList())));
+                    changed = true;
+                }
+                if (entity.getLastUsed().containsValue(fromGymId)) {
+                    Map<UUID, UUID> lastUsed = new LinkedHashMap<>(entity.getLastUsed());
+                    lastUsed.replaceAll((provider, gym) -> fromGymId.equals(gym) ? toGymId : gym);
+                    entity.changeLastUsed(lastUsed);
+                    changed = true;
+                }
+                if (changed) {
+                    UserGymPreference saved = preferences.saveAndFlush(entity);
+                    changes.record(ownerId, ENTITY, saved.getId(), app.gymprint.sync.service.SyncChangeKind.UPDATED, saved.getVersion());
+                }
+                return changed;
+            })
+            .orElse(false);
+    }
+
     /** Lesbares Gym; ein zusammengeführtes wird durch sein Ziel ersetzt. */
     private GymDto gym(UUID ownerId, UUID id) {
         try {

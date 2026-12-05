@@ -13,8 +13,11 @@ public class AdminOverviewService {
         this.areas = List.copyOf(areas);
     }
 
+    /** Je Schlüssel ein Eintrag; melden mehrere Module denselben Bereich (Prüfliste: Übungen und Geräte, #90), zählt die Summe. */
     public List<AreaDto> areas() {
-        return areas.stream().map(area -> new AreaDto(area.key(), area.openItems())).toList();
+        java.util.Map<String, Long> open = new java.util.LinkedHashMap<>();
+        areas.forEach(area -> open.merge(area.key(), area.openItems(), Long::sum));
+        return open.entrySet().stream().map(entry -> new AreaDto(entry.getKey(), entry.getValue())).toList();
     }
 
     public long openItems() {

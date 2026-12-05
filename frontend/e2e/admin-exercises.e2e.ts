@@ -29,6 +29,8 @@ async function actAsAdmin(page: Page, openItems: () => number): Promise<void> {
       },
     }),
   );
+  // Die Prüfliste lädt auch neue Gerätedatensätze (#90)
+  await page.route('/api/admin/equipment-models/review', (route) => route.fulfill({ json: [] }));
 }
 
 const PROPOSAL = {

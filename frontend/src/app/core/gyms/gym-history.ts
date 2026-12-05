@@ -53,7 +53,18 @@ export interface GymChange {
   readonly revertsId: string | null;
   /** Die Art lässt sich zurücknehmen (ob sich der Wert seither geändert hat, prüft erst das Rückgängig). */
   readonly revertible: boolean;
+  /** Von der Administration (Moderation, #90), sonst „von einem Mitglied“. */
+  readonly byAdmin: boolean;
 }
+
+/** Einträge der Moderation (#90) ohne Felder zum Vergleichen; die Art sagt alles. */
+export const MODERATION_KINDS: ReadonlySet<string> = new Set([
+  'moderation-kept',
+  'gym-blocked',
+  'gym-unblocked',
+  'gym-merged',
+  'equipment-model-replaced',
+]);
 
 export function toGymChange(raw: Readonly<Record<string, unknown>>): GymChange {
   return {
@@ -69,6 +80,7 @@ export function toGymChange(raw: Readonly<Record<string, unknown>>): GymChange {
     undone: raw['undone'] === true,
     revertsId: typeof raw['revertsId'] === 'string' ? raw['revertsId'] : null,
     revertible: raw['revertible'] === true,
+    byAdmin: raw['byAdmin'] === true,
   };
 }
 
@@ -144,7 +156,12 @@ const HIDDEN_FIELDS = new Set([
 
 /** Geänderte Felder in Anzeigereihenfolge (nur, was sich unterscheidet; Anlegen zeigt nichts davon). */
 export function changedFields(change: GymChange): string[] {
-  if (change.kind === 'equipment-added' || change.kind === 'gym-created') return [];
+  if (
+    change.kind === 'equipment-added' ||
+    change.kind === 'gym-created' ||
+    MODERATION_KINDS.has(change.kind)
+  )
+    return [];
   const keys = new Set([
     ...Object.keys(change.oldValue ?? {}),
     ...Object.keys(change.newValue ?? {}),

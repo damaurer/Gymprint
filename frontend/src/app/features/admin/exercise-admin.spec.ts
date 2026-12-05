@@ -136,7 +136,7 @@ describe('Administration der Übungsbibliothek', () => {
 
   async function open$(url: string): Promise<RouterTestingHarness> {
     const flushI18n = () => {
-      for (const area of ['admin', 'exercises']) {
+      for (const area of ['admin', 'exercises', 'gyms']) {
         backend.match(`/i18n/${area}/de.json`).forEach((r) => r.flush({}));
         backend.match(`/i18n/${area}/en.json`).forEach((r) => r.flush({}));
       }
@@ -157,10 +157,16 @@ describe('Administration der Übungsbibliothek', () => {
     return ready;
   }
 
+  /** Prüfliste lädt Übungen und Geräte (#90) zusammen. */
+  function flushReview(items: unknown[]): void {
+    backend.expectOne('/api/admin/exercises/review').flush(items);
+    backend.expectOne('/api/admin/equipment-models/review').flush([]);
+  }
+
   it('shows proposals in the review list and approves, corrects, merges and discards them', async () => {
     const harness = await open$('/admin/review');
     const entry = { kind: 'exercise', item: admin(PROPOSAL), similar: [ROW] };
-    await waitFor(() => backend.expectOne('/api/admin/exercises/review').flush([entry]));
+    await waitFor(() => flushReview([entry]));
     harness.detectChanges();
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Prüfliste' })).toBeTruthy();
@@ -192,7 +198,7 @@ describe('Administration der Übungsbibliothek', () => {
     );
     expect(approve.request.body).toEqual({ version: 3 });
     approve.flush(admin({ ...PROPOSAL, reviewStatus: 'reviewed' }, 4));
-    await waitFor(() => backend.expectOne('/api/admin/exercises/review').flush([entry]));
+    await waitFor(() => flushReview([entry]));
     await waitFor(() => backend.expectOne('/api/admin/overview').flush(OVERVIEW));
     await waitFor(() => expect(refresh).toHaveBeenCalledWith({ force: true }));
     harness.detectChanges();
@@ -212,7 +218,7 @@ describe('Administration der Übungsbibliothek', () => {
       approve: true,
     });
     correct.flush(admin(PROPOSAL, 4));
-    await waitFor(() => backend.expectOne('/api/admin/exercises/review').flush([entry]));
+    await waitFor(() => flushReview([entry]));
     await waitFor(() => backend.expectOne('/api/admin/overview').flush(OVERVIEW));
     harness.detectChanges();
 
@@ -231,7 +237,7 @@ describe('Administration der Übungsbibliothek', () => {
     );
     expect(merged.request.body).toEqual({ version: 3, targetId: 'row' });
     merged.flush({ merged: admin(PROPOSAL, 4), target: admin(ROW), reassigned: 2 });
-    await waitFor(() => backend.expectOne('/api/admin/exercises/review').flush([entry]));
+    await waitFor(() => flushReview([entry]));
     await waitFor(() => backend.expectOne('/api/admin/overview').flush(OVERVIEW));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith('Zusammengeführt. 2 Verweise umgehängt.'),
@@ -248,7 +254,7 @@ describe('Administration der Übungsbibliothek', () => {
         .expectOne({ method: 'POST', url: '/api/admin/exercises/p-1/reject' })
         .flush(admin({ ...PROPOSAL, reviewStatus: 'rejected', visibility: 'private' }, 4)),
     );
-    await waitFor(() => backend.expectOne('/api/admin/exercises/review').flush([]));
+    await waitFor(() => flushReview([]));
     await waitFor(() =>
       backend.expectOne('/api/admin/overview').flush({ ...OVERVIEW, openItems: 0 }),
     );

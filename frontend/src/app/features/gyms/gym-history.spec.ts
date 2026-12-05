@@ -48,6 +48,7 @@ function entry(overrides: Partial<GymChange> & { id: string }): GymChange {
     undone: false,
     revertsId: null,
     revertible: true,
+    byAdmin: false,
     ...overrides,
   };
 }

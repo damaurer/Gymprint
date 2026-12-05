@@ -36,6 +36,10 @@ public class GymWriteGuard {
     /** Darf die Person Gyms ändern? Prüft Ausschluss und Tageslimit, ohne zu zählen. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void check(UUID ownerId) {
+        if (GymModerationScope.active()) {
+            // Moderation (#90): ohne Tageslimit und Ausschluss
+            return;
+        }
         Instant now = clock.instant();
         if (bans.isBanned(ownerId, now)) {
             throw GymErrors.banned();
@@ -48,6 +52,9 @@ public class GymWriteGuard {
     /** Prüft wie {@link #check} und zählt die Änderung; unmittelbar vor dem Schreiben aufrufen. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void count(UUID ownerId) {
+        if (GymModerationScope.active()) {
+            return;
+        }
         check(ownerId);
         Instant now = clock.instant();
         // Zwei gleichzeitige Änderungen sehen beide den alten Stand; das Hochzählen in einer Anweisung entscheidet

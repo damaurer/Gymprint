@@ -44,6 +44,10 @@ public final class EquipmentEnums {
     public enum ReviewState implements Wire {
         UNREVIEWED,
         REVIEWED,
+        /** Von der Administration verworfen (#90), nur ohne Verwendung; nicht mehr in der Suche. */
+        DISCARDED,
+        /** In einen anderen Datensatz zusammengeführt (#90, {@code mergedIntoId}). */
+        MERGED,
     }
 
     /** Wirksamer Status eines Geräts im Gym (FA-GYM-03). */

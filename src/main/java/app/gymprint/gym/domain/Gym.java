@@ -284,4 +284,21 @@ public class Gym extends AbstractEntity {
     public String getSearchName() {
         return searchName;
     }
+
+    /** Moderation (#90): gesperrt bzw. wieder aktiv; ein zusammengeführtes Gym bleibt, wie es ist. */
+    public void changeBlocked(boolean blocked) {
+        if (status == GymStatus.MERGED) {
+            throw new IllegalStateException("merged");
+        }
+        this.status = blocked ? GymStatus.BLOCKED : GymStatus.ACTIVE;
+    }
+
+    /** Moderation (#90): in {@code targetId} zusammengeführt; Abfragen leiten danach auf das Ziel um. */
+    public void mergeInto(UUID targetId) {
+        if (status == GymStatus.MERGED || Objects.equals(targetId, getId())) {
+            throw new IllegalStateException("merged");
+        }
+        this.status = GymStatus.MERGED;
+        this.mergedIntoId = Objects.requireNonNull(targetId, "targetId");
+    }
 }

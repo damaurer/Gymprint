@@ -4,6 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import { RelativeTimePipe } from '../../core/format/format.pipes';
+import { FormatService } from '../../core/format/format.service';
 import { errorKeyOf } from '../../core/invitations/invitation';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Button } from '../../shared/ui/button/button';
@@ -13,13 +14,22 @@ import { Field, Input } from '../../shared/ui/form/field';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { OriginBadge } from '../exercises/origin-badge';
-import { AdminApi, ReviewItem } from './admin-api';
+import { AdminApi, type EquipmentReviewItem, ReviewItem } from './admin-api';
 import { AdminOverviewStore } from './admin-overview.store';
 import { AdminPage } from './admin-page';
+import {
+  EquipmentModelSheet,
+  type EquipmentModelSheetData,
+  type EquipmentModelSheetResult,
+  type EquipmentPick,
+  type EquipmentPickData,
+  EquipmentPickSheet,
+  rangeText,
+} from './equipment-sheets';
 import { ExerciseEditData, ExerciseEditResult, ExerciseEditSheet } from './exercise-edit-sheet';
 import { MergeSheet, MergeSheetData } from './merge-sheet';
 
-type KindFilter = 'all' | 'exercise';
+type KindFilter = 'all' | 'exercise' | 'equipment';
 type AgeFilter = 'all' | 'day' | 'week' | 'month';
 
 const AGE_DAYS: Record<AgeFilter, number> = { all: 0, day: 1, week: 7, month: 30 };
@@ -28,7 +38,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * Prüfliste der Administration (#57, FA-ADM-01, Benutzerhandbuch 12.1, Artboard `Admin`): Vorschläge von Mitgliedern
  * und vom Trainer, häufig verwendete zuerst. Je Eintrag Freigeben, Verwerfen, Korrigieren und Zusammenführen mit einer
- * vorhandenen Übung. Filter nach Art und Alter. Alles nur online.
+ * vorhandenen Übung. Neue Gerätedatensätze (#90) mit Vorschlag und Grund (ähnliche Datensätze): Freigeben, Korrigieren,
+ * Zusammenführen, Verwerfen. Filter nach Art und Alter. Alles nur online.
  */
 @Component({
   selector: 'gp-admin-review',
@@ -54,6 +65,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             </option>
             <option value="exercise" [selected]="kind() === 'exercise'">
               {{ 'admin.review.kinds.exercise' | translate }}
+            </option>
+            <option value="equipment" [selected]="kind() === 'equipment'">
+              {{ 'admin.review.kinds.equipment' | translate }}
             </option>
           </select>
         </gp-field>
@@ -124,8 +138,80 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             </gp-card>
           </li>
         }
+        @for (entry of visibleEquipment(); track entry.item.model.id) {
+          <li>
+            <gp-card class="entry" data-testid="review-equipment">
+              <div class="head">
+                <h3 class="name">{{ entry.item.model.name }}</h3>
+              </div>
+              <p class="meta">
+                {{ 'admin.review.kindOf.equipment' | translate }}
+                @if (entry.gym; as gym) {
+                  · {{ gym.city ? gym.name + ' · ' + gym.city : gym.name }}
+                }
+                · {{ entry.item.createdAt | gpRelative }}
+              </p>
+              <p class="proposal">
+                {{ 'gyms.type.' + entry.item.model.typeId | translate }}
+                @if (entry.item.model.manufacturerText) {
+                  · {{ entry.item.model.manufacturerText }}
+                }
+                · {{ weights(entry.item.model) }}
+              </p>
+              <p class="reason">
+                {{
+                  'admin.equipment.usage'
+                    | translate
+                      : {
+                          gyms: entry.item.model.gymCount,
+                          exercises: entry.item.model.exercises.length,
+                        }
+                }}
+                @if (entry.similar.length > 0) {
+                  · {{ 'admin.review.similar' | translate: { names: similarEquipment(entry) } }}
+                }
+              </p>
+              <div class="buttons">
+                <button
+                  gpButton
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="approveEquipment(entry)"
+                >
+                  {{ 'admin.review.approve' | translate }}
+                </button>
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="correctEquipment(entry)"
+                >
+                  {{ 'admin.review.correct' | translate }}
+                </button>
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="mergeEquipment(entry)"
+                >
+                  {{ 'admin.review.merge' | translate }}
+                </button>
+                @if (entry.item.equipmentCount === 0) {
+                  <button
+                    gpButton="danger"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="discardEquipment(entry)"
+                  >
+                    {{ 'admin.equipment.discard' | translate }}
+                  </button>
+                }
+              </div>
+            </gp-card>
+          </li>
+        }
       </ul>
-      @if (loaded() && visible().length === 0) {
+      @if (loaded() && visible().length === 0 && visibleEquipment().length === 0) {
         <p class="hint" role="status">{{ 'admin.review.empty' | translate }}</p>
       }
     </gp-admin-page>
@@ -186,9 +272,11 @@ export class AdminReview {
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly lang = inject(PreferencesService).language;
+  private readonly format = inject(FormatService);
 
   protected readonly ages: readonly AgeFilter[] = ['all', 'day', 'week', 'month'];
   protected readonly items = signal<ReviewItem[]>([]);
+  protected readonly equipment = signal<EquipmentReviewItem[]>([]);
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
@@ -207,8 +295,94 @@ export class AdminReview {
     );
   });
 
+  /** Neue Gerätedatensätze (#90) mit denselben Filtern; Alter ab dem Anlegen. */
+  protected readonly visibleEquipment = computed(() => {
+    const days = AGE_DAYS[this.age()];
+    const before = Date.now() - days * DAY_MS;
+    return this.equipment().filter(
+      (entry) =>
+        (this.kind() === 'all' || this.kind() === 'equipment') &&
+        (days === 0 || Date.parse(entry.item.createdAt) <= before),
+    );
+  });
+
   constructor() {
     void this.load();
+  }
+
+  protected weights(item: {
+    weightMin: number | null;
+    weightMax: number | null;
+    weightStep: number | null;
+  }): string {
+    return rangeText(item, (kg) => this.format.weight(kg));
+  }
+
+  protected similarEquipment(entry: EquipmentReviewItem): string {
+    return entry.similar.map((item) => `„${item.name}“`).join(', ');
+  }
+
+  protected async approveEquipment(entry: EquipmentReviewItem): Promise<void> {
+    await this.run(async () => {
+      await this.api.approveEquipment(entry.item);
+      this.toast('admin.review.approved');
+    });
+  }
+
+  protected async correctEquipment(entry: EquipmentReviewItem): Promise<void> {
+    const result = await this.sheets.open<EquipmentModelSheetResult, EquipmentModelSheetData>(
+      EquipmentModelSheet,
+      {
+        label: this.translate.instant('admin.equipment.edit.title') as string,
+        data: { model: entry.item, approve: true },
+      },
+    ).result;
+    if (!result) return;
+    await this.run(async () => {
+      await this.api.changeEquipment(entry.item, result.fields, result.removeExerciseIds, true);
+      this.toast('admin.review.corrected');
+    });
+  }
+
+  protected async mergeEquipment(entry: EquipmentReviewItem): Promise<void> {
+    const target = await this.sheets.open<EquipmentPick, EquipmentPickData>(EquipmentPickSheet, {
+      label: this.translate.instant('admin.equipment.merge.title') as string,
+      data: { source: entry.item, similar: entry.similar },
+    }).result;
+    if (!target) return;
+    const ok = await this.confirm.confirm({
+      title: this.translate.instant('admin.review.mergeConfirmTitle') as string,
+      message: this.translate.instant('admin.equipment.merge.confirm', {
+        source: entry.item.model.name,
+        target: target.name,
+      }) as string,
+      confirmLabel: this.translate.instant('admin.review.merge') as string,
+    });
+    if (!ok) return;
+    await this.run(async () => {
+      const result = await this.api.mergeEquipment(entry.item, target.id);
+      this.toasts.show(
+        this.translate.instant('admin.equipment.merge.done', {
+          count: result.reassigned,
+        }) as string,
+      );
+    });
+  }
+
+  protected async discardEquipment(entry: EquipmentReviewItem): Promise<void> {
+    const ok = await this.confirm.confirm({
+      title: this.translate.instant('admin.equipment.discardTitle') as string,
+      message: this.translate.instant('admin.equipment.discardMessage', {
+        name: entry.item.model.name,
+      }) as string,
+      confirmLabel: this.translate.instant('admin.equipment.discard') as string,
+      danger: true,
+    });
+    if (!ok) return;
+    await this.run(async () => {
+      await this.api.discardEquipment(entry.item);
+      this.toast('admin.equipment.discarded');
+    });
   }
 
   protected name(exercise: Pick<LibraryExercise, 'nameDe' | 'nameEn'>): string {
@@ -291,7 +465,12 @@ export class AdminReview {
 
   protected async load(): Promise<void> {
     try {
-      this.items.set(await this.api.reviewList());
+      const [items, equipment] = await Promise.all([
+        this.api.reviewList(),
+        this.api.equipmentReview(),
+      ]);
+      this.items.set(items);
+      this.equipment.set(equipment);
       this.failed.set(false);
     } catch {
       this.failed.set(true);

@@ -18,6 +18,7 @@ function change(overrides: Partial<GymChange> & { id: string; changedAt: string 
     undone: false,
     revertsId: null,
     revertible: true,
+    byAdmin: false,
     ...overrides,
   };
 }
@@ -48,6 +49,7 @@ describe('gym-history', () => {
       undone: true,
       revertsId: null,
       revertible: false,
+      byAdmin: false,
     });
     expect(Object.keys(entry)).not.toContain('changedBy');
   });

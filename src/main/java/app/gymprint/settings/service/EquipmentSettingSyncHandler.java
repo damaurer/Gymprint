@@ -210,6 +210,13 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
         return saved;
     }
 
+    /** Verknüpft das zuletzt genutzte Gerät außerhalb der Warteschlange (#90, Zusammenführen) und meldet es. */
+    void linkEquipment(UserEquipmentSetting entity, UUID gymEquipmentId) {
+        entity.changeGymEquipmentId(gymEquipmentId);
+        UserEquipmentSetting saved = settings.saveAndFlush(entity);
+        changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+    }
+
     /** Darf die Person das Gym lesen (Import von Einstellungen je Gym)? */
     boolean gymReadable(UUID ownerId, UUID gymId) {
         return gyms.readable(ownerId, gymId);

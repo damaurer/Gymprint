@@ -16,11 +16,21 @@ public final class EquipmentDtos {
     private EquipmentDtos() {}
 
     /** Art eines Geräts mit den passenden Equipment-Werten der Bibliothek (Vorsortierung, FA-GYM-33). */
-    public record EquipmentTypeDto(String id, String nameDe, String nameEn, List<String> libraryEquipment) {
-        static EquipmentTypeDto of(EquipmentType type, String nameDe, String nameEn) {
-            return new EquipmentTypeDto(type.id(), nameDe, nameEn, type.libraryEquipment());
-        }
-    }
+    /**
+     * Art mit den pflegbaren Angaben (#90, FA-ADM-07): Equipment-Werte der Bibliothek für die Vorsortierung,
+     * Gewichtsart und Standardbereich als Vorgabe beim Erfassen. {@code version} für das Ändern in der Administration.
+     */
+    public record EquipmentTypeDto(
+        String id,
+        String nameDe,
+        String nameEn,
+        List<String> libraryEquipment,
+        String weightKind,
+        BigDecimal weightMin,
+        BigDecimal weightMax,
+        BigDecimal weightStep,
+        long version
+    ) {}
 
     public record AdjustmentDto(String name, String steps) {}
 

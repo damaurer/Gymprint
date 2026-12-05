@@ -39,11 +39,12 @@ public class GymChangeStore {
         String newValue,
         UUID undoneBy,
         UUID revertsId,
-        String equipmentName
+        String equipmentName,
+        boolean byAdmin
     ) {}
 
     private static final String COLUMNS =
-        "c.id, c.version, c.gym_id, c.equipment_model_id, c.gym_equipment_id, c.changed_at, c.kind, c.old_value::text as old_value, c.new_value::text as new_value, c.undone_by, c.reverts_id, em.name as equipment_name";
+        "c.id, c.version, c.gym_id, c.equipment_model_id, c.gym_equipment_id, c.changed_at, c.kind, c.old_value::text as old_value, c.new_value::text as new_value, c.undone_by, c.reverts_id, em.name as equipment_name, c.by_admin";
 
     /** Mit der Bezeichnung des Geräts (aktueller Name des Datensatzes), damit Verlauf auch entfernte Geräte nennt. */
     private static final String FROM =
@@ -62,7 +63,8 @@ public class GymChangeStore {
             rs.getString("new_value"),
             rs.getObject("undone_by", UUID.class),
             rs.getObject("reverts_id", UUID.class),
-            rs.getString("equipment_name")
+            rs.getString("equipment_name"),
+            rs.getBoolean("by_admin")
         );
     }
 
@@ -76,12 +78,13 @@ public class GymChangeStore {
         String kind,
         String oldValue,
         String newValue,
-        UUID revertsId
+        UUID revertsId,
+        boolean byAdmin
     ) {
         jdbc.update(
             """
-            insert into gym_change_log (id, gym_id, equipment_model_id, gym_equipment_id, changed_by, changed_at, kind, old_value, new_value, reverts_id)
-            values (:id, :gym, :model, :equipment, :by, :now, :kind, cast(:old as jsonb), cast(:new as jsonb), :reverts)""",
+            insert into gym_change_log (id, gym_id, equipment_model_id, gym_equipment_id, changed_by, changed_at, kind, old_value, new_value, reverts_id, by_admin)
+            values (:id, :gym, :model, :equipment, :by, :now, :kind, cast(:old as jsonb), cast(:new as jsonb), :reverts, :admin)""",
             new MapSqlParameterSource()
                 .addValue("id", id)
                 .addValue("gym", gymId)
@@ -93,6 +96,7 @@ public class GymChangeStore {
                 .addValue("old", oldValue)
                 .addValue("new", newValue)
                 .addValue("reverts", revertsId)
+                .addValue("admin", byAdmin)
         );
     }
 
@@ -346,5 +350,6 @@ public class GymChangeStore {
         MapSqlParameterSource params = new MapSqlParameterSource("user", userId);
         jdbc.update("update gym_abuse_report set reported_by = null where reported_by = :user", params);
         jdbc.update("update gym_review_item set subject_id = null where subject_id = :user", params);
+        jdbc.update("delete from gym_moderation_subject where user_id = :user", params);
     }
 }

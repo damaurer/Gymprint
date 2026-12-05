@@ -22,7 +22,8 @@
       "metrics": "Metriken",
       "config": "Konfiguration",
       "loggers": "Log-Level",
-      "users": "Benutzer"
+      "users": "Benutzer",
+      "catalog": "Gerätekatalog"
     },
     "status": {
       "UP": "Läuft",
@@ -142,7 +143,8 @@
       "kind": "Art",
       "kinds": {
         "all": "Alle Arten",
-        "exercise": "Übungen"
+        "exercise": "Übungen",
+        "equipment": "Geräte"
       },
       "age": "Alter",
       "ages": {
@@ -155,7 +157,8 @@
       "kindOf": {
         "member": "Für alle vorgeschlagen",
         "agent": "Neue Übung vom Trainer",
-        "library": "Übung des Grundbestands"
+        "library": "Übung des Grundbestands",
+        "equipment": "Neues Gerät"
       },
       "uses": "Verwendet: {{count}}",
       "unused": "Noch nicht verwendet",
@@ -264,6 +267,150 @@
         "summary": "{{created}} neu, {{updated}} geändert, {{deactivated}} deaktiviert, {{kept}} behalten",
         "empty": "Noch keine Imports über die Administration."
       }
+    },
+    "moderation": {
+      "title": "Moderation",
+      "description": "Gemeldete Änderungen an Gym-Daten, Auffälligkeiten, gesperrte und doppelte Gyms sowie Ausschlüsse. Personen erscheinen nur als Pseudonym.",
+      "reports": "Gemeldete Änderungen",
+      "anomalies": "Auffälligkeiten",
+      "gyms": "Gyms sperren und zusammenführen",
+      "bans": "Ausschlüsse",
+      "noReports": "Keine offenen Meldungen.",
+      "noAnomalies": "Keine offenen Auffälligkeiten.",
+      "noBans": "Keine geltenden Ausschlüsse.",
+      "blocked": "Gesperrt",
+      "status": {
+        "active": "Aktiv",
+        "blocked": "Gesperrt",
+        "merged": "Zusammengeführt"
+      },
+      "diff": "Vorher und nachher",
+      "field": "Feld",
+      "before": "Vorher",
+      "after": "Nachher",
+      "undone": "Die Änderung ist schon zurückgenommen.",
+      "gymReported": "Das Gym als Ganzes ist gemeldet.",
+      "by": "Von {{pseudonym}}",
+      "otherChanges": "{{count}} weitere Änderungen",
+      "bannedUntil": "ausgeschlossen bis {{date}}",
+      "bannedPermanent": "dauerhaft ausgeschlossen",
+      "revert": "Rückgängig machen",
+      "keep": "So lassen",
+      "block": "Gym sperren",
+      "unblock": "Sperre aufheben",
+      "banPerson": "Person ausschließen",
+      "done": "Erledigt",
+      "dismiss": "Verwerfen",
+      "lift": "Aufheben",
+      "cancel": "Abbrechen",
+      "until": "bis {{date}}",
+      "permanent": "dauerhaft",
+      "gymSearch": "Gym suchen",
+      "conflictTitle": "Seither geändert",
+      "conflictMessage": "Der Wert wurde nach der gemeldeten Änderung noch einmal geändert. Trotzdem auf den Stand vor der Meldung zurücksetzen?",
+      "revertAnyway": "Trotzdem zurücksetzen",
+      "reverted": "Änderung zurückgenommen.",
+      "kept": "Meldung erledigt, die Änderung bleibt.",
+      "closed": "Als erledigt markiert.",
+      "dismissed": "Hinweis verworfen.",
+      "blockTitle": "Gym sperren?",
+      "blockMessage": "„{{name}}“ bleibt sichtbar, kann aber nicht mehr geändert werden.",
+      "blockedDone": "Gym gesperrt.",
+      "unblockedDone": "Sperre aufgehoben.",
+      "lifted": "Ausschluss aufgehoben.",
+      "failed": "Die Aktion ist fehlgeschlagen.",
+      "anomaly": {
+        "many_removals": "{{count}} Geräte in {{windowMinutes}} Minuten entfernt",
+        "many_defects": "{{count}} Defekte in {{windowMinutes}} Minuten gemeldet",
+        "bulk_change": "{{changed}} von {{total}} Geräten auf einmal geändert",
+        "flip_flop": "Gerät {{returns}}-mal hin- und hergeändert"
+      },
+      "ban": {
+        "title": "Person ausschließen",
+        "hint": "{{pseudonym}} kann für die gewählte Dauer keine Gym-Daten mehr ändern. Bisherige Änderungen bleiben.",
+        "reason": "Grund (nur für die Administration)",
+        "reasonMissing": "Bitte einen Grund angeben.",
+        "duration": "Dauer",
+        "durations": {
+          "7": "7 Tage",
+          "30": "30 Tage",
+          "90": "90 Tage",
+          "permanent": "Dauerhaft"
+        },
+        "save": "Ausschließen",
+        "done": "Person ausgeschlossen."
+      },
+      "merge": {
+        "action": "Zusammenführen",
+        "title": "Zusammenführen mit …",
+        "hint": "„{{name}}“ geht im gewählten Gym auf: Geräte, festes Gym, Favoriten, Einheiten und Geräteeinstellungen ziehen um, das alte Gym leitet weiter.",
+        "search": "Ziel suchen",
+        "choose": "Wählen",
+        "none": "Kein aktives Gym gefunden.",
+        "confirmTitle": "Gyms zusammenführen?",
+        "confirm": "„{{source}}“ geht in „{{target}}“ auf. Das lässt sich nicht rückgängig machen.",
+        "done": "Zusammengeführt: {{equipment}} Geräte, {{references}} Verweise umgehängt."
+      }
+    },
+    "equipment": {
+      "usage": "In {{gyms}} Gyms · {{exercises}} Übungen",
+      "discard": "Verwerfen",
+      "discardTitle": "Datensatz verwerfen?",
+      "discardMessage": "„{{name}}“ wird verworfen und nicht mehr vorgeschlagen.",
+      "discarded": "Datensatz verworfen.",
+      "approved": "Datensatz freigegeben.",
+      "saved": "Datensatz gespeichert.",
+      "edit": {
+        "title": "Gerätedatensatz korrigieren",
+        "name": "Name",
+        "manufacturer": "Hersteller",
+        "model": "Modell",
+        "weightKind": "Gewichtsart",
+        "weightMin": "Kleinstes Gewicht (kg)",
+        "weightMax": "Größtes Gewicht (kg)",
+        "weightStep": "Schritt (kg)",
+        "invalid": "Bitte eine Zahl ab 0 eingeben.",
+        "range": "Das kleinste Gewicht darf nicht über dem größten liegen.",
+        "exercises": "Zugeordnete Übungen",
+        "exercisesHint": "Abgewählte Übungen werden vom Datensatz entfernt, in allen Gyms.",
+        "save": "Speichern",
+        "saveApprove": "Speichern und freigeben"
+      },
+      "merge": {
+        "title": "Zusammenführen mit …",
+        "hint": "„{{name}}“ geht im gewählten Datensatz auf; Gym-Geräte folgen ihm, abweichende Gewichte bleiben am Gerät.",
+        "search": "Datensatz suchen",
+        "choose": "Wählen",
+        "none": "Kein passender Datensatz.",
+        "rangeDiffers": "anderer Gewichtsbereich",
+        "confirm": "„{{source}}“ geht in „{{target}}“ auf. Das gilt in allen Gyms.",
+        "done": "Zusammengeführt, {{count}} Gym-Geräte umgehängt."
+      }
+    },
+    "catalog": {
+      "title": "Gerätekatalog",
+      "description": "Arten mit Zuordnung zur Übungsbibliothek und Standardbereich sowie die Gerätedatensätze der Mitglieder.",
+      "types": "Arten",
+      "type": "Art",
+      "libraryEquipment": "Equipment der Bibliothek",
+      "weights": "Gewichtsart und Standardbereich",
+      "models": "Gerätedatensätze",
+      "search": "Datensatz suchen",
+      "reviewStatus": "Prüfstatus",
+      "name": "Name",
+      "gyms": "Gyms",
+      "status": {
+        "all": "Alle",
+        "unreviewed": "Ungeprüft",
+        "reviewed": "Geprüft",
+        "discarded": "Verworfen",
+        "merged": "Zusammengeführt"
+      },
+      "empty": "Keine Datensätze gefunden.",
+      "usage": "In {{gyms}} Gyms · {{exercises}} Übungen",
+      "edit": "Bearbeiten",
+      "typeSaved": "Art gespeichert.",
+      "failed": "Die Aktion ist fehlgeschlagen."
     }
   }
 }

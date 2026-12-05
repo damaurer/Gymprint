@@ -41,4 +41,9 @@ public class GymContributionBan extends OwnedEntity {
     public boolean activeAt(Instant now) {
         return until == null || until.isAfter(now);
     }
+
+    /** Aufheben (#90): endet sofort, bleibt als Eintrag erhalten. */
+    public void lift(Instant now) {
+        this.until = now;
+    }
 }

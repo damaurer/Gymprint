@@ -27,4 +27,9 @@ public class ExerciseSettingStore {
             exerciseId
         );
     }
+
+    /** Personen mit Geräteeinstellungen in einem Gym (#90, Zusammenführen). */
+    public List<UUID> ownersAtGym(UUID gymId) {
+        return jdbc.queryForList("select distinct owner_id from user_equipment_setting where gym_id = ?", UUID.class, gymId);
+    }
 }

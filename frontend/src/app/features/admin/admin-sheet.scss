@@ -1,0 +1,59 @@
+// Gemeinsame Stile der Sheets in der Administration (#90)
+.sheet {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.title {
+  font: var(--gp-text-title-m);
+}
+
+.hint,
+.muted {
+  color: var(--gp-color-text-muted);
+  font: var(--gp-text-body-s);
+}
+
+.results,
+.choices {
+  display: grid;
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gp-space-2) var(--gp-space-3);
+}
+
+.name {
+  flex: 1;
+  min-width: 8rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--gp-space-3);
+}
+
+.group-label {
+  font: var(--gp-text-label);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gp-space-2);
+}

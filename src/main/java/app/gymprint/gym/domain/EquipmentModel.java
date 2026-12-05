@@ -79,6 +79,9 @@ public class EquipmentModel extends AbstractEntity {
     @Column(name = "created_by")
     private UUID createdBy;
 
+    @Column(name = "merged_into_id")
+    private UUID mergedIntoId;
+
     @Column(name = "search_name", nullable = false)
     private String searchName;
 
@@ -287,5 +290,47 @@ public class EquipmentModel extends AbstractEntity {
     /** Ohne Übung: „Übungen fehlen“, zählt nicht für die Ausführbarkeit (FA-GYM-31). */
     public boolean exercisesMissing() {
         return exercises.isEmpty();
+    }
+
+    /** Übung entfernen; nur die Administration (#90, FA-GYM-32). */
+    public boolean removeExercise(UUID exerciseId) {
+        return exercises.removeIf(exercise -> exercise.getExerciseId().equals(exerciseId));
+    }
+
+    public UUID getMergedIntoId() {
+        return mergedIntoId;
+    }
+
+    /** Geräteprüfung (#90): freigeben. Verworfene und zusammengeführte lassen sich nicht mehr prüfen. */
+    public void approve() {
+        requireReviewable();
+        this.reviewStatus = ReviewState.REVIEWED;
+    }
+
+    /** Geräteprüfung (#90): verwerfen; ob der Datensatz noch genutzt wird, prüft der Dienst. */
+    public void discard() {
+        requireReviewable();
+        this.reviewStatus = ReviewState.DISCARDED;
+    }
+
+    /** Geräteprüfung (#90): in {@code targetId} zusammengeführt. */
+    public void mergeInto(UUID targetId) {
+        requireReviewable();
+        if (targetId == null || targetId.equals(getId())) {
+            throw new IllegalStateException("target");
+        }
+        this.reviewStatus = ReviewState.MERGED;
+        this.mergedIntoId = targetId;
+    }
+
+    /** Noch prüf- und änderbar (nicht verworfen, nicht zusammengeführt)? */
+    public boolean isReviewable() {
+        return reviewStatus == ReviewState.UNREVIEWED || reviewStatus == ReviewState.REVIEWED;
+    }
+
+    private void requireReviewable() {
+        if (!isReviewable()) {
+            throw new IllegalStateException("not reviewable");
+        }
     }
 }
