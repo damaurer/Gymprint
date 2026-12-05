@@ -20,9 +20,13 @@ describe('AccountService', () => {
 
   it('stores the signed-in account', async () => {
     const result = service.load();
-    http
-      .expectOne('/api/account')
-      .flush({ login: 'anna', name: 'Anna', email: null, authorities: ['ROLE_USER'] });
+    http.expectOne('/api/account').flush({
+      login: 'anna',
+      name: 'Anna',
+      email: null,
+      authorities: ['ROLE_USER'],
+      appVersion: '0.0.1',
+    });
     await expect(result).resolves.toMatchObject({ login: 'anna' });
     expect(service.authenticated()).toBe(true);
   });

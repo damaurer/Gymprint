@@ -26,7 +26,10 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Backend starten | `GYMPRINT_OIDC_CLIENT_SECRET=gymprint-local-dev-only ./mvnw spring-boot:run -Dskip.frontend` |
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
 | Frontend-Tests / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
-| Lieferkettenhärtung prüfen (Netz nötig) | `cd frontend && ./tools/check-pnpm-hardening.sh` |
+| Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
+| Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
+| Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
+| Lieferkettenhärtung prüfen (Docker und Netz nötig) | `./tools/check-build-hardening.sh` · `cd frontend && ./tools/check-pnpm-hardening.sh` |
 
 ## Arbeitsregeln
 
@@ -36,6 +39,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Sprachen: Dokumentation, Issues und Commit-Texte Deutsch; Code und Bezeichner Englisch; Oberflächentexte nur über Übersetzungsdateien (de, en).
 - Frontend-Abhängigkeiten nur mit exakter Version und über pnpm; die Lockdatei wird mitgeliefert.
 - Neue Pakete nur nach Prüfung von Lizenz, Pflegezustand und Größe; kein `pnpm add` ohne Begründung im PR. Installationsskripte werden in `frontend/pnpm-workspace.yaml` (`allowBuilds`) einzeln freigegeben oder abgelehnt, Audit-Ausnahmen nur mit Begründung und Ablaufdatum (ADR 0002).
+- Backend-Abhängigkeiten ohne Versionsbereiche, `LATEST` oder `RELEASE`; Konflikte über `dependencyManagement` auflösen (Enforcer). Trivy-Ausnahmen nur in `.trivyignore.yaml` mit `statement` und `expired_at` (ADR 0003). Basis-Images immer per Digest.
 
 ## Feste Regeln
 

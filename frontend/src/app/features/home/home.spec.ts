@@ -30,7 +30,7 @@ describe('Home', () => {
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
       .expectOne('/api/account')
-      .flush({ login: 'anna', name: 'Anna', email: null, authorities: [] });
+      .flush({ login: 'anna', name: 'Anna', email: null, authorities: [], appVersion: '0.0.1' });
     await fixture.whenStable();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
