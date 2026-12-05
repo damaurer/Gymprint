@@ -6,6 +6,7 @@ import app.gymprint.ai.archfixture.AiUsesForeignRepository;
 import app.gymprint.ai.archfixture.AiUsesOwnRepository;
 import app.gymprint.ai.archfixture.AiUsesRival;
 import app.gymprint.ai.repository.AiOwnRepositoryFixture;
+import app.gymprint.ai.tool.archfixture.ToolUsesRepository;
 import app.gymprint.example.repository.ExampleNoteRepository;
 import app.gymprint.rival.archfixture.RivalFixture;
 import archfixture.domain.BadEntity;
@@ -90,6 +91,14 @@ class ArchitectureRulesDetectViolationsTest {
         assertThat(ArchitectureRules.AI_CHANGES_DATA_ONLY_THROUGH_SERVICES.evaluate(foreign).hasViolation()).isTrue();
         JavaClasses own = new ClassFileImporter().importClasses(AiUsesOwnRepository.class, AiOwnRepositoryFixture.class);
         assertThat(ArchitectureRules.AI_CHANGES_DATA_ONLY_THROUGH_SERVICES.evaluate(own).hasViolation()).isFalse();
+    }
+
+    @Test
+    void toolsUsingARepositoryAreDetected() {
+        JavaClasses tool = new ClassFileImporter().importClasses(ToolUsesRepository.class, AiOwnRepositoryFixture.class);
+        assertThat(ArchitectureRules.AI_TOOLS_USE_ONLY_SERVICES.evaluate(tool).hasViolation()).isTrue();
+        JavaClasses service = new ClassFileImporter().importClasses(AiUsesOwnRepository.class, AiOwnRepositoryFixture.class);
+        assertThat(ArchitectureRules.AI_TOOLS_USE_ONLY_SERVICES.evaluate(service).hasViolation()).isFalse();
     }
 
     @Test

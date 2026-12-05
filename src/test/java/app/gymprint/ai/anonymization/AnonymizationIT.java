@@ -81,6 +81,65 @@ class AnonymizationIT extends AbstractRepositoryIT {
         MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "answered", null, text("Erledigt."))));
         MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "Started", "answered", toolCall("{\"plan\":\"P9\"}"))));
         MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "answered", null, text("Kenne ich nicht."))));
+        // Werkzeuge des Trainers (#99): je Werkzeug ein Aufruf, dann Text
+        for (Map.Entry<String, String> tool : COACH_TOOLS.entrySet()) {
+            String prefix = "\"coach-" + tool.getKey() + "-";
+            MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "Started", "answered", toolCall(tool.getKey(), tool.getValue()))));
+            MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "answered", null, text("Fertig."))));
+        }
+    }
+
+    /** Alle Werkzeuge des Trainers mit Argumenten, die Markierungen zurückspielen könnten. */
+    private static final Map<String, String> COACH_TOOLS = coachTools();
+
+    private static Map<String, String> coachTools() {
+        Map<String, String> tools = new java.util.LinkedHashMap<>();
+        tools.put("get_exercise_library", "{\"query\":\"" + AiCanary.NAME + "\"}");
+        tools.put("create_exercise", "{\"name\":\"Curl " + AiCanary.NAME + "\",\"description\":\"Mail an " + AiCanary.EMAIL + "\"}");
+        tools.put("get_workout_history", "{}");
+        tools.put("get_existing_plans", "{}");
+        tools.put("add_exercise_to_plan", "{\"planId\":\"" + AiCanary.PLAN_ID + "\",\"name\":\"Curl " + AiCanary.NAME + "\"}");
+        tools.put("get_nutrition_summary", "{}");
+        tools.put("get_gym_equipment", "{}");
+        tools.put("get_statistics", "{\"period\":\"all\"}");
+        return tools;
+    }
+
+    @Autowired
+    private app.gymprint.ai.tool.ToolRegistry registry;
+
+    @Test
+    void theCanaryCoversEveryCoachTool() {
+        assertThat(registry.tools().stream().map(app.gymprint.ai.tool.CoachTool::name).toList()).containsExactlyInAnyOrderElementsOf(COACH_TOOLS.keySet());
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(
+        strings = {
+            "get_exercise_library",
+            "create_exercise",
+            "get_workout_history",
+            "get_existing_plans",
+            "add_exercise_to_plan",
+            "get_nutrition_summary",
+            "get_gym_equipment",
+            "get_statistics",
+        }
+    )
+    void noMarkerLeavesTheServerThroughACoachTool(String tool) throws Exception {
+        UUID owner = canaryPerson();
+        String model = "coach-" + tool + "-" + UUID.randomUUID();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model));
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            answer = client.prompt().user(AiCanary.prompt(client.run())).toolCallbacks(client.tools(registry.callbacks(owner, client.run()))).call().content();
+        }
+
+        assertThat(answer).isEqualTo("Fertig.");
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(2);
+        assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
+        assertThat(sent.get(1)).doesNotContain(owner.toString());
     }
 
     @AfterAll
@@ -245,7 +304,11 @@ class AnonymizationIT extends AbstractRepositoryIT {
     }
 
     private static Map<String, Object> toolCall(String arguments) {
-        Map<String, Object> call = Map.of("id", "call1", "type", "function", "function", Map.of("name", "canary_lookup", "arguments", arguments));
+        return toolCall("canary_lookup", arguments);
+    }
+
+    private static Map<String, Object> toolCall(String name, String arguments) {
+        Map<String, Object> call = Map.of("id", "call1", "type", "function", "function", Map.of("name", name, "arguments", arguments));
         return completion(Map.of("role", "assistant", "content", "", "tool_calls", List.of(call)), "tool_calls");
     }
 

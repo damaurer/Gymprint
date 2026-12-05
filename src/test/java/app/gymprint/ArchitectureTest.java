@@ -22,6 +22,9 @@ class ArchitectureTest {
     static final ArchRule aiChangesDataOnlyThroughServices = ArchitectureRules.AI_CHANGES_DATA_ONLY_THROUGH_SERVICES;
 
     @ArchTest
+    static final ArchRule aiToolsUseOnlyServices = ArchitectureRules.AI_TOOLS_USE_ONLY_SERVICES;
+
+    @ArchTest
     static final ArchRule rivalReadsWorkoutsOnlyThroughEvents = ArchitectureRules.RIVAL_READS_WORKOUTS_ONLY_THROUGH_EVENTS;
 
     @ArchTest

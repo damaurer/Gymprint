@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.zip.GZIPOutputStream;
@@ -139,6 +140,23 @@ public class ExerciseLibraryService {
             .stream()
             .map(facts -> new ExerciseFactsDto(facts.id(), facts.nameDe(), facts.nameEn(), facts.equipment(), facts.movementPattern(), facts.muscleGroups()))
             .toList();
+    }
+
+    /**
+     * Übungen, die die Person sieht, nach ID (#99, Werkzeuge des KI-Trainers): für alle, auch deaktivierte oder
+     * zusammengeführte (Pläne und Einheiten verweisen weiter auf sie), und eigene; fremde eigene fehlen.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, ExerciseSummaryDto> visible(java.util.Collection<UUID> ids, UUID ownerId) {
+        Map<UUID, ExerciseSummaryDto> found = new java.util.LinkedHashMap<>();
+        store.visible(ids, ownerId).forEach(row -> found.put(row.id(), ExerciseSummaryDto.of(row)));
+        return found;
+    }
+
+    /** Gelistete Übung für alle mit dieser Slug-ID (#99); deaktivierte, abgelehnte und eigene fehlen. */
+    @Transactional(readOnly = true)
+    public Optional<ExerciseSummaryDto> listedBySlug(String slug) {
+        return slug == null || slug.isBlank() ? Optional.empty() : store.listedBySlug(slug.strip()).map(ExerciseSummaryDto::of);
     }
 
     /** Gesamtabzug der aktuellen Version, aus dem Cache, solange sich die Version nicht ändert. */

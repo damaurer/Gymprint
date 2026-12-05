@@ -21,6 +21,9 @@ public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession
     /** Einheiten, die nicht vor {@code from} beginnen: ihre Bestleistungen hängen von früheren Sätzen ab. */
     List<WorkoutSession> findAllByOwnerIdAndStartedAtGreaterThanEqualOrderByStartedAtAscIdAsc(UUID ownerId, Instant from);
 
+    /** Die letzten abgeschlossenen Einheiten, neueste zuerst (#99, Trainingsverlauf für den KI-Trainer). */
+    List<WorkoutSession> findByOwnerIdAndEndedAtIsNotNullOrderByEndedAtDescIdDesc(UUID ownerId, org.springframework.data.domain.Pageable page);
+
     /** Einheiten, die in {@code [from, to)} enden: eine Woche der Statistik (#77). */
     List<WorkoutSession> findAllByOwnerIdAndEndedAtGreaterThanEqualAndEndedAtLessThanOrderByEndedAtAscIdAsc(UUID ownerId, Instant from, Instant to);
 
