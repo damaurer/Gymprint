@@ -22,6 +22,7 @@ import {
   AiPurpose,
 } from './admin-api';
 import { AdminPage } from './admin-page';
+import { AdminAiCosts } from './ai-costs';
 import { AdminAiRuns } from './ai-runs';
 
 /** Formularwerte als Text, wie die Felder sie liefern. */
@@ -68,6 +69,7 @@ interface ConfigRow {
   selector: 'gp-admin-ai',
   imports: [
     ActionBar,
+    AdminAiCosts,
     AdminAiRuns,
     AdminPage,
     Button,
@@ -411,6 +413,8 @@ interface ConfigRow {
           </ul>
         }
       </section>
+
+      <gp-admin-ai-costs />
 
       <gp-admin-ai-runs />
 

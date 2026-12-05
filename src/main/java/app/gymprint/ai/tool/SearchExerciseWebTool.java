@@ -137,7 +137,16 @@ class SearchExerciseWebTool implements CoachTool {
         try {
             answer = session
                 .model()
-                .complete(new ToolModel.Structured(ExerciseResearch.prompt(name, hits, request.language()), ExerciseResearch.schema(json), ExerciseResearch.format(request.language()), 900, 0.2));
+                .complete(
+                    new ToolModel.Structured(
+                        ExerciseResearch.prompt(name, hits, request.language()),
+                        ExerciseResearch.schema(json),
+                        ExerciseResearch.format(request.language()),
+                        900,
+                        0.2,
+                        app.gymprint.ai.domain.AiUsageKind.WEB_SEARCH
+                    )
+                );
         } catch (RuntimeException e) {
             LOG.warn("Auswertung der Websuche fehlgeschlagen ({})", e.getClass().getSimpleName());
             answer = Optional.empty();

@@ -23,7 +23,9 @@
       "enabled": "KI-Trainer verwenden",
       "enabledHint": "Aus: Es gehen keine Daten an das Sprachmodell.",
       "programAuto": "Programm automatisch nach Leistung aktualisieren",
-      "programAutoHint": "Der Trainer prüft nachts deine Trainingsdaten und schlägt nur bei Bedarf eine Anpassung vor. „Jetzt aktualisieren“ auf Programm geht immer."
+      "programAutoHint": "Der Trainer prüft nachts deine Trainingsdaten und schlägt nur bei Bedarf eine Anpassung vor. „Jetzt aktualisieren“ auf Programm geht immer.",
+      "usage": "Verbrauch",
+      "usageHint": "Kosten des KI-Trainers je Monat und nach Art"
     },
     "training": {
       "effort": "Anstrengung je Satz",
@@ -414,6 +416,31 @@
         "newConsent": "Für neue Verbindungen brauchst du eine neue Einwilligung",
         "confirm": "Widerrufen und löschen",
         "pause": "Nur pausieren"
+      }
+    },
+    "usage": {
+      "title": "Verbrauch",
+      "month": "Laufender Monat · {{month}}",
+      "providerCost": "Kosten beim Anbieter des Sprachmodells, berechnet mit dem Preis am Tag des Aufrufs.",
+      "calls": "{{count}} Aufrufe",
+      "unpriced": "{{count}} Aufrufe ohne hinterlegten Preis: Die Kosten sind teilweise unbekannt.",
+      "today": "Heute {{runs}} von {{quota}} Anfragen an den Trainer",
+      "todayNoQuota": "Heute {{runs}} Anfragen an den Trainer",
+      "kinds": "Aufteilung im Monat",
+      "noKinds": "In diesem Monat noch kein Verbrauch.",
+      "share": "{{share}} %",
+      "months": "Letzte sechs Monate",
+      "stale": "Ohne Verbindung: Stand {{time}}.",
+      "unavailableTitle": "Verbrauch nicht verfügbar",
+      "unavailable": "Der Verbrauch lässt sich nur mit Verbindung laden. Versuche es später noch einmal.",
+      "kind": {
+        "chat": "Chat",
+        "plan": "Pläne und Programme",
+        "voice": "Sprachbefehle",
+        "equipment_photo": "Geräte per Foto",
+        "web_search": "Websuche nach Übungen",
+        "background": "Automatische Vorschläge",
+        "admin": "Sonstiges"
       }
     }
   }

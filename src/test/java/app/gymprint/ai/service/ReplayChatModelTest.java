@@ -46,6 +46,7 @@ class ReplayChatModelTest {
             properties,
             new AiSecrets(new org.springframework.mock.env.MockEnvironment()),
             new AiUsage(new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.core.instrument.MeterRegistry.class), java.time.Clock.systemUTC(), AiCostProperties.none()),
+            null,
             java.time.Clock.systemUTC(),
             json,
             new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(io.micrometer.observation.ObservationRegistry.class),

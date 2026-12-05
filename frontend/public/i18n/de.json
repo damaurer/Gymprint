@@ -255,7 +255,8 @@
       "quotaExceeded": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht. Morgen geht es weiter.",
       "proposalClosed": "Die Vorschau ist schon entschieden oder abgelaufen.",
       "onboardingClosed": "Das Erstgespräch ist schon abgeschlossen oder wurde abgebrochen.",
-      "onboardingInvalid": "Diese Angabe passt nicht. Prüfe den Wert."
+      "onboardingInvalid": "Diese Angabe passt nicht. Prüfe den Wert.",
+      "usageRange": "Der Zeitraum ist ungültig (höchstens 24 Monate)."
     },
     "rival": {
       "consentRequired": "Für den Kontrahenten-Modus brauchst du zuerst die Einwilligung.",

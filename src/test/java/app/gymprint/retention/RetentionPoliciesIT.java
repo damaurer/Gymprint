@@ -44,6 +44,7 @@ class RetentionPoliciesIT extends AbstractRepositoryIT {
     private static final Set<String> TESTED = Set.of(
         "ai-runs",
         "ai-usage-days",
+        "ai-usage-costs",
         "daily-counters",
         "idempotency-keys",
         "sync-changes",
@@ -127,6 +128,17 @@ class RetentionPoliciesIT extends AbstractRepositoryIT {
         purge("ai-usage-days");
 
         assertThat(jdbc.queryForList("select usage_date from ai_usage_day where owner_id = ?", LocalDate.class, owner)).containsExactly(CUTOFF_DAY);
+    }
+
+    @Test
+    void aiUsageCosts() {
+        UUID owner = newOwner();
+        usageCost(owner, CUTOFF_DAY.minusDays(1));
+        usageCost(owner, CUTOFF_DAY);
+
+        purge("ai-usage-costs");
+
+        assertThat(jdbc.queryForList("select usage_date from ai_usage_cost where owner_id = ?", LocalDate.class, owner)).containsExactly(CUTOFF_DAY);
     }
 
     @Test
@@ -351,6 +363,14 @@ class RetentionPoliciesIT extends AbstractRepositoryIT {
 
     private void usageDay(UUID owner, LocalDate day) {
         jdbc.update("insert into ai_usage_day (owner_id, usage_date, runs, updated_at) values (?, ?, 1, now())", owner, Date.valueOf(day));
+    }
+
+    private void usageCost(UUID owner, LocalDate day) {
+        jdbc.update(
+            "insert into ai_usage_cost (owner_id, usage_date, kind, model, calls, input_tokens, cache_write_tokens, cache_read_tokens, output_tokens, cost_micros, unpriced_calls, currency, updated_at) values (?, ?, 'chat', 'm', 1, 1, 0, 0, 1, 1, 0, 'USD', now())",
+            owner,
+            Date.valueOf(day)
+        );
     }
 
     private long change(UUID owner, String scope, Instant changedAt) {

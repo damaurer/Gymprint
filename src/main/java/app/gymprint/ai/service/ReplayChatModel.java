@@ -86,10 +86,19 @@ final class ReplayChatModel implements ChatModel {
         AssistantMessage answer = AssistantMessage.builder().content(fixture.text()).toolCalls(toolCalls).build();
         int promptTokens = messages.stream().mapToInt(message -> tokens(text(message))).sum();
         int completionTokens = tokens(fixture.text()) + toolCalls.stream().mapToInt(call -> tokens(call.arguments())).sum();
-        ChatResponseMetadata metadata = ChatResponseMetadata.builder()
-            .model(model)
-            .usage(new DefaultUsage(promptTokens, completionTokens))
-            .build();
+        AiTokens recorded = fixture.usage();
+        // Wie Spring AI bei Claude: Eingabe mit Cache-Anteilen, diese zusätzlich einzeln (#254)
+        DefaultUsage usage = recorded == null
+            ? new DefaultUsage(promptTokens, completionTokens)
+            : new DefaultUsage(
+                Math.toIntExact(recorded.prompt()),
+                Math.toIntExact(recorded.output()),
+                Math.toIntExact(recorded.prompt() + recorded.output()),
+                null,
+                recorded.cacheRead(),
+                recorded.cacheWrite()
+            );
+        ChatResponseMetadata metadata = ChatResponseMetadata.builder().model(model).usage(usage).build();
         return new ChatResponse(List.of(new Generation(answer)), metadata);
     }
 

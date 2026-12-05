@@ -312,4 +312,64 @@ describe('KI-Konfiguration (#96)', () => {
     expect(within(table).getByText('2,5 s')).toBeTruthy();
     await expectNoA11yViolations(harness.fixture.nativeElement);
   });
+
+  it('lists costs per person for a month and pages back (#254)', async () => {
+    const harness = await open$();
+    const first = await waitFor(() =>
+      backend.expectOne((request) => request.url === '/api/admin/ai/usage'),
+    );
+    const month = first.request.params.get('month') ?? '';
+    expect(month).toMatch(/^\d{4}-\d{2}$/);
+    first.flush({
+      month,
+      currency: 'USD',
+      totalMicros: 3_250_000,
+      unpricedCalls: 2,
+      people: [
+        {
+          displayName: 'Sam Sportler',
+          email: 'sam@example.org',
+          costMicros: 3_000_000,
+          calls: 12,
+          unpricedCalls: 0,
+          tokens: { input: 1000, cacheWrite: 0, cacheRead: 500, output: 200 },
+        },
+        {
+          displayName: null,
+          email: null,
+          costMicros: 250_000,
+          calls: 3,
+          unpricedCalls: 2,
+          tokens: { input: 10, cacheWrite: 0, cacheRead: 0, output: 5 },
+        },
+      ],
+    });
+    harness.detectChanges();
+    const table = await screen.findByRole('table', { name: 'Kosten je Person' });
+    expect(within(table).getByText('Sam Sportler')).toBeTruthy();
+    expect(within(table).getByText('sam@example.org')).toBeTruthy();
+    expect(within(table).getByText('1.700')).toBeTruthy();
+    expect(screen.getByText(/Summe: 3,25/)).toBeTruthy();
+    expect(screen.getByText(/2 Aufrufe ohne hinterlegten Preis/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Nächster Monat' })).toHaveProperty('disabled', true);
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voriger Monat' }));
+    const previous = await waitFor(() =>
+      backend.expectOne((request) => request.url === '/api/admin/ai/usage'),
+    );
+    const [year, value] = month.split('-').map(Number);
+    const expected =
+      value === 1 ? `${year - 1}-12` : `${year}-${String(value - 1).padStart(2, '0')}`;
+    expect(previous.request.params.get('month')).toBe(expected);
+    previous.flush({
+      month: expected,
+      currency: 'USD',
+      totalMicros: 0,
+      unpricedCalls: 0,
+      people: [],
+    });
+    harness.detectChanges();
+    expect(await screen.findByText('In diesem Monat keine Kosten.')).toBeTruthy();
+  });
 });

@@ -26,7 +26,7 @@ class AiUsageCostTest {
     }
 
     private static AiCostProperties costs(BigDecimal budget) {
-        return new AiCostProperties(budget, List.of(new ModelPrice("mistral-small-latest", new BigDecimal("0.10"), new BigDecimal("0.30"))));
+        return new AiCostProperties("USD", budget, List.of(new ModelPrice("mistral-small-latest", null, new BigDecimal("0.10"), null, null, new BigDecimal("0.30"))));
     }
 
     @Test

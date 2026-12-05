@@ -628,6 +628,20 @@
           "error": "Fehler",
           "cancelled": "Abgebrochen"
         }
+      },
+      "costs": {
+        "title": "Kosten je Person",
+        "previous": "Voriger Monat",
+        "next": "Nächster Monat",
+        "total": "Summe: {{amount}}",
+        "unpriced": "{{count}} Aufrufe ohne hinterlegten Preis (Kosten teilweise unbekannt).",
+        "empty": "In diesem Monat keine Kosten.",
+        "person": "Person",
+        "email": "E-Mail",
+        "cost": "Kosten",
+        "calls": "Aufrufe",
+        "tokens": "Tokens",
+        "note": "Kosten beim Anbieter, berechnet mit dem Preis am Tag des Aufrufs (gymprint.ai.costs). Monat in der Zeitzone der Person."
       }
     },
     "kpis": {

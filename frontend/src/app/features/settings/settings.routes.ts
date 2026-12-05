@@ -34,6 +34,13 @@ export const routes: Routes = [
     data: { title: 'settings.devices.title', back: '/settings' } satisfies PageData,
   },
   {
+    // KI-Verbrauch der Person (#254, FA-AI-19): Kosten im Monat, sechs Monate, Aufteilung nach Art; offline letzter Stand
+    path: 'ai-usage',
+    canMatch: [withAreaTranslations('settings')],
+    loadComponent: () => import('./ai-usage').then((m) => m.AiUsageSettings),
+    data: { title: 'settings.usage.title', back: '/settings' } satisfies PageData,
+  },
+  {
     // Kontrahenten-Modus (#115, FA-SET-13): Schalter, Werte, Details, Ruhezeiten, Widerruf; auch offline
     path: 'rivals',
     canMatch: [withAreaTranslations('settings')],

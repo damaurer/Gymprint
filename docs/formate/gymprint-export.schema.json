@@ -115,6 +115,7 @@
             "exerciseProposal": { "type": "array", "items": { "$ref": "#/$defs/coachExerciseProposal" } },
             "run": { "type": "array", "items": { "$ref": "#/$defs/coachRun" } },
             "usage": { "type": "array", "items": { "$ref": "#/$defs/coachUsage" } },
+            "usageCost": { "type": "array", "items": { "$ref": "#/$defs/coachUsageCost" } },
             "onboarding": { "type": "array", "items": { "$ref": "#/$defs/coachOnboarding" } }
           }
         },
@@ -619,6 +620,25 @@
         "runs": { "type": "integer", "minimum": 0 },
         "promptTokens": { "type": "integer", "minimum": 0 },
         "completionTokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "coachUsageCost": {
+      "description": "KI-Kosten je Tag, Art und Modell (#254, ADR 0110); costMicros in Millionstel der Währung, nicht importiert",
+      "type": "object",
+      "required": ["date", "kind", "model", "calls", "inputTokens", "cacheWriteTokens", "cacheReadTokens", "outputTokens", "costMicros", "unpricedCalls", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "kind": { "enum": ["chat", "plan", "voice", "equipment_photo", "web_search", "background", "admin"] },
+        "model": { "type": "string" },
+        "calls": { "type": "integer", "minimum": 0 },
+        "inputTokens": { "type": "integer", "minimum": 0 },
+        "cacheWriteTokens": { "type": "integer", "minimum": 0 },
+        "cacheReadTokens": { "type": "integer", "minimum": 0 },
+        "outputTokens": { "type": "integer", "minimum": 0 },
+        "costMicros": { "type": "integer", "minimum": 0 },
+        "unpricedCalls": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
       }
     },
     "coachOnboarding": {

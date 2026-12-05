@@ -352,6 +352,12 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 chatMessageId
             )
         );
+        creators.put("ai_usage_cost", () ->
+            jdbc.update(
+                "insert into ai_usage_cost (owner_id, usage_date, kind, model, calls, input_tokens, cache_write_tokens, cache_read_tokens, output_tokens, cost_micros, unpriced_calls, currency, updated_at) values (?, current_date, 'chat', 'm', 1, 1, 0, 0, 1, 1, 0, 'USD', now())",
+                owner
+            )
+        );
         creators.put("ai_usage_day", () ->
             jdbc.update("insert into ai_usage_day (owner_id, usage_date, runs, updated_at) values (?, current_date, 1, now())", owner)
         );

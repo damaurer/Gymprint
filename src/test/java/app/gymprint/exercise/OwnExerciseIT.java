@@ -228,6 +228,10 @@ class OwnExerciseIT extends AbstractRepositoryIT {
         assertThat(changes.get("changes").valueStream().filter(change -> change.get("id").asString().equals(id.toString())).toList())
             .last()
             .satisfies(change -> assertThat(change.get("data").get("visibility").asString()).isEqualTo("public"));
+
+        // Aufräumen: Der Vorschlag ist für alle sichtbar und hieße bei der Namenssuche anderer Tests (Trainer fragt nach
+        // „Bankdrücken“) sonst je nach Reihenfolge vor ex-bench-press
+        jdbc.update("update exercise set active = false where id = ?", id);
     }
 
     @Test

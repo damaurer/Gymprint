@@ -22,6 +22,11 @@ public interface ToolModel {
      * @param format Formathinweis für Anbieter ohne Schema-Ausgabe
      * @param maxTokens Obergrenze der Antwort
      * @param temperature Temperatur des Aufrufs
+     * @param usage Art des Verbrauchs für die Kosten je Person (#254); leer = aus der Aufgabe des Laufs
      */
-    record Structured(String prompt, String schema, String format, int maxTokens, double temperature) {}
+    record Structured(String prompt, String schema, String format, int maxTokens, double temperature, app.gymprint.ai.domain.AiUsageKind usage) {
+        public Structured(String prompt, String schema, String format, int maxTokens, double temperature) {
+            this(prompt, schema, format, maxTokens, temperature, null);
+        }
+    }
 }

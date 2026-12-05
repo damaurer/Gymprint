@@ -446,6 +446,11 @@ class AgentLoop {
                         .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
                         .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), request.format())
                 )
+                .advisors(advisor -> {
+                    if (request.usage() != null) {
+                        advisor.param(app.gymprint.ai.domain.AiUsageKind.CONTEXT_KEY, request.usage());
+                    }
+                })
                 .call()
                 .chatResponse();
             if (response == null || response.getResult() == null || response.getResult().getOutput() == null) {

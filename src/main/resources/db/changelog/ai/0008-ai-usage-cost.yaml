@@ -1,0 +1,98 @@
+# KI-Kosten je Person (#254, ADR 0110): je Person, Kalendertag (Zeitzone der Person), Zweck und Modell die Aufrufe,
+# die vier Token-Arten und die Kosten in Millionstel der Währung (Ganzzahl), berechnet beim Erfassen mit dem dann
+# gültigen Preis. Keine Inhalte.
+databaseChangeLog:
+  - changeSet:
+      id: ai-0008-ai-usage-cost
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: ai_usage_cost
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_ai_usage_cost_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: usage_date
+                  type: date
+                  constraints:
+                    nullable: false
+              # chat, plan, voice, equipment_photo, web_search, background (AiUsageKind)
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: model
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: calls
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: input_tokens
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cache_write_tokens
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cache_read_tokens
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: output_tokens
+                  type: bigint
+                  constraints:
+                    nullable: false
+              # Millionstel der Währung (Mikro-USD); nur Aufrufe mit Preis
+              - column:
+                  name: cost_micros
+                  type: bigint
+                  constraints:
+                    nullable: false
+              # Aufrufe ohne Preis in der Konfiguration: Kosten „unbekannt“
+              - column:
+                  name: unpriced_calls
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: ai_usage_cost
+            columnNames: owner_id, usage_date, kind, model
+            constraintName: pk_ai_usage_cost
+        - createIndex:
+            tableName: ai_usage_cost
+            indexName: ix_ai_usage_cost_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: ai_usage_cost
+            indexName: ix_ai_usage_cost_usage_date
+            columns:
+              - column:
+                  name: usage_date

@@ -40,6 +40,7 @@ public class ChatModelRegistry {
     private final AiProperties properties;
     private final AiSecrets secrets;
     private final AiUsage usage;
+    private final AiCostRecorder costs;
     private final Clock clock;
     private final JsonMapper json;
     private final ObjectProvider<ObservationRegistry> observations;
@@ -52,6 +53,7 @@ public class ChatModelRegistry {
         AiProperties properties,
         AiSecrets secrets,
         AiUsage usage,
+        AiCostRecorder costs,
         Clock clock,
         JsonMapper json,
         ObjectProvider<ObservationRegistry> observations,
@@ -61,6 +63,7 @@ public class ChatModelRegistry {
         this.properties = properties;
         this.secrets = secrets;
         this.usage = usage;
+        this.costs = costs;
         this.clock = clock;
         this.json = json;
         this.observations = observations;
@@ -137,7 +140,7 @@ public class ChatModelRegistry {
             model = new RecordingChatModel(model, Path.of(properties.recordDir()), json);
         }
         List<Advisor> advisors = new ArrayList<>();
-        advisors.add(new AiResilienceAdvisor(config.getPurpose(), config.getModel(), breaker, config.getConcurrency(), usage));
+        advisors.add(new AiResilienceAdvisor(config.getPurpose(), config.getModel(), breaker, config.getConcurrency(), usage, costs));
         advisors.addAll(requestAdvisors);
         return ChatClient.builder(model, observations.getIfAvailable(() -> ObservationRegistry.NOOP), null, null).defaultAdvisors(advisors).build();
     }

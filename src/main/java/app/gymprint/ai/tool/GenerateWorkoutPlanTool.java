@@ -153,7 +153,8 @@ class GenerateWorkoutPlanTool implements CoachTool {
                             PlanGenerator.schema(slots, json),
                             PlanGenerator.format(slots, request.language()),
                             200 + slots.size() * 80,
-                            properties.temperature()
+                            properties.temperature(),
+                            app.gymprint.ai.domain.AiUsageKind.PLAN
                         )
                     );
             } catch (RuntimeException e) {
