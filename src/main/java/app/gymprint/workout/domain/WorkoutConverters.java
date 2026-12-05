@@ -53,6 +53,14 @@ public final class WorkoutConverters {
     }
 
     @Converter
+    public static class SessionOriginConverter extends Base<SessionOrigin> {
+
+        public SessionOriginConverter() {
+            super(SessionOrigin.class);
+        }
+    }
+
+    @Converter
     public static class ExerciseStatusConverter extends Base<ExerciseStatus> {
 
         public ExerciseStatusConverter() {

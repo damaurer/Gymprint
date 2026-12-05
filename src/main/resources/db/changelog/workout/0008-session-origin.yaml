@@ -1,0 +1,16 @@
+# Herkunft einer Einheit (#94, ADR 0067): recorded (im Training erfasst) oder imported (aus einer Sicherung).
+# Bestehende Einheiten sind erfasst.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0008-session-origin
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: workout_session
+            columns:
+              - column:
+                  name: origin
+                  type: varchar(20)
+                  defaultValue: recorded
+                  constraints:
+                    nullable: false

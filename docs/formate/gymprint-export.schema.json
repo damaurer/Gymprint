@@ -91,7 +91,7 @@
           }
         },
         "gyms": {
-          "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
+          "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import (#94) legt die Vorlieben nur an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter; eigene Homegyms legt er neu an, wenn es keins mit dieser ID oder diesem Namen gibt, samt ihren Geräten.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -100,6 +100,7 @@
             "createdEquipmentModel": { "type": "array", "items": { "$ref": "#/$defs/createdEquipmentModel" } },
             "gymAbuseReport": { "type": "array", "items": { "$ref": "#/$defs/gymAbuseReport" } },
             "homegym": { "type": "array", "items": { "$ref": "#/$defs/homegym" } },
+            "homegymEquipment": { "type": "array", "items": { "$ref": "#/$defs/homegymEquipment" } },
             "homegymShare": { "type": "array", "items": { "$ref": "#/$defs/homegymShare" } },
             "homegymMembership": { "type": "array", "items": { "$ref": "#/$defs/homegymMembership" } },
             "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
@@ -249,7 +250,7 @@
       }
     },
     "homegym": {
-      "description": "Eigenes Homegym (#89, FA-GYM-18): nur Name und Zeitzone, ohne Adresse. Nur Auskunft: Der Import legt keins an.",
+      "description": "Eigenes Homegym (#89, FA-GYM-18): nur Name und Zeitzone, ohne Adresse. Der Import legt es neu an, wenn die Person keins mit dieser ID oder diesem Namen hat (#94).",
       "type": "object",
       "required": ["id", "name", "timeZone", "createdAt"],
       "additionalProperties": false,
@@ -258,6 +259,22 @@
         "name": { "type": "string" },
         "timeZone": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "homegymEquipment": {
+      "description": "Gerät in einem eigenen Homegym (#94): Gerätedatensatz, Anzahl, Bereich; Gewichte nur, wenn sie vom Datensatz abweichen. Der Import übernimmt es nur für neu angelegte Homegyms und nur mit einem vorhandenen Datensatz.",
+      "type": "object",
+      "required": ["id", "gymId", "modelId", "quantity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "gymId": { "type": "string", "format": "uuid" },
+        "modelId": { "type": "string", "format": "uuid" },
+        "quantity": { "type": "integer", "minimum": 1 },
+        "area": { "$ref": "#/$defs/nullableString" },
+        "weightMin": { "type": ["number", "null"], "minimum": 0 },
+        "weightMax": { "type": ["number", "null"], "minimum": 0 },
+        "weightStep": { "type": ["number", "null"], "minimum": 0 }
       }
     },
     "homegymShare": {
@@ -848,6 +865,10 @@
         "plannedFor": { "type": ["string", "null"], "format": "date" },
         "gymId": { "type": ["string", "null"], "format": "uuid" },
         "gymSource": { "enum": ["location", "chosen", "fixed", "none", null] },
+        "origin": {
+          "enum": ["recorded", "imported"],
+          "description": "Herkunft (#94): erfasst oder importiert; importierte Einheiten lösen keine Mitteilungen aus. Der Import setzt immer imported."
+        },
         "durationSeconds": { "type": "integer", "minimum": 0 },
         "activeSeconds": { "type": "integer", "minimum": 0 },
         "pauseSeconds": { "type": "integer", "minimum": 0 },

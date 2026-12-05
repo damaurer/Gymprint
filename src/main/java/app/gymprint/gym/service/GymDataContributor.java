@@ -1,5 +1,6 @@
 package app.gymprint.gym.service;
 
+import app.gymprint.account.data.ImportIds;
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
@@ -11,6 +12,7 @@ import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.GymContributionBan;
 import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.domain.GymMember;
+import app.gymprint.gym.domain.GymSearchText;
 import app.gymprint.gym.domain.GymShare;
 import app.gymprint.gym.domain.UserGymPreference;
 import app.gymprint.gym.repository.EquipmentModelRepository;
@@ -24,6 +26,8 @@ import app.gymprint.gym.repository.GymShareRepository;
 import app.gymprint.gym.repository.UserGymPreferenceRepository;
 import app.gymprint.web.rest.errors.GymprintException;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +54,7 @@ class GymDataContributor implements UserDataContributor {
     static final String HOMEGYM = "homegym";
     static final String HOMEGYM_SHARE = "homegymShare";
     static final String HOMEGYM_MEMBERSHIP = "homegymMembership";
+    static final String HOMEGYM_EQUIPMENT = "homegymEquipment";
 
     private final UserGymPreferenceRepository preferences;
     private final GymContributionBanRepository bans;
@@ -62,6 +67,8 @@ class GymDataContributor implements UserDataContributor {
     private final GymShareRepository shares;
     private final GymMemberRepository members;
     private final HomegymSharing sharing;
+    private final GymService service;
+    private final GymEquipmentService gymEquipment;
 
     GymDataContributor(
         UserGymPreferenceRepository preferences,
@@ -74,8 +81,12 @@ class GymDataContributor implements UserDataContributor {
         GymChangeStore history,
         GymShareRepository shares,
         GymMemberRepository members,
-        HomegymSharing sharing
+        HomegymSharing sharing,
+        GymService service,
+        GymEquipmentService gymEquipment
     ) {
+        this.service = service;
+        this.gymEquipment = gymEquipment;
         this.preferences = preferences;
         this.bans = bans;
         this.counter = counter;
@@ -156,6 +167,11 @@ class GymDataContributor implements UserDataContributor {
                 writer.write(HOMEGYM, new HomegymRecord(gym.getId(), gym.getName(), gym.getTimeZone(), gym.getCreatedAt()));
             }
         }
+        for (Gym gym : gyms.findAllByHomeOwnerIdOrderByIdAsc(ownerId)) {
+            if (!gym.isDeleted()) {
+                gymEquipment.homeEquipment(gym.getId()).forEach(item -> writer.write(HOMEGYM_EQUIPMENT, item));
+            }
+        }
         for (GymShare share : shares.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             writer.write(
                 HOMEGYM_SHARE,
@@ -170,12 +186,78 @@ class GymDataContributor implements UserDataContributor {
         }
     }
 
+    /**
+     * Import (#94): eigene Homegyms werden neu angelegt, wenn es sie bei der Person weder unter ihrer ID noch unter
+     * ihrem Namen gibt, samt ihren Geräten (Gerätedatensätze über ihre ID); vorhandene Homegyms behalten ihren Stand.
+     * Danach die Vorlieben, wenn es noch keine gibt, mit Verweisen auf die importierten Homegyms. Öffentliche Gyms,
+     * Gerätedatensätze, Meldungen, Teilen-Links, Mitnutzungen und Ausschlüsse kommen nicht aus einer Datei.
+     */
     @Override
     public ImportResult importData(UUID ownerId, UserDataReader reader, ImportMode mode) {
         long created = 0;
         long existing = 0;
         long conflicts = 0;
-        for (GymPreferenceRecord record : reader.read(PREFERENCE, GymPreferenceRecord.class)) {
+        ImportIds ids = reader.ids();
+        Map<String, UUID> ownByName = new HashMap<>();
+        Set<UUID> own = new HashSet<>();
+        for (Gym gym : gyms.findAllByHomeOwnerIdOrderByIdAsc(ownerId)) {
+            if (!gym.isDeleted()) {
+                ownByName.putIfAbsent(GymSearchText.normalize(gym.getName()), gym.getId());
+                own.add(gym.getId());
+            }
+        }
+        Set<UUID> fresh = new HashSet<>();
+        for (HomegymRecord record : reader.read(HOMEGYM, HomegymRecord.class)) {
+            if (record.id() != null && own.contains(record.id())) {
+                existing++;
+                continue;
+            }
+            UUID sameName = record.name() == null ? null : ownByName.get(GymSearchText.normalize(record.name()));
+            if (sameName != null) {
+                ids.map(record.id(), sameName);
+                existing++;
+                continue;
+            }
+            UUID id = record.id() == null ? UUID.randomUUID() : record.id();
+            if (gyms.findById(id).isPresent()) {
+                id = ImportIds.replacement(ownerId, id);
+            }
+            if (gyms.findById(id).isPresent()) {
+                id = UUID.randomUUID();
+            }
+            try {
+                id = service.insertHomeFromImport(ownerId, id, record.name(), record.timeZone());
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
+            }
+            ids.map(record.id(), id);
+            ownByName.putIfAbsent(GymSearchText.normalize(record.name()), id);
+            own.add(id);
+            fresh.add(id);
+            created++;
+        }
+        for (GymEquipmentService.HomeEquipment record : reader.read(HOMEGYM_EQUIPMENT, GymEquipmentService.HomeEquipment.class)) {
+            UUID gymId = ids.resolve(record.gymId());
+            if (gymId == null || !own.contains(gymId)) {
+                conflicts++;
+                continue;
+            }
+            if (!fresh.contains(gymId)) {
+                // Vorhandenes Homegym: dessen Stand bleibt
+                existing++;
+                continue;
+            }
+            try {
+                gymEquipment.importHome(ownerId, gymId, record);
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
+            }
+            created++;
+        }
+        for (GymPreferenceRecord file : reader.read(PREFERENCE, GymPreferenceRecord.class)) {
+            GymPreferenceRecord record = resolved(file, ids);
             var current = preferences.findByIdAndOwnerId(ownerId, ownerId);
             if (current.isPresent()) {
                 if (GymPreferenceRecord.of(current.get()).equals(record)) {
@@ -186,11 +268,21 @@ class GymDataContributor implements UserDataContributor {
                 continue;
             }
             created++;
-            if (mode == ImportMode.APPLY) {
-                handler.create(ownerId, usable(ownerId, record));
-            }
+            handler.create(ownerId, usable(ownerId, record));
         }
         return new ImportResult(SECTION, created, existing, conflicts);
+    }
+
+    private static GymPreferenceRecord resolved(GymPreferenceRecord record, ImportIds ids) {
+        List<UUID> favorites = record.favorites() == null ? null : record.favorites().stream().map(ids::resolve).toList();
+        Map<String, UUID> lastUsed = null;
+        if (record.lastUsed() != null) {
+            lastUsed = new LinkedHashMap<>();
+            for (Map.Entry<String, UUID> entry : record.lastUsed().entrySet()) {
+                lastUsed.put(entry.getKey(), ids.resolve(entry.getValue()));
+            }
+        }
+        return new GymPreferenceRecord(ids.resolve(record.homeGymId()), record.providerId(), favorites, lastUsed);
     }
 
     /** Nur Verweise, die die Person heute noch setzen dürfte; der Rest fällt weg, statt den Import scheitern zu lassen. */

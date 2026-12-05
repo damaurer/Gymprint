@@ -60,5 +60,7 @@ public class WebConfiguration implements WebMvcConfigurer {
             .addInterceptor(new ConsentRequiredInterceptor(currentUser, consents, notices))
             .addPathPatterns("/api/**")
             .excludePathPatterns("/api/account", "/api/account/**", "/api/public/**", "/api/admin/**");
+        // Der Import (#94) schreibt Trainingsdaten und verlangt deshalb die Einwilligung, obwohl er unter dem Konto liegt
+        registry.addInterceptor(new ConsentRequiredInterceptor(currentUser, consents, notices)).addPathPatterns("/api/account/import", "/api/account/import/**");
     }
 }

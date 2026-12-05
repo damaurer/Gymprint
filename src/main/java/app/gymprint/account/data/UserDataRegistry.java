@@ -12,10 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import org.springframework.core.OrderComparator;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -28,8 +32,10 @@ public class UserDataRegistry {
 
     private final List<UserDataContributor> contributors;
     private final JsonMapper json;
+    private final PlatformTransactionManager transactions;
 
-    public UserDataRegistry(List<UserDataContributor> contributors, JsonMapper json) {
+    public UserDataRegistry(List<UserDataContributor> contributors, JsonMapper json, PlatformTransactionManager transactions) {
+        this.transactions = transactions;
         List<UserDataContributor> sorted = new ArrayList<>(contributors);
         sorted.sort(OrderComparator.INSTANCE);
         this.contributors = List.copyOf(sorted);
@@ -80,10 +86,49 @@ public class UserDataRegistry {
         return contributors.stream().map(UserDataContributor::section).toList();
     }
 
-    /** Alle Abschnitte in einer Transaktion; im Trockenlauf wird nichts geschrieben. */
-    @Transactional
+    /** Alle Abschnitte eines Dokuments im Speicher (Tests, kleine Dateien); siehe {@link #importData(UUID, Function, Predicate, ImportMode)}. */
     public List<ImportResult> importData(UUID ownerId, UserDataDocument document, ImportMode mode) {
-        return contributors.stream().map(contributor -> contributor.importData(ownerId, document.reader(contributor.section()), mode)).toList();
+        return importData(ownerId, document::reader, section -> true, mode);
+    }
+
+    /**
+     * Import aller Abschnitte in Export-Reihenfolge in einer Transaktion (#94). {@code readers} liefert je Abschnitt die
+     * Quelle, {@code includeSection} wählt aus (Einstellungen nur auf Wunsch); ausgelassene Abschnitte fehlen im
+     * Ergebnis. Alle Beiträge teilen sich die {@link ImportIds} des Laufs. Der Probelauf ({@link ImportMode#PREVIEW})
+     * schreibt wie die Ausführung, läuft aber in einer eigenen Transaktion, die am Ende zurückgerollt wird.
+     */
+    public List<ImportResult> importData(UUID ownerId, Function<String, UserDataReader> readers, Predicate<String> includeSection, ImportMode mode) {
+        TransactionTemplate template = new TransactionTemplate(transactions);
+        if (mode == ImportMode.PREVIEW) {
+            template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        }
+        return template.execute(status -> {
+            if (mode == ImportMode.PREVIEW) {
+                status.setRollbackOnly();
+            }
+            ImportIds ids = new ImportIds();
+            List<ImportResult> results = new ArrayList<>();
+            for (UserDataContributor contributor : contributors) {
+                if (includeSection.test(contributor.section())) {
+                    results.add(contributor.importData(ownerId, withIds(readers.apply(contributor.section()), ids), mode));
+                }
+            }
+            return List.copyOf(results);
+        });
+    }
+
+    private static UserDataReader withIds(UserDataReader reader, ImportIds ids) {
+        return new UserDataReader() {
+            @Override
+            public <T> List<T> read(String type, Class<T> recordType) {
+                return reader.read(type, recordType);
+            }
+
+            @Override
+            public ImportIds ids() {
+                return ids;
+            }
+        };
     }
 
     /** Zahl der Datensätze je Abschnitt. */

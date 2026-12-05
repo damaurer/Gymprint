@@ -61,6 +61,75 @@ test.describe('Daten exportieren', () => {
   });
 });
 
+test.describe('Daten importieren', () => {
+  test.use(signedIn);
+
+  test('zeigt eine Vorschau, importiert einen Plan und legt ihn beim zweiten Mal nicht doppelt an', async ({
+    page,
+    context,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'nur ein Projekt je Konto');
+    await openSettings(page);
+    const name = `Import ${Date.now()}`;
+    const file = {
+      name: 'gymprint-export.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          format: 'gymprint-export',
+          schemaVersion: 1,
+          exportedAt: new Date().toISOString(),
+          sections: {
+            plans: {
+              plan: [
+                {
+                  id: crypto.randomUUID(),
+                  name,
+                  description: null,
+                  tags: [],
+                  origin: 'own',
+                  archived: false,
+                  exercises: [],
+                },
+              ],
+            },
+          },
+        }),
+      ),
+    };
+
+    await page.getByTestId('settings-import-file').setInputFiles(file);
+    const preview = page.getByTestId('settings-import-preview');
+    await expect(preview).toContainText('Übernommen werden: 1 Pläne');
+    await expect(preview).toContainText('Kontrahenten-Verbindungen, Einwilligungen');
+    await page.getByTestId('settings-import-apply').click();
+    await expect(page.getByTestId('settings-import-done')).toContainText('Importiert: 1 Pläne');
+
+    // Derselbe Import noch einmal: schon vorhanden, nichts zu importieren
+    await page.getByTestId('settings-import-file').setInputFiles(file);
+    await expect(preview).toContainText('Schon vorhanden: 1 Pläne');
+    await expect(page.getByTestId('settings-import-apply')).toBeDisabled();
+
+    // Ungültige Dateien werden mit Grund abgelehnt
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await page.getByTestId('settings-import-file').setInputFiles({
+      name: 'x.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"a":1}'),
+    });
+    await expect(page.getByRole('alert')).toContainText('Dieses Dateiformat kennt Gymprint nicht');
+
+    // Ohne Verbindung gesperrt, mit Grund
+    await context.setOffline(true);
+    await expect(page.getByTestId('settings-import')).toBeDisabled();
+    await expect(page.getByText('Importieren geht nur mit Verbindung.')).toBeVisible();
+    await context.setOffline(false);
+
+    await page.goto('/plans');
+    await expect(page.getByText(name)).toBeVisible();
+  });
+});
+
 test.describe('Konto löschen', () => {
   test('löscht nach doppelter Bestätigung alle Daten und das Konto beim Anmeldedienst', async ({
     page,

@@ -14,6 +14,10 @@ import org.springframework.data.repository.query.Param;
 public interface WorkoutSessionRepository extends OwnedRepository<WorkoutSession> {
     List<WorkoutSession> findAllByOwnerIdOrderByStartedAtAscIdAsc(UUID ownerId);
 
+    /** IDs der Einheiten in zeitlicher Reihenfolge, ohne sie zu laden (Neuberechnung großer Verläufe, #94). */
+    @Query("select s.id from WorkoutSession s where s.ownerId = :ownerId order by s.startedAt asc, s.id asc")
+    List<UUID> findIdsByOwnerId(@Param("ownerId") UUID ownerId);
+
     /** Einheiten, die nicht vor {@code from} beginnen: ihre Bestleistungen hängen von früheren Sätzen ab. */
     List<WorkoutSession> findAllByOwnerIdAndStartedAtGreaterThanEqualOrderByStartedAtAscIdAsc(UUID ownerId, Instant from);
 

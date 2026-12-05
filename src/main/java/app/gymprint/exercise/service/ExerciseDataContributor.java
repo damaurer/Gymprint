@@ -1,5 +1,6 @@
 package app.gymprint.exercise.service;
 
+import app.gymprint.account.data.ImportIds;
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
@@ -8,11 +9,14 @@ import app.gymprint.account.data.UserDataReader;
 import app.gymprint.account.data.UserDataStatistic;
 import app.gymprint.account.data.UserDataWriter;
 import app.gymprint.exercise.domain.Exercise;
+import app.gymprint.exercise.domain.ExerciseSearchText;
 import app.gymprint.exercise.domain.ExerciseVisibility;
 import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.exercise.repository.ExerciseRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
+import app.gymprint.web.rest.errors.GymprintException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,14 +135,24 @@ class ExerciseDataContributor implements UserDataContributor {
     }
 
     /**
-     * Gleiche ID bei der Person: gleich oder Konflikt, nie überschrieben. Ist die ID anderweitig vergeben (Grundbestand,
-     * andere Person), bekommt die Übung eine neue; Verweise darauf gleicht der Import der Pläne ab (#94).
+     * Gleiche ID bei der Person: gleich oder Konflikt, nie überschrieben. Sonst wird eine eigene Übung mit gleichem
+     * Namen wiederverwendet (Dublettenprüfung aus #56); erst dann neu angelegt, immer als eigene Übung (ein Vorschlag
+     * für alle wird nicht wiederholt), mit abgeleiteter ID, wenn die ID anderweitig vergeben ist. Ersetzte
+     * IDs gehen an {@link ImportIds}, damit Pläne und Einheiten auf die richtige Übung zeigen
+     * (#94). Ungültige Angaben zählen als Konflikt.
      */
     @Override
     public ImportResult importData(UUID ownerId, UserDataReader reader, ImportMode mode) {
         long created = 0;
         long existing = 0;
         long conflicts = 0;
+        Map<String, UUID> ownByName = new HashMap<>();
+        for (Exercise own : exercises.findAllByOwnerIdOrderByIdAsc(ownerId)) {
+            UUID target = own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId();
+            ownByName.putIfAbsent(nameKey(own.getNameDe()), target);
+            ownByName.putIfAbsent(nameKey(own.getNameEn()), target);
+        }
+        ownByName.remove("");
         for (ExerciseRecord record : reader.read(TYPE, ExerciseRecord.class)) {
             Optional<Exercise> current = record.id() == null ? Optional.empty() : exercises.findByIdAndOwnerId(record.id(), ownerId);
             if (current.isPresent()) {
@@ -149,10 +163,21 @@ class ExerciseDataContributor implements UserDataContributor {
                 }
                 continue;
             }
-            created++;
-            if (mode == ImportMode.APPLY) {
-                UUID id = record.id() == null || exercises.existsById(record.id()) ? UUID.randomUUID() : record.id();
-                Exercise entity = Exercise.member(id, ownerId);
+            Optional<UUID> usable = Optional.ofNullable(ownByName.get(nameKey(record.nameDe()))).or(() -> Optional.ofNullable(ownByName.get(nameKey(record.nameEn()))));
+            if (usable.isPresent()) {
+                reader.ids().map(record.id(), usable.get());
+                existing++;
+                continue;
+            }
+            UUID id = record.id() == null ? UUID.randomUUID() : record.id();
+            if (exercises.existsById(id)) {
+                id = ImportIds.replacement(ownerId, id);
+            }
+            if (exercises.existsById(id)) {
+                id = UUID.randomUUID();
+            }
+            Exercise entity = Exercise.member(id, ownerId);
+            try {
                 // Gleiche Prüfung wie bei der Synchronisation, damit keine ungültigen Werte aus Dateien kommen
                 record
                     .editable()
@@ -160,11 +185,23 @@ class ExerciseDataContributor implements UserDataContributor {
                     .stream()
                     .filter(field -> field.getValue() != null)
                     .forEach(field -> handler.set(entity, field.getKey(), field.getValue()));
-                Exercise saved = handler.save(entity);
-                changes.record(ownerId, ExerciseSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
             }
+            Exercise saved = handler.save(entity);
+            changes.record(ownerId, ExerciseSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+            reader.ids().map(record.id(), saved.getId());
+            ownByName.putIfAbsent(nameKey(saved.getNameDe()), saved.getId());
+            ownByName.putIfAbsent(nameKey(saved.getNameEn()), saved.getId());
+            ownByName.remove("");
+            created++;
         }
         return new ImportResult(SECTION, created, existing, conflicts);
+    }
+
+    private static String nameKey(String name) {
+        return name == null ? "" : ExerciseSearchText.normalize(name);
     }
 
     @Override

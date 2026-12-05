@@ -28,6 +28,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -414,6 +415,71 @@ public class GymEquipmentService {
         changes.recordScoped(GymService.scope(gymId), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
         executability.markDue(List.of(gymId));
         return dtos(viewer, List.of(saved)).getFirst();
+    }
+
+    /** Gerät eines Homegyms im Export (#94); Gewichte nur, wenn sie am Gerät vom Datensatz abweichen. */
+    public record HomeEquipment(UUID id, UUID gymId, UUID modelId, int quantity, String area, BigDecimal weightMin, BigDecimal weightMax, BigDecimal weightStep) {
+        static HomeEquipment of(GymEquipment item) {
+            return new HomeEquipment(
+                item.getId(),
+                item.getGymId(),
+                item.getModelId(),
+                item.getQuantity(),
+                item.getArea(),
+                item.isWeightMinCustom() ? item.getWeightMin() : null,
+                item.isWeightMaxCustom() ? item.getWeightMax() : null,
+                item.isWeightStepCustom() ? item.getWeightStep() : null
+            );
+        }
+    }
+
+    /** Vorhandene, nicht entfernte Geräte eines Homegyms für den Export (#94). */
+    List<HomeEquipment> homeEquipment(UUID gymId) {
+        return equipment.findAllByGymIdOrderByIdAsc(gymId).stream().filter(item -> item.getStatus() != EquipmentStatus.REMOVED).map(HomeEquipment::of).toList();
+    }
+
+    /**
+     * Gerät eines aus einer Sicherung neu angelegten Homegyms (#94): wie Übernehmen, aber ohne Tageslimit und ohne
+     * Bestätigung; der Gerätedatensatz wird über seine ID wiederverwendet (zusammengeführt: das Ziel). Ohne eigene
+     * Transaktion (der Import läuft in einer); ungültige Werte oder ein fehlender Datensatz werfen
+     * {@link app.gymprint.web.rest.errors.GymprintException} und verwerfen nur dieses Gerät.
+     */
+    UUID importHome(UUID viewer, UUID gymId, HomeEquipment record) {
+        EquipmentModel model = models.findById(record.modelId()).orElseThrow(GymErrors::invalid);
+        for (int hop = 0; model.getMergedIntoId() != null && hop < 5; hop++) {
+            model = models.findById(model.getMergedIntoId()).orElseThrow(GymErrors::invalid);
+        }
+        if (!model.isReviewable()) {
+            throw GymErrors.modelNotReviewable();
+        }
+        UUID id = record.id() == null ? UUID.randomUUID() : record.id();
+        if (equipment.findById(id).isPresent()) {
+            id = app.gymprint.account.data.ImportIds.replacement(viewer, id);
+        }
+        if (equipment.findById(id).isPresent()) {
+            id = UUID.randomUUID();
+        }
+        GymEquipment item = new GymEquipment(id, gymId, model);
+        // Gleiche Prüfung wie beim Übernehmen über die Warteschlange
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("quantity", record.quantity());
+        body.put("area", record.area());
+        if (record.weightMin() != null) {
+            body.put("weightMin", record.weightMin());
+        }
+        if (record.weightMax() != null) {
+            body.put("weightMax", record.weightMax());
+        }
+        if (record.weightStep() != null) {
+            body.put("weightStep", record.weightStep());
+        }
+        applyValues(item, model, EquipmentInput.equipment(body, id, Action.ADOPT));
+        item.confirmed(clock.instant());
+        GymEquipment saved = equipment.saveAndFlush(item);
+        history.record(viewer, new GymChangeService.Change(gymId, model.getId(), saved.getId(), GymChangeService.EQUIPMENT_ADDED, null, values(saved)));
+        changes.recordScoped(GymService.scope(gymId), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        executability.markDue(List.of(gymId));
+        return saved.getId();
     }
 
     private GymEquipmentDto update(UUID viewer, GymEquipment item, EquipmentModel model, EquipmentChange change) {

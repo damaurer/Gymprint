@@ -15,6 +15,7 @@ import { DangerSettings } from './danger';
 import { DataSettings } from './data';
 import { GymSettings } from './gym';
 import { HelpSettings } from './help';
+import { ImportSettings } from './import';
 import { InvitationSettings } from './invitations';
 import { ReminderSettings } from './reminders';
 import { StatisticsSettings } from './statistics';
@@ -25,7 +26,7 @@ import { VoiceSettings } from './voice';
  * Spalten. Gruppen späterer Module (Kontrahenten) kommen mit ihrer Aufgabe dazu; Erinnerungen seit #92.
  * Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen, Kennzahlen und Konto löschen
  * geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte. Datenexport und
- * Gefahrenbereich seit #52.
+ * Gefahrenbereich seit #52, Import einer Sicherung seit #94.
  */
 @Component({
   selector: 'gp-settings',
@@ -38,6 +39,7 @@ import { VoiceSettings } from './voice';
     DataSettings,
     GymSettings,
     HelpSettings,
+    ImportSettings,
     InstallHint,
     InvitationSettings,
     ReminderSettings,
@@ -127,6 +129,7 @@ import { VoiceSettings } from './voice';
         <gp-appearance-settings />
         <gp-install-hint showStatus />
         <gp-data-settings />
+        <gp-import-settings />
       </section>
 
       <section class="group" aria-labelledby="settings-account">

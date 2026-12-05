@@ -340,6 +340,22 @@ public class GymService {
         return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
     }
 
+    /**
+     * Homegym aus einer Sicherung (#94): wie {@link #insertHomeFromSync}, aber ohne Tageslimit, weil die Person nur
+     * ihre eigenen Daten zurückholt. Ohne eigene Transaktion, damit ungültige Angaben (Ausnahme) nur diesen Datensatz
+     * verwerfen; der Aufrufer läuft im Import.
+     */
+    UUID insertHomeFromImport(UUID viewer, UUID id, String name, String timeZone) {
+        GymInput input = new GymInput(name, null, null, null, null, null, null, null, timeZone, false).validatedHome();
+        Gym saved = gyms.saveAndFlush(Gym.home(id, input.name(), input.deviceTimeZone(), viewer));
+        changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        Map<String, Object> created = new java.util.LinkedHashMap<>();
+        created.put("name", saved.getName());
+        created.put("kind", GymKind.HOME.wire());
+        history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CREATED, null, created));
+        return saved.getId();
+    }
+
     private GymDto insert(UUID viewer, UUID id, GymInput input, Provider provider) {
         guard.count(viewer);
         Gym gym = new Gym(

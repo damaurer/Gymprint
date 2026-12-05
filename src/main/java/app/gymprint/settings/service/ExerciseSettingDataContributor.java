@@ -1,5 +1,6 @@
 package app.gymprint.settings.service;
 
+import app.gymprint.account.data.ImportIds;
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
@@ -74,10 +75,18 @@ class ExerciseSettingDataContributor implements UserDataContributor {
             fields.put("changedAt", changedAt);
             return fields;
         }
+
+        ExerciseSettingRecord resolved(ImportIds ids) {
+            return new ExerciseSettingRecord(ids.resolve(exerciseId), trackingType, params, setCount, restSeconds, source, changedAt);
+        }
     }
 
     /** Geräteeinstellungen im Export; Gym leer = „ohne Gym“, sonst je Gym (#86). */
-    record EquipmentSettingRecord(UUID exerciseId, UUID gymId, List<Map<String, String>> entries, String changedAt) {}
+    record EquipmentSettingRecord(UUID exerciseId, UUID gymId, List<Map<String, String>> entries, String changedAt) {
+        EquipmentSettingRecord resolved(ImportIds ids) {
+            return new EquipmentSettingRecord(ids.resolve(exerciseId), ids.resolve(gymId), entries, changedAt);
+        }
+    }
 
     @Override
     public int getOrder() {
@@ -127,7 +136,8 @@ class ExerciseSettingDataContributor implements UserDataContributor {
         long created = 0;
         long existing = 0;
         long conflicts = 0;
-        for (ExerciseSettingRecord record : reader.read(EXERCISE_TYPE, ExerciseSettingRecord.class)) {
+        for (ExerciseSettingRecord file : reader.read(EXERCISE_TYPE, ExerciseSettingRecord.class)) {
+            ExerciseSettingRecord record = file.resolved(reader.ids());
             if (!usable(ownerId, record.exerciseId())) {
                 conflicts++;
                 continue;
@@ -144,17 +154,16 @@ class ExerciseSettingDataContributor implements UserDataContributor {
                 }
                 continue;
             }
-            if (mode == ImportMode.APPLY) {
-                try {
-                    exerciseHandler.create(ownerId, record.exerciseId(), record.fields(), FieldClocks.empty());
-                } catch (GymprintException e) {
-                    conflicts++;
-                    continue;
-                }
+            try {
+                exerciseHandler.create(ownerId, record.exerciseId(), record.fields(), FieldClocks.empty());
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
             }
             created++;
         }
-        for (EquipmentSettingRecord record : reader.read(EQUIPMENT_TYPE, EquipmentSettingRecord.class)) {
+        for (EquipmentSettingRecord file : reader.read(EQUIPMENT_TYPE, EquipmentSettingRecord.class)) {
+            EquipmentSettingRecord record = file.resolved(reader.ids());
             if (!usable(ownerId, record.exerciseId()) || (record.gymId() != null && !equipmentHandler.gymReadable(ownerId, record.gymId()))) {
                 conflicts++;
                 continue;
@@ -172,16 +181,14 @@ class ExerciseSettingDataContributor implements UserDataContributor {
                 }
                 continue;
             }
-            if (mode == ImportMode.APPLY) {
-                Map<String, Object> fields = new LinkedHashMap<>();
-                fields.put("entries", record.entries());
-                fields.put("changedAt", record.changedAt());
-                try {
-                    equipmentHandler.create(ownerId, record.exerciseId(), record.gymId(), fields, FieldClocks.empty());
-                } catch (GymprintException e) {
-                    conflicts++;
-                    continue;
-                }
+            Map<String, Object> fields = new LinkedHashMap<>();
+            fields.put("entries", record.entries());
+            fields.put("changedAt", record.changedAt());
+            try {
+                equipmentHandler.create(ownerId, record.exerciseId(), record.gymId(), fields, FieldClocks.empty());
+            } catch (GymprintException e) {
+                conflicts++;
+                continue;
             }
             created++;
         }

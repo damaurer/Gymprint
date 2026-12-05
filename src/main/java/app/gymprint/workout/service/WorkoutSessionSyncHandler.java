@@ -443,6 +443,30 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         return saved;
     }
 
+    /**
+     * Speichert eine neu berechnete Einheit ({@link WorkoutRecalculation}): neue Version und Meldung an die
+     * Änderungsfolge, aber ohne Korrekturzeitpunkt, weil die Person nichts geändert hat (wie {@link #recalculateLater}).
+     */
+    WorkoutSession persistRecalculated(WorkoutSession session) {
+        WorkoutSession saved = sessions.saveAndFlush(session);
+        changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+        return saved;
+    }
+
+    /**
+     * Speichert eine importierte Einheit (#94): Herkunft {@code imported}, ohne Ereignis, nur mit den Kennzahlen aus
+     * ihren eigenen Sätzen. Bestleistungen gegenüber früheren Einheiten setzt danach {@link WorkoutRecalculation} für
+     * alle auf einmal, statt für jede Einheit den ganzen Verlauf zu lesen.
+     */
+    WorkoutSession persistImported(WorkoutSession session) {
+        checkTimes(session);
+        session.markImported();
+        session.changeTotals(calculator.totals(session, 0));
+        WorkoutSession saved = sessions.saveAndFlush(session);
+        changes.record(saved.getOwnerId(), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        return saved;
+    }
+
     @Override
     protected void delete(WorkoutSession session) {
         var exerciseIds = SessionCalculator.exerciseIds(session);

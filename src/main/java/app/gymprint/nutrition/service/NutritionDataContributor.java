@@ -1,5 +1,6 @@
 package app.gymprint.nutrition.service;
 
+import app.gymprint.account.data.ImportIds;
 import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
@@ -156,18 +157,17 @@ class NutritionDataContributor implements UserDataContributor {
                 conflicts++;
                 continue;
             }
-            if (mode == ImportMode.APPLY) {
-                NutritionGoals stored = new NutritionGoals(ownerId);
-                stored.changeKcal(record.kcal());
-                stored.changeProteinG(record.proteinG());
-                stored.changeCarbsG(record.carbsG());
-                stored.changeFatG(record.fatG());
-                stored.changeWaterMl(record.waterMl());
-                NutritionGoals saved = goals.saveAndFlush(stored);
-                changes.record(ownerId, NutritionGoalsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
-            }
+            NutritionGoals stored = new NutritionGoals(ownerId);
+            stored.changeKcal(record.kcal());
+            stored.changeProteinG(record.proteinG());
+            stored.changeCarbsG(record.carbsG());
+            stored.changeFatG(record.fatG());
+            stored.changeWaterMl(record.waterMl());
+            NutritionGoals saved = goals.saveAndFlush(stored);
+            changes.record(ownerId, NutritionGoalsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
             created++;
         }
+        ImportResult goalsResult = new ImportResult("goals", created, existing, conflicts);
         for (DayRecord record : reader.read("day", DayRecord.class)) {
             LocalDate date;
             try {
@@ -189,19 +189,22 @@ class NutritionDataContributor implements UserDataContributor {
                 conflicts++;
                 continue;
             }
-            if (mode == ImportMode.APPLY) {
-                NutritionDay day = new NutritionDay(NutritionIds.day(ownerId, date), ownerId);
-                day.changeDate(date);
-                day.changeWaterMl(record.waterMl());
-                day.snapshotGoals(record.goals() == null ? null : record.goals().values());
-                NutritionDay saved = days.saveAndFlush(day);
-                changes.record(ownerId, NutritionDaySyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
-            }
+            NutritionDay day = new NutritionDay(NutritionIds.day(ownerId, date), ownerId);
+            day.changeDate(date);
+            day.changeWaterMl(record.waterMl());
+            day.snapshotGoals(record.goals() == null ? null : record.goals().values());
+            NutritionDay saved = days.saveAndFlush(day);
+            changes.record(ownerId, NutritionDaySyncHandler.ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
             created++;
         }
+        ImportResult dayResult = new ImportResult("day", created - goalsResult.created(), existing - goalsResult.existing(), conflicts - goalsResult.conflicts());
         for (EntryRecord record : reader.read("entry", EntryRecord.class)) {
             UUID id = record.id() == null ? UUID.randomUUID() : record.id();
             Optional<FoodEntry> current = entries.findByIdAndOwnerId(id, ownerId);
+            if (current.isEmpty() && record.id() != null) {
+                // Schon einmal importiert, als die ID anderweitig vergeben war (#94)
+                current = entries.findByIdAndOwnerId(ImportIds.replacement(ownerId, id), ownerId);
+            }
             if (current.isPresent()) {
                 if (EntryRecord.of(current.get()).sameAs(record)) {
                     existing++;
@@ -211,20 +214,23 @@ class NutritionDataContributor implements UserDataContributor {
                 continue;
             }
             if (entries.existsById(id)) {
-                id = UUID.randomUUID();
+                id = ImportIds.replacement(ownerId, id);
+                if (entries.existsById(id)) {
+                    conflicts++;
+                    continue;
+                }
             }
             try {
                 FoodEntry entry = entryHandler.build(ownerId, id, record.fields());
-                if (mode == ImportMode.APPLY) {
-                    entryHandler.createImported(entry);
-                }
+                entryHandler.createImported(entry);
             } catch (GymprintException e) {
                 conflicts++;
                 continue;
             }
             created++;
         }
-        return new ImportResult(SECTION, created, existing, conflicts);
+        ImportResult entryResult = new ImportResult("entry", created - dayResult.created() - goalsResult.created(), existing - dayResult.existing() - goalsResult.existing(), conflicts - dayResult.conflicts() - goalsResult.conflicts());
+        return new ImportResult(SECTION, created, existing, conflicts, Map.of("goals", goalsResult, "day", dayResult, "entry", entryResult));
     }
 
     private static boolean valid(GoalsRecord record) {
