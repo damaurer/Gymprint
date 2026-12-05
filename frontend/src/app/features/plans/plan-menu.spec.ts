@@ -5,10 +5,12 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { PlanService } from '../../core/plans/plan.service';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { PlanMenu } from './plan-menu';
+import { ShareSheet } from './share-sheet';
 
 async function setup(confirmed = true) {
   const plans = {
@@ -49,6 +51,20 @@ describe('PlanMenu', () => {
     await vi.waitFor(() => expect(toast).toHaveBeenCalled());
     expect(plans.duplicate).toHaveBeenCalledWith('p1', 'Tag A · Push (Kopie)');
     expect(toast).toHaveBeenCalledWith('„Tag A · Push (Kopie)“ angelegt.');
+  });
+
+  it('opens sharing for the plan (#62)', async () => {
+    const { close } = await setup();
+    const open = vi.spyOn(TestBed.inject(SheetService), 'open').mockReturnValue({
+      result: Promise.resolve(undefined),
+      close: vi.fn(),
+    } as never);
+    fireEvent.click(screen.getByRole('button', { name: 'Teilen' }));
+    expect(close).toHaveBeenCalled();
+    expect(open).toHaveBeenCalledWith(
+      ShareSheet,
+      expect.objectContaining({ data: { planId: 'p1', name: 'Tag A · Push' } }),
+    );
   });
 
   it('keeps the plan when the deletion is not confirmed', async () => {

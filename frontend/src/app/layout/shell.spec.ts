@@ -15,7 +15,10 @@ import { provideTestTranslations } from '../../testing/translations';
 import { ShellStateService } from './shell-state.service';
 import { TranslatedTitleStrategy } from './title-strategy';
 
-/** Alle Routen aus docs/02 §4.3 (mit Beispielwerten für Parameter) und ihr Seitentitel. */
+/**
+ * Alle Routen aus docs/02 §4.3 (mit Beispielwerten für Parameter) und ihr Seitentitel. `/share/:token` liegt seit #62
+ * außerhalb des Rahmens (auch ohne Anmeldung erreichbar) und hat einen eigenen Test (`shared-plan-page.spec.ts`).
+ */
 const DOCUMENTED: readonly [string, string][] = [
   ['/', 'Home'],
   ['/plans', 'Pläne'],
@@ -29,7 +32,6 @@ const DOCUMENTED: readonly [string, string][] = [
   ['/coach', 'KI-Trainer'],
   ['/exercises', 'Übungsbibliothek'],
   ['/settings', 'Einstellungen'],
-  ['/share/token', 'Geteilter Plan'],
   ['/program', 'Mein Programm'],
   ['/program/proposal', 'Planvorschlag'],
   ['/program/history', 'Versionsverlauf'],

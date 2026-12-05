@@ -64,6 +64,14 @@
           "properties": {
             "plan": { "type": "array", "items": { "$ref": "#/$defs/plan" } }
           }
+        },
+        "sharedPlans": {
+          "description": "Eigene Links auf geteilte Pläne (#62, ADR 0036) mit der Momentaufnahme beim Teilen; ohne Token und ohne dessen Prüfsumme. Wird nicht importiert. Auf dem Gerät gespiegelt (IndexedDB-Tabelle shared-plan, ohne Momentaufnahme).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sharedPlan": { "type": "array", "items": { "$ref": "#/$defs/sharedPlan" } }
+          }
         }
       }
     }
@@ -160,6 +168,32 @@
         "archived": { "type": "boolean" },
         "estimatedDurationSeconds": { "type": "integer", "minimum": 0, "description": "FR-04; beim Import neu berechnet" },
         "exercises": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/planExercise" } }
+      }
+    },
+    "sharedPlan": {
+      "type": "object",
+      "required": ["id", "planId", "note", "expiresAt", "revoked", "createdAt", "snapshot"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "planId": { "type": "string", "format": "uuid" },
+        "note": { "type": ["string", "null"], "maxLength": 200 },
+        "expiresAt": { "$ref": "#/$defs/nullableTime" },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "snapshot": {
+          "type": "object",
+          "description": "Plan beim Teilen (Name, Beschreibung, Tags, geschätzte Dauer, Übungen wie im Abschnitt plans) und unter ownExercises die Definitionen der verwendeten eigenen Übungen nach ID",
+          "required": ["name", "exercises", "ownExercises"],
+          "properties": {
+            "name": { "type": "string" },
+            "description": { "type": ["string", "null"] },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "estimatedDurationSeconds": { "type": "integer", "minimum": 0 },
+            "exercises": { "type": "array", "items": { "$ref": "#/$defs/planExercise" } },
+            "ownExercises": { "type": "object", "additionalProperties": { "type": "object" } }
+          }
+        }
       }
     },
     "planExercise": {

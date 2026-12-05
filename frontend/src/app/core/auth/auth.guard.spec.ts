@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Route, Router, UrlTree } from '@angular/router';
 
+import { LOGIN_RETURN_KEY } from './account.service';
 import { adminGuard, guestGuard, signedInGuard } from './auth.guard';
 
 describe('auth guards', () => {
@@ -38,6 +39,23 @@ describe('auth guards', () => {
     const result = run(signedInGuard);
     backend.expectOne('/api/account').flush(person);
     expect(await result).toBe(true);
+  });
+
+  it('returns to the page from before the sign-in once, e.g. a shared plan (#62)', async () => {
+    sessionStorage.setItem(LOGIN_RETURN_KEY, '/share/abcdefghijklmnopqrstuv');
+    const first = run(signedInGuard);
+    backend.expectOne('/api/account').flush(person);
+    expect(url(await first)).toBe('/share/abcdefghijklmnopqrstuv');
+    expect(sessionStorage.getItem(LOGIN_RETURN_KEY)).toBeNull();
+    expect(await run(signedInGuard)).toBe(true);
+  });
+
+  it('never returns to a foreign address after the sign-in', async () => {
+    sessionStorage.setItem(LOGIN_RETURN_KEY, '//evil.example/share/x');
+    const result = run(signedInGuard);
+    backend.expectOne('/api/account').flush(person);
+    expect(await result).toBe(true);
+    expect(sessionStorage.getItem(LOGIN_RETURN_KEY)).toBeNull();
   });
 
   it('sends everyone else to the welcome page', async () => {

@@ -1,0 +1,84 @@
+# Geteilte Pläne (#62, ADR 0036): Link mit Token, das das Gerät erzeugt; gespeichert ist nur die SHA-256-Prüfsumme
+# (Hex). Die Momentaufnahme hält den Plan beim Registrieren samt Definitionen der verwendeten eigenen Übungen; spätere
+# Änderungen am Plan wirken nicht auf sie (FR-10). Mit dem Plan werden auch seine Links gelöscht.
+databaseChangeLog:
+  - changeSet:
+      id: plan-0002-shared-plan
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: shared_plan
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_shared_plan
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_shared_plan_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_shared_plan_workout_plan
+                    referencedTableName: workout_plan
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: token_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: ux_shared_plan_token_hash
+              - column:
+                  name: snapshot
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: varchar(200)
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+              - column:
+                  name: revoked
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: shared_plan
+            indexName: ix_shared_plan_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: shared_plan
+            indexName: ix_shared_plan_plan_id
+            columns:
+              - column:
+                  name: plan_id

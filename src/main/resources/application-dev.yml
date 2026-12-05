@@ -25,6 +25,10 @@ gymprint:
     exercise-proposal:
       capacity: 1000
       period: 1h
+    # E2E-Tests teilen und übernehmen in jedem Lauf Pläne (#62)
+    shared-plans:
+      capacity: 1000
+      period: 1h
 logging:
   structured:
     format:

@@ -62,6 +62,7 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
     private final ExerciseService exercises;
     private final SyncChangeRecorder changes;
     private final Clock clock;
+    private final SharedPlanSyncHandler shares;
 
     public PlanSyncHandler(
         WorkoutPlanRepository plans,
@@ -70,7 +71,8 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
         ExerciseService exercises,
         SyncChangeRecorder changes,
         Clock clock,
-        SyncProperties properties
+        SyncProperties properties,
+        SharedPlanSyncHandler shares
     ) {
         super(changes, clock, properties);
         this.plans = plans;
@@ -79,6 +81,7 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
         this.exercises = exercises;
         this.changes = changes;
         this.clock = clock;
+        this.shares = shares;
     }
 
     @Override
@@ -192,6 +195,8 @@ public class PlanSyncHandler extends EntitySyncHandler<WorkoutPlan> {
 
     @Override
     protected void delete(WorkoutPlan plan) {
+        // Links auf den Plan verschwinden mit ihm (#62, Fremdschlüssel); die Geräte erfahren es über die Folge
+        shares.planDeleted(plan.getOwnerId(), plan.getId());
         plans.deleteByIdAndOwnerId(plan.getId(), plan.getOwnerId());
     }
 

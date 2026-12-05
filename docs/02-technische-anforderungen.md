@@ -140,7 +140,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | NutritionDay | Datum, Wasser in ml | n:1 UserProfile, eindeutig je Datum, 1:n FoodEntry |
 | FoodEntry | Bezeichnung, kcal, Protein, Kohlenhydrate, Fett, Mahlzeittyp, Zeitpunkt | n:1 NutritionDay |
 | NutritionGoals | kcal, Protein, Kohlenhydrate, Fett, Wasser | 1:1 UserProfile |
-| SharedPlan | Token (zufällig, nicht erratbar), Momentaufnahme des Plans als JSON, Ablaufdatum, widerrufen | n:1 UserProfile |
+| SharedPlan | Prüfsumme (SHA-256) des Tokens, das das Gerät zufällig erzeugt (128 Bit, nicht erratbar; der Server kennt das Token nie), Momentaufnahme des Plans samt Definitionen der verwendeten eigenen Übungen als JSON, optionaler Hinweis der teilenden Person, Ablaufdatum, widerrufen (ADR 0036) | n:1 UserProfile, n:1 WorkoutPlan |
 | GymShare | Token (zufällig, nicht erratbar, nur als Prüfsumme gespeichert), Berechtigung (ansehen, mitpflegen), Ablaufdatum, widerrufen | n:1 Gym (nur Homegym) |
 | GymMember | beigetreten am, Berechtigung | n:1 Gym (nur Homegym), n:1 UserProfile; Eigentümer sieht nur die Anzahl |
 | Conversation | Titel, letzte Aktivität | n:1 UserProfile, 1:n ChatMessage |

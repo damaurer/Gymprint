@@ -1,13 +1,15 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Bildschirm `GeteilterPlan` (#62, docs/02 §4.3) unter `/share/:token`. Ohne Rahmen, weil er auch ohne Anmeldung
+ * erreichbar sein muss; die Seite fragt selbst nach der Anmeldung und kehrt danach auf denselben Link zurück.
+ */
 export const routes: Routes = [
   {
     path: ':token',
-    component: AreaPlaceholder,
-    data: { title: 'area.share', icon: 'share' } satisfies PageData,
+    loadComponent: () => import('./shared-plan-page').then((m) => m.SharedPlanPage),
+    data: { title: 'area.share' } satisfies PageData,
   },
 ];

@@ -39,5 +39,8 @@ public final class UserDataOrder {
      */
     public static final int PLANS = 50;
 
+    /** Links auf geteilte Pläne (#62): verweisen auf Pläne, also nach ihnen exportiert und vor ihnen gelöscht. */
+    public static final int SHARED_PLANS = 55;
+
     private UserDataOrder() {}
 }

@@ -10,7 +10,11 @@ import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.web.rest.errors.NotFoundException;
 import app.gymprint.exercise.domain.ReviewStatus;
 import java.time.Clock;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -18,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Eigene Übungen außerhalb der Synchronisation (#56, ADR 0031): Dublettenprüfung gegen die Übungen für alle und der
- * Vorschlag für alle (FA-EXER-10, FA-EXER-14). Anlegen, Ändern und Löschen laufen über {@link ExerciseSyncHandler}.
+ * Vorschlag für alle (FA-EXER-10, FA-EXER-14), dazu Definitionen und Übernahme für geteilte Pläne (#62). Anlegen, Ändern und Löschen laufen über {@link ExerciseSyncHandler}.
  */
 @Service
 public class ExerciseService {
@@ -30,12 +34,87 @@ public class ExerciseService {
     private final ExerciseLibraryStore store;
     private final SyncChangeRecorder changes;
     private final Clock clock;
+    private final ExerciseSyncHandler handler;
 
-    public ExerciseService(ExerciseRepository exercises, ExerciseLibraryStore store, SyncChangeRecorder changes, Clock clock) {
+    public ExerciseService(
+        ExerciseRepository exercises,
+        ExerciseLibraryStore store,
+        SyncChangeRecorder changes,
+        Clock clock,
+        ExerciseSyncHandler handler
+    ) {
         this.exercises = exercises;
         this.store = store;
         this.changes = changes;
         this.clock = clock;
+        this.handler = handler;
+    }
+
+    /**
+     * Definition einer eigenen, nicht vorgeschlagenen Übung der Person für die Momentaufnahme eines geteilten Plans
+     * (#62, FA-PLAN-08): nur die Felder, die die Person selbst setzt. Leer bei Übungen für alle (die übernehmende
+     * Person kann sie ohnehin verwenden) und bei fremden oder unbekannten IDs.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Map<String, Object>> sharedDefinition(UUID ownerId, UUID exerciseId) {
+        return exercises.findByIdAndOwnerId(exerciseId, ownerId).filter(Exercise::isPrivate).map(ExerciseSyncHandler::definitionOf);
+    }
+
+    /** Name einer Übung in beiden Sprachen und ihre Standard-Erfassungsart, für die Vorschau eines geteilten Plans (#62). */
+    public record ExerciseNames(String nameDe, String nameEn, String defaultTrackingType) {}
+
+    /** Namen der Übungen für alle unter {@code ids}; fehlende und eigene Übungen fehlen im Ergebnis. */
+    @Transactional(readOnly = true)
+    public Map<UUID, ExerciseNames> publicNames(Collection<UUID> ids) {
+        Map<UUID, ExerciseNames> names = new java.util.LinkedHashMap<>();
+        for (UUID id : ids) {
+            exercises
+                .findByIdAndVisibility(id, ExerciseVisibility.PUBLIC)
+                .ifPresent(exercise -> names.put(id, new ExerciseNames(exercise.getNameDe(), exercise.getNameEn(), exercise.getDefaultTrackingType() == null ? null : exercise.getDefaultTrackingType().wire())));
+        }
+        return names;
+    }
+
+    /**
+     * Übernimmt eine Übung aus einem geteilten Plan (#62) und liefert die ID, auf die der kopierte Plan verweist:
+     *
+     * <ol>
+     *   <li>Ist die ursprüngliche Übung für die Person verwendbar (inzwischen für alle oder die eigene), diese.
+     *   <li>Sonst eine vorhandene gleiche Übung: eine eigene oder eine für alle mit gleichem deutschen oder englischen
+     *       Namen (normalisiert wie die Suche, Dublettenprüfung aus #56).
+     *   <li>Sonst eine neue eigene Übung mit der Definition aus der Momentaufnahme.
+     * </ol>
+     *
+     * Ohne Definition (Übung für alle, die es nicht mehr gibt) ist die Übung nicht verfügbar.
+     */
+    @Transactional
+    public Optional<UUID> adoptShared(UUID ownerId, UUID originalId, Map<String, Object> definition) {
+        Optional<UUID> direct = referenceable(ownerId, originalId);
+        if (direct.isPresent() || definition == null) {
+            return direct;
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (String field : List.of("nameDe", "nameEn")) {
+            if (definition.get(field) instanceof String name && !nameKey(name).isEmpty()) {
+                names.add(nameKey(name));
+            }
+        }
+        if (names.isEmpty()) {
+            throw ExerciseErrors.invalid();
+        }
+        for (Exercise own : exercises.findAllByOwnerIdOrderByIdAsc(ownerId)) {
+            if (names.contains(nameKey(own.getNameDe())) || names.contains(nameKey(own.getNameEn()))) {
+                return Optional.of(own.getMergedIntoId() != null ? own.getMergedIntoId() : own.getId());
+            }
+        }
+        for (ExerciseLibraryStore.Row row : store.similar(List.copyOf(names), null, SIMILAR_LIMIT)) {
+            if (names.contains(nameKey(row.nameDe())) || names.contains(nameKey(row.nameEn()))) {
+                return Optional.of(row.mergedIntoId() != null ? row.mergedIntoId() : row.id());
+            }
+        }
+        Exercise created = handler.createOwn(ownerId, UUID.randomUUID(), definition);
+        changes.record(ownerId, ExerciseSyncHandler.ENTITY, created.getId(), SyncChangeKind.CREATED, created.getVersion());
+        return Optional.of(created.getId());
     }
 
     /**
@@ -79,6 +158,10 @@ public class ExerciseService {
         Exercise saved = exercises.saveAndFlush(exercise);
         changes.record(ownerId, ExerciseSyncHandler.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         return ExerciseDto.of(saved);
+    }
+
+    private static String nameKey(String name) {
+        return name == null ? "" : ExerciseSearchText.normalize(name);
     }
 
     private List<ExerciseSummaryDto> similarTo(Exercise exercise) {

@@ -9,8 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * Technische Abfragen der Pläne über JDBC (#58): Fassungen für die Drei-Wege-Zusammenführung und Verwendungen von
- * Übungen. Abfragen über alle Personen liefern nur IDs und Zahlen, nie Inhalte; Namen gibt es nur für die Person
+ * Technische Abfragen der Pläne über JDBC (#58): Fassungen für die Drei-Wege-Zusammenführung, Verwendungen von
+ * Übungen und geteilte Pläne über die Prüfsumme ihres Tokens (#62). Abfragen über alle Personen liefern nur IDs und Zahlen, nie Inhalte; Namen gibt es nur für die Person
  * selbst.
  */
 @Repository
@@ -24,6 +24,40 @@ public class PlanStore {
 
     /** Plan und Eigentümer, für Änderungen über alle Personen (Zusammenführen von Übungen). */
     public record PlanRef(UUID planId, UUID ownerId) {}
+
+    /** Geteilter Plan, gefunden über die Prüfsumme seines Tokens; bei jeder Person (#62). */
+    public record SharedRef(UUID id, UUID ownerId, String snapshot, String note, Instant expiresAt, boolean revoked) {
+        /** Für andere nutzbar: nicht widerrufen und nicht abgelaufen. */
+        public boolean usable(Instant now) {
+            return !revoked && (expiresAt == null || now.isBefore(expiresAt));
+        }
+    }
+
+    /** Link mit dieser Token-Prüfsumme, bei welcher Person auch immer; der Aufrufer gibt nie den Eigentümer preis. */
+    public Optional<SharedRef> findSharedPlan(String tokenHash) {
+        return jdbc
+            .query(
+                "select id, owner_id, snapshot, note, expires_at, revoked from shared_plan where token_hash = ?",
+                (rs, row) ->
+                    new SharedRef(
+                        rs.getObject(1, UUID.class),
+                        rs.getObject(2, UUID.class),
+                        rs.getString(3),
+                        rs.getString(4),
+                        rs.getTimestamp(5) == null ? null : rs.getTimestamp(5).toInstant(),
+                        rs.getBoolean(6)
+                    ),
+                tokenHash
+            )
+            .stream()
+            .findFirst();
+    }
+
+    /** Ist die Token-Prüfsumme schon vergeben, auch bei einer anderen Person? Das Ergebnis dringt nie nach außen. */
+    public boolean sharedTokenTaken(String tokenHash) {
+        Long count = jdbc.queryForObject("select count(*) from shared_plan where token_hash = ?", Long.class, tokenHash);
+        return count != null && count > 0;
+    }
 
     /** Speichert den Stand einer Version; eine schon gespeicherte Version bleibt unverändert. */
     public void storeRevision(UUID planId, long version, String state, Instant now) {

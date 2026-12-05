@@ -31,7 +31,7 @@ import {
   type PlanGroupType,
   type PlanTag,
 } from '../../core/plans/plan';
-import { newPlanExercise, summarizeSets } from '../../core/plans/plan-exercise';
+import { describeSets, newPlanExercise } from '../../core/plans/plan-exercise';
 import {
   dissolveGroup,
   dropExercise,
@@ -744,29 +744,11 @@ export class PlanEditor {
 
   /** „3 × 10 · 1:30 Pause“, „3 × 30 s“, „8 Runden · 20 s“ oder „4 Sätze“. */
   protected summary(exercise: PlanExercise): string {
-    const s = summarizeSets(exercise.sets);
-    if (s.sets === 0) return this.text('plans.edit.sets.none');
-    let main: string;
-    if (s.rounds && s.rounds > 1 && s.durationSeconds !== undefined && s.sets === 1)
-      main = this.text('plans.edit.sets.rounds', {
-        rounds: s.rounds,
-        duration: this.format.duration(s.durationSeconds),
-      });
-    else if (s.reps !== undefined)
-      main = this.text('plans.edit.sets.reps', { sets: s.sets, reps: s.reps });
-    else if (s.durationSeconds !== undefined)
-      main = this.text('plans.edit.sets.duration', {
-        sets: s.sets,
-        duration: this.format.duration(s.durationSeconds),
-      });
-    else
-      main =
-        s.sets === 1
-          ? this.text('plans.edit.sets.countOne')
-          : this.text('plans.edit.sets.count', { sets: s.sets });
-    if (s.perSide) main = `${main} ${this.text('plans.edit.sets.perSide')}`;
-    if (!s.restSeconds) return main;
-    return `${main} · ${this.text('plans.edit.sets.rest', { rest: this.format.duration(s.restSeconds) })}`;
+    return describeSets(
+      exercise.sets,
+      (key, params) => this.text(key, params),
+      (seconds) => this.format.duration(seconds),
+    );
   }
 
   protected setName(value: string): void {

@@ -104,7 +104,9 @@ class AccountDeletionIT extends AbstractRepositoryIT {
             saveExercise(owner, TestIds.id(), "Eigene Übung", false);
             saveExercise(owner, proposed, "Vorgeschlagene Übung", true);
         });
-        creators.put("workout_plan", () -> pushPlan(browser));
+        UUID planId = UUID.randomUUID();
+        creators.put("workout_plan", () -> pushPlan(browser, planId));
+        creators.put("shared_plan", () -> pushSharedPlan(browser, planId));
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");
         // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
@@ -163,7 +165,7 @@ class AccountDeletionIT extends AbstractRepositoryIT {
 
     /** Über die App wie ein Gerät: legt user_settings, sync_change und idempotency_key an. */
     /** Plan mit Übung und Satz; Planübungen, Sätze und Fassungen hängen am Plan (#58). */
-    private void pushPlan(KeycloakBrowser browser) {
+    private void pushPlan(KeycloakBrowser browser, UUID planId) {
         Map<String, Object> exercise = Map.of(
             "id",
             UUID.randomUUID(),
@@ -175,9 +177,27 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         Map<String, Object> op = new LinkedHashMap<>();
         op.put("idempotencyKey", UUID.randomUUID());
         op.put("entity", "plan");
-        op.put("id", UUID.randomUUID());
+        op.put("id", planId);
         op.put("op", "CREATE");
         op.put("patch", Map.of("name", "Push", "exercises", List.of(exercise)));
+        op.put("clientTs", Instant.now());
+        try {
+            var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            assertThat(response.body()).contains("APPLIED");
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Link auf den Plan (#62); gespeichert ist nur die Prüfsumme eines Tokens. */
+    private void pushSharedPlan(KeycloakBrowser browser, UUID planId) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", "shared-plan");
+        op.put("id", UUID.randomUUID());
+        op.put("op", "CREATE");
+        op.put("patch", Map.of("planId", planId.toString(), "tokenHash", "a".repeat(48) + TestIds.id().toString().replace("-", "").substring(0, 16)));
         op.put("clientTs", Instant.now());
         try {
             var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));

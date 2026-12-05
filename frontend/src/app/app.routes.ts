@@ -36,6 +36,13 @@ export const routes: Routes = [
     data: { title: 'area.privacy' } satisfies PageData,
   },
   {
+    // Geteilter Plan (#62), ohne Rahmen: auch ohne Anmeldung erreichbar, die Seite bittet selbst darum. Die Einwilligung
+    // prüft der Guard nur mit Sitzung (ohne Sitzung lässt er durch).
+    path: 'share',
+    canMatch: [consentGuard, withAreaTranslations('plans')],
+    loadChildren: () => import('./features/share/share.routes').then((m) => m.routes),
+  },
+  {
     // Musterseite des Designsystems (#32), ohne Anmeldung und ohne Daten
     path: 'design',
     loadComponent: () => import('./features/design/design-system').then((m) => m.DesignSystem),
@@ -87,10 +94,6 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadChildren: () => import('./features/settings/settings.routes').then((m) => m.routes),
-      },
-      {
-        path: 'share',
-        loadChildren: () => import('./features/share/share.routes').then((m) => m.routes),
       },
       {
         path: 'program',
