@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 
+import { BillingService } from '../../core/billing/billing.service';
 import type { AiUsageOverview } from '../../core/coach/ai-usage';
 import { AiUsageService } from '../../core/coach/ai-usage.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
@@ -39,6 +40,7 @@ async function show(state: Awaited<ReturnType<AiUsageService['load']>>) {
     providers: [
       provideTestTranslations(),
       { provide: AiUsageService, useValue: { load: () => Promise.resolve(state) } },
+      { provide: BillingService, useValue: { status: () => Promise.reject(new Error('off')) } },
     ],
   });
 }

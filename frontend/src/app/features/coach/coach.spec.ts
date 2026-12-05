@@ -224,6 +224,22 @@ describe('Coach', () => {
     expect(alert.textContent).toMatch(/Wieder verfügbar ab \d{1,2}\. \w+\.?, \d{2}:\d{2}\./);
   });
 
+  it('links to billing when the coach is locked for payment (#255)', async () => {
+    const { coach, fixture } = await setup([QUESTION, ANSWER]);
+    coach.notice.set({ kind: 'unavailable', reason: 'payment_overdue' });
+    fixture.detectChanges();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Eine Rechnung für den KI-Trainer ist offen.',
+    );
+    const link = screen.getByRole('link', { name: 'Zur Abrechnung' });
+    expect(link.getAttribute('href')).toBe('/settings/ai-usage');
+
+    coach.notice.set({ kind: 'unavailable', reason: 'disabled' });
+    fixture.detectChanges();
+    expect(screen.getByRole('alert').textContent).toContain('steht gerade nicht zur Verfügung');
+    expect(screen.queryByRole('link', { name: 'Zur Abrechnung' })).toBeNull();
+  });
+
   it('keeps the history readable offline and replaces the input (KiTrainerOffline)', async () => {
     const { container, fixture } = await setup([QUESTION, ANSWER]);
     TestBed.inject(ConnectivityService).markUnreachable();

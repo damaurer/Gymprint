@@ -477,6 +477,39 @@ export interface AiProvider {
 }
 
 /** Aufrufe heute auf dieser Instanz; `failing` = Ausfallschutz offen. */
+/** Abrechnung der KI-Kosten (#255, ADR 0112): ein Mitglied ohne Zahlungsmitteldaten. */
+export interface BillingMember {
+  readonly id: string;
+  readonly displayName: string | null;
+  readonly email: string | null;
+  /** Kosten werden weitergegeben (sonst trägt sie der Betreiber). */
+  readonly passThrough: boolean;
+  /** Betreiber trägt die Kosten seit (Tag). */
+  readonly exemptSince: string | null;
+  /** Weitergabe beginnt (wieder) ab (Tag). */
+  readonly passThroughFrom: string | null;
+  readonly status: 'none' | 'active' | 'overdue' | 'canceled';
+  readonly lastPaidAt: string | null;
+  readonly lastPaidCents: number | null;
+  readonly openCents: number;
+}
+
+export interface BillingOverview {
+  readonly enabled: boolean;
+  readonly configured: boolean;
+  readonly passThroughDefault: boolean;
+  readonly currency: string;
+  readonly members: readonly BillingMember[];
+}
+
+export interface BillingPassThroughChange {
+  readonly passThrough: boolean;
+  /** `YYYY-MM-DD`; leer = heute in der Zone der Person. */
+  readonly effectiveFrom: string | null;
+  /** Beim Aussetzen: noch nicht gemeldeten Verbrauch vor dem Tag verwerfen. */
+  readonly discardPending: boolean;
+}
+
 export interface AiUsageToday {
   readonly purpose: AiPurpose;
   readonly calls: number;
@@ -898,6 +931,23 @@ export class AdminApi {
   aiUsage(month?: string): Promise<AiCostMonth> {
     const params: Record<string, string> = month ? { month } : {};
     return firstValueFrom(this.http.get<AiCostMonth>('/api/admin/ai/usage', { params }));
+  }
+
+  /** Abrechnung der KI-Kosten (#255, ADR 0112). */
+  billing(): Promise<BillingOverview> {
+    return firstValueFrom(this.http.get<BillingOverview>('/api/admin/billing'));
+  }
+
+  setBillingPassThrough(
+    memberId: string,
+    change: BillingPassThroughChange,
+  ): Promise<BillingMember> {
+    return firstValueFrom(
+      this.http.put<BillingMember>(
+        `/api/admin/billing/members/${encodeURIComponent(memberId)}/pass-through`,
+        change,
+      ),
+    );
   }
 
   aiRuns(): Promise<readonly AiRunSummary[]> {

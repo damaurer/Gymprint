@@ -103,5 +103,11 @@ public final class UserDataOrder {
      */
     public static final int RIVAL = 75;
 
+    /**
+     * Abrechnung der KI-Kosten (#255): Konto, Meldungen, Rechnungen, Zeiträume ohne Weitergabe. Nach dem KI-Trainer, also
+     * vor ihm gelöscht: Die Kontolöschung rechnet den noch nicht gemeldeten Verbrauch aus {@code ai_usage_cost} ab.
+     */
+    public static final int BILLING = 72;
+
     private UserDataOrder() {}
 }

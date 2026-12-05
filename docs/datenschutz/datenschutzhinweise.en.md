@@ -139,7 +139,7 @@ disappears from backups after 30 days at the latest; if a backup is restored, Gy
 ## 11 Recipients
 
 - Hosting provider of the server in Germany [name] (processor)
-- AI provider [Anthropic PBC, USA] with anonymised data only (see 4)
+- Payment service Stripe [Stripe Payments Europe, Ltd., Ireland] for passing on AI costs, only if you add a payment method: email address, customer number and daily amounts; you enter card or account details directly at Stripe, Gymprint never sees them. For payments Stripe is [an independent controller or processor, to be checked]; legal basis is the cost pass-through agreement (Art. 6(1)(b) GDPR), billing records are kept for 25 months, or as required by law at Stripe.
 - Search engine for exercise names [provider], without data about you
 - Push services of browser vendors (see 8)
 - Email delivery for invitations and passwords [mail server provider] (processor)

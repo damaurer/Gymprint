@@ -1184,6 +1184,47 @@
       "approveAllMessage": "{{count}} Vorschläge mit hoher Sicherheit werden freigegeben und wirken sofort. Übrige Einträge bleiben offen.",
       "approvedAll": "{{approved}} freigegeben, {{skipped}} übersprungen.",
       "empty": "Keine offenen Prüfpunkte der Herstellerdaten."
+    },
+    "billing": {
+      "title": "Abrechnung der KI-Kosten",
+      "disabled": "Die Abrechnung ist aus; der Betreiber trägt alle KI-Kosten.",
+      "enabled": "Die Abrechnung über Stripe ist an.",
+      "notConfigured": "Die Abrechnung ist an, aber Stripe ist nicht vollständig eingerichtet (Schlüssel, Preis oder Webhook-Geheimnis fehlen).",
+      "defaultOn": "Neue Mitglieder: Kosten werden weitergegeben.",
+      "defaultOff": "Neue Mitglieder: Der Betreiber trägt die Kosten.",
+      "empty": "Noch keine Mitglieder.",
+      "person": "Person",
+      "email": "E-Mail",
+      "costs": "KI-Kosten",
+      "status": "Zahlung",
+      "lastPaid": "Zuletzt bezahlt",
+      "open": "Offen",
+      "action": "Aktion",
+      "passThrough": "Werden weitergegeben",
+      "operator": "Trägt der Betreiber",
+      "operatorSince": "Trägt der Betreiber seit {{date}}",
+      "operatorUntil": "Trägt der Betreiber bis {{date}}",
+      "statusValue": {
+        "none": "Kein Zahlungsmittel",
+        "active": "Aktiv",
+        "overdue": "Rechnung offen",
+        "canceled": "Abo beendet"
+      },
+      "from": "Ab",
+      "save": "Speichern",
+      "saved": "Gespeichert. Die Änderung steht im Protokoll.",
+      "failed": "Das hat nicht geklappt.",
+      "suspend": {
+        "action": "Betreiber trägt",
+        "title": "Kosten selbst tragen",
+        "hint": "Ab diesem Tag trägt der Betreiber die KI-Kosten von {{person}}. Es wird nichts mehr an Stripe gemeldet.",
+        "discard": "Noch nicht abgerechneten Verbrauch vor diesem Tag ebenfalls übernehmen (nicht abrechnen)"
+      },
+      "resume": {
+        "action": "Weitergeben",
+        "title": "Kosten wieder weitergeben",
+        "hint": "Ab diesem Tag werden die KI-Kosten von {{person}} weitergegeben. Ohne Zahlungsmittel ist der KI-Trainer für die Person danach gesperrt."
+      }
     }
   }
 }

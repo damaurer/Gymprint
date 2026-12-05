@@ -15,6 +15,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
+import { BILLING_REASONS, BILLING_ROUTE } from '../billing/billing';
 import { ConnectivityService } from '../offline/connectivity.service';
 import { LocalStore } from '../offline/local-store.service';
 import { SyncService } from '../offline/sync.service';
@@ -380,6 +381,7 @@ export class CoachService {
         ),
       );
       this.resolveAction('quota');
+      this.resolveAction('billing');
       if (options.quiet) this.quietRuns.add(started.runId);
       this.follow({
         runId: started.runId,
@@ -666,7 +668,12 @@ export class CoachService {
           sentAt: new Date().toISOString(),
         });
     } else if (error.status === 503) {
-      this.noticeState.set({ kind: 'unavailable', reason: textOrNull(problem['reason']) });
+      const reason = textOrNull(problem['reason']);
+      this.noticeState.set({ kind: 'unavailable', reason });
+      // Abrechnung (#255): ohne Zahlungsmittel oder bei offener Rechnung führt „Aktion nötig“ zur Abrechnung
+      if (reason && BILLING_REASONS.includes(reason)) {
+        this.requireAction('billing', { reason: 'coach.billing.reason', target: BILLING_ROUTE });
+      }
     } else {
       if (error.status === 0) this.connectivity.markUnreachable();
       this.noticeState.set({ kind: 'failed' });

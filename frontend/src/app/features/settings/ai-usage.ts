@@ -19,6 +19,7 @@ import {
 import { AiUsageService } from '../../core/coach/ai-usage.service';
 import { FormatService } from '../../core/format/format.service';
 import { Card } from '../../shared/ui/card/card';
+import { BillingSettings } from './billing-settings';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
@@ -28,7 +29,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
  */
 @Component({
   selector: 'gp-ai-usage',
-  imports: [Card, EmptyState, Skeleton, TranslatePipe],
+  imports: [BillingSettings, Card, EmptyState, Skeleton, TranslatePipe],
   template: `
     @if (loading()) {
       <gp-skeleton shape="card" height="160px" />
@@ -112,6 +113,7 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
         [text]="'settings.usage.unavailable' | translate"
       />
     }
+    <gp-billing-settings />
   `,
   styles: `
     :host {

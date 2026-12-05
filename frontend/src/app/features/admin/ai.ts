@@ -23,6 +23,7 @@ import {
 } from './admin-api';
 import { AdminPage } from './admin-page';
 import { AdminAiCosts } from './ai-costs';
+import { AdminBilling } from './billing-admin';
 import { AdminAiRuns } from './ai-runs';
 
 /** Formularwerte als Text, wie die Felder sie liefern. */
@@ -71,6 +72,7 @@ interface ConfigRow {
     ActionBar,
     AdminAiCosts,
     AdminAiRuns,
+    AdminBilling,
     AdminPage,
     Button,
     Card,
@@ -415,6 +417,8 @@ interface ConfigRow {
       </section>
 
       <gp-admin-ai-costs />
+
+      <gp-admin-billing />
 
       <gp-admin-ai-runs />
 

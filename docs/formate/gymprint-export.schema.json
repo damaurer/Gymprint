@@ -131,6 +131,17 @@
             "rivalReport": { "type": "array", "items": { "$ref": "#/$defs/rivalReport" } }
           }
         },
+        "billing": {
+          "description": "Abrechnung der KI-Kosten über Stripe (#255, ADR 0112): Konto mit Stripe-Kundennummer und Zahlungsstand, Zeiträume, in denen der Betreiber die Kosten trägt, gemeldeter Verbrauch je Tag (in Euro zum EZB-Kurs) und Rechnungen mit KI-Kosten und Zahlungsgebühr. Nie Zahlungsmitteldaten. Nicht importiert; bei der Kontolöschung wird der offene Verbrauch noch abgerechnet und das Abo gekündigt.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "account": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/billingAccount" } },
+            "exemption": { "type": "array", "items": { "$ref": "#/$defs/billingExemption" } },
+            "usageReport": { "type": "array", "items": { "$ref": "#/$defs/billingUsageReport" } },
+            "invoice": { "type": "array", "items": { "$ref": "#/$defs/billingInvoice" } }
+          }
+        },
         "gyms": {
           "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten), eigene Missbrauchsmeldungen (#88), eigene Homegyms mit ihren Teilen-Links und Mitnutzungen fremder Homegyms (#89) und Ausschlüsse von der Gym-Pflege. Bei der Kontolöschung werden eigene Homegyms gelöscht (Mitnutzende verlieren den Zugriff). Der Import (#94) legt die Vorlieben nur an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter; eigene Homegyms legt er neu an, wenn es keins mit dieser ID oder diesem Namen gibt, samt ihren Geräten.",
           "type": "object",
@@ -639,6 +650,68 @@
         "costMicros": { "type": "integer", "minimum": 0 },
         "unpricedCalls": { "type": "integer", "minimum": 0 },
         "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    },
+    "billingAccount": {
+      "type": "object",
+      "required": ["stripeCustomerId", "status", "subscribedOn", "termsVersion", "termsAcceptedAt", "lastPaidAt", "lastPaidCents", "openCents", "deferredMonths", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "stripeCustomerId": { "type": ["string", "null"] },
+        "status": { "enum": ["none", "active", "overdue", "canceled"] },
+        "subscribedOn": { "type": ["string", "null"], "format": "date" },
+        "termsVersion": { "type": ["integer", "null"] },
+        "termsAcceptedAt": { "type": ["string", "null"], "format": "date-time" },
+        "lastPaidAt": { "type": ["string", "null"], "format": "date-time" },
+        "lastPaidCents": { "type": ["integer", "null"] },
+        "openCents": { "type": "integer", "minimum": 0 },
+        "deferredMonths": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "billingExemption": {
+      "description": "Zeitraum, in dem der Betreiber die KI-Kosten trägt (Tage in der Zeitzone der Person, Ende leer = offen)",
+      "type": "object",
+      "required": ["startsOn", "endsOn"],
+      "additionalProperties": false,
+      "properties": {
+        "startsOn": { "type": "string", "format": "date" },
+        "endsOn": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "billingUsageReport": {
+      "description": "Verbrauch eines Tages: Kosten in Millionstel der Anbieterwährung, Kurs der EZB, Euro in Millionstel, gemeldete Cent",
+      "type": "object",
+      "required": ["date", "costMicros", "currency", "rate", "eurMicros", "cents", "status", "sentAt"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "costMicros": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "rate": { "type": ["number", "null"] },
+        "eurMicros": { "type": "integer", "minimum": 0 },
+        "cents": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["pending", "sent", "empty", "exempt", "discarded"] },
+        "sentAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "billingInvoice": {
+      "description": "Rechnung bei Stripe: KI-Kosten und Zahlungsgebühr in Cent, eingezogen, übertragen oder übersprungen, tatsächliche Gebühr und Ausgleich",
+      "type": "object",
+      "required": ["id", "aiCents", "feeCents", "paymentKind", "outcome", "status", "amountDueCents", "actualFeeCents", "adjustmentCents", "createdAt", "paidAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "aiCents": { "type": "integer" },
+        "feeCents": { "type": "integer" },
+        "paymentKind": { "enum": ["card", "sepa_debit", "paypal", "other", null] },
+        "outcome": { "enum": ["charged", "deferred", "skipped"] },
+        "status": { "enum": ["draft", "paid", "failed", "overdue"] },
+        "amountDueCents": { "type": ["integer", "null"] },
+        "actualFeeCents": { "type": ["integer", "null"] },
+        "adjustmentCents": { "type": ["integer", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "paidAt": { "type": ["string", "null"], "format": "date-time" }
       }
     },
     "coachOnboarding": {

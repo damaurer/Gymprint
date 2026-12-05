@@ -45,6 +45,8 @@ class RetentionPoliciesIT extends AbstractRepositoryIT {
         "ai-runs",
         "ai-usage-days",
         "ai-usage-costs",
+        "billing-webhook-events",
+        "billing-records",
         "daily-counters",
         "idempotency-keys",
         "sync-changes",
@@ -139,6 +141,48 @@ class RetentionPoliciesIT extends AbstractRepositoryIT {
         purge("ai-usage-costs");
 
         assertThat(jdbc.queryForList("select usage_date from ai_usage_cost where owner_id = ?", LocalDate.class, owner)).containsExactly(CUTOFF_DAY);
+    }
+
+    @Test
+    void billingWebhookEvents() {
+        String old = "evt_" + TestIds.id();
+        String recent = "evt_" + TestIds.id();
+        jdbc.update("insert into billing_webhook_event (id, type, received_at) values (?, 'invoice.paid', ?)", old, Timestamp.from(JUST_BEFORE));
+        jdbc.update("insert into billing_webhook_event (id, type, received_at) values (?, 'invoice.paid', ?)", recent, Timestamp.from(JUST_AFTER));
+
+        purge("billing-webhook-events");
+
+        assertThat(jdbc.queryForList("select id from billing_webhook_event where id in (?, ?)", String.class, old, recent)).containsExactly(recent);
+    }
+
+    @Test
+    void billingRecords() {
+        UUID owner = newOwner();
+        for (LocalDate day : List.of(CUTOFF_DAY.minusDays(1), CUTOFF_DAY)) {
+            jdbc.update(
+                "insert into billing_usage_report (owner_id, usage_date, cost_micros, currency, eur_micros, cents, identifier, status, created_at) values (?, ?, 1, 'USD', 1, 1, ?, 'sent', now())",
+                owner,
+                Date.valueOf(day),
+                TestIds.id()
+            );
+        }
+        // offene Meldung bleibt, auch wenn sie alt ist
+        jdbc.update(
+            "insert into billing_usage_report (owner_id, usage_date, cost_micros, currency, eur_micros, cents, identifier, status, created_at) values (?, ?, 1, 'USD', 1, 1, ?, 'pending', now())",
+            owner,
+            Date.valueOf(CUTOFF_DAY.minusDays(2)),
+            TestIds.id()
+        );
+        String oldInvoice = "in_" + TestIds.id();
+        String recentInvoice = "in_" + TestIds.id();
+        jdbc.update("insert into billing_invoice (id, owner_id, ai_cents, fee_cents, outcome, status, created_at) values (?, ?, 0, 0, 'charged', 'paid', ?)", oldInvoice, owner, Timestamp.from(JUST_BEFORE));
+        jdbc.update("insert into billing_invoice (id, owner_id, ai_cents, fee_cents, outcome, status, created_at) values (?, ?, 0, 0, 'charged', 'paid', ?)", recentInvoice, owner, Timestamp.from(JUST_AFTER));
+
+        purge("billing-records");
+
+        assertThat(jdbc.queryForList("select usage_date from billing_usage_report where owner_id = ? order by usage_date", LocalDate.class, owner))
+            .containsExactly(CUTOFF_DAY.minusDays(2), CUTOFF_DAY);
+        assertThat(jdbc.queryForList("select id from billing_invoice where owner_id = ?", String.class, owner)).containsExactly(recentInvoice);
     }
 
     @Test

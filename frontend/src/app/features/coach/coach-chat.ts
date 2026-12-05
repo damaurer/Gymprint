@@ -24,6 +24,7 @@ import {
   type CoachMessage,
   type CoachNotice,
 } from '../../core/coach/coach.service';
+import { BILLING_REASONS, BILLING_ROUTE } from '../../core/billing/billing';
 import { ExerciseProposalService } from '../../core/coach/exercise-proposal.service';
 import { FormatService } from '../../core/format/format.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -124,6 +125,7 @@ export class CoachChat {
   protected readonly aiEnabled = inject(SettingsService).aiEnabled;
   private readonly shell = inject(ShellStateService);
   protected readonly aiState = this.shell.aiState;
+  protected readonly billingRoute = BILLING_ROUTE;
   private readonly proposals = inject(ExerciseProposalService);
   private readonly confirms = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
@@ -370,8 +372,19 @@ export class CoachChat {
   }
 
   protected noticeText(notice: CoachNotice): string {
-    if (notice.kind === 'unavailable') return 'coach.notice.unavailable';
+    if (notice.kind === 'unavailable') {
+      return this.billingNotice(notice)
+        ? `coach.notice.${notice.reason}`
+        : 'coach.notice.unavailable';
+    }
     return `coach.notice.${notice.kind}`;
+  }
+
+  /** Gesperrt wegen der Abrechnung (#255): Hinweis mit Weg zu Einstellungen → Verbrauch. */
+  protected billingNotice(notice: CoachNotice): boolean {
+    return (
+      notice.kind === 'unavailable' && !!notice.reason && BILLING_REASONS.includes(notice.reason)
+    );
   }
 
   protected resetAt(notice: CoachNotice): string {

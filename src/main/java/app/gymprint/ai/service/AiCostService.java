@@ -132,6 +132,19 @@ public class AiCostService {
         return new MonthReport(chosen.toString(), properties.currency(), total, unpriced, people);
     }
 
+    /** Kosten eines Tages der Person in einer Währung (Millionstel), für die Abrechnung (#255, ADR 0112). */
+    public record DayCost(LocalDate date, String currency, long costMicros) {}
+
+    /** Kosten je Tag (Kalendertag in der Zeitzone der Person) von {@code from} bis vor {@code until}, älteste zuerst. */
+    public List<DayCost> daily(UUID ownerId, LocalDate from, LocalDate until) {
+        return costs.daily(ownerId, from, until).stream().map(day -> new DayCost(day.date(), day.currency(), day.costMicros())).toList();
+    }
+
+    /** Zeitzone der Person für Tagesgrenzen, ohne Angabe Europe/Berlin (wie beim Erfassen der Kosten). */
+    public ZoneId zoneOf(UUID ownerId) {
+        return zone(ownerId);
+    }
+
     private ZoneId zone(UUID ownerId) {
         ZoneId zone = profiles.timeZone(ownerId);
         return zone == null ? AiUsage.ZONE : zone;

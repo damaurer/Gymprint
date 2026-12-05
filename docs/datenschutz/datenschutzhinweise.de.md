@@ -145,6 +145,7 @@ verschwinden sie nach spätestens 30 Tagen; wird eine Sicherung zurückgespielt,
 
 - Hosting-Anbieter des Servers in Deutschland [Name] (Auftragsverarbeitung)
 - KI-Anbieter [Anthropic PBC, USA] nur mit anonymisierten Daten (siehe 4)
+- Zahlungsdienst Stripe [Stripe Payments Europe, Ltd., Irland] für die Umlage der KI-Kosten, nur wenn du ein Zahlungsmittel hinterlegst: E-Mail-Adresse, Kundennummer und Beträge je Tag; Karten- oder Kontodaten gibst du direkt bei Stripe ein, Gymprint sieht sie nie. Für Zahlungen ist Stripe [eigener Verantwortlicher bzw. Auftragsverarbeiter, prüfen]; Rechtsgrundlage ist der Vertrag über die Kostenumlage (Art. 6 Abs. 1 lit. b DSGVO), Aufbewahrung der Abrechnungsdaten 25 Monate bzw. nach den gesetzlichen Fristen bei Stripe.
 - Suchmaschine für Übungsnamen [Anbieter] ohne Angaben zu dir
 - Push-Dienste der Browserhersteller (siehe 8)
 - E-Mail-Versand für Einladung und Passwort [Anbieter des Mailservers] (Auftragsverarbeitung)

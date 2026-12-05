@@ -278,6 +278,16 @@
       "templateOrder": "Die Liste hat sich inzwischen geändert. Der aktuelle Stand ist geladen.",
       "reportClosed": "Diese Meldung ist schon geschlossen.",
       "settingsInvalid": "Bitte eine ganze Zahl von 1 bis 1000 angeben."
+    },
+    "billing": {
+      "unavailable": "Die Abrechnung ist gerade nicht erreichbar. Versuch es später noch einmal.",
+      "termsOutdated": "Die Bedingungen haben sich geändert. Lade die Seite neu und bestätige sie erneut.",
+      "notNeeded": "Deine KI-Kosten trägt derzeit der Betreiber.",
+      "noCustomer": "Es ist noch kein Zahlungsmittel hinterlegt.",
+      "signature": "Die Signatur der Nachricht ist ungültig.",
+      "effectiveFrom": "Das Datum liegt außerhalb des erlaubten Bereichs (30 Tage zurück bis ein Jahr voraus).",
+      "alreadyPassThrough": "Für diese Person werden die Kosten bereits weitergegeben.",
+      "alreadyExempt": "Für diese Person trägt der Betreiber die Kosten bereits."
     }
   },
   "design": {
@@ -1473,7 +1483,10 @@
       "rateLimited": "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment.",
       "unavailable": "Der KI-Trainer steht gerade nicht zur Verfügung.",
       "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
-      "dismiss": "Hinweis schließen"
+      "dismiss": "Hinweis schließen",
+      "payment_required": "Für den KI-Trainer fehlt ein Zahlungsmittel. Die Kosten werden an dich weitergegeben.",
+      "payment_overdue": "Eine Rechnung für den KI-Trainer ist offen. Er ist gesperrt, bis sie bezahlt ist.",
+      "billingLink": "Zur Abrechnung"
     },
     "quota": {
       "reason": "Tageskontingent"
@@ -1546,6 +1559,9 @@
         "invalid_tool_call": "Unbrauchbarer Werkzeugaufruf",
         "stop": "Abbruch der Schleife"
       }
+    },
+    "billing": {
+      "reason": "Abrechnung"
     }
   },
   "plan": {

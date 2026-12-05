@@ -442,6 +442,28 @@
         "background": "Automatische Vorschläge",
         "admin": "Sonstiges"
       }
+    },
+    "billing": {
+      "title": "Abrechnung",
+      "operator": "Deine KI-Kosten trägt derzeit der Betreiber. Du musst nichts hinterlegen.",
+      "required": "Damit du den KI-Trainer weiter nutzen kannst, werden die Kosten, die beim KI-Anbieter für dich entstehen, an dich weitergegeben.",
+      "terms": {
+        "amount": "Du zahlst die Kosten des Anbieters ohne Aufschlag, umgerechnet in Euro zum Tageskurs der EZB, zuzüglich der Zahlungsgebühr.",
+        "monthly": "Abgerechnet wird monatlich. Liegt ein Monat unter {{minimum}}, wird er in den nächsten übertragen.",
+        "block": "Ohne Zahlungsmittel oder bei offener Rechnung ist der KI-Trainer gesperrt. Training, Pläne und alles andere funktionieren weiter.",
+        "stripe": "Die Zahlung läuft über Stripe. Gymprint sieht keine Karten- oder Kontodaten."
+      },
+      "agree": "Ich bin einverstanden, dass meine KI-Kosten wie beschrieben monatlich abgebucht werden.",
+      "agreeFirst": "Bitte bestätige zuerst die Kostenumlage.",
+      "setup": "Zahlungsmittel hinterlegen",
+      "pending": "Danke! Stripe bestätigt dein Zahlungsmittel gerade. Das dauert meist nur wenige Sekunden.",
+      "canceled": "Dein Abo bei Stripe wurde beendet. Hinterlege erneut ein Zahlungsmittel, um den KI-Trainer zu nutzen.",
+      "active": "Dein Zahlungsmittel ist hinterlegt. Die KI-Kosten werden monatlich abgerechnet.",
+      "lastPaid": "Zuletzt bezahlt: {{amount}} am {{date}}",
+      "manage": "Zahlungen verwalten",
+      "overdue": "Eine Rechnung über {{amount}} ist offen. Der KI-Trainer ist gesperrt, bis sie bezahlt ist. Prüfe dein Zahlungsmittel bei Stripe.",
+      "offline": "Die Zahlungsseite braucht eine Verbindung.",
+      "failed": "Die Zahlungsseite lässt sich gerade nicht öffnen. Versuch es später noch einmal."
     }
   }
 }

@@ -203,6 +203,11 @@
           @if (notice.kind === 'quota' && resetAt(notice)) {
             {{ 'coach.notice.quotaUntil' | translate: { when: resetAt(notice) } }}
           }
+          @if (billingNotice(notice)) {
+            <a [routerLink]="billingRoute" data-testid="coach-billing-link">{{
+              'coach.notice.billingLink' | translate
+            }}</a>
+          }
         </p>
         <button
           gpButton="icon"

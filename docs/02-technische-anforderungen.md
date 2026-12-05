@@ -106,6 +106,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `program` | Trainingsprogramme, Programmversionen, Planvorschläge, Änderungsliste, Auswertung der Historie, Akzeptanzlogik, Planungs-Scheduler |
 | `admin` | Übungsimport, Gerätekatalog, Herstellerquellen, Moderation der Gym-Daten, KI-Konfiguration, Kennzahlen |
 | `rival` | Kontrahenten-Modus: Profil, Verbindungen, Kopplung per QR-Code, Mitteilungen, Reaktionen, Versand. Liest Trainings- und Bestleistungsereignisse nur über Domain-Events des Moduls `workout`, nie über dessen Repositories. Kein Zugriff aus dem Modul `ai` (ArchUnit-Regel). |
+| `billing` | Abrechnung der KI-Kosten über Stripe (ADR 0112): Konto je Person, Meldungen des Verbrauchs (Meter-Events), Webhooks, Gebühren, Mindestbetrag, Ausgleich, Zeiträume ohne Weitergabe, EZB-Kurse. Liest Kosten nur über `AiCostService`; sperrt den KI-Trainer über die Schnittstelle `AiBillingGate` des Moduls `ai`. Stripe nur über den eigenen `StripeClient` (`OutboundHttp.external()`). |
 
 ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zugreifen und das Modul `ai` die Fachdaten nur über Services verändert.
 

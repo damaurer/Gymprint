@@ -85,6 +85,16 @@ export class FormatService {
     }).format(value);
   }
 
+  /** Betrag aus Cent (Abrechnung #255), immer mit zwei Nachkommastellen, z. B. „5,12 €“. */
+  cents(cents: number, currency: string): string {
+    return new Intl.NumberFormat(this.language(), {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(cents / 100);
+  }
+
   /** Nur der Zahlenwert eines Gewichts in der gewählten Einheit, z. B. „82,5“. */
   weightValue(kg: number, unit: WeightUnit = this.weightUnit()): string {
     return this.formats().tenth.format(kgToUnit(kg, unit));

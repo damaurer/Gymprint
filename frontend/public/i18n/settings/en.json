@@ -442,6 +442,28 @@
         "background": "Automatic proposals",
         "admin": "Other"
       }
+    },
+    "billing": {
+      "title": "Billing",
+      "operator": "Your AI costs are currently covered by the operator. You don't need to add anything.",
+      "required": "To keep using the AI coach, the costs the AI provider charges for you are passed on to you.",
+      "terms": {
+        "amount": "You pay the provider's costs without markup, converted to euros at the ECB daily rate, plus the payment fee.",
+        "monthly": "Billing is monthly. If a month is below {{minimum}}, it is carried over to the next.",
+        "block": "Without a payment method or with an unpaid invoice, the AI coach is locked. Training, plans and everything else keep working.",
+        "stripe": "Payments run through Stripe. Gymprint never sees card or account details."
+      },
+      "agree": "I agree that my AI costs are charged monthly as described.",
+      "agreeFirst": "Please confirm the cost pass-through first.",
+      "setup": "Add payment method",
+      "pending": "Thanks! Stripe is confirming your payment method. This usually takes only a few seconds.",
+      "canceled": "Your Stripe subscription has ended. Add a payment method again to use the AI coach.",
+      "active": "Your payment method is set up. AI costs are billed monthly.",
+      "lastPaid": "Last paid: {{amount}} on {{date}}",
+      "manage": "Manage payments",
+      "overdue": "An invoice of {{amount}} is unpaid. The AI coach is locked until it is paid. Check your payment method at Stripe.",
+      "offline": "The payment page needs a connection.",
+      "failed": "The payment page can't be opened right now. Please try again later."
     }
   }
 }
