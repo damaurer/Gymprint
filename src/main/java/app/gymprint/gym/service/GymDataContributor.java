@@ -6,9 +6,12 @@ import app.gymprint.account.data.UserDataContributor;
 import app.gymprint.account.data.UserDataOrder;
 import app.gymprint.account.data.UserDataReader;
 import app.gymprint.account.data.UserDataWriter;
+import app.gymprint.gym.domain.EquipmentModel;
 import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.GymContributionBan;
 import app.gymprint.gym.domain.UserGymPreference;
+import app.gymprint.gym.repository.EquipmentModelRepository;
+import app.gymprint.gym.repository.EquipmentStore;
 import app.gymprint.gym.repository.GymContributionBanRepository;
 import app.gymprint.gym.repository.GymContributionCounter;
 import app.gymprint.gym.repository.GymRepository;
@@ -24,7 +27,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Datenvertrag der Gyms (#80): Export der Vorlieben, der Ausschlüsse und der selbst angelegten Gyms (Datenauskunft
+ * Datenvertrag der Gyms (#80, #83): Export der Vorlieben, der Ausschlüsse, der selbst angelegten Gyms und Gerätedatensätze (Datenauskunft
  * über „angelegt von“). Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf
  * Gyms und Anbieter, die es gibt und die die Person lesen darf. Bei der Kontolöschung bleiben die Gyms; nur der
  * Personenbezug wird entfernt (FA-GYM-01, E-19).
@@ -36,25 +39,32 @@ class GymDataContributor implements UserDataContributor {
     static final String PREFERENCE = "gymPreference";
     static final String CREATED_GYM = "createdGym";
     static final String BAN = "contributionBan";
+    static final String CREATED_EQUIPMENT_MODEL = "createdEquipmentModel";
 
     private final UserGymPreferenceRepository preferences;
     private final GymContributionBanRepository bans;
     private final GymContributionCounter counter;
     private final GymRepository gyms;
     private final GymPreferenceSyncHandler handler;
+    private final EquipmentModelRepository models;
+    private final EquipmentStore equipment;
 
     GymDataContributor(
         UserGymPreferenceRepository preferences,
         GymContributionBanRepository bans,
         GymContributionCounter counter,
         GymRepository gyms,
-        GymPreferenceSyncHandler handler
+        GymPreferenceSyncHandler handler,
+        EquipmentModelRepository models,
+        EquipmentStore equipment
     ) {
         this.preferences = preferences;
         this.bans = bans;
         this.counter = counter;
         this.gyms = gyms;
         this.handler = handler;
+        this.models = models;
+        this.equipment = equipment;
     }
 
     /** Feldnamen wie im Sync-Protokoll; {@code lastUsed}: Anbieter-ID → Gym-ID. */
@@ -72,6 +82,9 @@ class GymDataContributor implements UserDataContributor {
     }
 
     record CreatedGymRecord(UUID id, String name, String city, String country, Instant createdAt) {}
+
+    /** Von der Person erfasster Gerätedatensatz (#83); Beiträge bleiben bei der Kontolöschung ohne Personenbezug. */
+    record CreatedEquipmentModelRecord(UUID id, String name, String typeId, Instant createdAt) {}
 
     record ContributionBanRecord(String reason, Instant until, Instant createdAt) {}
 
@@ -95,6 +108,9 @@ class GymDataContributor implements UserDataContributor {
         preferences.findByIdAndOwnerId(ownerId, ownerId).map(GymPreferenceRecord::of).ifPresent(record -> writer.write(PREFERENCE, record));
         for (Gym gym : gyms.findAllByCreatedByOrderByIdAsc(ownerId)) {
             writer.write(CREATED_GYM, new CreatedGymRecord(gym.getId(), gym.getName(), gym.getCity(), gym.getCountry(), gym.getCreatedAt()));
+        }
+        for (EquipmentModel model : models.findAllByCreatedByOrderByIdAsc(ownerId)) {
+            writer.write(CREATED_EQUIPMENT_MODEL, new CreatedEquipmentModelRecord(model.getId(), model.getName(), model.getType().id(), model.getCreatedAt()));
         }
         for (GymContributionBan ban : bans.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             writer.write(BAN, new ContributionBanRecord(ban.getReason(), ban.getUntil(), ban.getCreatedAt()));
@@ -170,6 +186,7 @@ class GymDataContributor implements UserDataContributor {
     @Override
     public void deleteAll(UUID ownerId) {
         gyms.anonymize(ownerId);
+        equipment.anonymize(ownerId);
         preferences.deleteAllByOwnerId(ownerId);
         bans.deleteAllByOwnerId(ownerId);
         counter.deleteAllByOwnerId(ownerId);
