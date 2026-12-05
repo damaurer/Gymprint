@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 0002-extensions
+      id: core-0002-extensions
       author: gymprint
       comment: >-
         Volltextnahe Suche (Übungen, Lebensmittel, Gyms): Trigramm-Index und Suche ohne Akzente.

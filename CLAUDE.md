@@ -43,6 +43,14 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Backend-Abhängigkeiten ohne Versionsbereiche, `LATEST` oder `RELEASE`; Konflikte über `dependencyManagement` auflösen (Enforcer). Trivy-Ausnahmen nur in `.trivyignore.yaml` mit `statement` und `expired_at` (ADR 0003). Basis-Images immer per Digest.
 - GitHub Actions nur per Commit-SHA mit Versionskommentar, `permissions` je Job minimal (Standard `contents: read`), kein `pull_request_target` (ADR 0004).
 
+## Fachmodule und Schema (ADR 0005)
+
+- Je Fachmodul unter `app.gymprint.<modul>`: `domain` (Entitäten), `repository` (Spring Data), `service` (Transaktionen, DTOs als Records, Abbildung von Hand; MapStruct nur, wenn es spürbar Arbeit spart), `web.rest` (fachliche Endpunkte von Hand). Vorlage: Beispielmodul `src/test/java/app/gymprint/example`.
+- Entitäten erben von `app.gymprint.domain.AbstractEntity`: UUID ohne Generator (Client darf sie setzen, sonst `UUID.randomUUID()` im Dienst), `@Version`, `createdAt`/`updatedAt` in UTC über Auditing. Zeitzone des Sportlers nur für Tagesgrenzen (Profil, #43).
+- Repositories erweitern `Repository<T, UUID>` und deklarieren nur eigentümergebundene Methoden (`findByIdAndOwnerId` …), kein `JpaRepository` mit `findAll`/`findById` für Benutzerdaten.
+- Liquibase: Changelogs je Modul unter `db/changelog/<modul>/NNNN-<beschreibung>.yaml`, Modul per `includeAll` in `db.changelog-master.yaml`. Changeset-ID `<modul>-NNNN-<beschreibung>`, Autor `gymprint`. Ein Changeset je Änderung; bestehende Changesets nie ändern. Spalten umbauen über zwei Releases: erweitern, umstellen, aufräumen. Tabellen und Spalten `snake_case` im Singular; Namen immer angeben: `pk_<tabelle>`, `fk_<tabelle>_<ziel>`, `ux_<tabelle>_<spalten>`, `ix_<tabelle>_<spalten>`. Zeitpunkte `timestamp with time zone`. `ddl-auto: validate` bleibt.
+- Tests: Repository- und Dienst-Tests erben von `app.gymprint.test.AbstractRepositoryIT`, Testdaten über Builder je Entität und `TestIds`. Test-Tabellen unter `src/test/resources/db/changelog/test/`.
+
 ## Feste Regeln
 
 - Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).

@@ -1,9 +1,12 @@
-# Liquibase-Hauptdatei. Konventionen für Changelogs je Modul folgen in #30.
+# Liquibase-Hauptdatei (Regeln in CLAUDE.md und ADR 0005).
+# Reihenfolge: Querschnitt (core), dann die Fachmodule in der Reihenfolge ihres Entstehens, Entwicklungsdaten zuletzt.
+# Jedes Modul hat einen eigenen Ordner db/changelog/<modul>/ mit fortlaufend nummerierten Dateien.
 databaseChangeLog:
-  - include:
-      file: db/changelog/0001-baseline.yaml
-  - include:
-      file: db/changelog/0002-extensions.yaml
+  - includeAll:
+      path: db/changelog/core/
+  # Fachmodule hier ergänzen, z. B.:
+  # - includeAll:
+  #     path: db/changelog/profile/
   # Entwicklungsdaten immer zuletzt; nur im Kontext dev (Profil dev)
   - include:
       file: db/changelog/dev/dev-data.yaml
