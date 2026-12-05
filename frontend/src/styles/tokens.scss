@@ -219,3 +219,10 @@
     @include reduced-motion;
   }
 }
+
+// „Bewegung reduzieren“ aus den Einstellungen (#51) wirkt wie die Systemeinstellung.
+:root[data-motion='reduce'],
+:root[data-motion='reduce'][data-theme],
+:root[data-motion='reduce']:not([data-theme='dark']) {
+  @include reduced-motion;
+}

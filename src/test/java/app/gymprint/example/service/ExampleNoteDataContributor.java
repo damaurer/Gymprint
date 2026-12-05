@@ -4,9 +4,11 @@ import app.gymprint.account.data.ImportMode;
 import app.gymprint.account.data.ImportResult;
 import app.gymprint.account.data.UserDataContributor;
 import app.gymprint.account.data.UserDataReader;
+import app.gymprint.account.data.UserDataStatistic;
 import app.gymprint.account.data.UserDataWriter;
 import app.gymprint.example.domain.ExampleNote;
 import app.gymprint.example.repository.ExampleNoteRepository;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -85,5 +87,11 @@ class ExampleNoteDataContributor implements UserDataContributor {
     @Override
     public long count(UUID ownerId) {
         return notes.countByOwnerId(ownerId);
+    }
+
+    /** Nur im Test: Notizen zählen als eigene Übungen, damit die Kennzahlen der Einstellungen prüfbar sind (#51). */
+    @Override
+    public Map<UserDataStatistic, Long> statistics(UUID ownerId) {
+        return Map.of(UserDataStatistic.EXERCISES, notes.countByOwnerId(ownerId));
     }
 }

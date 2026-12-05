@@ -428,6 +428,11 @@
       "title": "The AI coach needs a connection",
       "text": "Offline you can use everything else as usual. The coach is back as soon as you are online again.",
       "reason": "The AI coach only works online."
+    },
+    "disabled": {
+      "title": "The AI coach is switched off",
+      "text": "While it is off, no data is sent to the language model. You can switch it on in the settings at any time.",
+      "action": "Switch on in settings"
     }
   }
 }

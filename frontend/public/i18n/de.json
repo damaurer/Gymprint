@@ -428,6 +428,11 @@
       "title": "Der KI-Trainer braucht eine Verbindung",
       "text": "Offline kannst du alles andere wie gewohnt nutzen. Sobald du wieder online bist, ist der Trainer zurück.",
       "reason": "Der KI-Trainer geht nur online."
+    },
+    "disabled": {
+      "title": "Der KI-Trainer ist ausgeschaltet",
+      "text": "Solange er aus ist, gehen keine Daten an das Sprachmodell. Du kannst ihn jederzeit in den Einstellungen einschalten.",
+      "action": "In den Einstellungen aktivieren"
     }
   }
 }

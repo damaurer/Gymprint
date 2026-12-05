@@ -92,6 +92,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `account` | Gymprint-Profil (`UserProfile`), Abgleich mit Keycloak bei der Anmeldung, aktueller Eigentümer (`CurrentUserService`), Datenvertrag der Module (`UserDataContributor`, ADR 0018) |
 | `ai` | Agent, Werkzeuge, Prompt-Bausteine, Planerzeugung, LLM-Client, Agentenlauf-Verwaltung |
 | `sync` | Annahme der Offline-Warteschlange, Idempotenz |
+| `settings` | Einstellungen der Person (`UserSettings`, über alle Geräte synchronisiert), Kennzahlen der Einstellungen (ADR 0026) |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |
 | `gym` | Gyms, Gerätebestand, Geräte-Übungs-Zuordnung, Ausführbarkeitsberechnung, Meldungen und Bestätigungen, Wirksamkeit von Meldungen, Änderungsverlauf, Rückgängig, Dublettenerkennung, Vorlagen, Moderation |
@@ -121,7 +122,7 @@ Alle Primärschlüssel sind **UUIDs, die auch der Client erzeugen darf**. Das is
 | Entität | Wichtige Attribute | Beziehungen |
 |---|---|---|
 | UserProfile | Keycloak-Subject, Anzeigename, E-Mail, Sprache, Zeitzone, Erstellungszeit | 1:1 zu UserSettings, 1:n zu allen Fachdaten |
-| UserSettings | Gewichtseinheit, Design, KI aktiviert, Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) | gehört zu UserProfile |
+| UserSettings | Gewichtseinheit, Design, Sprache, Bewegung reduzieren, Wochenbeginn, KI aktiviert, Anstrengung und Notiz je Satz, Dauer von „Rückgängig“ (#51); Erinnerung aktiv, Uhrzeit, Wochentage (Bitmaske) folgen mit #81. Leere Felder heißen „nicht gewählt“ (ADR 0026) | gehört zu UserProfile, ID = Profil-ID |
 | ConsentRecord | Version (`notice_version`), Zeitpunkt (`decided_at`), akzeptiert; je Bestätigung ein Datensatz (ADR 0020) | n:1 UserProfile, n:1 PrivacyNoticeVersion |
 | PrivacyNoticeVersion | Version (`notice_version`), Text (de, en) als Markdown, gültig ab (leer bei Entwürfen; aktivierte Fassungen sind unveränderlich, ADR 0020) | global |
 | Exercise | Slug-ID (z. B. `ex-bench-press`), Name (de, en), Beschreibung (de, en), Kategorie, Bewegungsmuster, Equipment, Schwierigkeit, Standard-Erfassungsart, erlaubte Erfassungsarten, einseitig ja/nein, Bild-URL, aktiv, Herkunft (Grundbestand, Mitglied, Agent), Sichtbarkeit (eigen, für alle), Prüfstatus (geprüft, ungeprüft, abgelehnt, zusammengeführt in), Quellenlinks (bei Herkunft Agent), Bibliotheksversion | optional n:1 UserProfile (nur bei eigenen Übungen); n:m Muskelgruppen und Tags als Element-Collections |

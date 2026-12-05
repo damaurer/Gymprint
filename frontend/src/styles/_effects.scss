@@ -129,7 +129,7 @@
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@mixin still {
   *,
   *::before,
   *::after {
@@ -146,4 +146,13 @@
   .gp-glow-ai {
     outline: 2px solid var(--gp-color-ai);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include still;
+}
+
+/* „Bewegung reduzieren“ aus den Einstellungen (#51) */
+:root[data-motion='reduce'] {
+  @include still;
 }

@@ -90,7 +90,7 @@ test.describe('Datenschutzhinweise', () => {
     );
     await page.goto('/settings');
     await expect(page.getByText(/Zugestimmt am .* \(Version \d+\)\./)).toBeVisible();
-    await page.getByRole('link', { name: 'Datenschutzhinweise lesen' }).click();
+    await page.getByRole('link', { name: /^Datenschutzhinweise/ }).click();
     await expect(page).toHaveURL(/\/settings\/privacy$/);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Datenschutzhinweise' }),

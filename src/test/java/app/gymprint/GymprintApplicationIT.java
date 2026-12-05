@@ -61,7 +61,10 @@ class GymprintApplicationIT {
             .andExpect(jsonPath("$.login").value("anna"))
             .andExpect(jsonPath("$.name").value("Anna Test"))
             .andExpect(jsonPath("$.authorities[0]").value(AuthoritiesConstants.USER))
-            .andExpect(jsonPath("$.appVersion").value(buildProperties.getVersion()));
+            .andExpect(jsonPath("$.appVersion").value(buildProperties.getVersion()))
+            // Links der Einstellungen (#51): Kontoseite des Realms und Feedback
+            .andExpect(jsonPath("$.links.account").value(org.hamcrest.Matchers.endsWith("/realms/gymprint/account")))
+            .andExpect(jsonPath("$.links.feedback").value("https://github.com/damaurer/Gymprint/issues"));
     }
 
     @Test

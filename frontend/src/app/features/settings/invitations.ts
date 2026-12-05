@@ -28,7 +28,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
     @if (state(); as state) {
       @if (state.quota > 0) {
         <gp-card>
-          <h2 class="title">{{ 'settings.invitations.title' | translate }}</h2>
+          <h3 class="title">{{ 'settings.invitations.title' | translate }}</h3>
           <p>
             {{ 'settings.invitations.quota' | translate: { used: state.used, quota: state.quota } }}
           </p>

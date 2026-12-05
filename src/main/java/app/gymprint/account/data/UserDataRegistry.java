@@ -1,6 +1,7 @@
 package app.gymprint.account.data;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -55,6 +56,17 @@ public class UserDataRegistry {
         Map<String, Long> counts = new LinkedHashMap<>();
         contributors.forEach(contributor -> counts.put(contributor.section(), contributor.count(ownerId)));
         return Collections.unmodifiableMap(counts);
+    }
+
+    /** Kennzahlen für die Einstellungen (FA-SET-08); jede Kennzahl ist enthalten, ohne Datensätze mit 0. */
+    @Transactional(readOnly = true)
+    public Map<UserDataStatistic, Long> statistics(UUID ownerId) {
+        Map<UserDataStatistic, Long> totals = new EnumMap<>(UserDataStatistic.class);
+        for (UserDataStatistic statistic : UserDataStatistic.values()) {
+            totals.put(statistic, 0L);
+        }
+        contributors.forEach(contributor -> contributor.statistics(ownerId).forEach((statistic, value) -> totals.merge(statistic, value, Long::sum)));
+        return Collections.unmodifiableMap(totals);
     }
 
     /** Löscht alle Daten der Person in umgekehrter Reihenfolge (abhängige Daten zuerst, das Profil zuletzt). */

@@ -13,7 +13,7 @@ const MEGABYTE = 1_000_000;
   imports: [Card, TranslatePipe],
   template: `
     <gp-card>
-      <h2 class="title">{{ 'settings.storage.title' | translate }}</h2>
+      <h3 class="title">{{ 'settings.storage.title' | translate }}</h3>
       @if (estimate(); as current) {
         @if (current.usage !== null && current.quota !== null) {
           <p>

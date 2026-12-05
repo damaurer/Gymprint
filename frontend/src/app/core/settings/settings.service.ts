@@ -1,0 +1,117 @@
+import { Injectable, Injector, computed, effect, inject, untracked } from '@angular/core';
+
+import { AccountService } from '../auth/account.service';
+import { WeightUnit } from '../format/weight';
+import { Language } from '../i18n/i18n.config';
+import { LocalChangeError, LocalStore } from '../offline/local-store.service';
+import {
+  DEFAULT_WEEK_START,
+  PreferencesService,
+  ThemeChoice,
+  WeekStart,
+} from '../preferences/preferences.service';
+
+/** Name der Entität im Sync-Protokoll und der lokalen Tabelle (`UserSettingsSyncHandler.ENTITY`). */
+export const SETTINGS_ENTITY = 'settings';
+
+/** Dauer von „Rückgängig“ nach einer Erfassung in Sekunden (FA-LOG-03). */
+export const UNDO_SECONDS = [5, 10, 20] as const;
+export type UndoSeconds = (typeof UNDO_SECONDS)[number];
+
+/**
+ * Einstellungen der Person (#51, docs/02 §3.3), auf allen Geräten gleich (FA-SET-05). `null` heißt
+ * „nicht gewählt“: Dann gilt der Standard bzw. bei Design und Sprache die Einstellung des Geräts.
+ */
+export interface UserSettings {
+  readonly weightUnit: WeightUnit | null;
+  readonly theme: ThemeChoice | null;
+  readonly language: Language | null;
+  readonly reduceMotion: boolean | null;
+  readonly weekStart: WeekStart | null;
+  /** KI-Trainer verwenden (FA-AI-14). */
+  readonly aiEnabled: boolean | null;
+  /** Anstrengung je Satz erfassen (FA-LOG-04). */
+  readonly logEffort: boolean | null;
+  /** Notiz je Satz erfassen (FA-LOG-04). */
+  readonly logNote: boolean | null;
+  readonly undoSeconds: UndoSeconds | null;
+}
+
+export const SETTINGS_DEFAULTS = {
+  weekStart: DEFAULT_WEEK_START,
+  aiEnabled: true,
+  logEffort: false,
+  logNote: false,
+  undoSeconds: 10 as UndoSeconds,
+} as const;
+
+/**
+ * Pilot der Offline-Kette (#51, ADR 0026): Einstellungen lesen aus der lokalen Datenbank, schreiben über
+ * `LocalStore.write` in die Warteschlange; der `SyncService` bringt sie auf die anderen Geräte. Darstellung
+ * (Sprache, Einheit, Design, Bewegung, Wochenbeginn) reicht der Dienst an den `PreferencesService` weiter.
+ */
+@Injectable({ providedIn: 'root' })
+export class SettingsService {
+  private readonly store = inject(LocalStore);
+  private readonly account = inject(AccountService);
+  private readonly preferences = inject(PreferencesService);
+  private readonly injector = inject(Injector);
+  /** Änderungen nacheinander, damit aus zwei schnellen Wechseln nicht zweimal „anlegen“ wird. */
+  private queue: Promise<unknown> = Promise.resolve();
+  private started = false;
+
+  /** Gespeicherter Stand; `null`, solange es weder lokal noch auf dem Server Einstellungen gibt. */
+  readonly stored = this.store.live(
+    async (db) =>
+      ((await db.records(SETTINGS_ENTITY).toCollection().first()) as Partial<UserSettings>) ?? null,
+    null as Partial<UserSettings> | null,
+  );
+
+  readonly aiEnabled = computed(() => this.stored()?.aiEnabled ?? SETTINGS_DEFAULTS.aiEnabled);
+  readonly logEffort = computed(() => this.stored()?.logEffort ?? SETTINGS_DEFAULTS.logEffort);
+  readonly logNote = computed(() => this.stored()?.logNote ?? SETTINGS_DEFAULTS.logNote);
+  readonly undoSeconds = computed(
+    () => this.stored()?.undoSeconds ?? SETTINGS_DEFAULTS.undoSeconds,
+  );
+
+  /** Überträgt jeden neuen Stand (auch von anderen Geräten) auf die Darstellung. */
+  start(): void {
+    if (this.started) return;
+    this.started = true;
+    effect(
+      () => {
+        const settings = this.stored();
+        if (settings) untracked(() => this.preferences.applySynced(settings));
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /**
+   * Ändert Einstellungen: wirkt sofort auf diesem Gerät, wird lokal gespeichert und geht über die
+   * Warteschlange an den Server, auch offline.
+   */
+  update(patch: Partial<UserSettings>): Promise<void> {
+    this.preferences.applySynced(patch);
+    const work = this.queue.then(() => this.write(patch));
+    this.queue = work.catch(() => undefined);
+    return work;
+  }
+
+  private async write(patch: Partial<UserSettings>): Promise<void> {
+    const db = await this.store.database();
+    // Offline gestartet fehlt das Konto; die lokale Datenbank kennt die Profil-ID trotzdem.
+    const id = this.account.account()?.id ?? (await this.store.profileId());
+    if (!id) return;
+    const existing = await db.records(SETTINGS_ENTITY).get(id);
+    // Ohne lokalen Stand anlegen; gibt es ihn auf dem Server schon, gilt es dort als Änderung.
+    const change = { entity: SETTINGS_ENTITY, id, patch };
+    try {
+      await this.store.write({ ...change, op: existing ? 'UPDATE' : 'CREATE' });
+    } catch (error) {
+      // Der Abgleich (oder ein anderer Tab) hat den Stand zwischen Lesen und Schreiben angelegt.
+      if (!(error instanceof LocalChangeError) || error.reason !== 'exists') throw error;
+      await this.store.write({ ...change, op: 'UPDATE' });
+    }
+  }
+}

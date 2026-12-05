@@ -59,6 +59,41 @@ export async function waitForServiceWorker(page: Page): Promise<void> {
   });
 }
 
+/** Name der lokalen Datenbank der angemeldeten Person (#49). */
+export async function localDatabases(page: Page): Promise<string[]> {
+  return page.evaluate(async () =>
+    (await indexedDB.databases())
+      .map((db) => db.name ?? '')
+      .filter((name) => name.startsWith('gymprint-data-')),
+  );
+}
+
+/** Folge-Nummer des letzten Abgleichs aus der lokalen Datenbank, `null` vor der Erstbefüllung. */
+export async function syncedSeq(page: Page): Promise<number | null> {
+  const [name] = await localDatabases(page);
+  if (!name) return null;
+  return page.evaluate(
+    (dbName) =>
+      new Promise<number | null>((resolve, reject) => {
+        const request = indexedDB.open(dbName);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('syncState')) {
+            db.close();
+            return resolve(null);
+          }
+          const get = db.transaction('syncState').objectStore('syncState').get('changes');
+          get.onsuccess = () => {
+            db.close();
+            resolve((get.result as { seq: number } | undefined)?.seq ?? null);
+          };
+        };
+      }),
+    name,
+  );
+}
+
 /** Angemeldet als `sportler1`: `test.use(signedIn)` in einem `describe`. */
 export const signedIn = { storageState: AUTH_FILE };
 

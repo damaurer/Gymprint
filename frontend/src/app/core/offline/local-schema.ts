@@ -40,6 +40,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       conflicts: 'id, [entity+objectId], kind',
     },
   },
+  {
+    version: 3,
+    description: 'Einstellungen der Person (#51)',
+    stores: {
+      // Genau ein Eintrag; die ID ist die Profil-ID
+      settings: 'id',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

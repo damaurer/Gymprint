@@ -24,7 +24,7 @@ public final class SyncErrors {
         return new GymprintException(HttpStatus.BAD_REQUEST, UNKNOWN_FIELD, "error.sync.unknownField");
     }
 
-    static GymprintException operationNotAllowed() {
+    public static GymprintException operationNotAllowed() {
         return new GymprintException(HttpStatus.BAD_REQUEST, OPERATION_NOT_ALLOWED, "error.sync.operationNotAllowed");
     }
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -8,7 +8,16 @@ describe('AppearanceSettings', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-motion');
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   async function setup() {
     const result = await render(AppearanceSettings, { providers: [provideTestTranslations()] });
@@ -16,24 +25,41 @@ describe('AppearanceSettings', () => {
     return result;
   }
 
-  it('switches language, unit and theme without reloading', async () => {
+  async function choose(row: RegExp, option: string, fixture: { whenStable(): Promise<unknown> }) {
+    fireEvent.click(screen.getByRole('button', { name: row }));
+    const sheet = await screen.findByRole('dialog');
+    fireEvent.click(within(sheet).getByRole('button', { name: new RegExp(option) }));
+    // Die Wahl gilt, sobald das Sheet geschlossen und der Verlaufseintrag des Sheets abgebaut ist
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await fixture.whenStable();
+  }
+
+  it('switches unit, theme, motion and language without reloading', async () => {
     const { container, fixture } = await setup();
-    expect(screen.getByRole('heading', { name: 'Darstellung' })).toBeTruthy();
     expect(container.textContent).toContain('82,5 kg');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'lb' }));
-    await fixture.whenStable();
+    await choose(/Gewichtseinheit/, 'Pfund', fixture);
     expect(container.textContent).toContain('181,9 lb');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Dunkel' }));
-    await fixture.whenStable();
+    await choose(/^Design/, 'Dunkel', fixture);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'English' }));
+    fireEvent.click(screen.getByRole('switch', { name: /Bewegung reduzieren/ }));
     await fixture.whenStable();
-    expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy();
+    expect(document.documentElement.getAttribute('data-motion')).toBe('reduce');
+
+    await choose(/Sprache/, 'English', fixture);
+    expect(screen.getByRole('button', { name: /Weight unit/ })).toBeTruthy();
     expect(container.textContent).toContain('181.9 lb');
     expect(document.documentElement.lang).toBe('en');
     await expectNoA11yViolations(container);
+  });
+
+  it('offers Monday, Saturday and Sunday as start of the week', async () => {
+    const { fixture } = await setup();
+    expect(screen.getByRole('button', { name: /Wochenbeginn/ }).textContent).toContain('Montag');
+    await choose(/Wochenbeginn/, 'Sonntag', fixture);
+    expect(screen.getByRole('button', { name: /Wochenbeginn/ }).textContent).toContain('Sonntag');
   });
 });
