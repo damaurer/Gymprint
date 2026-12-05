@@ -13,7 +13,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import { type LibraryExercise, resolveMergedId } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
 import type { ExerciseUse } from '../../core/exercises/own-exercise';
 import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
@@ -78,7 +78,7 @@ const MEMBER_LICENSE = 'member';
         @if (!e.active || e.reviewStatus === 'merged' || e.reviewStatus === 'rejected') {
           <p class="notice" role="note">
             {{ 'exercises.detail.inactive' | translate }}
-            @if (e.mergedIntoId; as target) {
+            @if (mergedTarget(); as target) {
               <a [routerLink]="['/exercises', target]">{{
                 'exercises.detail.mergedLink' | translate
               }}</a>
@@ -424,6 +424,14 @@ export class ExerciseDetail {
   protected readonly exercise = computed(() => {
     const fetched = this.fetched();
     return this.mirrored() ?? (fetched?.id === this.exerciseId() ? fetched : null);
+  });
+
+  /** Ziel einer zusammengeführten Übung, auch über ältere Zusammenführungen hinweg (#57). */
+  protected readonly mergedTarget = computed(() => {
+    const exercise = this.exercise();
+    if (!exercise?.mergedIntoId) return null;
+    const byId = new Map((this.library.exercises() ?? []).map((e) => [e.id, e]));
+    return resolveMergedId(exercise.id, byId.set(exercise.id, exercise));
   });
 
   /** Eigene Übung der Person (auch vorgeschlagen): Sie steht in ihrer Tabelle `exercise`. */

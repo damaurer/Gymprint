@@ -1,0 +1,321 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+import { type LibraryExercise } from '../../core/exercises/exercise-library';
+import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { RelativeTimePipe } from '../../core/format/format.pipes';
+import { errorKeyOf } from '../../core/invitations/invitation';
+import { PreferencesService } from '../../core/preferences/preferences.service';
+import { Button } from '../../shared/ui/button/button';
+import { Card } from '../../shared/ui/card/card';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { Field, Input } from '../../shared/ui/form/field';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { OriginBadge } from '../exercises/origin-badge';
+import { AdminApi, ReviewItem } from './admin-api';
+import { AdminOverviewStore } from './admin-overview.store';
+import { AdminPage } from './admin-page';
+import { ExerciseEditData, ExerciseEditResult, ExerciseEditSheet } from './exercise-edit-sheet';
+import { MergeSheet, MergeSheetData } from './merge-sheet';
+
+type KindFilter = 'all' | 'exercise';
+type AgeFilter = 'all' | 'day' | 'week' | 'month';
+
+const AGE_DAYS: Record<AgeFilter, number> = { all: 0, day: 1, week: 7, month: 30 };
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Prüfliste der Administration (#57, FA-ADM-01, Benutzerhandbuch 12.1, Artboard `Admin`): Vorschläge von Mitgliedern
+ * und vom Trainer, häufig verwendete zuerst. Je Eintrag Freigeben, Verwerfen, Korrigieren und Zusammenführen mit einer
+ * vorhandenen Übung. Filter nach Art und Alter. Alles nur online.
+ */
+@Component({
+  selector: 'gp-admin-review',
+  imports: [AdminPage, Button, Card, Field, Input, OriginBadge, RelativeTimePipe, TranslatePipe],
+  template: `
+    <gp-admin-page
+      [title]="'admin.review.title' | translate"
+      [description]="'admin.review.description' | translate"
+    >
+      <button gpButton="secondary" type="button" gpAdminActions (click)="load()">
+        {{ 'admin.refresh' | translate }}
+      </button>
+
+      @if (failed()) {
+        <p class="error" role="alert">{{ 'admin.loadFailed' | translate }}</p>
+      }
+
+      <div class="filters">
+        <gp-field [label]="'admin.review.kind' | translate">
+          <select gpInput (change)="kind.set($any($event.target).value)">
+            <option value="all" [selected]="kind() === 'all'">
+              {{ 'admin.review.kinds.all' | translate }}
+            </option>
+            <option value="exercise" [selected]="kind() === 'exercise'">
+              {{ 'admin.review.kinds.exercise' | translate }}
+            </option>
+          </select>
+        </gp-field>
+        <gp-field [label]="'admin.review.age' | translate">
+          <select gpInput (change)="age.set($any($event.target).value)">
+            @for (option of ages; track option) {
+              <option [value]="option" [selected]="age() === option">
+                {{ 'admin.review.ages.' + option | translate }}
+              </option>
+            }
+          </select>
+        </gp-field>
+      </div>
+
+      <ul class="list" role="list" [attr.aria-label]="'admin.review.list' | translate">
+        @for (entry of visible(); track entry.item.exercise.id) {
+          <li>
+            <gp-card class="entry" data-testid="review-item">
+              <div class="head">
+                <h3 class="name">{{ name(entry.item.exercise) }}</h3>
+                <gp-origin-badge [exercise]="entry.item.exercise" />
+              </div>
+              <p class="meta">
+                {{ 'admin.review.kindOf.' + entry.item.exercise.origin | translate }}
+                @if (entry.item.proposedAt) {
+                  · {{ entry.item.proposedAt | gpRelative }}
+                }
+              </p>
+              <p class="proposal">
+                {{ muscles(entry.item.exercise) }} ·
+                {{ 'exercises.value.equipment.' + entry.item.exercise.equipment | translate }} ·
+                {{ 'exercises.value.category.' + entry.item.exercise.category | translate }}
+              </p>
+              <p class="reason">
+                @if (entry.item.uses > 0) {
+                  {{ 'admin.review.uses' | translate: { count: entry.item.uses } }}
+                } @else {
+                  {{ 'admin.review.unused' | translate }}
+                }
+                @if (entry.similar.length > 0) {
+                  · {{ 'admin.review.similar' | translate: { names: similarNames(entry) } }}
+                }
+              </p>
+              <div class="buttons">
+                <button gpButton type="button" [disabled]="busy()" (click)="approve(entry)">
+                  {{ 'admin.review.approve' | translate }}
+                </button>
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="correct(entry)"
+                >
+                  {{ 'admin.review.correct' | translate }}
+                </button>
+                <button
+                  gpButton="secondary"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="merge(entry)"
+                >
+                  {{ 'admin.review.merge' | translate }}
+                </button>
+                <button gpButton="danger" type="button" [disabled]="busy()" (click)="reject(entry)">
+                  {{ 'admin.review.reject' | translate }}
+                </button>
+              </div>
+            </gp-card>
+          </li>
+        }
+      </ul>
+      @if (loaded() && visible().length === 0) {
+        <p class="hint" role="status">{{ 'admin.review.empty' | translate }}</p>
+      }
+    </gp-admin-page>
+  `,
+  styleUrl: './admin-common.scss',
+  styles: `
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gp-space-3);
+    }
+
+    .list {
+      display: grid;
+      gap: var(--gp-space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .entry {
+      display: grid;
+      gap: var(--gp-space-2);
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-2);
+    }
+
+    .name {
+      font: var(--gp-text-title-s);
+    }
+
+    .meta,
+    .reason {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gp-space-2);
+      margin-top: var(--gp-space-2);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminReview {
+  private readonly api = inject(AdminApi);
+  private readonly overview = inject(AdminOverviewStore);
+  private readonly library = inject(ExerciseLibraryService);
+  private readonly sheets = inject(SheetService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly toasts = inject(ToastService);
+  private readonly translate = inject(TranslateService);
+  private readonly lang = inject(PreferencesService).language;
+
+  protected readonly ages: readonly AgeFilter[] = ['all', 'day', 'week', 'month'];
+  protected readonly items = signal<ReviewItem[]>([]);
+  protected readonly loaded = signal(false);
+  protected readonly failed = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly kind = signal<KindFilter>('all');
+  protected readonly age = signal<AgeFilter>('all');
+
+  /** Filter nach Art und Alter; „älter als“ zeigt liegengebliebene Einträge. */
+  protected readonly visible = computed(() => {
+    const days = AGE_DAYS[this.age()];
+    const before = Date.now() - days * DAY_MS;
+    return this.items().filter(
+      (entry) =>
+        (this.kind() === 'all' || entry.kind === this.kind()) &&
+        (days === 0 ||
+          (entry.item.proposedAt !== null && Date.parse(entry.item.proposedAt) <= before)),
+    );
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  protected name(exercise: Pick<LibraryExercise, 'nameDe' | 'nameEn'>): string {
+    return this.lang() === 'de' ? exercise.nameDe : exercise.nameEn;
+  }
+
+  protected muscles(exercise: LibraryExercise): string {
+    return exercise.muscleGroups
+      .map((group) => this.translate.instant(`exercises.value.muscleGroup.${group}`) as string)
+      .join(', ');
+  }
+
+  protected similarNames(entry: ReviewItem): string {
+    return entry.similar.map((exercise) => `„${this.name(exercise)}“`).join(', ');
+  }
+
+  protected async approve(entry: ReviewItem): Promise<void> {
+    await this.run(async () => {
+      await this.api.approveExercise(entry.item);
+      this.toast('admin.review.approved');
+    });
+  }
+
+  protected async correct(entry: ReviewItem): Promise<void> {
+    const result = await this.sheets.open<ExerciseEditResult, ExerciseEditData>(ExerciseEditSheet, {
+      label: this.translate.instant('admin.exercises.edit.correct') as string,
+      data: { mode: 'correct', exercise: entry.item.exercise },
+    }).result;
+    if (!result) return;
+    await this.run(async () => {
+      if (Object.keys(result.fields).length > 0) {
+        await this.api.changeExercise(entry.item, result.fields, true);
+      } else {
+        await this.api.approveExercise(entry.item);
+      }
+      this.toast('admin.review.corrected');
+    });
+  }
+
+  protected async merge(entry: ReviewItem): Promise<void> {
+    const similar = entry.similar[0];
+    const target = await this.sheets.open<LibraryExercise, MergeSheetData>(MergeSheet, {
+      label: this.translate.instant('admin.review.mergeTitle') as string,
+      data: { source: entry.item.exercise, query: similar ? this.name(similar) : '' },
+    }).result;
+    if (!target) return;
+    const ok = await this.confirm.confirm({
+      title: this.translate.instant('admin.review.mergeConfirmTitle') as string,
+      message: this.translate.instant('admin.review.mergeConfirm', {
+        source: this.name(entry.item.exercise),
+        target: this.name(target),
+      }) as string,
+      confirmLabel: this.translate.instant('admin.review.merge') as string,
+    });
+    if (!ok) return;
+    await this.run(async () => {
+      const result = await this.api.mergeExercise(entry.item, target.id);
+      this.toasts.show(
+        this.translate.instant('admin.review.merged', { count: result.reassigned }) as string,
+      );
+    });
+  }
+
+  protected async reject(entry: ReviewItem): Promise<void> {
+    const ok = await this.confirm.confirm({
+      title: this.translate.instant('admin.review.rejectTitle') as string,
+      message: this.translate.instant(
+        entry.item.memberOwned ? 'admin.review.rejectMessage' : 'admin.review.rejectOrphan',
+        { name: this.name(entry.item.exercise) },
+      ) as string,
+      confirmLabel: this.translate.instant('admin.review.reject') as string,
+      danger: true,
+    });
+    if (!ok) return;
+    await this.run(async () => {
+      await this.api.rejectExercise(entry.item);
+      this.toast('admin.review.rejected');
+    });
+  }
+
+  protected async load(): Promise<void> {
+    try {
+      this.items.set(await this.api.reviewList());
+      this.failed.set(false);
+    } catch {
+      this.failed.set(true);
+    } finally {
+      this.loaded.set(true);
+    }
+  }
+
+  /** Nach jeder Aktion: Liste und Zähler neu, Spiegel der Bibliothek abgleichen. */
+  private async run(action: () => Promise<void>): Promise<void> {
+    this.busy.set(true);
+    try {
+      await action();
+    } catch (error) {
+      this.toast(errorKeyOf(error, 'admin.review.failed'));
+    } finally {
+      await this.load();
+      void this.overview.load();
+      void this.library.refresh({ force: true });
+      this.busy.set(false);
+    }
+  }
+
+  private toast(key: string): void {
+    this.toasts.show(this.translate.instant(key) as string);
+  }
+}

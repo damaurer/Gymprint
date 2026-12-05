@@ -20,6 +20,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,6 +47,9 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
 
     /** Quelle und Lizenz eigener Übungen und Vorschläge von Mitgliedern. */
     public static final String MEMBER_SOURCE = "member";
+
+    /** Quelle und Lizenz von Übungen, die die Administration selbst anlegt (#57). */
+    public static final String CURATED_SOURCE = "gymprint";
 
     public static final int MAX_NAME = 120;
     public static final int MAX_DESCRIPTION = 4000;
@@ -157,8 +161,23 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
     @Column(name = "search_text", nullable = false)
     private String searchText;
 
+    /** Zeitpunkt des Vorschlags für alle (#57: Alter in der Prüfliste); leer beim Grundbestand. */
+    @Column(name = "proposed_at")
+    private Instant proposedAt;
+
+    /**
+     * Die Administration hat die Übung angelegt oder geändert (#57, ADR 0032); ein späterer Import der Übungsdatei
+     * lässt sie dann unverändert, damit Korrekturen ihn überstehen.
+     */
+    @Column(name = "curated_at")
+    private Instant curatedAt;
+
     /** Nur für JPA. */
     protected Exercise() {}
+
+    private Exercise(UUID id) {
+        super(id);
+    }
 
     private Exercise(UUID id, UUID ownerId) {
         super(id);
@@ -181,6 +200,27 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
      */
     public static Exercise member(UUID id, UUID ownerId) {
         return new Exercise(id, ownerId);
+    }
+
+    /**
+     * Neue Übung für alle aus der Administration (#57): Herkunft Grundbestand, geprüft, ohne Eigentümer. Die UUID ist
+     * zufällig und die Slug-ID {@code ex-<uuid>}, damit sie nie mit einer künftigen Übung der Datei kollidiert; als
+     * Korrektur der Administration lässt sie der Import unverändert.
+     */
+    public static Exercise curated(UUID id, Instant now) {
+        Exercise exercise = new Exercise(id);
+        exercise.slug = memberSlug(id);
+        exercise.origin = ExerciseOrigin.LIBRARY;
+        exercise.visibility = ExerciseVisibility.PUBLIC;
+        exercise.reviewStatus = ReviewStatus.REVIEWED;
+        exercise.active = true;
+        exercise.source = CURATED_SOURCE;
+        exercise.license = CURATED_SOURCE;
+        exercise.nameDe = "";
+        exercise.nameEn = "";
+        exercise.searchText = "";
+        exercise.curatedAt = now;
+        return exercise;
     }
 
     /** Slug-ID einer eigenen Übung; eindeutig über alle, weil die UUID es ist, und nie gleich einer des Grundbestands. */
@@ -372,12 +412,72 @@ public class Exercise extends AbstractEntity implements OptionallyOwned {
     }
 
     /** Für alle vorschlagen (FA-EXER-10): sofort für alle auffindbar, ungeprüft, bis die Administration prüft (#57). */
-    public void propose() {
-        if (!isPrivate()) {
-            throw new IllegalStateException("schon vorgeschlagen");
+    public void propose(Instant now) {
+        if (!isPrivate() || reviewStatus == ReviewStatus.REJECTED) {
+            throw new IllegalStateException("schon vorgeschlagen oder abgelehnt");
         }
         this.visibility = ExerciseVisibility.PUBLIC;
         this.reviewStatus = ReviewStatus.UNREVIEWED;
+        this.proposedAt = now;
+    }
+
+    public Instant getProposedAt() {
+        return proposedAt;
+    }
+
+    public Instant getCuratedAt() {
+        return curatedAt;
+    }
+
+    /** Wartet auf die Prüfung der Administration: Vorschlag eines Mitglieds oder des Agenten, für alle, ungeprüft. */
+    public boolean isAwaitingReview() {
+        return origin != ExerciseOrigin.LIBRARY && visibility == ExerciseVisibility.PUBLIC && reviewStatus == ReviewStatus.UNREVIEWED;
+    }
+
+    /** Die Administration hat geändert (#57); Übungen des Grundbestands lässt ein späterer Import dann unverändert. */
+    public void markCurated(Instant now) {
+        if (origin == ExerciseOrigin.LIBRARY) {
+            this.curatedAt = now;
+        }
+    }
+
+    /** Freigeben (FA-ADM-01): Prüfstatus „geprüft“. */
+    public void approve() {
+        if (visibility != ExerciseVisibility.PUBLIC || reviewStatus == ReviewStatus.MERGED || reviewStatus == ReviewStatus.REJECTED) {
+            throw new IllegalStateException("nicht freigebbar");
+        }
+        this.reviewStatus = ReviewStatus.REVIEWED;
+    }
+
+    /**
+     * Ablehnen (FA-ADM-01): Für den Ersteller bleibt die Übung als eigene erhalten (wieder privat und änderbar, aber
+     * nicht erneut vorschlagbar), für alle anderen ist sie unsichtbar. Ohne Ersteller (Konto gelöscht) bleibt sie für
+     * alle, aber deaktiviert, damit Pläne anderer sie weiter lesen.
+     */
+    public void reject() {
+        if (!isAwaitingReview() && !(visibility == ExerciseVisibility.PUBLIC && reviewStatus == ReviewStatus.REVIEWED && origin != ExerciseOrigin.LIBRARY)) {
+            throw new IllegalStateException("nicht ablehnbar");
+        }
+        this.reviewStatus = ReviewStatus.REJECTED;
+        if (ownerId != null) {
+            this.visibility = ExerciseVisibility.PRIVATE;
+        } else {
+            this.active = false;
+        }
+    }
+
+    /** Zusammengeführt in {@code target} (FA-EXER-09): bleibt für Pläne und Historie lesbar, der Client leitet um. */
+    public void mergeInto(UUID target) {
+        if (visibility != ExerciseVisibility.PUBLIC || reviewStatus == ReviewStatus.MERGED || getId().equals(target)) {
+            throw new IllegalStateException("nicht zusammenführbar");
+        }
+        this.reviewStatus = ReviewStatus.MERGED;
+        this.mergedIntoId = java.util.Objects.requireNonNull(target, "target");
+    }
+
+    /** Deaktivieren oder wieder aktivieren (nie löschen): deaktivierte bleiben in Plänen und Historie lesbar. */
+    public void changeActive(boolean active) {
+        this.active = active;
     }
 
     /**

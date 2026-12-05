@@ -3,7 +3,14 @@ package app.gymprint.exercise;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import app.gymprint.exercise.domain.Category;
+import app.gymprint.exercise.domain.Difficulty;
+import app.gymprint.exercise.domain.Equipment;
+import app.gymprint.exercise.domain.MovementPattern;
+import app.gymprint.exercise.domain.MuscleGroup;
 import app.gymprint.exercise.domain.ReviewStatus;
+import app.gymprint.exercise.domain.TrackingType;
+import app.gymprint.exercise.domain.WireValue;
 import app.gymprint.exercise.service.importer.ExerciseLibraryFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -11,7 +18,11 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Die Datendatei aus docs/daten ist gültig und landet unverändert im Klassenpfad (#54). */
 class ExerciseLibraryFileTest {
@@ -23,6 +34,29 @@ class ExerciseLibraryFileTest {
             assertThat(input).as("Build kopiert docs/daten/uebungen-grundbestand.json").isNotNull();
             return ExerciseLibraryFile.read(input);
         }
+    }
+
+    /** Das Schema der Übungsdatei (#57) nennt genau die Werte der Enums, die der Import annimmt. */
+    @Test
+    void theSchemaListsExactlyTheValuesTheImportAccepts() throws IOException {
+        JsonNode schema = JsonMapper.builder().build().readTree(Files.readString(Path.of("docs/formate/uebungen-grundbestand.schema.json")));
+        JsonNode exercise = schema.get("properties").get("exercises").get("items").get("properties");
+        assertThat(values(exercise.get("category").get("enum"))).containsExactlyElementsOf(wires(Category.values()));
+        assertThat(values(exercise.get("movementPattern").get("enum"))).containsExactlyElementsOf(wires(MovementPattern.values()));
+        assertThat(values(exercise.get("equipment").get("enum"))).containsExactlyElementsOf(wires(Equipment.values()));
+        assertThat(values(exercise.get("muscleGroups").get("items").get("enum"))).containsExactlyElementsOf(wires(MuscleGroup.values()));
+        assertThat(values(exercise.get("trackingType").get("enum"))).containsExactlyElementsOf(wires(TrackingType.values()));
+        assertThat(values(exercise.get("difficulty").get("enum"))).containsExactlyElementsOf(wires(Difficulty.values()));
+        JsonNode required = schema.get("properties").get("exercises").get("items").get("required");
+        assertThat(values(required)).contains("id", "nameDe", "nameEn", "muscleGroups", "trackingType", "allowedTrackingTypes", "source", "license", "reviewStatus");
+    }
+
+    private static List<String> values(JsonNode array) {
+        return array.valueStream().filter(node -> !node.isNull()).map(JsonNode::asString).toList();
+    }
+
+    private static List<String> wires(WireValue[] values) {
+        return Arrays.stream(values).map(WireValue::wire).toList();
     }
 
     @Test

@@ -1,0 +1,69 @@
+# Protokoll der Administration (#57, FA-ADM-01, ADR 0032): wer hat wann was an welchem Objekt getan. Nur Art der
+# Aktion, Objekt und Zählungen, nie personenbezogene Trainingsdaten oder Inhalte (TNFA-05). actor_id ist die
+# Profil-ID; kein Fremdschlüssel, damit das Protokoll eine Kontolöschung übersteht.
+databaseChangeLog:
+  - changeSet:
+      id: admin-0001-admin-audit-event
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: admin_audit_event
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_admin_audit_event
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              # z. B. exercise.approve, exercise.merge, exercise.import
+              - column:
+                  name: action
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              # z. B. exercise, exercise_import
+              - column:
+                  name: target_type
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_id
+                  type: uuid
+              # Kurze Angabe ohne Inhalte, z. B. Ziel einer Zusammenführung oder Zählungen eines Imports
+              - column:
+                  name: detail
+                  type: varchar(500)
+        - createIndex:
+            tableName: admin_audit_event
+            indexName: ix_admin_audit_event_created_at
+            columns:
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: admin_audit_event
+            indexName: ix_admin_audit_event_target_id
+            columns:
+              - column:
+                  name: target_id

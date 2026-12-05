@@ -50,7 +50,12 @@
     "exercise": {
       "inUse": "This exercise is in use and cannot be deleted.",
       "proposed": "Suggested exercises can no longer be changed or deleted.",
-      "similarExists": "There are already similar exercises for everyone."
+      "similarExists": "There are already similar exercises for everyone.",
+      "rejected": "The administration discarded the proposal. You can keep using the exercise yourself but cannot propose it again.",
+      "notReviewable": "That doesn't match the exercise's current state. Please reload.",
+      "mergeTarget": "This exercise can't be used as merge target.",
+      "importInvalid": "The file doesn't match the structure of the exercise file.",
+      "importOutdated": "The library changed since the preview. Please upload the file again."
     }
   },
   "design": {
