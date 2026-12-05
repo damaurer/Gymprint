@@ -98,8 +98,8 @@ test.describe('Kontrahenten verbinden (#117)', () => {
     await expect(alexSheet.getByTestId('rival-pairing-success')).toContainText('Verbunden mit');
     await expect(samSheet.getByTestId('rival-pairing-success')).toContainText('Verbunden mit');
     await shot(alex, info, 'VerbindenErfolg');
-    await expect(alex).toHaveURL(/\/settings\/rivals$/);
-    await expect(sam).toHaveURL(/\/settings\/rivals$/);
+    await expect(alex).toHaveURL(/\/rivals$/);
+    await expect(sam).toHaveURL(/\/rivals$/);
 
     // Schon verbunden: ein zweiter Versuch sagt es
     await alex.goto('/rivals/connect');

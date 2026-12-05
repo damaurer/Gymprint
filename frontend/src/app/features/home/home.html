@@ -47,6 +47,8 @@
         </a>
       </gp-card>
       <p class="later">{{ 'home.empty.later' | translate }}</p>
+      <!-- Kontrahenten auch vor dem ersten eigenen Training (#120) -->
+      <gp-rival-card />
     } @else {
       <div class="columns">
         <div class="col col-stats">
@@ -172,7 +174,8 @@
             <gp-other-gym-card />
           }
 
-          <!-- Platz für die Kontrahenten-Karte (#120) -->
+          <!-- Kontrahenten (#120): nur bei eingeschaltetem Modus mit Kontrahenten -->
+          <gp-rival-card />
 
           @if (withoutProgram() && !openProposal()) {
             <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />

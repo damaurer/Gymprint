@@ -233,7 +233,7 @@ describe('ConnectFlow', () => {
     expect(flow.pairing()?.phase).toBe('success');
     expect(device.vibrate).toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(SUCCESS_DELAY_MS + 10);
-    expect(navigate).toHaveBeenCalledWith('/settings/rivals');
+    expect(navigate).toHaveBeenCalledWith('/rivals');
   });
 
   it('shows “not connected” when the other side cancels and returns to the own code', async () => {

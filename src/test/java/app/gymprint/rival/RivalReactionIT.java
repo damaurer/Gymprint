@@ -151,12 +151,15 @@ class RivalReactionIT extends AbstractRepositoryIT {
 
         // Alex ändert das Profil: die gesendete Reaktion bleibt, wie Sam sie gesehen hat (FR-35); neue Auswahl männlich
         sex(alex, "male");
-        assertThat(feed(alex)).singleElement().satisfies(entry -> {
-            assertThat(entry.get("kind").asString()).isEqualTo("reaction");
-            assertThat(entry.get("sender").asString()).isEqualTo("Sam");
-            assertThat(entry.get("text").asString()).isEqualTo("reagiert: 💪 Hol dir den Sieg, Kämpferin!");
+        // Im Verlauf: unter Alex' eigener Mitteilung, bei Sam als eigene Reaktion (#120)
+        assertThat(received(alex)).singleElement().satisfies(line -> {
+            assertThat(line.get("name").asString()).isEqualTo("Sam");
+            assertThat(line.get("emoji").asString()).isEqualTo("💪");
+            assertThat(line.get("text").asString()).isEqualTo("Hol dir den Sieg, Kämpferin!");
+            assertThat(line.get("own").asBoolean()).isFalse();
         });
-        assertThat(feed(sam).getFirst().get("reaction").get("text").asString()).isEqualTo("Hol dir den Sieg, Kämpferin!");
+        assertThat(incoming(sam).getFirst().get("reactions").get(0).get("text").asString()).isEqualTo("Hol dir den Sieg, Kämpferin!");
+        assertThat(incoming(sam).getFirst().get("chosen").asString()).isEqualTo(VICTORY.toString());
         assertThat(texts(json.readTree(options(sam, event, "de").andReturn().getResponse().getContentAsString()))).contains("Hol dir den Sieg, Kämpfer!");
 
         // Dieselbe Reaktion noch einmal: kein zweiter Push; eine andere ersetzt sie (eine je Mitteilung)
@@ -171,8 +174,8 @@ class RivalReactionIT extends AbstractRepositoryIT {
         // Zurücknehmen: verschwindet aus dem Verlauf, zweimal ist ohne Wirkung
         mockMvc.perform(delete("/api/rivals/events/{id}/reaction", event).with(sam.login()).with(csrf())).andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/rivals/events/{id}/reaction", event).with(sam.login()).with(csrf())).andExpect(status().isNoContent());
-        assertThat(feed(alex)).isEmpty();
-        assertThat(feed(sam).getFirst().get("reaction").isNull()).isTrue();
+        assertThat(received(alex)).isEmpty();
+        assertThat(incoming(sam).getFirst().get("reactions")).isEmpty();
 
         // Nie Inhalte in Logs (TNFA-05)
         assertThat(output.getAll()).doesNotContain("Kämpferin", "Viel Erfolg");
@@ -263,7 +266,7 @@ class RivalReactionIT extends AbstractRepositoryIT {
         assertThat(jdbc.queryForObject("select status from rival_reaction where event_id = ?", String.class, event)).isEqualTo(DeliveryStatus.MUTED.wire());
         Thread.sleep(300);
         assertThat(pushService.receivedFor(alexPhone.name())).isEmpty();
-        assertThat(feed(alex)).as("im Verlauf").hasSize(1);
+        assertThat(received(alex)).as("im Verlauf").hasSize(1);
 
         // Pausiert: Reagieren geht nicht (FA-RIVAL-20)
         jdbc.update("update rival_profile set active = false where id = ?", sam.ownerId());
@@ -273,7 +276,7 @@ class RivalReactionIT extends AbstractRepositoryIT {
         // Widerruf: eigene Reaktionen und Zähler verschwinden; der Spiegel erfährt es
         mockMvc.perform(post("/api/rivals/consent/revoke").with(sam.login()).with(csrf())).andExpect(status().isNoContent());
         assertThat(jdbc.queryForObject("select count(*) from rival_reaction where owner_id = ?", Long.class, sam.ownerId())).isZero();
-        assertThat(feed(alex)).isEmpty();
+        assertThat(received(alex)).isEmpty();
         assertThat(jdbc.queryForObject("select count(*) from sync_change where owner_id = ? and entity = 'rival-reaction' and kind = 'DELETED'", Long.class, sam.ownerId())).isPositive();
 
         // Widerruf der Absenderin löscht auch fremde Reaktionen auf ihre Mitteilungen
@@ -357,10 +360,22 @@ class RivalReactionIT extends AbstractRepositoryIT {
         jdbc.update("update rival_connection set " + column + " = true where person_a = ? and person_b = ?", pair[0], pair[1]);
     }
 
-    private List<JsonNode> feed(TestUser user) throws Exception {
-        String body = mockMvc.perform(get("/api/rivals/events").with(user.login())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    private List<JsonNode> history(TestUser user) throws Exception {
+        String body = mockMvc.perform(get("/api/rivals/history").with(user.login())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         List<JsonNode> result = new ArrayList<>();
-        json.readTree(body).forEach(result::add);
+        json.readTree(body).get("entries").forEach(result::add);
+        return result;
+    }
+
+    /** Mitteilungen der Kontrahenten im Verlauf. */
+    private List<JsonNode> incoming(TestUser user) throws Exception {
+        return history(user).stream().filter(entry -> !entry.get("own").asBoolean()).toList();
+    }
+
+    /** Reaktionen der Kontrahenten unter eigenen Mitteilungen. */
+    private List<JsonNode> received(TestUser user) throws Exception {
+        List<JsonNode> result = new ArrayList<>();
+        history(user).stream().filter(entry -> entry.get("own").asBoolean()).forEach(entry -> entry.get("reactions").forEach(result::add));
         return result;
     }
 

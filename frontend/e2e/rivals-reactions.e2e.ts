@@ -8,7 +8,7 @@ import { person, synced } from './sessions';
 async function feedShows(page: Page, text: string | RegExp): Promise<void> {
   await expect(async () => {
     await page.goto('/rivals');
-    await expect(page.getByTestId('rival-feed')).toContainText(text, { timeout: 2_000 });
+    await expect(page.getByTestId('rival-history')).toContainText(text, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
 }
 
@@ -39,7 +39,7 @@ test.describe('Kontrahenten-Reaktionen (#119)', () => {
 
     // Sam sieht den Start und öffnet das Reaktionsblatt
     await feedShows(sam, `hat ein Training gestartet: ${plan}`);
-    await sam.getByTestId('rival-feed-react').first().click();
+    await sam.getByTestId('rival-react').first().click();
     const sheet = sam.getByRole('dialog', { name: 'Reaktion wählen' });
     await expect(sheet.getByTestId('rival-reaction-event')).toContainText(plan);
     await expect(sheet).toContainText(/Deine Reaktion · so kommt sie bei .+ an/i);
@@ -52,15 +52,15 @@ test.describe('Kontrahenten-Reaktionen (#119)', () => {
     await options.filter({ hasText: 'Viel Erfolg!' }).click();
     await expect(sheet).toBeHidden();
     await expect(sam.getByRole('status').filter({ hasText: 'Gesendet' })).toBeVisible();
-    await expect(sam.getByTestId('rival-feed-reaction')).toContainText('🍀 Viel Erfolg!');
+    await expect(sam.getByTestId('rival-history-reactions')).toContainText('Du: 🍀 Viel Erfolg!');
     await synced(sam);
 
-    // Bei Alex: „reagiert: 🍀 Viel Erfolg!“
-    await feedShows(alex, 'reagiert: 🍀 Viel Erfolg!');
+    // Bei Alex unter dem eigenen Start: „<Vorname>: 🍀 Viel Erfolg!“ (#120)
+    await feedShows(alex, ': 🍀 Viel Erfolg!');
     await alex.screenshot({ path: info.outputPath('reaktion-empfangen.png') });
 
     // Offline ändern: Auswahl ist schon geladen, die Reaktion wartet in der Warteschlange
-    await sam.getByTestId('rival-feed-react').first().click();
+    await sam.getByTestId('rival-react-change').first().click();
     await expect(sheet.getByRole('button', { name: /Viel Erfolg!/ })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -72,22 +72,25 @@ test.describe('Kontrahenten-Reaktionen (#119)', () => {
     ).toBeVisible();
     await sam.context().setOffline(false);
     await synced(sam);
-    await feedShows(alex, 'reagiert: 🏃 Ich komme auch!');
-    await expect(alex.getByTestId('rival-feed')).not.toContainText('Viel Erfolg!');
+    await feedShows(alex, ': 🏃 Ich komme auch!');
+    await expect(alex.getByTestId('rival-history')).not.toContainText('Viel Erfolg!');
 
     // Zurücknehmen
     await sam.goto('/rivals');
-    await expect(sam.getByTestId('rival-feed-reaction')).toContainText('Ich komme auch!');
-    await sam.getByTestId('rival-feed-react').first().click();
+    await expect(sam.getByTestId('rival-history-reactions')).toContainText(
+      'Du: 🏃 Ich komme auch!',
+    );
+    await sam.getByTestId('rival-react-change').first().click();
     await sheet.getByTestId('rival-reaction-withdraw').click();
     await expect(
       sam.getByRole('status').filter({ hasText: 'Reaktion zurückgenommen' }),
     ).toBeVisible();
     await synced(sam);
-    // Alex hat sonst nichts bekommen: der Verlauf ist wieder leer
+    // Bei Alex steht unter dem eigenen Start keine Reaktion mehr
     await expect(async () => {
       await alex.goto('/rivals');
-      await expect(alex.getByTestId('rival-feed-empty')).toBeVisible({ timeout: 2_000 });
+      await expect(alex.getByTestId('rival-history')).toContainText(plan, { timeout: 2_000 });
+      await expect(alex.getByTestId('rival-history-reactions')).toHaveCount(0, { timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
 
     await Promise.all([alex, sam].map((page) => page.context().close()));

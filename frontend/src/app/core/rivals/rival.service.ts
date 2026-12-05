@@ -15,7 +15,6 @@ import {
   consented,
   rivalStatus,
 } from './rival';
-import type { RivalFeedEntry } from './rival-events';
 
 /** Antwort von `GET /api/rivals/preview` (`RivalProfileService.PreviewDto`): fertige Texte, nie das Geschlecht. */
 export interface RivalPreview {
@@ -100,16 +99,6 @@ export class RivalService {
 
   overview(): Promise<RivalOverview> {
     return firstValueFrom(this.http.get<RivalOverview>('/api/rivals'));
-  }
-
-  /**
-   * Mitteilungen der Kontrahenten für die Liste unter `/rivals` (#118, nur online): Texte fertig in der Sprache der
-   * Oberfläche, Kontrahenten mit Pause, Sperre oder ohne Verbindung fehlen.
-   */
-  events(language: string): Promise<readonly RivalFeedEntry[]> {
-    return firstValueFrom(
-      this.http.get<RivalFeedEntry[]>('/api/rivals/events', { params: { language } }),
-    );
   }
 
   /** „Zustimmen und einschalten“ in der Fassung dieses Clients (nur online). */

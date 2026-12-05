@@ -91,6 +91,13 @@
       "kcalLabel": "Kalorien gegessen, Anteil am Ziel",
       "eaten": "{{eaten}} von {{goal}}",
       "water": "Wasser {{water}} von {{goal}}"
+    },
+    "rivals": {
+      "title": "Kontrahenten",
+      "react": "Reagieren",
+      "reactTo": "Auf die Mitteilung von {{name}} reagieren",
+      "count": "{{count}} Kontrahenten",
+      "connect": "Kontrahent hinzufügen"
     }
   },
   "error": {
@@ -251,6 +258,7 @@
       "displayEnded": "Die Anzeige deines Codes ist beendet. Tippe, um fortzusetzen.",
       "limitReached": "Einer von euch hat schon die Höchstzahl an Kontrahenten.",
       "alreadyConnected": "Ihr seid schon verbunden.",
+      "reportLimit": "Du hast heute schon viele Meldungen gesendet. Versuch es morgen noch einmal.",
       "reactionLimit": "Du hast in der letzten Stunde schon viele Reaktionen gesendet. Versuch es gleich noch einmal.",
       "reactionTemplate": "Diese Reaktion gibt es nicht mehr."
     }
@@ -613,7 +621,9 @@
     "equipmentNew": "Neues Gerät",
     "equipmentEdit": "Gerät bearbeiten",
     "shareGym": "Geteiltes Homegym",
-    "rivalsConsent": "Kontrahenten-Modus"
+    "rivalsConsent": "Kontrahenten-Modus",
+    "rivalsAll": "Alle Kontrahenten",
+    "rivalsBlocked": "Blockierte Personen"
   },
   "workout": {
     "title": "Training",

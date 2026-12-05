@@ -19,6 +19,7 @@ public final class RivalErrors {
     public static final URI LIMIT_REACHED = ProblemTypes.type("rival-limit-reached");
     public static final URI REACTION_LIMIT = ProblemTypes.type("rival-reaction-limit");
     public static final URI REACTION_TEMPLATE = ProblemTypes.type("rival-reaction-template");
+    public static final URI REPORT_LIMIT = ProblemTypes.type("rival-report-limit");
     public static final URI ALREADY_CONNECTED = ProblemTypes.type("rival-already-connected");
 
     private RivalErrors() {}
@@ -92,5 +93,10 @@ public final class RivalErrors {
     /** Unbekannte, inaktive oder nicht zum Anlass passende Vorlage (400). */
     static GymprintException reactionTemplate() {
         return new GymprintException(HttpStatus.BAD_REQUEST, REACTION_TEMPLATE, "error.rival.reactionTemplate");
+    }
+
+    /** Zu viele Meldungen an einem Tag (429), gegen Missbrauch der Meldung selbst. */
+    static GymprintException reportLimit() {
+        return new GymprintException(HttpStatus.TOO_MANY_REQUESTS, REPORT_LIMIT, "error.rival.reportLimit");
     }
 }

@@ -142,19 +142,14 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
                 <gp-icon name="qr-code" />
               </a>
             }
-            <a
-              class="row"
-              routerLink="/rivals"
-              [queryParams]="{ show: 'blocked' }"
-              data-testid="rival-settings-blocked"
-            >
+            <a class="row" routerLink="/rivals/blocked" data-testid="rival-settings-blocked">
               <span class="label">{{ 'settings.rivals.blocked' | translate }}</span>
               @if (overview(); as o) {
                 <span class="count">{{ o.blocked }}</span>
               }
               <gp-icon name="chevron-right" />
             </a>
-            <a class="row" routerLink="/rivals" data-testid="rival-settings-all">
+            <a class="row" routerLink="/rivals/all" data-testid="rival-settings-all">
               <span class="label">{{ 'settings.rivals.all' | translate }}</span>
               @if (overview(); as o) {
                 <span class="count">{{ o.rivals }}</span>

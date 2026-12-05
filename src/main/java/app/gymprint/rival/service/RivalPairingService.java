@@ -1,6 +1,8 @@
 package app.gymprint.rival.service;
 
 import app.gymprint.account.service.UserProfileService;
+import app.gymprint.sync.service.SyncChangeKind;
+import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalPairingStore;
 import app.gymprint.rival.repository.RivalPairingStore.DisplayRow;
@@ -72,6 +74,8 @@ public class RivalPairingService {
     private final SecureRandom random = new SecureRandom();
     private final ScheduledExecutorService deadlines = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().name("gp-rival-pairing-deadline").factory());
 
+    private final SyncChangeRecorder changes;
+
     RivalPairingService(
         RivalPairingStore pairings,
         RivalConnectionStore connections,
@@ -81,8 +85,10 @@ public class RivalPairingService {
         UserProfileService accounts,
         ApplicationEventPublisher events,
         PlatformTransactionManager transactions,
-        Clock clock
+        Clock clock,
+        SyncChangeRecorder changes
     ) {
+        this.changes = changes;
         this.pairings = pairings;
         this.connections = connections;
         this.access = access;
@@ -351,7 +357,11 @@ public class RivalPairingService {
                 pairings.finish(row.id(), RivalPairingStore.NOT_CONNECTED);
                 return Outcome.failed(failure, List.of(notice(other, RivalPairingNotice.NOT_CONNECTED, row.id())));
             }
-            connections.insertConfirmed(UUID.randomUUID(), row.ownerId(), row.scannerId(), now);
+            if (connections.insertConfirmed(UUID.randomUUID(), row.ownerId(), row.scannerId(), now)) {
+                // Spiegel der Stummschaltung beider Seiten (#120): neu, nicht stumm
+                changes.record(row.ownerId(), RivalContactService.MUTE_ENTITY, row.scannerId(), SyncChangeKind.CREATED, now.toEpochMilli());
+                changes.record(row.scannerId(), RivalContactService.MUTE_ENTITY, row.ownerId(), SyncChangeKind.CREATED, now.toEpochMilli());
+            }
             pairings.finish(row.id(), RivalPairingStore.CONNECTED);
             PairingDto connected = new PairingDto(row.id(), owner ? "owner" : "scanner", name(other), row.confirmDeadline(), true, true, "connected");
             return Outcome.ok(connected, List.of(notice(other, RivalPairingNotice.CONNECTED, row.id()), notice(personId, RivalPairingNotice.CONNECTED, row.id())));

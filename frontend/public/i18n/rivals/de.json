@@ -159,20 +159,6 @@
         "text": "Verbinden geht nur online, bei euch beiden. Sobald du wieder verbunden bist, geht es hier weiter."
       }
     },
-    "feed": {
-      "title": "Neues von deinen Kontrahenten",
-      "loading": "Mitteilungen werden geladen …",
-      "offlineTitle": "Gerade offline",
-      "offline": "Die Mitteilungen deiner Kontrahenten siehst du, sobald du wieder online bist.",
-      "failed": "Die Mitteilungen konnten nicht geladen werden. Versuche es gleich noch einmal.",
-      "emptyTitle": "Noch nichts Neues",
-      "empty": "Hier erscheint, wenn deine Kontrahenten ein Training starten oder eine Bestleistung aufstellen.",
-      "late": "nachgemeldet",
-      "react": "Reagieren",
-      "reactTo": "Auf die Mitteilung von {{name}} reagieren",
-      "yourReaction": "Deine Reaktion: {{text}}",
-      "reacted": "Reagiert"
-    },
     "reaction": {
       "title": "Reaktion wählen",
       "loading": "Reaktionen werden geladen …",
@@ -187,6 +173,120 @@
       "offline": "Die Reaktionen lädt Gymprint, sobald du wieder online bist.",
       "gone": "Auf diese Mitteilung kannst du nicht mehr reagieren.",
       "failed": "Die Reaktionen konnten nicht geladen werden. Versuche es gleich noch einmal."
+    },
+    "overview": {
+      "title": "Kontrahenten",
+      "connect": "Kontrahent hinzufügen",
+      "pausedTitle": "Modus pausiert.",
+      "paused": "Kontrahenten sehen dich als pausiert.",
+      "resume": "Einschalten",
+      "loading": "Wird geladen …",
+      "offline": "Gerade offline. Deine Kontrahenten siehst du, sobald du einmal online warst.",
+      "failed": "Das konnte gerade nicht geladen werden. Versuche es gleich noch einmal.",
+      "cached": "Offline: Stand vom letzten Laden.",
+      "emptyTitle": "Noch keine Kontrahenten",
+      "empty": "Verbinde dich mit Freundinnen und Freunden aus dem Gym. Ihr seht, wann der andere ein Training startet oder eine Bestleistung aufstellt, und könnt kurz reagieren.",
+      "emptyHint": "Verbinden geht nur persönlich: Ihr scannt den Code auf dem Handy des anderen.",
+      "peopleLabel": "Deine Kontrahenten",
+      "historyLabel": "Verlauf",
+      "historyEmpty": "Hier erscheint, wenn deine Kontrahenten ein Training starten oder eine Bestleistung aufstellen.",
+      "count": "Deine Kontrahenten · {{count}} von {{max}}",
+      "all": "Alle",
+      "filtered": "Nur mit {{name}}",
+      "details": "Details",
+      "showAll": "Alle zeigen",
+      "more": "Ältere laden"
+    },
+    "state": {
+      "started": "gestartet",
+      "today": "heute trainiert",
+      "paused": "pausiert",
+      "muted": "stumm"
+    },
+    "history": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "you": "Du",
+      "kindStarted": "Trainingsstart:",
+      "kindRecord": "Bestleistung:",
+      "react": "Reagieren",
+      "reactTo": "Auf die Mitteilung von {{name}} reagieren",
+      "changeReaction": "Reaktion auf die Mitteilung von {{name}} ändern",
+      "reacted": "Reagiert"
+    },
+    "all": {
+      "title": "Alle Kontrahenten",
+      "search": "Kontrahenten suchen",
+      "count": "{{count}} von {{max}} Kontrahenten · nach Aktivität",
+      "found": "{{shown}} von {{count}} Kontrahenten",
+      "last": "zuletzt {{time}}"
+    },
+    "detail": {
+      "since": "verbunden seit {{date}}",
+      "started": "{{time}} gestartet",
+      "week": "Diese Woche",
+      "weekWorkouts": "Trainings diese Woche",
+      "person": "Person",
+      "weekSummary": "Diese Woche: du {{mine}} Trainings, {{name}} {{theirs}}",
+      "weekRecords": "Bestleistungen: du {{mine}}, {{name}} {{theirs}}",
+      "history": "Euer Verlauf",
+      "mute": "Stummschalten",
+      "muteHint": "Keine Benachrichtigungen von {{name}}. {{name}} erfährt davon nichts.",
+      "muted": "{{name}} ist stumm geschaltet",
+      "unmuted": "Benachrichtigungen von {{name}} sind wieder an",
+      "report": "Melden",
+      "end": "Verbindung beenden",
+      "block": "Blockieren",
+      "blockHint": "{{name}} kann dich nicht mehr verbinden",
+      "missing": "Mit dieser Person bist du nicht (mehr) verbunden.",
+      "back": "Zur Übersicht",
+      "failed": "Das hat gerade nicht geklappt. Versuche es gleich noch einmal."
+    },
+    "end": {
+      "history": "Euer gemeinsamer Verlauf wird gelöscht",
+      "cancel": "Abbrechen",
+      "end": {
+        "title": "Verbindung mit {{name}} beenden?",
+        "message": "Ihr erfahrt danach nichts mehr voneinander. {{name}} bekommt keine Nachricht darüber.",
+        "again": "Neu verbinden geht nur wieder persönlich per Code",
+        "confirm": "Verbindung beenden",
+        "done": "Verbindung mit {{name}} beendet"
+      },
+      "block": {
+        "title": "{{name}} blockieren?",
+        "message": "Die Verbindung endet, und {{name}} kann sich nicht erneut mit dir verbinden. {{name}} sieht dabei nur „Verbinden ist gerade nicht möglich“.",
+        "undo": "Aufheben kannst du das unter Einstellungen · Blockierte Personen",
+        "confirm": "Blockieren",
+        "done": "{{name}} ist blockiert"
+      }
+    },
+    "report": {
+      "title": "{{name}} melden",
+      "message": "Was ist passiert? Die Meldung geht an die Administration, {{name}} erfährt nicht, wer gemeldet hat.",
+      "reasonLabel": "Anlass",
+      "reason": {
+        "unwanted": "Unerwünschte Verbindung",
+        "reactions": "Belästigung über Reaktionen",
+        "name": "Falscher Name",
+        "other": "Anderes"
+      },
+      "note": "Optional: kurz beschreiben",
+      "end": "Verbindung danach beenden",
+      "send": "Meldung senden",
+      "sent": "Danke, deine Meldung ist eingegangen",
+      "failed": "Die Meldung konnte nicht gesendet werden. Versuche es gleich noch einmal."
+    },
+    "blocked": {
+      "title": "Blockierte Personen",
+      "intro": "Blockierte Personen können sich nicht mit dir verbinden und erfahren nichts davon.",
+      "empty": "Du hast niemanden blockiert.",
+      "offline": "Die Liste siehst du, sobald du wieder online bist.",
+      "since": "blockiert seit {{date}}",
+      "unblock": "Freigeben",
+      "unblockName": "{{name}} freigeben",
+      "confirmTitle": "{{name}} freigeben?",
+      "confirmMessage": "{{name}} kann sich danach wieder mit dir verbinden, aber nur persönlich per Code.",
+      "done": "{{name}} ist freigegeben"
     }
   }
 }

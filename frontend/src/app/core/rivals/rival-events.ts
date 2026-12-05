@@ -47,24 +47,3 @@ function plausible(
   if (value == null || previous == null || value <= 0 || previous <= 0) return false;
   return kind === 'fastest_pace' ? previous <= value * 2 : value <= previous * 2;
 }
-
-/**
- * Eintrag der Liste unter `/rivals` (`RivalEventService.FeedEntryDto`): Text fertig vom Server. Eine Mitteilung
- * (`started`, `record`) trägt die eigene Reaktion darauf, eine Reaktion (`reaction`) eines Kontrahenten auf eine eigene
- * Mitteilung hat selbst keine (#119).
- */
-export interface RivalFeedEntry {
-  readonly id: string;
-  readonly kind: 'started' | 'record' | 'reaction';
-  readonly sender: string;
-  readonly text: string;
-  /** ISO 8601. */
-  readonly occurredAt: string;
-  readonly late: boolean;
-  /** Eigene Reaktion, wie sie beim Absender ankam; `null` ohne. */
-  readonly reaction?: {
-    readonly templateId: string;
-    readonly emoji: string | null;
-    readonly text: string;
-  } | null;
-}

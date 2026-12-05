@@ -167,8 +167,8 @@ class RivalEventIT extends AbstractRepositoryIT {
         assertThat(feed(kim)).hasSize(1);
         assertThat(feed(lee)).hasSize(1);
         assertThat(feed(third)).isEmpty();
-        assertThat(feed(alex)).as("eigene stehen nicht im Verlauf").isEmpty();
-        mockMvc.perform(get("/api/rivals/events").with(newUser().login())).andExpect(status().isForbidden());
+        assertThat(feed(alex)).as("eigene stehen nur als eigene im Verlauf").isEmpty();
+        mockMvc.perform(get("/api/rivals/history").with(newUser().login())).andExpect(status().isForbidden());
 
         // Nie Inhalte in Logs (TNFA-05)
         assertThat(output.getAll()).doesNotContain("Tag B Pull");
@@ -452,10 +452,15 @@ class RivalEventIT extends AbstractRepositoryIT {
         }
     }
 
+    /** Mitteilungen der Kontrahenten im Verlauf (#120, ohne eigene). */
     private List<JsonNode> feed(TestUser user) throws Exception {
-        String body = mockMvc.perform(get("/api/rivals/events").with(user.login())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String body = mockMvc.perform(get("/api/rivals/history").with(user.login())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         List<JsonNode> result = new ArrayList<>();
-        json.readTree(body).forEach(result::add);
+        json.readTree(body).get("entries").forEach(entry -> {
+            if (!entry.get("own").asBoolean()) {
+                result.add(entry);
+            }
+        });
         return result;
     }
 

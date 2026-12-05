@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { LocalStore } from '../offline/local-store.service';
+import type { RivalHistoryEntry } from './rival-overview';
 import {
   RIVAL_REACTION_ENTITY,
   RIVAL_REACTION_MESSAGE,
@@ -23,7 +24,8 @@ export const RIVAL_REACTION_CHANGED_MESSAGE = 'RIVAL_REACTION_CHANGED';
 
 /**
  * Reaktionen im Client (#119, ADR 0092). Die Auswahl lädt der Server mit fertigen Texten (nur online, je Mitteilung
- * im Lese-Cache gemerkt, damit das Blatt ohne Netz weiter wählt, auch nach einem Neustart der App); gesetzt, geändert und
+ * im Lese-Cache gemerkt, auch aus dem Verlauf der Übersicht (#120), damit das Blatt ohne Netz weiter wählt, auch nach einem
+ * Neustart der App und für Mitteilungen, deren Blatt nie online offen war); gesetzt, geändert und
  * zurückgenommen wird lokal über die Warteschlange (`rival-reaction`, ID = Mitteilung), auch offline. Eingehende
  * Reaktionen während des Trainings meldet der Service Worker hierher; sie erscheinen als kurzer Toast oben.
  */
@@ -83,7 +85,10 @@ export class RivalReactionService {
     this.destroyRef.onDestroy(() => container?.removeEventListener('message', onMessage));
   }
 
-  /** Auswahl für eine Mitteilung in der Sprache der Oberfläche; ohne Netz die zuletzt geladene, sonst Fehler. */
+  /**
+   * Auswahl für eine Mitteilung in der Sprache der Oberfläche; ohne Netz die zuletzt geladene (aus dieser Sitzung oder
+   * dem Lese-Cache, den der Verlauf füllt, #120), sonst Fehler.
+   */
   async options(eventId: string, language: string): Promise<RivalReactionOptions> {
     const key = `${eventId}/${language}`;
     try {
@@ -112,6 +117,37 @@ export class RivalReactionService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Spiegel der Auswahl (#120, ADR 0092/0093): Der Verlauf liefert zu jeder fremden Mitteilung die Reaktionen mit
+   * fertigen Texten; sie landen im Lese-Cache, damit das Reaktionsblatt auch offline wählt.
+   */
+  async remember(entries: readonly RivalHistoryEntry[], language: string): Promise<void> {
+    for (const entry of entries) {
+      if (entry.own || entry.options.length === 0) continue;
+      const options: RivalReactionOptions = {
+        eventId: entry.id,
+        recipient: entry.sender ?? '',
+        kind: entry.kind,
+        event: entry.text,
+        occurredAt: entry.occurredAt,
+        options: entry.options,
+        chosen: entry.chosen,
+      };
+      const key = `${entry.id}/${language}`;
+      this.cache.set(key, options);
+      await this.store
+        .cache(OPTIONS_CACHE_PREFIX + key, options, OPTIONS_TTL_MS)
+        .catch(() => undefined);
+    }
+  }
+
+  /** Vergisst die Auswahl zu diesen Mitteilungen (Verbindung beendet oder blockiert, #120). */
+  async forget(eventIds: readonly string[]): Promise<void> {
+    const keys = eventIds.flatMap((id) => LANGUAGES.map((language) => `${id}/${language}`));
+    for (const key of keys) this.cache.delete(key);
+    await this.store.uncache(keys.map((key) => OPTIONS_CACHE_PREFIX + key));
   }
 
   /** Text einer Vorlage aus einer schon geladenen Auswahl (z. B. nach einer Änderung, bevor der Verlauf neu lädt). */
