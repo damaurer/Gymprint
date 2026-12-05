@@ -26,7 +26,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 | Lokale Dienste starten · stoppen · zurücksetzen | `docker compose up -d` · `docker compose stop` · `docker compose down -v` |
 | Backend starten (Profil `dev`, startet die Compose-Dienste mit) | `./mvnw spring-boot:run -Dskip.frontend` |
 | Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
-| Frontend-Tests (mit Kontrast-, Symbol- und Übersetzungsprüfung) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+| Frontend-Tests (mit Kontrast-, Symbol-, Übersetzungs- und PWA-Prüfung) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
 | Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
 | Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
 | Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
@@ -69,7 +69,7 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - App-Rahmen (ADR 0011): neue Bereiche als `features/<bereich>/<bereich>.routes.ts` per `loadChildren`, Titel und Zurück-Ziel über `data` (`PageData`), Seiteninhalt beginnt bei `h2`; Kopfzeilenaktion über `*gpHeaderAction`; Tastaturkürzel nur über `ShortcutService.register`, nie über eigene `keydown`-Listener am Dokument.
 - Sprache und Formate (ADR 0012): Übersetzungen eines Bereichs unter `public/i18n/<bereich>/de.json` und `en.json`, angemeldet per `canMatch: [withAreaTranslations('<bereich>')]`; Schlüssel `bereich.bildschirm.element`. Zahlen, Gewichte, Dauer, Distanz und Daten nur über `FormatService` bzw. die Pipes aus `core/format`; Gewichte immer in kg mit einer Nachkommastelle speichern (`normalizeKg`, `unitToKg`). Sprache, Einheit und Design über `PreferencesService`.
 - Symbole nur über `<gp-icon name="…">` aus `frontend/src/icons/` (ADR 0008); neues Symbol als SVG auf 24 × 24 ablegen, dann `node tools/icons.mjs`. Symbolschaltflächen brauchen einen Namen (`aria-label` oder `label`). Logo über `<gp-logo>`; App-Icons nach Änderung der Marke mit `node tools/app-icons.mjs` neu erzeugen.
-- Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6).
+- Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6). Service Worker in `frontend/src/sw/sw.ts` ohne Bibliothek, gebaut von `tools/sw-build.mjs` (ADR 0013); Updates aktivieren sich nur nach Bestätigung, Sicherungen vor dem Wechsel über `PwaUpdateService.beforeActivate`. API-Antworten cacht der Service Worker nicht.
 - Spring-Profile: `dev` gegen die Compose-Dienste, `test` gegen Testcontainers (kein H2). Entwicklungsdaten nur unter `db/changelog/dev/` (Liquibase-Kontext `dev`). Integrationstests importieren `PostgresTestcontainer` und bei Bedarf `KeycloakTestcontainer`.
 - Keine Trainings-, Ernährungs-, Chat- oder Standortinhalte in Logs (TNFA-05). Keine Geheimnisse im Repository; das Client-Geheimnis kommt aus `GYMPRINT_OIDC_CLIENT_SECRET`.
 

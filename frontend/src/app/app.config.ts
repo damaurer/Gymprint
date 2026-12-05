@@ -10,6 +10,8 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 import { routes } from './app.routes';
 import { provideI18n } from './core/i18n/i18n.config';
 import { PreferencesService } from './core/preferences/preferences.service';
+import { InstallService } from './core/pwa/install.service';
+import { PwaUpdateService } from './core/pwa/pwa-update.service';
 import { TranslatedTitleStrategy } from './layout/title-strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -25,6 +27,11 @@ export const appConfig: ApplicationConfig = {
     // Sprache, Einheit und Design vor dem ersten Bild setzen (gespeicherte Wahl, sonst Browser)
     provideAppInitializer(() => {
       inject(PreferencesService);
+    }),
+    // Service Worker im Hintergrund registrieren; das Installationsangebot früh abfangen (#38)
+    provideAppInitializer(() => {
+      inject(InstallService);
+      void inject(PwaUpdateService).start();
     }),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],

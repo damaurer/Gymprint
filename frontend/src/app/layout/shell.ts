@@ -22,15 +22,17 @@ import {
   RouterLink,
   RouterOutlet,
 } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
 import { AccountService } from '../core/auth/account.service';
+import { PwaUpdateService } from '../core/pwa/pwa-update.service';
 import { ShortcutService } from '../core/shortcuts/shortcut.service';
 import { Icon } from '../shared/icon/icon';
 import { Logo } from '../shared/logo/logo';
 import { Button } from '../shared/ui/button/button';
 import { Skeleton } from '../shared/ui/skeleton/skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
 import { MainNav, NavMode } from './main-nav';
 import { pageOf } from './page';
 import { ShellStateService } from './shell-state.service';
@@ -67,6 +69,9 @@ export class Shell {
   protected readonly state = inject(ShellStateService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly translate = inject(TranslateService);
+  private readonly updates = inject(PwaUpdateService);
+  private readonly toasts = inject(ToastService);
 
   private readonly breakpoints = toSignal(
     inject(BreakpointObserver)
@@ -136,6 +141,13 @@ export class Shell {
   protected skipToContent(event: Event): void {
     event.preventDefault();
     this.document.getElementById('main')?.focus();
+  }
+
+  /** „Neu laden“ in der Statuszeile: neue Version erst nach Sicherung der Warteschlange (#38). */
+  protected async applyUpdate(): Promise<void> {
+    if (!(await this.updates.activate()) && this.state.updateAvailable()) {
+      this.toasts.show(this.translate.instant('pwa.update.blocked'));
+    }
   }
 
   /** Langes Drücken der KI-Schaltfläche: Spracheingabe, bis #114 nur der Chat. */

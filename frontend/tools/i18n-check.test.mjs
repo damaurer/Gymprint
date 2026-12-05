@@ -41,5 +41,9 @@ describe('Übersetzungen', () => {
     assert.deepEqual(hardcodedTexts('<span>{{ count }} · 42 kg</span>'), []);
     assert.deepEqual(hardcodedTexts('<code>radius-{{ r }}</code><kbd>Strg</kbd>'), []);
     assert.deepEqual(hardcodedTexts('@if (x) {<b>GYMPRINT</b>} @else {<i>Fehler</i>}'), ['Fehler']);
+    assert.deepEqual(
+      hardcodedTexts("@let m = mode(); @switch (m) { @case ('a') {<b>Text</b>} @default {<i>Leer</i>} }"),
+      ['Text', 'Leer'],
+    );
   });
 });

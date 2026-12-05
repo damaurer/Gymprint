@@ -67,8 +67,9 @@ export function hardcodedTexts(template) {
   const stripped = template
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/\{\{[\s\S]*?\}\}/g, ' ')
-    .replace(/@(if|else if|for|switch|case|defer|let)\b[^{]*\{/g, ' ')
-    .replace(/@else\s*\{/g, ' ')
+    .replace(/@let\b[^;]*;/g, ' ')
+    .replace(/@(if|else if|for|switch|case|defer)\b[^{]*\{/g, ' ')
+    .replace(/@(else|default|empty|placeholder|loading|error)\s*\{/g, ' ')
     .replace(/<(style|script|code|kbd)\b[\s\S]*?<\/\1>/g, ' ');
   const texts = [];
   for (const match of stripped.matchAll(/>([^<>]+)</g)) {

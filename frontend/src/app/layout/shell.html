@@ -42,6 +42,7 @@
     [pending]="state.pendingChanges()"
     [conflicts]="state.conflicts()"
     [updateAvailable]="state.updateAvailable()"
+    (update)="applyUpdate()"
   />
 
   <main id="main" class="main" tabindex="-1" [attr.aria-busy]="loading() || null">
