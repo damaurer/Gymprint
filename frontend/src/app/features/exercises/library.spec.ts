@@ -84,6 +84,9 @@ describe('ExerciseLibrary', () => {
     expect(screen.getByRole('link', { name: /Kniebeuge/ }).textContent).toContain('geprüft');
     expect(row.getAttribute('href')).toBe('/exercises/e3');
     expect(library.refresh).toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Neue Übung' }).getAttribute('href')).toBe(
+      '/exercises/new',
+    );
     await expectNoA11yViolations(container);
   });
 
@@ -109,6 +112,10 @@ describe('ExerciseLibrary', () => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Landmine Meadows' } });
     expect(screen.getByTestId('exercise-empty').textContent).toContain(
       'Keine Übung gefunden für „Landmine Meadows“.',
+    );
+    // „Selbst anlegen“ übernimmt den gesuchten Namen (#56)
+    expect(screen.getByRole('link', { name: 'Selbst anlegen' }).getAttribute('href')).toBe(
+      '/exercises/new?name=Landmine%20Meadows',
     );
     await expectNoA11yViolations(container);
 

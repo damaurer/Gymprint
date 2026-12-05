@@ -1,0 +1,29 @@
+package app.gymprint.exercise.service;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Erweiterungspunkt für den Löschschutz (FA-EXER-06, #56, ADR 0031): Jedes Modul, das auf Übungen verweist (Pläne
+ * ab #58, später Training, Gyms, Programme), meldet als Bean, ob eine Übung bei der Person verwendet wird. Eine
+ * verwendete Übung lässt sich nicht löschen; der Hinweis nennt die Verwendung.
+ */
+public interface ExerciseUsage {
+    /**
+     * Verwendungen der Übung bei {@code ownerId}; leer, wenn sie dieses Modul nicht nutzt.
+     *
+     * @param exerciseId Übung
+     * @param ownerId Person aus dem Sicherheitskontext
+     */
+    List<ExerciseUse> uses(UUID exerciseId, UUID ownerId);
+
+    /**
+     * Eine Verwendung: Bereich wie {@code plans} (Schlüssel {@code exercises.usage.<area>} im Client) und Namen der
+     * Objekte, z. B. Planname. Namen gehen nur an die Person selbst, nie ins Protokoll.
+     */
+    record ExerciseUse(String area, List<String> names) {
+        public ExerciseUse {
+            names = List.copyOf(names);
+        }
+    }
+}

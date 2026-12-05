@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 import type { LocalDb } from '../offline/local-db';
+import { ownExerciseExportSection } from '../exercises/own-exercise-export';
 import { settingsExportSection } from '../settings/settings-export';
 
 /** Dateiformat der Datenauskunft (#52); Schema: `docs/formate/gymprint-export.schema.json`. */
@@ -32,7 +33,7 @@ export interface LocalExportSection {
 
 export const LOCAL_EXPORT_SECTIONS = new InjectionToken<readonly LocalExportSection[]>(
   'LOCAL_EXPORT_SECTIONS',
-  { factory: () => [settingsExportSection] },
+  { factory: () => [settingsExportSection, ownExerciseExportSection] },
 );
 
 /**

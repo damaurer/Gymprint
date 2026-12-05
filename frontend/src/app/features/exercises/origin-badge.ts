@@ -5,8 +5,8 @@ import { type LibraryExercise, originBadge } from '../../core/exercises/exercise
 import { Icon } from '../../shared/icon/icon';
 
 /**
- * Textkennzeichen der Herkunft (docs/04 §5.9): „geprüft“ mit Häkchen, sonst Herkunft und „ungeprüft“ als Text in
- * Hinweisfarbe. Der Zustand steht immer im Text, die Farbe ist nur Zusatz.
+ * Textkennzeichen der Herkunft (docs/04 §5.9): „geprüft“ mit Häkchen, „eigen“ umrandet, sonst Herkunft und
+ * „ungeprüft“ als Text in Hinweisfarbe. Der Zustand steht immer im Text, die Farbe ist nur Zusatz.
  */
 @Component({
   selector: 'gp-origin-badge',
@@ -40,6 +40,12 @@ import { Icon } from '../../shared/icon/icon';
       color: var(--gp-color-action-text);
     }
 
+    :host(.own) {
+      border: 1px solid var(--gp-color-outline);
+      background: var(--gp-color-surface);
+      color: var(--gp-color-text);
+    }
+
     :host(.member),
     :host(.agent) {
       background:
@@ -52,6 +58,7 @@ import { Icon } from '../../shared/icon/icon';
   host: { '[class]': 'badge()' },
 })
 export class OriginBadge {
-  readonly exercise = input.required<Pick<LibraryExercise, 'origin' | 'reviewStatus'>>();
+  readonly exercise =
+    input.required<Pick<LibraryExercise, 'origin' | 'reviewStatus' | 'visibility'>>();
   protected readonly badge = computed(() => originBadge(this.exercise()));
 }

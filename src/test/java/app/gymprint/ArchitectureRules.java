@@ -8,6 +8,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import app.gymprint.domain.AbstractEntity;
+import app.gymprint.domain.OptionallyOwned;
 import app.gymprint.domain.OwnedEntity;
 import app.gymprint.repository.OwnedRepository;
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -237,7 +238,9 @@ final class ArchitectureRules {
     static final ArchRule OWNED_ENTITIES_EXTEND_OWNED_ENTITY = noClasses()
         .that()
         .areAnnotatedWith(Entity.class)
+        .and()
+        .areNotAssignableTo(OptionallyOwned.class)
         .should(DECLARE_OWNER_ID)
-        .because("der Eigentümer kommt einheitlich aus OwnedEntity (#43)")
+        .because("der Eigentümer kommt einheitlich aus OwnedEntity (#43); nur OptionallyOwned (#56) führt ihn selbst und nullbar")
         .allowEmptyShould(true);
 }

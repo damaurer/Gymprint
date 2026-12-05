@@ -16,13 +16,15 @@
       "missingTitle": "Library not loaded yet",
       "missingText": "The exercise library is loaded onto this device the first time the app is online. After that, search works offline too.",
       "retry": "Try again",
-      "stale": "The library could not be updated. You are seeing the version from {{date}}."
+      "stale": "The library could not be updated. You are seeing the version from {{date}}.",
+      "new": "New exercise"
     },
     "empty": {
       "title": "No match",
       "text": "No exercise found for “{{query}}”.",
       "textFilters": "No exercise matches the selected filters.",
-      "reset": "Reset search and filters"
+      "reset": "Reset search and filters",
+      "createOwn": "Create it yourself"
     },
     "filter": {
       "title": "Filters",
@@ -37,7 +39,8 @@
       "reviewed": "reviewed",
       "unreviewed": "unreviewed",
       "member": "members, unreviewed",
-      "agent": "coach, unreviewed"
+      "agent": "coach, unreviewed",
+      "own": "own"
     },
     "detail": {
       "notFound": "This exercise does not exist or no longer exists.",
@@ -78,13 +81,24 @@
       "license": "License",
       "licenseAuthor": "Author: {{author}}",
       "licenseOwn": "Gymprint's own content",
-      "otherNames": "Also known as"
+      "otherNames": "Also known as",
+      "proposedByYou": "You suggested this exercise to everyone. Until an administrator reviews it, everyone sees it marked “members, unreviewed”, and it can no longer be changed.",
+      "inUse": "This exercise is in use and cannot be deleted ({{uses}}).",
+      "edit": "Edit",
+      "propose": "Suggest to everyone",
+      "delete": "Delete",
+      "copy": "Copy as your own variant",
+      "deleteTitle": "Delete exercise?",
+      "deleteText": "“{{name}}” will be deleted on all devices.",
+      "deleted": "Exercise deleted",
+      "licenseMember": "Contributed by a member"
     },
     "source": {
       "locallift": "LOCALlift (own content)",
       "free-exercise-db": "free-exercise-db",
       "wger": "wger Workout Manager",
-      "gymprint": "Own additions"
+      "gymprint": "Own additions",
+      "member": "Members"
     },
     "muscleFilter": {
       "chest": "Chest",
@@ -201,6 +215,54 @@
         "endurance": "Endurance",
         "weight_distance": "Weight and distance"
       }
+    },
+    "usage": {
+      "plans": "Plans",
+      "workouts": "Workouts",
+      "gyms": "Gyms",
+      "programs": "Programs"
+    },
+    "form": {
+      "titleNew": "New exercise",
+      "titleEdit": "Edit exercise",
+      "titleCopy": "Copy as your own variant",
+      "name": "Name",
+      "nameHint": "This is how the exercise appears in your library.",
+      "nameOther": "Name in German",
+      "nameOtherHint": "Optional; if empty, the name above is used.",
+      "category": "Category",
+      "movementPattern": "Movement pattern",
+      "choose": "Please choose",
+      "muscles": "Muscle groups",
+      "required": "(required)",
+      "primaryIs": "Primary muscle: {{name}}. The group you choose first is the primary muscle group.",
+      "musclesHint": "The group you choose first is the primary muscle group.",
+      "musclesMissing": "Please choose at least one muscle group.",
+      "equipment": "Equipment",
+      "difficulty": "Difficulty",
+      "tracking": "Default tracking type",
+      "unilateral": "Unilateral",
+      "unilateralHint": "Sets are logged per side.",
+      "description": "Description",
+      "saveFailed": "The exercise could not be saved. Please try again.",
+      "save": "Save exercise",
+      "cancel": "Cancel",
+      "similarTitle": "Did you mean …?",
+      "useThis": "Use this one",
+      "notEditable": "You cannot edit this exercise. Copy it as your own variant.",
+      "created": "Exercise created",
+      "updated": "Exercise saved",
+      "variantSuffix": "variant"
+    },
+    "propose": {
+      "title": "Suggest to everyone",
+      "text": "“{{name}}” will be findable by everyone right away, marked “members, unreviewed” until an administrator reviews it. You can no longer change or delete it then.",
+      "checking": "Checking for similar exercises …",
+      "notSynced": "The exercise is not on the server yet. Please wait for the sync and try again.",
+      "failed": "That did not work. Please try again later.",
+      "anyway": "Suggest anyway",
+      "confirm": "Suggest",
+      "done": "Suggested to everyone"
     }
   }
 }

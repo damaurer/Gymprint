@@ -21,6 +21,10 @@ gymprint:
     exercise-library:
       capacity: 1000
       period: 1h
+    # E2E-Tests schlagen in jedem Lauf eigene Übungen vor (#56)
+    exercise-proposal:
+      capacity: 1000
+      period: 1h
 logging:
   structured:
     format:

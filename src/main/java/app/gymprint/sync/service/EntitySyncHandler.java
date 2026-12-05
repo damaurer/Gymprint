@@ -1,6 +1,7 @@
 package app.gymprint.sync.service;
 
-import app.gymprint.domain.OwnedEntity;
+import app.gymprint.domain.AbstractEntity;
+import app.gymprint.domain.Owned;
 import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.web.rest.errors.NotFoundException;
 import java.time.Clock;
@@ -15,7 +16,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Vorlage für Entitäten mit Eigentümer (#48, ADR 0023): Anlegen, Ändern und Löschen nach der gewählten
+ * Vorlage für Entitäten mit Eigentümer ({@link Owned}, #48, ADR 0023): Anlegen, Ändern und Löschen nach der gewählten
  * {@link ConflictRule}, Meldung an die Änderungsfolge und Abbildung auf Felder. Ein Fachmodul liefert nur Laden,
  * Speichern, Löschen und die Felder seiner Entität.
  *
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
  *
  * @param <E> Entität
  */
-public abstract class EntitySyncHandler<E extends OwnedEntity> implements SyncHandler {
+public abstract class EntitySyncHandler<E extends AbstractEntity & Owned> implements SyncHandler {
 
     private final SyncChangeRecorder changes;
     private final Clock clock;

@@ -1,18 +1,16 @@
 import { readFile } from 'node:fs/promises';
 
-import { type APIRequestContext, type Download, type Page, request } from '@playwright/test';
+import { type Download, type Page } from '@playwright/test';
 
 import {
   expect,
+  keycloakAdmin,
   localDatabases,
   signedIn,
   syncedSeq,
   test,
   waitForServiceWorker,
 } from './fixtures';
-
-/** Keycloak aus compose.yaml; die Verwaltung (admin/admin) gibt es nur lokal und in der CI. */
-const KEYCLOAK_URL = process.env['E2E_KEYCLOAK_URL'] ?? 'http://localhost:9080';
 
 async function exportFile(page: Page): Promise<Record<string, unknown>> {
   const downloading = page.waitForEvent('download');
@@ -26,22 +24,6 @@ async function openSettings(page: Page): Promise<void> {
   await page.goto('/settings');
   await expect(page.getByRole('heading', { level: 2, name: 'Gefahrenbereich' })).toBeVisible();
   await expect.poll(() => syncedSeq(page)).not.toBeNull();
-}
-
-/** Zugriff auf die Admin-API des Realms gymprint mit dem lokalen Verwaltungskonto. */
-async function keycloakAdmin(): Promise<{ api: APIRequestContext; users: string }> {
-  const login = await request.newContext({ baseURL: KEYCLOAK_URL });
-  const token = await login.post('/realms/master/protocol/openid-connect/token', {
-    form: { grant_type: 'password', client_id: 'admin-cli', username: 'admin', password: 'admin' },
-  });
-  expect(token.ok()).toBe(true);
-  const { access_token } = (await token.json()) as { access_token: string };
-  await login.dispose();
-  const api = await request.newContext({
-    baseURL: KEYCLOAK_URL,
-    extraHTTPHeaders: { Authorization: `Bearer ${access_token}` },
-  });
-  return { api, users: '/admin/realms/gymprint/users' };
 }
 
 test.describe('Daten exportieren', () => {

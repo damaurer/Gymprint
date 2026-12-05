@@ -1,6 +1,7 @@
 package app.gymprint.exercise.domain;
 
 import app.gymprint.domain.AbstractEntity;
+import app.gymprint.domain.OptionallyOwned;
 import app.gymprint.exercise.domain.WireValueConverters.CategoryConverter;
 import app.gymprint.exercise.domain.WireValueConverters.DifficultyConverter;
 import app.gymprint.exercise.domain.WireValueConverters.EquipmentConverter;
@@ -31,12 +32,31 @@ import java.util.UUID;
  *
  * <p>Geschrieben wird der Grundbestand vom Import ({@code ExerciseLibraryImporter}) über JDBC, weil er in Liquibase
  * läuft; die Entität ist die Lesesicht und die Grundlage für eigene Übungen (#56) und die Pflege (#57).
+ *
+ * <p><b>Eigene Übungen</b> (#56, ADR 0031) haben einen Eigentümer, Herkunft {@link ExerciseOrigin#MEMBER} und
+ * Sichtbarkeit {@link ExerciseVisibility#PRIVATE}; ihre Slug-ID ist {@code ex-<uuid>}. Nach dem Vorschlag für alle
+ * sind sie öffentlich und ungeprüft und für die Person nicht mehr änderbar; der Eigentümer bleibt, bis sie ihr Konto
+ * löscht.
  */
 @Entity
 @Table(name = "exercise")
-public class Exercise extends AbstractEntity {
+public class Exercise extends AbstractEntity implements OptionallyOwned {
 
     private static final String LIBRARY_NAMESPACE = "gymprint:exercise:";
+
+    /** Quelle und Lizenz eigener Übungen und Vorschläge von Mitgliedern. */
+    public static final String MEMBER_SOURCE = "member";
+
+    public static final int MAX_NAME = 120;
+    public static final int MAX_DESCRIPTION = 4000;
+
+    /** Eigentümer einer eigenen Übung oder eines Vorschlags; beim Grundbestand und nach Kontolöschung leer. */
+    @Column(name = "owner_id")
+    private UUID ownerId;
+
+    /** Zeitpunkte je Feld für „neuester gewinnt“ ({@code FieldClocks}); nur bei eigenen Übungen. */
+    @Column(name = "field_clock")
+    private String fieldClock;
 
     @Column(name = "slug", nullable = false, updatable = false)
     private String slug;
@@ -139,6 +159,34 @@ public class Exercise extends AbstractEntity {
 
     /** Nur für JPA. */
     protected Exercise() {}
+
+    private Exercise(UUID id, UUID ownerId) {
+        super(id);
+        this.ownerId = java.util.Objects.requireNonNull(ownerId, "ownerId");
+        this.slug = memberSlug(id);
+        this.origin = ExerciseOrigin.MEMBER;
+        this.visibility = ExerciseVisibility.PRIVATE;
+        this.reviewStatus = ReviewStatus.UNREVIEWED;
+        this.active = true;
+        this.source = MEMBER_SOURCE;
+        this.license = MEMBER_SOURCE;
+        this.nameDe = "";
+        this.nameEn = "";
+        this.searchText = "";
+    }
+
+    /**
+     * Neue eigene Übung, noch ohne Angaben; Pflichtfelder kommen über die {@code change…}-Methoden, geprüft wird vor
+     * dem Speichern mit {@link #missingRequiredFields()}.
+     */
+    public static Exercise member(UUID id, UUID ownerId) {
+        return new Exercise(id, ownerId);
+    }
+
+    /** Slug-ID einer eigenen Übung; eindeutig über alle, weil die UUID es ist, und nie gleich einer des Grundbestands. */
+    public static String memberSlug(UUID id) {
+        return "ex-" + id;
+    }
 
     /** UUID einer Übung des Grundbestands, abgeleitet aus der Slug-ID (Namensraum-UUID, Version 3). */
     public static UUID libraryId(String slug) {
@@ -247,6 +295,133 @@ public class Exercise extends AbstractEntity {
 
     public String getSearchText() {
         return searchText;
+    }
+
+    @Override
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getFieldClock() {
+        return fieldClock;
+    }
+
+    public void changeFieldClock(String fieldClock) {
+        this.fieldClock = fieldClock;
+    }
+
+    /** Eigene, nicht vorgeschlagene Übung: nur dann darf die Person sie ändern und löschen. */
+    public boolean isPrivate() {
+        return visibility == ExerciseVisibility.PRIVATE;
+    }
+
+    public void changeNameDe(String nameDe) {
+        this.nameDe = nameDe;
+        refreshSearchText();
+    }
+
+    public void changeNameEn(String nameEn) {
+        this.nameEn = nameEn;
+        refreshSearchText();
+    }
+
+    public void changeDescriptionDe(String descriptionDe) {
+        this.descriptionDe = descriptionDe;
+    }
+
+    public void changeDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public void changeAliases(List<String> aliases) {
+        replace(this.aliases, aliases);
+        refreshSearchText();
+    }
+
+    public void changeCategory(Category category) {
+        this.category = category;
+    }
+
+    public void changeMovementPattern(MovementPattern movementPattern) {
+        this.movementPattern = movementPattern;
+    }
+
+    public void changeEquipment(Equipment equipment) {
+        this.equipment = equipment;
+    }
+
+    /** Hauptmuskelgruppe zuerst. */
+    public void changeMuscleGroups(List<MuscleGroup> muscleGroups) {
+        replace(this.muscleGroups, muscleGroups);
+    }
+
+    public void changeDifficulty(Difficulty difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public void changeDefaultTrackingType(TrackingType defaultTrackingType) {
+        this.defaultTrackingType = defaultTrackingType;
+    }
+
+    public void changeTrackingTypes(List<TrackingType> trackingTypes) {
+        replace(this.trackingTypes, trackingTypes);
+    }
+
+    public void changeUnilateral(boolean unilateral) {
+        this.unilateral = unilateral;
+    }
+
+    /** Für alle vorschlagen (FA-EXER-10): sofort für alle auffindbar, ungeprüft, bis die Administration prüft (#57). */
+    public void propose() {
+        if (!isPrivate()) {
+            throw new IllegalStateException("schon vorgeschlagen");
+        }
+        this.visibility = ExerciseVisibility.PUBLIC;
+        this.reviewStatus = ReviewStatus.UNREVIEWED;
+    }
+
+    /**
+     * Pflichtfelder, die fehlen oder nicht zusammenpassen, als Feldnamen wie im Sync-Protokoll; leer, wenn die Übung
+     * gespeichert werden darf. Ein Name genügt nicht für beide Sprachen: Der Client übernimmt ihn in die andere.
+     */
+    public List<String> missingRequiredFields() {
+        List<String> missing = new ArrayList<>();
+        if (nameDe == null || nameDe.isBlank()) {
+            missing.add("nameDe");
+        }
+        if (nameEn == null || nameEn.isBlank()) {
+            missing.add("nameEn");
+        }
+        if (category == null) {
+            missing.add("category");
+        }
+        if (movementPattern == null) {
+            missing.add("movementPattern");
+        }
+        if (equipment == null) {
+            missing.add("equipment");
+        }
+        if (muscleGroups.isEmpty()) {
+            missing.add("muscleGroups");
+        }
+        if (defaultTrackingType == null) {
+            missing.add("defaultTrackingType");
+        }
+        if (trackingTypes.isEmpty() || (defaultTrackingType != null && !trackingTypes.contains(defaultTrackingType))) {
+            missing.add("trackingTypes");
+        }
+        return missing;
+    }
+
+    private void refreshSearchText() {
+        this.searchText = ExerciseSearchText.of(nameDe, nameEn, aliases);
+    }
+
+    private static <T> void replace(List<T> target, List<T> values) {
+        if (!target.equals(values)) {
+            target.clear();
+            target.addAll(values);
+        }
     }
 
     /** Für alle sichtbar und auffindbar: öffentlich, aktiv, nicht abgelehnt und nicht zusammengeführt. */

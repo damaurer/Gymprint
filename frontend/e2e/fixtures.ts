@@ -1,5 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { Browser, BrowserContext, Page, test as base, expect } from '@playwright/test';
+import {
+  type APIRequestContext,
+  Browser,
+  BrowserContext,
+  Page,
+  test as base,
+  expect,
+  request,
+} from '@playwright/test';
 
 import { AUTH_FILE } from './paths';
 
@@ -130,3 +138,60 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 });
+
+/** Keycloak aus compose.yaml; die Verwaltung (admin/admin) gibt es nur lokal und in der CI. */
+const KEYCLOAK_URL = process.env['E2E_KEYCLOAK_URL'] ?? 'http://localhost:9080';
+
+/** Zugriff auf die Admin-API des Realms gymprint mit dem lokalen Verwaltungskonto. */
+export async function keycloakAdmin(): Promise<{ api: APIRequestContext; users: string }> {
+  const login = await request.newContext({ baseURL: KEYCLOAK_URL });
+  const token = await login.post('/realms/master/protocol/openid-connect/token', {
+    form: { grant_type: 'password', client_id: 'admin-cli', username: 'admin', password: 'admin' },
+  });
+  expect(token.ok()).toBe(true);
+  const { access_token } = (await token.json()) as { access_token: string };
+  await login.dispose();
+  const api = await request.newContext({
+    baseURL: KEYCLOAK_URL,
+    extraHTTPHeaders: { Authorization: `Bearer ${access_token}` },
+  });
+  return { api, users: '/admin/realms/gymprint/users' };
+}
+
+/**
+ * Legt ein Wegwerfkonto im Realm an und meldet es in einem eigenen Browserkontext an (mit Einwilligung). Für Tests,
+ * die eine zweite Person brauchen, ohne `sportler2` mit `auth.e2e.ts` (meldet überall ab) zu teilen.
+ */
+export async function signInOtherPerson(
+  browser: Browser,
+): Promise<{ context: BrowserContext; page: Page }> {
+  const { api, users } = await keycloakAdmin();
+  const username = `person-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const password = 'Andere-Person-2026!';
+  const created = await api.post(users, {
+    data: {
+      username,
+      email: `${username}@example.org`,
+      firstName: 'Alex',
+      lastName: 'Andere',
+      enabled: true,
+      emailVerified: true,
+      credentials: [{ type: 'password', value: password, temporary: false }],
+    },
+  });
+  expect(created.status()).toBe(201);
+  await api.dispose();
+
+  // Ohne die gespeicherte Anmeldung von sportler1 aus `test.use(signedIn)`
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto('/oauth2/authorization/keycloak');
+  await page.locator('#username').fill(username);
+  await page.locator('#password').fill(password);
+  await page.locator('#kc-login').click();
+  await page.waitForURL((url) => url.pathname === '/consent');
+  await page.getByRole('checkbox', { name: /Datenschutzhinweise gelesen/ }).check();
+  await page.getByRole('button', { name: /Bestätigen & fortfahren/ }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  return { context, page };
+}

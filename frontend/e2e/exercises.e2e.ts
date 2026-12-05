@@ -1,6 +1,13 @@
 import { type Page } from '@playwright/test';
 
-import { expect, signedIn, test, waitForServiceWorker } from './fixtures';
+import {
+  expect,
+  secondDevice,
+  signInOtherPerson,
+  signedIn,
+  test,
+  waitForServiceWorker,
+} from './fixtures';
 
 test.use(signedIn);
 
@@ -117,5 +124,135 @@ test.describe('Übungsbibliothek', () => {
     await expect(sources.getByRole('link', { name: 'Lizenztext CC-BY-SA 4.0' })).toBeVisible();
     await expect(page.getByText(/Inter von Rasmus Andersson/)).toBeVisible();
     await expect(page.getByText(/eigene Gestaltung für Gymprint/)).toBeVisible();
+  });
+});
+
+/** Füllt die Pflichtfelder von `UebungNeu` aus (Name, Kategorie, Muster, Muskelgruppe, Equipment). */
+async function fillExercise(page: Page, name: string): Promise<void> {
+  const form = page.getByTestId('exercise-form');
+  await form.getByTestId('exercise-form-name').fill(name);
+  await form.getByTestId('exercise-form-category').selectOption('pull');
+  await form.getByTestId('exercise-form-pattern').selectOption('horizontal_pull');
+  await form.getByRole('button', { name: 'oberer Rücken', exact: true }).click();
+  await form.getByRole('button', { name: 'Bizeps', exact: true }).click();
+  await form.getByRole('button', { name: 'Langhantel', exact: true }).click();
+}
+
+/** Sucht in der Bibliothek, bis die Übung nach dem Abgleich erscheint (oder verschwindet). */
+async function expectInLibrary(page: Page, name: string, present = true): Promise<void> {
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByTestId('exercise-count')).toHaveText(/\d+ Übungen?/);
+    await search(page, name);
+    const link = page.getByTestId('exercise-list').getByRole('link', { name: new RegExp(name) });
+    if (present) await expect(link).toBeVisible({ timeout: 2_000 });
+    else await expect(page.getByTestId('exercise-empty')).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+test.describe('Eigene Übungen (#56)', () => {
+  // Ganze Ketten mit zwei Geräten bzw. zwei Konten
+  test.describe.configure({ timeout: 120_000 });
+
+  test('legt offline an, schlägt Vorhandenes vor und erscheint nach dem Abgleich auf Gerät B', async ({
+    page,
+    context,
+    browser,
+  }, testInfo) => {
+    // Alle Geräteprojekte teilen sich das Konto sportler1: die Kette läuft in einem Projekt
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'nur ein Projekt je Konto');
+    const name = `Meadows-Rudern ${Date.now().toString(36)}`;
+
+    await openLibrary(page);
+    await waitForServiceWorker(page);
+    await context.setOffline(true);
+    await expect(page.getByText('Offline – alles außer KI verfügbar')).toBeVisible();
+
+    // Leeres Suchergebnis: „Selbst anlegen“ übernimmt den Suchbegriff
+    await search(page, name);
+    await page.getByRole('link', { name: 'Selbst anlegen' }).click();
+    await expect(page).toHaveURL(/\/exercises\/new\?name=/);
+    await expect(page.getByTestId('exercise-form-name')).toHaveValue(name);
+
+    // Duplikatprüfung auf dem Gerät: „Bankdruecken“ findet „Bankdrücken“
+    await page.getByTestId('exercise-form-name').fill('Bankdruecken');
+    const similar = page.getByTestId('exercise-similar');
+    await expect(similar.getByText(/^Bankdrücken/).first()).toBeVisible();
+
+    await fillExercise(page, name);
+    await page.getByTestId('exercise-form-save').click();
+    const detail = page.getByTestId('exercise-detail');
+    await expect(detail.getByRole('heading', { level: 2 })).toHaveText(name);
+    await expect(detail.getByText('eigen', { exact: true })).toBeVisible();
+
+    // Ändern geht ebenfalls offline
+    await detail.getByRole('button', { name: 'Bearbeiten' }).click();
+    await page.getByTestId('exercise-form-name').fill(`${name} breit`);
+    await page.getByTestId('exercise-form-save').click();
+    await expect(detail.getByRole('heading', { level: 2 })).toHaveText(`${name} breit`);
+
+    // Wiederverbindung: Gerät B sieht die Übung nach dem Abgleich
+    await context.setOffline(false);
+    const deviceB = await secondDevice(browser);
+    const pageB = await deviceB.newPage();
+    await openLibrary(pageB);
+    await expectInLibrary(pageB, `${name} breit`);
+
+    // Löschen offline auf A, B sieht sie danach nicht mehr
+    await context.setOffline(true);
+    await detail.getByRole('button', { name: 'Löschen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
+    await expect(page).toHaveURL(/\/exercises$/);
+    await context.setOffline(false);
+    await expectInLibrary(pageB, `${name} breit`, false);
+    await deviceB.close();
+  });
+
+  test('vorgeschlagene Übungen findet eine andere Person sofort als ungeprüft, eigene nicht', async ({
+    page,
+    browser,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'nur ein Projekt je Konto');
+    const suffix = Date.now().toString(36);
+    const proposed = `Quokka-Zug ${suffix}`;
+    const privateName = `Wombat-Heben ${suffix}`;
+
+    const urls: string[] = [];
+    for (const name of [proposed, privateName]) {
+      await page.goto('/exercises/new');
+      await fillExercise(page, name);
+      await page.getByTestId('exercise-form-save').click();
+      await expect(
+        page.getByTestId('exercise-detail').getByRole('heading', { level: 2 }),
+      ).toHaveText(name);
+      urls.push(page.url());
+    }
+    const [proposedUrl, privateUrl] = urls;
+    await page.goto(proposedUrl);
+    const detail = page.getByTestId('exercise-detail');
+    await expect(detail.getByRole('heading', { level: 2 })).toHaveText(proposed);
+
+    await detail.getByRole('button', { name: 'Für alle vorschlagen' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Für alle vorschlagen' });
+    const confirm = sheet.getByTestId('propose-confirm');
+    await expect(confirm).toBeEnabled({ timeout: 15_000 });
+    await confirm.click();
+    await expect(sheet).toBeHidden();
+    await expect(detail.getByTestId('exercise-proposed')).toBeVisible();
+    await expect(detail.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
+
+    const other = await signInOtherPerson(browser);
+    await openLibrary(other.page);
+    await search(other.page, proposed);
+    const row = other.page
+      .getByTestId('exercise-list')
+      .getByRole('link', { name: new RegExp(proposed) });
+    await expect(row).toBeVisible();
+    await expect(row).toContainText('ungeprüft');
+    await search(other.page, privateName);
+    await expect(other.page.getByTestId('exercise-empty')).toBeVisible();
+    const id = new URL(privateUrl).pathname.split('/').pop()!;
+    expect((await other.page.request.get(`/api/exercises/${id}`)).status()).toBe(404);
+    await other.context.close();
   });
 });

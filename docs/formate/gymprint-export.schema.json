@@ -48,6 +48,14 @@
           "properties": {
             "settings": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/settings" } }
           }
+        },
+        "exercises": {
+          "description": "Eigene Übungen (#56, ADR 0031), auch vorgeschlagene. Der Import legt sie immer als eigene (private) Übungen an; ist die ID vergeben, bekommen sie eine neue. Auf dem Gerät gespiegelt (IndexedDB-Tabelle exercise).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exercise": { "type": "array", "items": { "$ref": "#/$defs/exercise" } }
+          }
         }
       }
     }
@@ -106,6 +114,29 @@
         "logEffort": { "type": ["boolean", "null"] },
         "logNote": { "type": ["boolean", "null"] },
         "undoSeconds": { "enum": [5, 10, 20, null] }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": ["id", "nameDe", "nameEn", "descriptionDe", "descriptionEn", "aliases", "category", "movementPattern", "equipment", "muscleGroups", "difficulty", "defaultTrackingType", "trackingTypes", "unilateral", "visibility", "reviewStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "nameDe": { "type": "string", "maxLength": 120 },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "descriptionDe": { "type": ["string", "null"], "maxLength": 4000 },
+        "descriptionEn": { "type": ["string", "null"], "maxLength": 4000 },
+        "aliases": { "type": "array", "maxItems": 10, "items": { "type": "string" } },
+        "category": { "enum": ["push", "pull", "legs", "hinge", "core", "olympic", "kettlebell", "calisthenics", "conditioning", "mobility", null] },
+        "movementPattern": { "enum": ["horizontal_press", "vertical_press", "chest_fly", "horizontal_pull", "vertical_pull", "shoulder_raise", "elbow_flexion", "elbow_extension", "squat", "lunge", "hinge", "knee_extension", "knee_flexion", "calf_raise", "hip_abduction", "hip_adduction", "carry", "rotation", "core_flexion", "anti_extension", "anti_rotation", "olympic_lift", "jump", "sprint", "cardio", "mobility", null] },
+        "equipment": { "enum": ["barbell", "ez_bar", "trap_bar", "dumbbell", "kettlebell", "cable", "machine", "cardio_machine", "bodyweight", "pull_up_bar", "rings", "suspension_trainer", "band", "medicine_ball", "exercise_ball", "foam_roller", "ab_wheel", "box", "rope", "sled", "strongman_implement", "other", null] },
+        "muscleGroups": { "type": "array", "maxItems": 8, "description": "Primärer Muskel zuerst", "items": { "enum": ["chest", "upper_chest", "lats", "upper_back", "traps", "rear_delts", "side_delts", "front_delts", "biceps", "triceps", "forearms", "neck", "quads", "hamstrings", "glutes", "calves", "adductors", "abductors", "core", "obliques", "hip_flexors", "lower_back", "full_body"] } },
+        "difficulty": { "enum": ["beginner", "intermediate", "advanced", "expert", null] },
+        "defaultTrackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance", null] },
+        "trackingTypes": { "type": "array", "items": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] } },
+        "unilateral": { "type": "boolean" },
+        "visibility": { "enum": ["private", "public"] },
+        "reviewStatus": { "enum": ["reviewed", "unreviewed", "rejected", "merged"] }
       }
     }
   }

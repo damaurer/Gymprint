@@ -64,9 +64,9 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         try (Connection connection = dataSource.getConnection()) {
             assertThat(count(connection, "select count(*) from exercise where origin = 'library' and active and visibility = 'public'")).isEqualTo(1520);
             assertThat(count(connection, "select count(*) from exercise where origin = 'library' and (source is null or license is null)")).isZero();
-            assertThat(count(connection, "select count(*) from exercise where review_status = 'unreviewed'")).isEqualTo(1387);
-            assertThat(count(connection, "select count(*) from exercise where review_status = 'reviewed'")).isEqualTo(133);
-            assertThat(count(connection, "select count(*) from exercise where difficulty is null")).isEqualTo(645);
+            assertThat(count(connection, "select count(*) from exercise where origin = 'library' and review_status = 'unreviewed'")).isEqualTo(1387);
+            assertThat(count(connection, "select count(*) from exercise where origin = 'library' and review_status = 'reviewed'")).isEqualTo(133);
+            assertThat(count(connection, "select count(*) from exercise where origin = 'library' and difficulty is null")).isEqualTo(645);
             assertThat(count(connection, "select count(*) from exercise_source")).isEqualTo(4);
         }
         var version = library.version();
@@ -74,7 +74,7 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         assertThat(version.revision()).isPositive();
         assertThat(version.version()).isEqualTo("2026-11-13." + version.revision());
 
-        var bench = library.find(Exercise.libraryId("ex-bench-press")).orElseThrow();
+        var bench = library.find(Exercise.libraryId("ex-bench-press"), null).orElseThrow();
         assertThat(bench.slug()).isEqualTo("ex-bench-press");
         assertThat(bench.nameDe()).isEqualTo("Bankdrücken LH");
         assertThat(bench.muscleGroups().getFirst()).as("Hauptmuskelgruppe zuerst").isEqualTo(entry("ex-bench-press").muscleGroups().getFirst().wire());
@@ -83,7 +83,7 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         assertThat(bench.source()).isEqualTo("wger");
         assertThat(bench.license()).isEqualTo("CC-BY-SA 3.0");
         assertThat(bench.licenseAuthor()).as("CC-BY-SA verlangt den Autor").isEqualTo("sistab2");
-        assertThat(library.find(Exercise.libraryId("ex-arnold")).orElseThrow().reviewStatus()).as("LOCALlift gilt als geprüft").isEqualTo("reviewed");
+        assertThat(library.find(Exercise.libraryId("ex-arnold"), null).orElseThrow().reviewStatus()).as("LOCALlift gilt als geprüft").isEqualTo("reviewed");
     }
 
     @Test
@@ -157,6 +157,7 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
 
     @Test
     void theLibraryVersionChangesExactlyWhenExercisesForEveryoneChange() throws Exception {
+        UUID owner = newUser().ownerId();
         inRolledBackTransaction(connection -> {
             long start = revision(connection);
             UUID bench = Exercise.libraryId("ex-bench-press");
@@ -179,10 +180,10 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
                 """
                 insert into exercise (id, version, created_at, updated_at, slug, name_de, name_en, name_de_translated, category,
                     movement_pattern, equipment, default_tracking_type, unilateral, active, origin, visibility, review_status, source,
-                    license, search_text)
+                    license, search_text, owner_id)
                 values (?, 0, now(), now(), 'ex-test-own', 'Eigene', 'Own', false, 'push', 'horizontal_press', 'barbell', 'reps_weight',
-                    false, true, 'member', 'private', 'unreviewed', 'member', 'eigen', 'eigene own')
-                """,
+                    false, true, 'member', 'private', 'unreviewed', 'member', 'eigen', 'eigene own', '%s')
+                """.formatted(owner),
                 own
             );
             execute(connection, "insert into exercise_muscle_group (exercise_id, position, muscle_group) values (?, 0, 'chest')", own);
@@ -244,16 +245,16 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
 
     @Test
     void filtersWorkAloneAndCombined() {
-        assertFilter(new SearchQuery(null, List.of("chest"), List.of(), List.of(), List.of(), List.of(), "de", 0, 100), e -> e.muscleGroups().stream().anyMatch(m -> m.wire().equals("chest")));
-        assertFilter(new SearchQuery(null, List.of(), List.of("barbell"), List.of(), List.of(), List.of(), "de", 0, 100), e -> e.equipment().wire().equals("barbell"));
-        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of("beginner"), List.of(), List.of(), "de", 0, 100), e -> e.difficulty() != null && e.difficulty().wire().equals("beginner"));
-        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of(), List.of("push"), List.of(), "de", 0, 100), e -> e.category().wire().equals("push"));
-        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of("hold_time"), "de", 0, 100), e -> e.trackingTypes().stream().anyMatch(t -> t.wire().equals("hold_time")));
+        assertFilter(new SearchQuery(null, List.of("chest"), List.of(), List.of(), List.of(), List.of(), "de", 0, 100, null), e -> e.muscleGroups().stream().anyMatch(m -> m.wire().equals("chest")));
+        assertFilter(new SearchQuery(null, List.of(), List.of("barbell"), List.of(), List.of(), List.of(), "de", 0, 100, null), e -> e.equipment().wire().equals("barbell"));
+        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of("beginner"), List.of(), List.of(), "de", 0, 100, null), e -> e.difficulty() != null && e.difficulty().wire().equals("beginner"));
+        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of(), List.of("push"), List.of(), "de", 0, 100, null), e -> e.category().wire().equals("push"));
+        assertFilter(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of("hold_time"), "de", 0, 100, null), e -> e.trackingTypes().stream().anyMatch(t -> t.wire().equals("hold_time")));
         // Mehrere Werte eines Filters: oder
-        assertFilter(new SearchQuery(null, List.of("biceps", "triceps"), List.of(), List.of(), List.of(), List.of(), "de", 0, 100), e -> e.muscleGroups().stream().anyMatch(m -> m.wire().equals("biceps") || m.wire().equals("triceps")));
+        assertFilter(new SearchQuery(null, List.of("biceps", "triceps"), List.of(), List.of(), List.of(), List.of(), "de", 0, 100, null), e -> e.muscleGroups().stream().anyMatch(m -> m.wire().equals("biceps") || m.wire().equals("triceps")));
         // Kombiniert: und
         assertFilter(
-            new SearchQuery(null, List.of("chest"), List.of("barbell", "dumbbell"), List.of("beginner"), List.of("push"), List.of("reps_weight"), "de", 0, 100),
+            new SearchQuery(null, List.of("chest"), List.of("barbell", "dumbbell"), List.of("beginner"), List.of("push"), List.of("reps_weight"), "de", 0, 100, null),
             e ->
                 e.muscleGroups().stream().anyMatch(m -> m.wire().equals("chest")) &&
                 List.of("barbell", "dumbbell").contains(e.equipment().wire()) &&
@@ -263,19 +264,19 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
                 e.trackingTypes().stream().anyMatch(t -> t.wire().equals("reps_weight"))
         );
         // Freitext und Filter zusammen
-        ExercisePageDto benchWithBarbell = library.search(new SearchQuery("bankdrücken", List.of(), List.of("barbell"), List.of(), List.of(), List.of(), "de", 0, 100));
+        ExercisePageDto benchWithBarbell = library.search(new SearchQuery("bankdrücken", List.of(), List.of("barbell"), List.of(), List.of(), List.of(), "de", 0, 100, null));
         assertThat(benchWithBarbell.items()).isNotEmpty().allSatisfy(item -> assertThat(item.equipment()).isEqualTo("barbell"));
         assertThat(benchWithBarbell.items()).extracting(ExerciseSummaryDto::slug).contains("ex-bench-press").doesNotContain("ex-machine-bench-press");
     }
 
     @Test
     void resultsArePagedAndSortedByName() {
-        ExercisePageDto first = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 0, 20));
-        ExercisePageDto second = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 1, 20));
+        ExercisePageDto first = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 0, 20, null));
+        ExercisePageDto second = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 1, 20, null));
         assertThat(first.total()).isEqualTo(second.total()).isGreaterThanOrEqualTo(1520);
         assertThat(first.items()).hasSize(20);
         assertThat(first.items()).extracting(ExerciseSummaryDto::slug).doesNotContainAnyElementsOf(second.items().stream().map(ExerciseSummaryDto::slug).toList());
-        ExercisePageDto beyond = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 1000, 20));
+        ExercisePageDto beyond = library.search(new SearchQuery(null, List.of(), List.of(), List.of(), List.of(), List.of(), "en", 1000, 20, null));
         assertThat(beyond.items()).isEmpty();
         assertThat(beyond.total()).isEqualTo(first.total());
     }
@@ -370,7 +371,7 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
     // --- Hilfen ---
 
     private static SearchQuery query(String q) {
-        return new SearchQuery(q, List.of(), List.of(), List.of(), List.of(), List.of(), "de", 0, 30);
+        return new SearchQuery(q, List.of(), List.of(), List.of(), List.of(), List.of(), "de", 0, 30, null);
     }
 
     /** Liefert die Suche alle und nur die Übungen der Datei, die die Bedingung erfüllen? */
@@ -381,8 +382,9 @@ class ExerciseLibraryIT extends AbstractRepositoryIT {
         ExercisePageDto page;
         int index = 0;
         do {
-            page = library.search(new SearchQuery(query.q(), query.muscleGroups(), query.equipment(), query.difficulties(), query.categories(), query.trackingTypes(), "de", index++, 100));
-            page.items().forEach(item -> found.add(item.slug()));
+            page = library.search(new SearchQuery(query.q(), query.muscleGroups(), query.equipment(), query.difficulties(), query.categories(), query.trackingTypes(), "de", index++, 100, null));
+            // Übungen anderer Tests (Import, Vorschläge von Mitgliedern aus #56) zählen nicht zum Grundbestand
+            page.items().stream().filter(item -> "library".equals(item.origin())).forEach(item -> found.add(item.slug()));
         } while (!page.items().isEmpty());
         List<String> library = found.stream().filter(slug -> !slug.startsWith("ex-test-")).sorted().toList();
         assertThat(library).as(query.toString()).isEqualTo(expectedSlugs);

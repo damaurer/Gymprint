@@ -164,6 +164,10 @@ gymprint:
     exercise-library:
       capacity: 30
       period: 1h
+    # Vorschlag einer eigenen Übung für alle (#56); jeder Vorschlag landet in der Prüfliste der Administration
+    exercise-proposal:
+      capacity: 20
+      period: 1d
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.

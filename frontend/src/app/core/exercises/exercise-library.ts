@@ -23,6 +23,8 @@ export interface LibraryExercise {
   imageUrl: string | null;
   active: boolean;
   origin: ExerciseOrigin;
+  /** `private` nur bei eigenen Übungen, die allein ihr Eigentümer sieht (#56). */
+  visibility: ExerciseVisibility;
   reviewStatus: ReviewStatus;
   mergedIntoId: string | null;
   source: string | null;
@@ -33,6 +35,7 @@ export interface LibraryExercise {
 }
 
 export type ExerciseOrigin = 'library' | 'member' | 'agent';
+export type ExerciseVisibility = 'public' | 'private';
 export type ReviewStatus = 'reviewed' | 'unreviewed' | 'rejected' | 'merged';
 
 /** `GET /api/exercises/library-version`: `version` wechselt genau dann, wenn sich eine Übung für alle ändert. */
@@ -118,6 +121,74 @@ export const EQUIPMENT = [
 
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced', 'expert'] as const;
 
+/** Feine Muskelgruppen in Anzeigereihenfolge (docs/01 §5, `MuscleGroup`). */
+export const MUSCLE_GROUPS = [
+  'chest',
+  'upper_chest',
+  'lats',
+  'upper_back',
+  'traps',
+  'rear_delts',
+  'side_delts',
+  'front_delts',
+  'biceps',
+  'triceps',
+  'forearms',
+  'neck',
+  'quads',
+  'hamstrings',
+  'glutes',
+  'calves',
+  'adductors',
+  'abductors',
+  'core',
+  'obliques',
+  'hip_flexors',
+  'lower_back',
+  'full_body',
+] as const;
+
+/** Bewegungsmuster (docs/01 §5, `MovementPattern`). */
+export const MOVEMENT_PATTERNS = [
+  'horizontal_press',
+  'vertical_press',
+  'chest_fly',
+  'horizontal_pull',
+  'vertical_pull',
+  'shoulder_raise',
+  'elbow_flexion',
+  'elbow_extension',
+  'squat',
+  'lunge',
+  'hinge',
+  'knee_extension',
+  'knee_flexion',
+  'calf_raise',
+  'hip_abduction',
+  'hip_adduction',
+  'carry',
+  'rotation',
+  'core_flexion',
+  'anti_extension',
+  'anti_rotation',
+  'olympic_lift',
+  'jump',
+  'sprint',
+  'cardio',
+  'mobility',
+] as const;
+
+/** Erfassungsarten (docs/01 §5a, `TrackingType`). */
+export const TRACKING_TYPES = [
+  'reps_weight',
+  'reps_bodyweight',
+  'reps_assisted',
+  'hold_time',
+  'interval',
+  'endurance',
+  'weight_distance',
+] as const;
+
 export const CATEGORIES = [
   'push',
   'pull',
@@ -139,14 +210,15 @@ export function isListed(exercise: LibraryExercise): boolean {
 }
 
 /**
- * Textkennzeichen der Herkunft (docs/04 §5.9): „geprüft“, „ungeprüft“ (Grundbestand), „Mitglieder, ungeprüft“
- * oder „Trainer, ungeprüft“. „eigen“ kommt mit den eigenen Übungen (#56).
+ * Textkennzeichen der Herkunft (docs/04 §5.9): „geprüft“, „eigen“ (nur für dich, #56), „ungeprüft“ (Grundbestand),
+ * „Mitglieder, ungeprüft“ oder „Trainer, ungeprüft“.
  */
-export type OriginBadge = 'reviewed' | 'unreviewed' | 'member' | 'agent';
+export type OriginBadge = 'reviewed' | 'own' | 'unreviewed' | 'member' | 'agent';
 
 export function originBadge(
-  exercise: Pick<LibraryExercise, 'origin' | 'reviewStatus'>,
+  exercise: Pick<LibraryExercise, 'origin' | 'reviewStatus' | 'visibility'>,
 ): OriginBadge {
+  if (exercise.visibility === 'private') return 'own';
   if (exercise.reviewStatus === 'reviewed') return 'reviewed';
   if (exercise.origin === 'member') return 'member';
   if (exercise.origin === 'agent') return 'agent';

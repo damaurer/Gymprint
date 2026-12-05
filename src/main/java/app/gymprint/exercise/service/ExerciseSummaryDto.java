@@ -20,6 +20,7 @@ public record ExerciseSummaryDto(
     List<String> trackingTypes,
     boolean unilateral,
     String origin,
+    String visibility,
     String reviewStatus
 ) {
     static ExerciseSummaryDto of(ExerciseLibraryStore.Row row) {
@@ -38,6 +39,7 @@ public record ExerciseSummaryDto(
             row.trackingTypes(),
             row.unilateral(),
             row.origin(),
+            row.visibility(),
             row.reviewStatus()
         );
     }

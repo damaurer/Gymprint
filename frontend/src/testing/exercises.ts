@@ -22,6 +22,7 @@ export function libraryExercise(overrides: Partial<LibraryExercise> = {}): Libra
     imageUrl: null,
     active: true,
     origin: 'library',
+    visibility: 'public',
     reviewStatus: 'reviewed',
     mergedIntoId: null,
     source: 'locallift',

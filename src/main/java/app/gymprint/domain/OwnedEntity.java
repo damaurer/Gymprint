@@ -15,7 +15,7 @@ import java.util.UUID;
  * {@code ix_<tabelle>_owner_id}.
  */
 @MappedSuperclass
-public abstract class OwnedEntity extends AbstractEntity {
+public abstract class OwnedEntity extends AbstractEntity implements Owned {
 
     @Column(name = "owner_id", nullable = false, updatable = false)
     private UUID ownerId;
@@ -28,6 +28,7 @@ public abstract class OwnedEntity extends AbstractEntity {
         this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
     }
 
+    @Override
     public UUID getOwnerId() {
         return ownerId;
     }
