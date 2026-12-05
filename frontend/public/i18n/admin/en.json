@@ -509,18 +509,19 @@
         "debugAllowed": "Debug view allowed"
       },
       "hint": {
-        "model": "Name at the provider, e.g. mistral-medium-3-5.",
-        "apiKeyRef": "Name of the variable in the secret store, e.g. GYMPRINT_AI_KEY_MISTRAL. The key itself is never stored here.",
+        "model": "Name at the provider, e.g. claude-opus-5-5 (coach) or claude-haiku-5-5 (voice commands).",
+        "apiKeyRef": "Name of the variable in the secret store, e.g. GYMPRINT_AI_KEY_ANTHROPIC (API key from the Claude Console, never a subscription login). The key itself is never stored here.",
         "keyPresent": "Present in the secret store.",
         "keyMissing": "Not found in the secret store; the connection test will fail.",
         "dailyQuota": "“Refresh now” shows what is left.",
-        "temperature": "0 to 2; low for factual, consistent answers.",
+        "temperature": "0 to 2; low for factual, consistent answers. No effect with Claude (the models set their own sampling).",
         "contextWindow": "How much the coach can read at once.",
         "maxIterations": "Maximum number of tool steps of an agent run.",
         "concurrency": "According to the provider's rate limits; further requests wait.",
         "debugAllowed": "Administrators may view the steps of a run, without personal data."
       },
       "provider": {
+        "anthropic": "Anthropic Claude",
         "mistral": "Mistral AI",
         "replay": "Recordings (offline)",
         "blocked": "blocked",
@@ -528,6 +529,8 @@
       },
       "region": {
         "eu": "EU",
+        "global": "Worldwide",
+        "us": "USA",
         "local": "Local",
         "test": "Test"
       },

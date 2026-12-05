@@ -54,7 +54,7 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 - **Zweck:** Beratung, Plan- und Programmvorschläge, Auswertung von Sprachbefehlen, Websuche nach Übungen.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (Funktion abschaltbar über „KI-Trainer verwenden“); Gesundheitsangaben Art. 9 Abs. 2 lit. a.
 - **Daten:** Konversationen und Nachrichten, Agentenläufe mit Werkzeugaufrufen, Tagesverbrauch, Vorschläge; an den Anbieter nur anonymisiert (Platzhalter statt IDs, vergröberte Daten, Maskierung freier Texte, docs/02 §3.7.16).
-- **Empfänger:** KI-Anbieter [Mistral AI SAS, Frankreich, Region EU] (anonymisierte Daten; AV-Vertrag vorsorglich [ja/nein]); Suchmaschine [Anbieter] nur mit dem Übungsnamen.
+- **Empfänger:** KI-Anbieter [Anthropic PBC, USA] (anonymisierte Daten; Commercial Terms mit DPA [ja/nein], Drittlandübermittlung [Grundlage], ADR 0108); Suchmaschine [Anbieter] nur mit dem Übungsnamen.
 - **Drittland:** nein (bei Anbieterwechsel neu prüfen, neue Fassung der Hinweise).
 - **Fristen:** Agentenläufe und Tagesverbrauch 90 Tage; Konversation bis „Chat leeren“ oder Konto; offene Übungsvorschläge bis Ablauf.
 
@@ -112,6 +112,7 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 | [Hosting-Anbieter] | Server, Speicher | Deutschland | AV-Vertrag [Datum] |
 | [Anbieter zweiter Sicherungsstandort] | Sicherungen | Deutschland | AV-Vertrag [Datum] |
 | [Mailserver] | Einladungen, Passwort, Alarme | [Ort] | AV-Vertrag [Datum] |
-| [Mistral AI SAS] | Sprachmodell | EU | [AV-Vertrag vorsorglich / nicht nötig wegen Anonymisierung, prüfen] |
+| [Anthropic PBC] | Sprachmodell (Claude) | USA | [DPA der Commercial Terms, Grundlage der Drittlandübermittlung prüfen] |
+| [Mistral AI SAS] | Sprachmodell (Alternative, nur wenn konfiguriert) | EU | [AV-Vertrag vorsorglich / nicht nötig wegen Anonymisierung, prüfen] |
 | [Suchmaschine] | Websuche nach Übungsnamen | [Ort] | keine personenbezogenen Daten |
 | Google, Apple, Mozilla, Microsoft | Push-Dienste | EU/USA | Nutzungsbedingungen der Dienste |

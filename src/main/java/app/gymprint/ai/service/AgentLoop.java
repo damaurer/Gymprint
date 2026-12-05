@@ -88,6 +88,12 @@ class AgentLoop {
 
     private static final JsonMapper PLAIN = JsonMapper.builder().build();
 
+    /**
+     * Schlüssel, unter dem {@code spring-ai-anthropic} die Denkblöcke einer Antwort in den Metadaten der Nachricht führt
+     * und beim nächsten Aufruf wieder sendet (#252, ADR 0108). Andere Anbieter setzen ihn nicht.
+     */
+    static final String PROVIDER_STATE = "anthropicThinkingContents";
+
     private final ToolRegistry registry;
     private final ToolInvocationRepository invocations;
     private final AgentRunProperties properties;
@@ -198,6 +204,12 @@ class AgentLoop {
         long promptTokens;
         long completionTokens;
         boolean wrote;
+
+        /**
+         * Denkblöcke der letzten Antwort (nur Claude, #252): gehen mit dem Werkzeugaufruf unverändert zurück, sonst lehnt
+         * das Modell die Fortsetzung ab oder denkt ohne seinen Gedankengang weiter.
+         */
+        Object providerState;
 
         final String userMessage;
 
@@ -466,6 +478,7 @@ class AgentLoop {
         long began = System.nanoTime();
         state.iterations++;
         state.wrote = false;
+        state.providerState = null;
         Duration remaining = Duration.between(state.clock.instant(), state.deadline);
         Mono<Void> timeout = Mono.delay(remaining.isNegative() ? Duration.ZERO : remaining).doOnNext(tick -> state.timedOut.set(true)).then();
         var request = state.client.prompt().messages(state.messages).advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false));
@@ -495,6 +508,10 @@ class AgentLoop {
                     continue;
                 }
                 collect(nativeCalls, output.getToolCalls());
+                Object providerState = output.getMetadata().get(PROVIDER_STATE);
+                if (providerState != null) {
+                    state.providerState = providerState;
+                }
                 if (output.getText() != null) {
                     generated.append(output.getText());
                 }
@@ -552,6 +569,9 @@ class AgentLoop {
                 // Das Modell schreibt Aufrufe als Text: ab jetzt das Textprotokoll (Schemas und Format im Prompt)
                 state.mode = ToolMode.TEXT;
                 state.messages.set(0, new SystemMessage(CoachPrompt.system(state.run.language(), registry.tools(), ToolMode.TEXT)));
+                // Neuer Systemprompt: frühere Denkblöcke gehören zu einem anderen Verlauf und würden abgelehnt (#252)
+                state.messages.replaceAll(AgentLoop::withoutProviderState);
+                state.providerState = null;
                 state.trace("tool_mode", "Tool mode", "No valid native tool call; falling back to the <tool_call> text protocol.");
             }
             return new Step(Step.Kind.TOOL, call.get().name(), call.get().arguments(), null, raw.substring(0, toolAt));
@@ -702,10 +722,21 @@ class AgentLoop {
         state.messages.add(
             AssistantMessage.builder()
                 .content(step.text() == null ? "" : step.text())
+                .properties(state.providerState == null ? Map.of() : Map.of(PROVIDER_STATE, state.providerState))
                 .toolCalls(List.of(new AssistantMessage.ToolCall(id, "function", step.name(), step.arguments())))
                 .build()
         );
         state.messages.add(ToolResponseMessage.builder().responses(List.of(new ToolResponseMessage.ToolResponse(id, step.name(), result))).build());
+    }
+
+    /** Nachricht ohne Denkblöcke des Anbieters. */
+    private static Message withoutProviderState(Message message) {
+        if (message instanceof AssistantMessage assistant && assistant.getMetadata().containsKey(PROVIDER_STATE)) {
+            Map<String, Object> properties = new HashMap<>(assistant.getMetadata());
+            properties.remove(PROVIDER_STATE);
+            return AssistantMessage.builder().content(assistant.getText()).properties(properties).toolCalls(assistant.getToolCalls()).build();
+        }
+        return message;
     }
 
     private Object tree(String arguments) {

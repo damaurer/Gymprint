@@ -509,18 +509,19 @@
         "debugAllowed": "Debug-Ansicht erlaubt"
       },
       "hint": {
-        "model": "Name beim Anbieter, z. B. mistral-medium-3-5.",
-        "apiKeyRef": "Name der Variablen im Geheimnisspeicher, z. B. GYMPRINT_AI_KEY_MISTRAL. Der Schlüssel selbst steht nie hier.",
+        "model": "Name beim Anbieter, z. B. claude-opus-5-5 (Trainer) oder claude-haiku-5-5 (Sprachbefehle).",
+        "apiKeyRef": "Name der Variablen im Geheimnisspeicher, z. B. GYMPRINT_AI_KEY_ANTHROPIC (API-Schlüssel aus der Claude Console, nie ein Abo-Zugang). Der Schlüssel selbst steht nie hier.",
         "keyPresent": "Im Geheimnisspeicher vorhanden.",
         "keyMissing": "Im Geheimnisspeicher nicht gefunden; der Verbindungstest scheitert.",
         "dailyQuota": "„Jetzt aktualisieren“ zeigt den Rest an.",
-        "temperature": "0 bis 2; niedrig für sachliche, gleichbleibende Antworten.",
+        "temperature": "0 bis 2; niedrig für sachliche, gleichbleibende Antworten. Bei Claude ohne Wirkung (die Modelle legen die Streuung selbst fest).",
         "contextWindow": "Wie viel der Trainer auf einmal lesen kann.",
         "maxIterations": "Höchstzahl der Werkzeugschritte eines Agentenlaufs.",
         "concurrency": "Nach den Ratenlimits des Anbieters; weitere Anfragen warten.",
         "debugAllowed": "Administratoren dürfen die Schritte eines Laufs einsehen, ohne Personendaten."
       },
       "provider": {
+        "anthropic": "Anthropic Claude",
         "mistral": "Mistral AI",
         "replay": "Aufzeichnungen (ohne Netz)",
         "blocked": "gesperrt",
@@ -528,6 +529,8 @@
       },
       "region": {
         "eu": "EU",
+        "global": "Weltweit",
+        "us": "USA",
         "local": "Lokal",
         "test": "Test"
       },

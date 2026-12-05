@@ -95,8 +95,9 @@ gymprint:
     # Eine Person je Seite: Die Tests teilen sich die Datenbank, so laufen alle Läufe über das Blättern
     batch-size: 1
   ai:
-    # Mistral nur gegen WireMock (AiGatewayIT): Region test zeigt auf den Stub aus PhotonStubTestcontainer
-    allowed-providers: replay,mistral
+    # Mistral und Claude nur gegen WireMock (AiGatewayIT, AnthropicProviderIT): Region test zeigt auf den Stub aus
+    # PhotonStubTestcontainer
+    allowed-providers: replay,anthropic,mistral
     read-timeout: 5s
     max-retries: 2
     initial-retry-delay: 10ms

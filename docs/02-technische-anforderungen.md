@@ -20,7 +20,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | **Angular-PWA** | Benutzeroberfläche, Service Worker, vollständige Offline-Kopie der eigenen Daten und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
 | **Keycloak (zentral)** | Zentral betriebener Identity Provider, der auch andere Anwendungen bedienen kann. Gymprint nutzt einen eigenen Realm bzw. Client darin: Login, Rollen, Passwortrichtlinien, Einladungen (Selbstregistrierung abgeschaltet). |
-| **LLM-Anbieter (extern)** | Leistungsstarkes Sprachmodell eines externen Anbieters, angesprochen über Spring AI. Nur der Monolith kommuniziert mit dem Anbieter, nie der Browser. Alle Anfragen laufen durch die Anonymisierungsschicht (3.7.16). |
+| **LLM-Anbieter (extern)** | Leistungsstarkes Sprachmodell eines externen Anbieters, angesprochen über Spring AI; derzeit Claude von Anthropic mit API-Schlüssel (ADR 0108), Mistral als austauschbare Alternative. Nur der Monolith kommuniziert mit dem Anbieter, nie der Browser. Alle Anfragen laufen durch die Anonymisierungsschicht (3.7.16). |
 | **Geokodierungsdienst (Photon)** | Selbst betriebener Container mit Photon (Open Source, Daten von OpenStreetMap, Auszug Deutschland bzw. DACH). Liefert Adressvorschläge während der Eingabe und wandelt Koordinaten in Adressen um. Nur vom Monolithen angesprochen, nie direkt vom Browser. |
 | **Reverse Proxy** | TLS-Terminierung, HTTP/2, Weiterleitung an Monolith und Keycloak, Kompression, Sicherheitsheader. |
 

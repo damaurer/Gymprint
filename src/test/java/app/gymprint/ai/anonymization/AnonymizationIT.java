@@ -105,6 +105,124 @@ class AnonymizationIT extends AbstractRepositoryIT {
             MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "Started", "answered", toolCall(tool.getKey(), tool.getValue()))));
             MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "answered", null, text("Fertig."))));
         }
+        // Dasselbe in der Anfrageform von Claude (#252): /v1/messages, Antworten mit Denkblock
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(5, "\"claude-canary-", null, null, null, claudeText("[Name], ich habe nur Masken erhalten."))));
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "Started", "answered", claudeToolCall("canary_lookup", "{\"plan\":\"P1\"}"))));
+        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "answered", null, claudeText("Erledigt."))));
+        for (Map.Entry<String, String> tool : COACH_TOOLS.entrySet()) {
+            String prefix = "\"claude-coach-" + tool.getKey() + "-";
+            MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "Started", "answered", claudeToolCall(tool.getKey(), tool.getValue()))));
+            MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "answered", null, claudeText("Fertig."))));
+        }
+    }
+
+    private static final String MESSAGES = "/v1/messages";
+
+    private static Map<String, Object> claudeText(String text) {
+        return claudeMessage(List.of(Map.of("type", "thinking", "thinking", "", "signature", "sig-canary"), Map.of("type", "text", "text", text)), "end_turn");
+    }
+
+    private static Map<String, Object> claudeToolCall(String name, String arguments) {
+        Map<String, Object> input = JSON.readValue(arguments, new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
+        return claudeMessage(
+            List.of(Map.of("type", "thinking", "thinking", "", "signature", "sig-canary"), Map.of("type", "tool_use", "id", "toolu_canary", "name", name, "input", input)),
+            "tool_use"
+        );
+    }
+
+    private static Map<String, Object> claudeMessage(List<Map<String, Object>> content, String stopReason) {
+        return Map.of(
+            "id",
+            "msg_canary",
+            "type",
+            "message",
+            "role",
+            "assistant",
+            "model",
+            "m",
+            "content",
+            content,
+            "stop_reason",
+            stopReason,
+            "usage",
+            Map.of("input_tokens", 5, "output_tokens", 1)
+        );
+    }
+
+    private static String claudeMapping(int priority, String bodyContains, String scenario, String state, String next, Map<String, Object> body) {
+        return mapping(priority, bodyContains, scenario, state, next, body).replace("\"" + COMPLETIONS + "\"", "\"" + MESSAGES + "\"");
+    }
+
+    private static List<String> sentToClaudeWith(String model) throws Exception {
+        return PhotonStubTestcontainer.requestBodies(MESSAGES).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+    }
+
+    /** Wie {@link #noMarkerLeavesTheServerForAnyTask}, in der Anfrageform von Claude (#252). */
+    @ParameterizedTest
+    @EnumSource(value = AiTask.class, names = "CONNECTION_TEST", mode = EnumSource.Mode.EXCLUDE)
+    void noMarkerLeavesTheServerForAnyTaskWithClaude(AiTask task) throws Exception {
+        UUID owner = canaryPerson();
+        String model = "claude-canary-" + task.wire() + "-" + modelSuffix();
+        AiTestSupport.activate(tx, entityManager, configs, task.purpose(), AiTestSupport.claude(model));
+
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, task)) {
+            answer = client.prompt().system(profile(client.run())).user(AiCanary.prompt(client.run())).call().content();
+        }
+
+        assertThat(answer).contains("Masken");
+        List<String> sent = sentToClaudeWith(model);
+        assertThat(sent).hasSize(1);
+        assertThat(AiCanary.leaks(sent, today())).as("Markierungen bei Claude").isEmpty();
+        assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]").contains("vor 3 Tagen").contains("P1");
+    }
+
+    /** Werkzeugschleife mit Claude: Ergebnisse anonymisiert, Denkblock geht unverändert mit dem Werkzeugaufruf zurück. */
+    @Test
+    void toolResultsAreAnonymizedWithClaudeAndThinkingGoesBack() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "claude-tools-known-" + modelSuffix();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.claude(model));
+        AtomicReference<String> received = new AtomicReference<>();
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            client.run().ref(ReferenceKind.PLAN, AiCanary.PLAN_ID);
+            answer = client.prompt().user("Wie lief mein Plan P1?").toolCallbacks(client.tools(lookup(received))).call().content();
+        }
+
+        assertThat(answer).isEqualTo("Erledigt.");
+        assertThat(received.get()).isEqualTo(AiCanary.PLAN_ID.toString());
+        List<String> sent = sentToClaudeWith(model);
+        assertThat(sent).hasSize(2);
+        assertThat(AiCanary.leaks(sent, today())).isEmpty();
+        assertThat(sent.get(1)).contains("[E-Mail]").contains("[Gym]").contains("[ID]").contains("sig-canary").contains("tool_result");
+    }
+
+    /** Wie {@link #noMarkerLeavesTheServerThroughACoachTool}, in der Anfrageform von Claude (#252). */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.MethodSource("coachToolNames")
+    void noMarkerLeavesTheServerThroughACoachToolWithClaude(String tool) throws Exception {
+        UUID owner = canaryPerson();
+        String model = "claude-coach-" + tool + "-" + modelSuffix();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.claude(model));
+        String answer;
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            answer = client.prompt().user(AiCanary.prompt(client.run())).toolCallbacks(client.tools(registry.callbacks(owner, client.run()))).call().content();
+        }
+
+        assertThat(answer).isEqualTo("Fertig.");
+        List<String> sent = sentToClaudeWith(model);
+        // Folgeaufrufe im Hintergrund (Wunsch eines Programmvorschlags) landen je nach Takt mit im Protokoll; geprüft
+        // werden alle auf Markierungen, gezählt nur die beiden Runden der Schleife
+        List<String> loop = sent.stream().filter(body -> body.contains("Gymprint anonymization test")).toList();
+        assertThat(loop).hasSize(2);
+        assertThat(AiCanary.leaks(sent, today())).as("Markierungen bei Claude").isEmpty();
+        assertThat(loop.get(1)).doesNotContain(owner.toString());
+    }
+
+    static java.util.stream.Stream<String> coachToolNames() {
+        // Dieselbe Auswahl wie im Mistral-Fall (search_exercise_web ist dort ebenfalls nicht dabei)
+        return COACH_TOOLS.keySet().stream().filter(name -> !"search_exercise_web".equals(name));
     }
 
     /** Alle Werkzeuge des Trainers mit Argumenten, die Markierungen zurückspielen könnten. */
@@ -166,10 +284,11 @@ class AnonymizationIT extends AbstractRepositoryIT {
 
         assertThat(answer).isEqualTo("Fertig.");
         List<String> sent = sentWith(model);
-        List<String> chat = withoutBackgroundJobs(sent);
-        assertThat(chat).hasSize(2);
+        // wie unten: Hintergrundaufrufe mitprüfen, aber nur die Runden der Schleife zählen
+        List<String> loop = sent.stream().filter(body -> body.contains("Gymprint anonymization test")).toList();
+        assertThat(loop).hasSize(2);
         assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
-        assertThat(chat.get(1)).doesNotContain(owner.toString());
+        assertThat(loop.get(1)).doesNotContain(owner.toString());
     }
 
     @Autowired
@@ -285,6 +404,45 @@ class AnonymizationIT extends AbstractRepositoryIT {
         assertThat(sent).hasSize(1);
         assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
         assertThat(sent.getFirst()).contains("[Name]").contains("[Gym]").contains("vor 3 Tagen").contains("P1");
+    }
+
+    /**
+     * Bilder (#253): nur die Geräteerkennung darf sie senden und nur, wenn der Lauf sie selbst angemeldet hat; ein
+     * fremdes Bild (z. B. ungeprüft aus der Anfrage) oder Ton sperrt die Anfrage, bevor etwas hinausgeht.
+     */
+    @Test
+    void onlyImagesRegisteredByThePhotoRunLeaveTheServer() throws Exception {
+        UUID owner = canaryPerson();
+        String model = "canary-image-" + modelSuffix();
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.EQUIPMENT_PHOTO.purpose(), AiTestSupport.mistral(model));
+        byte[] jpeg = app.gymprint.ai.service.EquipmentPhotoIT.jpeg(64, 48, false);
+
+        try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_PHOTO)) {
+            org.springframework.ai.content.Media foreign = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeTypeUtils.IMAGE_JPEG).data(jpeg.clone()).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welches Gerät?").media(foreign)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+            org.springframework.ai.content.Media audio = org.springframework.ai.content.Media.builder().mimeType(org.springframework.util.MimeType.valueOf("audio/wav")).data(jpeg).build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.prompt().user(user -> user.text("Welches Gerät?").media(audio)).call().content())
+                .isInstanceOf(app.gymprint.ai.service.AiUnavailableException.class);
+        }
+        assertThat(sentWith(model)).isEmpty();
+
+        // Angemeldet geht es hinaus, der Text daneben bleibt anonymisiert
+        try (AiGateway.Client client = gateway.client(owner, AiTask.EQUIPMENT_PHOTO)) {
+            org.springframework.ai.content.Media image = client.run().image(jpeg);
+            client.prompt().system(profile(client.run())).user(user -> user.text(AiCanary.prompt(client.run())).media(image)).call().content();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).as("höchstens ein Bild je Lauf").isInstanceOf(IllegalStateException.class);
+        }
+        List<String> sent = sentWith(model);
+        assertThat(sent).hasSize(1);
+        assertThat(sent.getFirst()).contains("data:image/jpeg;base64,");
+        assertThat(AiCanary.leaks(sent, today())).isEmpty();
+
+        // Andere Aufgaben dürfen gar keine Bilder anmelden
+        AiTestSupport.activate(tx, entityManager, configs, AiTask.CHAT.purpose(), AiTestSupport.mistral(model + "-chat"));
+        try (AiGateway.Client client = gateway.client(owner, AiTask.CHAT)) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.run().image(jpeg)).isInstanceOf(IllegalStateException.class);
+        }
     }
 
     /** {@code stream()} durchläuft nur Stream-Advisor: auch dort darf keine Markierung hinaus. */
