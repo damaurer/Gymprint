@@ -3,6 +3,8 @@ package app.gymprint.workout.repository;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,26 +12,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * Technische Abfragen des Trainings über JDBC (#64): vergebene IDs, bisherige Bestwerte und Verwendungen von Übungen.
+ * Technische Abfragen des Trainings über JDBC (#64): vergebene IDs, Sätze für Bestwerte (#67) und Verwendungen von Übungen.
  * Abfragen über alle Personen liefern nur IDs und Zahlen, nie Inhalte; Namen gibt es nur für die Person selbst.
  */
 @Repository
 public class WorkoutStore {
-
-    /** Spalten, deren Höchstwert eine Bestleistung ist; feste Namen, nie aus Eingaben. */
-    public enum RecordColumn {
-        WEIGHT_KG("weight_kg"),
-        REPS("reps"),
-        DURATION_SECONDS("duration_seconds"),
-        DISTANCE_METERS("distance_meters"),
-        ROUNDS("rounds");
-
-        private final String column;
-
-        RecordColumn(String column) {
-            this.column = column;
-        }
-    }
 
     private final JdbcTemplate jdbc;
 
@@ -46,24 +33,73 @@ public class WorkoutStore {
         return count != null && count > 0;
     }
 
+    /** Satz mit Einheit und Übung für Bestwerte (#67); ohne Notizen und andere Inhalte. */
+    public record SetRow(
+        UUID sessionId,
+        Instant sessionStartedAt,
+        UUID exerciseId,
+        String trackingType,
+        UUID setId,
+        String setType,
+        BigDecimal weightKg,
+        Integer reps,
+        Integer durationSeconds,
+        BigDecimal distanceMeters,
+        Integer rounds
+    ) {}
+
     /**
-     * Bisher höchster Wert der Person für Übung und Erfassungsart aus Einheiten, die vor {@code before} begonnen haben,
-     * ohne Aufwärmsätze und ohne die Einheit {@code sessionId}; leer, wenn es noch keinen gibt.
+     * Sätze der Person zu den Übungen in zeitlicher Reihenfolge (Start der Einheit, Übung, Satz), ohne Aufwärmsätze.
+     * Mit {@code before} nur aus Einheiten, die davor begonnen haben, und nie aus {@code exceptSession}.
      */
-    public Optional<BigDecimal> previousBest(UUID ownerId, UUID exerciseId, String trackingType, RecordColumn column, UUID sessionId, Instant before) {
-        BigDecimal best = jdbc.queryForObject(
-            "select max(l." +
-                column.column +
-                ") from logged_set l join session_exercise e on e.id = l.session_exercise_id join workout_session w on w.id = e.session_id " +
-                "where w.owner_id = ? and e.exercise_id = ? and e.tracking_type = ? and w.id <> ? and w.started_at < ? and l.set_type <> 'warmup'",
-            BigDecimal.class,
-            ownerId,
-            exerciseId,
-            trackingType,
-            sessionId,
-            Timestamp.from(before)
+    public List<SetRow> setsOf(UUID ownerId, Collection<UUID> exerciseIds, UUID exceptSession, Instant before) {
+        if (exerciseIds.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder sql = new StringBuilder(
+            "select w.id, w.started_at, e.exercise_id, e.tracking_type, l.id, l.set_type, l.weight_kg, l.reps, l.duration_seconds, l.distance_meters, l.rounds " +
+                "from logged_set l join session_exercise e on e.id = l.session_exercise_id join workout_session w on w.id = e.session_id " +
+                "where w.owner_id = ? and l.set_type <> 'warmup' and e.exercise_id = any(?)"
         );
-        return Optional.ofNullable(best);
+        List<Object> args = new ArrayList<>();
+        args.add(ownerId);
+        args.add(exerciseIds.toArray(UUID[]::new));
+        if (exceptSession != null) {
+            sql.append(" and w.id <> ?");
+            args.add(exceptSession);
+        }
+        if (before != null) {
+            sql.append(" and w.started_at < ?");
+            args.add(Timestamp.from(before));
+        }
+        sql.append(" order by w.started_at, w.id, e.position, l.position");
+        return jdbc.query(
+            sql.toString(),
+            (rs, row) ->
+                new SetRow(
+                    rs.getObject(1, UUID.class),
+                    rs.getTimestamp(2).toInstant(),
+                    rs.getObject(3, UUID.class),
+                    rs.getString(4),
+                    rs.getObject(5, UUID.class),
+                    rs.getString(6),
+                    rs.getBigDecimal(7),
+                    rs.getObject(8, Integer.class),
+                    rs.getObject(9, Integer.class),
+                    rs.getBigDecimal(10),
+                    rs.getObject(11, Integer.class)
+                ),
+            args.toArray()
+        );
+    }
+
+    /** Übungen, die die Person in Einheiten trainiert hat. */
+    public List<UUID> exercisesOf(UUID ownerId) {
+        return jdbc.queryForList(
+            "select distinct e.exercise_id from session_exercise e join workout_session w on w.id = e.session_id where w.owner_id = ?",
+            UUID.class,
+            ownerId
+        );
     }
 
     /** Planname (sonst Datum in UTC) der Einheiten der Person, die die Übung enthalten. */

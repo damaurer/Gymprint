@@ -95,7 +95,7 @@ Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `secur
 | `settings` | Einstellungen der Person (`UserSettings`, über alle Geräte synchronisiert), Kennzahlen der Einstellungen (ADR 0026) |
 | `exercise` | Gemeinsame Übungsbibliothek: Grundbestand und Import, normierte Stammdaten, Suche, Bibliotheksversion und Gesamtabzug für die Spiegelung im Client, Quellen und Lizenzen (ADR 0029); eigene Übungen (Eigentümer nullbar, Sync-Handler, Datenauskunft), Vorschlag für alle und Duplikatprüfung (ADR 0031); Administration: Prüfliste, Pflege, Zusammenführen und Import neuer Fassungen mit Vorschau (ADR 0032) |
 | `plan` | Trainingspläne mit Planübungen und Satzvorlagen, Synchronisation mit Versionsprüfung und Drei-Wege-Zusammenführung, geschätzte Dauer, Verwendung von Übungen (ADR 0033) |
-| `workout` | Aktives Training, abgeschlossene Einheiten mit Übungen und Sätzen, Korrekturen, Kennzahlen und vorläufige Bestleistungen, Domänenereignisse zu Start, Abschluss, Korrektur, Löschung und Bestleistung (ADR 0038) |
+| `workout` | Aktives Training, abgeschlossene Einheiten mit Übungen und Sätzen, Korrekturen, Kennzahlen und Bestleistungen (ADR 0040), Domänenereignisse zu Start, Abschluss, Korrektur, Löschung und Bestleistung (ADR 0038) |
 | `event` | Domänenereignisse über eine Outbox-Tabelle, Zustellung genau einmal nach dem Commit, Nachholen nach Neustart (ADR 0038) |
 | `notification` | Push-Abonnements, Erinnerungs-Scheduler, Versand |
 | `importexport` | Gymprint- und LOCALlift-Import, Datenexport |

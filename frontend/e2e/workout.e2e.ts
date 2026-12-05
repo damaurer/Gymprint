@@ -246,7 +246,7 @@ test.describe('Aktives Training', () => {
     const confirm = page.getByRole('dialog', { name: 'Training beenden?' });
     await confirm.getByRole('button', { name: 'Training speichern' }).click();
     // Danach die Detailansicht der Einheit (FA-WORK-12, Inhalt mit #67)
-    await expect(page).toHaveURL(/\/history\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
     await expect(page.getByText('Training gespeichert')).toBeVisible();
     await page.goto('/workout');
     await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
@@ -494,6 +494,77 @@ test.describe('Aktives Training', () => {
     const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
     await expect(sheet.getByTestId('end-correction')).toContainText(`Ende um ${lastInput}`);
     await sheet.getByRole('button', { name: 'Training speichern' }).click();
-    await expect(page).toHaveURL(/\/history\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+  });
+});
+
+test.describe('Ergebnis (#67)', () => {
+  /** Plan starten, ersten Satz mit optionaler Gewichtserhöhung abschließen und das Training speichern. */
+  async function train(page: Page, plan: string, heavier: boolean): Promise<void> {
+    await page.goto('/plans');
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    const active = page.getByTestId('active-set');
+    await expect(active.getByRole('spinbutton', { name: 'Gewicht' })).toBeVisible();
+    if (heavier) await active.getByRole('button', { name: 'Gewicht um 2,5 kg erhöhen' }).click();
+    await completeButton(page).click();
+    if (heavier) {
+      // Bestleistung sofort im Training hervorgehoben (FA-RES-04)
+      await expect(page.getByTestId('confirm-band')).toContainText('Neue Bestleistung');
+    }
+    await page.getByTestId('workout-end').click();
+    const sheet = page.getByRole('dialog', { name: 'Training beenden?' });
+    await sheet.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+  }
+
+  test('zeigt Kennzahlen, speichert Bewertung und Notiz und hebt eine Bestleistung hervor', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken']);
+
+    // Erstes Training: noch keine Bestleistung und kein Vergleich
+    await train(page, plan, false);
+    const firstUrl = new URL(page.url()).pathname;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(`${plan} · gespeichert`);
+    await expect(page.getByTestId('result-sets')).toHaveText('1');
+    await expect(page.getByTestId('result-first')).toBeVisible();
+    await expect(page.getByTestId('result-record')).toHaveCount(0);
+    const ratings = page.getByRole('group', { name: 'Wie war das Training?' });
+    await ratings.getByRole('button', { name: 'Gut', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Notiz' }).fill('Schulter frei');
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Zweites Training mit 2,5 kg mehr: Bestleistung als Karte, Vergleich mit dem letzten Mal
+    await train(page, plan, true);
+    const resultUrl = page.url();
+    // Schwerstes Gewicht und geschätztes Maximum aus demselben Satz
+    const records = page.getByTestId('result-record');
+    await expect(records).toHaveCount(2);
+    await expect(records.first()).toContainText(/Schwerstes Gewicht: 22,5 kg × \d+/);
+    await expect(records.nth(1)).toContainText('Geschätztes Maximum');
+    await expect(page.getByTestId('result-comparison')).toContainText('+2,5 kg');
+    await expect(page.getByTestId('result-comparison')).toHaveAttribute('data-direction', 'up');
+
+    // Nach dem Abgleich rechnet der Server: dieselben Werte, Hinweis auf Gerätewerte verschwindet
+    await expect(page.getByTestId('result-local')).toBeHidden({ timeout: 20_000 });
+    await page.reload();
+    await expect(page).toHaveURL(resultUrl);
+    await expect(records).toHaveCount(2);
+    await expect(records.first()).toContainText('Bankdrücken');
+
+    // Bewertung und Notiz der ersten Einheit sind gespeichert (FA-RES-03)
+    await page.goto(firstUrl);
+    await expect(
+      page
+        .getByRole('group', { name: 'Wie war das Training?' })
+        .getByRole('button', { name: 'Gut', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('textbox', { name: 'Notiz' })).toHaveValue('Schulter frei');
   });
 });

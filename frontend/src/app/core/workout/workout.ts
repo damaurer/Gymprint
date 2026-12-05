@@ -1,4 +1,5 @@
 import { normalizeKg } from '../format/weight';
+import { type MetricsExercise, type MetricsTarget, totals } from './metrics';
 import type { LocalRecord } from '../offline/local-db';
 import type { IntensityUnit, PlanGroupType, SetSide, SetTemplate } from '../plans/plan';
 import {
@@ -92,8 +93,6 @@ export interface WorkoutState {
 export const REST_EXTENSION_SECONDS = 30;
 /** Ohne Eingabe länger als diese Zeit gilt das Ende als vergessen (FA-RES-01). */
 export const FORGOTTEN_END_MS = 30 * 60 * 1000;
-/** Ausführungszeit eines Satzes ohne Zeitangaben (FR-28, wie `SessionCalculator.SECONDS_PER_SET`). */
-export const SECONDS_PER_SET = 45;
 
 /**
  * Zustände des Ablaufs: `ready` vor dem ersten Satz, `set` mit aktivem Satz, `finished` wenn alle geplanten Sätze
@@ -472,7 +471,7 @@ export function pickValues(set: SetValues): SetValues {
   });
 }
 
-/** Zusammenfassung im Sheet „Training beenden“ (FA-WORK-09, Zeiten nach FR-28 wie `SessionCalculator.totals`). */
+/** Zusammenfassung im Sheet „Training beenden“ (FA-WORK-09, Kennzahlen nach `metrics.ts` wie auf dem Server). */
 export interface WorkoutSummary {
   readonly durationSeconds: number;
   readonly activeSeconds: number;
@@ -486,13 +485,7 @@ export interface WorkoutSummary {
 }
 
 export function summarize(workout: ActiveWorkout, endedAt: string): WorkoutSummary {
-  const durationSeconds = Math.max(
-    0,
-    Math.floor((Date.parse(endedAt) - Date.parse(workout.startedAt)) / 1000),
-  );
-  let active = 0;
-  let sets = 0;
-  let volume = 0;
+  const result = totals(workout.startedAt, endedAt, metricsOf(workout.state.exercises));
   let openExercises = 0;
   let openSets = 0;
   for (const exercise of workout.state.exercises) {
@@ -501,28 +494,41 @@ export function summarize(workout: ActiveWorkout, endedAt: string): WorkoutSumma
       openExercises++;
       openSets += open;
     }
-    for (const set of exercise.loggedSets) {
-      sets++;
-      active += set.durationSeconds ?? SECONDS_PER_SET;
-      if (
-        exercise.trackingType === 'reps_weight' &&
-        set.setType !== 'warmup' &&
-        set.weightKg !== undefined &&
-        set.reps !== undefined
-      )
-        volume += set.weightKg * set.reps;
-    }
   }
-  const activeSeconds = Math.min(active, durationSeconds);
   return {
-    durationSeconds,
-    activeSeconds,
-    pauseSeconds: durationSeconds - activeSeconds,
-    sets,
-    volumeKg: Math.round(volume * 10) / 10,
+    durationSeconds: result.durationSeconds,
+    activeSeconds: result.activeSeconds,
+    pauseSeconds: result.pauseSeconds,
+    sets: result.setCount,
+    volumeKg: result.volumeKg,
     openExercises,
     openSets,
   };
+}
+
+/** Übungen des aktiven Trainings für die Rechenregeln (`metrics.ts`), mit Zielsätzen aus dem Plan. */
+export function metricsOf(exercises: readonly WorkoutExercise[]): MetricsExercise[] {
+  return exercises.map((exercise) => ({
+    key: exercise.exerciseId,
+    trackingType: exercise.trackingType,
+    targets: exercise.targets.map(targetOf),
+    sets: exercise.loggedSets.map((set) => ({
+      ...pickValues(set),
+      id: set.id,
+      setType: set.setType,
+    })),
+  }));
+}
+
+/** Zielsatz als Momentaufnahme für die Einheit (#67): nur die Werte, die für die Planerfüllung zählen. */
+function targetOf(target: SetTemplate): MetricsTarget {
+  return compact({
+    weightKg: target.weightKg,
+    reps: target.reps,
+    durationSeconds: target.durationSeconds,
+    distanceMeters: target.distanceMeters,
+    rounds: target.rounds,
+  });
 }
 
 /** Zeitpunkt der letzten Eingabe: gemerkte Eingabe, letzter Satz oder der Start. */
@@ -555,6 +561,8 @@ export function sessionPatch(
   endedAt: string,
   endCorrected = false,
 ): Record<string, unknown> {
+  // Eigene Rechnung mitschicken: Der Server ist maßgeblich und zählt Abweichungen (#67)
+  const clientMetrics = totals(workout.startedAt, endedAt, metricsOf(workout.state.exercises));
   return {
     activeWorkoutId: workout.id,
     planId: workout.planId,
@@ -572,6 +580,7 @@ export function sessionPatch(
         groupId: exercise.groupId,
         groupType: exercise.groupType,
         planExerciseId: exercise.planExerciseId,
+        targets: exercise.targets.length > 0 ? exercise.targets.map(targetOf) : undefined,
         sets: exercise.loggedSets.map((set, position) =>
           compact({
             id: set.id,
@@ -586,6 +595,7 @@ export function sessionPatch(
         ),
       }),
     ),
+    clientMetrics,
   };
 }
 

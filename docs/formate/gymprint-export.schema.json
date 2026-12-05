@@ -74,12 +74,13 @@
           }
         },
         "workouts": {
-          "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert.",
+          "description": "Training (#64, ADR 0038): das aktive Training (höchstens eines) und alle abgeschlossenen Einheiten mit Übungen und Sätzen; Felder wie im Sync-Protokoll, Kennzahlen vom Server berechnet. Der Import legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Das aktive Training wird nicht importiert. Aktuelle Bestwerte (#67) sind abgeleitet: Sie werden exportiert, aber nicht importiert, sondern nach dem Import neu berechnet.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "activeWorkout": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/activeWorkout" } },
-            "session": { "type": "array", "items": { "$ref": "#/$defs/workoutSession" } }
+            "session": { "type": "array", "items": { "$ref": "#/$defs/workoutSession" } },
+            "personalRecord": { "type": "array", "items": { "$ref": "#/$defs/personalRecord" } }
           }
         }
       }
@@ -285,7 +286,9 @@
         "volumeKg": { "type": "number", "minimum": 0 },
         "workSeconds": { "type": "integer", "minimum": 0 },
         "distanceMeters": { "type": "number", "minimum": 0 },
+        "planFulfillmentPercent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
         "personalRecordCount": { "type": "integer", "minimum": 0 },
+        "personalRecords": { "type": "array", "items": { "$ref": "#/$defs/sessionRecord" } },
         "revisedAt": { "$ref": "#/$defs/nullableTime" },
         "exercises": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/sessionExercise" } }
       }
@@ -303,7 +306,53 @@
         "groupId": { "type": ["string", "null"], "format": "uuid" },
         "groupType": { "enum": ["superset", "circuit", "amrap", "emom", null] },
         "planExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "targets": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/setTarget" } },
         "sets": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/loggedSet" } }
+      }
+    },
+    "setTarget": {
+      "type": "object",
+      "description": "Zielsatz aus dem Plan als Momentaufnahme beim Start (#67, für die Planerfüllung FR-29)",
+      "additionalProperties": false,
+      "properties": {
+        "weightKg": { "type": "number", "minimum": 0 },
+        "reps": { "type": "integer", "minimum": 0 },
+        "durationSeconds": { "type": "integer", "minimum": 0 },
+        "distanceMeters": { "type": "number", "minimum": 0 },
+        "rounds": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sessionRecord": {
+      "type": "object",
+      "description": "Neue Bestleistung der Einheit gegenüber früheren Einheiten (FA-RES-04, #67), vom Server berechnet",
+      "required": ["exerciseId", "setId", "kind", "value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "sessionExerciseId": { "type": ["string", "null"], "format": "uuid" },
+        "setId": { "type": "string", "format": "uuid" },
+        "kind": { "enum": ["heaviest_weight", "estimated_max", "most_reps", "longest_hold", "longest_distance", "fastest_pace", "most_rounds"] },
+        "reps": { "type": ["integer", "null"], "minimum": 1 },
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "enum": ["kg", "reps", "s", "m", "s_per_km", "rounds"] }
+      }
+    },
+    "personalRecord": {
+      "type": "object",
+      "description": "Aktueller Bestwert je Übung, Erfassungsart und Art (#67); beim schwersten Gewicht je Wiederholungszahl. Abgeleitet, wird nicht importiert",
+      "required": ["id", "exerciseId", "trackingType", "kind", "value", "unit", "sessionId", "setId", "achievedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "exerciseId": { "type": "string", "format": "uuid" },
+        "trackingType": { "enum": ["reps_weight", "reps_bodyweight", "reps_assisted", "hold_time", "interval", "endurance", "weight_distance"] },
+        "kind": { "enum": ["heaviest_weight", "estimated_max", "most_reps", "longest_hold", "longest_distance", "fastest_pace", "most_rounds"] },
+        "reps": { "type": ["integer", "null"], "minimum": 1 },
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "enum": ["kg", "reps", "s", "m", "s_per_km", "rounds"] },
+        "sessionId": { "type": "string", "format": "uuid" },
+        "setId": { "type": "string", "format": "uuid" },
+        "achievedAt": { "type": "string", "format": "date-time" }
       }
     },
     "loggedSet": {

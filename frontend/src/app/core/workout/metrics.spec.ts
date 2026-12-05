@@ -1,0 +1,50 @@
+import fixtures from '../../../../../docs/formate/kennzahlen-fixtures.json';
+import {
+  type MetricsExercise,
+  type MetricsTotals,
+  type PersonalRecord,
+  bestSet,
+  bests,
+  estimatedMax,
+  pace,
+  personalRecords,
+  totals,
+} from './metrics';
+
+interface SessionCase {
+  name: string;
+  startedAt: string;
+  endedAt: string;
+  exercises: MetricsExercise[];
+  previous: MetricsExercise[];
+  expected: { totals: MetricsTotals; bestSets: (string | null)[]; records: PersonalRecord[] };
+}
+
+describe('workout metrics', () => {
+  // Dieselben Fälle prüft WorkoutMetricsTest auf dem Server (#67)
+  for (const testCase of fixtures.sessions as unknown as SessionCase[]) {
+    it(`matches the shared case: ${testCase.name}`, () => {
+      expect(totals(testCase.startedAt, testCase.endedAt, testCase.exercises)).toEqual(
+        testCase.expected.totals,
+      );
+      expect(testCase.exercises.map((exercise) => bestSet(exercise.sets)?.id ?? null)).toEqual(
+        testCase.expected.bestSets,
+      );
+      expect(personalRecords(testCase.exercises, bests(testCase.previous))).toEqual(
+        testCase.expected.records,
+      );
+    });
+  }
+
+  for (const testCase of fixtures.estimatedMax) {
+    it(`estimates the maximum for ${testCase.weightKg} kg × ${testCase.reps}`, () => {
+      expect(estimatedMax(testCase.weightKg, testCase.reps)).toBe(testCase.expected);
+    });
+  }
+
+  for (const testCase of fixtures.pace) {
+    it(`computes the pace for ${testCase.durationSeconds} s over ${testCase.distanceMeters} m`, () => {
+      expect(pace(testCase.durationSeconds, testCase.distanceMeters)).toBe(testCase.expected);
+    });
+  }
+});

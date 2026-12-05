@@ -22,6 +22,7 @@ import app.gymprint.workout.event.SessionCompleted;
 import app.gymprint.workout.event.SessionCorrected;
 import app.gymprint.workout.event.SessionDeleted;
 import app.gymprint.workout.event.WorkoutStarted;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -44,7 +45,9 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Akzeptanzkriterien aus #64 auf dem Server: Training aller Erfassungsarten anlegen, abschließen und unverändert
  * lesen; FR-01 und FR-02; jedes Ereignis genau einmal, auch nach einem Neustart; Eigentümerprinzip; gelöschter Plan
- * entfernt keine Trainings (ADR 0033); Korrekturen je Satz; Verweise auf Übungen; Datenvertrag.
+ * entfernt keine Trainings (ADR 0033); Korrekturen je Satz; Verweise auf Übungen; Datenvertrag. Aus #67:
+ * Planerfüllung mit Zielsätzen, Vergleich mit den Kennzahlen des Geräts, Bestleistungen der Einheit und aktuelle
+ * Bestwerte bei Abschluss, Korrektur und Löschen, einmalige Neuberechnung nach Import und Zusammenführen.
  */
 class WorkoutSyncIT extends AbstractRepositoryIT {
 
@@ -82,6 +85,9 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
     @Autowired
     private UserDataRegistry registry;
 
+    @Autowired
+    private MeterRegistry meters;
+
     private final List<EventRecorder> recorders = new ArrayList<>();
 
     @AfterEach
@@ -117,7 +123,7 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
             exercise(ASSISTED, "Klimmzug unterstützt", "reps_assisted", set(Map.of("weightKg", 20, "reps", 8))),
             exercise(ROW, "Rudern einarmig", "reps_weight", set(Map.of("weightKg", 30, "reps", 10, "side", "left")), set(Map.of("weightKg", 30, "reps", 9, "side", "right"))),
             exercise(PLANK, "Plank", "hold_time", set(Map.of("durationSeconds", 60, "inputMethod", "notification"))),
-            exercise(BIKE, "Intervalle", "interval", set(Map.of("rounds", 8, "durationSeconds", 160, "intensityValue", 250, "intensityUnit", "watt"))),
+            exercise(BIKE, "Intervalle", "interval", set(Map.of("rounds", 8, "durationSeconds", 20, "intensityValue", 250, "intensityUnit", "watt"))),
             exercise(TREADMILL, "Ausdauer", "endurance", set(Map.of("durationSeconds", 1200, "distanceMeters", 4200.5, "intensityValue", 12, "intensityUnit", "kmh", "calories", 310, "heartRate", 150))),
             exercise(FARMER, "Gewicht und Strecke", "weight_distance", set(Map.of("weightKg", 40, "distanceMeters", 30, "durationSeconds", 25)))
         );
@@ -158,7 +164,7 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
                 }
             }
         }
-        // Kennzahlen: Volumen ohne Aufwärmsatz, Arbeitszeit und Distanz der Zeit- und Streckenarten
+        // Kennzahlen: Volumen ohne Aufwärmsatz, Arbeitszeit (Intervall je Runde) und Distanz der Zeit- und Streckenarten
         assertThat(stored.get("durationSeconds").asInt()).isEqualTo(2700);
         assertThat(stored.get("setCount").asInt()).isEqualTo(10);
         assertThat(stored.get("volumeKg").decimalValue()).isEqualByComparingTo("1070");
@@ -498,6 +504,137 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
         // Eigener Import: vorhanden, nichts doppelt
         List<ImportResult> again = registry.importData(user.ownerId(), export, ImportMode.APPLY);
         assertThat(again).filteredOn(result -> result.section().equals("workouts")).singleElement().satisfies(result -> assertThat(result.existing()).isOne());
+    }
+
+    @Test
+    void planFulfillmentUsesTheTargetsAndDeviceMetricsAreCompared() throws Exception {
+        TestUser user = newUser();
+        Instant start = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(3600);
+        Map<String, Object> bench = new LinkedHashMap<>(
+            exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 80, "reps", 10)), set(Map.of("weightKg", 80, "reps", 8)))
+        );
+        bench.put("targets", List.of(Map.of("weightKg", 80, "reps", 10), Map.of("weightKg", 80, "reps", 10), Map.of("reps", 10)));
+        Map<String, Object> patch = new LinkedHashMap<>(session(start, null, null, List.of(bench)));
+        Map<String, Object> client = new LinkedHashMap<>();
+        client.put("durationSeconds", 2700);
+        client.put("activeSeconds", 90);
+        client.put("pauseSeconds", 2610);
+        client.put("setCount", 2);
+        client.put("volumeKg", 1440);
+        client.put("workSeconds", 0);
+        client.put("distanceMeters", 0);
+        client.put("planFulfillmentPercent", 33);
+        patch.put("clientMetrics", client);
+        double matchesBefore = counter("match");
+        double mismatchesBefore = counter("mismatch");
+
+        JsonNode created = push(user, op("workout-session", UUID.randomUUID(), "CREATE", patch));
+        assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
+        // 8 von 10 Wiederholungen liegt unter 90 %: einer von drei geplanten Sätzen erfüllt
+        assertThat(created.get("server").get("planFulfillmentPercent").asInt()).isEqualTo(33);
+        assertThat(created.get("server").get("exercises").get(0).get("targets")).hasSize(3);
+        assertThat(created.get("server").get("exercises").get(0).get("targets").get(2).get("reps").asInt()).isEqualTo(10);
+        assertThat(counter("match")).isEqualTo(matchesBefore + 1);
+
+        // Weicht das Gerät ab, gilt der Server; gezählt wird die Abweichung
+        Map<String, Object> wrong = new LinkedHashMap<>(session(start.plusSeconds(10), null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 80, "reps", 10))))));
+        wrong.put("clientMetrics", Map.of("durationSeconds", 1, "planFulfillmentPercent", 100));
+        JsonNode corrected = push(user, op("workout-session", UUID.randomUUID(), "CREATE", wrong));
+        assertThat(corrected.get("server").get("durationSeconds").asInt()).isEqualTo(2700);
+        assertThat(corrected.get("server").get("planFulfillmentPercent").isNull()).as("ohne Zielsätze keine Planerfüllung").isTrue();
+        assertThat(counter("mismatch")).isEqualTo(mismatchesBefore + 1);
+
+        // Unbekannte Felder in Zielsätzen sind ungültig
+        Map<String, Object> invalid = new LinkedHashMap<>(exercise(BENCH, "Bankdrücken", "reps_weight"));
+        invalid.put("targets", List.of(Map.of("reps", 10, "restSeconds", 90)));
+        assertThat(push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(start, null, null, List.of(invalid)))).get("errorKey").asString()).isEqualTo(
+            "error.validation"
+        );
+    }
+
+    @Test
+    void personalRecordsFollowCompletionCorrectionAndDeletion() throws Exception {
+        TestUser user = newUser();
+        EventRecorder events = record(user);
+        Instant first = Instant.now().minus(3, ChronoUnit.DAYS);
+        UUID earlier = UUID.randomUUID();
+        Map<String, Object> earlierSet = set(Map.of("weightKg", 100, "reps", 5));
+        push(user, op("workout-session", earlier, "CREATE", session(first, null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", earlierSet)))));
+        assertThat(records(user)).containsExactlyInAnyOrder("estimated_max/0=116.7@" + earlier, "heaviest_weight/5=100.0@" + earlier);
+
+        UUID later = UUID.randomUUID();
+        Map<String, Object> heavy = set(Map.of("weightKg", 102.5, "reps", 5));
+        JsonNode created = push(user, op("workout-session", later, "CREATE", session(first.plus(1, ChronoUnit.DAYS), null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", heavy)))));
+        JsonNode stored = created.get("server");
+        assertThat(stored.get("personalRecordCount").asInt()).isEqualTo(2);
+        assertThat(stored.get("personalRecords")).extracting(node -> node.get("kind").asString()).containsExactly("heaviest_weight", "estimated_max");
+        assertThat(stored.get("personalRecords").get(0).get("setId").asString()).isEqualTo(heavy.get("id"));
+        assertThat(stored.get("personalRecords").get(0).get("reps").asInt()).isEqualTo(5);
+        assertThat(stored.get("personalRecords").get(1).get("value").decimalValue()).isEqualByComparingTo("119.6");
+        assertThat(events.of(PersonalRecordAchieved.class)).extracting(PersonalRecordAchieved::kind).containsExactly("heaviest_weight", "estimated_max");
+        assertThat(records(user)).containsExactlyInAnyOrder("estimated_max/0=119.6@" + later, "heaviest_weight/5=102.5@" + later);
+
+        // Korrektur unter den früheren Wert: keine Bestleistung mehr, Bestwerte wieder aus der früheren Einheit
+        Map<String, Object> correction = op("logged-set", UUID.fromString((String) heavy.get("id")), "UPDATE", Map.of("weightKg", 90));
+        correction.put("clientTs", Instant.now());
+        push(user, correction);
+        JsonNode afterCorrection = getJson(user, "/api/sync/snapshot").get("entities").get("workout-session").get(1);
+        assertThat(afterCorrection.get("personalRecordCount").asInt()).isZero();
+        assertThat(afterCorrection.get("personalRecords")).isEmpty();
+        assertThat(records(user)).containsExactlyInAnyOrder("estimated_max/0=116.7@" + earlier, "heaviest_weight/5=100.0@" + earlier);
+        assertThat(events.of(PersonalRecordAchieved.class)).as("Korrekturen melden keine Bestleistung").hasSize(2);
+
+        // Löschen der früheren Einheit: Bestwerte kommen aus der verbliebenen
+        push(user, op("workout-session", earlier, "DELETE", null));
+        assertThat(records(user)).containsExactlyInAnyOrder("estimated_max/0=105.0@" + later, "heaviest_weight/5=90.0@" + later);
+        push(user, op("workout-session", later, "DELETE", null));
+        assertThat(records(user)).isEmpty();
+    }
+
+    @Test
+    void importAndMergeRecalculateRecordsWithoutEvents() throws Exception {
+        TestUser user = newUser();
+        Instant start = Instant.now().minus(5, ChronoUnit.DAYS);
+        push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(start, null, null, List.of(exercise(SQUAT, "Kniebeuge", "reps_weight", set(Map.of("weightKg", 100, "reps", 5)))))));
+        push(user, op("workout-session", UUID.randomUUID(), "CREATE", session(start.plus(1, ChronoUnit.DAYS), null, null, List.of(exercise(SQUAT, "Kniebeuge", "reps_weight", set(Map.of("weightKg", 110, "reps", 5)))))));
+        UserDataDocument export = registry.export(user.ownerId());
+
+        // Import bei einer anderen Person: zweite Einheit bekommt ihre Bestleistungen, Bestwerte stehen, kein Ereignis
+        TestUser other = newUser();
+        EventRecorder events = record(other);
+        registry.importData(other.ownerId(), export, ImportMode.APPLY);
+        JsonNode sessions = getJson(other, "/api/sync/snapshot").get("entities").get("workout-session");
+        assertThat(sessions.get(0).get("personalRecordCount").asInt()).isZero();
+        assertThat(sessions.get(1).get("personalRecordCount").asInt()).isEqualTo(2);
+        assertThat(records(other)).contains("heaviest_weight/5=110.0@" + sessions.get(1).get("id").asString());
+        assertThat(events.all()).isEmpty();
+
+        // Zusammenführen: Die eigene Übung mit schwererem Satz wird zur Kniebeuge, Bestwerte und Bestleistungen neu
+        UUID own = ownExercise(other);
+        UUID ownSession = UUID.randomUUID();
+        push(other, op("workout-session", ownSession, "CREATE", session(start.plus(2, ChronoUnit.DAYS), null, null, List.of(exercise(own, "Eigene", "reps_weight", set(Map.of("weightKg", 120, "reps", 5)))))));
+        assertThat(records(other)).contains("heaviest_weight/5=110.0@" + sessions.get(1).get("id").asString());
+        tx.executeWithoutResult(status -> participants.forEach(participant -> participant.reassign(own, SQUAT)));
+        assertThat(records(other)).contains("heaviest_weight/5=120.0@" + ownSession).noneMatch(entry -> entry.contains("110.0"));
+        JsonNode merged = getJson(other, "/api/sync/snapshot").get("entities").get("workout-session").get(2);
+        assertThat(merged.get("personalRecordCount").asInt()).as("nach dem Umhängen ist der Satz eine Bestleistung").isEqualTo(2);
+        assertThat(events.all()).as("nur der Abschluss der eigenen Einheit, nichts aus dem Zusammenführen").singleElement().isInstanceOf(SessionCompleted.class);
+    }
+
+    private double counter(String result) {
+        var counter = meters.find("gymprint.workout.metrics").tag("result", result).counter();
+        return counter == null ? 0 : counter.count();
+    }
+
+    /** Aktuelle Bestwerte der Person als „Art/Wiederholungen=Wert@Einheit“. */
+    private List<String> records(TestUser user) {
+        return jdbc.query(
+            "select kind, reps, value, session_id from personal_record where owner_id = ? and exercise_id in (?, ?)",
+            (rs, row) -> rs.getString(1) + "/" + rs.getInt(2) + "=" + rs.getBigDecimal(3).setScale(1) + "@" + rs.getObject(4, UUID.class),
+            user.ownerId(),
+            BENCH,
+            SQUAT
+        );
     }
 
     // --- Hilfen ---

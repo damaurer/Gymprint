@@ -3,8 +3,8 @@ package app.gymprint.workout.domain;
 import java.math.BigDecimal;
 
 /**
- * Kennzahlen einer Einheit, vom Server berechnet (#64; die vollständigen Regeln mit gemeinsamen Fällen für Client und
- * Server folgen in #67).
+ * Kennzahlen einer Einheit, vom Server berechnet nach den gemeinsamen Regeln von Client und Server
+ * ({@code WorkoutMetrics}, #67).
  *
  * @param durationSeconds Ende minus Start
  * @param activeSeconds Summe der Satzzeiten (FR-28)
@@ -13,7 +13,8 @@ import java.math.BigDecimal;
  * @param volumeKg Gewicht mal Wiederholungen bei Wiederholungen mit Gewicht, ohne Aufwärmsätze (FR-25)
  * @param workSeconds Arbeitszeit bei Halten, Intervall, Ausdauer, Gewicht und Strecke
  * @param distanceMeters Summe der Distanzen
- * @param personalRecordCount neue Bestleistungen beim Abschluss
+ * @param planFulfillmentPercent Planerfüllung (FR-29), {@code null} ohne geplante Sätze
+ * @param personalRecordCount neue Bestleistungen der Einheit
  */
 public record SessionTotals(
     int durationSeconds,
@@ -23,5 +24,6 @@ public record SessionTotals(
     BigDecimal volumeKg,
     int workSeconds,
     BigDecimal distanceMeters,
+    Integer planFulfillmentPercent,
     int personalRecordCount
 ) {}

@@ -9,6 +9,8 @@ import { RestNotificationService } from '../../core/workout/rest-notification.se
 import { RestSignalService } from '../../core/workout/rest-signal.service';
 import { WakeLockService } from '../../core/workout/wake-lock.service';
 import type { ActiveWorkout, WorkoutExercise } from '../../core/workout/workout';
+import { type MetricsExercise, bests } from '../../core/workout/metrics';
+import { WorkoutHistory } from '../../core/workout/workout-history';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
@@ -50,7 +52,11 @@ const WORKOUT: ActiveWorkout = {
 
 const START_NOW = Date.parse('2026-11-26T08:23:41.000Z');
 
-async function setup(workout: ActiveWorkout = WORKOUT, sheetResult?: unknown) {
+async function setup(
+  workout: ActiveWorkout = WORKOUT,
+  sheetResult?: unknown,
+  previous: MetricsExercise[] = [],
+) {
   const clock = { now: START_NOW };
   const signals = { prime: vi.fn(), restEnded: vi.fn() };
   const notifications = {
@@ -79,6 +85,10 @@ async function setup(workout: ActiveWorkout = WORKOUT, sheetResult?: unknown) {
       { provide: WakeLockService, useValue: { acquire, release } },
       { provide: SheetService, useValue: { open } },
       { provide: ExerciseLibraryService, useValue: { find: vi.fn().mockResolvedValue(undefined) } },
+      {
+        provide: WorkoutHistory,
+        useValue: { bestsBefore: vi.fn().mockResolvedValue(bests(previous)) },
+      },
     ],
   });
   const finish = vi.fn();
@@ -108,6 +118,39 @@ function progress(): string | null {
 }
 
 describe('Training', () => {
+  it('hebt eine neue Bestleistung beim Satzabschluss hervor und markiert den Satz (FA-RES-04)', async () => {
+    const previous: MetricsExercise[] = [
+      {
+        key: 'e-a',
+        trackingType: 'reps_weight',
+        sets: [{ id: 'old', weightKg: 57.5, reps: 10 }],
+      },
+    ];
+    const { fixture, container } = await setup(WORKOUT, undefined, previous);
+    await fixture.whenStable();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    expect(screen.getByTestId('record-band').textContent).toContain(
+      'Neue Bestleistung · Schwerstes Gewicht: 60 kg × 10',
+    );
+    expect(screen.getAllByTestId('set-record')).toHaveLength(1);
+
+    // Gleicher Wert im zweiten Satz: keine weitere Bestleistung
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    expect(screen.queryByTestId('record-band')).toBeNull();
+    await expectNoA11yViolations(container);
+  });
+
+  it('meldet ohne frühere Einheit keine Bestleistung', async () => {
+    const { fixture } = await setup();
+    await fixture.whenStable();
+    fireEvent.click(screen.getByRole('button', { name: 'Satz abschließen' }));
+    fixture.detectChanges();
+    expect(screen.queryByTestId('record-band')).toBeNull();
+    expect(screen.queryByTestId('set-record')).toBeNull();
+  });
+
   it('zeigt Kopfzeile, Fortschritt und die aktuelle Übung aufgeklappt (Artboard Training)', async () => {
     const { container, acquire } = await setup();
     expect(screen.getByRole('heading', { level: 1, name: 'Tag B · Pull' })).toBeTruthy();

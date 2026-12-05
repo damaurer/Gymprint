@@ -11,8 +11,10 @@ import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.web.rest.errors.GymprintException;
 import app.gymprint.workout.domain.ActiveWorkout;
 import app.gymprint.workout.domain.LoggedSet;
+import app.gymprint.workout.domain.PersonalRecord;
 import app.gymprint.workout.domain.WorkoutSession;
 import app.gymprint.workout.repository.ActiveWorkoutRepository;
+import app.gymprint.workout.repository.PersonalRecordRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -25,9 +27,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Datenvertrag des Trainings (#64): Export der Einheiten mit Übungen und Sätzen und des aktiven Trainings in den
- * Feldern des Sync-Protokolls. Der Import (#94) legt fehlende Einheiten an, überschreibt nie und löst keine Ereignisse
- * aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Ein aktives Training wird nicht importiert.
- * Bei der Kontolöschung wird alles gelöscht.
+ * Feldern des Sync-Protokolls sowie der aktuellen Bestwerte (#67). Der Import (#94) legt fehlende Einheiten an,
+ * überschreibt nie und löst keine Ereignisse aus; ist eine ID vergeben, bekommen Einheit, Übungen und Sätze neue. Ein
+ * aktives Training und Bestwerte werden nicht importiert; nach dem Import rechnet {@link WorkoutRecalculation}
+ * Bestleistungen und Bestwerte einmal neu. Bei der Kontolöschung wird alles gelöscht.
  */
 @Component
 class WorkoutDataContributor implements UserDataContributor {
@@ -35,11 +38,14 @@ class WorkoutDataContributor implements UserDataContributor {
     static final String SECTION = "workouts";
     static final String SESSION = "session";
     static final String ACTIVE = "activeWorkout";
+    static final String RECORD = "personalRecord";
 
     private final WorkoutSessionRepository sessions;
     private final ActiveWorkoutRepository activeWorkouts;
     private final WorkoutSessionSyncHandler sessionHandler;
     private final ActiveWorkoutSyncHandler activeHandler;
+    private final PersonalRecordRepository records;
+    private final WorkoutRecalculation recalculation;
     private final JsonMapper json;
 
     WorkoutDataContributor(
@@ -47,8 +53,12 @@ class WorkoutDataContributor implements UserDataContributor {
         ActiveWorkoutRepository activeWorkouts,
         WorkoutSessionSyncHandler sessionHandler,
         ActiveWorkoutSyncHandler activeHandler,
+        PersonalRecordRepository records,
+        WorkoutRecalculation recalculation,
         JsonMapper json
     ) {
+        this.records = records;
+        this.recalculation = recalculation;
         this.sessions = sessions;
         this.activeWorkouts = activeWorkouts;
         this.sessionHandler = sessionHandler;
@@ -68,7 +78,7 @@ class WorkoutDataContributor implements UserDataContributor {
 
     @Override
     public Set<Class<?>> entities() {
-        return Set.of(ActiveWorkout.class, WorkoutSession.class, LoggedSet.class);
+        return Set.of(ActiveWorkout.class, WorkoutSession.class, LoggedSet.class, PersonalRecord.class);
     }
 
     @Override
@@ -85,6 +95,22 @@ class WorkoutDataContributor implements UserDataContributor {
                 record.put("id", session.getId());
                 record.putAll(WorkoutSessionSyncHandler.stateOf(session, json));
                 writer.write(SESSION, record);
+            });
+        records
+            .findAllByOwnerIdOrderByExerciseIdAscKindAscRepsAsc(ownerId)
+            .forEach(best -> {
+                Map<String, Object> record = new LinkedHashMap<>();
+                record.put("id", best.getId());
+                record.put("exerciseId", best.getExerciseId());
+                record.put("trackingType", best.getTrackingType());
+                record.put("kind", best.getKind());
+                record.put("reps", best.getReps() == 0 ? null : best.getReps());
+                record.put("value", best.getValue());
+                record.put("unit", best.getUnit());
+                record.put("sessionId", best.getSessionId());
+                record.put("setId", best.getSetId());
+                record.put("achievedAt", best.getAchievedAt());
+                writer.write(RECORD, record);
             });
     }
 
@@ -127,6 +153,9 @@ class WorkoutDataContributor implements UserDataContributor {
             }
             created++;
         }
+        if (mode == ImportMode.APPLY && created > 0) {
+            recalculation.recalculate(ownerId);
+        }
         return new ImportResult(SECTION, created, existing, conflicts);
     }
 
@@ -164,12 +193,13 @@ class WorkoutDataContributor implements UserDataContributor {
     @Override
     public void deleteAll(UUID ownerId) {
         activeWorkouts.deleteAllByOwnerId(ownerId);
+        records.deleteAllByOwnerId(ownerId);
         sessions.deleteAllByOwnerId(ownerId);
     }
 
     @Override
     public long count(UUID ownerId) {
-        return sessions.countByOwnerId(ownerId) + activeWorkouts.countByOwnerId(ownerId);
+        return sessions.countByOwnerId(ownerId) + activeWorkouts.countByOwnerId(ownerId) + records.countByOwnerId(ownerId);
     }
 
     @Override

@@ -7,7 +7,9 @@ import type {
 } from '../history/exercise-insight';
 import type { LocalDb, LocalRecord } from '../offline/local-db';
 import { LocalStore } from '../offline/local-store.service';
+import type { Bests } from './metrics';
 import { WORKOUT_SESSION_ENTITY, type SetValues } from './workout';
+import { bestsBefore } from './workout-result';
 
 /** Satz einer gespeicherten Einheit, wie ihn Server und Gerät im Feld `exercises` führen. */
 interface StoredSet extends SetValues {
@@ -30,6 +32,15 @@ export class WorkoutHistory implements ExerciseHistorySource {
 
   async sessions(exerciseId: string): Promise<readonly HistorySession[]> {
     return sessionsWith(await this.store.database(), exerciseId);
+  }
+
+  /**
+   * Bisherige Bestwerte aus Einheiten, die vor `before` begonnen haben (#67), damit das Training eine neue
+   * Bestleistung beim Satzabschluss sofort hervorheben kann (FA-RES-04). Nur lokal, also auch offline.
+   */
+  async bestsBefore(before: string): Promise<Map<string, Bests>> {
+    const db = await this.store.database();
+    return bestsBefore(await db.records(WORKOUT_SESSION_ENTITY).toArray(), before);
   }
 
   /**

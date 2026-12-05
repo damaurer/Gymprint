@@ -275,7 +275,7 @@ describe('Ablauf des Trainings', () => {
 });
 
 describe('sessionPatch', () => {
-  it('legt die Einheit mit Übungen und Sätzen wie WorkoutSessionSyncHandler an', () => {
+  it('legt die Einheit mit Übungen, Zielsätzen, Sätzen und eigenen Kennzahlen wie WorkoutSessionSyncHandler an', () => {
     const workout: ActiveWorkout = {
       id: 'w1',
       startedAt: '2026-11-26T09:00:00.000Z',
@@ -296,6 +296,11 @@ describe('sessionPatch', () => {
           exerciseName: 'Bankdrücken',
           trackingType: 'reps_weight',
           planExerciseId: 'pe1',
+          // Zielsätze ohne Pause: nur, was für die Planerfüllung zählt (#67)
+          targets: [
+            { weightKg: 60, reps: 10 },
+            { weightKg: 60, reps: 10 },
+          ],
           sets: [
             {
               id: 's0',
@@ -318,6 +323,16 @@ describe('sessionPatch', () => {
           ],
         },
       ],
+      clientMetrics: {
+        durationSeconds: 3600,
+        activeSeconds: 90,
+        pauseSeconds: 3510,
+        setCount: 2,
+        volumeKg: 1200,
+        workSeconds: 0,
+        distanceMeters: 0,
+        planFulfillmentPercent: 100,
+      },
     });
   });
 });

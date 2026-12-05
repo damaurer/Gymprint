@@ -1,0 +1,225 @@
+@switch (result()) {
+  @case (undefined) {
+    <main class="message" [attr.aria-busy]="true">
+      <h1 class="gp-sr-only">{{ 'workout.result.title' | translate }}</h1>
+      <gp-skeleton />
+    </main>
+  }
+  @case (null) {
+    <main class="message">
+      <h1 class="gp-sr-only">{{ 'workout.result.title' | translate }}</h1>
+      <gp-empty-state
+        icon="statistics"
+        [title]="'workout.result.missingTitle' | translate"
+        [text]="'workout.result.missingText' | translate"
+      >
+        <a gpButton gpEmptyAction routerLink="/">{{ 'workout.result.done' | translate }}</a>
+      </gp-empty-state>
+    </main>
+  }
+  @default {
+    @if (result(); as result) {
+      <main class="page">
+        <div class="column">
+          <section class="hero" aria-labelledby="result-title">
+            <h1 id="result-title" class="eyebrow">
+              {{
+                'workout.result.saved'
+                  | translate: { name: result.planName ?? ('workout.freeWorkout' | translate) }
+              }}
+            </h1>
+            <p class="duration">
+              <span class="gp-sr-only">{{ 'workout.result.durationLabel' | translate }}</span>
+              <span class="duration-value gp-num" data-testid="result-duration">{{
+                format.clock(result.totals.durationSeconds)
+              }}</span>
+              <span class="duration-unit" aria-hidden="true">{{
+                (hours() ? 'workout.result.hours' : 'workout.result.minutes') | translate
+              }}</span>
+            </p>
+            <div class="gp-line line" aria-hidden="true"></div>
+            <p class="times gp-num" data-testid="result-times">
+              <span
+                >{{ 'workout.result.active' | translate }}
+                <strong>{{ format.clock(result.totals.activeSeconds) }}</strong></span
+              >{{ ' '
+              }}<span
+                >{{ 'workout.result.pause' | translate }}
+                <strong>{{ format.clock(result.totals.pauseSeconds) }}</strong></span
+              >
+            </p>
+          </section>
+
+          <dl class="tiles">
+            <div class="tile">
+              <dt>{{ 'workout.result.sets' | translate }}</dt>
+              <dd class="tile-value gp-num" data-testid="result-sets">
+                {{ format.number(result.totals.setCount) }}
+              </dd>
+            </div>
+            @if (result.totals.volumeKg > 0 || result.totals.workSeconds === 0) {
+              <div class="tile">
+                <dt>{{ 'workout.result.volume' | translate }}</dt>
+                <dd class="tile-value gp-num" data-testid="result-volume">
+                  {{ format.number(result.totals.volumeKg) }}
+                  <span class="tile-unit">kg</span>
+                </dd>
+              </div>
+            }
+            @if (result.totals.workSeconds > 0) {
+              <div class="tile">
+                <dt>{{ 'workout.result.workTime' | translate }}</dt>
+                <dd class="tile-value gp-num" data-testid="result-work">
+                  {{ format.duration(result.totals.workSeconds) }}
+                </dd>
+              </div>
+            }
+            @if (result.totals.distanceMeters > 0) {
+              <div class="tile">
+                <dt>{{ 'workout.result.distance' | translate }}</dt>
+                <dd class="tile-value gp-num" data-testid="result-distance">
+                  {{ format.distance(result.totals.distanceMeters) }}
+                </dd>
+              </div>
+            }
+            <div class="tile">
+              <dt>{{ 'workout.result.fulfillment' | translate }}</dt>
+              @if (result.totals.planFulfillmentPercent !== null) {
+                <dd class="tile-value gp-num" data-testid="result-fulfillment">
+                  {{ format.number(result.totals.planFulfillmentPercent) }} %
+                </dd>
+                <dd class="bar" aria-hidden="true">
+                  <span
+                    class="bar-fill gp-flow"
+                    [style.width.%]="result.totals.planFulfillmentPercent"
+                  ></span>
+                </dd>
+              } @else {
+                <dd class="tile-value tile-muted" data-testid="result-fulfillment">
+                  {{ 'workout.result.noPlan' | translate }}
+                </dd>
+              }
+            </div>
+          </dl>
+
+          @if (result.skipped.length > 0 || result.replaced.length > 0) {
+            <section class="card changes">
+              @if (result.replaced.length > 0) {
+                <p>
+                  {{ 'workout.result.replaced' | translate: { names: result.replaced.join(', ') } }}
+                </p>
+              }
+              @if (result.skipped.length > 0) {
+                <p>
+                  {{ 'workout.result.skipped' | translate: { names: result.skipped.join(', ') } }}
+                </p>
+              }
+            </section>
+          }
+        </div>
+
+        <div class="column">
+          @if (result.records.length > 0) {
+            <section class="records" aria-labelledby="result-records">
+              <h2 id="result-records" class="gp-sr-only">
+                {{ 'workout.result.records' | translate }}
+              </h2>
+              <ul class="record-list" role="list">
+                @for (record of result.records; track record.setId + record.kind) {
+                  <li class="record gp-ring" data-testid="result-record">
+                    <gp-icon name="trophy" class="record-icon" />
+                    <div class="record-body">
+                      <span class="record-eyebrow">{{
+                        'workout.result.newRecord' | translate
+                      }}</span>
+                      <span class="record-name">{{ record.exerciseName }}</span>
+                      <span class="record-value gp-num">{{ records.describe(record) }}</span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <section class="card" aria-labelledby="result-comparison">
+            <h2 id="result-comparison" class="card-title">
+              {{ 'workout.result.comparison' | translate }}
+            </h2>
+            @if (!result.comparable) {
+              <p class="muted" data-testid="result-free">
+                {{ 'workout.result.freeComparison' | translate }}
+              </p>
+            } @else if (result.comparisons === null) {
+              <p class="muted" data-testid="result-first">
+                {{ 'workout.result.firstTime' | translate }}
+              </p>
+            } @else if (result.comparisons.length === 0) {
+              <p class="muted">{{ 'workout.result.noComparison' | translate }}</p>
+            } @else {
+              <ul class="comparisons" role="list">
+                @for (comparison of result.comparisons; track comparison.exerciseId) {
+                  <li
+                    class="comparison gp-num"
+                    data-testid="result-comparison"
+                    [attr.data-direction]="comparison.direction"
+                  >
+                    <span class="gp-sr-only">{{ comparisonLabel(comparison) }}</span>
+                    <span class="comparison-name" aria-hidden="true">{{
+                      comparison.exerciseName
+                    }}</span>
+                    <span class="comparison-value" aria-hidden="true">
+                      <gp-icon [name]="comparisonIcon(comparison)" />
+                      {{ comparisonText(comparison) }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="result-rating">
+            <h2 id="result-rating" class="card-title">{{ 'workout.result.rating' | translate }}</h2>
+            <div class="ratings" role="group" aria-labelledby="result-rating">
+              @for (value of ratings; track value) {
+                <button
+                  type="button"
+                  class="rating"
+                  [class.selected]="result.rating === value"
+                  [attr.aria-pressed]="result.rating === value"
+                  [attr.aria-label]="'workout.result.ratingValue.' + value | translate"
+                  [attr.data-rating]="value"
+                  (click)="rate(value)"
+                >
+                  <span class="gp-num" aria-hidden="true">{{ value }}</span>
+                </button>
+              }
+            </div>
+            <gp-field [label]="'workout.result.note' | translate">
+              <textarea
+                gpInput
+                rows="3"
+                maxlength="2000"
+                data-testid="result-note"
+                [placeholder]="'workout.result.notePlaceholder' | translate"
+                [value]="noteValue()"
+                (input)="typed($event)"
+                (blur)="saveNote()"
+              ></textarea>
+            </gp-field>
+          </section>
+          <!-- Platz für die Karten „Stimmt das noch?“ (#87) und „Auch im Plan übernehmen?“ (E-35, #71) -->
+          @if (!result.fromServer) {
+            <p class="muted local" data-testid="result-local">
+              {{ 'workout.result.localValues' | translate }}
+            </p>
+          }
+        </div>
+      </main>
+      <div class="done-bar">
+        <button gpButton size="training" type="button" data-testid="result-done" (click)="done()">
+          {{ 'workout.result.done' | translate }}
+        </button>
+      </div>
+    }
+  }
+}
