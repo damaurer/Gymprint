@@ -1,0 +1,159 @@
+package app.gymprint.workout.domain;
+
+import app.gymprint.domain.AbstractEntity;
+import app.gymprint.exercise.domain.TrackingType;
+import app.gymprint.plan.domain.PlanConverters.GroupTypeConverter;
+import app.gymprint.plan.domain.PlanConverters.TrackingTypeConverter;
+import app.gymprint.plan.domain.PlanGroupType;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
+
+/**
+ * Übung einer Einheit (docs/02 §3.3): Übungsname als Momentaufnahme, Erfassungsart und ihre Parameter, Gruppe
+ * (Supersatz, Zirkel, Runden-Format) und Verweis auf die Planübung, aus der sie kam. UUID vom Client.
+ */
+@Entity
+@Table(name = "session_exercise")
+public class SessionExercise extends AbstractEntity {
+
+    public static final int MAX_NAME = 200;
+    public static final int MAX_SETS = 60;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "session_id", nullable = false, updatable = false)
+    private WorkoutSession session;
+
+    @Column(name = "position", nullable = false)
+    private int position;
+
+    @Column(name = "exercise_id", nullable = false)
+    private UUID exerciseId;
+
+    @Column(name = "exercise_name", nullable = false)
+    private String exerciseName;
+
+    @Convert(converter = TrackingTypeConverter.class)
+    @Column(name = "tracking_type", nullable = false)
+    private TrackingType trackingType;
+
+    /** JSON-Objekt in kanonischer Form wie in der Planübung (ADR 0034). */
+    @Column(name = "params")
+    private String params;
+
+    @Column(name = "group_id")
+    private UUID groupId;
+
+    @Convert(converter = GroupTypeConverter.class)
+    @Column(name = "group_type")
+    private PlanGroupType groupType;
+
+    /** Planübung, aus der die Übung kam; kein Fremdschlüssel, der Plan kann sich danach ändern. */
+    @Column(name = "plan_exercise_id")
+    private UUID planExerciseId;
+
+    @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    @BatchSize(size = 50)
+    private List<LoggedSet> sets = new ArrayList<>();
+
+    /** Nur für JPA. */
+    protected SessionExercise() {}
+
+    public SessionExercise(UUID id) {
+        super(id);
+    }
+
+    void attachTo(WorkoutSession session) {
+        this.session = session;
+    }
+
+    public WorkoutSession getSession() {
+        return session;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public UUID getExerciseId() {
+        return exerciseId;
+    }
+
+    public String getExerciseName() {
+        return exerciseName;
+    }
+
+    public TrackingType getTrackingType() {
+        return trackingType;
+    }
+
+    public String getParams() {
+        return params;
+    }
+
+    public UUID getGroupId() {
+        return groupId;
+    }
+
+    public PlanGroupType getGroupType() {
+        return groupType;
+    }
+
+    public UUID getPlanExerciseId() {
+        return planExerciseId;
+    }
+
+    public List<LoggedSet> getSets() {
+        return List.copyOf(sets);
+    }
+
+    public void changePosition(int position) {
+        this.position = position;
+    }
+
+    public void changeExerciseId(UUID exerciseId) {
+        this.exerciseId = exerciseId;
+    }
+
+    public void changeExerciseName(String exerciseName) {
+        this.exerciseName = exerciseName;
+    }
+
+    public void changeTrackingType(TrackingType trackingType) {
+        this.trackingType = trackingType;
+    }
+
+    public void changeParams(String params) {
+        this.params = params;
+    }
+
+    public void changeGroup(UUID groupId, PlanGroupType groupType) {
+        this.groupId = groupId;
+        this.groupType = groupType;
+    }
+
+    public void changePlanExerciseId(UUID planExerciseId) {
+        this.planExerciseId = planExerciseId;
+    }
+
+    public void addSet(LoggedSet set) {
+        set.attachTo(this);
+        sets.add(set);
+    }
+
+    public void removeSet(LoggedSet set) {
+        sets.remove(set);
+    }
+}

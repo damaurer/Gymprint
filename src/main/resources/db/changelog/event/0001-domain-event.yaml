@@ -1,0 +1,82 @@
+# Domänenereignisse über eine transaktionale Outbox (#64, ADR 0038). Eine Zeile je Ereignis, geschrieben in der
+# Transaktion der Änderung; nach dem Commit zugestellt, nach einem Neustart nachgeholt. Nur IDs und die nötigsten Werte.
+databaseChangeLog:
+  - changeSet:
+      id: event-0001-domain-event
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: domain_event
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_domain_event
+              # Reihenfolge der Zustellung
+              - column:
+                  name: seq
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_domain_event_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              # Klassenname des Ereignisses (DomainEvent)
+              - column:
+                  name: event_type
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: occurred_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_attempt_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: delivered_at
+                  type: timestamp with time zone
+              # Gesetzt, wenn nach der Höchstzahl an Versuchen aufgegeben wurde
+              - column:
+                  name: failed_at
+                  type: timestamp with time zone
+        - addUniqueConstraint:
+            tableName: domain_event
+            columnNames: seq
+            constraintName: ux_domain_event_seq
+        - createIndex:
+            tableName: domain_event
+            indexName: ix_domain_event_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        # Nur offene Ereignisse für den Nachhol-Lauf
+        - sql:
+            sql: create index ix_domain_event_pending on domain_event (next_attempt_at, seq) where delivered_at is null and failed_at is null
+        - createIndex:
+            tableName: domain_event
+            indexName: ix_domain_event_delivered_at
+            columns:
+              - column:
+                  name: delivered_at

@@ -140,6 +140,18 @@ gymprint:
     idempotency-retention: 30d
     # Täglich alte Schlüssel entfernen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_SYNC_CLEANUP_CRON:0 45 3 * * *}
+  # Domänenereignisse über die Outbox (#64, ADR 0038)
+  events:
+    # Nicht zugestellte Ereignisse nachholen, z. B. nach einem Neustart (UTC); "-" schaltet den Lauf ab
+    retry-cron: ${GYMPRINT_EVENTS_RETRY_CRON:*/15 * * * * *}
+    batch-size: 100
+    initial-retry-delay: 30s
+    max-retry-delay: 1h
+    max-attempts: 20
+    # Zugestellte Ereignisse zur Nachverfolgung aufbewahren
+    retention: 7d
+    # Täglich alte zugestellte Ereignisse entfernen (UTC); "-" schaltet den Lauf ab
+    cleanup-cron: ${GYMPRINT_EVENTS_CLEANUP_CRON:0 50 3 * * *}
   rate-limits:
     # Ein Gerät sendet gebündelt, nach jeder Änderung und beim Start; großzügig, aber nicht unbegrenzt
     sync-push:

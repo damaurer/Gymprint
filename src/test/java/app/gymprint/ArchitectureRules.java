@@ -91,6 +91,38 @@ final class ArchitectureRules {
         .because("rival liest Trainingsdaten nur über Domain-Events aus app.gymprint.workout.event (docs/02 §3.1)")
         .allowEmptyShould(true);
 
+    private static final Pattern MODULE_OF = Pattern.compile("^app\\.gymprint\\.([a-z]+)\\..*");
+
+    private static final ArchCondition<JavaClass> USE_ONLY_OWN_REPOSITORIES = new ArchCondition<>("nur Repositories des eigenen Moduls verwenden") {
+        @Override
+        public void check(JavaClass origin, ConditionEvents events) {
+            Matcher own = MODULE_OF.matcher(origin.getPackageName() + ".");
+            if (!own.matches()) {
+                return;
+            }
+            origin
+                .getDirectDependenciesFromSelf()
+                .forEach(dependency -> {
+                    String target = dependency.getTargetClass().getPackageName();
+                    Matcher other = MODULE_OF.matcher(target + ".");
+                    if (other.matches() && !other.group(1).equals(own.group(1)) && target.startsWith("app.gymprint." + other.group(1) + ".repository")) {
+                        events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+                    }
+                });
+        }
+    };
+
+    /**
+     * Kein Modul liest oder schreibt über Repositories eines anderen Moduls (#31, #64); es nutzt dessen Dienste oder hört
+     * auf Domänenereignisse. Das technische Paket {@code app.gymprint.repository} ist kein Modul.
+     */
+    static final ArchRule MODULES_USE_ONLY_OWN_REPOSITORIES = classes()
+        .that()
+        .resideInAPackage("app.gymprint..")
+        .should(USE_ONLY_OWN_REPOSITORIES)
+        .because("Module greifen nur über Dienste oder Domänenereignisse auf fremde Daten zu (docs/02 §3.1)")
+        .allowEmptyShould(true);
+
     static final ArchRule NO_CYCLES_BETWEEN_MODULES = slices()
         .matching("app.gymprint.(*)..")
         .namingSlices("Modul $1")

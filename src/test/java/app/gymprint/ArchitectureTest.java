@@ -25,6 +25,9 @@ class ArchitectureTest {
     static final ArchRule rivalReadsWorkoutsOnlyThroughEvents = ArchitectureRules.RIVAL_READS_WORKOUTS_ONLY_THROUGH_EVENTS;
 
     @ArchTest
+    static final ArchRule modulesUseOnlyOwnRepositories = ArchitectureRules.MODULES_USE_ONLY_OWN_REPOSITORIES;
+
+    @ArchTest
     static final ArchRule noCyclesBetweenModules = ArchitectureRules.NO_CYCLES_BETWEEN_MODULES;
 
     @ArchTest

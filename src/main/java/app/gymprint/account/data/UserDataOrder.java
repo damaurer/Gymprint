@@ -24,6 +24,12 @@ public final class UserDataOrder {
      */
     public static final int SYNC = 20;
 
+    /**
+     * Domänenereignisse in der Outbox (#64): verweisen nur auf das Profil; beim Löschen nach den Fachmodulen, damit
+     * auch noch nicht zugestellte Ereignisse der Person verschwinden.
+     */
+    public static final int EVENTS = 25;
+
     /** Einstellungen (#51); hängen nur am Profil. */
     public static final int SETTINGS = 30;
 
@@ -41,6 +47,12 @@ public final class UserDataOrder {
 
     /** Links auf geteilte Pläne (#62): verweisen auf Pläne, also nach ihnen exportiert und vor ihnen gelöscht. */
     public static final int SHARED_PLANS = 55;
+
+    /**
+     * Aktives Training und abgeschlossene Einheiten (#64): verweisen auf Übungen und Pläne, also nach ihnen exportiert
+     * und vor ihnen gelöscht.
+     */
+    public static final int WORKOUTS = 60;
 
     private UserDataOrder() {}
 }

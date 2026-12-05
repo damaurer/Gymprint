@@ -1,0 +1,447 @@
+# Training (#64, ADR 0038): aktives Training (höchstens eines je Person, FR-01), abgeschlossene Einheiten mit Übungen
+# und Sätzen aller Erfassungsarten (docs/02 §3.3). Werte klein mit Unterstrich wie im Sync-Protokoll.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0001-workout
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: active_workout
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_active_workout
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_active_workout_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # Gelöschter Plan beendet das Training nicht (on delete set null)
+              - column:
+                  name: plan_id
+                  type: uuid
+              - column:
+                  name: plan_name
+                  type: varchar(100)
+              # Stand als JSON-Objekt (Übungen, Zielsätze, protokollierte Sätze, aktuelle Werte, ersetzte Übungen)
+              - column:
+                  name: state
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expanded_exercise_id
+                  type: uuid
+              - column:
+                  name: device_id
+                  type: varchar(100)
+              # Fremdschlüssel folgt mit dem Modul gym (#80)
+              - column:
+                  name: gym_id
+                  type: uuid
+              - column:
+                  name: without_gym
+                  type: boolean
+                  constraints:
+                    nullable: false
+              # „neuester gewinnt“ je Feld (FieldClocks)
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: active_workout
+            indexName: ux_active_workout_owner_id
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+        - addForeignKeyConstraint:
+            baseTableName: active_workout
+            baseColumnNames: plan_id
+            referencedTableName: workout_plan
+            referencedColumnNames: id
+            constraintName: fk_active_workout_workout_plan
+            onDelete: SET NULL
+        - createTable:
+            tableName: workout_session
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_workout_session
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_workout_session_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              # Gelöschter Plan entfernt keine Einheit (on delete set null); Name bleibt als Momentaufnahme
+              - column:
+                  name: plan_id
+                  type: uuid
+              - column:
+                  name: plan_name
+                  type: varchar(100)
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ended_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_corrected
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: integer
+              - column:
+                  name: note
+                  type: varchar(2000)
+              # Fremdschlüssel folgt mit dem Modul program
+              - column:
+                  name: program_day_id
+                  type: uuid
+              - column:
+                  name: planned_for
+                  type: date
+              # Fremdschlüssel folgt mit dem Modul gym (#80)
+              - column:
+                  name: gym_id
+                  type: uuid
+              # location, chosen, fixed, none
+              - column:
+                  name: gym_source
+                  type: varchar(20)
+              # Kennzahlen, vom Server berechnet (SessionCalculator)
+              - column:
+                  name: duration_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pause_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: set_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: volume_kg
+                  type: numeric(12,1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: work_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: distance_meters
+                  type: numeric(12,1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: personal_record_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revised_at
+                  type: timestamp with time zone
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_owner_id_started_at
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: started_at
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_plan_id
+            columns:
+              - column:
+                  name: plan_id
+        - addForeignKeyConstraint:
+            baseTableName: workout_session
+            baseColumnNames: plan_id
+            referencedTableName: workout_plan
+            referencedColumnNames: id
+            constraintName: fk_workout_session_workout_plan
+            onDelete: SET NULL
+        - createTable:
+            tableName: session_exercise
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_session_exercise
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: session_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_session_exercise_workout_session
+                    referencedTableName: workout_session
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              # Kein Löschen der Übung, solange eine Einheit sie nutzt (ExerciseUsage); Zusammenführen hängt um
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_session_exercise_exercise
+                    referencedTableName: exercise
+                    referencedColumnNames: id
+              # Momentaufnahme
+              - column:
+                  name: exercise_name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tracking_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: params
+                  type: varchar(2000)
+              - column:
+                  name: group_id
+                  type: uuid
+              - column:
+                  name: group_type
+                  type: varchar(20)
+              # Kein Fremdschlüssel: Der Plan kann sich danach ändern
+              - column:
+                  name: plan_exercise_id
+                  type: uuid
+        - createIndex:
+            tableName: session_exercise
+            indexName: ix_session_exercise_session_id
+            columns:
+              - column:
+                  name: session_id
+        - createIndex:
+            tableName: session_exercise
+            indexName: ix_session_exercise_exercise_id
+            columns:
+              - column:
+                  name: exercise_id
+        - createTable:
+            tableName: logged_set
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_logged_set
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_logged_set_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: session_exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_logged_set_session_exercise
+                    referencedTableName: session_exercise
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              # normal, warmup, drop, failure
+              - column:
+                  name: set_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: weight_kg
+                  type: numeric(5,1)
+              - column:
+                  name: reps
+                  type: integer
+              - column:
+                  name: duration_seconds
+                  type: integer
+              - column:
+                  name: distance_meters
+                  type: numeric(8,1)
+              - column:
+                  name: rounds
+                  type: integer
+              - column:
+                  name: intensity_value
+                  type: numeric(7,1)
+              - column:
+                  name: intensity_unit
+                  type: varchar(10)
+              - column:
+                  name: side
+                  type: varchar(10)
+              - column:
+                  name: effort
+                  type: numeric(3,1)
+              - column:
+                  name: note
+                  type: varchar(500)
+              # tap, voice, notification
+              - column:
+                  name: input_method
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+              - column:
+                  name: completed_at
+                  type: timestamp with time zone
+              - column:
+                  name: calories
+                  type: integer
+              - column:
+                  name: heart_rate
+                  type: integer
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: logged_set
+            indexName: ix_logged_set_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: logged_set
+            indexName: ix_logged_set_session_exercise_id
+            columns:
+              - column:
+                  name: session_exercise_id
