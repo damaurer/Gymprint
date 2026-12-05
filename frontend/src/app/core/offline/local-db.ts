@@ -2,8 +2,11 @@ import { Dexie, type Table } from 'dexie';
 
 import { LOCAL_MIGRATIONS, type LocalMigration } from './local-schema';
 
-/** Art der Operation wie im Sync-Protokoll (`SyncOperationType`, #48). */
-export type OutboxOp = 'CREATE' | 'UPDATE' | 'DELETE';
+/**
+ * Art der Operation wie im Sync-Protokoll (`SyncOperationType`, #48). `COMMUNITY` ist eine Gemeinschaftsoperation auf
+ * gemeinsamen Daten (Gyms, ADR 0053): angelegt wird mit der ID vom Gerät, der Server wendet sie in Eingangsreihenfolge an.
+ */
+export type OutboxOp = 'CREATE' | 'UPDATE' | 'DELETE' | 'COMMUNITY';
 
 /**
  * `pending`: wartet auf Übertragung · `sending`: liegt beim Server, Antwort offen ·
@@ -32,7 +35,33 @@ export interface OutboxEntry {
    * die Einheit eines Satzes).
    */
   parentId?: string;
+  /**
+   * Nur lokal: frühestens dann erneut senden (ISO 8601). Gesetzt nach einer Ablehnung aus `RETRY_LATER_ERRORS`; bis
+   * dahin warten auch spätere Operationen am selben Objekt und abhängige (`ENTITY_DEPENDENCIES`).
+   */
+  notBefore?: string;
 }
+
+/**
+ * Ablehnungen, nach denen eine Operation nicht verworfen, sondern später mit neuem Idempotenzschlüssel erneut
+ * gesendet wird (#82): Der Server speichert das Ergebnis unter dem Schlüssel, derselbe Schlüssel bliebe abgelehnt.
+ * Wert: Zeitpunkt des nächsten Versuchs. Tageslimit der Gym-Pflege bis Mitternacht UTC (wie `Retry-After`),
+ * Ausschluss nach einem Tag (er kann ablaufen).
+ */
+export const RETRY_LATER_ERRORS: Readonly<Record<string, (now: Date) => Date>> = {
+  'error.gym.dailyLimit': (now) =>
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)),
+  'error.gym.banned': (now) => new Date(now.getTime() + 24 * 60 * 60_000),
+};
+
+/**
+ * Operationen dieser Entitäten warten, solange eine frühere Operation einer genannten Entität noch nicht quittiert ist
+ * oder an ihr ein Konflikt offen ist (#82): Festes Gym und Favoriten können auf ein offline angelegtes Gym zeigen, das
+ * der Server erst kennt, wenn dessen Anlegen durch ist; sonst lehnte er den Verweis ab.
+ */
+export const ENTITY_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
+  'gym-preference': ['gym'],
+};
 
 /**
  * Objekt, das lokal keine eigene Tabelle hat, sondern in einem Feld eines anderen Datensatzes steckt (#75): Sätze

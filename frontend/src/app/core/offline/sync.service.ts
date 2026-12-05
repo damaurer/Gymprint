@@ -18,13 +18,16 @@ import { AccountService } from '../auth/account.service';
 import { ConnectivityService } from './connectivity.service';
 import {
   type ConflictEntry,
+  ENTITY_DEPENDENCIES,
   type LocalDb,
   type LocalRecord,
-  type OutboxEntry,
   NESTED_ENTITIES,
+  type OutboxEntry,
+  RETRY_LATER_ERRORS,
   VERSION_CHECKED_ENTITIES,
   applyNested,
 } from './local-db';
+import { COMMUNITY_RULES, SYNC_FOLLOW_UPS } from './sync-hooks';
 import { LOCAL_NOW, LocalStore } from './local-store.service';
 
 /** Höchstens so viele Operationen je `POST /api/sync/push` (Grenze des Servers, ADR 0023). */
@@ -77,11 +80,22 @@ interface ChangesPage {
   changes: ServerChange[];
   next: number;
   more: boolean;
+  /** Änderungen gemeinsamer Daten im Spiegelungsumfang (Gyms, ADR 0053); nur mit `scopeSince`. */
+  scopeChanges?: ServerChange[];
+  scopeNext?: number | null;
 }
 
 interface Snapshot {
   seq: number;
+  /** Folge-Nummer der Bereichsänderungen (gemeinsame Daten), ab der `scopeSince` weiterläuft. */
+  scopeSeq?: number;
   entities: Record<string, Record<string, unknown>[]>;
+}
+
+/** Stand beider Änderungsfolgen: eigene Daten (`since`) und gemeinsame Daten im Spiegelungsumfang (`scopeSince`). */
+interface FeedPosition {
+  since: number;
+  scopeSince: number;
 }
 
 /** Wahl im Konflikt-Sheet. */
@@ -91,6 +105,11 @@ export type ConflictChoice = 'local' | 'server';
 class RetryLater extends Error {}
 
 export const SYNC_STATE_KEY = 'changes';
+/**
+ * Stand der Bereichsänderungen (#82). Fehlt er (Gerät von vor #82), holt der nächste Abgleich die Erstbefüllung
+ * erneut: Erst damit kommen festes Gym, Favoriten und die gespiegelten Gyms auf das Gerät.
+ */
+export const SCOPE_STATE_KEY = 'scope';
 /** Abhängige Operation hinter einer fehlgeschlagenen: beim nächsten Mal erneut, nicht als Ablehnung zeigen. */
 const DEPENDENCY_FAILED = 'error.sync.dependencyFailed';
 /** Felder, die der Speicher führt und die nie aus Serverdaten übernommen werden. */
@@ -112,6 +131,8 @@ export class SyncService {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly communityRules = inject(COMMUNITY_RULES);
+  private readonly followUps = inject(SYNC_FOLLOW_UPS);
 
   private readonly syncingState = signal(false);
   private readonly lastSyncState = signal<Date | null>(null);
@@ -217,9 +238,12 @@ export class SyncService {
     this.syncingState.set(true);
     try {
       const state = await db.syncState.get(SYNC_STATE_KEY);
-      const since = state ? state.seq : await this.loadSnapshot(db);
+      const scope = await db.syncState.get(SCOPE_STATE_KEY);
+      const position =
+        state && scope ? { since: state.seq, scopeSince: scope.seq } : await this.loadSnapshot(db);
       await this.push(db);
-      await this.pull(db, since);
+      await this.pull(db, position);
+      for (const followUp of this.followUps) await followUp.afterSync(db);
       this.connectivity.markReachable();
       this.failures = 0;
       this.failedState.set(false);
@@ -233,7 +257,7 @@ export class SyncService {
   }
 
   /** Erstbefüllung: vollständiger Stand und die Folge-Nummer, ab der danach nur noch Änderungen kommen. */
-  private async loadSnapshot(db: LocalDb): Promise<number> {
+  private async loadSnapshot(db: LocalDb): Promise<FeedPosition> {
     const snapshot = await firstValueFrom(this.http.get<Snapshot>('/api/sync/snapshot'));
     const tables = Object.keys(snapshot.entities)
       .filter((entity) => hasTable(db, entity))
@@ -249,19 +273,17 @@ export class SyncService {
             await table.delete(local.id);
         }
       }
-      await db.syncState.put({
-        key: SYNC_STATE_KEY,
-        seq: snapshot.seq,
-        at: this.now().toISOString(),
-      });
+      const at = this.now().toISOString();
+      await db.syncState.put({ key: SYNC_STATE_KEY, seq: snapshot.seq, at });
+      await db.syncState.put({ key: SCOPE_STATE_KEY, seq: snapshot.scopeSeq ?? 0, at });
     });
-    return snapshot.seq;
+    return { since: snapshot.seq, scopeSince: snapshot.scopeSeq ?? 0 };
   }
 
   /** Überträgt die Warteschlange in Reihenfolge, je Stapel höchstens 200 Operationen. */
   private async push(db: LocalDb): Promise<void> {
     for (;;) {
-      const { entries, held } = sendable(await db.outbox.orderBy('seq').toArray());
+      const { entries, held } = sendable(await db.outbox.orderBy('seq').toArray(), this.now());
       const chosen = entries.slice(0, PUSH_BATCH_SIZE);
       if (chosen.length === 0) return;
       // Nur Status und Versuche setzen und danach neu lesen: Eine lokale Änderung, die seit dem Lesen in eine noch
@@ -327,6 +349,17 @@ export class SyncService {
               });
             break;
           case 'CONFLICT': {
+            if (entry.op === 'COMMUNITY') {
+              // Dublette eines offline angelegten Gyms: Die Operation bleibt stehen (abhängige warten), bis die Person
+              // wählt: vorhandenes übernehmen oder trotzdem anlegen (`resolve`).
+              await db.outbox.update(entry.seq!, {
+                status: 'failed',
+                lastError: result.errorKey ?? 'error.sync.conflict',
+              });
+              if (result.server) await this.applyServer(db, entry.entity, result.server);
+              await conflict({ kind: 'conflict', local: entry.patch, server: result.server });
+              break;
+            }
             await db.outbox.delete(entry.seq!);
             // Spätere, nie gesendete Änderungen am selben Objekt gehören zur eigenen Fassung im Konflikt-Sheet
             const later = VERSION_CHECKED_ENTITIES.has(entry.entity)
@@ -349,14 +382,24 @@ export class SyncService {
             if (hasTable(db, entry.entity)) await db.records(entry.entity).delete(entry.id);
             await conflict({ kind: 'discarded', local: entry.patch, errorKey: result.errorKey });
             break;
-          case 'REJECTED':
+          case 'REJECTED': {
+            const later = result.errorKey ? RETRY_LATER_ERRORS[result.errorKey] : undefined;
             if (result.errorKey === DEPENDENCY_FAILED) {
               await db.outbox.update(entry.seq!, { status: 'pending' });
+            } else if (later) {
+              // Behalten und später mit neuem Schlüssel senden; unter dem alten bliebe es abgelehnt (#82)
+              await db.outbox.update(entry.seq!, {
+                status: 'pending',
+                idempotencyKey: crypto.randomUUID(),
+                notBefore: later(this.now()).toISOString(),
+                lastError: result.errorKey,
+              });
             } else {
               await db.outbox.update(entry.seq!, { status: 'failed', lastError: result.errorKey });
               await conflict({ kind: 'rejected', local: entry.patch, errorKey: result.errorKey });
             }
             break;
+          }
           default:
             // FAILED: nicht gespeichert, die Operation bleibt und geht beim nächsten Versuch erneut raus.
             await db.outbox.update(entry.seq!, { status: 'pending' });
@@ -367,19 +410,27 @@ export class SyncService {
     return retry;
   }
 
-  /** Holt alle Änderungen seit `since` seitenweise und merkt sich nach jeder Seite die Folge-Nummer. */
-  private async pull(db: LocalDb, since: number): Promise<void> {
-    let seq = since;
+  /**
+   * Holt alle Änderungen seit `since` (eigene Daten) und `scopeSince` (gemeinsame Daten im Spiegelungsumfang)
+   * seitenweise und merkt sich nach jeder Seite beide Folge-Nummern.
+   */
+  private async pull(db: LocalDb, position: FeedPosition): Promise<void> {
+    let { since: seq, scopeSince } = position;
     for (;;) {
-      const params = new HttpParams().set('since', seq).set('limit', CHANGES_PAGE_SIZE);
+      const params = new HttpParams()
+        .set('since', seq)
+        .set('scopeSince', scopeSince)
+        .set('limit', CHANGES_PAGE_SIZE);
       const page = await firstValueFrom(
         this.http.get<ChangesPage>('/api/sync/changes', { params }),
       );
-      const tables = [...new Set(page.changes.map((change) => change.entity))]
+      const changes = [...page.changes, ...(page.scopeChanges ?? [])];
+      const tables = [...new Set(changes.map((change) => change.entity))]
         .filter((entity) => hasTable(db, entity))
         .map((entity) => db.records(entity));
+      const scopeNext = page.scopeNext ?? scopeSince;
       await db.transaction('rw', [...tables, db.outbox, db.syncState], async () => {
-        for (const change of page.changes) {
+        for (const change of changes) {
           if (!hasTable(db, change.entity)) continue;
           if (change.kind === 'DELETED' || !change.data) {
             // Löschen gewinnt, auch gegen eigene ausstehende Änderungen; der Server meldet die als verworfen.
@@ -388,13 +439,12 @@ export class SyncService {
             await this.applyServer(db, change.entity, change.data);
           }
         }
-        await db.syncState.put({
-          key: SYNC_STATE_KEY,
-          seq: page.next,
-          at: this.now().toISOString(),
-        });
+        const at = this.now().toISOString();
+        await db.syncState.put({ key: SYNC_STATE_KEY, seq: page.next, at });
+        await db.syncState.put({ key: SCOPE_STATE_KEY, seq: scopeNext, at });
       });
       seq = page.next;
+      scopeSince = scopeNext;
       if (!page.more) return;
     }
   }
@@ -454,6 +504,7 @@ export class SyncService {
     const db = await this.store.database();
     const conflict = await db.conflicts.get(conflictId);
     if (!conflict) return;
+    if (conflict.op === 'COMMUNITY') return this.resolveCommunity(db, conflict, choice);
     if (choice === 'local' && conflict.local && Object.keys(conflict.local).length > 0) {
       const exists = hasTable(db, conflict.entity)
         ? await db.records(conflict.entity).get(conflict.objectId)
@@ -469,6 +520,47 @@ export class SyncService {
       await db.conflicts.delete(conflictId);
       await db.outbox.where('idempotencyKey').equals(conflictId).delete();
     });
+  }
+
+  /**
+   * Gemeinschaftsoperation (offline angelegtes Gym, #82): `local` sendet sie erneut mit den Feldern der Regel (z. B.
+   * „trotzdem anlegen“) und neuem Schlüssel, an ihrer alten Stelle in der Warteschlange. `server` übernimmt das
+   * vorhandene Objekt: lokale Verweise zeigen danach darauf, das lokale verschwindet. Nach einer Ablehnung
+   * verschwindet es ebenso, mit allen Verweisen.
+   */
+  private async resolveCommunity(
+    db: LocalDb,
+    conflict: ConflictEntry,
+    choice: ConflictChoice,
+  ): Promise<void> {
+    const rule = this.communityRules.find((item) => item.entity === conflict.entity);
+    const tables = [...(rule?.tables ?? []), conflict.entity]
+      .filter((entity) => hasTable(db, entity))
+      .map((entity) => db.records(entity));
+    await db.transaction('rw', [...tables, db.conflicts, db.outbox], async () => {
+      const entry = await db.outbox.where('idempotencyKey').equals(conflict.id).first();
+      await db.conflicts.delete(conflict.id);
+      if (choice === 'local' && conflict.kind === 'conflict' && entry) {
+        await db.outbox.update(entry.seq!, {
+          status: 'pending',
+          idempotencyKey: crypto.randomUUID(),
+          patch: { ...entry.patch, ...rule?.insist },
+          attempts: 0,
+          lastError: undefined,
+        });
+        return;
+      }
+      if (entry) await db.outbox.delete(entry.seq!);
+      const serverId =
+        conflict.kind === 'conflict' && conflict.server?.['id'] !== undefined
+          ? String(conflict.server['id'])
+          : null;
+      if (serverId === conflict.objectId) return;
+      await rule?.adopt(db, conflict.objectId, serverId);
+      if (hasTable(db, conflict.entity))
+        await db.records(conflict.entity).delete(conflict.objectId);
+    });
+    if (choice === 'local') void this.sync();
   }
 
   private async registerBackgroundSync(): Promise<void> {
@@ -515,18 +607,33 @@ function pendingFor(db: LocalDb, entity: string, id: string): Promise<OutboxEntr
 }
 
 /**
- * In Reihenfolge, aber nichts hinter einer abgelehnten Operation am selben Objekt. Bei versionsgeprüften Objekten
- * geht je Stapel nur die erste Operation; die nächste wartet auf deren Quittung und neue Basis (`held`).
+ * In Reihenfolge, aber nichts hinter einer abgelehnten oder auf später verschobenen Operation am selben Objekt. Bei
+ * versionsgeprüften Objekten geht je Stapel nur die erste Operation; die nächste wartet auf deren Quittung und neue
+ * Basis (`held`). Abhängige Entitäten (`ENTITY_DEPENDENCIES`) warten auf alle früheren Operationen der genannten:
+ * im selben Stapel auf den nächsten (`held`), sonst bis jene durch sind.
  */
-function sendable(entries: OutboxEntry[]): { entries: OutboxEntry[]; held: boolean } {
+export function sendable(
+  entries: OutboxEntry[],
+  now: Date,
+): { entries: OutboxEntry[]; held: boolean } {
   const blocked = new Set<string>();
   const sent = new Set<string>();
   const result: OutboxEntry[] = [];
+  const chosen = new Set<OutboxEntry>();
   let held = false;
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
     const object = `${entry.entity}/${entry.id}`;
     if (entry.status === 'failed') blocked.add(object);
+    if (entry.notBefore && Date.parse(entry.notBefore) > now.getTime()) blocked.add(object);
     if (blocked.has(object)) continue;
+    const dependencies = ENTITY_DEPENDENCIES[entry.entity];
+    if (dependencies) {
+      const earlier = entries.slice(0, index).filter((item) => dependencies.includes(item.entity));
+      if (earlier.length > 0) {
+        if (earlier.some((item) => chosen.has(item))) held = true;
+        continue;
+      }
+    }
     if (VERSION_CHECKED_ENTITIES.has(entry.entity)) {
       if (sent.has(object)) {
         held = true;
@@ -535,6 +642,7 @@ function sendable(entries: OutboxEntry[]): { entries: OutboxEntry[]; held: boole
       sent.add(object);
     }
     result.push(entry);
+    chosen.add(entry);
   }
   return { entries: result, held };
 }

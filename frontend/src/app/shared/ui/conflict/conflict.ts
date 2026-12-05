@@ -17,6 +17,8 @@ export interface ConflictOptions {
   /** Erklärung, z. B. „Auf einem anderen Gerät wurde dieser Plan auch geändert.“ */
   readonly message?: string;
   readonly fields: readonly ConflictField[];
+  /** Übersetzte Beschriftung der Schaltflächen; ohne Angabe „Diese Fassung behalten“ bzw. „… übernehmen“. */
+  readonly keep?: { readonly local: string; readonly server: string };
 }
 
 export type ConflictVersion = 'local' | 'server';
@@ -52,7 +54,7 @@ export type ConflictVersion = 'local' | 'server';
             type="button"
             (click)="ref.close(version)"
           >
-            {{ 'ui.conflict.keep.' + version | translate }}
+            {{ data.keep ? data.keep[version] : ('ui.conflict.keep.' + version | translate) }}
           </button>
         </section>
       }

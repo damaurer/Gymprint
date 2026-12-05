@@ -4,8 +4,10 @@ import app.gymprint.account.service.CurrentUserService;
 import app.gymprint.gym.service.GymDtos.DuplicateCheckDto;
 import app.gymprint.gym.service.GymDtos.GymDto;
 import app.gymprint.gym.service.GymDtos.GymPageDto;
+import app.gymprint.gym.service.GymDtos.MirrorDto;
 import app.gymprint.gym.service.GymDtos.NearbyDto;
 import app.gymprint.gym.service.GymInput;
+import app.gymprint.gym.service.GymMirror;
 import app.gymprint.gym.service.GymService;
 import app.gymprint.web.ratelimit.RateLimitKey;
 import app.gymprint.web.ratelimit.RateLimited;
@@ -37,10 +39,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class GymResource {
 
     private final GymService gyms;
+    private final GymMirror mirror;
     private final CurrentUserService currentUser;
 
-    public GymResource(GymService gyms, CurrentUserService currentUser) {
+    public GymResource(GymService gyms, GymMirror mirror, CurrentUserService currentUser) {
         this.gyms = gyms;
+        this.mirror = mirror;
         this.currentUser = currentUser;
     }
 
@@ -91,6 +95,18 @@ public class GymResource {
         @RequestParam(defaultValue = "" + GymService.DEFAULT_PAGE_SIZE) @Min(1) @Max(GymService.MAX_PAGE_SIZE) int size
     ) {
         return gyms.search(currentUser.ownerId(), q, providerId, city, page, size);
+    }
+
+    /**
+     * Stand aller gespiegelten Gyms (festes Gym, Standorte des Anbieters, Favoriten, zuletzt genutzte; ADR 0053). Das
+     * Gerät lädt ihn einmal nach, wenn sich der Umfang geändert hat (#82); spätere Änderungen kommen über
+     * {@code scopeSince}.
+     */
+    @GetMapping("/mirror")
+    @RateLimited(name = "gym-search", key = RateLimitKey.USER)
+    public MirrorDto mirror() {
+        java.util.UUID viewer = currentUser.ownerId();
+        return new MirrorDto(gyms.readableAll(viewer, mirror.gymIds(viewer)));
     }
 
     /** Ein Gym; für ein zusammengeführtes kommt das Ziel (andere {@code id}). */

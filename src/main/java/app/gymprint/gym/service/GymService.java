@@ -107,6 +107,12 @@ public class GymService {
         return GymDto.of(row);
     }
 
+    /** Lesbare Gyms mit diesen IDs, ohne Umleitung (Spiegel, #82). */
+    @Transactional(readOnly = true)
+    public List<GymDto> readableAll(UUID viewer, java.util.Collection<UUID> ids) {
+        return store.findAll(policy.visibleTo(viewer), ids).stream().map(GymDto::of).toList();
+    }
+
     /** Lesbares Gym als Zeile, ohne Umleitung; z. B. für Spiegel und andere Module. */
     @Transactional(readOnly = true)
     public Optional<GymDto> readable(UUID viewer, UUID id) {

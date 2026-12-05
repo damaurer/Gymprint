@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
+import { gymConflictPresenter } from '../gyms/gym-conflict';
 import { planConflictPresenter } from '../plans/plan-conflict';
 
 /**
@@ -10,9 +11,15 @@ export interface ConflictPresenter {
   readonly entity: string;
   label(field: string): string;
   display(field: string, value: unknown): string;
+  /** Eigener Titel, Satz und Beschriftung der beiden Schaltflächen (z. B. Dublette eines offline angelegten Gyms). */
+  readonly title?: () => string;
+  readonly message?: () => string;
+  readonly keep?: () => { readonly local: string; readonly server: string };
+  /** Felder der Operation, die im Sheet nicht erscheinen (z. B. Koordinaten). */
+  readonly hidden?: readonly string[];
 }
 
 export const CONFLICT_PRESENTERS = new InjectionToken<readonly ConflictPresenter[]>(
   'CONFLICT_PRESENTERS',
-  { factory: () => [planConflictPresenter()] },
+  { factory: () => [planConflictPresenter(), gymConflictPresenter()] },
 );

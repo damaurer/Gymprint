@@ -1,6 +1,7 @@
 package app.gymprint.gym.service;
 
 import app.gymprint.gym.repository.GymStore;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +16,8 @@ public final class GymDtos {
     /**
      * Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein. {@code coordinatesSource} ist
      * {@code device} (vom Gerät), {@code address} (auf dem Server aus der Adresse ermittelt, #81) oder leer.
+     * {@code mergedIntoId} nennt bei {@code status: merged} das Ziel (für die Umleitung gespiegelter Gyms, #82);
+     * {@code updatedAt} zeigt die Gym-Seite als „zuletzt aktualisiert vor …“.
      */
     public record GymDto(
         UUID id,
@@ -31,7 +34,9 @@ public final class GymDtos {
         String coordinatesSource,
         String timeZone,
         String status,
-        String kind
+        UUID mergedIntoId,
+        String kind,
+        Instant updatedAt
     ) {
         static GymDto of(GymStore.GymRow row) {
             return new GymDto(
@@ -49,7 +54,9 @@ public final class GymDtos {
                 row.coordinatesSource(),
                 row.timeZone(),
                 row.status(),
-                row.kind()
+                row.mergedIntoId(),
+                row.kind(),
+                row.updatedAt()
             );
         }
 
@@ -70,7 +77,9 @@ public final class GymDtos {
             state.put("coordinatesSource", coordinatesSource);
             state.put("timeZone", timeZone);
             state.put("status", status);
+            state.put("mergedIntoId", mergedIntoId);
             state.put("kind", kind);
+            state.put("updatedAt", updatedAt);
             return state;
         }
     }
@@ -114,4 +123,7 @@ public final class GymDtos {
     public record NearbyGymDto(GymDto gym, long distanceMeters) {}
 
     public record NearbyDto(List<NearbyGymDto> gyms) {}
+
+    /** Gespiegelte Gyms der Person (#82): der Stand, den ein Gerät nach einer Änderung des Umfangs einmal nachlädt. */
+    public record MirrorDto(List<GymDto> gyms) {}
 }

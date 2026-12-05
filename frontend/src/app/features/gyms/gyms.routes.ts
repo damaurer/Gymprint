@@ -1,14 +1,18 @@
 import { Routes } from '@angular/router';
 
-import { AreaListPlaceholder, AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
+import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/**
+ * Gyms (#82, docs/02 §4.3): Suche (`GymSuche`), Anlegen (`GymNameOrt`) und Gym-Seite (`Gym`), je ein eigener
+ * Bildschirm; Geräte pflegen (#84) und Verlauf (#88) folgen mit ihren Aufgaben.
+ */
 export const routes: Routes = [
   {
+    // `?name=` belegt den Namen aus der Suche vor
     path: 'new',
-    component: AreaPlaceholder,
-    data: { title: 'area.gymNew', icon: 'plus', back: '/gyms' } satisfies PageData,
+    loadComponent: () => import('./gym-new').then((m) => m.GymNew),
+    data: { title: 'area.gymNew', back: '/gyms' } satisfies PageData,
   },
   {
     path: ':id/edit',
@@ -29,15 +33,15 @@ export const routes: Routes = [
     } satisfies PageData,
   },
   {
+    // `?offer=1` nach „Das ist es“ beim Anlegen
+    path: ':id',
+    loadComponent: () => import('./gym-page').then((m) => m.GymPage),
+    data: { title: 'area.gym', back: '/gyms' } satisfies PageData,
+  },
+  {
     path: '',
-    component: AreaListPlaceholder,
-    data: { title: 'area.gyms', icon: 'location' } satisfies PageData,
-    children: [
-      {
-        path: ':id',
-        component: AreaPlaceholder,
-        data: { title: 'area.gym', icon: 'location', back: '/gyms' } satisfies PageData,
-      },
-    ],
+    pathMatch: 'full',
+    loadComponent: () => import('./gym-search').then((m) => m.GymSearch),
+    data: { title: 'area.gyms' } satisfies PageData,
   },
 ];

@@ -20,6 +20,13 @@ export const routes: Routes = [
     data: { title: 'area.privacyNotice', back: '/settings' } satisfies PageData,
   },
   {
+    // Festes Gym bzw. Anbieter und Favoriten (#82), auch offline
+    path: 'gym',
+    canMatch: [withAreaTranslations('settings'), withAreaTranslations('gyms')],
+    loadComponent: () => import('./my-gym').then((m) => m.MyGym),
+    data: { title: 'settings.gym.mine', back: '/settings' } satisfies PageData,
+  },
+  {
     // Quellen und Lizenzen der Übungen, Schriften und Symbole (#55), auch offline
     path: 'about',
     canMatch: [withAreaTranslations('settings'), withAreaTranslations('exercises')],

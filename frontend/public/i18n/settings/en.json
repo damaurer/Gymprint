@@ -7,7 +7,8 @@
       "app": "App and data",
       "account": "Account",
       "help": "Help and legal",
-      "danger": "Danger zone"
+      "danger": "Danger zone",
+      "gym": "Gym"
     },
     "statistics": {
       "workouts": "Sessions",
@@ -177,6 +178,13 @@
       "askMessage": "Voice commands need a speech model on this device ({{size}} MB, downloaded once). After that they also work offline.",
       "askMessageWifi": "Voice commands need a speech model on this device ({{size}} MB, downloaded once, on Wi-Fi only). After that they also work offline.",
       "slow": "This device is too slow for voice commands. Everything still works by tapping."
+    },
+    "gym": {
+      "mine": "My gym",
+      "home": "Fixed gym",
+      "provider": "Provider",
+      "none": "Not set",
+      "favorites": "{{count}} favourites"
     }
   }
 }

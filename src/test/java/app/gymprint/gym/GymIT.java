@@ -255,6 +255,12 @@ class GymIT extends AbstractRepositoryIT {
         assertThat(ids(snapshot.get("entities").get("gym"))).containsExactlyInAnyOrder(branchGym, home);
         assertThat(snapshot.get("entities").get("gym-preference").size()).isOne();
 
+        // Nach einer Änderung des Umfangs lädt das Gerät den Stand der gespiegelten Gyms einmal nach (#82)
+        JsonNode mirrored = json.readTree(perform(user, get("/api/gyms/mirror"), null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(ids(mirrored.get("gyms"))).containsExactlyInAnyOrder(branchGym, home);
+        assertThat(mirrored.get("gyms").get(0).get("updatedAt").asString()).isNotBlank();
+        assertThat(ids(json.readTree(perform(newUser(), get("/api/gyms/mirror"), null).andReturn().getResponse().getContentAsString()).get("gyms"))).isEmpty();
+
         // Eine neue Filiale des Anbieters kommt beim nächsten Abgleich mit
         Map<String, Object> second = gym("Zweite Filiale " + token, "Neuort " + token, "DE");
         second.put("providerId", provider);

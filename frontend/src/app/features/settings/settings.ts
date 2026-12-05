@@ -13,6 +13,7 @@ import { AppearanceSettings } from './appearance';
 import { ChoiceOption, ChoiceRow } from './choice';
 import { DangerSettings } from './danger';
 import { DataSettings } from './data';
+import { GymSettings } from './gym';
 import { HelpSettings } from './help';
 import { InvitationSettings } from './invitations';
 import { StatisticsSettings } from './statistics';
@@ -21,7 +22,7 @@ import { VoiceSettings } from './voice';
 
 /**
  * Einstellungen nach Artboard `Einstellungen` (docs/04 §5.12, #51): gruppierte Liste, ab Tablet in
- * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten, Gym) kommen mit ihrer Aufgabe dazu.
+ * Spalten. Gruppen späterer Module (Erinnerungen, Kontrahenten) kommen mit ihrer Aufgabe dazu.
  * Schalter rechts, Auswahlen als Sheet. Alles außer Konto, Einladungen, Kennzahlen und Konto löschen
  * geht auch offline; Änderungen laufen über die Warteschlange auf alle Geräte. Datenexport und
  * Gefahrenbereich seit #52.
@@ -35,6 +36,7 @@ import { VoiceSettings } from './voice';
     ChoiceRow,
     DangerSettings,
     DataSettings,
+    GymSettings,
     HelpSettings,
     InstallHint,
     InvitationSettings,
@@ -106,6 +108,11 @@ import { VoiceSettings } from './voice';
           />
           <gp-voice-settings />
         </gp-card>
+      </section>
+
+      <section class="group" aria-labelledby="settings-gym">
+        <h2 id="settings-gym" class="group-title">{{ 'settings.groups.gym' | translate }}</h2>
+        <gp-gym-settings />
       </section>
 
       <section class="group" aria-labelledby="settings-app">

@@ -1169,5 +1169,20 @@
       "yes": "Yes",
       "no": "No"
     }
+  },
+  "gym": {
+    "field": {
+      "name": "Name",
+      "address": "Address",
+      "postalCode": "Postcode",
+      "city": "Town or city",
+      "country": "Country"
+    },
+    "conflict": {
+      "title": "Gym already exists",
+      "message": "A gym you added offline probably exists already. Use the existing one; your fixed gym and favourites will then point to it.",
+      "local": "Add anyway",
+      "server": "Use existing gym"
+    }
   }
 }

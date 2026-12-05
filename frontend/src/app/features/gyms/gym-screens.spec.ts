@@ -1,0 +1,311 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { computed, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { fireEvent, render, screen } from '@testing-library/angular';
+
+import type { DuplicateCandidate, Gym, GymPreference } from '../../core/gyms/gym';
+import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import { CURRENT_LOCATION, LocationError } from '../../core/gyms/location';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { ConflictChoiceService } from '../../layout/conflict-choice.service';
+import { LocalStore } from '../../core/offline/local-store.service';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { expectNoA11yViolations } from '../../../testing/a11y';
+import { provideTestTranslations } from '../../../testing/translations';
+import { MyGym } from '../settings/my-gym';
+import { GymNew } from './gym-new';
+import { GymPage } from './gym-page';
+import { GymSearch } from './gym-search';
+
+const MITTE: Gym = {
+  id: 'g1',
+  version: 2,
+  name: 'Studio Mitte',
+  providerId: 'p1',
+  providerName: 'FitKette',
+  address: 'Hohenzollernring 2',
+  postalCode: '50672',
+  city: 'Köln',
+  country: 'DE',
+  latitude: 50.94,
+  longitude: 6.94,
+  status: 'active',
+  updatedAt: '2026-11-24T08:00:00Z',
+};
+const NORD: Gym = {
+  ...MITTE,
+  id: 'g2',
+  name: 'Kraftraum Nord',
+  providerId: null,
+  providerName: null,
+  status: 'blocked',
+};
+
+/** GymStore mit Signals statt IndexedDB; Methoden als Spione. */
+function fakeStore({
+  gyms = [MITTE, NORD],
+  preference = null,
+  states = new Map(),
+}: {
+  gyms?: Gym[];
+  preference?: Partial<GymPreference> | null;
+  states?: Map<string, LocalGymState>;
+} = {}) {
+  const pref = signal(preference);
+  const store = {
+    gyms: signal(gyms),
+    preference: pref,
+    localStates: signal(states),
+    homeGymId: computed(() => pref()?.homeGymId ?? null),
+    providerId: computed(() => pref()?.providerId ?? null),
+    favorites: computed(() => pref()?.favorites ?? []),
+    mirrored: (id: string) => store.gyms().find((gym) => gym.id === id) ?? null,
+    isHome: (gym: Gym) => pref()?.homeGymId === gym.id,
+    isProvider: (gym: Gym) => gym.providerId !== null && pref()?.providerId === gym.providerId,
+    isFavorite: (gym: Gym) => (pref()?.favorites ?? []).includes(gym.id),
+    search: vi.fn(),
+    nearby: vi.fn(),
+    load: vi.fn(async (id: string) => {
+      const gym = store.gyms().find((item) => item.id === id);
+      return gym ? { gym, fromMirror: false } : null;
+    }),
+    duplicates: vi.fn(async (): Promise<DuplicateCandidate[] | null> => []),
+    create: vi.fn(async () => 'new-id'),
+    setHomeGym: vi.fn(async (id: string | null) =>
+      pref.set({ ...pref(), homeGymId: id, providerId: null }),
+    ),
+    setProvider: vi.fn(async (id: string | null) =>
+      pref.set({ ...pref(), providerId: id, homeGymId: null }),
+    ),
+    toggleFavorite: vi.fn(async () => true),
+    resolveDuplicate: vi.fn(),
+  };
+  return store;
+}
+
+function providers(
+  store: ReturnType<typeof fakeStore>,
+  { offline = false, locate = vi.fn() } = {},
+) {
+  return [
+    provideTestTranslations(),
+    provideRouter([{ path: '**', children: [] }]),
+    provideHttpClient(),
+    provideHttpClientTesting(),
+    { provide: GymStore, useValue: store },
+    {
+      provide: ConnectivityService,
+      useValue: { offline: signal(offline), online: signal(!offline) },
+    },
+    { provide: CURRENT_LOCATION, useValue: locate },
+    { provide: LocalStore, useValue: { database: vi.fn() } },
+    { provide: ConflictChoiceService, useValue: { choose: vi.fn() } },
+  ];
+}
+
+describe('GymSearch', () => {
+  it('lists the own gyms without a query and searches by name, provider and place', async () => {
+    const store = fakeStore({ preference: { homeGymId: 'g1', favorites: ['g2'] } });
+    store.search.mockResolvedValue({
+      hits: [{ gym: NORD, distanceMeters: null }],
+      total: 1,
+      offline: false,
+    });
+    const { container, fixture } = await render(GymSearch, { providers: providers(store) });
+
+    expect(screen.getByRole('heading', { name: 'Deine Gyms' })).toBeTruthy();
+    const mine = screen.getByTestId('gym-results');
+    expect(mine.textContent).toContain('Studio Mitte');
+    expect(mine.textContent).toContain('festes Gym');
+    expect(mine.textContent).toContain('Favorit');
+    expect(mine.textContent).toContain('gesperrt');
+    await expectNoA11yViolations(container);
+
+    fireEvent.input(screen.getByRole('searchbox', { name: 'Gym oder Ort' }), {
+      target: { value: 'kraft' },
+    });
+    await vi.waitFor(() => expect(store.search).toHaveBeenCalledWith('kraft', null));
+    await fixture.whenStable();
+    expect(screen.getByRole('heading', { name: 'Treffer' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Kraftraum Nord' }).getAttribute('href')).toBe(
+      '/gyms/g2',
+    );
+    expect(screen.getByRole('link', { name: /Gym hinzufügen/ }).getAttribute('href')).toBe(
+      '/gyms/new?name=kraft',
+    );
+  });
+
+  it('shows distances nearby without storing the location and explains a denied permission', async () => {
+    const store = fakeStore();
+    const locate = vi
+      .fn()
+      .mockResolvedValueOnce({ latitude: 50.9, longitude: 6.9, accuracy: 30 })
+      .mockRejectedValueOnce(new LocationError('denied'));
+    store.nearby.mockResolvedValue({
+      hits: [{ gym: MITTE, distanceMeters: 350 }],
+      total: 1,
+      offline: false,
+    });
+    const { fixture } = await render(GymSearch, { providers: providers(store, { locate }) });
+
+    const nearby = screen.getByRole('button', { name: 'In der Nähe' });
+    fireEvent.click(nearby);
+    await vi.waitFor(() => expect(store.nearby).toHaveBeenCalled());
+    await fixture.whenStable();
+    expect(nearby.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('gym-results').textContent).toContain('350 m');
+
+    fireEvent.click(nearby); // aus
+    fireEvent.click(nearby); // erneut, jetzt verweigert
+    await fixture.whenStable();
+    expect(await screen.findByText(/Ohne Freigabe des Standorts/)).toBeTruthy();
+  });
+
+  it('says that offline only the mirrored gyms are searched', async () => {
+    const store = fakeStore();
+    await render(GymSearch, { providers: providers(store, { offline: true }) });
+    expect(screen.getByTestId('gym-search-offline').textContent).toContain('Ohne Verbindung');
+  });
+});
+
+describe('GymPage', () => {
+  it('shows head, counters and tabs and sets fixed gym, provider and favourite', async () => {
+    const store = fakeStore();
+    const { container, fixture } = await render(GymPage, {
+      inputs: { id: 'g1' },
+      providers: providers(store),
+    });
+    await fixture.whenStable();
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Studio Mitte' })).toBeTruthy();
+    expect(screen.getByText('FitKette · Hohenzollernring 2, 50672 Köln')).toBeTruthy();
+    expect(screen.getByText(/zuletzt aktualisiert/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Geräte' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Ausführbare Übungen' })).toBeTruthy();
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Als festes Gym hinterlegen' }));
+    await vi.waitFor(() => expect(store.setHomeGym).toHaveBeenCalledWith('g1'));
+    await fixture.whenStable();
+    expect(screen.getByTestId('gym-is-home').textContent).toContain('Festes Gym');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Anbieter hinterlegen' }));
+    await vi.waitFor(() => expect(store.setProvider).toHaveBeenCalledWith('p1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Favorit' }));
+    await vi.waitFor(() => expect(store.toggleFavorite).toHaveBeenCalledWith('g1'));
+  });
+
+  it('marks blocked gyms, hides the provider action without provider and explains a local duplicate', async () => {
+    const store = fakeStore({
+      states: new Map([['g2', { kind: 'duplicate', conflictId: 'c1', existingId: 'g1' }]]),
+    });
+    const { container, fixture } = await render(GymPage, {
+      inputs: { id: 'g2' },
+      providers: providers(store),
+    });
+    await fixture.whenStable();
+
+    expect(await screen.findByText(/Dieses Gym ist gesperrt/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Anbieter hinterlegen' })).toBeNull();
+    expect(screen.getByTestId('gym-local-state').textContent).toContain('Dieses Gym gibt es schon');
+    expect(screen.getByRole('button', { name: 'Klären' })).toBeTruthy();
+    await expectNoA11yViolations(container);
+  });
+
+  it('says when a gym does not exist', async () => {
+    await render(GymPage, { inputs: { id: 'nope' }, providers: providers(fakeStore()) });
+    expect(await screen.findByRole('heading', { name: 'Gym nicht gefunden' })).toBeTruthy();
+  });
+});
+
+describe('GymNew', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('shows similar gyms while typing and leads to the existing one', async () => {
+    vi.useFakeTimers();
+    const store = fakeStore();
+    store.duplicates.mockResolvedValue([
+      {
+        gym: NORD,
+        similarity: 0.6,
+        reasons: ['similarName', 'sameCity', 'nearby'],
+        distanceMeters: 120,
+      },
+    ]);
+    const { fixture } = await render(GymNew, { providers: providers(store) });
+
+    fireEvent.input(screen.getByRole('textbox', { name: /Name/ }), {
+      target: { value: 'Kraftraum' },
+    });
+    fireEvent.input(screen.getByRole('textbox', { name: /Ort/ }), { target: { value: 'Köln' } });
+    await vi.advanceTimersByTimeAsync(500);
+    await fixture.whenStable();
+
+    expect(store.duplicates).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: 'Kraftraum', city: 'Köln', country: 'DE' }),
+    );
+    const similar = screen.getByTestId('gym-similar');
+    expect(similar.textContent).toContain('ähnlicher Name · im selben Ort · 120 m entfernt');
+    expect(screen.getByRole('link', { name: 'Das ist es' }).getAttribute('href')).toBe(
+      '/gyms/g2?offer=1',
+    );
+    expect(screen.getByRole('button', { name: 'Trotzdem neu anlegen' })).toBeTruthy();
+    vi.useRealTimers();
+    await expectNoA11yViolations(fixture.nativeElement);
+  });
+
+  it('requires name and town, creates the gym and asks how it is used', async () => {
+    const store = fakeStore();
+    const sheets = { open: vi.fn(() => ({ result: Promise.resolve('home') })) };
+    const { fixture } = await render(GymNew, {
+      providers: [...providers(store), { provide: SheetService, useValue: sheets }],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await fixture.whenStable();
+    expect(screen.getByText('Gib den Namen des Gyms ein.')).toBeTruthy();
+    expect(screen.getByText('Gib den Ort ein.')).toBeTruthy();
+    expect(store.create).not.toHaveBeenCalled();
+
+    fireEvent.input(screen.getByRole('textbox', { name: /Name/ }), {
+      target: { value: 'Kraftraum Süd' },
+    });
+    fireEvent.input(screen.getByRole('textbox', { name: /Ort/ }), { target: { value: 'Köln' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await vi.waitFor(() => expect(store.create).toHaveBeenCalled());
+    expect(store.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Kraftraum Süd',
+        city: 'Köln',
+        createDespiteDuplicates: false,
+      }),
+    );
+    await fixture.whenStable();
+    expect(screen.getByRole('heading', { name: 'Geräte' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Als Kopie eines anderen Gyms starten/ }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
+    await vi.waitFor(() => expect(store.setHomeGym).toHaveBeenCalledWith('new-id'));
+  });
+});
+
+describe('MyGym', () => {
+  it('shows fixed gym and favourites and removes them', async () => {
+    const store = fakeStore({ preference: { homeGymId: 'g1', favorites: ['g2'] } });
+    const { container } = await render(MyGym, { providers: providers(store) });
+
+    expect(screen.getByTestId('my-gym-home').textContent).toContain('Studio Mitte');
+    expect(screen.getByTestId('my-gym-favorites').textContent).toContain('Kraftraum Nord');
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Kraftraum Nord aus den Favoriten entfernen' }),
+    );
+    expect(store.toggleFavorite).toHaveBeenCalledWith('g2');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Entfernen' })[0]);
+    expect(store.setHomeGym).toHaveBeenCalledWith(null);
+  });
+});
