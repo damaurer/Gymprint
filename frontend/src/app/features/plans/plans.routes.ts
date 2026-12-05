@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
 
 import { withAreaTranslations } from '../../core/i18n/area-translations';
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
 
 /**
  * Trainingspläne (#59, docs/02 §4.3): Übersicht als Kartenraster, Anlegen in zwei Schritten (`/plans/new`) und
- * Bearbeiten (`/plans/:id`) als eigener Bildschirm wie in den Artboards `Plaene` und `PlanBearbeiten`. Die
- * Übungsauswahl braucht die Texte der Bibliothek, deshalb lädt der Bereich beide Übersetzungen.
+ * Bearbeiten (`/plans/:id`) als eigener Bildschirm wie in den Artboards `Plaene` und `PlanBearbeiten`. Der
+ * Übungs-Konfigurator (`/plans/:id/exercise/:planExerciseId`, #60) zeigt Sätze je Erfassungsart. Übungsauswahl und
+ * Konfigurator brauchen die Texte der Bibliothek, deshalb lädt der Bereich beide Übersetzungen.
  */
 export const routes: Routes = [
   {
@@ -27,10 +27,9 @@ export const routes: Routes = [
       {
         // Übungs-Konfigurator (#60)
         path: ':id/exercise/:planExerciseId',
-        component: AreaPlaceholder,
+        loadComponent: () => import('./plan-exercise-config').then((m) => m.PlanExerciseConfig),
         data: {
           title: 'area.plans.exercise',
-          icon: 'target',
           back: (params) => `/plans/${params['id']}`,
         } satisfies PageData,
       },

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { expectNoA11yViolations } from '../../../../testing/a11y';
 import { provideTestTranslations } from '../../../../testing/translations';
-import { NumberInput } from './number-input';
+import { NumberInput, parseNumberInput } from './number-input';
 
 describe('NumberInput', () => {
   async function setup(value = 62.5) {
@@ -110,5 +110,46 @@ describe('NumberInput', () => {
   it('has no accessibility violations', async () => {
     const { container } = await setup();
     await expectNoA11yViolations(container);
+  });
+
+  it('shows and takes durations as minutes and seconds', async () => {
+    const changes: number[] = [];
+    const result = await render(NumberInput, {
+      inputs: { label: 'Pause', unit: 'Pause', value: 90, step: 15, format: 'duration' },
+      providers: [provideTestTranslations()],
+    });
+    result.fixture.componentInstance.value.subscribe((next) => changes.push(next));
+    const field = screen.getByRole('spinbutton', { name: 'Pause' }) as HTMLInputElement;
+    expect(field.value).toBe('1:30');
+    expect(field.getAttribute('aria-valuetext')).toBe('1:30 Pause');
+    fireEvent.click(screen.getByRole('button', { name: 'Pause um 15 s erhöhen' }));
+    expect(changes).toEqual([105]);
+    fireEvent.input(field, { target: { value: '2:15' } });
+    fireEvent.blur(field);
+    expect(changes).toEqual([105, 135]);
+  });
+
+  it('keeps the label for screen readers in the compact layout', async () => {
+    const { container } = await render(NumberInput, {
+      inputs: { label: 'Satz 1: Gewicht', unit: 'kg', value: 60, step: 2.5, compact: true },
+      providers: [provideTestTranslations()],
+    });
+    expect(screen.getByRole('spinbutton', { name: 'Satz 1: Gewicht' })).toBeTruthy();
+    expect(container.querySelector('label')?.classList).toContain('gp-sr-only');
+    expect(container.querySelector('.row.compact')).toBeTruthy();
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('parseNumberInput', () => {
+  it('reads decimals with comma or point and durations with colons', () => {
+    expect(parseNumberInput('62,5')).toBe(62.5);
+    expect(parseNumberInput(' 1 000 ')).toBe(1000);
+    expect(parseNumberInput('')).toBeNull();
+    expect(parseNumberInput('abc')).toBeNull();
+    expect(parseNumberInput('1:30', 'duration')).toBe(90);
+    expect(parseNumberInput('1:02:00', 'duration')).toBe(3720);
+    expect(parseNumberInput('45', 'duration')).toBe(45);
+    expect(parseNumberInput('1:x', 'duration')).toBeNull();
   });
 });

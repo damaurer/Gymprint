@@ -1,11 +1,12 @@
-<label class="label" [for]="id">{{ label() }}</label>
-<div class="row">
+<label class="label" [class.gp-sr-only]="compact()" [for]="id">{{ label() }}</label>
+<div class="row" [class.compact]="compact()">
   <button
     type="button"
     class="step"
     [attr.aria-disabled]="atMin()"
     [attr.aria-label]="
-      'ui.numberInput.decrease' | translate: { label: label(), step: formattedStep(), unit: unit() }
+      'ui.numberInput.decrease'
+        | translate: { label: label(), step: formattedStep(), unit: stepUnit() }
     "
     (click)="onStepClick(-1)"
     (pointerdown)="startRepeat(-1, $event)"
@@ -52,7 +53,8 @@
     class="step"
     [attr.aria-disabled]="atMax()"
     [attr.aria-label]="
-      'ui.numberInput.increase' | translate: { label: label(), step: formattedStep(), unit: unit() }
+      'ui.numberInput.increase'
+        | translate: { label: label(), step: formattedStep(), unit: stepUnit() }
     "
     (click)="onStepClick(1)"
     (pointerdown)="startRepeat(1, $event)"

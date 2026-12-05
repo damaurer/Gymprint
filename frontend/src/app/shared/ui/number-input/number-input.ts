@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  booleanAttribute,
   DestroyRef,
   computed,
   inject,
@@ -41,17 +42,26 @@ export class NumberInput {
   readonly step = input(1);
   readonly min = input(0);
   readonly max = input(9999);
+  /**
+   * `duration`: Wert in Sekunden, Anzeige und Eingabe als „m:ss“ (Pausen, Zielzeiten); eine Zahl ohne Doppelpunkt
+   * zählt als Sekunden.
+   */
+  readonly format = input<'number' | 'duration'>('number');
+  /** Kompakt für Satzkarten (Artboard `Konfigurator`): Wert oben, Plus und Minus darunter, Beschriftung nur für Screenreader. */
+  readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly id = `gp-number-input-${nextId++}`;
   protected readonly draft = signal<string | null>(null);
 
   private readonly language = inject(LocaleService).language;
-  private readonly format = computed(
+  private readonly numbers = computed(
     () => new Intl.NumberFormat(this.language(), { maximumFractionDigits: 2, useGrouping: false }),
   );
 
-  protected readonly formatted = computed(() => this.format().format(this.value()));
-  protected readonly formattedStep = computed(() => this.format().format(this.step()));
+  protected readonly formatted = computed(() => this.show(this.value()));
+  /** Schritt für Plus/Minus; Zeiten in Sekunden („um 15 s“). */
+  protected readonly formattedStep = computed(() => this.numbers().format(this.step()));
+  protected readonly stepUnit = computed(() => (this.format() === 'duration' ? 's' : this.unit()));
   protected readonly display = computed(() => this.draft() ?? this.formatted());
   protected readonly valueText = computed(() => `${this.formatted()} ${this.unit()}`);
   protected readonly atMin = computed(() => this.value() <= this.min());
@@ -140,8 +150,14 @@ export class NumberInput {
     const draft = this.draft();
     this.draft.set(null);
     if (draft === null) return;
-    const parsed = Number(draft.replace(/\s/g, '').replace(',', '.'));
-    if (draft.trim() !== '' && Number.isFinite(parsed)) this.value.set(this.clamp(parsed));
+    const parsed = parseNumberInput(draft, this.format());
+    if (parsed !== null) this.value.set(this.clamp(parsed));
+  }
+
+  private show(value: number): string {
+    if (this.format() !== 'duration') return this.numbers().format(value);
+    const seconds = Math.max(0, Math.round(value));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
   private change(steps: number): void {
@@ -155,4 +171,23 @@ export class NumberInput {
     const rounded = Math.round(value * 100) / 100;
     return Math.min(this.max(), Math.max(this.min(), rounded));
   }
+}
+
+/**
+ * Getippte Eingabe als Zahl; Komma und Punkt sind beide Dezimaltrennzeichen. Bei `duration` ist „1:30“ 90 Sekunden,
+ * „1:02:00“ 3720 Sekunden. Ungültiges ergibt null.
+ */
+export function parseNumberInput(
+  text: string,
+  format: 'number' | 'duration' = 'number',
+): number | null {
+  const clean = text.replace(/\s/g, '').replace(',', '.');
+  if (clean === '') return null;
+  if (format === 'duration' && clean.includes(':')) {
+    const parts = clean.split(':');
+    if (parts.length > 3 || parts.some((part) => !/^\d+$/.test(part))) return null;
+    return parts.reduce((total, part) => total * 60 + Number(part), 0);
+  }
+  const parsed = Number(clean);
+  return Number.isFinite(parsed) ? parsed : null;
 }

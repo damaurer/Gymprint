@@ -1,6 +1,13 @@
 import { type Page } from '@playwright/test';
 
-import { expect, secondDevice, signedIn, test, waitForServiceWorker } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  secondDevice,
+  signedIn,
+  test,
+  waitForServiceWorker,
+} from './fixtures';
 
 test.use(signedIn);
 
@@ -21,7 +28,7 @@ async function pickExercises(page: Page, queries: string[]): Promise<void> {
     await sheet.getByTestId('picker-list').getByRole('button').first().click();
   }
   await expect(sheet.getByTestId('picker-count')).toHaveText(
-    `${queries.length} Übungen ausgewählt`,
+    queries.length === 1 ? '1 Übung ausgewählt' : `${queries.length} Übungen ausgewählt`,
   );
   await sheet.getByTestId('picker-done').click();
   await expect(sheet).toBeHidden();
@@ -97,7 +104,10 @@ test.describe('Trainingspläne', () => {
       /verschieben, Position 2 von 3/,
     );
     // Alt+↑ in der Zeile der letzten Übung
-    await page.getByRole('link', { name: `${before[2]} einstellen` }).focus();
+    await page
+      .getByTestId('plan-exercise-list')
+      .getByRole('link', { name: new RegExp(`^${before[2]} .*einstellen$`) })
+      .focus();
     await page.keyboard.press('Alt+ArrowUp');
     await expect(exerciseNames(page)).toHaveText([before[1]!, before[2]!, before[0]!]);
 
@@ -129,5 +139,49 @@ test.describe('Trainingspläne', () => {
     await expect(
       page.getByTestId('plan-list').getByRole('listitem').filter({ hasText: name }),
     ).toHaveCount(1);
+  });
+
+  test('konfiguriert ein Rudergerät als Intervall 40/20 × 10 und speichert die Sätze', async ({
+    page,
+  }) => {
+    const name = `Konfigurator ${Date.now().toString(36)} ${test.info().project.name}`;
+    await mirrorLibrary(page);
+    await page.goto('/plans/new');
+    await page.getByTestId('plan-name').fill(name);
+    await page.getByTestId('plan-next').click();
+    await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}$/);
+    await pickExercises(page, ['Rudergerät']);
+    const planUrl = page.url();
+
+    await page.getByTestId('plan-exercise-list').getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}\/exercise\/[0-9a-f-]{36}$/);
+    await expect(page.getByTestId('config-name')).toContainText('Rudergerät');
+    await expect(page.getByTestId('config-insight')).toContainText('Noch kein Training');
+
+    // Erfassungsart: nur erlaubte Arten, Wahl Intervall
+    await page.getByTestId('config-type').click();
+    const sheet = page.getByRole('dialog', { name: 'Erfassungsart' });
+    await expect(sheet.getByRole('button', { name: /^Ausdauer/ })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /^Wiederholungen und Gewicht/ })).toHaveCount(0);
+    await sheet.getByRole('button', { name: /^Intervall/ }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId('config-type')).toContainText('Intervall');
+
+    await page.getByRole('button', { name: '40/20 × 10' }).click();
+    await expect(page.getByRole('button', { name: '40/20 × 10' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByTestId('config-duration')).toContainText('ca. 10 Min');
+    await expectAccessible(page);
+
+    await page.getByTestId('config-save').click();
+    await expect(page).toHaveURL(planUrl);
+    await expect(page.getByTestId('plan-exercise-list')).toContainText('10 Runden · 40 s');
+    await expect(page.getByTestId('plan-duration')).toContainText('ca. 10 Min');
+
+    // Nach dem Neuladen bleibt die Konfiguration
+    await page.reload();
+    await expect(page.getByTestId('plan-exercise-list')).toContainText('10 Runden · 40 s');
   });
 });

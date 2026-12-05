@@ -86,3 +86,40 @@
   text-transform: uppercase;
   color: var(--gp-color-text-muted);
 }
+
+/* Kompakt (Satzkarten im Konfigurator): Wert und Einheit oben, Minus und Plus nebeneinander darunter */
+.row.compact {
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'value value'
+    'minus plus';
+
+  > .step {
+    width: 100%;
+    height: var(--gp-touch-min);
+    font: var(--gp-text-body);
+    font-weight: 600;
+    --gp-icon-size: 22px;
+  }
+
+  > .step:first-child {
+    grid-area: minus;
+  }
+
+  > .step:last-child {
+    grid-area: plus;
+  }
+
+  > .value {
+    grid-area: value;
+  }
+
+  .mirror,
+  .field {
+    font: var(--gp-text-metric-m);
+  }
+
+  .unit {
+    font: var(--gp-text-label);
+  }
+}

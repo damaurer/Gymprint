@@ -201,13 +201,12 @@ const SAVE_DELAY_MS = 600;
                         (keydown.alt.arrowup)="$event.preventDefault(); move(i, i - 1)"
                         (keydown.alt.arrowdown)="$event.preventDefault(); move(i, i + 1)"
                         [routerLink]="['/plans', planId(), 'exercise', exercise.id]"
-                        [attr.aria-label]="
-                          'plans.edit.configure' | translate: { name: exerciseName(exercise) }
-                        "
                       >
+                        <!-- Name = sichtbarer Text plus „einstellen“ (axe: label-content-name-mismatch) -->
                         <span class="text">
                           <span class="name">{{ exerciseName(exercise) }}</span>
                           <span class="summary">{{ summary(exercise) }}</span>
+                          <span class="gp-sr-only">{{ 'plans.edit.configure' | translate }}</span>
                         </span>
                         <gp-icon name="chevron-right" />
                       </a>
@@ -529,6 +528,7 @@ export class PlanEditor {
         s.sets === 1
           ? this.text('plans.edit.sets.countOne')
           : this.text('plans.edit.sets.count', { sets: s.sets });
+    if (s.perSide) main = `${main} ${this.text('plans.edit.sets.perSide')}`;
     if (!s.restSeconds) return main;
     return `${main} · ${this.text('plans.edit.sets.rest', { rest: this.format.duration(s.restSeconds) })}`;
   }

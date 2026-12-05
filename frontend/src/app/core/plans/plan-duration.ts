@@ -5,7 +5,8 @@ export const SECONDS_PER_SET = 45;
 
 /**
  * Geschätzte Dauer eines Plans in Sekunden (FR-04, FA-PLAN-06): Summe aller Pausen plus Ausführungszeit je Satz.
- * Hat ein Satz eine Dauer (Halten, Ausdauer, Intervall), zählt sie statt der festen Zeit; Runden vervielfachen sie.
+ * Hat ein Satz eine Dauer (Halten, Ausdauer, Intervall), zählt sie statt der festen Zeit. Runden wiederholen Ausführung
+ * und Pause (Intervall: Arbeits- und Pausenphase je Runde).
  * Muss `PlanDuration.estimate` auf dem Server entsprechen; beide prüfen `src/test/resources/plan/duration-cases.json`.
  */
 export function estimatePlanDuration(
@@ -17,7 +18,7 @@ export function estimatePlanDuration(
     for (const set of exercise.sets) {
       const work = set.durationSeconds ?? secondsPerSet;
       const rounds = set.rounds && set.rounds > 0 ? set.rounds : 1;
-      total += work * rounds + (set.restSeconds ?? 0);
+      total += (work + (set.restSeconds ?? 0)) * rounds;
     }
   }
   return total;
