@@ -92,10 +92,14 @@ public class ChatModelRegistry {
     }
 
     /** Client der aktiven Konfiguration; nur über {@link AiAccessGuard} bzw. {@link AiGateway}. */
-    ChatClient active(AiModelConfig config) {
+    synchronized ChatClient active(AiModelConfig config) {
         Cached cached = cache.get(config.getPurpose());
         if (cached != null && cached.id().equals(config.getId()) && cached.version() == config.getVersion()) {
             return cached.client();
+        }
+        if (cached != null && !cached.id().equals(config.getId())) {
+            // Andere Konfiguration (Anbieter- oder Modellwechsel, #98): ihr Ausfallschutz beginnt geschlossen
+            breakers.put(config.getPurpose(), newBreaker());
         }
         ChatClient client = build(config, breakers.get(config.getPurpose()));
         cache.put(config.getPurpose(), new Cached(config.getId(), config.getVersion(), client));
@@ -108,7 +112,7 @@ public class ChatModelRegistry {
     }
 
     /** Ausfallschutz des Zwecks offen (für die Administration). */
-    public boolean failing(AiPurpose purpose) {
+    public synchronized boolean failing(AiPurpose purpose) {
         return breakers.get(purpose).open();
     }
 

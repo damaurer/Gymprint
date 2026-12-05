@@ -201,7 +201,9 @@
         "unreachable": "Anbieter nicht erreichbar.",
         "leak": "Personenbezogene Testdaten wären an den Anbieter gegangen. Nicht aktivieren.",
         "failed": "Fehlgeschlagen."
-      }
+      },
+      "busy": "Der Trainer arbeitet noch. Warte, bis die Antwort fertig ist.",
+      "quotaExceeded": "Dein Tageskontingent für den KI-Trainer ist aufgebraucht. Morgen geht es weiter."
     }
   },
   "design": {

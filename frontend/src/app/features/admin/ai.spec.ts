@@ -176,7 +176,9 @@ describe('KI-Konfiguration (#96)', () => {
     const reference = await screen.findByRole('textbox', { name: /Schlüssel-Referenz/ });
     expect((reference as HTMLInputElement).value).toBe('GYMPRINT_AI_KEY_MISTRAL');
     expect(screen.getByText('Im Geheimnisspeicher vorhanden.')).toBeTruthy();
-    expect(screen.getByText(/Dieser Anbieter ist in dieser Umgebung nicht freigegeben/)).toBeTruthy();
+    expect(
+      screen.getByText(/Dieser Anbieter ist in dieser Umgebung nicht freigegeben/),
+    ).toBeTruthy();
     expect(
       screen.getByText(/wechselt den Anbieter von Aufzeichnungen \(ohne Netz\) zu Mistral AI/),
     ).toBeTruthy();

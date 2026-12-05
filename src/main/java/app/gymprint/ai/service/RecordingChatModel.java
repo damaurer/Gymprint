@@ -41,8 +41,33 @@ final class RecordingChatModel implements ChatModel {
         if (messages.isEmpty() || response.getResult() == null) {
             return response;
         }
-        Message last = messages.getLast();
-        AssistantMessage answer = response.getResult().getOutput();
+        write(messages.getLast(), response.getResult().getOutput());
+        return response;
+    }
+
+    /** Strom (#98): zeichnet den ganzen Text auf, wenn der Strom vollständig ist. */
+    @Override
+    public reactor.core.publisher.Flux<ChatResponse> stream(Prompt prompt) {
+        List<Message> messages = prompt.getInstructions();
+        StringBuilder text = new StringBuilder();
+        List<AssistantMessage.ToolCall> calls = new java.util.ArrayList<>();
+        return delegate
+            .stream(prompt)
+            .doOnNext(response -> {
+                if (response.getResult() != null) {
+                    AssistantMessage part = response.getResult().getOutput();
+                    text.append(part.getText() == null ? "" : part.getText());
+                    calls.addAll(part.getToolCalls());
+                }
+            })
+            .doOnComplete(() -> {
+                if (!messages.isEmpty()) {
+                    write(messages.getLast(), AssistantMessage.builder().content(text.toString()).toolCalls(calls).build());
+                }
+            });
+    }
+
+    private void write(Message last, AssistantMessage answer) {
         List<Map<String, Object>> calls = answer
             .getToolCalls()
             .stream()
@@ -65,7 +90,6 @@ final class RecordingChatModel implements ChatModel {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return response;
     }
 
     @Override

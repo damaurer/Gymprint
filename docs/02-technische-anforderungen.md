@@ -306,6 +306,8 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 5. Nach Abschluss: Status „fertig", Push-Benachrichtigung, falls der Client nicht mehr verbunden ist (FA-AI-09).
 6. Zeitlimit pro Lauf (z. B. 120 Sekunden) und Abbruch durch die Person.
 
+**Umsetzung (#98, ADR 0071):** `AgentRunService` mit `AgentRunQueue` (virtuelle Threads, Prioritätswarteschlange, Parallelität `concurrency` der Chat-Konfiguration, Position als Ereignis `queued`); ein aktiver Lauf je Person über einen Teilindex (409 `ai-busy`), Tageskontingent `ai_usage_day` (429 `ai-quota-exceeded` mit `resetAt`, zurückgegeben, wenn nichts gesendet wurde). Ereignisse mit fortlaufender ID und Wiederaufnahme über `Last-Event-ID` oder `snapshot`, Herzschlag alle 15 s. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht (`AgentRunRetentionJob`); Konversationen und Nachrichten spiegelt der Client (nur der Server schreibt).
+
 #### 3.7.2 Agentenschleife
 
 Übernommen aus LOCALlift (`src/ai/agent.ts`) und auf den Server portiert:

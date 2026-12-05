@@ -17,7 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Aufzeichnungen für {@link ReplayChatModel} (#96): JSON-Dateien mit einer Liste {@code fixtures}, gelesen in der
  * Reihenfolge der Dateinamen. Eine Aufzeichnung passt, wenn die letzte Nachricht die Rolle {@code role}
  * ({@code user}, {@code tool}, {@code system}) hat und {@code contains} enthält; sie antwortet mit {@code text} und
- * optional {@code toolCalls} ({@code name}, {@code arguments} als JSON-Objekt).
+ * optional {@code toolCalls} ({@code name}, {@code arguments} als JSON-Objekt). Als Strom (#98) kommt der Text
+ * wortweise, mit {@code chunkDelayMs} Millisekunden Abstand je Wort (für Tests von Abbruch, Zeitlimit und
+ * Warteschlange).
  */
 final class ReplayFixtures {
 
@@ -50,7 +52,9 @@ final class ReplayFixtures {
             for (JsonNode call : node.path("toolCalls")) {
                 calls.add(new ToolCall(call.path("name").asString(), json.writeValueAsString(call.path("arguments"))));
             }
-            parsed.add(new Fixture(node.path("role").asString("user"), node.path("contains").asString(""), node.path("text").asString(""), calls));
+            parsed.add(
+                new Fixture(node.path("role").asString("user"), node.path("contains").asString(""), node.path("text").asString(""), calls, node.path("chunkDelayMs").asLong(0))
+            );
         }
         return parsed;
     }
@@ -63,7 +67,11 @@ final class ReplayFixtures {
         return fixtures.size();
     }
 
-    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls) {}
+    record Fixture(String role, String contains, String text, List<ToolCall> toolCalls, long chunkDelayMs) {
+        Fixture(String role, String contains, String text, List<ToolCall> toolCalls) {
+            this(role, contains, text, toolCalls, 0);
+        }
+    }
 
     /** {@code arguments} als JSON-Text, wie ihn ein Anbieter liefert. */
     record ToolCall(String name, String arguments) {}

@@ -58,6 +58,11 @@ class ChatModelRegistryTest {
             }
 
             @Override
+            public reactor.core.publisher.Flux<ChatClientResponse> adviseStream(ChatClientRequest request, org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain chain) {
+                return chain.nextStream(request);
+            }
+
+            @Override
             public String getName() {
                 return "test-advisor";
             }

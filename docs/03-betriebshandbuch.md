@@ -628,6 +628,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | KI | Endpunkt, Modell | Startwerte; danach über Admin-Bereich änderbar |
 | KI | Parallelität | gleichzeitige Agentenläufe gesamt |
 | KI | Zeitlimit pro Lauf | Startwert 120 Sekunden |
+| KI | Agentenläufe `gymprint.ai.runs.*` (ADR 0071): Zwischenspeichern, Herzschlag, Höchstdauer eines Ereignisstroms, Verlauf an das Modell, Aufbewahrung, Löschlauf `GYMPRINT_AI_RUNS_CLEANUP_CRON` (`-` schaltet ab); Ratenbegrenzung `gymprint.rate-limits.ai-messages` | 500 ms; 15 s; 5 min; 20 Nachrichten; 90 Tage für Läufe, Werkzeugaufrufe und Tageszähler; täglich 03:40; 60 Nachrichten je Stunde und Person. Ereignisstrom braucht am Proxy abgeschaltete Pufferung (`X-Accel-Buffering: no` setzt der Server) |
 | KI | Tageskontingent | Läufe pro Person und Tag |
 | KI | API-Schlüssel | nur bei externem Anbieter, nach Freigabe: als Umgebungsvariable `GYMPRINT_AI_KEY_<NAME>` im Geheimnisspeicher, in der Administration nur der Name (ADR 0069) |
 | KI | Freigegebene Anbieter `GYMPRINT_AI_ALLOWED_PROVIDERS`, Adressen je Region `gymprint.ai.regions.<anbieter>.<region>`, Zeitlimits, Wiederholungen bei 429 und 5xx, Ausfallschutz (ADR 0069) | `replay,mistral` (seit der Anonymisierung #97, ADR 0070; nur `replay` sperrt echte Anbieter); Mistral EU `https://api.mistral.ai`; 5 s Verbindung, 60 s Antwort; 3 Wiederholungen ab 1 s, höchstens 10 s; nach 5 Fehlschlägen 30 s Pause |

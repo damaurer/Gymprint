@@ -328,6 +328,32 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('nutrition-goals').count()).toBe(1);
     db.close();
   },
+  17: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(16));
+    await before.open();
+    await before.records('food-entry').put({ id: 'e1', date: '2026-11-27', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(17));
+    await db.open();
+    expect(await db.records('food-entry').count()).toBe(1);
+    await db
+      .records('conversation')
+      .put({ id: 'c1', title: null, lastActivityAt: '2026-11-27T20:00:00Z', fieldClock: {} });
+    await db.records('chat-message').bulkPut([
+      { id: 'm1', conversationId: 'c1', sentAt: '2026-11-27T20:00:00Z', fieldClock: {} },
+      { id: 'm2', conversationId: 'c1', sentAt: '2026-11-27T20:00:01Z', fieldClock: {} },
+      { id: 'm3', conversationId: 'c2', sentAt: '2026-11-27T19:00:00Z', fieldClock: {} },
+    ]);
+    const inOrder = await db
+      .records('chat-message')
+      .where('[conversationId+sentAt]')
+      .between(['c1', ''], ['c1', '\uffff'])
+      .toArray();
+    expect(inOrder.map((message) => message.id)).toEqual(['m1', 'm2']);
+    expect(await db.records('conversation').orderBy('lastActivityAt').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

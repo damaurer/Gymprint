@@ -201,7 +201,9 @@
         "unreachable": "Provider not reachable.",
         "leak": "Personal test data would have reached the provider. Do not activate.",
         "failed": "Failed."
-      }
+      },
+      "busy": "The coach is still working. Wait until the answer is ready.",
+      "quotaExceeded": "You have used up your daily allowance for the AI coach. You can continue tomorrow."
     }
   },
   "design": {

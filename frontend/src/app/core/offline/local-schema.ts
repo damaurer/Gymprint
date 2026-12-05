@@ -168,6 +168,16 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'nutrition-goals': 'id',
     },
   },
+  {
+    version: 17,
+    description: 'Konversationen mit dem KI-Trainer (#98)',
+    stores: {
+      // Namen wie ConversationSyncHandler und ChatMessageSyncHandler (nur vom Server geschrieben); Indizes für die
+      // Liste nach letzter Aktivität und die Nachrichten einer Konversation in Reihenfolge
+      conversation: 'id, lastActivityAt',
+      'chat-message': 'id, [conversationId+sentAt]',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

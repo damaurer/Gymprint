@@ -1,0 +1,21 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Beintraining schnell",
+      "text": "Mach Kniebeugen und Ausfallschritte, je drei Sätze."
+    },
+    {
+      "role": "user",
+      "contains": "Beintraining langsam",
+      "text": "Langsam: Satz1 Satz2 Satz3 Satz4 Satz5 Satz6 Satz7 Satz8 Satz9 Satz10 Satz11 Satz12 Ende.",
+      "chunkDelayMs": 150
+    },
+    {
+      "role": "user",
+      "contains": "Beintraining endlos",
+      "text": "Wort1 Wort2 Wort3 Wort4 Wort5 Wort6 Wort7 Wort8 Wort9 Wort10 Wort11 Wort12 Wort13 Wort14 Wort15 Wort16 Wort17 Wort18 Wort19 Wort20 Wort21 Wort22 Wort23 Wort24 Wort25 Wort26 Wort27 Wort28 Wort29 Wort30 Wort31 Wort32 Wort33 Wort34 Wort35 Wort36 Wort37 Wort38 Wort39 Wort40",
+      "chunkDelayMs": 250
+    }
+  ]
+}
