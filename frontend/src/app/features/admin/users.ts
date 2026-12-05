@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
@@ -10,6 +10,7 @@ import { AdminPage } from './admin-page';
 /**
  * Benutzer (FA-ADM-06): Gymprint verwaltet keine Benutzer selbst. Sperren, Rollen und Passwörter liegen in
  * Keycloak; hier steht nur der Absprung in die Konsole (Adresse aus `gymprint.admin.keycloak-console-url`).
+ * Offene Punkte sind Kontolöschungen, bei denen Keycloak nicht erreichbar war (#52); Gymprint holt sie nach.
  */
 @Component({
   selector: 'gp-admin-users',
@@ -19,6 +20,13 @@ import { AdminPage } from './admin-page';
       [title]="'admin.users.title' | translate"
       [description]="'admin.users.description' | translate"
     >
+      @if (pendingDeletions() > 0) {
+        <gp-card class="users" data-testid="admin-users-pending-deletions">
+          <p class="notice">
+            {{ 'admin.users.pendingDeletions' | translate: { count: pendingDeletions() } }}
+          </p>
+        </gp-card>
+      }
       <gp-card class="users">
         <ul class="tasks">
           <li>{{ 'admin.users.lock' | translate }}</li>
@@ -64,4 +72,7 @@ import { AdminPage } from './admin-page';
 })
 export class AdminUsers {
   protected readonly store = inject(AdminOverviewStore);
+  protected readonly pendingDeletions = computed(
+    () => this.store.overview()?.areas.find((area) => area.key === 'users')?.openItems ?? 0,
+  );
 }

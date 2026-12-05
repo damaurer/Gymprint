@@ -57,6 +57,7 @@ describe('Settings', () => {
       'App und Daten',
       'Konto',
       'Hilfe und Rechtliches',
+      'Gefahrenbereich',
     ])
       expect(screen.getByRole('heading', { level: 2, name: group })).toBeTruthy();
     const statistics = screen.getByTestId('settings-statistics');
@@ -66,6 +67,8 @@ describe('Settings', () => {
     expect(screen.getByRole('link', { name: /Konto bei der Anmeldung verwalten/ })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Administration' })).toBeNull();
     expect(screen.getByText('0.4.0')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Daten exportieren' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Konto löschen' })).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 

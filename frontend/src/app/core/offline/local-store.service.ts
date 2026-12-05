@@ -339,6 +339,21 @@ export class LocalStore {
     return true;
   }
 
+  /**
+   * Löscht die lokale Kopie samt Warteschlange, ohne Rückfrage (#52): nur nach einer Kontolöschung, wenn es auf dem
+   * Server ohnehin nichts mehr gibt, wohin die Änderungen gehen könnten.
+   */
+  async discardLocalData(): Promise<void> {
+    await this.settled();
+    const db = this.current();
+    if (!db) return;
+    this.current.set(null);
+    this.openRequest++;
+    this.remember(null);
+    this.rememberForServiceWorker(null);
+    await db.delete();
+  }
+
   /** Wert aus dem Lese-Cache, solange er nicht abgelaufen ist. */
   async cached<T>(key: string): Promise<T | undefined> {
     const entry = await (await this.database()).readCache.get(key);

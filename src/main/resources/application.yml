@@ -123,6 +123,13 @@ gymprint:
     client-id: ${gymprint.oidc.client-id}
     # Täglich abgelaufene Einladungen aufräumen (UTC); "-" schaltet den Lauf ab
     cleanup-cron: ${GYMPRINT_INVITATION_CLEANUP_CRON:0 15 3 * * *}
+  # Kontolöschung (#52, docs/03 B8): Keycloak-Konto nachträglich löschen, wenn Keycloak nicht erreichbar war
+  account-deletion:
+    initial-retry-delay: 1m
+    max-retry-delay: 6h
+    batch-size: 50
+    # Jede Minute fällige Einträge prüfen (UTC); "-" schaltet den Lauf ab
+    retry-cron: ${GYMPRINT_ACCOUNT_DELETION_RETRY_CRON:0 * * * * *}
   # Synchronisation der Offline-Kopie (#48, ADR 0023)
   sync:
     # So weit darf die Uhr eines Geräts vorgehen; spätere Zeitpunkte gelten als jetzt plus diese Spanne
@@ -141,6 +148,10 @@ gymprint:
     # Erstbefüllung liest alle Daten der Person; nur nach Anmeldung oder bei verlorener Folge-Nummer
     sync-snapshot:
       capacity: 10
+      period: 1h
+    # Datenauskunft liest alle Daten der Person; der Client spiegelt damit auch Abschnitte für den Offline-Export
+    account-export:
+      capacity: 30
       period: 1h
     # Jede Einladung verschickt eine E-Mail über den zentralen Keycloak
     invitations:

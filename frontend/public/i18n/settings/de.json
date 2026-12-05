@@ -6,7 +6,8 @@
       "training": "Training",
       "app": "App und Daten",
       "account": "Konto",
-      "help": "Hilfe und Rechtliches"
+      "help": "Hilfe und Rechtliches",
+      "danger": "Gefahrenbereich"
     },
     "statistics": {
       "workouts": "Einheiten",
@@ -83,6 +84,31 @@
       "newWindow": "(öffnet in neuem Fenster)",
       "version": "App-Version",
       "versionUnknown": "unbekannt"
+    },
+    "data": {
+      "title": "Daten exportieren",
+      "hint": "Lädt alle deine Daten als JSON-Datei herunter (Datenauskunft). Die Datei lässt sich später wieder importieren.",
+      "hintOffline": "Ohne Verbindung entsteht die Datei aus den Daten auf diesem Gerät, im selben Format.",
+      "export": "Daten exportieren",
+      "done": "Export heruntergeladen.",
+      "doneOffline": "Export aus den Daten auf diesem Gerät heruntergeladen.",
+      "doneWithoutMirror": "Export aus den Daten auf diesem Gerät heruntergeladen. Profil und Einwilligungen fehlen, weil dieses Gerät sie noch nie mit Verbindung geladen hat.",
+      "failed": "Der Export ist fehlgeschlagen. Bitte versuche es später erneut."
+    },
+    "danger": {
+      "title": "Konto löschen",
+      "hint": "Löscht nach doppelter Bestätigung alle deine Daten und dein Konto beim Anmeldedienst unwiderruflich. Exportiere vorher deine Daten, wenn du sie behalten willst.",
+      "action": "Konto löschen",
+      "offline": "Konto löschen geht nur mit Verbindung.",
+      "confirmTitle": "Konto wirklich löschen?",
+      "consequences": "Alle deine Trainings, Pläne, Einstellungen und Einwilligungen werden gelöscht, ebenso dein Konto beim Anmeldedienst. Gym-Daten, die du für alle gepflegt hast, bleiben ohne deinen Namen erhalten. Das lässt sich nicht rückgängig machen.",
+      "pending": "Auf diesem Gerät warten noch {{count}} Änderungen auf Übertragung; sie gehen verloren.",
+      "continue": "Weiter",
+      "finalTitle": "Letzte Bestätigung",
+      "finalMessage": "Danach gibt es dein Konto nicht mehr, auch nicht auf deinen anderen Geräten.",
+      "word": "LÖSCHEN",
+      "delete": "Endgültig löschen",
+      "failed": "Das Konto ließ sich nicht löschen. Bitte versuche es später erneut."
     }
   }
 }

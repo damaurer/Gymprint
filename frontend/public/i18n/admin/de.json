@@ -79,6 +79,7 @@
       "open": "Keycloak-Konsole öffnen",
       "newWindow": "(öffnet in neuem Fenster)",
       "notConfigured": "Die Adresse der Keycloak-Konsole ist nicht eingerichtet (GYMPRINT_KEYCLOAK_CONSOLE_URL).",
+      "pendingDeletions": "Kontolöschungen mit Verzögerung: {{count}}. Die Daten sind gelöscht, nur das Konto im Anmeldedienst war nicht erreichbar. Gymprint versucht es automatisch weiter; bleibt die Zahl, Keycloak und den Service-Account gymprint-admin-client prüfen.",
       "notPublic": "Die Konsole soll nicht öffentlich erreichbar sein, sondern nur aus dem internen Netz oder über VPN."
     },
     "privacy": {

@@ -1,0 +1,202 @@
+package app.gymprint.account;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.gymprint.account.service.ConsentService;
+import app.gymprint.account.service.PrivacyNoticeService;
+import app.gymprint.config.KeycloakTestcontainer;
+import app.gymprint.example.service.ExampleNoteService;
+import app.gymprint.test.AbstractRepositoryIT;
+import app.gymprint.test.KeycloakBrowser;
+import app.gymprint.test.TestIds;
+import app.gymprint.test.TestUser;
+import dasniko.testcontainers.keycloak.KeycloakContainer;
+import jakarta.ws.rs.core.Response;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Abnahmekriterium 7 (#52): Nach der Kontolöschung stehen in keiner Tabelle mit {@code owner_id} mehr Zeilen der
+ * Person, Profil, Sitzungen und die eigene Einladung sind weg, und Keycloak kennt den Benutzer nicht mehr.
+ *
+ * <p>Die Tabellen kommen aus {@code information_schema}. Kommt eine neue Tabelle mit {@code owner_id} hinzu, schlägt
+ * der Test an, bis er für sie Daten anlegt; fehlt ihr ein {@code UserDataContributor}, bleiben danach Zeilen stehen.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(KeycloakTestcontainer.class)
+class AccountDeletionIT extends AbstractRepositoryIT {
+
+    private static final String PASSWORD = "Loeschen-2026!";
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private KeycloakContainer keycloak;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private JsonMapper json;
+
+    @Autowired
+    private ConsentService consents;
+
+    @Autowired
+    private PrivacyNoticeService notices;
+
+    @Autowired
+    private ExampleNoteService notes;
+
+    @BeforeEach
+    void setUp() {
+        KeycloakTestcontainer.allowRedirectsTo(keycloak, port);
+    }
+
+    @Test
+    void deletingTheAccountLeavesNoDataOfThePersonInTheDatabaseOrInKeycloak() throws Exception {
+        String username = "loeschen-" + TestIds.id().toString().substring(0, 8);
+        String subject = createKeycloakUser(username);
+        KeycloakBrowser browser = new KeycloakBrowser(port, keycloak.getAuthServerUrl());
+        browser.signIn(username, PASSWORD);
+        assertThat(browser.get("/api/account").statusCode()).isEqualTo(200);
+        UUID owner = jdbc.queryForObject("select id from user_profile where keycloak_subject = ?", UUID.class, subject);
+        TestUser other = newUser();
+
+        // Daten in jeder Tabelle mit owner_id
+        consents.accept(owner, notices.currentVersion());
+        Map<String, Runnable> creators = new LinkedHashMap<>();
+        creators.put("consent_record", () -> {});
+        creators.put("user_settings", () -> pushSettings(browser, owner));
+        creators.put("sync_change", () -> {});
+        creators.put("idempotency_key", () -> {});
+        creators.put("example_note", () -> notes.create(owner, null, "Kniebeugen"));
+        creators.values().forEach(Runnable::run);
+        notes.create(other.ownerId(), null, "Fremd");
+        // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
+        UUID received = insertInvitation(username + "@example.org", null, subject);
+        UUID sent = insertInvitation("gast-" + username + "@example.org", owner, null);
+
+        Set<String> ownerTables = ownerTables();
+        assertThat(ownerTables)
+            .as("Neue Tabelle mit owner_id: hier Testdaten anlegen und einen UserDataContributor ergänzen")
+            .isEqualTo(new TreeSet<>(creators.keySet()));
+        for (String table : ownerTables) {
+            assertThat(rows(table, owner)).as("Testdaten in %s", table).isPositive();
+        }
+        assertThat(sessionsOf(subject)).isPositive();
+
+        assertThat(browser.send("DELETE", "/api/account", null).statusCode()).isEqualTo(204);
+
+        for (String table : ownerTables) {
+            assertThat(rows(table, owner)).as("Zeilen der Person in %s", table).isZero();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from user_profile where id = ? or keycloak_subject = ?", Long.class, owner, subject)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from invitation where id = ?", Long.class, received)).isZero();
+        assertThat(jdbc.queryForObject("select invited_by from invitation where id = ?", UUID.class, sent)).isNull();
+        assertThat(sessionsOf(subject)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from account_deletion where keycloak_user_id = ?", Long.class, subject)).isZero();
+        assertThat(users().search(username, true)).isEmpty();
+
+        // Die Sitzung ist beendet, eine neue Anmeldung nicht mehr möglich
+        assertThat(browser.get("/api/account").statusCode()).isEqualTo(401);
+        KeycloakBrowser again = new KeycloakBrowser(port, keycloak.getAuthServerUrl());
+        assertThat(again.submitLogin(again.loginPage().body(), username, PASSWORD).statusCode()).isEqualTo(200);
+
+        // Daten anderer Personen bleiben
+        assertThat(rows("example_note", other.ownerId())).isOne();
+        assertThat(rows("consent_record", other.ownerId())).isOne();
+    }
+
+    /** Über die App wie ein Gerät: legt user_settings, sync_change und idempotency_key an. */
+    private void pushSettings(KeycloakBrowser browser, UUID owner) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", "settings");
+        op.put("id", owner);
+        op.put("op", "CREATE");
+        op.put("patch", Map.of("weightUnit", "lb"));
+        op.put("clientTs", Instant.now());
+        try {
+            var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private Set<String> ownerTables() {
+        return new TreeSet<>(
+            jdbc.queryForList(
+                "select table_name from information_schema.columns where table_schema = current_schema() and column_name = 'owner_id'",
+                String.class
+            )
+        );
+    }
+
+    private long rows(String table, UUID owner) {
+        // Tabellennamen kommen aus information_schema, nicht aus Eingaben
+        return jdbc.queryForObject("select count(*) from " + table + " where owner_id = ?", Long.class, owner);
+    }
+
+    private long sessionsOf(String subject) {
+        return jdbc.queryForObject("select count(*) from http_session where principal_name = ?", Long.class, subject);
+    }
+
+    private UUID insertInvitation(String email, UUID invitedBy, String keycloakUserId) {
+        UUID id = TestIds.id();
+        jdbc.update(
+            """
+            insert into invitation (id, version, created_at, updated_at, email, invited_by, by_admin, status, keycloak_user_id, sent_at, expires_at)
+            values (?, 0, now(), now(), ?, ?, false, ?, ?, now(), now() + interval '7 days')
+            """,
+            id,
+            email,
+            invitedBy,
+            keycloakUserId == null ? "OPEN" : "ACCEPTED",
+            keycloakUserId
+        );
+        return id;
+    }
+
+    private String createKeycloakUser(String username) {
+        UserRepresentation user = new UserRepresentation();
+        user.setUsername(username);
+        user.setEmail(username + "@example.org");
+        user.setFirstName("Lena");
+        user.setLastName("Löschen");
+        user.setEnabled(true);
+        user.setEmailVerified(true);
+        CredentialRepresentation password = new CredentialRepresentation();
+        password.setType(CredentialRepresentation.PASSWORD);
+        password.setValue(PASSWORD);
+        password.setTemporary(false);
+        user.setCredentials(List.of(password));
+        try (Response response = users().create(user)) {
+            assertThat(response.getStatus()).isEqualTo(201);
+            String path = response.getLocation().getPath();
+            return path.substring(path.lastIndexOf('/') + 1);
+        }
+    }
+
+    private UsersResource users() {
+        return keycloak.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).users();
+    }
+}

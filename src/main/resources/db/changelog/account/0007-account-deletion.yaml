@@ -1,0 +1,62 @@
+# Kontolöschung (#52, FA-AUTH-08): Outbox für das Löschen des Keycloak-Kontos. Die Fachdaten sind beim Eintrag schon
+# gelöscht; die Zeile hält nur die Keycloak-ID, bis Keycloak den Benutzer gelöscht hat, und verschwindet danach.
+databaseChangeLog:
+  - changeSet:
+      id: account-0007-account-deletion
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: account_deletion
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_account_deletion
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # Keycloak-Subject = Benutzer-ID in Keycloak; kein Fremdschlüssel, das Profil ist schon gelöscht
+              - column:
+                  name: keycloak_user_id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_attempt_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              # Nur die Art des Fehlers (z. B. KeycloakUnavailableException), nie Inhalte (TNFA-05)
+              - column:
+                  name: last_error
+                  type: varchar(128)
+        - addUniqueConstraint:
+            tableName: account_deletion
+            columnNames: keycloak_user_id
+            constraintName: ux_account_deletion_keycloak_user_id
+        - createIndex:
+            tableName: account_deletion
+            indexName: ix_account_deletion_next_attempt_at
+            columns:
+              - column:
+                  name: next_attempt_at

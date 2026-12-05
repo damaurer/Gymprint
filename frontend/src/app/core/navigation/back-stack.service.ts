@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 interface Entry {
   readonly id: number;
   readonly close: () => void;
-  /** Steht schon in der Browser-Historie (siehe push). */
-  inHistory: boolean;
+  /** Der Historieneintrag steht; vorher gibt es nichts zurückzunehmen. */
+  pushed: boolean;
 }
 
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -33,10 +33,9 @@ export interface BackIntercept {
  * Weg (Esc, Griff, Schaltfläche), räumt `release` den Historieneintrag mit history.back() auf.
  * Der Router sieht dabei dieselbe URL und navigiert nicht.
  *
- * history.back() wirkt erst später (popstate). Öffnet sich direkt danach das nächste Element
- * (Sheet schließt, Rückfrage öffnet), würde ein sofortiges pushState vor dem Zurückspringen landen
- * und die Historie stünde danach ohne Eintrag für das neue Element da. Neue Einträge warten deshalb,
- * bis alle eigenen history.back()-Aufrufe angekommen sind.
+ * history.back() wirkt erst später (popstate). Öffnet sich direkt danach das nächste Element, z. B. die
+ * zweite Rückfrage der Kontolöschung (#52), legt `push` dessen Eintrag erst danach an; sonst nähme das
+ * verspätete back() den neuen Eintrag heraus und das nächste Schließen ginge eine Seite zu weit.
  */
 @Injectable({ providedIn: 'root' })
 export class BackStackService {
@@ -59,11 +58,14 @@ export class BackStackService {
   }
 
   push(close: () => void): number {
-    const id = this.nextId++;
-    const entry: Entry = { id, close, inHistory: false };
+    const entry: Entry = { id: this.nextId++, close, pushed: false };
     this.entries.push(entry);
     if (this.ownBacks === 0) this.pushHistory(entry);
-    return id;
+    else
+      void this.settled().then(() => {
+        if (this.entries.includes(entry)) this.pushHistory(entry);
+      });
+    return entry.id;
   }
 
   /**
@@ -75,7 +77,7 @@ export class BackStackService {
     if (index < 0) return;
     const isTop = index === this.entries.length - 1;
     const [entry] = this.entries.splice(index, 1);
-    if (restoreHistory && isTop && entry.inHistory) {
+    if (restoreHistory && isTop && entry.pushed) {
       this.ownBacks++;
       this.window.history.back();
     }
@@ -124,6 +126,14 @@ export class BackStackService {
     };
   }
 
+  private pushHistory(entry: Entry): void {
+    this.window.history.pushState(
+      { ...(this.window.history.state ?? {}), gpBackStack: entry.id },
+      '',
+    );
+    entry.pushed = true;
+  }
+
   /** Wartet, bis eigene history.back()-Aufrufe verarbeitet sind. */
   private settled(): Promise<void> {
     if (this.ownBacks === 0) return Promise.resolve();
@@ -133,20 +143,9 @@ export class BackStackService {
   private onPopState(): void {
     if (this.ownBacks > 0) {
       this.ownBacks--;
-      if (this.ownBacks === 0) {
-        this.entries.filter((e) => !e.inHistory).forEach((e) => this.pushHistory(e));
-        this.waiting.splice(0).forEach((resolve) => resolve());
-      }
+      if (this.ownBacks === 0) this.waiting.splice(0).forEach((resolve) => resolve());
       return;
     }
     this.entries.pop()?.close();
-  }
-
-  private pushHistory(entry: Entry): void {
-    this.window.history.pushState(
-      { ...(this.window.history.state ?? {}), gpBackStack: entry.id },
-      '',
-    );
-    entry.inHistory = true;
   }
 }

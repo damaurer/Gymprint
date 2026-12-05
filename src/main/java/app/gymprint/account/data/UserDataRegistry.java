@@ -1,17 +1,22 @@
 package app.gymprint.account.data;
 
+import java.io.OutputStream;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.springframework.core.OrderComparator;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -44,6 +49,37 @@ public class UserDataRegistry {
         return document;
     }
 
+    /**
+     * Datenauskunft als Datei (#52, FA-SET-06, Format {@link UserDataExport}): schreibt die Abschnitte nacheinander
+     * direkt in {@code out}, ohne die Daten vorher im Speicher zu sammeln. {@code includeSection} wählt Abschnitte aus
+     * (der Client spiegelt damit die Abschnitte, die er nicht selbst führt); Abschnitte ohne Datensätze fehlen.
+     */
+    @Transactional(readOnly = true)
+    public void exportTo(UUID ownerId, Instant exportedAt, Predicate<String> includeSection, OutputStream out) {
+        try (JsonGenerator generator = json.createGenerator(out)) {
+            generator.writeStartObject();
+            generator.writeStringProperty("format", UserDataExport.FORMAT);
+            generator.writeNumberProperty("schemaVersion", UserDataExport.SCHEMA_VERSION);
+            generator.writePOJOProperty("exportedAt", exportedAt);
+            generator.writeName("sections");
+            generator.writeStartObject();
+            for (UserDataContributor contributor : contributors) {
+                if (includeSection.test(contributor.section())) {
+                    StreamingSectionWriter writer = new StreamingSectionWriter(generator, contributor.section());
+                    contributor.export(ownerId, writer);
+                    writer.finish();
+                }
+            }
+            generator.writeEndObject();
+            generator.writeEndObject();
+        }
+    }
+
+    /** Namen aller Abschnitte in Export-Reihenfolge. */
+    public List<String> sections() {
+        return contributors.stream().map(UserDataContributor::section).toList();
+    }
+
     /** Alle Abschnitte in einer Transaktion; im Trockenlauf wird nichts geschrieben. */
     @Transactional
     public List<ImportResult> importData(UUID ownerId, UserDataDocument document, ImportMode mode) {
@@ -69,10 +105,56 @@ public class UserDataRegistry {
         return Collections.unmodifiableMap(totals);
     }
 
-    /** Löscht alle Daten der Person in umgekehrter Reihenfolge (abhängige Daten zuerst, das Profil zuletzt). */
+    /**
+     * Löscht alle Daten der Person in umgekehrter Reihenfolge (abhängige Daten zuerst, das Profil zuletzt). Läuft bei
+     * der Kontolöschung (#52) in der Transaktion des Aufrufers, damit die Outbox für Keycloak mit committet.
+     */
     @Transactional
     public void deleteAll(UUID ownerId) {
         contributors.reversed().forEach(contributor -> contributor.deleteAll(ownerId));
+    }
+
+    /**
+     * Schreibt einen Abschnitt in den laufenden Export. Der Abschnitt beginnt erst mit dem ersten Datensatz; die
+     * Datensätze eines Typs müssen zusammenhängend kommen, weil jeder Typ genau ein JSON-Feld ist.
+     */
+    private static final class StreamingSectionWriter implements UserDataWriter {
+
+        private final JsonGenerator generator;
+        private final String section;
+        private final Collection<String> types = new HashSet<>();
+        private String currentType;
+
+        StreamingSectionWriter(JsonGenerator generator, String section) {
+            this.generator = generator;
+            this.section = section;
+        }
+
+        @Override
+        public void write(String type, Object record) {
+            if (!type.equals(currentType)) {
+                if (currentType == null) {
+                    generator.writeName(section);
+                    generator.writeStartObject();
+                } else {
+                    generator.writeEndArray();
+                }
+                if (!types.add(type)) {
+                    throw new IllegalStateException("Typ " + type + " im Abschnitt " + section + " nicht zusammenhängend");
+                }
+                currentType = type;
+                generator.writeName(type);
+                generator.writeStartArray();
+            }
+            generator.writePOJO(record);
+        }
+
+        void finish() {
+            if (currentType != null) {
+                generator.writeEndArray();
+                generator.writeEndObject();
+            }
+        }
     }
 
     private void requireUnique() {

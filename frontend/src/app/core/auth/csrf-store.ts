@@ -52,3 +52,17 @@ export function storeDataDbName(name: string | null): Promise<void> {
       : run('readwrite', (store) => store.put(name, DATA_DB_KEY));
   return change.then(() => undefined);
 }
+
+/**
+ * Löscht die Daten des Service Workers zur Sitzung (CSRF-Token, Name der lokalen Datenbank), z. B. nach der
+ * Kontolöschung (#52). Hält ein anderer Tab die Datenbank offen, wird sie gelöscht, sobald er sie schließt.
+ */
+export function clearSessionStore(): Promise<void> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve();
+  return new Promise((resolve) => {
+    const request = indexedDB.deleteDatabase(DB_NAME);
+    request.onsuccess = () => resolve();
+    request.onerror = () => resolve();
+    request.onblocked = () => resolve();
+  });
+}
