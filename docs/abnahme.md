@@ -1,6 +1,6 @@
 # Abnahme des MVP
 
-Nachweis der Abnahmekriterien 1 bis 11 und 14 bis 30 aus docs/01 §9 (#128, ADR 0101). Die Kriterien 12 und 13 gehören zur Ausbaustufe 2 und werden in #135 und #133 abgenommen; Kriterium 13 steht unten mit Nachweis über `ManufacturerSyncIT`. Dieses Dokument ist die Grundlage für den Start in #130: Maurer prüft es und bestätigt die Abnahme im Issue #128. Ohne diese Bestätigung gibt es keinen Start.
+Nachweis der Abnahmekriterien 1 bis 11 und 14 bis 30 aus docs/01 §9 (#128, ADR 0101). Die Kriterien 12 und 13 gehören zur Ausbaustufe 2 und werden in #135 und #133 abgenommen; sie stehen unten mit Nachweis über `ak-12.spec.ts` bzw. `ManufacturerSyncIT`. Dieses Dokument ist die Grundlage für den Start in #130: Maurer prüft es und bestätigt die Abnahme im Issue #128. Ohne diese Bestätigung gibt es keinen Start.
 
 ## Stand
 
@@ -39,6 +39,7 @@ Art: A bedeutet automatisiert, M bedeutet manuell auf einem realen Gerät mit Pr
 | 9 | Beinpresse zweimal defekt gemeldet, Vorschlag mit Begründung, altes Programm bleibt aktiv | A | `ak-09.spec.ts` | `ProgramAutomationIT` | offen | | | | |
 | 10 | Einen Austausch ablehnen, Rest annehmen, nicht erneut vorgeschlagen | A | `ak-10.spec.ts` | `ProgramProposalDecisionIT` | offen | | | | |
 | 11 | Ohne Gesundheitseinwilligung kein Bezug auf Körperdaten oder Einschränkungen | A | `ak-11.spec.ts` (`@ki`) | `ProgramProposalIT`, `AnonymizationIT` | offen | | | | |
+| 12 | Neues Gym aus der Vorlage „typisches Fitnessstudio“ in unter fünf Minuten auf dem Smartphone, ohne Gewichtsbereiche von Hand (Ausbaustufe 2, #135) | A + M | `ak-12.spec.ts` (Zeit und Eingaben im Nachweis) | `GymStockIT` (Vorlagen, Typmodelle) | offen | | | | |
 | 13 | Hersteller ändert den Gewichtsbereich, nach der nächsten regelmäßigen Abfrage zeigen alle Geräte des Modells den neuen Bereich, außer bewusst abweichenden (Ausbaustufe 2, #133) | A | `ak-13.spec.ts` (nur Verweis) | `ManufacturerSyncIT` (Beispieldatei aus #131, feste Uhr) | offen | | | | |
 | 14 | Standort des Anbieters ohne Rückfrage, ohne Zustimmung festes Gym vorausgewählt | A, M | `ak-14.spec.ts` | | offen | | | | |
 | 15 | Training ohne Gym mit Hinweis | A | `ak-15.spec.ts` | | offen | | | | |
@@ -97,6 +98,7 @@ Geprüft wird auf zwei realen Telefonen: einem Android-Gerät mit Chrome und ein
 |---|---|
 | 2 | Echter Flugmodus während des Trainings, App schließen und wieder öffnen, danach auf dem zweiten Telefon sichtbar |
 | 5 | Erinnerung 18:00 Uhr bei geschlossener App; iPhone nur mit installierter PWA |
+| 12 | Eine reale Person ohne Vorkenntnis richtet auf dem eigenen Smartphone ein Gym aus der Vorlage „typisches Fitnessstudio“ ein; Stoppuhr ab „Gym anlegen“ bis zur Gym-Seite, Ziel unter fünf Minuten |
 | 14 | Standortfreigabe im Betriebssystem, im Anbieter-Studio ohne Rückfrage, ohne Freigabe festes Gym |
 | 16 | Erstgespräch per Sprache mit echtem Mikrofon, Schulterangabe, Einwilligung |
 | 17 | 5 Übungen, 15 Sätze nur per Sprache, im Flugmodus mit geladenem Sprachpaket |

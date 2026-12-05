@@ -75,7 +75,10 @@
       "notFoundTitle": "Gym not found",
       "notFound": "This gym does not exist (any more). Offline you will only find your own gyms.",
       "toSearch": "Go to gym search",
-      "addEquipment": "Add equipment"
+      "addEquipment": "Add equipment",
+      "makers": "Manufacturers: {{names}}",
+      "makersNone": "No manufacturers set",
+      "makersEdit": "Change manufacturers"
     },
     "new": {
       "step": "Add gym · step {{step}} of {{total}}",
@@ -281,7 +284,8 @@
       "origin": {
         "member": "recorded by members",
         "manufacturer": "manufacturer data",
-        "admin": "maintained by Gymprint"
+        "admin": "maintained by Gymprint",
+        "type": "from the equipment type"
       },
       "originStand": "{{origin}} · as of {{date}}",
       "originSource": "{{text}} · Source: {{source}}",
@@ -323,7 +327,9 @@
       "effective": {
         "defective": "broken",
         "removed": "gone"
-      }
+      },
+      "deviatesManufacturer": "differs from the manufacturer ({{value}})",
+      "restoreManufacturer": "Restore manufacturer value"
     },
     "setup": {
       "count": "{{count}} pieces of equipment recorded",
@@ -421,7 +427,8 @@
         "gym-blocked": "Gym blocked",
         "gym-unblocked": "Gym unblocked",
         "gym-merged": "Gyms merged",
-        "equipment-model-replaced": "Equipment record merged"
+        "equipment-model-replaced": "Equipment record merged",
+        "gym-manufacturers-changed": "Manufacturers changed"
       },
       "field": {
         "name": "Name",
@@ -438,7 +445,8 @@
         "weightMax": "Weight to",
         "weightStep": "Step",
         "manufacturerText": "Manufacturer",
-        "modelText": "Model"
+        "modelText": "Model",
+        "manufacturers": "Manufacturers"
       },
       "override": {
         "added": "possible here",
@@ -585,6 +593,48 @@
       "copy": "Create own home gym as a copy",
       "copied": "Copy created.",
       "dismiss": "Dismiss"
+    },
+    "makers": {
+      "title": "Which manufacturers are in the gym?",
+      "editTitle": "Manufacturers of the gym",
+      "text": "With manufacturers, weight ranges and exercises come from the model data. Afterwards you only tick what is there.",
+      "chosen": "Selected · {{count}}",
+      "removeOf": "Remove {{name}}",
+      "none": "No manufacturer selected yet.",
+      "search": "Search manufacturers",
+      "noMatch": "No manufacturer found.",
+      "models": "{{count}} models",
+      "modelsOne": "1 model",
+      "frequent": "Common manufacturers",
+      "provider": "at other locations",
+      "offline": "You can't assign manufacturers while offline. Start with a template, which also works offline.",
+      "unknown": "Manufacturer unknown",
+      "save": "Save",
+      "notYet": "The gym hasn't been uploaded yet. Try again in a moment.",
+      "saved": "Manufacturers saved.",
+      "failed": "The manufacturers couldn't be saved right now. Try again in a moment."
+    },
+    "template": {
+      "title": "How do you want to start?",
+      "text": "A template suggests the usual equipment. Tick what is there and adjust the quantity.",
+      "types": "{{count}} kinds of equipment",
+      "unavailable": "The templates haven't loaded yet. You can start without a template.",
+      "none": "Without a template"
+    },
+    "stock": {
+      "title": "What's in the gym?",
+      "template": "Template: {{name}}",
+      "makers": "Manufacturers: {{names}}",
+      "offline": "While offline, Gymprint uploads the ticked equipment with the next sync.",
+      "filter": "Filter by manufacturer",
+      "all": "All",
+      "check": "Selected",
+      "discontinued": "discontinued",
+      "emptyTitle": "No models",
+      "empty": "Gymprint doesn't know any models of these manufacturers yet. Add the equipment yourself.",
+      "unavailableTitle": "Models not available",
+      "unavailable": "Gymprint doesn't know the models of these manufacturers offline yet. Start with a template or try again online.",
+      "failed": "The equipment couldn't be added right now. Try again in a moment."
     }
   }
 }

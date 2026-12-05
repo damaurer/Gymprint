@@ -17,7 +17,32 @@ export const routes: Routes = [
     data: { title: 'area.gymNew', back: '/gyms' } satisfies PageData,
   },
   {
-    // Geräteliste beim Einrichten („Schritt 2 von 2“, #84)
+    // `GymHersteller` (#135, Schritt 2 von 4); `?edit=1` von der Gym-Seite
+    path: ':id/manufacturers',
+    loadComponent: () => import('./gym-manufacturers').then((m) => m.GymManufacturers),
+    data: {
+      title: 'area.gymManufacturers',
+      back: (params) => `/gyms/${params['id']}`,
+    } satisfies PageData,
+  },
+  {
+    // Vorlage wählen (#135, Schritt 3 von 4, nur ohne Hersteller)
+    path: ':id/template',
+    loadComponent: () => import('./gym-template').then((m) => m.GymTemplate),
+    data: {
+      title: 'area.gymTemplate',
+      back: (params) => `/gyms/${params['id']}/manufacturers`,
+    } satisfies PageData,
+  },
+  {
+    // `GymAbhakliste` aus Herstellern oder `?template=` (#135, Schritt 4 von 4); Vorschau braucht `exercises`
+    path: ':id/stock',
+    canMatch: [withAreaTranslations('exercises')],
+    loadComponent: () => import('./gym-stock').then((m) => m.GymStock),
+    data: { title: 'area.gymStock', back: (params) => `/gyms/${params['id']}` } satisfies PageData,
+  },
+  {
+    // Geräteliste beim Einrichten (#84; seit #135 nach Abhakliste oder „Ohne Vorlage“)
     path: ':id/setup',
     // Muskelgruppen der ausführbaren Übungen (#85) aus dem Bereich `exercises`
     canMatch: [withAreaTranslations('exercises')],

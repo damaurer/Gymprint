@@ -31,7 +31,7 @@ import { type FinishChoice, FinishSheet } from './finish-sheet';
 import { SourceSheet, type SourceSheetData } from './source-sheet';
 
 /**
- * Geräteliste beim Einrichten (#84, „Schritt 2 von 2“ nach `GymNameOrt`): oben der Zähler „3 Geräte erfasst ·
+ * Geräteliste beim Einrichten (#84; seit #135 nach Abhakliste oder „Ohne Vorlage“): oben der Zähler „3 Geräte erfasst ·
  * 42 Übungen ausführbar“ (#85, lokal nach FR-11), darunter die Geräte mit Anzahl und Gewichtsbereich, dazu „Als Kopie eines anderen
  * Gyms starten“ (nur solange das Gym leer ist) und „Gerät hinzufügen“; unten „Fertig“ mit der Frage nach festem Gym
  * oder Favorit. Ab Tablet quer rechts die Vorschau der ausführbaren Übungen (#85), live bei jeder Änderung.
@@ -40,7 +40,6 @@ import { SourceSheet, type SourceSheetData } from './source-sheet';
   selector: 'gp-gym-setup',
   imports: [Button, EmptyState, EquipmentList, ExecutableList, Icon, Skeleton, TranslatePipe],
   template: `
-    <p class="step">{{ 'gyms.new.step' | translate: { step: 2, total: 2 } }}</p>
     @if (gym(); as g) {
       <div class="layout" [class.wide]="wide()">
         <section class="main" aria-labelledby="gym-setup-title" data-testid="gym-setup">
@@ -95,7 +94,6 @@ import { SourceSheet, type SourceSheetData } from './source-sheet';
       gap: var(--gp-space-3);
     }
 
-    .step,
     .label {
       font: var(--gp-text-label);
       letter-spacing: var(--gp-tracking-label);

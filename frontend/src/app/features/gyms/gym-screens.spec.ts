@@ -294,7 +294,7 @@ describe('Homegyms (#89)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Homegym anlegen' }));
     expect(open).toHaveBeenCalledWith(HomegymNewSheet, expect.anything());
     await vi.waitFor(() => expect(store.createHome).toHaveBeenCalledWith('Garage 2'));
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/gyms/home-new/setup'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/gyms/home-new/template'));
   });
 
   it('shows an own home gym without address and with “Teilen”', async () => {
@@ -501,7 +501,9 @@ describe('GymNew', () => {
       }),
     );
     await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith(['/gyms', 'new-id', 'setup'], { replaceUrl: true }),
+      expect(navigate).toHaveBeenCalledWith(['/gyms', 'new-id', 'manufacturers'], {
+        replaceUrl: true,
+      }),
     );
   });
 });

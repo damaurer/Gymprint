@@ -40,7 +40,15 @@ public class EquipmentStore {
      * (Gyms mit dem Gerät, ohne entfernte), dann nach Ähnlichkeit und Name.
      */
     public List<ModelHit> search(String query, String typeId, UUID providerId, int offset, int limit) {
-        return search(query, typeId, providerId, null, offset, limit);
+        return search(query, typeId, providerId, null, null, offset, limit);
+    }
+
+    /**
+     * Gerätesuche beim Einrichten (#135): Modelle der Hersteller, die dem Gym {@code gymId} zugewiesen sind, stehen vor
+     * allen anderen; eingestellte Modelle bleiben wählbar.
+     */
+    public List<ModelHit> search(String query, String typeId, UUID providerId, UUID gymId, int offset, int limit) {
+        return search(query, typeId, providerId, gymId, null, offset, limit);
     }
 
     /**
@@ -49,7 +57,15 @@ public class EquipmentStore {
      * genau dieser Prüfstatus.
      */
     public List<ModelHit> search(String query, String typeId, UUID providerId, String reviewStatus, int offset, int limit) {
-        MapSqlParameterSource params = new MapSqlParameterSource().addValue("offset", offset).addValue("limit", limit).addValue("provider", providerId);
+        return search(query, typeId, providerId, null, reviewStatus, offset, limit);
+    }
+
+    private List<ModelHit> search(String query, String typeId, UUID providerId, UUID gymId, String reviewStatus, int offset, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource()
+            .addValue("offset", offset)
+            .addValue("limit", limit)
+            .addValue("provider", providerId)
+            .addValue("gym", gymId);
         StringBuilder where = new StringBuilder("true");
         if (reviewStatus == null) {
             // Herstellermodelle mit unbekanntem Gerätetyp wirken erst nach Freigabe (#133, FA-HERST-05)
@@ -78,9 +94,11 @@ public class EquipmentStore {
               (select count(distinct ge.gym_id) from gym_equipment ge where ge.equipment_model_id = m.id and ge.status <> 'removed') as gym_count,
               (cast(:provider as uuid) is not null and exists (select 1 from gym_equipment ge join gym g on g.id = ge.gym_id
                  where ge.equipment_model_id = m.id and ge.status <> 'removed' and g.provider_id = cast(:provider as uuid))) as same_provider,
+              (cast(:gym as uuid) is not null and m.manufacturer_id is not null and exists (select 1 from gym_manufacturer gm
+                 where gm.gym_id = cast(:gym as uuid) and gm.manufacturer_id = m.manufacturer_id)) as gym_manufacturer,
               %s as score, m.name
             from equipment_model m where %s
-            order by same_provider desc, gym_count desc, score desc, m.name, m.id offset :offset limit :limit""".formatted(similarity, where);
+            order by gym_manufacturer desc, same_provider desc, gym_count desc, score desc, m.name, m.id offset :offset limit :limit""".formatted(similarity, where);
         return jdbc.query(sql, params, (rs, i) -> new ModelHit(rs.getObject("id", UUID.class), rs.getInt("gym_count"), rs.getBoolean("same_provider")));
     }
 
@@ -311,21 +329,24 @@ public class EquipmentStore {
     /** Bezeichnungen der Datensätze mit der Übung (Löschschutz) und ihre Zahl (Prüfliste). */
     public List<String> modelNamesUsing(UUID exerciseId) {
         return jdbc.queryForList(
-            "select m.name from equipment_model m join equipment_model_exercise e on e.equipment_model_id = m.id where e.exercise_id = :id order by m.name limit 20",
+            "select m.name from equipment_model m join equipment_model_exercise e on e.equipment_model_id = m.id where e.exercise_id = :id and not (m.origin = 'type' and e.origin = 'auto') order by m.name limit 20",
             new MapSqlParameterSource("id", exerciseId),
             String.class
         );
     }
 
     public long countModelsUsing(UUID exerciseId) {
-        Long count = jdbc.queryForObject("select count(*) from equipment_model_exercise where exercise_id = :id", new MapSqlParameterSource("id", exerciseId), Long.class);
+        Long count = jdbc.queryForObject("select count(*) from equipment_model_exercise e where e.exercise_id = :id and not (e.origin = 'auto' and exists (select 1 from equipment_model t where t.id = e.equipment_model_id and t.origin = 'type'))", new MapSqlParameterSource("id", exerciseId), Long.class);
         return count == null ? 0 : count;
     }
 
-    /** Wie {@link #countModelsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“). */
+    /**
+     * Wie {@link #countModelsUsing} für alle Übungen mit mindestens einer Verwendung (#104, Prüfliste „Beschreibungen“).
+     * Pflichtübungen der Typmodelle (#135, ADR 0107) sind Katalogdaten, keine Verwendung, und zählen in allen drei Abfragen nicht.
+     */
     public java.util.Map<UUID, Long> countModelsByExercise() {
         java.util.Map<UUID, Long> counts = new java.util.HashMap<>();
-        jdbc.query("select exercise_id, count(*) from equipment_model_exercise group by exercise_id", java.util.Map.of(), rs -> {
+        jdbc.query("select e.exercise_id, count(*) from equipment_model_exercise e where not (e.origin = 'auto' and exists (select 1 from equipment_model t where t.id = e.equipment_model_id and t.origin = 'type')) group by e.exercise_id", java.util.Map.of(), rs -> {
             counts.put(rs.getObject(1, UUID.class), rs.getLong(2));
         });
         return counts;

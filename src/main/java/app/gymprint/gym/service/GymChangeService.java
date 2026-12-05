@@ -70,6 +70,11 @@ public class GymChangeService {
      * soweit sie nicht als abweichend markiert sind. Ohne Person; im Verlauf als „Herstellerdaten“.
      */
     public static final String MANUFACTURER_DATA = "manufacturer-data";
+    /**
+     * Hersteller des Gyms geändert (#135): alter und neuer Wert als {@code manufacturers} (Namen in Reihenfolge). Nicht
+     * rückgängig zu machen; die Zuweisung steuert nur Auswahl und Suche beim Einrichten.
+     */
+    public static final String GYM_MANUFACTURERS_CHANGED = "gym-manufacturers-changed";
 
     /**
      * Arten, die jede Person rückgängig machen kann (FA-GYM-14): Stammdaten, Geräte und Zuordnungen. Anlegen eines Gyms

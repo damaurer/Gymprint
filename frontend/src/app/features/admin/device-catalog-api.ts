@@ -101,7 +101,7 @@ export interface ImportCounts {
 
 export interface CatalogImport {
   readonly id: string;
-  readonly kind: 'device-types' | 'assignments' | 'manufacturers';
+  readonly kind: 'device-types' | 'assignments' | 'manufacturers' | 'templates';
   readonly status: 'previewed' | 'executed' | 'discarded';
   readonly dataVersion: string;
   readonly currentVersion: string | null;

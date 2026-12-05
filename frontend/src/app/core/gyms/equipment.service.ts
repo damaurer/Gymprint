@@ -64,6 +64,11 @@ export interface ChecklistEntry {
   readonly fromSource: boolean;
 }
 
+/** Ergebnis der Übernahme aus Vorlage oder Herstellermodellen (#135). */
+export type AdoptAllResult =
+  | { readonly kind: 'saved'; readonly adopted: number; readonly failed: number }
+  | { readonly kind: 'queued'; readonly adopted: number };
+
 export type CopyResult =
   | {
       readonly kind: 'copied';
@@ -414,6 +419,55 @@ export class EquipmentStore {
     return { kind: 'queued', adopted: checked.length };
   }
 
+  /**
+   * Übernimmt viele Geräte auf einmal (#135, Abhakliste aus Vorlage oder Herstellermodellen, docs/02 §3.7.11): online
+   * und mit übertragenem Gym als Sammelpflege (je Aufruf höchstens `EQUIPMENT_LIMITS.batch`), sonst – und für den Rest,
+   * wenn die Verbindung mittendrin abreißt – über die Warteschlange. Jedes Gerät steht sofort lokal.
+   */
+  async adoptAll(
+    gymId: string,
+    entries: readonly { readonly model: EquipmentModel; readonly values: EquipmentValues }[],
+  ): Promise<AdoptAllResult> {
+    const changes = entries.map((entry) =>
+      this.adoptChange(crypto.randomUUID(), gymId, entry.model, entry.values),
+    );
+    if (changes.length === 0) return { kind: 'saved', adopted: 0, failed: 0 };
+    if (!this.connectivity.online() || !(await this.onServer(gymId))) {
+      await this.store.writeAll(changes);
+      void this.sync.sync();
+      return { kind: 'queued', adopted: changes.length };
+    }
+    let adopted = 0;
+    let failed = 0;
+    for (let start = 0; start < changes.length; start += EQUIPMENT_LIMITS.batch) {
+      const chunk = changes.slice(start, start + EQUIPMENT_LIMITS.batch);
+      let response: { results: { status: string; equipment: Record<string, unknown> | null }[] };
+      try {
+        response = await firstValueFrom(
+          this.http.post<typeof response>(
+            `/api/gyms/${encodeURIComponent(gymId)}/equipment/batch`,
+            { items: chunk.map((change) => ({ ...change.patch, id: change.id })) },
+          ),
+        );
+      } catch (error) {
+        if (!unreachable(error)) throw error;
+        const rest = changes.slice(start);
+        await this.store.writeAll(rest);
+        void this.sync.sync();
+        return { kind: 'queued', adopted: adopted + rest.length };
+      }
+      const applied: Record<string, unknown>[] = [];
+      for (const result of response.results) {
+        if (result.status === 'applied' && result.equipment) {
+          applied.push(result.equipment);
+          adopted++;
+        } else if (result.status !== 'applied') failed++;
+      }
+      await this.putServer(applied);
+    }
+    return { kind: 'saved', adopted, failed };
+  }
+
   private async copyOnline(
     gymId: string,
     sourceId: string,
@@ -521,7 +575,7 @@ export class EquipmentStore {
   }
 
   /** Das Gym ist beim Server (nicht nur offline angelegt); wartet kurz auf einen laufenden Abgleich. */
-  private async onServer(gymId: string): Promise<boolean> {
+  async onServer(gymId: string): Promise<boolean> {
     const db = await this.store.database();
     const pending = async () =>
       (await db.outbox.where('[entity+id]').equals(['gym', gymId]).count()) > 0;

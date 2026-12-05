@@ -29,6 +29,7 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import { GymStockService } from '../../core/gyms/gym-stock.service';
 import { BackStackService } from '../../core/navigation/back-stack.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LocalStore } from '../../core/offline/local-store.service';
@@ -204,6 +205,28 @@ type Tab = 'equipment' | 'exercises';
             </div>
           </dl>
 
+          @if (!homegym(g) && g.version !== undefined) {
+            <p class="makers" data-testid="gym-makers">
+              <span>
+                {{
+                  makers().length > 0
+                    ? ('gyms.page.makers' | translate: { names: makers().join(', ') })
+                    : ('gyms.page.makersNone' | translate)
+                }}
+              </span>
+              @if (maintain(g) && g.status === 'active') {
+                <a
+                  gpButton="text"
+                  data-testid="gym-makers-edit"
+                  [routerLink]="['/gyms', g.id, 'manufacturers']"
+                  [queryParams]="{ edit: 1 }"
+                >
+                  {{ 'gyms.page.makersEdit' | translate }}
+                </a>
+              }
+            </p>
+          }
+
           @if (wide()) {
             <div class="columns" [class.three]="desktop() && g.version !== undefined">
               <section class="column" aria-labelledby="gym-equipment">
@@ -340,6 +363,15 @@ type Tab = 'equipment' | 'exercises';
       gap: var(--gp-space-3);
     }
 
+    .makers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gp-space-2);
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-body-s);
+    }
+
     .counts {
       display: flex;
       gap: var(--gp-space-6);
@@ -410,6 +442,7 @@ export class GymPage {
   private readonly localStore = inject(LocalStore);
   private readonly connectivity = inject(ConnectivityService);
   private readonly equipment = inject(EquipmentStore);
+  private readonly stock = inject(GymStockService);
   private readonly adder = inject(EquipmentAdder);
   private readonly executability = inject(ExecutabilityService);
   private readonly sheets = inject(SheetService);
@@ -447,6 +480,13 @@ export class GymPage {
   protected readonly missing = signal(false);
   protected readonly tab = signal<Tab>('equipment');
   protected readonly offline = this.connectivity.offline;
+
+  protected homegym(gym: Gym): boolean {
+    return isHomegym(gym);
+  }
+
+  /** Zugewiesene Hersteller (#135), Namen in Reihenfolge; leer ohne oder solange unbekannt. */
+  protected readonly makers = signal<readonly string[]>([]);
 
   protected readonly fromMirror = computed(() => this.loaded()?.fromMirror ?? false);
 
@@ -649,6 +689,12 @@ export class GymPage {
     this.loaded.set({ id, ...result });
     void this.equipment.refresh(result.gym.id).catch(() => false);
     void this.executability.refresh(result.gym.id).catch(() => false);
+    void this.stock
+      .manufacturers(result.gym.id)
+      .then((makers) => {
+        if (id === this.id()) this.makers.set(makers?.assigned.map((maker) => maker.name) ?? []);
+      })
+      .catch(() => undefined);
     // Zusammengeführt: auf das Ziel umleiten (eigene Adresse, Zurück führt nicht zurück aufs alte)
     if (result.gym.id !== id)
       await this.router.navigate(['/gyms', result.gym.id], { replaceUrl: true });

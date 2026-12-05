@@ -941,12 +941,13 @@
       "addManufacturer": "Hersteller anlegen",
       "manufacturerSaved": "Hersteller gespeichert.",
       "imports": "Katalogdateien einspielen",
-      "importHint": "Gerätetypen, Zuordnung oder Hersteller als JSON-Datei. Zuerst gibt es eine Vorschau als Probelauf; Änderungen der Administration bleiben stehen.",
+      "importHint": "Gerätetypen, Zuordnung, Hersteller oder Gym-Vorlagen als JSON-Datei. Zuerst gibt es eine Vorschau als Probelauf; Änderungen der Administration bleiben stehen.",
       "importFile": "Datei wählen",
       "kinds": {
         "device-types": "Gerätetypen",
         "assignments": "Zuordnung",
-        "manufacturers": "Hersteller"
+        "manufacturers": "Hersteller",
+        "templates": "Gym-Vorlagen"
       },
       "currentVersion": "Aktuelle Fassung: {{version}}",
       "counts": "{{created}} neu, {{updated}} geändert, {{removed}} entfernt, {{unchanged}} unverändert, {{kept}} bleiben wegen Änderungen der Administration.",

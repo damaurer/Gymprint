@@ -941,12 +941,13 @@
       "addManufacturer": "Add manufacturer",
       "manufacturerSaved": "Manufacturer saved.",
       "imports": "Import catalogue files",
-      "importHint": "Device types, assignments or manufacturers as a JSON file. A dry-run preview comes first; changes made by the administration stay.",
+      "importHint": "Device types, assignments, manufacturers or gym templates as a JSON file. A dry-run preview comes first; changes made by the administration stay.",
       "importFile": "Choose file",
       "kinds": {
         "device-types": "Device types",
         "assignments": "Assignments",
-        "manufacturers": "Manufacturers"
+        "manufacturers": "Manufacturers",
+        "templates": "Gym templates"
       },
       "currentVersion": "Current version: {{version}}",
       "counts": "{{created}} new, {{updated}} changed, {{removed}} removed, {{unchanged}} unchanged, {{kept}} kept because of changes by the administration.",

@@ -517,7 +517,6 @@ describe('GymSetup', () => {
     await vi.waitFor(() =>
       expect(screen.getByText('0 Geräte erfasst · 0 Übungen ausführbar')).toBeTruthy(),
     );
-    expect(screen.getByText('Gym anlegen · Schritt 2 von 2')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Als Kopie eines anderen Gyms starten/ }),
     ).toBeTruthy();

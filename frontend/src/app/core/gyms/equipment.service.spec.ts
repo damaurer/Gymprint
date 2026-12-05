@@ -468,6 +468,43 @@ describe('EquipmentStore', () => {
     expect(entries.map((entry) => entry.patch?.['modelId'])).toEqual(['m1']);
   });
 
+  it('adopts a whole checklist online in one batch and stores what the server applied (#135)', async () => {
+    const { db, store, http } = await setup();
+    const done = store.adoptAll('g9', [
+      { model: CABLE, values: { quantity: 2, area: 'Kabel' } },
+      { model: { ...CABLE, id: 'm2' }, values: { quantity: 1 } },
+    ]);
+    const batch = await vi.waitFor(() => http.expectOne('/api/gyms/g9/equipment/batch'));
+    const items = batch.request.body.items as Record<string, unknown>[];
+    expect(items.map((item) => [item['action'], item['modelId'], item['quantity']])).toEqual([
+      ['adopt', 'm1', 2],
+      ['adopt', 'm2', 1],
+    ]);
+    batch.flush({
+      results: [
+        { status: 'applied', equipment: served(items[0]['id'] as string, 'g9') },
+        { status: 'rejected', equipment: null },
+      ],
+    });
+    expect(await done).toEqual({ kind: 'saved', adopted: 1, failed: 1 });
+    expect(await db.records('gym-equipment').count()).toBe(1);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('adopts a whole checklist through the queue when offline (#135)', async () => {
+    const { db, store, sync } = await setup({ online: false });
+    const result = await store.adoptAll('g9', [
+      { model: CABLE, values: { quantity: 2 } },
+      { model: { ...CABLE, id: 'm2' }, values: {} },
+    ]);
+    expect(result).toEqual({ kind: 'queued', adopted: 2 });
+    expect((await db.outbox.toArray()).map((entry) => entry.patch?.['modelId'])).toEqual([
+      'm1',
+      'm2',
+    ]);
+    expect(sync.sync).toHaveBeenCalled();
+  });
+
   it('moves devices of a local gym to the existing one and drops them when the gym is rejected', async () => {
     const { db, store } = await setup({ online: false });
     const kept = await store.adopt('local-gym', CABLE);

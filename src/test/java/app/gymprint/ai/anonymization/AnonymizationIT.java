@@ -166,9 +166,10 @@ class AnonymizationIT extends AbstractRepositoryIT {
 
         assertThat(answer).isEqualTo("Fertig.");
         List<String> sent = sentWith(model);
-        assertThat(sent).hasSize(2);
+        List<String> chat = withoutBackgroundJobs(sent);
+        assertThat(chat).hasSize(2);
         assertThat(AiCanary.leaks(sent, today())).as("Markierungen beim Anbieter").isEmpty();
-        assertThat(sent.get(1)).doesNotContain(owner.toString());
+        assertThat(chat.get(1)).doesNotContain(owner.toString());
     }
 
     @Autowired
@@ -208,7 +209,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
         }
 
         List<String> sent = sentWith(model);
-        assertThat(sent).hasSize(2);
+        assertThat(withoutBackgroundJobs(sent)).hasSize(2);
         for (String body : sent) {
             assertThat(body).as("Kontrahenten-Daten beim Anbieter").doesNotContain(RIVAL_MARKERS);
         }
@@ -444,6 +445,15 @@ class AnonymizationIT extends AbstractRepositoryIT {
             suffix = UUID.randomUUID().toString();
         } while (!AiCanary.leaks(List.of(suffix), today()).isEmpty());
         return suffix;
+    }
+
+    /**
+     * Ohne die Anfragen von Hintergrundaufgaben, die ein Werkzeug anstößt (Wunsch-Auswertung des Programmvorschlags,
+     * {@code ProgramProposalJob}). Ob sie vor der Prüfung schon gesendet sind, hängt vom Zeitpunkt ab; auf Markierungen
+     * werden sie trotzdem geprüft.
+     */
+    private static List<String> withoutBackgroundJobs(List<String> sent) {
+        return sent.stream().filter(body -> !body.contains("Leite aus dem Wunsch der Person") && !body.contains("Extract conditions for a training program")).toList();
     }
 
     private static List<String> sentWith(String model) throws Exception {

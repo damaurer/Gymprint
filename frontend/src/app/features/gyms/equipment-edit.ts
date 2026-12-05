@@ -118,9 +118,9 @@ interface ExerciseRow {
                 @if (deviates(device, field); as modelValue) {
                   <p class="deviates" role="note">
                     <gp-icon name="warning" />
-                    {{ 'gyms.edit.deviates' | translate: { value: modelValue } }}
+                    {{ deviatesKey(device) | translate: { value: modelValue } }}
                     <button gpButton="text" type="button" (click)="restore(field)">
-                      {{ 'gyms.edit.restore' | translate }}
+                      {{ restoreKey(device) | translate }}
                     </button>
                   </p>
                 }
@@ -518,6 +518,17 @@ export class EquipmentEdit {
         ? sourceAttribution(device.sourceId, this.catalog.catalog())
         : null;
     return attribution ? this.t('gyms.edit.originSource', { text, source: attribution }) : text;
+  }
+
+  /** Bei Herstellermodellen „weicht vom Hersteller ab“ (#135, FR-19), sonst vom Gerätedatensatz. */
+  protected deviatesKey(device: GymEquipment): string {
+    return device.origin === 'manufacturer'
+      ? 'gyms.edit.deviatesManufacturer'
+      : 'gyms.edit.deviates';
+  }
+
+  protected restoreKey(device: GymEquipment): string {
+    return device.origin === 'manufacturer' ? 'gyms.edit.restoreManufacturer' : 'gyms.edit.restore';
   }
 
   /** Wert des Datensatzes als Text, wenn das Gerät hier abweicht und er bekannt ist; sonst leer. */

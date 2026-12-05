@@ -47,15 +47,15 @@ const AREA_TYPES: ReadonlySet<string> = new Set([
 /**
  * Bildschirm `GymNameOrt` (#82, docs/04 §5.19, FA-GYM-01/-02/-07/-25): Name, Adresse mit Vorschlägen (#81), Ort,
  * Postleitzahl und Land; während der Eingabe erscheinen ähnliche Gyms mit „Das ist es“, das statt einer Neuanlage
- * das vorhandene Gym öffnet. Im MVP entfallen „Hersteller“ und „Vorlage“: Nach Name und Ort folgt direkt die
- * Geräteliste des neuen Gyms (`GymSetup`, #84) mit „Als Kopie eines anderen Gyms starten“, am Ende die Frage „Als
- * festes Gym hinterlegen?“ bzw. „Zu Favoriten?“. Angelegt wird über die Warteschlange, offline wie online.
+ * das vorhandene Gym öffnet. Danach folgen „Hersteller“ (`GymHersteller`, #135), ohne Hersteller „Vorlage“ und die
+ * Abhakliste (`GymAbhakliste`), am Ende die Frage „Als festes Gym hinterlegen?“ bzw. „Zu Favoriten?“. Angelegt wird
+ * über die Warteschlange, offline wie online.
  */
 @Component({
   selector: 'gp-gym-new',
   imports: [AddressField, Button, Field, Icon, Input, List, RouterLink, TranslatePipe],
   template: `
-    <p class="step">{{ 'gyms.new.step' | translate: { step: 1, total: 2 } }}</p>
+    <p class="step">{{ 'gyms.new.step' | translate: { step: 1, total: 4 } }}</p>
     <form class="form" novalidate (submit)="$event.preventDefault(); next()">
       <h2 class="title">{{ 'gyms.new.title' | translate }}</h2>
       <gp-field [label]="'gyms.new.name' | translate" [required]="true" [error]="nameError()">
@@ -365,8 +365,8 @@ export class GymNew {
         createDespiteDuplicates: this.candidates().length > 0,
       });
       if (this.fromHere) await this.currentGym.choose({ id, name: this.name().trim() }, 'location');
-      // Weiter zur Geräteliste („Schritt 2 von 2“, #84); Zurück führt nicht ins Formular zurück
-      await this.router.navigate(['/gyms', id, 'setup'], { replaceUrl: true });
+      // Weiter zu den Herstellern („Schritt 2 von 4“, #135); Zurück führt nicht ins Formular zurück
+      await this.router.navigate(['/gyms', id, 'manufacturers'], { replaceUrl: true });
     } finally {
       this.busy.set(false);
     }
