@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -37,8 +38,8 @@ public class TrainingNoteSyncHandler extends ProfileEntitySyncHandler<TrainingNo
     private final TrainingNoteRepository notes;
     private final SyncChangeRecorder changes;
 
-    TrainingNoteSyncHandler(TrainingNoteRepository notes, ProvenanceService provenance, SyncChangeRecorder changes, Clock clock, SyncProperties properties) {
-        super(changes, clock, properties, provenance);
+    TrainingNoteSyncHandler(TrainingNoteRepository notes, ProvenanceService provenance, SyncChangeRecorder changes, Clock clock, SyncProperties properties, ApplicationEventPublisher events) {
+        super(changes, clock, properties, provenance, events);
         this.notes = notes;
         this.changes = changes;
     }

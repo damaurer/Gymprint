@@ -429,6 +429,23 @@ public final class ProgramDesign {
         boolean gymChecked,
         Map<UUID, Set<UUID>> rejected
     ) {
+        return updateFrame(kind, current, pool, profile, language, gymChecked, rejected, false);
+    }
+
+    /**
+     * Wie oben; {@code cautious} bei einer Akzeptanz unter 50 % (FR-18): höchstens halb so viele freiwillige
+     * Austausche (mindestens einer bei einem Umbau), austauschpflichtige zählen weiter extra.
+     */
+    public static Frame updateFrame(
+        String kind,
+        List<CurrentDay> current,
+        List<Option> pool,
+        Profile profile,
+        String language,
+        boolean gymChecked,
+        Map<UUID, Set<UUID>> rejected,
+        boolean cautious
+    ) {
         PlanGenerator.Focus focus = focus(profile);
         boolean intensity = "intensity".equals(kind);
         List<DayPlan> days = new ArrayList<>();
@@ -496,6 +513,9 @@ public final class ProgramDesign {
         }
         // FR-13: höchstens ein Drittel; nicht mehr ausführbare werden immer ersetzt
         int regular = intensity ? 0 : Math.max(1, exercises / 3);
+        if (cautious && regular > 1) {
+            regular = regular / 2;
+        }
         String split = current.size() <= 3 ? "full_body" : current.size() == 4 ? "upper_lower" : "push_pull_legs";
         return new Frame(kind, new Split(split, List.copyOf(frames)), focus, List.copyOf(days), mustReplace + regular, gymChecked);
     }

@@ -286,9 +286,9 @@ class ProgramProposalIT extends AbstractRepositoryIT {
         JsonNode started = read(perform(user, post("/api/program/proposals"), Map.of("withoutGym", true, "source", "manual")).andExpect(status().isAccepted()));
         assertThat(started.get("status").asString()).isEqualTo("generating");
         UUID id = UUID.fromString(started.get("proposalId").asString());
-        // eine zweite Anforderung während der Erstellung startet keine zweite
-        JsonNode again = read(perform(user, post("/api/program/proposals"), Map.of("withoutGym", true, "source", "manual")).andExpect(status().isAccepted()));
-        assertThat(again.get("proposalId").asString()).isEqualTo(id.toString());
+        // eine zweite manuelle Anforderung während der Erstellung ist gesperrt (409, #109)
+        JsonNode again = read(perform(user, post("/api/program/proposals"), Map.of("withoutGym", true, "source", "manual")).andExpect(status().isConflict()));
+        assertThat(again.get("errorKey").asString()).isEqualTo("error.program.proposalRunning");
 
         ProgramProposalService.ProposalView view = await(user, id);
         assertThat(view.status()).as(view.toString()).isEqualTo("open");

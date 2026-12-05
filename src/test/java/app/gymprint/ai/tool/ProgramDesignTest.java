@@ -217,6 +217,21 @@ class ProgramDesignTest {
         assertThat(ProgramDesign.check(answer.toString(), frame, FACTS, JSON).problems()).isEmpty();
     }
 
+    /** Akzeptanz unter 50 % (FR-18, #109): halb so viele freiwillige Austausche, Pflichtersatz bleibt. */
+    @Test
+    void lowAcceptanceHalvesTheVoluntaryExchanges() {
+        List<ProgramDesign.CurrentExercise> exercises = new ArrayList<>();
+        for (String id : List.of("db-press", "db-row", "goblet", "lateral", "curl", "crunch")) {
+            ProgramDesign.Option option = byId(id);
+            exercises.add(new ProgramDesign.CurrentExercise(option.exercise().id(), option, 3, 10, 90, !"goblet".equals(id), false));
+        }
+        List<ProgramDesign.CurrentDay> days = List.of(new ProgramDesign.CurrentDay(UUID.randomUUID(), "Tag A", exercises));
+        ProgramDesign.Profile profile = profile(1, 60, "intermediate", Set.of());
+        assertThat(ProgramDesign.updateFrame("rebuild", days, POOL, profile, "de", true, Map.of(), false).maxExchanges()).isEqualTo(3);
+        // 6 / 3 = 2 freiwillige, halbiert 1, dazu die nicht mehr ausführbare
+        assertThat(ProgramDesign.updateFrame("rebuild", days, POOL, profile, "de", true, Map.of(), true).maxExchanges()).isEqualTo(2);
+    }
+
     @Test
     void anIntensityUpdateKeepsAllExercises() {
         List<ProgramDesign.CurrentExercise> exercises = new ArrayList<>();

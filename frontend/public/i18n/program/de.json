@@ -56,11 +56,32 @@
     "update": {
       "title": "Aktualisierung",
       "auto": "Automatisch nach Leistung",
-      "autoHint": "Der Trainer schlägt Anpassungen vor, wenn deine Werte es nahelegen. Du entscheidest jedes Mal selbst.",
+      "autoHint": "Der Trainer prüft jede Nacht deine Trainingsdaten und schlägt nur dann etwas vor, wenn sie es nahelegen. Du entscheidest jedes Mal selbst. Aus: keine automatischen Vorschläge, dein Programm bleibt.",
       "lastDecision": "Letzter Anlass",
       "none": "noch keiner",
       "now": "Jetzt aktualisieren",
-      "nowHint": "Fordert beim Trainer einen neuen Vorschlag an. Du entscheidest, ob du ihn übernimmst."
+      "nowHint": "Fordert beim Trainer einen neuen Vorschlag an. Du entscheidest, ob du ihn übernimmst.",
+      "noChange": "Keine Veränderung nötig",
+      "noSignal": "Keine Auffälligkeiten in deinen Trainingsdaten.",
+      "decidedAt": "geprüft {{date}}",
+      "signals": "Anlass: {{signals}}",
+      "left": "noch {{left}} von {{limit}} heute",
+      "limitReached": "Heute schon {{limit}}-mal angefordert. Ab Mitternacht wieder möglich.",
+      "running": "Ein Vorschlag wird gerade erstellt. Danach kannst du den nächsten anfordern.",
+      "signal": {
+        "stagnation": "Stagnation bei mehreren Übungen",
+        "exceeded_targets": "Zielwerte deutlich übertroffen",
+        "low_fulfilment": "Plan oft nicht ganz erfüllt",
+        "often_skipped": "Übungen oft übersprungen",
+        "often_replaced": "Übungen oft ersetzt",
+        "low_adherence": "Weniger Einheiten als geplant",
+        "frequent_moves": "Häufig verschobene Tage",
+        "long_unchanged": "Lange unverändert",
+        "low_rating": "Einheiten zuletzt schwach bewertet",
+        "low_acceptance": "Vorschläge zuletzt oft abgelehnt",
+        "equipment_unavailable": "Gerät nicht verfügbar",
+        "homegym_ended": "Homegym nicht mehr verfügbar"
+      }
     },
     "empty": {
       "title": "Noch kein Programm",

@@ -1001,11 +1001,12 @@
     },
     "programSettings": {
       "type": "object",
-      "required": ["autoUpdate", "lastDecision", "lastDecisionAt", "lastAutoProposalAt", "gymId"],
+      "required": ["autoUpdate", "lastDecision", "lastDecisionOutcome", "lastDecisionAt", "lastAutoProposalAt", "gymId"],
       "additionalProperties": false,
       "properties": {
         "autoUpdate": { "type": "boolean" },
         "lastDecision": { "$ref": "#/$defs/nullableString" },
+        "lastDecisionOutcome": { "enum": ["proposal", "none", "no_signal", null] },
         "lastDecisionAt": { "$ref": "#/$defs/nullableTime" },
         "lastAutoProposalAt": { "$ref": "#/$defs/nullableTime" },
         "gymId": { "type": ["string", "null"], "format": "uuid" }

@@ -1,0 +1,47 @@
+# Automatische Programmvorschläge (#109, docs/02 §3.7.9 „Auslöser“, ADR 0082).
+# program_settings: Ausgang und Signale der letzten nächtlichen Entscheidung (die Begründung steht wie bisher in
+# last_decision), Nacht des letzten Laufs (je Person höchstens einer je Nacht, auch mit mehreren Instanzen),
+# vorgemerkte Auslöser (Profil, Gym, Geräte) und der letzte Vorschlag aus einem Ereignis (Entprellung 24 Stunden).
+# plan_proposal: gewünschte Art aus der Einzelfallentscheidung und Zeitpunkt der Erinnerung vor dem Ablauf.
+databaseChangeLog:
+  - changeSet:
+      id: program-0004-program-automation
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: program_settings
+            columns:
+              - column:
+                  name: last_decision_outcome
+                  type: text
+              - column:
+                  name: last_decision_signals
+                  type: text
+              - column:
+                  name: night_run_on
+                  type: date
+              - column:
+                  name: last_event_proposal_at
+                  type: timestamp with time zone
+              - column:
+                  name: pending_profile_at
+                  type: timestamp with time zone
+              - column:
+                  name: pending_gym_at
+                  type: timestamp with time zone
+              - column:
+                  name: pending_equipment_at
+                  type: timestamp with time zone
+        - addDefaultValue:
+            tableName: program_settings
+            columnName: auto_update
+            defaultValueBoolean: false
+        - addColumn:
+            tableName: plan_proposal
+            columns:
+              - column:
+                  name: requested_kind
+                  type: text
+              - column:
+                  name: reminded_at
+                  type: timestamp with time zone

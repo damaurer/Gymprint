@@ -138,24 +138,57 @@
           data-testid="program-auto"
           [label]="'program.update.auto' | translate"
           [hint]="'program.update.autoHint' | translate"
-          [disabled]="!view.settings"
-          [value]="view.settings?.autoUpdate ?? true"
+          [value]="view.settings?.autoUpdate ?? false"
           (valueChange)="setAuto($event)"
         />
-        <p class="last">
+        <div class="last" data-testid="program-last-decision">
           <span class="last-label">{{ 'program.update.lastDecision' | translate }}</span>
-          <span>{{ view.settings?.lastDecision ?? ('program.update.none' | translate) }}</span>
-        </p>
+          @let decision = view.settings;
+          @if (decision?.lastDecisionOutcome === 'proposal') {
+            <span>{{ decision?.lastDecision ?? signalText() }}</span>
+            @if (decision?.lastDecision && signalText()) {
+              <span class="hint">{{
+                'program.update.signals' | translate: { signals: signalText() }
+              }}</span>
+            }
+          } @else if (decision?.lastDecisionOutcome) {
+            <span>{{ 'program.update.noChange' | translate }}</span>
+            <span class="hint">{{
+              decision?.lastDecision ?? ('program.update.noSignal' | translate)
+            }}</span>
+          } @else {
+            <span>{{ 'program.update.none' | translate }}</span>
+          }
+          @if (decidedAt()) {
+            <span class="hint">{{
+              'program.update.decidedAt' | translate: { date: decidedAt() }
+            }}</span>
+          }
+        </div>
         <button
           gpButton="secondary"
           type="button"
           gpOnlineOnly
           data-testid="program-update-now"
+          [attr.aria-disabled]="updateBlocked() !== null ? 'true' : null"
           (click)="updateNow()"
         >
           {{ 'program.update.now' | translate }}
         </button>
-        <p class="hint">{{ 'program.update.nowHint' | translate }}</p>
+        <p class="hint" data-testid="program-update-left">
+          @switch (updateBlocked()) {
+            @case ('limit') {
+              {{ 'program.update.limitReached' | translate: { limit: limit } }}
+            }
+            @case ('running') {
+              {{ 'program.update.running' | translate }}
+            }
+            @default {
+              {{ 'program.update.left' | translate: { left: triggersLeft(), limit: limit } }}
+              · {{ 'program.update.nowHint' | translate }}
+            }
+          }
+        </p>
       </gp-card>
     </div>
 

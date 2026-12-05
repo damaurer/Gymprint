@@ -64,7 +64,14 @@ public class ProgramProposalService {
     /** Ab diesem Alter gilt ein Vorschlag in Erstellung nach einem Neustart als abgebrochen (TNFA-11: 2 Minuten). */
     static final Duration INTERRUPTED_AFTER = Duration.ofMinutes(5);
 
-    /** Auslöser (docs/02 §3.7.9). Hier entstehen {@link #INITIAL}, {@link #MANUAL} und {@link #FOLLOW_UP}; der Rest folgt in #109. */
+    /** Gültigkeit offener Vorschläge vor dem Ablauf, ab der einmal erinnert wird (FA-PROG-15). */
+    public static final Duration REMINDER_BEFORE = Duration.ofDays(2);
+
+    /**
+     * Auslöser (docs/02 §3.7.9). {@link #INITIAL}, {@link #MANUAL} und {@link #FOLLOW_UP} fordert die Person an;
+     * {@link #PERFORMANCE} (nächtliche Entscheidung), {@link #PROFILE_CHANGE} und {@link #GYM_CHANGE} (auch Geräte und
+     * Ende eines mitgenutzten Homegyms) entstehen automatisch (#109).
+     */
     public enum Trigger {
         INITIAL("initial"),
         PERFORMANCE("performance"),
@@ -86,6 +93,15 @@ public class ProgramProposalService {
         /** Von der Person ausgelöst: zählt zur Grenze je Tag. */
         boolean onDemand() {
             return this == INITIAL || this == MANUAL || this == FOLLOW_UP;
+        }
+
+        static Optional<Trigger> of(String wire) {
+            for (Trigger trigger : values()) {
+                if (trigger.wire.equals(wire)) {
+                    return Optional.of(trigger);
+                }
+            }
+            return Optional.empty();
         }
     }
 
@@ -132,7 +148,9 @@ public class ProgramProposalService {
         Integer plannedPerWeek,
         List<ContextDay> days,
         List<ManualChangeView> manualChanges,
-        List<PreviousChange> previousChanges
+        List<PreviousChange> previousChanges,
+        String triggerRule,
+        String requestedKind
     ) {
         public boolean hasProgram() {
             return programId != null && !days.isEmpty();
@@ -245,6 +263,16 @@ public class ProgramProposalService {
      */
     @Transactional
     public Started begin(UUID ownerId, Trigger trigger, GymRequest gym, String feedback) {
+        return begin(ownerId, trigger, gym, feedback, null, null);
+    }
+
+    /**
+     * Wie {@link #begin(UUID, Trigger, GymRequest, String)}, mit auslösender Regel (z. B. {@code stagnation}, als Fakt
+     * für die Erklärung) und gewünschter Art aus der nächtlichen Entscheidung (#109). „Jetzt aktualisieren“ während einer
+     * Erstellung ergibt 409 {@code program-proposal-running} (FA-PROG-07a).
+     */
+    @Transactional
+    public Started begin(UUID ownerId, Trigger trigger, GymRequest gym, String feedback, String triggerRule, String requestedKind) {
         Optional<PlanProposal> running = proposals.findFirstByOwnerIdAndStatus(ownerId, PlanProposal.GENERATING);
         if (running.isPresent() && running.get().getStartedAt().isBefore(clock.instant().minus(INTERRUPTED_AFTER))) {
             // hängt (z. B. Neustart während der Erstellung): gilt als abgebrochen, eine neue Anforderung darf starten
@@ -256,6 +284,9 @@ public class ProgramProposalService {
             changes.record(ownerId, ENTITY, stale.getId(), SyncChangeKind.UPDATED, stale.getVersion());
             running = Optional.empty();
         }
+        if (running.isPresent() && trigger == Trigger.MANUAL) {
+            throw ProgramErrors.proposalRunning();
+        }
         if (running.isPresent()) {
             return new Started(running.get().getId(), running.get().getStatus(), running.get().getTrigger(), false);
         }
@@ -264,6 +295,9 @@ public class ProgramProposalService {
             gymId = null;
         } else if (gym.gymId() != null) {
             gymId = gyms.target(ownerId, gym.gymId()).orElseThrow(NotFoundException::new);
+        } else if (trigger == Trigger.GYM_CHANGE) {
+            // neues festes Gym bzw. Anbieter: die bisherige Wahl gilt nicht mehr (FR-23)
+            gymId = defaultGym(ownerId, gyms.programChoices(ownerId));
         } else {
             gymId = gymOptions(ownerId).defaultGymId();
         }
@@ -280,6 +314,8 @@ public class ProgramProposalService {
             }
         }
         own.changeGymId(gymId);
+        // der neue Vorschlag beruht auf dem aktuellen Profil und Gym: vorgemerkte Auslöser sind damit erledigt (#109)
+        own.clearPending();
         own = settings.saveAndFlush(own);
         changes.record(ownerId, ProgramSettingsSyncHandler.ENTITY, own.getId(), createdSettings ? SyncChangeKind.CREATED : SyncChangeKind.UPDATED, own.getVersion());
 
@@ -288,6 +324,8 @@ public class ProgramProposalService {
         proposal.changeProgramId(active.map(ProgramService.ActiveProgram::programId).orElse(null));
         proposal.changeGymId(gymId);
         proposal.changePreviousProposalId(proposals.findFirstByOwnerIdAndStatus(ownerId, PlanProposal.OPEN).map(PlanProposal::getId).orElse(null));
+        proposal.changeTriggerRule(clip(triggerRule, 200));
+        proposal.changeRequestedKind("intensity".equals(requestedKind) || "rebuild".equals(requestedKind) ? requestedKind : null);
         if (feedback != null && !feedback.isBlank()) {
             String text = feedback.strip();
             proposal.changeFeedback(text.length() > PlanProposal.MAX_FEEDBACK ? text.substring(0, PlanProposal.MAX_FEEDBACK) : text);
@@ -367,7 +405,9 @@ public class ProgramProposalService {
                 planned,
                 List.copyOf(days),
                 List.copyOf(manual),
-                List.copyOf(previous)
+                List.copyOf(previous),
+                proposal.getTriggerRule(),
+                proposal.getRequestedKind()
             )
         );
     }
@@ -433,7 +473,45 @@ public class ProgramProposalService {
                 proposal.finish(clock.instant());
                 PlanProposal saved = proposals.saveAndFlush(proposal);
                 changes.record(ownerId, ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+                refund(ownerId, saved);
             });
+    }
+
+    /** FR-32: Ein fehlgeschlagener Vorschlag, den die Person angefordert hat, zählt nicht zur Grenze je Tag. */
+    private void refund(UUID ownerId, PlanProposal proposal) {
+        if (Trigger.of(proposal.getTrigger()).filter(Trigger::onDemand).isEmpty()) {
+            return;
+        }
+        settings
+            .findByIdAndOwnerId(ownerId, ownerId)
+            .ifPresent(own -> {
+                int before = own.getManualTriggers();
+                own.refundManualTrigger(proposal.getStartedAt().atZone(programs.zoneOf(ownerId, null)).toLocalDate());
+                if (own.getManualTriggers() != before) {
+                    ProgramSettings saved = settings.saveAndFlush(own);
+                    changes.record(ownerId, ProgramSettingsSyncHandler.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
+                }
+            });
+    }
+
+    // --- Ablauf und Erinnerung (FA-PROG-15, #109) ---
+
+    /** Setzt abgelaufene offene Vorschläge auf „abgelaufen“ und meldet sie an die Änderungsfolge; liefert ihre Zahl. */
+    @Transactional
+    public int expireDue() {
+        List<ProposalStore.Interrupted> expired = store.expire(clock.instant());
+        expired.forEach(item -> changes.record(item.ownerId(), ENTITY, item.id(), SyncChangeKind.UPDATED, item.version()));
+        return expired.size();
+    }
+
+    /**
+     * Offene Vorschläge, die in höchstens {@link #REMINDER_BEFORE} ablaufen: genau einmal je Vorschlag (markiert in
+     * derselben Transaktion). Liefert die Personen für die Erinnerung.
+     */
+    @Transactional
+    public List<UUID> claimReminders() {
+        Instant now = clock.instant();
+        return store.claimReminders(now, now.plus(REMINDER_BEFORE)).stream().map(ProposalStore.Interrupted::ownerId).toList();
     }
 
     /** Laufender, sonst offener, sonst zuletzt begonnener Vorschlag. */

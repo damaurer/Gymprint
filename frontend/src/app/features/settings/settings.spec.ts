@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { AccountService } from '../../core/auth/account.service';
+import { ProgramService } from '../../core/program/program.service';
 import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
@@ -85,6 +86,15 @@ describe('Settings', () => {
     fireEvent.click(screen.getByRole('switch', { name: /Vibration/ }));
     expect(TestBed.inject(DeviceSettingsService).vibration()).toBe(false);
     expect(update).toHaveBeenCalledTimes(2);
+  });
+
+  it('switches the automatic program update on, which is off by default (#109)', async () => {
+    await setup();
+    const update = vi.spyOn(TestBed.inject(ProgramService), 'setAutoUpdate').mockResolvedValue();
+    const toggle = screen.getByRole('switch', { name: /Programm automatisch nach Leistung/ });
+    expect((toggle as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(update).toHaveBeenCalledWith(true);
   });
 
   it('offers the administration only to administrators', async () => {

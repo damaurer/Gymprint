@@ -83,6 +83,11 @@ gymprint:
       flush-interval: 100ms
       heartbeat: 1s
       cleanup-cron: "-"
+  program:
+    automation:
+      # Tests rufen Takt, Nacht und Ablauf selbst auf (ProgramAutomationIT)
+      cron: "-"
+      expiry-cron: "-"
   rate-limits:
     ai-connection-test:
       capacity: 1000

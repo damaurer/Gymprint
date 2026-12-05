@@ -30,6 +30,7 @@ import {
   dateInWeek,
   daysOf,
   planWeekMove,
+  regularOtherGym,
   scheduleInputs,
   currentProposal,
   scheduleOverrideId,
@@ -69,7 +70,7 @@ export interface ProposalRequest {
 /** Ausgang einer Anforderung; Gründe sind Übersetzungsschlüssel unter `program.proposal.error`. */
 export type ProposalRequestResult =
   | { readonly proposalId: string }
-  | { readonly error: 'offline' | 'limit' | 'unavailable' | 'gym' | 'failed' };
+  | { readonly error: 'offline' | 'limit' | 'running' | 'unavailable' | 'gym' | 'failed' };
 
 /** Fehler einer Entscheidung; Texte unter `programProposal.review.error.<kind>`. */
 export type ProposalDecisionError =
@@ -166,6 +167,22 @@ export class ProgramService {
         .filter((o): o is ScheduleOverride => o !== null),
     [] as ScheduleOverride[],
   );
+  /**
+   * Gym, in dem die Person zuletzt regelmäßig statt im Gym des Programms trainiert (FA-GYM-29); nur mit aktivem
+   * Programm. Die Karte auf dem Dashboard bietet an, das feste Gym zu wechseln.
+   */
+  readonly regularOtherGym = computed(() => {
+    const sessions = this.sessions();
+    if (!sessions || !this.active()) return null;
+    return regularOtherGym(
+      sessions.map((record) => ({
+        gymId: typeof record['gymId'] === 'string' ? record['gymId'] : null,
+        endedAt: typeof record['endedAt'] === 'string' ? record['endedAt'] : null,
+      })),
+      this.settings()?.gymId ?? null,
+    );
+  });
+
   readonly settings = this.store.live(
     async (db) => toSettings(await db.records(PROGRAM_SETTINGS_ENTITY).toCollection().first()),
     null as ProgramSettings | null,
@@ -298,6 +315,7 @@ export class ProgramService {
       if (error instanceof HttpErrorResponse) {
         if (error.status === 0) return { error: 'offline' };
         if (error.status === 429) return { error: 'limit' };
+        if (error.status === 409) return { error: 'running' };
         if (error.status === 503 || error.status === 403) return { error: 'unavailable' };
         if (error.status === 404) return { error: 'gym' };
       }
@@ -457,15 +475,29 @@ export class ProgramService {
     });
   }
 
-  /** „Automatisch nach Leistung“ (FA-DAY-05). */
+  /**
+   * „Automatisch nach Leistung“ (FA-PROG-07, FA-PROG-20; Standard aus). Ohne Datensatz legt das Gerät ihn an (ID =
+   * Profil-ID), auch offline.
+   */
   setAutoUpdate(autoUpdate: boolean): Promise<void> {
     return this.enqueue(async () => {
       const settings = this.settings();
-      if (!settings || settings.autoUpdate === autoUpdate) return;
+      if (settings?.autoUpdate === autoUpdate) return;
+      if (settings) {
+        await this.store.write({
+          entity: PROGRAM_SETTINGS_ENTITY,
+          id: settings.id,
+          op: 'UPDATE',
+          patch: { autoUpdate },
+        });
+        return;
+      }
+      const profileId = this.account.account()?.id ?? (await this.store.profileId());
+      if (!profileId) return;
       await this.store.write({
         entity: PROGRAM_SETTINGS_ENTITY,
-        id: settings.id,
-        op: 'UPDATE',
+        id: profileId,
+        op: 'CREATE',
         patch: { autoUpdate },
       });
     });

@@ -56,11 +56,32 @@
     "update": {
       "title": "Updates",
       "auto": "Automatically by performance",
-      "autoHint": "The coach suggests adjustments when your numbers point to them. You decide every time.",
+      "autoHint": "Every night your coach checks your training data and only proposes something when it suggests a change. You decide every time. Off: no automatic proposals, your program stays.",
       "lastDecision": "Last occasion",
       "none": "none yet",
       "now": "Update now",
-      "nowHint": "Requests a new proposal from the coach. You decide whether to accept it."
+      "nowHint": "Requests a new proposal from the coach. You decide whether to accept it.",
+      "noChange": "No change needed",
+      "noSignal": "Nothing unusual in your training data.",
+      "decidedAt": "checked {{date}}",
+      "signals": "Reason: {{signals}}",
+      "left": "{{left}} of {{limit}} left today",
+      "limitReached": "Requested {{limit}} times today. Possible again after midnight.",
+      "running": "A proposal is being created. You can request the next one afterwards.",
+      "signal": {
+        "stagnation": "Stagnation in several exercises",
+        "exceeded_targets": "Targets clearly exceeded",
+        "low_fulfilment": "Plan often not fully done",
+        "often_skipped": "Exercises often skipped",
+        "often_replaced": "Exercises often replaced",
+        "low_adherence": "Fewer sessions than planned",
+        "frequent_moves": "Days often moved",
+        "long_unchanged": "Unchanged for a long time",
+        "low_rating": "Recent sessions rated low",
+        "low_acceptance": "Recent proposals often rejected",
+        "equipment_unavailable": "Equipment not available",
+        "homegym_ended": "Home gym no longer available"
+      }
     },
     "empty": {
       "title": "No program yet",

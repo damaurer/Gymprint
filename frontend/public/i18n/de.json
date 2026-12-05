@@ -161,7 +161,8 @@
       "proposalExpired": "Der Vorschlag ist abgelaufen.",
       "proposalOutdated": "Der Vorschlag passt nicht mehr zu deinem Programm.",
       "proposalManualChanges": "Du hast dein Programm seit dem Vorschlag selbst geändert.",
-      "proposalMix": "Diese Auswahl ergibt kein gültiges Programm."
+      "proposalMix": "Diese Auswahl ergibt kein gültiges Programm.",
+      "proposalRunning": "Ein Vorschlag wird gerade erstellt."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",
@@ -1521,7 +1522,8 @@
       "replace": "Ersetzen",
       "replaceLabel": "{{name}} ersetzen",
       "keep": "Trotzdem behalten",
-      "keepLabel": "{{name}} trotzdem behalten"
+      "keepLabel": "{{name}} trotzdem behalten",
+      "otherProgramGym": "Dein Programm ist für {{gym}} geplant. Übungen, die hier fehlen, sind markiert."
     }
   },
   "programProposal": {
@@ -1566,7 +1568,8 @@
       "limit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern.",
       "unavailable": "Der KI-Trainer ist gerade nicht verfügbar.",
       "gym": "Dieses Gym ist nicht mehr verfügbar.",
-      "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+      "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
+      "running": "Ein Vorschlag wird gerade erstellt. Warte, bis er fertig ist."
     },
     "action": {
       "reason": "Ein Planvorschlag wartet auf deine Entscheidung."
@@ -1684,6 +1687,13 @@
       "label": "Dein Wunsch",
       "placeholder": "z. B. Bitte keine Beinpresse",
       "confirm": "Senden"
+    },
+    "otherGym": {
+      "title": "Neues Stamm-Gym?",
+      "text": "Du trainierst zuletzt meist in {{gym}}. Soll das dein festes Gym werden? Der Trainer erstellt dann einen Vorschlag für dieses Gym.",
+      "switch": "Festes Gym wechseln",
+      "dismiss": "Nicht jetzt",
+      "done": "Festes Gym gewechselt. Der Vorschlag wird erstellt."
     }
   }
 }

@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -50,9 +51,10 @@ public class LimitationSyncHandler extends ProfileEntitySyncHandler<Limitation> 
         ProvenanceService provenance,
         SyncChangeRecorder changes,
         Clock clock,
-        SyncProperties properties
+        SyncProperties properties,
+        ApplicationEventPublisher events
     ) {
-        super(changes, clock, properties, provenance);
+        super(changes, clock, properties, provenance, events);
         this.limitations = limitations;
         this.consents = consents;
         this.changes = changes;
@@ -83,6 +85,12 @@ public class LimitationSyncHandler extends ProfileEntitySyncHandler<Limitation> 
     @Override
     protected Set<ProfileSection> sections(Collection<String> fields) {
         return Set.of(ProfileSection.LIMITATIONS);
+    }
+
+    /** Einschränkungen (setzbar nur mit Einwilligung) sind wesentlich für das Programm (#109). */
+    @Override
+    protected boolean essential(SyncOperation operation, Set<String> applied) {
+        return operation.op() == SyncOperationType.DELETE || applied.contains("bodyAreas") || applied.contains("avoidedMovements");
     }
 
     @Override

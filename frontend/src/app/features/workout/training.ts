@@ -23,6 +23,7 @@ import {
 } from '../../core/exercises/exercise-settings';
 import { FormatService } from '../../core/format/format.service';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
+import { ProgramService } from '../../core/program/program.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { EquipmentUpkeepService } from '../../core/gyms/equipment-upkeep.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
@@ -274,6 +275,7 @@ export class Training {
   private readonly equipment = inject(EquipmentStore);
   private readonly upkeep = inject(EquipmentUpkeepService);
   protected readonly currentGym = inject(CurrentGymService);
+  private readonly programs = inject(ProgramService);
   private readonly sheets = inject(SheetService);
   private readonly translate = inject(TranslateService);
   protected readonly format = inject(FormatService);
@@ -331,6 +333,17 @@ export class Training {
       (this.currentGym.current().gymId === id ? this.currentGym.name() : null) ??
       this.t('gym.chip.unknown')
     );
+  });
+  /**
+   * Gym des Programms, wenn ein Programmtag in einem anderen Gym trainiert wird (FA-GYM-29, #109): nur als Hinweis,
+   * die Ausführbarkeit prüft der Gym-Hinweis für das Gym des Trainings.
+   */
+  protected readonly programGymName = computed(() => {
+    if (!this.workout().programDayId) return null;
+    const programGym = this.programs.settings()?.gymId ?? null;
+    const gym = this.gymId();
+    if (!programGym || !gym || programGym === gym) return null;
+    return this.currentGym.known(programGym)?.name ?? this.t('gym.chip.unknown');
   });
   /** Bestand des Gyms aus dem lokalen Stand (ohne entfernte Geräte). */
   private readonly gymEquipment = computed(() => {

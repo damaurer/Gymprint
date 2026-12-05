@@ -167,6 +167,11 @@
             </gp-card>
           }
 
+          <!-- Anderes Gym als im Programm (FA-GYM-29, #109) -->
+          @if (!withoutProgram()) {
+            <gp-other-gym-card />
+          }
+
           <!-- Platz für die Kontrahenten-Karte (#120) -->
 
           @if (withoutProgram() && !openProposal()) {

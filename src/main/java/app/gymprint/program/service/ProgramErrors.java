@@ -21,6 +21,8 @@ public final class ProgramErrors {
 
     public static final URI PROPOSAL_MANUAL_CHANGES = ProblemTypes.type("program-proposal-manual-changes");
 
+    public static final URI PROPOSAL_RUNNING = ProblemTypes.type("program-proposal-running");
+
     public static final URI PROPOSAL_MIX = ProblemTypes.type("program-proposal-mix");
 
     private ProgramErrors() {}
@@ -65,6 +67,11 @@ public final class ProgramErrors {
     /** Zu viele angeforderte Vorschläge heute (#107, FR-32). */
     static GymprintException proposalLimit() {
         return new GymprintException(HttpStatus.TOO_MANY_REQUESTS, PROPOSAL_LIMIT, "error.program.proposalLimit");
+    }
+
+    /** Ein Vorschlag wird gerade erstellt; „Jetzt aktualisieren“ erst danach (FA-PROG-07a). */
+    static GymprintException proposalRunning() {
+        return new GymprintException(HttpStatus.CONFLICT, PROPOSAL_RUNNING, "error.program.proposalRunning");
     }
 
     static GymprintException invalid() {

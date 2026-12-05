@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /**
@@ -61,9 +62,10 @@ public class FitnessProfileSyncHandler extends ProfileEntitySyncHandler<FitnessP
         ProvenanceService provenance,
         SyncChangeRecorder changes,
         Clock clock,
-        SyncProperties properties
+        SyncProperties properties,
+        ApplicationEventPublisher events
     ) {
-        super(changes, clock, properties, provenance);
+        super(changes, clock, properties, provenance, events);
         this.profiles = profiles;
         this.consents = consents;
         this.clock = clock;
@@ -106,6 +108,14 @@ public class FitnessProfileSyncHandler extends ProfileEntitySyncHandler<FitnessP
         }
         return sections;
     }
+
+    /** Ziel, Erfahrung, Tage pro Woche und Dauer (#109). */
+    @Override
+    protected boolean essential(SyncOperation operation, Set<String> applied) {
+        return applied.stream().anyMatch(ESSENTIAL::contains);
+    }
+
+    static final Set<String> ESSENTIAL = Set.of("mainGoal", "experience", "daysPerWeek", "sessionMinutes");
 
     @Override
     protected Set<String> fields() {

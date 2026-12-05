@@ -8,13 +8,19 @@ import { GymChip } from '../gym-choice/gym-chip';
 /**
  * Gym im Training (#86): Gym-Chip zum Wechseln (prüft danach erneut) und der Hinweis `TrainingHinweis` vor dem ersten
  * Satz: „2 Übungen sind in diesem Gym nicht möglich“ mit „Ersatz ansehen“ bzw. „Ohne Gym: Ausführbarkeit nicht
- * geprüft“ mit „Gym wählen“ und „Verstanden“ (FA-GYM-26/27). Steht in der Kopfzeile über die ganze Breite.
+ * geprüft“ mit „Gym wählen“ und „Verstanden“ (FA-GYM-26/27). Weicht das Gym vom Gym des Programms ab, nennt ein
+ * Hinweis das Gym des Programms (FA-GYM-29, #109). Steht in der Kopfzeile über die ganze Breite.
  */
 @Component({
   selector: 'gp-training-gym',
   imports: [Button, GymChip, TranslatePipe],
   template: `
     <gp-gym-chip [name]="name()" [busy]="busy()" (choose)="changeGym.emit()" />
+    @if (programGym(); as programGym) {
+      <p class="program-gym" role="note" data-testid="training-program-gym">
+        {{ 'gym.check.otherProgramGym' | translate: { gym: programGym } }}
+      </p>
+    }
     @if (notice(); as notice) {
       <div class="notice" role="note" data-testid="training-notice" [attr.data-kind]="notice.kind">
         @if (notice.kind === 'withoutGym') {
@@ -77,6 +83,12 @@ import { GymChip } from '../gym-choice/gym-chip';
       min-width: 0;
     }
 
+    .program-gym {
+      margin: 0;
+      color: var(--gp-color-text-muted);
+      font: var(--gp-text-body-s);
+    }
+
     .notice {
       display: grid;
       gap: var(--gp-space-1);
@@ -111,6 +123,8 @@ export class TrainingGym {
   readonly name = input<string | null>(null);
   readonly busy = input(false);
   readonly notice = input<GymNotice | null>(null);
+  /** Name des Programm-Gyms, wenn das Training in einem anderen Gym läuft (FA-GYM-29); sonst leer. */
+  readonly programGym = input<string | null>(null);
   readonly changeGym = output<void>();
   readonly review = output<void>();
   readonly acknowledge = output<void>();

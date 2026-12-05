@@ -48,8 +48,26 @@ export interface ScheduleOverride extends ScheduleOverrideInput {
 export interface ProgramSettings {
   readonly id: string;
   readonly autoUpdate: boolean;
+  /** Begründung der letzten nächtlichen Entscheidung (#109); leer ohne Modellaufruf. */
   readonly lastDecision: string | null;
+  /** `proposal`, `none` (kein Anlass) oder `no_signal` (keine Auffälligkeiten). */
+  readonly lastDecisionOutcome: 'proposal' | 'none' | 'no_signal' | null;
+  readonly lastDecisionSignals: readonly string[];
   readonly lastDecisionAt: string | null;
+  /** Manuelle Anforderungen am Tag `manualTriggersOn` (Zeitzone der Person, FR-32). */
+  readonly manualTriggers: number;
+  readonly manualTriggersOn: string | null;
+  /** Gym des Programms (FR-23); leer = ohne Gym. */
+  readonly gymId: string | null;
+}
+
+/** Höchstzahl manueller Anforderungen je Tag (FR-32, `ProgramProposalService.MANUAL_LIMIT`). */
+export const MANUAL_LIMIT = 10;
+
+/** Noch mögliche Anforderungen heute (`today` als `YYYY-MM-DD` in der Zeitzone der Person). */
+export function manualTriggersLeft(settings: ProgramSettings | null, today: string): number {
+  if (!settings || settings.manualTriggersOn !== today) return MANUAL_LIMIT;
+  return Math.max(0, MANUAL_LIMIT - settings.manualTriggers);
 }
 
 export interface TodayWorkoutItem {
@@ -124,10 +142,23 @@ export function toSettings(record: LocalRecord | undefined): ProgramSettings | n
   if (!record) return null;
   return {
     id: record.id,
-    autoUpdate: record['autoUpdate'] !== false,
+    autoUpdate: record['autoUpdate'] === true,
     lastDecision: (record['lastDecision'] as string | null | undefined) ?? null,
+    lastDecisionOutcome: decisionOutcome(record['lastDecisionOutcome']),
+    lastDecisionSignals:
+      typeof record['lastDecisionSignals'] === 'string' && record['lastDecisionSignals']
+        ? record['lastDecisionSignals'].split(',')
+        : [],
     lastDecisionAt: (record['lastDecisionAt'] as string | null | undefined) ?? null,
+    manualTriggers: typeof record['manualTriggers'] === 'number' ? record['manualTriggers'] : 0,
+    manualTriggersOn:
+      typeof record['manualTriggersOn'] === 'string' ? record['manualTriggersOn'] : null,
+    gymId: typeof record['gymId'] === 'string' ? record['gymId'] : null,
   };
+}
+
+function decisionOutcome(value: unknown): ProgramSettings['lastDecisionOutcome'] {
+  return value === 'proposal' || value === 'none' || value === 'no_signal' ? value : null;
 }
 
 export function toTodayWorkout(record: LocalRecord | undefined): TodayWorkout | null {
@@ -363,4 +394,31 @@ export interface ProposalGymOption {
 export interface ProposalGyms {
   readonly options: readonly ProposalGymOption[];
   readonly defaultGymId: string | null;
+}
+
+/** FA-GYM-29: so viele der letzten Einheiten … */
+export const OTHER_GYM_WINDOW = 4;
+/** … in demselben anderen Gym gelten als „trainiert regelmäßig woanders“. */
+export const OTHER_GYM_MIN = 3;
+
+/**
+ * Gym, in dem die Person zuletzt regelmäßig trainiert, wenn es nicht das Gym des Programms ist (FA-GYM-29, #109): drei
+ * der letzten vier Einheiten im selben anderen Gym. `null` sonst (auch bei weniger als vier Einheiten).
+ */
+export function regularOtherGym(
+  sessions: readonly { readonly gymId: string | null; readonly endedAt: string | null }[],
+  programGymId: string | null,
+): string | null {
+  const recent = sessions
+    .filter((s) => typeof s.endedAt === 'string' && s.endedAt !== '')
+    .slice()
+    .sort((a, b) => Date.parse(b.endedAt!) - Date.parse(a.endedAt!))
+    .slice(0, OTHER_GYM_WINDOW);
+  if (recent.length < OTHER_GYM_WINDOW) return null;
+  const counts = new Map<string, number>();
+  for (const session of recent)
+    if (session.gymId) counts.set(session.gymId, (counts.get(session.gymId) ?? 0) + 1);
+  for (const [gymId, count] of counts)
+    if (count >= OTHER_GYM_MIN && gymId !== programGymId) return gymId;
+  return null;
 }
