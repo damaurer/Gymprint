@@ -128,6 +128,17 @@
       "required": "required",
       "on": "On",
       "off": "Off"
+    },
+    "onlineOnly": {
+      "reason": "Only available online."
+    },
+    "conflict": {
+      "local": "On this device",
+      "server": "On the server",
+      "keep": {
+        "local": "Keep this version",
+        "server": "Use this version"
+      }
     }
   },
   "devUi": {
@@ -273,6 +284,29 @@
     "placeholder": {
       "text": "This area is being built.",
       "example": "Sample entry"
+    },
+    "sync": {
+      "title": "Sync",
+      "offline": "Offline – everything except AI is available. Changes are sent as soon as you are back online.",
+      "running": "Syncing …",
+      "last": "Last synced {{when}}.",
+      "never": "Not synced yet.",
+      "failed": "The last sync did not work. Gymprint tries again at growing intervals; nothing is lost.",
+      "pending": "Changes not sent yet: {{count}}",
+      "noPending": "All changes have been sent.",
+      "conflicts": "Needs your decision",
+      "choose": "Choose version",
+      "dismiss": "Got it",
+      "now": "Sync now",
+      "offlineReason": "Syncing needs a connection.",
+      "conflictMessage": "This entry was also changed on another device. Which version should apply?",
+      "kind": {
+        "conflict": "Two versions of an entry",
+        "deleted": "A change was discarded because the entry was deleted on another device.",
+        "olderFields": "Part of a change was discarded because it was changed later on another device.",
+        "rejected": "The server rejected a change.",
+        "rejectedWith": "A change was rejected: {{reason}}"
+      }
     }
   },
   "shortcuts": {
@@ -387,6 +421,13 @@
       "deleteTitle": "Delete local data?",
       "deleteMessage": "All data of this account on this device will be deleted. Everything stays on the server.",
       "deleteConfirm": "Delete and sign out"
+    }
+  },
+  "coach": {
+    "offline": {
+      "title": "The AI coach needs a connection",
+      "text": "Offline you can use everything else as usual. The coach is back as soon as you are online again.",
+      "reason": "The AI coach only works online."
     }
   }
 }

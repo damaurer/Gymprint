@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
 
-import { AreaPlaceholder } from '../../layout/placeholder/area-placeholder';
 import { PageData } from '../../layout/page';
+import { Coach } from './coach';
 
-/** Routen des Bereichs (docs/02 §4.3); Platzhalter bis zur Fachaufgabe, geladen erst beim Aufruf. */
+/** Routen des KI-Trainers (docs/02 §4.3); geladen erst beim Aufruf. */
 export const routes: Routes = [
   {
     path: '',
-    component: AreaPlaceholder,
+    component: Coach,
     data: { title: 'shell.ai.name', icon: 'ai' } satisfies PageData,
   },
 ];

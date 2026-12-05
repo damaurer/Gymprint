@@ -48,6 +48,28 @@ const MIGRATION_TESTS: Record<
     expect(await db.outbox.where('[entity+id]').equals(['example-note', 'n1']).count()).toBe(1);
     db.close();
   },
+  2: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(1));
+    await before.open();
+    await before.meta.put({ key: 'schemaVersion', value: 1 });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(2));
+    await db.open();
+    expect(await db.meta.get('schemaVersion')).toEqual({ key: 'schemaVersion', value: 1 });
+    await db.conflicts.put({
+      id: 'k1',
+      kind: 'conflict',
+      entity: 'example-note',
+      objectId: 'n1',
+      op: 'UPDATE',
+      at: '2026-11-26T08:00:00Z',
+    });
+    expect(
+      await db.conflicts.where('[entity+objectId]').equals(['example-note', 'n1']).count(),
+    ).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

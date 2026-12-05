@@ -38,3 +38,17 @@ export function readStoredCsrfToken(): Promise<string | null> {
     (store) => store.get(KEY) as IDBRequest<string | undefined>,
   ).then((t) => t ?? null);
 }
+
+const DATA_DB_KEY = 'dataDb';
+
+/**
+ * Name der lokalen Datenbank der angemeldeten Person (#50): Der Service Worker überträgt mit Background Sync die
+ * Warteschlange auch, wenn die App geschlossen ist, und muss dafür wissen, welche Datenbank gilt. `null` löscht.
+ */
+export function storeDataDbName(name: string | null): Promise<void> {
+  const change =
+    name === null
+      ? run('readwrite', (store) => store.delete(DATA_DB_KEY))
+      : run('readwrite', (store) => store.put(name, DATA_DB_KEY));
+  return change.then(() => undefined);
+}

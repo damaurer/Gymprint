@@ -33,6 +33,13 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       meta: 'key',
     },
   },
+  {
+    version: 2,
+    description: 'Konfliktspeicher für Antworten des Servers',
+    stores: {
+      conflicts: 'id, [entity+objectId], kind',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */
