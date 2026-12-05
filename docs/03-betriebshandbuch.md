@@ -593,6 +593,14 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 9. **Ersten Administrator** im zentralen Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen; bei der ersten Anmeldung richtet er einen zweiten Faktor (TOTP) ein. Alle weiteren Personen kommen über Einladungen.
 10. **Abnahme:** Gesundheitsendpunkt prüfen, Login testen, KI-Verbindungstest im Admin-Bereich, Testbenachrichtigung senden.
 
+### B3a. Testumgebung
+
+Die Testumgebung `staging` läuft wie die spätere Produktion mit Docker Compose auf einem Server in Deutschland (ADR 0028): Caddy als Reverse Proxy mit automatischem TLS, Gymprint und PostgreSQL als Container mit eigenem Volume, Dateien unter `deploy/`. Sie hat eine eigene Subdomain, eine eigene Datenbank und den eigenen Realm `gymprint-staging` im zentralen Keycloak; Konten nur über Einladungen, Mails über einen echten SMTP-Dienst, `X-Robots-Tag: noindex, nofollow` für alle Antworten.
+
+- **Auslieferung:** Nach jedem grünen CI-Lauf auf `develop` baut die CI das Image, signiert es mit cosign und ruft auf dem Server `bin/gymprint-deploy deploy <digest>` auf. Das Skript prüft die Signatur, sichert die Datenbank, startet das Image (Liquibase läuft beim Start) und wartet auf readiness; startet es nicht, läuft wieder das vorherige.
+- **Rücksprung:** `bin/gymprint-deploy rollback` startet das vorherige Image mit denselben Prüfungen; `status` zeigt beide Digests und die letzten Läufe.
+- **Einrichten, Bedienung und Checkliste für Gerätetests** (Android, iOS ab 16.4 als installierte App, Desktop): [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
+
 ## B4. Konfiguration
 
 Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, nie im Repository.

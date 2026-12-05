@@ -1,0 +1,34 @@
+# Reverse Proxy für Gymprint (#53, ADR 0028): TLS automatisch über Let's Encrypt, Weiterleitung an die App.
+# Sicherheitsheader (CSP, HSTS, X-Content-Type-Options, Referrer-Policy) setzt die App selbst (ADR 0006).
+{
+	email {$GYMPRINT_ACME_EMAIL}
+	# Keine Verwaltungs-API von außen
+	admin off
+}
+
+{$GYMPRINT_DOMAIN} {
+	# Testumgebung nicht in Suchmaschinen (#53); in der Produktion (#123) GYMPRINT_ROBOTS=all setzen
+	header X-Robots-Tag "{$GYMPRINT_ROBOTS}"
+
+	# Keine Kompression am Proxy: Statische Dateien komprimiert die App, API-Antworten bleiben unkomprimiert (BREACH)
+	reverse_proxy gymprint:8080 {
+		# Server-Sent Events des KI-Ereignisstroms ohne Pufferung (docs/03 B3 Schritt 8)
+		flush_interval -1
+		transport http {
+			read_timeout 5m
+		}
+	}
+
+	# Zugriffsprotokoll ohne Abfrageparameter (docs/03 B8: Koordinaten des Umkreis-Endpunkts, TNFA-05).
+	# Cookie und Authorization schwärzt Caddy von sich aus.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "\?.*$" ""
+				request>headers>Referer delete
+			}
+		}
+	}
+}

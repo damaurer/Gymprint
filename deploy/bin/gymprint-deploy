@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Ausrollen, Rücksprung und Sicherung von Gymprint auf dem Server (#53, ADR 0028).
+#
+#   gymprint-deploy deploy sha256:<digest>   Signatur prüfen, sichern, starten, auf readiness warten
+#   gymprint-deploy rollback                 auf das vorherige Image zurück (gleiche Prüfungen)
+#   gymprint-deploy status                   laufendes und vorheriges Image
+#   gymprint-deploy backup                   Datenbanksicherung nach backups/
+#
+# Die CI ruft das Skript über SSH auf. Der Schlüssel der CI ist in authorized_keys auf dieses Skript beschränkt
+# (command="…/gymprint-deploy",restrict); der Befehl kommt dann aus SSH_ORIGINAL_COMMAND.
+# Startet das neue Image nicht, kehrt das Skript selbst zum vorherigen zurück und endet mit Fehler.
+set -euo pipefail
+
+HOME_DIR="${GYMPRINT_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+if [[ -f "$HOME_DIR/deploy.env" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME_DIR/deploy.env"
+fi
+
+REPOSITORY="${GYMPRINT_IMAGE_REPOSITORY:-ghcr.io/damaurer/gymprint}"
+COSIGN="${GYMPRINT_COSIGN:-cosign}"
+COSIGN_ISSUER="${GYMPRINT_COSIGN_OIDC_ISSUER:-https://token.actions.githubusercontent.com}"
+DOCKER="${GYMPRINT_DOCKER:-docker}"
+CURL="${GYMPRINT_CURL:-curl}"
+HEALTH_URL="${GYMPRINT_HEALTH_URL:-http://127.0.0.1:8080/management/health/readiness}"
+HEALTH_TIMEOUT="${GYMPRINT_HEALTH_TIMEOUT:-180}"
+HEALTH_INTERVAL="${GYMPRINT_HEALTH_INTERVAL:-5}"
+BACKUP_KEEP="${GYMPRINT_BACKUP_KEEP:-14}"
+STATE="$HOME_DIR/state"
+BACKUPS="$HOME_DIR/backups"
+
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+fail() { log "FEHLER: $*" >&2; exit 1; }
+
+compose() {
+    # shellcheck disable=SC2086 # GYMPRINT_DOCKER darf aus mehreren Wörtern bestehen
+    $DOCKER compose --project-directory "$HOME_DIR" -f "$HOME_DIR/compose.yaml" \
+        --env-file "$HOME_DIR/.env" --env-file "$STATE/image.env" "$@"
+}
+
+valid_digest() { [[ "$1" =~ ^sha256:[0-9a-f]{64}$ ]]; }
+
+current() { cat "$STATE/current" 2>/dev/null || true; }
+previous() { cat "$STATE/previous" 2>/dev/null || true; }
+
+verify_signature() {
+    local ref="$1"
+    local args=(verify "$ref")
+    if [[ -n "${GYMPRINT_COSIGN_KEY:-}" ]]; then
+        # Nur für die Probe ohne Sigstore (docs/betrieb/testumgebung.md); im Betrieb schlüssellos
+        args+=(--key "$GYMPRINT_COSIGN_KEY")
+    elif [[ -n "${GYMPRINT_COSIGN_IDENTITY_REGEXP:-}" ]]; then
+        args+=(--certificate-identity-regexp "$GYMPRINT_COSIGN_IDENTITY_REGEXP" --certificate-oidc-issuer "$COSIGN_ISSUER")
+    elif [[ -n "${GYMPRINT_COSIGN_IDENTITY:-}" ]]; then
+        args+=(--certificate-identity "$GYMPRINT_COSIGN_IDENTITY" --certificate-oidc-issuer "$COSIGN_ISSUER")
+    else
+        fail "Keine Signaturprüfung eingerichtet (GYMPRINT_COSIGN_IDENTITY in deploy.env)"
+    fi
+    log "Prüfe Signatur von $ref"
+    # shellcheck disable=SC2086 # GYMPRINT_COSIGN darf ein docker-run-Aufruf sein
+    if ! $COSIGN "${args[@]}" >/dev/null; then
+        fail "Signatur von $ref ungültig oder nicht vorhanden, nichts geändert"
+    fi
+}
+
+write_image_env() {
+    local digest="$1"
+    printf 'GYMPRINT_IMAGE=%s@%s\n' "$REPOSITORY" "$digest" > "$STATE/image.env.tmp"
+    mv "$STATE/image.env.tmp" "$STATE/image.env"
+}
+
+wait_ready() {
+    local deadline=$((SECONDS + HEALTH_TIMEOUT))
+    while ((SECONDS < deadline)); do
+        # shellcheck disable=SC2086
+        if $CURL -fsS --max-time 5 "$HEALTH_URL" >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep "$HEALTH_INTERVAL"
+    done
+    return 1
+}
+
+backup() {
+    mkdir -p "$BACKUPS"
+    if [[ ! -f "$STATE/image.env" ]] || [[ -z "$(compose ps -q postgresql 2>/dev/null)" ]]; then
+        log "Keine laufende Datenbank, keine Sicherung"
+        return 0
+    fi
+    local file
+    file="$BACKUPS/gymprint-$(date -u +%Y%m%dT%H%M%SZ).dump"
+    log "Sichere Datenbank nach $file"
+    compose exec -T postgresql pg_dump -U gymprint -d gymprint -Fc > "$file.tmp"
+    mv "$file.tmp" "$file"
+    chmod 600 "$file"
+    # Älteste Sicherungen über BACKUP_KEEP hinaus entfernen
+    find "$BACKUPS" -maxdepth 1 -name 'gymprint-*.dump' -printf '%f\n' | sort -r | tail -n +"$((BACKUP_KEEP + 1))" |
+        while read -r old; do rm -f "$BACKUPS/$old"; done
+}
+
+start() {
+    local digest="$1"
+    write_image_env "$digest"
+    # Aufruf in einer if-Bedingung: set -e greift hier nicht, daher Fehler ausdrücklich weitergeben
+    compose up -d --remove-orphans || return 1
+    wait_ready
+}
+
+deploy() {
+    local digest="$1" reason="${2:-deploy}"
+    valid_digest "$digest" || fail "Ungültiger Digest: erwartet sha256:<64 Hex-Zeichen>"
+    local ref="$REPOSITORY@$digest" old
+    old="$(current)"
+
+    verify_signature "$ref"
+    log "Lade $ref"
+    $DOCKER pull --quiet "$ref" >/dev/null
+    backup
+
+    log "Starte $ref ($reason)"
+    if start "$digest"; then
+        if [[ "$old" != "$digest" ]]; then
+            [[ -n "$old" ]] && printf '%s\n' "$old" > "$STATE/previous"
+            printf '%s\n' "$digest" > "$STATE/current"
+        fi
+        printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$reason" "$digest" >> "$STATE/history.log"
+        log "Bereit: $ref"
+        return 0
+    fi
+
+    log "readiness nach ${HEALTH_TIMEOUT}s nicht erreicht" >&2
+    printf '%s %s-fehlgeschlagen %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$reason" "$digest" >> "$STATE/history.log"
+    if [[ -n "$old" && "$old" != "$digest" ]]; then
+        log "Rücksprung auf $REPOSITORY@$old" >&2
+        if start "$old"; then
+            printf '%s auto-rollback %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$old" >> "$STATE/history.log"
+            fail "$ref nicht gestartet, vorheriges Image läuft wieder"
+        fi
+        fail "$ref nicht gestartet und Rücksprung auf $old ebenfalls nicht bereit, bitte von Hand prüfen"
+    fi
+    if [[ "$old" == "$digest" ]]; then
+        # Erneutes Ausrollen des laufenden Images (z. B. nach geänderten Dateien): kein anderes Image, auf das
+        # das Skript selbst zurückspringen könnte; state/previous bleibt für rollback erhalten
+        fail "$ref nicht bereit; es war bereits das laufende Image, kein automatischer Rücksprung (rollback von Hand)"
+    fi
+    fail "$ref nicht gestartet, kein vorheriges Image vorhanden"
+}
+
+rollback() {
+    local target
+    target="$(previous)"
+    [[ -n "$target" ]] || fail "Kein vorheriges Image in $STATE/previous"
+    deploy "$target" rollback
+}
+
+status() {
+    printf 'laufend:   %s\n' "$(current || true)"
+    printf 'vorherig:  %s\n' "$(previous || true)"
+    if [[ -f "$STATE/history.log" ]]; then
+        printf '\nZuletzt:\n'
+        tail -n 5 "$STATE/history.log"
+    fi
+}
+
+main() {
+    local command=("$@")
+    if ((${#command[@]} == 0)) && [[ -n "${SSH_ORIGINAL_COMMAND:-}" ]]; then
+        # Über SSH nur einfache Wörter, keine Shell-Auswertung
+        read -r -a command <<< "$SSH_ORIGINAL_COMMAND"
+    fi
+    mkdir -p "$STATE"
+    [[ -f "$HOME_DIR/.env" ]] || fail "$HOME_DIR/.env fehlt (Vorlage .env.example)"
+
+    # Nie zwei Läufe gleichzeitig
+    exec 9> "$STATE/.lock"
+    flock -w 600 9 || fail "Ein anderer Lauf hält die Sperre"
+
+    case "${command[0]:-}" in
+        deploy)
+            ((${#command[@]} == 2)) || fail "Aufruf: deploy sha256:<digest>"
+            deploy "${command[1]}"
+            ;;
+        rollback) rollback ;;
+        status) status ;;
+        backup) backup ;;
+        *) fail "Unbekannter Befehl. Erlaubt: deploy sha256:<digest> | rollback | status | backup" ;;
+    esac
+}
+
+main "$@"

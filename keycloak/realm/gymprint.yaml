@@ -2,9 +2,10 @@
 # den Realm zu löschen; gilt für den lokalen, den Test- und den zentralen Keycloak.
 # Werte aus Umgebungsvariablen (Syntax siehe docs/betrieb/keycloak.md); Geheimnisse nie im Repository.
 # Anleitung für den Betrieb: docs/betrieb/keycloak.md
-realm: gymprint
+# Ein Realm je Umgebung im zentralen Keycloak (#53, ADR 0028): gymprint (Produktion), gymprint-staging (Testumgebung)
+realm: $(env:GYMPRINT_KC_REALM:-gymprint)
 enabled: true
-displayName: Gymprint
+displayName: $(env:GYMPRINT_KC_DISPLAY_NAME:-Gymprint)
 sslRequired: $(env:GYMPRINT_KC_SSL_REQUIRED:-external)
 
 # Konten nur über Einladung (#46): keine Selbstregistrierung

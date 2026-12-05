@@ -43,6 +43,8 @@ Werte stehen in der Datei als `$(env:NAME)` oder mit Vorgabe als `$(env:NAME:-We
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
+| `GYMPRINT_KC_REALM` | nein | Name des Realms; Vorgabe `gymprint`, Testumgebung `gymprint-staging` (#53, [testumgebung.md](testumgebung.md)). Jeder Realm hat eigene Konten, Geheimnisse und Adressen |
+| `GYMPRINT_KC_DISPLAY_NAME` | nein | Anzeigename; Vorgabe `Gymprint`, Testumgebung `Gymprint Test` |
 | `GYMPRINT_BASE_URL` | ja | Adresse von Gymprint, z. B. `https://gymprint.example.org` |
 | `GYMPRINT_DEV_URL` | ja | Zweite erlaubte Adresse; im Betrieb gleich `GYMPRINT_BASE_URL`, lokal `http://localhost:4200` |
 | `GYMPRINT_BACKCHANNEL_URL` | nein | Adresse, unter der Keycloak Gymprint intern erreicht; Vorgabe `GYMPRINT_BASE_URL`. Keycloak meldet dort beendete Sitzungen (Back-Channel-Logout, #42, ADR 0017); lokal `http://host.docker.internal:8080` |

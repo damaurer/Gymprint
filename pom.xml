@@ -406,6 +406,9 @@
                         </ports>
                         <environment>
                             <TZ>UTC</TZ>
+                            <!-- Jib übernimmt anders als das ausführbare JAR auch spring-boot-docker-compose (optional);
+                                 ohne diesen Schalter bricht der Start im Container ab, weil compose.yaml fehlt (#53) -->
+                            <SPRING_DOCKER_COMPOSE_ENABLED>false</SPRING_DOCKER_COMPOSE_ENABLED>
                         </environment>
                         <jvmFlags>
                             <jvmFlag>-Duser.timezone=UTC</jvmFlag>

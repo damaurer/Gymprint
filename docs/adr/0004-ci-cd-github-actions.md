@@ -5,6 +5,7 @@
 - Aufgabe: #29 (Schritt 6 von 115), Epic #3 Fundament
 - Anforderungen: TNFA-04, TNFA-07
 - Bezug: ADR 0002 (pnpm), ADR 0003 (Maven, Trivy, Jib), docs/02 §6, docs/03 B5, B9
+- Ergänzt durch: ADR 0028 (Image und Auslieferung auf staging nach grünem Lauf auf `develop`, kein Abbruch laufender Läufe auf `develop` und `main`)
 
 ## Entscheidung
 
