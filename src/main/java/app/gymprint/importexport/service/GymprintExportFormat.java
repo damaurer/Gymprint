@@ -57,7 +57,7 @@ class GymprintExportFormat implements ImportFormat {
     }
 
     @Override
-    public Function<String, UserDataReader> open(Path file, ImportProperties limits) {
+    public ImportSource open(Path file, ImportProperties limits, ImportOptions options) {
         Index index = index(file, limits);
         List<GymprintExportMigration> steps = new ArrayList<>();
         for (int version = index.version(); version < UserDataExport.SCHEMA_VERSION; version++) {
@@ -68,13 +68,14 @@ class GymprintExportFormat implements ImportFormat {
             steps.add(step);
         }
         steps.sort(Comparator.comparingInt(GymprintExportMigration::from));
-        return section -> new UserDataReader() {
+        Function<String, UserDataReader> readers = section -> new UserDataReader() {
             @Override
             public <T> List<T> read(String type, Class<T> recordType) {
                 Long offset = index.offsets().getOrDefault(section, Map.of()).get(type);
                 return offset == null ? List.of() : records(file, offset, section, type, recordType, steps);
             }
         };
+        return new ImportSource(readers, ImportSummaryDto.SourceDto.plain(index.version()));
     }
 
     /** Wo jede Liste beginnt (Abschnitt → Typ → Byte-Position der öffnenden Klammer) und die Schemaversion. */

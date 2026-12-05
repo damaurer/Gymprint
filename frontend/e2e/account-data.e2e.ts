@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { type Download, type Page } from '@playwright/test';
 
@@ -11,6 +12,12 @@ import {
   test,
   waitForServiceWorker,
 } from './fixtures';
+
+/** Testdaten aus dem Export-Code von LOCALlift (#95), siehe `generate.ts` daneben. */
+const LOCALIFT_BACKUP = join(
+  __dirname,
+  '../../src/test/resources/importexport/localift/localift-backup-v2.json',
+);
 
 async function exportFile(page: Page): Promise<Record<string, unknown>> {
   const downloading = page.waitForEvent('download');
@@ -127,6 +134,40 @@ test.describe('Daten importieren', () => {
 
     await page.goto('/plans');
     await expect(page.getByText(name)).toBeVisible();
+  });
+
+  test('zieht mit einer LOCALlift-Sicherung um', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'nur ein Projekt je Konto');
+    await openSettings(page);
+    // Eigene IDs je Lauf, damit das Testkonto die Pläne und Einheiten noch nicht hat
+    const run = String(Date.now());
+    const text = (await readFile(LOCALIFT_BACKUP, 'utf8')).replaceAll('1732000', run);
+    const file = {
+      name: 'localift-backup-2026-11-27.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(text),
+    };
+
+    await page.getByTestId('settings-import-file').setInputFiles(file);
+    const preview = page.getByTestId('settings-import-preview');
+    await expect(preview).toContainText('2 Pläne, 4 Einheiten');
+    await expect(page.getByTestId('settings-import-source')).toContainText(
+      'LOCALlift-Sicherung (Fassung 2)',
+    );
+    await expect(page.getByTestId('settings-import-notice-nutrition-utc-date')).toBeVisible();
+    // Ein Plan nennt Pfund: die Vorschau fragt nach der Einheit (Einstellungen: kg)
+    const unit = page.getByTestId('settings-import-weight-unit');
+    await expect(unit.getByRole('radio', { name: 'kg' })).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('settings-import-apply').click();
+    await expect(page.getByTestId('settings-import-done')).toContainText('2 Pläne, 4 Einheiten');
+
+    // Derselbe Import noch einmal: nichts Neues
+    await page.getByTestId('settings-import-file').setInputFiles(file);
+    await expect(preview).toContainText('Schon vorhanden: 2 Pläne, 4 Einheiten');
+    await expect(page.getByTestId('settings-import-apply')).toBeDisabled();
+
+    await page.goto('/plans');
+    await expect(page.getByText('Pull Tag (lbs)').first()).toBeVisible();
   });
 });
 

@@ -29,12 +29,39 @@ export interface ImportSummary {
   readonly nutritionDays: ImportCount;
   readonly other: ImportCount;
   readonly consents: number;
+  /** Angaben zur Datei (#95): Fassung, was ihr fehlt, Gewichtseinheit, Hinweise. */
+  readonly source: ImportSource;
   readonly sections: readonly {
     readonly section: string;
     readonly created: number;
     readonly existing: number;
     readonly conflicts: number;
   }[];
+}
+
+/** Gewichtseinheit für Gewichte ohne eigene Einheit in der Datei (LOCALlift, #95). */
+export type ImportWeightUnit = 'kg' | 'lb';
+
+/** Angaben zur Datei (`ImportSummaryDto.SourceDto`). */
+export interface ImportSource {
+  /** Fassung des Formats: Gymprint-Schemaversion bzw. LOCALlift 1 oder 2. */
+  readonly version: number;
+  /** Abschnitte, die diese Fassung gar nicht enthalten kann (`settings`, `nutrition`). */
+  readonly missing: readonly string[];
+  /** Übungen der Datei, die der Bibliothek zugeordnet werden. */
+  readonly libraryExercises: number;
+  readonly weightUnit: ImportWeightUnit;
+  /** Die Datei nennt Pfund: die Vorschau fragt nach der Einheit. */
+  readonly weightUnitQuestion: boolean;
+  /** Weitere Hinweise als Schlüssel (`settings.import.notice.<key>`). */
+  readonly notices: readonly string[];
+}
+
+/** Wünsche zum Import aus der Vorschau. */
+export interface ImportOptions {
+  readonly includeSettings: boolean;
+  /** Nur bei LOCALlift-Sicherungen mit Pfund; ohne Angabe gilt, was die Datei vermuten lässt. */
+  readonly weightUnit?: ImportWeightUnit;
 }
 
 /** Kategorien der Vorschau-Karte in ihrer Reihenfolge. */
@@ -86,7 +113,7 @@ export function importErrorOf(error: unknown): ImportError {
 }
 
 /**
- * Import einer Sicherung im Client (#94, FA-SET-07): Vorschau und Import laden dieselbe Datei auf den Server
+ * Import einer Sicherung im Client (#94, FA-SET-07; LOCALlift-Sicherungen #95): Vorschau und Import laden dieselbe Datei auf den Server
  * (nur online, docs/02 §3.4), mit Fortschritt beim Hochladen. Nach dem Import holt der Abgleich die neuen Daten auf
  * dieses Gerät; andere Geräte bekommen sie über die Änderungsfolge.
  */
@@ -99,19 +126,19 @@ export class UserDataImportService {
   /** Probelauf: schreibt nichts. `progress` bekommt den Anteil 0 bis 1 beim Hochladen. */
   preview(
     file: Blob,
-    includeSettings: boolean,
+    options: ImportOptions,
     progress?: (share: number) => void,
   ): Promise<ImportSummary> {
-    return this.upload(IMPORT_PREVIEW_URL, file, includeSettings, progress);
+    return this.upload(IMPORT_PREVIEW_URL, file, options, progress);
   }
 
   /** Import ausführen, danach abgleichen. */
   async apply(
     file: Blob,
-    includeSettings: boolean,
+    options: ImportOptions,
     progress?: (share: number) => void,
   ): Promise<ImportSummary> {
-    const summary = await this.upload(IMPORT_URL, file, includeSettings, progress);
+    const summary = await this.upload(IMPORT_URL, file, options, progress);
     try {
       await this.sync.sync();
       await this.userData.refreshMirror({ force: true });
@@ -124,13 +151,15 @@ export class UserDataImportService {
   private upload(
     url: string,
     file: Blob,
-    includeSettings: boolean,
+    options: ImportOptions,
     progress?: (share: number) => void,
   ): Promise<ImportSummary> {
+    const params: Record<string, string | boolean> = { includeSettings: options.includeSettings };
+    if (options.weightUnit) params['weightUnit'] = options.weightUnit;
     return lastValueFrom(
       this.http
         .post<ImportSummary>(url, file, {
-          params: { includeSettings },
+          params,
           headers: { 'Content-Type': 'application/json' },
           reportProgress: true,
           observe: 'events',

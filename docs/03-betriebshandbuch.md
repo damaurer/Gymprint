@@ -527,6 +527,14 @@ Nach jedem beendeten Training erscheint außerdem eine Benachrichtigung mit Plan
 2. In Gymprint anmelden, Einstellungen → „Daten importieren" und die Datei wählen.
 3. Die Vorschau prüfen und „Importieren" bestätigen. Übungen werden der Bibliothek zugeordnet, unbekannte als eigene Übungen angelegt.
 
+Hinweise (#95, ADR 0068):
+
+- **Fassung der Sicherung:** LOCALlift-Versionen ab 27.11.2026 schreiben Fassung 2 (`format: "localift-backup"`, `version: 2`) mit Einstellungen und Ernährung. Ältere Sicherungen (Fassung 1) enthalten nur Pläne, Einheiten und Übungen; die Vorschau sagt dann „Nicht in dieser Sicherung: Einstellungen, Ernährung“. Wer beides mitnehmen will, aktualisiert LOCALlift und exportiert neu.
+- **Pfund:** Nennt die Datei Pfund (Satzvorlagen oder Einstellungen), fragt die Vorschau nach der Einheit der Gewichte ohne eigene Einheit. Gymprint speichert alles in kg.
+- **Ernährung:** LOCALlift hat das Datum eines Tages nach UTC gespeichert; Gymprint übernimmt es unverändert (Hinweis in der Vorschau).
+- **Zweimal importiert:** Ein zweiter Import derselben Datei legt nichts doppelt an (Abnahmekriterium 6). Importierte Einheiten lösen keine Mitteilungen aus.
+- **Support:** Bei „Die Datei ist keine gültige Gymprint- oder LOCALlift-Sicherung“ ist die Datei beschädigt oder keine Sicherung. Inhalte der Datei stehen nicht im Protokoll, nur Format (`localift`), Modus und Mengen.
+
 ## A12. App-Updates
 
 Steht eine neue Version bereit, erscheint „Neue Version verfügbar – Jetzt aktualisieren". Die App lädt danach neu. Noch nicht übertragene Trainingsdaten bleiben erhalten.

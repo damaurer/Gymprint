@@ -223,6 +223,10 @@ describe('WorkoutService', () => {
     expect(uses.flat()).toEqual([{ area: 'workouts', names: ['Push'] }]);
     const exported = await workoutExportSection.build(db!);
     expect(exported['session']).toHaveLength(1);
+    // Felder wie WorkoutDataContributor; die Herkunft kennt das Gerät erst vom Server
+    expect(exported['session']?.[0]).toMatchObject({ origin: 'recorded' });
+    expect(exported['session']?.[0]).toHaveProperty('planFulfillmentPercent');
+    expect(exported['session']?.[0]).toHaveProperty('personalRecords');
     expect(exported['activeWorkout']).toBeUndefined();
     expect(exported['weeklyStat']).toBeUndefined();
 

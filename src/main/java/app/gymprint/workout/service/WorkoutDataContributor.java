@@ -173,7 +173,8 @@ class WorkoutDataContributor implements UserDataContributor {
             }
             if (current.isPresent()) {
                 ids.map(id, current.get().getId());
-                if (comparable(WorkoutSessionSyncHandler.stateOf(current.get(), json)).equals(comparable(asStored(ownerId, record)))) {
+                JsonNode fromFile = comparable(asStored(ownerId, record));
+                if (carried(comparable(WorkoutSessionSyncHandler.stateOf(current.get(), json)), fromFile).equals(fromFile)) {
                     existing++;
                 } else {
                     conflicts++;
@@ -269,6 +270,31 @@ class WorkoutDataContributor implements UserDataContributor {
 
     /** Felder, die beim Vergleich mit einer vorhandenen Einheit nicht zählen: IDs (ggf. ersetzt), Herkunft, Korrektur. */
     private static final Set<String> NOT_COMPARED = Set.of("id", "sessionExerciseId", "setId", "sessionId", "planExerciseId", "origin", "revisedAt");
+
+    /**
+     * Nur die Felder, die die Datei trägt (#95): Eine LOCALlift-Sicherung kennt weder Kennzahlen noch ungenutzte
+     * Satzfelder; was fehlt, zählt beim Vergleich nicht. Eine Gymprint-Sicherung trägt alle Felder.
+     */
+    private static JsonNode carried(JsonNode stored, JsonNode file) {
+        if (stored instanceof ObjectNode object && file instanceof ObjectNode fileObject) {
+            ObjectNode copy = object.deepCopy();
+            copy.retain(fileObject.propertyNames());
+            fileObject.propertyNames().forEach(name -> {
+                if (copy.has(name)) {
+                    copy.set(name, carried(copy.get(name), fileObject.get(name)));
+                }
+            });
+            return copy;
+        }
+        if (stored instanceof ArrayNode array && file instanceof ArrayNode fileArray && array.size() == fileArray.size()) {
+            ArrayNode copy = array.deepCopy();
+            for (int i = 0; i < copy.size(); i++) {
+                copy.set(i, carried(copy.get(i), fileArray.get(i)));
+            }
+            return copy;
+        }
+        return stored;
+    }
 
     /** Inhalt ohne IDs, Herkunft und Korrekturzeitpunkt, als JSON normalisiert (Zahlen und Zeitpunkte gleich gelesen). */
     private JsonNode comparable(Map<String, Object> state) {

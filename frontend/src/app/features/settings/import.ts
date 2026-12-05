@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   signal,
@@ -12,6 +13,7 @@ import {
   type ImportCount,
   type ImportError,
   type ImportSummary,
+  type ImportWeightUnit,
   UserDataImportService,
   importErrorOf,
   importParts,
@@ -20,6 +22,7 @@ import { FormatService } from '../../core/format/format.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
+import { Segmented, type SegmentOption } from '../../shared/ui/form/segmented';
 import { Switch } from '../../shared/ui/form/switch';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -29,11 +32,13 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
 /**
  * „Daten importieren“ in App und Daten (#94, FA-SET-07): Datei wählen, hochladen mit Fortschritt, Vorschau (was
  * übernommen wird, was schon vorhanden ist, was nicht übernommen wird), Einstellungen nur auf Wunsch, danach eine
- * Zusammenfassung. Nur mit Verbindung (`gpOnlineOnly`), weil der Server die Datei prüft und abgleicht.
+ * Zusammenfassung. LOCALlift-Sicherungen (#95, MIG-01 bis MIG-04) zeigen zusätzlich Fassung, was ihnen fehlt, die der
+ * Bibliothek zugeordneten Übungen und Hinweise; nennt die Datei Pfund, fragt die Vorschau nach der Einheit der
+ * Gewichte ohne eigene Einheit. Nur mit Verbindung (`gpOnlineOnly`), weil der Server die Datei prüft und abgleicht.
  */
 @Component({
   selector: 'gp-import-settings',
-  imports: [Button, Card, OnlineOnly, Switch, TranslatePipe],
+  imports: [Button, Card, OnlineOnly, Segmented, Switch, TranslatePipe],
   template: `
     <gp-card>
       <h3 class="title" id="settings-import-title">{{ 'settings.import.title' | translate }}</h3>
@@ -84,7 +89,43 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
                 <strong>{{ 'settings.import.notTransferred' | translate }}</strong>
                 {{ 'settings.import.notTransferredList' | translate }}
               </p>
+              @if (preview.format === 'localift') {
+                <p data-testid="settings-import-source">
+                  {{
+                    'settings.import.localift.source'
+                      | translate: { version: preview.source.version }
+                  }}
+                  @if (preview.source.libraryExercises > 0) {
+                    {{
+                      'settings.import.localift.library'
+                        | translate: { count: formatNumber(preview.source.libraryExercises) }
+                    }}
+                  }
+                </p>
+              }
+              @if (missing(preview); as missingText) {
+                <p data-testid="settings-import-missing">
+                  <strong>{{ 'settings.import.missing' | translate }}</strong>
+                  {{ missingText }}
+                  {{ 'settings.import.missingHint' | translate }}
+                </p>
+              }
+              @for (notice of preview.source.notices; track notice) {
+                <p class="hint" [attr.data-testid]="'settings-import-notice-' + notice">
+                  {{ 'settings.import.notice.' + notice | translate }}
+                </p>
+              }
             </div>
+            @if (preview.source.weightUnitQuestion) {
+              <gp-segmented
+                data-testid="settings-import-weight-unit"
+                [label]="'settings.import.weightUnit' | translate"
+                [options]="weightUnitOptions()"
+                [value]="weightUnit()"
+                (valueChange)="changeWeightUnit($any($event))"
+              />
+              <p class="hint">{{ 'settings.import.weightUnitHint' | translate }}</p>
+            }
             @if (preview.settingsApplicable) {
               <gp-switch
                 data-testid="settings-import-settings"
@@ -185,7 +226,8 @@ type Step = 'idle' | 'uploading' | 'preview' | 'importing' | 'done';
       font: var(--gp-text-body-s);
     }
 
-    gp-switch {
+    gp-switch,
+    gp-segmented {
       inline-size: 100%;
     }
 
@@ -215,6 +257,13 @@ export class ImportSettings {
   protected readonly summary = signal<ImportSummary | null>(null);
   protected readonly error = signal<ImportError | null>(null);
   protected readonly includeSettings = signal(false);
+  protected readonly weightUnit = signal<ImportWeightUnit | null>(null);
+  protected readonly weightUnitOptions = computed<SegmentOption[]>(() =>
+    (['kg', 'lb'] as const).map((unit) => ({
+      value: unit,
+      label: this.translate.instant(`settings.import.unit.${unit}`) as string,
+    })),
+  );
   private file: File | null = null;
 
   protected chooseFile(): void {
@@ -228,24 +277,36 @@ export class ImportSettings {
     if (file) void this.preview(file);
   }
 
-  /** Lädt die Datei für die Vorschau hoch; derselbe Lauf wie der Import, nur zurückgerollt. */
-  async preview(file: File): Promise<void> {
+  /**
+   * Lädt die Datei für die Vorschau hoch; derselbe Lauf wie der Import, nur zurückgerollt. Mit `weightUnit` (andere
+   * Antwort auf die Frage nach der Einheit) läuft die Vorschau erneut, weil „schon vorhanden“ und „abweichend“ bei einem
+   * zweiten Import von der Einheit abhängen; der Schalter für die Einstellungen bleibt dann stehen.
+   */
+  async preview(file: File, weightUnit?: ImportWeightUnit): Promise<void> {
     this.file = file;
     this.error.set(null);
     this.summary.set(null);
-    this.includeSettings.set(false);
+    if (!weightUnit) this.includeSettings.set(false);
+    this.weightUnit.set(null);
     this.progress.set(0);
     this.step.set('uploading');
     try {
-      this.summary.set(
-        await this.imports.preview(file, false, (share) =>
-          this.progress.set(Math.round(share * 100)),
-        ),
+      const summary = await this.imports.preview(
+        file,
+        weightUnit ? { includeSettings: false, weightUnit } : { includeSettings: false },
+        (share) => this.progress.set(Math.round(share * 100)),
       );
+      this.summary.set(summary);
+      this.weightUnit.set(summary.source.weightUnitQuestion ? summary.source.weightUnit : null);
       this.step.set('preview');
     } catch (error) {
       this.fail(error);
     }
+  }
+
+  protected changeWeightUnit(unit: ImportWeightUnit | null): void {
+    if (!unit || unit === this.weightUnit() || !this.file) return;
+    void this.preview(this.file, unit);
   }
 
   protected async apply(): Promise<void> {
@@ -255,8 +316,10 @@ export class ImportSettings {
     this.step.set('importing');
     try {
       this.summary.set(
-        await this.imports.apply(this.file, this.includeSettings(), (share) =>
-          this.progress.set(Math.round(share * 100)),
+        await this.imports.apply(
+          this.file,
+          { includeSettings: this.includeSettings(), weightUnit: this.weightUnit() ?? undefined },
+          (share) => this.progress.set(Math.round(share * 100)),
         ),
       );
       this.file = null;
@@ -294,6 +357,17 @@ export class ImportSettings {
     return parts.length === 0
       ? (this.translate.instant('settings.import.nothing') as string)
       : parts.join(', ');
+  }
+
+  /** „Einstellungen, Ernährung“: was die Fassung der Datei nicht enthalten kann; sonst leer. */
+  protected missing(summary: ImportSummary): string {
+    return summary.source.missing
+      .map((section) => this.translate.instant(`settings.import.section.${section}`) as string)
+      .join(', ');
+  }
+
+  protected formatNumber(value: number): string {
+    return this.format.number(value);
   }
 
   private fail(error: unknown): void {

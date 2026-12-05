@@ -15,6 +15,11 @@ public final class ImportErrors {
         return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.type("import-file-invalid"), "error.import.invalid");
     }
 
+    /** Ungültiger Wunsch zum Import, z. B. eine unbekannte Gewichtseinheit (#95). */
+    public static GymprintException invalidOption() {
+        return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.type("import-option-invalid"), "error.import.invalidOption");
+    }
+
     /** Weder eine Gymprint-Sicherung noch ein anderes bekanntes Format. */
     public static GymprintException unknownFormat() {
         return new GymprintException(HttpStatus.BAD_REQUEST, ProblemTypes.type("import-format-unknown"), "error.import.unknownFormat");

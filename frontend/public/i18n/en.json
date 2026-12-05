@@ -176,9 +176,10 @@
       "noDevices": "No device has turned on notifications yet."
     },
     "import": {
-      "invalid": "The file is not a valid Gymprint backup.",
-      "unknownFormat": "Gymprint does not know this file format. Choose a Gymprint backup (JSON).",
-      "unsupportedVersion": "The backup comes from a newer Gymprint version. Please update the app.",
+      "invalid": "The file is not a valid Gymprint or LOCALlift backup.",
+      "invalidOption": "This import choice is not valid.",
+      "unknownFormat": "Gymprint does not know this file format. Choose a Gymprint or LOCALlift backup (JSON).",
+      "unsupportedVersion": "The backup comes from a newer app version. Please update Gymprint.",
       "tooLarge": "The file is too large (at most {{maxMb}} MB)."
     }
   },

@@ -185,6 +185,10 @@ class ExerciseDataContributor implements UserDataContributor {
                     .stream()
                     .filter(field -> field.getValue() != null)
                     .forEach(field -> handler.set(entity, field.getKey(), field.getValue()));
+                if (!entity.missingRequiredFields().isEmpty()) {
+                    // Unvollständige Übung (z. B. ohne Muskelgruppe): nicht anlegen, statt den ganzen Import abzubrechen
+                    throw ExerciseErrors.invalid();
+                }
             } catch (GymprintException e) {
                 conflicts++;
                 continue;

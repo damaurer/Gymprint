@@ -33,6 +33,10 @@ export interface LocalExportSection {
   readonly section: string;
   /** Typ → Datensätze; ein leeres Objekt heißt „keine Datensätze“, dann fehlt der Abschnitt. */
   build(db: LocalDb): Promise<Record<string, unknown[]>>;
+  /**
+   * Typen des Abschnitts, die nur der Server führt (z. B. Bestleistungen): ohne Verbindung aus dem letzten Abruf.
+   */
+  readonly mirrored?: readonly string[];
 }
 
 export const LOCAL_EXPORT_SECTIONS = new InjectionToken<readonly LocalExportSection[]>(
@@ -77,6 +81,10 @@ export async function buildLocalExport(
   }
   for (const local of locals) {
     const content = await local.build(db);
+    for (const type of local.mirrored ?? []) {
+      const records = mirror?.sections[local.section]?.[type];
+      if (Array.isArray(records) && records.length > 0) content[type] = records;
+    }
     if (Object.values(content).some((records) => records.length > 0))
       sections[local.section] = content;
   }

@@ -1,10 +1,14 @@
+import localiftMuscles from '../../../../../docs/formate/localift-muskelgruppen.json';
 import { libraryExercise } from '../../../testing/exercises';
 import type { LibraryExercise } from '../exercises/exercise-library';
 import type { PlanDraft } from './plan';
 import {
+  LOCALIFT_CATEGORIES,
+  LOCALIFT_MUSCLES,
   PLAN_FILE_TYPE,
   PlanFileError,
   buildPlanFile,
+  localiftMuscle,
   parsePlanFile,
   planFileName,
   resolveImport,
@@ -338,5 +342,22 @@ describe('plan file', () => {
     expect(planFileName('Push A / Montag')).toBe('push-a-montag.gymprint.json');
     expect(planFileName('Übungen für Rücken')).toBe('ubungen-fur-rucken.gymprint.json');
     expect(planFileName('🏋️')).toBe('plan.gymprint.json');
+  });
+});
+
+describe('LOCALlift muscle groups (shared with the server, #95)', () => {
+  for (const [label, value] of Object.entries(localiftMuscles.muscleGroups)) {
+    it(`maps ${label} to ${value}`, () => {
+      expect(localiftMuscle(label)).toBe(value);
+    });
+  }
+
+  it('has exactly the entries of the shared file', () => {
+    expect(Object.keys(LOCALIFT_MUSCLES)).toHaveLength(
+      Object.keys(localiftMuscles.muscleGroups).length,
+    );
+    expect(Object.keys(LOCALIFT_CATEGORIES)).toHaveLength(
+      Object.keys(localiftMuscles.categories).length,
+    );
   });
 });

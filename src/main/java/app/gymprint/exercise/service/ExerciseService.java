@@ -117,6 +117,12 @@ public class ExerciseService {
         return Optional.of(created.getId());
     }
 
+    /** Zuordnung zur Bibliothek für den LOCALlift-Umzug (#95); liest alle Übungen für alle einmal. */
+    @Transactional(readOnly = true)
+    public LibraryMatcher libraryMatcher() {
+        return new LibraryMatcher(store.allPublic());
+    }
+
     /**
      * Darf die Person in einem Plan (oder später einem Training) auf die Übung verweisen? Erlaubt sind Übungen für
      * alle, auch deaktivierte (bestehende Verweise bleiben gültig), und eigene Übungen. Eine zusammengeführte Übung
