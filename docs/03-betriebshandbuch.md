@@ -683,7 +683,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Sync-Fehler | eigene Metriken | Anstieg abgelehnter Operationen |
 | Programmvorschläge | eigene Metriken (Dauer, Fehlschläge, Rückstau nach dem Nachtfenster) | Fehlschlagquote über 5 % oder unerledigte Läufe nach 7 Uhr |
 | Herstellerabfrage (Ausbaustufe 2) | Ergebnis je Quelle, Prüfliste | Fehlschlag einer Quelle dreimal in Folge, Prüfliste länger als 14 Tage unbearbeitet |
-| Gym-Pflege | Änderungen und Rückgängig pro Tag, Missbrauchsmeldungen, Meldungen `gymprint_gym_equipment_reports_total` (`event`), offene Meldungen `gymprint_gym_equipment_reports_pending`, Antworten auf „Stimmt das noch?“ `gymprint_gym_equipment_question_answers_total` | ungewöhnlicher Anstieg, offene Meldungen älter als 7 Tage |
+| Gym-Pflege | Änderungen und Rückgängig `gymprint_gym_changes_total` (`type`), Missbrauchsmeldungen `gymprint_gym_abuse_reports_total` (`reason`), offene `gymprint_gym_abuse_reports_open` und überfällige `gymprint_gym_abuse_reports_overdue`, Auffälligkeiten `gymprint_gym_anomalies_total` (`kind`) und offene Prüfpunkte `gymprint_gym_anomalies_open`, Meldungen `gymprint_gym_equipment_reports_total` (`event`), offene Meldungen `gymprint_gym_equipment_reports_pending`, Antworten auf „Stimmt das noch?“ `gymprint_gym_equipment_question_answers_total` | ungewöhnlicher Anstieg, offene Meldungen älter als 7 Tage |
 | Akzeptanz | Annahmequote der Vorschläge | deutlicher Rückgang gegenüber dem Vormonat (Hinweis auf Qualitätsproblem des Modells oder der Regeln) |
 | Speicherplatz | Datenbank-Volume | über 80 % |
 | Zertifikate | Proxy | Ablauf in weniger als 14 Tagen |

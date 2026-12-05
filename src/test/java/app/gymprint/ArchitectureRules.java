@@ -142,6 +142,33 @@ final class ArchitectureRules {
         .because("Repositories bieten nur eigentümergebundene Methoden, kein findAll/findById (ADR 0005)")
         .allowEmptyShould(true);
 
+    /** Felder, die eine Person bezeichnen; in Gym-DTOs verboten (E-19, E-59, #88). */
+    private static final Pattern PERSON_FIELD = Pattern.compile("(?i).*(changedBy|createdBy|reportedBy|confirmedBy|addedBy|undoneBy|ownerId|userId|profileId|personId|subjectId|reporterId|memberId)$");
+
+    /**
+     * Wer ein Gym, ein Gerät oder einen Eintrag im Verlauf geändert hat, sieht niemand (E-19, auch nicht im
+     * Kontrahenten-Modus, E-59): Kein DTO des Moduls {@code gym} trägt ein Feld mit einer Personen-ID.
+     */
+    static final ArchRule GYM_DTOS_HAVE_NO_PERSON = classes()
+        .that()
+        .resideInAPackage("app.gymprint.gym..")
+        .and()
+        .haveSimpleNameEndingWith("Dto")
+        .should(
+            new ArchCondition<JavaClass>("have no field naming a person") {
+                @Override
+                public void check(JavaClass item, ConditionEvents events) {
+                    item
+                        .getFields()
+                        .stream()
+                        .filter(field -> !field.getModifiers().contains(JavaModifier.STATIC))
+                        .filter(field -> PERSON_FIELD.matcher(field.getName()).matches())
+                        .forEach(field -> events.add(SimpleConditionEvent.violated(item, item.getName() + "." + field.getName() + " bezeichnet eine Person")));
+                }
+            }
+        )
+        .because("im Verlauf und an Gym-Daten steht nur „von einem Mitglied“ (FA-GYM-14, E-19, E-59)");
+
     static final ArchRule ENTITIES_EXTEND_ABSTRACT_ENTITY = classes()
         .that()
         .areAnnotatedWith(Entity.class)

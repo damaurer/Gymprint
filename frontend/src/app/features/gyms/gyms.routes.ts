@@ -6,8 +6,8 @@ import { PageData } from '../../layout/page';
 
 /**
  * Gyms (#82, docs/02 §4.3): Suche (`GymSuche`), Anlegen (`GymNameOrt`) und Gym-Seite (`Gym`), je ein eigener
- * Bildschirm; dazu Geräteliste beim Einrichten, Abhakliste der Kopie, `GeraetNeu` und `GeraetBearbeiten` (#84). Der
- * Verlauf (#88) folgt mit seiner Aufgabe.
+ * Bildschirm; dazu Geräteliste beim Einrichten, Abhakliste der Kopie, `GeraetNeu` und `GeraetBearbeiten` (#84). Dazu der
+ * Verlauf (#88).
  */
 export const routes: Routes = [
   {
@@ -62,11 +62,11 @@ export const routes: Routes = [
     } satisfies PageData,
   },
   {
+    // Änderungsverlauf (#88, `GymVerlauf`); auf dem Desktop zusätzlich als dritte Spalte der Gym-Seite
     path: ':id/history',
-    component: AreaPlaceholder,
+    loadComponent: () => import('./gym-history').then((m) => m.GymHistory),
     data: {
       title: 'area.gymHistory',
-      icon: 'swap',
       back: (params) => `/gyms/${params['id']}`,
     } satisfies PageData,
   },

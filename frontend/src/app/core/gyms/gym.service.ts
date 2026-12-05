@@ -89,7 +89,10 @@ export class GymStore {
   readonly localStates = this.store.live(async (db) => {
     const states = new Map<string, LocalGymState>();
     const conflicts = await db.conflicts.filter((item) => item.entity === GYM_ENTITY).toArray();
-    for (const entry of await db.outbox.filter((item) => item.entity === GYM_ENTITY).toArray()) {
+    // Nur Anlegen; Stammdaten eines vorhandenen Gyms (`action: update`, #88) sind kein „noch nicht übertragen“
+    const creating = (item: { entity: string; patch?: Record<string, unknown> }) =>
+      item.entity === GYM_ENTITY && item.patch?.['action'] !== 'update';
+    for (const entry of await db.outbox.filter(creating).toArray()) {
       const conflict = conflicts.find((item) => item.id === entry.idempotencyKey);
       if (conflict?.kind === 'conflict') {
         const existing = conflict.server?.['id'];

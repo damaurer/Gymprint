@@ -186,6 +186,16 @@ gymprint:
       unverified-after: ${GYMPRINT_GYM_UNVERIFIED_AFTER:P90D}
       question-after: ${GYMPRINT_GYM_QUESTION_AFTER:P30D}
       cron: ${GYMPRINT_GYM_REPORTS_CRON:0 7 * * * *}
+    # Auffälligkeiten (#88, ADR 0061): Treffer ergeben einen Prüfpunkt für die Administration (#90) und die Metrik
+    # gymprint.gym.anomalies; je Art und Ziel höchstens ein offener Prüfpunkt pro Fenster
+    anomalies:
+      window: ${GYMPRINT_GYM_ANOMALY_WINDOW:PT1H}
+      removals: ${GYMPRINT_GYM_ANOMALY_REMOVALS:10}
+      defects: ${GYMPRINT_GYM_ANOMALY_DEFECTS:10}
+      bulk-share: ${GYMPRINT_GYM_ANOMALY_BULK_SHARE:0.5}
+      bulk-min-equipment: ${GYMPRINT_GYM_ANOMALY_BULK_MIN_EQUIPMENT:10}
+      flip-flop-window: ${GYMPRINT_GYM_ANOMALY_FLIP_FLOP_WINDOW:P7D}
+      flip-flops: ${GYMPRINT_GYM_ANOMALY_FLIP_FLOPS:3}
   # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
   # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
   geo:
@@ -236,6 +246,10 @@ gymprint:
     # Gesamtabzug der Übungsbibliothek (#54); der Client holt ihn nur bei neuer Version, sonst 304 über ETag
     exercise-library:
       capacity: 30
+      period: 1h
+    # Missbrauchsmeldungen zu Gyms (#88); jede landet bei der Moderation (#90)
+    gym-abuse-reports:
+      capacity: 20
       period: 1h
     # Vorschlag einer eigenen Übung für alle (#56); jeder Vorschlag landet in der Prüfliste der Administration
     exercise-proposal:

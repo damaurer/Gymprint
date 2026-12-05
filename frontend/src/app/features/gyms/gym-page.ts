@@ -20,19 +20,30 @@ import { type Gym, gymAddressLine } from '../../core/gyms/gym';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
+import { BackStackService } from '../../core/navigation/back-stack.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { LocalStore } from '../../core/offline/local-store.service';
 import { ConflictChoiceService } from '../../layout/conflict-choice.service';
+import { HeaderAction } from '../../layout/header-action';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { type TabOption, TabPanel, Tabs } from '../../shared/ui/form/tabs';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import {
+  AbuseReportSheet,
+  type AbuseReportData,
+  type AbuseReportResult,
+} from './abuse-report-sheet';
 import { EquipmentAdder } from './equipment-add-sheet';
 import { EquipmentList } from './equipment-list';
 import { ExecutableList } from './executable-list';
 import { GymBadge } from './gym-badge';
+import { GymHistory } from './gym-history';
+import { GymMasterSheet, type GymMasterResult } from './gym-master-sheet';
+import { GymMenu, type GymMenuChoice, type GymMenuData } from './gym-menu';
 
 type Tab = 'equipment' | 'exercises';
 
@@ -43,7 +54,8 @@ type Tab = 'equipment' | 'exercises';
  * schwebend „Gerät hinzufügen“) und „Ausführbare Übungen“ (#85: Liste mit Filter, Suche und „Hier nicht möglich“,
  * lokal gerechnet und live beim Ändern); ab Tablet stehen beide nebeneinander. Gesperrte
  * Gyms tragen ein Kennzeichen und bekommen keine Pflegeaktionen, zusammengeführte leiten auf ihr Ziel um. Offline aus
- * dem Spiegel; offline angelegte Gyms zeigen, wo ihre Übertragung steht.
+ * dem Spiegel; offline angelegte Gyms zeigen, wo ihre Übertragung steht. Menü der Kopfzeile (#88): „Verlauf“,
+ * „Angaben ändern“ und „Melden“; auf dem Desktop steht der Verlauf als dritte Spalte daneben.
  */
 @Component({
   selector: 'gp-gym-page',
@@ -53,6 +65,8 @@ type Tab = 'equipment' | 'exercises';
     EquipmentList,
     ExecutableList,
     GymBadge,
+    GymHistory,
+    HeaderAction,
     Icon,
     NgTemplateOutlet,
     RouterLink,
@@ -63,6 +77,18 @@ type Tab = 'equipment' | 'exercises';
   ],
   template: `
     @if (gym(); as g) {
+      @if (g.status !== 'merged' && g.version !== undefined) {
+        <button
+          *gpHeaderAction
+          gpButton="icon"
+          type="button"
+          data-testid="gym-menu"
+          [attr.aria-label]="'gyms.menu.open' | translate"
+          (click)="openMenu(g)"
+        >
+          <gp-icon name="more-vertical" />
+        </button>
+      }
       <article class="page" data-testid="gym-page">
         <header class="head">
           <h2 class="name">{{ g.name }}</h2>
@@ -152,7 +178,7 @@ type Tab = 'equipment' | 'exercises';
           </dl>
 
           @if (wide()) {
-            <div class="columns">
+            <div class="columns" [class.three]="desktop() && g.version !== undefined">
               <section class="column" aria-labelledby="gym-equipment">
                 <h3 id="gym-equipment" class="label">{{ 'gyms.page.tabEquipment' | translate }}</h3>
                 <ng-container *ngTemplateOutlet="equipment" />
@@ -161,6 +187,11 @@ type Tab = 'equipment' | 'exercises';
                 <h3 id="gym-exercises" class="label">{{ 'gyms.page.tabExercises' | translate }}</h3>
                 <ng-container *ngTemplateOutlet="exercises" />
               </section>
+              @if (desktop() && g.version !== undefined) {
+                <div class="column">
+                  <gp-gym-history [gymId]="g.id" [embedded]="true" [editable]="editable(g)" />
+                </div>
+              }
             </div>
           } @else {
             <gp-tabs [label]="'gyms.page.tabs' | translate" [tabs]="tabs()" [(selected)]="tab">
@@ -315,6 +346,11 @@ type Tab = 'equipment' | 'exercises';
       gap: var(--gp-space-6);
     }
 
+    /* Desktop (wie bp.$xlarge): Verlauf als dritte Spalte */
+    .columns.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
     .column {
       display: grid;
       align-content: start;
@@ -346,11 +382,21 @@ export class GymPage {
   private readonly equipment = inject(EquipmentStore);
   private readonly adder = inject(EquipmentAdder);
   private readonly executability = inject(ExecutabilityService);
+  private readonly sheets = inject(SheetService);
+  private readonly backStack = inject(BackStackService);
 
   /** Geräte und Übungen nebeneinander (ab Tablet quer, wie `bp.$large`). */
   protected readonly wide = toSignal(
     inject(BreakpointObserver)
       .observe('(min-width: 900px)')
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Verlauf als dritte Spalte (Desktop, wie `bp.$xlarge`). */
+  protected readonly desktop = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1200px)')
       .pipe(map((state) => state.matches)),
     { initialValue: false },
   );
@@ -431,6 +477,35 @@ export class GymPage {
         return this.text('gyms.page.local.rejected');
       default:
         return this.text(`gyms.page.local.${state.kind}`);
+    }
+  }
+
+  protected editable(gym: Gym): boolean {
+    return gym.status === 'active' || gym.status === undefined;
+  }
+
+  /** Menü der Kopfzeile: Verlauf (nicht auf dem Desktop, dort steht er daneben), Angaben ändern, Melden. */
+  protected async openMenu(gym: Gym): Promise<void> {
+    const choice = await this.sheets.open<GymMenuChoice, GymMenuData>(GymMenu, {
+      label: this.text('gyms.menu.label'),
+      data: { name: gym.name, editable: this.editable(gym), historyShown: this.desktop() },
+    }).result;
+    if (choice === 'history') {
+      await this.backStack.beforeNavigation();
+      await this.router.navigate(['/gyms', gym.id, 'history']);
+    } else if (choice === 'edit') {
+      const result = await this.sheets.open<GymMasterResult, Gym>(GymMasterSheet, {
+        label: this.text('gyms.master.title'),
+        data: gym,
+      }).result;
+      if (result === 'saved') this.toast.show(this.text('gyms.master.saved'));
+    } else if (choice === 'report') {
+      const result = await this.sheets.open<AbuseReportResult, AbuseReportData>(AbuseReportSheet, {
+        label: this.text('gyms.report.titleGym'),
+        data: { gymId: gym.id, changeId: null },
+      }).result;
+      if (result === 'sent') this.toast.show(this.text('gyms.report.sent'));
+      else if (result === 'failed') this.toast.show(this.text('gyms.report.failed'));
     }
   }
 

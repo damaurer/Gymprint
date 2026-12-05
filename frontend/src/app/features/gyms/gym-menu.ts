@@ -1,0 +1,132 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { Icon } from '../../shared/icon/icon';
+
+export interface GymMenuData {
+  readonly name: string;
+  /** Pflege erlaubt (aktives Gym): „Angaben ändern“ erscheint. */
+  readonly editable: boolean;
+  /** Verlauf steht schon daneben (Desktop): „Verlauf“ entfällt. */
+  readonly historyShown: boolean;
+}
+
+/** Gewählte Aktion. */
+export type GymMenuChoice = 'history' | 'edit' | 'report';
+
+/**
+ * Menü der Kopfzeile der Gym-Seite (#88, docs/04 §5.18): „Verlauf“, „Angaben ändern“ und „Melden“. Als Sheet, ab
+ * 900 px als Dialog; die Seite führt die Wahl aus.
+ */
+@Component({
+  selector: 'gp-gym-menu',
+  imports: [Icon, TranslatePipe],
+  template: `
+    <p class="eyebrow">{{ 'gyms.menu.label' | translate }}</p>
+    <h2 class="title">{{ data.name }}</h2>
+    <ul class="actions" role="list">
+      @if (!data.historyShown) {
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-history"
+            (click)="ref.close('history')"
+          >
+            <span class="icon"><gp-icon name="swap" /></span>
+            {{ 'gyms.menu.history' | translate }}
+          </button>
+        </li>
+      }
+      @if (data.editable) {
+        <li>
+          <button
+            class="action"
+            type="button"
+            data-testid="gym-menu-edit"
+            (click)="ref.close('edit')"
+          >
+            <span class="icon"><gp-icon name="edit" /></span>
+            {{ 'gyms.menu.edit' | translate }}
+          </button>
+        </li>
+      }
+      <li>
+        <button
+          class="action"
+          type="button"
+          data-testid="gym-menu-report"
+          (click)="ref.close('report')"
+        >
+          <span class="icon"><gp-icon name="flag" /></span>
+          {{ 'gyms.menu.report' | translate }}
+        </button>
+      </li>
+    </ul>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--gp-space-2);
+    }
+
+    .eyebrow {
+      color: var(--gp-color-text-secondary);
+      font: var(--gp-text-label);
+      letter-spacing: var(--gp-tracking-label);
+      text-transform: uppercase;
+    }
+
+    .title {
+      margin-bottom: var(--gp-space-2);
+      font: var(--gp-text-title-l);
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: grid;
+      gap: var(--gp-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .action {
+      display: flex;
+      align-items: center;
+      gap: var(--gp-space-3);
+      width: 100%;
+      min-height: var(--gp-touch-min);
+      padding: var(--gp-space-2) var(--gp-space-3);
+      border: 0;
+      border-radius: var(--gp-radius-m);
+      background: var(--gp-color-surface-alt);
+      color: var(--gp-color-text);
+      font: var(--gp-text-body);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .action:hover {
+      background:
+        linear-gradient(var(--gp-color-action-tint), var(--gp-color-action-tint)),
+        var(--gp-color-surface-alt);
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--gp-radius-s);
+      background: var(--gp-color-surface);
+      --gp-icon-size: 18px;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class GymMenu {
+  protected readonly data = inject<GymMenuData>(DIALOG_DATA);
+  protected readonly ref = inject<DialogRef<GymMenuChoice>>(DialogRef);
+}

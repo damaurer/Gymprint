@@ -50,4 +50,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule ownedEntitiesExtendOwnedEntity = ArchitectureRules.OWNED_ENTITIES_EXTEND_OWNED_ENTITY;
+
+    @ArchTest
+    static final ArchRule gymDtosHaveNoPerson = ArchitectureRules.GYM_DTOS_HAVE_NO_PERSON;
 }

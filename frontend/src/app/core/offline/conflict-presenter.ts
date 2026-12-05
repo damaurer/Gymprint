@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
+import { gymChangeConflictPresenter } from '../gyms/gym-change-conflict';
 import { gymConflictPresenter } from '../gyms/gym-conflict';
 import { planConflictPresenter } from '../plans/plan-conflict';
 
@@ -21,5 +22,7 @@ export interface ConflictPresenter {
 
 export const CONFLICT_PRESENTERS = new InjectionToken<readonly ConflictPresenter[]>(
   'CONFLICT_PRESENTERS',
-  { factory: () => [planConflictPresenter(), gymConflictPresenter()] },
+  {
+    factory: () => [planConflictPresenter(), gymConflictPresenter(), gymChangeConflictPresenter()],
+  },
 );

@@ -15,6 +15,9 @@ public final class GymErrors {
     public static final URI DUPLICATE = ProblemTypes.type("gym-duplicate");
     public static final URI PROVIDER_UNAVAILABLE = ProblemTypes.type("gym-provider-unavailable");
     public static final URI GEO_UNAVAILABLE = ProblemTypes.type("geo-unavailable");
+    public static final URI CHANGE_NOT_REVERTIBLE = ProblemTypes.type("gym-change-not-revertible");
+    public static final URI CHANGE_REVERTED = ProblemTypes.type("gym-change-reverted");
+    public static final URI CHANGE_CONFLICT = ProblemTypes.type("gym-change-conflict");
 
     private GymErrors() {}
 
@@ -51,6 +54,29 @@ public final class GymErrors {
     /** Anbieter unbekannt oder nicht mehr aktiv. */
     static GymprintException providerUnavailable() {
         return new GymprintException(HttpStatus.BAD_REQUEST, PROVIDER_UNAVAILABLE, "error.gym.providerUnavailable");
+    }
+
+    /** Diese Art lässt sich nicht rückgängig machen (Anlegen eines Gyms, Statusmeldungen, Gerätedatensätze; 409). */
+    static GymprintException changeNotRevertible() {
+        return new GymprintException(HttpStatus.CONFLICT, CHANGE_NOT_REVERTIBLE, "error.gym.changeNotRevertible");
+    }
+
+    /** Die Änderung ist schon rückgängig gemacht (409). */
+    static GymprintException changeReverted() {
+        return new GymprintException(HttpStatus.CONFLICT, CHANGE_REVERTED, "error.gym.changeReverted");
+    }
+
+    /**
+     * Der Wert hat sich seit der Änderung erneut geändert (409, #88): {@code change} ist der Eintrag, {@code later} die
+     * Änderungen dazwischen (ohne Person). „Trotzdem rückgängig“ sendet {@code force: true}.
+     */
+    public static GymprintException changeConflict(GymChangeService.GymChangeDto change, List<GymChangeService.GymChangeDto> later) {
+        return new GymprintException(HttpStatus.CONFLICT, CHANGE_CONFLICT, "error.gym.changeConflict") {
+            @Override
+            public Map<String, Object> getProperties() {
+                return Map.of("change", change, "later", later);
+            }
+        };
     }
 
     static GymprintException invalid() {

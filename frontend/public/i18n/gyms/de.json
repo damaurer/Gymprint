@@ -365,6 +365,104 @@
       "allowedToast": "{{name}} ist wieder zugelassen.",
       "via": "über {{devices}}",
       "anywhere": "ohne Gerät"
+    },
+    "history": {
+      "title": "Verlauf",
+      "eyebrow": "Gym",
+      "eyebrowOf": "{{name}}",
+      "offline": "Offline: du siehst den zuletzt geladenen Stand.",
+      "filter": "Gerät",
+      "allDevices": "Alle Geräte",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "byMember": "von einem Mitglied",
+      "isRevert": "nimmt eine Änderung zurück",
+      "undone": "Rückgängig gemacht",
+      "sending": "Wird rückgängig gemacht …",
+      "conflict": "Der Wert wurde inzwischen erneut geändert.",
+      "revertAnyway": "Trotzdem rückgängig",
+      "keep": "Nicht rückgängig",
+      "dismiss": "Schließen",
+      "rejected": "Das ließ sich nicht rückgängig machen.",
+      "revert": "Rückgängig",
+      "reportOf": "Melden: {{what}}",
+      "emptyTitle": "Noch keine Änderungen",
+      "empty": "Hier erscheint, was Mitglieder an diesem Gym ändern.",
+      "more": "Ältere laden",
+      "fromTo": "{{field}} {{from}} → {{to}}",
+      "exercise": "Übung",
+      "changedTitle": "Inzwischen geändert",
+      "changedMessage": "Danach wurde noch geändert: {{changes}}. Trotzdem auf den alten Wert zurücksetzen?",
+      "reverting": "Wird rückgängig gemacht.",
+      "kind": {
+        "gym-created": "Gym angelegt",
+        "gym-changed": "Angaben geändert",
+        "equipment-model-created": "Gerätedatensatz angelegt",
+        "equipment-model-changed": "Gerätedatensatz geändert",
+        "equipment-model-exercises-added": "Übungen am Datensatz ergänzt",
+        "equipment-model-exercises-removed": "Übungen am Datensatz entfernt",
+        "equipment-added": "Gerät hinzugefügt",
+        "equipment-changed": "Gerät geändert",
+        "equipment-removed": "Gerät entfernt",
+        "equipment-restored": "Gerät wieder da",
+        "equipment-status-changed": "Status gemeldet",
+        "exercise-override-set": "Übung angepasst",
+        "exercise-override-cleared": "Anpassung aufgehoben"
+      },
+      "field": {
+        "name": "Name",
+        "address": "Adresse",
+        "postalCode": "PLZ",
+        "city": "Ort",
+        "area": "Bereich",
+        "quantity": "Anzahl",
+        "status": "Status",
+        "kind": "Anpassung",
+        "typeId": "Art",
+        "weightKind": "Gewichtsart",
+        "weightMin": "Gewicht ab",
+        "weightMax": "Gewicht bis",
+        "weightStep": "Schritt",
+        "manufacturerText": "Hersteller",
+        "modelText": "Modell"
+      },
+      "override": {
+        "added": "hier möglich",
+        "excluded": "hier nicht möglich",
+        "none": "keine"
+      }
+    },
+    "menu": {
+      "label": "Gym",
+      "history": "Verlauf",
+      "edit": "Angaben ändern",
+      "report": "Melden",
+      "open": "Weitere Aktionen"
+    },
+    "master": {
+      "title": "Angaben ändern",
+      "hint": "Jede Änderung steht im Verlauf und kann von anderen Mitgliedern zurückgenommen werden.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "saved": "Angaben gespeichert."
+    },
+    "report": {
+      "titleChange": "Änderung melden",
+      "titleGym": "Gym melden",
+      "reason": {
+        "label": "Grund",
+        "wrong_data": "Falsche Angaben",
+        "vandalism": "Absichtlich verfälscht",
+        "not_existing": "Gibt es nicht",
+        "duplicate": "Doppelt angelegt",
+        "other": "Anderes"
+      },
+      "text": "Hinweis (optional)",
+      "textHint": "Niemand außer der Moderation sieht, wer gemeldet hat.",
+      "send": "Melden",
+      "cancel": "Abbrechen",
+      "sent": "Danke, die Meldung ist eingegangen.",
+      "failed": "Die Meldung ließ sich nicht senden."
     }
   }
 }

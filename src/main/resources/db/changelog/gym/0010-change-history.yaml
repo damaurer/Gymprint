@@ -1,0 +1,74 @@
+# 0010-change-history (#88, ADR 0061, FA-GYM-14, FA-GYM-15, docs/02 §3.3 GymChangeLog und GymAbuseReport)
+# - gym_change_log.version: Einträge stehen gespiegelt im Bereich gym:<id> (Entität gym-change); „rückgängig gemacht“
+#   erhöht die Version. reverts_id verweist vom Rückgängig auf den zurückgenommenen Eintrag.
+# - gym_abuse_report: Meldungen zu einem Gym oder einer Änderung (falsche Angaben, mutwillig, gibt es nicht, Dublette,
+#   Sonstiges); die meldende Person nur intern, bei Kontolöschung geleert. Bearbeitung durch Administratoren in #90.
+# - gym_review_item: Prüfpunkte der Auffälligkeitserkennung (viele Entfernungen oder Defektmeldungen einer Person, großer
+#   Anteil eines Bestands an einem Tag, Hin- und Herändern); Person nur intern, bei Kontolöschung geleert.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0010-change-history
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: gym_change_log
+            columns:
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reverts_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gym_change_log_reverts
+                    references: gym_change_log(id)
+        - sql:
+            sql: >-
+              create index ix_gym_change_log_gym_equipment_id on gym_change_log (gym_equipment_id, changed_at)
+              where gym_equipment_id is not null
+        - sql:
+            sql: create index ix_gym_change_log_reverts_id on gym_change_log (reverts_id) where reverts_id is not null
+        - sql:
+            sql: create index ix_gym_change_log_undone_by on gym_change_log (undone_by) where undone_by is not null
+        - sql:
+            sql: >-
+              create index ix_gym_change_log_changed_by_changed_at on gym_change_log (changed_by, changed_at)
+              where changed_by is not null
+        - sql:
+            sql: >-
+              create table gym_abuse_report (
+                id uuid not null constraint pk_gym_abuse_report primary key,
+                created_at timestamp with time zone not null,
+                updated_at timestamp with time zone not null,
+                gym_id uuid not null constraint fk_gym_abuse_report_gym references gym (id),
+                gym_change_id uuid constraint fk_gym_abuse_report_gym_change_log references gym_change_log (id),
+                reported_by uuid constraint fk_gym_abuse_report_reported_by references user_profile (id),
+                reason varchar(24) not null constraint ck_gym_abuse_report_reason
+                  check (reason in ('wrong_data', 'vandalism', 'not_existing', 'duplicate', 'other')),
+                text varchar(1000),
+                status varchar(16) not null default 'open' constraint ck_gym_abuse_report_status check (status in ('open', 'done')),
+                closed_at timestamp with time zone
+              );
+              create index ix_gym_abuse_report_gym_id on gym_abuse_report (gym_id);
+              create index ix_gym_abuse_report_gym_change_id on gym_abuse_report (gym_change_id) where gym_change_id is not null;
+              create index ix_gym_abuse_report_reported_by on gym_abuse_report (reported_by);
+              create index ix_gym_abuse_report_open on gym_abuse_report (created_at) where status = 'open';
+
+              create table gym_review_item (
+                id uuid not null constraint pk_gym_review_item primary key,
+                created_at timestamp with time zone not null,
+                kind varchar(24) not null constraint ck_gym_review_item_kind
+                  check (kind in ('many_removals', 'many_defects', 'bulk_change', 'flip_flop')),
+                gym_id uuid constraint fk_gym_review_item_gym references gym (id),
+                gym_equipment_id uuid constraint fk_gym_review_item_gym_equipment references gym_equipment (id),
+                subject_id uuid constraint fk_gym_review_item_subject references user_profile (id),
+                detail jsonb,
+                status varchar(16) not null default 'open' constraint ck_gym_review_item_status check (status in ('open', 'done', 'dismissed'))
+              );
+              create index ix_gym_review_item_open on gym_review_item (kind, created_at) where status = 'open';
+              create index ix_gym_review_item_gym_id on gym_review_item (gym_id);
+              create index ix_gym_review_item_gym_equipment_id on gym_review_item (gym_equipment_id);
+              create index ix_gym_review_item_subject_id on gym_review_item (subject_id);

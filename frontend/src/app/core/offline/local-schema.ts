@@ -138,6 +138,15 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'gym-exercise-override': 'id, gymId',
     },
   },
+  {
+    version: 14,
+    description: 'Änderungsverlauf der Gyms (#88)',
+    stores: {
+      // Name wie GymChangeSyncHandler (gemeinsame Daten im Bereich des Gyms, nur vom Server geschrieben; Rückgängig als
+      // Gemeinschaftsoperation); Index für den Verlauf eines Gyms
+      'gym-change': 'id, gymId',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

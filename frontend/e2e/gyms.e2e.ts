@@ -185,7 +185,8 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     // Übungen kommen mit: die Bearbeitung zeigt beide, ohne dass B sie eingegeben hat
     await b.page.goto(`/gyms/${gymB}`);
     await expect(b.page.getByTestId('gym-equipment-count')).toHaveText('1');
-    const row = b.page.getByTestId('gym-page').getByText(deviceName, { exact: true });
+    // Auf dem Desktop steht der Name auch im Verlauf daneben
+    const row = b.page.getByTestId('gym-page').getByRole('link', { name: deviceName });
     await expect(row).toBeVisible();
     await expectAccessible(b.page);
     await row.click();
@@ -268,5 +269,61 @@ test.describe('Gym einrichten und Geräte pflegen', () => {
     if (await tab.isVisible()) await tab.click();
     await expect(page.getByTestId('executable-excluded')).toContainText('Ausgeschlossen · 1');
     await page.context().close();
+  });
+});
+
+test.describe('Verlauf, Rückgängig und Melden (#88)', () => {
+  test.describe.configure({ timeout: 120_000 });
+  test('B sieht die Änderung von A ohne Person, nimmt sie zurück und meldet das Gym', async ({
+    browser,
+  }, testInfo) => {
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    const name = `Verlaufhalle ${token}`;
+
+    // Person A: Gym anlegen und den Namen über „Angaben ändern“ korrigieren
+    const a = await person(browser, testInfo);
+    const gymId = await createGym(a.page, name, `Ort ${token}`);
+    await synced(a.page);
+    await a.page.goto(`/gyms/${gymId}`);
+    await a.page.getByTestId('gym-menu').click();
+    await a.page.getByRole('dialog').getByRole('button', { name: 'Angaben ändern' }).click();
+    const master = a.page.getByRole('dialog');
+    await master.getByTestId('gym-master-name').fill(`${name} falsch`);
+    await expectAccessible(a.page);
+    await master.getByTestId('gym-master-save').click();
+    await expect(master).toBeHidden();
+    await synced(a.page);
+    await a.page.context().close();
+
+    // Person B: Verlauf mit „von einem Mitglied“, Rückgängig
+    const b = await person(browser, testInfo);
+    await b.page.goto(`/gyms/${gymId}/history`);
+    const history = b.page.getByTestId('gym-history');
+    const entry = history
+      .getByTestId('gym-history-entry')
+      .filter({ hasText: 'Angaben geändert', hasNotText: 'nimmt eine Änderung zurück' })
+      .first();
+    await expect(entry).toContainText(`Name ${name} → ${name} falsch`);
+    await expect(entry).toContainText('von einem Mitglied');
+    await expectAccessible(b.page);
+    await entry.getByTestId('gym-history-revert').click();
+    await synced(b.page);
+    await expect(entry).toContainText('Rückgängig gemacht');
+    // Das Rückgängig steht selbst im Verlauf, ohne neu zu laden
+    await expect(
+      history.getByTestId('gym-history-entry').filter({ hasText: 'nimmt eine Änderung zurück' }),
+    ).toHaveCount(1);
+
+    // Die Gym-Seite trägt wieder den alten Namen; Melden über das Menü
+    await b.page.goto(`/gyms/${gymId}`);
+    await expect(b.page.getByRole('heading', { level: 2, name })).toBeVisible();
+    await b.page.getByTestId('gym-menu').click();
+    await b.page.getByRole('dialog').getByRole('button', { name: 'Melden' }).click();
+    const report = b.page.getByRole('dialog');
+    await report.getByText('Falsche Angaben').click();
+    await expectAccessible(b.page);
+    await report.getByTestId('abuse-send').click();
+    await expect(b.page.getByText('Danke, die Meldung ist eingegangen.')).toBeVisible();
+    await b.page.context().close();
   });
 });
