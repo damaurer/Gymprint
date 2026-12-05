@@ -4,6 +4,7 @@ import {
   Component,
   DOCUMENT,
   DestroyRef,
+  Injector,
   computed,
   effect,
   inject,
@@ -60,7 +61,13 @@ import {
 } from '../../core/voice/voice-command';
 import { VoiceFeedbackService } from '../../core/voice/voice-feedback.service';
 import { seconds as secondsOf } from '../../core/voice/voice-command';
-import type { VoiceLanguage } from '../../core/voice/voice-protocol';
+import {
+  type InterpretContext,
+  type Interpretation,
+  VoiceInterpreterService,
+} from '../../core/voice/voice-interpreter.service';
+import { type VoiceLanguage, commandLanguage } from '../../core/voice/voice-protocol';
+import { CoachService } from '../../core/coach/coach.service';
 import { VoiceRecognitionService } from '../../core/voice/voice-recognition.service';
 import {
   type RoundPosition,
@@ -184,6 +191,7 @@ import { SetText } from './set-text';
 import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
 import { VoiceIndicator, VoiceRow } from './voice-control';
+import { CoachAnswer } from './coach-answer';
 import { VoiceCommandsSheet } from './voice-commands-sheet';
 
 /** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */
@@ -193,6 +201,10 @@ export const MAX_WORKOUT_EXERCISES = 60;
 export const CONFIRM_BAND_MS = 5000;
 /** So lange wartet eine Rückfrage per Sprache auf „Ja“ oder „Nein“ (FA-VOICE-04). */
 export const QUESTION_BAND_MS = 15000;
+/** So lange steht die Antwort des Trainers auf eine Frage aus dem Training oben (#113). */
+export const COACH_ANSWER_MS = 20000;
+/** Ansage „Noch 10 Sekunden“ vor dem Pausenende (FA-VOICE-07). */
+const REST_WARNING_MS = 10000;
 
 /** Platzhalter für die Abschlusszeit im vorberechneten Stand der Benachrichtigung; der Service Worker ersetzt ihn. */
 const NOTIFICATION_PLACEHOLDER_AT = new Date(0).toISOString();
@@ -215,6 +227,16 @@ export const TIMER_WARNING_MS = 3000;
 export const UNSAVED_STATE_KEY = 'gymprint.workout.unsaved';
 
 /** Nach dem nächsten gezeichneten Bild (ohne `requestAnimationFrame` sofort im nächsten Durchlauf). */
+/** Nur endliche Zahlen eines Satzes bzw. einer Vorlage, für den Zusammenhang des Sprachmodells (#113). */
+function numbers(values: object | undefined): Record<string, number> | undefined {
+  if (!values) return undefined;
+  const entries = Object.entries(values).filter(
+    (entry): entry is [string, number] =>
+      typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[0] !== 'restSeconds',
+  );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 function afterPaint(window: Window | null, run: () => void): void {
   if (window?.requestAnimationFrame) window.requestAnimationFrame(() => setTimeout(run));
   else setTimeout(run);
@@ -253,6 +275,7 @@ interface Band {
   imports: [
     ActiveSet,
     Button,
+    CoachAnswer,
     GroupBar,
     Icon,
     NgTemplateOutlet,
@@ -293,6 +316,12 @@ export class Training {
   private readonly settings = inject(SettingsService);
   private readonly weightUnit = inject(PreferencesService).weightUnit;
   private readonly feedback = inject(VoiceFeedbackService);
+  private readonly interpreter = inject(VoiceInterpreterService);
+  private readonly injector = inject(Injector);
+  /** Erst bei der ersten Frage an den Trainer (#113); das Training braucht den Chat sonst nicht. */
+  private get coach(): CoachService {
+    return this.injector.get(CoachService);
+  }
   /** Anstrengung und Notiz je Satz (FA-LOG-04), standardmäßig aus. */
   protected readonly logEffort = this.settings.logEffort;
   protected readonly logNote = this.settings.logNote;
@@ -629,6 +658,36 @@ export class Training {
   private voiceKnown: Set<string> | null = null;
   /** Während eines Sprachbefehls: ob schon gespeichert wurde. */
   private voicePersisted = false;
+  /** Laufende Nummer der Sprachbefehle; eine Auswertung, die von einem neueren überholt wurde, verfällt. */
+  private voiceSeq = 0;
+  /** Das Modell war unsicher (#113): Werte werden vor dem Ausführen bestätigt, auch wenn sie plausibel sind. */
+  private voiceUnsure = false;
+  private restWarningTimer: ReturnType<typeof setTimeout> | undefined;
+  private coachAnswerTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Lauf der Frage aus dem Training (#113, FA-VOICE-08); die Antwort erscheint oben im Training. */
+  private readonly coachRunId = signal<string | null>(null);
+  /**
+   * Zuletzt gesehener Text der Antwort je Lauf: Sobald der Spiegel die fertige Antwort hat, vergisst `CoachService`
+   * den Lauf; die Antwort bleibt trotzdem stehen, bis sie geschlossen wird oder abläuft.
+   */
+  private coachAnswerSeen: { readonly runId: string; readonly text: string | null } | null = null;
+  protected readonly coachAnswer = computed(
+    () => {
+      const runId = this.coachRunId();
+      if (!runId) return null;
+      const seen = this.coachAnswerSeen?.runId === runId ? this.coachAnswerSeen.text : null;
+      const run = this.coach.run();
+      const answer =
+        run?.runId !== runId
+          ? { pending: false, text: seen }
+          : run.phase === 'error' || run.phase === 'cancelled'
+            ? { pending: false, text: this.t('workout.voice.coach.failed') }
+            : { pending: run.phase !== 'done', text: run.content || seen };
+      this.coachAnswerSeen = { runId, text: answer.text };
+      return answer;
+    },
+    { equal: (a, b) => (a && b ? a.pending === b.pending && a.text === b.text : a === b) },
+  );
 
   constructor() {
     // Stand übernehmen: beim ersten Mal und wenn ein anderes Gerät ihn geändert hat, nie über eigene offene Schreibvorgänge
@@ -729,6 +788,15 @@ export class Training {
       untracked(() => recognition.expectsAnswer.set(asking));
     });
     inject(DestroyRef).onDestroy(() => recognition.expectsAnswer.set(false));
+    // Antwort des Trainers auf eine Frage aus dem Training: steht eine Weile oben, dann verschwindet sie (#113)
+    effect(() => {
+      const answer = this.coachAnswer();
+      untracked(() => {
+        clearTimeout(this.coachAnswerTimer);
+        if (answer && !answer.pending)
+          this.coachAnswerTimer = setTimeout(() => this.coachRunId.set(null), COACH_ANSWER_MS);
+      });
+    });
 
     const wakeLock = inject(WakeLockService);
     wakeLock.acquire();
@@ -780,6 +848,8 @@ export class Training {
       clearInterval(fastTick);
       clearTimeout(this.bandTimer);
       clearTimeout(this.restTimer);
+      clearTimeout(this.restWarningTimer);
+      clearTimeout(this.coachAnswerTimer);
       this.document.removeEventListener('visibilitychange', onVisibility);
       this.window?.removeEventListener('pagehide', onPageHide);
       void this.notifications.closeRest();
@@ -1499,7 +1569,7 @@ export class Training {
   // --- Sprachbefehle (#74, docs/02 §4.3a Stufen 4 und 5) ---
 
   private voiceLanguage(): VoiceLanguage {
-    return this.language() === 'en' ? 'en' : 'de';
+    return commandLanguage(this.device.voiceLanguage(), this.language());
   }
 
   /**
@@ -1508,16 +1578,75 @@ export class Training {
    */
   private onVoice(text: string): void {
     if (this.readOnly() || !this.voiceActive()) return;
-    const pending = this.band()?.confirm;
-    const intent = parseCommand(text, {
+    const pending = !!this.band()?.confirm;
+    const seq = ++this.voiceSeq;
+    // „Ja“ und „Nein“ auf eine offene Rückfrage sind eindeutig: sofort, ohne Modell
+    const local = this.parseBasic(text, pending);
+    if (pending && (local?.type === 'yes' || local?.type === 'no')) return this.runIntent(local);
+    if (!this.interpreter.available()) return this.runBasic(text);
+    // Online wertet das Sprachmodell aus (#113); ohne Antwort in 1,5 s, offline oder mit Trainer aus die Grundbefehle
+    void this.interpreter.interpret(this.voiceContext(text, pending)).then((result) => {
+      if (seq !== this.voiceSeq || this.readOnly() || !this.voiceActive()) return;
+      if (result) this.runInterpreted(text, result);
+      else this.runBasic(text);
+    });
+  }
+
+  private parseBasic(text: string, expectsAnswer: boolean): VoiceIntent | null {
+    return parseCommand(text, {
       language: this.voiceLanguage(),
       equipmentNames: this.current()?.equipmentSettings?.map((entry) => entry.name),
-      expectsAnswer: !!pending,
+      expectsAnswer,
     });
-    if (!intent) {
-      this.voiceNotUnderstood();
+  }
+
+  /** Grundbefehle (docs/02 §4.3a Stufe 4, #74). */
+  private runBasic(text: string): void {
+    this.state.set(countVoice(this.state(), 'basicOnly'));
+    const intent = this.parseBasic(text, !!this.band()?.confirm);
+    if (!intent) return this.voiceNotUnderstood();
+    this.runIntent(intent);
+  }
+
+  /** Ergebnis des Sprachmodells: unsicher → Rückfrage, Frage an den Trainer → Chat, kein Befehl → „Nicht verstanden“. */
+  private runInterpreted(text: string, result: Interpretation): void {
+    if (result.kind === 'none') return this.voiceNotUnderstood();
+    if (result.kind === 'coach') {
+      if (result.confident) return this.askCoach(text);
+      const question = this.t('workout.voice.coach.confirm');
+      this.showBand({ text: question, confirm: () => this.askCoach(text) }, QUESTION_BAND_MS);
+      this.feedback.ask(question, this.voiceLanguage());
       return;
     }
+    const intent = result.intent;
+    if (result.confident || intent.type === 'yes' || intent.type === 'no')
+      return this.runIntent(intent);
+    if (this.band()?.confirm) this.hideBand();
+    this.state.set(countVoice(this.state(), 'commands'));
+    // „Plus 30 Sekunden“ in der Pause verlängert sie, ohne Plausibilitätsprüfung: mit der Aktion nachfragen
+    const restExtension =
+      intent.type === 'delta' &&
+      this.resting() &&
+      intent.values.every((value) => value.kind === 'time' && value.value > 0);
+    // Werte fragt die Plausibilitätsprüfung mit den Werten nach („80 kg?“), alles andere mit der Aktion
+    if ('values' in intent && intent.values.length > 0 && !restExtension) {
+      this.voiceUnsure = true;
+      try {
+        this.asVoice(() => this.runVoice(intent));
+      } finally {
+        this.voiceUnsure = false;
+      }
+      return;
+    }
+    const question = this.t('workout.voice.confirmIntent', {
+      action: this.t('workout.voice.intent.' + (restExtension ? 'extendRest' : intent.type)),
+    });
+    this.showBand({ text: question, confirm: () => this.runVoice(intent) }, QUESTION_BAND_MS);
+    this.feedback.ask(question, this.voiceLanguage());
+  }
+
+  private runIntent(intent: VoiceIntent): void {
+    const pending = this.band()?.confirm;
     if (intent.type === 'yes' || intent.type === 'no') {
       if (!pending) {
         this.voiceNotUnderstood();
@@ -1531,6 +1660,53 @@ export class Training {
     if (pending) this.hideBand();
     this.state.set(countVoice(this.state(), 'commands'));
     this.asVoice(() => this.runVoice(intent));
+  }
+
+  /** Zusammenhang für das Sprachmodell: was der aktive Satz gerade zeigt (docs/02 §4.3a Stufe 3). */
+  private voiceContext(text: string, expectsAnswer: boolean): InterpretContext {
+    const active = this.active();
+    const exercise = this.current();
+    const last = exercise ? workSets(exercise).at(-1) : undefined;
+    const rest = this.restLeft();
+    return {
+      text,
+      language: this.voiceLanguage(),
+      exerciseId: exercise?.exerciseId,
+      trackingType: exercise?.trackingType,
+      setNumber: active?.number,
+      setCount: exercise?.targets.length || undefined,
+      side: active?.side,
+      target: numbers(active?.target),
+      shown: numbers(active?.values),
+      last: last ? numbers(pickValues(last)) : undefined,
+      unit: this.weightUnit() === 'lb' ? 'lbs' : 'kg',
+      equipmentNames: exercise?.equipmentSettings?.map((entry) => entry.name),
+      resting: rest > 0 || undefined,
+      restSeconds: rest > 0 ? Math.ceil(rest / 1000) : undefined,
+      expectsAnswer: expectsAnswer || undefined,
+    };
+  }
+
+  /**
+   * Frage an den Trainer (FA-VOICE-08): geht als Chatnachricht mit dem Hinweis „aus dem Training“ an den Trainer; die
+   * Erfassung läuft weiter, die Antwort erscheint oben im Training und im Chat.
+   */
+  private askCoach(text: string): void {
+    if (!this.coach.canSend()) return this.voiceReply(this.t('workout.voice.coach.unavailable'));
+    this.voiceBand(this.t('workout.voice.coach.sent'));
+    void this.coach
+      .send(this.t('workout.voice.coach.message', { text }), { quiet: true })
+      .then((sent) => {
+        if (!sent) return this.voiceReply(this.t('workout.voice.coach.unavailable'));
+        const runId = this.coach.run()?.runId ?? null;
+        this.coachRunId.set(runId);
+        clearTimeout(this.coachAnswerTimer);
+      });
+  }
+
+  protected closeCoachAnswer(): void {
+    clearTimeout(this.coachAnswerTimer);
+    this.coachRunId.set(null);
   }
 
   /**
@@ -1677,9 +1853,11 @@ export class Training {
       step: (field) => this.inputs.step(field, exercise),
     });
     if (result.kind === 'range') return this.voiceReject('range');
-    if (result.kind === 'ask') {
+    if (result.kind === 'ask' || this.voiceUnsure) {
+      // Unsicheres Ergebnis des Sprachmodells: alle Werte bestätigen lassen (#113)
+      const asked = result.kind === 'ask' ? { [result.field]: result.value } : values;
       const text = this.t('workout.voice.question', {
-        value: this.describe({ [result.field]: result.value }, exercise),
+        value: this.describe(asked, exercise),
       });
       this.showBand({ text, confirm: run }, QUESTION_BAND_MS);
       this.feedback.ask(this.spoken(text), this.voiceLanguage());
@@ -2121,10 +2299,17 @@ export class Training {
   private scheduleRestEnd(endsAt: string | null): void {
     if (endsAt === this.scheduledRest) return;
     clearTimeout(this.restTimer);
+    clearTimeout(this.restWarningTimer);
     this.scheduledRest = endsAt;
     const left = endsAt ? Date.parse(endsAt) - this.clock().getTime() : 0;
     if (endsAt && left > 0) {
       this.restTimer = setTimeout(() => this.restEnded(), left);
+      // „Noch 10 Sekunden“ (FA-VOICE-07), nur wenn die Pause länger ist
+      if (left > REST_WARNING_MS)
+        this.restWarningTimer = setTimeout(
+          () => this.announceRestWarning(),
+          left - REST_WARNING_MS,
+        );
     } else {
       // Die Bestätigung des Service Workers („Satz 2 erfasst“, „Alle Sätze erfasst“) bleibt stehen
       void this.notifications.closeRest(true);
@@ -2138,7 +2323,31 @@ export class Training {
     if (this.readOnly()) return;
     this.signal.restEnded();
     this.restStatus.set(this.translate.instant('workout.rest.over') as string);
+    this.announceRestEnd();
     if (this.document.visibilityState === 'hidden') void this.showNotification(true);
+  }
+
+  private announceRestWarning(): void {
+    if (this.readOnly() || !this.device.announceRest()) return;
+    this.feedback.announce(this.t('workout.voice.announce.tenSeconds'), this.voiceLanguage());
+  }
+
+  /** Pausenende als Ansage (FA-VOICE-07): „Los geht's“ und der nächste Satz mit Zielwerten, beides einzeln schaltbar. */
+  private announceRestEnd(): void {
+    const parts: string[] = [];
+    if (this.device.announceRest()) parts.push(this.t('workout.voice.announce.go'));
+    const active = activeSet(this.state());
+    const exercise = active ? this.state().exercises[active.exerciseIndex] : undefined;
+    if (this.device.announceNext() && active && exercise)
+      parts.push(
+        this.t('workout.voice.announce.next', {
+          exercise: exercise.exerciseName,
+          number: this.numberText(active.number, active.side),
+          values: this.describe(active.values, exercise),
+        }),
+      );
+    if (parts.length > 0)
+      this.feedback.announce(this.spoken(parts.join('. ')), this.voiceLanguage());
   }
 
   /**

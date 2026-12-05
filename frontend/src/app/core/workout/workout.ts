@@ -261,11 +261,15 @@ export interface WorkoutState {
   readonly gymNotice?: string;
 }
 
-/** Sprachbefehle eines Trainings (docs/02 §4.3a Qualitätssicherung): ausgeführt, zurückgenommen, nicht verstanden. */
+/**
+ * Sprachbefehle eines Trainings (docs/02 §4.3a Qualitätssicherung): ausgeführt, zurückgenommen, nicht verstanden und
+ * mit den Grundbefehlen ausgewertet (offline, Trainer aus oder Modell zu langsam, #113).
+ */
 export interface VoiceStats {
   readonly commands: number;
   readonly undone: number;
   readonly notUnderstood: number;
+  readonly basicOnly?: number;
 }
 
 /**
@@ -370,7 +374,7 @@ export function readState(value: unknown): WorkoutState {
 function readVoiceStats(value: unknown): VoiceStats | undefined {
   const stats = value as Partial<VoiceStats> | undefined;
   if (!stats || typeof stats !== 'object') return undefined;
-  const count = (key: keyof VoiceStats) => {
+  const count = (key: keyof VoiceStats): number => {
     const number = stats[key];
     return typeof number === 'number' && Number.isFinite(number) && number > 0
       ? Math.floor(number)
@@ -380,13 +384,14 @@ function readVoiceStats(value: unknown): VoiceStats | undefined {
     commands: count('commands'),
     undone: count('undone'),
     notUnderstood: count('notUnderstood'),
+    ...(count('basicOnly') > 0 ? { basicOnly: count('basicOnly') } : {}),
   };
 }
 
 /** Zählt einen Sprachbefehl (#74). */
 export function countVoice(state: WorkoutState, key: keyof VoiceStats): WorkoutState {
   const stats = state.voiceStats ?? { commands: 0, undone: 0, notUnderstood: 0 };
-  return { ...state, voiceStats: { ...stats, [key]: stats[key] + 1 } };
+  return { ...state, voiceStats: { ...stats, [key]: (stats[key] ?? 0) + 1 } };
 }
 
 /** Sätze, die nicht in `known` stehen, als „per Sprache erfasst“ kennzeichnen (FA-VOICE-10). */
@@ -1651,6 +1656,9 @@ export function sessionPatch(
           voiceCommands: workout.state.voiceStats.commands,
           voiceUndone: workout.state.voiceStats.undone,
           voiceNotUnderstood: workout.state.voiceStats.notUnderstood,
+          ...(workout.state.voiceStats.basicOnly
+            ? { voiceBasicOnly: workout.state.voiceStats.basicOnly }
+            : {}),
         }
       : clientMetrics,
   };

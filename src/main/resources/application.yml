@@ -375,6 +375,10 @@ gymprint:
     ai-exercise-description:
       capacity: 30
       period: 1h
+    # Befehlsauswertung der Sprachsteuerung (#113): etwa ein Aufruf je Sekunde; zählt nicht zum Tageskontingent
+    voice-interpret:
+      capacity: 3
+      period: 3s
     # Programmvorschlag anfordern (#107); fachlich zusätzlich höchstens 10 je Tag (FR-32)
     program-proposal:
       capacity: 20

@@ -1181,6 +1181,45 @@
         "noExercise": "No further exercise",
         "nothing": "Nothing logged yet",
         "range": "Value out of range"
+      },
+      "confirmIntent": "{{action}}?",
+      "intent": {
+        "complete": "Complete set",
+        "set": "Change values",
+        "delta": "Change values",
+        "correct": "Correct last set",
+        "lastTime": "Values from last time",
+        "skipRest": "Skip rest",
+        "extendRest": "Extend rest",
+        "next": "Next exercise",
+        "previous": "Previous exercise",
+        "skip": "Skip exercise",
+        "replace": "Replace exercise",
+        "addSet": "Add set",
+        "undo": "Undo",
+        "ask": "Question",
+        "start": "Start timer",
+        "stop": "Stop timer",
+        "round": "Round done",
+        "side": "Log side",
+        "equipment": "Set machine setting",
+        "end": "Finish workout"
+      },
+      "coach": {
+        "message": "From my workout: {{text}}",
+        "sent": "Question sent to the coach",
+        "unavailable": "Questions to the coach are not possible right now",
+        "confirm": "Send question to the coach?",
+        "answerTitle": "Coach's answer",
+        "waiting": "Coach is answering …",
+        "close": "Close answer",
+        "open": "Open in chat",
+        "failed": "The coach could not answer right now."
+      },
+      "announce": {
+        "tenSeconds": "10 seconds left",
+        "go": "Let's go",
+        "next": "Next set: {{exercise}}, set {{number}}, {{values}}"
       }
     },
     "duplicates": {

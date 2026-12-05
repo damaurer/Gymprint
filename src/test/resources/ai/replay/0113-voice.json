@@ -1,0 +1,124 @@
+{
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Said: \"das waren nur sieben, nicht acht\"",
+      "text": "{\"intent\": \"correct\", \"values\": [{\"value\": 7, \"kind\": \"reps\", \"unit\": null}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"that was only seven not eight\"",
+      "text": "{\"intent\": \"correct\", \"values\": [{\"value\": 7, \"kind\": \"reps\", \"unit\": null}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"schreib achtzig kilo und acht stück auf\"",
+      "text": "{\"intent\": \"complete\", \"values\": [{\"value\": 80, \"kind\": \"weight\", \"unit\": \"kg\"}, {\"value\": 8, \"kind\": \"reps\", \"unit\": null}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"log eighty kilos for eight please\"",
+      "text": "{\"intent\": \"complete\", \"values\": [{\"value\": 80, \"kind\": \"weight\", \"unit\": \"kg\"}, {\"value\": 8, \"kind\": \"reps\", \"unit\": null}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"gleich wie geplant fertig\"",
+      "text": "{\"intent\": \"complete\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": true, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"mach mal zweieinhalb kilo drauf\"",
+      "text": "{\"intent\": \"delta\", \"values\": [{\"value\": 2.5, \"kind\": \"weight\", \"unit\": \"kg\"}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"put two and a half more on\"",
+      "text": "{\"intent\": \"delta\", \"values\": [{\"value\": 2.5, \"kind\": \"weight\", \"unit\": \"kg\"}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"gib mir noch eine halbe minute pause\"",
+      "text": "{\"intent\": \"extendRest\", \"values\": [], \"seconds\": 30, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"give me another thirty seconds\"",
+      "text": "{\"intent\": \"extendRest\", \"values\": [], \"seconds\": 30, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"die bank ist besetzt, ich mach was anderes\"",
+      "text": "{\"intent\": \"skip\", \"values\": [], \"seconds\": null, \"reason\": \"equipment_busy\", \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"the machine is broken skip it\"",
+      "text": "{\"intent\": \"skip\", \"values\": [], \"seconds\": null, \"reason\": \"equipment_broken\", \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"wie viele sätze hab ich noch vor mir\"",
+      "text": "{\"intent\": \"ask\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": \"remaining\", \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"what did i do last time on this\"",
+      "text": "{\"intent\": \"ask\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": \"lastTime\", \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"weiter zur nächsten übung bitte\"",
+      "text": "{\"intent\": \"next\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"nimm das letzte wieder raus\"",
+      "text": "{\"intent\": \"undo\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"stell den sitz auf stufe fünf\"",
+      "text": "{\"intent\": \"equipment\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": \"Sitz\", \"setting\": \"5\", \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"links waren es zwölf\"",
+      "text": "{\"intent\": \"side\", \"values\": [{\"value\": 12, \"kind\": \"reps\", \"unit\": null}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": \"left\", \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"ich bin fertig für heute\"",
+      "text": "{\"intent\": \"end\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"wie tief soll ich bei der kniebeuge gehen\"",
+      "text": "{\"intent\": \"coach\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"how should i breathe during the press\"",
+      "text": "{\"intent\": \"coach\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"hast du gestern das spiel gesehen\"",
+      "text": "{\"intent\": \"none\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.95}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"achtzig oder achtzehn kilo\"",
+      "text": "{\"intent\": \"set\", \"values\": [{\"value\": 80, \"kind\": \"weight\", \"unit\": \"kg\"}], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.4}"
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"bitte kaputte antwort\"",
+      "text": "Das kann ich leider nicht sagen."
+    },
+    {
+      "role": "user",
+      "contains": "Said: \"bitte unbekannte absicht\"",
+      "text": "{\"intent\": \"dance\", \"values\": [], \"seconds\": null, \"reason\": null, \"question\": null, \"side\": null, \"name\": null, \"setting\": null, \"planned\": false, \"confidence\": 0.92}"
+    }
+  ]
+}

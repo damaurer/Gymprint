@@ -386,7 +386,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     /**
      * Kennzahlen der Sprachbefehle ohne Personenbezug (#74, docs/02 §4.3a Qualitätssicherung): Sätze je Eingabeweg
      * ({@code gymprint.workout.sets}) und die Zähler des Geräts ({@code gymprint.voice.commands} mit {@code result} =
-     * {@code executed}, {@code undone}, {@code not_understood}). Nur Zahlen ohne Person, gespeichert wird nichts.
+     * {@code executed}, {@code undone}, {@code not_understood}, {@code basic_only}). Nur Zahlen ohne Person, gespeichert wird nichts.
      */
     private void countInputs(WorkoutSession session) {
         Map<InputMethod, Long> inputs = new EnumMap<>(InputMethod.class);
@@ -404,6 +404,8 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         countVoice(client.get("voiceCommands"), "executed");
         countVoice(client.get("voiceUndone"), "undone");
         countVoice(client.get("voiceNotUnderstood"), "not_understood");
+        // Mit den Grundbefehlen ausgewertet: offline, Trainer aus oder Modell zu langsam (#113)
+        countVoice(client.get("voiceBasicOnly"), "basic_only");
     }
 
     private void countVoice(Object value, String result) {

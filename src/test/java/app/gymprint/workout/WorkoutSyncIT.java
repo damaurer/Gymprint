@@ -887,12 +887,13 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
             set(Map.of("weightKg", 80, "reps", 8))
         );
         Map<String, Object> patch = new LinkedHashMap<>(session(start, null, null, List.of(bench)));
-        patch.put("clientMetrics", Map.of("voiceCommands", 5, "voiceUndone", 1, "voiceNotUnderstood", 2, "volumeKg", "x"));
+        patch.put("clientMetrics", Map.of("voiceCommands", 5, "voiceUndone", 1, "voiceNotUnderstood", 2, "voiceBasicOnly", 3, "volumeKg", "x"));
         double voiceSets = meter("gymprint.workout.sets", "input", "voice");
         double tapSets = meter("gymprint.workout.sets", "input", "tap");
         double executed = meter("gymprint.voice.commands", "result", "executed");
         double undone = meter("gymprint.voice.commands", "result", "undone");
         double notUnderstood = meter("gymprint.voice.commands", "result", "not_understood");
+        double basicOnly = meter("gymprint.voice.commands", "result", "basic_only");
 
         JsonNode created = push(user, op("workout-session", UUID.randomUUID(), "CREATE", patch));
         assertThat(created.get("status").asString()).as(created.toString()).isEqualTo("APPLIED");
@@ -902,6 +903,7 @@ class WorkoutSyncIT extends AbstractRepositoryIT {
         assertThat(meter("gymprint.voice.commands", "result", "executed")).isEqualTo(executed + 5);
         assertThat(meter("gymprint.voice.commands", "result", "undone")).isEqualTo(undone + 1);
         assertThat(meter("gymprint.voice.commands", "result", "not_understood")).isEqualTo(notUnderstood + 2);
+        assertThat(meter("gymprint.voice.commands", "result", "basic_only")).isEqualTo(basicOnly + 3);
         // Unsinnige Werte sind begrenzt und kein Fehler
         Map<String, Object> huge = new LinkedHashMap<>(session(start.plusSeconds(3600), null, null, List.of(exercise(BENCH, "Bankdrücken", "reps_weight", set(Map.of("weightKg", 80, "reps", 8))))));
         huge.put("clientMetrics", Map.of("voiceCommands", 1e12, "voiceUndone", -3));

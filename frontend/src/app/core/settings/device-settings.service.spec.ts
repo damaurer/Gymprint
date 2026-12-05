@@ -27,6 +27,10 @@ describe('DeviceSettingsService', () => {
       voiceListen: true,
       voiceWifiOnly: true,
       voiceTooSlow: false,
+      announceRest: false,
+      announceNext: false,
+      announceConfirm: true,
+      voiceLanguage: 'auto',
       gymQuestions: true,
       coachPanel: false,
     });
@@ -35,5 +39,12 @@ describe('DeviceSettingsService', () => {
   it('starts from the stored choice', () => {
     localStorage.setItem('gp.device', JSON.stringify({ vibration: false }));
     expect(TestBed.inject(DeviceSettingsService).vibration()).toBe(false);
+  });
+
+  it('keeps only known command languages', () => {
+    localStorage.setItem('gp.device', JSON.stringify({ voiceLanguage: 'fr', announceRest: true }));
+    const device = TestBed.inject(DeviceSettingsService);
+    expect(device.voiceLanguage()).toBe('auto');
+    expect(device.announceRest()).toBe(true);
   });
 });

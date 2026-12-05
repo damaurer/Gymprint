@@ -26,3 +26,4 @@
 - „Sitzhöhe fünf“ setzt Geräteeinstellungen mit vorhandenem oder üblichem Namen; neue Namen kommen über das Sheet.
 - Erkennung (Prüfung #74, ändert #73): Whisper erzeugt je Stück Ton höchstens `maxTextTokens` Token (8 je Sekunde, Sockel 16), damit eine Halluzination auf Rauschen weder die Geschwindigkeitsmessung („zu langsam“) verfälscht noch die Erkennung blockiert. Ein eigener Ton der App während der Sprechtaste setzt die Aufnahme nur aus (`RecordBuffer`), statt das Gesagte zu verwerfen.
 - #113 ersetzt die Auswertung online durch das Sprachmodell; Plausibilität, Ausführung und Rückmeldung bleiben.
+- Nachtrag #113 (ADR 0086): Online wertet das Sprachmodell aus, ohne Antwort in 1,5 s gelten diese Regeln; Punkt 9 ist überholt, es gibt jetzt „Sprache der Befehle“ je Gerät.

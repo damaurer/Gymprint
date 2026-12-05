@@ -8,17 +8,19 @@ import { VoiceRecognitionService } from '../../core/voice/voice-recognition.serv
 import { Button } from '../../shared/ui/button/button';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Switch } from '../../shared/ui/form/switch';
+import type { VoiceLanguageSetting } from '../../core/settings/device-settings.service';
+import { ChoiceOption, ChoiceRow } from './choice';
 
 const MEGABYTE = 1_000_000;
 
 /**
  * Sprachbefehle in der Gruppe Training (FA-VOICE-06a, -09, #73): ein/aus, „Zuhören im Training“ (Klärung #23 Punkt 4),
- * „Nur im WLAN laden“ und das Sprachmodell mit Laden, Pausieren, Fortsetzen, Aktualisieren und Löschen. Alles gilt nur
+ * „Nur im WLAN laden“, „Sprache der Befehle“ und die Ansagen (FA-VOICE-07, #113) und das Sprachmodell mit Laden, Pausieren, Fortsetzen, Aktualisieren und Löschen. Alles gilt nur
  * für dieses Gerät. Beim ersten Einschalten fragt die App mit der Größe nach, bevor sie lädt.
  */
 @Component({
   selector: 'gp-voice-settings',
-  imports: [Button, Switch, TranslatePipe],
+  imports: [Button, ChoiceRow, Switch, TranslatePipe],
   template: `
     <gp-switch
       data-testid="settings-voice"
@@ -47,6 +49,36 @@ const MEGABYTE = 1_000_000;
       "
       [value]="device.voiceWifiOnly()"
       (valueChange)="device.voiceWifiOnly.set($event)"
+    />
+    <gp-choice-row
+      data-testid="settings-voice-language"
+      [label]="'settings.voice.language' | translate"
+      [hint]="'settings.voice.languageHint' | translate"
+      [options]="languages()"
+      [value]="device.voiceLanguage()"
+      (valueChange)="device.voiceLanguage.set($event)"
+    />
+    <!-- Ansagen (FA-VOICE-07, #113): einzeln schaltbar, auch ohne geladenes Sprachmodell -->
+    <gp-switch
+      data-testid="settings-announce-rest"
+      [label]="'settings.voice.announceRest' | translate"
+      [hint]="'settings.voice.announceRestHint' | translate"
+      [value]="device.announceRest()"
+      (valueChange)="device.announceRest.set($event)"
+    />
+    <gp-switch
+      data-testid="settings-announce-next"
+      [label]="'settings.voice.announceNext' | translate"
+      [hint]="'settings.voice.announceNextHint' | translate"
+      [value]="device.announceNext()"
+      (valueChange)="device.announceNext.set($event)"
+    />
+    <gp-switch
+      data-testid="settings-announce-confirm"
+      [label]="'settings.voice.announceConfirm' | translate"
+      [hint]="'settings.voice.announceConfirmHint' | translate"
+      [value]="device.announceConfirm()"
+      (valueChange)="device.announceConfirm.set($event)"
     />
     <div class="model" data-testid="voice-model" [attr.data-state]="packages.state()">
       <div class="model-text">
@@ -188,6 +220,14 @@ export class VoiceSettings {
 
   /** Während der Rückfrage steht der Schalter auf „an“; Abbrechen stellt ihn zurück. */
   protected readonly asking = signal(false);
+
+  protected readonly languages = computed<readonly ChoiceOption<VoiceLanguageSetting>[]>(() => {
+    this.format.language();
+    return (['auto', 'de', 'en'] as const).map((value) => ({
+      value,
+      label: this.t(`settings.voice.languageOption.${value}`),
+    }));
+  });
 
   protected readonly enabledHint = computed(() => {
     if (!this.voice.supported) return 'settings.voice.unsupported';
