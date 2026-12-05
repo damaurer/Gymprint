@@ -56,7 +56,8 @@ class MistralProviderFactory implements AiProviderFactory {
 
     @Override
     public String defaultModel(AiPurpose purpose) {
-        return purpose == AiPurpose.VOICE ? MistralAiApi.ChatModel.MISTRAL_SMALL.getValue() : MistralAiApi.ChatModel.MISTRAL_MEDIUM.getValue();
+        // Mistral Small nimmt auch Bilder an (Geräteerkennung, #253)
+        return purpose == AiPurpose.CHAT ? MistralAiApi.ChatModel.MISTRAL_MEDIUM.getValue() : MistralAiApi.ChatModel.MISTRAL_SMALL.getValue();
     }
 
     @Override

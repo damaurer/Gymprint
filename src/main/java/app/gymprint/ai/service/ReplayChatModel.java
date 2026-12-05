@@ -72,7 +72,7 @@ final class ReplayChatModel implements ChatModel {
         List<Message> messages = prompt.getInstructions();
         Message last = messages.isEmpty() ? null : messages.getLast();
         return fixtures
-            .find(last == null ? null : role(last), last == null ? "" : text(last))
+            .find(last == null ? null : role(last), last == null ? "" : text(last), last == null ? null : image(last))
             .orElseThrow(() -> new NonTransientAiException("Replay: no recorded answer"));
     }
 
@@ -108,6 +108,22 @@ final class ReplayChatModel implements ChatModel {
         }
         String text = message.getText();
         return text == null ? "" : text;
+    }
+
+    /** Abmessungen des ersten Bildes einer Nachricht ({@code BREITExHÖHE}), sonst {@code null} (#253). */
+    static String image(Message message) {
+        if (!(message instanceof org.springframework.ai.chat.messages.UserMessage user) || user.getMedia().isEmpty()) {
+            return null;
+        }
+        if (!(user.getMedia().getFirst().getData() instanceof byte[] bytes)) {
+            return "unreadable";
+        }
+        try {
+            java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+            return image == null ? "unreadable" : image.getWidth() + "x" + image.getHeight();
+        } catch (java.io.IOException e) {
+            return "unreadable";
+        }
     }
 
     /** Grobe Schätzung wie bei den Anbietern: etwa vier Zeichen je Token. */

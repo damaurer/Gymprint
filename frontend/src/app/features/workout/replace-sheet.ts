@@ -3,9 +3,11 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
+import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
+import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 
 export interface ReplaceSheetData {
   /** Name der Übung, die ersetzt wird. */
@@ -16,8 +18,9 @@ export interface ReplaceSheetData {
   readonly candidates: readonly LibraryExercise[];
 }
 
-/** Gewählte Übung, oder `search` für die Übungsauswahl. */
-export type ReplaceChoice = { readonly exerciseId: string } | { readonly search: true };
+/** Gewählte Übung, `search` für die Übungsauswahl oder `photo` für „An diesem Gerät“ per Foto (#253). */
+export type ReplaceChoice =
+  { readonly exerciseId: string } | { readonly search: true } | { readonly photo: true };
 
 /**
  * Ersetzen nur für heute (#72, FA-WORK-13, FR-16): Vorschläge mit gleichem Bewegungsmuster oder gleicher primärer
@@ -26,7 +29,7 @@ export type ReplaceChoice = { readonly exerciseId: string } | { readonly search:
  */
 @Component({
   selector: 'gp-replace-sheet',
-  imports: [Button, Icon, TranslatePipe],
+  imports: [Button, Icon, OnlineOnly, TranslatePipe],
   template: `
     <h2 class="title">{{ 'workout.replace.title' | translate }}</h2>
     <p class="lead">{{ 'workout.replace.lead' | translate: { name: data.name } }}</p>
@@ -54,6 +57,18 @@ export type ReplaceChoice = { readonly exerciseId: string } | { readonly search:
       <gp-icon name="search" />
       {{ 'workout.replace.search' | translate }}
     </button>
+    @if (photoEnabled()) {
+      <button
+        gpButton="secondary"
+        type="button"
+        gpOnlineOnly="equipmentPhoto.offline"
+        data-testid="replace-photo"
+        (click)="photo()"
+      >
+        <gp-icon name="camera" />
+        {{ 'workout.replace.photo' | translate }}
+      </button>
+    }
   `,
   styles: `
     :host {
@@ -116,6 +131,8 @@ export class ReplaceSheet {
   private readonly ref = inject<DialogRef<ReplaceChoice>>(DialogRef);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(PreferencesService).language;
+  /** „An diesem Gerät (Foto)“ nur mit eingeschalteter KI (#253). */
+  protected readonly photoEnabled = inject(EquipmentPhotoService).enabled;
 
   protected name(exercise: LibraryExercise): string {
     return (this.language() === 'de' ? exercise.nameDe : exercise.nameEn) || exercise.nameDe;
@@ -139,6 +156,10 @@ export class ReplaceSheet {
 
   protected search(): void {
     this.ref.close({ search: true });
+  }
+
+  protected photo(): void {
+    this.ref.close({ photo: true });
   }
 
   private t(key: string): string {

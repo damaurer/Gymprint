@@ -17,15 +17,19 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.springframework.ai.content.Media;
+import org.springframework.util.MimeTypeUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -46,6 +50,8 @@ import tools.jackson.databind.node.ObjectNode;
  *   <li><b>Vergröbern:</b> {@link #relativeDate}, {@link #week}, {@link #ageGroup}, {@link #bodyWeightKg},
  *       {@link #health} (nur mit Einwilligung).
  *   <li><b>Freitext:</b> {@link #text} maskiert, was eine Person schreibt.
+ *   <li><b>Bilder:</b> {@link #image} meldet ein Bild an, das der Server selbst neu kodiert hat (nur
+ *       {@link AiTask#EQUIPMENT_PHOTO}, #253); nur angemeldete Bilder lässt {@link AnonymizationAdvisor} hinaus.
  * </ul>
  *
  * Unabhängig davon geht jede Nachricht beim Senden noch einmal durch {@link #scrub}: Angaben zur Person, Kontaktdaten,
@@ -56,6 +62,9 @@ public final class AiRun implements AutoCloseable {
 
     /** Schlüssel im Kontext der {@code ChatClientRequest}. */
     public static final String CONTEXT_KEY = "gymprint.ai.run";
+
+    /** Höchstens so viele Bilder je Lauf (#253: ein Foto je Erkennung). */
+    static final int MAX_IMAGES = 1;
 
     /** So viele gesendete Fassungen behält ein Lauf für die Debug-Ansicht (#103). */
     static final int MAX_SENT = 50;
@@ -88,6 +97,8 @@ public final class AiRun implements AutoCloseable {
     private final Map<String, String> scrubbed = new HashMap<>();
     private final Map<MaskKind, Integer> masked = new EnumMap<>(MaskKind.class);
     private final List<List<String>> sent = new ArrayList<>();
+    /** Bilddaten, die dieser Lauf senden darf, nach Identität (nicht nach Inhalt). */
+    private final Set<Object> images = Collections.newSetFromMap(new IdentityHashMap<>());
     private long sentCount;
     private boolean closed;
 
@@ -130,6 +141,29 @@ public final class AiRun implements AutoCloseable {
 
     public String language() {
         return subject.language();
+    }
+
+    // --- Bilder ----------------------------------------------------------------------------------------------------
+
+    /**
+     * Bild für diesen Lauf (#253, docs/02 §3.7.16 „Bilder“): nur für {@link AiTask#EQUIPMENT_PHOTO}, nur JPEG und nur
+     * Bytes, die der Aufrufer selbst ohne Metadaten neu kodiert hat. Höchstens {@link #MAX_IMAGES} je Lauf.
+     */
+    public synchronized Media image(byte[] jpeg) {
+        open();
+        if (task != AiTask.EQUIPMENT_PHOTO) {
+            throw new IllegalStateException("task may not send images: " + task.wire());
+        }
+        if (jpeg == null || jpeg.length == 0 || images.size() >= MAX_IMAGES) {
+            throw new IllegalStateException("image not allowed");
+        }
+        images.add(jpeg);
+        return Media.builder().mimeType(MimeTypeUtils.IMAGE_JPEG).data(jpeg).build();
+    }
+
+    /** Darf dieses Bild hinaus: angemeldet über {@link #image}, JPEG und dieselben Bytes (Identität). */
+    synchronized boolean allowsImage(Media media) {
+        return !closed && task == AiTask.EQUIPMENT_PHOTO && MimeTypeUtils.IMAGE_JPEG.equalsTypeAndSubtype(media.getMimeType()) && images.contains(media.getData());
     }
 
     // --- Ersetzen ---------------------------------------------------------------------------------------------------
@@ -485,6 +519,7 @@ public final class AiRun implements AutoCloseable {
         labels.clear();
         scrubbed.clear();
         sent.clear();
+        images.clear();
     }
 
     /** Für Debug-Ausgaben ohne Inhalt. */

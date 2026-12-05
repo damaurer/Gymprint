@@ -411,7 +411,7 @@ export interface DescriptionReview {
 export type ExerciseFields = Partial<ExerciseDraft>;
 
 /** Zweck einer KI-Modellkonfiguration (#96): Trainer und Chat oder schnelles Modell für Sprachbefehle. */
-export type AiPurpose = 'chat' | 'voice';
+export type AiPurpose = 'chat' | 'voice' | 'equipment_photo';
 
 /** Pflegbare Felder einer Modellkonfiguration; der Schlüssel nur als Referenz `GYMPRINT_AI_KEY_…`. */
 export interface AiConfigFields {
@@ -449,6 +449,8 @@ export interface AiProvider {
   readonly regions: readonly string[];
   readonly defaultChatModel: string;
   readonly defaultVoiceModel: string;
+  /** Vorgabe für die Geräteerkennung per Foto (#253). */
+  readonly defaultPhotoModel: string;
 }
 
 /** Aufrufe heute auf dieser Instanz; `failing` = Ausfallschutz offen. */

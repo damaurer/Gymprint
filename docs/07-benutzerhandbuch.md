@@ -863,6 +863,8 @@ Das neue Gerät ist sofort nutzbar. Die Administration prüft neue Gerätedatens
 
 **Verlauf:** siehe 9.2.
 
+**Gerät per Foto erkennen** (mit KI-Trainer und Verbindung): Unter „Gerät hinzufügen“ tippst du auf **„Per Foto erkennen“**, dann auf **„Foto aufnehmen“** oder **„Aus Galerie wählen“**. Fotografiere nur das Gerät, keine Personen, Gesichter oder Namensschilder. Gymprint zeigt bis zu drei passende Gerätetypen mit „wahrscheinlich“, „möglich“ oder „unsicher“, den erkannten Hersteller und die Übungen dazu. Mit **„Dieses Gerät wählen“** landest du bei Anzahl und Bereich; erst **„Speichern“** legt das Gerät an. Passt nichts, hilft **„Von Hand suchen“**. Im Training findest du unter „Übung ersetzen“ **„An diesem Gerät (Foto)“** und wählst direkt eine Übung. Das Foto wird verkleinert, ohne Ort und Kameradaten an das Sprachmodell geschickt und nirgends gespeichert. Bis zu 20 Erkennungen am Tag.
+
 ### 9.6 Homegym
 
 **Screen-IDs:** `HomegymTeilen` · Route `/share/gym/:token` (Vorschau eines geteilten Homegyms)

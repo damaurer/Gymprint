@@ -488,7 +488,9 @@
         "chat": "Trainer und Chat",
         "voice": "Sprachbefehle",
         "chatHint": "Hauptmodell für Pläne, Chat und Trainer. Je Zweck ist genau eine Konfiguration aktiv.",
-        "voiceHint": "Schnelles Modell für die Auswertung der Sprachbefehle, ohne Werkzeuge. Je Zweck ist genau eine Konfiguration aktiv."
+        "voiceHint": "Schnelles Modell für die Auswertung der Sprachbefehle, ohne Werkzeuge. Je Zweck ist genau eine Konfiguration aktiv.",
+        "equipment_photo": "Geräte per Foto",
+        "equipment_photoHint": "Modell mit Bildeingabe für „Per Foto erkennen“ (Gerät hinzufügen, Übung ersetzen), ohne Werkzeuge. Je Zweck ist genau eine Konfiguration aktiv."
       },
       "state": {
         "label": "Status",

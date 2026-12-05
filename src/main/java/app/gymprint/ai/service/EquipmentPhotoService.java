@@ -1,0 +1,147 @@
+package app.gymprint.ai.service;
+
+import app.gymprint.ai.domain.AiTask;
+import app.gymprint.gym.service.catalog.EquipmentCatalogService;
+import app.gymprint.gym.service.catalog.EquipmentCatalogService.DeviceTypeDto;
+import app.gymprint.gym.service.catalog.EquipmentCatalogService.PhotoMatchDto;
+import app.gymprint.gym.service.catalog.TypeModels;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import java.time.Duration;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.AdvisorParams;
+import org.springframework.ai.chat.client.ChatClientAttributes;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.content.Media;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Trainingsgeräte per Foto erkennen (#253, ADR 0109): ein kurzer Aufruf ohne Werkzeuge und ohne Agentenlauf über
+ * {@link AiGateway} mit der Aufgabe {@link AiTask#EQUIPMENT_PHOTO} (eigener Zweck, eigene Konfiguration). Das Bild
+ * kodiert {@link EquipmentPhotoImage} neu (ohne Metadaten), mit ihm gehen nur die Liste der Gerätetypen und die
+ * Sprache der Merkmale hinaus, keine Angaben zu Person, Gym oder Ort. Ergebnis sind höchstens drei Kandidaten mit
+ * gültiger Typ-ID ({@link EquipmentPhotoPrompt#parse}); erkannte Herstellermodelle gleicht
+ * {@link EquipmentCatalogService#matchModel} gegen den Katalog ab. Gespeichert wird nichts: Das Bild lebt nur für die
+ * Dauer der Anfrage, angelegt wird ein Gerät erst nach Bestätigung über die bestehenden Wege.
+ *
+ * <p>Zählt nicht zum Tageskontingent des Chats (eigene Ratenbegrenzung {@code equipment-photo}). Kennzahlen ohne
+ * Personenbezug: {@code gymprint.ai.equipment_photo} (Dauer je Ausgang) und
+ * {@code gymprint.ai.equipment_photo.candidates} (Zahl der gültigen Kandidaten). Bild und Antwort nie in Logs.
+ */
+@Service
+public class EquipmentPhotoService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EquipmentPhotoService.class);
+
+    /**
+     * Ein Kandidat für die Auswahl; {@code typeModelId} ist das Typmodell des Gerätetyps ({@link TypeModels#modelId}),
+     * das der Client ohne Herstellermodell übernimmt, {@code catalogModel} nur bei eindeutigem Treffer im Katalog.
+     */
+    public record Candidate(String deviceTypeId, UUID typeModelId, double confidence, String manufacturer, String model, List<String> features, PhotoMatchDto catalogModel) {}
+
+    public record Result(List<Candidate> candidates) {}
+
+    private final AiGateway gateway;
+    private final EquipmentCatalogService catalog;
+    private final JsonMapper json;
+    private final ObjectProvider<MeterRegistry> meters;
+
+    EquipmentPhotoService(AiGateway gateway, EquipmentCatalogService catalog, JsonMapper json, ObjectProvider<MeterRegistry> meters) {
+        this.gateway = gateway;
+        this.catalog = catalog;
+        this.json = json;
+        this.meters = meters;
+    }
+
+    /**
+     * @param photo Foto, wie der Client es schickt (JPEG oder PNG)
+     * @throws EquipmentPhotoImage.InvalidPhotoException kein lesbares Bild (400), bevor irgendetwas hinausgeht
+     * @throws AiUnavailableException KI aus, Zweck nicht eingerichtet, Anbieter gesperrt oder nicht erreichbar (503)
+     */
+    public Result recognize(UUID ownerId, byte[] photo) {
+        long started = System.nanoTime();
+        String outcome = "failed";
+        try {
+            // Erst prüfen, ob die Person die KI nutzen darf, dann das Bild anfassen
+            try (AiGateway.Client client = gateway.client(ownerId, AiTask.EQUIPMENT_PHOTO)) {
+                byte[] clean;
+                try {
+                    clean = EquipmentPhotoImage.sanitize(photo);
+                } catch (EquipmentPhotoImage.InvalidPhotoException e) {
+                    outcome = "invalid";
+                    throw e;
+                }
+                List<DeviceTypeDto> types = catalog.activeTypes();
+                List<String> ids = types.stream().map(DeviceTypeDto::id).toList();
+                Set<String> allowed = new LinkedHashSet<>(ids);
+                Media image = client.run().image(clean);
+                String output;
+                try {
+                    output = client
+                        .prompt()
+                        .system(EquipmentPhotoPrompt.system(types.stream().map(type -> new EquipmentPhotoPrompt.Type(type.id(), type.nameEn(), type.synonyms())).toList()))
+                        .user(user -> user.text(EquipmentPhotoPrompt.user(client.run().language())).media(image))
+                        .options(ChatOptions.builder().maxTokens(600).temperature(0.0))
+                        .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+                        .advisors(advisor ->
+                            advisor
+                                .param(ChatClientAttributes.STRUCTURED_OUTPUT_SCHEMA.getKey(), EquipmentPhotoPrompt.schema(ids, json))
+                                .param(ChatClientAttributes.STRUCTURED_OUTPUT_NATIVE.getKey(), true)
+                                .param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), EquipmentPhotoPrompt.format())
+                        )
+                        .call()
+                        .content();
+                } catch (AiUnavailableException e) {
+                    throw e;
+                } catch (RuntimeException e) {
+                    LOG.warn("Geräteerkennung fehlgeschlagen ({})", e.getClass().getSimpleName());
+                    throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
+                }
+                List<Candidate> candidates = EquipmentPhotoPrompt.parse(output, allowed, json)
+                    .stream()
+                    .map(candidate ->
+                        new Candidate(
+                            candidate.deviceTypeId(),
+                            TypeModels.modelId(candidate.deviceTypeId()),
+                            candidate.confidence(),
+                            candidate.manufacturer(),
+                            candidate.model(),
+                            candidate.features(),
+                            catalog.matchModel(candidate.deviceTypeId(), candidate.manufacturer(), candidate.model()).orElse(null)
+                        )
+                    )
+                    .toList();
+                outcome = candidates.isEmpty() ? "none" : "ok";
+                count(candidates.size());
+                return new Result(candidates);
+            }
+        } catch (AiUnavailableException e) {
+            outcome = e.reason() == AiUnavailableException.Reason.PROVIDER_FAILING ? "failed" : "unavailable";
+            throw e;
+        } finally {
+            record(outcome, Duration.ofNanos(System.nanoTime() - started));
+        }
+    }
+
+    private void record(String outcome, Duration duration) {
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            Timer.builder("gymprint.ai.equipment_photo").tag("outcome", outcome).publishPercentiles(0.95).register(registry).record(duration);
+        }
+    }
+
+    private void count(int candidates) {
+        MeterRegistry registry = meters.getIfAvailable();
+        if (registry != null) {
+            Counter.builder("gymprint.ai.equipment_photo.candidates").tag("count", String.valueOf(candidates)).register(registry).increment();
+        }
+    }
+}

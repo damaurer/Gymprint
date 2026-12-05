@@ -237,6 +237,7 @@
       "regionUnknown": "Für diese Region ist keine Adresse freigegeben.",
       "keyMissing": "Der Schlüssel fehlt im Geheimnisspeicher.",
       "keyReferenceInvalid": "Die Schlüssel-Referenz muss mit GYMPRINT_AI_KEY_ beginnen.",
+      "photoInvalid": "Das Foto lässt sich nicht lesen oder ist zu groß. Nimm ein JPEG- oder PNG-Bild bis 3 MB.",
       "purposeUnknown": "Diesen Zweck gibt es nicht.",
       "notTested": "Erst den Verbindungstest für diesen Stand bestehen, dann aktivieren.",
       "activeNeedsTest": "Diese Änderung betrifft die Verbindung einer aktiven Konfiguration. Lege eine neue an, teste sie und aktiviere sie dann.",
@@ -1125,7 +1126,8 @@
       "sameMuscle": "gleiche Muskelgruppe",
       "none": "Keine Übung mit gleichem Bewegungsmuster oder gleicher Muskelgruppe gefunden.",
       "search": "Andere Übung suchen",
-      "done": "{{from}} heute durch {{to}} ersetzt"
+      "done": "{{from}} heute durch {{to}} ersetzt",
+      "photo": "An diesem Gerät (Foto)"
     },
     "add": {
       "done": "{{count}} Übungen hinzugefügt",
@@ -1856,5 +1858,40 @@
       "messageWifi": "Für die Spracheingabe lädt Gymprint einmalig ein Sprachmodell (rund {{size}} MB) auf dieses Gerät, nur im WLAN. Danach geht sie auch ohne Netz.",
       "confirm": "Laden"
     }
+  },
+  "equipmentPhoto": {
+    "start": "Per Foto erkennen",
+    "title": "Gerät per Foto erkennen",
+    "sheetTitle": "Was geht an diesem Gerät?",
+    "privacy": "Fotografiere nur das Gerät: keine Personen, Gesichter oder Namensschilder. Das Bild geht ohne Standort und Metadaten an das Sprachmodell, wird nicht gespeichert und nach der Antwort verworfen.",
+    "offline": "Die Erkennung braucht eine Verbindung. Suche das Gerät von Hand.",
+    "camera": "Foto aufnehmen",
+    "gallery": "Aus Galerie wählen",
+    "working": "Gerät wird erkannt …",
+    "failure": {
+      "invalid": "Das Foto ließ sich nicht lesen. Versuche ein anderes Bild.",
+      "limit": "Für heute sind keine Erkennungen mehr frei. Suche das Gerät von Hand.",
+      "unavailable": "Die Erkennung steht gerade nicht zur Verfügung. Suche das Gerät von Hand.",
+      "offline": "Keine Verbindung. Suche das Gerät von Hand."
+    },
+    "retry": "Anderes Foto",
+    "none": "Kein bekanntes Gerät erkannt. Versuche ein anderes Foto oder suche von Hand.",
+    "found": "{{count}} mögliche Geräte, das wahrscheinlichste zuerst. Bitte bestätige eins.",
+    "candidates": "Erkannte Geräte",
+    "level": {
+      "high": "Wahrscheinlich",
+      "medium": "Möglich",
+      "low": "Unsicher"
+    },
+    "model": "Im Katalog: {{manufacturer}} {{model}}",
+    "readBrand": "Auf dem Gerät gelesen: {{manufacturer}} {{model}}",
+    "features": "Erkannt an:",
+    "exercises": "{{count}} Übungen an diesem Gerät",
+    "noExercises": "Für diesen Gerätetyp sind keine weiteren Übungen hinterlegt.",
+    "pickExercise": "Übung wählen:",
+    "showAll": "Alle {{count}} zeigen",
+    "choose": "Dieses Gerät wählen",
+    "chooseNamed": "{{name}} wählen",
+    "manual": "Von Hand suchen"
   }
 }

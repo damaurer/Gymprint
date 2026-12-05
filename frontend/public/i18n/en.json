@@ -237,6 +237,7 @@
       "regionUnknown": "No address is approved for this region.",
       "keyMissing": "The key is missing from the secret store.",
       "keyReferenceInvalid": "The key reference must start with GYMPRINT_AI_KEY_.",
+      "photoInvalid": "The photo cannot be read or is too large. Use a JPEG or PNG image up to 3 MB.",
       "purposeUnknown": "This purpose does not exist.",
       "notTested": "Pass the connection test for this state first, then activate.",
       "activeNeedsTest": "This change affects the connection of an active configuration. Create a new one, test it and then activate it.",
@@ -1125,7 +1126,8 @@
       "sameMuscle": "same muscle group",
       "none": "No exercise with the same movement pattern or muscle group found.",
       "search": "Search for another exercise",
-      "done": "{{from}} replaced by {{to}} today"
+      "done": "{{from}} replaced by {{to}} today",
+      "photo": "On this machine (photo)"
     },
     "add": {
       "done": "{{count}} exercises added",
@@ -1856,5 +1858,40 @@
       "messageWifi": "For voice input, Gymprint downloads a speech model (about {{size}} MB) to this device once, on Wi-Fi only. After that it works offline too.",
       "confirm": "Download"
     }
+  },
+  "equipmentPhoto": {
+    "start": "Recognize from photo",
+    "title": "Recognize equipment from a photo",
+    "sheetTitle": "What can I do on this machine?",
+    "privacy": "Photograph only the equipment: no people, faces or name tags. The image goes to the language model without location or metadata, is not stored and is discarded after the answer.",
+    "offline": "Recognition needs a connection. Search for the equipment manually.",
+    "camera": "Take photo",
+    "gallery": "Choose from gallery",
+    "working": "Recognizing equipment …",
+    "failure": {
+      "invalid": "The photo could not be read. Try another image.",
+      "limit": "No recognitions left for today. Search for the equipment manually.",
+      "unavailable": "Recognition is not available right now. Search for the equipment manually.",
+      "offline": "No connection. Search for the equipment manually."
+    },
+    "retry": "Another photo",
+    "none": "No known equipment recognized. Try another photo or search manually.",
+    "found": "{{count}} possible machines, most likely first. Please confirm one.",
+    "candidates": "Recognized equipment",
+    "level": {
+      "high": "Likely",
+      "medium": "Possible",
+      "low": "Unsure"
+    },
+    "model": "In the catalog: {{manufacturer}} {{model}}",
+    "readBrand": "Read on the machine: {{manufacturer}} {{model}}",
+    "features": "Recognized by:",
+    "exercises": "{{count}} exercises on this machine",
+    "noExercises": "No further exercises are listed for this equipment type.",
+    "pickExercise": "Choose an exercise:",
+    "showAll": "Show all {{count}}",
+    "choose": "Choose this machine",
+    "chooseNamed": "Choose {{name}}",
+    "manual": "Search manually"
   }
 }

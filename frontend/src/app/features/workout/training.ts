@@ -181,6 +181,7 @@ import {
 import { EquipmentSheet, type EquipmentSheetData } from '../exercises/equipment-sheet';
 import { ExercisePicker, type ExercisePickerData } from '../plans/exercise-picker';
 import { type ReplaceChoice, ReplaceSheet, type ReplaceSheetData } from './replace-sheet';
+import { EquipmentPhotoSheet, type EquipmentPhotoSheetData } from '../gyms/equipment-photo';
 import { type GymCheckChoice, GymCheckSheet, type GymCheckSheetData } from './gym-check-sheet';
 import { TrainingGym } from './training-gym';
 import { type SkipChoice, SkipSheet, type SkipSheetData } from './skip-sheet';
@@ -1461,7 +1462,13 @@ export class Training {
     }).result;
     if (!choice) return;
     let exerciseId: string | undefined;
-    if ('search' in choice) {
+    if ('photo' in choice) {
+      exerciseId =
+        (await this.sheets.open<string, EquipmentPhotoSheetData>(EquipmentPhotoSheet, {
+          label: this.t('equipmentPhoto.sheetTitle'),
+          data: { exclude: [...inWorkout] },
+        }).result) ?? undefined;
+    } else if ('search' in choice) {
       const picked = await this.sheets.open<string[], ExercisePickerData>(ExercisePicker, {
         label: this.t('plans.picker.title'),
         data: { inPlan: [...inWorkout], remaining: 1 },

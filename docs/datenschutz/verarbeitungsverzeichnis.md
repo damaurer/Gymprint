@@ -49,11 +49,11 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 - **Empfänger:** keine.
 - **Fristen:** Konto.
 
-### V5 KI-Trainer (Chat, Erstgespräch, Vorschläge, Sprachbefehle, Übungsbeschreibungen)
+### V5 KI-Trainer (Chat, Erstgespräch, Vorschläge, Sprachbefehle, Übungsbeschreibungen, Geräteerkennung per Foto)
 
-- **Zweck:** Beratung, Plan- und Programmvorschläge, Auswertung von Sprachbefehlen, Websuche nach Übungen.
+- **Zweck:** Beratung, Plan- und Programmvorschläge, Auswertung von Sprachbefehlen, Websuche nach Übungen, Erkennung von Geräten auf Fotos.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (Funktion abschaltbar über „KI-Trainer verwenden“); Gesundheitsangaben Art. 9 Abs. 2 lit. a.
-- **Daten:** Konversationen und Nachrichten, Agentenläufe mit Werkzeugaufrufen, Tagesverbrauch, Vorschläge; an den Anbieter nur anonymisiert (Platzhalter statt IDs, vergröberte Daten, Maskierung freier Texte, docs/02 §3.7.16).
+- **Daten:** Konversationen und Nachrichten, Agentenläufe mit Werkzeugaufrufen, Tagesverbrauch, Vorschläge; an den Anbieter nur anonymisiert (Platzhalter statt IDs, vergröberte Daten, Maskierung freier Texte, docs/02 §3.7.16); Fotos von Geräten nur neu kodiert ohne Metadaten, nur für die Dauer der Anfrage im Speicher, nie gespeichert (ADR 0109).
 - **Empfänger:** KI-Anbieter [Anthropic PBC, USA] (anonymisierte Daten; Commercial Terms mit DPA [ja/nein], Drittlandübermittlung [Grundlage], ADR 0108); Suchmaschine [Anbieter] nur mit dem Übungsnamen.
 - **Drittland:** nein (bei Anbieterwechsel neu prüfen, neue Fassung der Hinweise).
 - **Fristen:** Agentenläufe und Tagesverbrauch 90 Tage; Konversation bis „Chat leeren“ oder Konto; offene Übungsvorschläge bis Ablauf.

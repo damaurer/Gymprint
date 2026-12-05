@@ -83,7 +83,8 @@ public class AiAdminService {
                     factory.needsApiKey(),
                     factory.regions().stream().sorted().toList(),
                     factory.defaultModel(AiPurpose.CHAT),
-                    factory.defaultModel(AiPurpose.VOICE)
+                    factory.defaultModel(AiPurpose.VOICE),
+                    factory.defaultModel(AiPurpose.EQUIPMENT_PHOTO)
                 )
             )
             .toList();
@@ -281,7 +282,7 @@ public class AiAdminService {
      *
      * @param allowed in dieser Umgebung freigegeben
      */
-    public record ProviderDto(String key, boolean allowed, boolean needsApiKey, List<String> regions, String defaultChatModel, String defaultVoiceModel) {}
+    public record ProviderDto(String key, boolean allowed, boolean needsApiKey, List<String> regions, String defaultChatModel, String defaultVoiceModel, String defaultPhotoModel) {}
 
     /** Aufrufe und Fehler heute auf dieser Instanz, {@code failing} = Ausfallschutz offen. */
     public record UsageDto(String purpose, long calls, long failures, boolean failing) {}
