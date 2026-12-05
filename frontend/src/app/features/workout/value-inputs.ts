@@ -3,9 +3,22 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { kgToUnit, unitToKg } from '../../core/format/weight';
 import type { IntensityUnit } from '../../core/plans/plan';
-import { fieldMax, fieldMin, fieldStep, weightStep } from '../../core/plans/set-fields';
+import {
+  type SetField,
+  fieldMax,
+  fieldMin,
+  fieldStep,
+  weightStep,
+} from '../../core/plans/set-fields';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import type { SetValues, ValueField, WorkoutExercise } from '../../core/workout/workout';
+
+/** Maße der Felder, die es nur im Training gibt (Ausdauer, FA-TYPE-05); Grenzen wie `WorkoutCodec`. */
+const LOG_ONLY: Readonly<Partial<Record<ValueField, { step: number; max: number }>>> = {
+  inclinePercent: { step: 0.5, max: 40 },
+  calories: { step: 10, max: 20_000 },
+  heartRate: { step: 1, max: 300 },
+};
 
 /**
  * Eingabemaße der Satzwerte im Training (aktiver Satz und Korrektur): Einheit, Schritt und Grenzen je Feld. Gewicht
@@ -25,6 +38,8 @@ export class ValueInputs {
         return 'm';
       case 'durationSeconds':
         return 'min';
+      case 'inclinePercent':
+        return '%';
       case 'intensityValue':
         return this.translate.instant(`workout.unit.${intensityUnit ?? 'level'}`) as string;
       default:
@@ -34,15 +49,17 @@ export class ValueInputs {
 
   step(field: ValueField, exercise: WorkoutExercise): number {
     if (field === 'weightKg') return weightStep(exercise.equipment, this.weightUnit());
-    return fieldStep(field, exercise.trackingType);
+    return LOG_ONLY[field]?.step ?? fieldStep(field as SetField, exercise.trackingType);
   }
 
   min(field: ValueField): number {
-    return fieldMin(field);
+    return LOG_ONLY[field] ? 0 : fieldMin(field as SetField);
   }
 
   max(field: ValueField): number {
-    const max = fieldMax(field);
+    const logOnly = LOG_ONLY[field];
+    if (logOnly) return logOnly.max;
+    const max = fieldMax(field as SetField);
     return field === 'weightKg' ? kgToUnit(max, this.weightUnit()) : max;
   }
 

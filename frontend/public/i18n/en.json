@@ -431,14 +431,21 @@
       "rounds": "Rounds",
       "intensityValue": "Intensity",
       "addedWeight": "Added weight",
-      "assistWeight": "Assistance"
+      "assistWeight": "Assistance",
+      "workSeconds": "Work time",
+      "targetSeconds": "Target time",
+      "inclinePercent": "Incline",
+      "calories": "Calories",
+      "heartRate": "Heart rate"
     },
     "unit": {
       "reps": "reps",
       "rounds": "rounds",
       "level": "level",
       "watt": "W",
-      "kmh": "km/h"
+      "kmh": "km/h",
+      "calories": "kcal",
+      "heartRate": "bpm"
     },
     "value": {
       "weightReps": "{{weight}} × {{reps}}",
@@ -556,7 +563,8 @@
       },
       "text": "{{kind}}: {{value}}",
       "pace": "{{time}} /km",
-      "estimateFrom": "{{value}} (from {{set}})"
+      "estimateFrom": "{{value}} (from {{set}})",
+      "paceOver": "{{time}} /km over {{distance}}"
     },
     "result": {
       "title": "Result",
@@ -620,7 +628,11 @@
         "leastAssist": "Least assistance {{values}}",
         "warmups": "{{count}} warm-up sets",
         "warmupOne": "1 warm-up set",
-        "sides": "Left {{left}} · Right {{right}}"
+        "sides": "Left {{left}} · Right {{right}}",
+        "longest": "Longest hold {{value}}",
+        "rounds": "{{count}} rounds",
+        "pace": "Pace {{value}} /km",
+        "loadDistance": "{{value}} under load"
       }
     },
     "completeSide": "Complete side",
@@ -653,6 +665,46 @@
       "note": "This choice applies to this exercise in this workout. Sets already logged keep their type.",
       "changed": "Tracking type: {{type}}",
       "changedAfterSide": "Right side first, then {{type}}"
+    },
+    "timer": {
+      "start": "Start",
+      "stop": "Stop",
+      "finish": "Finish set",
+      "pause": "Pause",
+      "resume": "Resume",
+      "manual": "Log without timer",
+      "started": "Timer running",
+      "resumed": "Timer running again",
+      "pausedStatus": "Timer paused",
+      "paused": "Paused",
+      "running": "Running",
+      "runningSince": "Running for",
+      "targetRunning": "Target {{target}} · running",
+      "remainingLabel": "Hold time left",
+      "elapsedLabel": "Elapsed time",
+      "mode": "Timing",
+      "modes": {
+        "countdown": "Countdown",
+        "stopwatch": "Stopwatch"
+      },
+      "lastTime": "Last time {{value}}",
+      "phase": {
+        "work": "Work",
+        "rest": "Rest",
+        "done": "Done"
+      },
+      "phaseLabel": "Time left in phase",
+      "round": "Round {{round}} of {{rounds}}",
+      "intensity": {
+        "work": "Work intensity",
+        "rest": "Rest intensity"
+      },
+      "next": "Next: {{phase}} {{time}}",
+      "left": "{{time}} left",
+      "intervalPlan": "Work {{work}} · Rest {{rest}} · {{rounds}} rounds",
+      "phaseStatus": "{{phase}} · round {{round}} of {{rounds}}",
+      "goalReached": "Target reached",
+      "discarded": "Timer discarded, nothing logged"
     }
   },
   "pwa": {

@@ -87,8 +87,12 @@
             [active]="active"
             [showEffort]="logEffort()"
             [showNote]="logNote()"
+            [timer]="timerOf(exercise)"
+            [now]="now()"
             (valueChange)="change($event)"
             (markChange)="mark($event)"
+            (modeChange)="setMode($event)"
+            (intensityChange)="phaseIntensity($event)"
           />
         </li>
         @for (next of upcoming(exercise); track next.number) {
@@ -206,6 +210,60 @@
       >
         {{ 'workout.toOpen' | translate }}
       </button>
+    } @else if (timed()) {
+      <!-- Halten, Intervall, Ausdauer (#69): Start statt „Satz abschließen“, laufend Stopp bzw. Pause und Beenden -->
+      @if (currentTimer(); as timer) {
+        @if (current()?.trackingType === 'hold_time') {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="timer-stop"
+            (click)="stopSetTimer()"
+          >
+            {{ 'workout.timer.stop' | translate }}
+          </button>
+        } @else {
+          <div class="timer-actions">
+            <button
+              gpButton="secondary"
+              size="training"
+              type="button"
+              data-testid="timer-pause"
+              [attr.aria-pressed]="!!timer.pausedAt"
+              (click)="togglePause()"
+            >
+              {{ (timer.pausedAt ? 'workout.timer.resume' : 'workout.timer.pause') | translate }}
+            </button>
+            <button
+              gpButton
+              size="training"
+              type="button"
+              data-testid="timer-stop"
+              (click)="stopSetTimer()"
+            >
+              {{ 'workout.timer.finish' | translate }}
+            </button>
+          </div>
+        }
+      } @else {
+        @if (!timer()) {
+          <button
+            gpButton
+            size="training"
+            type="button"
+            class="primary"
+            data-testid="timer-start"
+            (click)="startSetTimer()"
+          >
+            {{ 'workout.timer.start' | translate }}
+          </button>
+        }
+        <button gpButton="text" type="button" data-testid="complete-set" (click)="complete()">
+          {{ 'workout.timer.manual' | translate }}
+        </button>
+      }
     } @else {
       <button
         gpButton
@@ -267,8 +325,12 @@
             [active]="active"
             [showEffort]="logEffort()"
             [showNote]="logNote()"
+            [timer]="timerOf(exercise)"
+            [now]="now()"
             (valueChange)="change($event)"
             (markChange)="mark($event)"
+            (modeChange)="setMode($event)"
+            (intensityChange)="phaseIntensity($event)"
           />
         } @else {
           <p class="all-done">{{ 'workout.allDone' | translate }}</p>

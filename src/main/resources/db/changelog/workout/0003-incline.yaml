@@ -1,0 +1,13 @@
+# Erfassungsarten II (#69, ADR 0042): Steigung bei Ausdauer (FA-TYPE-05) in Prozent mit einer Nachkommastelle, wie
+# Kalorien und Herzfrequenz nur erfasst, nie geplant.
+databaseChangeLog:
+  - changeSet:
+      id: workout-0003-incline
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: logged_set
+            columns:
+              - column:
+                  name: incline_percent
+                  type: numeric(3,1)

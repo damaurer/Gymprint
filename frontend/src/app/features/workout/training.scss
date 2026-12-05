@@ -292,6 +292,13 @@
   width: 100%;
 }
 
+/* Intervall und Ausdauer laufend: Pause bzw. Weiter neben Beenden (#69) */
+.timer-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--gp-space-2);
+}
+
 /* Tablet in drei Spalten */
 .layout {
   display: grid;

@@ -102,6 +102,12 @@ class WorkoutMetricsTest {
                 assertThat(summary.workSeconds()).as(label + " workSeconds").isEqualTo(want.get("workSeconds").asInt());
                 assertThat(summary.distanceMeters()).as(label + " distanceMeters").isEqualByComparingTo(want.get("distanceMeters").decimalValue());
                 assertThat(summary.bestSetId()).as(label + " bestSetId").isEqualTo(want.get("bestSetId").isNull() ? null : want.get("bestSetId").asString());
+                assertThat(summary.longestSeconds()).as(label + " longestSeconds").isEqualTo(integer(want, "longestSeconds"));
+                assertThat(summary.roundsTotal()).as(label + " roundsTotal").isEqualTo(integer(want, "roundsTotal"));
+                assertThat(summary.paceSecondsPerKm()).as(label + " paceSecondsPerKm").isEqualTo(integer(want, "paceSecondsPerKm"));
+                assertThat(summary.loadDistanceMeters() == null ? null : summary.loadDistanceMeters().stripTrailingZeros())
+                    .as(label + " loadDistanceMeters")
+                    .isEqualTo(decimal(want, "loadDistanceMeters") == null ? null : decimal(want, "loadDistanceMeters").stripTrailingZeros());
                 JsonNode sides = want.get("sides");
                 if (sides == null || sides.isNull()) {
                     assertThat(summary.left()).as(label + " sides").isNull();

@@ -56,7 +56,8 @@ public class WorkoutCodec {
         "startedAt",
         "completedAt",
         "calories",
-        "heartRate"
+        "heartRate",
+        "inclinePercent"
     );
 
     static final Set<String> EXERCISE_KEYS = Set.of(
@@ -113,6 +114,7 @@ public class WorkoutCodec {
             case "completedAt" -> set.changeCompletedAt(instant(value));
             case "calories" -> set.changeCalories(integer(value, 0, 20_000));
             case "heartRate" -> set.changeHeartRate(integer(value, 0, 300));
+            case "inclinePercent" -> set.changeInclinePercent(decimal(value, new BigDecimal("40")));
             default -> throw WorkoutErrors.invalid();
         }
     }
@@ -149,6 +151,7 @@ public class WorkoutCodec {
         fields.put("completedAt", set.getCompletedAt());
         fields.put("calories", set.getCalories());
         fields.put("heartRate", set.getHeartRate());
+        fields.put("inclinePercent", set.getInclinePercent());
         return fields;
     }
 
