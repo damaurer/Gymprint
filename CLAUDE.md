@@ -13,6 +13,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
+| `spikes/voice/` | Sprach-Spike #40: eigenes pnpm-Paket mit Messseite für Whisper im Browser, nicht Teil des App-Builds (ADR 0016) |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
 ## Befehle
