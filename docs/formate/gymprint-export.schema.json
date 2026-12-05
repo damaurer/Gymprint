@@ -119,11 +119,12 @@
           }
         },
         "rival": {
-          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (nur Namen), eigene Mitteilungen und Reaktionen folgen (#117 bis #119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
+          "description": "Kontrahenten-Modus (#115, ADR 0088): Profil mit Einwilligung (Fassung und Zeitpunkt, leer nach Widerruf), Modus an oder pausiert, Einstellungen und Ausschluss. Auf dem Gerät gespiegelt (IndexedDB-Tabelle rival-profile). Kontrahenten (#116) nur mit Namen und „verbunden seit“, nicht auf dem Gerät gespiegelt; eigene Mitteilungen und Reaktionen folgen (#118, #119); Mitteilungen anderer Personen sind nie Teil des Exports. Der Import übernimmt nur die Einstellungen und nur ohne vorhandenes Profil, nie Einwilligung oder Modus.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } }
+            "rivalProfile": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/rivalProfile" } },
+            "rivalConnection": { "type": "array", "items": { "$ref": "#/$defs/rivalConnection" } }
           }
         },
         "gyms": {
@@ -240,6 +241,15 @@
         "consentVersion": { "type": ["integer", "null"], "minimum": 1 },
         "consentedAt": { "$ref": "#/$defs/nullableTime" },
         "excludedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "rivalConnection": {
+      "type": "object",
+      "required": ["name", "connectedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "connectedAt": { "type": "string", "format": "date-time" }
       }
     },
     "profile": {

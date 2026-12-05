@@ -244,7 +244,13 @@
       "consentRequired": "Rival mode needs your consent first.",
       "consentOutdated": "The consent for rival mode has changed. Please agree to the new version.",
       "excluded": "You have been excluded from rival mode.",
-      "paused": "Rival mode is turned off."
+      "paused": "Rival mode is turned off.",
+      "pairingExpired": "Code expired. Please scan again.",
+      "pairingDeadline": "Time ran out. Please try again.",
+      "pairingUnavailable": "Connecting isn't possible right now.",
+      "displayEnded": "Your code is no longer shown. Tap to continue.",
+      "limitReached": "One of you already has the maximum number of rivals.",
+      "alreadyConnected": "You're already connected."
     }
   },
   "design": {

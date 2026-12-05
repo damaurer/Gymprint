@@ -1,6 +1,7 @@
 package app.gymprint.rival.service;
 
 import app.gymprint.rival.domain.RivalProfile;
+import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.web.rest.errors.NotFoundException;
 import java.util.UUID;
@@ -18,10 +19,12 @@ public class RivalAccessPolicy {
 
     private final RivalProfileRepository profiles;
     private final RivalProperties properties;
+    private final RivalConnectionStore connections;
 
-    RivalAccessPolicy(RivalProfileRepository profiles, RivalProperties properties) {
+    RivalAccessPolicy(RivalProfileRepository profiles, RivalProperties properties, RivalConnectionStore connections) {
         this.profiles = profiles;
         this.properties = properties;
+        this.connections = connections;
     }
 
     /** Aktuelle Fassung der Einwilligung. */
@@ -74,15 +77,15 @@ public class RivalAccessPolicy {
 
     /**
      * Darf {@code viewer} Daten von {@code target} im Modus sehen? Eigene immer; fremde nur über eine bestätigte
-     * Verbindung (folgt mit dem Verbinden, #117) und nur mit gültiger Einwilligung des Betrachters.
+     * Verbindung (#116; eine Sperre ist keine) und nur mit gültiger Einwilligung des Betrachters. Ein drittes Mitglied
+     * ohne Verbindung sieht von beiden nichts (Abnahmekriterium 30).
      */
     @Transactional(readOnly = true)
     public boolean canRead(UUID viewer, UUID target) {
         if (!status(viewer).consented()) {
             return false;
         }
-        // Verbindungen entstehen erst mit #117; bis dahin ist nur die eigene Person lesbar
-        return viewer.equals(target);
+        return viewer.equals(target) || connections.connected(viewer, target);
     }
 
     /** Wie {@link #canRead}; nicht lesbar ergibt 404, ohne die Existenz zu verraten. */

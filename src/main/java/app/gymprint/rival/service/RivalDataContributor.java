@@ -6,7 +6,9 @@ import app.gymprint.account.data.UserDataContributor;
 import app.gymprint.account.data.UserDataOrder;
 import app.gymprint.account.data.UserDataReader;
 import app.gymprint.account.data.UserDataWriter;
+import app.gymprint.account.service.UserProfileService;
 import app.gymprint.rival.domain.RivalProfile;
+import app.gymprint.rival.repository.RivalConnectionStore;
 import app.gymprint.rival.repository.RivalProfileRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -18,8 +20,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Datenvertrag des Kontrahenten-Modus (#115, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen;
- * Kontrahenten (nur Namen), eigene Mitteilungen und Reaktionen folgen mit #117 bis #119, Mitteilungen anderer nie.
+ * Datenvertrag des Kontrahenten-Modus (#115, #116, FA-RIVAL-24): Export des Profils mit Einwilligung und Einstellungen
+ * und der Kontrahenten (nur Name und „verbunden seit“); eigene Mitteilungen und Reaktionen folgen mit #118 und #119,
+ * Mitteilungen anderer nie.
  *
  * <p>Der Import übernimmt nur die Einstellungen und nur, wenn es noch kein Profil gibt: Einwilligung und Modus kommen nie
  * aus einer Datei, sondern nur aus den drei Schritten; Verbindungen entstehen nur persönlich (docs/02 §3.9).
@@ -29,12 +32,23 @@ class RivalDataContributor implements UserDataContributor {
 
     static final String SECTION = "rival";
     static final String TYPE = "rivalProfile";
+    static final String CONNECTION_TYPE = "rivalConnection";
 
     private final RivalProfileRepository profiles;
     private final RivalDataEraser eraser;
     private final SyncChangeRecorder changes;
+    private final RivalConnectionStore connections;
+    private final UserProfileService accounts;
 
-    RivalDataContributor(RivalProfileRepository profiles, RivalDataEraser eraser, SyncChangeRecorder changes) {
+    RivalDataContributor(
+        RivalProfileRepository profiles,
+        RivalDataEraser eraser,
+        SyncChangeRecorder changes,
+        RivalConnectionStore connections,
+        UserProfileService accounts
+    ) {
+        this.connections = connections;
+        this.accounts = accounts;
         this.profiles = profiles;
         this.eraser = eraser;
         this.changes = changes;
@@ -75,6 +89,9 @@ class RivalDataContributor implements UserDataContributor {
         }
     }
 
+    /** Ein Kontrahent im Export: nur der Name und seit wann (docs/02 §3.9); ein Import stellt keine Verbindung her. */
+    record ConnectionRecord(String name, Instant connectedAt) {}
+
     @Override
     public int getOrder() {
         return UserDataOrder.RIVAL;
@@ -93,6 +110,9 @@ class RivalDataContributor implements UserDataContributor {
     @Override
     public void export(UUID ownerId, UserDataWriter writer) {
         profiles.findByIdAndOwnerId(ownerId, ownerId).map(ProfileRecord::of).ifPresent(record -> writer.write(TYPE, record));
+        for (var connection : connections.listConnected(ownerId)) {
+            writer.write(CONNECTION_TYPE, new ConnectionRecord(accounts.get(connection.other(ownerId)).getDisplayName(), connection.connectedAt()));
+        }
     }
 
     @Override
@@ -134,6 +154,6 @@ class RivalDataContributor implements UserDataContributor {
 
     @Override
     public long count(UUID ownerId) {
-        return profiles.countByOwnerId(ownerId);
+        return profiles.countByOwnerId(ownerId) + connections.countConnected(ownerId);
     }
 }

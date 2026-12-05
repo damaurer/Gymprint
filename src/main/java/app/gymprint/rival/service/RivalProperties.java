@@ -1,13 +1,42 @@
 package app.gymprint.rival.service;
 
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Kontrahenten-Modus (#115, docs/02 §3.8a, ADR 0088).
+ * Kontrahenten-Modus (#115, #116, docs/02 §3.8a, ADR 0088, ADR 0089).
  *
  * @param consentVersion aktuelle Fassung der Einwilligung; die Texte dazu stehen im Client unter {@code rivals.consent.*}.
  *     Ändert sich der Umfang, steigt sie zusammen mit den Texten, und der Modus ruht bis zur neuen Zustimmung.
+ * @param maxRivals Höchstzahl der Kontrahenten je Person (FA-RIVAL-19, E-66); eine Senkung trennt keine bestehenden
+ *     Verbindungen, verhindert aber neue über der Grenze
+ * @param pairing Grenzen der Kopplung per QR-Code und Zahlencode (E-68, E-70)
  */
 @ConfigurationProperties(prefix = "gymprint.rival")
-public record RivalProperties(@DefaultValue("1") int consentVersion) {}
+public record RivalProperties(@DefaultValue("1") int consentVersion, @DefaultValue("100") int maxRivals, @DefaultValue Pairing pairing) {
+    /**
+     * @param tokenValidity Gültigkeit eines QR-Tokens: Wechsel alle 10 Sekunden plus 5 Sekunden Puffer
+     * @param codeValidity Gültigkeit des Zahlencodes
+     * @param confirmWindow Frist, in der beide nach dem Einlösen bestätigen
+     * @param displayDuration Höchstdauer einer Anzeige des eigenen Codes, danach „Antippen zum Fortsetzen“
+     * @param displaysPerHour Anzeigen des eigenen Codes je Stunde
+     * @param codeFailures Fehlversuche beim Zahlencode je Person in {@code codeFailureWindow}
+     * @param codeFailureWindow Zeitraum für die Fehlversuche
+     * @param streamTimeout Höchstdauer des Ereignisstroms, danach verbindet der Client neu
+     * @param heartbeat Abstand der Kommentare im Ereignisstrom, damit Proxys die Verbindung offen halten
+     * @param cleanupCron Aufräumen abgelaufener und verbrauchter Einträge ({@code -} schaltet ab)
+     */
+    public record Pairing(
+        @DefaultValue("15s") Duration tokenValidity,
+        @DefaultValue("60s") Duration codeValidity,
+        @DefaultValue("2m") Duration confirmWindow,
+        @DefaultValue("5m") Duration displayDuration,
+        @DefaultValue("10") int displaysPerHour,
+        @DefaultValue("5") int codeFailures,
+        @DefaultValue("10m") Duration codeFailureWindow,
+        @DefaultValue("8m") Duration streamTimeout,
+        @DefaultValue("15s") Duration heartbeat,
+        @DefaultValue("0 5 * * * *") String cleanupCron
+    ) {}
+}
