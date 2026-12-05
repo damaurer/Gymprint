@@ -19,6 +19,7 @@ Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith
 | `tools/loadtest/` | Lasttests (ADR 0099): `bin/gymprint-loadtest` (Node und k6 als Container), Vorbereitung `loadtest.mjs` (Konten, Anmeldung, Testdaten mit festem Startwert, Folge-Nummern), Szenarien und Schwellen `k6/`, Auswertung am Server `evaluate.mjs` (Prometheus), Stubs für KI-Anbieter und Web Push `stubs/`, Prüfung `test/check.sh`; Lastprofil und Ergebnisse `docs/betrieb/leistung.md` |
 | `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, End-to-End; Prüfungen nur in PRs `develop` → `qs` und `qs` → `prod` oder von Hand, nach dem Merge nach `qs` Image signiert nach GHCR und Auslieferung auf staging; ADR 0111), nächtliche Abnahme (`abnahme.yml`, ADR 0101), Release (`release.yml`, danach Auslieferung Produktion nach Freigabe in der Umgebung `production`), Dependabot; ADR 0004 |
 | `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/`; Herstellerquellen mit Erlaubnis je Quelle in `docs/hersteller/quellen.md` (FA-HERST-08, ADR 0103), Anschreiben `anfrage.md` |
+| `spikes/voice/` | Sprach-Spike #40: eigenes pnpm-Paket mit Messseite für Whisper im Browser, nicht Teil des App-Builds (ADR 0016) |
 | `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
 
 ## Befehle

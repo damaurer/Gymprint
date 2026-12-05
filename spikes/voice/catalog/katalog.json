@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "description": "Testkatalog für #40: je Eintrag ein Befehl wie im Training. Aufnahmen heißen <id>.wav (oder .webm/.m4a). Erwartete Zahlen und Befehlsschlüssel siehe src/score.js.",
+  "context": {
+    "de": "Satz fertig, Kilo, Wiederholungen, Pause, Übung, Bankdrücken, Kniebeuge, Kreuzheben.",
+    "en": "Set done, kilos, pounds, reps, rest, exercise, bench press, squat, deadlift."
+  },
+  "items": [
+    {
+      "id": "de-01",
+      "lang": "de",
+      "text": "Satz fertig, 80 Kilo, 8 Wiederholungen",
+      "numbers": [
+        80,
+        8
+      ],
+      "commands": [
+        "complete-set",
+        "weight",
+        "reps"
+      ]
+    },
+    {
+      "id": "de-02",
+      "lang": "de",
+      "text": "Satz fertig",
+      "numbers": [],
+      "commands": [
+        "complete-set"
+      ]
+    },
+    {
+      "id": "de-03",
+      "lang": "de",
+      "text": "Acht mal achtzig",
+      "numbers": [
+        8,
+        80
+      ],
+      "commands": [
+        "reps"
+      ]
+    },
+    {
+      "id": "de-04",
+      "lang": "de",
+      "text": "Zweiundachtzig fünf",
+      "numbers": [
+        82.5
+      ],
+      "commands": []
+    },
+    {
+      "id": "de-05",
+      "lang": "de",
+      "text": "Zweiundachtzigeinhalb Kilo",
+      "numbers": [
+        82.5
+      ],
+      "commands": [
+        "weight"
+      ]
+    },
+    {
+      "id": "de-06",
+      "lang": "de",
+      "text": "Zehn Wiederholungen",
+      "numbers": [
+        10
+      ],
+      "commands": [
+        "reps"
+      ]
+    },
+    {
+      "id": "de-07",
+      "lang": "de",
+      "text": "Zwölf Wiederholungen, 60 Kilo",
+      "numbers": [
+        12,
+        60
+      ],
+      "commands": [
+        "reps",
+        "weight"
+      ]
+    },
+    {
+      "id": "de-08",
+      "lang": "de",
+      "text": "Plus zweieinhalb",
+      "numbers": [
+        2.5
+      ],
+      "commands": [
+        "weight"
+      ]
+    },
+    {
+      "id": "de-09",
+      "lang": "de",
+      "text": "Minus fünf Kilo",
+      "numbers": [
+        5
+      ],
+      "commands": [
+        "weight"
+      ]
+    },
+    {
+      "id": "de-10",
+      "lang": "de",
+      "text": "Wie geplant",
+      "numbers": [],
+      "commands": [
+        "as-planned"
+      ]
+    },
+    {
+      "id": "de-11",
+      "lang": "de",
+      "text": "Gleich wie letztes Mal",
+      "numbers": [],
+      "commands": [
+        "same-as-last"
+      ]
+    },
+    {
+      "id": "de-12",
+      "lang": "de",
+      "text": "Pause überspringen",
+      "numbers": [],
+      "commands": [
+        "skip-rest"
+      ]
+    },
+    {
+      "id": "de-13",
+      "lang": "de",
+      "text": "Pause verlängern, 30 Sekunden mehr",
+      "numbers": [
+        30
+      ],
+      "commands": [
+        "extend-rest"
+      ]
+    },
+    {
+      "id": "de-14",
+      "lang": "de",
+      "text": "Nächste Übung",
+      "numbers": [],
+      "commands": [
+        "next-exercise"
+      ]
+    },
+    {
+      "id": "de-15",
+      "lang": "de",
+      "text": "Vorherige Übung",
+      "numbers": [],
+      "commands": [
+        "previous-exercise"
+      ]
+    },
+    {
+      "id": "de-16",
+      "lang": "de",
+      "text": "Übung überspringen, Gerät belegt",
+      "numbers": [],
+      "commands": [
+        "skip-exercise",
+        "equipment-busy"
+      ]
+    },
+    {
+      "id": "de-17",
+      "lang": "de",
+      "text": "Satz hinzufügen",
+      "numbers": [],
+      "commands": [
+        "add-set"
+      ]
+    },
+    {
+      "id": "de-18",
+      "lang": "de",
+      "text": "Rückgängig",
+      "numbers": [],
+      "commands": [
+        "undo"
+      ]
+    },
+    {
+      "id": "de-19",
+      "lang": "de",
+      "text": "Wie viele Sätze noch?",
+      "numbers": [],
+      "commands": [
+        "sets-left"
+      ]
+    },
+    {
+      "id": "de-20",
+      "lang": "de",
+      "text": "Satz fertig, 142,5 Kilo, 3 Wiederholungen",
+      "numbers": [
+        142.5,
+        3
+      ],
+      "commands": [
+        "complete-set",
+        "weight",
+        "reps"
+      ]
+    },
+    {
+      "id": "de-21",
+      "lang": "de",
+      "text": "Training beenden",
+      "numbers": [],
+      "commands": [
+        "finish-workout"
+      ]
+    },
+    {
+      "id": "en-01",
+      "lang": "en",
+      "text": "Set done, 80 kilos, 8 reps",
+      "numbers": [
+        80,
+        8
+      ],
+      "commands": [
+        "complete-set",
+        "weight",
+        "reps"
+      ]
+    },
+    {
+      "id": "en-02",
+      "lang": "en",
+      "text": "Set done",
+      "numbers": [],
+      "commands": [
+        "complete-set"
+      ]
+    },
+    {
+      "id": "en-03",
+      "lang": "en",
+      "text": "Eight times eighty",
+      "numbers": [
+        8,
+        80
+      ],
+      "commands": [
+        "reps"
+      ]
+    },
+    {
+      "id": "en-04",
+      "lang": "en",
+      "text": "Eighty two point five",
+      "numbers": [
+        82.5
+      ],
+      "commands": []
+    },
+    {
+      "id": "en-05",
+      "lang": "en",
+      "text": "Ten reps",
+      "numbers": [
+        10
+      ],
+      "commands": [
+        "reps"
+      ]
+    },
+    {
+      "id": "en-06",
+      "lang": "en",
+      "text": "Twelve reps, 60 kilos",
+      "numbers": [
+        12,
+        60
+      ],
+      "commands": [
+        "reps",
+        "weight"
+      ]
+    },
+    {
+      "id": "en-07",
+      "lang": "en",
+      "text": "Plus two point five",
+      "numbers": [
+        2.5
+      ],
+      "commands": [
+        "weight"
+      ]
+    },
+    {
+      "id": "en-08",
+      "lang": "en",
+      "text": "Minus five kilos",
+      "numbers": [
+        5
+      ],
+      "commands": [
+        "weight"
+      ]
+    },
+    {
+      "id": "en-09",
+      "lang": "en",
+      "text": "As planned",
+      "numbers": [],
+      "commands": [
+        "as-planned"
+      ]
+    },
+    {
+      "id": "en-10",
+      "lang": "en",
+      "text": "Same as last time",
+      "numbers": [],
+      "commands": [
+        "same-as-last"
+      ]
+    },
+    {
+      "id": "en-11",
+      "lang": "en",
+      "text": "Skip rest",
+      "numbers": [],
+      "commands": [
+        "skip-rest"
+      ]
+    },
+    {
+      "id": "en-12",
+      "lang": "en",
+      "text": "Extend rest, 30 seconds more",
+      "numbers": [
+        30
+      ],
+      "commands": [
+        "extend-rest"
+      ]
+    },
+    {
+      "id": "en-13",
+      "lang": "en",
+      "text": "Next exercise",
+      "numbers": [],
+      "commands": [
+        "next-exercise"
+      ]
+    },
+    {
+      "id": "en-14",
+      "lang": "en",
+      "text": "Previous exercise",
+      "numbers": [],
+      "commands": [
+        "previous-exercise"
+      ]
+    },
+    {
+      "id": "en-15",
+      "lang": "en",
+      "text": "Skip exercise, machine is busy",
+      "numbers": [],
+      "commands": [
+        "skip-exercise",
+        "equipment-busy"
+      ]
+    },
+    {
+      "id": "en-16",
+      "lang": "en",
+      "text": "Add a set",
+      "numbers": [],
+      "commands": [
+        "add-set"
+      ]
+    },
+    {
+      "id": "en-17",
+      "lang": "en",
+      "text": "Undo",
+      "numbers": [],
+      "commands": [
+        "undo"
+      ]
+    },
+    {
+      "id": "en-18",
+      "lang": "en",
+      "text": "How many sets left?",
+      "numbers": [],
+      "commands": [
+        "sets-left"
+      ]
+    },
+    {
+      "id": "en-19",
+      "lang": "en",
+      "text": "Set done, 225 pounds, 5 reps",
+      "numbers": [
+        225,
+        5
+      ],
+      "commands": [
+        "complete-set",
+        "weight",
+        "reps"
+      ]
+    },
+    {
+      "id": "en-20",
+      "lang": "en",
+      "text": "Finish workout",
+      "numbers": [],
+      "commands": [
+        "finish-workout"
+      ]
+    }
+  ]
+}

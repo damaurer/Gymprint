@@ -1,0 +1,44 @@
+# Lieferkettenhärtung für pnpm (E-09, TNFA-04, Issue #26).
+# Begründungen und Ausnahmeregeln: docs/adr/0002-pnpm-lieferkette.md
+
+# Eigenes Paket für den Spike #40; dieselbe Härtung wie frontend/ (ADR 0002).
+packages:
+  - .
+
+# Neue Versionen erst nach 7 Tagen (in Minuten) auflösen. Kompromittierte
+# Neuveröffentlichungen werden in der Regel innerhalb weniger Tage entdeckt
+# und zurückgezogen.
+minimumReleaseAge: 10080
+
+# Installationsskripte nur ausdrücklich freigeben (true) oder ablehnen (false).
+# strictDepBuilds bricht die Installation ab, sobald ein Paket mit Skript in
+# keiner der beiden Listen steht.
+strictDepBuilds: true
+allowBuilds:
+  # Alle vier bringen ihre Binärdateien als plattformspezifische optionale
+  # Abhängigkeiten mit (@esbuild/*, @lmdb/*, @parcel/watcher-*,
+  # @msgpackr-extract/*). Ihre Skripte prüfen oder kompilieren nur als
+  # Rückfall und werden nicht gebraucht.
+  "@parcel/watcher": false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+  # Spike #40: Node-Laufzeit von ONNX (lädt Binärdateien nach) und protobufjs
+  # (nur Hinweis auf Versionen) werden im Browser nicht gebraucht.
+  onnxruntime-node: false
+  protobufjs: false
+
+# Unterabhängigkeiten dürfen nicht aus Git-Repositories oder beliebigen
+# Tarball-URLs kommen, nur aus der Registry.
+blockExoticSubdeps: true
+
+# Eine Version, deren Herkunftsnachweis schwächer ist als bei früheren
+# Versionen desselben Pakets (z. B. Trusted Publishing fällt weg), wird
+# abgelehnt. Das ist typisch für gekaperte Konten.
+trustPolicy: no-downgrade
+
+# Node- und pnpm-Version aus "engines" sind verbindlich.
+engineStrict: true
+
+# Strikte Auflösung: jedes Paket sieht nur seine deklarierten Abhängigkeiten.
+nodeLinker: isolated
