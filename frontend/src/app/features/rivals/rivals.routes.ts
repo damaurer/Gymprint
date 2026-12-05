@@ -7,8 +7,8 @@ import { PageData } from '../../layout/page';
 
 /**
  * Routen des Bereichs (docs/02 §4.3). Einschalten in drei Schritten unter `consent` (#115); alles andere nur mit
- * gültiger Einwilligung ohne Ausschluss, `connect` zusätzlich nur bei eingeschaltetem Modus. Übersicht, Verbinden und
- * Kontrahent bleiben Platzhalter bis zu ihren Aufgaben (#117, #118).
+ * gültiger Einwilligung ohne Ausschluss, `connect` (Verbinden, #117) zusätzlich nur bei eingeschaltetem Modus.
+ * Übersicht und Kontrahent bleiben Platzhalter bis zu ihren Aufgaben (#118, #120).
  */
 export const routes: Routes = [
   {
@@ -19,9 +19,11 @@ export const routes: Routes = [
   },
   {
     path: 'connect',
+    canMatch: [withAreaTranslations('rivals')],
     canActivate: [rivalConsentGuard, rivalActiveGuard],
-    component: AreaPlaceholder,
-    data: { title: 'area.rivalsConnect', icon: 'qr-code', back: '/rivals' } satisfies PageData,
+    loadComponent: () => import('./connect').then((m) => m.RivalConnect),
+    // Zurück zur Übersicht ab #120, bis dahin zu den Einstellungen
+    data: { title: 'area.rivalsConnect', back: '/settings/rivals' } satisfies PageData,
   },
   {
     path: '',

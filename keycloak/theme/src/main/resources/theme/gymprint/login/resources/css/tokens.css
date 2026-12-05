@@ -75,6 +75,10 @@
   --gp-color-notice-tint: rgba(255, 194, 77, 0.14);
   --gp-color-error: #ff5d73;
   --gp-color-error-text: #ff8a9a;
+  --gp-color-code-surface: #ffffff;
+  --gp-color-code-module: #06070c;
+  --gp-color-code-hidden: #e4e8f0;
+  --gp-color-code-hidden-text: #3a4459;
   --gp-chart-1: #22e6ff;
   --gp-chart-2: #6da6ff;
   --gp-chart-3: #b65cff;

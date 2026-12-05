@@ -48,6 +48,116 @@
         "changeProfile": "im Fitnessprofil ändern",
         "note": "Ohne Angabe im Profil erhältst du die neutrale Form. Danach fragt Gymprint, ob es dir Benachrichtigungen senden darf."
       }
+    },
+    "connect": {
+      "tabs": {
+        "label": "Verbinden",
+        "show": "Meinen Code zeigen",
+        "scan": "Code scannen"
+      },
+      "show": {
+        "yourCode": "Dein Code",
+        "qrLabel": "QR-Code zum Verbinden",
+        "codeLabel": "Zahlencode {{digits}}",
+        "rotating": "QR-Code wechselt alle 10 Sekunden",
+        "rotatingReduced": "QR-Code wechselt laufend",
+        "codeValid": "Zahlencode gültig noch {{time}}",
+        "personalLead": "Nur persönlich:",
+        "personal": "Lass dein Gegenüber den Code scannen.",
+        "brightness": "Bildschirm hell stellen, dann scannt es sich leichter",
+        "loading": "Code wird geladen …",
+        "hidden": "Code ausgeblendet",
+        "hiddenAction": "Antippen zum Anzeigen",
+        "paused": "Anzeige pausiert",
+        "pausedAction": "Antippen zum Fortsetzen",
+        "pausedNote": "5 Minuten ohne Scan · Code ausgeblendet",
+        "limitedTitle": "Gerade zu oft angezeigt",
+        "limited": "Antippen in {{minutes}} Minuten, dann geht es weiter.",
+        "limitedSoon": "Antippen in einer Minute, dann geht es weiter.",
+        "failed": "Code lässt sich nicht laden",
+        "failedAction": "Antippen zum erneuten Versuch"
+      },
+      "scan": {
+        "title": "Code deines Gegenübers scannen",
+        "text": "Halte die Kamera auf den Code auf dem anderen Handy. Die Kamera startet erst, wenn du es willst.",
+        "open": "Kamera öffnen",
+        "enterCode": "Zahlencode eingeben",
+        "denied": "Die Kamera ist nicht freigegeben. Gib stattdessen den Zahlencode ein oder erlaube die Kamera in den Einstellungen des Browsers.",
+        "missing": "Keine Kamera gefunden. Gib stattdessen den Zahlencode ein.",
+        "camera": "Kamerabild",
+        "cancel": "Abbrechen",
+        "hold": "Code im Rahmen halten",
+        "searching": "Suche nach einem Gymprint-Code …",
+        "foreign": "Das ist kein Gymprint-Code."
+      },
+      "code": {
+        "title": "Zahlencode",
+        "back": "Zurück",
+        "intro": "Gib den sechsstelligen Code ein, der auf dem Handy deines Gegenübers unter dem QR-Code steht.",
+        "group": "Zahlencode, {{count}} von 6 Ziffern eingegeben",
+        "keypad": "Zifferntastatur",
+        "delete": "Ziffer löschen",
+        "hint": "Der Code gilt 60 Sekunden und nur einmal.",
+        "checking": "Code wird geprüft …"
+      },
+      "sheet": {
+        "label": "Verbinden",
+        "wants": "Mit dir verbinden möchte",
+        "shares": "Ab jetzt erfahrt ihr gegenseitig, wann ihr ein Training startet und wann ihr eine Bestleistung schafft.",
+        "connect": "Verbinden",
+        "cancel": "Abbrechen",
+        "waiting": "Warte auf {{name}} …",
+        "remaining": "noch {{time}}",
+        "success": "Verbunden mit {{name}}",
+        "successText": "Ab jetzt erfahrt ihr, wann ihr ein Training startet und wann ihr eine Bestleistung schafft.",
+        "done": "Weiter",
+        "rescan": "Neu scannen",
+        "reenter": "Neu eingeben",
+        "retry": "Noch einmal versuchen",
+        "close": "Schließen"
+      },
+      "error": {
+        "expired": {
+          "title": "Code abgelaufen",
+          "text": "Der Code gilt nicht mehr. Nimm den aktuellen Code, solange ihr beieinander seid."
+        },
+        "deadline": {
+          "title": "Zeit abgelaufen",
+          "text": "Ihr hattet 2 Minuten zum Bestätigen. Versucht es noch einmal."
+        },
+        "notConnected": {
+          "title": "Nicht verbunden",
+          "text": "Die Verbindung ist nicht zustande gekommen."
+        },
+        "limit": {
+          "title": "Höchstens 100 Kontrahenten",
+          "text": "Eine von euch beiden hat die Höchstzahl erreicht. Beende zuerst eine Verbindung."
+        },
+        "unavailable": {
+          "title": "Verbinden ist gerade nicht möglich",
+          "text": "Einen Grund nennt Gymprint aus Datenschutzgründen nicht."
+        },
+        "already": {
+          "title": "Ihr seid schon verbunden",
+          "text": "Ihr seid bereits Kontrahenten."
+        },
+        "offline": {
+          "title": "Keine Internetverbindung",
+          "text": "Verbinden braucht bei euch beiden Internet. Stelle eine Verbindung her und versuche es noch einmal."
+        },
+        "rateLimited": {
+          "title": "Zu viele Versuche",
+          "text": "Warte ein paar Minuten und versuche es dann noch einmal."
+        },
+        "failed": {
+          "title": "Verbinden hat nicht geklappt",
+          "text": "Bitte versuche es noch einmal."
+        }
+      },
+      "offline": {
+        "title": "Keine Internetverbindung",
+        "text": "Verbinden geht nur online, bei euch beiden. Sobald du wieder verbunden bist, geht es hier weiter."
+      }
     }
   }
 }

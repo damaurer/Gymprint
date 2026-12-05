@@ -136,6 +136,12 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
           </gp-card>
 
           <gp-card class="rows">
+            @if (status === 'active') {
+              <a class="row" routerLink="/rivals/connect" data-testid="rival-settings-connect">
+                <span class="label">{{ 'settings.rivals.connect' | translate }}</span>
+                <gp-icon name="qr-code" />
+              </a>
+            }
             <a
               class="row"
               routerLink="/rivals"
