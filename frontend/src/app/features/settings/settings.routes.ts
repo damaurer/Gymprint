@@ -19,4 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('../privacy/privacy-page').then((m) => m.PrivacyPage),
     data: { title: 'area.privacyNotice', back: '/settings' } satisfies PageData,
   },
+  {
+    // Quellen und Lizenzen der Übungen, Schriften und Symbole (#55), auch offline
+    path: 'about',
+    canMatch: [withAreaTranslations('settings'), withAreaTranslations('exercises')],
+    loadComponent: () => import('./about').then((m) => m.About),
+    data: { title: 'settings.about.title', back: '/settings' } satisfies PageData,
+  },
 ];

@@ -14,6 +14,7 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 
 import { routes } from './app.routes';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
+import { provideExerciseLibrary } from './core/exercises/provide-exercise-library';
 import { provideI18n } from './core/i18n/i18n.config';
 import { provideLocalStore } from './core/offline/provide-local-store';
 import { provideSync } from './core/offline/provide-sync';
@@ -52,6 +53,8 @@ export const appConfig: ApplicationConfig = {
     provideSync(),
     // Einstellungen aus dem Konto gelten auf allen Geräten (#51)
     provideSettings(),
+    // Übungsbibliothek offline: nur bei neuer Version den Gesamtabzug laden (#55)
+    provideExerciseLibrary(),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
   ],
 };

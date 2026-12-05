@@ -83,7 +83,9 @@
       "feedbackHint": "Opens the Gymprint feedback page on GitHub.",
       "newWindow": "(opens in a new window)",
       "version": "App version",
-      "versionUnknown": "unknown"
+      "versionUnknown": "unknown",
+      "about": "About Gymprint",
+      "aboutHint": "Sources and licenses of exercises, fonts and icons"
     },
     "data": {
       "title": "Export data",
@@ -109,6 +111,31 @@
       "word": "DELETE",
       "delete": "Delete for good",
       "failed": "The account could not be deleted. Please try again later."
+    },
+    "about": {
+      "title": "About Gymprint",
+      "intro": "Gymprint stands on the shoulders of open collections and tools. This page lists where exercises, fonts and icons come from and which license applies.",
+      "exercises": "Exercises",
+      "exercisesIntro": "The shared exercise library combines Gymprint's own content with freely usable collections. Where attribution is required, the author is shown in the exercise details.",
+      "libraryVersion": "Library version on this device: {{version}}",
+      "count": "{{count}} exercises",
+      "countOne": "1 exercise",
+      "scope": {
+        "locallift": "Names, German descriptions and assignments from LOCALlift.",
+        "free-exercise-db": "Names, English descriptions, muscles, equipment and level.",
+        "wger": "Names, muscles and equipment only; description texts were not taken over. License and author per exercise.",
+        "gymprint": "Names and assignments added for Gymprint."
+      },
+      "website": "Website of {{name}}",
+      "ownLicense": "own content",
+      "sourcesOffline": "The sources are loaded while online and then kept on this device.",
+      "fonts": "Fonts",
+      "fontInter": "Inter by Rasmus Andersson, SIL Open Font License 1.1",
+      "fontSpaceGrotesk": "Space Grotesk by Florian Karsten, SIL Open Font License 1.1",
+      "fontsHint": "Gymprint ships both fonts itself (via Fontsource); no fonts are loaded from the web.",
+      "icons": "Icons and logo",
+      "iconsText": "Icons, logo and app icons are an original design made for Gymprint.",
+      "licenseLink": "License text {{license}}"
     }
   }
 }

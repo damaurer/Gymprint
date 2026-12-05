@@ -48,6 +48,14 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       settings: 'id',
     },
   },
+  {
+    version: 4,
+    description: 'Gespiegelte Übungsbibliothek (#55)',
+    stores: {
+      // Lesespiegel des Gesamtabzugs, ersetzt bei neuer Version; Stand in meta (Schlüssel exerciseLibrary)
+      exerciseLibrary: 'id, &slug',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

@@ -10,7 +10,7 @@ import { Card } from '../../shared/ui/card/card';
 
 /**
  * Hilfe und Rechtliches (#51): Feedback über die GitHub-Issues (FA-SET-10), Datenschutzhinweise
- * (FA-SET-11, auch offline) und die App-Version (#27).
+ * (FA-SET-11, auch offline), „Über Gymprint“ mit Quellen und Lizenzen (#55) und die App-Version (#27).
  */
 @Component({
   selector: 'gp-help-settings',
@@ -44,6 +44,13 @@ import { Card } from '../../shared/ui/card/card';
               </span>
             }
           }
+        </span>
+        <gp-icon name="chevron-right" />
+      </a>
+      <a class="row" routerLink="/settings/about" data-testid="settings-about">
+        <span class="text">
+          <span class="label">{{ 'settings.help.about' | translate }}</span>
+          <span class="hint">{{ 'settings.help.aboutHint' | translate }}</span>
         </span>
         <gp-icon name="chevron-right" />
       </a>

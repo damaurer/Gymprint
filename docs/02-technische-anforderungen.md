@@ -584,6 +584,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 - Der Import gleicht über die Slug-ID ab: neue Übungen werden angelegt, bestehende aktualisiert, entfernte deaktiviert (nicht gelöscht).
 - Der Client spiegelt die Bibliothek nur neu, wenn sich die Version geändert hat.
 - Umsetzung (#54, ADR 0029): Import als Liquibase-`customChange` mit der Prüfsumme der Datei und `runOnChange`, eine neue Fassung wird also beim nächsten Start abgeglichen. Version = Fassung der Datei plus Zähler, den Trigger bei jeder Änderung an Übungen für alle erhöhen. Suche über einen in Java normalisierten Suchtext (Umlaute als `ae` und `a`) mit GIN-Trigramm-Index. Endpunkte: `GET /api/exercises` (Suche und Filter), `/api/exercises/{id}`, `/api/exercises/library-version`, `/api/exercises/library` (Gesamtabzug mit `ETag`, gzip), `/api/exercises/sources`.
+- Client (#55, ADR 0030): Spiegel in der lokalen Tabelle `exerciseLibrary`, neu geladen nur bei geänderter Version und in einer Transaktion ersetzt; Offline-Suche über einen eigenen Index im Speicher (gleiche Normalisierung wie der Server, Präfix, Teilwort, Tippfehler), unter 30 ms je Eingabe. „Über Gymprint“ zeigt Quellen und Lizenzen auch offline.
 
 ---
 
