@@ -1,0 +1,1526 @@
+{
+  "description": "Gemeinsame Fälle des Wochenplans und des nächsten fälligen Trainingstags (#106, FR-27, FA-DAY-01 bis -04, Abnahmekriterium 21). Geprüft von ScheduleRulesTest (Server) und schedule.spec.ts (Client); ändert sich eine Regel, ändern sich beide Seiten und diese Datei gemeinsam. Tage sind die Trainingstage in Reihenfolge des Programms (weekday 1 = Montag bis 7 = Sonntag, null ohne festen Tag); eine Einheit zählt am Tag ihres Endes in der Zeitzone. Zustände: planned, done, moved, skipped, unplanned.",
+  "cases": [
+    {
+      "name": "Abnahmekriterium 21: Montag ausgelassen, am Dienstag ist Tag A fällig",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Abnahmekriterium 21: Tag A am Dienstag trainiert, Montag erscheint verschoben, Tag B fällig",
+      "now": "2026-11-24T18:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-24T17:30:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 1,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Abnahmekriterium 21: drei Trainings, Woche erfüllt",
+      "now": "2026-11-28T10:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-24T17:30:00Z",
+          "programDayId": "A"
+        },
+        {
+          "endedAt": "2026-11-25T17:30:00Z",
+          "programDayId": "B"
+        },
+        {
+          "endedAt": "2026-11-27T17:30:00Z",
+          "programDayId": "C"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-28",
+        "weekStart": "2026-11-23",
+        "dueDayId": null,
+        "weekComplete": true,
+        "plannedCount": 3,
+        "sessionCount": 3,
+        "fulfilled": true,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Neue Woche: offene Tage der Vorwoche werden nicht nachgeholt",
+      "now": "2026-11-30T07:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T17:30:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-30",
+        "weekStart": "2026-11-30",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-30",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-01",
+            "entries": []
+          },
+          {
+            "date": "2026-12-02",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-03",
+            "entries": []
+          },
+          {
+            "date": "2026-12-04",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-05",
+            "entries": []
+          },
+          {
+            "date": "2026-12-06",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-30",
+          "B": "2026-12-02",
+          "C": "2026-12-04"
+        }
+      }
+    },
+    {
+      "name": "Selbst gewählter Tag: Tag B zuerst, Tag A bleibt fällig",
+      "now": "2026-11-23T19:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T18:00:00Z",
+          "programDayId": "B"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-23",
+        "weekStart": "2026-11-23",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 1,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              },
+              {
+                "dayId": "B",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Tag A wiederholt: fällig ist der Nachfolger seit dem letzten Abschluss",
+      "now": "2026-11-26T19:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T18:00:00Z",
+          "programDayId": "A"
+        },
+        {
+          "endedAt": "2026-11-25T18:00:00Z",
+          "programDayId": "B"
+        },
+        {
+          "endedAt": "2026-11-26T18:00:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-26",
+        "weekStart": "2026-11-23",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 3,
+        "fulfilled": true,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Ausgelassen nur diese Woche: Tag B ist fällig",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [
+        {
+          "programDayId": "A",
+          "weekStart": "2026-11-23",
+          "kind": "skipped",
+          "newDate": null
+        }
+      ],
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "skipped"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Verschoben nur diese Woche: Montag auf Donnerstag",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [
+        {
+          "programDayId": "A",
+          "weekStart": "2026-11-23",
+          "kind": "moved",
+          "newDate": "2026-11-26"
+        }
+      ],
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-26",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Getauscht nur diese Woche: Mittwoch und Freitag",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [
+        {
+          "programDayId": "B",
+          "weekStart": "2026-11-23",
+          "kind": "swapped",
+          "newDate": "2026-11-27"
+        },
+        {
+          "programDayId": "C",
+          "weekStart": "2026-11-23",
+          "kind": "swapped",
+          "newDate": "2026-11-25"
+        }
+      ],
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "moved"
+              },
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              },
+              {
+                "dayId": "C",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-27",
+          "C": "2026-11-25"
+        }
+      }
+    },
+    {
+      "name": "Änderung einer anderen Woche wirkt nicht",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [
+        {
+          "programDayId": "A",
+          "weekStart": "2026-11-30",
+          "kind": "skipped",
+          "newDate": null
+        }
+      ],
+      "sessions": [],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Einheit außerhalb des Plans zählt für die Woche, nicht für die Reihenfolge",
+      "now": "2026-11-28T10:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-24T17:30:00Z",
+          "programDayId": "A"
+        },
+        {
+          "endedAt": "2026-11-26T17:30:00Z",
+          "programDayId": null
+        },
+        {
+          "endedAt": "2026-11-27T17:30:00Z",
+          "programDayId": "unknown"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-28",
+        "weekStart": "2026-11-23",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 3,
+        "fulfilled": true,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "moved"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": [
+              {
+                "dayId": null,
+                "state": "unplanned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-27",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              },
+              {
+                "dayId": null,
+                "state": "unplanned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-23",
+          "B": "2026-11-25",
+          "C": "2026-11-27"
+        }
+      }
+    },
+    {
+      "name": "Anderer Wochenbeginn: Sonntag",
+      "now": "2026-11-28T10:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 7,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 7
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-22T10:00:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-28",
+        "weekStart": "2026-11-22",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 2,
+        "sessionCount": 1,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-22",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-23",
+            "entries": []
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": []
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-22",
+          "B": "2026-11-25"
+        }
+      }
+    },
+    {
+      "name": "Mitternacht in der Zeitzone: 23:30 am Sonntag zählt zur alten Woche",
+      "now": "2026-11-30T08:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-29T22:30:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-30",
+        "weekStart": "2026-11-30",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-30",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-01",
+            "entries": []
+          },
+          {
+            "date": "2026-12-02",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-03",
+            "entries": []
+          },
+          {
+            "date": "2026-12-04",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-05",
+            "entries": []
+          },
+          {
+            "date": "2026-12-06",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-30",
+          "B": "2026-12-02",
+          "C": "2026-12-04"
+        }
+      }
+    },
+    {
+      "name": "Mitternacht in der Zeitzone: 00:30 am Montag zählt zur neuen Woche",
+      "now": "2026-11-30T08:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-29T23:30:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-30",
+        "weekStart": "2026-11-30",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 1,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-30",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-01",
+            "entries": []
+          },
+          {
+            "date": "2026-12-02",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-03",
+            "entries": []
+          },
+          {
+            "date": "2026-12-04",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-05",
+            "entries": []
+          },
+          {
+            "date": "2026-12-06",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-11-30",
+          "B": "2026-12-02",
+          "C": "2026-12-04"
+        }
+      }
+    },
+    {
+      "name": "Zeitumstellung: Ende Sonntag 23:30 Sommerzeit gehört zur Woche davor",
+      "now": "2026-03-29T22:30:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-03-29T21:30:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-03-30",
+        "weekStart": "2026-03-30",
+        "dueDayId": "A",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 0,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-03-30",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-03-31",
+            "entries": []
+          },
+          {
+            "date": "2026-04-01",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-04-02",
+            "entries": []
+          },
+          {
+            "date": "2026-04-03",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-04-04",
+            "entries": []
+          },
+          {
+            "date": "2026-04-05",
+            "entries": []
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-03-30",
+          "B": "2026-04-01",
+          "C": "2026-04-03"
+        }
+      }
+    },
+    {
+      "name": "Zeitumstellung im Herbst: Woche mit 25 Stunden am Sonntag",
+      "now": "2026-10-25T22:00:00Z",
+      "zone": "Europe/Berlin",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": 1
+        },
+        {
+          "id": "B",
+          "weekday": 3
+        },
+        {
+          "id": "C",
+          "weekday": 5
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-10-25T22:30:00Z",
+          "programDayId": "A"
+        },
+        {
+          "endedAt": "2026-10-19T17:00:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-10-25",
+        "weekStart": "2026-10-19",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 3,
+        "sessionCount": 2,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-10-19",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-10-20",
+            "entries": []
+          },
+          {
+            "date": "2026-10-21",
+            "entries": [
+              {
+                "dayId": "B",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-10-22",
+            "entries": []
+          },
+          {
+            "date": "2026-10-23",
+            "entries": [
+              {
+                "dayId": "C",
+                "state": "planned"
+              }
+            ]
+          },
+          {
+            "date": "2026-10-24",
+            "entries": []
+          },
+          {
+            "date": "2026-10-25",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          }
+        ],
+        "plannedDates": {
+          "A": "2026-10-19",
+          "B": "2026-10-21",
+          "C": "2026-10-23"
+        }
+      }
+    },
+    {
+      "name": "Tage ohne festen Wochentag: nur die Reihenfolge zählt",
+      "now": "2026-11-24T09:00:00Z",
+      "zone": "UTC",
+      "weekStart": 1,
+      "days": [
+        {
+          "id": "A",
+          "weekday": null
+        },
+        {
+          "id": "B",
+          "weekday": null
+        }
+      ],
+      "overrides": [],
+      "sessions": [
+        {
+          "endedAt": "2026-11-23T10:00:00Z",
+          "programDayId": "A"
+        }
+      ],
+      "expected": {
+        "today": "2026-11-24",
+        "weekStart": "2026-11-23",
+        "dueDayId": "B",
+        "weekComplete": false,
+        "plannedCount": 2,
+        "sessionCount": 1,
+        "fulfilled": false,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "entries": [
+              {
+                "dayId": "A",
+                "state": "done"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "entries": []
+          },
+          {
+            "date": "2026-11-25",
+            "entries": []
+          },
+          {
+            "date": "2026-11-26",
+            "entries": []
+          },
+          {
+            "date": "2026-11-27",
+            "entries": []
+          },
+          {
+            "date": "2026-11-28",
+            "entries": []
+          },
+          {
+            "date": "2026-11-29",
+            "entries": []
+          }
+        ],
+        "plannedDates": {}
+      }
+    }
+  ]
+}

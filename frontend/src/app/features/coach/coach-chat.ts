@@ -53,6 +53,9 @@ export const ACTION_TARGETS: Readonly<Record<string, (action: CoachAction) => st
   // Websuche (#102): „in der Bibliothek gefunden“ öffnet die Bibliothek; den Vorschlag zeigt die Karte darunter
   search_exercise_web: (action) => (action.outcome === 'exists' ? '/exercises' : null),
   add_exercise_to_plan: (action) => (action.planId ? `/plans/${action.planId}` : null),
+  // Programm (#106): gelesen öffnet das Programm, die Variante für heute die Startseite mit „Heute fällig“
+  get_active_program: () => '/program',
+  adapt_today_workout: (action) => (action.outcome === 'created' ? '/' : null),
 };
 
 /** Gründe aus `error_key` des Servers mit eigenem Text (AgentRunService, AiUnavailableException.Reason). */

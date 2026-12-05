@@ -141,8 +141,21 @@ public class CoachPlanService {
      */
     @Transactional
     public CreatedPlan createAiPlan(UUID ownerId, String name, String description, List<NewPlanExercise> exercises) {
+        return create(ownerId, app.gymprint.plan.domain.PlanOrigin.AI_PLAN, name, description, exercises);
+    }
+
+    /**
+     * Legt den Plan eines Programmtags an (#106): wie {@link #createAiPlan}, Herkunft {@code ai_program}. Bis zu den
+     * Vorschlägen (#107/#108) nutzen ihn Testdaten und das Entwicklerprofil.
+     */
+    @Transactional
+    public CreatedPlan createProgramPlan(UUID ownerId, String name, String description, List<NewPlanExercise> exercises) {
+        return create(ownerId, app.gymprint.plan.domain.PlanOrigin.AI_PROGRAM, name, description, exercises);
+    }
+
+    private CreatedPlan create(UUID ownerId, app.gymprint.plan.domain.PlanOrigin origin, String name, String description, List<NewPlanExercise> exercises) {
         WorkoutPlan plan = new WorkoutPlan(UUID.randomUUID(), ownerId);
-        plan.changeOrigin(app.gymprint.plan.domain.PlanOrigin.AI_PLAN);
+        plan.changeOrigin(origin);
         handler.apply(plan, "name", codec.parse("name", name));
         if (description != null && !description.isBlank()) {
             handler.apply(plan, "description", codec.parse("description", description));

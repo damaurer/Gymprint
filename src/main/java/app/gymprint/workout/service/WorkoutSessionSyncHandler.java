@@ -113,6 +113,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
     private final ExerciseService exercises;
     private final PlanReferences plans;
     private final GymReferences gyms;
+    private final WeeklyPlanSource program;
     private final ActiveWorkoutSyncHandler activeWorkouts;
     private final DomainEvents events;
     private final SyncChangeRecorder changes;
@@ -131,6 +132,8 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         ExerciseService exercises,
         PlanReferences plans,
         GymReferences gyms,
+        // Das Programm liest Einheiten über ProgramSessions; ohne @Lazy entstünde ein Kreis
+        @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
         ActiveWorkoutSyncHandler activeWorkouts,
         DomainEvents events,
         SyncChangeRecorder changes,
@@ -150,6 +153,7 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
         this.exercises = exercises;
         this.plans = plans;
         this.gyms = gyms;
+        this.program = program;
         this.activeWorkouts = activeWorkouts;
         this.events = events;
         this.changes = changes;
@@ -219,7 +223,11 @@ public class WorkoutSessionSyncHandler extends EntitySyncHandler<WorkoutSession>
             case "endCorrected" -> session.changeEndCorrected(value != null && WorkoutCodec.bool(value));
             case "rating" -> session.changeRating(WorkoutCodec.integer(value, 1, 5));
             case "note" -> session.changeNote(WorkoutCodec.text(value, WorkoutSession.MAX_NOTE));
-            case "programDayId" -> session.changeProgramDayId(WorkoutCodec.uuid(value, false));
+            // Wie der Plan: ein fremder, unbekannter oder gelöschter Programmtag wird leer (#106)
+            case "programDayId" -> {
+                UUID dayId = WorkoutCodec.uuid(value, false);
+                session.changeProgramDayId(dayId != null && program.ownsDay(session.getOwnerId(), dayId) ? dayId : null);
+            }
             case "plannedFor" -> session.changePlannedFor(WorkoutCodec.date(value));
             // Wie beim aktiven Training: nicht lesbar oder unbekannt wird leer, zusammengeführt zeigt auf das Ziel (#86)
             case "gymId" -> session.changeGymId(gyms.target(session.getOwnerId(), WorkoutCodec.uuid(value, false)).orElse(null));

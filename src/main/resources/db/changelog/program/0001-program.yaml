@@ -1,0 +1,595 @@
+# Trainingsprogramm und Wochenplan (#106, docs/02 §3.3 TrainingProgram bis ScheduleOverride, ProgramSettings, ADR 0079).
+# training_program: höchstens ein aktives je Person (Teilindex, FR-12). program_day: 1:1 workout_plan, Wochentag 1 bis 7
+# „neuester gewinnt“ (field_clock). schedule_override: je Tag und Woche höchstens eine Änderung, ID aus Person, Tag und Woche.
+# program_settings: genau ein Datensatz je Person, ID = Profil-ID. program_manual_change: Protokoll manueller Änderungen
+# (FA-PROG-19), nur normierte Werte. today_workout: kurzes Training nur für heute, je Person und Tag höchstens eins.
+# Danach bekommt workout_session.program_day_id den Fremdschlüssel (on delete set null).
+databaseChangeLog:
+  - changeSet:
+      id: program-0001-program
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: training_program
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_training_program
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_training_program_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active_version_id
+                  type: uuid
+              - column:
+                  name: ended_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: training_program
+            indexName: ix_training_program_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - sql:
+            comment: FR-12 höchstens ein aktives Programm je Person
+            sql: CREATE UNIQUE INDEX ux_training_program_owner_id_active ON training_program (owner_id) WHERE status = 'active'
+        - createTable:
+            tableName: program_version
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_program_version
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_program_version_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: program_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_from
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: explanation
+                  type: text
+              - column:
+                  name: split
+                  type: varchar(60)
+              - column:
+                  name: duration_weeks
+                  type: integer
+              - column:
+                  name: basis
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: origin
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ended_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: program_version
+            indexName: ix_program_version_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: program_version
+            indexName: ux_program_version_program_id_number
+            unique: true
+            columns:
+              - column:
+                  name: program_id
+              - column:
+                  name: number
+        - addForeignKeyConstraint:
+            baseTableName: program_version
+            baseColumnNames: program_id
+            referencedTableName: training_program
+            referencedColumnNames: id
+            constraintName: fk_program_version_training_program
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: training_program
+            baseColumnNames: active_version_id
+            referencedTableName: program_version
+            referencedColumnNames: id
+            constraintName: fk_training_program_program_version
+            onDelete: SET NULL
+        - createTable:
+            tableName: program_day
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_program_day
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_program_day_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: version_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: plan_id
+                  type: uuid
+              - column:
+                  name: label
+                  type: varchar(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: weekday
+                  type: integer
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: program_day
+            indexName: ix_program_day_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: program_day
+            indexName: ix_program_day_version_id
+            columns:
+              - column:
+                  name: version_id
+              - column:
+                  name: position
+        - createIndex:
+            tableName: program_day
+            indexName: ix_program_day_plan_id
+            columns:
+              - column:
+                  name: plan_id
+        - addForeignKeyConstraint:
+            baseTableName: program_day
+            baseColumnNames: version_id
+            referencedTableName: program_version
+            referencedColumnNames: id
+            constraintName: fk_program_day_program_version
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: program_day
+            baseColumnNames: plan_id
+            referencedTableName: workout_plan
+            referencedColumnNames: id
+            constraintName: fk_program_day_workout_plan
+            onDelete: SET NULL
+        - createTable:
+            tableName: schedule_override
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_schedule_override
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_schedule_override_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: program_day_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: week_start
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: new_date
+                  type: date
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: schedule_override
+            indexName: ix_schedule_override_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: schedule_override
+            indexName: ux_schedule_override_program_day_id_week_start
+            unique: true
+            columns:
+              - column:
+                  name: program_day_id
+              - column:
+                  name: week_start
+        - addForeignKeyConstraint:
+            baseTableName: schedule_override
+            baseColumnNames: program_day_id
+            referencedTableName: program_day
+            referencedColumnNames: id
+            constraintName: fk_schedule_override_program_day
+            onDelete: CASCADE
+        - createTable:
+            tableName: program_settings
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_program_settings
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_program_settings_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: auto_update
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_decision
+                  type: text
+              - column:
+                  name: last_decision_at
+                  type: timestamp with time zone
+              - column:
+                  name: last_auto_proposal_at
+                  type: timestamp with time zone
+              - column:
+                  name: manual_triggers
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: manual_triggers_on
+                  type: date
+              - column:
+                  name: gym_id
+                  type: uuid
+              - column:
+                  name: field_clock
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: program_settings
+            indexName: ix_program_settings_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - addForeignKeyConstraint:
+            baseTableName: program_settings
+            baseColumnNames: gym_id
+            referencedTableName: gym
+            referencedColumnNames: id
+            constraintName: fk_program_settings_gym
+            onDelete: SET NULL
+        - createTable:
+            tableName: program_manual_change
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_program_manual_change
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_program_manual_change_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: program_day_id
+                  type: uuid
+              - column:
+                  name: exercise_id
+                  type: uuid
+              - column:
+                  name: field
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: before_value
+                  type: varchar(200)
+              - column:
+                  name: after_value
+                  type: varchar(200)
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: program_manual_change
+            indexName: ix_program_manual_change_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: program_manual_change
+            indexName: ix_program_manual_change_program_day_id
+            columns:
+              - column:
+                  name: program_day_id
+        - addForeignKeyConstraint:
+            baseTableName: program_manual_change
+            baseColumnNames: program_day_id
+            referencedTableName: program_day
+            referencedColumnNames: id
+            constraintName: fk_program_manual_change_program_day
+            onDelete: SET NULL
+        - createTable:
+            tableName: today_workout
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_today_workout
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_today_workout_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: program_day_id
+                  type: uuid
+              - column:
+                  name: for_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: budget_minutes
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: estimated_seconds
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: exercises
+                  type: text
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: today_workout
+            indexName: ix_today_workout_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: today_workout
+            indexName: ux_today_workout_owner_id_for_date
+            unique: true
+            columns:
+              - column:
+                  name: owner_id
+              - column:
+                  name: for_date
+        - addForeignKeyConstraint:
+            baseTableName: today_workout
+            baseColumnNames: plan_id
+            referencedTableName: workout_plan
+            referencedColumnNames: id
+            constraintName: fk_today_workout_workout_plan
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: today_workout
+            baseColumnNames: program_day_id
+            referencedTableName: program_day
+            referencedColumnNames: id
+            constraintName: fk_today_workout_program_day
+            onDelete: SET NULL
+        - sql:
+            comment: Verweise ohne Programmtag (vor #106 setzte kein Gerät das Feld) leeren, bevor der Fremdschlüssel kommt
+            sql: UPDATE workout_session SET program_day_id = NULL WHERE program_day_id IS NOT NULL
+        - addForeignKeyConstraint:
+            baseTableName: workout_session
+            baseColumnNames: program_day_id
+            referencedTableName: program_day
+            referencedColumnNames: id
+            constraintName: fk_workout_session_program_day
+            onDelete: SET NULL
+        - createIndex:
+            tableName: workout_session
+            indexName: ix_workout_session_program_day_id
+            columns:
+              - column:
+                  name: program_day_id
+        - addForeignKeyConstraint:
+            baseTableName: active_workout
+            baseColumnNames: program_day_id
+            referencedTableName: program_day
+            referencedColumnNames: id
+            constraintName: fk_active_workout_program_day
+            onDelete: SET NULL

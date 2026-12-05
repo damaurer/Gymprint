@@ -36,6 +36,11 @@
       "weeksOne": "1 week",
       "days": "Days of this week",
       "dayTrained": "{{date}}: trained, {{minutes}} min",
+      "state": {
+        "planned": "training day planned",
+        "moved": "training day moved",
+        "skipped": "training day skipped"
+      },
       "dayRest": "{{date}}: no workout",
       "ruleOne": "A week counts from one session.",
       "rule": "A week counts from {{count}} sessions."
@@ -54,6 +59,15 @@
       "start": "Start workout",
       "other": "Start another plan",
       "noPlan": "Create a plan, then start it here with one tap."
+    },
+    "due": {
+      "today": "Due today",
+      "next": "Next training day",
+      "unplanned": "Up next",
+      "weekDone": "Week done",
+      "weekDoneText": "All training days of this week are done. An extra workout still counts.",
+      "program": "View program",
+      "variant": "Short version for today · {{minutes}} min"
     },
     "plans": {
       "title": "My plans",
@@ -139,6 +153,9 @@
       "healthConsentRequired": "Body data and limitations need your agreement to the use of health information.",
       "healthConsentOutdated": "The statement on health information has changed. Please reload the page.",
       "exerciseUnavailable": "This exercise is not available."
+    },
+    "program": {
+      "missing": "There is no active program yet."
     },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",

@@ -78,6 +78,12 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @Autowired
     private app.gymprint.profile.repository.TrainingNoteRepository trainingNotes;
 
+    @Autowired
+    private app.gymprint.plan.service.CoachPlanService coachPlans;
+
+    @Autowired
+    private app.gymprint.program.service.ProgramService programs;
+
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
@@ -117,6 +123,8 @@ class AnonymizationIT extends AbstractRepositoryIT {
         tools.put("get_statistics", "{\"period\":\"all\"}");
         tools.put("get_fitness_profile", "{}");
         tools.put("search_exercise_web", "{\"name\":\"Curl " + AiCanary.NAME + "\"}");
+        tools.put("get_active_program", "{}");
+        tools.put("adapt_today_workout", "{\"minutes\":30}");
         return tools;
     }
 
@@ -141,6 +149,8 @@ class AnonymizationIT extends AbstractRepositoryIT {
             "get_gym_equipment",
             "get_statistics",
             "get_fitness_profile",
+            "get_active_program",
+            "adapt_today_workout",
         }
     )
     void noMarkerLeavesTheServerThroughACoachTool(String tool) throws Exception {
@@ -321,6 +331,22 @@ class AnonymizationIT extends AbstractRepositoryIT {
             note.changeOrigin("manual");
             trainingNotes.saveAndFlush(note);
         });
+        // Programm (#106): Name, Erklärung und Tagesbezeichnung mit Markierungen
+        UUID plan = coachPlans
+            .createProgramPlan(owner, "Push " + AiCanary.NAME, null, List.of(new app.gymprint.plan.service.CoachPlanService.NewPlanExercise(app.gymprint.exercise.domain.Exercise.libraryId("ex-bench-press"), 3, 8, 120)))
+            .planId();
+        programs.activate(
+            owner,
+            new app.gymprint.program.service.ProgramService.ProgramDraft(
+                "Programm von " + AiCanary.NAME,
+                "Für " + AiCanary.NAME + " aus " + AiCanary.CITY + ", Fragen an " + AiCanary.EMAIL,
+                "full_body",
+                null,
+                "agent",
+                null,
+                List.of(new app.gymprint.program.service.ProgramService.DayDraft("Tag " + AiCanary.NAME, 1, plan))
+            )
+        );
         return owner;
     }
 

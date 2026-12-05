@@ -291,6 +291,22 @@ describe('Ablauf des Trainings', () => {
 });
 
 describe('sessionPatch', () => {
+  it('gibt Programmtag und geplanten Tag an die Einheit weiter (#106)', () => {
+    const workout: ActiveWorkout = {
+      id: 'w1',
+      startedAt: '2026-11-26T09:00:00.000Z',
+      planId: 'p1',
+      planName: 'Push',
+      programDayId: 'da',
+      plannedFor: '2026-11-23',
+      state: complete(state(exercise()), 2),
+    };
+    expect(sessionPatch(workout, AT)).toMatchObject({
+      programDayId: 'da',
+      plannedFor: '2026-11-23',
+    });
+  });
+
   it('legt die Einheit mit Übungen, Zielsätzen, Sätzen und eigenen Kennzahlen wie WorkoutSessionSyncHandler an', () => {
     const workout: ActiveWorkout = {
       id: 'w1',

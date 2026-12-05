@@ -9,6 +9,7 @@ import { SYNC_STATE_KEY } from '../offline/sync.service';
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';
 import { PreferencesService } from '../preferences/preferences.service';
+import { ProgramService } from '../program/program.service';
 import type { MetricsTotals } from '../workout/metrics';
 import {
   DEFAULT_WEEKLY_TARGET,
@@ -64,7 +65,16 @@ export interface DashboardResponse {
     readonly workSeconds: number;
     readonly distanceMeters: number;
   }[];
-  readonly nextDue: unknown;
+  /** Nächster fälliger Trainingstag (`WeeklyPlanSource.DueDay`); `null` ohne Programm oder in vollständiger Woche. */
+  readonly nextDue: {
+    readonly programDayId: string;
+    readonly label: string;
+    readonly planId: string | null;
+    readonly planName: string | null;
+    readonly today: string;
+    readonly weekComplete: boolean;
+    readonly plannedCount: number;
+  } | null;
 }
 
 /** Zeitzone des Geräts; Tagesgrenzen liegen dort, wo die Person gerade ist. */
@@ -96,8 +106,8 @@ export function recentSessions(
 }
 
 /**
- * Vorgeschlagener Plan für den Schnellstart (FA-DASH-04), solange es kein Programm gibt (#106 bringt den fälligen
- * Trainingstag): von den schon trainierten Plänen der, der am längsten nicht dran war (so läuft eine Reihe A, B, C von
+ * Vorgeschlagener Plan für den Schnellstart (FA-DASH-04), solange es kein Programm gibt (mit Programm der fällige
+ * Trainingstag, #106): von den schon trainierten Plänen der, der am längsten nicht dran war (so läuft eine Reihe A, B, C von
  * selbst weiter); ohne trainierten Plan der erste. Archivierte und leere Pläne nie.
  */
 export function suggestedPlan(
@@ -133,6 +143,7 @@ export class DashboardService {
 
   private readonly records = inject(SessionHistory).records();
   readonly plans = inject(PlanService).plans;
+  private readonly program = inject(ProgramService);
 
   /** Die lokale Kopie wurde schon einmal vollständig befüllt; `undefined`, solange unbekannt. */
   private readonly complete = this.store.live<boolean | undefined>(
@@ -160,16 +171,18 @@ export class DashboardService {
     const records = this.records();
     if (records === undefined) return undefined;
     const zone = deviceZone();
+    // Mit Programm zählt eine Woche, wenn so viele Einheiten enden, wie es Trainingstage hat (FA-DAY-04)
+    const weeklyTarget = this.program.weeklyTarget() ?? DEFAULT_WEEKLY_TARGET;
     const summary = summarize(
       records
         .filter((record) => typeof record['endedAt'] === 'string')
         .map((record) => ({ endedAt: String(record['endedAt']), ...sessionTotals(record) })),
-      { now: this.now(), zone, weekStart: this.preferences.weekStart() },
+      { now: this.now(), zone, weekStart: this.preferences.weekStart(), weeklyTarget },
     );
     return {
       ...summary,
       source: 'local',
-      weeklyTarget: DEFAULT_WEEKLY_TARGET,
+      weeklyTarget,
       recent: recentSessions(records),
       sessionCount: records.length,
     };
@@ -196,6 +209,11 @@ export class DashboardService {
     const plans = this.plans();
     const records = this.records();
     if (plans === null || records === undefined) return undefined;
+    // Mit Programm der fällige Trainingstag (FR-27), sonst der am längsten nicht trainierte Plan
+    const program = this.program.active();
+    if (program === undefined) return undefined;
+    const due = program?.dueDay?.plan;
+    if (due && !due.archived && due.exercises.length > 0) return due;
     return suggestedPlan(plans, records);
   });
 
@@ -209,6 +227,7 @@ export class DashboardService {
 
   tick(): void {
     this.now.set(this.clock());
+    this.program.tick();
   }
 
   /** Werte des Servers (auch zur Gegenprobe); Fehler lassen die lokalen Werte stehen. */

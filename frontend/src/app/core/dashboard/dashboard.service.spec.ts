@@ -9,6 +9,7 @@ import { ConnectivityService } from '../offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';
+import { ProgramService } from '../program/program.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import {
   DashboardService,
@@ -86,6 +87,7 @@ describe('recentSessions', () => {
 
 describe('DashboardService', () => {
   const records = signal<LocalRecord[] | undefined>(undefined);
+  const program = signal<unknown>(null);
   let complete: boolean | undefined;
 
   function setup(syncComplete: boolean) {
@@ -100,12 +102,33 @@ describe('DashboardService', () => {
         { provide: LOCAL_NOW, useValue: () => new Date('2026-11-26T08:00:00Z') },
         { provide: LocalStore, useValue: { live: () => signal(complete) } },
         { provide: PreferencesService, useValue: { weekStart: signal(1) } },
+        {
+          provide: ProgramService,
+          useValue: { active: program, weeklyTarget: signal(null), tick: () => undefined },
+        },
       ],
     });
     return TestBed.inject(DashboardService);
   }
 
-  afterEach(() => records.set(undefined));
+  afterEach(() => {
+    records.set(undefined);
+    program.set(null);
+  });
+
+  it('suggests the due training day and counts the program days as weekly target (#106)', () => {
+    const service = setup(true);
+    const due = plan('b');
+    program.set({ dueDay: { id: 'day-b', plan: due } });
+    const weeklyTarget = TestBed.inject(ProgramService).weeklyTarget as ReturnType<
+      typeof signal<number | null>
+    >;
+    weeklyTarget.set(3);
+    records.set([session('a', '2026-11-23T10:00:00Z', 'a')]);
+    TestBed.tick();
+    expect(service.suggested()?.id).toBe('b');
+    expect(service.view()?.weeklyTarget).toBe(3);
+  });
 
   it('computes from the local copy once it is complete', () => {
     const service = setup(true);

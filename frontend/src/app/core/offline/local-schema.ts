@@ -203,6 +203,21 @@ export const LOCAL_MIGRATIONS: readonly LocalMigration[] = [
       'setting-provenance': 'id, section',
     },
   },
+  {
+    version: 20,
+    description: 'Trainingsprogramm und Wochenplan (#106)',
+    stores: {
+      // Namen wie die SyncHandler im Modul program: Programm, Versionen und Varianten für heute schreibt nur der
+      // Server; Tage (Index für die Tage einer Version), Änderungen nur einer Woche (Index für die Woche) und die
+      // Einstellungen (ID = Profil-ID) schreibt auch das Gerät
+      'training-program': 'id',
+      'program-version': 'id',
+      'program-day': 'id, versionId',
+      'schedule-override': 'id, weekStart',
+      'program-settings': 'id',
+      'today-workout': 'id, date',
+    },
+  },
 ];
 
 /** Aktuelle Schemaversion; steht zusätzlich in `meta` für Diagnose und Export. */

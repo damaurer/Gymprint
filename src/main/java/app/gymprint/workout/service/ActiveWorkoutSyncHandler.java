@@ -48,13 +48,14 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
 
     public static final String ENTITY = "active-workout";
 
-    static final Set<String> FIELDS = Set.of("startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym", "gymSource");
+    static final Set<String> FIELDS = Set.of("startedAt", "planId", "planName", "state", "expandedExerciseId", "deviceId", "gymId", "withoutGym", "gymSource", "programDayId", "plannedFor");
 
     private final ActiveWorkoutRepository workouts;
     private final WorkoutCodec codec;
     private final ExerciseService exercises;
     private final PlanReferences plans;
     private final GymReferences gyms;
+    private final WeeklyPlanSource program;
     private final DomainEvents events;
     private final SyncChangeRecorder changes;
 
@@ -64,6 +65,8 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         ExerciseService exercises,
         PlanReferences plans,
         GymReferences gyms,
+        // Das Programm liest Einheiten über ProgramSessions; ohne @Lazy entstünde ein Kreis
+        @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
         DomainEvents events,
         SyncChangeRecorder changes,
         Clock clock,
@@ -75,6 +78,7 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         this.exercises = exercises;
         this.plans = plans;
         this.gyms = gyms;
+        this.program = program;
         this.events = events;
         this.changes = changes;
     }
@@ -128,6 +132,12 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
             case "gymId" -> workout.changeGymId(gyms.target(workout.getOwnerId(), WorkoutCodec.uuid(value, false)).orElse(null));
             case "withoutGym" -> workout.changeWithoutGym(value != null && WorkoutCodec.bool(value));
             case "gymSource" -> workout.changeGymSource(value == null ? null : WorkoutCodec.wire(GymSource.class, value));
+            // Trainingstag des Programms (#106): fremd, unbekannt oder gelöscht wird leer
+            case "programDayId" -> {
+                UUID dayId = WorkoutCodec.uuid(value, false);
+                workout.changeProgramDayId(dayId != null && program.ownsDay(workout.getOwnerId(), dayId) ? dayId : null);
+            }
+            case "plannedFor" -> workout.changePlannedFor(WorkoutCodec.date(value));
             default -> throw WorkoutErrors.invalid();
         }
     }
@@ -208,6 +218,8 @@ public class ActiveWorkoutSyncHandler extends EntitySyncHandler<ActiveWorkout> {
         fields.put("gymId", workout.getGymId());
         fields.put("withoutGym", workout.isWithoutGym());
         fields.put("gymSource", WorkoutCodec.wireOrNull(workout.getGymSource()));
+        fields.put("programDayId", workout.getProgramDayId());
+        fields.put("plannedFor", workout.getPlannedFor() == null ? null : workout.getPlannedFor().toString());
         // Letzte Aktualisierung auf einem Gerät: jüngster Zeitpunkt eines übernommenen Felds
         fields.put("lastUpdatedAt", FieldClocks.parse(workout.getFieldClock()).asMap().values().stream().max(Instant::compareTo).orElse(null));
         return fields;

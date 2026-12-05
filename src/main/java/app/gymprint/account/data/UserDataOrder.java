@@ -79,6 +79,13 @@ public final class UserDataOrder {
     public static final int SHARED_PLANS = 55;
 
     /**
+     * Trainingsprogramm (#106): Programme, Versionen, Tage, Änderungen nur einer Woche, Einstellungen, Protokoll eigener
+     * Änderungen und Varianten für heute. Tage verweisen auf Pläne, also nach ihnen exportiert und vor ihnen gelöscht;
+     * Einheiten verweisen auf Tage und kommen danach.
+     */
+    public static final int PROGRAM = 57;
+
+    /**
      * Aktives Training und abgeschlossene Einheiten (#64): verweisen auf Übungen und Pläne, also nach ihnen exportiert
      * und vor ihnen gelöscht.
      */

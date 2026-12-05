@@ -312,6 +312,10 @@ export interface ActiveWorkout {
   readonly withoutGym?: boolean;
   /** Wie das Gym bestimmt wurde; geht an die Einheit. */
   readonly gymSource?: GymSource | null;
+  /** Trainingstag des Programms (#106); geht an die Einheit und zählt ihn als erledigt. */
+  readonly programDayId?: string | null;
+  /** Geplanter Tag („2026-11-24“), an dem der Trainingstag lag; nur zur Anzeige. */
+  readonly plannedFor?: string | null;
 }
 
 export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
@@ -328,6 +332,8 @@ export function toActiveWorkout(record: LocalRecord): ActiveWorkout {
     gymSource: GYM_SOURCES.includes(record['gymSource'] as GymSource)
       ? (record['gymSource'] as GymSource)
       : null,
+    programDayId: typeof record['programDayId'] === 'string' ? record['programDayId'] : null,
+    plannedFor: typeof record['plannedFor'] === 'string' ? record['plannedFor'] : null,
   };
 }
 
@@ -1584,6 +1590,8 @@ export function sessionPatch(
     activeWorkoutId: workout.id,
     planId: workout.planId,
     planName: workout.planName,
+    ...(workout.programDayId ? { programDayId: workout.programDayId } : {}),
+    ...(workout.programDayId && workout.plannedFor ? { plannedFor: workout.plannedFor } : {}),
     startedAt: workout.startedAt,
     endedAt,
     // Gym und Art der Bestimmung (#86, FA-GYM-28); Trainings von vor #86 bleiben ohne Angabe

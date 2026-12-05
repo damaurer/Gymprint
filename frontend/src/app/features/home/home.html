@@ -21,7 +21,6 @@
       [busy]="currentGym.detecting()"
       (choose)="chooseGym()"
     />
-    <!-- Platz für „Heute fällig“ bzw. „Nächster Trainingstag“ (#106) -->
     @if (!empty()) {
       <nav class="links" [attr.aria-label]="'home.links' | translate">
         <a routerLink="/statistics" data-testid="home-statistics">{{
@@ -121,6 +120,7 @@
                     [class.trained]="bar.day.sessionCount > 0"
                     [class.today]="bar.today"
                     [class.future]="bar.future"
+                    [attr.data-planned]="bar.planned"
                     [attr.aria-current]="bar.today ? 'date' : null"
                     data-testid="home-day"
                   >
@@ -164,10 +164,33 @@
 
           <!-- Platz für die Kontrahenten-Karte (#120) -->
 
+          @if (due()?.weekDone && !active()) {
+            <gp-card class="quick done" data-testid="home-week-done">
+              <h3 class="label quick-label">{{ 'home.due.weekDone' | translate }}</h3>
+              <p class="quick-meta">{{ 'home.due.weekDoneText' | translate }}</p>
+              <a class="other" routerLink="/program">{{ 'home.due.program' | translate }}</a>
+            </gp-card>
+          }
           @if (suggested(); as plan) {
             <gp-card class="quick" [highlight]="!active()" data-testid="home-quick">
-              <h3 class="label quick-label">{{ 'home.quick.title' | translate }}</h3>
-              <p class="quick-name" data-testid="home-quick-plan">{{ plan.name }}</p>
+              @if (due()?.day; as day) {
+                <!-- Heute fällig bzw. nächster Trainingstag (#106, FR-27) -->
+                <h3 class="label quick-label" data-testid="home-due">
+                  {{ due()!.title | translate }}
+                </h3>
+                <p class="quick-name" data-testid="home-quick-plan">{{ day.label }}</p>
+                @if (due()!.variant; as variant) {
+                  <p class="quick-meta" data-testid="home-due-variant">
+                    {{
+                      'home.due.variant'
+                        | translate: { minutes: variantMinutes(variant.estimatedDurationSeconds) }
+                    }}
+                  </p>
+                }
+              } @else {
+                <h3 class="label quick-label">{{ 'home.quick.title' | translate }}</h3>
+                <p class="quick-name" data-testid="home-quick-plan">{{ plan.name }}</p>
+              }
               <p class="quick-meta">
                 {{
                   (plan.exercises.length === 1 ? 'home.quick.exercisesOne' : 'home.quick.exercises')
@@ -182,14 +205,22 @@
                 [gpButton]="active() ? 'secondary' : 'primary'"
                 class="quick-start"
                 routerLink="/workout"
-                [queryParams]="{ plan: plan.id }"
+                [queryParams]="
+                  due()?.day ? { plan: plan.id, day: due()!.day!.id } : { plan: plan.id }
+                "
                 data-testid="home-quick-start"
                 #quickStart
               >
                 <gp-icon name="play" />
                 {{ 'home.quick.start' | translate }}
               </a>
-              <a class="other" routerLink="/plans">{{ 'home.quick.other' | translate }}</a>
+              @if (due()?.day) {
+                <a class="other" routerLink="/program" data-testid="home-program">{{
+                  'home.due.program' | translate
+                }}</a>
+              } @else {
+                <a class="other" routerLink="/plans">{{ 'home.quick.other' | translate }}</a>
+              }
             </gp-card>
           } @else if (suggested() === null) {
             <gp-card class="quick" data-testid="home-no-plan">

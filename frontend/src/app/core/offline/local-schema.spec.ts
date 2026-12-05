@@ -406,6 +406,34 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('setting-provenance').where('section').equals('goal').count()).toBe(1);
     db.close();
   },
+  20: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(19));
+    await before.open();
+    await before.records('fitness-profile').put({ id: 'o1', mainGoal: 'strength', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(20));
+    await db.open();
+    expect(await db.records('fitness-profile').count()).toBe(1);
+    await db.records('program-day').bulkPut([
+      { id: 'd1', versionId: 'v1', position: 0, fieldClock: {} },
+      { id: 'd2', versionId: 'v2', position: 0, fieldClock: {} },
+    ]);
+    await db.records('schedule-override').bulkPut([
+      { id: 'o1', weekStart: '2026-11-23', fieldClock: {} },
+      { id: 'o2', weekStart: '2026-11-16', fieldClock: {} },
+    ]);
+    await db.records('today-workout').put({ id: 't1', date: '2026-11-24', fieldClock: {} });
+    for (const table of ['training-program', 'program-version', 'program-settings']) {
+      expect(await db.records(table).count()).toBe(0);
+    }
+    expect(await db.records('program-day').where('versionId').equals('v1').count()).toBe(1);
+    expect(
+      await db.records('schedule-override').where('weekStart').equals('2026-11-23').count(),
+    ).toBe(1);
+    expect(await db.records('today-workout').where('date').equals('2026-11-24').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {
