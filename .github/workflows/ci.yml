@@ -1,0 +1,166 @@
+# Prüfungen für jeden Pull Request und für develop/main (#29, ADR 0004).
+# Pflicht-Checks im Branchschutz: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung.
+# Härtung: Actions per Commit-SHA, Standardrechte nur lesen, kein pull_request_target,
+# Caches nur für Maven-Repository und pnpm-Store, Zeitlimit je Job.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Unit- und Integrationstests (Testcontainers: PostgreSQL, Keycloak), Enforcer, JaCoCo.
+      # Frontend und Trivy laufen in eigenen Jobs.
+      - name: Bauen und testen
+        run: ./mvnw -B verify -Dskip.frontend -Dskip.trivy
+      - name: Abdeckung zusammenfassen
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            python3 tools/ci/coverage-summary.py target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Berichte ablegen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-berichte
+          path: |
+            target/site/jacoco/
+            target/surefire-reports/
+            target/failsafe-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/package.json
+      # pnpm in der Version aus package.json (packageManager), ohne zusätzliche Action
+      - name: pnpm über Corepack
+        run: |
+          corepack enable
+          pnpm --version
+          echo "PNPM_STORE=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PNPM_STORE }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - name: Abhängigkeiten installieren
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Format
+        run: pnpm format:check
+      - name: Unit-Tests
+        run: pnpm test:ci
+      - name: Build
+        run: pnpm build
+      - name: Größenbericht
+        run: |
+          {
+            echo "## Größe des Frontend-Builds"
+            echo
+            echo "| Datei | Größe | gzip |"
+            echo "|---|---:|---:|"
+            find ../target/classes/static -type f \( -name '*.js' -o -name '*.css' \) -print0 | sort -z | while IFS= read -r -d '' file; do
+              printf '| `%s` | %s B | %s B |\n' "${file#../target/classes/static/}" "$(stat -c %s "$file")" "$(gzip -9c "$file" | wc -c)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  security:
+    name: Sicherheit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/package.json
+      - name: pnpm über Corepack
+        run: corepack enable
+      - name: pnpm-Audit
+        working-directory: frontend
+        run: pnpm audit --audit-level=high
+      - name: pnpm-Härtung (Negativtests, ADR 0002)
+        working-directory: frontend
+        run: ./tools/check-pnpm-hardening.sh
+      # Enforcer, Trivy über pom.xml und pnpm-lock.yaml, Image als Tar bauen und mit Trivy prüfen (ADR 0003)
+      - name: Trivy für Abhängigkeiten und Image
+        run: ./mvnw -B verify -Pimage -Dskip.frontend -DskipTests
+      - name: Maven-Härtung (Negativtests, ADR 0003)
+        run: ./tools/check-build-hardening.sh
+      - name: SBOMs ablegen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            target/classes/META-INF/sbom/application.cdx.json
+            target/sbom/frontend.cdx.json
+          retention-days: 14
+
+  dependency-review:
+    name: Abhängigkeitsprüfung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Neue oder geänderte Abhängigkeiten im PR. Braucht den Abhängigkeitsgraphen von GitHub, den es für private
+    # Repositories nur mit GitHub Advanced Security gibt; dort wird der Schritt übersprungen (ADR 0004).
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Abhängigkeiten im PR prüfen
+        if: ${{ !github.event.repository.private }}
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+      - name: Hinweis für private Repositories
+        if: ${{ github.event.repository.private }}
+        run: echo "::notice::Dependency Review ist für private Repositories ohne GitHub Advanced Security nicht verfügbar; Trivy und pnpm-Audit im Job Sicherheit prüfen trotzdem."
+
+  e2e:
+    name: End-to-End
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Wird in #39 mit Playwright und axe eingeschaltet.
+    if: ${{ false }}
+    steps:
+      - run: echo "Folgt in #39"

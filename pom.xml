@@ -34,6 +34,7 @@
         <project.build.outputTimestamp>2026-11-24T00:00:00Z</project.build.outputTimestamp>
         <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
         <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <!-- Basis-Image per Digest (Index für amd64 und arm64): Distroless Java 21, ohne Shell, Benutzer nonroot (65532) -->
         <jib.base.image>gcr.io/distroless/java21-debian13:nonroot@sha256:128bd878463537eef7771b50fecf68faace9089f654a2d233f1c4f344e6817d9</jib.base.image>
         <jib.target.image>gymprint</jib.target.image>
@@ -236,6 +237,27 @@
                         <goals>
                             <goal>integration-test</goal>
                             <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Testabdeckung (TNFA-07): Unit- und Integrationstests in eine Datei, Bericht unter target/site/jacoco (#29) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>jacoco-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
                         </goals>
                     </execution>
                 </executions>
