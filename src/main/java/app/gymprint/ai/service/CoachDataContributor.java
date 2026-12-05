@@ -12,12 +12,14 @@ import app.gymprint.ai.domain.ChatMessage;
 import app.gymprint.ai.domain.ChatMessageStatus;
 import app.gymprint.ai.domain.ChatRole;
 import app.gymprint.ai.domain.Conversation;
+import app.gymprint.ai.domain.OnboardingConversation;
 import app.gymprint.ai.domain.ExerciseProposal;
 import app.gymprint.ai.domain.ToolInvocation;
 import app.gymprint.ai.repository.AgentRunRepository;
 import app.gymprint.ai.repository.AiUsageStore;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ConversationRepository;
+import app.gymprint.ai.repository.OnboardingConversationRepository;
 import app.gymprint.ai.repository.ExerciseProposalRepository;
 import app.gymprint.ai.repository.ToolInvocationRepository;
 import app.gymprint.exercise.domain.WireValue;
@@ -51,6 +53,7 @@ class CoachDataContributor implements UserDataContributor {
     private final SyncChangeRecorder changes;
     private final ExerciseProposalRepository proposals;
     private final ExerciseProposalService proposalService;
+    private final OnboardingConversationRepository onboardings;
 
     private final java.time.Clock clock;
     private final tools.jackson.databind.json.JsonMapper json;
@@ -58,6 +61,7 @@ class CoachDataContributor implements UserDataContributor {
     CoachDataContributor(
         ExerciseProposalRepository proposals,
         ExerciseProposalService proposalService,
+        OnboardingConversationRepository onboardings,
         ConversationRepository conversations,
         ChatMessageRepository messages,
         ToolInvocationRepository tools,
@@ -77,6 +81,7 @@ class CoachDataContributor implements UserDataContributor {
         this.changes = changes;
         this.proposals = proposals;
         this.proposalService = proposalService;
+        this.onboardings = onboardings;
     }
 
     record ConversationRecord(UUID id, String title, Instant lastActivityAt) {}
@@ -115,6 +120,19 @@ class CoachDataContributor implements UserDataContributor {
         UUID exerciseId
     ) {}
 
+    /** Erstgespräch (#111): Stand und Felder; nicht importiert (ein neues Gespräch fragt nach Änderungen). */
+    record OnboardingRecord(
+        UUID id,
+        UUID conversationId,
+        String status,
+        boolean repeated,
+        int questions,
+        Instant startedAt,
+        Instant endedAt,
+        UUID proposalId,
+        tools.jackson.databind.JsonNode state
+    ) {}
+
     record UsageRecord(LocalDate date, int runs, long promptTokens, long completionTokens) {}
 
     @Override
@@ -129,7 +147,7 @@ class CoachDataContributor implements UserDataContributor {
 
     @Override
     public Set<Class<?>> entities() {
-        return Set.of(Conversation.class, ChatMessage.class, ToolInvocation.class, AgentRun.class, ExerciseProposal.class);
+        return Set.of(Conversation.class, ChatMessage.class, ToolInvocation.class, AgentRun.class, ExerciseProposal.class, OnboardingConversation.class);
     }
 
     @Override
@@ -208,6 +226,24 @@ class CoachDataContributor implements UserDataContributor {
                         proposal.getExpiresAt(),
                         proposal.getDecidedAt(),
                         proposal.getExerciseId()
+                    )
+                )
+            );
+        onboardings
+            .findAllByOwnerIdOrderByStartedAtAscIdAsc(ownerId)
+            .forEach(onboarding ->
+                writer.write(
+                    "onboarding",
+                    new OnboardingRecord(
+                        onboarding.getId(),
+                        onboarding.getConversationId(),
+                        onboarding.getStatus().wire(),
+                        onboarding.isRepeated(),
+                        onboarding.getQuestions(),
+                        onboarding.getStartedAt(),
+                        onboarding.getEndedAt(),
+                        onboarding.getProposalId(),
+                        json.readTree(onboarding.getState())
                     )
                 )
             );
@@ -297,6 +333,7 @@ class CoachDataContributor implements UserDataContributor {
     @Override
     public void deleteAll(UUID ownerId) {
         proposals.deleteAllByOwnerId(ownerId);
+        onboardings.deleteAllByOwnerId(ownerId);
         tools.deleteAllByOwnerId(ownerId);
         runs.deleteAllByOwnerId(ownerId);
         messages.deleteAllByOwnerId(ownerId);

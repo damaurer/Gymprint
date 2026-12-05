@@ -41,7 +41,7 @@ spring:
       enabled: true
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
-    basename: i18n/notification,i18n/coach
+    basename: i18n/notification,i18n/coach,i18n/onboarding
     fallback-to-system-locale: false
   docker:
     compose:

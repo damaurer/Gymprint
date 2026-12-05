@@ -49,4 +49,18 @@ describe('gpOnlineOnly', () => {
     expect(ask.getAttribute('aria-describedby')).toBeNull();
     expect(screen.queryByText('Der KI-Trainer geht nur online.')).toBeNull();
   });
+
+  it('keeps the own aria-disabled binding of a button', async () => {
+    @Component({
+      imports: [OnlineOnly],
+      template: `<button type="button" gpOnlineOnly [attr.aria-disabled]="'true'">
+        Zurückholen
+      </button>`,
+    })
+    class Locked {}
+    await render(Locked, { providers: [provideTestTranslations()] });
+    expect(screen.getByRole('button', { name: 'Zurückholen' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+  });
 });

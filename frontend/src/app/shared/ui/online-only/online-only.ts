@@ -26,7 +26,6 @@ let nextId = 0;
   selector: 'button[gpOnlineOnly], a[gpOnlineOnly]',
   host: {
     '[attr.disabled]': 'offline() && isButton ? "" : null',
-    '[attr.aria-disabled]': 'offline() && !isButton ? "true" : null',
     '[class.gp-offline]': 'offline()',
     '(click)': 'onClick($event)',
   },
@@ -42,12 +41,24 @@ export class OnlineOnly {
   protected readonly offline = inject(ConnectivityService).offline;
   protected readonly isButton = this.host.tagName === 'BUTTON';
   private hint: HTMLElement | null = null;
+  private disabledLink = false;
   private readonly hintId = `gp-online-only-${++nextId}`;
 
   constructor() {
     effect(() => {
-      if (this.offline()) this.showHint(this.gpOnlineOnly() || 'ui.onlineOnly.reason');
+      const offline = this.offline();
+      if (offline) this.showHint(this.gpOnlineOnly() || 'ui.onlineOnly.reason');
       else this.removeHint();
+      // Nur Links: eine Host-Bindung an aria-disabled würde bei Schaltflächen die eigene Bindung der Vorlage
+      // überschreiben (z. B. „nicht wiederherstellbar“ im Verlauf, #110).
+      if (this.isButton) return;
+      if (offline) {
+        this.renderer.setAttribute(this.host, 'aria-disabled', 'true');
+        this.disabledLink = true;
+      } else if (this.disabledLink) {
+        this.renderer.removeAttribute(this.host, 'aria-disabled');
+        this.disabledLink = false;
+      }
     });
     inject(DestroyRef).onDestroy(() => this.removeHint());
   }

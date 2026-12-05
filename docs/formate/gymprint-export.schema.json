@@ -105,7 +105,7 @@
           }
         },
         "coach": {
-          "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten (mit Ausgang, #102), Vorschauen von Übungen aus der Websuche (#102; offen, übernommen, verworfen oder abgelaufen, mit Quellen), Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent. Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
+          "description": "KI-Trainer (#98, ADR 0071): Konversationen und Nachrichten (auf dem Gerät gespiegelt, IndexedDB-Tabellen conversation und chat-message), Werkzeugaufrufe des Agenten (mit Ausgang, #102), Vorschauen von Übungen aus der Websuche (#102; offen, übernommen, verworfen oder abgelaufen, mit Quellen), Läufe (Status, Zeitpunkte, Tokens, Fehlergrund; ohne Debug-Daten) und Tageszähler für das Kontingent sowie Erstgespräche (#111, ADR 0084: Stand, Felder mit Status und Zitat; Gesundheitsangaben ohne Einwilligung sind nie darin). Läufe, Werkzeugaufrufe und Zähler werden nach 90 Tagen gelöscht. Der Import übernimmt nur Konversationen und Nachrichten (fremde IDs werden ersetzt; eine beim Export noch entstehende Antwort wird zum Fehler interrupted).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -114,7 +114,8 @@
             "toolInvocation": { "type": "array", "items": { "$ref": "#/$defs/coachToolInvocation" } },
             "exerciseProposal": { "type": "array", "items": { "$ref": "#/$defs/coachExerciseProposal" } },
             "run": { "type": "array", "items": { "$ref": "#/$defs/coachRun" } },
-            "usage": { "type": "array", "items": { "$ref": "#/$defs/coachUsage" } }
+            "usage": { "type": "array", "items": { "$ref": "#/$defs/coachUsage" } },
+            "onboarding": { "type": "array", "items": { "$ref": "#/$defs/coachOnboarding" } }
           }
         },
         "gyms": {
@@ -522,6 +523,22 @@
         "runs": { "type": "integer", "minimum": 0 },
         "promptTokens": { "type": "integer", "minimum": 0 },
         "completionTokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "coachOnboarding": {
+      "type": "object",
+      "required": ["id", "conversationId", "status", "repeated", "questions", "startedAt", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "conversationId": { "type": "string", "format": "uuid" },
+        "status": { "enum": ["running", "summary", "confirmed", "cancelled"] },
+        "repeated": { "type": "boolean" },
+        "questions": { "type": "integer", "minimum": 0 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": ["string", "null"], "format": "date-time" },
+        "proposalId": { "type": ["string", "null"], "format": "uuid" },
+        "state": { "type": "object", "description": "Gesprächszustand (Felder, offene Frage, Widersprüche, Annahmen, Zähler)." }
       }
     },
     "nutritionGoals": {

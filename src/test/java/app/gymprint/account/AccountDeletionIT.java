@@ -232,6 +232,15 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 conversationId
             )
         );
+        // Erstgespräch (#111) an der Konversation
+        creators.put("onboarding_conversation", () ->
+            jdbc.update(
+                "insert into onboarding_conversation (id, version, created_at, updated_at, owner_id, conversation_id, status, repeated, questions, state, started_at) values (?, 0, now(), now(), ?, ?, 'running', false, 0, '{}', now())",
+                UUID.randomUUID(),
+                owner,
+                conversationId
+            )
+        );
         creators.put("tool_invocation", () ->
             jdbc.update(
                 "insert into tool_invocation (id, version, created_at, updated_at, owner_id, message_id, tool_name, success) values (?, 0, now(), now(), ?, ?, 'get_plans', true)",

@@ -1,0 +1,93 @@
+# Erstgespräch auf dem Server (#111, ADR 0084, docs/02 §3.3, §3.7.14): ein Gespräch je Konversation (1:1, gelöscht mit
+# „Verlauf leeren“), Feldstand als JSON. Je Person höchstens ein offenes Gespräch (läuft oder Zusammenfassung offen).
+databaseChangeLog:
+  - changeSet:
+      id: ai-0006-onboarding-conversation
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: onboarding_conversation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_onboarding_conversation
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_onboarding_conversation_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: ux_onboarding_conversation_conversation_id
+                    foreignKeyName: fk_onboarding_conversation_conversation
+                    referencedTableName: conversation
+                    referencedColumnNames: id
+                    deleteCascade: true
+              # running, summary, confirmed, cancelled
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: repeated
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: questions
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: state
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ended_at
+                  type: timestamp with time zone
+              - column:
+                  name: proposal_id
+                  type: uuid
+        - createIndex:
+            tableName: onboarding_conversation
+            indexName: ix_onboarding_conversation_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - sql:
+            comment: Je Person höchstens ein offenes Erstgespräch (FA-ONB-13), auch bei gleichzeitigen Anfragen
+            sql: CREATE UNIQUE INDEX ux_onboarding_conversation_owner_id_open ON onboarding_conversation (owner_id) WHERE status IN ('running', 'summary')

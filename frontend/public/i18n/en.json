@@ -236,7 +236,9 @@
       },
       "busy": "The coach is still working. Wait until the answer is ready.",
       "quotaExceeded": "You have used up your daily allowance for the AI coach. You can continue tomorrow.",
-      "proposalClosed": "This suggestion has already been decided or has expired."
+      "proposalClosed": "This suggestion has already been decided or has expired.",
+      "onboardingClosed": "The onboarding conversation has already ended or was cancelled.",
+      "onboardingInvalid": "That value doesn't fit. Please check it."
     }
   },
   "design": {
