@@ -1,0 +1,127 @@
+package app.gymprint.gym.web.rest;
+
+import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.gym.service.GymDtos.DuplicateCheckDto;
+import app.gymprint.gym.service.GymDtos.GymDto;
+import app.gymprint.gym.service.GymDtos.GymPageDto;
+import app.gymprint.gym.service.GymDtos.NearbyDto;
+import app.gymprint.gym.service.GymInput;
+import app.gymprint.gym.service.GymService;
+import app.gymprint.web.ratelimit.RateLimitKey;
+import app.gymprint.web.ratelimit.RateLimited;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Gyms (#80, docs/02 §3.4 „Gyms“ und „Gym-Pflege“, ADR 0053): Suche, Detail, Dublettenprüfung, Anlegen und Umkreis.
+ * Festes Gym, Anbieter und Favoriten laufen offline über die Synchronisation ({@code gym-preference}), ebenso das
+ * Anlegen ohne Netz ({@code op: community} auf {@code gym}).
+ */
+@RestController
+@RequestMapping("/api/gyms")
+public class GymResource {
+
+    private final GymService gyms;
+    private final CurrentUserService currentUser;
+
+    public GymResource(GymService gyms, CurrentUserService currentUser) {
+        this.gyms = gyms;
+        this.currentUser = currentUser;
+    }
+
+    /** Angaben zum Anlegen und für die Dublettenprüfung; Längen prüft der Dienst nach dem Bereinigen erneut. */
+    public record GymRequest(
+        @Size(max = 300) String name,
+        UUID providerId,
+        @Size(max = 400) String address,
+        @Size(max = 40) String postalCode,
+        @Size(max = 200) String city,
+        @Size(max = 10) String country,
+        @DecimalMin("-90") @DecimalMax("90") Double latitude,
+        @DecimalMin("-180") @DecimalMax("180") Double longitude,
+        @Size(max = 64) String timeZone,
+        Boolean createDespiteDuplicates
+    ) {
+        GymInput input() {
+            return new GymInput(name, providerId, address, postalCode, city, country, latitude, longitude, timeZone, Boolean.TRUE.equals(createDespiteDuplicates));
+        }
+    }
+
+    /**
+     * Standort für die Umkreisabfrage, im Body statt in der URL (FR-21). Wird nur für diese Abfrage verwendet, nicht
+     * gespeichert und nicht protokolliert; das Anfrageprotokoll schreibt nie Inhalte.
+     *
+     * @param accuracyMeters Ortungsgenauigkeit; vergrößert den Umkreis
+     * @param radiusMeters gewünschter Umkreis (Standard 1000 m)
+     */
+    public record NearbyRequest(
+        @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
+        @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude,
+        @DecimalMin("0") @DecimalMax("10000") Double accuracyMeters,
+        @Min(1) @Max(5000) Integer radiusMeters,
+        @Min(1) @Max(100) Integer limit
+    ) {}
+
+    /**
+     * Suche über Name, Anbieter und Ort ({@code q}), gefiltert nach Anbieter und Ort; gesperrte Gyms mit
+     * {@code status: blocked}, zusammengeführte nicht (ihr Ziel steht schon drin), Homegyms anderer nie.
+     */
+    @GetMapping
+    @RateLimited(name = "gym-search", key = RateLimitKey.USER)
+    public GymPageDto search(
+        @RequestParam(required = false) @Size(max = 100) String q,
+        @RequestParam(required = false) UUID providerId,
+        @RequestParam(required = false) @Size(max = 120) String city,
+        @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
+        @RequestParam(defaultValue = "" + GymService.DEFAULT_PAGE_SIZE) @Min(1) @Max(GymService.MAX_PAGE_SIZE) int size
+    ) {
+        return gyms.search(currentUser.ownerId(), q, providerId, city, page, size);
+    }
+
+    /** Ein Gym; für ein zusammengeführtes kommt das Ziel (andere {@code id}). */
+    @GetMapping("/{id}")
+    public GymDto get(@PathVariable UUID id) {
+        return gyms.get(currentUser.ownerId(), id);
+    }
+
+    /** Mögliche Dubletten vor dem Anlegen (FA-GYM-02), jeweils mit Begründung. */
+    @PostMapping("/duplicate-check")
+    @RateLimited(name = "gym-search", key = RateLimitKey.USER)
+    public DuplicateCheckDto duplicateCheck(@Valid @RequestBody GymRequest request) {
+        return new DuplicateCheckDto(gyms.duplicateCheck(currentUser.ownerId(), request.input()));
+    }
+
+    /**
+     * Legt ein öffentliches Gym an (FA-GYM-01). Mögliche Dubletten ohne {@code createDespiteDuplicates} ergeben 409
+     * mit {@code candidates}; Ausschluss von der Gym-Pflege 403, Tageslimit 429 mit {@code Retry-After}.
+     */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public GymDto create(@Valid @RequestBody GymRequest request) {
+        return gyms.create(currentUser.ownerId(), request.input());
+    }
+
+    /** Gyms im Umkreis, nächstes zuerst (E-22: nur, wenn der Abgleich mit den gespiegelten Gyms nichts findet). */
+    @PostMapping("/nearby")
+    @RateLimited(name = "gym-nearby", key = RateLimitKey.USER)
+    public NearbyDto nearby(@Valid @RequestBody NearbyRequest request) {
+        return new NearbyDto(
+            gyms.nearby(currentUser.ownerId(), request.latitude(), request.longitude(), request.accuracyMeters(), request.radiusMeters(), request.limit())
+        );
+    }
+}

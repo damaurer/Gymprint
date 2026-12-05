@@ -32,7 +32,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(GymprintException.class)
     ResponseEntity<ProblemDetail> handleGymprint(GymprintException exception) {
-        return ResponseEntity.status(exception.getStatus()).body(Problems.of(exception.getStatus(), exception.getType(), exception.getErrorKey()));
+        ProblemDetail problem = Problems.of(exception.getStatus(), exception.getType(), exception.getErrorKey());
+        exception.getProperties().forEach(problem::setProperty);
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(exception.getStatus());
+        if (exception.getRetryAfterSeconds() != null) {
+            response.header(HttpHeaders.RETRY_AFTER, Long.toString(exception.getRetryAfterSeconds()));
+        }
+        return response.body(problem);
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)

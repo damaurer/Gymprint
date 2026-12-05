@@ -122,6 +122,17 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         creators.put("weekly_stat", () -> {});
         creators.put("session_exercise", () -> {});
         creators.put("domain_event", () -> {});
+        // Gyms (#80): angelegtes Gym (zählt für das Tageslimit), festes Gym als Vorliebe, Ausschluss von der Gym-Pflege
+        UUID gymId = UUID.randomUUID();
+        creators.put("gym_contribution_count", () -> pushCommunity(browser, gymId, Map.of("name", "Loeschgym " + username, "city", "Ort " + username, "country", "DE")));
+        creators.put("user_gym_preference", () -> pushOperation(browser, "gym-preference", owner, Map.of("homeGymId", gymId.toString())));
+        creators.put("gym_contribution_ban", () ->
+            jdbc.update(
+                "insert into gym_contribution_ban (id, version, created_at, updated_at, owner_id, reason, until) values (?, 0, now(), now(), ?, 'Test', now() - interval '1 day')",
+                UUID.randomUUID(),
+                owner
+            )
+        );
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");
         // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
@@ -157,6 +168,8 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         // Daten anderer Personen bleiben
         assertThat(rows("example_note", other.ownerId())).isOne();
         assertThat(rows("consent_record", other.ownerId())).isOne();
+        // Angelegte Gyms bleiben für alle, ohne Personenbezug (FA-GYM-01, E-19)
+        assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and created_by is null", Long.class, gymId)).isOne();
         // Vorgeschlagene Übungen bleiben für alle, ohne Eigentümer (Klärung #23 Punkt 11)
         assertThat(exercises.findByIdAndVisibility(proposed, ExerciseVisibility.PUBLIC))
             .hasValueSatisfying(exercise -> assertThat(exercise.getOwnerId()).isNull());
@@ -266,6 +279,23 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         op.put("entity", entity);
         op.put("id", id);
         op.put("op", "CREATE");
+        op.put("patch", patch);
+        op.put("clientTs", Instant.now());
+        try {
+            var response = browser.send("POST", "/api/sync/push", json.writeValueAsString(Map.of("operations", List.of(op))));
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            assertThat(response.body()).contains("APPLIED");
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void pushCommunity(KeycloakBrowser browser, UUID id, Map<String, Object> patch) {
+        Map<String, Object> op = new LinkedHashMap<>();
+        op.put("idempotencyKey", UUID.randomUUID());
+        op.put("entity", "gym");
+        op.put("id", id);
+        op.put("op", "COMMUNITY");
         op.put("patch", patch);
         op.put("clientTs", Instant.now());
         try {

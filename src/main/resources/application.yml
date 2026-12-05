@@ -161,6 +161,17 @@ gymprint:
   statistics:
     rebuild-cron: ${GYMPRINT_STATISTICS_REBUILD_CRON:0 */10 * * * *}
     rebuild-batch-size: 50
+  # Gyms (#80, docs/03 Konfiguration „Gym-Erkennung“ und „Gym-Pflege“, ADR 0053)
+  gym:
+    # Gym-Änderungen je Person und Tag (UTC); die nächste ergibt 429 mit Retry-After
+    daily-change-limit: ${GYMPRINT_GYM_DAILY_CHANGE_LIMIT:100}
+    # Dublettenprüfung: Mindestähnlichkeit der Namen (Trigramme) im selben Ort, mit derselben Postleitzahl oder im Umkreis
+    duplicate-name-threshold: 0.4
+    duplicate-radius-meters: 300
+    # Umkreisabfrage: übermittelte Koordinaten runden (FR-21), Umkreis einschließlich Ortungsgenauigkeit begrenzen
+    coordinate-decimals: 3
+    nearby-max-radius-meters: 10000
+    nearby-max-results: 20
   rate-limits:
     # Ein Gerät sendet gebündelt, nach jeder Änderung und beim Start; großzügig, aber nicht unbegrenzt
     sync-push:
@@ -189,6 +200,14 @@ gymprint:
     exercise-proposal:
       capacity: 20
       period: 1d
+    # Gym- und Anbietersuche sowie Dublettenprüfung (#80); online nur für nicht gespiegelte Gyms (docs/02 §3.6)
+    gym-search:
+      capacity: 120
+      period: 1h
+    # Umkreisabfrage (#80); nur Rückfall, wenn der lokale Abgleich nichts findet (E-22)
+    gym-nearby:
+      capacity: 60
+      period: 1h
     # Vorschau und Übernahme geteilter Pläne (#62); bremst das Durchprobieren von Tokens
     shared-plans:
       capacity: 30

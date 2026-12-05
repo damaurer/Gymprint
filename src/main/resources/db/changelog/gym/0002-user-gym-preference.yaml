@@ -1,0 +1,151 @@
+# 0002-user-gym-preference (#80, ADR 0053)
+databaseChangeLog:
+  - changeSet:
+      id: gym-0002-user-gym-preference
+      author: gymprint
+      comment: >-
+        Festes Gym oder Anbieter (genau eins oder keins), Favoriten und zuletzt genutzter Standort je Anbieter; 1:1 zum
+        Profil, ID = Profil-ID, „neuester gewinnt“ je Feld (field_clock).
+      changes:
+        - createTable:
+            tableName: user_gym_preference
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_gym_preference
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_preference_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: home_gym_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_user_gym_preference_gym
+                    referencedTableName: gym
+                    referencedColumnNames: id
+              - column:
+                  name: provider_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_user_gym_preference_provider
+                    referencedTableName: provider
+                    referencedColumnNames: id
+              - column:
+                  name: field_clock
+                  type: text
+        - addUniqueConstraint:
+            tableName: user_gym_preference
+            columnNames: owner_id
+            constraintName: ux_user_gym_preference_owner_id
+        - sql:
+            sql: alter table user_gym_preference add constraint ck_user_gym_preference_id_owner check (id = owner_id)
+        - sql:
+            sql: alter table user_gym_preference add constraint ck_user_gym_preference_home_or_provider check (home_gym_id is null or provider_id is null)
+        - createIndex:
+            tableName: user_gym_preference
+            indexName: ix_user_gym_preference_home_gym_id
+            columns:
+              - column:
+                  name: home_gym_id
+        - createIndex:
+            tableName: user_gym_preference
+            indexName: ix_user_gym_preference_provider_id
+            columns:
+              - column:
+                  name: provider_id
+        - createTable:
+            tableName: user_gym_favorite
+            columns:
+              - column:
+                  name: preference_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_favorite_user_gym_preference
+                    referencedTableName: user_gym_preference
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: gym_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_favorite_gym
+                    referencedTableName: gym
+                    referencedColumnNames: id
+        - addPrimaryKey:
+            tableName: user_gym_favorite
+            columnNames: preference_id, position
+            constraintName: pk_user_gym_favorite
+        - createIndex:
+            tableName: user_gym_favorite
+            indexName: ix_user_gym_favorite_gym_id
+            columns:
+              - column:
+                  name: gym_id
+        - createTable:
+            tableName: user_gym_last_used
+            columns:
+              - column:
+                  name: preference_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_last_used_user_gym_preference
+                    referencedTableName: user_gym_preference
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: provider_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_last_used_provider
+                    referencedTableName: provider
+                    referencedColumnNames: id
+              - column:
+                  name: gym_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_gym_last_used_gym
+                    referencedTableName: gym
+                    referencedColumnNames: id
+        - addPrimaryKey:
+            tableName: user_gym_last_used
+            columnNames: preference_id, provider_id
+            constraintName: pk_user_gym_last_used
+        - createIndex:
+            tableName: user_gym_last_used
+            indexName: ix_user_gym_last_used_gym_id
+            columns:
+              - column:
+                  name: gym_id

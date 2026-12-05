@@ -1,0 +1,19 @@
+# 0004-equipment-setting-gym (#80, ADR 0053)
+databaseChangeLog:
+  - changeSet:
+      id: gym-0004-equipment-setting-gym
+      author: gymprint
+      comment: Geräteeinstellungen (#71) verweisen jetzt auf das Gym; leer bleibt „ohne Gym“ (Zuordnung im Training in #86).
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: user_equipment_setting
+            baseColumnNames: gym_id
+            constraintName: fk_user_equipment_setting_gym
+            referencedTableName: gym
+            referencedColumnNames: id
+        - createIndex:
+            tableName: user_equipment_setting
+            indexName: ix_user_equipment_setting_gym_id
+            columns:
+              - column:
+                  name: gym_id

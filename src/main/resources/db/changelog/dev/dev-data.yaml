@@ -10,3 +10,61 @@ databaseChangeLog:
       changes:
         - tagDatabase:
             tag: dev-data
+  - changeSet:
+      id: dev-data-gyms
+      author: gymprint
+      comment: >-
+        Gyms für die Entwicklung (#80): zwei Anbieter und Gyms mit Koordinaten in Köln und Berlin, davon zwei bewusst
+        ähnlich benannte (Iron Temple, gleicher Ort, etwa 150 m auseinander) für die Dublettenprüfung. Suchspalten wie
+        GymSearchText (klein, ohne Akzente, ohne Rechtsform); GymSearchTextTest prüft Beispiele daraus.
+      changes:
+        - sql:
+            sql: >-
+              insert into provider (id, version, created_at, updated_at, name, website, active, search_name)
+              values ('a7c1e0f0-0000-4000-8000-000000000001', 0, now(), now(), 'Kraftwerk Fitness GmbH', 'https://kraftwerk-fitness.example', true, 'kraftwerk fitness')
+        - sql:
+            sql: >-
+              insert into provider (id, version, created_at, updated_at, name, website, active, search_name)
+              values ('a7c1e0f0-0000-4000-8000-000000000002', 0, now(), now(), 'Urban Sports Studios', 'https://urban-sports.example', true, 'urban sports studios')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000001', 0, now(), now(), 'Kraftwerk Köln Ehrenfeld', 'a7c1e0f0-0000-4000-8000-000000000001', 'Venloer Straße 300', '50823', 'Köln', 'DE',
+              50.9472, 6.9203, 'Europe/Berlin', 'active', 'public', 'kraftwerk koeln ehrenfeld', 'koeln', 'kraftwerk koeln ehrenfeld kraftwerk fitness koeln')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000002', 0, now(), now(), 'Kraftwerk Köln Südstadt', 'a7c1e0f0-0000-4000-8000-000000000001', 'Bonner Straße 50', '50677', 'Köln', 'DE',
+              50.9205, 6.959, 'Europe/Berlin', 'active', 'public', 'kraftwerk koeln suedstadt', 'koeln', 'kraftwerk koeln suedstadt kraftwerk fitness koeln')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000003', 0, now(), now(), 'Kraftwerk Berlin Mitte', 'a7c1e0f0-0000-4000-8000-000000000001', 'Torstraße 120', '10119', 'Berlin', 'DE',
+              52.529, 13.401, 'Europe/Berlin', 'active', 'public', 'kraftwerk berlin mitte', 'berlin', 'kraftwerk berlin mitte kraftwerk fitness berlin')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000004', 0, now(), now(), 'Urban Sports Kreuzberg', 'a7c1e0f0-0000-4000-8000-000000000002', 'Oranienstraße 20', '10999', 'Berlin', 'DE',
+              52.501, 13.418, 'Europe/Berlin', 'active', 'public', 'urban sports kreuzberg', 'berlin', 'urban sports kreuzberg urban sports studios berlin')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000005', 0, now(), now(), 'Iron Temple Köln', null, 'Aachener Straße 100', '50674', 'Köln', 'DE',
+              50.9365, 6.929, 'Europe/Berlin', 'active', 'public', 'iron temple koeln', 'koeln', 'iron temple koeln koeln')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000006', 0, now(), now(), 'Iron-Temple Koeln e.V.', null, 'Aachener Straße 120', '50674', 'Köln', 'DE',
+              50.9363, 6.9268, 'Europe/Berlin', 'active', 'public', 'iron temple koeln', 'koeln', 'iron temple koeln koeln')
+        - sql:
+            sql: >-
+              insert into gym (id, version, created_at, updated_at, name, provider_id, address, postal_code, city, country,
+              latitude, longitude, time_zone, status, kind, search_name, search_city, search_text)
+              values ('b7c1e0f0-0000-4000-8000-000000000007', 0, now(), now(), 'Eisenhalle Prenzlauer Berg', null, 'Schönhauser Allee 80', '10439', 'Berlin', 'DE',
+              52.548, 13.413, 'Europe/Berlin', 'active', 'public', 'eisenhalle prenzlauer berg', 'berlin', 'eisenhalle prenzlauer berg berlin')

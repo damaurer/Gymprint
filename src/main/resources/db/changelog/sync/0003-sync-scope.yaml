@@ -1,0 +1,29 @@
+# Sichtbarkeitsbereiche in der Änderungsfolge (#80, ADR 0053): Änderungen an gemeinsamen Daten (Gyms) gehören keiner
+# Person, sondern einem Bereich wie gym:<id>. Jede Zeile hat genau eins von owner_id und scope. Bereichszeilen haben
+# eine eigene Folge-Nummer im Client (scopeSince), weil sie unter einer anderen Sperre entstehen als die der Person.
+databaseChangeLog:
+  - changeSet:
+      id: sync-0003-sync-scope
+      author: gymprint
+      changes:
+        - dropNotNullConstraint:
+            tableName: sync_change
+            columnName: owner_id
+            columnDataType: uuid
+        - addColumn:
+            tableName: sync_change
+            columns:
+              - column:
+                  name: scope
+                  type: varchar(64)
+        - sql:
+            sql: alter table sync_change add constraint ck_sync_change_owner_or_scope check ((owner_id is null) <> (scope is null))
+        # changes: Änderungen der Bereiche eines Geräts ab einer Folge-Nummer
+        - createIndex:
+            tableName: sync_change
+            indexName: ix_sync_change_scope_seq
+            columns:
+              - column:
+                  name: scope
+              - column:
+                  name: seq

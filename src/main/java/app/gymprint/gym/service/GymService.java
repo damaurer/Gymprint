@@ -1,0 +1,229 @@
+package app.gymprint.gym.service;
+
+import app.gymprint.gym.domain.Gym;
+import app.gymprint.gym.domain.GymSearchText;
+import app.gymprint.gym.domain.GymStatus;
+import app.gymprint.gym.domain.Provider;
+import app.gymprint.gym.repository.GymRepository;
+import app.gymprint.gym.repository.GymStore;
+import app.gymprint.gym.repository.ProviderRepository;
+import app.gymprint.gym.service.GymDtos.DuplicateCandidateDto;
+import app.gymprint.gym.service.GymDtos.GymDto;
+import app.gymprint.gym.service.GymDtos.GymPageDto;
+import app.gymprint.gym.service.GymDtos.NearbyGymDto;
+import app.gymprint.gym.service.GymDtos.ProviderDto;
+import app.gymprint.sync.service.SyncChangeKind;
+import app.gymprint.sync.service.SyncChangeRecorder;
+import app.gymprint.web.rest.errors.NotFoundException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Gyms als gemeinsame Daten (#80, FA-GYM-01, FA-GYM-02, ADR 0053): Suche, Detail, Anbieter, Dublettenprüfung, Anlegen
+ * und Umkreis. Jede Abfrage läuft über {@link GymAccessPolicy}, jeder Schreibzugriff über {@link GymWriteGuard}; jede
+ * Änderung geht mit dem Bereich {@code gym:<id>} in die Änderungsfolge.
+ *
+ * <p>In Logs stehen höchstens IDs; Namen, Orte und Koordinaten nie (TNFA-05, FR-21).
+ */
+@Service
+public class GymService {
+
+    /** Name in der Änderungsfolge und in der Warteschlange. */
+    public static final String ENTITY = "gym";
+
+    public static final int DEFAULT_PAGE_SIZE = 20;
+    public static final int MAX_PAGE_SIZE = 50;
+
+    /** Höchstzahl gemeldeter Dublettenkandidaten. */
+    static final int MAX_CANDIDATES = 5;
+
+    /** Kette zusammengeführter Gyms höchstens so weit verfolgen (schützt vor Zyklen aus fehlerhafter Pflege). */
+    private static final int MAX_MERGE_HOPS = 5;
+
+    private final GymRepository gyms;
+    private final ProviderRepository providers;
+    private final GymStore store;
+    private final GymAccessPolicy policy;
+    private final GymWriteGuard guard;
+    private final GymProperties properties;
+    private final SyncChangeRecorder changes;
+
+    public GymService(
+        GymRepository gyms,
+        ProviderRepository providers,
+        GymStore store,
+        GymAccessPolicy policy,
+        GymWriteGuard guard,
+        GymProperties properties,
+        SyncChangeRecorder changes
+    ) {
+        this.gyms = gyms;
+        this.providers = providers;
+        this.store = store;
+        this.policy = policy;
+        this.guard = guard;
+        this.properties = properties;
+        this.changes = changes;
+    }
+
+    /** Bereich eines Gyms in der Änderungsfolge. */
+    public static String scope(UUID gymId) {
+        return "gym:" + gymId;
+    }
+
+    /** Suche über Name, Anbieter und Ort (FA-GYM-17); ohne Homegyms anderer, ohne zusammengeführte Gyms. */
+    @Transactional(readOnly = true)
+    public GymPageDto search(UUID viewer, String query, UUID providerId, String city, int page, int size) {
+        GymStore.Page result = store.search(
+            policy.visibleTo(viewer),
+            GymSearchText.normalize(query),
+            providerId,
+            GymSearchText.normalize(city),
+            page * size,
+            size
+        );
+        return new GymPageDto(result.rows().stream().map(GymDto::of).toList(), page, size, result.total());
+    }
+
+    /** Ein Gym; ein zusammengeführtes liefert sein Ziel (andere ID). Nicht lesbar oder unbekannt: 404. */
+    @Transactional(readOnly = true)
+    public GymDto get(UUID viewer, UUID id) {
+        GymStore.GymRow row = store.find(policy.visibleTo(viewer), id).orElseThrow(NotFoundException::new);
+        for (int hop = 0; GymStatus.MERGED.wire().equals(row.status()) && hop < MAX_MERGE_HOPS; hop++) {
+            row = store.find(policy.visibleTo(viewer), row.mergedIntoId()).orElseThrow(NotFoundException::new);
+        }
+        return GymDto.of(row);
+    }
+
+    /** Lesbares Gym als Zeile, ohne Umleitung; z. B. für Spiegel und andere Module. */
+    @Transactional(readOnly = true)
+    public Optional<GymDto> readable(UUID viewer, UUID id) {
+        return store.find(policy.visibleTo(viewer), id).map(GymDto::of);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProviderDto> providers(String query, int limit) {
+        return store.providers(GymSearchText.normalize(query), limit).stream().map(ProviderDto::of).toList();
+    }
+
+    /** Mögliche Dubletten vor dem Anlegen (FA-GYM-02), ähnlichste zuerst. */
+    @Transactional(readOnly = true)
+    public List<DuplicateCandidateDto> duplicateCheck(UUID viewer, GymInput input) {
+        return candidates(viewer, input.validated());
+    }
+
+    /**
+     * Legt ein öffentliches Gym an. Gibt es mögliche Dubletten und fehlt die Bestätigung „trotzdem anlegen“, ergibt das
+     * 409 mit den Kandidaten. Die Person steht nur intern als „angelegt von“ am Gym.
+     */
+    @Transactional
+    public GymDto create(UUID viewer, GymInput request) {
+        GymInput input = request.validated();
+        guard.check(viewer);
+        Provider provider = provider(input.providerId());
+        if (!input.createDespiteDuplicates()) {
+            List<DuplicateCandidateDto> candidates = candidates(viewer, input);
+            if (!candidates.isEmpty()) {
+                throw GymErrors.duplicate(candidates);
+            }
+        }
+        return insert(viewer, UUID.randomUUID(), input, provider);
+    }
+
+    /**
+     * Anlegen aus der Warteschlange (Gemeinschaftsoperation): Der Aufrufer hat {@link #validatedForSync} und die
+     * Dublettenprüfung schon gemacht. Zählt für das Tageslimit und meldet die Änderung.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    GymDto insertFromSync(UUID viewer, UUID id, GymInput input) {
+        return insert(viewer, id, input, provider(input.providerId()));
+    }
+
+    /** Prüft Angaben und Schreibrecht für eine Gemeinschaftsoperation, ohne zu zählen. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    GymInput validatedForSync(UUID viewer, GymInput request) {
+        GymInput input = request.validated();
+        guard.check(viewer);
+        provider(input.providerId());
+        return input;
+    }
+
+    @Transactional(readOnly = true)
+    List<DuplicateCandidateDto> candidates(UUID viewer, GymInput input) {
+        Double latitude = input.latitude();
+        Double longitude = input.longitude();
+        return store
+            .duplicates(
+                policy.visibleTo(viewer),
+                GymSearchText.normalize(input.name()),
+                GymSearchText.normalize(input.city()),
+                input.postalCode(),
+                latitude,
+                longitude,
+                properties.duplicateNameThreshold(),
+                properties.duplicateRadiusMeters(),
+                MAX_CANDIDATES
+            )
+            .stream()
+            .map(candidate -> DuplicateCandidateDto.of(candidate, properties.duplicateRadiusMeters()))
+            .toList();
+    }
+
+    /**
+     * Gyms im Umkreis eines übergebenen Standorts (E-22: nur Rückfall, wenn der lokale Abgleich nichts findet). Die
+     * Koordinaten werden auf {@code coordinate-decimals} gerundet, nur für diese Abfrage verwendet und weder
+     * gespeichert noch protokolliert (FR-21). Umkreis = gewünschter Radius plus Ortungsgenauigkeit, begrenzt.
+     */
+    @Transactional(readOnly = true)
+    public List<NearbyGymDto> nearby(UUID viewer, double latitude, double longitude, Double accuracyMeters, Integer radiusMeters, Integer limit) {
+        double lat = round(latitude);
+        double lon = round(longitude);
+        double radius = Math.min(
+            properties.nearbyMaxRadiusMeters(),
+            (radiusMeters == null ? 1000 : radiusMeters) + (accuracyMeters == null ? 0 : Math.max(0, accuracyMeters))
+        );
+        int max = Math.min(limit == null ? properties.nearbyMaxResults() : limit, properties.nearbyMaxResults());
+        return store
+            .nearby(policy.visibleTo(viewer), lat, lon, radius, max)
+            .stream()
+            .map(near -> new NearbyGymDto(GymDto.of(near.gym()), Math.round(near.distanceMeters())))
+            .toList();
+    }
+
+    /** Auf {@code coordinate-decimals} Nachkommastellen gerundet (Client rundet schon, der Server noch einmal). */
+    double round(double coordinate) {
+        return BigDecimal.valueOf(coordinate).setScale(properties.coordinateDecimals(), RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private GymDto insert(UUID viewer, UUID id, GymInput input, Provider provider) {
+        guard.count(viewer);
+        Gym gym = new Gym(
+            id,
+            input.name(),
+            input.city(),
+            input.country(),
+            GymTimeZones.of(input.country(), input.latitude(), input.longitude(), input.deviceTimeZone()),
+            viewer
+        );
+        gym.changeProviderId(provider == null ? null : provider.getId());
+        gym.changeAddress(input.address());
+        gym.changePostalCode(input.postalCode());
+        gym.changeCoordinates(input.latitude(), input.longitude());
+        gym.indexSearch(provider == null ? null : provider.getName());
+        Gym saved = gyms.saveAndFlush(gym);
+        changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
+    }
+
+    private Provider provider(UUID providerId) {
+        if (providerId == null) {
+            return null;
+        }
+        return providers.findById(providerId).filter(Provider::isActive).orElseThrow(GymErrors::providerUnavailable);
+    }
+}

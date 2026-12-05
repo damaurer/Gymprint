@@ -1,0 +1,169 @@
+package app.gymprint.gym.domain;
+
+import app.gymprint.domain.AbstractEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Gym als gemeinsame Daten aller Mitglieder (#80, docs/02 §3.3, FA-GYM-01). Bewusst keine {@code OwnedEntity}: Wer es
+ * lesen darf, entscheidet allein {@code GymAccessPolicy}. {@code createdBy} ist nur intern (Missbrauchsschutz) und wird
+ * bei der Kontolöschung geleert; das Gym bleibt dabei erhalten (E-19).
+ *
+ * <p>Die Suchspalten ({@code searchName}, {@code searchCity}, {@code searchText}) setzt {@link #indexSearch} aus Name,
+ * Anbieter und Ort; jede Änderung an diesen Feldern ruft es auf.
+ */
+@Entity
+@Table(name = "gym")
+public class Gym extends AbstractEntity {
+
+    @Column(name = "name", nullable = false, length = 200)
+    private String name;
+
+    @Column(name = "provider_id")
+    private UUID providerId;
+
+    @Column(name = "address", length = 300)
+    private String address;
+
+    @Column(name = "postal_code", length = 20)
+    private String postalCode;
+
+    @Column(name = "city", nullable = false, length = 120)
+    private String city;
+
+    @Column(name = "country", nullable = false, length = 2)
+    private String country;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "time_zone", nullable = false, length = 64)
+    private String timeZone;
+
+    @Convert(converter = GymConverters.StatusConverter.class)
+    @Column(name = "status", nullable = false, length = 16)
+    private GymStatus status = GymStatus.ACTIVE;
+
+    @Column(name = "merged_into_id")
+    private UUID mergedIntoId;
+
+    @Convert(converter = GymConverters.KindConverter.class)
+    @Column(name = "kind", nullable = false, length = 16)
+    private GymKind kind = GymKind.PUBLIC;
+
+    @Column(name = "created_by")
+    private UUID createdBy;
+
+    @Column(name = "search_name", nullable = false)
+    private String searchName;
+
+    @Column(name = "search_city", nullable = false)
+    private String searchCity;
+
+    @Column(name = "search_text", nullable = false)
+    private String searchText;
+
+    /** Nur für JPA. */
+    protected Gym() {}
+
+    public Gym(UUID id, String name, String city, String country, String timeZone, UUID createdBy) {
+        super(id);
+        this.name = Objects.requireNonNull(name, "name");
+        this.city = Objects.requireNonNull(city, "city");
+        this.country = Objects.requireNonNull(country, "country");
+        this.timeZone = Objects.requireNonNull(timeZone, "timeZone");
+        this.createdBy = createdBy;
+        indexSearch(null);
+    }
+
+    /** Setzt die Suchspalten aus Name, Anbieter (Name, falls vorhanden) und Ort. */
+    public void indexSearch(String providerName) {
+        this.searchName = GymSearchText.normalize(name);
+        this.searchCity = GymSearchText.normalize(city);
+        this.searchText = GymSearchText.of(name, providerName, city);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public UUID getProviderId() {
+        return providerId;
+    }
+
+    public void changeProviderId(UUID providerId) {
+        this.providerId = providerId;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void changeAddress(String address) {
+        this.address = address;
+    }
+
+    public String getPostalCode() {
+        return postalCode;
+    }
+
+    public void changePostalCode(String postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    /** Beide oder keine. */
+    public void changeCoordinates(Double latitude, Double longitude) {
+        if ((latitude == null) != (longitude == null)) {
+            throw new IllegalArgumentException("latitude and longitude");
+        }
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public GymStatus getStatus() {
+        return status;
+    }
+
+    public UUID getMergedIntoId() {
+        return mergedIntoId;
+    }
+
+    public GymKind getKind() {
+        return kind;
+    }
+
+    public UUID getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getSearchName() {
+        return searchName;
+    }
+}

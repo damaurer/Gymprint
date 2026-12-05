@@ -1,6 +1,7 @@
 package app.gymprint.web.rest.errors;
 
 import java.net.URI;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -31,5 +32,18 @@ public class GymprintException extends RuntimeException {
 
     public String getErrorKey() {
         return errorKey;
+    }
+
+    /**
+     * Zusätzliche Eigenschaften der Problem Details, z. B. die Kandidaten einer Dublettenprüfung (#80). Nur Daten, die
+     * der Client ohnehin sehen darf; nie Inhalte aus der Anfrage.
+     */
+    public Map<String, Object> getProperties() {
+        return Map.of();
+    }
+
+    /** Sekunden für {@code Retry-After} (z. B. Tageslimit, #80); leer ohne Kopfzeile. */
+    public Long getRetryAfterSeconds() {
+        return null;
     }
 }

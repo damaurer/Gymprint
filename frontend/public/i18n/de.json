@@ -133,6 +133,12 @@
     "share": {
       "unavailable": "Dieser Link ist nicht gültig. Er ist abgelaufen, wurde widerrufen oder ist falsch."
     },
+    "gym": {
+      "banned": "Du bist zurzeit von der Pflege der Gyms ausgeschlossen.",
+      "dailyLimit": "Du hast heute schon sehr viele Änderungen an Gyms gemacht. Morgen geht es weiter.",
+      "duplicate": "Dieses Gym gibt es vielleicht schon. Prüfe die Vorschläge oder lege es trotzdem an.",
+      "providerUnavailable": "Diesen Anbieter gibt es nicht mehr."
+    },
     "settings": {
       "exerciseUnavailable": "Die Übung ist für Übungseinstellungen nicht verfügbar."
     }

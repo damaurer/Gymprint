@@ -63,6 +63,16 @@
             }
           }
         },
+        "gyms": {
+          "description": "Gyms (#80, ADR 0053): festes Gym oder Anbieter, Favoriten und zuletzt genutzte Standorte (höchstens ein Eintrag), die selbst angelegten Gyms (Datenauskunft über „angelegt von“; die Gyms bleiben bei der Kontolöschung ohne Personenbezug erhalten) und Ausschlüsse von der Gym-Pflege. Der Import legt nur die Vorlieben an, wenn es noch keine gibt, und übernimmt nur Verweise auf lesbare Gyms und aktive Anbieter.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gymPreference": { "type": "array", "maxItems": 1, "items": { "$ref": "#/$defs/gymPreference" } },
+            "createdGym": { "type": "array", "items": { "$ref": "#/$defs/createdGym" } },
+            "contributionBan": { "type": "array", "items": { "$ref": "#/$defs/contributionBan" } }
+          }
+        },
         "exercises": {
           "description": "Eigene Übungen (#56, ADR 0031), auch vorgeschlagene. Der Import legt sie immer als eigene (private) Übungen an; ist die ID vergeben, bekommen sie eine neue. Auf dem Gerät gespiegelt (IndexedDB-Tabelle exercise).",
           "type": "object",
@@ -174,6 +184,43 @@
         "sentAt": { "type": "string", "format": "date-time" },
         "expiresAt": { "type": "string", "format": "date-time" },
         "closedAt": { "$ref": "#/$defs/nullableTime" }
+      }
+    },
+    "gymPreference": {
+      "type": "object",
+      "required": ["homeGymId", "providerId", "favorites", "lastUsed"],
+      "additionalProperties": false,
+      "properties": {
+        "homeGymId": { "type": ["string", "null"], "format": "uuid" },
+        "providerId": { "type": ["string", "null"], "format": "uuid" },
+        "favorites": { "type": "array", "maxItems": 50, "items": { "type": "string", "format": "uuid" } },
+        "lastUsed": {
+          "description": "Anbieter-ID → zuletzt genutztes Gym dieses Anbieters.",
+          "type": "object",
+          "additionalProperties": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "createdGym": {
+      "type": "object",
+      "required": ["id", "name", "city", "country", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "contributionBan": {
+      "type": "object",
+      "required": ["reason", "until", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": ["string", "null"] },
+        "until": { "$ref": "#/$defs/nullableTime" },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     },
     "settings": {
