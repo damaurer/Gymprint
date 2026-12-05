@@ -1,0 +1,231 @@
+@use 'breakpoints' as bp;
+
+.page {
+  display: grid;
+  gap: var(--gp-space-6);
+  max-width: var(--gp-content-max);
+  margin: 0 auto;
+  padding: var(--gp-page-margin);
+}
+
+.intro {
+  display: grid;
+  gap: var(--gp-space-2);
+
+  h1 {
+    font: var(--gp-text-title-l);
+  }
+
+  p {
+    color: var(--gp-color-text-secondary);
+  }
+}
+
+.eyebrow,
+.section-title,
+.label {
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.themes {
+  display: grid;
+  gap: var(--gp-space-6);
+
+  @include bp.from(bp.$large) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--gp-space-4);
+  padding: var(--gp-space-6) var(--gp-page-margin);
+  border-radius: var(--gp-radius-l);
+  border: 1px solid var(--gp-color-outline);
+}
+
+.panel-title {
+  font: var(--gp-text-title-m);
+}
+
+.colors,
+.typography,
+.spacing,
+.radii {
+  display: grid;
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.color {
+  display: grid;
+  grid-template-columns: var(--gp-touch-min) 1fr auto;
+  align-items: center;
+  gap: var(--gp-space-3);
+  padding: var(--gp-space-2);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-surface);
+}
+
+.swatch {
+  width: var(--gp-touch-min);
+  height: var(--gp-touch-min);
+  border-radius: var(--gp-radius-s);
+  border: 1px solid var(--gp-color-outline);
+}
+
+.color-text {
+  display: grid;
+  min-width: 0;
+}
+
+.usage,
+code {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+.value {
+  color: var(--gp-color-text-muted);
+}
+
+.typography li {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.type-sample {
+  color: var(--gp-color-text);
+}
+
+.spacing li {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+}
+
+.bar {
+  height: var(--gp-space-4);
+  border-radius: var(--gp-radius-s);
+  background: var(--gp-color-action);
+}
+
+.bar-touch {
+  width: var(--gp-touch-min);
+}
+
+.bar-mic {
+  width: var(--gp-mic-min);
+}
+
+.radii {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--gp-space-4);
+
+  li {
+    display: grid;
+    justify-items: start;
+    gap: var(--gp-space-1);
+  }
+}
+
+.radius {
+  width: 64px;
+  height: 64px;
+  background: var(--gp-color-control);
+  border: 1px solid var(--gp-color-outline);
+}
+
+.effects {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.effect-card {
+  padding: var(--gp-space-4);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+}
+
+.flow {
+  height: var(--gp-space-2);
+  border-radius: var(--gp-radius-full);
+}
+
+.mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--gp-mic-min);
+  height: var(--gp-mic-min);
+}
+
+.mic-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--gp-radius-full);
+  border: 2px solid var(--gp-color-ai);
+}
+
+.mic-core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-ai-tint);
+  color: var(--gp-color-ai-text);
+  font: var(--gp-text-label);
+  text-align: center;
+}
+
+.logos {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-6);
+  color: var(--gp-color-action-text);
+}
+
+.logo-large {
+  --gp-logo-size: 96px;
+}
+
+.logo-small {
+  --gp-logo-size: 16px;
+}
+
+.wordmark {
+  font: var(--gp-text-title-m);
+  letter-spacing: var(--gp-tracking-brand);
+  color: var(--gp-color-text);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--gp-space-2);
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    justify-items: center;
+    gap: var(--gp-space-1);
+    padding: var(--gp-space-3) var(--gp-space-1);
+    border-radius: var(--gp-radius-m);
+    background: var(--gp-color-surface);
+    color: var(--gp-color-text);
+  }
+
+  code {
+    font-size: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

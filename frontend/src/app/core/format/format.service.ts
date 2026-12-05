@@ -1,0 +1,112 @@
+import { Injectable, computed, inject } from '@angular/core';
+
+import { LocaleService } from '../i18n/locale.service';
+import { PreferencesService } from '../preferences/preferences.service';
+import { WeightUnit, kgToUnit } from './weight';
+
+const MINUTE = 60;
+const HOUR = 3600;
+const DAY = 86_400;
+
+/** Grenzen der relativen Zeitangaben in Sekunden; darüber steht das Datum. */
+const RELATIVE_STEPS: readonly [number, number, Intl.RelativeTimeFormatUnit][] = [
+  [MINUTE, 1, 'second'],
+  [HOUR, MINUTE, 'minute'],
+  [DAY, HOUR, 'hour'],
+  [7 * DAY, DAY, 'day'],
+];
+
+/**
+ * Einheitliche Formate (#37) für Zahlen, Gewichte, Dauer, Distanz, Datum und relative Zeit.
+ * Folgt Sprache und Gewichtseinheit sofort; alle Werte gehen über Intl, nie über eigene Trennzeichen.
+ * In Vorlagen über die Pipes aus format.pipes.ts.
+ */
+@Injectable({ providedIn: 'root' })
+export class FormatService {
+  private readonly locale = inject(LocaleService);
+  private readonly preferences = inject(PreferencesService);
+
+  readonly language = this.locale.language;
+  readonly weightUnit = this.preferences.weightUnit;
+
+  private readonly formats = computed(() => {
+    const lang = this.language();
+    return {
+      integer: new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }),
+      tenth: new Intl.NumberFormat(lang, { minimumFractionDigits: 0, maximumFractionDigits: 1 }),
+      fixedTenth: new Intl.NumberFormat(lang, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+      relative: new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' }),
+      dateShort: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }),
+      dateLong: new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }),
+      weekday: new Intl.DateTimeFormat(lang, { weekday: 'short' }),
+      time: new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }),
+    };
+  });
+
+  /** Zahl mit Tausendertrennzeichen der Sprache, höchstens `digits` Nachkommastellen. */
+  number(value: number, digits = 0): string {
+    if (digits === 0) return this.formats().integer.format(value);
+    if (digits === 1) return this.formats().tenth.format(value);
+    return new Intl.NumberFormat(this.language(), { maximumFractionDigits: digits }).format(value);
+  }
+
+  /** Nur der Zahlenwert eines Gewichts in der gewählten Einheit, z. B. „82,5“. */
+  weightValue(kg: number, unit: WeightUnit = this.weightUnit()): string {
+    return this.formats().tenth.format(kgToUnit(kg, unit));
+  }
+
+  /** Gewicht mit Einheit: „82,5 kg“, „181.9 lb“; Volumen ohne Nachkommastelle über `number`. */
+  weight(kg: number, unit: WeightUnit = this.weightUnit()): string {
+    return `${this.weightValue(kg, unit)} ${unit}`;
+  }
+
+  /** Dauer: unter einer Minute „45 s“, sonst „5:30“, ab einer Stunde „1:05:30“. */
+  duration(totalSeconds: number): string {
+    const seconds = Math.max(0, Math.round(totalSeconds));
+    if (seconds < MINUTE) return `${seconds} s`;
+    const h = Math.floor(seconds / HOUR);
+    const m = Math.floor((seconds % HOUR) / MINUTE);
+    const s = seconds % MINUTE;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  /** Strecke: unter 1 km in Metern („850 m“), sonst in km mit einer Nachkommastelle („5,2 km“). */
+  distance(meters: number): string {
+    // Erst auf ganze Meter runden, damit 999,6 m nicht als „1.000 m“ erscheint
+    const rounded = Math.round(meters);
+    if (Math.abs(rounded) < 1000) return `${this.formats().integer.format(rounded)} m`;
+    return `${this.formats().fixedTenth.format(Math.round(rounded / 100) / 10)} km`;
+  }
+
+  /** Relativ zu jetzt: „vor 12 Min.“, „gestern“; ab einer Woche das Datum. */
+  relative(date: Date | string | number, now: Date = new Date()): string {
+    const then = new Date(date);
+    const diff = (then.getTime() - now.getTime()) / 1000;
+    const abs = Math.abs(diff);
+    for (const [limit, size, unit] of RELATIVE_STEPS) {
+      if (abs < limit) {
+        return this.formats().relative.format(Math.trunc(diff / size), unit);
+      }
+    }
+    return this.date(then);
+  }
+
+  /** Datum: `short` „12. Nov.“, `long` „Donnerstag, 12. November“, `weekday` „Do“, `time` „18:42“. */
+  date(
+    date: Date | string | number,
+    style: 'short' | 'long' | 'weekday' | 'time' = 'short',
+  ): string {
+    const formats = this.formats();
+    const format = {
+      short: formats.dateShort,
+      long: formats.dateLong,
+      weekday: formats.weekday,
+      time: formats.time,
+    }[style];
+    return format.format(new Date(date));
+  }
+}

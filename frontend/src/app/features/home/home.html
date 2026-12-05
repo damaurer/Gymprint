@@ -1,0 +1,10 @@
+<section class="home">
+  <h2 class="title">{{ 'home.title' | translate }}</h2>
+  <p>{{ 'home.subtitle' | translate }}</p>
+
+  @if (accountService.account(); as account) {
+    <p data-testid="signed-in">
+      {{ 'home.signedIn' | translate: { name: account.name ?? account.login } }}
+    </p>
+  }
+</section>

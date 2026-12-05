@@ -1,0 +1,73 @@
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+  min-height: var(--gp-touch-min);
+  cursor: pointer;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+}
+
+.hint {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.state {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+/* Das native Kontrollkästchen liegt unsichtbar über der Spur und bleibt fokussier- und bedienbar */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 52px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-control);
+  transition: background-color var(--gp-motion-transition);
+}
+
+.thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-text-muted);
+  transition: transform var(--gp-motion-transition);
+}
+
+.input:checked ~ .track {
+  border-color: var(--gp-color-action);
+  background: var(--gp-color-action);
+
+  .thumb {
+    background: var(--gp-color-on-action);
+    transform: translateX(20px);
+  }
+}
+
+.input:focus-visible ~ .track {
+  outline: 2px solid var(--gp-color-action-text);
+  outline-offset: 2px;
+}
+
+.input:disabled ~ .track,
+.input:disabled ~ .text {
+  opacity: 0.5;
+}

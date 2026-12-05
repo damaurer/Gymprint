@@ -1,0 +1,112 @@
+import { isDevMode } from '@angular/core';
+import { Routes } from '@angular/router';
+
+import { guestGuard, signedInGuard } from './core/auth/auth.guard';
+import { PageData } from './layout/page';
+
+/**
+ * Routen nach docs/02 §4.3. Jeder Bereich ist eine eigene Routendatei und wird erst beim Aufruf
+ * geladen (docs/04 §9); bis dahin zeigt der Rahmen ein Skeleton. Alles im Rahmen verlangt eine Anmeldung
+ * (#42); weitere Guards (Einwilligung, Kontrahenten-Modus, Gym-Pflege, Admin) ergänzen #45, #115 und #44.
+ */
+export const routes: Routes = [
+  {
+    // Aktives Training im Vollbild, ohne Kopfzeile und Navigation
+    path: 'workout',
+    canMatch: [signedInGuard],
+    loadComponent: () =>
+      import('./features/workout/workout-placeholder').then((m) => m.WorkoutPlaceholder),
+    data: { title: 'workout.title' } satisfies PageData,
+  },
+  {
+    // Öffentliche Startseite mit Login (#42), ohne Rahmen
+    path: 'welcome',
+    canMatch: [guestGuard],
+    loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
+    data: { title: 'area.welcome' } satisfies PageData,
+  },
+  {
+    // Musterseite des Designsystems (#32), ohne Anmeldung und ohne Daten
+    path: 'design',
+    loadComponent: () => import('./features/design/design-system').then((m) => m.DesignSystem),
+    data: { title: 'design.title' } satisfies PageData,
+  },
+  {
+    // Lebende Referenz der Basisbausteine (#34), nur im Entwicklungsbuild (pnpm start)
+    path: 'dev/ui',
+    canMatch: [() => isDevMode()],
+    loadComponent: () => import('./features/dev-ui/dev-ui').then((m) => m.DevUi),
+    data: { title: 'devUi.title' } satisfies PageData,
+  },
+  {
+    // Der Rahmen ist selbst nachgeladen: Training und Willkommensseite brauchen ihn nicht.
+    path: '',
+    canMatch: [signedInGuard],
+    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+        data: { title: 'nav.home', brand: true } satisfies PageData,
+      },
+      {
+        path: 'plans',
+        loadChildren: () => import('./features/plans/plans.routes').then((m) => m.routes),
+      },
+      {
+        path: 'history',
+        loadChildren: () => import('./features/history/history.routes').then((m) => m.routes),
+      },
+      {
+        path: 'statistics',
+        loadChildren: () => import('./features/statistics/statistics.routes').then((m) => m.routes),
+      },
+      {
+        path: 'nutrition',
+        loadChildren: () => import('./features/nutrition/nutrition.routes').then((m) => m.routes),
+      },
+      {
+        path: 'coach',
+        loadChildren: () => import('./features/coach/coach.routes').then((m) => m.routes),
+      },
+      {
+        path: 'exercises',
+        loadChildren: () => import('./features/exercises/exercises.routes').then((m) => m.routes),
+      },
+      {
+        path: 'settings',
+        loadChildren: () => import('./features/settings/settings.routes').then((m) => m.routes),
+      },
+      {
+        path: 'share',
+        loadChildren: () => import('./features/share/share.routes').then((m) => m.routes),
+      },
+      {
+        path: 'program',
+        loadChildren: () => import('./features/program/program.routes').then((m) => m.routes),
+      },
+      {
+        path: 'profile',
+        loadChildren: () => import('./features/profile/profile.routes').then((m) => m.routes),
+      },
+      {
+        path: 'onboarding',
+        loadChildren: () => import('./features/onboarding/onboarding.routes').then((m) => m.routes),
+      },
+      {
+        path: 'gyms',
+        loadChildren: () => import('./features/gyms/gyms.routes').then((m) => m.routes),
+      },
+      {
+        path: 'rivals',
+        loadChildren: () => import('./features/rivals/rivals.routes').then((m) => m.routes),
+      },
+      {
+        path: 'admin',
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.routes),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

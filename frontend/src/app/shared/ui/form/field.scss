@@ -1,0 +1,30 @@
+:host {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.label {
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  color: var(--gp-color-text-secondary);
+}
+
+.required {
+  margin-left: var(--gp-space-1);
+  font-weight: 400;
+  color: var(--gp-color-text-muted);
+}
+
+.hint {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-muted);
+}
+
+.error {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-error-text);
+
+  &:empty {
+    display: none;
+  }
+}

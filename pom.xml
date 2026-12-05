@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.2</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>app.gymprint</groupId>
+    <artifactId>gymprint</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>Gymprint</name>
+    <description>Trainings-App für strukturiertes Krafttraining: Spring Boot liefert die Angular-PWA aus</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- Frontend: Versionen wie in frontend/package.json (engines, packageManager); ADR 0001 -->
+        <node.version>v24.21.0</node.version>
+        <pnpm.version>10.34.9</pnpm.version>
+        <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+        <archunit.version>1.5.0</archunit.version>
+        <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
+        <bucket4j.version>8.22.0</bucket4j.version>
+        <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
+        <skip.frontend>false</skip.frontend>
+        <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
+        <spring-boot.run.profiles>dev</spring-boot.run.profiles>
+
+        <!-- Lieferkette Backend und Image (#27, ADR 0003) -->
+        <!-- Reproduzierbare Archive; wird bei einem Release auf den Zeitpunkt des Release-Commits gesetzt -->
+        <project.build.outputTimestamp>2026-11-24T00:00:00Z</project.build.outputTimestamp>
+        <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
+        <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <!-- Basis-Image per Digest (Index für amd64 und arm64): Distroless Java 21, ohne Shell, Benutzer nonroot (65532) -->
+        <jib.base.image>gcr.io/distroless/java21-debian13:nonroot@sha256:128bd878463537eef7771b50fecf68faace9089f654a2d233f1c4f344e6817d9</jib.base.image>
+        <jib.target.image>gymprint</jib.target.image>
+        <!-- Trivy läuft als Container (Docker ist ohnehin Voraussetzung für Testcontainers) -->
+        <trivy.image>aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb</trivy.image>
+        <!-- Zusätzliche Optionen für docker run, z. B. Proxy und CA-Zertifikate in einer abgeschotteten Umgebung -->
+        <trivy.docker.options></trivy.docker.options>
+        <!-- -Dskip.trivy überspringt Schwachstellenprüfung und Frontend-SBOM (z. B. offline) -->
+        <skip.trivy>false</skip.trivy>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Sitzungen in PostgreSQL: überleben Neustarts, Abmeldung über Keycloak (#42, ADR 0017) -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-session-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-liquibase</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Ratenbegrenzung (Token-Bucket) mit lokalem Speicher, ADR 0006 -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Startet compose.yaml beim lokalen Start; wird nicht ins JAR gepackt -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.dasniko</groupId>
+            <artifactId>testcontainers-keycloak</artifactId>
+            <version>${testcontainers-keycloak.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- Konvergenz (Enforcer dependencyConvergence): liquibase-core und opencsv verlangen
+         unterschiedliche Versionen; festgelegt wird jeweils die höhere, die Maven ohnehin wählt -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-collections4</artifactId>
+                <version>4.6.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-text</artifactId>
+                <version>1.15.0</version>
+            </dependency>
+            <dependency>
+                <!-- spring-session-core 4.1 verlangt 1.4.0, Spring Boot verwaltet 1.3.6 (#42) -->
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+                <version>1.4.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+        </testResources>
+        <pluginManagement>
+            <plugins>
+                <!-- Nicht vom Spring-Boot-Parent verwaltet; nötig für requirePluginVersions -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>3.21.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${exec-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>com.google.cloud.tools</groupId>
+                    <artifactId>jib-maven-plugin</artifactId>
+                    <version>${jib-maven-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Commit für /management/info (git.properties); Grundkonfiguration aus spring-boot-starter-parent -->
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Auch ohne .git bauen (z. B. aus einem Quellarchiv); dann fehlt nur der Commit -->
+                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                    <!-- Nur stabile Angaben, damit das JAR reproduzierbar bleibt -->
+                    <includeOnlyProperties>
+                        <includeOnlyProperty>^git\.branch$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.commit\.id(\.abbrev)?$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.commit\.time$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.dirty$</includeOnlyProperty>
+                    </includeOnlyProperties>
+                </configuration>
+            </plugin>
+            <!-- SBOM des Backends nach META-INF/sbom/application.cdx.json; Grundkonfiguration aus spring-boot-starter-parent -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Testabdeckung (TNFA-07): Unit- und Integrationstests in eine Datei, Bericht unter target/site/jacoco (#29) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>jacoco-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-versions</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[21,)</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.9,)</version>
+                                </requireMavenVersion>
+                                <!-- Keine LATEST, RELEASE, Versionsbereiche oder SNAPSHOTs von Dritten -->
+                                <banDynamicVersions>
+                                    <ignores>
+                                        <ignore>app.gymprint:*</ignore>
+                                    </ignores>
+                                </banDynamicVersions>
+                                <!-- Keine transitive Abhängigkeit wird unter die von einer anderen verlangte Version gedrückt -->
+                                <requireUpperBoundDeps/>
+                                <!-- Jede Abhängigkeit kommt in genau einer Version vor -->
+                                <dependencyConvergence/>
+                                <!-- Releases ohne SNAPSHOT-Abhängigkeiten oder -Elternprojekt -->
+                                <requireReleaseDeps>
+                                    <onlyWhenRelease>true</onlyWhenRelease>
+                                    <failWhenParentIsSnapshot>true</failWhenParentIsSnapshot>
+                                </requireReleaseDeps>
+                                <requirePluginVersions>
+                                    <banSnapshots>true</banSnapshots>
+                                </requirePluginVersions>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Schwachstellenprüfung (pom.xml, frontend/pnpm-lock.yaml) und SBOM des Frontends mit Trivy; Einstellungen in trivy.yaml -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <executable>docker</executable>
+                    <skip>${skip.trivy}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>trivy-sbom-frontend</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <!-- Ausgabe über stdout, damit die Datei dem aufrufenden Benutzer gehört und nicht root. outputFile nimmt
+                                 auch stderr auf: die Option quiet von docker run hält die Meldungen beim Herunterladen des Images heraus -->
+                            <outputFile>${project.build.directory}/sbom/frontend.cdx.json</outputFile>
+                            <commandlineArgs>run --rm --quiet ${trivy.docker.options} -v ${project.basedir}/frontend:/src:ro -v gymprint-trivy-cache:/root/.cache/trivy -w /src ${trivy.image} fs --quiet --format cyclonedx --skip-dirs node_modules .</commandlineArgs>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>trivy-scan</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <commandlineArgs>run --rm ${trivy.docker.options} -v ${project.basedir}:/src:ro -v ${settings.localRepository}:/root/.m2/repository:ro -v gymprint-trivy-cache:/root/.cache/trivy -w /src ${trivy.image} fs --config trivy.yaml .</commandlineArgs>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Container-Image: ./mvnw package jib:dockerBuild (lokal) bzw. jib:build (Registry); ADR 0003 -->
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <configuration>
+                    <from>
+                        <image>${jib.base.image}</image>
+                    </from>
+                    <to>
+                        <image>${jib.target.image}</image>
+                        <tags>
+                            <tag>${project.version}</tag>
+                        </tags>
+                    </to>
+                    <container>
+                        <!-- Benutzer nonroot des Basis-Images, nie root -->
+                        <user>65532:65532</user>
+                        <ports>
+                            <port>8080</port>
+                        </ports>
+                        <environment>
+                            <TZ>UTC</TZ>
+                        </environment>
+                        <jvmFlags>
+                            <jvmFlag>-Duser.timezone=UTC</jvmFlag>
+                            <jvmFlag>-XX:MaxRAMPercentage=75</jvmFlag>
+                        </jvmFlags>
+                        <labels>
+                            <org.opencontainers.image.title>Gymprint</org.opencontainers.image.title>
+                            <org.opencontainers.image.description>${project.description}</org.opencontainers.image.description>
+                            <org.opencontainers.image.version>${project.version}</org.opencontainers.image.version>
+                            <org.opencontainers.image.revision>${git.commit.id}</org.opencontainers.image.revision>
+                            <org.opencontainers.image.source>https://github.com/damaurer/Gymprint</org.opencontainers.image.source>
+                            <org.opencontainers.image.base.name>${jib.base.image}</org.opencontainers.image.base.name>
+                        </labels>
+                    </container>
+                </configuration>
+            </plugin>
+            <!-- Angular-PWA: wird mit pnpm gebaut und landet in target/classes/static (Ausgabepfad in frontend/angular.json) -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>${frontend-maven-plugin.version}</version>
+                <configuration>
+                    <workingDirectory>frontend</workingDirectory>
+                    <installDirectory>target</installDirectory>
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <pnpmVersion>${pnpm.version}</pnpmVersion>
+                    <skip>${skip.frontend}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-pnpm</id>
+                        <goals>
+                            <goal>install-node-and-pnpm</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>pnpm-install</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>install --frozen-lockfile</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Sicherheitsprüfung der Abhängigkeiten; Ausnahmen nur über auditConfig in
+                             frontend/pnpm-workspace.yaml mit Begründung und Ablaufdatum (ADR 0002) -->
+                        <id>pnpm-audit</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>audit --audit-level=high</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>pnpm-build</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>pnpm-lint</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run lint</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>pnpm-test</id>
+                        <goals>
+                            <goal>pnpm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run test:ci</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- ./mvnw verify -Pimage: baut das Image als Tar-Archiv (ohne Docker-Daemon) und prüft es mit Trivy -->
+        <profile>
+            <id>image</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>image-tar</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>buildTar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>trivy-scan-image</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <commandlineArgs>run --rm ${trivy.docker.options} -v ${project.basedir}:/src:ro -v gymprint-trivy-cache:/root/.cache/trivy -w /src ${trivy.image} image --config trivy.yaml --ignore-unfixed --input target/jib-image.tar</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

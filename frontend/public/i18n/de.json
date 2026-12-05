@@ -1,0 +1,326 @@
+{
+  "home": {
+    "title": "Gymprint",
+    "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
+    "signedIn": "Angemeldet als {{name}}."
+  },
+  "error": {
+    "validation": "Bitte prüfe die markierten Angaben.",
+    "notFound": "Nicht gefunden.",
+    "conflict": "Das wurde inzwischen an anderer Stelle geändert. Bitte lade neu und versuche es noch einmal.",
+    "unauthorized": "Bitte melde dich an.",
+    "forbidden": "Dafür fehlt dir die Berechtigung.",
+    "tooManyRequests": "Zu viele Anfragen. Bitte warte einen Moment.",
+    "badRequest": "Die Anfrage war ungültig.",
+    "internal": "Da ist etwas schiefgelaufen. Bitte versuche es später noch einmal.",
+    "field": {
+      "notBlank": "Bitte ausfüllen.",
+      "notNull": "Bitte angeben.",
+      "size": "Die Länge passt nicht.",
+      "positiveOrZero": "Bitte eine Zahl ab 0.",
+      "positive": "Bitte eine Zahl größer als 0.",
+      "min": "Der Wert ist zu klein.",
+      "max": "Der Wert ist zu groß.",
+      "email": "Bitte eine gültige E-Mail-Adresse.",
+      "invalid": "Ungültige Angabe."
+    }
+  },
+  "design": {
+    "eyebrow": "Gymprint · Designsystem",
+    "title": "Neon Flow",
+    "intro": "Alle Design-Tokens aus einer Quelle, links dunkel und rechts hell. Bei „Bewegung reduzieren“ steht alles Licht still.",
+    "theme": {
+      "dark": "Dunkel",
+      "light": "Hell"
+    },
+    "section": {
+      "colors": "Farben",
+      "typography": "Schrift",
+      "spacing": "Abstände · Vielfache von 4",
+      "radii": "Rundungen",
+      "effects": "Licht und Bewegung",
+      "logo": "Logo",
+      "icons": "Symbole"
+    },
+    "color": {
+      "ground": "Hintergrund der App",
+      "surface": "Karten, Sheets",
+      "surface-alt": "Abwechselnd getönte Listeneinträge",
+      "control": "Plus/Minus, Balkenspur",
+      "text": "Text und Kennzahlen",
+      "text-strong": "Kennzahlen im Training",
+      "text-secondary": "Erläuterungen",
+      "text-muted": "Beschriftungen, Einheiten",
+      "action": "Die eine Aktion (Fläche)",
+      "action-text": "Aktion als Text und Symbol",
+      "on-action": "Text auf der Aktionsfläche",
+      "ai": "KI-Trainer (Licht, Fläche)",
+      "ai-text": "KI-Trainer als Text",
+      "ai-working": "KI arbeitet",
+      "notice": "Hinweis (Fläche)",
+      "notice-text": "Hinweis, Bestleistung",
+      "error": "Fehler, immer mit Text",
+      "error-text": "Fehler als Text"
+    },
+    "sample": {
+      "text-metric-xl": "62,5",
+      "text-metric-l": "120",
+      "text-metric-m": "18.640",
+      "text-title-l": "Tag B · Pull",
+      "text-title-m": "Tag B · Pull",
+      "text-body": "Fließtext in Inter, mindestens 16 px.",
+      "text-body-s": "Kleiner Text für Erläuterungen.",
+      "text-label": "Beschriftung"
+    },
+    "effect": {
+      "ring": "Lichtring: die eine Aktion",
+      "glow": "Leuchten: Aktion",
+      "glowAi": "Leuchten: KI-Trainer",
+      "flow": "Lichtfluss: Fortschritt",
+      "listening": "hört zu"
+    }
+  },
+  "ui": {
+    "numberInput": {
+      "decrease": "{{label}} um {{step}} {{unit}} verringern",
+      "increase": "{{label}} um {{step}} {{unit}} erhöhen"
+    },
+    "toast": {
+      "close": "Meldung schließen"
+    },
+    "avatar": {
+      "status": {
+        "active": "trainiert gerade",
+        "muted": "stummgeschaltet"
+      }
+    },
+    "sheet": {
+      "close": "Schließen"
+    },
+    "confirm": {
+      "cancel": "Abbrechen",
+      "typeToConfirm": "Zum Bestätigen „{{word}}“ eingeben"
+    },
+    "form": {
+      "required": "Pflichtfeld",
+      "on": "An",
+      "off": "Aus"
+    }
+  },
+  "devUi": {
+    "title": "Basisbausteine",
+    "intro": "Lebende Referenz für die Entwicklung, dunkel und hell nebeneinander.",
+    "section": {
+      "numberInput": "Zahleneingabe",
+      "buttons": "Schaltflächen",
+      "cards": "Karten und Kennzahlen",
+      "list": "Liste und Avatare",
+      "chips": "Chips",
+      "toast": "Toast",
+      "skeleton": "Platzhalter beim Laden",
+      "empty": "Leerer Zustand",
+      "overlays": "Sheets und Dialoge",
+      "forms": "Formulare",
+      "frame": "Rahmen"
+    },
+    "sample": {
+      "weight": "Gewicht",
+      "kg": "kg",
+      "reps": "Wiederholungen",
+      "minutes": "min",
+      "repsUnit": "Wdh.",
+      "start": "Workout starten",
+      "secondary": "Später",
+      "text": "Alle Pläne",
+      "delete": "Löschen",
+      "search": "Suchen",
+      "setDone": "Satz fertig",
+      "today": "Heute",
+      "volume": "Volumen",
+      "sets": "Sätze",
+      "duration": "Dauer",
+      "narrow": "Schmale Karte",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Beine",
+      "showToast": "Toast zeigen",
+      "showToastAction": "Toast mit Aktion",
+      "toastSaved": "Gespeichert.",
+      "toastDeleted": "Plan gelöscht.",
+      "toastRestored": "Plan wiederhergestellt.",
+      "undo": "Rückgängig",
+      "emptyTitle": "Noch keine Pläne",
+      "emptyText": "Lege deinen ersten Plan an oder lass dir vom KI-Trainer einen vorschlagen.",
+      "emptyAction": "Plan anlegen",
+      "plan": "Plan",
+      "planName": "Tag A · Push",
+      "edit": "Bearbeiten",
+      "duplicate": "Duplizieren",
+      "share": "Teilen",
+      "export": "Exportieren",
+      "openPlanMenu": "Planmenü öffnen",
+      "openNutrition": "Eintrag hinzufügen",
+      "nutritionTitle": "Mahlzeit erfassen",
+      "meal": "Mahlzeit",
+      "breakfast": "Frühstück",
+      "lunch": "Mittag",
+      "dinner": "Abend",
+      "snack": "Snack",
+      "food": "Lebensmittel",
+      "calories": "Energie",
+      "time": "Uhrzeit",
+      "save": "Speichern",
+      "finishTitle": "Training beenden?",
+      "finishMessage": "Noch offen: 2 Übungen mit 7 Sätzen.",
+      "finishConfirm": "Training speichern",
+      "deleteAccountTitle": "Konto löschen",
+      "deleteAccountMessage": "Alle Pläne, Trainings und Einträge werden endgültig gelöscht.",
+      "deleteAccountConfirm": "Endgültig löschen",
+      "deleteWord": "LÖSCHEN",
+      "deleted": "Gelöscht.",
+      "cancelled": "Abgebrochen.",
+      "name": "Anzeigename",
+      "nameHint": "So sehen dich Kontrahenten.",
+      "note": "Notiz",
+      "goal": "Ziel",
+      "goalStrength": "Kraft aufbauen",
+      "goalFitness": "Fitter werden",
+      "reminders": "Erinnerungen",
+      "remindersHint": "An Trainingstagen um 18 Uhr",
+      "unit": "Einheit",
+      "trainingDays": "Trainingstage",
+      "period": "Zeitraum",
+      "week": "Woche",
+      "month": "Monat",
+      "year": "Jahr",
+      "more": "Weitere Aktionen",
+      "tooltip": "Volumen = Gewicht × Wiederholungen, über alle Sätze",
+      "tooltipTrigger": "Was ist Volumen?",
+      "planProposal": "Planvorschlag"
+    }
+  },
+  "app": {
+    "name": "Gymprint"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "home": "Home",
+    "homeBrand": "Gymprint, zur Startseite",
+    "plans": "Pläne",
+    "statistics": "Statistik",
+    "rivals": "Kontrahenten",
+    "nutrition": "Ernährung",
+    "settings": "Einstellungen",
+    "logout": "Abmelden",
+    "account": "Konto",
+    "rivalsUnread": "neue Mitteilungen von Kontrahenten",
+    "rivalsUnreadCount": "{{count}} neue Mitteilungen"
+  },
+  "shell": {
+    "skip": "Zum Inhalt springen",
+    "back": "Zurück",
+    "loading": "Wird geladen …",
+    "list": "Liste",
+    "detail": "Detail",
+    "ai": {
+      "name": "KI-Trainer",
+      "state": {
+        "ready": "bereit",
+        "working": "arbeitet",
+        "action": "Aktion nötig",
+        "error": "Fehler"
+      }
+    },
+    "status": {
+      "offline": "Offline – alles außer KI verfügbar",
+      "pendingOne": "{{count}} Änderung nicht übertragen",
+      "pendingOther": "{{count}} Änderungen nicht übertragen",
+      "conflictOne": "{{count}} Konflikt",
+      "conflictOther": "{{count}} Konflikte",
+      "update": "Neue Version verfügbar",
+      "reload": "Neu laden",
+      "signedOut": "Sitzung abgelaufen – deine Daten bleiben auf dem Gerät",
+      "signIn": "Erneut anmelden"
+    },
+    "placeholder": {
+      "text": "Dieser Bereich entsteht gerade.",
+      "example": "Beispieleintrag"
+    }
+  },
+  "shortcuts": {
+    "title": "Tastaturkürzel",
+    "group": {
+      "global": "Überall"
+    },
+    "global": {
+      "search": "Suchen",
+      "help": "Diese Übersicht"
+    },
+    "key": {
+      "ctrl": "Strg",
+      "alt": "Alt",
+      "shift": "Umschalt",
+      "space": "Leertaste",
+      "enter": "Enter",
+      "pageUp": "Bild ↑",
+      "pageDown": "Bild ↓",
+      "escape": "Esc"
+    }
+  },
+  "area": {
+    "plans": {
+      "new": "Neuer Plan",
+      "edit": "Plan bearbeiten",
+      "exercise": "Übung einstellen"
+    },
+    "history": "Historie",
+    "historyDetail": "Einheit",
+    "exercises": "Übungsbibliothek",
+    "share": "Geteilter Plan",
+    "program": "Mein Programm",
+    "programProposal": "Planvorschlag",
+    "programHistory": "Versionsverlauf",
+    "profile": "Fitnessprofil",
+    "onboarding": "Erstgespräch",
+    "gyms": "Gyms",
+    "gym": "Gym",
+    "gymNew": "Gym anlegen",
+    "gymEdit": "Geräte pflegen",
+    "gymHistory": "Änderungsverlauf",
+    "rivalsConnect": "Kontrahent hinzufügen",
+    "rival": "Kontrahent",
+    "admin": "Administration",
+    "welcome": "Willkommen"
+  },
+  "workout": {
+    "title": "Training",
+    "leave": {
+      "title": "Training verlassen?",
+      "message": "Das Training bleibt gespeichert und läuft weiter. Du kannst später zurückkehren.",
+      "confirm": "Verlassen",
+      "cancel": "Weiter trainieren"
+    }
+  },
+  "pwa": {
+    "update": {
+      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen."
+    },
+    "install": {
+      "title": "App installieren",
+      "benefit": "Gymprint startet dann wie eine App vom Home-Bildschirm, auch ohne Netz.",
+      "action": "Installieren",
+      "iosShare": "Tippe in Safari unten auf „Teilen“",
+      "iosShareIcon": "Teilen-Symbol",
+      "iosAdd": "Wähle „Zum Home-Bildschirm“.",
+      "iosConfirm": "Tippe auf „Hinzufügen“.",
+      "installed": "Gymprint ist auf diesem Gerät installiert.",
+      "browser": "Dein Browser bietet die Installation über sein Menü an, z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“."
+    }
+  },
+  "welcome": {
+    "title": "Gymprint",
+    "subtitle": "Dein Training, deine Pläne, dein KI-Trainer. Melde dich an, um loszulegen.",
+    "login": "Anmelden",
+    "invite": "Konten gibt es nur auf Einladung."
+  }
+}

@@ -1,0 +1,19 @@
+# Schwachstellenprüfung mit Trivy (#27, ADR 0003). Läuft in ./mvnw verify als Container.
+# Grenzwert HIGH: Funde der Stufen HIGH und CRITICAL brechen den Build ab.
+# Ausnahmen nur in .trivyignore.yaml, jeweils mit Begründung (statement) und Ablaufdatum (expired_at).
+severity:
+  - HIGH
+  - CRITICAL
+exit-code: 1
+ignorefile: .trivyignore.yaml
+scan:
+  scanners:
+    - vuln
+  skip-dirs:
+    - "**/node_modules"
+    - target
+    - klickdummy
+  # Abhängigkeiten aus dem lokalen Maven-Repository auflösen, nicht von Maven Central nachladen
+  # (Maven hat sie vorher heruntergeladen; Central drosselt sonst wiederholte Abfragen).
+  # Schlüssel scan.offline entspricht --offline-scan; ein Schlüssel offline-scan auf oberster Ebene wird ignoriert.
+  offline: true

@@ -1,0 +1,71 @@
+<label class="label" [for]="id">{{ label() }}</label>
+<div class="row">
+  <button
+    type="button"
+    class="step"
+    [attr.aria-disabled]="atMin()"
+    [attr.aria-label]="
+      'ui.numberInput.decrease' | translate: { label: label(), step: formattedStep(), unit: unit() }
+    "
+    (click)="onStepClick(-1)"
+    (pointerdown)="startRepeat(-1, $event)"
+    (pointerup)="stopRepeat()"
+    (pointerleave)="stopRepeat()"
+    (pointercancel)="stopRepeat()"
+  >
+    @if (step() === 1) {
+      <gp-icon name="minus" />
+    } @else {
+      <span aria-hidden="true">−{{ formattedStep() }}</span>
+    }
+  </button>
+
+  <span class="value">
+    <!-- Das Feld wächst mit dem Text (Sizer im selben Grid-Feld), damit die Einheit direkt daneben steht -->
+    <span class="sizer">
+      <span class="mirror gp-num" aria-hidden="true">{{ display() || '0' }}</span>
+      <input
+        [id]="id"
+        class="field gp-num"
+        type="text"
+        size="1"
+        inputmode="decimal"
+        autocomplete="off"
+        role="spinbutton"
+        [value]="display()"
+        [attr.aria-valuenow]="value()"
+        [attr.aria-valuemin]="min()"
+        [attr.aria-valuemax]="max()"
+        [attr.aria-valuetext]="valueText()"
+        (input)="onInput($event)"
+        (focus)="onFocus($event)"
+        (blur)="commit()"
+        (keydown)="onKeydown($event)"
+        (wheel)="onWheel($event)"
+      />
+    </span>
+    <span class="unit" aria-hidden="true">{{ unit() }}</span>
+  </span>
+
+  <button
+    type="button"
+    class="step"
+    [attr.aria-disabled]="atMax()"
+    [attr.aria-label]="
+      'ui.numberInput.increase' | translate: { label: label(), step: formattedStep(), unit: unit() }
+    "
+    (click)="onStepClick(1)"
+    (pointerdown)="startRepeat(1, $event)"
+    (pointerup)="stopRepeat()"
+    (pointerleave)="stopRepeat()"
+    (pointercancel)="stopRepeat()"
+  >
+    @if (step() === 1) {
+      <gp-icon name="plus" />
+    } @else {
+      <span aria-hidden="true">+{{ formattedStep() }}</span>
+    }
+  </button>
+</div>
+<!-- Ansage nach Plus/Minus, wenn der Fokus auf der Schaltfläche liegt -->
+<span class="gp-sr-only" aria-live="polite">{{ valueText() }}</span>

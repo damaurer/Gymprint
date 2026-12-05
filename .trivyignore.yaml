@@ -1,0 +1,13 @@
+# Ausnahmen für die Trivy-Prüfung (#27, ADR 0003).
+# Nur für Funde, die in Gymprint nachweislich nicht ausnutzbar sind und noch keine Korrektur haben.
+# Jeder Eintrag braucht eine Begründung (statement) und ein Ablaufdatum (expired_at, höchstens drei Monate).
+# Nach Ablauf greift die Ausnahme nicht mehr und der Build schlägt wieder fehl.
+#
+# Beispiel:
+# vulnerabilities:
+#   - id: CVE-2026-00000
+#     paths:
+#       - pom.xml
+#     statement: Betrifft nur den HTTP/2-Server, Gymprint läuft hinter dem Reverse Proxy mit HTTP/1.1.
+#     expired_at: 2027-02-28
+vulnerabilities: []

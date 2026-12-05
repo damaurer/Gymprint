@@ -1,0 +1,101 @@
+# Lokale Entwicklungsumgebung (#28): PostgreSQL, ein lokaler Keycloak als Ersatz für den zentralen
+# und Mailpit als Mail-Fänger. Alle Images mit fester Version und für amd64 und arm64 verfügbar.
+#
+# Start:        docker compose up -d   (oder automatisch über ./mvnw spring-boot:run)
+# Stopp:        docker compose stop
+# Zurücksetzen: docker compose down -v (löscht Datenbank und Keycloak-Daten; keycloak-config legt
+#               den Realm beim nächsten Start neu an)
+#
+# Der Realm kommt aus keycloak/realm/ (wie auf dem zentralen Keycloak) und die Testkonten aus
+# keycloak/local/; keycloak-config wendet beides bei jedem Start an (#41, ADR 0015).
+#
+# Testkonten im Realm gymprint: sportler1/sportler1, sportler2/sportler2 (ROLE_USER), admin/admin (ROLE_ADMIN).
+# Keycloak-Verwaltung: http://localhost:9080/admin (admin/admin) · Mailpit: http://localhost:8025
+name: gymprint
+services:
+  postgresql:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: gymprint
+      POSTGRES_USER: gymprint
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgresql-data:/var/lib/postgresql
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gymprint -d gymprint']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: ['start-dev', '--http-port=9080']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: 'true'
+    ports:
+      - '127.0.0.1:9080:9080'
+    # Back-Channel-Logout an die App auf dem Rechner (#42)
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      mailpit:
+        condition: service_started
+    healthcheck:
+      # Das Image hat weder curl noch wget; Abfrage des Management-Ports über die Bash
+      test:
+        [
+          'CMD-SHELL',
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    labels:
+      # Keine Service-Connection für Spring Boot; die Adresse steht in gymprint.oidc.issuer-uri
+      org.springframework.boot.ignore: 'true'
+  # Wendet den Realm an und beendet sich; ein zweiter Lauf ändert nichts
+  keycloak-config:
+    image: adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274
+    environment:
+      KEYCLOAK_URL: http://keycloak:9080
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: admin
+      IMPORT_VARSUBSTITUTION_ENABLED: 'true'
+      # Immer vollständig anwenden, auch wenn die Dateien unverändert sind (docs/betrieb/keycloak.md)
+      IMPORT_CACHE_ENABLED: 'false'
+      IMPORT_FILES_LOCATIONS: file:/config/realm/*.yaml,file:/config/local/*.yaml
+      GYMPRINT_BASE_URL: http://localhost:8080
+      GYMPRINT_DEV_URL: http://localhost:4200
+      # Keycloak meldet beendete Sitzungen an die App auf dem Rechner, nicht an localhost im Container
+      GYMPRINT_BACKCHANNEL_URL: http://host.docker.internal:8080
+      # Nur lokal gültige Geheimnisse; im Betrieb aus dem Secret-Speicher (docs/betrieb/keycloak.md)
+      GYMPRINT_OIDC_CLIENT_SECRET: gymprint-local-dev-only
+      GYMPRINT_KC_ADMIN_CLIENT_SECRET: gymprint-admin-local-dev-only
+      GYMPRINT_SMTP_HOST: mailpit
+      GYMPRINT_SMTP_PORT: '1025'
+      GYMPRINT_SMTP_FROM: keycloak@gymprint.localhost
+      GYMPRINT_SMTP_AUTH: 'false'
+      GYMPRINT_SMTP_STARTTLS: 'false'
+    volumes:
+      - ./keycloak/realm:/config/realm:ro
+      - ./keycloak/local:/config/local:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: 'no'
+    labels:
+      org.springframework.boot.ignore: 'true'
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - '127.0.0.1:8025:8025' # Weboberfläche
+      - '127.0.0.1:1025:1025' # SMTP
+    labels:
+      org.springframework.boot.ignore: 'true'
+
+volumes:
+  postgresql-data:

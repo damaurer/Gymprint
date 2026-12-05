@@ -1,0 +1,285 @@
+package app.gymprint.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.gymprint.config.KeycloakRealmConfig;
+import app.gymprint.config.KeycloakTestcontainer;
+import app.gymprint.test.InsecureLocalCookies;
+import dasniko.testcontainers.keycloak.KeycloakContainer;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.keycloak.representations.idm.RealmRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
+import org.keycloak.util.JsonSerialization;
+import org.testcontainers.containers.GenericContainer;
+
+/**
+ * Akzeptanzkriterien aus #41 gegen einen leeren Keycloak: Realm als Code mit keycloak-config-cli, idempotent,
+ * keine Registrierung, Rollen im Claim {@code roles}, zweiter Faktor für Administratoren, Rechte des Admin-Clients.
+ */
+@SuppressWarnings("unchecked")
+class KeycloakRealmIT {
+
+    private static final String REDIRECT = "http://localhost:8080/login/oauth2/code/keycloak";
+
+    private static final Pattern FORM_ACTION = Pattern.compile("<form[^>]*action=\"([^\"]+)\"");
+
+    private static final KeycloakContainer KEYCLOAK = new KeycloakContainer(KeycloakTestcontainer.IMAGE);
+
+    private static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.33.1").withExposedPorts(8025);
+
+    /** Realm nur aus keycloak/realm/, also wie auf dem zentralen Keycloak (ohne Testkonten). */
+    private static RealmRepresentation centralRealm;
+
+    private final HttpClient http = HttpClient.newBuilder()
+        .cookieHandler(new InsecureLocalCookies())
+        .followRedirects(HttpClient.Redirect.NEVER)
+        .proxy(HttpClient.Builder.NO_PROXY)
+        .build();
+
+    @BeforeAll
+    static void applyRealm() {
+        MAILPIT.start();
+        KEYCLOAK.start();
+        KeycloakRealmConfig.apply(KEYCLOAK, false, smtp());
+        centralRealm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).toRepresentation();
+        KeycloakRealmConfig.apply(KEYCLOAK, true, smtp());
+    }
+
+    @AfterAll
+    static void stop() {
+        KEYCLOAK.stop();
+        MAILPIT.stop();
+    }
+
+    private static Map<String, String> smtp() {
+        return Map.of("GYMPRINT_SMTP_HOST", MAILPIT.getContainerInfo().getNetworkSettings().getIpAddress());
+    }
+
+    @Test
+    void secondRunChangesNothing() throws Exception {
+        String before = snapshot();
+        KeycloakRealmConfig.apply(KEYCLOAK, true, smtp());
+        assertThat(snapshot()).isEqualTo(before);
+    }
+
+    @Test
+    void reapplyingRevertsChangesMadeInTheConsole() {
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
+        try {
+            // Wie auf dem zentralen Keycloak: zweimal nur keycloak/realm/ mit unveränderter Datei, dazwischen eine Änderung
+            KeycloakRealmConfig.apply(KEYCLOAK, false, smtp());
+            RealmRepresentation drift = new RealmRepresentation();
+            drift.setRegistrationAllowed(true);
+            realm.update(drift);
+            KeycloakRealmConfig.apply(KEYCLOAK, false, smtp());
+            assertThat(realm.toRepresentation().isRegistrationAllowed()).isFalse();
+        } finally {
+            KeycloakRealmConfig.apply(KEYCLOAK, true, smtp());
+        }
+    }
+
+    @Test
+    void realmSettingsMatchTheSecurityRules() {
+        assertThat(centralRealm.isRegistrationAllowed()).isFalse();
+        assertThat(centralRealm.isVerifyEmail()).isTrue();
+        assertThat(centralRealm.isLoginWithEmailAllowed()).isTrue();
+        assertThat(centralRealm.isBruteForceProtected()).isTrue();
+        assertThat(centralRealm.getPasswordPolicy()).contains("length(12)").contains("notEmail").contains("notUsername");
+        assertThat(centralRealm.isRememberMe()).isTrue();
+        assertThat(centralRealm.getSsoSessionMaxLifespanRememberMe()).isEqualTo(30 * 24 * 3600);
+        assertThat(centralRealm.getActionTokenGeneratedByAdminLifespan()).isEqualTo(7 * 24 * 3600);
+        assertThat(centralRealm.getDefaultLocale()).isEqualTo("de");
+        assertThat(centralRealm.getSupportedLocales()).containsExactlyInAnyOrder("de", "en");
+        assertThat(centralRealm.getBrowserFlow()).isEqualTo("gymprint-browser");
+        assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).identityProviders().findAll())
+            .allSatisfy(provider -> assertThat(provider.isEnabled()).isFalse());
+    }
+
+    @Test
+    void registrationIsNotReachable() throws Exception {
+        HttpResponse<String> registration = get(realmUrl() + "/protocol/openid-connect/registrations?" + authorizationQuery());
+        assertThat(registration.statusCode()).isEqualTo(400);
+        assertThat(registration.body()).doesNotContain("kc-register-form");
+        assertThat(get(realmUrl() + "/protocol/openid-connect/auth?" + authorizationQuery()).body()).doesNotContain("registrations");
+    }
+
+    @Test
+    void tokenOfSportler1CarriesRoleUserInClaimRoles() throws Exception {
+        HttpResponse<String> afterLogin = signIn("sportler1", "sportler1");
+        assertThat(afterLogin.statusCode()).isEqualTo(302);
+        String location = afterLogin.headers().firstValue("Location").orElseThrow();
+        assertThat(location).startsWith(REDIRECT);
+        String code = Pattern.compile("[?&]code=([^&]+)").matcher(location).results().findFirst().orElseThrow().group(1);
+
+        Map<String, Object> tokens = postForm(
+            realmUrl() + "/protocol/openid-connect/token",
+            "grant_type=authorization_code&code=" + code + "&redirect_uri=" + encode(REDIRECT) + "&code_verifier=" + VERIFIER +
+            "&client_id=gymprint-web&client_secret=" + KeycloakRealmConfig.WEB_CLIENT_SECRET
+        );
+        for (String token : List.of((String) tokens.get("id_token"), (String) tokens.get("access_token"))) {
+            assertThat((List<Object>) claims(token).get("roles")).contains("ROLE_USER").doesNotContain("ROLE_ADMIN");
+        }
+    }
+
+    @Test
+    void tokenOfAdminCarriesRoleAdminInClaimRoles() throws Exception {
+        // Ohne zweiten Faktor ist keine echte Anmeldung möglich; Keycloak erzeugt das Token des Clients als Beispiel
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
+        String client = realm.clients().findByClientId("gymprint-web").getFirst().getId();
+        String user = realm.users().searchByUsername("admin", true).getFirst().getId();
+        String masterToken = KEYCLOAK.getKeycloakAdminClient().tokenManager().getAccessTokenString();
+        for (String kind : List.of("id", "access")) {
+            String url = adminUrl() + "/clients/" + client + "/evaluate-scopes/generate-example-" + kind + "-token?scope=openid&userId=" + user;
+            HttpResponse<String> example = admin("GET", url, masterToken, null);
+            assertThat(example.statusCode()).isEqualTo(200);
+            assertThat((List<Object>) JsonSerialization.readValue(example.body(), Map.class).get("roles")).contains("ROLE_USER", "ROLE_ADMIN");
+        }
+    }
+
+    @Test
+    void adminMustSetUpSecondFactor() throws Exception {
+        HttpResponse<String> afterLogin = signIn("admin", "admin");
+        assertThat(afterLogin.statusCode()).isEqualTo(302);
+        assertThat(afterLogin.headers().firstValue("Location").orElseThrow()).contains("required-action").contains("execution=CONFIGURE_TOTP");
+    }
+
+    @Test
+    void webClientAllowsNeitherPasswordGrantNorImplicitFlow() throws Exception {
+        HttpResponse<String> password = post(
+            realmUrl() + "/protocol/openid-connect/token",
+            "grant_type=password&username=sportler1&password=sportler1&client_id=gymprint-web&client_secret=" +
+            KeycloakRealmConfig.WEB_CLIENT_SECRET
+        );
+        assertThat(password.statusCode()).isIn(400, 401);
+        assertThat(password.body()).contains("unauthorized_client");
+
+        HttpResponse<String> implicit = get(
+            realmUrl() + "/protocol/openid-connect/auth?client_id=gymprint-web&response_type=token&scope=openid&redirect_uri=" + encode(REDIRECT)
+        );
+        assertThat(implicit.headers().firstValue("Location").orElse("")).contains("error=unauthorized_client");
+    }
+
+    @Test
+    void adminClientManagesUsersButNotTheRealm() throws Exception {
+        String token = (String) postForm(
+            realmUrl() + "/protocol/openid-connect/token",
+            "grant_type=client_credentials&client_id=gymprint-admin-client&client_secret=" + KeycloakRealmConfig.ADMIN_CLIENT_SECRET
+        ).get("access_token");
+        String users = adminUrl() + "/users";
+        String email = "eingeladen-" + UUID.randomUUID() + "@localhost.test";
+
+        HttpResponse<String> created = admin("POST", users, token, "{\"username\":\"" + email + "\",\"email\":\"" + email + "\",\"enabled\":true}");
+        assertThat(created.statusCode()).isEqualTo(201);
+        String user = created.headers().firstValue("Location").orElseThrow();
+        assertThat(admin("GET", user, token, null).statusCode()).isEqualTo(200);
+        assertThat(admin("GET", users + "?email=" + encode(email), token, null).body()).contains(email);
+        // Neue Konten erhalten ROLE_USER über die Standardrolle, ohne eigene Zuweisung
+        String userId = user.substring(user.lastIndexOf('/') + 1);
+        assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).users().get(userId).roles().realmLevel().listEffective())
+            .extracting(RoleRepresentation::getName)
+            .contains("ROLE_USER")
+            .doesNotContain("ROLE_ADMIN");
+        assertThat(admin("PUT", user + "/execute-actions-email", token, "[\"VERIFY_EMAIL\",\"UPDATE_PASSWORD\"]").statusCode()).isEqualTo(204);
+        assertThat(mailpitMessagesTo(email)).isPositive();
+        assertThat(admin("DELETE", user, token, null).statusCode()).isEqualTo(204);
+
+        assertThat(admin("PUT", adminUrl(), token, "{\"registrationAllowed\":true}").statusCode()).isEqualTo(403);
+        assertThat(admin("GET", adminUrl() + "/clients", token, null).statusCode()).isEqualTo(403);
+        assertThat(KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM).toRepresentation().isRegistrationAllowed()).isFalse();
+    }
+
+    // --- Hilfen ---
+
+    /** Fester PKCE-Verifier; der Test prüft den Realm, nicht die Zufälligkeit. */
+    private static final String VERIFIER = "gymprint-realm-it-verifier-0123456789-abcdefghijklmnop";
+
+    private static String authorizationQuery() throws Exception {
+        String challenge = Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(MessageDigest.getInstance("SHA-256").digest(VERIFIER.getBytes(StandardCharsets.US_ASCII)));
+        return "client_id=gymprint-web&response_type=code&scope=openid&redirect_uri=" + encode(REDIRECT) + "&code_challenge=" + challenge +
+        "&code_challenge_method=S256";
+    }
+
+    private HttpResponse<String> signIn(String username, String password) throws Exception {
+        HttpResponse<String> loginPage = get(realmUrl() + "/protocol/openid-connect/auth?" + authorizationQuery());
+        Matcher action = FORM_ACTION.matcher(loginPage.body());
+        assertThat(action.find()).as("Anmeldeformular von Keycloak").isTrue();
+        return post(action.group(1).replace("&amp;", "&"), "username=" + encode(username) + "&password=" + encode(password) + "&credentialId=");
+    }
+
+    private static Map<String, Object> claims(String jwt) throws IOException {
+        return JsonSerialization.readValue(Base64.getUrlDecoder().decode(jwt.split("\\.")[1]), Map.class);
+    }
+
+    /** Realm, Clients, Rollen, Abläufe und Benutzer; Reihenfolge und Inhalt müssen nach einem zweiten Lauf gleich sein. */
+    private static String snapshot() throws IOException {
+        var realm = KEYCLOAK.getKeycloakAdminClient().realm(KeycloakTestcontainer.REALM);
+        return (
+            JsonSerialization.writeValueAsString(realm.partialExport(true, true)) +
+            JsonSerialization.writeValueAsString(realm.users().list(0, 100)) +
+            JsonSerialization.writeValueAsString(realm.flows().getFlows())
+        );
+    }
+
+    private long mailpitMessagesTo(String email) throws Exception {
+        String url = "http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(8025) + "/api/v1/search?query=" + encode("to:" + email);
+        Map<?, ?> result = JsonSerialization.readValue(get(url).body(), Map.class);
+        return ((Number) result.get("messages_count")).longValue();
+    }
+
+    private static String realmUrl() {
+        return KEYCLOAK.getAuthServerUrl() + "/realms/" + KeycloakTestcontainer.REALM;
+    }
+
+    private static String adminUrl() {
+        return KEYCLOAK.getAuthServerUrl() + "/admin/realms/" + KeycloakTestcontainer.REALM;
+    }
+
+    private HttpResponse<String> get(String url) throws IOException, InterruptedException {
+        return http.send(HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> post(String url, String form) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString(form))
+            .build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private Map<String, Object> postForm(String url, String form) throws IOException, InterruptedException {
+        HttpResponse<String> response = post(url, form);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        return JsonSerialization.readValue(response.body(), Map.class);
+    }
+
+    private HttpResponse<String> admin(String method, String url, String token, String json) throws IOException, InterruptedException {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url)).header("Authorization", "Bearer " + token);
+        if (json != null) {
+            request.header("Content-Type", "application/json");
+        }
+        request.method(method, json == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json));
+        return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+}

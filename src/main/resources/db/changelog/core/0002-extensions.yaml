@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: core-0002-extensions
+      author: gymprint
+      comment: >-
+        Volltextnahe Suche (Übungen, Lebensmittel, Gyms): Trigramm-Index und Suche ohne Akzente.
+        Beide Erweiterungen sind seit PostgreSQL 13 "trusted" und brauchen keine Superuser-Rechte,
+        nur das CREATE-Recht auf der Datenbank. So sind sie in Entwicklung, Test und Betrieb gleich vorhanden.
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS pg_trgm
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS unaccent
+      rollback:
+        - sql:
+            sql: DROP EXTENSION IF EXISTS unaccent
+        - sql:
+            sql: DROP EXTENSION IF EXISTS pg_trgm

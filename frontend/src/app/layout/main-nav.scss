@@ -1,0 +1,243 @@
+:host {
+  display: block;
+}
+
+.items {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--gp-color-text-muted);
+  text-decoration: none;
+  transition: all var(--gp-motion-transition);
+
+  &.active {
+    color: var(--gp-color-action-text);
+
+    .icon {
+      filter: drop-shadow(var(--gp-glow-text));
+    }
+  }
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-notice);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-3);
+  color: var(--gp-color-action);
+  text-decoration: none;
+
+  gp-logo {
+    filter: drop-shadow(var(--gp-glow-text));
+  }
+}
+
+.wordmark {
+  font: 700 18px / 1 var(--gp-font-display);
+  letter-spacing: var(--gp-tracking-brand);
+  color: var(--gp-color-text);
+}
+
+/* Schmale Formen: Symbol über kurzer Beschriftung */
+:host(.mode-bar) .item,
+:host(.mode-rail) .item {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gp-space-1);
+  font: var(--gp-text-label);
+  font-size: 11px;
+}
+
+/* Bottom-Navigation: fünf Ziele, KI-Schaltfläche in der Mitte, glasartig, Abstand für den Home-Indikator */
+:host(.mode-bar) {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+
+  .nav {
+    padding: 0 var(--gp-space-1) env(safe-area-inset-bottom);
+    border-top: 1px solid var(--gp-color-outline);
+    background: var(--gp-glass);
+    backdrop-filter: blur(16px);
+  }
+
+  .items {
+    align-items: center;
+    justify-content: space-around;
+    height: var(--gp-nav-height);
+  }
+
+  li {
+    display: flex;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .item {
+    min-width: var(--gp-touch-min);
+    min-height: var(--gp-touch-min);
+    // 10 px bei 320 px Breite, ab 360 px 11 px: „Einstellungen“ passt in ein Fünftel
+    font-size: clamp(10px, calc(2.5vw + 2px), 11px);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .ai-slot {
+    margin-top: calc(var(--gp-space-5) * -1);
+  }
+}
+
+/* Navigationsschiene ab Stufe L: Logo, KI-Schaltfläche oben, Symbole mit kurzer Beschriftung */
+:host(.mode-rail) {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gp-space-2);
+    height: 100%;
+    padding: var(--gp-space-5) var(--gp-space-2);
+    border-right: 1px solid var(--gp-color-outline);
+    background: var(--gp-glass);
+  }
+
+  .brand {
+    margin-bottom: var(--gp-space-3);
+  }
+
+  .ai {
+    --gp-ai-button-size: 60px;
+
+    margin-bottom: var(--gp-space-3);
+  }
+
+  .items {
+    flex-direction: column;
+    gap: var(--gp-space-1);
+  }
+
+  .item {
+    width: 76px;
+    min-height: 60px;
+    border-radius: var(--gp-radius-m);
+
+    &.active {
+      background: var(--gp-color-action-tint);
+      box-shadow: inset 0 0 0 1px var(--gp-color-action);
+    }
+  }
+}
+
+/* Seitenleiste ab Stufe XL: Symbol und Text, KI-Trainer mit Zustand, unten Konto und Abmelden */
+:host(.mode-sidebar) {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gp-space-2);
+    height: 100%;
+    padding: var(--gp-space-6) var(--gp-space-4);
+    border-right: 1px solid var(--gp-color-outline);
+    background: var(--gp-glass);
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 0 var(--gp-space-3) var(--gp-space-5);
+  }
+
+  .items {
+    flex-direction: column;
+    gap: var(--gp-space-1);
+  }
+
+  .item {
+    gap: var(--gp-space-3);
+    min-height: var(--gp-touch-min);
+    padding: 0 var(--gp-space-3);
+    border-radius: var(--gp-radius-m);
+    font: var(--gp-text-body);
+    color: var(--gp-color-text-secondary);
+
+    &:hover {
+      background: var(--gp-color-surface-alt);
+    }
+
+    &.active {
+      color: var(--gp-color-action-text);
+      font-weight: 700;
+      background: var(--gp-color-action-tint);
+      box-shadow: inset 0 0 0 1px var(--gp-color-action);
+    }
+
+    --gp-icon-size: 20px;
+  }
+
+  .count {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 2px var(--gp-space-2);
+    border-radius: var(--gp-radius-full);
+    background: var(--gp-color-notice-tint);
+    color: var(--gp-color-notice-text);
+    font: var(--gp-text-label);
+    text-align: center;
+  }
+
+  .ai-entry {
+    margin-top: var(--gp-space-4);
+    border-radius: var(--gp-radius-m);
+  }
+
+  .account {
+    display: grid;
+    gap: var(--gp-space-1);
+    margin-top: auto;
+    padding: var(--gp-space-4) var(--gp-space-3) 0;
+    font: var(--gp-text-body-s);
+  }
+
+  .person {
+    color: var(--gp-color-text-secondary);
+  }
+
+  .logout {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--gp-touch-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gp-color-text-muted);
+    font: inherit;
+    text-align: left;
+  }
+}

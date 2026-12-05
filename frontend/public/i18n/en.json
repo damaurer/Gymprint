@@ -1,0 +1,326 @@
+{
+  "home": {
+    "title": "Gymprint",
+    "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
+    "signedIn": "Signed in as {{name}}."
+  },
+  "error": {
+    "validation": "Please check the highlighted fields.",
+    "notFound": "Not found.",
+    "conflict": "This was changed elsewhere in the meantime. Please reload and try again.",
+    "unauthorized": "Please sign in.",
+    "forbidden": "You don't have permission to do that.",
+    "tooManyRequests": "Too many requests. Please wait a moment.",
+    "badRequest": "The request was invalid.",
+    "internal": "Something went wrong. Please try again later.",
+    "field": {
+      "notBlank": "Please fill in.",
+      "notNull": "Please enter a value.",
+      "size": "The length doesn't fit.",
+      "positiveOrZero": "Please enter 0 or more.",
+      "positive": "Please enter a number greater than 0.",
+      "min": "The value is too small.",
+      "max": "The value is too large.",
+      "email": "Please enter a valid email address.",
+      "invalid": "Invalid value."
+    }
+  },
+  "design": {
+    "eyebrow": "Gymprint · Design system",
+    "title": "Neon Flow",
+    "intro": "All design tokens from a single source, dark on the left and light on the right. With “Reduce motion” all light stands still.",
+    "theme": {
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "section": {
+      "colors": "Colours",
+      "typography": "Type",
+      "spacing": "Spacing · multiples of 4",
+      "radii": "Corner radii",
+      "effects": "Light and motion",
+      "logo": "Logo",
+      "icons": "Icons"
+    },
+    "color": {
+      "ground": "App background",
+      "surface": "Cards, sheets",
+      "surface-alt": "Alternating list rows",
+      "control": "Plus/minus, bar track",
+      "text": "Text and metrics",
+      "text-strong": "Metrics during training",
+      "text-secondary": "Explanations",
+      "text-muted": "Labels, units",
+      "action": "The one action (fill)",
+      "action-text": "Action as text and icon",
+      "on-action": "Text on the action fill",
+      "ai": "AI coach (light, fill)",
+      "ai-text": "AI coach as text",
+      "ai-working": "AI is working",
+      "notice": "Notice (fill)",
+      "notice-text": "Notice, personal best",
+      "error": "Error, always with text",
+      "error-text": "Error as text"
+    },
+    "sample": {
+      "text-metric-xl": "62.5",
+      "text-metric-l": "120",
+      "text-metric-m": "18,640",
+      "text-title-l": "Day B · Pull",
+      "text-title-m": "Day B · Pull",
+      "text-body": "Body text in Inter, at least 16 px.",
+      "text-body-s": "Small text for explanations.",
+      "text-label": "Label"
+    },
+    "effect": {
+      "ring": "Light ring: the one action",
+      "glow": "Glow: action",
+      "glowAi": "Glow: AI coach",
+      "flow": "Light flow: progress",
+      "listening": "listening"
+    }
+  },
+  "ui": {
+    "numberInput": {
+      "decrease": "Decrease {{label}} by {{step}} {{unit}}",
+      "increase": "Increase {{label}} by {{step}} {{unit}}"
+    },
+    "toast": {
+      "close": "Dismiss message"
+    },
+    "avatar": {
+      "status": {
+        "active": "training now",
+        "muted": "muted"
+      }
+    },
+    "sheet": {
+      "close": "Close"
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "typeToConfirm": "Type “{{word}}” to confirm"
+    },
+    "form": {
+      "required": "required",
+      "on": "On",
+      "off": "Off"
+    }
+  },
+  "devUi": {
+    "title": "Building blocks",
+    "intro": "Living reference for development, dark and light side by side.",
+    "section": {
+      "numberInput": "Number input",
+      "buttons": "Buttons",
+      "cards": "Cards and metrics",
+      "list": "List and avatars",
+      "chips": "Chips",
+      "toast": "Toast",
+      "skeleton": "Loading placeholders",
+      "empty": "Empty state",
+      "overlays": "Sheets and dialogs",
+      "forms": "Forms",
+      "frame": "Frame"
+    },
+    "sample": {
+      "weight": "Weight",
+      "kg": "kg",
+      "reps": "Reps",
+      "minutes": "min",
+      "repsUnit": "reps",
+      "start": "Start workout",
+      "secondary": "Later",
+      "text": "All plans",
+      "delete": "Delete",
+      "search": "Search",
+      "setDone": "Set done",
+      "today": "Today",
+      "volume": "Volume",
+      "sets": "Sets",
+      "duration": "Duration",
+      "narrow": "Narrow card",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs",
+      "showToast": "Show toast",
+      "showToastAction": "Toast with action",
+      "toastSaved": "Saved.",
+      "toastDeleted": "Plan deleted.",
+      "toastRestored": "Plan restored.",
+      "undo": "Undo",
+      "emptyTitle": "No plans yet",
+      "emptyText": "Create your first plan or let the AI coach suggest one.",
+      "emptyAction": "Create plan",
+      "plan": "Plan",
+      "planName": "Day A · Push",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "share": "Share",
+      "export": "Export",
+      "openPlanMenu": "Open plan menu",
+      "openNutrition": "Add entry",
+      "nutritionTitle": "Log a meal",
+      "meal": "Meal",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack",
+      "food": "Food",
+      "calories": "Energy",
+      "time": "Time",
+      "save": "Save",
+      "finishTitle": "Finish workout?",
+      "finishMessage": "Still open: 2 exercises with 7 sets.",
+      "finishConfirm": "Save workout",
+      "deleteAccountTitle": "Delete account",
+      "deleteAccountMessage": "All plans, workouts and entries will be deleted permanently.",
+      "deleteAccountConfirm": "Delete permanently",
+      "deleteWord": "DELETE",
+      "deleted": "Deleted.",
+      "cancelled": "Cancelled.",
+      "name": "Display name",
+      "nameHint": "This is how rivals see you.",
+      "note": "Note",
+      "goal": "Goal",
+      "goalStrength": "Build strength",
+      "goalFitness": "Get fitter",
+      "reminders": "Reminders",
+      "remindersHint": "On training days at 6 pm",
+      "unit": "Unit",
+      "trainingDays": "Training days",
+      "period": "Period",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "more": "More actions",
+      "tooltip": "Volume = weight × reps, across all sets",
+      "tooltipTrigger": "What is volume?",
+      "planProposal": "Plan proposal"
+    }
+  },
+  "app": {
+    "name": "Gymprint"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "homeBrand": "Gymprint, go to home",
+    "plans": "Plans",
+    "statistics": "Statistics",
+    "rivals": "Rivals",
+    "nutrition": "Nutrition",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "account": "Account",
+    "rivalsUnread": "new messages from rivals",
+    "rivalsUnreadCount": "{{count}} new messages"
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "back": "Back",
+    "loading": "Loading …",
+    "list": "List",
+    "detail": "Detail",
+    "ai": {
+      "name": "AI coach",
+      "state": {
+        "ready": "ready",
+        "working": "working",
+        "action": "action needed",
+        "error": "error"
+      }
+    },
+    "status": {
+      "offline": "Offline – everything except AI available",
+      "pendingOne": "{{count}} change not synced",
+      "pendingOther": "{{count}} changes not synced",
+      "conflictOne": "{{count}} conflict",
+      "conflictOther": "{{count}} conflicts",
+      "update": "New version available",
+      "reload": "Reload",
+      "signedOut": "Session expired – your data stays on this device",
+      "signIn": "Sign in again"
+    },
+    "placeholder": {
+      "text": "This area is being built.",
+      "example": "Sample entry"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "group": {
+      "global": "Everywhere"
+    },
+    "global": {
+      "search": "Search",
+      "help": "This overview"
+    },
+    "key": {
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "shift": "Shift",
+      "space": "Space",
+      "enter": "Enter",
+      "pageUp": "Page ↑",
+      "pageDown": "Page ↓",
+      "escape": "Esc"
+    }
+  },
+  "area": {
+    "plans": {
+      "new": "New plan",
+      "edit": "Edit plan",
+      "exercise": "Configure exercise"
+    },
+    "history": "History",
+    "historyDetail": "Session",
+    "exercises": "Exercise library",
+    "share": "Shared plan",
+    "program": "My program",
+    "programProposal": "Plan proposal",
+    "programHistory": "Version history",
+    "profile": "Fitness profile",
+    "onboarding": "First conversation",
+    "gyms": "Gyms",
+    "gym": "Gym",
+    "gymNew": "Add gym",
+    "gymEdit": "Maintain equipment",
+    "gymHistory": "Change history",
+    "rivalsConnect": "Add rival",
+    "rival": "Rival",
+    "admin": "Administration",
+    "welcome": "Welcome"
+  },
+  "workout": {
+    "title": "Workout",
+    "leave": {
+      "title": "Leave workout?",
+      "message": "Your workout stays saved and keeps running. You can come back later.",
+      "confirm": "Leave",
+      "cancel": "Keep training"
+    }
+  },
+  "pwa": {
+    "update": {
+      "blocked": "The new version starts once all changes are saved. Please try again in a moment."
+    },
+    "install": {
+      "title": "Install the app",
+      "benefit": "Gymprint then starts like an app from your home screen, even offline.",
+      "action": "Install",
+      "iosShare": "In Safari, tap “Share” at the bottom",
+      "iosShareIcon": "Share icon",
+      "iosAdd": "Choose “Add to Home Screen”.",
+      "iosConfirm": "Tap “Add”.",
+      "installed": "Gymprint is installed on this device.",
+      "browser": "Your browser offers installation in its menu, e.g. “Install app” or “Add to Home screen”."
+    }
+  },
+  "welcome": {
+    "title": "Gymprint",
+    "subtitle": "Your training, your plans, your AI coach. Sign in to get started.",
+    "login": "Sign in",
+    "invite": "Accounts are by invitation only."
+  }
+}

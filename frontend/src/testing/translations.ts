@@ -1,0 +1,28 @@
+import { EnvironmentProviders, Provider, inject, provideAppInitializer } from '@angular/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+
+import { PreferencesService } from '../app/core/preferences/preferences.service';
+
+import de from '../../public/i18n/de.json';
+import en from '../../public/i18n/en.json';
+import settingsDe from '../../public/i18n/settings/de.json';
+import settingsEn from '../../public/i18n/settings/en.json';
+
+/**
+ * Echte Übersetzungen für Komponententests, ohne HTTP-Loader: Deutsch als Standard, Englisch für
+ * Tests des Sprachwechsels. Bereichsdateien (public/i18n/<bereich>/) hier ergänzen.
+ */
+export function provideTestTranslations({ forceGerman = true }: { forceGerman?: boolean } = {}): (
+  Provider | EnvironmentProviders
+)[] {
+  return [
+    provideTranslateService({ lang: 'de', fallbackLang: 'de' }),
+    provideAppInitializer(() => {
+      const translate = inject(TranslateService);
+      translate.setTranslation('de', { ...de, ...settingsDe });
+      translate.setTranslation('en', { ...en, ...settingsEn });
+      // jsdom meldet en-US; Tests laufen unabhängig davon auf Deutsch.
+      if (forceGerman) inject(PreferencesService).language.set('de');
+    }),
+  ];
+}

@@ -1,0 +1,40 @@
+/**
+ * Legt das aktuelle CSRF-Token in IndexedDB ab (#42). Der Service Worker kann keine Cookies lesen, braucht das
+ * Token aber für schreibende Aufrufe aus Benachrichtigungen (docs/02 §6, #126) und für die Warteschlange.
+ */
+const DB_NAME = 'gymprint-session';
+const STORE = 'csrf';
+const KEY = 'token';
+
+function open(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function run<T>(
+  mode: IDBTransactionMode,
+  action: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  return open().then((db) =>
+    new Promise<T>((resolve, reject) => {
+      const request = action(db.transaction(STORE, mode).objectStore(STORE));
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).finally(() => db.close()),
+  );
+}
+
+export function storeCsrfToken(token: string): Promise<void> {
+  return run('readwrite', (store) => store.put(token, KEY)).then(() => undefined);
+}
+
+export function readStoredCsrfToken(): Promise<string | null> {
+  return run<string | undefined>(
+    'readonly',
+    (store) => store.get(KEY) as IDBRequest<string | undefined>,
+  ).then((t) => t ?? null);
+}

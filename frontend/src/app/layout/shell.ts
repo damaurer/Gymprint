@@ -1,0 +1,166 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  RouteConfigLoadEnd,
+  RouteConfigLoadStart,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { filter, map } from 'rxjs';
+
+import { AccountService } from '../core/auth/account.service';
+import { PwaUpdateService } from '../core/pwa/pwa-update.service';
+import { ShortcutService } from '../core/shortcuts/shortcut.service';
+import { Icon } from '../shared/icon/icon';
+import { Logo } from '../shared/logo/logo';
+import { Button } from '../shared/ui/button/button';
+import { Skeleton } from '../shared/ui/skeleton/skeleton';
+import { ToastService } from '../shared/ui/toast/toast.service';
+import { MainNav, NavMode } from './main-nav';
+import { pageOf } from './page';
+import { ShellStateService } from './shell-state.service';
+import { StatusBar } from './status-bar';
+
+const LARGE = '(min-width: 900px)';
+const XLARGE = '(min-width: 1200px)';
+
+/**
+ * App-Rahmen (#36, docs/04 §4): Kopfzeile, Statuszeile, Inhalt und Navigation in drei Formen.
+ * Die Navigationsform folgt den Haltepunkten über BreakpointObserver, weil sich dort die Struktur
+ * ändert (Reihenfolge, KI-Schaltfläche); alles andere regelt CSS.
+ */
+@Component({
+  selector: 'gp-shell',
+  imports: [
+    Button,
+    Icon,
+    Logo,
+    MainNav,
+    NgTemplateOutlet,
+    RouterLink,
+    RouterOutlet,
+    Skeleton,
+    StatusBar,
+    TranslatePipe,
+  ],
+  templateUrl: './shell.html',
+  styleUrl: './shell.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class]': "'mode-' + mode()" },
+})
+export class Shell {
+  protected readonly state = inject(ShellStateService);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly translate = inject(TranslateService);
+  private readonly updates = inject(PwaUpdateService);
+  private readonly toasts = inject(ToastService);
+
+  private readonly breakpoints = toSignal(
+    inject(BreakpointObserver)
+      .observe([LARGE, XLARGE])
+      .pipe(map((state) => state.breakpoints)),
+    { initialValue: { [LARGE]: false, [XLARGE]: false } },
+  );
+
+  protected readonly mode = computed<NavMode>(() => {
+    const matches = this.breakpoints();
+    if (matches[XLARGE]) return 'sidebar';
+    return matches[LARGE] ? 'rail' : 'bar';
+  });
+
+  private readonly navigated = toSignal(
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)),
+  );
+
+  protected readonly page = computed(() => {
+    this.navigated();
+    return pageOf(this.router.routerState.snapshot.root);
+  });
+
+  protected readonly aiActive = computed(() => {
+    this.navigated();
+    return this.router.url.startsWith('/coach');
+  });
+
+  /** Ein Bereich wird gerade nachgeladen: Skeleton statt leerer Fläche (docs/04 §9). */
+  protected readonly loading = signal(false);
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
+  protected readonly account = inject(AccountService);
+
+  constructor() {
+    this.account.ensureLoaded().catch(() => undefined);
+    let first = true;
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof RouteConfigLoadStart) this.loading.set(true);
+      if (event instanceof RouteConfigLoadEnd) return;
+      if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationCancel ||
+        event instanceof NavigationError
+      ) {
+        this.loading.set(false);
+      }
+      // Nach einem Seitenwechsel steht der Fokus auf dem Titel, damit Screenreader dort beginnen.
+      if (event instanceof NavigationEnd) {
+        if (!first)
+          queueMicrotask(() => this.heading().nativeElement.focus({ preventScroll: true }));
+        first = false;
+      }
+    });
+
+    const unregister = inject(ShortcutService).register({
+      title: 'shortcuts.group.global',
+      shortcuts: [
+        // '?' meldet die App selbst an, damit es auch im Training gilt (registerHelpShortcut).
+        { keys: '/', description: 'shortcuts.global.search', run: () => this.search() },
+      ],
+    });
+    inject(DestroyRef).onDestroy(unregister);
+  }
+
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.document.getElementById('main')?.focus();
+  }
+
+  /** „Neu laden“ in der Statuszeile: neue Version erst nach Sicherung der Warteschlange (#38). */
+  protected async applyUpdate(): Promise<void> {
+    if (!(await this.updates.activate()) && this.state.updateAvailable()) {
+      this.toasts.show(this.translate.instant('pwa.update.blocked'));
+    }
+  }
+
+  /** Langes Drücken der KI-Schaltfläche: Spracheingabe, bis #114 nur der Chat. */
+  protected onAiLongPress(): void {
+    void this.router.navigateByUrl('/coach');
+  }
+
+  /** '/' setzt den Fokus in die Suche der Seite, sonst in die Übungsbibliothek. */
+  private search(): void {
+    const field = this.document.querySelector<HTMLElement>(
+      'main [data-gp-search], main input[type="search"]',
+    );
+    if (field) field.focus();
+    else void this.router.navigateByUrl('/exercises');
+  }
+}

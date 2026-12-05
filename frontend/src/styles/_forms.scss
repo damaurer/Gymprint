@@ -1,0 +1,50 @@
+// Globale Stile für native Eingabeelemente mit gpInput (shared/ui/form/field.ts). Global, weil die
+// Elemente im Inhalt des gp-field stehen und Komponentenstile sie nicht erreichen.
+
+.gp-input {
+  width: 100%;
+  min-height: var(--gp-touch-min);
+  padding: var(--gp-space-3) var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-surface-alt);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body);
+  transition: border-color var(--gp-motion-transition);
+
+  &::placeholder {
+    color: var(--gp-color-text-muted);
+  }
+
+  &:focus-visible {
+    border-color: var(--gp-color-action-text);
+    outline: 2px solid var(--gp-color-action-text);
+    outline-offset: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--gp-color-error);
+  }
+}
+
+textarea.gp-input {
+  min-height: calc(var(--gp-touch-min) * 2);
+  resize: vertical;
+}
+
+select.gp-input {
+  appearance: none;
+  padding-right: var(--gp-space-8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--gp-color-text-muted) 50%),
+    linear-gradient(135deg, var(--gp-color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+input[type='time'].gp-input {
+  font-variant-numeric: var(--gp-font-numeric);
+}

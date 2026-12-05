@@ -541,7 +541,7 @@ Erreichbar über Einstellungen → „Administration".
 | Debug-Ansicht | Bei Freigabe zeigt der Chat für Administratoren die anonymisierte Anfrage, rohe Modellausgaben, Werkzeugaufrufe und Ergebnisse. |
 | Datenschutzhinweise | Neue Version anlegen (Deutsch, Englisch). Mit Aktivierung müssen alle Personen erneut zustimmen. |
 | Kennzahlen | Aktive Konten, KI-Anfragen pro Tag, Fehlerquote, Push-Zustellquote. Keine personenbezogenen Inhalte. |
-| Betrieb | JHipster-Ansichten: Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
+| Betrieb | Betriebsansichten (Spring Boot Actuator): Gesundheit, Metriken, Konfiguration, Log-Level zur Laufzeit. |
 | Gerätekatalog | Gerätetypen anlegen und pflegen (Name, Equipment-Klasse, Gewichtsart, Standardbereich) und globale Zuordnung der Übungen. Import einer versionierten Katalogdatei mit Vorschau. Gym-Vorlagen pflegen. |
 | Herstellerquellen (Ausbaustufe 2, nicht im MVP) | Quelle anlegen (Hersteller, Art: Schnittstelle, Datenfeed oder Datei; Adresse, Zugangsdaten-Referenz, Abfrageintervall, Lizenzhinweis), aktivieren, pausieren, „Jetzt abfragen“. Je Abfrage: neue, geänderte, eingestellte Modelle, Prüfpunkte, Fehler. Für Hersteller ohne Schnittstelle Datei hochladen. |
 | Prüfliste (Ausbaustufe 2, nicht im MVP) | Unsichere Übungszuordnungen, unbekannte Gerätetypen und Treffer zwischen Mitgliederdatensätzen und Herstellerdaten freigeben oder verwerfen. |
@@ -582,15 +582,15 @@ Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (
 
 ## B3. Installation
 
-1. **Datenbank:** PostgreSQL bereitstellen, Datenbanken `gymprint` und `keycloak` mit je eigenem Benutzer anlegen. Die Erweiterung `pg_trgm` in `gymprint` aktivieren (wird auch von Liquibase angelegt, falls Rechte vorhanden).
-2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` (oder Clients in einem gemeinsamen Realm) aus der versionierten Exportdatei des Repositories einrichten lassen. Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz.
-3. **Client-Geheimnisse:** In Keycloak neue Secrets für beide Clients erzeugen und in den Geheimnisspeicher des Betriebs übernehmen.
-4. **E-Mail:** SMTP-Server im Realm eintragen (für Verifizierung und Passwort vergessen).
+1. **Datenbank:** PostgreSQL bereitstellen, Datenbanken `gymprint` und `keycloak` mit je eigenem Benutzer anlegen. Die Erweiterungen `pg_trgm` und `unaccent` legt Liquibase beim ersten Start an; dafür muss der Benutzer von Gymprint Eigentümer der Datenbank `gymprint` sein oder dort das CREATE-Recht haben. Ohne dieses Recht beide vorab als Administrator anlegen (`CREATE EXTENSION pg_trgm; CREATE EXTENSION unaccent;`), sonst bricht der Start ab.
+2. **Keycloak (zentral):** Mit dem Betrieb des zentralen Keycloak den Realm `gymprint` aus `keycloak/realm/` des Repositories mit keycloak-config-cli anwenden lassen; Ablauf, Variablen und Rechte stehen in [`docs/betrieb/keycloak.md`](betrieb/keycloak.md). Selbstregistrierung abgeschaltet, Gültigkeit der Aktions-E-Mails 7 Tage. Darin enthalten: Clients `gymprint-web` und `gymprint-admin-client`, Rollen `ROLE_USER` und `ROLE_ADMIN`, Standardrolle, Mapper, Theme, Passwortrichtlinie, Brute-Force-Schutz, zweiter Faktor für Administratoren.
+3. **Client-Geheimnisse:** Für beide Clients zufällige Secrets erzeugen, im Geheimnisspeicher ablegen und keycloak-config-cli sowie Gymprint als Variablen übergeben (siehe [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)).
+4. **E-Mail:** SMTP-Server als Variablen für keycloak-config-cli setzen (für Einladung, Verifizierung und Passwort vergessen).
 5. **LLM-Anbieter:** Anbieter und Modell nach Qualität und Kosten wählen (die Wahl ist frei, weil nur anonymisierte Daten übermittelt werden), zusätzlich ein schnelles Modell für die Auswertung der Sprachbefehle festlegen, API-Schlüssel im Geheimnisspeicher ablegen, Adresse des Anbieters in die ausgehende Freigabeliste aufnehmen, Anonymisierungstest ausführen.
 6. **VAPID-Schlüssel** für Web Push einmalig erzeugen und sicher ablegen.
 7. **Gymprint:** Container mit der Konfiguration aus B4 starten. Beim ersten Start legt Liquibase das Schema an und lädt die Übungsbibliothek.
 8. **Reverse Proxy:** TLS-Zertifikate (z. B. Let's Encrypt), Weiterleitung, HSTS. Für Server-Sent Events Pufferung auf dem Pfad des KI-Ereignisstroms abschalten und Lese-Zeitlimit auf mindestens 5 Minuten setzen.
-9. **Ersten Administrator** im zentralen Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen. Alle weiteren Personen kommen über Einladungen.
+9. **Ersten Administrator** im zentralen Keycloak anlegen und ihm `ROLE_ADMIN` zuweisen; bei der ersten Anmeldung richtet er einen zweiten Faktor (TOTP) ein. Alle weiteren Personen kommen über Einladungen.
 10. **Abnahme:** Gesundheitsendpunkt prüfen, Login testen, KI-Verbindungstest im Admin-Bereich, Testbenachrichtigung senden.
 
 ## B4. Konfiguration
@@ -603,7 +603,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Datenbank | URL, Benutzer, Passwort | Verbindung zu `gymprint` |
 | Datenbank | Pool-Größe | Startwert 20 |
 | OIDC | Issuer-URI | Realm-URL von Keycloak |
-| OIDC | Client-ID, Client-Secret | `gymprint-web` |
+| OIDC | Client-ID, Client-Secret | `gymprint-web`; dasselbe Secret erhält keycloak-config-cli (B3, [`docs/betrieb/keycloak.md`](betrieb/keycloak.md)) |
 | Keycloak-Admin | Client-ID, Client-Secret | `gymprint-admin-client` für Kontolöschung |
 | Sitzung | Lebensdauer | an Keycloak-SSO angelehnt, z. B. 30 Tage bei „Angemeldet bleiben" |
 | KI | Endpunkt, Modell | Startwerte; danach über Admin-Bereich änderbar |

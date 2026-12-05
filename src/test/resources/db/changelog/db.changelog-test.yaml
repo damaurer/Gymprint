@@ -1,0 +1,6 @@
+# Changelog im Profil test: das echte Schema plus die Tabellen der Beispiel- und Testmodule.
+databaseChangeLog:
+  - include:
+      file: db/changelog/db.changelog-master.yaml
+  - includeAll:
+      path: db/changelog/test/example/

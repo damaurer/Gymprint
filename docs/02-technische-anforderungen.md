@@ -16,7 +16,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 | Baustein | Aufgabe |
 |---|---|
-| **Gymprint-Monolith** (JHipster, Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, erstellt Programmvorschläge im Hintergrund, berechnet die ausführbaren Übungen je Gym, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
+| **Gymprint-Monolith** (Spring Boot) | Liefert die Angular-PWA als statische Ressourcen aus, stellt die REST-API bereit, führt den KI-Agenten aus, erstellt Programmvorschläge im Hintergrund, berechnet die ausführbaren Übungen je Gym, versendet Web-Push-Nachrichten und plant Erinnerungen. Ein einziges deploybares Artefakt (ausführbares JAR bzw. Container-Image). |
 | **Angular-PWA** | Benutzeroberfläche, Service Worker, vollständige Offline-Kopie der eigenen Daten und eine Synchronisationswarteschlange. Ist Teil des Monolithen und wird mit ihm gebaut. |
 | **PostgreSQL** | Persistenz aller Fachdaten, der Konversationen und der Agentenläufe. |
 | **Keycloak (zentral)** | Zentral betriebener Identity Provider, der auch andere Anwendungen bedienen kann. Gymprint nutzt einen eigenen Realm bzw. Client darin: Login, Rollen, Passwortrichtlinien, Einladungen (Selbstregistrierung abgeschaltet). |
@@ -35,8 +35,8 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 | Thema | LOCALlift | Gymprint |
 |---|---|---|
-| Frontend | React 19, Vite, Tailwind 4 | Angular (Version der jeweiligen JHipster-Generierung), Angular Service Worker bzw. Workbox |
-| Backend | keines | Spring Boot (JHipster-Monolith) |
+| Frontend | React 19, Vite, Tailwind 4 | Angular (aktuelle Hauptversion), Angular Service Worker bzw. Workbox |
+| Backend | keines | Spring Boot (Monolith) |
 | Daten | IndexedDB und localStorage im Browser | PostgreSQL als führende Datenhaltung, im Browser eine vollständige Offline-Kopie der eigenen Daten mit Synchronisation |
 | Identität | keine | zentraler Keycloak, OAuth 2.0 / OIDC, Registrierung nur auf Einladung |
 | KI | wllama (WebAssembly) im Browser, Modell-Download ca. 730 MB | Agent im Server mit Spring AI, Modell eines externen Anbieters, Daten anonymisiert |
@@ -54,24 +54,24 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 | Ebene | Technologie | Bemerkung |
 |---|---|---|
-| Generator | JHipster, aktuelle Hauptversion | Anwendungstyp Monolith, Authentifizierung OAuth 2.0, Datenbank PostgreSQL, Build Maven, Client Angular, i18n aktiviert (Deutsch Standard, Englisch). Entitäten werden in einer JDL-Datei beschrieben und versioniert. |
+| Projektgerüst | Spring Boot und Angular CLI, ohne Generator | Entschieden am 23.11.2026 (E-72): kein JHipster. Backend als Spring-Boot-Monolith mit Maven, Frontend als Angular-Workspace unter `frontend/`, das Maven mit pnpm baut und ins JAR legt. Versionen in ADR 0001 (`docs/adr/`). |
 | Laufzeit | Java 21 LTS oder neuer | Virtuelle Threads für blockierende Aufrufe zum LLM-Anbieter. |
-| Framework | Spring Boot 3, Spring Security, Spring Data JPA, Hibernate | JHipster-Standard. |
+| Framework | Spring Boot 4, Spring Security, Spring Data JPA, Hibernate | Aktuelle Hauptversion; virtuelle Threads aktiv. |
 | Datenbank | PostgreSQL 16 oder neuer | Liquibase für alle Schemaänderungen. |
 | Cache | Caffeine (lokal im Monolithen) | Für Übungsbibliothek und Konfiguration. Kein verteilter Cache nötig. |
 | Identität | Zentraler Keycloak (Version 26 oder neuer) | Eigener Realm `gymprint` oder eigener Client in einem gemeinsamen Realm (Abstimmung mit dem Betrieb des zentralen Keycloak). |
 | KI-Integration | Spring AI (ChatClient, Tool Calling, strukturierte Ausgabe, Advisors) | Festgelegt. Die Anonymisierung wird als Spring-AI-Advisor vor jedem Modellaufruf eingehängt. |
 | Sprachmodell | Leistungsstärkstes verfügbares Modell eines externen Anbieters mit nativem Tool-Calling und strukturierter Ausgabe nach JSON-Schema | Anbieter und Modell über Konfiguration austauschbar (Spring-AI-Abstraktion). Die Wahl des Anbieters ist frei, da nur anonymisierte Daten übermittelt werden. Für die Auswertung der Sprachbefehle wird ein schnelles, kleines Modell desselben oder eines anderen Anbieters konfiguriert. |
 | Push | Web Push Protocol mit VAPID | Java-Bibliothek für Web Push, Schlüssel in der Konfiguration. |
-| Frontend | Angular, Angular Router, ngx-translate (JHipster), Angular Signals für Zustand | Standalone-Komponenten. |
-| Styling | SCSS mit Design-Tokens als CSS Custom Properties | Bootstrap aus der JHipster-Vorlage wird auf Grid und Reboot reduziert oder entfernt. Details im Dokument [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md). |
+| Frontend | Angular, Angular Router, ngx-translate, Angular Signals für Zustand | Standalone-Komponenten, zonenlos. |
+| Styling | SCSS mit Design-Tokens als CSS Custom Properties | Kein Bootstrap; eigenes Designsystem. Details im Dokument [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md). |
 | Spracherkennung | Whisper (kleine Modellgröße, z. B. „tiny“ oder „base“, mehrsprachig, quantisiert) im Browser über WebAssembly bzw. WebGPU in einem Web Worker | Läuft vollständig auf dem Gerät, auch offline. Kein serverseitiger Dienst. Modell wird einmalig geladen und im Cache Storage bzw. OPFS dauerhaft gespeichert. Modellgröße wird im ersten Frontend-Spike anhand von Erkennungsqualität im Studiolärm und Laufzeit auf Mittelklasse-Smartphones gewählt. |
 | Offline | Service Worker, IndexedDB über eine Wrapper-Bibliothek | App-Shell, vollständige lokale Kopie der eigenen Daten, Synchronisationswarteschlange und Abgleich (3.6). |
-| Tests Backend | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL, Keycloak), ArchUnit | JHipster-Standard plus Testcontainers für Keycloak. |
-| Tests Frontend | Jest oder Vitest (je nach JHipster-Version), Angular Testing Library | |
+| Tests Backend | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL, Keycloak), ArchUnit | |
+| Tests Frontend | Vitest (Angular-Standard), Angular Testing Library | |
 | End-to-End | Playwright oder Cypress | Mit mobiler Geräteemulation. |
 | Build | Maven Wrapper, Node für das Frontend | Ein Build erzeugt JAR und Container-Image (Jib). |
-| Paketmanager Frontend | **pnpm**, sicher konfiguriert | Wie in LOCALlift ausschließlich pnpm (Version über `packageManager` festgelegt). Sicherheitsvorgaben: Installation nur mit gesperrter Lockdatei, Ausführung von Installationsskripten nur für freigegebene Pakete, Mindestalter für neue Paketversionen (z. B. 7 Tage) gegen kompromittierte Neuveröffentlichungen, strikte Abhängigkeitsauflösung ohne Zugriff auf nicht deklarierte Pakete, Sicherheitsprüfung (Audit) im Build, automatische Update-Vorschläge über einen Bot mit Review. JHipster-Generierung wird auf pnpm umgestellt. |
+| Paketmanager Frontend | **pnpm**, sicher konfiguriert | Wie in LOCALlift ausschließlich pnpm (Version über `packageManager` festgelegt). Sicherheitsvorgaben: Installation nur mit gesperrter Lockdatei, Ausführung von Installationsskripten nur für freigegebene Pakete, Mindestalter für neue Paketversionen (z. B. 7 Tage) gegen kompromittierte Neuveröffentlichungen, strikte Abhängigkeitsauflösung ohne Zugriff auf nicht deklarierte Pakete, Sicherheitsprüfung (Audit) im Build, automatische Update-Vorschläge über einen Bot mit Review. Auch der Maven-Build ruft pnpm auf. |
 | Abhängigkeiten Backend | Maven mit Prüfung | Abhängigkeitsprüfung auf bekannte Schwachstellen im Build, festgelegte Versionen, Prüfsummen bzw. Signaturprüfung, Software-Stückliste (SBOM) je Release. |
 
 ---
@@ -80,7 +80,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 
 ### 3.1 Schichten und Pakete
 
-Die JHipster-Struktur wird beibehalten und um fachliche Module ergänzt:
+Die technischen Schichten (`domain`, `repository`, `service`, `web.rest`, `security`, `config`) werden um fachliche Module ergänzt; innerhalb eines Moduls gilt dieselbe Schichtung:
 
 | Modul | Inhalt |
 |---|---|
@@ -106,7 +106,7 @@ ArchUnit-Tests stellen sicher, dass Controller nicht direkt auf Repositories zug
 
 - Jede benutzerbezogene Tabelle hat eine Spalte `owner_id`, die auf das Gymprint-Benutzerprofil verweist.
 - Der Eigentümer wird **immer** aus dem Sicherheitskontext ermittelt, nie aus Request-Parametern.
-- Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Generierte JHipster-Methoden ohne Einschränkung werden entfernt.
+- Repositories bieten nur Methoden mit Eigentümer-Einschränkung an. Methoden ohne Einschränkung gibt es nicht.
 - Ein Zugriff auf eine fremde ID liefert „nicht gefunden" (HTTP 404) statt „verboten", um keine Existenz preiszugeben.
 - Integrationstests prüfen für jede Ressource den Zugriff mit einem zweiten Benutzer.
 - **Gym-Daten** sind für alle angemeldeten Personen lesbar (außer Homegyms: diese sind nur für den Eigentümer und für Mitnutzende lesbar, die über einen Teilen-Link beigetreten sind). Schreibzugriff auf öffentliche Gyms haben alle angemeldeten Personen, die nicht von der Gym-Pflege ausgeschlossen sind; auf Homegyms der Eigentümer und, falls beim Teilen erlaubt, die Mitnutzenden. Homegyms erscheinen weder in der Suche noch in der Standortabfrage anderer Personen. Schreibzugriffe werden je Person begrenzt (z. B. höchstens 100 Änderungen pro Tag), um Missbrauch und Fehlbedienung einzudämmen. Im Änderungsverlauf wird die Person intern gespeichert, nach außen aber nicht angezeigt.
@@ -235,21 +235,21 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 
 ### 3.5 Authentifizierung und Autorisierung
 
-**Verfahren:** JHipster-Standard für Monolithen mit OAuth 2.0 gegen den zentralen Keycloak. Der Monolith ist ein vertraulicher OIDC-Client (Authorization Code Flow mit PKCE). Nach dem Login hält der Server die Tokens, der Browser erhält nur ein HttpOnly-Sitzungscookie. Damit gelangen keine Access-Tokens in den Browser-Speicher (Backend-for-Frontend-Muster).
+**Verfahren:** Backend-for-Frontend mit Spring Security (OAuth 2.0 Client) gegen den zentralen Keycloak. Der Monolith ist ein vertraulicher OIDC-Client (Authorization Code Flow mit PKCE). Nach dem Login hält der Server die Tokens, der Browser erhält nur ein HttpOnly-Sitzungscookie. Damit gelangen keine Access-Tokens in den Browser-Speicher (Backend-for-Frontend-Muster).
 
 | Thema | Vorgabe |
 |---|---|
 | Realm | `gymprint` |
 | Client | `gymprint-web`, vertraulich, Standard Flow mit PKCE, Redirect-URIs nur auf die eigene Domain |
-| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Eine eigene Rolle für die Gym-Pflege gibt es nicht; jede angemeldete Person darf Gyms pflegen, solange kein Ausschluss besteht. Abbildung über einen Mapper in den Claim, den JHipster ausliest. |
+| Rollen | Realm-Rollen `ROLE_USER` (Standard für neue Konten) und `ROLE_ADMIN`. Eine eigene Rolle für die Gym-Pflege gibt es nicht; jede angemeldete Person darf Gyms pflegen, solange kein Ausschluss besteht. Abbildung über einen Mapper in den Claim `roles`, den der Monolith ausliest. |
 | Sitzung | Server-Sitzung mit HttpOnly-, Secure- und SameSite=Lax-Cookie. Lebensdauer an die Keycloak-SSO-Sitzung gekoppelt, Refresh-Token serverseitig. Für Studio-Nutzung lange Sitzungen (z. B. 30 Tage „Angemeldet bleiben"). |
-| CSRF | JHipster-Standard: CSRF-Token per Cookie, Angular sendet es als Header mit. |
+| CSRF | CSRF-Token per Cookie `XSRF-TOKEN`, Angular sendet es als Header `X-XSRF-TOKEN` mit. |
 | Logout | RP-initiated Logout bei Keycloak, danach Rückleitung zur Startseite. |
 | Registrierung | Selbstregistrierung im Realm abgeschaltet. Einladung: Gymprint legt über die Admin-API (Service-Account `gymprint-admin-client`, Rechte nur für Benutzer dieses Realms bzw. Clients) einen deaktivierten Benutzer mit der E-Mail an und lässt Keycloak eine E-Mail mit erforderlichen Aktionen versenden (Passwort setzen, E-Mail bestätigen), gültig 7 Tage. Mit der ersten Anmeldung wird der Benutzer aktiv und die Einladung „angenommen“. Abgelaufene Einladungen entfernen den unbestätigten Benutzer. |
 | Benutzerabgleich | Bei jedem Login wird UserProfile aus dem ID-Token aktualisiert (Name, E-Mail, Sprache). |
 | Kontolöschung | Löscht alle Fachdaten in einer Transaktion und danach das Keycloak-Konto über die Admin-API mit einem eigenen Service-Account (`gymprint-admin-client`, nur Recht „manage-users"). |
 | Login-Design | Eigenes Keycloak-Theme im Gymprint-Design, mobil optimiert. |
-| Sicherheitsfunktionen | Brute-Force-Schutz, Passwortrichtlinie, E-Mail-Verifizierung, optional zweiter Faktor (TOTP oder Passkeys). |
+| Sicherheitsfunktionen | Brute-Force-Schutz, Passwortrichtlinie, E-Mail-Verifizierung, zweiter Faktor (TOTP) Pflicht für `ROLE_ADMIN`, Passkeys als Alternative noch offen (ADR 0015). |
 
 **Offline und Sitzung:** Läuft die Sitzung ab, während das Gerät offline ist, bleiben die gepufferten Trainingsdaten im Gerät. Nach erneutem Login wird die Warteschlange übertragen. Der Puffer ist an das Keycloak-Subject gebunden, damit bei Benutzerwechsel auf einem Gerät keine Daten vermischt werden.
 
@@ -589,13 +589,13 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 
 | Bereich | Inhalt |
 |---|---|
-| `core` | Authentifizierung (JHipster-Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
+| `core` | Authentifizierung (Account-Service), HTTP-Interceptors (CSRF, Fehler, Offline-Erkennung), Übersetzung, Konfiguration |
 | `shared` | Design-Komponenten (Buttons, Zahleneingabe mit Plus/Minus, Karten, Chips, Dialoge, Bottom Sheet, Toast), Pipes (Gewichtseinheit, Dauer, Datum), Direktiven |
 | `layout` | App-Rahmen mit Kopfzeile, Bottom-Navigation, Seitenleiste ab Tablet, KI-Schaltfläche, Offline-Banner, Update-Hinweis |
 | `features/dashboard`, `plans`, `workout`, `history`, `exercises`, `nutrition`, `coach`, `program`, `profile`, `gyms`, `rivals`, `settings`, `admin` | Fachliche Bereiche, je per Lazy Loading geladen |
 | `offline` | IndexedDB-Zugriff, Warteschlange, Synchronisationsdienst, Lesecache |
 
-Die von JHipster generierten Entity-CRUD-Seiten werden nicht für Sportler ausgeliefert. Sie dienen höchstens im Admin-Bereich und werden sonst entfernt.
+Es gibt keine generierten Entity-CRUD-Seiten; jede Oberfläche wird fachlich gebaut.
 
 ### 4.2 Zustand
 
@@ -677,7 +677,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-06 | **Beobachtbarkeit:** Health-, Metrics- und Prometheus-Endpunkte (Spring Boot Actuator), strukturierte JSON-Logs mit Korrelations-ID, eigene Metriken für Agentenläufe (Dauer, Iterationen, Fehler, Token) und Push-Versand. |
 | TNFA-07 | **Testabdeckung:** Fachlogik und Agenten-Bausteine mindestens 80 % Zeilenabdeckung. Die Tests aus LOCALlift (Agent, Plan-Generator, Prompts, Tool-Parsing, Werkzeuge, Speicher) dienen als fachliche Vorlage für die neuen Tests. |
 | TNFA-08 | **Portierbarkeit:** Betrieb als Container. Keine Abhängigkeit von einem bestimmten Cloud-Anbieter. |
-| TNFA-09 | **Wartbarkeit:** JDL-Datei, Liquibase-Changelogs und Design-Tokens sind die zentralen, versionierten Quellen. Generierter JHipster-Code wird nur dort angepasst, wo es nötig ist, damit spätere Neugenerierungen möglich bleiben. |
+| TNFA-09 | **Wartbarkeit:** Liquibase-Changelogs und Design-Tokens sind die zentralen, versionierten Quellen. Es gibt keinen generierten Anwendungscode, der neu erzeugbar bleiben muss (E-72). |
 | TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
 | TNFA-11 | **Programmvorschläge:** Ein Vorschlag ist bei Standardlast innerhalb von 2 Minuten nach dem Auslöser fertig (manuell angefordert) bzw. bis 7 Uhr Ortszeit (nächtlich geplant). |
 | TNFA-12 | **Erklärbarkeit:** Jede Begründung in einem Vorschlag muss sich auf gespeicherte Fakten der Grundlage zurückführen lassen. Stichproben werden in Tests gegen die Momentaufnahme geprüft. |
@@ -691,7 +691,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 
 - Branch-Modell wie in LOCALlift: Entwicklung auf `develop`, Releases über Pull Requests nach `main`.
 - CI (GitHub Actions): Build, Backend-Tests mit Testcontainers, Frontend-Tests, Lint, End-to-End-Tests, Abhängigkeits- und Containerprüfung, Container-Image bauen und in eine Registry übertragen.
-- Lokale Entwicklung: Docker-Compose-Dateien von JHipster für PostgreSQL und einen lokalen Keycloak, der den zentralen ersetzt. Für den Agenten wird in Tests ein Platzhalter-Modell verwendet (aufgezeichnete Antworten); echte Anbieteraufrufe nur in gesonderten Integrationstests mit eigenem Schlüssel.
+- Lokale Entwicklung: Docker Compose (`compose.yaml`) für PostgreSQL und einen lokalen Keycloak, der den zentralen ersetzt. Für den Agenten wird in Tests ein Platzhalter-Modell verwendet (aufgezeichnete Antworten); echte Anbieteraufrufe nur in gesonderten Integrationstests mit eigenem Schlüssel.
 - Lieferkette: Paketinstallation nur mit gesperrter Lockdatei, Abhängigkeits- und Containerprüfung, SBOM je Release, signierte Container-Images.
 - Versionsnummer der App sichtbar in den Einstellungen.
 

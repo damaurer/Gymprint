@@ -1,0 +1,81 @@
+# CLAUDE.md – Arbeitsregeln für Gymprint
+
+Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith, der eine Angular-PWA ausliefert, PostgreSQL, Anmeldung über Keycloak (OAuth 2.0 / OIDC, Backend-for-Frontend), KI-Agent auf dem Server mit Spring AI. Kein JHipster (E-72, ADR 0001).
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `pom.xml`, `src/main/java/app/gymprint` | Backend; Schichten und Fachmodule siehe ADR 0001 |
+| `src/main/resources` | `application.yml`, Liquibase unter `db/changelog/` |
+| `keycloak/` | Realm `gymprint` als Code für keycloak-config-cli (`realm/` für alle Umgebungen, `local/` Testkonten `sportler1`/`sportler1`, `sportler2`/`sportler2`, `admin`/`admin` mit TOTP-Pflicht), auch für den Keycloak-Testcontainer; ADR 0015, Betrieb in `docs/betrieb/keycloak.md` |
+| `compose.yaml` | Lokale Dienste: PostgreSQL, Keycloak, Mailpit (http://localhost:8025) |
+| `frontend/` | Angular-Workspace (`src/app/core`, `src/app/layout` (Rahmen), `src/app/features`, Übersetzungen in `public/i18n`, Tokens in `src/styles/tokens.scss`, Musterseite `/design`) |
+| `.github/` | CI (`ci.yml`: Backend, Frontend, Sicherheit, Abhängigkeitsprüfung), Release (`release.yml`), Dependabot; ADR 0004 |
+| `docs/` | Planung (01 bis 07), ADRs unter `docs/adr/` |
+| `klickdummy/` | Statischer Klickdummy (GitHub Pages); nicht anfassen, außer über `klickdummy/tools/build.py` |
+
+## Befehle
+
+Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
+
+| Zweck | Befehl |
+|---|---|
+| Alles bauen und testen (Frontend über pnpm, Backend mit Testcontainers) | `./mvnw verify` |
+| Nur Backend-Tests | `./mvnw verify -Dskip.frontend` |
+| Lokale Dienste starten · stoppen · zurücksetzen | `docker compose up -d` · `docker compose stop` · `docker compose down -v` |
+| Backend starten (Profil `dev`, startet die Compose-Dienste mit) | `./mvnw spring-boot:run -Dskip.frontend` |
+| Frontend mit Live-Reload (Proxy auf :8080) | `cd frontend && pnpm start` |
+| Frontend-Tests (mit Kontrast-, Symbol-, Übersetzungs- und PWA-Prüfung) / Lint / Format | `cd frontend && pnpm test:ci` · `pnpm lint` · `pnpm format:check` |
+| End-to-End-Tests gegen die gebaute App (Backend läuft oder wird gestartet) | `cd frontend && pnpm build && pnpm e2e` (einzelnes Gerät: `pnpm e2e --project=phone-chromium`) |
+| Leistungsbudget prüfen (initiales JS ≤ 250 KB gzip) | `cd frontend && pnpm budget` |
+| Container-Image lokal bauen | `./mvnw package jib:dockerBuild -DskipTests` (Image `gymprint:<version>`) |
+| Image bauen und mit Trivy prüfen | `./mvnw verify -Pimage` |
+| Ohne Schwachstellenprüfung (z. B. offline) | `./mvnw verify -Dskip.trivy` |
+| Lieferkettenhärtung prüfen (Docker und Netz nötig) | `./tools/check-build-hardening.sh` · `cd frontend && ./tools/check-pnpm-hardening.sh` |
+
+## Arbeitsregeln
+
+- Umsetzung nach Fahrplan #2: die offene Aufgabe mit der kleinsten Nummer ist dran (Schritt n = Issue #(23+n)). Ein Issue ist ein Pull Request gegen `develop`, der PR schließt das Issue mit `Closes #…`.
+- Conventional Commits mit Issue-Nummer, z. B. `feat(#54): …`.
+- Definition of Done siehe #2 (Tests grün, i18n, Barrierefreiheit, Offline-Verhalten, Eigentümerprinzip, keine Inhalte in Logs, ADR bei Abweichungen).
+- Sprachen: Dokumentation, Issues und Commit-Texte Deutsch; Code und Bezeichner Englisch; Oberflächentexte nur über Übersetzungsdateien (de, en).
+- Frontend-Abhängigkeiten nur mit exakter Version und über pnpm; die Lockdatei wird mitgeliefert.
+- Neue Pakete nur nach Prüfung von Lizenz, Pflegezustand und Größe; kein `pnpm add` ohne Begründung im PR. Installationsskripte werden in `frontend/pnpm-workspace.yaml` (`allowBuilds`) einzeln freigegeben oder abgelehnt, Audit-Ausnahmen nur mit Begründung und Ablaufdatum (ADR 0002).
+- Backend-Abhängigkeiten ohne Versionsbereiche, `LATEST` oder `RELEASE`; Konflikte über `dependencyManagement` auflösen (Enforcer). Trivy-Ausnahmen nur in `.trivyignore.yaml` mit `statement` und `expired_at` (ADR 0003). Basis-Images immer per Digest.
+- GitHub Actions nur per Commit-SHA mit Versionskommentar, `permissions` je Job minimal (Standard `contents: read`), kein `pull_request_target` (ADR 0004).
+
+## Fachmodule und Schema (ADR 0005)
+
+- Je Fachmodul unter `app.gymprint.<modul>`: `domain` (Entitäten), `repository` (Spring Data), `service` (Transaktionen, DTOs als Records, Abbildung von Hand; MapStruct nur, wenn es spürbar Arbeit spart), `web.rest` (fachliche Endpunkte von Hand). Vorlage: Beispielmodul `src/test/java/app/gymprint/example`.
+- Entitäten erben von `app.gymprint.domain.AbstractEntity`: UUID ohne Generator (Client darf sie setzen, sonst `UUID.randomUUID()` im Dienst), `@Version`, `createdAt`/`updatedAt` in UTC über Auditing. Zeitzone des Sportlers nur für Tagesgrenzen (Profil, #43).
+- Repositories erweitern `Repository<T, UUID>` und deklarieren nur eigentümergebundene Methoden (`findByIdAndOwnerId` …), kein `JpaRepository` mit `findAll`/`findById` für Benutzerdaten.
+- Liquibase: Changelogs je Modul unter `db/changelog/<modul>/NNNN-<beschreibung>.yaml`, Modul per `includeAll` in `db.changelog-master.yaml`. Changeset-ID `<modul>-NNNN-<beschreibung>`, Autor `gymprint`. Ein Changeset je Änderung; bestehende Changesets nie ändern. Spalten umbauen über zwei Releases: erweitern, umstellen, aufräumen. Tabellen und Spalten `snake_case` im Singular; Namen immer angeben: `pk_<tabelle>`, `fk_<tabelle>_<ziel>`, `ux_<tabelle>_<spalten>`, `ix_<tabelle>_<spalten>`. Zeitpunkte `timestamp with time zone`. `ddl-auto: validate` bleibt.
+- Tests: Repository- und Dienst-Tests erben von `app.gymprint.test.AbstractRepositoryIT`, Testdaten über Builder je Entität und `TestIds`. Test-Tabellen unter `src/test/resources/db/changelog/test/`.
+
+## Querschnitt (ADR 0006)
+
+- Fehler als Problem Details mit `type` aus `ProblemTypes` und `errorKey`; fachliche Fehler als Unterklasse von `GymprintException`, Schlüssel in `public/i18n/de.json` und `en.json`. Fremde IDs: `NotFoundException` (404).
+- Logs nur über SLF4J, nie mit Inhalten oder Request-Bodies; neue Abfrageparameter sind im Anfrageprotokoll automatisch maskiert.
+- Teure oder missbrauchbare Endpunkte bekommen `@RateLimited` und eine Grenze unter `gymprint.rate-limits`.
+- CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce.
+- Architekturregeln in `src/test/java/app/gymprint/ArchitectureRules.java`.
+
+## Feste Regeln
+
+- Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).
+- Keine generischen CRUD-Ressourcen nach außen; Benutzer nur in Keycloak (FA-ADM-06).
+- Design-Tokens statt Farbwerten (`--gp-*`, docs/04, ADR 0007): feste Werte nur in `frontend/src/styles/tokens.scss`, Haltepunkte über `@use 'breakpoints' as bp`, Licht und Bewegung über die Klassen aus `styles/_effects.scss`. Neue Text- oder Flächenfarben bekommen ein Paar im Kontrasttest (`frontend/tools/contrast.test.mjs`).
+- Bausteine aus `frontend/src/app/shared/ui/` (ADR 0009) statt eigener Varianten; Referenz unter `/dev/ui` (nur `pnpm start`). Komponententests mit Testing Library über Rollen und Namen und `expectNoA11yViolations()` (axe) aus `src/testing/a11y.ts`. Neue Bildschirme bekommen einen E2E-Test unter `frontend/e2e/<bereich>.e2e.ts` mit `test` aus `e2e/fixtures.ts`; axe prüft dort automatisch hell und dunkel (ADR 0014).
+- Overlays und Formulare (ADR 0010): Rückfragen über `ConfirmService`, Erfassungsmasken und Aktionslisten über `SheetService` (Bottom Sheet, ab 900 px Dialog, Zurück-Geste über `BackStackService`), Felder als `gp-field` mit `[gpInput]`; kein eigenes Overlay neben Angular CDK.
+- App-Rahmen (ADR 0011): neue Bereiche als `features/<bereich>/<bereich>.routes.ts` per `loadChildren`, Titel und Zurück-Ziel über `data` (`PageData`), Seiteninhalt beginnt bei `h2`; Kopfzeilenaktion über `*gpHeaderAction`; Tastaturkürzel nur über `ShortcutService.register`, nie über eigene `keydown`-Listener am Dokument.
+- Sprache und Formate (ADR 0012): Übersetzungen eines Bereichs unter `public/i18n/<bereich>/de.json` und `en.json`, angemeldet per `canMatch: [withAreaTranslations('<bereich>')]`; Schlüssel `bereich.bildschirm.element`. Zahlen, Gewichte, Dauer, Distanz und Daten nur über `FormatService` bzw. die Pipes aus `core/format`; Gewichte immer in kg mit einer Nachkommastelle speichern (`normalizeKg`, `unitToKg`). Sprache, Einheit und Design über `PreferencesService`.
+- Symbole nur über `<gp-icon name="…">` aus `frontend/src/icons/` (ADR 0008); neues Symbol als SVG auf 24 × 24 ablegen, dann `node tools/icons.mjs`. Symbolschaltflächen brauchen einen Namen (`aria-label` oder `label`). Logo über `<gp-logo>`; App-Icons nach Änderung der Marke mit `node tools/app-icons.mjs` neu erzeugen.
+- Offline zuerst: Schreiben lokal und über die Warteschlange (docs/02 §3.6). Service Worker in `frontend/src/sw/sw.ts` ohne Bibliothek, gebaut von `tools/sw-build.mjs` (ADR 0013); Updates aktivieren sich nur nach Bestätigung, Sicherungen vor dem Wechsel über `PwaUpdateService.beforeActivate`. API-Antworten cacht der Service Worker nicht.
+- Anmeldung und Sitzung (ADR 0017): Sitzung und Tokens nur auf dem Server (Spring Session JDBC, Tabelle `http_session`), nie im Browser. Abmelden nur über `AccountService.logout()` (Formular-POST mit CSRF); alles im Rahmen schützt `signedInGuard`. Ein 401 löscht nie lokale Daten, sondern setzt `AccountService.sessionExpired`.
+- Spring-Profile: `dev` gegen die Compose-Dienste, `test` gegen Testcontainers (kein H2). Entwicklungsdaten nur unter `db/changelog/dev/` (Liquibase-Kontext `dev`). Integrationstests importieren `PostgresTestcontainer` und bei Bedarf `KeycloakTestcontainer`.
+- Keine Trainings-, Ernährungs-, Chat- oder Standortinhalte in Logs (TNFA-05). Keine Geheimnisse im Repository; das Client-Geheimnis kommt aus `GYMPRINT_OIDC_CLIENT_SECRET`.
+
+## Verweise
+
+docs/01 fachlich · docs/02 technisch · docs/03 Betrieb · docs/04 Responsive/Mobile First · docs/05 Entscheidungen · docs/06 Übungs-Grundbestand · Fahrplan #2 · ADRs unter `docs/adr/`

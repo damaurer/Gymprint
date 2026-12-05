@@ -1,0 +1,97 @@
+package app.gymprint.config;
+
+import app.gymprint.security.AuthoritiesConstants;
+import app.gymprint.security.ContentSecurityPolicyHeaderWriter;
+import app.gymprint.security.KeycloakAuthoritiesMapper;
+import app.gymprint.security.SessionBackChannelLogoutHandler;
+import app.gymprint.security.TokenRefreshFilter;
+import app.gymprint.web.filter.SpaWebFilter;
+import app.gymprint.web.filter.StaticCacheFilter;
+import app.gymprint.web.rest.errors.ProblemResponseWriter;
+import java.time.Duration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+
+/**
+ * Anmeldung als Backend-for-Frontend: Der Server führt den OAuth-2.0-Code-Flow mit Keycloak aus und hält
+ * die Tokens in der Sitzung; der Browser bekommt nur ein Sitzungscookie und ein CSRF-Cookie (docs/02 §3.5).
+ * Sicherheitsheader siehe ADR 0006; Sitzungsdauer und Token-Erneuerung folgen in #42.
+ */
+@Configuration(proxyBeanMethods = false)
+@EnableWebSecurity
+public class SecurityConfiguration {
+
+    static final String PERMISSIONS_POLICY =
+        "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), " +
+        "midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), interest-cohort=()";
+
+    @Bean
+    SecurityFilterChain securityFilterChain(
+        HttpSecurity http,
+        ClientRegistrationRepository clientRegistrations,
+        ProblemResponseWriter problems,
+        OAuth2AuthorizedClientManager authorizedClients,
+        FindByIndexNameSessionRepository<? extends Session> sessions
+    ) throws Exception {
+        // Abmelden per Formular-POST mit CSRF: Gymprint-Sitzung endet, dann RP-initiierter Logout bei Keycloak (#42)
+        var logoutSuccess = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
+        logoutSuccess.setPostLogoutRedirectUri("{baseUrl}/welcome");
+
+        http
+            .csrf(csrf -> csrf.spa())
+            .authorizeHttpRequests(auth ->
+                auth
+                    .requestMatchers("/management/health", "/management/health/**", "/management/info")
+                    .permitAll()
+                    .requestMatchers("/management/**")
+                    .hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers("/api/**")
+                    .authenticated()
+                    .anyRequest()
+                    .permitAll()
+            )
+            .oauth2Login(login -> login.userInfoEndpoint(userInfo -> userInfo.userAuthoritiesMapper(new KeycloakAuthoritiesMapper())))
+            .oauth2Client(Customizer.withDefaults())
+            .logout(logout -> logout.logoutSuccessHandler(logoutSuccess))
+            // Keycloak meldet beendete SSO-Sitzungen an /logout/connect/back-channel/keycloak
+            .oidcLogout(logout -> logout.backChannel(backChannel -> backChannel.logoutHandler(new SessionBackChannelLogoutHandler(sessions))))
+            // REST-Aufrufe ohne Anmeldung bekommen 401 statt einer Weiterleitung zur Anmeldeseite.
+            .exceptionHandling(exceptions ->
+                exceptions
+                    .defaultAuthenticationEntryPointFor(problems::unauthorized, PathPatternRequestMatcher.pathPattern("/api/**"))
+                    .defaultAccessDeniedHandlerFor(problems::forbidden, PathPatternRequestMatcher.pathPattern("/api/**"))
+            )
+            .headers(headers ->
+                headers
+                    // CSP mit Nonce je Anfrage, keine Inline-Skripte (ContentSecurityPolicyHeaderWriter, ADR 0006)
+                    .addHeaderWriter(new ContentSecurityPolicyHeaderWriter())
+                    .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                    .frameOptions(frame -> frame.deny())
+                    .contentTypeOptions(Customizer.withDefaults())
+                    // Nur über HTTPS (im Betrieb hinter dem Reverse Proxy, forward-headers-strategy); lokal über HTTP nie
+                    .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(Duration.ofDays(365).toSeconds()))
+                    // Kamera (Scannen), Mikrofon (Sprache) und Standort (Gyms) nur für die eigene Seite
+                    .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", PERMISSIONS_POLICY))
+            )
+            // Cache-Header der App-Dateien vor der Vorgabe von Spring Security (no-store), ADR 0013
+            .addFilterBefore(new StaticCacheFilter(), BasicAuthenticationFilter.class)
+            .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
+            // Sitzung an die Keycloak-Sitzung gekoppelt: Access-Token erneuern, bei abgelehntem Refresh abmelden
+            .addFilterAfter(new TokenRefreshFilter(authorizedClients, problems::unauthorized), AuthorizationFilter.class);
+        return http.build();
+    }
+}

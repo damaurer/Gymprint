@@ -1,0 +1,67 @@
+# Update-Vorschläge für alle vier Ökosysteme (E-09, TNFA-04, Issue #26, ADR 0002).
+# - cooldown: neue Versionen erst nach 7 Tagen vorschlagen (wie minimumReleaseAge in
+#   frontend/pnpm-workspace.yaml); Sicherheitsupdates sind davon ausgenommen.
+# - Minor- und Patch-Updates je Ökosystem in einem PR, Major-Updates einzeln.
+# - Dependabot führt nichts automatisch zusammen; jeder PR braucht ein Review
+#   (Branchschutz aus #24, Pflicht-Checks aus #29).
+# Sobald es `develop` gibt (#24), bei jedem Eintrag `target-branch: develop` ergänzen.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      maven-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  # Container-Images in compose.yaml (PostgreSQL, Keycloak). Ein Dockerfile gibt es nicht;
+  # das App-Image baut Jib (#27). Das Testcontainers-Image in
+  # src/test/java/app/gymprint/config/PostgresTestcontainer.java wird von Hand nachgezogen.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]

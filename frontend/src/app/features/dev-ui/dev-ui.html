@@ -1,0 +1,260 @@
+<main class="page">
+  <h1>{{ 'devUi.title' | translate }}</h1>
+  <p class="intro">{{ 'devUi.intro' | translate }}</p>
+
+  <div class="themes">
+    @for (theme of themes; track theme) {
+      <section class="panel" [attr.data-theme]="theme" [attr.aria-labelledby]="'ui-' + theme">
+        <h2 [id]="'ui-' + theme">{{ 'design.theme.' + theme | translate }}</h2>
+
+        <h3>{{ 'devUi.section.numberInput' | translate }}</h3>
+        <gp-card>
+          <gp-number-input
+            [label]="'devUi.sample.weight' | translate"
+            [unit]="'devUi.sample.kg' | translate"
+            [step]="2.5"
+            [max]="500"
+            [(value)]="weight"
+          />
+          <gp-number-input
+            [label]="'devUi.sample.reps' | translate"
+            [unit]="'devUi.sample.repsUnit' | translate"
+            [max]="100"
+            [(value)]="reps"
+          />
+        </gp-card>
+
+        <h3>{{ 'devUi.section.buttons' | translate }}</h3>
+        <div class="row">
+          <button gpButton type="button">{{ 'devUi.sample.start' | translate }}</button>
+          <button gpButton="secondary" type="button">
+            {{ 'devUi.sample.secondary' | translate }}
+          </button>
+          <button gpButton="text" type="button">{{ 'devUi.sample.text' | translate }}</button>
+          <button gpButton="danger" type="button">{{ 'devUi.sample.delete' | translate }}</button>
+          <button
+            gpButton="icon"
+            type="button"
+            [attr.aria-label]="'devUi.sample.search' | translate"
+          >
+            <gp-icon name="search" />
+          </button>
+          <button gpButton size="training" type="button">
+            {{ 'devUi.sample.setDone' | translate }}
+          </button>
+        </div>
+
+        <h3>{{ 'devUi.section.cards' | translate }}</h3>
+        <div class="cards">
+          <gp-card [highlight]="true">
+            <strong>{{ 'devUi.sample.today' | translate }}</strong>
+            <gp-metrics>
+              <gp-metric
+                [label]="'devUi.sample.volume' | translate"
+                value="18.640"
+                [unit]="'devUi.sample.kg' | translate"
+              />
+              <gp-metric [label]="'devUi.sample.sets' | translate" value="16" />
+              <gp-metric
+                [label]="'devUi.sample.duration' | translate"
+                value="52"
+                [unit]="'devUi.sample.minutes' | translate"
+              />
+            </gp-metrics>
+          </gp-card>
+          <gp-card class="narrow">
+            <strong>{{ 'devUi.sample.narrow' | translate }}</strong>
+            <gp-metrics>
+              <gp-metric
+                [label]="'devUi.sample.volume' | translate"
+                value="18.640"
+                [unit]="'devUi.sample.kg' | translate"
+              />
+              <gp-metric [label]="'devUi.sample.sets' | translate" value="16" />
+            </gp-metrics>
+          </gp-card>
+        </div>
+
+        <h3>{{ 'devUi.section.list' | translate }}</h3>
+        <ul gpList>
+          <li>
+            <gp-avatar [name]="people[0]" status="active" /> {{ people[0] }} ·
+            {{ 'ui.avatar.status.active' | translate }}
+          </li>
+          <li><gp-avatar [name]="people[1]" /> {{ people[1] }}</li>
+          <li>
+            <gp-avatar [name]="people[2]" status="muted" /> {{ people[2] }} ·
+            {{ 'ui.avatar.status.muted' | translate }}
+          </li>
+        </ul>
+
+        <h3>{{ 'devUi.section.chips' | translate }}</h3>
+        <div class="row">
+          @for (chip of ['push', 'pull', 'legs']; track chip) {
+            <button
+              gpChip
+              type="button"
+              [selected]="selectedChip() === chip"
+              (click)="selectedChip.set(chip)"
+            >
+              {{ 'devUi.sample.' + chip | translate }}
+            </button>
+          }
+        </div>
+
+        <h3>{{ 'devUi.section.toast' | translate }}</h3>
+        <div class="row">
+          <button gpButton="secondary" type="button" (click)="showToast(false)">
+            {{ 'devUi.sample.showToast' | translate }}
+          </button>
+          <button gpButton="secondary" type="button" (click)="showToast(true)">
+            {{ 'devUi.sample.showToastAction' | translate }}
+          </button>
+        </div>
+
+        <h3>{{ 'devUi.section.skeleton' | translate }}</h3>
+        <div class="skeletons" aria-busy="true">
+          <gp-skeleton shape="circle" />
+          <gp-skeleton shape="text" width="60%" />
+          <gp-skeleton shape="text" width="40%" />
+          <gp-skeleton shape="card" />
+        </div>
+
+        <h3>{{ 'devUi.section.frame' | translate }}</h3>
+        <div class="row">
+          @for (state of aiStates; track state) {
+            <gp-ai-button [state]="state" />
+          }
+        </div>
+        <gp-ai-button
+          variant="entry"
+          state="action"
+          [detail]="'devUi.sample.planProposal' | translate"
+        />
+        <gp-status-bar [offline]="true" [pending]="3" [conflicts]="1" [updateAvailable]="true" />
+
+        <h3>{{ 'devUi.section.overlays' | translate }}</h3>
+        <div class="row">
+          <button gpButton="secondary" type="button" (click)="openPlanMenu()">
+            {{ 'devUi.sample.openPlanMenu' | translate }}
+          </button>
+          <button gpButton="secondary" type="button" (click)="openNutrition()">
+            {{ 'devUi.sample.openNutrition' | translate }}
+          </button>
+          <button gpButton="secondary" type="button" (click)="confirmFinish()">
+            {{ 'devUi.sample.finishTitle' | translate }}
+          </button>
+          <button gpButton="danger" type="button" (click)="confirmDeleteAccount()">
+            {{ 'devUi.sample.deleteAccountTitle' | translate }}
+          </button>
+        </div>
+
+        <h3>{{ 'devUi.section.forms' | translate }}</h3>
+        <gp-card>
+          <gp-field
+            [label]="'devUi.sample.name' | translate"
+            [hint]="'devUi.sample.nameHint' | translate"
+            [required]="true"
+            [error]="name() ? null : ('error.field.notBlank' | translate)"
+          >
+            <input
+              gpInput
+              type="text"
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+            />
+          </gp-field>
+          <gp-field [label]="'devUi.sample.note' | translate">
+            <textarea gpInput rows="3"></textarea>
+          </gp-field>
+          <gp-field [label]="'devUi.sample.goal' | translate">
+            <select gpInput>
+              <option>{{ 'devUi.sample.goalStrength' | translate }}</option>
+              <option>{{ 'devUi.sample.goalFitness' | translate }}</option>
+            </select>
+          </gp-field>
+          <gp-field [label]="'devUi.sample.time' | translate">
+            <input gpInput type="time" value="18:00" />
+          </gp-field>
+          <gp-switch
+            [label]="'devUi.sample.reminders' | translate"
+            [hint]="'devUi.sample.remindersHint' | translate"
+            [(value)]="reminders"
+          />
+          <gp-segmented
+            [label]="'devUi.sample.unit' | translate"
+            [options]="[
+              { value: 'kg', label: 'kg' },
+              { value: 'lb', label: 'lb' },
+            ]"
+            [(value)]="unit"
+          />
+          <gp-weekdays [label]="'devUi.sample.trainingDays' | translate" [(value)]="days" />
+        </gp-card>
+
+        <gp-tabs
+          [label]="'devUi.sample.period' | translate"
+          [tabs]="[
+            { id: 'week', label: 'devUi.sample.week' | translate },
+            { id: 'month', label: 'devUi.sample.month' | translate },
+            { id: 'year', label: 'devUi.sample.year' | translate },
+          ]"
+          [(selected)]="tab"
+        >
+          <p gpTabPanel="week">
+            {{ 'devUi.sample.week' | translate }} · 4 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+          <p gpTabPanel="month">
+            {{ 'devUi.sample.month' | translate }} · 15 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+          <p gpTabPanel="year">
+            {{ 'devUi.sample.year' | translate }} · 160 × {{ 'devUi.sample.sets' | translate }}
+          </p>
+        </gp-tabs>
+
+        <div class="row">
+          <button
+            gpButton="icon"
+            type="button"
+            [gpMenuTriggerFor]="menu"
+            [attr.aria-label]="'devUi.sample.more' | translate"
+          >
+            <gp-icon name="more-vertical" />
+          </button>
+          <ng-template #menu>
+            <div gpMenu>
+              <button gpMenuItem type="button" (triggered)="toastsShow('edit')">
+                <gp-icon name="edit" />{{ 'devUi.sample.edit' | translate }}
+              </button>
+              <button gpMenuItem type="button" (triggered)="toastsShow('duplicate')">
+                <gp-icon name="copy" />{{ 'devUi.sample.duplicate' | translate }}
+              </button>
+            </div>
+          </ng-template>
+          <button gpButton="text" type="button" [gpTooltip]="'devUi.sample.tooltip' | translate">
+            {{ 'devUi.sample.tooltipTrigger' | translate }}
+          </button>
+        </div>
+
+        @if (theme === 'dark') {
+          <gp-action-bar>
+            <button gpButton type="button">{{ 'devUi.sample.save' | translate }}</button>
+          </gp-action-bar>
+        }
+
+        <h3>{{ 'devUi.section.empty' | translate }}</h3>
+        <gp-card>
+          <gp-empty-state
+            icon="plans"
+            [title]="'devUi.sample.emptyTitle' | translate"
+            [text]="'devUi.sample.emptyText' | translate"
+          >
+            <button gpButton type="button" gpEmptyAction>
+              {{ 'devUi.sample.emptyAction' | translate }}
+            </button>
+          </gp-empty-state>
+        </gp-card>
+      </section>
+    }
+  </div>
+</main>

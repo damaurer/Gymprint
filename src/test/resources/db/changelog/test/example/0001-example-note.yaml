@@ -1,0 +1,46 @@
+# Vorlage für ein Modul-Changelog (ADR 0005): ein Changeset je Änderung, Namen für Index und Schlüssel.
+databaseChangeLog:
+  - changeSet:
+      id: example-0001-example-note
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: example_note
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_example_note
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: example_note
+            indexName: ix_example_note_owner_id
+            columns:
+              - column:
+                  name: owner_id

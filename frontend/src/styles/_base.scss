@@ -1,0 +1,25 @@
+// Grundstile auf Basis der Tokens. Jedes Element mit data-theme setzt Grund und Text neu,
+// damit ein Ausschnitt in einem anderen Design (Musterseite) richtig aussieht.
+
+html,
+[data-theme] {
+  background-color: var(--gp-color-ground);
+  color: var(--gp-color-text);
+}
+
+body {
+  font: var(--gp-text-body);
+}
+
+a {
+  color: var(--gp-color-action-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gp-color-action-text);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--gp-color-action-tint);
+}

@@ -1,0 +1,8 @@
+// Globale Stile. Feste Werte nur in styles/tokens.scss; alles andere verwendet var(--gp-*).
+@use 'tokens';
+@use 'fonts';
+@use 'reset';
+@use 'base';
+@use 'effects';
+@use 'overlay';
+@use 'forms';

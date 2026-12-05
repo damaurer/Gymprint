@@ -1,0 +1,88 @@
+:host {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.label {
+  font: var(--gp-text-label);
+  letter-spacing: var(--gp-tracking-label);
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--gp-stepper-size) 1fr var(--gp-stepper-size);
+  align-items: center;
+  gap: var(--gp-space-2);
+}
+
+.step {
+  width: var(--gp-stepper-size);
+  height: var(--gp-stepper-size);
+  border: 0;
+  border-radius: var(--gp-radius-m);
+  background: var(--gp-color-control);
+  color: var(--gp-color-text);
+  font: var(--gp-text-title-m);
+  font-variant-numeric: var(--gp-font-numeric);
+  touch-action: manipulation;
+  user-select: none;
+  --gp-icon-size: 28px;
+  --gp-icon-stroke: 2.2;
+  transition: background-color var(--gp-motion-transition);
+
+  &:active:not([aria-disabled='true']) {
+    background: var(--gp-color-action-tint);
+  }
+
+  /* aria-disabled statt disabled: Der Fokus bleibt an der Grenze auf der Schaltfläche */
+  &[aria-disabled='true'] {
+    color: var(--gp-color-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--gp-space-2);
+  min-width: 0;
+}
+
+.sizer {
+  display: inline-grid;
+  min-width: 0;
+}
+
+.mirror,
+.field {
+  grid-area: 1 / 1;
+  font: var(--gp-text-metric-l);
+}
+
+.mirror {
+  visibility: hidden;
+  white-space: pre;
+}
+
+.field {
+  width: 100%;
+  min-width: 1ch;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gp-radius-s);
+  background: transparent;
+  color: var(--gp-color-text-strong);
+  text-align: center;
+  text-shadow: var(--gp-glow-text);
+  caret-color: var(--gp-color-action);
+}
+
+.unit {
+  font: var(--gp-text-body);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}

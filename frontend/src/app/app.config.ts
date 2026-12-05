@@ -1,0 +1,46 @@
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
+import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+
+import { routes } from './app.routes';
+import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
+import { provideI18n } from './core/i18n/i18n.config';
+import { PreferencesService } from './core/preferences/preferences.service';
+import { InstallService } from './core/pwa/install.service';
+import { PwaUpdateService } from './core/pwa/pwa-update.service';
+import { TranslatedTitleStrategy } from './layout/title-strategy';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+    // Spring Security legt das CSRF-Token im Cookie XSRF-TOKEN ab und erwartet es im Header X-XSRF-TOKEN.
+    provideHttpClient(
+      withFetch(),
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+      // 401 = Sitzung abgelaufen: Hinweis zeigen, lokale Daten behalten (#42)
+      withInterceptors([unauthorizedInterceptor]),
+    ),
+    provideI18n(),
+    // Sprache, Einheit und Design vor dem ersten Bild setzen (gespeicherte Wahl, sonst Browser)
+    provideAppInitializer(() => {
+      inject(PreferencesService);
+    }),
+    // Service Worker im Hintergrund registrieren; das Installationsangebot früh abfangen (#38)
+    provideAppInitializer(() => {
+      inject(InstallService);
+      void inject(PwaUpdateService).start();
+    }),
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
+  ],
+};
