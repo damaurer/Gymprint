@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ProgramService } from '../../core/program/program.service';
+import { daysLeft } from '../../core/program/proposal-review';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
@@ -12,7 +13,8 @@ import { ProposalRequestFlow } from './proposal-flow';
 /**
  * „Programm erstellen lassen“ (#107) im Leerzustand des Programms und auf dem Dashboard (Programmkarte, #76): fragt
  * nach dem Gym (Bottom Sheet), startet die Erstellung im Hintergrund und zeigt danach „Wird erstellt …“, den fertigen
- * Vorschlag oder den Fehlschlag mit „Erneut versuchen“. Zustand aus dem Spiegel (`ProgramService.proposal`), Texte im
+ * Vorschlag („Neuer Plan vorgeschlagen“ mit Zahl der Änderungen, Gültigkeit und „Ansehen“, #108) oder den
+ * Fehlschlag mit „Erneut versuchen“. Zustand aus dem Spiegel (`ProgramService.proposal`), Texte im
  * globalen Bereich `programProposal`, weil Programm und Dashboard die Karte zeigen.
  */
 @Component({
@@ -41,29 +43,23 @@ import { ProposalRequestFlow } from './proposal-flow';
             @if (proposal()?.name; as name) {
               <p class="name">{{ name }}</p>
             }
+            @if (summary(); as line) {
+              <p class="meta gp-num" data-testid="program-proposal-summary">{{ line }}</p>
+            }
             @if (!compact()) {
               @if (proposal()?.explanation; as explanation) {
                 <p class="meta explanation">{{ explanation }}</p>
               }
-              <ul class="days" role="list" data-testid="program-proposal-days">
-                @for (day of proposal()?.days ?? []; track $index) {
-                  <li>
-                    <span class="day">{{ day.label }}</span>
-                    <span class="meta gp-num">{{
-                      'programProposal.open.exercises' | translate: { count: day.exerciseCount }
-                    }}</span>
-                  </li>
-                }
-              </ul>
               @if (!proposal()?.gymChecked) {
                 <p class="meta">{{ 'programProposal.open.notChecked' | translate }}</p>
               }
-              <p class="meta">{{ 'programProposal.open.review' | translate }}</p>
-            } @else {
-              <a gpButton="secondary" routerLink="/program" data-testid="program-proposal-show">{{
-                'programProposal.open.show' | translate
-              }}</a>
             }
+            <a
+              gpButton="primary"
+              routerLink="/program/proposal"
+              data-testid="program-proposal-show"
+              >{{ 'programProposal.open.show' | translate }}</a
+            >
           </div>
         }
         @case ('failed') {
@@ -131,22 +127,6 @@ import { ProposalRequestFlow } from './proposal-flow';
       font: var(--gp-text-body-s);
       color: var(--gp-color-text-secondary);
     }
-    .days {
-      display: grid;
-      gap: var(--gp-space-1);
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .days li {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--gp-space-3);
-    }
-    .day {
-      font: var(--gp-text-body-m);
-    }
     .pulse {
       flex: none;
       width: 12px;
@@ -160,12 +140,41 @@ import { ProposalRequestFlow } from './proposal-flow';
 export class ProgramProposalPanel {
   private readonly programs = inject(ProgramService);
   private readonly flow = inject(ProposalRequestFlow);
+  private readonly translate = inject(TranslateService);
 
   /** Dashboard: nur Status und Verweis auf das Programm. */
   readonly compact = input(false);
 
   protected readonly proposal = this.programs.proposal;
   protected readonly state = computed(() => this.proposal()?.status ?? 'none');
+
+  /** „3 Änderungen · noch 12 Tage“ (docs/04 §5.3 Punkt 1a). */
+  protected readonly summary = computed(() => {
+    const proposal = this.proposal();
+    if (proposal?.status !== 'open') return null;
+    const changes = this.programs.openChanges().filter((change) => change.kind !== 'day').length;
+    const parts: string[] = [];
+    if (proposal.kind === 'new')
+      parts.push(this.t('programProposal.open.days', { count: proposal.days.length }));
+    else parts.push(this.t('programProposal.open.changes', { count: changes }));
+    const left = daysLeft(proposal.validUntil, this.programs.now().getTime());
+    if (left !== null)
+      parts.push(
+        this.t(
+          left === 0
+            ? 'programProposal.review.validToday'
+            : left === 1
+              ? 'programProposal.review.validOne'
+              : 'programProposal.review.valid',
+          { days: left },
+        ),
+      );
+    return parts.join(' · ');
+  });
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params) as string;
+  }
 
   constructor() {
     // Auch wenn „Wird erstellt …“ erst nach dem Laden oder Abgleich erscheint (z. B. aus dem Chat angefordert),

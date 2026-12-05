@@ -174,7 +174,7 @@ describe('ProgramProposalPanel', () => {
     await waitFor(() => expect(watch).toHaveBeenCalled());
   });
 
-  it('shows the finished proposal with its days', async () => {
+  it('shows the finished proposal with a summary and a link to the review', async () => {
     const { view, db } = await setup();
     await db.records(PLAN_PROPOSAL_ENTITY).put(
       proposal('p1', 'open', {
@@ -189,11 +189,14 @@ describe('ProgramProposalPanel', () => {
         },
       }),
     );
-    expect(
-      await screen.findByRole('heading', { name: 'Dein Programmvorschlag ist fertig' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Neuer Plan vorgeschlagen' })).toBeTruthy();
     expect(screen.getByText('Drei Ganzkörpertage passen zu deinem Ziel.')).toBeTruthy();
-    expect(screen.getByTestId('program-proposal-days').textContent).toContain('3 Übungen');
+    expect(screen.getByTestId('program-proposal-summary').textContent).toContain(
+      '2 Trainingstage · Noch 14 Tage gültig',
+    );
+    expect(screen.getByRole('link', { name: 'Ansehen' }).getAttribute('href')).toBe(
+      '/program/proposal',
+    );
     await expectNoA11yViolations(view.container);
   });
 

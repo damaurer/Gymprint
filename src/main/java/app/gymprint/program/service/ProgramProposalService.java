@@ -108,8 +108,11 @@ public class ProgramProposalService {
     /** Eigene Änderung der Person an einem Programmtag (FA-PROG-19). */
     public record ManualChangeView(UUID programDayId, UUID exerciseId, String field, String before, String after, Instant changedAt) {}
 
-    /** Änderung eines früheren Vorschlags mit Entscheidung. */
-    public record PreviousChange(UUID proposalId, String status, String kind, Integer dayIndex, UUID oldExerciseId, UUID newExerciseId, String reason, String decision) {}
+    /**
+     * Änderung eines früheren Vorschlags mit Entscheidung; {@code goal} Hauptziel aus dessen Grundlage (ein abgelehnter
+     * Austausch gilt nach einer Zieländerung nicht mehr, FA-PROG-14).
+     */
+    public record PreviousChange(UUID proposalId, String status, String kind, Integer dayIndex, UUID oldExerciseId, UUID newExerciseId, String reason, String decision, String goal) {}
 
     /**
      * Alles, was der Vorschlagslauf vom Programm braucht (Momentaufnahme, NFA-11). {@code active} leer ohne Programm;
@@ -327,7 +330,11 @@ public class ProgramProposalService {
         );
         if (!decided.isEmpty()) {
             Map<UUID, String> statuses = new java.util.HashMap<>();
-            decided.forEach(p -> statuses.put(p.getId(), p.getStatus()));
+            Map<UUID, String> goals = new java.util.HashMap<>();
+            decided.forEach(p -> {
+                statuses.put(p.getId(), p.getStatus());
+                goals.put(p.getId(), goalOf(p.getBasis()));
+            });
             for (ProposalChange change : proposalChanges.findAllByOwnerIdAndProposalIdIn(ownerId, statuses.keySet())) {
                 previous.add(
                     new PreviousChange(
@@ -338,7 +345,8 @@ public class ProgramProposalService {
                         change.getOldExerciseId(),
                         change.getNewExerciseId(),
                         change.getReason(),
-                        change.getDecision()
+                        change.getDecision(),
+                        goals.get(change.getProposalId())
                     )
                 );
             }
@@ -487,6 +495,16 @@ public class ProgramProposalService {
         interrupted.forEach(item -> changes.record(item.ownerId(), ENTITY, item.id(), SyncChangeKind.UPDATED, item.version()));
         if (!interrupted.isEmpty()) {
             LOG.warn("{} Planvorschläge nach Neustart als fehlgeschlagen markiert", interrupted.size());
+        }
+    }
+
+    /** Hauptziel aus der Grundlage eines Vorschlags ({@code profile.goal}); leer, wenn es fehlt. */
+    private String goalOf(String basis) {
+        try {
+            tools.jackson.databind.JsonNode goal = json.readTree(basis).at("/profile/goal");
+            return goal.isMissingNode() || goal.isNull() ? null : goal.asString();
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 

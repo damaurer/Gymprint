@@ -452,7 +452,8 @@ public final class ProgramDesign {
                 muscles.add(muscle.key());
                 boolean compound = own != null && own.candidate().compound();
                 boolean replace = own == null || !item.executable() || !allowed(summary, profile);
-                Set<UUID> notAgain = rejected.getOrDefault(item.exerciseId(), Set.of());
+                // FA-PROG-14: abgelehnte Austausche nicht wieder, außer die Grundlage hat sich geändert (Übung muss weg)
+                Set<UUID> notAgain = replace ? Set.of() : rejected.getOrDefault(item.exerciseId(), Set.of());
                 List<Option> alternatives = own == null ? List.of() : alternatives(own, pool, profile, inDay, notAgain);
                 List<Option> candidates;
                 if (replace) {
@@ -623,6 +624,10 @@ public final class ProgramDesign {
                         .append(p.currentSets())
                         .append("x")
                         .append(p.currentReps() == null ? "-" : p.currentReps());
+                    if (p.currentRest() != null) {
+                        // ohne die bisherige Pause könnte das Modell sie nicht beibehalten (eine geänderte braucht einen Grund)
+                        days.append(en ? ", rest " : ", Pause ").append(p.currentRest()).append(" s");
+                    }
                     if (p.mustReplace()) {
                         days.append(en ? ", MUST be replaced" : ", MUSS ersetzt werden");
                     } else if (p.fixed()) {

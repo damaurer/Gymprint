@@ -1,0 +1,14 @@
+# Entscheidung über Planvorschläge (#108, docs/02 §3.7.9 „Entscheidung des Sportlers“, ADR 0081).
+# decided_at: Zeitpunkt von Annahme, Teilannahme oder Ablehnung (Quoten in #109/#110). Gründe der Ablehnung stehen als
+# JSON in rejection_reason ({"reasons": [...], "text": "..."}), die Entscheidung je Änderung in proposal_change.decision.
+databaseChangeLog:
+  - changeSet:
+      id: program-0003-proposal-decision
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: plan_proposal
+            columns:
+              - column:
+                  name: decided_at
+                  type: timestamp with time zone

@@ -2,6 +2,7 @@ import { derivedId } from '../exercises/exercise-settings';
 import type { LocalRecord } from '../offline/local-db';
 import type { Plan, PlanExercise } from '../plans/plan';
 import type { OverrideKind, ScheduleDay, ScheduleOverrideInput, ScheduleSession } from './schedule';
+import { type ProposedDay, proposedDays } from './proposal-review';
 
 /** Namen wie die SyncHandler im Modul `program` (#106, ADR 0079). */
 export const PROGRAM_ENTITY = 'training-program';
@@ -287,6 +288,8 @@ export interface PlanProposal {
   readonly name: string | null;
   readonly gymChecked: boolean;
   readonly days: readonly ProposalDay[];
+  /** Vorgeschlagene Version je Tag mit Übungen (#108, Vergleich auf `Planvorschlag`). */
+  readonly proposedDays: readonly ProposedDay[];
 }
 
 const PROPOSAL_STATUSES: readonly ProposalStatus[] = [
@@ -322,6 +325,7 @@ export function toProposal(record: LocalRecord | undefined): PlanProposal | null
     startedAt: record['startedAt'],
     name: typeof version['name'] === 'string' ? version['name'] : null,
     gymChecked: version['gymChecked'] === true,
+    proposedDays: proposedDays(version),
     days: rawDays.map((day) => ({
       label: String(day['label'] ?? ''),
       weekday: typeof day['weekday'] === 'number' ? day['weekday'] : null,

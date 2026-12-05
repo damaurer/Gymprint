@@ -125,7 +125,8 @@ class ProgramDataContributor implements UserDataContributor {
         String failureReason,
         String rejectionReason,
         Instant startedAt,
-        Instant finishedAt
+        Instant finishedAt,
+        Instant decidedAt
     ) {}
 
     record ProposalChangeRecord(
@@ -259,7 +260,8 @@ class ProgramDataContributor implements UserDataContributor {
                     proposal.getFailureReason(),
                     proposal.getRejectionReason(),
                     proposal.getStartedAt(),
-                    proposal.getFinishedAt()
+                    proposal.getFinishedAt(),
+                    proposal.getDecidedAt()
                 )
             );
         }

@@ -128,8 +128,22 @@ public class CoachPlanService {
         return new AddResult(Optional.of(new AddedExercise(saved.getId(), saved.getName(), stored, saved.getExercises().size())), null);
     }
 
-    /** Eine Übung eines neuen Plans des Trainers mit gleichen Sätzen. */
-    public record NewPlanExercise(UUID exerciseId, int sets, Integer reps, Integer restSeconds) {}
+    /**
+     * Eine Übung eines neuen Plans des Trainers mit gleichen Sätzen; {@code trackingType} leer = Standardart der Übung,
+     * {@code weightKg} Zielgewicht je Satz (#108, FR-17), leer ohne.
+     */
+    public record NewPlanExercise(UUID exerciseId, int sets, Integer reps, Integer restSeconds, String trackingType, java.math.BigDecimal weightKg) {
+        public NewPlanExercise(UUID exerciseId, int sets, Integer reps, Integer restSeconds) {
+            this(exerciseId, sets, reps, restSeconds, null, null);
+        }
+    }
+
+    /**
+     * Eine Position eines fortgeschriebenen Programmplans (#108): {@code replacement} leer = die Planübung
+     * {@code planExerciseId} bleibt unverändert (mit allen Sätzen und Gruppen); sonst entsteht sie an ihrer Stelle neu
+     * aus {@code replacement}, in derselben Gruppe und bei gleicher Übung mit derselben ID.
+     */
+    public record PlanItem(UUID planExerciseId, NewPlanExercise replacement) {}
 
     /** Ergebnis von {@link #createAiPlan}. */
     public record CreatedPlan(UUID planId, String name, List<UUID> exerciseIds) {}
@@ -153,6 +167,90 @@ public class CoachPlanService {
         return create(ownerId, app.gymprint.plan.domain.PlanOrigin.AI_PROGRAM, name, description, exercises);
     }
 
+    /**
+     * Schreibt den Plan eines Programmtags fort (#108, Annahme eines Vorschlags, FA-PROG-17): Übungen in der Reihenfolge
+     * von {@code items}, beibehaltene unverändert, Herkunft danach {@code ai_program} („KI Programm“). Gespeichert wie
+     * ein Abgleich über {@link PlanSyncHandler}; ein laufendes Training behält seine Kopie. Fremde und unbekannte Pläne
+     * ergeben 404, eine fehlende beibehaltene Planübung {@code error.validation}.
+     */
+    @Transactional
+    public CreatedPlan updateProgramPlan(UUID ownerId, UUID planId, List<PlanItem> items) {
+        WorkoutPlan plan = plans.findByIdAndOwnerId(planId, ownerId).orElseThrow(app.gymprint.web.rest.errors.NotFoundException::new);
+        @SuppressWarnings("unchecked")
+        List<Object> existing = (List<Object>) codec.toWire(codec.state(plan)).get("exercises");
+        Map<String, Object> byId = new LinkedHashMap<>();
+        for (Object item : existing) {
+            byId.put(String.valueOf(((Map<?, ?>) item).get("id")), item);
+        }
+        List<Object> wire = new ArrayList<>();
+        for (PlanItem item : items) {
+            if (item.replacement() == null) {
+                Object kept = item.planExerciseId() == null ? null : byId.get(item.planExerciseId().toString());
+                if (kept == null) {
+                    throw new app.gymprint.web.rest.errors.GymprintException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST,
+                        app.gymprint.web.rest.errors.ProblemTypes.VALIDATION,
+                        "error.validation"
+                    );
+                }
+                wire.add(kept);
+            } else {
+                wire.add(replacement(item, byId));
+            }
+        }
+        plan.changeOrigin(app.gymprint.plan.domain.PlanOrigin.AI_PROGRAM);
+        handler.apply(plan, "exercises", PlanCodec.exerciseList(codec.parse("exercises", wire)));
+        WorkoutPlan saved = handler.persist(plan, SyncChangeKind.UPDATED);
+        return new CreatedPlan(saved.getId(), saved.getName(), saved.getExercises().stream().map(PlanExercise::getExerciseId).toList());
+    }
+
+    /**
+     * Neue Position an Stelle der Planübung {@code item.planExerciseId()}: Supersatz oder Zirkel bleiben erhalten (sonst
+     * wäre eine Gruppe mit Lücke ungültig). Dieselbe Übung (angepasste Belastung) behält ID, Erfassungsart und
+     * Parameter; ein Zielgewicht gibt es dann nur, wenn die Erfassungsart Gewicht kennt.
+     */
+    private static Map<String, Object> replacement(PlanItem item, Map<String, Object> byId) {
+        Map<?, ?> previous = item.planExerciseId() == null ? null : (Map<?, ?>) byId.get(item.planExerciseId().toString());
+        boolean same = previous != null && item.replacement().exerciseId().toString().equals(String.valueOf(previous.get("exerciseId")));
+        Map<String, Object> next = wireExercise(same ? item.planExerciseId() : UUID.randomUUID(), item.replacement());
+        if (previous == null) {
+            return next;
+        }
+        for (String key : List.of("groupId", "groupType", "groupParams")) {
+            putIfPresent(next, key, previous.get(key));
+        }
+        if (same) {
+            Object tracking = previous.get("trackingType");
+            if (tracking != null) {
+                next.put("trackingType", tracking);
+                if (!"reps_weight".equals(tracking)) {
+                    @SuppressWarnings("unchecked")
+                    List<Map<String, Object>> sets = (List<Map<String, Object>>) next.get("sets");
+                    sets.forEach(set -> set.remove("weightKg"));
+                }
+            }
+            putIfPresent(next, "params", previous.get("params"));
+        }
+        return next;
+    }
+
+    private static Map<String, Object> wireExercise(UUID id, NewPlanExercise exercise) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("id", id.toString());
+        item.put("exerciseId", exercise.exerciseId().toString());
+        putIfPresent(item, "trackingType", exercise.trackingType());
+        List<Map<String, Object>> sets = new ArrayList<>();
+        for (int i = 0; i < exercise.sets(); i++) {
+            Map<String, Object> set = new LinkedHashMap<>();
+            putIfPresent(set, "weightKg", exercise.weightKg());
+            putIfPresent(set, "reps", exercise.reps());
+            putIfPresent(set, "restSeconds", exercise.restSeconds());
+            sets.add(set);
+        }
+        item.put("sets", sets);
+        return item;
+    }
+
     private CreatedPlan create(UUID ownerId, app.gymprint.plan.domain.PlanOrigin origin, String name, String description, List<NewPlanExercise> exercises) {
         WorkoutPlan plan = new WorkoutPlan(UUID.randomUUID(), ownerId);
         plan.changeOrigin(origin);
@@ -162,18 +260,7 @@ public class CoachPlanService {
         }
         List<Object> wire = new ArrayList<>();
         for (NewPlanExercise exercise : exercises) {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("id", UUID.randomUUID().toString());
-            item.put("exerciseId", exercise.exerciseId().toString());
-            List<Map<String, Object>> sets = new ArrayList<>();
-            for (int i = 0; i < exercise.sets(); i++) {
-                Map<String, Object> set = new LinkedHashMap<>();
-                putIfPresent(set, "reps", exercise.reps());
-                putIfPresent(set, "restSeconds", exercise.restSeconds());
-                sets.add(set);
-            }
-            item.put("sets", sets);
-            wire.add(item);
+            wire.add(wireExercise(UUID.randomUUID(), exercise));
         }
         handler.apply(plan, "exercises", PlanCodec.exerciseList(codec.parse("exercises", wire)));
         WorkoutPlan saved = handler.persist(plan, SyncChangeKind.CREATED);

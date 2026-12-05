@@ -14,7 +14,7 @@
 | Check | Inhalt |
 |---|---|
 | **Backend** | `./mvnw verify -Dskip.frontend -Dskip.trivy`: Enforcer, Unit- und Integrationstests mit Testcontainers (PostgreSQL, Keycloak), JaCoCo. Abdeckung als Tabelle in der Job-Zusammenfassung (`tools/ci/coverage-summary.py`), Berichte als Artefakt. |
-| **Frontend** | `pnpm install --frozen-lockfile`, Lint, Prettier, Unit-Tests, Build mit Größenbericht (Datei, Größe, gzip) in der Job-Zusammenfassung; die Budgets in `angular.json` brechen den Build ab. |
+| **Frontend** | `pnpm install --frozen-lockfile`, Lint, Prettier, Unit-Tests mit Abdeckung (Tabelle je Ordner in der Job-Zusammenfassung, HTML-Bericht als Artefakt), Build mit Größenbericht (Datei, Größe, gzip) in der Job-Zusammenfassung; die Budgets in `angular.json` brechen den Build ab. |
 | **Sicherheit** | `pnpm audit --audit-level=high`, die Negativtests aus ADR 0002 und 0003, `./mvnw verify -Pimage` (Trivy über `pom.xml`, `pnpm-lock.yaml` und das Image), SBOMs als Artefakt. |
 | **Abhängigkeitsprüfung** | `dependency-review-action` (Schwere `high`) für neue Abhängigkeiten im PR. |
 | **End-to-End** | Playwright mit axe und Ladezeitmessung gegen die gebaute App mit den Compose-Diensten (seit #39, ADR 0014). |
@@ -43,7 +43,7 @@ Prüfung durch Betreiber: `cosign verify` und `gh attestation verify`, Befehle i
 
 ### Abdeckung
 
-JaCoCo (0.8.16) misst Unit- und Integrationstests gemeinsam. Der Grenzwert von 80 % (TNFA-07) wird je Paket gemeldet (⚠️), aber erst ab Phase 3 erzwungen. Die Frontend-Abdeckung braucht `@vitest/coverage-v8`. Das Paket lässt sich heute nicht hinzufügen: pnpm müsste dafür Teile der Lockdatei neu auflösen, und dort liegen Pakete aus #25 (`@babel/*` 8.1.3 über `@angular/build` 22.3.0), die jünger als 7 Tage sind. Eine Ausnahme in `minimumReleaseAgeExclude` wäre kein Notfall im Sinne von ADR 0002. Das Paket kommt ab dem 28.11.2026 mit eigenem kleinen PR; danach erscheint die Frontend-Abdeckung ebenfalls in der Job-Zusammenfassung.
+JaCoCo (0.8.16) misst Unit- und Integrationstests gemeinsam. Der Grenzwert von 80 % (TNFA-07) wird je Paket gemeldet (⚠️), aber erst ab Phase 3 erzwungen. Die Frontend-Abdeckung misst Vitest mit `@vitest/coverage-v8` (seit 28.11.2026; vorher lagen `@babel/*` 8.1.3 aus #25 noch innerhalb der Mindestreife von 7 Tagen, eine Ausnahme in `minimumReleaseAgeExclude` wäre kein Notfall im Sinne von ADR 0002 gewesen). Der Frontend-Job ruft `pnpm test:ci --coverage` auf; `tools/ci/frontend-coverage-summary.py` fasst `coverage/gymprint/coverage-summary.json` je Ordner unter `src/` als Tabelle in der Job-Zusammenfassung zusammen, der HTML-Bericht liegt als Artefakt `frontend-abdeckung` bereit. Grenzwert und Meldung wie im Backend (⚠️ unter 80 %, bis Phase 3 nicht erzwungen); welche Dateien zählen, steht in `angular.json` (`coverageInclude`/`coverageExclude`).
 
 ### Private Repositories
 

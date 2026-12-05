@@ -49,6 +49,7 @@
     "@playwright/test": "1.65.1",
     "@testing-library/angular": "19.6.0",
     "@testing-library/dom": "10.4.2",
+    "@vitest/coverage-v8": "4.1.12",
     "angular-eslint": "22.8.0",
     "axe-core": "4.14.0",
     "esbuild": "0.28.2",

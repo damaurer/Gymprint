@@ -1027,8 +1027,8 @@
     },
     "planProposal": {
       "type": "object",
-      "description": "Programmvorschlag (#107): Status generating, open, superseded, failed (später accepted, rejected, partially_accepted, expired, #108); vorgeschlagene Version und Momentaufnahme (Fakten mit IDs, Gesundheit nur mit Einwilligung) als JSON.",
-      "required": ["id", "programId", "previousProposalId", "status", "trigger", "triggerRule", "kind", "gymId", "feedback", "validUntil", "explanation", "proposedVersion", "basis", "failureReason", "rejectionReason", "startedAt", "finishedAt"],
+      "description": "Programmvorschlag (#107): Status generating, open, superseded, failed, accepted, partially_accepted, rejected, expired (#108; rejectionReason als JSON mit Gründen und Freitext); vorgeschlagene Version und Momentaufnahme (Fakten mit IDs, Gesundheit nur mit Einwilligung) als JSON.",
+      "required": ["id", "programId", "previousProposalId", "status", "trigger", "triggerRule", "kind", "gymId", "feedback", "validUntil", "explanation", "proposedVersion", "basis", "failureReason", "rejectionReason", "startedAt", "finishedAt", "decidedAt"],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "format": "uuid" },
@@ -1047,7 +1047,8 @@
         "failureReason": { "$ref": "#/$defs/nullableString" },
         "rejectionReason": { "$ref": "#/$defs/nullableString" },
         "startedAt": { "type": "string", "format": "date-time" },
-        "finishedAt": { "$ref": "#/$defs/nullableTime" }
+        "finishedAt": { "$ref": "#/$defs/nullableTime" },
+        "decidedAt": { "$ref": "#/$defs/nullableTime" }
       }
     },
     "proposalChange": {

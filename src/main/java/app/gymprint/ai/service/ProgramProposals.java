@@ -4,11 +4,15 @@ import app.gymprint.ai.domain.AgentRun;
 import app.gymprint.ai.domain.AiTask;
 import app.gymprint.ai.tool.ProgramProposalJob;
 import app.gymprint.ai.tool.ToolModel;
+import app.gymprint.notification.service.PushDispatcher;
+import app.gymprint.notification.service.PushMessage;
+import app.gymprint.notification.service.PushOccasion;
 import app.gymprint.program.service.ProgramProposalService;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -20,6 +24,7 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,6 +34,8 @@ import org.springframework.stereotype.Service;
  * Die Erstellung selbst ({@link ProgramProposalJob}) bekommt hier ihre Modelle, beide im selben Lauf von
  * {@link AiGateway} (Anonymisierung, Ausfallschutz). Kennzahlen {@code gymprint.program.proposal.duration} (Tags
  * {@code trigger}, {@code outcome}) und {@code gymprint.program.proposal.failures} (Tag {@code reason}), nie Inhalte.
+ * Ein fertiger Vorschlag meldet sich per Push „Neuer Planvorschlag“ ({@link PushOccasion#PLAN_PROPOSAL}, Schalter in
+ * den Einstellungen, #92, FA-PROG-16); Antippen öffnet {@code /program/proposal}.
  */
 @Service
 public class ProgramProposals {
@@ -42,6 +49,8 @@ public class ProgramProposals {
     private final AgentRunQueue queue;
     private final CoachQuota quota;
     private final ObjectProvider<MeterRegistry> meters;
+    private final PushDispatcher push;
+    private final MessageSource texts;
 
     ProgramProposals(
         ProgramProposalService proposals,
@@ -50,8 +59,12 @@ public class ProgramProposals {
         AiAccessGuard guard,
         AgentRunQueue queue,
         CoachQuota quota,
-        ObjectProvider<MeterRegistry> meters
+        ObjectProvider<MeterRegistry> meters,
+        PushDispatcher push,
+        MessageSource texts
     ) {
+        this.push = push;
+        this.texts = texts;
         this.proposals = proposals;
         this.job = job;
         this.gateway = gateway;
@@ -114,6 +127,8 @@ public class ProgramProposals {
             outcome = result.status();
             if ("failed".equals(result.status())) {
                 failure(result.reason());
+            } else if ("open".equals(result.status())) {
+                notifyReady(ownerId);
             }
         } catch (AiUnavailableException e) {
             outcome = "failed";
@@ -143,6 +158,25 @@ public class ProgramProposals {
                 .tag("outcome", finalOutcome)
                 .register(registry)
                 .record(Duration.ofNanos(System.nanoTime() - began));
+        }
+    }
+
+    /** Push „Neuer Planvorschlag“ (FA-PROG-16), ohne Inhalte des Vorschlags; Fehler beim Versand ändern nichts. */
+    private void notifyReady(UUID ownerId) {
+        try {
+            push.send(
+                ownerId,
+                PushOccasion.PLAN_PROPOSAL,
+                locale -> new PushMessage(
+                    texts.getMessage("program.proposal.title", null, locale),
+                    texts.getMessage("program.proposal.body", null, locale),
+                    "/program/proposal",
+                    "gp-plan-proposal",
+                    List.of()
+                )
+            );
+        } catch (RuntimeException e) {
+            LOG.warn("Push zum Planvorschlag nicht versendet ({})", e.getClass().getSimpleName());
         }
     }
 

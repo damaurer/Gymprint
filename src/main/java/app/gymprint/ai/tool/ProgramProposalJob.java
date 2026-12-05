@@ -114,9 +114,14 @@ public class ProgramProposalJob {
         }
         ProgramProposalService.ProposalContext context = found.get();
         String language = run.language();
+        // Rückfrage (#108, FA-PROG-13): Wunsch als Bedingungen für Rahmen und Auswahl
+        ProgramWish.Constraints wish = ProgramWish.Constraints.NONE;
+        if (context.feedback() != null && !context.feedback().isBlank()) {
+            wish = wish(context.feedback(), run, selection, language);
+        }
         Snapshot snapshot;
         try {
-            snapshot = snapshot(ownerId, context, run, language);
+            snapshot = snapshot(ownerId, context, run, language, wish);
         } catch (NotFoundException e) {
             proposals.fail(ownerId, proposalId, "gym_unavailable", null);
             return new Outcome("failed", "gym_unavailable", 0);
@@ -193,12 +198,32 @@ public class ProgramProposalJob {
     /** Trainingstreue seit Versionsbeginn: Einheiten und erwartete Einheiten. */
     record Adherence(int sessions, int expected) {}
 
+    /** Bedingungen aus dem Wunsch: Schema-Aufruf, ergänzt um die Erkennung ohne Modell; Fehler des Modells zählen nicht. */
+    ProgramWish.Constraints wish(String feedback, AiRun run, ToolModel selection, String language) {
+        ProgramWish.Constraints result = ProgramWish.Constraints.NONE;
+        try {
+            Optional<String> answer = selection.complete(
+                new ToolModel.Structured(ProgramWish.prompt(run.text(feedback), language), ProgramWish.schema(json), ProgramWish.format(language), 200, 0.0)
+            );
+            if (answer.isPresent()) {
+                result = ProgramWish.parse(run.restoreText(answer.get()), json);
+            }
+        } catch (RuntimeException e) {
+            LOG.info("Wunsch zum Programmvorschlag ohne Modell gelesen ({})", e.getClass().getSimpleName());
+        }
+        return result.merge(ProgramWish.fallback(feedback));
+    }
+
     Snapshot snapshot(UUID ownerId, ProgramProposalService.ProposalContext context, AiRun run, String language) {
+        return snapshot(ownerId, context, run, language, ProgramWish.Constraints.NONE);
+    }
+
+    Snapshot snapshot(UUID ownerId, ProgramProposalService.ProposalContext context, AiRun run, String language, ProgramWish.Constraints wishConstraints) {
         ProfileService.CoachProfile coach = profiles.coachProfile(ownerId);
         boolean consent = coach.health().isPresent();
         List<String> areas = coach.health().map(ProfileService.HealthData::bodyAreas).orElse(List.of());
         List<String> movements = coach.health().map(ProfileService.HealthData::avoidedMovements).orElse(List.of());
-        ProgramDesign.Profile profile = new ProgramDesign.Profile(
+        ProgramDesign.Profile base = new ProgramDesign.Profile(
             coach.mainGoal(),
             coach.experience(),
             coach.daysPerWeek(),
@@ -248,6 +273,31 @@ public class ProgramProposalJob {
         } else {
             visible = common(ownerId, language);
         }
+        // Wunsch: passende Übungen gelten als ausgeschlossen (auch bisherige des Programms, dann austauschpflichtig)
+        Map<UUID, ExerciseSummaryDto> currentVisible = Map.of();
+        if (context.hasProgram()) {
+            Set<UUID> currentIds = new LinkedHashSet<>();
+            context.days().forEach(d -> d.plan().ifPresent(p -> p.exercises().forEach(e -> currentIds.add(e.exerciseId()))));
+            currentVisible = refs.visible(currentIds, ownerId);
+        }
+        Set<UUID> wished = new LinkedHashSet<>();
+        if (!wishConstraints.isEmpty()) {
+            visible.values().stream().filter(e -> ProgramWish.excludes(wishConstraints, e)).forEach(e -> wished.add(e.id()));
+            currentVisible.values().stream().filter(e -> ProgramWish.excludes(wishConstraints, e)).forEach(e -> wished.add(e.id()));
+        }
+        ProgramDesign.Profile profile = wished.isEmpty()
+            ? base
+            : new ProgramDesign.Profile(
+                base.goal(),
+                base.experience(),
+                base.daysPerWeek(),
+                base.sessionMinutes(),
+                base.avoidedPatterns(),
+                base.avoidedMuscles(),
+                union(base.excluded(), wished),
+                base.favorites(),
+                base.disliked()
+            );
         List<ProgramDesign.Option> pool = new ArrayList<>();
         visible
             .values()
@@ -288,11 +338,14 @@ public class ProgramProposalJob {
         boolean wish = context.feedback() != null && !context.feedback().isBlank();
         if (context.hasProgram() && context.days().size() == profile.days()) {
             Set<UUID> executableIds = visible.keySet();
+            // FA-PROG-14: abgelehnte Austausche nicht wieder, solange die Grundlage gleich ist (gleiches Ziel; eine Übung,
+            // die ersetzt werden muss, darf wieder alles bekommen, siehe ProgramDesign.updateFrame)
             Map<UUID, Set<UUID>> rejected = new HashMap<>();
             context
                 .previousChanges()
                 .stream()
                 .filter(c -> "rejected".equals(c.decision()) && c.oldExerciseId() != null && c.newExerciseId() != null)
+                .filter(c -> c.goal() == null || java.util.Objects.equals(c.goal(), coach.mainGoal()))
                 .forEach(c -> rejected.computeIfAbsent(c.oldExerciseId(), k -> new HashSet<>()).add(c.newExerciseId()));
             // Nur Änderungen an Übungen fixieren eine Position; eine Verschiebung des Wochentags (ohne Übung) nicht
             Set<UUID> manual = new HashSet<>();
@@ -307,9 +360,6 @@ public class ProgramProposalJob {
                         removedByUser.computeIfAbsent(c.programDayId(), k -> new HashSet<>()).add(c.exerciseId());
                     }
                 });
-            Set<UUID> currentIds = new LinkedHashSet<>();
-            context.days().forEach(d -> d.plan().ifPresent(p -> p.exercises().forEach(e -> currentIds.add(e.exerciseId()))));
-            Map<UUID, ExerciseSummaryDto> currentVisible = refs.visible(currentIds, ownerId);
             List<ProgramDesign.CurrentDay> current = new ArrayList<>();
             boolean mustReplace = false;
             for (ProgramProposalService.ContextDay day : context.days()) {
@@ -341,7 +391,9 @@ public class ProgramProposalJob {
             }
             String kind = ProgramDesign.updateKind(mustReplace, stats.values(), wish);
             frame = ProgramDesign.updateFrame(kind, current, pool, profile, language, gymId != null, rejected);
-            if (mustReplace) {
+            if (!wished.isEmpty()) {
+                triggerRule = "user_request";
+            } else if (mustReplace) {
                 triggerRule = "exercise_unavailable";
             } else if (stats.values().stream().anyMatch(ProgramDesign.ExerciseStats::stagnated)) {
                 triggerRule = "stagnation";
@@ -441,8 +493,29 @@ public class ProgramProposalJob {
             .forEach(c -> fact(facts, "decision", (en ? "Rejected earlier: " : "Früher abgelehnt: ") + value(c.reason()) + " " + Optional.ofNullable(optionIds.get(c.newExerciseId())).orElse("")));
         if (wish) {
             fact(facts, "request", (en ? "Wish of the user: " : "Wunsch der Person: ") + run.text(context.feedback()));
+            if (!wished.isEmpty()) {
+                Map<UUID, ExerciseSummaryDto> named = new LinkedHashMap<>(visible);
+                named.putAll(currentVisible);
+                fact(
+                    facts,
+                    "request",
+                    (en ? "Excluded on request: " : "Auf Wunsch ausgeschlossen: ") + String.join(", ", wished.stream().limit(10).map(named::get).filter(java.util.Objects::nonNull).map(e -> refs.id(e, run)).toList())
+                );
+            }
+            if (!wishConstraints.avoidEquipment().isEmpty()) {
+                fact(facts, "request", (en ? "Avoid equipment: " : "Geräte meiden: ") + String.join(", ", wishConstraints.avoidEquipment()));
+            }
+            if (!wishConstraints.preferEquipment().isEmpty()) {
+                fact(facts, "request", (en ? "Prefer equipment: " : "Geräte bevorzugen: ") + String.join(", ", wishConstraints.preferEquipment()));
+            }
         }
         return new Snapshot(context, profile, consent, List.copyOf(missing), coach.preferredWeekdays(), gymId, devices, stats, adherence, frame, List.copyOf(facts), triggerRule);
+    }
+
+    private static Set<UUID> union(Set<UUID> a, Set<UUID> b) {
+        Set<UUID> result = new LinkedHashSet<>(a);
+        result.addAll(b);
+        return result;
     }
 
     private static UUID key(UUID dayId, UUID exerciseId) {

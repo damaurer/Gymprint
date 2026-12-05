@@ -156,7 +156,12 @@
     },
     "program": {
       "missing": "Es gibt noch kein aktives Programm.",
-      "proposalLimit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern. Versuche es morgen wieder."
+      "proposalLimit": "Für heute kannst du keinen weiteren Programmvorschlag anfordern. Versuche es morgen wieder.",
+      "proposalClosed": "Über diesen Vorschlag ist schon entschieden.",
+      "proposalExpired": "Der Vorschlag ist abgelaufen.",
+      "proposalOutdated": "Der Vorschlag passt nicht mehr zu deinem Programm.",
+      "proposalManualChanges": "Du hast dein Programm seit dem Vorschlag selbst geändert.",
+      "proposalMix": "Diese Auswahl ergibt kein gültiges Programm."
     },
     "workout": {
       "alreadyActive": "Es läuft schon ein anderes Training. Setze es fort oder verwirf es, bevor du ein neues startest.",
@@ -1544,11 +1549,12 @@
       "text": "Das dauert meist unter zwei Minuten. Du kannst die App solange weiter nutzen."
     },
     "open": {
-      "title": "Dein Programmvorschlag ist fertig",
+      "title": "Neuer Plan vorgeschlagen",
       "exercises": "{{count}} Übungen",
       "notChecked": "Nicht gegen ein Gym geprüft: verbreitete Geräte.",
-      "review": "Ansehen und übernehmen folgt in Kürze; bis dahin bleibt dein Programm, wie es ist.",
-      "show": "Vorschlag ansehen"
+      "show": "Ansehen",
+      "changes": "{{count}} Änderungen",
+      "days": "{{count}} Trainingstage"
     },
     "failed": {
       "title": "Das hat nicht geklappt",
@@ -1561,6 +1567,123 @@
       "unavailable": "Der KI-Trainer ist gerade nicht verfügbar.",
       "gym": "Dieses Gym ist nicht mehr verfügbar.",
       "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+    },
+    "action": {
+      "reason": "Ein Planvorschlag wartet auf deine Entscheidung."
+    },
+    "reason": {
+      "stagnation": "Stagnation",
+      "equipment_unavailable": "Gerät nicht verfügbar",
+      "new_limitation": "Neue Einschränkung",
+      "goal_change": "Passt zum Ziel",
+      "variety": "Abwechslung",
+      "often_skipped": "Oft übersprungen",
+      "user_request": "Dein Wunsch",
+      "new_program": "Neues Programm"
+    },
+    "rejectReason": {
+      "too_many_changes": "Zu viele Änderungen",
+      "exercises_disliked": "Übungen gefallen mir nicht",
+      "too_hard": "Zu schwer",
+      "too_easy": "Zu leicht",
+      "schedule": "Passt nicht in meine Woche",
+      "equipment": "Geräte passen nicht",
+      "other": "Anderer Grund"
+    },
+    "review": {
+      "eyebrow": "Planvorschlag",
+      "kind": {
+        "intensity": "Intensität angepasst",
+        "rebuild": "Programm überarbeitet",
+        "new": "Neues Programm"
+      },
+      "valid": "Noch {{days}} Tage gültig",
+      "validOne": "Noch 1 Tag gültig",
+      "validToday": "Heute noch gültig",
+      "daysLabel": "Trainingstage",
+      "dayChanges": "{{count}} Änderungen",
+      "countsNew": "{{days}} Trainingstage · {{exercises}} Übungen",
+      "count": {
+        "replaced": "{{count}} ersetzt",
+        "adjusted": "{{count}} angepasst",
+        "removed": "{{count}} entfernt",
+        "unchanged": "{{count}} unverändert"
+      },
+      "explanationLink": "Ganze Erklärung",
+      "explanationTitle": "Erklärung des Trainers",
+      "close": "Schließen",
+      "cancel": "Abbrechen",
+      "kindOf": {
+        "exchange": "Ersetzt",
+        "intensity": "Angepasst",
+        "up": "Angepasst: erhöht",
+        "down": "Angepasst: reduziert",
+        "remove": "Entfernt",
+        "day": "Neuer Trainingstag"
+      },
+      "before": "Bisher",
+      "after": "Neu",
+      "removedTarget": "Entfällt",
+      "load": "{{sets}} × {{reps}}",
+      "loadSets": "{{sets}} Sätze",
+      "choice": "Auswahl für diese Änderung",
+      "take": "Übernehmen",
+      "keep": "Behalten",
+      "takeChosen": "Auswahl: Übernehmen",
+      "keepChosen": "Auswahl: Behalten",
+      "cardLabel": "{{kind}}. Bisher: {{before}}. Neu: {{after}}. Grund: {{reason}}. {{explanation}} {{choice}}. Leertaste wechselt die Auswahl.",
+      "noChanges": "An diesem Tag ändert sich nichts.",
+      "showUnchanged": "{{count}} unverändert anzeigen",
+      "hideUnchanged": "{{count}} unveränderte ausblenden",
+      "unchanged": "unverändert",
+      "unknownExercise": "Unbekannte Übung",
+      "accept": "Annehmen",
+      "acceptSome": "{{accepted}} von {{total}} Änderungen annehmen",
+      "moreLabel": "Weitere Entscheidungen",
+      "reject": "Ablehnen",
+      "ask": "Rückfrage stellen",
+      "offline": "Entscheiden geht nur online, weil der Vorschlag gegen deinen aktuellen Stand geprüft wird. Ansehen kannst du ihn trotzdem.",
+      "accepted": "Angenommen. Die neue Fassung gilt ab dem nächsten Training.",
+      "acceptedSome": "Teilweise angenommen. Behaltene Übungen bleiben im Plan.",
+      "rejected": "Abgelehnt. Dein Programm bleibt, wie es ist.",
+      "asked": "Der Trainer überarbeitet den Vorschlag.",
+      "manual": {
+        "title": "Du hast dein Programm geändert",
+        "message": "Seit dem Vorschlag hast du {{count}} Änderungen selbst gemacht. Sie bleiben, wo der Vorschlag die Übung nicht ausdrücklich betrifft.",
+        "confirm": "Trotzdem annehmen"
+      },
+      "error": {
+        "offline": "Nur mit Verbindung möglich.",
+        "closed": "Über diesen Vorschlag ist schon entschieden.",
+        "expired": "Der Vorschlag ist abgelaufen. Dein Programm bleibt, wie es ist.",
+        "outdated": "Der Vorschlag passt nicht mehr zu deinem Programm. Fordere einen neuen an.",
+        "limit": "Für heute kannst du keine weitere Rückfrage stellen.",
+        "unavailable": "Der KI-Trainer ist gerade nicht verfügbar.",
+        "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
+        "mix": {
+          "duplicate": "So steht „{{name}}“ zweimal am Tag. Behalte auch diese Änderung oder übernimm die andere.",
+          "emptyDay": "So bliebe der Tag leer. Behalte „{{name}}“."
+        }
+      },
+      "none": {
+        "title": "Kein offener Vorschlag",
+        "text": "Sobald der Trainer etwas vorschlägt, kannst du es hier prüfen.",
+        "back": "Zum Programm"
+      }
+    },
+    "reject": {
+      "title": "Vorschlag ablehnen",
+      "text": "Dein Programm bleibt, wie es ist. Gründe sind freiwillig und helfen beim nächsten Vorschlag.",
+      "reasons": "Gründe",
+      "note": "Was sollen wir anders machen? (freiwillig)",
+      "confirm": "Ablehnen"
+    },
+    "ask": {
+      "title": "Rückfrage stellen",
+      "text": "Der Trainer erstellt daraus einen überarbeiteten Vorschlag, der diesen ersetzt.",
+      "label": "Dein Wunsch",
+      "placeholder": "z. B. Bitte keine Beinpresse",
+      "confirm": "Senden"
     }
   }
 }

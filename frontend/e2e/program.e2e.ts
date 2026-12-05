@@ -122,9 +122,7 @@ test.describe('Programm (#106)', () => {
     const { page } = await person(browser, info);
     await page.goto('/program');
     await expect(page.getByTestId('program-empty')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Programm erstellen lassen' })).toHaveAttribute(
-      'href',
-      '/coach',
-    );
+    // seit #107 fordert der Leerzustand den Vorschlag direkt an (Sheet mit Gym-Auswahl)
+    await expect(page.getByRole('button', { name: 'Programm erstellen lassen' })).toBeVisible();
   });
 });

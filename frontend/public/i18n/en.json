@@ -156,7 +156,12 @@
     },
     "program": {
       "missing": "There is no active program yet.",
-      "proposalLimit": "You cannot request another program proposal today. Please try again tomorrow."
+      "proposalLimit": "You cannot request another program proposal today. Please try again tomorrow.",
+      "proposalClosed": "This proposal has already been decided.",
+      "proposalExpired": "The proposal has expired.",
+      "proposalOutdated": "The proposal no longer fits your program.",
+      "proposalManualChanges": "You changed your program yourself since the proposal.",
+      "proposalMix": "This selection does not result in a valid program."
     },
     "workout": {
       "alreadyActive": "Another workout is already running. Continue or discard it before starting a new one.",
@@ -1544,11 +1549,12 @@
       "text": "This usually takes less than two minutes. You can keep using the app."
     },
     "open": {
-      "title": "Your program proposal is ready",
+      "title": "New plan proposed",
       "exercises": "{{count}} exercises",
       "notChecked": "Not checked against a gym: common equipment.",
-      "review": "Reviewing and accepting follows shortly; until then your program stays as it is.",
-      "show": "View proposal"
+      "show": "Review",
+      "changes": "{{count}} changes",
+      "days": "{{count}} training days"
     },
     "failed": {
       "title": "That did not work",
@@ -1561,6 +1567,123 @@
       "unavailable": "The AI coach is not available right now.",
       "gym": "This gym is no longer available.",
       "failed": "That did not work. Please try again in a moment."
+    },
+    "action": {
+      "reason": "A plan proposal is waiting for your decision."
+    },
+    "reason": {
+      "stagnation": "Stagnation",
+      "equipment_unavailable": "Equipment unavailable",
+      "new_limitation": "New limitation",
+      "goal_change": "Fits your goal",
+      "variety": "Variety",
+      "often_skipped": "Often skipped",
+      "user_request": "Your request",
+      "new_program": "New program"
+    },
+    "rejectReason": {
+      "too_many_changes": "Too many changes",
+      "exercises_disliked": "I don't like the exercises",
+      "too_hard": "Too hard",
+      "too_easy": "Too easy",
+      "schedule": "Doesn't fit my week",
+      "equipment": "Equipment doesn't fit",
+      "other": "Other reason"
+    },
+    "review": {
+      "eyebrow": "Plan proposal",
+      "kind": {
+        "intensity": "Intensity adjusted",
+        "rebuild": "Program revised",
+        "new": "New program"
+      },
+      "valid": "Valid for {{days}} more days",
+      "validOne": "Valid for 1 more day",
+      "validToday": "Valid until today",
+      "daysLabel": "Training days",
+      "dayChanges": "{{count}} changes",
+      "countsNew": "{{days}} training days · {{exercises}} exercises",
+      "count": {
+        "replaced": "{{count}} replaced",
+        "adjusted": "{{count}} adjusted",
+        "removed": "{{count}} removed",
+        "unchanged": "{{count}} unchanged"
+      },
+      "explanationLink": "Full explanation",
+      "explanationTitle": "Coach's explanation",
+      "close": "Close",
+      "cancel": "Cancel",
+      "kindOf": {
+        "exchange": "Replaced",
+        "intensity": "Adjusted",
+        "up": "Adjusted: increased",
+        "down": "Adjusted: reduced",
+        "remove": "Removed",
+        "day": "New training day"
+      },
+      "before": "Before",
+      "after": "New",
+      "removedTarget": "Dropped",
+      "load": "{{sets}} × {{reps}}",
+      "loadSets": "{{sets}} sets",
+      "choice": "Choice for this change",
+      "take": "Apply",
+      "keep": "Keep",
+      "takeChosen": "Choice: apply",
+      "keepChosen": "Choice: keep",
+      "cardLabel": "{{kind}}. Before: {{before}}. New: {{after}}. Reason: {{reason}}. {{explanation}} {{choice}}. Space switches the choice.",
+      "noChanges": "Nothing changes on this day.",
+      "showUnchanged": "Show {{count}} unchanged",
+      "hideUnchanged": "Hide {{count}} unchanged",
+      "unchanged": "unchanged",
+      "unknownExercise": "Unknown exercise",
+      "accept": "Accept",
+      "acceptSome": "Accept {{accepted}} of {{total}} changes",
+      "moreLabel": "More decisions",
+      "reject": "Reject",
+      "ask": "Ask a question",
+      "offline": "Deciding only works online because the proposal is checked against your current state. You can still review it.",
+      "accepted": "Accepted. The new version applies from your next workout.",
+      "acceptedSome": "Partly accepted. Kept exercises stay in the plan.",
+      "rejected": "Rejected. Your program stays as it is.",
+      "asked": "The coach is revising the proposal.",
+      "manual": {
+        "title": "You changed your program",
+        "message": "Since the proposal you made {{count}} changes yourself. They stay wherever the proposal does not explicitly touch the exercise.",
+        "confirm": "Accept anyway"
+      },
+      "error": {
+        "offline": "Only possible with a connection.",
+        "closed": "This proposal has already been decided.",
+        "expired": "The proposal has expired. Your program stays as it is.",
+        "outdated": "The proposal no longer fits your program. Request a new one.",
+        "limit": "You cannot ask another question today.",
+        "unavailable": "The AI coach is not available right now.",
+        "failed": "That didn't work. Please try again in a moment.",
+        "mix": {
+          "duplicate": "That would put “{{name}}” on the day twice. Keep this change too or apply the other one.",
+          "emptyDay": "That would leave the day empty. Keep “{{name}}”."
+        }
+      },
+      "none": {
+        "title": "No open proposal",
+        "text": "As soon as the coach proposes something, you can review it here.",
+        "back": "To the program"
+      }
+    },
+    "reject": {
+      "title": "Reject proposal",
+      "text": "Your program stays as it is. Reasons are optional and help with the next proposal.",
+      "reasons": "Reasons",
+      "note": "What should we do differently? (optional)",
+      "confirm": "Reject"
+    },
+    "ask": {
+      "title": "Ask a question",
+      "text": "The coach turns it into a revised proposal that replaces this one.",
+      "label": "Your request",
+      "placeholder": "e.g. No leg press, please",
+      "confirm": "Send"
     }
   }
 }

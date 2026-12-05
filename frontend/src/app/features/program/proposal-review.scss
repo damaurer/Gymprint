@@ -1,0 +1,340 @@
+@use 'breakpoints' as bp;
+
+.page {
+  display: grid;
+  gap: var(--gp-space-4);
+}
+
+.head {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.eyebrow,
+.label,
+.tag {
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gp-color-text-muted);
+}
+
+.title {
+  margin: 0;
+  font: var(--gp-text-title-l);
+  color: var(--gp-color-text-strong);
+}
+
+.meta {
+  margin: 0;
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+.layout {
+  display: grid;
+  gap: var(--gp-space-4);
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  gap: var(--gp-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Reiter je Tag: wischbare Chip-Reihe, Punkt an Tagen mit Änderungen */
+.days {
+  display: flex;
+  gap: var(--gp-space-2);
+  overflow-x: auto;
+  padding-bottom: var(--gp-space-1);
+  scrollbar-width: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gp-space-2);
+  min-height: var(--gp-touch-min);
+  padding: 0 var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-surface);
+  color: var(--gp-color-text);
+  font: var(--gp-text-body-m);
+  cursor: pointer;
+
+  &[aria-selected='true'] {
+    border-color: var(--gp-color-action);
+    background: var(--gp-color-action-tint);
+    color: var(--gp-color-text-strong);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gp-color-action);
+    outline-offset: 2px;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gp-color-ai);
+}
+
+/* Zähler stehen auf dem Smartphone nur für Screenreader da, ab Desktop sichtbar */
+.tab-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.summary {
+  display: grid;
+  gap: var(--gp-space-2);
+  justify-items: start;
+}
+
+.explanation {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--gp-color-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.counts {
+  margin: 0;
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+  color: var(--gp-color-text-strong);
+}
+
+.panel {
+  display: grid;
+  gap: var(--gp-space-3);
+}
+
+.changes,
+.exercises {
+  display: grid;
+  gap: var(--gp-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercises {
+  gap: var(--gp-space-2);
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gp-space-3);
+  }
+}
+
+.change {
+  display: grid;
+  gap: var(--gp-space-3);
+  padding: var(--gp-space-4);
+  border: 1px solid var(--gp-color-outline);
+  border-radius: var(--gp-radius-l);
+  background: var(--gp-color-surface);
+
+  &:focus-visible {
+    outline: 2px solid var(--gp-color-action);
+    outline-offset: 2px;
+  }
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--gp-space-2);
+  margin: 0;
+  font: var(--gp-text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gp-color-ai-text);
+}
+
+.compare {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.before,
+.after {
+  display: grid;
+  gap: var(--gp-space-1);
+}
+
+.exercise {
+  font: var(--gp-text-body-m);
+  color: var(--gp-color-text-strong);
+}
+
+.load {
+  font: var(--gp-text-body-s);
+  color: var(--gp-color-text-secondary);
+}
+
+/* Bisher gedämpft und durchgestrichen, Neu hervorgehoben; die Art steht immer auch als Text da */
+.before .exercise,
+.before .load {
+  color: var(--gp-color-text-muted);
+  text-decoration: line-through;
+}
+
+.after .exercise {
+  font-weight: 600;
+}
+
+/* Behalten: Bisher bleibt, Neu tritt zurück */
+.change.kept {
+  .before .exercise,
+  .before .load {
+    color: var(--gp-color-text-strong);
+    text-decoration: none;
+  }
+
+  .after .exercise,
+  .after .load {
+    color: var(--gp-color-text-muted);
+    text-decoration: line-through;
+  }
+}
+
+.reason-row {
+  margin: 0;
+}
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 var(--gp-space-3);
+  border-radius: var(--gp-radius-full);
+  background: var(--gp-color-ai-tint);
+  color: var(--gp-color-ai-text);
+  font: var(--gp-text-body-s);
+  font-weight: 600;
+}
+
+.why {
+  margin: 0;
+  color: var(--gp-color-text);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gp-space-2);
+
+  .chosen {
+    border-color: var(--gp-color-action);
+    background: var(--gp-color-action-tint);
+    color: var(--gp-color-text-strong);
+  }
+}
+
+.unchanged-toggle {
+  justify-self: start;
+}
+
+.none {
+  padding: var(--gp-space-2) 0;
+}
+
+.aside {
+  display: none;
+}
+
+/* Entscheidungsleiste fest am unteren Rand (Daumenzone) */
+.decision {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--gp-space-2);
+  align-items: start;
+  padding: var(--gp-space-3) 0 calc(env(safe-area-inset-bottom) + var(--gp-space-3));
+  background: linear-gradient(transparent, var(--gp-color-ground) var(--gp-space-4));
+}
+
+/* Tablet: BISHER und NEU nebeneinander auf gleicher Höhe */
+@include bp.from(bp.$medium) {
+  .compare {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .choice {
+    justify-self: start;
+    min-width: 320px;
+  }
+}
+
+/* Desktop: Tagesspalte mit Zählern links, Erklärung dauerhaft rechts */
+@include bp.from(bp.$xlarge) {
+  .layout {
+    grid-template-columns: 220px minmax(0, 1fr) 280px;
+    align-items: start;
+  }
+
+  .days {
+    flex-direction: column;
+    overflow: visible;
+    position: sticky;
+    top: var(--gp-space-4);
+  }
+
+  .tab {
+    justify-content: space-between;
+    border-radius: var(--gp-radius-m);
+  }
+
+  .tab-count {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font: var(--gp-text-body-s);
+    color: var(--gp-color-text-secondary);
+  }
+
+  .summary .more {
+    display: none;
+  }
+
+  .aside {
+    position: sticky;
+    top: var(--gp-space-4);
+    display: grid;
+    gap: var(--gp-space-2);
+  }
+
+  .explanation-full {
+    margin: 0;
+    color: var(--gp-color-text);
+    white-space: pre-line;
+  }
+
+  .decision {
+    grid-template-columns: auto auto;
+    justify-content: end;
+  }
+}

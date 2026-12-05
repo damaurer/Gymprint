@@ -11,6 +11,7 @@ import { PlanService } from '../plans/plan.service';
 import { PreferencesService } from '../preferences/preferences.service';
 import {
   PLAN_PROPOSAL_ENTITY,
+  PROPOSAL_CHANGE_ENTITY,
   type PlanProposal,
   PROGRAM_DAY_ENTITY,
   PROGRAM_ENTITY,
@@ -41,6 +42,11 @@ import {
   toVersion,
   weekdayOf,
 } from './program';
+import {
+  type ProposalChangeRecord,
+  type RejectionReason,
+  toProposalChange,
+} from './proposal-review';
 import { type ScheduleWeek, scheduleWeek } from './schedule';
 
 /** Trainingstag mit seinem Plan, wie ihn die Programmseite und das Dashboard zeigen. */
@@ -64,6 +70,47 @@ export interface ProposalRequest {
 export type ProposalRequestResult =
   | { readonly proposalId: string }
   | { readonly error: 'offline' | 'limit' | 'unavailable' | 'gym' | 'failed' };
+
+/** Fehler einer Entscheidung; Texte unter `programProposal.review.error.<kind>`. */
+export type ProposalDecisionError =
+  | {
+      readonly kind:
+        'offline' | 'closed' | 'expired' | 'outdated' | 'limit' | 'unavailable' | 'failed';
+    }
+  | { readonly kind: 'manualChanges'; readonly count: number }
+  | { readonly kind: 'mix'; readonly changeId: string; readonly problem: string };
+
+export type ProposalDecisionResult =
+  { readonly ok: true } | { readonly ok: false; readonly error: ProposalDecisionError };
+
+/** Problem Details der Entscheidung auf die Fälle der Oberfläche. */
+export function decisionError(error: unknown): ProposalDecisionError {
+  if (!(error instanceof HttpErrorResponse)) return { kind: 'failed' };
+  if (error.status === 0) return { kind: 'offline' };
+  const problem = (error.error ?? {}) as Record<string, unknown>;
+  switch (problem['errorKey']) {
+    case 'error.program.proposalManualChanges':
+      return { kind: 'manualChanges', count: Number(problem['manualChanges'] ?? 0) };
+    case 'error.program.proposalMix':
+      return {
+        kind: 'mix',
+        changeId: String(problem['changeId'] ?? ''),
+        problem: String(problem['problem'] ?? ''),
+      };
+    case 'error.program.proposalExpired':
+      return { kind: 'expired' };
+    case 'error.program.proposalOutdated':
+      return { kind: 'outdated' };
+    case 'error.program.proposalClosed':
+      return { kind: 'closed' };
+    case 'error.program.proposalLimit':
+      return { kind: 'limit' };
+  }
+  if (error.status === 404) return { kind: 'closed' };
+  if (error.status === 503 || error.status === 403) return { kind: 'unavailable' };
+  if (error.status === 429) return { kind: 'limit' };
+  return { kind: 'failed' };
+}
 
 /** So lange und so oft fragt das Gerät nach, solange ein Vorschlag erstellt wird (TNFA-11: unter 2 Minuten). */
 export const PROPOSAL_POLL_MS = 4_000;
@@ -144,6 +191,29 @@ export class ProgramService {
    * sonst `null`. Aus dem Spiegel, also auch offline.
    */
   readonly proposal = computed(() => currentProposal(this.proposals(), this.now().getTime()));
+
+  private readonly changeRecords = this.store.live(
+    async (db) =>
+      (await db.records(PROPOSAL_CHANGE_ENTITY).toArray())
+        .map(toProposalChange)
+        .filter((c): c is ProposalChangeRecord => c !== null),
+    [] as ProposalChangeRecord[],
+  );
+
+  /** Offener, noch gültiger Vorschlag (#108): Dashboard-Karte, KI-Schaltfläche „Aktion nötig“, `Planvorschlag`. */
+  readonly openProposal = computed(() => {
+    const proposal = this.proposal();
+    return proposal?.status === 'open' ? proposal : null;
+  });
+
+  /** Änderungen des offenen Vorschlags in ihrer Reihenfolge. */
+  readonly openChanges = computed(() => {
+    const open = this.openProposal();
+    if (!open) return [] as ProposalChangeRecord[];
+    return this.changeRecords()
+      .filter((change) => change.proposalId === open.id)
+      .sort((a, b) => a.position - b.position);
+  });
 
   /** `undefined`, solange die lokale Kopie lädt; `null` ohne aktives Programm. */
   readonly active = computed<ActiveProgramView | null | undefined>(() => {
@@ -252,6 +322,53 @@ export class ProgramService {
       }, PROPOSAL_POLL_MS);
     };
     step();
+  }
+
+  /**
+   * Nimmt den offenen Vorschlag an (#108); `kept` sind die Änderungen mit „Behalten“ (leer = ganz). Nur online: der
+   * Server prüft gegen den aktuellen Stand. `acknowledgeManualChanges` nach dem Hinweis auf eigene Änderungen.
+   */
+  acceptProposal(
+    id: string,
+    kept: readonly string[],
+    acknowledgeManualChanges = false,
+  ): Promise<ProposalDecisionResult> {
+    return this.decide(`/api/program/proposals/${encodeURIComponent(id)}/accept`, {
+      keptChangeIds: kept,
+      acknowledgeManualChanges,
+    });
+  }
+
+  /** Lehnt ab, Gründe und Freitext freiwillig; die bisherige Version bleibt. */
+  rejectProposal(
+    id: string,
+    reasons: readonly RejectionReason[],
+    text: string,
+  ): Promise<ProposalDecisionResult> {
+    return this.decide(`/api/program/proposals/${encodeURIComponent(id)}/reject`, {
+      reasons,
+      text: text.trim() || null,
+    });
+  }
+
+  /** Rückfrage (FA-PROG-13): der Trainer erstellt einen überarbeiteten Vorschlag, der diesen ersetzt. */
+  async askAboutProposal(id: string, text: string): Promise<ProposalDecisionResult> {
+    const result = await this.decide(`/api/program/proposals/${encodeURIComponent(id)}/follow-up`, {
+      text: text.trim(),
+    });
+    if (result.ok) this.watchProposal();
+    return result;
+  }
+
+  private async decide(url: string, body: unknown): Promise<ProposalDecisionResult> {
+    try {
+      await firstValueFrom(this.http.post(url, body));
+      await this.sync.sync().catch(() => undefined);
+      this.tick();
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: decisionError(error) };
+    }
   }
 
   tick(): void {

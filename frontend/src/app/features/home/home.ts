@@ -106,6 +106,7 @@ export class Home implements OnInit {
 
   /** Programmkarte ohne Programm (#76, #107): „Programm erstellen lassen“ bzw. Stand des Vorschlags. */
   protected readonly withoutProgram = computed(() => this.program.active() === null);
+  protected readonly openProposal = this.program.openProposal;
 
   protected readonly view = this.dashboard.view;
   protected readonly suggested = this.dashboard.suggested;
