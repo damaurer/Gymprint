@@ -4,7 +4,8 @@ import { Icon } from '../../shared/icon/icon';
 import type { IconName } from '../../shared/icon/icon-names';
 
 /** Art eines Kennzeichens; bestimmt Tönung und Symbol (Zustand nie nur über Farbe). */
-export type GymBadgeKind = 'home' | 'favorite' | 'provider' | 'blocked' | 'local' | 'warning';
+export type GymBadgeKind =
+  'home' | 'favorite' | 'provider' | 'blocked' | 'local' | 'warning' | 'shared';
 
 const ICONS: Record<GymBadgeKind, IconName | null> = {
   home: 'home',
@@ -13,6 +14,7 @@ const ICONS: Record<GymBadgeKind, IconName | null> = {
   blocked: 'blocked',
   local: 'cloud-off',
   warning: 'warning',
+  shared: 'share',
 };
 
 /** Kleines Kennzeichen an Gyms (#82): „festes Gym“, „Favorit“, „gesperrt“, „wird übertragen“ … */
@@ -42,6 +44,7 @@ const ICONS: Record<GymBadgeKind, IconName | null> = {
 
     /* Tönungen über der Fläche, damit der Kontrast auf jedem Untergrund reicht */
     :host(.home),
+    :host(.shared),
     :host(.provider),
     :host(.favorite) {
       background:

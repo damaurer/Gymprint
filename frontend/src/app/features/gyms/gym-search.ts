@@ -8,9 +8,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { isHomegym } from '../../core/gyms/gym';
+import { BackStackService } from '../../core/navigation/back-stack.service';
+import { HomegymShareService } from '../../core/gyms/homegym.service';
 import { type GymHit, GymStore } from '../../core/gyms/gym.service';
 import { CURRENT_LOCATION, LocationError, type OneTimeLocation } from '../../core/gyms/location';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
@@ -19,7 +22,10 @@ import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
 import { List } from '../../shared/ui/list/list';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { EndedHomegymNotice } from './ended-homegym-notice';
 import { GymSummary } from './gym-summary';
+import { HomegymNewSheet } from './homegym-new-sheet';
 
 /** Entprellung der Suche. */
 export const GYM_SEARCH_DEBOUNCE_MS = 250;
@@ -29,14 +35,29 @@ type NearbyState = 'off' | 'locating' | 'on' | 'denied' | 'unavailable';
 /**
  * Bildschirm `GymSuche` (#82, docs/04 §5.18, FA-GYM-17): Suchfeld über Name, Anbieter und Ort mit „In der Nähe“, das
  * den Standort nur für diese eine Abfrage nutzt und nicht speichert. Ohne Suchtext stehen die eigenen Gyms (festes
- * Gym, Standorte des Anbieters, Favoriten) da. Ohne Verbindung durchsucht die Seite nur den Spiegel und sagt das. Am
- * Listenende „Gym hinzufügen“; „Homegym anlegen“ kommt mit #89.
+ * Gym, Standorte des Anbieters, Favoriten, eigene und mitgenutzte Homegyms) da. Ohne Verbindung durchsucht die Seite
+ * nur den Spiegel und sagt das. Am Listenende „Gym hinzufügen“ und „Homegym anlegen“ (#89, nur ein Name, danach die
+ * Geräteliste). Endete eine Mitnutzung, steht oben der Hinweis mit „Eigenes Homegym als Kopie anlegen“.
  */
 @Component({
   selector: 'gp-gym-search',
-  imports: [Button, Chip, Field, GymSummary, Icon, Input, List, RouterLink, TranslatePipe],
+  imports: [
+    Button,
+    Chip,
+    EndedHomegymNotice,
+    Field,
+    GymSummary,
+    Icon,
+    Input,
+    List,
+    RouterLink,
+    TranslatePipe,
+  ],
   template: `
     <h2 class="gp-sr-only">{{ 'gyms.search.title' | translate }}</h2>
+    @for (ended of homegyms.ended(); track ended.gymId) {
+      <gp-ended-homegym-notice [ended]="ended" />
+    }
     <div class="controls" role="search">
       <gp-field class="query" [label]="'gyms.search.label' | translate">
         <input
@@ -104,6 +125,9 @@ type NearbyState = 'off' | 'locating' | 'on' | 'denied' | 'unavailable';
       >
         <gp-icon name="plus" />{{ 'gyms.search.add' | translate }}
       </a>
+      <button gpButton="secondary" type="button" data-testid="homegym-add" (click)="addHome()">
+        <gp-icon name="home" />{{ 'gyms.home.add' | translate }}
+      </button>
     </div>
   `,
   styles: `
@@ -156,6 +180,11 @@ export class GymSearch {
   private readonly store = inject(GymStore);
   private readonly connectivity = inject(ConnectivityService);
   private readonly locate = inject(CURRENT_LOCATION);
+  private readonly sheets = inject(SheetService);
+  private readonly router = inject(Router);
+  private readonly backStack = inject(BackStackService);
+  private readonly translate = inject(TranslateService);
+  protected readonly homegyms = inject(HomegymShareService);
 
   protected readonly query = signal('');
   protected readonly nearbyState = signal<NearbyState>('off');
@@ -183,6 +212,7 @@ export class GymSearch {
           (gym.id === home ||
             ids.has(gym.id) ||
             (provider !== null && gym.providerId === provider) ||
+            isHomegym(gym) ||
             this.store.localStates().has(gym.id)),
       )
       .map((gym) => ({ gym, distanceMeters: null }));
@@ -212,6 +242,17 @@ export class GymSearch {
       untracked(() => this.schedule(query, nearby ? location : null));
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  /** „Homegym anlegen“: Name im Sheet, dann die Geräteliste („Schritt 2 von 2“). */
+  protected async addHome(): Promise<void> {
+    const name = await this.sheets.open<string>(HomegymNewSheet, {
+      label: this.translate.instant('gyms.home.newTitle') as string,
+    }).result;
+    if (!name) return;
+    const id = await this.store.createHome(name);
+    await this.backStack.beforeNavigation();
+    await this.router.navigate(['/gyms', id, 'setup']);
   }
 
   protected typed(value: string): void {

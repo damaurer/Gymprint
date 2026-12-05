@@ -3,9 +3,14 @@ import { normalizeSearchText } from '../exercises/exercise-search';
 /** Namen wie `GymSyncHandler` und `GymPreferenceSyncHandler` (ADR 0053). */
 export const GYM_ENTITY = 'gym';
 export const GYM_PREFERENCE_ENTITY = 'gym-preference';
+/** Namen wie `GymShareSyncHandler` und `GymMemberSyncHandler` (#89, ADR 0062). */
+export const GYM_SHARE_ENTITY = 'gym-share';
+export const GYM_MEMBER_ENTITY = 'gym-member';
 
 export type GymStatus = 'active' | 'blocked' | 'merged';
 export type GymKind = 'public' | 'home';
+/** Zugriff auf ein Homegym (#89): Eigentümer, mitpflegen oder nur ansehen; bei öffentlichen Gyms leer. */
+export type GymAccess = 'owner' | 'edit' | 'view';
 
 /** Ein Gym, wie `GymDto` es liefert und der Spiegel es führt. „Angelegt von“ steht nirgends (E-19). */
 export interface Gym {
@@ -27,6 +32,28 @@ export interface Gym {
   readonly mergedIntoId?: string | null;
   readonly kind?: GymKind;
   readonly updatedAt?: string | null;
+  /** Nur Homegyms (#89): Zugriff der angemeldeten Person; offline angelegte eigene haben noch keinen. */
+  readonly access?: GymAccess | null;
+}
+
+/** Homegym (#89, FA-GYM-18): ohne Adresse, nie in der Suche. */
+export function isHomegym(gym: Pick<Gym, 'kind'>): boolean {
+  return gym.kind === 'home';
+}
+
+/** Ein fremdes Homegym, das die Person mitnutzt („Homegym, geteilt mit dir“). */
+export function isSharedWithMe(gym: Pick<Gym, 'kind' | 'access'>): boolean {
+  return gym.kind === 'home' && (gym.access === 'view' || gym.access === 'edit');
+}
+
+/** Eigenes Homegym; ein offline angelegtes hat noch keinen Zugriff vom Server und ist trotzdem eigen. */
+export function isOwnHomegym(gym: Pick<Gym, 'kind' | 'access'>): boolean {
+  return gym.kind === 'home' && (gym.access === 'owner' || gym.access == null);
+}
+
+/** Pflegen erlaubt: öffentliche Gyms (Ausschluss prüft der Server), eigene und mit „Mitpflegen“ geteilte Homegyms. */
+export function canMaintainGym(gym: Pick<Gym, 'kind' | 'access'>): boolean {
+  return gym.kind !== 'home' || gym.access !== 'view';
 }
 
 /** Festes Gym oder Anbieter (schließen sich aus), Favoriten und zuletzt genutzte Standorte je Anbieter. */

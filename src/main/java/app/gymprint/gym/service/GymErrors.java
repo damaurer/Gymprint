@@ -18,6 +18,8 @@ public final class GymErrors {
     public static final URI CHANGE_NOT_REVERTIBLE = ProblemTypes.type("gym-change-not-revertible");
     public static final URI CHANGE_REVERTED = ProblemTypes.type("gym-change-reverted");
     public static final URI CHANGE_CONFLICT = ProblemTypes.type("gym-change-conflict");
+    public static final URI READ_ONLY = ProblemTypes.type("gym-read-only");
+    public static final URI SHARE_UNAVAILABLE = ProblemTypes.type("gym-share-unavailable");
 
     private GymErrors() {}
 
@@ -77,6 +79,19 @@ public final class GymErrors {
                 return Map.of("change", change, "later", later);
             }
         };
+    }
+
+    /** Mitnutzung mit „Nur ansehen“: Pflegen ist nicht erlaubt, nur „Defekt“ melden (403, #89). */
+    static GymprintException readOnly() {
+        return new GymprintException(HttpStatus.FORBIDDEN, READ_ONLY, "error.gym.readOnly");
+    }
+
+    /**
+     * Unbekannter, abgelaufener oder widerrufener Link auf ein Homegym, oder das Homegym gibt es nicht mehr (404, #89):
+     * dieselbe neutrale Antwort, damit niemand erfährt, ob es einen Link je gab oder wem er gehört.
+     */
+    static GymprintException shareUnavailable() {
+        return new GymprintException(HttpStatus.NOT_FOUND, SHARE_UNAVAILABLE, "error.gym.shareUnavailable");
     }
 
     static GymprintException invalid() {

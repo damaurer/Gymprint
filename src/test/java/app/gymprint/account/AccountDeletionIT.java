@@ -133,6 +133,34 @@ class AccountDeletionIT extends AbstractRepositoryIT {
                 owner
             )
         );
+        // Homegyms (#89): eigenes Homegym mit Link und einer Mitnutzerin, dazu die Mitnutzung eines fremden Homegyms
+        UUID homegym = UUID.randomUUID();
+        UUID foreignHomegym = UUID.randomUUID();
+        creators.put("gym_share", () -> {
+            pushCommunity(browser, homegym, Map.of("kind", "home", "name", "Keller " + username, "timeZone", "Europe/Berlin"));
+            pushOperation(browser, "gym-share", UUID.randomUUID(), Map.of("gymId", homegym.toString(), "tokenHash", "a".repeat(63) + "1", "permission", "view", "revoked", false));
+            jdbc.update(
+                "insert into gym_member (id, version, created_at, updated_at, owner_id, gym_id, permission, joined_at) values (?, 0, now(), now(), ?, ?, 'view', now())",
+                UUID.randomUUID(),
+                other.ownerId(),
+                homegym
+            );
+        });
+        creators.put("gym_member", () -> {
+            jdbc.update(
+                """
+                insert into gym (id, version, created_at, updated_at, name, time_zone, kind, home_owner_id, search_name, search_city, search_text)
+                values (?, 0, now(), now(), 'Fremd', 'UTC', 'home', ?, 'fremd', '', 'fremd')""",
+                foreignHomegym,
+                other.ownerId()
+            );
+            jdbc.update(
+                "insert into gym_member (id, version, created_at, updated_at, owner_id, gym_id, permission, joined_at) values (?, 0, now(), now(), ?, ?, 'edit', now())",
+                UUID.randomUUID(),
+                owner,
+                foreignHomegym
+            );
+        });
         creators.values().forEach(Runnable::run);
         notes.create(other.ownerId(), null, "Fremd");
         // Einladung, mit der die Person kam (enthält ihre E-Mail), und eine, die sie verschickt hat
@@ -170,6 +198,10 @@ class AccountDeletionIT extends AbstractRepositoryIT {
         assertThat(rows("consent_record", other.ownerId())).isOne();
         // Angelegte Gyms bleiben für alle, ohne Personenbezug (FA-GYM-01, E-19)
         assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and created_by is null", Long.class, gymId)).isOne();
+        // Eigene Homegyms sind gelöscht markiert, ohne Namen; die Mitnutzerin hat keinen Zugriff mehr (#89)
+        assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is not null and home_owner_id is null and name = 'Homegym'", Long.class, homegym)).isOne();
+        assertThat(rows("gym_member", other.ownerId())).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from gym where id = ? and deleted_at is null", Long.class, foreignHomegym)).isOne();
         // Vorgeschlagene Übungen bleiben für alle, ohne Eigentümer (Klärung #23 Punkt 11)
         assertThat(exercises.findByIdAndVisibility(proposed, ExerciseVisibility.PUBLIC))
             .hasValueSatisfying(exercise -> assertThat(exercise.getOwnerId()).isNull());

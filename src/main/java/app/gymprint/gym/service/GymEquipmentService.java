@@ -134,6 +134,19 @@ public class GymEquipmentService {
         return new GymEquipmentListDto(gymId, group(items));
     }
 
+    /**
+     * Bestand eines geteilten Homegyms für die Vorschau eines Links (#89), ohne entfernte Geräte. Prüft bewusst nicht
+     * die Leseregel: Das hat {@code HomegymSharing} mit dem Token schon getan.
+     */
+    @Transactional(readOnly = true)
+    GymEquipmentListDto previewList(UUID viewer, UUID gymId) {
+        List<GymEquipmentDto> items = dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId))
+            .stream()
+            .filter(item -> !EquipmentStatus.REMOVED.wire().equals(item.effectiveStatus()))
+            .toList();
+        return new GymEquipmentListDto(gymId, group(items));
+    }
+
     /** Ein Gerät, wenn die Person sein Gym lesen darf (Warteschlange, Änderungsfolge). */
     @Transactional(readOnly = true)
     public Optional<GymEquipmentDto> readable(UUID viewer, UUID id) {
@@ -173,6 +186,10 @@ public class GymEquipmentService {
         if (change.gymId() != null && !change.gymId().equals(item.getGymId())) {
             throw GymErrors.invalid();
         }
+        if (change.action() != Action.REPORT || change.status() == EquipmentStatus.REMOVED) {
+            // Mit „Nur ansehen“ bleibt nur die Meldung „Defekt“ bzw. „läuft wieder“ (FA-GYM-18b)
+            GymAccessPolicy.requireMaintain(gym);
+        }
         EquipmentModel model = models.findById(item.getModelId()).orElseThrow();
         boolean homegym = GymKind.HOME.wire().equals(gym.kind());
         GymEquipmentDto result = switch (change.action()) {
@@ -199,8 +216,8 @@ public class GymEquipmentService {
     /**
      * Nächste offene Bestätigungsfrage nach einem Training (FA-GYM-11, docs/02 §3.4): höchstens ein Gerät nach
      * {@link ConfirmationQuestionRules}. {@code exerciseIds} sind die Übungen des Trainings, {@code excludedIds} Geräte,
-     * die die Person in den letzten 14 Tagen übersprungen hat (das weiß nur ihr Gerät). Leer, wenn nichts in Frage kommt
-     * oder das Gym nicht aktiv ist.
+     * die die Person in den letzten 14 Tagen übersprungen hat (das weiß nur ihr Gerät). Leer, wenn nichts in Frage kommt,
+     * das Gym nicht aktiv ist oder die Person ein Homegym nur ansehen darf (#89).
      */
     @Transactional(readOnly = true)
     public Optional<GymEquipmentDto> question(UUID viewer, UUID gymId, Collection<UUID> exerciseIds, Collection<UUID> excludedIds) {
@@ -208,7 +225,8 @@ public class GymEquipmentService {
         if (exerciseIds.size() > QUESTION_LIMIT || excludedIds.size() > QUESTION_LIMIT) {
             throw GymErrors.invalid();
         }
-        if (!GymStatus.ACTIVE.wire().equals(gym.status()) || exerciseIds.isEmpty()) {
+        if (!GymStatus.ACTIVE.wire().equals(gym.status()) || exerciseIds.isEmpty() || !GymAccessPolicy.canMaintain(gym)) {
+            // Mit „Nur ansehen“ (#89) keine Frage: „Stimmt“ und „Nicht mehr da“ wären Pflege
             return Optional.empty();
         }
         List<GymEquipmentDto> items = dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId));
@@ -240,8 +258,12 @@ public class GymEquipmentService {
      */
     @Transactional
     public CopyResultDto copy(UUID viewer, UUID gymId, UUID sourceId) {
-        activeGym(viewer, gymId);
-        readableGym(viewer, sourceId);
+        GymAccessPolicy.requireMaintain(activeGym(viewer, gymId));
+        GymStore.GymRow sourceGym = readableGym(viewer, sourceId);
+        if (GymKind.HOME.wire().equals(sourceGym.kind()) && !GymAccessPolicy.isOwner(sourceGym)) {
+            // Homegyms anderer sind nie Kopierquelle (#89); die Kopie nach Ende des Zugriffs entsteht auf dem Gerät
+            throw new NotFoundException();
+        }
         if (gymId.equals(sourceId)) {
             throw GymErrors.invalid();
         }
@@ -361,7 +383,7 @@ public class GymEquipmentService {
         if (gymId == null || change.modelId() == null || (pathGymId != null && !pathGymId.equals(gymId))) {
             throw GymErrors.invalid();
         }
-        activeGym(viewer, gymId);
+        GymAccessPolicy.requireMaintain(activeGym(viewer, gymId));
         EquipmentModel model = models.findById(change.modelId()).orElseThrow(NotFoundException::new);
         if (change.id() != null) {
             Optional<GymEquipment> existing = equipment.findById(change.id());

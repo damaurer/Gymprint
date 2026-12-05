@@ -194,6 +194,37 @@ public class GymPreferenceSyncHandler extends EntitySyncHandler<UserGymPreferenc
         return saved;
     }
 
+    /**
+     * Die Person kann ein Gym nicht mehr lesen (Ende der Mitnutzung eines Homegyms, #89, FA-GYM-18c): War es das feste
+     * Gym, wird es zurückgesetzt; aus Favoriten und zuletzt genutzten Standorten fällt es heraus. Meldet die neue
+     * Version, damit das Gerät seinen Spiegel nachlädt.
+     */
+    void forgetGym(UUID ownerId, UUID gymId) {
+        preferences
+            .findByIdAndOwnerId(ownerId, ownerId)
+            .ifPresent(entity -> {
+                boolean changed = false;
+                if (gymId.equals(entity.getHomeGymId())) {
+                    entity.changeHomeGymId(null);
+                    changed = true;
+                }
+                if (entity.getFavorites().contains(gymId)) {
+                    entity.changeFavorites(entity.getFavorites().stream().filter(id -> !gymId.equals(id)).toList());
+                    changed = true;
+                }
+                if (entity.getLastUsed().containsValue(gymId)) {
+                    Map<UUID, UUID> lastUsed = new LinkedHashMap<>(entity.getLastUsed());
+                    lastUsed.values().removeIf(gymId::equals);
+                    entity.changeLastUsed(lastUsed);
+                    changed = true;
+                }
+                if (changed) {
+                    UserGymPreference saved = preferences.saveAndFlush(entity);
+                    changes.record(ownerId, ENTITY, saved.getId(), app.gymprint.sync.service.SyncChangeKind.UPDATED, saved.getVersion());
+                }
+            });
+    }
+
     /** Lesbares Gym; ein zusammengeführtes wird durch sein Ziel ersetzt. */
     private GymDto gym(UUID ownerId, UUID id) {
         try {

@@ -94,6 +94,7 @@ public class GymChangeReverts {
         if (!GymStatus.ACTIVE.wire().equals(gym.status())) {
             throw EquipmentErrors.gymNotActive();
         }
+        GymAccessPolicy.requireMaintain(gym);
         if (!GymChangeService.REVERTIBLE.contains(row.kind())) {
             throw GymErrors.changeNotRevertible();
         }

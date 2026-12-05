@@ -150,8 +150,10 @@ class GymIT extends AbstractRepositoryIT {
         assertThat(ids(nearby(user, lat, lon, 20.0).get("gyms"), "gym")).containsExactly(chainGym);
         expectNotFoundForOtherUser(get("/api/gyms/{id}", homegym));
 
-        // Die Eigentümerin sieht ihr Homegym (bis #89 über „angelegt von“)
-        assertThat(ids(search(other, "q=kellergym+" + token).get("items"))).containsExactly(homegym);
+        // Die Eigentümerin öffnet ihr Homegym, findet es aber auch selbst nicht in der Suche (#89, FA-GYM-18)
+        perform(other, get("/api/gyms/" + homegym), null).andExpect(status().isOk()).andExpect(jsonPath("$.access").value("owner"));
+        assertThat(ids(search(other, "q=kellergym+" + token).get("items"))).isEmpty();
+        assertThat(ids(nearby(other, lat, lon, 20.0).get("gyms"), "gym")).doesNotContain(homegym);
 
         // Anbietersuche
         JsonNode found = json.readTree(perform(user, get("/api/providers?q=kette+" + token), null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
@@ -417,7 +419,7 @@ class GymIT extends AbstractRepositoryIT {
         UUID id = UUID.randomUUID();
         jdbc.update(
             """
-            insert into gym (id, version, created_at, updated_at, name, city, country, latitude, longitude, time_zone, kind, created_by,
+            insert into gym (id, version, created_at, updated_at, name, city, country, latitude, longitude, time_zone, kind, home_owner_id,
               search_name, search_city, search_text)
             values (?, 0, now(), now(), ?, ?, 'DE', ?, ?, 'Europe/Berlin', 'home', ?, ?, ?, ?)""",
             id,

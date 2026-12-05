@@ -29,11 +29,12 @@ export interface HistoryPage {
 }
 
 /** Stammdaten, die jedes Mitglied ändern kann (`GymService.MASTER_FIELDS`). */
+/** Bei Homegyms (#89) nur der Name; fehlende Felder bleiben unverändert. */
 export interface GymMasterData {
   readonly name: string;
-  readonly address: string | null;
-  readonly postalCode: string | null;
-  readonly city: string;
+  readonly address?: string | null;
+  readonly postalCode?: string | null;
+  readonly city?: string;
 }
 
 /**
@@ -156,12 +157,10 @@ export class GymHistoryStore {
    * ist. Nur geänderte Felder gehen an den Server.
    */
   async updateMasterData(gym: Gym, data: GymMasterData): Promise<boolean> {
-    const next: Record<string, unknown> = {
-      name: data.name.trim(),
-      address: blankToNull(data.address),
-      postalCode: blankToNull(data.postalCode),
-      city: data.city.trim(),
-    };
+    const next: Record<string, unknown> = { name: data.name.trim() };
+    if (data.address !== undefined) next['address'] = blankToNull(data.address);
+    if (data.postalCode !== undefined) next['postalCode'] = blankToNull(data.postalCode);
+    if (data.city !== undefined) next['city'] = data.city.trim();
     const patch: Record<string, unknown> = {};
     for (const [field, value] of Object.entries(next))
       if ((gym as unknown as Record<string, unknown>)[field] !== value) patch[field] = value;

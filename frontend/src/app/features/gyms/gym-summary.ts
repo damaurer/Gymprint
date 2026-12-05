@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
-import type { Gym } from '../../core/gyms/gym';
+import { type Gym, isHomegym, isSharedWithMe } from '../../core/gyms/gym';
 import { GymStore } from '../../core/gyms/gym.service';
 import { GymBadge } from './gym-badge';
 
@@ -97,6 +97,11 @@ export class GymSummary {
 
   protected readonly sub = computed(() => {
     const gym = this.gym();
+    // Homegyms (#89): ohne Anbieter und Ort
+    if (isHomegym(gym))
+      return this.translate.instant(
+        isSharedWithMe(gym) ? 'gyms.home.sharedWithYou' : 'gyms.home.label',
+      ) as string;
     const parts = [
       gym.providerName ?? (this.translate.instant('gyms.independent') as string),
       gym.city,

@@ -9,13 +9,18 @@ import app.gymprint.account.data.UserDataWriter;
 import app.gymprint.gym.domain.EquipmentModel;
 import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.GymContributionBan;
+import app.gymprint.gym.domain.GymKind;
+import app.gymprint.gym.domain.GymMember;
+import app.gymprint.gym.domain.GymShare;
 import app.gymprint.gym.domain.UserGymPreference;
 import app.gymprint.gym.repository.EquipmentModelRepository;
 import app.gymprint.gym.repository.EquipmentStore;
 import app.gymprint.gym.repository.GymChangeStore;
 import app.gymprint.gym.repository.GymContributionBanRepository;
 import app.gymprint.gym.repository.GymContributionCounter;
+import app.gymprint.gym.repository.GymMemberRepository;
 import app.gymprint.gym.repository.GymRepository;
+import app.gymprint.gym.repository.GymShareRepository;
 import app.gymprint.gym.repository.UserGymPreferenceRepository;
 import app.gymprint.web.rest.errors.GymprintException;
 import java.time.Instant;
@@ -42,6 +47,9 @@ class GymDataContributor implements UserDataContributor {
     static final String BAN = "contributionBan";
     static final String CREATED_EQUIPMENT_MODEL = "createdEquipmentModel";
     static final String ABUSE_REPORT = "gymAbuseReport";
+    static final String HOMEGYM = "homegym";
+    static final String HOMEGYM_SHARE = "homegymShare";
+    static final String HOMEGYM_MEMBERSHIP = "homegymMembership";
 
     private final UserGymPreferenceRepository preferences;
     private final GymContributionBanRepository bans;
@@ -51,6 +59,9 @@ class GymDataContributor implements UserDataContributor {
     private final EquipmentModelRepository models;
     private final EquipmentStore equipment;
     private final GymChangeStore history;
+    private final GymShareRepository shares;
+    private final GymMemberRepository members;
+    private final HomegymSharing sharing;
 
     GymDataContributor(
         UserGymPreferenceRepository preferences,
@@ -60,7 +71,10 @@ class GymDataContributor implements UserDataContributor {
         GymPreferenceSyncHandler handler,
         EquipmentModelRepository models,
         EquipmentStore equipment,
-        GymChangeStore history
+        GymChangeStore history,
+        GymShareRepository shares,
+        GymMemberRepository members,
+        HomegymSharing sharing
     ) {
         this.preferences = preferences;
         this.bans = bans;
@@ -70,6 +84,9 @@ class GymDataContributor implements UserDataContributor {
         this.models = models;
         this.equipment = equipment;
         this.history = history;
+        this.shares = shares;
+        this.members = members;
+        this.sharing = sharing;
     }
 
     /** Feldnamen wie im Sync-Protokoll; {@code lastUsed}: Anbieter-ID → Gym-ID. */
@@ -94,6 +111,15 @@ class GymDataContributor implements UserDataContributor {
     /** Missbrauchsmeldung der Person (#88); bleibt bei der Kontolöschung ohne Personenbezug für die Moderation. */
     record AbuseReportRecord(UUID id, UUID gymId, UUID changeId, String reason, String text, String status, Instant createdAt) {}
 
+    /** Eigenes Homegym (#89); bei der Kontolöschung gelöscht. */
+    record HomegymRecord(UUID id, String name, String timeZone, Instant createdAt) {}
+
+    /** Teilen-Link eines eigenen Homegyms (#89), ohne Prüfsumme. */
+    record HomegymShareRecord(UUID id, UUID gymId, String permission, Instant expiresAt, boolean revoked, Instant createdAt) {}
+
+    /** Mitnutzung eines fremden Homegyms (#89), ohne Eigentümer. */
+    record HomegymMembershipRecord(UUID id, UUID gymId, String permission, Instant joinedAt) {}
+
     record ContributionBanRecord(String reason, Instant until, Instant createdAt) {}
 
     @Override
@@ -108,20 +134,36 @@ class GymDataContributor implements UserDataContributor {
 
     @Override
     public Set<Class<?>> entities() {
-        return Set.of(UserGymPreference.class, GymContributionBan.class);
+        return Set.of(UserGymPreference.class, GymContributionBan.class, GymShare.class, GymMember.class);
     }
 
     @Override
     public void export(UUID ownerId, UserDataWriter writer) {
         preferences.findByIdAndOwnerId(ownerId, ownerId).map(GymPreferenceRecord::of).ifPresent(record -> writer.write(PREFERENCE, record));
         for (Gym gym : gyms.findAllByCreatedByOrderByIdAsc(ownerId)) {
-            writer.write(CREATED_GYM, new CreatedGymRecord(gym.getId(), gym.getName(), gym.getCity(), gym.getCountry(), gym.getCreatedAt()));
+            if (gym.getKind() == GymKind.PUBLIC) {
+                writer.write(CREATED_GYM, new CreatedGymRecord(gym.getId(), gym.getName(), gym.getCity(), gym.getCountry(), gym.getCreatedAt()));
+            }
         }
         for (EquipmentModel model : models.findAllByCreatedByOrderByIdAsc(ownerId)) {
             writer.write(CREATED_EQUIPMENT_MODEL, new CreatedEquipmentModelRecord(model.getId(), model.getName(), model.getType().id(), model.getCreatedAt()));
         }
         for (GymChangeStore.AbuseReportRow report : history.abuseReportsBy(ownerId)) {
             writer.write(ABUSE_REPORT, new AbuseReportRecord(report.id(), report.gymId(), report.changeId(), report.reason(), report.text(), report.status(), report.createdAt()));
+        }
+        for (Gym gym : gyms.findAllByHomeOwnerIdOrderByIdAsc(ownerId)) {
+            if (!gym.isDeleted()) {
+                writer.write(HOMEGYM, new HomegymRecord(gym.getId(), gym.getName(), gym.getTimeZone(), gym.getCreatedAt()));
+            }
+        }
+        for (GymShare share : shares.findAllByOwnerIdOrderByIdAsc(ownerId)) {
+            writer.write(
+                HOMEGYM_SHARE,
+                new HomegymShareRecord(share.getId(), share.getGymId(), share.getPermission().wire(), share.getExpiresAt(), share.isRevoked(), share.getCreatedAt())
+            );
+        }
+        for (GymMember member : members.findAllByOwnerIdOrderByIdAsc(ownerId)) {
+            writer.write(HOMEGYM_MEMBERSHIP, new HomegymMembershipRecord(member.getId(), member.getGymId(), member.getPermission().wire(), member.getJoinedAt()));
         }
         for (GymContributionBan ban : bans.findAllByOwnerIdOrderByIdAsc(ownerId)) {
             writer.write(BAN, new ContributionBanRecord(ban.getReason(), ban.getUntil(), ban.getCreatedAt()));
@@ -196,6 +238,9 @@ class GymDataContributor implements UserDataContributor {
 
     @Override
     public void deleteAll(UUID ownerId) {
+        // Zuerst die Homegyms (#89): gelöscht markiert, Mitnutzende verlieren den Zugriff; eigene Mitnutzungen enden
+        sharing.deleteAllFor(ownerId);
+        shares.deleteAllByOwnerId(ownerId);
         gyms.anonymize(ownerId);
         equipment.anonymize(ownerId);
         history.anonymize(ownerId);
@@ -206,6 +251,6 @@ class GymDataContributor implements UserDataContributor {
 
     @Override
     public long count(UUID ownerId) {
-        return preferences.countByOwnerId(ownerId) + bans.countByOwnerId(ownerId);
+        return preferences.countByOwnerId(ownerId) + bans.countByOwnerId(ownerId) + shares.countByOwnerId(ownerId) + members.countByOwnerId(ownerId);
     }
 }

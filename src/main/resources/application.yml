@@ -271,6 +271,10 @@ gymprint:
     shared-plans:
       capacity: 30
       period: 1h
+    # Vorschau und Mitnutzen geteilter Homegyms (#89); bremst das Durchprobieren von Tokens
+    gym-shares:
+      capacity: 30
+      period: 1h
 
 # Strukturierte JSON-Logs (Elastic Common Schema) mit Korrelations-ID aus dem MDC; nie Inhalte (TNFA-05, ADR 0006).
 # Im Profil dev lesbare Textzeilen.

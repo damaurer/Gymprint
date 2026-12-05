@@ -15,6 +15,7 @@ import {
   type GymInput,
   type GymPreference,
   MAX_FAVORITES,
+  isHomegym,
   distanceMeters,
   matchesGym,
 } from './gym';
@@ -72,9 +73,10 @@ export class GymStore {
   /** Gespiegelte und offline angelegte Gyms, nach Name. */
   readonly gyms = this.store.live(
     async (db) =>
-      ((await db.records(GYM_ENTITY).toArray()) as unknown as Gym[]).sort((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
+      ((await db.records(GYM_ENTITY).toArray()) as unknown as Gym[])
+        // Gelöschte Homegyms (#89) sind bis zur Quittung nur noch markiert
+        .filter((gym) => !(gym as { deletedLocally?: boolean }).deletedLocally)
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [] as Gym[],
   );
 
@@ -89,9 +91,9 @@ export class GymStore {
   readonly localStates = this.store.live(async (db) => {
     const states = new Map<string, LocalGymState>();
     const conflicts = await db.conflicts.filter((item) => item.entity === GYM_ENTITY).toArray();
-    // Nur Anlegen; Stammdaten eines vorhandenen Gyms (`action: update`, #88) sind kein „noch nicht übertragen“
+    // Nur Anlegen; Stammdaten (`action: update`, #88) und Löschen eines Homegyms (#89) sind kein „noch nicht übertragen“
     const creating = (item: { entity: string; patch?: Record<string, unknown> }) =>
-      item.entity === GYM_ENTITY && item.patch?.['action'] !== 'update';
+      item.entity === GYM_ENTITY && item.patch?.['action'] === undefined;
     for (const entry of await db.outbox.filter(creating).toArray()) {
       const conflict = conflicts.find((item) => item.id === entry.idempotencyKey);
       if (conflict?.kind === 'conflict') {
@@ -158,7 +160,8 @@ export class GymStore {
       }
     }
     const hits = this.gyms()
-      .filter((gym) => gym.status !== 'merged' && matchesGym(gym, query))
+      // Homegyms nie in der Suche (#89), auch nicht offline
+      .filter((gym) => gym.status !== 'merged' && !isHomegym(gym) && matchesGym(gym, query))
       .map((gym) => ({ gym, distanceMeters: distanceMeters(gym, near) }));
     return { hits: near ? byDistance(hits) : hits, total: hits.length, offline: true };
   }
@@ -259,6 +262,44 @@ export class GymStore {
     await this.store.write({ entity: GYM_ENTITY, id, op: 'COMMUNITY', patch });
     void this.sync.sync();
     return id;
+  }
+
+  /**
+   * Legt ein Homegym an (#89, FA-GYM-18): nur Name und Zeitzone des Geräts, wie jedes Gym über die Warteschlange. Es
+   * erscheint nie in Suche oder Umkreis, nur unter „Meine Gyms“.
+   */
+  async createHome(name: string): Promise<string> {
+    const id = crypto.randomUUID();
+    const patch: Record<string, unknown> = {
+      kind: 'home',
+      name: name.trim(),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
+    await this.store.write({
+      entity: GYM_ENTITY,
+      id,
+      op: 'COMMUNITY',
+      patch,
+      record: { ...patch, access: 'owner', status: 'active', providerId: null, city: null },
+    });
+    void this.sync.sync();
+    return id;
+  }
+
+  /**
+   * Löscht ein eigenes Homegym (#89, FA-GYM-18c), auch offline: lokal sofort ausgeblendet, auf dem Server als gelöscht
+   * markiert. Mitnutzende verlieren den Zugriff; ein festes Gym wird zurückgesetzt.
+   */
+  async deleteHome(id: string): Promise<void> {
+    if (this.homeGymId() === id) await this.setHomeGym(null);
+    await this.store.write({
+      entity: GYM_ENTITY,
+      id,
+      op: 'COMMUNITY',
+      patch: { action: 'delete' },
+      record: { deletedLocally: true },
+    });
+    void this.sync.sync();
   }
 
   /** Festes Gym setzen (ersetzt einen hinterlegten Anbieter) oder mit `null` entfernen. */

@@ -232,6 +232,20 @@ describe('GymHistory', () => {
     });
   });
 
+  it('offers neither revert with “view only” nor reporting in a homegym (#89)', async () => {
+    const home: Gym = { ...GYM, kind: 'home', access: 'view', address: null, city: null };
+    await render(GymHistory, {
+      providers: [
+        ...providers(fakeHistory()),
+        { provide: GymStore, useValue: { mirrored: () => home } },
+      ],
+      componentInputs: { id: 'g1' },
+    });
+    expect(screen.getAllByTestId('gym-history-entry').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull();
+    expect(screen.queryByTestId('gym-history-report')).toBeNull();
+  });
+
   it('says when there are no changes yet and hides revert when not editable', async () => {
     await render(GymHistory, {
       providers: providers(fakeHistory([])),

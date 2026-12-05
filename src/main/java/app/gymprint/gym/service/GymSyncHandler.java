@@ -1,5 +1,6 @@
 package app.gymprint.gym.service;
 
+import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.repository.GymRepository;
 import app.gymprint.gym.repository.GymStore;
 import app.gymprint.gym.service.GymDtos.DuplicateCandidateDto;
@@ -28,6 +29,8 @@ import org.springframework.stereotype.Component;
  * dem vorhandenen Gym ({@code server} = dessen Stand, andere ID), außer {@code createDespiteDuplicates} ist gesetzt.
  * Stammdaten ändern (#88): {@code action: update} mit den Feldern aus {@link GymService#MASTER_FIELDS} für ein
  * vorhandenes Gym, in Eingangsreihenfolge (kein Versionsvergleich; der Verlauf hält jede Änderung fest).
+ * Homegyms (#89): Anlegen mit {@code kind: home} (nur Name und Zeitzone), Löschen mit {@code action: delete} (nur
+ * der Eigentümer).
  */
 @Component
 public class GymSyncHandler implements SyncHandler {
@@ -43,24 +46,30 @@ public class GymSyncHandler implements SyncHandler {
         "longitude",
         "timeZone",
         "createDespiteDuplicates",
-        "action"
+        "action",
+        "kind"
     );
 
     /** {@code action} einer Gemeinschaftsoperation, die Stammdaten eines vorhandenen Gyms ändert (#88). */
     static final String UPDATE = "update";
+
+    /** {@code action}: eigenes Homegym löschen (#89, nur als gelöscht markiert). */
+    static final String DELETE = "delete";
 
     private final GymService service;
     private final GymRepository gyms;
     private final GymStore store;
     private final GymAccessPolicy policy;
     private final GymMirror mirror;
+    private final HomegymSharing homegyms;
 
-    public GymSyncHandler(GymService service, GymRepository gyms, GymStore store, GymAccessPolicy policy, GymMirror mirror) {
+    public GymSyncHandler(GymService service, GymRepository gyms, GymStore store, GymAccessPolicy policy, GymMirror mirror, HomegymSharing homegyms) {
         this.service = service;
         this.gyms = gyms;
         this.store = store;
         this.policy = policy;
         this.mirror = mirror;
+        this.homegyms = homegyms;
     }
 
     @Override
@@ -85,6 +94,11 @@ public class GymSyncHandler implements SyncHandler {
             }
         }
         var existing = gyms.findById(operation.id());
+        if (existing.isPresent() && DELETE.equals(patch.get("action"))) {
+            // Auch eine Wiederholung nach dem Löschen (dann nicht mehr lesbar) bestätigt nur
+            homegyms.delete(ownerId, operation.id());
+            return SyncOutcome.deleted();
+        }
         if (existing.isPresent()) {
             if (!policy.canRead(ownerId, existing.get())) {
                 throw new NotFoundException();
@@ -105,12 +119,20 @@ public class GymSyncHandler implements SyncHandler {
             }
             throw SyncErrors.operationNotAllowed();
         }
-        if (UPDATE.equals(patch.get("action"))) {
-            // Ändern eines Gyms, das es (für diese Person) nicht gibt
+        if (UPDATE.equals(patch.get("action")) || DELETE.equals(patch.get("action"))) {
+            // Ändern oder Löschen eines Gyms, das es (für diese Person) nicht gibt
             throw new NotFoundException();
         }
         if (patch.containsKey("action")) {
             throw GymErrors.invalid();
+        }
+        if (patch.containsKey("kind") && !"public".equals(patch.get("kind"))) {
+            if (!GymKind.HOME.wire().equals(patch.get("kind"))) {
+                throw GymErrors.invalid();
+            }
+            // Homegym (#89): nur Name und Zeitzone, keine Dublettenprüfung
+            GymDto created = service.insertHomeFromSync(ownerId, operation.id(), input(patch));
+            return SyncOutcome.applied(created.version(), created.state(), List.of());
         }
         GymInput input = service.validatedForSync(ownerId, input(patch));
         if (!input.createDespiteDuplicates()) {

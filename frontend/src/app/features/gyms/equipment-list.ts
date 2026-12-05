@@ -34,6 +34,7 @@ const SWIPE_DISTANCE = 56;
  * „ungeprüft“ mit „Stimmt“ (ein Tippen, FR-20), „Übungen fehlen“, Status und offene Übertragung. Wischen nach links
  * bietet „Defekt“ und „Nicht mehr da“, dasselbe steht im Zeilenmenü; Antippen öffnet `GeraetBearbeiten`. Ab Tablet
  * (`wide`) eine Tabelle, in der die Anzahl direkt geändert wird (Pfeiltasten wechseln die Zeile, Enter speichert).
+ * Bei „Nur ansehen“ eines mitgenutzten Homegyms (`reportOnly`, #89) bleibt nur das Melden von „Defekt“.
  */
 @Component({
   selector: 'gp-equipment-list',
@@ -72,9 +73,11 @@ const SWIPE_DISTANCE = 56;
               @for (item of group.items; track item.id) {
                 <tr>
                   <th scope="row">
-                    <a class="name" [routerLink]="['/gyms', gymId(), 'equipment', item.id]">{{
-                      item.name
-                    }}</a>
+                    <a
+                      class="name"
+                      [routerLink]="reportOnly() ? null : ['/gyms', gymId(), 'equipment', item.id]"
+                      >{{ item.name }}</a
+                    >
                   </th>
                   <td>
                     @if (editable()) {
@@ -119,21 +122,26 @@ const SWIPE_DISTANCE = 56;
                 (pointerup)="swipeEnd($event, item)"
                 (pointercancel)="swipeX = null"
               >
-                <a class="main" [routerLink]="['/gyms', gymId(), 'equipment', item.id]">
+                <a
+                  class="main"
+                  [routerLink]="reportOnly() ? null : ['/gyms', gymId(), 'equipment', item.id]"
+                >
                   <span class="name">{{ item.name }}</span>
                   <span class="sub">{{ text.summary(item) }}</span>
                   <span class="badges">
                     <ng-container *ngTemplateOutlet="badges; context: { $implicit: item }" />
                   </span>
                 </a>
-                @if (swiped() === item.id && editable()) {
+                @if (swiped() === item.id && (editable() || reportOnly())) {
                   <span class="swipe-actions">
                     <button gpButton="secondary" type="button" (click)="report(item, 'defective')">
                       {{ 'gyms.equipment.status.defective' | translate }}
                     </button>
-                    <button gpButton="secondary" type="button" (click)="report(item, 'removed')">
-                      {{ 'gyms.equipment.status.removed' | translate }}
-                    </button>
+                    @if (editable()) {
+                      <button gpButton="secondary" type="button" (click)="report(item, 'removed')">
+                        {{ 'gyms.equipment.status.removed' | translate }}
+                      </button>
+                    }
                   </span>
                 } @else {
                   <ng-container *ngTemplateOutlet="actions; context: { $implicit: item }" />
@@ -171,7 +179,7 @@ const SWIPE_DISTANCE = 56;
     </ng-template>
 
     <ng-template #actions let-item>
-      @if (editable()) {
+      @if (editable() || reportOnly()) {
         @if (states().get(item.id); as state) {
           @if (state.kind === 'rejected') {
             <button gpButton="text" type="button" (click)="discard(state)">
@@ -179,7 +187,7 @@ const SWIPE_DISTANCE = 56;
             </button>
           }
         }
-        @if (text.unchecked(item)) {
+        @if (editable() && text.unchecked(item)) {
           <button
             gpButton="secondary"
             type="button"
@@ -210,10 +218,12 @@ const SWIPE_DISTANCE = 56;
                 {{ 'gyms.equipment.status.defective' | translate }}
               </button>
             }
-            <button gpMenuItem type="button" (triggered)="report(item, 'removed')">
-              {{ 'gyms.equipment.status.removed' | translate }}
-            </button>
-            @if (item.unverified) {
+            @if (editable()) {
+              <button gpMenuItem type="button" (triggered)="report(item, 'removed')">
+                {{ 'gyms.equipment.status.removed' | translate }}
+              </button>
+            }
+            @if (editable() && item.unverified) {
               <button gpMenuItem type="button" (triggered)="remove(item)">
                 {{ 'gyms.equipment.remove' | translate }}
               </button>
@@ -326,6 +336,11 @@ export class EquipmentList {
   readonly items = input.required<readonly GymEquipment[]>();
   /** Pflegeaktionen anbieten (nicht bei gesperrten Gyms). */
   readonly editable = input(true, { transform: booleanAttribute });
+  /**
+   * Nur melden (#89, mitgenutztes Homegym mit „Nur ansehen“): „Defekt“ und „Wieder verfügbar“, sonst nichts, auch
+   * keine Bearbeitungsseite. `editable` ist dann aus.
+   */
+  readonly reportOnly = input(false, { transform: booleanAttribute });
   /** Tabelle ab Tablet. */
   readonly wide = input(false, { transform: booleanAttribute });
 

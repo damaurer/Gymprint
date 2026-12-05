@@ -53,6 +53,23 @@ public record GymInput(
         );
     }
 
+    /** Angaben eines Homegyms (#89): nur Name und Zeitzone des Geräts. */
+    public static GymInput home(String name, String deviceTimeZone) {
+        return new GymInput(name, null, null, null, null, null, null, null, deviceTimeZone, false);
+    }
+
+    /**
+     * Geprüft als Homegym: Name Pflicht, alle anderen Angaben leer (keine Adresse, kein Ort, keine Koordinaten,
+     * FA-GYM-18); eine ungültige oder fehlende Zeitzone wird UTC.
+     */
+    public GymInput validatedHome() {
+        if (providerId != null || address != null || postalCode != null || city != null || country != null || latitude != null || longitude != null) {
+            throw GymErrors.invalid();
+        }
+        String zone = deviceTimeZone != null && GymTimeZones.valid(deviceTimeZone) ? deviceTimeZone : "UTC";
+        return new GymInput(required(name, 200), null, null, null, null, null, null, null, zone, false);
+    }
+
     private static String required(String value, int max) {
         String clean = optional(value, max);
         if (clean == null) {

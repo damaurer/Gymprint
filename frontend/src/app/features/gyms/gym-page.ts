@@ -16,7 +16,16 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { FormatService } from '../../core/format/format.service';
-import { type Gym, gymAddressLine } from '../../core/gyms/gym';
+import {
+  type Gym,
+  canMaintainGym,
+  gymAddressLine,
+  isHomegym,
+  isOwnHomegym,
+  isSharedWithMe,
+} from '../../core/gyms/gym';
+import { HomegymShareService } from '../../core/gyms/homegym.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
@@ -44,6 +53,8 @@ import { GymBadge } from './gym-badge';
 import { GymHistory } from './gym-history';
 import { GymMasterSheet, type GymMasterResult } from './gym-master-sheet';
 import { GymMenu, type GymMenuChoice, type GymMenuData } from './gym-menu';
+import { EndedHomegymNotice } from './ended-homegym-notice';
+import { HomegymShareSheet, type HomegymShareData } from './homegym-share-sheet';
 
 type Tab = 'equipment' | 'exercises';
 
@@ -62,6 +73,7 @@ type Tab = 'equipment' | 'exercises';
   imports: [
     Button,
     EmptyState,
+    EndedHomegymNotice,
     EquipmentList,
     ExecutableList,
     GymBadge,
@@ -95,6 +107,11 @@ type Tab = 'equipment' | 'exercises';
           @if (g.status === 'blocked') {
             <gp-gym-badge kind="blocked">{{ 'gyms.badge.blocked' | translate }}</gp-gym-badge>
           }
+          @if (shared(g)) {
+            <gp-gym-badge kind="shared" data-testid="gym-shared">
+              {{ 'gyms.home.sharedBadge' | translate }}
+            </gp-gym-badge>
+          }
           <p class="sub">{{ subline(g) }}</p>
           @if (g.updatedAt) {
             <p class="updated">
@@ -111,6 +128,11 @@ type Tab = 'equipment' | 'exercises';
         }
         @if (g.status === 'blocked') {
           <p class="notice" role="note">{{ 'gyms.page.blocked' | translate }}</p>
+        }
+        @if (shared(g) && !maintain(g)) {
+          <p class="hint" role="note" data-testid="gym-view-only">
+            {{ 'gyms.home.viewOnly' | translate }}
+          </p>
         }
         @if (g.status === 'merged') {
           <p class="notice" role="note">
@@ -142,6 +164,11 @@ type Tab = 'equipment' | 'exercises';
             } @else {
               <button gpButton="primary" type="button" (click)="setHome(g)">
                 <gp-icon name="home" />{{ 'gyms.page.setHome' | translate }}
+              </button>
+            }
+            @if (ownHome(g) && g.version !== undefined) {
+              <button gpButton="secondary" type="button" data-testid="gym-share" (click)="share(g)">
+                <gp-icon name="share" />{{ 'gyms.home.share' | translate }}
               </button>
             }
             @if (g.providerId) {
@@ -189,7 +216,7 @@ type Tab = 'equipment' | 'exercises';
               </section>
               @if (desktop() && g.version !== undefined) {
                 <div class="column">
-                  <gp-gym-history [gymId]="g.id" [embedded]="true" [editable]="editable(g)" />
+                  <gp-gym-history [gymId]="g.id" [embedded]="true" [editable]="maintain(g)" />
                 </div>
               }
             </div>
@@ -208,7 +235,8 @@ type Tab = 'equipment' | 'exercises';
               <gp-equipment-list
                 [gymId]="g.id"
                 [items]="equipmentItems()"
-                [editable]="g.status === 'active' || g.status === undefined"
+                [editable]="maintain(g)"
+                [reportOnly]="editable(g) && !maintain(g)"
                 [wide]="wide()"
               />
             } @else {
@@ -219,7 +247,7 @@ type Tab = 'equipment' | 'exercises';
               />
             }
             <!-- Nur bei den Geräten, damit es keine Zeile der ausführbaren Übungen verdeckt -->
-            @if (g.status === 'active' || g.status === undefined) {
+            @if (maintain(g)) {
               <button
                 gpButton="primary"
                 type="button"
@@ -235,11 +263,13 @@ type Tab = 'equipment' | 'exercises';
             <gp-executable-list
               [gymId]="g.id"
               [items]="equipmentItems()"
-              [editable]="g.status === 'active' || g.status === undefined"
+              [editable]="maintain(g)"
             />
           </ng-template>
         }
       </article>
+    } @else if (missing() && endedHere(); as ended) {
+      <gp-ended-homegym-notice [ended]="ended" />
     } @else if (missing()) {
       <gp-empty-state
         icon="location"
@@ -384,6 +414,13 @@ export class GymPage {
   private readonly executability = inject(ExecutabilityService);
   private readonly sheets = inject(SheetService);
   private readonly backStack = inject(BackStackService);
+  private readonly homegyms = inject(HomegymShareService);
+  private readonly confirm = inject(ConfirmService);
+
+  /** Beendete Mitnutzung dieses Gyms (FA-GYM-18c): statt „nicht gefunden“ Hinweis und Kopie. */
+  protected readonly endedHere = computed(
+    () => this.homegyms.ended().find((item) => item.gymId === this.id()) ?? null,
+  );
 
   /** Geräte und Übungen nebeneinander (ab Tablet quer, wie `bp.$large`). */
   protected readonly wide = toSignal(
@@ -458,6 +495,9 @@ export class GymPage {
   }
 
   protected subline(gym: Gym): string {
+    // Homegyms haben weder Anbieter noch Adresse (FA-GYM-18)
+    if (isHomegym(gym))
+      return this.text(isSharedWithMe(gym) ? 'gyms.home.sharedWithYou' : 'gyms.home.label');
     const provider = gym.providerName ?? this.text('gyms.independent');
     return [provider, gymAddressLine(gym)].filter(Boolean).join(' · ');
   }
@@ -484,11 +524,37 @@ export class GymPage {
     return gym.status === 'active' || gym.status === undefined;
   }
 
+  /** Pflegen erlaubt: aktiv und, bei einem mitgenutzten Homegym, mit „Mitpflegen“ (#89). */
+  protected maintain(gym: Gym): boolean {
+    return this.editable(gym) && canMaintainGym(gym);
+  }
+
+  protected shared(gym: Gym): boolean {
+    return isSharedWithMe(gym);
+  }
+
+  protected ownHome(gym: Gym): boolean {
+    return isOwnHomegym(gym);
+  }
+
+  /** Sheet `HomegymTeilen` (FA-GYM-18b). */
+  protected async share(gym: Gym): Promise<void> {
+    await this.sheets.open<void, HomegymShareData>(HomegymShareSheet, {
+      label: this.text('gyms.share.title'),
+      data: { gymId: gym.id, name: gym.name },
+    }).result;
+  }
+
   /** Menü der Kopfzeile: Verlauf (nicht auf dem Desktop, dort steht er daneben), Angaben ändern, Melden. */
   protected async openMenu(gym: Gym): Promise<void> {
     const choice = await this.sheets.open<GymMenuChoice, GymMenuData>(GymMenu, {
       label: this.text('gyms.menu.label'),
-      data: { name: gym.name, editable: this.editable(gym), historyShown: this.desktop() },
+      data: {
+        name: gym.name,
+        editable: this.maintain(gym),
+        historyShown: this.desktop(),
+        home: isOwnHomegym(gym) ? 'owner' : isSharedWithMe(gym) ? 'member' : null,
+      },
     }).result;
     if (choice === 'history') {
       await this.backStack.beforeNavigation();
@@ -499,6 +565,31 @@ export class GymPage {
         data: gym,
       }).result;
       if (result === 'saved') this.toast.show(this.text('gyms.master.saved'));
+    } else if (choice === 'share') {
+      await this.share(gym);
+    } else if (choice === 'delete') {
+      const confirmed = await this.confirm.confirm({
+        title: this.text('gyms.home.deleteTitle', { name: gym.name }),
+        message: this.text('gyms.home.deleteText'),
+        confirmLabel: this.text('gyms.home.deleteConfirm'),
+        danger: true,
+      });
+      if (!confirmed) return;
+      await this.store.deleteHome(gym.id);
+      this.toast.show(this.text('gyms.home.deleted'));
+      await this.backStack.beforeNavigation();
+      await this.router.navigate(['/gyms'], { replaceUrl: true });
+    } else if (choice === 'leave') {
+      const confirmed = await this.confirm.confirm({
+        title: this.text('gyms.home.leaveTitle', { name: gym.name }),
+        message: this.text('gyms.home.leaveText'),
+        confirmLabel: this.text('gyms.home.leaveConfirm'),
+      });
+      if (!confirmed) return;
+      await this.homegyms.leave(gym.id);
+      this.toast.show(this.text('gyms.home.left'));
+      await this.backStack.beforeNavigation();
+      await this.router.navigate(['/gyms'], { replaceUrl: true });
     } else if (choice === 'report') {
       const result = await this.sheets.open<AbuseReportResult, AbuseReportData>(AbuseReportSheet, {
         label: this.text('gyms.report.titleGym'),

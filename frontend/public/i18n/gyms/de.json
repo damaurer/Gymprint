@@ -437,14 +437,18 @@
       "history": "Verlauf",
       "edit": "Angaben ändern",
       "report": "Melden",
-      "open": "Weitere Aktionen"
+      "open": "Weitere Aktionen",
+      "share": "Teilen",
+      "delete": "Homegym löschen",
+      "leave": "Nicht mehr mitnutzen"
     },
     "master": {
       "title": "Angaben ändern",
       "hint": "Jede Änderung steht im Verlauf und kann von anderen Mitgliedern zurückgenommen werden.",
       "save": "Speichern",
       "cancel": "Abbrechen",
-      "saved": "Angaben gespeichert."
+      "saved": "Angaben gespeichert.",
+      "homeHint": "Ein Homegym hat nur einen Namen, keine Adresse."
     },
     "report": {
       "titleChange": "Änderung melden",
@@ -463,6 +467,107 @@
       "cancel": "Abbrechen",
       "sent": "Danke, die Meldung ist eingegangen.",
       "failed": "Die Meldung ließ sich nicht senden."
+    },
+    "home": {
+      "label": "Homegym",
+      "sharedWithYou": "Homegym, geteilt mit dir",
+      "sharedBadge": "Geteilt mit dir",
+      "viewOnly": "Du nutzt dieses Homegym zum Ansehen mit. Ist ein Gerät kaputt, kannst du „Defekt“ melden.",
+      "defaultName": "Homegym",
+      "add": "Homegym anlegen",
+      "newTitle": "Homegym anlegen",
+      "newHint": "Nur ein Name, keine Adresse. Dein Homegym taucht in keiner Suche auf; du kannst es per Link teilen.",
+      "create": "Anlegen und Geräte erfassen",
+      "share": "Teilen",
+      "deleteTitle": "„{{name}}“ löschen?",
+      "deleteText": "Wer mitnutzt, verliert den Zugriff. Pläne und Trainings bleiben erhalten.",
+      "deleteConfirm": "Löschen",
+      "deleted": "Homegym gelöscht.",
+      "leaveTitle": "„{{name}}“ nicht mehr mitnutzen?",
+      "leaveText": "Das Homegym verschwindet von diesem Gerät. Pläne und Trainings bleiben erhalten; für einen neuen Zugriff brauchst du wieder einen Link.",
+      "leaveConfirm": "Nicht mehr mitnutzen",
+      "left": "Du nutzt das Homegym nicht mehr mit."
+    },
+    "share": {
+      "title": "Homegym teilen",
+      "lead": "Teile „{{name}}“ per Link. Wer den Link öffnet, sieht die Geräte und kann mitnutzen.",
+      "permission": "Berechtigung",
+      "permissionValue": {
+        "view": "Nur ansehen",
+        "edit": "Mitpflegen"
+      },
+      "permissionHint": {
+        "view": "Andere sehen die Geräte und können nur „Defekt“ melden.",
+        "edit": "Andere können Geräte hinzufügen und ändern; Änderungen wirken sofort."
+      },
+      "expiry": "Gültig",
+      "expiryNever": "Unbegrenzt",
+      "expiryDays": "{{days}} Tage",
+      "create": "Link teilen",
+      "createdTitle": "Dein Link",
+      "link": "Link",
+      "native": "Teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "copyFailed": "Kopieren ging nicht. Markiere den Link und kopiere ihn selbst.",
+      "shareText": "Nutze mein Homegym „{{name}}“ in Gymprint mit.",
+      "onceHint": "Der Link wird nur jetzt angezeigt. Für später lege einfach einen neuen an.",
+      "offlineHint": "Du bist offline. Der Link funktioniert für andere, sobald er übertragen ist.",
+      "membersTitle": "Mitnutzende",
+      "members": "{{count}} Personen nutzen mit",
+      "membersNone": "Noch niemand nutzt mit.",
+      "membersOffline": "Die Anzahl gibt es nur mit Verbindung.",
+      "linksTitle": "Deine Links",
+      "state": {
+        "pending": "Wird übertragen",
+        "active": "Aktiv",
+        "expired": "Abgelaufen",
+        "revoked": "Widerrufen"
+      },
+      "createdAt": "Erstellt am {{date}}",
+      "expiresAt": "Gültig bis {{date}}",
+      "noExpiry": "Ohne Ablauf",
+      "revoke": "Widerrufen",
+      "revokeTitle": "Link widerrufen?",
+      "revokeMessage": "Mit diesem Link kann danach niemand mehr neu mitnutzen. Wer schon mitnutzt, behält den Zugriff.",
+      "revokeConfirm": "Widerrufen",
+      "revoked": "Link widerrufen.",
+      "endAll": "Zugriff für alle beenden",
+      "endTitle": "Zugriff für alle beenden?",
+      "endMessage": "Alle Links werden widerrufen und niemand nutzt mehr mit. Pläne und Trainings der anderen bleiben erhalten.",
+      "endConfirm": "Beenden",
+      "ended": "Zugriff für alle beendet.",
+      "endFailed": "Das ging gerade nicht. Versuche es gleich noch einmal."
+    },
+    "shared": {
+      "eyebrow": "Geteiltes Homegym",
+      "loading": "Homegym wird geladen …",
+      "signedOutTitle": "Anmelden, um mitzunutzen",
+      "signedOutText": "Nach der Anmeldung siehst du die Geräte und kannst das Homegym mitnutzen.",
+      "login": "Anmelden",
+      "offlineTitle": "Keine Verbindung",
+      "offlineText": "Ein geteiltes Homegym öffnet sich nur mit Verbindung.",
+      "retry": "Erneut versuchen",
+      "unavailableTitle": "Link nicht gültig",
+      "unavailableText": "Dieser Link ist abgelaufen, wurde widerrufen oder ist falsch.",
+      "toGyms": "Zu den Gyms",
+      "failedTitle": "Das ging nicht",
+      "equipmentCount": "{{count}} Geräte",
+      "noEquipment": "Noch keine Geräte erfasst.",
+      "permission": {
+        "view": "Du kannst die Geräte ansehen und „Defekt“ melden.",
+        "edit": "Du kannst die Geräte mitpflegen."
+      },
+      "join": "Mitnutzen",
+      "joined": "Du nutzt das Homegym jetzt mit.",
+      "joinFailed": "Mitnutzen ging gerade nicht. Versuche es gleich noch einmal."
+    },
+    "ended": {
+      "title": "„{{name}}“ nutzt du nicht mehr mit",
+      "text": "Der Zugriff wurde beendet. Deine Pläne und Trainings bleiben, aber ob Übungen dort gehen, prüft Gymprint nicht mehr.",
+      "copy": "Eigenes Homegym als Kopie anlegen",
+      "copied": "Kopie angelegt.",
+      "dismiss": "Ausblenden"
     }
   }
 }

@@ -2,6 +2,7 @@ package app.gymprint.gym.service;
 
 import app.gymprint.gym.domain.CoordinatesSource;
 import app.gymprint.gym.domain.Gym;
+import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.domain.GymSearchText;
 import app.gymprint.gym.domain.GymStatus;
 import app.gymprint.gym.domain.Provider;
@@ -93,7 +94,7 @@ public class GymService {
     @Transactional(readOnly = true)
     public GymPageDto search(UUID viewer, String query, UUID providerId, String city, int page, int size) {
         GymStore.Page result = store.search(
-            policy.visibleTo(viewer),
+            policy.listedFor(viewer),
             GymSearchText.normalize(query),
             providerId,
             GymSearchText.normalize(city),
@@ -178,7 +179,7 @@ public class GymService {
         Double longitude = input.longitude();
         return store
             .duplicates(
-                policy.visibleTo(viewer),
+                policy.listedFor(viewer),
                 GymSearchText.normalize(input.name()),
                 GymSearchText.normalize(input.city()),
                 input.postalCode(),
@@ -208,7 +209,7 @@ public class GymService {
         );
         int max = Math.min(limit == null ? properties.nearbyMaxResults() : limit, properties.nearbyMaxResults());
         return store
-            .nearby(policy.visibleTo(viewer), lat, lon, radius, max)
+            .nearby(policy.listedFor(viewer), lat, lon, radius, max)
             .stream()
             .map(near -> new NearbyGymDto(GymDto.of(near.gym()), Math.round(near.distanceMeters())))
             .toList();
@@ -230,18 +231,25 @@ public class GymService {
      */
     @Transactional
     public GymDto update(UUID viewer, UUID gymId, Map<String, Object> fields, UUID reverts) {
-        Gym gym = gyms.findById(gymId).filter(found -> store.find(policy.visibleTo(viewer), found.getId()).isPresent()).orElseThrow(NotFoundException::new);
+        GymStore.GymRow row = store.find(policy.visibleTo(viewer), gymId).orElseThrow(NotFoundException::new);
+        Gym gym = gyms.findById(gymId).orElseThrow(NotFoundException::new);
         if (gym.getStatus() != GymStatus.ACTIVE) {
             throw EquipmentErrors.gymNotActive();
         }
+        GymAccessPolicy.requireMaintain(row);
         for (String field : fields.keySet()) {
             if (!MASTER_FIELDS.contains(field)) {
                 throw GymErrors.invalid();
             }
         }
+        boolean home = gym.getKind() == GymKind.HOME;
+        if (home && fields.keySet().stream().anyMatch(field -> !"name".equals(field))) {
+            // Homegyms haben nur einen Namen (FA-GYM-18)
+            throw GymErrors.invalid();
+        }
         guard.check(viewer);
         Map<String, Object> before = master(gym);
-        GymInput current = new GymInput(
+        GymInput current = home ? GymInput.home(text(fields, "name", gym.getName()), gym.getTimeZone()).validatedHome() : new GymInput(
             text(fields, "name", gym.getName()),
             fields.containsKey("providerId") ? GymSyncHandler.uuid(fields.get("providerId")) : gym.getProviderId(),
             text(fields, "address", gym.getAddress()),
@@ -257,10 +265,12 @@ public class GymService {
             ? providers.findById(current.providerId()).orElse(null)
             : provider(current.providerId());
         gym.changeName(current.name());
-        gym.changeProviderId(current.providerId());
-        gym.changeAddress(current.address());
-        gym.changePostalCode(current.postalCode());
-        gym.changeCity(current.city());
+        if (!home) {
+            gym.changeProviderId(current.providerId());
+            gym.changeAddress(current.address());
+            gym.changePostalCode(current.postalCode());
+            gym.changeCity(current.city());
+        }
         Map<String, Object> after = master(gym);
         if (before.equals(after)) {
             return store.find(policy.visibleTo(viewer), gymId).map(GymDto::of).orElseThrow();
@@ -311,6 +321,23 @@ public class GymService {
             return (String) value;
         }
         throw GymErrors.invalid();
+    }
+
+    /**
+     * Legt ein Homegym an (#89, FA-GYM-18): nur Name und Zeitzone, Eigentümer die Person; keine Dublettenprüfung, keine
+     * Geokodierung, nie in der Suche. Zählt für das Tageslimit wie jede Gym-Änderung.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    GymDto insertHomeFromSync(UUID viewer, UUID id, GymInput request) {
+        GymInput input = request.validatedHome();
+        guard.count(viewer);
+        Gym saved = gyms.saveAndFlush(Gym.home(id, input.name(), input.deviceTimeZone(), viewer));
+        changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
+        Map<String, Object> created = new java.util.LinkedHashMap<>();
+        created.put("name", saved.getName());
+        created.put("kind", GymKind.HOME.wire());
+        history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CREATED, null, created));
+        return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
     }
 
     private GymDto insert(UUID viewer, UUID id, GymInput input, Provider provider) {

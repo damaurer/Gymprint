@@ -151,6 +151,7 @@ public class GymExerciseOverrideService {
         if (!GymStatus.ACTIVE.wire().equals(gym.status())) {
             throw EquipmentErrors.gymNotActive();
         }
+        GymAccessPolicy.requireMaintain(gym);
         if (equipmentId != null) {
             GymEquipment item = equipment.findById(equipmentId).orElseThrow(GymErrors::invalid);
             if (!item.getGymId().equals(gymId)) {

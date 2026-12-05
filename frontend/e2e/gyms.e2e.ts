@@ -327,3 +327,80 @@ test.describe('Verlauf, Rückgängig und Melden (#88)', () => {
     await b.page.context().close();
   });
 });
+
+test.describe('Homegym anlegen und teilen (#89)', () => {
+  test.describe.configure({ timeout: 150_000 });
+  test('A legt ein Homegym an und teilt es; B nutzt es zum Ansehen mit, bis A den Zugriff beendet', async ({
+    browser,
+  }, testInfo) => {
+    const name = `Keller ${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+
+    // Person A: Homegym anlegen (nur ein Name), danach die Geräteliste
+    const a = await person(browser, testInfo);
+    await openSearch(a.page);
+    await a.page.getByTestId('homegym-add').click();
+    const sheet = a.page.getByRole('dialog', { name: 'Homegym anlegen' });
+    await expect(sheet.getByTestId('homegym-name')).toHaveValue('Homegym');
+    await sheet.getByTestId('homegym-name').fill(name);
+    await expectAccessible(a.page);
+    await sheet.getByTestId('homegym-create').click();
+    await expect(a.page).toHaveURL(/\/gyms\/[0-9a-f-]+\/setup$/);
+    const gymId = a.page.url().split('/').at(-2)!;
+    await synced(a.page);
+
+    // Nie in der Suche, aber unter „Deine Gyms“ als Homegym
+    await openSearch(a.page);
+    await expect(a.page.getByTestId('gym-results')).toContainText(name);
+    await a.page.getByTestId('gym-search').fill(name);
+    await expect(a.page.getByText(/Kein Gym gefunden/)).toBeVisible();
+
+    // Teilen: „Nur ansehen“ ist vorgewählt
+    await a.page.goto(`/gyms/${gymId}`);
+    await expect(a.page.getByRole('heading', { level: 2, name })).toBeVisible();
+    await a.page.getByTestId('gym-share').click();
+    const share = a.page.getByRole('dialog', { name: 'Homegym teilen' });
+    await expect(share.getByRole('radio', { name: 'Nur ansehen' })).toBeChecked();
+    await expectAccessible(a.page);
+    await share.getByTestId('gym-share-create').click();
+    const link = await share.getByTestId('gym-share-link').inputValue();
+    expect(link).toMatch(/\/share\/gym\/[A-Za-z0-9_-]{22}$/);
+    await expectAccessible(a.page);
+    await a.page.keyboard.press('Escape');
+    await synced(a.page);
+
+    // Person B: Vorschau und „Mitnutzen“
+    const b = await person(browser, testInfo);
+    await b.page.goto(new URL(link).pathname);
+    await expect(b.page.getByTestId('shared-gym-name')).toHaveText(name);
+    await expectAccessible(b.page);
+    await b.page.getByTestId('shared-gym-join').click();
+    await expect(b.page).toHaveURL(new RegExp(`/gyms/${gymId}$`));
+    await expect(b.page.getByTestId('gym-shared')).toBeVisible();
+    await expect(b.page.getByTestId('gym-view-only')).toBeVisible();
+    await expect(b.page.getByTestId('equipment-add')).toHaveCount(0);
+    await expectAccessible(b.page);
+
+    // A: eine Person nutzt mit; „Zugriff für alle beenden“
+    await a.page.reload();
+    await a.page.getByTestId('gym-share').click();
+    const again = a.page.getByRole('dialog', { name: 'Homegym teilen' });
+    await expect(again.getByTestId('gym-share-members')).toContainText('1 Personen nutzen mit');
+    await again.getByTestId('gym-share-end').click();
+    await a.page
+      .getByRole('dialog', { name: 'Zugriff für alle beenden?' })
+      .getByRole('button', { name: 'Beenden' })
+      .click();
+    await expect(again.getByTestId('gym-share-members')).toContainText('Noch niemand');
+    await a.page.context().close();
+
+    // B: nach dem Abgleich der Hinweis mit der Kopie
+    await b.page.goto('/gyms');
+    await synced(b.page);
+    await expect(b.page.getByTestId('ended-homegym')).toContainText(name, { timeout: 30_000 });
+    await expectAccessible(b.page);
+    await b.page.getByTestId('ended-homegym-copy').click();
+    await expect(b.page.getByRole('heading', { level: 2, name })).toBeVisible();
+    await expect(b.page.getByTestId('gym-share')).toBeVisible();
+    await b.page.context().close();
+  });
+});

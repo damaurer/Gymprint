@@ -284,6 +284,28 @@ const MIGRATION_TESTS: Record<
     expect(await db.records('gym-change').where('gymId').equals('g1').count()).toBe(1);
     db.close();
   },
+  15: async (dependencies) => {
+    const before = new LocalDb('gymprint-data-test', dependencies, upTo(14));
+    await before.open();
+    await before
+      .records('gym-change')
+      .put({ id: 'c1', gymId: 'g1', kind: 'gym-changed', fieldClock: {} });
+    before.close();
+
+    const db = new LocalDb('gymprint-data-test', dependencies, upTo(15));
+    await db.open();
+    expect(await db.records('gym-change').count()).toBe(1);
+    await db.records('gym-share').bulkPut([
+      { id: 's1', gymId: 'g1', permission: 'view', revoked: false, fieldClock: {} },
+      { id: 's2', gymId: 'g2', permission: 'edit', revoked: false, fieldClock: {} },
+    ]);
+    await db
+      .records('gym-member')
+      .put({ id: 'm1', gymId: 'g3', permission: 'view', fieldClock: {} });
+    expect(await db.records('gym-share').where('gymId').equals('g1').count()).toBe(1);
+    expect(await db.records('gym-member').where('gymId').equals('g3').count()).toBe(1);
+    db.close();
+  },
 };
 
 describe('local schema', () => {

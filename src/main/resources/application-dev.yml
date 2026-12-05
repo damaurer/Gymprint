@@ -29,6 +29,10 @@ gymprint:
     shared-plans:
       capacity: 1000
       period: 1h
+    # E2E-Tests teilen Homegyms und nutzen sie mit (#89)
+    gym-shares:
+      capacity: 1000
+      period: 1h
 logging:
   structured:
     format:

@@ -1,0 +1,180 @@
+# 0011-homegym (#89, ADR 0062, FA-GYM-18 bis FA-GYM-18c)
+# - gym.home_owner_id: Eigentümer eines Homegyms (nur Homegyms; öffentliche Gyms haben keinen). Bei der Kontolöschung
+#   geleert, das Homegym ist dann gelöscht.
+# - gym.deleted_at: Homegyms werden nur als gelöscht markiert, damit Einheiten und Programme ihren Bezug behalten; für
+#   alle sind sie danach unsichtbar.
+# - Ort und Land sind bei Homegyms leer (keine Adresse, keine Geokodierung); öffentliche Gyms brauchen beide weiter.
+# - gym_share: Teilen-Link eines Homegyms. Das Token erzeugt das Gerät; gespeichert ist nur die SHA-256-Prüfsumme.
+# - gym_member: Mitnutzung eines Homegyms durch eine andere Person, mit der Berechtigung des Links.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0011-homegym
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: gym
+            columns:
+              - column:
+                  name: home_owner_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gym_home_owner
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: deleted_at
+                  type: timestamp with time zone
+        - dropNotNullConstraint:
+            tableName: gym
+            columnName: city
+            columnDataType: varchar(120)
+        - dropNotNullConstraint:
+            tableName: gym
+            columnName: country
+            columnDataType: varchar(2)
+        - sql:
+            sql: >-
+              alter table gym add constraint ck_gym_home check (kind = 'home'
+              or (city is not null and country is not null and home_owner_id is null and deleted_at is null))
+        - createIndex:
+            tableName: gym
+            indexName: ix_gym_home_owner_id
+            columns:
+              - column:
+                  name: home_owner_id
+        - createTable:
+            tableName: gym_share
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_gym_share
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_share_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: gym_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_share_gym
+                    referencedTableName: gym
+                    referencedColumnNames: id
+              - column:
+                  name: token_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: ux_gym_share_token_hash
+              - column:
+                  name: permission
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+              - column:
+                  name: revoked
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table gym_share add constraint ck_gym_share_permission check (permission in ('view', 'edit'))
+        - createIndex:
+            tableName: gym_share
+            indexName: ix_gym_share_owner_id
+            columns:
+              - column:
+                  name: owner_id
+        - createIndex:
+            tableName: gym_share
+            indexName: ix_gym_share_gym_id
+            columns:
+              - column:
+                  name: gym_id
+        - createTable:
+            tableName: gym_member
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_gym_member
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_member_user_profile
+                    referencedTableName: user_profile
+                    referencedColumnNames: id
+              - column:
+                  name: gym_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gym_member_gym
+                    referencedTableName: gym
+                    referencedColumnNames: id
+              - column:
+                  name: permission
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: joined_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table gym_member add constraint ck_gym_member_permission check (permission in ('view', 'edit'))
+        - addUniqueConstraint:
+            tableName: gym_member
+            columnNames: gym_id, owner_id
+            constraintName: ux_gym_member_gym_id_owner_id
+        - createIndex:
+            tableName: gym_member
+            indexName: ix_gym_member_owner_id
+            columns:
+              - column:
+                  name: owner_id

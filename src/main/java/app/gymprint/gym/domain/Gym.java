@@ -33,10 +33,12 @@ public class Gym extends AbstractEntity {
     @Column(name = "postal_code", length = 20)
     private String postalCode;
 
-    @Column(name = "city", nullable = false, length = 120)
+    /** Leer bei Homegyms (#89). */
+    @Column(name = "city", length = 120)
     private String city;
 
-    @Column(name = "country", nullable = false, length = 2)
+    /** Leer bei Homegyms (#89). */
+    @Column(name = "country", length = 2)
     private String country;
 
     @Column(name = "latitude")
@@ -74,6 +76,14 @@ public class Gym extends AbstractEntity {
     @Column(name = "created_by")
     private UUID createdBy;
 
+    /** Eigentümer eines Homegyms (#89); bei öffentlichen Gyms leer, bei der Kontolöschung geleert. */
+    @Column(name = "home_owner_id")
+    private UUID homeOwnerId;
+
+    /** Gelöschtes Homegym (#89): bleibt für Verweise stehen, ist aber für niemanden mehr lesbar. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "search_name", nullable = false)
     private String searchName;
 
@@ -93,6 +103,24 @@ public class Gym extends AbstractEntity {
         this.country = Objects.requireNonNull(country, "country");
         this.timeZone = Objects.requireNonNull(timeZone, "timeZone");
         this.createdBy = createdBy;
+        indexSearch(null);
+    }
+
+    /**
+     * Homegym (#89, FA-GYM-18): nur Name, Zeitzone und Eigentümer; ohne Adresse, Ort, Land und Koordinaten, nie in der
+     * Suche.
+     */
+    public static Gym home(UUID id, String name, String timeZone, UUID ownerId) {
+        return new Gym(id, name, timeZone, ownerId);
+    }
+
+    private Gym(UUID id, String name, String timeZone, UUID ownerId) {
+        super(id);
+        this.name = Objects.requireNonNull(name, "name");
+        this.timeZone = Objects.requireNonNull(timeZone, "timeZone");
+        this.kind = GymKind.HOME;
+        this.homeOwnerId = Objects.requireNonNull(ownerId, "ownerId");
+        this.createdBy = ownerId;
         indexSearch(null);
     }
 
@@ -227,6 +255,30 @@ public class Gym extends AbstractEntity {
 
     public UUID getCreatedBy() {
         return createdBy;
+    }
+
+    public UUID getHomeOwnerId() {
+        return homeOwnerId;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
+    /**
+     * Homegym löschen (#89, FA-GYM-18c): nur markiert, damit Einheiten und Programme ihren Bezug behalten. Name und
+     * Eigentümer gehen, weil sie persönliche Daten sind.
+     */
+    public void markDeleted(Instant at, String placeholderName) {
+        this.deletedAt = Objects.requireNonNull(at, "at");
+        this.homeOwnerId = null;
+        this.createdBy = null;
+        this.name = Objects.requireNonNull(placeholderName, "placeholderName");
+        indexSearch(null);
     }
 
     public String getSearchName() {

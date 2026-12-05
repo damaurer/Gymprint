@@ -197,6 +197,22 @@ describe('EquipmentList', () => {
     await vi.waitFor(() => expect(equipment.report).toHaveBeenCalledWith(items[0], 'removed'));
   });
 
+  it('only offers out of order for a view-only home gym (#89)', async () => {
+    const equipment = fakeEquipment();
+    const items = [device({ id: 'e1', unverified: true })];
+    const { container } = await render(EquipmentList, {
+      providers: providers(equipment),
+      inputs: { gymId: 'g1', items, editable: false, reportOnly: true },
+    });
+    expect(screen.queryByRole('button', { name: 'Stimmt: Kabelzug doppelt' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Kabelzug doppelt/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Aktionen für Kabelzug doppelt' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Defekt' }));
+    await vi.waitFor(() => expect(equipment.report).toHaveBeenCalledWith(items[0], 'defective'));
+    expect(screen.queryByRole('menuitem', { name: 'Nicht mehr da' })).toBeNull();
+    await expectNoA11yViolations(container);
+  });
+
   it('edits the quantity in the table from tablet width', async () => {
     const equipment = fakeEquipment();
     const items = [device({ id: 'e1' }), device({ id: 'e2', name: 'Latzug' })];
