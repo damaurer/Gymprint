@@ -1,0 +1,195 @@
+<div class="page">
+  <div class="periods" role="group" [attr.aria-label]="'statistics.periodLabel' | translate">
+    @for (item of periods; track item) {
+      <button
+        gpChip
+        type="button"
+        [selected]="item === period()"
+        [attr.aria-label]="periodName(item)"
+        (click)="select(item)"
+      >
+        {{ 'statistics.period.' + item | translate }}
+      </button>
+    }
+  </div>
+
+  @if (offline() && view()) {
+    <p class="asof" role="status" data-testid="statistics-asof">
+      <gp-icon name="cloud-off" />{{ asOf() }}
+    </p>
+  }
+
+  @if (view(); as view) {
+    @if (view.weeksWithData === 0) {
+      <gp-empty-state
+        icon="statistics"
+        [title]="'statistics.empty.title' | translate"
+        [text]="'statistics.empty.text' | translate"
+      >
+        <a gpEmptyAction gpButton routerLink="/plans">{{
+          'statistics.empty.action' | translate
+        }}</a>
+      </gp-empty-state>
+    } @else {
+      <section class="kpis" aria-labelledby="statistics-kpis">
+        <h2 id="statistics-kpis" class="gp-sr-only">{{ 'statistics.kpis' | translate }}</h2>
+        <ul class="tiles" role="list">
+          @for (tile of tiles(); track tile.key) {
+            <li class="tile" [attr.data-testid]="'kpi-' + tile.key">
+              <span class="label">{{ tile.label }}</span>
+              <span class="value gp-num">{{ tile.value }}</span>
+              @if (tile.change; as change) {
+                <span class="change">
+                  <gp-icon [name]="change.icon" />
+                  <span class="gp-sr-only">{{
+                    'statistics.change.label' | translate: { value: change.text }
+                  }}</span>
+                  <span aria-hidden="true">{{ change.text }}</span>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (view.weeksWithData < minChartWeeks) {
+        <gp-stat-card
+          [heading]="'statistics.empty.list' | translate"
+          [statement]="'statistics.empty.few' | translate"
+          data-testid="statistics-few"
+        >
+          <gp-data-table
+            [caption]="'statistics.empty.list' | translate"
+            [columns]="weekColumns()"
+            [rows]="weekRows()"
+            [rowKey]="weekRowKey"
+          />
+        </gp-stat-card>
+      } @else {
+        <div class="cards">
+          <gp-stat-card
+            [heading]="'statistics.frequency.title' | translate"
+            [statement]="frequencyStatement()"
+            data-testid="card-frequency"
+          >
+            <gp-chart-bars
+              [label]="'statistics.frequency.title' | translate"
+              [summary]="frequencySummary()"
+              [categoryLabel]="'statistics.week' | translate"
+              [labels]="labels()"
+              [ticks]="ticks()"
+              [series]="frequency()"
+              [target]="view.weeklyTarget"
+              [current]="currentIndex()"
+              muteBelowTarget
+            />
+          </gp-stat-card>
+
+          <gp-stat-card
+            [heading]="'statistics.time.title' | translate"
+            [statement]="timeStatement()"
+            data-testid="card-time"
+          >
+            <gp-chart-bars
+              [label]="'statistics.time.title' | translate"
+              [summary]="timeSummary()"
+              [categoryLabel]="'statistics.week' | translate"
+              [unit]="'statistics.unit.min' | translate"
+              [labels]="labels()"
+              [ticks]="ticks()"
+              [series]="time()"
+              [current]="currentIndex()"
+            />
+          </gp-stat-card>
+
+          <gp-stat-card
+            [heading]="'statistics.volume.title' | translate"
+            [statement]="volumeStatement()"
+            data-testid="card-volume"
+          >
+            <gp-segmented
+              [label]="'statistics.volume.mode' | translate"
+              [options]="volumeOptions()"
+              [value]="volumeMode()"
+              (valueChange)="volumeMode.set($any($event))"
+            />
+            @if (volumeMode() === 'total') {
+              <gp-chart-line
+                zero
+                [label]="'statistics.volume.title' | translate"
+                [summary]="volumeSummary()"
+                [categoryLabel]="'statistics.week' | translate"
+                [unit]="volumeUnit()"
+                [format]="volumeFormat"
+                [labels]="labels()"
+                [ticks]="ticks()"
+                [series]="volume()"
+              />
+            } @else {
+              <gp-chart-bars
+                [label]="'statistics.volume.title' | translate"
+                [summary]="volumeSummary()"
+                [categoryLabel]="'statistics.week' | translate"
+                [unit]="volumeUnit()"
+                [format]="volumeFormat"
+                [labels]="labels()"
+                [ticks]="ticks()"
+                [series]="volumeByMuscle()"
+                [current]="currentIndex()"
+              />
+            }
+          </gp-stat-card>
+
+          <gp-stat-card
+            [heading]="'statistics.muscles.title' | translate"
+            [statement]="musclesStatement()"
+            data-testid="card-muscles"
+          >
+            <gp-chart-rank
+              [label]="'statistics.muscles.title' | translate"
+              [summary]="musclesSummary()"
+              [categoryLabel]="'statistics.muscles.group' | translate"
+              [unit]="'statistics.unit.sets' | translate"
+              [items]="muscles()"
+            />
+          </gp-stat-card>
+
+          @defer (on viewport) {
+            <gp-stat-card
+              class="wide"
+              [heading]="'statistics.progress.title' | translate"
+              data-testid="card-progress"
+            >
+              <gp-exercise-progress mode="full" [period]="period()" />
+            </gp-stat-card>
+          } @placeholder {
+            <gp-skeleton class="card wide" data-testid="card-progress-placeholder" />
+          }
+
+          @defer (on viewport) {
+            <gp-statistics-calendar
+              data-testid="card-calendar"
+              [period]="period()"
+              [range]="view.range"
+              [weekStart]="view.weekStart"
+            />
+          } @placeholder {
+            <gp-skeleton class="card" />
+          }
+
+          @defer (on viewport) {
+            <gp-statistics-records class="wide" data-testid="card-records" />
+          } @placeholder {
+            <gp-skeleton class="card wide" />
+          }
+        </div>
+      }
+    }
+  } @else {
+    <div class="loading" aria-busy="true">
+      <p class="gp-sr-only">{{ 'statistics.loading' | translate }}</p>
+      <gp-skeleton class="card" />
+      <gp-skeleton class="card" />
+    </div>
+  }
+</div>

@@ -17,5 +17,135 @@
     "less": "less",
     "more": "more",
     "week": "W{{week}}"
+  },
+  "statistics": {
+    "asOf": "As of {{date}}",
+    "offline": "Offline · as of {{date}}",
+    "offlineUnknown": "Offline · last loaded data",
+    "periodLabel": "Period",
+    "period": {
+      "4w": "4 W",
+      "3m": "3 M",
+      "6m": "6 M",
+      "1y": "1 Y",
+      "all": "All"
+    },
+    "periodName": {
+      "4w": "4 weeks",
+      "3m": "3 months",
+      "6m": "6 months",
+      "1y": "1 year",
+      "all": "All time"
+    },
+    "loading": "Loading statistics",
+    "kpis": "Key figures",
+    "kpi": {
+      "sessions": "Workouts",
+      "duration": "Training time",
+      "averageDuration": "Avg. duration",
+      "volume": "Volume",
+      "adherence": "Adherence",
+      "streak": "Streak",
+      "longestStreak": "Longest streak",
+      "records": "Personal records"
+    },
+    "change": {
+      "up": "+{{value}} %",
+      "down": "−{{value}} %",
+      "same": "same",
+      "upPoints": "+{{value}} pts",
+      "downPoints": "−{{value}} pts",
+      "none": "no comparison",
+      "label": "Change from previous period: {{value}}"
+    },
+    "weeks": "{{count}} weeks",
+    "weeksOne": "1 week",
+    "empty": {
+      "title": "No statistics yet",
+      "text": "Once you have trained, your key figures and charts appear here.",
+      "action": "Go to plans",
+      "few": "Charts become meaningful after two weeks of training. Until then you see your values so far here.",
+      "list": "Values so far"
+    },
+    "unit": {
+      "min": "min",
+      "reps": "reps",
+      "rounds": "rounds",
+      "perKm": "/km",
+      "sets": "sets"
+    },
+    "week": "Week",
+    "frequency": {
+      "title": "Frequency",
+      "statement": "{{average}} workouts per week, target {{target}}",
+      "summary": "{{weeks}} weeks, {{below}} of them below the target of {{target}} workouts",
+      "series": "Workouts"
+    },
+    "time": {
+      "title": "Training time",
+      "statement": "Avg. {{average}} min per week, {{share}} % strength",
+      "summary": "Training time per week in minutes, {{total}} in total, split into strength, interval and endurance",
+      "strength": "Strength",
+      "interval": "Interval",
+      "endurance": "Endurance"
+    },
+    "volume": {
+      "title": "Volume",
+      "statement": "Avg. {{average}} per week, {{total}} in total",
+      "summary": "Volume per week, {{total}} in total",
+      "mode": "View",
+      "total": "Total",
+      "byMuscle": "By muscle group",
+      "other": "Other",
+      "series": "Volume"
+    },
+    "muscles": {
+      "title": "Muscle groups",
+      "statement": "Most: {{group}} with {{sets}} sets",
+      "statementNone": "No sets logged in this period",
+      "summary": "Sets per muscle group, {{count}} groups, {{neglected}} neglected",
+      "neglected": "Neglected: clearly fewer sets than the other groups",
+      "group": "Muscle group",
+      "unknown": "Unassigned"
+    },
+    "progress": {
+      "title": "Progress",
+      "search": "Search exercise",
+      "recent": "Recently trained",
+      "matches": "Matching exercises",
+      "noMatch": "No trained exercise matches your search.",
+      "noExercises": "Once you have trained an exercise, its progress appears here.",
+      "metric": "Metric",
+      "statement": "{{kind}} {{delta}} since {{date}}",
+      "statementSingle": "{{kind}}: {{value}} on {{date}}",
+      "summary": "{{count}} workouts, {{records}} with a personal record, best {{best}}",
+      "last": "Last",
+      "best": "Best",
+      "date": "Date",
+      "record": "Personal record",
+      "programChange": "Program change",
+      "empty": "No workout with this exercise in this period yet.",
+      "offline": "Offline: the progress of this exercise has not been loaded yet."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "statement": "{{days}} training days, {{time}} in total",
+      "summary": "Calendar {{from}} to {{to}}, training days shaded by training time",
+      "previous": "Previous month",
+      "next": "Next month",
+      "offline": "Offline: the calendar for this period has not been loaded yet."
+    },
+    "records": {
+      "title": "Personal records",
+      "statement": "{{count}} current personal records",
+      "statementLatest": "{{count}} current personal records, latest on {{date}}",
+      "filter": "Filter by muscle group",
+      "all": "All",
+      "exercise": "Exercise",
+      "record": "Record",
+      "date": "Date",
+      "empty": "No personal records yet.",
+      "offline": "Offline: personal records have not been loaded yet."
+    }
   }
 }

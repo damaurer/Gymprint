@@ -50,5 +50,5 @@ Nach dem Training zeigt das Ergebnis Dauer, aktive Zeit, Pausen, Sätze, Volumen
 ## Folgen
 
 - Jede neue Kennzahl oder Bestleistungsart braucht beide Umsetzungen und einen Fall in der Fixture-Datei.
-- Eine spätere Korrektur einer alten Einheit ändert die Momentaufnahmen späterer Einheiten nicht; das tut nur die Neuberechnung nach Import oder Zusammenführen.
+- Kommt eine früher begonnene Einheit erst später an (zweites Gerät, Nachtrag, Abgleich in umgekehrter Zeitfolge), wird eine korrigiert oder gelöscht, rechnet der Server die Momentaufnahmen späterer Einheiten mit denselben Übungen neu (`WorkoutSessionSyncHandler.recalculateLater`, Prüfung #79 am 27.11.2026): neue Version und Meldung an die Änderungsfolge, Wochenwerte folgen, aber kein Ereignis und kein Korrekturzeitpunkt. Vorher blieben sie stehen, und die Kachel „Bestleistungen“ der Statistik zeigte 0, obwohl `personal_record` Einträge hatte. Im Normalfall (neue Einheit ist die jüngste) gibt es keine späteren Einheiten und keine Mehrarbeit.
 - Die Neuberechnung liest alle Einheiten einer Person; bei sehr großen Verläufen ist sie teuer, läuft aber nur nach Import und Zusammenführen.

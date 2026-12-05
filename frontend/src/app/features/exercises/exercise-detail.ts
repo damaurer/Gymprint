@@ -22,6 +22,7 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
+import { ExerciseProgress } from '../statistics/exercise-progress';
 import { MySettings } from './my-settings';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -56,7 +57,17 @@ const MEMBER_LICENSE = 'member';
  */
 @Component({
   selector: 'gp-exercise-detail',
-  imports: [Button, Card, MySettings, OnlineOnly, OriginBadge, RouterLink, Skeleton, TranslatePipe],
+  imports: [
+    Button,
+    Card,
+    ExerciseProgress,
+    MySettings,
+    OnlineOnly,
+    OriginBadge,
+    RouterLink,
+    Skeleton,
+    TranslatePipe,
+  ],
   template: `
     @if (exercise(); as e) {
       <article class="detail" data-testid="exercise-detail">
@@ -145,7 +156,7 @@ const MEMBER_LICENSE = 'member';
           </ul>
         </section>
 
-        <!-- Übungseinstellungen (#71); Verlauf mit „Zuletzt“ und „Bestes Set“ (#79) kommt hier hinzu. -->
+        <!-- Übungseinstellungen (#71); darunter der Verlauf (#79, kompakt mit „Zuletzt“ und „Bestwert“). -->
         @if (!e.mergedIntoId) {
           <gp-my-settings
             [exercise]="{
@@ -155,6 +166,17 @@ const MEMBER_LICENSE = 'member';
               trackingTypes: e.trackingTypes,
             }"
           />
+        }
+
+        @if (!e.mergedIntoId) {
+          <section class="section" aria-labelledby="exercise-progress">
+            <h3 id="exercise-progress" class="label">
+              {{ 'statistics.progress.title' | translate }}
+            </h3>
+            <gp-card>
+              <gp-exercise-progress mode="compact" [exerciseId]="e.id" />
+            </gp-card>
+          </section>
         }
 
         <section class="section" aria-labelledby="exercise-facts">

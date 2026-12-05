@@ -17,5 +17,135 @@
     "less": "weniger",
     "more": "mehr",
     "week": "KW {{week}}"
+  },
+  "statistics": {
+    "asOf": "Stand vom {{date}}",
+    "offline": "Offline · Stand vom {{date}}",
+    "offlineUnknown": "Offline · zuletzt geladener Stand",
+    "periodLabel": "Zeitraum",
+    "period": {
+      "4w": "4 W",
+      "3m": "3 M",
+      "6m": "6 M",
+      "1y": "1 J",
+      "all": "Gesamt"
+    },
+    "periodName": {
+      "4w": "4 Wochen",
+      "3m": "3 Monate",
+      "6m": "6 Monate",
+      "1y": "1 Jahr",
+      "all": "Gesamt"
+    },
+    "loading": "Statistik wird geladen",
+    "kpis": "Kennzahlen",
+    "kpi": {
+      "sessions": "Trainings",
+      "duration": "Trainingszeit",
+      "averageDuration": "Ø Dauer",
+      "volume": "Volumen",
+      "adherence": "Trainingstreue",
+      "streak": "Streak",
+      "longestStreak": "Längste Streak",
+      "records": "Bestleistungen"
+    },
+    "change": {
+      "up": "+{{value}} %",
+      "down": "−{{value}} %",
+      "same": "gleich",
+      "upPoints": "+{{value}} Pkt.",
+      "downPoints": "−{{value}} Pkt.",
+      "none": "kein Vergleich",
+      "label": "Veränderung zum Vorzeitraum: {{value}}"
+    },
+    "weeks": "{{count}} Wochen",
+    "weeksOne": "1 Woche",
+    "empty": {
+      "title": "Noch keine Statistik",
+      "text": "Sobald du trainiert hast, erscheinen hier deine Kennzahlen und Diagramme.",
+      "action": "Zu den Plänen",
+      "few": "Diagramme werden ab zwei Wochen mit Training aussagekräftig. Bis dahin siehst du hier deine bisherigen Werte.",
+      "list": "Bisherige Werte"
+    },
+    "unit": {
+      "min": "min",
+      "reps": "Wdh.",
+      "rounds": "Runden",
+      "perKm": "/km",
+      "sets": "Sätze"
+    },
+    "week": "Woche",
+    "frequency": {
+      "title": "Häufigkeit",
+      "statement": "{{average}} Trainings pro Woche, Ziel {{target}}",
+      "summary": "{{weeks}} Wochen, davon {{below}} unter dem Ziel von {{target}} Trainings",
+      "series": "Trainings"
+    },
+    "time": {
+      "title": "Trainingszeit",
+      "statement": "Ø {{average}} min pro Woche, davon {{share}} % Kraft",
+      "summary": "Trainingszeit je Woche in Minuten, insgesamt {{total}}, aufgeteilt in Kraft, Intervall und Ausdauer",
+      "strength": "Kraft",
+      "interval": "Intervall",
+      "endurance": "Ausdauer"
+    },
+    "volume": {
+      "title": "Volumen",
+      "statement": "Ø {{average}} pro Woche, insgesamt {{total}}",
+      "summary": "Volumen je Woche, insgesamt {{total}}",
+      "mode": "Darstellung",
+      "total": "Gesamt",
+      "byMuscle": "Nach Muskelgruppe",
+      "other": "Weitere",
+      "series": "Volumen"
+    },
+    "muscles": {
+      "title": "Muskelgruppen",
+      "statement": "Am meisten: {{group}} mit {{sets}} Sätzen",
+      "statementNone": "Im Zeitraum keine Sätze erfasst",
+      "summary": "Sätze je Muskelgruppe, {{count}} Gruppen, {{neglected}} vernachlässigt",
+      "neglected": "Vernachlässigt: deutlich weniger Sätze als die anderen Gruppen",
+      "group": "Muskelgruppe",
+      "unknown": "Ohne Zuordnung"
+    },
+    "progress": {
+      "title": "Fortschritt",
+      "search": "Übung suchen",
+      "recent": "Zuletzt trainiert",
+      "matches": "Passende Übungen",
+      "noMatch": "Keine trainierte Übung passt zur Suche.",
+      "noExercises": "Sobald du eine Übung trainiert hast, erscheint hier ihr Verlauf.",
+      "metric": "Kennzahl",
+      "statement": "{{kind}} {{delta}} seit {{date}}",
+      "statementSingle": "{{kind}}: {{value}} am {{date}}",
+      "summary": "{{count}} Trainings, {{records}} mit Bestleistung, Bestwert {{best}}",
+      "last": "Zuletzt",
+      "best": "Bestwert",
+      "date": "Datum",
+      "record": "Bestleistung",
+      "programChange": "Programmwechsel",
+      "empty": "Mit dieser Übung gibt es im Zeitraum noch kein Training.",
+      "offline": "Offline: Der Verlauf dieser Übung ist noch nicht geladen."
+    },
+    "calendar": {
+      "title": "Kalender",
+      "statement": "{{days}} Trainingstage, insgesamt {{time}}",
+      "summary": "Kalender {{from}} bis {{to}}, Trainingstage abgestuft nach Trainingszeit",
+      "previous": "Vorheriger Monat",
+      "next": "Nächster Monat",
+      "offline": "Offline: Der Kalender für diesen Zeitraum ist noch nicht geladen."
+    },
+    "records": {
+      "title": "Bestleistungen",
+      "statement": "{{count}} aktuelle Bestleistungen",
+      "statementLatest": "{{count}} aktuelle Bestleistungen, zuletzt am {{date}}",
+      "filter": "Nach Muskelgruppe filtern",
+      "all": "Alle",
+      "exercise": "Übung",
+      "record": "Bestleistung",
+      "date": "Datum",
+      "empty": "Noch keine Bestleistungen.",
+      "offline": "Offline: Die Bestleistungen sind noch nicht geladen."
+    }
   }
 }
