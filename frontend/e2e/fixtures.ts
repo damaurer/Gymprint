@@ -1,0 +1,97 @@
+import AxeBuilder from '@axe-core/playwright';
+import { Browser, BrowserContext, Page, test as base, expect } from '@playwright/test';
+
+import { AUTH_FILE } from './paths';
+
+export { expect };
+
+/** Regeln nach WCAG 2.2 AA (TNFA-10). */
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/**
+ * Prüft die Seite mit axe im hellen und im dunklen Design; jeder Verstoß bricht ab.
+ * Bewegung ist reduziert, damit keine Übergänge die Kontrastmessung verfälschen.
+ */
+export async function expectAccessible(
+  page: Page,
+  options: { exclude?: string[] } = {},
+): Promise<void> {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    let builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
+    for (const selector of options.exclude ?? []) builder = builder.exclude(selector);
+    const { violations } = await builder.analyze();
+    const summary = violations.map(
+      (violation) =>
+        `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+    );
+    expect(summary, `axe-Verstöße im Design „${colorScheme}“ auf ${page.url()}`).toEqual([]);
+  }
+  await page.emulateMedia({ colorScheme: null, reducedMotion: null });
+}
+
+/** Zugängliche Namen der Elemente, die nacheinander per Tab den Fokus bekommen. */
+export async function focusOrder(page: Page, steps: number): Promise<string[]> {
+  const names: string[] = [];
+  for (let i = 0; i < steps; i++) {
+    await page.keyboard.press('Tab');
+    names.push(
+      await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement | null;
+        return (element?.getAttribute('aria-label') ?? element?.textContent ?? '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }),
+    );
+  }
+  return names;
+}
+
+/** Wartet, bis der Service Worker die Seite steuert (Voraussetzung für Offline-Tests). */
+export async function waitForServiceWorker(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+      );
+    }
+  });
+}
+
+/** Angemeldet als `sportler1`: `test.use(signedIn)` in einem `describe`. */
+export const signedIn = { storageState: AUTH_FILE };
+
+/** Zweites Gerät desselben Sportlers: eigener Browserkontext mit gespeicherter Anmeldung. */
+export async function secondDevice(
+  browser: Browser,
+  storageState = AUTH_FILE,
+): Promise<BrowserContext> {
+  return browser.newContext({ storageState });
+}
+
+interface Fixtures {
+  /** Nach jedem Test die zuletzt besuchte Seite mit axe prüfen; abschalten nur mit Begründung. */
+  a11yAfterEach: boolean;
+  checkA11yAfterEach: void;
+}
+
+/**
+ * `test` für alle E2E-Tests. Hilfen: `context.setOffline()` für Offline, `secondDevice()` für ein
+ * zweites Gerät, `page.clock` für die Uhrzeit, `test.use(signedIn)` für einen angemeldeten Sportler.
+ */
+export const test = base.extend<Fixtures>({
+  a11yAfterEach: [true, { option: true }],
+  checkA11yAfterEach: [
+    async ({ page, a11yAfterEach }, use, testInfo) => {
+      await use();
+      // Nur Seiten der App, nicht z. B. die Anmeldeseite von Keycloak
+      const appOrigin = new URL(testInfo.project.use.baseURL ?? 'http://localhost').origin;
+      const onApp = page.url().startsWith(appOrigin);
+      if (a11yAfterEach && testInfo.status === testInfo.expectedStatus && onApp) {
+        await expectAccessible(page);
+      }
+    },
+    { auto: true },
+  ],
+});

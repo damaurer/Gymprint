@@ -57,6 +57,8 @@ export class PwaUpdateService {
   async start(): Promise<void> {
     const container = this.container;
     if (!this.enabled || !container || this.registration) return;
+    // Erst nach dem Laden: Der Vorab-Cache soll nicht mit dem ersten Bild um die Leitung konkurrieren.
+    await this.loaded();
     try {
       this.registration = await container.register('/sw.js', {
         scope: '/',
@@ -90,6 +92,12 @@ export class PwaUpdateService {
       view?.clearInterval(timer);
       this.document.removeEventListener('visibilitychange', onVisible);
     });
+  }
+
+  private loaded(): Promise<void> {
+    const view = this.document.defaultView;
+    if (!view || this.document.readyState === 'complete') return Promise.resolve();
+    return new Promise((resolve) => view.addEventListener('load', () => resolve(), { once: true }));
   }
 
   /** Fragt beim Server nach einer neuen Version. */
@@ -130,10 +138,10 @@ export class PwaUpdateService {
   }
 
   private watch(registration: ServiceWorkerRegistration): void {
-    const container = this.container;
     const markIfWaiting = () => {
-      // Ohne steuernden Worker ist es die erste Installation, kein Update.
-      if (registration.waiting && container?.controller) this.available.set(true);
+      // Ohne aktive Version ist es die erste Installation, kein Update. Nicht auf `controller`
+      // verlassen: WebKit meldet ihn beim ersten Besuch teils schon vor der Aktivierung.
+      if (registration.waiting && registration.active) this.available.set(true);
     };
     markIfWaiting();
     registration.addEventListener('updatefound', () => {

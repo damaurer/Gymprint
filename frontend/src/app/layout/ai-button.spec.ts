@@ -39,7 +39,7 @@ describe('AiButton', () => {
   it('shows the state as visible text in the sidebar', async () => {
     await setup('action', 'entry', 'Planvorschlag');
     expect(
-      screen.getByRole('link', { name: 'KI-Trainer, Aktion nötig: Planvorschlag' }),
+      screen.getByRole('link', { name: 'KI-Trainer Aktion nötig: Planvorschlag' }),
     ).toBeTruthy();
     expect(screen.getByText('Aktion nötig: Planvorschlag')).toBeTruthy();
   });

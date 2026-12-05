@@ -15,31 +15,34 @@ import { Icon } from '../shared/icon/icon';
     <div class="region" role="status">
       @if (visible()) {
         <div class="bar">
-          <button type="button" class="details" (click)="details.emit()">
-            @if (offline()) {
-              <span class="item offline">
-                <gp-icon name="cloud-off" />
-                {{ 'shell.status.offline' | translate }}
-              </span>
-            }
-            @if (pending() > 0) {
-              <span class="item gp-num">
-                {{
-                  (pending() === 1 ? 'shell.status.pendingOne' : 'shell.status.pendingOther')
-                    | translate: { count: pending() }
-                }}
-              </span>
-            }
-            @if (conflicts() > 0) {
-              <span class="item conflict gp-num">
-                <gp-icon name="warning" />
-                {{
-                  (conflicts() === 1 ? 'shell.status.conflictOne' : 'shell.status.conflictOther')
-                    | translate: { count: conflicts() }
-                }}
-              </span>
-            }
-          </button>
+          <!-- Nur mit Inhalt: Ein leerer Knopf hätte keinen Namen (axe button-name) -->
+          @if (offline() || pending() > 0 || conflicts() > 0) {
+            <button type="button" class="details" (click)="details.emit()">
+              @if (offline()) {
+                <span class="item offline">
+                  <gp-icon name="cloud-off" />
+                  {{ 'shell.status.offline' | translate }}
+                </span>
+              }
+              @if (pending() > 0) {
+                <span class="item gp-num">
+                  {{
+                    (pending() === 1 ? 'shell.status.pendingOne' : 'shell.status.pendingOther')
+                      | translate: { count: pending() }
+                  }}
+                </span>
+              }
+              @if (conflicts() > 0) {
+                <span class="item conflict gp-num">
+                  <gp-icon name="warning" />
+                  {{
+                    (conflicts() === 1 ? 'shell.status.conflictOne' : 'shell.status.conflictOther')
+                      | translate: { count: conflicts() }
+                  }}
+                </span>
+              }
+            </button>
+          }
           @if (updateAvailable()) {
             <span class="item update">{{ 'shell.status.update' | translate }}</span>
             <button type="button" class="reload" (click)="update.emit()">

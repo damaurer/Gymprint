@@ -42,6 +42,12 @@ spring:
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
+  # Statische Dateien komprimiert ausliefern (Leistungsbudget, #39). Keine API-Antworten (JSON),
+  # damit Geheimnisse und eingeschleuste Texte nie gemeinsam komprimiert werden (BREACH).
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,image/svg+xml,application/manifest+json
+    min-response-size: 1KB
   # Web-App-Manifest mit eigenem Typ (#38)
   mime-mappings:
     webmanifest: application/manifest+json
