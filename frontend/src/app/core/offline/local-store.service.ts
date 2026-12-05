@@ -20,7 +20,7 @@ import {
   type LocalRecord,
   type OutboxEntry,
   type OutboxOp,
-  VERSION_CHECKED_ENTITIES,
+  COALESCED_ENTITIES,
   localDbName,
 } from './local-db';
 import { LOCAL_MIGRATIONS, LOCAL_SCHEMA_VERSION, type LocalMigration } from './local-schema';
@@ -311,7 +311,7 @@ export class LocalStore {
         };
         await table.put(record);
       }
-      if (change.op === 'UPDATE' && VERSION_CHECKED_ENTITIES.has(change.entity)) {
+      if (change.op === 'UPDATE' && COALESCED_ENTITIES.has(change.entity)) {
         // Noch nie gesendete Änderung am selben Objekt: zusammenfassen statt eine zweite auf derselben Basis
         const waiting = (
           await db.outbox.where('[entity+id]').equals([change.entity, change.id]).toArray()

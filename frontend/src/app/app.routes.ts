@@ -17,8 +17,7 @@ export const routes: Routes = [
     // Aktives Training im Vollbild, ohne Kopfzeile und Navigation
     path: 'workout',
     canMatch: [signedInGuard, consentGuard],
-    loadComponent: () =>
-      import('./features/workout/workout-placeholder').then((m) => m.WorkoutPlaceholder),
+    loadComponent: () => import('./features/workout/workout').then((m) => m.Workout),
     data: { title: 'workout.title' } satisfies PageData,
   },
   {

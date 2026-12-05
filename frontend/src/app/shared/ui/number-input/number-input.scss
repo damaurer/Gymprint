@@ -123,3 +123,11 @@
     font: var(--gp-text-label);
   }
 }
+
+/* Aktiver Satz im Training: sehr große Zahl, Plus und Minus bleiben 64 px */
+.row.training {
+  .mirror,
+  .field {
+    font: var(--gp-text-metric-training);
+  }
+}

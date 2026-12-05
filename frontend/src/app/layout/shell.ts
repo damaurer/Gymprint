@@ -7,6 +7,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -111,6 +112,7 @@ export class Shell {
 
   constructor() {
     this.account.ensureLoaded().catch(() => undefined);
+    preloadWorkout();
     let first = true;
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof RouteConfigLoadStart) this.loading.set(true);
@@ -176,4 +178,16 @@ export class Shell {
     if (field) field.focus();
     else void this.router.navigateByUrl('/exercises');
   }
+}
+
+/**
+ * Lädt das Training nach dem Login im Hintergrund vor (docs/04 §9), damit es auch ohne Netz sofort startet: wenn der
+ * Browser untätig ist, sonst nach kurzer Pause. Der Service Worker hält die Dateien danach offline bereit.
+ */
+function preloadWorkout(): void {
+  const load = () => void import('../features/workout/workout').catch(() => undefined);
+  afterNextRender(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 5000 });
+    else setTimeout(load, 2000);
+  });
 }

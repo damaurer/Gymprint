@@ -1,6 +1,7 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
 
 import { roundTenth } from '../format/weight';
+import { WorkoutHistory } from '../workout/workout-history';
 
 /** Ein erfasster Satz aus der Historie, wie ihn der Insight braucht (Werte wie in der Satzvorlage). */
 export interface HistorySet {
@@ -20,8 +21,8 @@ export interface HistorySession {
 }
 
 /**
- * Quelle der lokalen Historie je Übung (FA-CONF-03). Bis das Training (#65) Einheiten speichert, gibt es keine
- * Historie; die Standardquelle liefert deshalb nichts, und der Konfigurator zeigt den Leerzustand.
+ * Quelle der lokalen Historie je Übung (FA-CONF-03). Standard sind die lokal gespiegelten Einheiten des Trainings
+ * (#65, `WorkoutHistory`); ohne Einheiten zeigt der Konfigurator den Leerzustand.
  */
 export interface ExerciseHistorySource {
   /** Einheiten mit dieser Übung, neueste zuerst. */
@@ -30,7 +31,7 @@ export interface ExerciseHistorySource {
 
 export const EXERCISE_HISTORY = new InjectionToken<ExerciseHistorySource>('EXERCISE_HISTORY', {
   providedIn: 'root',
-  factory: () => ({ sessions: () => Promise.resolve([]) }),
+  factory: () => inject(WorkoutHistory),
 });
 
 export type Trend = 'up' | 'same' | 'down';

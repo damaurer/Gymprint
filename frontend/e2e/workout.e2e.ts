@@ -1,0 +1,293 @@
+import { type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
+
+import { expect, signInOtherPerson, test, waitForServiceWorker } from './fixtures';
+
+/**
+ * Aktives Training (#65). Jeder Test nutzt eine eigene Person: Es gibt je Person nur ein aktives Training (FR-01), und
+ * die Projekte laufen parallel.
+ */
+
+/** Eigene Person mit den Geräteeinstellungen des Projekts (Smartphone, Tablet, Desktop). */
+async function person(
+  browser: Browser,
+  info: TestInfo,
+): Promise<{ context: BrowserContext; page: Page; device: () => Promise<BrowserContext> }> {
+  const other = await signInOtherPerson(browser);
+  const storageState = await other.context.storageState();
+  await other.context.close();
+  const {
+    viewport,
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
+    locale,
+    timezoneId,
+    baseURL,
+  } = info.project.use;
+  const options = {
+    viewport,
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
+    locale,
+    timezoneId,
+    baseURL,
+  };
+  const context = await browser.newContext({ ...options, storageState });
+  const device = () => browser.newContext({ ...options, storageState });
+  return { context, page: await context.newPage(), device };
+}
+
+/** Bibliothek spiegeln und einen Plan mit drei Übungen anlegen; liefert den Plannamen. */
+async function createPlan(page: Page, queries: string[]): Promise<string> {
+  await page.goto('/exercises');
+  await expect(page.getByTestId('exercise-count')).toHaveText(/\d\.\d{3} Übungen/, {
+    timeout: 30_000,
+  });
+  const name = `Training ${Date.now().toString(36)}`;
+  await page.goto('/plans/new');
+  await page.getByTestId('plan-name').fill(name);
+  await page.getByTestId('plan-next').click();
+  await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}$/);
+  await page.getByTestId('plan-add-exercise').click();
+  const sheet = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+  for (const query of queries) {
+    await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
+    await sheet.getByTestId('picker-list').getByRole('button').first().click();
+  }
+  await sheet.getByTestId('picker-done').click();
+  await expect(sheet).toBeHidden();
+  await page.getByTestId('plan-save').click();
+  await expect(page).toHaveURL(/\/plans$/);
+  return name;
+}
+
+function completeButton(page: Page) {
+  return page.getByTestId('complete-set');
+}
+
+/**
+ * Zeit vom Tippen auf „Satz abschließen“ bis zur sichtbaren Bestätigung (Ziel unter 100 ms): Start beim
+ * `pointerdown`, Ende im nächsten Frame nach dem Erscheinen des Bestätigungsbands.
+ */
+async function measureCompletion(page: Page): Promise<number> {
+  const measured = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let start = 0;
+        document.addEventListener('pointerdown', () => (start = performance.now()), {
+          capture: true,
+          once: true,
+        });
+        const observer = new MutationObserver(() => {
+          if (start && document.querySelector('[data-testid="confirm-band"]')) {
+            observer.disconnect();
+            requestAnimationFrame(() => resolve(performance.now() - start));
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      }),
+  );
+  await completeButton(page).click();
+  return measured;
+}
+
+test.describe('Aktives Training', () => {
+  test('läuft offline mit drei Übungen durch, übersteht Neuladen und erscheint auf dem zweiten Gerät', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { context, page, device } = await person(browser, info);
+    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken', 'Rudern']);
+    await waitForServiceWorker(page);
+
+    // Mittelklasse-Smartphone nachstellen (nur Chromium kennt die CPU-Drosselung)
+    if (info.project.name.includes('chromium')) {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    }
+
+    await context.setOffline(true);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+    await expect(page.getByTestId('workout-sync')).toHaveText(/Offline gesichert/);
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '0 von 9 Sätzen',
+    );
+
+    // Abnahmekriterium 18: Ein planmäßiger Satz braucht genau ein Tippen; Bestätigung unter 100 ms
+    const active = page.getByTestId('active-set');
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('10');
+    const elapsed = await measureCompletion(page);
+    info.annotations.push({
+      type: 'Satzabschluss bis Bestätigung',
+      description: `${elapsed.toFixed(1)} ms (${info.project.name})`,
+    });
+    console.log(`Satzabschluss bis Bestätigung: ${elapsed.toFixed(1)} ms (${info.project.name})`);
+    expect(elapsed).toBeLessThan(100);
+    const band = page.getByTestId('confirm-band');
+    await expect(band).toContainText('Satz 1');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 von 9 Sätzen',
+    );
+
+    // Rückgängig nimmt den Satz zurück
+    await band.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '0 von 9 Sätzen',
+    );
+
+    // Abweichung mit Schnellchip, dann alle drei Sätze der ersten Übung
+    await active.getByRole('button', { name: '−2 Wdh.' }).click();
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
+    await completeButton(page).click();
+    // Der geänderte Wert gilt auch für den nächsten Satz (FR-26)
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
+    await completeButton(page).click();
+    await completeButton(page).click();
+    // Automatischer Wechsel zur zweiten Übung (FA-WORK-06)
+    const second = page.locator('[data-exercise="1"]');
+    await expect(second.getByRole('button', { expanded: true })).toBeVisible();
+    await expect(page.locator('[data-exercise="0"]')).toContainText('3 von 3 Sätzen');
+
+    // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
+    await active.getByRole('button', { name: '+1 Wdh.' }).click();
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+    await expect(
+      page.locator('[data-exercise="1"]').getByRole('button', { expanded: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId('active-set').getByRole('spinbutton', { name: 'Wiederholungen' }),
+    ).toHaveValue('11');
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '3 von 9 Sätzen',
+    );
+
+    // Korrektur eines erledigten Satzes der ersten Übung (FA-LOG-03)
+    await page.locator('[data-exercise="0"]').getByRole('button', { expanded: false }).click();
+    await page.getByRole('button', { name: /^Satz 1: .*korrigieren$/ }).click();
+    const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
+    await edit.getByRole('button', { name: 'Wiederholungen um 1 Wdh. erhöhen' }).click();
+    await edit.getByTestId('set-edit-save').click();
+    await expect(page.getByRole('button', { name: /^Satz 1: .*× 9, korrigieren$/ })).toBeVisible();
+    await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
+
+    // Restliche sechs Sätze
+    for (let i = 0; i < 6; i++) await completeButton(page).click();
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '9 von 9 Sätzen',
+    );
+    await expect(page.getByTestId('finish')).toBeVisible();
+
+    // Wieder online: Das zweite Gerät sieht den Zwischenstand
+    await context.setOffline(false);
+    await expect(page.getByTestId('workout-sync')).toHaveText('Alles übertragen', {
+      timeout: 20_000,
+    });
+    const other = await device();
+    const pageB = await other.newPage();
+    await pageB.goto('/workout');
+    await expect(pageB.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+    await expect(pageB.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '9 von 9 Sätzen',
+    );
+
+    // Beenden speichert die Einheit; das zweite Gerät hat danach kein Training mehr
+    await page.getByTestId('finish').click();
+    const confirm = page.getByRole('dialog', { name: 'Training beenden?' });
+    await confirm.getByRole('button', { name: 'Training speichern' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText('Training gespeichert')).toBeVisible();
+    await page.goto('/workout');
+    await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
+    await other.close();
+  });
+
+  test('fragt bei einem zweiten Start nach und setzt fort (FR-01)', async ({ browser }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken']);
+    const card = page.getByTestId('plan-list').getByRole('link', { name: `${plan} starten` });
+    await card.click();
+    await completeButton(page).click();
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 von 3 Sätzen',
+    );
+
+    // Zurück-Geste fragt nach und lässt das Training gespeichert
+    await page.goBack();
+    const leave = page.getByRole('dialog', { name: 'Training verlassen?' });
+    await leave.getByRole('button', { name: 'Verlassen' }).click();
+    await page.goto('/plans');
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    const sheet = page.getByRole('dialog', { name: 'Es läuft schon ein Training' });
+    await expect(sheet).toContainText('erfasste Sätze: 1');
+    await sheet.getByRole('button', { name: 'Laufendes fortsetzen' }).click();
+    await expect(page).toHaveURL(/\/workout$/);
+    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 von 3 Sätzen',
+    );
+  });
+
+  test('zeigt im Tablet-Querformat drei Spalten und bedient sich per Tastatur', async ({
+    browser,
+  }, info) => {
+    const { page } = await person(browser, info);
+    const plan = await createPlan(page, ['Bankdrücken', 'Kniebeuge']);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+
+    // Artboard `TabletTraining`: Übungsliste, aktiver Satz, Verlauf und Ausführung
+    const list = page.getByRole('navigation', { name: 'Übungen' });
+    await expect(list.getByRole('button')).toHaveCount(2);
+    await expect(list.getByRole('button', { name: /Bankdrücken/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    const side = page.getByRole('complementary', { name: 'Verlauf und Ausführung' });
+    await expect(side.getByRole('heading', { name: 'Dieses Training' })).toBeVisible();
+    await expect(side.getByRole('heading', { name: 'Letztes Mal' })).toBeVisible();
+
+    // Klärung #23 Punkt 8: ↑/↓ Wiederholungen, ←/→ Gewicht, Enter abschließen, U rückgängig, N nächste Übung
+    const active = page.getByTestId('active-set');
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('ArrowUp');
+    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
+    await page.keyboard.press('ArrowRight');
+    await expect(active.getByRole('spinbutton', { name: 'Gewicht' })).toHaveValue('22,5');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('confirm-band')).toContainText('Satz 1 · 22,5 kg × 11');
+    await expect(side.getByRole('button', { name: /^Satz 1: 22,5 kg × 11/ })).toBeVisible();
+    await page.keyboard.press('u');
+    await expect(page.getByTestId('confirm-band')).toBeHidden();
+    await expect(side.getByText('Noch kein Satz erfasst.')).toBeVisible();
+    await page.keyboard.press('n');
+    await expect(list.getByRole('button', { name: /Kniebeuge/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    await expect(page.getByRole('heading', { level: 2, name: 'Kniebeuge' })).toBeVisible();
+  });
+});

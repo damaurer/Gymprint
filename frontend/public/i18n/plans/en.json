@@ -77,7 +77,8 @@
         "none": "No sets",
         "rest": "{{rest}} rest",
         "perSide": "per side"
-      }
+      },
+      "start": "Start workout"
     },
     "picker": {
       "title": "Add exercise",

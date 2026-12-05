@@ -7,6 +7,7 @@
   --gp-font-numeric: tabular-nums;
   --gp-text-metric-xl: 700 clamp(64px, 20vw, 104px) / 1 var(--gp-font-display);
   --gp-text-metric-l: 700 clamp(44px, 12vw, 64px) / 1 var(--gp-font-display);
+  --gp-text-metric-training: 700 clamp(48px, 16vw, 80px) / 1 var(--gp-font-display);
   --gp-text-metric-m: 700 28px / 1.1 var(--gp-font-display);
   --gp-text-title-l: 700 26px / 1.15 var(--gp-font-display);
   --gp-text-title-m: 700 20px / 1.2 var(--gp-font-display);

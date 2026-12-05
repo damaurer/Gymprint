@@ -77,7 +77,8 @@
         "none": "Keine Sätze",
         "rest": "{{rest}} Pause",
         "perSide": "je Seite"
-      }
+      },
+      "start": "Training starten"
     },
     "picker": {
       "title": "Übung hinzufügen",

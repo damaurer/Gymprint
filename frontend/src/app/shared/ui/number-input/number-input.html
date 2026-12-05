@@ -1,5 +1,5 @@
-<label class="label" [class.gp-sr-only]="compact()" [for]="id">{{ label() }}</label>
-<div class="row" [class.compact]="compact()">
+<label class="label" [class.gp-sr-only]="compact() || training()" [for]="id">{{ label() }}</label>
+<div class="row" [class.compact]="compact()" [class.training]="training()">
   <button
     type="button"
     class="step"

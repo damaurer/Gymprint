@@ -384,6 +384,109 @@
       "message": "Your workout stays saved and keeps running. You can come back later.",
       "confirm": "Leave",
       "cancel": "Keep training"
+    },
+    "freeWorkout": "Free workout",
+    "sync": {
+      "synced": "All synced",
+      "pending": "Saved, syncing",
+      "offline": "Saved offline"
+    },
+    "elapsed": "Total time",
+    "end": "End",
+    "finish": "Finish workout",
+    "complete": "Complete set",
+    "toOpen": "Go to next open exercise",
+    "progress": "{{done}} of {{total}} sets",
+    "progressLabel": "Progress",
+    "exercises": "Exercises",
+    "details": "History and technique",
+    "thisWorkout": "This workout",
+    "lastTime": "Last time",
+    "noSetsYet": "No set logged yet.",
+    "noHistory": "No earlier workout with this exercise yet.",
+    "howTo": "Technique",
+    "allDone": "All sets of this exercise are done.",
+    "exercise": {
+      "count": "{{done}} of {{total}} sets"
+    },
+    "set": {
+      "number": "Set {{number}}",
+      "ofTotal": "Set {{number}} of {{total}}",
+      "done": "done",
+      "open": "open",
+      "editLabel": "Set {{number}}: {{values}}, correct",
+      "target": "Target {{values}}",
+      "noTarget": "No target in the plan",
+      "quick": "Quickly adjust reps",
+      "quickReps": "{{delta}} reps"
+    },
+    "field": {
+      "weightKg": "Weight",
+      "reps": "Reps",
+      "durationSeconds": "Duration",
+      "distanceMeters": "Distance",
+      "rounds": "Rounds",
+      "intensityValue": "Intensity"
+    },
+    "unit": {
+      "reps": "reps",
+      "rounds": "rounds",
+      "level": "level",
+      "watt": "W",
+      "kmh": "km/h"
+    },
+    "value": {
+      "weightReps": "{{weight}} × {{reps}}",
+      "reps": "{{count}} reps",
+      "rounds": "{{count}} rounds"
+    },
+    "band": {
+      "logged": "Set {{number}} · {{values}}",
+      "undo": "Undo"
+    },
+    "edit": {
+      "title": "Correct set {{number}}",
+      "save": "Save",
+      "delete": "Delete set"
+    },
+    "resume": {
+      "title": "A workout is already running",
+      "message": "“{{running}}” is still running (sets logged: {{count}}). Do you want to continue it, or discard it and start “{{requested}}”?",
+      "resume": "Continue running workout",
+      "discard": "Discard and start new"
+    },
+    "discard": {
+      "title": "Discard workout?",
+      "message": "The progress of the running workout will be lost and no session is saved.",
+      "confirm": "Discard",
+      "cancel": "Back"
+    },
+    "save": {
+      "title": "Finish workout?",
+      "message": "{{count}} sets in {{duration}}. The workout is saved as a session.",
+      "messageOne": "1 set in {{duration}}. The workout is saved as a session.",
+      "confirm": "Save workout",
+      "cancel": "Keep training",
+      "done": "Workout saved"
+    },
+    "empty": {
+      "title": "No active workout",
+      "text": "Start a workout from one of your plans.",
+      "action": "Go to plans"
+    },
+    "missing": {
+      "title": "Plan not found",
+      "text": "The plan was deleted or is not on this device yet."
+    },
+    "shortcuts": {
+      "title": "Workout",
+      "complete": "Complete set",
+      "weightDown": "Decrease weight",
+      "weightUp": "Increase weight",
+      "repsUp": "More reps",
+      "repsDown": "Fewer reps",
+      "next": "Next exercise",
+      "undo": "Undo"
     }
   },
   "pwa": {
