@@ -11,7 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Table } from 'dexie';
+import { Dexie, type Table } from 'dexie';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
@@ -21,7 +21,9 @@ import {
   type LocalDb,
   type LocalRecord,
   type OutboxEntry,
+  NESTED_ENTITIES,
   VERSION_CHECKED_ENTITIES,
+  applyNested,
 } from './local-db';
 import { LOCAL_NOW, LocalStore } from './local-store.service';
 
@@ -421,7 +423,7 @@ export class SyncService {
       const clock = local?.fieldClock[field];
       if (clock) record.fieldClock[field] = clock;
     }
-    await table.put(record);
+    await table.put(await withNestedPending(db, entity, record));
   }
 
   /** Nach einem Fehler: offline merken, bei 401 auf die Anmeldung warten, sonst mit wachsendem Abstand erneut. */
@@ -484,6 +486,28 @@ export class SyncService {
 
 function hasTable(db: LocalDb, entity: string): boolean {
   return db.tables.some((table) => table.name === entity);
+}
+
+/**
+ * Eingebettete Objekte (#75) mit noch nicht bestätigten Änderungen behalten im Serverstand ihres Datensatzes den
+ * lokalen Stand (z. B. ein korrigierter Satz, während die Einheit neu ankommt). Abgelehnte Änderungen nicht.
+ */
+async function withNestedPending(
+  db: LocalDb,
+  entity: string,
+  record: LocalRecord,
+): Promise<LocalRecord> {
+  let result = record;
+  for (const [child, nested] of Object.entries(NESTED_ENTITIES)) {
+    if (nested.parent !== entity) continue;
+    const entries = await db.outbox
+      .where('[entity+id]')
+      .between([child, Dexie.minKey], [child, Dexie.maxKey])
+      .filter((entry) => entry.parentId === record.id && entry.status !== 'failed')
+      .sortBy('seq');
+    for (const entry of entries) result = applyNested(nested, result, entry) ?? result;
+  }
+  return result;
 }
 
 function pendingFor(db: LocalDb, entity: string, id: string): Promise<OutboxEntry[]> {

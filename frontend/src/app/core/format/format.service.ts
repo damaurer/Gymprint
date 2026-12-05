@@ -16,7 +16,7 @@ const RELATIVE_STEPS: readonly [number, number, Intl.RelativeTimeFormatUnit][] =
   [7 * DAY, DAY, 'day'],
 ];
 
-export type DateStyle = 'short' | 'long' | 'year' | 'weekday' | 'time';
+export type DateStyle = 'short' | 'long' | 'year' | 'weekday' | 'time' | 'month' | 'day';
 
 /**
  * Einheitliche Formate (#37) für Zahlen, Gewichte, Dauer, Distanz, Datum und relative Zeit.
@@ -46,6 +46,8 @@ export class FormatService {
       dateYear: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }),
       weekday: new Intl.DateTimeFormat(lang, { weekday: 'short' }),
       time: new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }),
+      month: new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }),
+      day: new Intl.DateTimeFormat(lang, { day: 'numeric' }),
     };
   });
 
@@ -109,7 +111,7 @@ export class FormatService {
 
   /**
    * Datum: `short` „12. Nov.“, `long` „Donnerstag, 12. November“, `year` „12. November 2026“ (z. B. Stand von
-   * Hinweisen), `weekday` „Do“, `time` „18:42“.
+   * Hinweisen), `weekday` „Do“, `time` „18:42“, `month` „November 2026“ (Überschriften der Historie), `day` „12“.
    */
   date(date: Date | string | number, style: DateStyle = 'short'): string {
     const formats = this.formats();
@@ -119,6 +121,8 @@ export class FormatService {
       year: formats.dateYear,
       weekday: formats.weekday,
       time: formats.time,
+      month: formats.month,
+      day: formats.day,
     }[style];
     return format.format(new Date(date));
   }

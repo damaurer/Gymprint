@@ -1,0 +1,69 @@
+{
+  "history": {
+    "list": {
+      "list": "Workouts",
+      "detail": "Workout",
+      "pick": "Choose a workout on the left to see all its sets.",
+      "count": "{{count}} workouts",
+      "countOne": "1 workout",
+      "minutes": "{{count}} min",
+      "hours": "{{hours}} h {{minutes}} min",
+      "sets": "{{count}} sets",
+      "setsOne": "1 set",
+      "work": "Work time {{value}}",
+      "preview": "Preview",
+      "previewLabel": "Preview of the workout on {{date}}",
+      "open": "View whole workout",
+      "more": "Load older workouts ({{count}} more)",
+      "volume": "Volume {{value}}",
+      "best": "Best set {{values}}"
+    },
+    "empty": {
+      "title": "No workouts yet",
+      "text": "After your first workout it shows up here, with all sets and figures.",
+      "action": "Start your first workout"
+    },
+    "detail": {
+      "missingTitle": "Workout not found",
+      "missingText": "It was deleted or does not belong to your account.",
+      "back": "Back to history",
+      "when": "{{date}} · {{start}} to {{end}}",
+      "duration": "Duration",
+      "volume": "Volume",
+      "work": "Work time",
+      "distance": "Distance",
+      "sets": "Sets",
+      "records": "New personal records",
+      "exercises": "Exercises",
+      "setLabel": "Set {{number}}",
+      "setButton": "Correct {{label}}: {{values}}",
+      "addSet": "Add set",
+      "noSets": "No sets logged",
+      "skipped": "Skipped",
+      "skippedReason": "Skipped: {{reason}}",
+      "replaced": "Instead of {{name}}",
+      "added": "Added",
+      "rating": "Rating: {{value}} of 5",
+      "note": "Note",
+      "endCorrected": "End corrected afterwards",
+      "correctEnd": "Correct end",
+      "delete": "Delete workout",
+      "deleteTitle": "Delete workout?",
+      "deleteMessage": "The workout on {{date}} is deleted with all its sets. Personal records and statistics are recalculated afterwards.",
+      "deleteConfirm": "Delete",
+      "deleted": "Workout deleted",
+      "corrected": "Correction saved",
+      "progress": "Progress",
+      "progressFor": "Show progress of {{name}}",
+      "progressHint": "The progress of {{name}} over time comes with the statistics.",
+      "actions": "Actions"
+    },
+    "end": {
+      "title": "Correct end",
+      "label": "End",
+      "lastSet": "After the last set ({{time}})",
+      "invalid": "The end must be after the start and not in the future.",
+      "save": "Save"
+    }
+  }
+}

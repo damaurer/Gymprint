@@ -27,6 +27,131 @@ export interface OutboxEntry {
   attempts: number;
   /** Fehlerschlüssel der letzten Ablehnung (`errorKey`), nie Inhalte. */
   lastError?: string;
+  /**
+   * Nur lokal, geht nicht an den Server: Datensatz, in dem ein eingebettetes Objekt steckt (`NESTED_ENTITIES`, z. B.
+   * die Einheit eines Satzes).
+   */
+  parentId?: string;
+}
+
+/**
+ * Objekt, das lokal keine eigene Tabelle hat, sondern in einem Feld eines anderen Datensatzes steckt (#75): Sätze
+ * einer abgeschlossenen Einheit stehen in `workout-session.exercises[].sets[]`, auf dem Server sind sie eigene
+ * Objekte (`logged-set`) mit „neuester gewinnt“ je Feld.
+ */
+export interface NestedEntity {
+  /** Tabelle des umgebenden Datensatzes. */
+  readonly parent: string;
+  /** Feld des Datensatzes mit den Gruppen (z. B. `exercises`), darin `children` mit den Objekten (z. B. `sets`). */
+  readonly groups: string;
+  readonly children: string;
+  /** Feld der Operation, das beim Anlegen die Gruppe nennt (z. B. `sessionExerciseId`); wird nicht gespeichert. */
+  readonly groupKey: string;
+  /**
+   * Feld mit der Reihenfolge in der Gruppe (z. B. `position`). Beim Anlegen ohne dieses Feld vergibt der Server die
+   * Stelle nach dem letzten; lokal kommt das Objekt ebenso ans Ende, sobald die Gruppe Positionen trägt.
+   */
+  readonly order?: string;
+  /**
+   * Vom Server berechnete Felder des Datensatzes, die eine lokale Änderung veraltet; sie fallen weg, bis der Server
+   * neu gerechnet hat (z. B. Kennzahlen und Bestleistungen der Einheit).
+   */
+  readonly derived: readonly string[];
+}
+
+export const NESTED_ENTITIES: Readonly<Record<string, NestedEntity>> = {
+  'logged-set': {
+    parent: 'workout-session',
+    groups: 'exercises',
+    children: 'sets',
+    groupKey: 'sessionExerciseId',
+    order: 'position',
+    derived: [
+      'durationSeconds',
+      'activeSeconds',
+      'pauseSeconds',
+      'setCount',
+      'volumeKg',
+      'workSeconds',
+      'distanceMeters',
+      'planFulfillmentPercent',
+      'personalRecordCount',
+      'personalRecords',
+    ],
+  },
+};
+
+type Group = Record<string, unknown> & { id?: unknown };
+
+/** Gruppe des eingebetteten Objekts `childId` bzw. beim Anlegen die genannte Gruppe; `null`, wenn es sie nicht gibt. */
+export function nestedGroup(
+  nested: NestedEntity,
+  record: LocalRecord,
+  childId: string,
+  groupId?: unknown,
+): Group | null {
+  const groups = record[nested.groups];
+  if (!Array.isArray(groups)) return null;
+  for (const group of groups as Group[]) {
+    if (groupId !== undefined) {
+      if (group.id === groupId) return group;
+      continue;
+    }
+    const children = group[nested.children];
+    if (Array.isArray(children) && children.some((child: Group) => child.id === childId))
+      return group;
+  }
+  return null;
+}
+
+/**
+ * Wendet eine Operation auf ein eingebettetes Objekt an: Anlegen hängt es an die genannte Gruppe an (ohne
+ * `groupKey`), Ändern übernimmt die Felder, Löschen entfernt es. Abgeleitete Felder fallen weg. Liefert `null`, wenn
+ * die Gruppe bzw. das Objekt fehlt (beim Anlegen: schon da).
+ */
+export function applyNested(
+  nested: NestedEntity,
+  record: LocalRecord,
+  entry: Pick<OutboxEntry, 'id' | 'op' | 'patch'>,
+): LocalRecord | null {
+  const patch = { ...entry.patch };
+  const create = entry.op === 'CREATE';
+  if (create && nestedGroup(nested, record, entry.id)) return null;
+  const target = create
+    ? nestedGroup(nested, record, entry.id, patch[nested.groupKey])
+    : nestedGroup(nested, record, entry.id);
+  if (!target) return null;
+  delete patch[nested.groupKey];
+  const groups = (record[nested.groups] as Group[]).map((group) => {
+    if (group !== target) return group;
+    const children = (
+      Array.isArray(group[nested.children]) ? group[nested.children] : []
+    ) as Group[];
+    const changed =
+      entry.op === 'CREATE'
+        ? [...children, { ...patch, ...appended(nested, children, patch), id: entry.id }]
+        : entry.op === 'DELETE'
+          ? children.filter((child) => child.id !== entry.id)
+          : children.map((child) => (child.id === entry.id ? { ...child, ...patch } : child));
+    return { ...group, [nested.children]: changed };
+  });
+  const result: LocalRecord = { ...record, [nested.groups]: groups };
+  for (const field of nested.derived) delete result[field];
+  return result;
+}
+
+/** Lokale Stelle eines neuen Objekts ohne eigene Reihenfolge: nach dem letzten der Gruppe (wie der Server). */
+function appended(
+  nested: NestedEntity,
+  children: readonly Group[],
+  patch: Record<string, unknown>,
+): Record<string, number> {
+  const order = nested.order;
+  if (!order || typeof patch[order] === 'number') return {};
+  const positions = children
+    .map((child) => child[order])
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+  return positions.length === 0 ? {} : { [order]: Math.max(...positions) + 1 };
 }
 
 /**

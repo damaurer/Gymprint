@@ -18,8 +18,11 @@ import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { SetExtras } from './set-extras';
 import { ValueInputs } from './value-inputs';
 
+/** Was das Sheet von der Übung braucht; auch für Sätze aus der Historie (#75). */
+export type SetEditExercise = Pick<WorkoutExercise, 'exerciseName' | 'trackingType' | 'equipment'>;
+
 export interface SetEditSheetData {
-  readonly exercise: WorkoutExercise;
+  readonly exercise: SetEditExercise;
   /** Beschriftung des Satzes („Satz 2“, „Satz 2 · Links“, „Aufwärmen“). */
   readonly label: string;
   readonly values: SetValues;
@@ -28,6 +31,8 @@ export interface SetEditSheetData {
   readonly mark: SetMark;
   readonly showEffort: boolean;
   readonly showNote: boolean;
+  /** Neuer Satz (Historie): ohne „Löschen“, Titel „Satz hinzufügen“. */
+  readonly adding?: boolean;
 }
 
 export type SetEditResult =
@@ -44,7 +49,10 @@ export type SetEditResult =
   imports: [Button, Chip, NumberInput, SetExtras, TranslatePipe],
   template: `
     <h2 class="title">
-      {{ 'workout.edit.title' | translate: { label: data.label } }}
+      {{
+        (data.adding ? 'workout.edit.addTitle' : 'workout.edit.title')
+          | translate: { label: data.label }
+      }}
     </h2>
     <p class="lead">{{ data.exercise.exerciseName }}</p>
     <div class="types" role="group" [attr.aria-label]="'workout.setType.label' | translate">
@@ -84,9 +92,11 @@ export type SetEditResult =
       <button gpButton size="training" type="button" data-testid="set-edit-save" (click)="save()">
         {{ 'workout.edit.save' | translate }}
       </button>
-      <button gpButton="danger" type="button" data-testid="set-edit-delete" (click)="remove()">
-        {{ 'workout.edit.delete' | translate }}
-      </button>
+      @if (!data.adding) {
+        <button gpButton="danger" type="button" data-testid="set-edit-delete" (click)="remove()">
+          {{ 'workout.edit.delete' | translate }}
+        </button>
+      }
     </div>
   `,
   styles: `

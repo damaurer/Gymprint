@@ -2,7 +2,8 @@
   "home": {
     "title": "Gymprint",
     "subtitle": "Das Projektgerüst steht. Die Oberfläche entsteht Schritt für Schritt nach dem Fahrplan.",
-    "signedIn": "Angemeldet als {{name}}."
+    "signedIn": "Angemeldet als {{name}}.",
+    "history": "Trainingshistorie"
   },
   "error": {
     "validation": "Bitte prüfe die markierten Angaben.",
@@ -469,7 +470,8 @@
     "edit": {
       "title": "{{label}} korrigieren",
       "save": "Speichern",
-      "delete": "Satz löschen"
+      "delete": "Satz löschen",
+      "addTitle": "{{label}} hinzufügen"
     },
     "resume": {
       "title": "Es läuft schon ein Training",
