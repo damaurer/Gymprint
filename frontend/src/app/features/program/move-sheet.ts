@@ -1,9 +1,9 @@
-import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
 import { Segmented, type SegmentOption } from '../../shared/ui/form/segmented';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Ein Tag der laufenden Woche als Ziel. */
 export interface MoveTarget {
@@ -120,8 +120,8 @@ export type MoveChoice =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramMoveSheet {
-  protected readonly data = inject<MoveSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<MoveChoice>>(DialogRef);
+  protected readonly data = inject<MoveSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<MoveChoice>>(SheetRef);
   private readonly translate = inject(TranslateService);
 
   protected readonly target = signal<string | null>(this.data.current);

@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -7,6 +6,7 @@ import { GymStore } from '../../core/gyms/gym.service';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { List } from '../../shared/ui/list/list';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface SourceSheetData {
   /** Das neue Gym; es steht nicht zur Wahl. */
@@ -82,8 +82,8 @@ export interface SourceSheetData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SourceSheet {
-  protected readonly ref = inject<DialogRef<Gym>>(DialogRef);
-  private readonly data = inject<SourceSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<Gym>>(SheetRef);
+  private readonly data = inject<SourceSheetData>(SHEET_DATA);
   private readonly store = inject(GymStore);
   private readonly translate = inject(TranslateService);
 

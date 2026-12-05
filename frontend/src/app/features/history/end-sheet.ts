@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -6,6 +5,7 @@ import { FormatService } from '../../core/format/format.service';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface EndSheetData {
   readonly startedAt: string;
@@ -69,8 +69,8 @@ export function toLocalInput(iso: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EndSheet {
-  protected readonly data = inject<EndSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly data = inject<EndSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<string>>(SheetRef);
   protected readonly format = inject(FormatService);
   protected readonly value = signal(toLocalInput(this.data.endedAt));
 

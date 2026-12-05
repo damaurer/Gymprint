@@ -1,17 +1,17 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { GroupTypeSheet, type GroupTypeSheetData } from './group-type-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 async function setup(data: GroupTypeSheetData) {
   const close = vi.fn();
   const result = await render(GroupTypeSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DialogRef, useValue: { close } },
-      { provide: DIALOG_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: data },
     ],
   });
   return { ...result, close };

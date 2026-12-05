@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -13,6 +12,7 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { Segmented } from '../../shared/ui/form/segmented';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface EntrySheetData {
   /** Vorhandener Eintrag zum Bearbeiten; ohne ihn ein neuer. */
@@ -152,8 +152,8 @@ function text(value: number | null | undefined): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NutritionEntrySheet {
-  protected readonly data = inject<EntrySheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<EntrySheetResult>>(DialogRef);
+  protected readonly data = inject<EntrySheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<EntrySheetResult>>(SheetRef);
 
   protected readonly nameMax = NAME_MAX;
   protected readonly macroFields = ['proteinG', 'carbsG', 'fatG'] as const;

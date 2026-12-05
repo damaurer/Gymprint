@@ -1,4 +1,3 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -6,6 +5,7 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import type { PairingView } from './connect-flow';
 import { RivalPairingSheet } from './pairing-sheet';
+import { SHEET_DATA } from '../../shared/ui/sheet/sheet-ref';
 
 describe('RivalPairingSheet', () => {
   async function setup(view: Partial<PairingView>) {
@@ -27,7 +27,7 @@ describe('RivalPairingSheet', () => {
       finish: vi.fn(),
     };
     const rendered = await render(RivalPairingSheet, {
-      providers: [provideTestTranslations(), { provide: DIALOG_DATA, useValue: flow }],
+      providers: [provideTestTranslations(), { provide: SHEET_DATA, useValue: flow }],
     });
     return { flow, rendered };
   }

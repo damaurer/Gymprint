@@ -1,9 +1,9 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface GymCheckSheetData {
   /** Name des Gyms. */
@@ -117,6 +117,6 @@ export interface GymCheckChoice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymCheckSheet {
-  protected readonly ref = inject<DialogRef<GymCheckChoice>>(DialogRef);
-  protected readonly data = inject<GymCheckSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<GymCheckChoice>>(SheetRef);
+  protected readonly data = inject<GymCheckSheetData>(SHEET_DATA);
 }

@@ -34,7 +34,7 @@
 
 ### Routen und Nachladen
 
-Alle Routen aus docs/02 §4.3 sowie `/statistics` existieren. Jeder Bereich hat eine eigene Routendatei unter `features/<bereich>/<bereich>.routes.ts` und wird per `loadChildren` erst beim Aufruf geladen. Bis zur Fachaufgabe zeigt er einen Platzhalter. Auch der Rahmen selbst wird nachgeladen; `/workout` (Vollbild) und `/welcome` brauchen ihn nicht. Während ein Bereich lädt, zeigt der Rahmen ein Skeleton mit `aria-busy`. Guards ergänzen #42, #44, #45 und #115.
+Alle Routen aus docs/02 §4.3 sowie `/statistics` existieren. Jeder Bereich hat eine eigene Routendatei unter `features/<bereich>/<bereich>.routes.ts` und wird per `loadChildren` erst beim Aufruf geladen. Bis zur Fachaufgabe zeigt er einen Platzhalter. Der Rahmen selbst gehört seit #258 zum main-Bundle (ADR 0113), weil jeder angemeldete Bildschirm außer `/workout` ihn braucht. Während ein Bereich lädt, zeigt der Rahmen ein Skeleton mit `aria-busy`. Guards ergänzen #42, #44, #45 und #115.
 
 Gemessen in einem Produktionsbuild mit vierfach gedrosselter CPU und 40 ms Antwortzeit: Ein Bereichswechsel dauert beim ersten Aufruf rund 250 ms, danach 100 bis 150 ms (NFA-02: unter 300 ms). Das Startpaket hat 318 kB (85 kB übertragen); die Warnschwelle von 250 kB bleibt überschritten, bis #39 das Leistungsbudget festlegt.
 

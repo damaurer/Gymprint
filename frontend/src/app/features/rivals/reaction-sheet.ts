@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -19,6 +18,7 @@ import { RivalService } from '../../core/rivals/rival.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Daten des Blatts: die Mitteilung, auf die reagiert wird. */
 export interface RivalReactionSheetData {
@@ -186,8 +186,8 @@ type LoadState = 'loading' | 'ready' | 'offline' | 'gone' | 'failed';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalReactionSheet implements OnInit {
-  private readonly data = inject<RivalReactionSheetData>(DIALOG_DATA);
-  private readonly dialog = inject(DialogRef);
+  private readonly data = inject<RivalReactionSheetData>(SHEET_DATA);
+  private readonly dialog = inject(SheetRef);
   private readonly reactions = inject(RivalReactionService);
   private readonly locale = inject(LocaleService);
   private readonly format = inject(FormatService);

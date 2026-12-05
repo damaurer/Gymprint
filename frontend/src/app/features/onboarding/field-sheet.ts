@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -23,6 +22,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
 import { type IsoWeekday, Weekdays } from '../../shared/ui/form/weekdays';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface FieldSheetData {
   readonly field: OnboardingFieldName;
@@ -317,8 +317,8 @@ export interface FieldSheetResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OnboardingFieldSheet {
-  private readonly ref = inject<DialogRef<FieldSheetResult>>(DialogRef);
-  private readonly data = inject<FieldSheetData>(DIALOG_DATA);
+  private readonly ref = inject<SheetRef<FieldSheetResult>>(SheetRef);
+  private readonly data = inject<FieldSheetData>(SHEET_DATA);
 
   protected readonly field = this.data.field;
   protected readonly health = this.data.health;

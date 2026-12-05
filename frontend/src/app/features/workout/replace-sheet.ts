@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -8,6 +7,7 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ReplaceSheetData {
   /** Name der Übung, die ersetzt wird. */
@@ -127,8 +127,8 @@ export type ReplaceChoice =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReplaceSheet {
-  protected readonly data = inject<ReplaceSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<ReplaceChoice>>(DialogRef);
+  protected readonly data = inject<ReplaceSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<ReplaceChoice>>(SheetRef);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(PreferencesService).language;
   /** „An diesem Gerät (Foto)“ nur mit eingeschalteter KI (#253). */

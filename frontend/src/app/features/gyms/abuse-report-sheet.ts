@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -7,6 +6,7 @@ import { GymHistoryStore } from '../../core/gyms/gym-history.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface AbuseReportData {
   readonly gymId: string;
@@ -133,8 +133,8 @@ export type AbuseReportResult = 'sent' | 'failed';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AbuseReportSheet {
-  protected readonly data = inject<AbuseReportData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<AbuseReportResult>>(DialogRef);
+  protected readonly data = inject<AbuseReportData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<AbuseReportResult>>(SheetRef);
   private readonly history = inject(GymHistoryStore);
   protected readonly offline = inject(ConnectivityService).offline;
 

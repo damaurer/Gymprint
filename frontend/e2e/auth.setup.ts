@@ -17,6 +17,8 @@ setup('Anmeldung sportler1', async ({ page, baseURL }) => {
   await page.waitForURL(
     (url) => url.origin === appOrigin && !/^\/(login|oauth2)\//.test(url.pathname),
   );
+  // Die App merkt sich die Anmeldung auf dem Gerät (`SESSION_HINT_KEY`) und lädt beim nächsten Start vorab (#258)
+  await page.waitForFunction(() => localStorage.getItem('gymprint.signedIn') === '1');
   const account = await page.request.get('/api/account');
   expect(account.ok()).toBe(true);
   const consent = (await (await page.request.get('/api/account/consent')).json()) as {

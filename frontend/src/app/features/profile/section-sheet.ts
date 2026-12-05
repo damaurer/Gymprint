@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,6 +41,7 @@ import { Switch } from '../../shared/ui/form/switch';
 import { type IsoWeekday, Weekdays } from '../../shared/ui/form/weekdays';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { ProvenanceLine } from './provenance-line';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface SectionSheetData {
   readonly section: ProfileSection;
@@ -77,7 +77,7 @@ type NumberField = 'trainingYears' | 'daysPerWeek' | 'sessionMinutes' | 'birthYe
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileSectionSheet {
-  private readonly ref = inject<DialogRef<boolean>>(DialogRef);
+  private readonly ref = inject<SheetRef<boolean>>(SheetRef);
   protected readonly profiles = inject(ProfileService);
   private readonly library = inject(ExerciseLibraryService);
   private readonly translate = inject(TranslateService);
@@ -86,7 +86,7 @@ export class ProfileSectionSheet {
   protected readonly unit = this.preferencesService.weightUnit;
   private readonly language = this.preferencesService.language;
 
-  protected readonly section = inject<SectionSheetData>(DIALOG_DATA).section;
+  protected readonly section = inject<SectionSheetData>(SHEET_DATA).section;
   protected readonly goals = FITNESS_GOALS;
   protected readonly goalFields = ['mainGoal', 'secondaryGoal'] as const;
   protected readonly levels = EXPERIENCE_LEVELS;

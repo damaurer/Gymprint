@@ -89,13 +89,27 @@ export class AreaTranslationLoader implements TranslateLoader {
   }
 }
 
+const AREA_GUARDS = new WeakMap<CanMatchFn, string>();
+
 /** Route lädt die Übersetzungen ihres Bereichs, bevor sie erscheint. */
 export function withAreaTranslations(area: string): CanMatchFn {
-  return async () => {
-    const loader = inject(TranslateLoader);
-    if (loader instanceof AreaTranslationLoader) {
-      await loader.register(area, inject(TranslateService));
-    }
+  const guard: CanMatchFn = async () => {
+    await registerArea(area);
     return true;
   };
+  AREA_GUARDS.set(guard, area);
+  return guard;
+}
+
+/** Bereich eines Guards aus `withAreaTranslations`, sonst `undefined` (Vorwärmen beim Start, #258). */
+export function areaOf(guard: unknown): string | undefined {
+  return typeof guard === 'function' ? AREA_GUARDS.get(guard as CanMatchFn) : undefined;
+}
+
+/** Lädt die Texte eines Bereichs; nur im Injektionskontext. */
+export function registerArea(area: string): Promise<void> {
+  const loader = inject(TranslateLoader);
+  return loader instanceof AreaTranslationLoader
+    ? loader.register(area, inject(TranslateService))
+    : Promise.resolve();
 }

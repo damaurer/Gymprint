@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from '../auth/account.service';
 import { ConnectivityService } from '../offline/connectivity.service';
+import { FirstRenderService } from '../performance/first-render.service';
 import type { LocalDb } from '../offline/local-db';
 import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
 import {
@@ -37,6 +38,9 @@ export type LibraryRefresh = 'unchanged' | 'updated' | 'skipped' | 'failed';
  * den Gesamtabzug (gzip, `If-None-Match` mit der gespiegelten Version) und ersetzt die lokale Tabelle in einer
  * Transaktion. Die Tabelle ist ein Lesespiegel des Servers: Sie läuft nicht über die Warteschlange.
  */
+/** Übungen je Schreibvorgang beim Spiegeln; kleiner als ein langer Task (50 ms) bei gedrosselter CPU. */
+const LIBRARY_WRITE_BATCH = 200;
+
 @Injectable({ providedIn: 'root' })
 export class ExerciseLibraryService {
   private readonly http = inject(HttpClient);
@@ -45,6 +49,7 @@ export class ExerciseLibraryService {
   private readonly account = inject(AccountService);
   private readonly now = inject(LOCAL_NOW);
   private readonly injector = inject(Injector);
+  private readonly firstRender = inject(FirstRenderService);
 
   private readonly loadingState = signal(false);
   private readonly failedState = signal(false);
@@ -99,13 +104,21 @@ export class ExerciseLibraryService {
     return new Set((this.ownSignal!() ?? []).map((exercise) => exercise.id));
   }
 
-  /** Prüft beim Öffnen der Datenbank und nach jeder Wiederverbindung. */
+  /**
+   * Prüft beim Öffnen der Datenbank und nach jeder Wiederverbindung; beim Start erst nach der ersten Seite, damit der
+   * Gesamtabzug beim ersten Besuch nicht mit deren Bausteinen um die Leitung konkurriert (#258).
+   */
   start(): void {
     if (this.started) return;
     this.started = true;
     effect(
       () => {
-        if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
+        if (
+          this.firstRender.done() &&
+          this.store.ready() &&
+          this.connectivity.online() &&
+          !this.account.sessionExpired()
+        )
           untracked(() => void this.refresh({ force: true }));
       },
       { injector: this.injector },
@@ -206,7 +219,9 @@ export class ExerciseLibraryService {
       // Alles oder nichts: Suche und Pläne sehen nie eine halbe Bibliothek
       await db.transaction('rw', table, db.meta, async () => {
         await table.clear();
-        await table.bulkPut(snapshot.exercises);
+        // In Stapeln: Zwischen den Schreibvorgängen kommt der Browser zu Eingaben und Bildaufbau (#258)
+        for (let start = 0; start < snapshot.exercises.length; start += LIBRARY_WRITE_BATCH)
+          await table.bulkPut(snapshot.exercises.slice(start, start + LIBRARY_WRITE_BATCH));
         await db.meta.put({ key: EXERCISE_LIBRARY_META, value: state });
       });
       return 'updated';

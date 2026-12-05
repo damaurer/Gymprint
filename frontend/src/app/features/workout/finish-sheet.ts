@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -6,6 +5,7 @@ import { FormatService } from '../../core/format/format.service';
 import type { WorkoutSummary } from '../../core/workout/workout';
 import { Button } from '../../shared/ui/button/button';
 import { Switch } from '../../shared/ui/form/switch';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface FinishSheetData {
   /** Zusammenfassung mit Ende jetzt. */
@@ -151,9 +151,9 @@ export type FinishChoice =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinishSheet {
-  protected readonly data = inject<FinishSheetData>(DIALOG_DATA);
+  protected readonly data = inject<FinishSheetData>(SHEET_DATA);
   protected readonly format = inject(FormatService);
-  private readonly ref = inject<DialogRef<FinishChoice>>(DialogRef);
+  private readonly ref = inject<SheetRef<FinishChoice>>(SheetRef);
 
   /** Vergessenes Ende übernehmen; vorgeschlagen, also an. */
   protected readonly correct = signal(true);

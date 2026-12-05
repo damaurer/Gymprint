@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -12,6 +11,7 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface EquipmentSheetData {
   /** Name der Übung für den Untertitel. */
@@ -153,8 +153,8 @@ const SUGGESTIONS = ['seat', 'backrest', 'grip', 'cable', 'pad'] as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentSheet {
-  protected readonly data = inject<EquipmentSheetData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<EquipmentEntry[]>>(DialogRef);
+  protected readonly data = inject<EquipmentSheetData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<EquipmentEntry[]>>(SheetRef);
   private readonly translate = inject(TranslateService);
 
   protected readonly suggestions = SUGGESTIONS;

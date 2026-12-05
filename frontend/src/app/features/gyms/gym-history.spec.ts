@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -20,6 +19,7 @@ import { AbuseReportSheet } from './abuse-report-sheet';
 import { GymHistory } from './gym-history';
 import { GymMasterSheet } from './gym-master-sheet';
 import { GymMenu } from './gym-menu';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const GYM: Gym = {
   id: 'g1',
@@ -264,10 +264,10 @@ describe('GymMenu', () => {
       providers: [
         provideTestTranslations(),
         {
-          provide: DIALOG_DATA,
+          provide: SHEET_DATA,
           useValue: { name: 'Studio Mitte', editable: true, historyShown: false },
         },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     await expectNoA11yViolations(container);
@@ -284,10 +284,10 @@ describe('GymMenu', () => {
       providers: [
         provideTestTranslations(),
         {
-          provide: DIALOG_DATA,
+          provide: SHEET_DATA,
           useValue: { name: 'Studio Mitte', editable: false, historyShown: true },
         },
-        { provide: DialogRef, useValue: { close: vi.fn() } },
+        { provide: SheetRef, useValue: { close: vi.fn() } },
       ],
     });
     expect(screen.queryByRole('button', { name: 'Verlauf' })).toBeNull();
@@ -302,8 +302,8 @@ describe('AbuseReportSheet', () => {
     const { container } = await render(AbuseReportSheet, {
       providers: [
         ...providers(history),
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1', changeId: 'c1' } },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1', changeId: 'c1' } },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     await expectNoA11yViolations(container);
@@ -325,8 +325,8 @@ describe('AbuseReportSheet', () => {
     await render(AbuseReportSheet, {
       providers: [
         ...providers(history),
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1', changeId: null } },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1', changeId: null } },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     expect(screen.getByRole('heading', { name: 'Gym melden' })).toBeTruthy();
@@ -343,8 +343,8 @@ describe('GymMasterSheet', () => {
     const { container } = await render(GymMasterSheet, {
       providers: [
         ...providers(history),
-        { provide: DIALOG_DATA, useValue: GYM },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: GYM },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     await expectNoA11yViolations(container);

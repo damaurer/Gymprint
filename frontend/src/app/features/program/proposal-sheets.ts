@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -6,6 +5,7 @@ import { REJECTION_REASONS, type RejectionReason } from '../../core/program/prop
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const SHEET_STYLES = `
   .form {
@@ -71,8 +71,8 @@ const SHEET_STYLES = `
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProposalExplanationSheet {
-  protected readonly text = inject<string>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<void>>(DialogRef);
+  protected readonly text = inject<string>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<void>>(SheetRef);
 }
 
 /** Antwort von `PlanAblehnen`: Gründe und Freitext, beides freiwillig. */
@@ -126,7 +126,7 @@ export interface RejectChoice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProposalRejectSheet {
-  protected readonly ref = inject<DialogRef<RejectChoice>>(DialogRef);
+  protected readonly ref = inject<SheetRef<RejectChoice>>(SheetRef);
   protected readonly reasons = REJECTION_REASONS;
   protected readonly chosen = signal<ReadonlySet<RejectionReason>>(new Set());
   protected readonly text = signal('');
@@ -183,7 +183,7 @@ export class ProposalRejectSheet {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProposalAskSheet {
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
   protected readonly text = signal('');
 
   protected confirm(): void {

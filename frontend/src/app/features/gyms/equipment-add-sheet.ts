@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +33,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { EquipmentPhoto } from './equipment-photo';
 import { EquipmentText } from './equipment-text';
 import { WeightRange, rangeInvalid } from './weight-range';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Entprellung der Gerätesuche während der Eingabe. */
 export const EQUIPMENT_SEARCH_DEBOUNCE_MS = 250;
@@ -296,8 +296,8 @@ export type EquipmentAddResult =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentAddSheet {
-  private readonly ref = inject<DialogRef<EquipmentAddResult>>(DialogRef);
-  private readonly data = inject<EquipmentAddData>(DIALOG_DATA);
+  private readonly ref = inject<SheetRef<EquipmentAddResult>>(SheetRef);
+  private readonly data = inject<EquipmentAddData>(SHEET_DATA);
   private readonly store = inject(EquipmentStore);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);

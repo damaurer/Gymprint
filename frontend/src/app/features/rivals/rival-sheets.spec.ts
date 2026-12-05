@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -7,12 +6,13 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { RivalEndSheet } from './rival-end-sheet';
 import { RivalReportSheet } from './rival-report-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 function providers(data: unknown, close: ReturnType<typeof vi.fn>) {
   return [
     provideTestTranslations(),
-    { provide: DIALOG_DATA, useValue: data },
-    { provide: DialogRef, useValue: { close } },
+    { provide: SHEET_DATA, useValue: data },
+    { provide: SheetRef, useValue: { close } },
     { provide: ConnectivityService, useValue: { online: signal(true), offline: signal(false) } },
   ];
 }

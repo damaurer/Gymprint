@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Button } from '../button/button';
 import { Field, Input } from '../form/field';
 import { SheetService } from '../sheet/sheet.service';
+import { SHEET_DATA, SheetRef } from '../sheet/sheet-ref';
 
 export interface ConfirmOptions {
   readonly title: string;
@@ -73,8 +73,8 @@ export interface ConfirmOptions {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Confirm {
-  protected readonly data = inject<ConfirmOptions>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
+  protected readonly data = inject<ConfirmOptions>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<boolean>>(SheetRef);
   protected readonly typed = signal('');
   protected readonly confirmable = computed(
     () =>

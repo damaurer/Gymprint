@@ -1,8 +1,8 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ResumeSheetData {
   /** Plan des laufenden Trainings; ohne Plan ein freies Training. */
@@ -73,8 +73,8 @@ export type ResumeChoice = 'resume' | 'discard';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResumeSheet {
-  protected readonly data = inject<ResumeSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<ResumeChoice>>(DialogRef);
+  protected readonly data = inject<ResumeSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<ResumeChoice>>(SheetRef);
 
   protected choose(choice: ResumeChoice): void {
     this.ref.close(choice);

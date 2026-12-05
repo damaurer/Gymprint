@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -7,6 +6,7 @@ import { REPORT_REASONS, type RivalReportReason } from '../../core/rivals/rival-
 import { Button } from '../../shared/ui/button/button';
 import { Chip } from '../../shared/ui/chip/chip';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface RivalReportSheetData {
   /** Vorname des Kontrahenten. */
@@ -118,8 +118,8 @@ export const REPORT_NOTE_MAX = 500;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RivalReportSheet {
-  protected readonly data = inject<RivalReportSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<RivalReportChoice>>(DialogRef);
+  protected readonly data = inject<RivalReportSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<RivalReportChoice>>(SheetRef);
 
   protected readonly offline = inject(ConnectivityService).offline;
   protected readonly reasons = REPORT_REASONS;

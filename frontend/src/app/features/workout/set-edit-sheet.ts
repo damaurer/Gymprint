@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -17,6 +16,7 @@ import { Chip } from '../../shared/ui/chip/chip';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { SetExtras } from './set-extras';
 import { ValueInputs } from './value-inputs';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Was das Sheet von der Übung braucht; auch für Sätze aus der Historie (#75). */
 export type SetEditExercise = Pick<WorkoutExercise, 'exerciseName' | 'trackingType' | 'equipment'>;
@@ -128,8 +128,8 @@ export type SetEditResult =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SetEditSheet {
-  protected readonly data = inject<SetEditSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<SetEditResult>>(DialogRef);
+  protected readonly data = inject<SetEditSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<SetEditResult>>(SheetRef);
   protected readonly inputs = inject(ValueInputs);
 
   protected readonly types = SET_TYPES;

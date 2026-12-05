@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -8,6 +7,7 @@ import { GymHistoryStore } from '../../core/gyms/gym-history.service';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { AddressField } from './address-field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Antwort des Sheets: geändert oder nicht. */
 export type GymMasterResult = 'saved' | 'unchanged';
@@ -99,8 +99,8 @@ export type GymMasterResult = 'saved' | 'unchanged';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymMasterSheet {
-  protected readonly ref = inject<DialogRef<GymMasterResult>>(DialogRef);
-  private readonly gym = inject<Gym>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<GymMasterResult>>(SheetRef);
+  private readonly gym = inject<Gym>(SHEET_DATA);
   private readonly history = inject(GymHistoryStore);
   private readonly translate = inject(TranslateService);
   /** Homegym: ohne Adresse und Ort. */

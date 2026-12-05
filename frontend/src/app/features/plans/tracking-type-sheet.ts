@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TRACKING_SPECS, type TrackingType } from '../../core/plans/set-fields';
 import { Icon } from '../../shared/icon/icon';
 import { Switch } from '../../shared/ui/form/switch';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface TrackingTypeSheetData {
   /** Name der Übung für den Untertitel. */
@@ -169,8 +169,8 @@ export interface TrackingTypeChoice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrackingTypeSheet {
-  protected readonly data = inject<TrackingTypeSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<TrackingTypeChoice>>(DialogRef);
+  protected readonly data = inject<TrackingTypeSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<TrackingTypeChoice>>(SheetRef);
 
   protected readonly sides = TRACKING_SPECS[this.data.current].sides;
   protected readonly remember = signal(false);

@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -18,6 +17,7 @@ import { libraryExercise } from '../../../testing/exercises';
 import { provideTestTranslations } from '../../../testing/translations';
 import { EquipmentAddSheet, type EquipmentAddData } from './equipment-add-sheet';
 import { EquipmentPhotoSheet } from './equipment-photo';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const CATALOG: EquipmentCatalog = {
   revision: 1,
@@ -132,8 +132,8 @@ describe('EquipmentAddSheet with photo', () => {
       providers: [
         ...list,
         { provide: EquipmentStore, useValue: store },
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } satisfies EquipmentAddData },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } satisfies EquipmentAddData },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
@@ -184,8 +184,8 @@ describe('EquipmentAddSheet with photo', () => {
       providers: [
         ...list,
         { provide: EquipmentStore, useValue: fakeStore() },
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } },
-        { provide: DialogRef, useValue: { close: vi.fn() } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } },
+        { provide: SheetRef, useValue: { close: vi.fn() } },
       ],
     });
     vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
@@ -208,8 +208,8 @@ describe('EquipmentAddSheet with photo', () => {
       providers: [
         ...off.list,
         { provide: EquipmentStore, useValue: fakeStore() },
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } },
-        { provide: DialogRef, useValue: { close: vi.fn() } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } },
+        { provide: SheetRef, useValue: { close: vi.fn() } },
       ],
     });
     expect(screen.queryByRole('button', { name: 'Per Foto erkennen' })).toBeNull();
@@ -222,8 +222,8 @@ describe('EquipmentAddSheet with photo', () => {
       providers: [
         ...offline.list,
         { provide: EquipmentStore, useValue: fakeStore() },
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } },
-        { provide: DialogRef, useValue: { close: vi.fn() } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } },
+        { provide: SheetRef, useValue: { close: vi.fn() } },
       ],
     });
     const button = screen.getByRole('button', { name: 'Per Foto erkennen' }) as HTMLButtonElement;
@@ -239,8 +239,8 @@ describe('EquipmentPhotoSheet', () => {
     const { container } = await render(EquipmentPhotoSheet, {
       providers: [
         ...list,
-        { provide: DIALOG_DATA, useValue: { exclude: ['x1'] } },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { exclude: ['x1'] } },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);

@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { type DescriptionLanguage } from './admin-api';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface DescriptionEditData {
   readonly name: string;
@@ -86,8 +86,8 @@ export const MAX_DESCRIPTION = 4000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DescriptionEditSheet {
-  protected readonly ref = inject<DialogRef<string>>(DialogRef);
-  protected readonly data = inject<DescriptionEditData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<string>>(SheetRef);
+  protected readonly data = inject<DescriptionEditData>(SHEET_DATA);
   protected readonly max = MAX_DESCRIPTION;
   protected readonly text = signal(this.data.text ?? '');
   protected readonly valid = computed(() => {

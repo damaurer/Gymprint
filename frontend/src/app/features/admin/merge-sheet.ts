@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -9,6 +8,7 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { OriginBadge } from '../exercises/origin-badge';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface MergeSheetData {
   /** Die Übung, die in eine andere aufgeht. */
@@ -109,8 +109,8 @@ const MAX_RESULTS = 8;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MergeSheet {
-  protected readonly ref = inject<DialogRef<LibraryExercise>>(DialogRef);
-  protected readonly data = inject<MergeSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<LibraryExercise>>(SheetRef);
+  protected readonly data = inject<MergeSheetData>(SHEET_DATA);
   private readonly library = inject(ExerciseLibraryService);
   private readonly lang = inject(PreferencesService).language;
 

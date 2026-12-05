@@ -14,18 +14,18 @@ import { expect, signedIn, test } from './fixtures';
  */
 const BUDGET = { lcp: 2500, tbt: 200 };
 /**
- * Vorläufige Grenzen bis zur Behebung (#258), knapp über den Messwerten aus #126; sie dürfen nur sinken. Eine Seite,
- * die das Budget wieder einhält, gehört hier heraus.
+ * Vorläufige Grenzen bis zur Behebung (#258), knapp über den Messwerten nach den Verbesserungen aus #258 (Vorwärmen
+ * der Route, Rahmen im main-Bundle, Sheets ohne CDK beim Start, Bibliothek nach der ersten Seite); sie dürfen nur
+ * sinken. Eine Seite, die das Budget wieder einhält, gehört hier heraus.
  */
 const PROVISIONAL: Record<string, { lcp: number; tbt: number }> = {
-  '/welcome': { lcp: 3000, tbt: 200 },
-  '/': { lcp: 5500, tbt: 350 },
-  '/workout': { lcp: 5000, tbt: 200 },
-  '/plans': { lcp: 5000, tbt: 200 },
-  '/history': { lcp: 5000, tbt: 200 },
-  '/coach': { lcp: 5000, tbt: 200 },
-  '/nutrition': { lcp: 5000, tbt: 200 },
-  '/gyms/:id': { lcp: 6500, tbt: 350 },
+  '/': { lcp: 4000, tbt: 200 },
+  '/workout': { lcp: 4000, tbt: 200 },
+  '/plans': { lcp: 3500, tbt: 200 },
+  '/history': { lcp: 3000, tbt: 200 },
+  '/coach': { lcp: 3500, tbt: 200 },
+  '/nutrition': { lcp: 3500, tbt: 200 },
+  '/gyms/:id': { lcp: 4700, tbt: 200 },
 };
 const REPORT = join(__dirname, '../../target/e2e/performance.json');
 const STRICT = process.env['E2E_PERF_STRICT'] !== '0';

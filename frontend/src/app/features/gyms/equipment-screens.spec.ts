@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -27,6 +26,7 @@ import { EquipmentList } from './equipment-list';
 import { EquipmentNew } from './equipment-new';
 import { GymChecklist } from './gym-checklist';
 import { GymSetup } from './gym-setup';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const GYM: Gym = {
   id: 'g1',
@@ -241,8 +241,8 @@ describe('EquipmentAddSheet', () => {
     const { container } = await render(EquipmentAddSheet, {
       providers: [
         ...providers(equipment),
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } satisfies EquipmentAddData },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } satisfies EquipmentAddData },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     await vi.waitFor(() => expect(screen.getByText('Kabelzug doppelt')).toBeTruthy());
@@ -274,8 +274,8 @@ describe('EquipmentAddSheet', () => {
     await render(EquipmentAddSheet, {
       providers: [
         ...providers(equipment),
-        { provide: DIALOG_DATA, useValue: { gymId: 'g1' } },
-        { provide: DialogRef, useValue: { close } },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } },
+        { provide: SheetRef, useValue: { close } },
       ],
     });
     fireEvent.input(screen.getByRole('searchbox', { name: 'Gerät suchen' }), {

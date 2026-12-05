@@ -1,10 +1,10 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { PlanGroupType } from '../../core/plans/plan';
 import { GROUP_TYPES, minMembers } from '../../core/plans/plan-groups';
 import { Icon } from '../../shared/icon/icon';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface GroupTypeSheetData {
   /** Anzahl der Übungen, die gruppiert werden (beim Gruppieren) bzw. in der Gruppe sind. */
@@ -153,8 +153,8 @@ export interface GroupTypeSheetData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupTypeSheet {
-  protected readonly data = inject<GroupTypeSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<PlanGroupType>>(DialogRef);
+  protected readonly data = inject<GroupTypeSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<PlanGroupType>>(SheetRef);
 
   protected readonly types = GROUP_TYPES;
   protected readonly minMembers = minMembers;

@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
 import { libraryExercise } from '../../../testing/exercises';
@@ -7,6 +6,7 @@ import { PlanFileService, type PlanImportPreview } from '../../core/plans/plan-f
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
 import { PlanImportSheet } from './plan-import-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 const PREVIEW: PlanImportPreview = {
   resolved: {
@@ -34,8 +34,8 @@ async function setup(
   const result = await render(PlanImportSheet, {
     providers: [
       provideTestTranslations(),
-      { provide: DIALOG_DATA, useValue: { file } },
-      { provide: DialogRef, useValue: { close } },
+      { provide: SHEET_DATA, useValue: { file } },
+      { provide: SheetRef, useValue: { close } },
       { provide: PlanFileService, useValue: files },
     ],
   });

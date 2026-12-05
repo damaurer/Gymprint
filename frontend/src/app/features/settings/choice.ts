@@ -1,9 +1,9 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Eine Möglichkeit einer Auswahl; `label` ist schon übersetzt. */
 export interface ChoiceOption<T> {
@@ -108,8 +108,8 @@ interface ChoiceSheetData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChoiceSheet {
-  protected readonly data = inject<ChoiceSheetData>(DIALOG_DATA);
-  protected readonly ref = inject<DialogRef<{ value: unknown }>>(DialogRef);
+  protected readonly data = inject<ChoiceSheetData>(SHEET_DATA);
+  protected readonly ref = inject<SheetRef<{ value: unknown }>>(SheetRef);
 }
 
 /**

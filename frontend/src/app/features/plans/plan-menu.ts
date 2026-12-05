@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -12,6 +11,7 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { ShareSheet, type ShareSheetData } from './share-sheet';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface PlanMenuData {
   readonly id: string;
@@ -138,8 +138,8 @@ export interface PlanMenuData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanMenu {
-  protected readonly data = inject<PlanMenuData>(DIALOG_DATA);
-  private readonly ref = inject(DialogRef);
+  protected readonly data = inject<PlanMenuData>(SHEET_DATA);
+  private readonly ref = inject(SheetRef);
   private readonly plans = inject(PlanService);
   private readonly router = inject(Router);
   private readonly confirmService = inject(ConfirmService);

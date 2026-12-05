@@ -1,4 +1,3 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -16,6 +15,7 @@ import {
   type EquipmentModelFields,
   type SimilarEquipment,
 } from './admin-api';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 type WeightKey = 'weightMin' | 'weightMax' | 'weightStep';
 const WEIGHT_KEYS: readonly WeightKey[] = ['weightMin', 'weightMax', 'weightStep'];
@@ -185,8 +185,8 @@ export interface EquipmentModelSheetResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentModelSheet {
-  protected readonly ref = inject<DialogRef<EquipmentModelSheetResult>>(DialogRef);
-  protected readonly data = inject<EquipmentModelSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<EquipmentModelSheetResult>>(SheetRef);
+  protected readonly data = inject<EquipmentModelSheetData>(SHEET_DATA);
   private readonly library = inject(ExerciseLibraryService);
   private readonly lang = inject(PreferencesService).language;
 
@@ -336,8 +336,8 @@ export interface EquipmentPick {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentPickSheet {
-  protected readonly ref = inject<DialogRef<EquipmentPick>>(DialogRef);
-  protected readonly data = inject<EquipmentPickData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<EquipmentPick>>(SheetRef);
+  protected readonly data = inject<EquipmentPickData>(SHEET_DATA);
   private readonly api = inject(AdminApi);
 
   protected readonly query = signal('');
@@ -453,8 +453,8 @@ export type EquipmentTypeSheetResult = Omit<AdminEquipmentType, 'id' | 'version'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipmentTypeSheet {
-  protected readonly ref = inject<DialogRef<EquipmentTypeSheetResult>>(DialogRef);
-  protected readonly data = inject<EquipmentTypeSheetData>(DIALOG_DATA);
+  protected readonly ref = inject<SheetRef<EquipmentTypeSheetResult>>(SheetRef);
+  protected readonly data = inject<EquipmentTypeSheetData>(SHEET_DATA);
 
   protected readonly equipment = EQUIPMENT;
   protected readonly weightKinds = WEIGHT_KINDS;

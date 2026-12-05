@@ -1,4 +1,3 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -13,6 +12,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { parse } from './section-sheet';
+import { SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /**
  * Körperdaten eintragen (#105): Datum (heute vorbelegt, nie in der Zukunft), Gewicht in der gewählten Einheit und
@@ -90,7 +90,7 @@ import { parse } from './section-sheet';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileMeasurementSheet {
-  private readonly ref = inject<DialogRef<boolean>>(DialogRef);
+  private readonly ref = inject<SheetRef<boolean>>(SheetRef);
   private readonly profiles = inject(ProfileService);
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(TranslateService);

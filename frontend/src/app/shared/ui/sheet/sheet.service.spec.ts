@@ -1,4 +1,3 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
@@ -6,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { expectNoA11yViolations } from '../../../../testing/a11y';
 import { provideTestTranslations } from '../../../../testing/translations';
 import { SheetHandle, SheetService } from './sheet.service';
+import { SheetRef } from './sheet-ref';
 
 @Component({
   template: `
@@ -15,7 +15,7 @@ import { SheetHandle, SheetService } from './sheet.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class SampleSheet {
-  protected readonly ref = inject(DialogRef);
+  protected readonly ref = inject(SheetRef);
 }
 
 @Component({

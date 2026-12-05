@@ -1,4 +1,3 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,6 +20,7 @@ import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Field, Input } from '../../shared/ui/form/field';
 import { Segmented, type SegmentOption } from '../../shared/ui/form/segmented';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { SHEET_DATA } from '../../shared/ui/sheet/sheet-ref';
 
 export interface ShareSheetData {
   readonly planId: string;
@@ -201,7 +201,7 @@ export interface ShareSheetData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShareSheet {
-  protected readonly data = inject<ShareSheetData>(DIALOG_DATA);
+  protected readonly data = inject<ShareSheetData>(SHEET_DATA);
   private readonly shares = inject(SharedPlanService);
   private readonly translate = inject(TranslateService);
   private readonly format = inject(FormatService);

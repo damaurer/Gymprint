@@ -1,9 +1,9 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MAX_SKIP_NOTE, SKIP_REASONS, type SkipReason } from '../../core/workout/workout';
 import { Field, Input } from '../../shared/ui/form/field';
+import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 export interface SkipSheetData {
   /** Name der Übung für den Untertitel. */
@@ -108,8 +108,8 @@ export interface SkipChoice {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkipSheet {
-  protected readonly data = inject<SkipSheetData>(DIALOG_DATA);
-  private readonly ref = inject<DialogRef<SkipChoice>>(DialogRef);
+  protected readonly data = inject<SkipSheetData>(SHEET_DATA);
+  private readonly ref = inject<SheetRef<SkipChoice>>(SheetRef);
 
   protected readonly reasons = SKIP_REASONS;
   protected readonly maxNote = MAX_SKIP_NOTE;
