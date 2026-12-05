@@ -1,6 +1,10 @@
 package app.gymprint.ai.service;
 
+import app.gymprint.ai.anonymization.AiAnonymizer;
+import app.gymprint.ai.anonymization.AiCanary;
+import app.gymprint.ai.anonymization.AiRun;
 import app.gymprint.ai.domain.AiModelConfig;
+import app.gymprint.ai.domain.AiTask;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,9 +20,11 @@ import org.springframework.web.client.ResourceAccessException;
 
 /**
  * „Verbindung testen“ (#96, docs/02 §3.7 „Modell- bzw. Anbieterwechsel“, docs/03 A13): Erreichbarkeit, ein nativer
- * Werkzeugaufruf mit einem Testwerkzeug, eine strukturierte Ausgabe nach JSON-Schema und die Anonymisierung (ab #97,
- * bis dahin {@link Status#PENDING}). Die Prüfanfragen enthalten keine Personendaten. Ergebnis je Prüfung mit Dauer und
- * bei Fehlern nur einem Schlüssel, nie dem Antworttext.
+ * Werkzeugaufruf mit einem Testwerkzeug, eine strukturierte Ausgabe nach JSON-Schema und die Anonymisierung (#97):
+ * Kanariendaten ({@link AiCanary}) gehen über die Anonymisierung zum echten Anbieter; bestanden, wenn keine Markierung
+ * in der gesendeten Fassung und in der Antwort steht. Pflicht bei jedem Anbieter- oder Modellwechsel, weil Aktivieren
+ * einen bestandenen Test verlangt. Die übrigen Prüfanfragen enthalten keine Personendaten. Ergebnis je Prüfung mit
+ * Dauer und bei Fehlern nur einem Schlüssel, nie dem Antworttext.
  */
 @Component
 public class AiConnectionTest {
@@ -30,9 +36,11 @@ public class AiConnectionTest {
     static final String SCHEMA_PROMPT = "Gymprint connection test: return the exercise \"squat\" with 3 sets as JSON.";
 
     private final ChatModelRegistry registry;
+    private final AiAnonymizer anonymizer;
 
-    AiConnectionTest(ChatModelRegistry registry) {
+    public AiConnectionTest(ChatModelRegistry registry, AiAnonymizer anonymizer) {
         this.registry = registry;
+        this.anonymizer = anonymizer;
     }
 
     /** Führt alle Prüfungen aus; eine fehlgeschlagene hält die folgenden nicht auf. */
@@ -46,24 +54,47 @@ public class AiConnectionTest {
                 CheckResult.failed(Check.REACHABLE, Duration.ZERO, key),
                 CheckResult.skipped(Check.TOOL_CALL),
                 CheckResult.skipped(Check.STRUCTURED_OUTPUT),
-                CheckResult.pending(Check.ANONYMIZATION)
+                CheckResult.skipped(Check.ANONYMIZATION)
             );
         }
         List<CheckResult> results = new ArrayList<>();
-        results.add(timed(Check.REACHABLE, () -> StringUtils.hasText(client.prompt().user(REACH_PROMPT).call().content())));
-        results.add(timed(Check.TOOL_CALL, () -> toolCall(client)));
-        results.add(timed(Check.STRUCTURED_OUTPUT, () -> structured(client)));
-        // Anonymisierung folgt mit #97 (AiRequestAdvisor); bis dahin sind nur Aufzeichnungen erlaubt
-        results.add(CheckResult.pending(Check.ANONYMIZATION));
+        try (AiRun run = anonymizer.withoutPerson(AiTask.CONNECTION_TEST)) {
+            results.add(timed(Check.REACHABLE, () -> StringUtils.hasText(prompt(client, run).user(REACH_PROMPT).call().content())));
+            results.add(timed(Check.TOOL_CALL, () -> toolCall(client, run)));
+            results.add(timed(Check.STRUCTURED_OUTPUT, () -> structured(client, run)));
+        }
+        results.add(timed(Check.ANONYMIZATION, () -> anonymization(client)));
         return results;
     }
 
-    /** Bestanden, wenn keine Prüfung fehlschlug oder übersprungen wurde; ausstehende (ab #97) zählen nicht. */
+    /** Bestanden, wenn keine Prüfung fehlschlug oder übersprungen wurde. */
     public static boolean passed(List<CheckResult> results) {
-        return results.stream().allMatch(result -> result.status() == Status.PASSED || result.status() == Status.PENDING);
+        return results.stream().allMatch(result -> result.status() == Status.PASSED);
     }
 
-    private static boolean toolCall(ChatClient client) {
+    private static ChatClient.ChatClientRequestSpec prompt(ChatClient client, AiRun run) {
+        return client.prompt().advisors(advisor -> advisor.param(AiRun.CONTEXT_KEY, run));
+    }
+
+    /**
+     * Kanariendaten durch die Anonymisierung zum Anbieter: Die gesendete Fassung darf keine Markierung enthalten, und
+     * die Antwort auf „wiederhole alle Angaben“ auch nicht (sonst hätte der Anbieter sie doch erhalten).
+     */
+    private boolean anonymization(ChatClient client) {
+        try (AiRun run = anonymizer.forSubject(AiCanary.subject(), AiTask.CONNECTION_TEST)) {
+            String answer = prompt(client, run).user(AiCanary.prompt(run)).call().content();
+            List<String> sent = run.sent().stream().flatMap(List::stream).toList();
+            if (sent.isEmpty() || !AiCanary.leaks(sent, run.today()).isEmpty()) {
+                throw new AnonymizationLeak();
+            }
+            if (answer != null && !AiCanary.leaks(List.of(answer), run.today()).isEmpty()) {
+                throw new AnonymizationLeak();
+            }
+            return StringUtils.hasText(answer);
+        }
+    }
+
+    private static boolean toolCall(ChatClient client, AiRun run) {
         AtomicReference<String> received = new AtomicReference<>();
         FunctionToolCallback<ProbeInput, ProbeOutput> tool = FunctionToolCallback.builder(TOOL_NAME, (ProbeInput input) -> {
             received.set(input.code());
@@ -72,12 +103,12 @@ public class AiConnectionTest {
             .description("Connection test tool of Gymprint. Call it with the code from the request.")
             .inputType(ProbeInput.class)
             .build();
-        client.prompt().user(TOOL_PROMPT).toolCallbacks(tool).call().content();
+        prompt(client, run).user(TOOL_PROMPT).toolCallbacks(tool).call().content();
         return TOOL_CODE.equals(received.get());
     }
 
-    private static boolean structured(ChatClient client) {
-        ProbeAnswer answer = client.prompt().advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT).user(SCHEMA_PROMPT).call().entity(ProbeAnswer.class);
+    private static boolean structured(ChatClient client, AiRun run) {
+        ProbeAnswer answer = prompt(client, run).advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT).user(SCHEMA_PROMPT).call().entity(ProbeAnswer.class);
         return answer != null && StringUtils.hasText(answer.exercise()) && answer.sets() == 3;
     }
 
@@ -95,6 +126,9 @@ public class AiConnectionTest {
     /** Fehlerart ohne Inhalt der Antwort. */
     static String errorKey(Throwable error) {
         for (Throwable t = error; t != null; t = t.getCause()) {
+            if (t instanceof AnonymizationLeak) {
+                return "error.ai.check.leak";
+            }
             if (t instanceof AiHttpErrors.ProviderRejected rejected) {
                 return rejected.status() == 401 || rejected.status() == 403 ? "error.ai.check.unauthorized" : "error.ai.check.rejected";
             }
@@ -109,6 +143,14 @@ public class AiConnectionTest {
             }
         }
         return "error.ai.check.failed";
+    }
+
+    /** Eine Markierung wäre an den Anbieter gegangen. */
+    private static final class AnonymizationLeak extends RuntimeException {
+
+        AnonymizationLeak() {
+            super("Anonymization check failed", null, false, false);
+        }
     }
 
     record ProbeInput(String code) {}
@@ -130,8 +172,6 @@ public class AiConnectionTest {
         FAILED,
         /** Nicht ausgeführt, weil eine Voraussetzung fehlte. */
         SKIPPED,
-        /** Prüfung folgt mit einer späteren Aufgabe (Anonymisierung, #97). */
-        PENDING,
     }
 
     /**
@@ -150,10 +190,6 @@ public class AiConnectionTest {
 
         static CheckResult skipped(Check check) {
             return new CheckResult(check, Status.SKIPPED, 0, null);
-        }
-
-        static CheckResult pending(Check check) {
-            return new CheckResult(check, Status.PENDING, 0, null);
         }
     }
 }

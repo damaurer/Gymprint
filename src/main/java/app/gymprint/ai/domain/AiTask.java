@@ -1,0 +1,33 @@
+package app.gymprint.ai.domain;
+
+import app.gymprint.exercise.domain.WireValue;
+
+/**
+ * Wofür ein Lauf das Sprachmodell nutzt (#97): bestimmt die Modellkonfiguration ({@link #purpose()}) und markiert die
+ * Kennzahlen der Anonymisierung. Jede Aufgabe läuft durch dieselbe Anonymisierung (docs/02 §3.7.16).
+ */
+public enum AiTask implements WireValue {
+    /** Chat mit dem Trainer (#98 ff.). */
+    CHAT(AiPurpose.CHAT),
+    /** Programm- und Planerzeugung (docs/02 §3.7.9). */
+    PLAN_GENERATION(AiPurpose.CHAT),
+    /** Erstgespräch. */
+    ONBOARDING(AiPurpose.CHAT),
+    /** Übungssuche in Alltagssprache. */
+    EXERCISE_SEARCH(AiPurpose.CHAT),
+    /** Befehlsauswertung der Sprachsteuerung (docs/02 §3.10), nur bestätigter Text. */
+    VOICE_COMMAND(AiPurpose.VOICE),
+    /** „Verbindung testen“ in der Administration, ohne Person. */
+    CONNECTION_TEST(AiPurpose.CHAT);
+
+    private final AiPurpose purpose;
+
+    AiTask(AiPurpose purpose) {
+        this.purpose = purpose;
+    }
+
+    /** Zweck der Modellkonfiguration, die diese Aufgabe verwendet. */
+    public AiPurpose purpose() {
+        return purpose;
+    }
+}

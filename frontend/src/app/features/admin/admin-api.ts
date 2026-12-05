@@ -369,7 +369,7 @@ export interface AiOverview {
 }
 
 export type AiCheck = 'reachable' | 'tool_call' | 'structured_output' | 'anonymization';
-export type AiCheckStatus = 'passed' | 'failed' | 'skipped' | 'pending';
+export type AiCheckStatus = 'passed' | 'failed' | 'skipped';
 
 export interface AiCheckResult {
   readonly check: AiCheck;

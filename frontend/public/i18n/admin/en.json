@@ -471,7 +471,7 @@
         "mistral": "Mistral AI",
         "replay": "Recordings (offline)",
         "blocked": "blocked",
-        "blockedHint": "This provider is blocked in this environment until anonymisation is in place. You can save, but not activate."
+        "blockedHint": "This provider is not enabled in this environment (GYMPRINT_AI_ALLOWED_PROVIDERS). You can save, but not activate."
       },
       "region": {
         "eu": "EU",
@@ -509,8 +509,7 @@
       "status": {
         "passed": "Passed",
         "failed": "Failed",
-        "skipped": "Skipped",
-        "pending": "Follows with anonymisation"
+        "skipped": "Skipped"
       },
       "activate": "Activate",
       "activateTitle": "Activate configuration?",

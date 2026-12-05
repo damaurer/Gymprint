@@ -80,6 +80,20 @@ public class PhotonStubTestcontainer {
         return Integer.parseInt(count.group(1));
     }
 
+    /** Rümpfe aller POST-Anfragen an {@code path} seit Start des Containers, z. B. was beim falschen KI-Anbieter ankam (#97). */
+    public static java.util.List<String> requestBodies(String path) throws IOException, InterruptedException {
+        HttpResponse<String> response = HTTP.send(
+            HttpRequest.newBuilder(URI.create(url() + "/__admin/requests/find"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"method\":\"POST\",\"urlPath\":\"" + path + "\"}"))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        );
+        java.util.List<String> bodies = new java.util.ArrayList<>();
+        tools.jackson.databind.json.JsonMapper.builder().build().readTree(response.body()).path("requests").forEach(request -> bodies.add(request.path("body").asString()));
+        return bodies;
+    }
+
     /** Setzt alle Szenarien (zustandsabhängige Zuordnungen) auf {@code Started} zurück. */
     public static void resetScenarios() throws IOException, InterruptedException {
         HTTP.send(HttpRequest.newBuilder(URI.create(url() + "/__admin/scenarios/reset")).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.discarding());

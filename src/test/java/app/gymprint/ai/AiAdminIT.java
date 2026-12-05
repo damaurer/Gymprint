@@ -75,7 +75,7 @@ class AiAdminIT extends AbstractRepositoryIT {
             .andExpect(jsonPath("$.checks[2].check").value("structured_output"))
             .andExpect(jsonPath("$.checks[2].status").value("passed"))
             .andExpect(jsonPath("$.checks[3].check").value("anonymization"))
-            .andExpect(jsonPath("$.checks[3].status").value("pending"))
+            .andExpect(jsonPath("$.checks[3].status").value("passed"))
             .andExpect(jsonPath("$.config.tested").value(true));
 
         activate(first).andExpect(status().isOk()).andExpect(jsonPath("$.active").value(true));

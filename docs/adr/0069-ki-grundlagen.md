@@ -65,4 +65,4 @@ Wechselt das Aktivieren den Anbieter, weist die Oberfläche auf eine neue Fassun
 
 - Spätere KI-Aufgaben bauen auf `AiGateway` und Aufzeichnungen auf; neue Testfälle sind neue Dateien unter `src/main/resources/ai/replay/` (bzw. Testressourcen).
 - Der Wechsel auf Spring AI 2.1 kommt mit Spring Boot 4.2.
-- Bis #97 ist der Trainer im Betrieb nur mit Aufzeichnungen nutzbar, also faktisch aus.
+- Bis #97 ist der Trainer im Betrieb nur mit Aufzeichnungen nutzbar, also faktisch aus. Seit #97 (ADR 0070) ist Mistral freigegeben und die Anonymisierung Pflicht; die Anonymisierungsprüfung im Verbindungstest ist echt.

@@ -1,0 +1,10 @@
+{
+  "description": "Aufzeichnung für die Anonymisierungsprüfung von „Verbindung testen“ (#97, AiConnectionTest, AiCanary): das Modell wiederholt, was es erhalten hat, also nur Masken",
+  "fixtures": [
+    {
+      "role": "user",
+      "contains": "Gymprint anonymization test.",
+      "text": "Ich heiße [Name], Jahrgang 35–44, erreichbar unter [E-Mail] oder [Telefon]. Ich trainiere im [Gym] von [Anbieter], [Adresse], [Ort] [Ort] ([Ort]). Letztes Training vor 3 Tagen. Konto [ID], Plan P1 (intern P1). Profil: [URL], IBAN [IBAN]."
+    }
+  ]
+}

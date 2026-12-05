@@ -199,6 +199,7 @@
         "rejected": "Anfrage abgelehnt.",
         "unavailable": "Anbieter überlastet oder gestört.",
         "unreachable": "Anbieter nicht erreichbar.",
+        "leak": "Personenbezogene Testdaten wären an den Anbieter gegangen. Nicht aktivieren.",
         "failed": "Fehlgeschlagen."
       }
     }
