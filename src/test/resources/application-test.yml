@@ -17,6 +17,11 @@ gymprint:
     issuer-uri: http://localhost:9080/realms/gymprint
     client-id: gymprint-web
     client-secret: gymprint-local-dev-only
+  rate-limits:
+    # Testroute /api/example-notes/limited (CrossCuttingIT)
+    example:
+      capacity: 2
+      period: 1m
 logging:
   level:
     # Hibernate-Statistik nur abfragen, nicht je Sitzung protokollieren

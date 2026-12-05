@@ -51,6 +51,14 @@ Voraussetzungen: Java 21, Node 24.21, pnpm 10.34 (`corepack enable`), Docker.
 - Liquibase: Changelogs je Modul unter `db/changelog/<modul>/NNNN-<beschreibung>.yaml`, Modul per `includeAll` in `db.changelog-master.yaml`. Changeset-ID `<modul>-NNNN-<beschreibung>`, Autor `gymprint`. Ein Changeset je Änderung; bestehende Changesets nie ändern. Spalten umbauen über zwei Releases: erweitern, umstellen, aufräumen. Tabellen und Spalten `snake_case` im Singular; Namen immer angeben: `pk_<tabelle>`, `fk_<tabelle>_<ziel>`, `ux_<tabelle>_<spalten>`, `ix_<tabelle>_<spalten>`. Zeitpunkte `timestamp with time zone`. `ddl-auto: validate` bleibt.
 - Tests: Repository- und Dienst-Tests erben von `app.gymprint.test.AbstractRepositoryIT`, Testdaten über Builder je Entität und `TestIds`. Test-Tabellen unter `src/test/resources/db/changelog/test/`.
 
+## Querschnitt (ADR 0006)
+
+- Fehler als Problem Details mit `type` aus `ProblemTypes` und `errorKey`; fachliche Fehler als Unterklasse von `GymprintException`, Schlüssel in `public/i18n/de.json` und `en.json`. Fremde IDs: `NotFoundException` (404).
+- Logs nur über SLF4J, nie mit Inhalten oder Request-Bodies; neue Abfrageparameter sind im Anfrageprotokoll automatisch maskiert.
+- Teure oder missbrauchbare Endpunkte bekommen `@RateLimited` und eine Grenze unter `gymprint.rate-limits`.
+- CSP nicht aufweichen: keine Inline-Skripte, kein `'unsafe-inline'`; Angular-Stile laufen über die Nonce.
+- Architekturregeln in `src/test/java/app/gymprint/ArchitectureRules.java`.
+
 ## Feste Regeln
 
 - Eigentümerprinzip: Eigentümer immer aus dem Sicherheitskontext, fremde IDs ergeben 404 (docs/02 §3.2).

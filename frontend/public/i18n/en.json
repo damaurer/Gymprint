@@ -4,5 +4,26 @@
     "subtitle": "The project skeleton is in place. The interface is built step by step following the roadmap.",
     "signedIn": "Signed in as {{name}}.",
     "login": "Sign in"
+  },
+  "error": {
+    "validation": "Please check the highlighted fields.",
+    "notFound": "Not found.",
+    "conflict": "This was changed elsewhere in the meantime. Please reload and try again.",
+    "unauthorized": "Please sign in.",
+    "forbidden": "You don't have permission to do that.",
+    "tooManyRequests": "Too many requests. Please wait a moment.",
+    "badRequest": "The request was invalid.",
+    "internal": "Something went wrong. Please try again later.",
+    "field": {
+      "notBlank": "Please fill in.",
+      "notNull": "Please enter a value.",
+      "size": "The length doesn't fit.",
+      "positiveOrZero": "Please enter 0 or more.",
+      "positive": "Please enter a number greater than 0.",
+      "min": "The value is too small.",
+      "max": "The value is too large.",
+      "email": "Please enter a valid email address.",
+      "invalid": "Invalid value."
+    }
   }
 }
