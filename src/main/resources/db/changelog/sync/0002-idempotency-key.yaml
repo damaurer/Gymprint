@@ -1,0 +1,42 @@
+# Ergebnisse je Idempotenzschlüssel (#48, docs/02 §3.3): Dieselbe Operation wirkt genau einmal und liefert beim
+# zweiten Mal dasselbe Ergebnis. Der Schlüssel gilt je Person; der Primärschlüssel beginnt mit owner_id und deckt
+# damit auch ix_<tabelle>_owner_id ab. Aufbewahrung 30 Tage (IdempotencyCleanupJob). Das Ergebnis steht als Text
+# (JSON) genau so, wie es gesendet wurde; jsonb würde die Reihenfolge der Felder ändern.
+databaseChangeLog:
+  - changeSet:
+      id: sync-0002-idempotency-key
+      author: gymprint
+      changes:
+        - createTable:
+            tableName: idempotency_key
+            columns:
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_idempotency_key_user_profile
+                    references: user_profile(id)
+              - column:
+                  name: idempotency_key
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: result
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: idempotency_key
+            columnNames: owner_id, idempotency_key
+            constraintName: pk_idempotency_key
+        - createIndex:
+            tableName: idempotency_key
+            indexName: ix_idempotency_key_created_at
+            columns:
+              - column:
+                  name: created_at

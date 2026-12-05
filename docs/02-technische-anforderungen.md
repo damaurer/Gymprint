@@ -219,7 +219,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Wochenplan | Woche lesen (geplant, erledigt, verschoben, ausgelassen, außerplanmäßig), Trainingstag verschieben, tauschen, auslassen, Wochenplan dauerhaft ändern, nächsten fälligen Tag abfragen |
 | Statistik | Kennzahlen für Zeitraum mit Vorperiodenvergleich, Reihen je Woche (Häufigkeit, Zeit nach Art, Volumen nach Muskelgruppe, Planerfüllung), Muskelgruppen-Verteilung, Verlauf je Übung und Kennzahl, Aktivitätskalender, Bestleistungen, Körperdaten (nur mit Einwilligung); alle Antworten als Datenreihen, Darstellung im Client |
 | Ernährung | Tag lesen, Eintrag anlegen, ändern, löschen, Wasser setzen, Ziele lesen und ändern, Verlauf |
-| Synchronisation | Warteschlange annehmen (Stapel von Operationen mit Idempotenzschlüssel), Änderungen seit einer Änderungsfolge-Nummer abrufen, Erstbefüllung der lokalen Kopie |
+| Synchronisation | Warteschlange annehmen (`POST /api/sync/push`, Stapel bis 200 Operationen mit Idempotenzschlüssel), Änderungen seit einer Änderungsfolge-Nummer abrufen (`GET /api/sync/changes?since=&limit=`), Erstbefüllung der lokalen Kopie (`GET /api/sync/snapshot`, gestreamt); Ablauf und Ergebnisarten in ADR 0023 |
 | KI | Konversationen auflisten, Nachrichten lesen, Nachricht senden (startet Agentenlauf), Ereignisstrom eines Laufs abonnieren, Lauf abbrechen, Konversation leeren |
 | Push | VAPID-Public-Key lesen, Abonnement registrieren und entfernen, Testbenachrichtigung |
 | Import/Export | vollständigen Export erzeugen, Import vorab prüfen (Vorschau), Import ausführen |

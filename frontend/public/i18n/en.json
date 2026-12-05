@@ -39,6 +39,13 @@
       "closed": "The invitation has already been accepted or revoked.",
       "quotaExceeded": "You have used up your invitations.",
       "keycloakUnavailable": "Sign-in is unavailable right now. Please try again later."
+    },
+    "sync": {
+      "unknownEntity": "The server does not know this kind of data. Please update the app.",
+      "unknownField": "The server does not know this field. Please update the app.",
+      "operationNotAllowed": "This change is not possible here.",
+      "dependencyFailed": "Not saved because an earlier change to it failed.",
+      "deleted": "Not saved: this was deleted on another device in the meantime."
     }
   },
   "design": {

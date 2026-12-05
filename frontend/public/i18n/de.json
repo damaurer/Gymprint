@@ -39,6 +39,13 @@
       "closed": "Die Einladung ist schon angenommen oder widerrufen.",
       "quotaExceeded": "Dein Kontingent für Einladungen ist ausgeschöpft.",
       "keycloakUnavailable": "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
+    },
+    "sync": {
+      "unknownEntity": "Diese Art von Daten kennt der Server nicht. Bitte aktualisiere die App.",
+      "unknownField": "Diese Angabe kennt der Server nicht. Bitte aktualisiere die App.",
+      "operationNotAllowed": "Diese Änderung ist hier nicht möglich.",
+      "dependencyFailed": "Nicht übernommen, weil eine frühere Änderung daran gescheitert ist.",
+      "deleted": "Nicht übernommen: Das wurde inzwischen auf einem anderen Gerät gelöscht."
     }
   },
   "design": {
