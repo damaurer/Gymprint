@@ -781,7 +781,28 @@
         "kept": "Remembered for you, the plan stays unchanged.",
         "nothing": "The plan has changed in the meantime; nothing applied."
       },
-      "replacedBy": "{{from}} with {{to}}"
+      "replacedBy": "{{from}} with {{to}}",
+      "upkeep": {
+        "title": "Is this still right?",
+        "text": "Help everyone at this gym with one tap.",
+        "stateAvailable": "last known as working",
+        "stateDefective": "reported as broken",
+        "answer": {
+          "confirm": "Yes",
+          "defective": "Broken",
+          "stillDefective": "Yes, still broken",
+          "available": "Working again",
+          "removed": "Gone"
+        },
+        "answerLabel": "{{answer}}: {{name}}",
+        "skip": "Skip",
+        "thanks": "Thanks, your answer about {{name}} is saved.",
+        "skipped": "We won't ask about {{name}} for a while.",
+        "whichTitleDefective": "Which device was broken?",
+        "whichTitleRemoved": "Which device was missing?",
+        "whichText": "You skipped {{name}}. Several devices fit; pick the one you wanted to use.",
+        "whichThanks": "{{name}} reported. It applies to you right away."
+      }
     },
     "completeSide": "Complete side",
     "side": {

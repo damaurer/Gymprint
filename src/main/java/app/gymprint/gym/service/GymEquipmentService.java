@@ -5,6 +5,7 @@ import app.gymprint.gym.domain.EquipmentModel;
 import app.gymprint.gym.domain.EquipmentStatusReport;
 import app.gymprint.gym.domain.EquipmentType;
 import app.gymprint.gym.domain.GymEquipment;
+import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.domain.GymStatus;
 import app.gymprint.gym.repository.EquipmentModelRepository;
 import app.gymprint.gym.repository.EquipmentStatusReportRepository;
@@ -17,9 +18,11 @@ import app.gymprint.gym.service.EquipmentDtos.GymEquipmentDto;
 import app.gymprint.gym.service.EquipmentDtos.GymEquipmentListDto;
 import app.gymprint.gym.service.EquipmentInput.Action;
 import app.gymprint.gym.service.EquipmentInput.EquipmentChange;
+import app.gymprint.gym.service.EquipmentInput.Via;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.web.rest.errors.NotFoundException;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,6 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -52,8 +56,9 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Übernehmen und Ändern gelten als Bestätigung (FR-20); eine Kopie übernimmt alles „ungeprüft“.
  *   <li>„Entfernen“ nimmt ein ungeprüftes Gerät sofort für alle aus dem Gym (Einrichten nach einer Kopie); ein
  *       bestätigtes wird als „nicht mehr da“ gemeldet, damit niemand allein einen geprüften Bestand leert.
- *   <li>„Defekt“ und „nicht mehr da“ gelten für die meldende Person sofort, für alle erst mit #87. „Wieder verfügbar“
- *       wirkt sofort für alle und schließt offene Meldungen.
+ *   <li>„Defekt“ und „nicht mehr da“ gelten für die meldende Person sofort, für alle nach den Regeln aus
+ *       {@link EquipmentReports} (#87). „Wieder verfügbar“ wirkt sofort für alle und schließt offene Meldungen; „Stimmt“
+ *       widerspricht offenen Meldungen anderer.
  * </ul>
  */
 @Service
@@ -73,6 +78,9 @@ public class GymEquipmentService {
     private final GymMirror mirror;
     private final SyncChangeRecorder changes;
     private final GymExecutability executability;
+    private final EquipmentReports reporting;
+    private final EquipmentReportProperties reportProperties;
+    private final MeterRegistry meters;
     private final Clock clock;
 
     public GymEquipmentService(
@@ -87,6 +95,9 @@ public class GymEquipmentService {
         GymMirror mirror,
         SyncChangeRecorder changes,
         GymExecutability executability,
+        EquipmentReports reporting,
+        EquipmentReportProperties reportProperties,
+        MeterRegistry meters,
         Clock clock
     ) {
         this.equipment = equipment;
@@ -100,6 +111,9 @@ public class GymEquipmentService {
         this.mirror = mirror;
         this.changes = changes;
         this.executability = executability;
+        this.reporting = reporting;
+        this.reportProperties = reportProperties;
+        this.meters = meters;
         this.clock = clock;
     }
 
@@ -152,18 +166,68 @@ public class GymEquipmentService {
         if (gymId != null && !gymId.equals(item.getGymId())) {
             throw new NotFoundException();
         }
-        activeGym(viewer, item.getGymId());
+        GymStore.GymRow gym = activeGym(viewer, item.getGymId());
         if (change.gymId() != null && !change.gymId().equals(item.getGymId())) {
             throw GymErrors.invalid();
         }
         EquipmentModel model = models.findById(item.getModelId()).orElseThrow();
-        return switch (change.action()) {
+        boolean homegym = GymKind.HOME.wire().equals(gym.kind());
+        GymEquipmentDto result = switch (change.action()) {
             case UPDATE -> update(viewer, item, model, change);
             case CONFIRM -> confirm(viewer, item, model);
-            case REMOVE -> remove(viewer, item, model);
-            case REPORT -> report(viewer, item, model, change.status());
+            case REMOVE -> remove(viewer, item, model, homegym, change.reportedAt());
+            case REPORT -> report(viewer, item, model, change.status(), homegym, change.reportedAt());
             case ADOPT -> throw new IllegalStateException();
         };
+        if (change.via() == Via.QUESTION) {
+            // Antwort auf „Stimmt das noch?“ (FA-GYM-11), ohne Personenbezug
+            String answer = change.action() == Action.REPORT ? change.status().wire() : change.action().name().toLowerCase(Locale.ROOT);
+            meters.counter(QUESTION_METER, "answer", answer).increment();
+        }
+        return result;
+    }
+
+    /** Zähler {@code gymprint.gym.equipment.question.answers} mit {@code answer}. */
+    static final String QUESTION_METER = "gymprint.gym.equipment.question.answers";
+
+    /** Höchstzahl Übungen bzw. ausgeschlossener Geräte einer Bestätigungsfrage. */
+    public static final int QUESTION_LIMIT = 200;
+
+    /**
+     * Nächste offene Bestätigungsfrage nach einem Training (FA-GYM-11, docs/02 §3.4): höchstens ein Gerät nach
+     * {@link ConfirmationQuestionRules}. {@code exerciseIds} sind die Übungen des Trainings, {@code excludedIds} Geräte,
+     * die die Person in den letzten 14 Tagen übersprungen hat (das weiß nur ihr Gerät). Leer, wenn nichts in Frage kommt
+     * oder das Gym nicht aktiv ist.
+     */
+    @Transactional(readOnly = true)
+    public Optional<GymEquipmentDto> question(UUID viewer, UUID gymId, Collection<UUID> exerciseIds, Collection<UUID> excludedIds) {
+        GymStore.GymRow gym = readableGym(viewer, gymId);
+        if (exerciseIds.size() > QUESTION_LIMIT || excludedIds.size() > QUESTION_LIMIT) {
+            throw GymErrors.invalid();
+        }
+        if (!GymStatus.ACTIVE.wire().equals(gym.status()) || exerciseIds.isEmpty()) {
+            return Optional.empty();
+        }
+        List<GymEquipmentDto> items = dtos(viewer, equipment.findAllByGymIdOrderByIdAsc(gymId));
+        List<ConfirmationQuestionRules.Device> devices = items
+            .stream()
+            .map(item ->
+                new ConfirmationQuestionRules.Device(
+                    item.id().toString(),
+                    item.name(),
+                    item.status(),
+                    item.ownReport(),
+                    item.pendingByOthers(),
+                    item.lastConfirmedAt(),
+                    item.exerciseIds().stream().map(UUID::toString).toList()
+                )
+            )
+            .toList();
+        Set<String> session = exerciseIds.stream().map(UUID::toString).collect(Collectors.toSet());
+        Set<String> excluded = excludedIds.stream().map(UUID::toString).collect(Collectors.toSet());
+        return ConfirmationQuestionRules.choose(devices, session, excluded, clock.instant(), reportProperties.questionAfter()).flatMap(chosen ->
+            items.stream().filter(item -> item.id().toString().equals(chosen.id())).findFirst()
+        );
     }
 
     /**
@@ -264,18 +328,20 @@ public class GymEquipmentService {
         Instant now = clock.instant();
         guard.count(viewer);
         item.confirmed(now);
+        // „Ja“ widerspricht offenen Meldungen anderer und erledigt die eigene (#87)
+        reporting.dispute(viewer, item);
         GymEquipment saved = equipment.saveAndFlush(item);
         store.insertConfirmation(saved.getId(), viewer, "confirmed", now);
         changes.recordScoped(GymService.scope(saved.getGymId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         return dtos(viewer, List.of(saved)).getFirst();
     }
 
-    private GymEquipmentDto remove(UUID viewer, GymEquipment item, EquipmentModel model) {
+    private GymEquipmentDto remove(UUID viewer, GymEquipment item, EquipmentModel model, boolean homegym, Instant reportedAt) {
         if (item.getStatus() == EquipmentStatus.REMOVED) {
             return dtos(viewer, List.of(item)).getFirst();
         }
         if (!item.isUnverified()) {
-            return report(viewer, item, model, EquipmentStatus.REMOVED);
+            return report(viewer, item, model, EquipmentStatus.REMOVED, homegym, reportedAt);
         }
         guard.count(viewer);
         String old = item.getStatus().wire();
@@ -292,7 +358,7 @@ public class GymEquipmentService {
         return dtos(viewer, List.of(saved)).getFirst();
     }
 
-    private GymEquipmentDto report(UUID viewer, GymEquipment item, EquipmentModel model, EquipmentStatus status) {
+    private GymEquipmentDto report(UUID viewer, GymEquipment item, EquipmentModel model, EquipmentStatus status, boolean homegym, Instant reportedAt) {
         Instant now = clock.instant();
         if (status == EquipmentStatus.AVAILABLE) {
             List<EquipmentStatusReport> open = reports.findAllOpen(item.getId());
@@ -317,16 +383,9 @@ public class GymEquipmentService {
             return dtos(viewer, List.of(item)).getFirst();
         }
         guard.count(viewer);
-        Optional<EquipmentStatusReport> own = reports.findOpen(item.getId(), viewer);
-        if (own.isPresent()) {
-            own.get().changeReportedStatus(status, now);
-            reports.saveAndFlush(own.get());
-        } else {
-            reports.saveAndFlush(new EquipmentStatusReport(UUID.randomUUID(), item.getId(), viewer, status, now));
-        }
-        // Gilt erst für die meldende Person: nur ihre Änderungsfolge (ihr Stand zeigt die eigene Meldung)
-        changes.record(viewer, ENTITY, item.getId(), SyncChangeKind.UPDATED, item.getVersion());
-        return dtos(viewer, List.of(item)).getFirst();
+        // Für die meldende Person sofort (ihr Stand zeigt die eigene Meldung), für alle nach E-18 (#87)
+        GymEquipment saved = reporting.report(viewer, item, status, reportedAt, homegym);
+        return dtos(viewer, List.of(saved)).getFirst();
     }
 
     // --- Hilfen ---
@@ -390,8 +449,20 @@ public class GymEquipmentService {
             return List.of();
         }
         Map<UUID, EquipmentModel> byId = modelsOf(items);
-        Map<UUID, String> own = store.openReports(viewer, items.stream().map(GymEquipment::getId).toList());
-        return items.stream().map(item -> GymEquipmentDto.of(item, byId.get(item.getModelId()), own.get(item.getId()))).toList();
+        List<UUID> ids = items.stream().map(GymEquipment::getId).toList();
+        Map<UUID, String> own = store.openReports(viewer, ids);
+        Map<UUID, EquipmentStore.Pending> pending = store.pendingReports(viewer, ids);
+        Instant now = clock.instant();
+        return items
+            .stream()
+            .map(item -> {
+                EquipmentStore.Pending open = pending.get(item.getId());
+                GymEquipmentDto.Pending shown = open == null
+                    ? GymEquipmentDto.Pending.NONE
+                    : new GymEquipmentDto.Pending(open.status(), reporting.effectiveFrom(open.since()), open.byOthers());
+                return GymEquipmentDto.of(item, byId.get(item.getModelId()), own.get(item.getId()), item.isUnverified(now, reportProperties.unverifiedAfter()), shown);
+            })
+            .toList();
     }
 
     private static final Comparator<GymEquipmentDto> IN_AREA = Comparator.<GymEquipmentDto>comparingInt(item ->

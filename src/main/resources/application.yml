@@ -178,6 +178,14 @@ gymprint:
       debounce: PT2S
       batch-size: 200
       cron: ${GYMPRINT_GYM_EXECUTABILITY_CRON:*/2 * * * * *}
+    # Pflege nebenbei (#87, ADR 0060): Meldungen werden ohne Widerspruch nach effective-after für alle wirksam (stündlicher
+    # Lauf), Geräte ohne Bestätigung seit unverified-after tragen „ungeprüft“, „Stimmt das noch?“ fragt nach Geräten,
+    # die seit question-after niemand bestätigt hat
+    reports:
+      effective-after: ${GYMPRINT_GYM_REPORT_EFFECTIVE_AFTER:PT48H}
+      unverified-after: ${GYMPRINT_GYM_UNVERIFIED_AFTER:P90D}
+      question-after: ${GYMPRINT_GYM_QUESTION_AFTER:P30D}
+      cron: ${GYMPRINT_GYM_REPORTS_CRON:0 7 * * * *}
   # Geokodierung mit Photon (#81, docs/03 Konfiguration „Geokodierung“, ADR 0054). Lokal antwortet ein WireMock-Stub
   # mit aufgezeichneten Antworten (compose.yaml), im Betrieb der Photon-Container im internen Netz.
   geo:

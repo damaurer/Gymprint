@@ -3,13 +3,18 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { GymStore } from '../../core/gyms/gym.service';
+import { DeviceSettingsService } from '../../core/settings/device-settings.service';
 import { Icon } from '../../shared/icon/icon';
 import { Card } from '../../shared/ui/card/card';
+import { Switch } from '../../shared/ui/form/switch';
 
-/** Gruppe „Gym“ der Einstellungen (#82): Zeile „Mein Gym“ mit festem Gym bzw. Anbieter und Anzahl der Favoriten. */
+/**
+ * Gruppe „Gym“ der Einstellungen (#82): Zeile „Mein Gym“ mit festem Gym bzw. Anbieter und Anzahl der Favoriten, dazu
+ * „Gym-Fragen nach dem Training“ (#87, FA-GYM-11; Einstellung dieses Geräts).
+ */
 @Component({
   selector: 'gp-gym-settings',
-  imports: [Card, Icon, RouterLink, TranslatePipe],
+  imports: [Card, Icon, RouterLink, Switch, TranslatePipe],
   template: `
     <gp-card>
       <a class="row" routerLink="/settings/gym" data-testid="settings-gym">
@@ -19,6 +24,13 @@ import { Card } from '../../shared/ui/card/card';
         </span>
         <gp-icon name="chevron-right" />
       </a>
+      <gp-switch
+        data-testid="settings-gym-questions"
+        [label]="'settings.gym.questions' | translate"
+        [hint]="'settings.gym.questionsHint' | translate"
+        [value]="device.gymQuestions()"
+        (valueChange)="device.gymQuestions.set($event)"
+      />
     </gp-card>
   `,
   styles: `
@@ -50,6 +62,7 @@ import { Card } from '../../shared/ui/card/card';
 export class GymSettings {
   private readonly store = inject(GymStore);
   private readonly translate = inject(TranslateService);
+  protected readonly device = inject(DeviceSettingsService);
 
   protected readonly summary = computed(() => {
     const home = this.store.homeGymId();

@@ -291,7 +291,119 @@
               ></textarea>
             </gp-field>
           </section>
-          <!-- Platz für die Karten „Stimmt das noch?“ (#87) und „Auch im Plan übernehmen?“ (E-35, #71) -->
+          <!-- Pflege nebenbei (#87): höchstens eine Karte, sie blockiert „Fertig“ nicht -->
+          <div class="upkeep-status gp-sr-only" role="status">{{ upkeepDone() }}</div>
+          @if (upkeepDone(); as done) {
+            <p class="muted upkeep-done" aria-hidden="true">{{ done }}</p>
+          }
+          @switch (upkeepCard()?.kind) {
+            @case ('confirm') {
+              @if (upkeepCard(); as card) {
+                @if (card.kind === 'confirm') {
+                  <section
+                    class="card upkeep"
+                    aria-labelledby="result-upkeep"
+                    data-testid="gym-question"
+                  >
+                    <h2 id="result-upkeep" class="card-title">
+                      {{ 'workout.result.upkeep.title' | translate }}
+                    </h2>
+                    <p class="upkeep-name">
+                      <strong>{{ card.item.name }}</strong>
+                      <span class="muted">
+                        ·
+                        {{
+                          (card.item.status === 'defective'
+                            ? 'workout.result.upkeep.stateDefective'
+                            : 'workout.result.upkeep.stateAvailable'
+                          ) | translate
+                        }}</span
+                      >
+                    </p>
+                    <p class="proposal-text">{{ 'workout.result.upkeep.text' | translate }}</p>
+                    <div class="upkeep-actions">
+                      @for (answer of answers(card.item); track answer) {
+                        <button
+                          gpButton="secondary"
+                          type="button"
+                          [attr.data-testid]="'gym-question-' + answer"
+                          [attr.aria-label]="
+                            'workout.result.upkeep.answerLabel'
+                              | translate
+                                : {
+                                    answer: 'workout.result.upkeep.answer.' + answer | translate,
+                                    name: card.item.name,
+                                  }
+                          "
+                          [disabled]="upkeepBusy()"
+                          (click)="answerQuestion(card.item, answer)"
+                        >
+                          {{ 'workout.result.upkeep.answer.' + answer | translate }}
+                        </button>
+                      }
+                    </div>
+                    <button
+                      gpButton="text"
+                      type="button"
+                      class="upkeep-skip"
+                      data-testid="gym-question-skip"
+                      (click)="skipUpkeep()"
+                    >
+                      {{ 'workout.result.upkeep.skip' | translate }}
+                    </button>
+                  </section>
+                }
+              }
+            }
+            @case ('which') {
+              @if (upkeepCard(); as card) {
+                @if (card.kind === 'which') {
+                  <section
+                    class="card upkeep"
+                    aria-labelledby="result-which"
+                    data-testid="gym-which"
+                  >
+                    <h2 id="result-which" class="card-title">
+                      {{
+                        (card.question.status === 'removed'
+                          ? 'workout.result.upkeep.whichTitleRemoved'
+                          : 'workout.result.upkeep.whichTitleDefective'
+                        ) | translate
+                      }}
+                    </h2>
+                    <p class="proposal-text">
+                      {{
+                        'workout.result.upkeep.whichText'
+                          | translate: { name: card.question.skip.exerciseName }
+                      }}
+                    </p>
+                    <div class="upkeep-choices">
+                      @for (item of card.question.candidates; track item.id) {
+                        <button
+                          gpButton="secondary"
+                          type="button"
+                          [attr.data-testid]="'gym-which-' + item.id"
+                          [disabled]="upkeepBusy()"
+                          (click)="chooseDevice(item)"
+                        >
+                          {{ item.name }}
+                        </button>
+                      }
+                    </div>
+                    <button
+                      gpButton="text"
+                      type="button"
+                      class="upkeep-skip"
+                      data-testid="gym-which-skip"
+                      (click)="skipUpkeep()"
+                    >
+                      {{ 'workout.result.upkeep.skip' | translate }}
+                    </button>
+                  </section>
+                }
+              }
+            }
+          }
           @if (!result.fromServer) {
             <p class="muted local" data-testid="result-local">
               {{ 'workout.result.localValues' | translate }}

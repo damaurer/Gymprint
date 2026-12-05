@@ -7,6 +7,7 @@ import app.gymprint.gym.domain.EquipmentModel.Adjustment;
 import app.gymprint.gym.domain.EquipmentType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -109,6 +110,16 @@ public final class EquipmentInput {
         REPORT,
     }
 
+    /** Woher eine Änderung kommt; nur für Zähler ohne Personenbezug (#87). */
+    public enum Via {
+        /** Geräteliste, Bearbeiten, Sammelpflege. */
+        LIST,
+        /** Grund beim Überspringen im Training (FA-GYM-10). */
+        SKIP,
+        /** Karte „Stimmt das noch?“ nach dem Training (FA-GYM-11). */
+        QUESTION,
+    }
+
     /** Eine Änderung an einem Gym-Gerät. */
     public record EquipmentChange(
         Action action,
@@ -120,13 +131,25 @@ public final class EquipmentInput {
         Value<BigDecimal> weightMin,
         Value<BigDecimal> weightMax,
         Value<BigDecimal> weightStep,
-        EquipmentStatus status
+        EquipmentStatus status,
+        Via via,
+        Instant reportedAt
     ) {
-        static final Set<String> FIELDS = Set.of("action", "id", "gymId", "modelId", "quantity", "area", "weightMin", "weightMax", "weightStep", "status");
+        static final Set<String> FIELDS = Set.of("action", "id", "gymId", "modelId", "quantity", "area", "weightMin", "weightMax", "weightStep", "status", "via");
 
         /** Dieselbe Änderung für das Gerät aus dem Pfad; Aktion und ID im Body zählen dann nicht. */
         public EquipmentChange forPath(UUID pathId, Action pathAction) {
-            return new EquipmentChange(pathAction, pathId, gymId, modelId, quantity, area, weightMin, weightMax, weightStep, status);
+            return new EquipmentChange(pathAction, pathId, gymId, modelId, quantity, area, weightMin, weightMax, weightStep, status, via, reportedAt);
+        }
+
+        /**
+         * Meldezeitpunkt aus dem Client (Warteschlange, #87): offline gemeldete Geräte zählen ab dem Melden, nicht ab dem
+         * Abgleich. Begrenzt wie die Feldzeitpunkte der Synchronisation (#48): höchstens {@code maxSkew} in der Zukunft,
+         * nie vor {@code earliest}.
+         */
+        public EquipmentChange reportedAt(Instant claimed, Instant now, java.time.Duration maxSkew, Instant earliest) {
+            Instant at = claimed == null ? null : claimed.isAfter(now.plus(maxSkew)) ? now : claimed.isBefore(earliest) ? earliest : claimed;
+            return new EquipmentChange(action, id, gymId, modelId, quantity, area, weightMin, weightMax, weightStep, status, via, at);
         }
 
         boolean changesValues() {
@@ -177,6 +200,13 @@ public final class EquipmentInput {
         if (action == Action.REPORT && status == null) {
             throw GymErrors.invalid();
         }
+        Via via = Via.LIST;
+        if (body.get("via") != null) {
+            if (!(body.get("via") instanceof String text)) {
+                throw GymErrors.invalid();
+            }
+            via = java.util.Arrays.stream(Via.values()).filter(value -> value.name().equalsIgnoreCase(text)).findFirst().orElseThrow(GymErrors::invalid);
+        }
         return new EquipmentChange(
             action,
             id,
@@ -187,7 +217,9 @@ public final class EquipmentInput {
             weight(body, "weightMin", false),
             weight(body, "weightMax", false),
             weight(body, "weightStep", true),
-            status
+            status,
+            via,
+            null
         );
     }
 

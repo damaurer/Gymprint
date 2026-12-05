@@ -2,6 +2,7 @@ package app.gymprint.settings.repository;
 
 import app.gymprint.repository.OwnedRepository;
 import app.gymprint.settings.domain.UserEquipmentSetting;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,4 +11,7 @@ public interface UserEquipmentSettingRepository extends OwnedRepository<UserEqui
     List<UserEquipmentSetting> findAllByOwnerIdOrderByIdAsc(UUID ownerId);
 
     List<UserEquipmentSetting> findAllByOwnerIdAndExerciseId(UUID ownerId, UUID exerciseId);
+
+    /** Einstellungen der Übungen in einem Gym (#87: verknüpftes Gerät). */
+    List<UserEquipmentSetting> findAllByOwnerIdAndGymIdAndExerciseIdIn(UUID ownerId, UUID gymId, Collection<UUID> exerciseIds);
 }

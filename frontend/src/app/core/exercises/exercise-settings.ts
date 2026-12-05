@@ -66,6 +66,8 @@ export interface EquipmentSetting {
   readonly exerciseId: string;
   readonly gymId: string | null;
   readonly entries: readonly EquipmentEntry[];
+  /** Zuletzt genutztes Gerät dieser Übung im Gym (#87); nur mit Gym. */
+  readonly gymEquipmentId?: string | null;
   readonly changedAt?: string;
 }
 
@@ -118,6 +120,7 @@ export function toEquipmentSetting(record: LocalRecord): EquipmentSetting {
       changedAt: (record['changedAt'] as string | null | undefined) ?? undefined,
     }),
     gymId: (record['gymId'] as string | null | undefined) ?? null,
+    gymEquipmentId: (record['gymEquipmentId'] as string | null | undefined) ?? null,
   };
 }
 

@@ -781,7 +781,28 @@
         "kept": "Nur für dich gemerkt, der Plan bleibt unverändert.",
         "nothing": "Der Plan hat sich inzwischen geändert; nichts übernommen."
       },
-      "replacedBy": "{{from}} durch {{to}}"
+      "replacedBy": "{{from}} durch {{to}}",
+      "upkeep": {
+        "title": "Stimmt das noch?",
+        "text": "Hilf allen in diesem Gym mit einem Tippen.",
+        "stateAvailable": "zuletzt als in Betrieb bekannt",
+        "stateDefective": "als defekt gemeldet",
+        "answer": {
+          "confirm": "Ja",
+          "defective": "Defekt",
+          "stillDefective": "Ja, noch defekt",
+          "available": "Läuft wieder",
+          "removed": "Nicht mehr da"
+        },
+        "answerLabel": "{{answer}}: {{name}}",
+        "skip": "Überspringen",
+        "thanks": "Danke, deine Antwort zu {{name}} ist gespeichert.",
+        "skipped": "Wir fragen zu {{name}} vorerst nicht mehr.",
+        "whichTitleDefective": "Welches Gerät war defekt?",
+        "whichTitleRemoved": "Welches Gerät fehlte?",
+        "whichText": "Du hast {{name}} übersprungen. Mehrere Geräte passen; wähle das, an dem du trainieren wolltest.",
+        "whichThanks": "{{name}} gemeldet. Für dich gilt das sofort."
+      }
     },
     "completeSide": "Seite abschließen",
     "side": {

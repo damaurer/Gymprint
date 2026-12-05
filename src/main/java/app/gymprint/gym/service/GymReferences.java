@@ -1,6 +1,7 @@
 package app.gymprint.gym.service;
 
 import app.gymprint.gym.domain.GymStatus;
+import app.gymprint.gym.repository.GymEquipmentRepository;
 import app.gymprint.gym.repository.GymStore;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,9 +20,12 @@ public class GymReferences {
     private final GymStore store;
     private final GymAccessPolicy policy;
 
-    GymReferences(GymStore store, GymAccessPolicy policy) {
+    private final GymEquipmentRepository equipment;
+
+    GymReferences(GymStore store, GymAccessPolicy policy, GymEquipmentRepository equipment) {
         this.store = store;
         this.policy = policy;
+        this.equipment = equipment;
     }
 
     /**
@@ -39,6 +43,12 @@ public class GymReferences {
             row = next == null ? Optional.empty() : store.find(policy.visibleTo(viewer), next);
         }
         return row.filter(found -> !GymStatus.MERGED.wire().equals(found.status())).map(GymStore.GymRow::id);
+    }
+
+    /** Gehört das Gerät zu diesem Gym, und darf die Person das Gym lesen (#87, zuletzt genutztes Gerät)? */
+    @Transactional(readOnly = true)
+    public boolean equipmentIn(UUID viewer, UUID gymId, UUID equipmentId) {
+        return readable(viewer, gymId) && equipment.findById(equipmentId).map(item -> item.getGymId().equals(gymId)).orElse(false);
     }
 
     /** Darf die Person das Gym genau unter dieser ID lesen (ohne Umleitung)? */

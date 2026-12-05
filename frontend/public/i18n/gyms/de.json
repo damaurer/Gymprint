@@ -193,8 +193,8 @@
       },
       "reported": {
         "available": "{{name}} ist wieder in Betrieb.",
-        "defective": "{{name}} als defekt gemeldet. Für dich gilt das sofort.",
-        "removed": "{{name}} als „nicht mehr da“ gemeldet. Für dich gilt das sofort."
+        "defective": "{{name}} als defekt gemeldet. Für dich gilt das sofort, für alle nach einer zweiten Meldung oder 48 Stunden.",
+        "removed": "{{name}} als „nicht mehr da“ gemeldet. Für dich gilt das sofort, für alle nach einer zweiten Meldung oder 48 Stunden."
       },
       "remove": "Aus dem Gym nehmen",
       "removed": "{{name}} ist nicht mehr im Gym.",
@@ -203,7 +203,8 @@
         "later": "wartet",
         "rejected": "abgelehnt",
         "discard": "Verwerfen"
-      }
+      },
+      "pendingBadge": "gemeldet"
     },
     "add": {
       "title": "Gerät hinzufügen",
@@ -282,7 +283,7 @@
       "deviatesUnknown": "Wert des Datensatzes",
       "restore": "Wert des Datensatzes wiederherstellen",
       "status": "Status",
-      "ownReport": "Deine Meldung gilt für dich sofort, für alle nach einer zweiten Bestätigung.",
+      "ownReport": "Deine Meldung gilt für dich sofort.",
       "exercises": "Übungen an diesem Gerät · {{count}}",
       "exercisesMissing": "Übungen fehlen. Ohne Übungen zählt das Gerät nicht für die ausführbaren Übungen.",
       "addExercises": "Übungen ergänzen",
@@ -306,7 +307,16 @@
       "remove": "Entfernen",
       "removeLabel": "{{name}} entfernen",
       "excludedToast": "{{name}} ist an diesem Gerät in diesem Gym ausgeschlossen.",
-      "removedToast": "{{name}} entfernt."
+      "removedToast": "{{name}} entfernt.",
+      "ownReportUntil": "Deine Meldung gilt für dich sofort, für alle ab {{date}}, wenn niemand widerspricht.",
+      "pending": {
+        "defective": "Gemeldet: defekt · wirksam für alle ab {{date}}",
+        "removed": "Gemeldet: nicht mehr da · wirksam für alle ab {{date}}"
+      },
+      "effective": {
+        "defective": "defekt",
+        "removed": "nicht mehr da"
+      }
     },
     "setup": {
       "count": "{{count}} Geräte erfasst",

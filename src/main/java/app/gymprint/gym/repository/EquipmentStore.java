@@ -248,6 +248,37 @@ public class EquipmentStore {
         return reports;
     }
 
+    /**
+     * Offener Stand der Meldungen je Gerät (#87): zuletzt gemeldeter Status, älteste offene Meldung (ab ihr läuft die
+     * Wartezeit) und ob andere als {@code viewer} gemeldet haben. Personen stehen nicht im Ergebnis.
+     */
+    public record Pending(String status, Instant since, boolean byOthers) {}
+
+    public Map<UUID, Pending> pendingReports(UUID viewer, Collection<UUID> equipmentIds) {
+        Map<UUID, Pending> pending = new HashMap<>();
+        if (equipmentIds.isEmpty()) {
+            return pending;
+        }
+        jdbc.query(
+            """
+            select gym_equipment_id,
+              (array_agg(reported_status order by reported_at desc, id desc))[1] as status,
+              min(reported_at) as since,
+              bool_or(reported_by is null or reported_by <> cast(:viewer as uuid)) as by_others
+            from equipment_status_report
+            where gym_equipment_id in (:ids) and closed_at is null and effective_at is null
+            group by gym_equipment_id""",
+            new MapSqlParameterSource().addValue("viewer", viewer).addValue("ids", equipmentIds),
+            rs -> {
+                pending.put(
+                    rs.getObject("gym_equipment_id", UUID.class),
+                    new Pending(rs.getString("status"), rs.getTimestamp("since").toInstant(), rs.getBoolean("by_others"))
+                );
+            }
+        );
+        return pending;
+    }
+
     /** Kontolöschung: Beiträge bleiben, der Personenbezug geht (E-19). Ändert nichts Synchronisiertes. */
     public void anonymize(UUID userId) {
         MapSqlParameterSource params = new MapSqlParameterSource("user", userId);

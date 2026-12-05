@@ -30,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Geräteeinstellungen in der Synchronisation (#71, FA-SET-EX-02, ADR 0044): „neuester gewinnt“ je Feld, die Liste
  * {@code entries} als Ganzes. Die ID ist aus Person, Übung und Gym abgeleitet ({@link ExerciseSettingIds}). Seit #86
  * gibt es Einträge je Gym (E-34): Das Gym steht beim Anlegen fest, muss für die Person lesbar sein (sonst 404) und
- * bleibt danach unverändert; leer heißt „ohne Gym“. Das Gerät im Gym bleibt leer. Zurücksetzen heißt, die Liste zu
+ * bleibt danach unverändert; leer heißt „ohne Gym“. Das Gerät im Gym (zuletzt genutzt, #87) muss zu diesem Gym gehören. Zurücksetzen heißt, die Liste zu
  * leeren.
  */
 @Component
@@ -79,11 +79,14 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
             throw SyncErrors.operationNotAllowed();
         }
         Map<String, Object> patch = operation.patchOrEmpty();
-        if (patch.get("gymEquipmentId") != null) {
-            // Das Gerät im Gym ordnet die Einstellung (noch) nicht zu; das Gym schon (#86)
-            throw SettingValues.invalid();
-        }
         Optional<UserEquipmentSetting> stored = find(ownerId, operation.id());
+        if (patch.get("gymEquipmentId") != null) {
+            // Zuletzt genutztes Gerät (#87): nur ein Gerät des Gyms dieser Einstellung, das die Person lesen darf
+            UUID gym = stored.isPresent() ? stored.get().getGymId() : patch.get("gymId") == null ? null : SettingValues.uuid(patch.get("gymId"));
+            if (gym == null || !gyms.equipmentIn(ownerId, gym, SettingValues.uuid(patch.get("gymEquipmentId")))) {
+                throw SettingValues.invalid();
+            }
+        }
         if (stored.isPresent() && patch.containsKey("gymId") && !Objects.equals(stored.get().getGymId(), patch.get("gymId") == null ? null : SettingValues.uuid(patch.get("gymId")))) {
             // Das Gym ist Teil der ID und bleibt nach dem Anlegen fest
             throw SettingValues.invalid();
@@ -137,13 +140,10 @@ public class EquipmentSettingSyncHandler extends EntitySyncHandler<UserEquipment
                 }
                 entity.changeExerciseId(exercise);
             }
-            // Gym: nur beim Anlegen, geprüft in apply (lesbar, Teil der ID); Gerät: nur leer
+            // Gym: nur beim Anlegen, geprüft in apply (lesbar, Teil der ID)
             case "gymId" -> entity.changeGymId(value == null ? null : SettingValues.uuid(value));
-            case "gymEquipmentId" -> {
-                if (value != null) {
-                    throw SettingValues.invalid();
-                }
-            }
+            // Geprüft in apply (Gerät des Gyms)
+            case "gymEquipmentId" -> entity.changeGymEquipmentId(value == null ? null : SettingValues.uuid(value));
             case "entries" -> entity.changeEntries(SettingValues.entries(json, value));
             case "changedAt" -> entity.changeChangedAt(SettingValues.instant(value));
             default -> throw new IllegalArgumentException(field);

@@ -3,13 +3,21 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ExerciseLibraryService } from '../../../core/exercises/exercise-library.service';
+import type { GymEquipment } from '../../../core/gyms/equipment';
+import { questionAnswers, type QuestionAnswer } from '../../../core/gyms/equipment-upkeep';
+import {
+  EquipmentUpkeepService,
+  type UpkeepCard,
+} from '../../../core/gyms/equipment-upkeep.service';
 import { FormatService } from '../../../core/format/format.service';
 import { PlanService } from '../../../core/plans/plan.service';
 import { trackingTypeOf } from '../../../core/plans/set-fields';
@@ -37,7 +45,8 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
  * bis FA-RES-05, #67). Vollbild nach dem Speichern: Gesamtdauer als Hero-Kennzahl, aktive Zeit und Pause, Kacheln
  * mit Sätzen, Volumen bzw. Arbeitszeit und Distanz und der Planerfüllung, neue Bestleistungen als Karten, „Im
  * Vergleich zum letzten Mal“ je Übung, Kennzahlen je Übung nach Erfassungsart mit Seitenvergleich (#68), Bewertung
- * und Notiz; unten fest „Fertig“. Ab Tablet zweispaltig. Die Werte
+ * und Notiz, nach einem Training mit Gym höchstens eine Karte „Stimmt das noch?“ bzw. „Welches Gerät?“ (#87); unten
+ * fest „Fertig“. Ab Tablet zweispaltig. Die Werte
  * kommen aus der lokalen Einheit, also auch offline; nach dem Abgleich gelten die des Servers.
  */
 @Component({
@@ -71,8 +80,27 @@ export class Result {
   /** „Auch im Plan übernehmen?“ (#71, E-35): nur bei geänderten Zielwerten, genau einmal. */
   protected readonly proposal = signal<PlanProposal | null>(null);
   protected readonly answering = signal(false);
+  private readonly upkeep = inject(EquipmentUpkeepService);
+  /** Höchstens eine Karte zur Pflege nebenbei (#87); blockiert das Speichern nicht. */
+  protected readonly upkeepCard = signal<UpkeepCard | null>(null);
+  /** Danke-Text nach der Antwort (in einer Live-Region). */
+  protected readonly upkeepDone = signal<string | null>(null);
+  protected readonly upkeepBusy = signal(false);
 
   constructor() {
+    // Karte einmal laden, sobald die Einheit da ist
+    let loaded = false;
+    effect(() => {
+      const result = this.result();
+      if (!result || loaded) return;
+      loaded = true;
+      untracked(() => {
+        void this.upkeep
+          .card(result)
+          .then((card) => this.upkeepCard.set(card))
+          .catch(() => undefined);
+      });
+    });
     void this.workouts.planProposal(this.id).then((proposal) => this.proposal.set(proposal));
     // Wer die Seite ohne Antwort verlässt, wird nicht noch einmal gefragt; der Plan bleibt
     inject(DestroyRef).onDestroy(() => {
@@ -117,6 +145,53 @@ export class Result {
     } finally {
       this.answering.set(false);
     }
+  }
+
+  protected answers(item: GymEquipment): readonly QuestionAnswer[] {
+    return questionAnswers(item);
+  }
+
+  /** „Ja“, „Defekt“, „Nicht mehr da“ bzw. „Ja, noch defekt“, „Läuft wieder“ (Klärung #23 Punkt 2). */
+  protected async answerQuestion(item: GymEquipment, answer: QuestionAnswer): Promise<void> {
+    if (this.upkeepBusy()) return;
+    this.upkeepBusy.set(true);
+    try {
+      await this.upkeep.answer(item, answer);
+      this.finishUpkeep('workout.result.upkeep.thanks', item.name);
+    } finally {
+      this.upkeepBusy.set(false);
+    }
+  }
+
+  /** „Welches Gerät?“: meldet das gewählte Gerät und merkt es als zuletzt genutzt. */
+  protected async chooseDevice(item: GymEquipment): Promise<void> {
+    const card = this.upkeepCard();
+    const result = this.result();
+    if (card?.kind !== 'which' || !result || this.upkeepBusy()) return;
+    this.upkeepBusy.set(true);
+    try {
+      await this.upkeep.chooseSkipDevice(result, card.question, item);
+      this.finishUpkeep('workout.result.upkeep.whichThanks', item.name);
+    } finally {
+      this.upkeepBusy.set(false);
+    }
+  }
+
+  /** „Überspringen“: bei „Stimmt das noch?“ 14 Tage nicht erneut zu diesem Gerät. */
+  protected async skipUpkeep(): Promise<void> {
+    const card = this.upkeepCard();
+    if (!card) return;
+    if (card.kind === 'confirm') {
+      await this.upkeep.skip(card.item);
+      this.finishUpkeep('workout.result.upkeep.skipped', card.item.name);
+    } else {
+      this.upkeepCard.set(null);
+    }
+  }
+
+  private finishUpkeep(key: string, name: string): void {
+    this.upkeepCard.set(null);
+    this.upkeepDone.set(this.translate.instant(key, { name }) as string);
   }
 
   protected rate(value: number): void {

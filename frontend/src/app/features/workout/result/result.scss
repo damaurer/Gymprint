@@ -348,3 +348,32 @@
   flex-wrap: wrap;
   gap: var(--gp-space-2);
 }
+
+// Pflege nebenbei (#87): drei Schaltflächen nebeneinander, „Überspringen“ als Textlink
+.upkeep {
+  border: 1px solid var(--gp-color-outline);
+}
+
+.upkeep-name {
+  margin: 0;
+  font: var(--gp-text-body);
+}
+
+.upkeep-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gp-space-2);
+}
+
+.upkeep-choices {
+  display: grid;
+  gap: var(--gp-space-2);
+}
+
+.upkeep-skip {
+  justify-self: start;
+}
+
+.upkeep-done {
+  margin: 0;
+}

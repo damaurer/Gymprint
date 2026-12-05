@@ -184,7 +184,9 @@
       "home": "Fixed gym",
       "provider": "Provider",
       "none": "Not set",
-      "favorites": "{{count}} favourites"
+      "favorites": "{{count}} favourites",
+      "questions": "Gym questions after training",
+      "questionsHint": "At most one “Is this still right?” question about a device. Applies to this device only."
     }
   }
 }

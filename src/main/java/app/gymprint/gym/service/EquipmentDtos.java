@@ -115,7 +115,11 @@ public final class EquipmentDtos {
     /**
      * Gerät im Gym mit den Angaben seines Datensatzes, so wie Client und Spiegel es sehen. {@code status} ist der Status
      * für die anfragende Person: ihre offene Meldung ({@code ownReport}) geht dem wirksamen Status
-     * ({@code effectiveStatus}) vor. {@code unverified}: noch nie bestätigt (z. B. aus einer Kopie).
+     * ({@code effectiveStatus}) vor. {@code unverified}: noch nie bestätigt (z. B. aus einer Kopie); {@code stale}: seit
+     * über 90 Tagen nicht bestätigt (FA-GYM-12, beim Lesen berechnet); beides zeigt der Client als „ungeprüft“.
+     * {@code pendingStatus}: offene, noch nicht für alle wirksame Meldung (zuletzt gemeldeter Status) mit
+     * {@code pendingEffectiveAt} (wirksam für alle ab, falls niemand widerspricht) und {@code pendingByOthers} (nicht
+     * nur die eigene Meldung, #87). Wer gemeldet hat, steht nie in der Antwort.
      */
     public record GymEquipmentDto(
         UUID id,
@@ -147,9 +151,18 @@ public final class EquipmentDtos {
         Instant statusChangedAt,
         Instant lastConfirmedAt,
         boolean unverified,
+        boolean stale,
+        String pendingStatus,
+        Instant pendingEffectiveAt,
+        boolean pendingByOthers,
         Instant updatedAt
     ) {
-        static GymEquipmentDto of(GymEquipment equipment, EquipmentModel model, String ownReport) {
+        /** Offener Stand der Meldungen für die Antwort (#87); {@code NONE} ohne offene Meldung. */
+        record Pending(String status, Instant effectiveAt, boolean byOthers) {
+            static final Pending NONE = new Pending(null, null, false);
+        }
+
+        static GymEquipmentDto of(GymEquipment equipment, EquipmentModel model, String ownReport, boolean stale, Pending pending) {
             String effective = equipment.getStatus().wire();
             return new GymEquipmentDto(
                 equipment.getId(),
@@ -181,6 +194,10 @@ public final class EquipmentDtos {
                 equipment.getStatusChangedAt(),
                 equipment.getLastConfirmedAt(),
                 equipment.isUnverified(),
+                stale,
+                pending.status(),
+                pending.effectiveAt(),
+                pending.byOthers(),
                 equipment.getUpdatedAt()
             );
         }
@@ -217,6 +234,10 @@ public final class EquipmentDtos {
             state.put("statusChangedAt", statusChangedAt);
             state.put("lastConfirmedAt", lastConfirmedAt);
             state.put("unverified", unverified);
+            state.put("stale", stale);
+            state.put("pendingStatus", pendingStatus);
+            state.put("pendingEffectiveAt", pendingEffectiveAt);
+            state.put("pendingByOthers", pendingByOthers);
             state.put("updatedAt", updatedAt);
             return state;
         }

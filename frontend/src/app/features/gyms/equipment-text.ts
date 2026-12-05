@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 import type { EquipmentModel, GymEquipment } from '../../core/gyms/equipment';
+import { isUnchecked, reportState } from '../../core/gyms/equipment-upkeep';
 import { FormatService } from '../../core/format/format.service';
+import { LOCAL_NOW } from '../../core/offline/local-store.service';
 
 /**
  * Kurztexte der Geräte (#84) wie in den Artboards: „2× · 20–200 kg“, „1 Satz · 2–40 kg · Schritt 2“, in der Suche
@@ -12,6 +14,33 @@ import { FormatService } from '../../core/format/format.service';
 export class EquipmentText {
   private readonly format = inject(FormatService);
   private readonly translate = inject(TranslateService);
+  private readonly now = inject(LOCAL_NOW);
+
+  /** „Ungeprüft“: nie bestätigt oder seit über 90 Tagen nicht (FA-GYM-12, #87). */
+  unchecked(item: GymEquipment): boolean {
+    return isUnchecked(item, this.now());
+  }
+
+  /**
+   * Stand der Meldung (#87): „Deine Meldung gilt für dich sofort“, „Gemeldet: defekt · wirksam für alle ab Do 14:00“
+   * oder „defekt“; `null` ohne Meldung.
+   */
+  report(item: GymEquipment): string | null {
+    const state = reportState(item);
+    if (!state) return null;
+    if (state.kind === 'effective') return this.text('gyms.edit.effective.' + state.status);
+    const date = state.effectiveAt ? this.when(state.effectiveAt) : null;
+    if (state.kind === 'own')
+      return date
+        ? this.text('gyms.edit.ownReportUntil', { date })
+        : this.text('gyms.edit.ownReport');
+    return date ? this.text('gyms.edit.pending.' + state.status, { date }) : null;
+  }
+
+  /** „Do. 14:00“. */
+  private when(iso: string): string {
+    return `${this.format.date(iso, 'weekday')} ${this.format.date(iso, 'time')}`;
+  }
 
   /** Anzahl, Bereich und Schrittweite eines Geräts im Gym. */
   summary(

@@ -1,0 +1,43 @@
+# 0009-equipment-reports (#87, ADR 0060, FA-GYM-10 bis FA-GYM-13, E-18)
+# - gym_equipment.report_changed_at: Stand der Meldungen am Gerät. Jede neue, bestätigte oder widersprochene Meldung
+#   setzt ihn, damit die Version steigt und alle Mitglieder den offenen Stand („gemeldet: defekt · wirksam ab …“) sehen.
+# - Je Person und Gerät höchstens eine offene Meldung (mehrere Meldungen derselben Person zählen einmal).
+# - user_equipment_setting.gym_equipment_id: zuletzt genutztes Gerät einer Übung im Gym; Fremdschlüssel erst jetzt,
+#   weil die Tabelle gym_equipment nach den Geräteeinstellungen entstand. Bis #87 schrieb niemand einen Wert.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0009-equipment-reports
+      author: gymprint
+      changes:
+        - addColumn:
+            tableName: gym_equipment
+            columns:
+              - column:
+                  name: report_changed_at
+                  type: timestamp with time zone
+        - sql:
+            sql: >-
+              update equipment_status_report r set closed_at = r.reported_at
+              where r.closed_at is null and r.effective_at is null and r.reported_by is not null
+                and exists (select 1 from equipment_status_report n
+                  where n.gym_equipment_id = r.gym_equipment_id and n.reported_by = r.reported_by and n.id <> r.id
+                    and n.closed_at is null and n.effective_at is null and (n.reported_at, n.id) > (r.reported_at, r.id))
+        - sql:
+            sql: >-
+              create unique index ux_equipment_status_report_gym_equipment_id_reported_by on equipment_status_report
+              (gym_equipment_id, reported_by) where closed_at is null and effective_at is null and reported_by is not null
+        - sql:
+            sql: update user_equipment_setting set gym_equipment_id = null where gym_equipment_id is not null and gym_equipment_id not in (select id from gym_equipment)
+        - addForeignKeyConstraint:
+            baseTableName: user_equipment_setting
+            baseColumnNames: gym_equipment_id
+            constraintName: fk_user_equipment_setting_gym_equipment
+            referencedTableName: gym_equipment
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: user_equipment_setting
+            indexName: ix_user_equipment_setting_gym_equipment_id
+            columns:
+              - column:
+                  name: gym_equipment_id

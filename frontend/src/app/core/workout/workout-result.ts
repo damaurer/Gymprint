@@ -92,8 +92,21 @@ export interface SessionResult {
   readonly replaced: readonly { readonly from: string; readonly to: string }[];
   readonly rating: number | null;
   readonly note: string;
+  /** Gym der Einheit (#86) oder `null` ohne Gym; ohne Gym keine Gerätefragen (FA-GYM-28). */
+  readonly gymId: string | null;
+  /** Alle Übungen der Einheit (auch übersprungene) für „Stimmt das noch?“ (#87). */
+  readonly exerciseIds: readonly string[];
+  /** Übersprungen mit „Gerät defekt“ bzw. „Nicht vorhanden“ (#87): Nachfrage, welches Gerät gemeint war. */
+  readonly equipmentSkips: readonly EquipmentSkip[];
   /** Kennzahlen und Bestleistungen sind vom Server (nach dem Abgleich), sonst im Gerät berechnet. */
   readonly fromServer: boolean;
+}
+
+/** Übung, die mit einem Gerätegrund übersprungen wurde (#87). */
+export interface EquipmentSkip {
+  readonly exerciseId: string;
+  readonly exerciseName: string;
+  readonly reason: 'equipment_broken' | 'equipment_missing';
 }
 
 interface StoredExercise {
@@ -101,6 +114,7 @@ interface StoredExercise {
   readonly exerciseName?: string;
   readonly trackingType?: string;
   readonly status?: string;
+  readonly skipReason?: string | null;
   readonly replacedExerciseName?: string | null;
   readonly groupId?: string | null;
   readonly groupType?: string | null;
@@ -257,6 +271,23 @@ export function sessionResult(record: LocalRecord, all: readonly LocalRecord[]):
       })),
     rating: typeof record['rating'] === 'number' ? record['rating'] : null,
     note: typeof record['note'] === 'string' ? record['note'] : '',
+    gymId: typeof record['gymId'] === 'string' ? record['gymId'] : null,
+    exerciseIds: [
+      ...new Set(stored.map((exercise) => exercise.exerciseId).filter((id): id is string => !!id)),
+    ],
+    equipmentSkips: stored.flatMap((exercise) =>
+      exercise.status === 'skipped' &&
+      exercise.exerciseId &&
+      (exercise.skipReason === 'equipment_broken' || exercise.skipReason === 'equipment_missing')
+        ? [
+            {
+              exerciseId: exercise.exerciseId,
+              exerciseName: exercise.exerciseName ?? '?',
+              reason: exercise.skipReason,
+            },
+          ]
+        : [],
+    ),
     fromServer,
   };
 }

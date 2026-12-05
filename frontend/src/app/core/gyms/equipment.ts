@@ -123,6 +123,14 @@ export interface GymEquipment {
   readonly lastConfirmedAt?: string | null;
   /** Noch nie bestätigt (z. B. aus einer Kopie): „Stimmt“ bestätigt mit einem Tippen. */
   readonly unverified: boolean;
+  /** Seit über 90 Tagen nicht bestätigt (FA-GYM-12); wie `unverified` „ungeprüft“ (`isUnchecked`). */
+  readonly stale?: boolean;
+  /** Offene, noch nicht für alle wirksame Meldung (#87): zuletzt gemeldeter Status. */
+  readonly pendingStatus?: EquipmentStatus | null;
+  /** Wirksam für alle ab (ISO 8601), wenn niemand widerspricht. */
+  readonly pendingEffectiveAt?: string | null;
+  /** Andere als die Person haben gemeldet (dann entscheidet ihre Antwort mit). */
+  readonly pendingByOthers?: boolean;
   readonly updatedAt?: string | null;
 }
 
@@ -213,6 +221,10 @@ export function toGymEquipment(raw: Record<string, unknown>): GymEquipment {
     exercisesMissing: exerciseIds.length === 0,
     status: (raw['status'] as EquipmentStatus | undefined) ?? 'available',
     unverified: raw['unverified'] === true,
+    stale: raw['stale'] === true,
+    pendingStatus: (raw['pendingStatus'] as EquipmentStatus | null | undefined) ?? null,
+    pendingEffectiveAt: (raw['pendingEffectiveAt'] as string | null | undefined) ?? null,
+    pendingByOthers: raw['pendingByOthers'] === true,
   };
 }
 

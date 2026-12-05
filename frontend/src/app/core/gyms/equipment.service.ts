@@ -26,6 +26,13 @@ import {
   toEquipmentModel,
   toGymEquipment,
 } from './equipment';
+import { chooseQuestion, questionDevice } from './equipment-upkeep';
+
+/** Woher eine Pflege kommt (nur Zähler auf dem Server, `EquipmentInput.Via`). */
+export type EquipmentVia = 'list' | 'skip' | 'question';
+
+/** Höchstzahl Übungen bzw. ausgeschlossener Geräte einer Bestätigungsfrage (`GymEquipmentService.QUESTION_LIMIT`). */
+const QUESTION_LIMIT = 200;
 
 /** Lese-Cache der Arten (ändern sich praktisch nie). */
 const TYPES_CACHE_KEY = 'equipment-types';
@@ -266,22 +273,77 @@ export class EquipmentStore {
     await this.write(item, patch, record);
   }
 
-  /** „Stimmt“ (FR-20): ein Tippen. */
-  confirm(item: GymEquipment): Promise<void> {
+  /**
+   * „Stimmt“ (FR-20): ein Tippen. Widerspricht offenen Meldungen anderer und erledigt die eigene (#87); `via` nur für
+   * Zähler (Antwort auf „Stimmt das noch?“).
+   */
+  confirm(item: GymEquipment, via: EquipmentVia = 'list'): Promise<void> {
+    const status = item.effectiveStatus ?? (item.ownReport ? 'available' : item.status);
+    return this.write(item, via === 'list' ? { action: 'confirm' } : { action: 'confirm', via }, {
+      unverified: false,
+      stale: false,
+      lastConfirmedAt: new Date().toISOString(),
+      status,
+      ownReport: null,
+      pendingStatus: null,
+      pendingByOthers: false,
+      pendingEffectiveAt: null,
+    });
+  }
+
+  /**
+   * Meldet „defekt“, „nicht mehr da“ oder „wieder verfügbar“; gilt für die Person sofort, für alle nach E-18 (#87).
+   * Die Wartezeit läuft ab dem Melden auf diesem Gerät (Zeitpunkt der Operation), auch offline.
+   */
+  report(item: GymEquipment, status: EquipmentStatus, via: EquipmentVia = 'list'): Promise<void> {
+    const patch: Record<string, unknown> = { action: 'report', status };
+    if (via !== 'list') patch['via'] = via;
     return this.write(
       item,
-      { action: 'confirm' },
-      { unverified: false, lastConfirmedAt: new Date().toISOString() },
+      patch,
+      status === 'available'
+        ? {
+            status,
+            ownReport: null,
+            effectiveStatus: 'available',
+            pendingStatus: null,
+            pendingByOthers: false,
+            pendingEffectiveAt: null,
+          }
+        : { status, ownReport: status },
     );
   }
 
-  /** Meldet „defekt“, „nicht mehr da“ oder „wieder verfügbar“; gilt für die Person sofort. */
-  report(item: GymEquipment, status: EquipmentStatus): Promise<void> {
-    return this.write(
-      item,
-      { action: 'report', status },
-      { status, ownReport: status === 'available' ? null : status },
-    );
+  /**
+   * Nächste offene Bestätigungsfrage (FA-GYM-11): online vom Server, ohne Verbindung mit derselben Regel aus dem
+   * lokalen Bestand (`chooseQuestion`). `null`, wenn nichts zu fragen ist.
+   */
+  async question(
+    gymId: string,
+    exerciseIds: readonly string[],
+    excludedIds: readonly string[],
+    now = new Date(),
+  ): Promise<GymEquipment | null> {
+    const ids = [...new Set(exerciseIds)].slice(0, QUESTION_LIMIT);
+    const excluded = [...new Set(excludedIds)].slice(0, QUESTION_LIMIT);
+    if (ids.length === 0) return null;
+    if (!this.connectivity.offline()) {
+      try {
+        const response = await firstValueFrom(
+          this.http.post<Record<string, unknown> | null>(
+            `/api/gyms/${encodeURIComponent(gymId)}/confirmation-question`,
+            { exerciseIds: ids, excludedIds: excluded },
+            { observe: 'response' },
+          ),
+        );
+        return response.status === 204 || !response.body ? null : toGymEquipment(response.body);
+      } catch (error) {
+        if (!unreachable(error) && !isNotFound(error)) throw error;
+        if (isNotFound(error)) return null;
+      }
+    }
+    const devices = (await this.read(gymId)).map((item) => ({ ...questionDevice(item), item }));
+    return chooseQuestion(devices, new Set(ids), new Set(excluded), now)?.item ?? null;
   }
 
   /** Nimmt ein ungeprüftes Gerät heraus; ein bestätigtes meldet der Server als „nicht mehr da“. */
