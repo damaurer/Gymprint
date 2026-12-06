@@ -47,7 +47,7 @@ class KeycloakRealmIT {
 
     private static final Pattern STYLESHEET = Pattern.compile("<link href=\"([^\"]+/css/gymprint\\.css)\"");
 
-    private static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.33.1").withExposedPorts(8025);
+    private static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.34.0").withExposedPorts(8025);
 
     /** Realm nur aus keycloak/realm/, also wie auf dem zentralen Keycloak (ohne Testkonten). */
     private static RealmRepresentation centralRealm;

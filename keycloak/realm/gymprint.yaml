@@ -125,6 +125,9 @@ clients:
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: true
     frontchannelLogout: false
+    # Ab Keycloak 26.8 nimmt die Admin-API nur Tokens mit Scope und Zielgruppe aus `kc-admin-api` an (sonst 401).
+    # Die übrigen Einträge sind die Standard-Scopes des Realms; die Liste ersetzt sie vollständig.
+    defaultClientScopes: [web-origins, acr, roles, profile, basic, email, kc-admin-api]
 
 users:
   # Service-Account: Benutzer anlegen, lesen, suchen, Aktions-E-Mails auslösen und löschen; keine Realm-Einstellungen

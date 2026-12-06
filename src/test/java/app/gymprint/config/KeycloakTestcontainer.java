@@ -22,7 +22,7 @@ import org.testcontainers.utility.MountableFile;
 public class KeycloakTestcontainer {
 
     /** Gleiche Version wie in compose.yaml. */
-    public static final String IMAGE = "quay.io/keycloak/keycloak:26.7.4";
+    public static final String IMAGE = "quay.io/keycloak/keycloak:26.8.2-3";
 
     public static final String REALM = "gymprint";
 

@@ -49,7 +49,7 @@ Bewusst noch nicht enthalten (eigene Aufgaben im Fahrplan): pnpm-Härtung #26, S
 | Node | 24.21.0 | `pom.xml` (`node.version`), `frontend/package.json` (`engines`) |
 | pnpm | 10.34.9 (seit #26, ADR 0002) | `frontend/package.json` (`packageManager`), `pom.xml` (`pnpm.version`) |
 | PostgreSQL | 18.6 | `compose.yaml`, Testcontainers |
-| Keycloak (lokal) | 26.7.4 | `compose.yaml` |
+| Keycloak (lokal) | 26.8.2 (seit Dezember 2026, vorher 26.7.4) | `compose.yaml` |
 | ArchUnit | 1.5.0 | `pom.xml` |
 
 docs/02 nannte „Spring Boot 3“; wir nehmen die aktuelle Hauptversion 4. PostgreSQL 18 erfüllt „16 oder neuer“, Keycloak 26.7 „26 oder neuer“.
