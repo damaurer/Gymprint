@@ -44,6 +44,8 @@ test.describe('Trainingshistorie (#75)', () => {
   test('zeigt Einheiten mit passenden Kennzahlen, korrigiert offline und gleicht auf ein zweites Gerät ab', async ({
     browser,
   }, info) => {
+    // Zwei Geräte, Offline-Korrektur und Abgleich: braucht mehr als die üblichen 30 s (#297)
+    test.slow();
     const { page, device } = await person(browser, info);
     const older = crypto.randomUUID();
     const newer = crypto.randomUUID();

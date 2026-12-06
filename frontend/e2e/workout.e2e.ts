@@ -953,6 +953,8 @@ test.describe('Übungs- und Geräteeinstellungen (#71)', () => {
   test('merkt Intervall und Sitzhöhe für das nächste Training, fragt einmal nach dem Plan und setzt zurück (Abnahmekriterium 19)', async ({
     browser,
   }, info) => {
+    // Zwei Trainings mit Abschluss und Planfrage: braucht mehr als die üblichen 30 s (#297)
+    test.slow();
     const { page } = await person(browser, info);
     const plan = await createPlan(page, ['Beinpresse', 'Rudergerät-Intervalle']);
     const start = async () => {
