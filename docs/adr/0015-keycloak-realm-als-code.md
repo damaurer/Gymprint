@@ -16,7 +16,7 @@
 - Angewendet wird mit `adorsys/keycloak-config-cli` 6.5.1 (Apache 2.0) als Container, gepinnt per Digest. Das Werkzeug ist idempotent: Ein zweiter Lauf ändert nichts. Es löscht nie den Realm, sondern nur Objekte, die es selbst angelegt hat (Remote State).
 - Angewendet wird immer vollständig (`IMPORT_CACHE_ENABLED=false`). Mit dem Cache des Werkzeugs würde eine unveränderte Datei übersprungen, und eine Änderung in der Konsole bliebe nach einem erneuten Lauf bestehen.
 - Geheimnisse und Adressen kommen als Umgebungsvariablen in die Datei. Fehlt eine Pflichtvariable, bricht der Lauf ab. So kann kein Client versehentlich ohne Secret oder mit fremder Redirect-Adresse entstehen.
-- Die Version des Images richtet sich nach Keycloak. Für 26.7 gibt es noch kein eigenes Build. 6.5.1 für 26.5 nutzt nur die Admin-API und läuft im Test gegen 26.7.4 fehlerfrei.
+- Die Version des Images richtet sich nach Keycloak. Für 26.7 gab es kein eigenes Build. 6.5.1 für 26.5 nutzt nur die Admin-API und lief im Test gegen 26.7.4 fehlerfrei. Seit Dezember 2026: 6.6.0-26.8.1 gegen Keycloak 26.8.2; der Service-Account braucht dort den Scope `kc-admin-api` (siehe `docs/betrieb/keycloak.md`).
 
 ### Inhalt
 

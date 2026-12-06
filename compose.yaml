@@ -29,7 +29,7 @@ services:
       timeout: 5s
       retries: 10
   keycloak:
-    image: quay.io/keycloak/keycloak:26.7.4
+    image: quay.io/keycloak/keycloak:26.8.2-3
     command: ['start-dev', '--http-port=9080']
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -62,7 +62,7 @@ services:
       org.springframework.boot.ignore: 'true'
   # Wendet den Realm an und beendet sich; ein zweiter Lauf ändert nichts
   keycloak-config:
-    image: adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274
+    image: adorsys/keycloak-config-cli:6.6.0-26.8.1@sha256:1fafe0823820981c5d33d0e7682a27a817f4a178ab6933387a5c2fca366f92f2
     environment:
       KEYCLOAK_URL: http://keycloak:9080
       KEYCLOAK_USER: admin
@@ -93,7 +93,7 @@ services:
     labels:
       org.springframework.boot.ignore: 'true'
   mailpit:
-    image: axllent/mailpit:v1.33.1
+    image: axllent/mailpit:v1.34.0
     ports:
       - '127.0.0.1:8025:8025' # Weboberfläche
       - '127.0.0.1:1025:1025' # SMTP

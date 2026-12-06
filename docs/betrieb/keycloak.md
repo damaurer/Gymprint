@@ -9,7 +9,7 @@ Der Realm `gymprint` liegt als Code im Repository (`keycloak/realm/gymprint.yaml
 | Realm | Selbstregistrierung aus, E-Mail-Verifizierung an, Anmeldung auch per E-Mail, Brute-Force-Schutz (5 Fehlversuche, Wartezeit wachsend bis 15 Minuten), Passwortrichtlinie (mindestens 12 Zeichen, nicht gleich Benutzername oder E-Mail), „Angemeldet bleiben“ mit 30 Tagen, Admin-Aktionslinks 7 Tage gültig, Deutsch (Standard) und Englisch, SMTP aus Variablen |
 | Rollen | `ROLE_USER` (Standardrolle neuer Konten), `ROLE_ADMIN` |
 | Client `gymprint-web` | Vertraulich, Authorization Code mit PKCE S256, kein Direct Access Grant, kein Implicit Flow, Redirect nur auf `<Adresse>/login/oauth2/code/keycloak`, Back-Channel-Logout auf Gymprint, Front-Channel-Logout aus, Mapper `roles` (Realm-Rollen) in ID- und Access-Token |
-| Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`. Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
+| Client `gymprint-admin-client` | Nur Service-Account, keine Anmeldung; Rollen `manage-users`, `view-users`, `query-users` aus `realm-management`, Scope `kc-admin-api` (Keycloak ab 26.8). Damit kann Gymprint Benutzer anlegen, lesen, suchen, Aktions-E-Mails (Einladung) auslösen und löschen, aber keine Realm-Einstellungen oder Clients lesen oder ändern |
 | Anmeldeablauf | `gymprint-browser`: Benutzername oder E-Mail und Passwort; für `ROLE_ADMIN` zusätzlich TOTP. Wer noch keinen zweiten Faktor hat, muss ihn bei der nächsten Anmeldung einrichten |
 | Externe Anbieter | Google vorbereitet, aber abgeschaltet (FA-AUTH-05) |
 
@@ -28,7 +28,7 @@ docker run --rm \
   -e IMPORT_FILES_LOCATIONS='file:/config/realm/*.yaml' \
   --env-file gymprint-keycloak.env \
   -v "$PWD/keycloak/realm:/config/realm:ro" \
-  adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274
+  adorsys/keycloak-config-cli:6.6.0-26.8.1@sha256:1fafe0823820981c5d33d0e7682a27a817f4a178ab6933387a5c2fca366f92f2
 ```
 
 - **Ziel:** Nur `keycloak/realm/`, nie `keycloak/local/`, denn dort liegen die Testkonten.
@@ -36,6 +36,7 @@ docker run --rm \
 - **Zweiter Lauf:** Ohne Änderung an der Datei bleibt alles unverändert. Das prüft der Test `KeycloakRealmIT`.
 - **Abweichungen zurücksetzen:** Wurde in der Konsole etwas verstellt, stellt ein erneuter Lauf den Stand der Datei wieder her. Dafür muss `IMPORT_CACHE_ENABLED=false` gesetzt sein: Sonst merkt sich das Werkzeug eine Prüfsumme der Datei und überspringt sie, solange sie sich nicht geändert hat, auch wenn der Realm inzwischen abweicht.
 - **Version:** Das Image gehört zur Keycloak-Version (Kennung nach dem Bindestrich). Beim Update von Keycloak passende Version wählen und per Digest festhalten.
+- **Keycloak ab 26.8:** Die Realm-Datei verlangt mindestens Keycloak 26.8. Seit dieser Version nimmt die Admin-API nur Tokens mit dem eingebauten Scope `kc-admin-api` an (sonst 401 bei Einladungen und Kontolöschung); `gymprint-admin-client` hat ihn deshalb als Standard-Scope. Auf einem älteren Keycloak bricht der Lauf ab, weil es den Scope dort nicht gibt: erst Keycloak aktualisieren, dann den Realm anwenden.
 
 ## Variablen
 

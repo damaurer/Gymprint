@@ -21,7 +21,7 @@ import org.keycloak.util.JsonSerialization;
 public final class Mailpit {
 
     /** Gleiche Version wie in compose.yaml. */
-    public static final String IMAGE = "axllent/mailpit:v1.33.1";
+    public static final String IMAGE = "axllent/mailpit:v1.34.0";
 
     private static final Pattern ACTION_LINK = Pattern.compile("(https?://\\S+/login-actions/action-token\\S+)");
 

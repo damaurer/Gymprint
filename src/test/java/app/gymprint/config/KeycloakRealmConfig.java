@@ -17,7 +17,7 @@ public final class KeycloakRealmConfig {
 
     /** Gleiches Image wie in compose.yaml. */
     public static final String IMAGE =
-        "adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274";
+        "adorsys/keycloak-config-cli:6.6.0-26.8.1@sha256:1fafe0823820981c5d33d0e7682a27a817f4a178ab6933387a5c2fca366f92f2";
 
     /** Lokales Geheimnis des Clients gymprint-web (application-dev.yml, compose.yaml). */
     public static final String WEB_CLIENT_SECRET = "gymprint-local-dev-only";

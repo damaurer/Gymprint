@@ -296,7 +296,8 @@ describe('PlanEditor', () => {
         plans.update.mock.lastCall?.[1].exercises.map((e: { id: string }) => e.id);
       await vi.waitFor(() => expect(order()).toEqual(['x3', 'x1', 'x2']));
 
-      fireEvent.click(screen.getByRole('button', { name: /^Gruppe auflösen: Supersatz/ }));
+      // jsdom ab 31 setzt vor den Text der gp-sr-only-Spanne ein Leerzeichen (blockartig)
+      fireEvent.click(screen.getByRole('button', { name: /^Gruppe auflösen\s?: Supersatz/ }));
       await vi.waitFor(() =>
         expect(
           plans.update.mock.lastCall![1].exercises.map((e: { groupId?: string }) => e.groupId),
