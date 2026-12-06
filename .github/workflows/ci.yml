@@ -257,9 +257,11 @@ jobs:
   # Testumgebung (#53, ADR 0028, ADR 0111): nur nach Push auf qs (Merge des geprüften PRs develop → qs) und wenn
   # die Repository-Variable STAGING_DEPLOY auf true steht (vorher gibt es keinen Server). Die Prüfungen liefen im PR;
   # sie hier zu wiederholen, kostete einen zweiten vollen Lauf je Merge.
+  # STAGING_IMAGE = true baut und signiert nur das Image :qs, ohne Auslieferung per SSH: Der Server der Plattform
+  # LinuxServerSetup holt es selbst ab und prüft die Signatur (Pull-Deployment, docs/betrieb/testumgebung.md).
   staging-image:
     name: Image für staging
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/qs' && vars.STAGING_DEPLOY == 'true' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/qs' && (vars.STAGING_DEPLOY == 'true' || vars.STAGING_IMAGE == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -330,6 +332,7 @@ jobs:
   staging-deploy:
     name: Auslieferung staging
     needs: staging-image
+    if: ${{ vars.STAGING_DEPLOY == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Secrets und Variablen der Umgebung staging: STAGING_SSH_HOST, STAGING_SSH_USER, STAGING_SSH_KEY,

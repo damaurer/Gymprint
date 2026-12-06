@@ -75,6 +75,7 @@ ssh-keyscan -t ed25519 staging.gymprint.<domain>   # Ausgabe für STAGING_SSH_KN
   - Secrets: `STAGING_SSH_HOST`, `STAGING_SSH_USER` (`gymprint`), `STAGING_SSH_KEY` (privater Schlüssel), `STAGING_SSH_KNOWN_HOSTS`.
   - Variable: `STAGING_URL` (`https://staging.gymprint.<domain>`, ohne Schrägstrich am Ende).
 - Unter Settings → Secrets and variables → Actions → Variables die Repository-Variable `STAGING_DEPLOY` = `true`. Ohne sie laufen die Jobs **Image für staging** und **Auslieferung staging** nicht.
+- Läuft die Testumgebung auf dem Server der Plattform [LinuxServerSetup](https://github.com/damaurer/LinuxServerSetup) (dort `docs/gymprint.md`), statt `STAGING_DEPLOY` nur `STAGING_IMAGE` = `true` setzen: Die CI baut und signiert dann nur das Image `:qs`, der Server holt es selbst ab, prüft die Signatur von `ci.yml` auf `qs` und rollt aus. Die Umgebung `staging` und ihre SSH-Secrets braucht es dann nicht. Für die Produktion dort ebenso: `PRODUCTION_DEPLOY` nicht setzen, der Server holt `:latest` nach jedem Release.
 
 ### 7. Sicherung (pgBackRest, #125, ADR 0098)
 
