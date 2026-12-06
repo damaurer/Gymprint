@@ -14,7 +14,7 @@ Start nur, wenn jede Zeile erfüllt ist. Stand bei Abschluss von #130 (03.12.202
 |---|---|---|---|---|
 | G1 | Abnahme bestätigt (#128) | formaler Lauf `abnahme` und `abnahme-ki` gegen `staging` in [`docs/abnahme.md`](../abnahme.md), manuelle Kriterien abgehakt | offen: formaler Lauf, `abnahme-ki`, manuelle Prüfungen | |
 | G2 | Dokumentation nachgezogen (#129) | docs/01 bis 04 und 07 auf gebautem Stand, `frontend/tools/handbook-check.mjs` grün | erledigt im Repository (PR #263) | |
-| G3 | Alle Punkte der Klärung #23 entschieden | E-73 bis E-84 in docs/05 von Maurer bestätigt | offen | |
+| G3 | Alle Punkte der Klärung #23 entschieden | E-73 bis E-84 in docs/05 von Maurer bestätigt | erledigt (Bestätigung in #23) | 2026-12-06 08:48, MM |
 | G4 | Keine offenen Fehler mit hoher Schwere | Issues mit Label `bug` und `schwere: hoch` (siehe [Startphase](#befunde)) leer | offen | |
 | G5 | Leistungsnachweis (#126) | Tabelle „Offen“ in [`leistung.md`](leistung.md) auf `staging` gemessen, reale Geräte protokolliert | offen | |
 | G6 | Barrierefreiheit mit Studio-Test (#127) | manuelle Prüfungen #260 abgeschlossen | offen | |
