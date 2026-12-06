@@ -12,6 +12,7 @@ Gymprint lädt Herstellerdaten nur aus Quellen, deren Nutzung schriftlich erlaub
 - **Anfragen:** Das Anschreiben an die acht Hersteller liegt in [anfrage.md](anfrage.md) bereit (Deutsch und Englisch, mit Vorlage [produktliste-vorlage.csv](produktliste-vorlage.csv)). Verschicken muss es der Betreiber. Bis zum 03.12.2026 ist nichts verschickt, also liegt auch keine Antwort vor.
 - **Folge (ADR 0103):** Ausbaustufe 2 startet ohne Herstellerquelle mit Gerätetypen-Datei, globaler Zuordnung, Vorlagen und Mitgliederdatensätzen (#132, #135). #133 baut nur die Datei-Quelle, getestet mit erfundenen Beispieldaten ([beispiel/](beispiel/)). Jede Zusage eines Herstellers wird danach eine Datei-Quelle, ohne neuen Code.
 - **Nutzbar heute:** nur Wikidata für Herstellerstammdaten (CC0), siehe unten.
+- **Nachtrag 06.12.2026:** Matrix als eigene Modellliste ohne Gewichtsangaben, auf Entscheidung von Maurer (ADR 0117, Abschnitt unten).
 
 ## Anfragen und Antworten
 
@@ -64,6 +65,22 @@ Jede Quelle bekommt einen Abschnitt nach diesem Muster. Felder ohne Inhalt bleib
 - Qualität: Gerätemodelle führt Wikidata praktisch nicht, nur Unternehmen. Deshalb taugt es nicht für den Modellkatalog.
 - Aufwand: keiner in der App; Abruf beim Pflegen der Datei
 
+### Matrix: eigene Modellliste
+
+- Status: nutzbar (Freigabe durch Maurer am 06.12.2026, ADR 0117)
+- Rechtsgrundlage: keine Vereinbarung mit Matrix. Eigene Zusammenstellung aus den öffentlichen Produktübersichten von matrixfitness.com (Stand 06.12.2026), beschränkt auf Modellname, Serie und Modellnummer. Gerätetyp, Ausschluss von Ablagen und Schreibweise sind eigene Arbeit. Übernommen werden keine Bilder, Beschreibungen, Datenblätter oder Gewichtsangaben.
+- Bedingungen: Quellenangabe „Modellnamen: Matrix Fitness (eigene Zusammenstellung)“ · keine Weitergabe als Liste außerhalb von Gymprint · entfernen, wenn Matrix widerspricht
+- Art: Datei
+- Format und Felder: CSV nach der Vorlage, `docs/hersteller/matrix/matrix-produktliste.csv`; keine Spaltenzuordnung nötig. Gefüllt sind nur `article_number` (Modellnummer, bei Cardio und Group Training leer), `model_name`, `product_line`, `equipment_type` (englischer Name eines Gerätetyps aus `docs/daten/geraetetypen.json`), `status` und `external_id`.
+- Authentifizierung und Abrufgrenzen: –
+- Ziel für die Freigabeliste: –
+- Aktualisierung: von Hand nach Bedarf, dann neuer Upload mit Probelauf
+- Qualität: Modellnummern und Namen gegen die Produktseiten (06.12.2026); Gewichtsangaben gibt es nicht
+- Aufwand für den Adapter: Datei-Adapter ohne Spaltenzuordnung
+- Beispieldaten: nein
+
+Umfang: alle Serien (Aura, Ultra, Versa, Go, G1, Magnum, Varsity, Xult), Cardio (Performance Plus, Performance, Onyx, Endurance, Lifestyle, T3xm, R3xm, Virtual Training Cycle) und Group Training (Training Cycles, Upper Body Cycles, S-Drive, S-Force, Rower, Connexus, Stretch Platform). Nicht enthalten sind reine Ablagen und Zubehör. Modelle ohne passenden Gerätetyp (z. B. Squat Lunge, Olympic Shoulder Bench, S-Drive, Connexus-Rigs) landen beim Abgleich als `unknown-type` in der Prüfliste.
+
 ### Life Fitness Halo: Geräteliste je Anlage
 
 - Status: zurückgestellt
@@ -84,7 +101,7 @@ Jede Quelle bekommt einen Abschnitt nach diesem Muster. Felder ohne Inhalt bleib
 
 ## Beispieldaten
 
-[`beispiel/beispielwerk-produktliste.csv`](beispiel/beispielwerk-produktliste.csv) ist eine **erfundene** Produktliste eines erfundenen Herstellers „Beispielwerk“ im Format der Vorlage. Sie dient #133 als Testdatei für den Datei-Adapter und deckt die Sonderfälle ab: Pfund statt Kilogramm, eingestelltes Modell, Körpergewicht ohne Bereich, mehrere Übungen und Verstellpunkte, ein Gerätetyp ohne Entsprechung in der Gerätetypen-Datei (`Hip Thrust Station Pro`). Daten echter Hersteller kommen nur ins Repository, wenn deren Vereinbarung es erlaubt. Das steht dann im Abschnitt der Quelle.
+[`beispiel/beispielwerk-produktliste.csv`](beispiel/beispielwerk-produktliste.csv) ist eine **erfundene** Produktliste eines erfundenen Herstellers „Beispielwerk“ im Format der Vorlage. Sie dient #133 als Testdatei für den Datei-Adapter und deckt die Sonderfälle ab: Pfund statt Kilogramm, eingestelltes Modell, Körpergewicht ohne Bereich, mehrere Übungen und Verstellpunkte, ein Gerätetyp ohne Entsprechung in der Gerätetypen-Datei (`Hip Thrust Station Pro`). Daten echter Hersteller kommen nur ins Repository, wenn deren Vereinbarung es erlaubt. Einzige Ausnahme ist die eigene Modellliste von Matrix ohne Gewichtsangaben (ADR 0117). Das steht dann im Abschnitt der Quelle.
 
 Das Format, das jeder Adapter erzeugt, beschreibt [`docs/formate/hersteller-zwischenform.schema.json`](../formate/hersteller-zwischenform.schema.json). `ManufacturerSourceFilesTest` prüft, dass Vorlage, Beispieldaten und Schema zusammenpassen.
 
