@@ -178,7 +178,7 @@ jobs:
     # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014). Ein Job je Gerät: Alle
     # sieben Projekte in einem Job brauchten weit über eine Stunde; so laufen sie nebeneinander und ein rotes Gerät
     # bricht die anderen nicht ab. Vorerst nur Chromium: In WebKit und Firefox lief die Suite bis #297 nie, dort
-    # scheitern noch je Gerät 30 bis 40 Tests (eigenes Issue); von Hand lassen sie sich lokal mit --project prüfen.
+    # scheitern noch je Gerät 30 bis 40 Tests (#298); von Hand lassen sie sich lokal mit --project prüfen.
     strategy:
       fail-fast: false
       matrix:
