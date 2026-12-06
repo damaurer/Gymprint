@@ -174,8 +174,21 @@ jobs:
     # Nur PR develop → qs, PR qs → main oder von Hand (ADR 0111)
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'develop' && github.base_ref == 'qs') || (github.head_ref == 'qs' && github.base_ref == 'main'))) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014)
+    timeout-minutes: 45
+    # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014). Ein Job je Gerät: Alle
+    # sieben Projekte in einem Job brauchten weit über eine Stunde; so laufen sie nebeneinander und ein rotes Gerät
+    # bricht die anderen nicht ab.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: phone-chromium, browser: chromium }
+          - { project: phone-webkit, browser: webkit }
+          - { project: tablet-chromium, browser: chromium }
+          - { project: tablet-webkit, browser: webkit }
+          - { project: desktop-chromium, browser: chromium }
+          - { project: desktop-firefox, browser: firefox }
+          - { project: desktop-webkit, browser: webkit }
     env:
       CI: 'true'
     steps:
@@ -224,17 +237,18 @@ jobs:
           exit 1
       - name: Browser installieren
         working-directory: frontend
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        # chromium immer: Das Projekt setup meldet sich mit Desktop Chrome an
+        run: pnpm exec playwright install --with-deps chromium ${{ matrix.browser }}
       - name: End-to-End-Tests
         working-directory: frontend
-        run: pnpm e2e
+        run: pnpm e2e --project=${{ matrix.project }}
       - name: Leistung zusammenfassen
         if: ${{ !cancelled() }}
         run: |
           for report in target/e2e/performance-*.json; do
             [ -f "$report" ] || continue
             {
-              echo "## Ladezeit $(basename "$report" .json) (Smartphone, 4× CPU, 1,6 Mbit/s, 150 ms)"
+              echo "## Ladezeit $(basename "$report" .json), ${{ matrix.project }} (Smartphone, 4× CPU, 1,6 Mbit/s, 150 ms)"
               echo
               echo '```json'
               cat "$report"
@@ -245,7 +259,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-berichte
+          name: e2e-berichte-${{ matrix.project }}
           # Traces, Videos und Screenshots entstehen nur bei Fehlern
           path: |
             target/e2e/
