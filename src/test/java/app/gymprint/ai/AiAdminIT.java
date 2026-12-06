@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.security.AuthoritiesConstants;
@@ -136,10 +137,18 @@ class AiAdminIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void everyPurposeCanBeConfigured() throws Exception {
+        // #253 brachte equipment_photo, die Anfrage ließ aber nur chat und voice zu (400 error.field.pattern)
+        for (AiPurpose purpose : AiPurpose.values()) {
+            createConfig(purpose.wire(), replay()).andExpect(status().isCreated()).andExpect(jsonPath("$.purpose").value(purpose.wire()));
+        }
+    }
+
+    @Test
     void unknownProvidersAndRegionsAreRejected() throws Exception {
         createConfig("chat", replay().replace("\"replay\"", "\"openai\"")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorKey").value("error.ai.providerUnknown"));
         createConfig("chat", replay().replace("\"local\"", "\"us\"")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorKey").value("error.ai.regionUnknown"));
-        createConfig("other", replay()).andExpect(status().isBadRequest());
+        createConfig("other", replay()).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorKey").value("error.ai.purposeUnknown"));
         createConfig("chat", replay().replace("\"temperature\":0.2", "\"temperature\":3")).andExpect(status().isBadRequest());
     }
 

@@ -114,7 +114,8 @@ public class AiAdminResource {
 
     public record VersionRequest(@NotNull Long version) {}
 
-    public record CreateRequest(@NotBlank @Pattern(regexp = "chat|voice") String purpose, @NotNull @Valid ConfigFields config) {}
+    /** Zweck prüft der Dienst gegen {@code AiPurpose} ({@code error.ai.purposeUnknown}), damit neue Zwecke ohne Liste hier gehen. */
+    public record CreateRequest(@NotBlank @Size(max = 20) String purpose, @NotNull @Valid ConfigFields config) {}
 
     public record ChangeRequest(@NotNull Long version, @NotNull @Valid ConfigFields config) {}
 
