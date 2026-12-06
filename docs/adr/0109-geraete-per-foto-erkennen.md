@@ -45,3 +45,11 @@ Wer im Studio ein Gerät erfasst oder im Training wissen will, was an einem Ger�
 - Der Prüfsatz von etwa 100 Fotos fehlt noch; Schwellen der Stufen werden daran nachgeschärft.
 - Gesichter werden im Client nicht unkenntlich gemacht: Eine Bibliothek zur Gesichtserkennung wäre groß und würde das Leistungsbudget belasten; der Hinweis vor der Aufnahme und das Weglassen aller Metadaten tragen. Neu bewerten, wenn der Prüfsatz Personen auf Fotos zeigt.
 - Die Datenschutzhinweise nennen Fotos als neue Datenart, die an den KI-Anbieter geht.
+
+## Nachtrag 06.12.2026: Erkennung robuster
+
+Ein Foto eines Kombigeräts (Butterfly und Reverse Butterfly) ergab mit Haiku 5.5 wiederholt „Kein bekanntes Gerät erkannt“, obwohl der Typ im Katalog steht. Geändert:
+
+- Prompt: Bei erkennbarem Trainingsgerät nennt das Modell immer den nächstliegenden Typ, notfalls mit geringer Sicherheit; eine leere Liste nur ohne Trainingsgerät. Hauptgerät ist das Gerät im Vordergrund, Kombigeräte haben eigene Typen (Einzeltypen als Alternativen), Hersteller nur vom Hauptgerät.
+- Schema: Vor den Kandidaten steht `observation`, eine kurze Beschreibung des Geräts (Haltung, Polster, Griffe, Bewegung, Gewichtsart, lesbare Marke). Ohne Denken ist das der einzige Platz zum Abwägen, bevor sich das Modell auf eine ID festlegt. Gymprint liest sie nicht, gibt sie nicht zurück und protokolliert sie nicht. Ausgabegrenze 800 statt 600 Tokens.
+- Client: Liefert der Server einen Typ, den der Spiegel des Gerätekatalogs noch nicht kennt, lädt `gp-equipment-photo` den Spiegel einmal nach, statt den Kandidaten still wegzulassen.

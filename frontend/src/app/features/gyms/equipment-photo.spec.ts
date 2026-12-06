@@ -77,7 +77,14 @@ const RESULT: PhotoResult = {
   ],
 };
 
-function providers({ online = true, aiEnabled = true } = {}) {
+function providers({
+  online = true,
+  aiEnabled = true,
+  catalog = {
+    catalog: (): EquipmentCatalog | null => CATALOG,
+    refresh: vi.fn(async (): Promise<void> => undefined),
+  },
+} = {}) {
   const prepare = vi.fn(
     async (file: Blob) => new Blob([await file.arrayBuffer()], { type: 'image/jpeg' }),
   );
@@ -87,7 +94,7 @@ function providers({ online = true, aiEnabled = true } = {}) {
       provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: EquipmentCatalogService, useValue: { catalog: () => CATALOG } },
+      { provide: EquipmentCatalogService, useValue: catalog },
       {
         provide: ExerciseLibraryService,
         useValue: {
@@ -176,6 +183,34 @@ describe('EquipmentAddSheet with photo', () => {
       expect.objectContaining({ quantity: 1 }),
     );
     http.verify();
+  });
+
+  it('reloads the catalog mirror when it does not know a recognized type yet', async () => {
+    const mirror = signal<EquipmentCatalog | null>(null);
+    const catalog = {
+      catalog: () => mirror(),
+      refresh: vi.fn(async () => mirror.set(CATALOG)),
+    };
+    const { list, prepare } = providers({ catalog });
+    await render(EquipmentAddSheet, {
+      providers: [
+        ...list,
+        { provide: EquipmentStore, useValue: fakeStore() },
+        { provide: SHEET_DATA, useValue: { gymId: 'g1' } },
+        { provide: SheetRef, useValue: { close: vi.fn() } },
+      ],
+    });
+    vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
+    fireEvent.click(screen.getByRole('button', { name: 'Per Foto erkennen' }));
+    await photo();
+    const request = await vi.waitFor(() =>
+      TestBed.inject(HttpTestingController).expectOne('/api/ai/equipment-photo'),
+    );
+    request.flush(RESULT);
+
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-candidate')).toHaveLength(2));
+    expect(catalog.refresh).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('photo-none')).toBeNull();
   });
 
   it('shows the limit and keeps the manual search', async () => {
