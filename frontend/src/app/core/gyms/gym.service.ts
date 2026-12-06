@@ -201,13 +201,18 @@ export class GymStore {
    * dem Spiegel. `null`, wenn es das Gym nicht gibt oder es nicht lesbar ist.
    */
   async load(id: string): Promise<LoadedGym | null> {
+    // Online gleich anfragen, während die lokale Datenbank öffnet (#280; der Server lädt die Abfrage mit der Seite vor)
+    const remote = this.connectivity.online()
+      ? firstValueFrom(this.http.get<Gym>(`/api/gyms/${encodeURIComponent(id)}`))
+      : null;
+    remote?.catch(() => undefined);
     const db = await this.store.database();
     const local = (await db.records(GYM_ENTITY).get(id)) as unknown as Gym | undefined;
     // Noch nicht übertragen: nur hier bekannt
     if (local && local.version === undefined) return { gym: local, fromMirror: true };
-    if (this.connectivity.online()) {
+    if (remote) {
       try {
-        const gym = await firstValueFrom(this.http.get<Gym>(`/api/gyms/${encodeURIComponent(id)}`));
+        const gym = await remote;
         // Gespiegelte Gyms gleich mit auffrischen (sonst erst mit der nächsten Bereichsänderung)
         if (local && gym.id === id)
           await db.records(GYM_ENTITY).put({ ...gym, fieldClock: {} } as LocalRecord);

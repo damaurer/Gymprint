@@ -1,7 +1,9 @@
 package app.gymprint.workout.service;
 
 import app.gymprint.account.service.UserProfileService;
+import app.gymprint.plan.service.PlanReferences;
 import app.gymprint.settings.service.UserSettingsService;
+import app.gymprint.workout.repository.ActiveWorkoutRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository;
 import app.gymprint.workout.repository.WorkoutSessionRepository.SessionSummary;
 import java.math.BigDecimal;
@@ -31,6 +33,8 @@ public class DashboardService {
     private final UserSettingsService settings;
     private final UserProfileService profiles;
     private final WeeklyPlanSource program;
+    private final PlanReferences plans;
+    private final ActiveWorkoutRepository activeWorkouts;
     private final Clock clock;
 
     public DashboardService(
@@ -38,12 +42,16 @@ public class DashboardService {
         UserSettingsService settings,
         UserProfileService profiles,
         @org.springframework.context.annotation.Lazy WeeklyPlanSource program,
+        PlanReferences plans,
+        ActiveWorkoutRepository activeWorkouts,
         Clock clock
     ) {
         this.sessions = sessions;
         this.settings = settings;
         this.profiles = profiles;
         this.program = program;
+        this.plans = plans;
+        this.activeWorkouts = activeWorkouts;
         this.clock = clock;
     }
 
@@ -62,6 +70,8 @@ public class DashboardService {
     /**
      * @param zone Zeitzone der Tagesgrenzen
      * @param nextDue nächster fälliger Trainingstag (#106); {@code null} ohne Programm
+     * @param empty weder Einheit noch trainierbarer Plan noch laufendes Training: Leerzustand {@code DashboardLeer}
+     *     (FA-DASH-08), den der Client so schon vor dem Ende der Erstbefüllung zeigen kann (#280)
      */
     public record DashboardDto(
         String zone,
@@ -72,7 +82,8 @@ public class DashboardService {
         List<DashboardRules.Day> days,
         DashboardRules.Streak streak,
         List<RecentSession> recent,
-        WeeklyPlanSource.DueDay nextDue
+        WeeklyPlanSource.DueDay nextDue,
+        boolean empty
     ) {}
 
     /** @param zone Zeitzone des Geräts; ohne Angabe die aus dem Profil, sonst UTC */
@@ -121,7 +132,8 @@ public class DashboardService {
             summary.days(),
             summary.streak(),
             recent,
-            due.orElse(null)
+            due.orElse(null),
+            all.isEmpty() && plans.trainable(ownerId).isEmpty() && activeWorkouts.findByOwnerId(ownerId).isEmpty()
         );
     }
 

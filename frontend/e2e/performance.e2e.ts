@@ -14,16 +14,11 @@ import { expect, signedIn, test } from './fixtures';
  */
 const BUDGET = { lcp: 2500, tbt: 200 };
 /**
- * Vorläufige Grenzen bis zur Behebung (#278), knapp über den Messwerten nach #258 und #278 (Vorabladen je Route im
- * HTML mit `main.js` zuerst, Brotli, Schriften nach der ersten Seite); sie dürfen nur sinken. Eine Seite, die das
- * Budget wieder einhält, gehört hier heraus (seit #278: `/plans`, `/history`, `/nutrition`; `/coach` liegt meist knapp darunter, streut aber bis 2,5 s).
+ * Vorläufige Grenzen, falls eine Seite das Budget noch nicht einhält; sie dürfen nur sinken. Seit #280 leer: Alle Seiten
+ * liegen unter 2,5 s (Startseite mit Daten aus dem HTML-Vorabladen und nachgeladenen Karten, Training und Gym-Seite mit
+ * `@defer`, siehe ADR 0116).
  */
-const PROVISIONAL: Record<string, { lcp: number; tbt: number }> = {
-  '/': { lcp: 3400, tbt: 200 },
-  '/workout': { lcp: 3300, tbt: 200 },
-  '/coach': { lcp: 2800, tbt: 200 },
-  '/gyms/:id': { lcp: 3300, tbt: 200 },
-};
+const PROVISIONAL: Record<string, { lcp: number; tbt: number }> = {};
 const REPORT = join(__dirname, '../../target/e2e/performance.json');
 const STRICT = process.env['E2E_PERF_STRICT'] !== '0';
 /** Gym aus den Entwicklungsdaten (db/changelog/dev), wie in gyms.e2e.ts */
@@ -118,7 +113,7 @@ function report(name: string, results: Result[]): void {
   for (const result of results.filter((r) => r.lcp > BUDGET.lcp || r.tbt > BUDGET.tbt)) {
     test.info().annotations.push({
       type: 'warning',
-      description: `${result.path}: LCP ${result.lcp} ms (Ziel ${BUDGET.lcp}), TBT ${result.tbt} ms (Ziel ${BUDGET.tbt}), vorläufig erlaubt bis #258`,
+      description: `${result.path}: LCP ${result.lcp} ms (Ziel ${BUDGET.lcp}), TBT ${result.tbt} ms (Ziel ${BUDGET.tbt}), Ziel aus TNFA-01`,
     });
   }
   const overBudget = results.filter(

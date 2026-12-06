@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 
@@ -5,7 +6,7 @@ import { SessionHistory, sessionTotals } from '../history/session-history';
 import type { LocalRecord } from '../offline/local-db';
 import { ConnectivityService } from '../offline/connectivity.service';
 import { LOCAL_NOW, LocalStore } from '../offline/local-store.service';
-import { SYNC_STATE_KEY } from '../offline/sync.service';
+import { LOCAL_COPY_COOKIE, SYNC_STATE_KEY } from '../offline/sync.service';
 import type { Plan } from '../plans/plan';
 import { PlanService } from '../plans/plan.service';
 import { PreferencesService } from '../preferences/preferences.service';
@@ -75,6 +76,16 @@ export interface DashboardResponse {
     readonly weekComplete: boolean;
     readonly plannedCount: number;
   } | null;
+  /** Weder Einheit noch trainierbarer Plan noch laufendes Training (FA-DASH-08, #280). */
+  readonly empty?: boolean;
+}
+
+function hasCookie(document: Document, name: string): boolean {
+  try {
+    return document.cookie.split(';').some((part) => part.trim().startsWith(`${name}=`));
+  } catch {
+    return false;
+  }
 }
 
 /** Zeitzone des Geräts; Tagesgrenzen liegen dort, wo die Person gerade ist. */
@@ -151,6 +162,16 @@ export class DashboardService {
     undefined,
   );
 
+  /**
+   * Lokale Kopie unvollständig: bekannt oder, solange die Datenbank noch öffnet, nach dem Cookie des Abgleichs
+   * (`LOCAL_COPY_COOKIE`, #280). So steht die Antwort des Servers (mit der Seite vorgeladen) ohne diesen Umweg.
+   */
+  private readonly incomplete = computed(() => {
+    const complete = this.complete();
+    return complete === undefined ? !this.localCopyHint : !complete;
+  });
+  private readonly localCopyHint = hasCookie(inject(DOCUMENT), LOCAL_COPY_COOKIE);
+
   private readonly server = signal<DashboardResponse | null>(null);
   /** `GET /api/dashboard` ist fehlgeschlagen; dann gelten die (noch unvollständigen) lokalen Werte. */
   private readonly serverFailed = signal(false);
@@ -160,9 +181,13 @@ export class DashboardService {
    * Die Erstbefüllung läuft noch und der Server ist erreichbar: Lokal fehlen womöglich Pläne und Einheiten, die es
    * gibt. Leerzustand und „Ersten Plan erstellen“ wären dann falsch.
    */
-  private readonly filling = computed(
-    () => this.complete() === false && this.connectivity.online(),
-  );
+  private readonly filling = computed(() => this.incomplete() && this.connectivity.online());
+
+  /**
+   * Der Server kennt kein Training, keinen trainierbaren Plan und kein laufendes Training (#280): Der Leerzustand gilt
+   * dann schon, während die Erstbefüllung noch läuft (sonst wartete er auf den ganzen Abgleich).
+   */
+  readonly emptyOnServer = computed(() => this.filling() && this.server()?.empty === true);
 
   /** Uhr des Dashboards; `tick()` stellt sie nach. */
   readonly now = signal(this.clock());
@@ -192,7 +217,7 @@ export class DashboardService {
   readonly view = computed<DashboardView | undefined>(() => {
     const local = this.local();
     const server = this.server();
-    if (this.complete() === false) {
+    if (this.incomplete()) {
       if (server) return fromServer(server);
       // Bis der Server antwortet: Gerüst statt lokaler Nullwerte (Leerzustand bei bestehendem Konto)
       if (this.filling() && !this.serverFailed()) return undefined;
@@ -219,7 +244,7 @@ export class DashboardService {
 
   constructor() {
     effect(() => {
-      if (this.complete() === false && this.connectivity.online()) void this.load();
+      if (this.incomplete() && this.connectivity.online()) void this.load();
     });
     const timer = setInterval(() => this.tick(), DASHBOARD_TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));

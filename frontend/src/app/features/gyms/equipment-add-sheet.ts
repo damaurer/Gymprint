@@ -2,12 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  Injectable,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import {
@@ -22,13 +20,11 @@ import type { PhotoCandidateView } from '../../core/gyms/equipment-photo';
 import { EquipmentPhotoService } from '../../core/gyms/equipment-photo.service';
 import { typeModel } from '../../core/gyms/gym-stock';
 import { PreferencesService } from '../../core/preferences/preferences.service';
-import { BackStackService } from '../../core/navigation/back-stack.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
-import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { EquipmentPhoto } from './equipment-photo';
 import { EquipmentText } from './equipment-text';
@@ -409,30 +405,5 @@ export class EquipmentAddSheet {
 
   private t(key: string, params?: Record<string, unknown>): string {
     return this.translate.instant(key, params) as string;
-  }
-}
-
-/**
- * Öffnet „Gerät hinzufügen“ für ein Gym und führt „als neues Gerät erfassen“ weiter zu `GeraetNeu`
- * (`returnTo: 'setup'` führt danach zurück zur Geräteliste beim Einrichten).
- */
-@Injectable({ providedIn: 'root' })
-export class EquipmentAdder {
-  private readonly sheets = inject(SheetService);
-  private readonly backStack = inject(BackStackService);
-  private readonly router = inject(Router);
-  private readonly translate = inject(TranslateService);
-
-  async add(gymId: string, areas: readonly string[], returnTo?: 'setup'): Promise<void> {
-    const result = await this.sheets.open<EquipmentAddResult, EquipmentAddData>(EquipmentAddSheet, {
-      label: this.translate.instant('gyms.add.title') as string,
-      data: { gymId, areas },
-    }).result;
-    if (result?.kind !== 'new') return;
-    const queryParams: Record<string, string> = {};
-    if (result.name) queryParams['name'] = result.name;
-    if (returnTo) queryParams['return'] = returnTo;
-    await this.backStack.beforeNavigation();
-    await this.router.navigate(['/gyms', gymId, 'equipment', 'new'], { queryParams });
   }
 }

@@ -47,8 +47,10 @@
         </a>
       </gp-card>
       <p class="later">{{ 'home.empty.later' | translate }}</p>
-      <!-- Kontrahenten auch vor dem ersten eigenen Training (#120) -->
-      <gp-rival-card />
+      <!-- Kontrahenten auch vor dem ersten eigenen Training (#120); nachgeladen (#280) -->
+      @defer (on idle) {
+        <gp-rival-card />
+      }
     } @else {
       <div class="columns">
         <div class="col col-stats">
@@ -151,7 +153,9 @@
         <div class="col col-start">
           <!-- Offener Planvorschlag zuerst: er verlangt eine Entscheidung (docs/04 §5.3 Punkt 1a, #108) -->
           @if (openProposal()) {
-            <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+            @defer (on idle) {
+              <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+            }
           }
 
           @if (active(); as workout) {
@@ -171,14 +175,20 @@
 
           <!-- Anderes Gym als im Programm (FA-GYM-29, #109) -->
           @if (!withoutProgram()) {
-            <gp-other-gym-card />
+            @defer (on idle) {
+              <gp-other-gym-card />
+            }
           }
 
           <!-- Kontrahenten (#120): nur bei eingeschaltetem Modus mit Kontrahenten -->
-          <gp-rival-card />
+          @defer (on idle) {
+            <gp-rival-card />
+          }
 
           @if (withoutProgram() && !openProposal()) {
-            <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+            @defer (on idle) {
+              <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
+            }
           }
 
           @if (due()?.weekDone && !active()) {
@@ -328,7 +338,9 @@
           }
           <!-- Kompakte Ernährungsübersicht des Tages (#93, nur Desktop) -->
           @if (desktop()) {
-            <gp-nutrition-today />
+            @defer (on idle) {
+              <gp-nutrition-today />
+            }
           }
         </div>
       </div>

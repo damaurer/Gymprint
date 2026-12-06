@@ -58,12 +58,20 @@ type View = 'loading' | 'starting' | 'training' | 'empty' | 'missing';
     @switch (view()) {
       @case ('training') {
         @if (workouts.active(); as workout) {
-          <gp-training
-            [workout]="workout"
-            [readOnly]="!workouts.isHere(workout)"
-            (finish)="finish($event)"
-            (takeOver)="takeOver(workout)"
-          />
+          <!-- Erst bei laufendem Training geladen (#280): Leerzustand und Start brauchen den Baustein nicht -->
+          @defer (on immediate) {
+            <gp-training
+              [workout]="workout"
+              [readOnly]="!workouts.isHere(workout)"
+              (finish)="finish($event)"
+              (takeOver)="takeOver(workout)"
+            />
+          } @placeholder {
+            <main class="message" [attr.aria-busy]="true">
+              <h1 class="gp-sr-only">{{ 'workout.title' | translate }}</h1>
+              <gp-skeleton />
+            </main>
+          }
         }
       }
       @case ('empty') {

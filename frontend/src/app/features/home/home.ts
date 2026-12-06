@@ -165,8 +165,10 @@ export class Home implements OnInit {
   /** Weder Training noch nutzbarer Plan: Leerzustand `DashboardLeer`. */
   protected readonly empty = computed(() => {
     const view = this.view();
-    const suggested = this.suggested();
-    return view !== undefined && suggested === null && view.sessionCount === 0 && !this.active();
+    if (view === undefined || this.active()) return false;
+    // Während der Erstbefüllung nach dem Server (#280), danach nach der lokalen Kopie
+    if (this.dashboard.emptyOnServer()) return true;
+    return this.suggested() === null && view.sessionCount === 0;
   });
 
   /** Weitere Pläne für „Meine Pläne“ (ohne den vorgeschlagenen, ohne archivierte). */
