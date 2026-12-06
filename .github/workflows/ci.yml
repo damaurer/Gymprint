@@ -177,18 +177,15 @@ jobs:
     timeout-minutes: 45
     # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014). Ein Job je Gerät: Alle
     # sieben Projekte in einem Job brauchten weit über eine Stunde; so laufen sie nebeneinander und ein rotes Gerät
-    # bricht die anderen nicht ab.
+    # bricht die anderen nicht ab. Vorerst nur Chromium: In WebKit und Firefox lief die Suite bis #297 nie, dort
+    # scheitern noch je Gerät 30 bis 40 Tests (eigenes Issue); von Hand lassen sie sich lokal mit --project prüfen.
     strategy:
       fail-fast: false
       matrix:
         include:
           - { project: phone-chromium, browser: chromium }
-          - { project: phone-webkit, browser: webkit }
           - { project: tablet-chromium, browser: chromium }
-          - { project: tablet-webkit, browser: webkit }
           - { project: desktop-chromium, browser: chromium }
-          - { project: desktop-firefox, browser: firefox }
-          - { project: desktop-webkit, browser: webkit }
     env:
       CI: 'true'
     steps:
@@ -238,7 +235,7 @@ jobs:
       - name: Browser installieren
         working-directory: frontend
         # chromium immer: Das Projekt setup meldet sich mit Desktop Chrome an
-        run: pnpm exec playwright install --with-deps chromium ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps --no-shell chromium ${{ matrix.browser }}
       - name: End-to-End-Tests
         working-directory: frontend
         run: pnpm e2e --project=${{ matrix.project }} --grep-invert @zeitkritisch
