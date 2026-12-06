@@ -1,6 +1,6 @@
 # ADR 0114: Vorabladen je Route und schlanker Start
 
-- Status: angenommen (Ziel für `/`, `/workout` und `/gyms/:id` noch nicht erreicht, siehe Folgen)
+- Status: angenommen; ergänzt durch ADR 0116 (#280: Daten der Seite vorladen, Ziel jetzt auf allen Seiten erreicht)
 - Datum: 05.12.2026
 - Aufgabe: #278 (Folge von #258)
 - Anforderungen: TNFA-01 · NFA-02
@@ -25,7 +25,7 @@ Nach #258 lagen angemeldete Bildschirme im Leistungstest (`frontend/e2e/performa
 
 - **HTTP/2 als Lösung:** Probe über Caddy (#258) kaum besser; die Drosselung begrenzt die Bandbreite, nicht die Zahl der Verbindungen.
 - **Seiten-Chunks ohne Vorabladen, nur `main.js` zuerst:** wieder Wellen nach dem Start, `/gyms/:id` und `/workout` langsamer als vorher.
-- **Synchronisations-Snapshot oder Dashboard im HTML vorladen:** braucht Zeitzone bzw. Stand des Geräts in der URL und lädt bei warmem Spiegel umsonst.
+- **Synchronisations-Snapshot oder Dashboard im HTML vorladen:** braucht Zeitzone bzw. Stand des Geräts in der URL und lädt bei warmem Spiegel umsonst. (Mit #280 doch umgesetzt, Zeitzone und Stand kommen als Cookies, siehe ADR 0116.)
 - **`Temporal` statt `Intl` für die Zeitzone:** spart die Zeitzonenabfrage, die Initialisierung von ICU kommt mit dem ersten Zahlenformat trotzdem.
 
 ## Folgen

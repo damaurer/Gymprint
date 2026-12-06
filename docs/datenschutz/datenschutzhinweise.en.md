@@ -41,7 +41,9 @@ When you sign out you can have it deleted.
 | Loading times | Speed measurements of the app (Web Vitals) per area and device class, aggregated anonymously | Keeping the app fast | Legitimate interest |
 
 Gymprint uses no advertising, no analytics or tracking services and no third-party cookies. There is only a technically
-necessary session cookie (up to 30 days, for sign-in only) and a cookie that protects forms (CSRF).
+necessary session cookie (up to 30 days, for sign-in only), a cookie that protects forms (CSRF) and three cookies that
+let the server load the app faster (one year each, not linked to you as a person): the language and time zone of your
+device and a marker whether the data on the device is already complete.
 
 ## 4 AI coach and anonymisation
 

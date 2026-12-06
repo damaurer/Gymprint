@@ -39,6 +39,23 @@ public final class RoutePreloads {
     /** Cookie mit der Sprache des Geräts ({@code LANGUAGE_COOKIE} in {@code preferences.service.ts}). */
     static final String LANGUAGE_COOKIE = "gymprint-lang";
 
+    /** Cookie mit der Zeitzone des Geräts ({@code ZONE_COOKIE} in {@code preferences.service.ts}, #280). */
+    static final String ZONE_COOKIE = "gymprint-zone";
+
+    /**
+     * Cookie „lokale Kopie vollständig“ ({@code LOCAL_COPY_COOKIE} in {@code dashboard.service.ts}, #280): Dann rechnet
+     * die Startseite aus der lokalen Kopie und fragt {@code GET /api/dashboard} nicht ab.
+     */
+    static final String LOCAL_COPY_COOKIE = "gymprint-local";
+
+    /** Erstbefüllung der lokalen Kopie ({@code SyncService.loadSnapshot}). */
+    static final String SNAPSHOT = "/api/sync/snapshot";
+
+    /** Zeitzonen-IDs wie {@code Europe/Berlin} oder {@code Etc/GMT+1}; alles andere lädt nichts vorab. */
+    private static final Pattern ZONE = Pattern.compile("[A-Za-z0-9_+/-]{1,64}");
+
+    private static final Pattern UUID_SEGMENT = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+
     private static final Pattern MAIN_SCRIPT = Pattern.compile("<script[^>]*\\ssrc=\"(main-[\\w-]+\\.js)\"");
 
     private final List<Route> routes;
@@ -83,6 +100,25 @@ public final class RoutePreloads {
      * lädt (gedrosselt 0,7 bis 1 s früher fertig).
      */
     String links(String path, boolean signedIn, String deviceLanguage, String acceptLanguage, String mainScript) {
+        return links(path, signedIn, deviceLanguage, acceptLanguage, mainScript, null, true);
+    }
+
+    /**
+     * Wie oben, dazu die Daten der Seite (#280), soweit die App sie beim Start sicher abfragt: Solange die lokale Kopie
+     * nicht vollständig ist ({@value #LOCAL_COPY_COOKIE} fehlt), die Erstbefüllung {@value #SNAPSHOT} und auf der
+     * Startseite {@code GET /api/dashboard?zone=…} mit der Zeitzone aus {@value #ZONE_COOKIE}; auf der Gym-Seite
+     * {@code GET /api/gyms/{id}} (die App fragt es online immer ab). Die Adresse muss genau der Anfrage der App
+     * entsprechen, sonst lädt der Browser doppelt.
+     */
+    String links(
+        String path,
+        boolean signedIn,
+        String deviceLanguage,
+        String acceptLanguage,
+        String mainScript,
+        String deviceZone,
+        boolean localCopy
+    ) {
         if (!signedIn) {
             return "";
         }
@@ -94,6 +130,7 @@ public final class RoutePreloads {
             html.append("<link rel=\"modulepreload\" fetchpriority=\"high\" href=\"").append(attr(mainScript)).append("\">");
         }
         SIGNED_IN_FETCHES.forEach(url -> html.append(fetch(url)));
+        dataFetches(segments, deviceZone, localCopy).forEach(url -> html.append(fetch(url)));
         for (String language : languages) {
             html.append(fetch("/i18n/" + language + ".json"));
             if (route != null) {
@@ -110,6 +147,23 @@ public final class RoutePreloads {
      * Sprache des Geräts aus dem Cookie {@value #LANGUAGE_COOKIE} ({@code PreferencesService}), sonst wie
      * {@code detectLanguage} aus der ersten Angabe des Browsers; dazu immer die Rückfallsprache.
      */
+    /** Abfragen der Daten einer Seite, die die App beim Start stellt (#280). */
+    static List<String> dataFetches(List<String> segments, String deviceZone, boolean localCopy) {
+        List<String> urls = new ArrayList<>();
+        if (!localCopy) {
+            // Ohne vollständige lokale Kopie holt der erste Abgleich die Erstbefüllung, auf jeder Seite
+            urls.add(SNAPSHOT);
+        }
+        if (segments.isEmpty() && !localCopy && deviceZone != null && ZONE.matcher(deviceZone).matches()) {
+            // Angular kodiert `+` im Abfrageparameter als %2B, `/` bleibt stehen (HttpUrlEncodingCodec)
+            urls.add("/api/dashboard?zone=" + deviceZone.replace("+", "%2B"));
+        }
+        if (segments.size() == 2 && "gyms".equals(segments.get(0)) && UUID_SEGMENT.matcher(segments.get(1)).matches()) {
+            urls.add("/api/gyms/" + segments.get(1));
+        }
+        return urls;
+    }
+
     /** Name von {@code main.js} aus {@code index.html} ({@code <script src="main-….js" type="module">}), sonst {@code null}. */
     static String mainScript(String indexHtml) {
         Matcher matcher = MAIN_SCRIPT.matcher(indexHtml);

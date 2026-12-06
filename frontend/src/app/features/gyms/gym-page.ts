@@ -42,20 +42,16 @@ import { type TabOption, TabPanel, Tabs } from '../../shared/ui/form/tabs';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
-import {
-  AbuseReportSheet,
-  type AbuseReportData,
-  type AbuseReportResult,
-} from './abuse-report-sheet';
-import { EquipmentAdder } from './equipment-add-sheet';
+import type { AbuseReportData, AbuseReportResult } from './abuse-report-sheet';
+import { EquipmentAdder } from './equipment-adder';
 import { EquipmentList } from './equipment-list';
 import { ExecutableList } from './executable-list';
 import { GymBadge } from './gym-badge';
 import { GymHistory } from './gym-history';
-import { GymMasterSheet, type GymMasterResult } from './gym-master-sheet';
-import { GymMenu, type GymMenuChoice, type GymMenuData } from './gym-menu';
+import type { GymMasterResult } from './gym-master-sheet';
+import type { GymMenuChoice, GymMenuData } from './gym-menu';
 import { EndedHomegymNotice } from './ended-homegym-notice';
-import { HomegymShareSheet, type HomegymShareData } from './homegym-share-sheet';
+import type { HomegymShareData } from './homegym-share-sheet';
 
 type Tab = 'equipment' | 'exercises';
 
@@ -239,7 +235,9 @@ type Tab = 'equipment' | 'exercises';
               </section>
               @if (desktop() && g.version !== undefined) {
                 <div class="column">
-                  <gp-gym-history [gymId]="g.id" [embedded]="true" [editable]="maintain(g)" />
+                  @defer (on idle) {
+                    <gp-gym-history [gymId]="g.id" [embedded]="true" [editable]="maintain(g)" />
+                  }
                 </div>
               }
             </div>
@@ -283,11 +281,16 @@ type Tab = 'equipment' | 'exercises';
             }
           </ng-template>
           <ng-template #exercises>
-            <gp-executable-list
-              [gymId]="g.id"
-              [items]="equipmentItems()"
-              [editable]="maintain(g)"
-            />
+            <!-- Nachgeladen (#280): auf dem Smartphone im zweiten Reiter, sonst unter dem Kopf -->
+            @defer (on idle) {
+              <gp-executable-list
+                [gymId]="g.id"
+                [items]="equipmentItems()"
+                [editable]="maintain(g)"
+              />
+            } @placeholder {
+              <gp-skeleton />
+            }
           </ng-template>
         }
       </article>
@@ -579,6 +582,8 @@ export class GymPage {
 
   /** Sheet `HomegymTeilen` (FA-GYM-18b). */
   protected async share(gym: Gym): Promise<void> {
+    // Sheets erst beim Öffnen laden (#280), sie gehören nicht zum ersten Bild
+    const { HomegymShareSheet } = await import('./homegym-share-sheet');
     await this.sheets.open<void, HomegymShareData>(HomegymShareSheet, {
       label: this.text('gyms.share.title'),
       data: { gymId: gym.id, name: gym.name },
@@ -587,6 +592,7 @@ export class GymPage {
 
   /** Menü der Kopfzeile: Verlauf (nicht auf dem Desktop, dort steht er daneben), Angaben ändern, Melden. */
   protected async openMenu(gym: Gym): Promise<void> {
+    const { GymMenu } = await import('./gym-menu');
     const choice = await this.sheets.open<GymMenuChoice, GymMenuData>(GymMenu, {
       label: this.text('gyms.menu.label'),
       data: {
@@ -600,6 +606,7 @@ export class GymPage {
       await this.backStack.beforeNavigation();
       await this.router.navigate(['/gyms', gym.id, 'history']);
     } else if (choice === 'edit') {
+      const { GymMasterSheet } = await import('./gym-master-sheet');
       const result = await this.sheets.open<GymMasterResult, Gym>(GymMasterSheet, {
         label: this.text('gyms.master.title'),
         data: gym,
@@ -631,6 +638,7 @@ export class GymPage {
       await this.backStack.beforeNavigation();
       await this.router.navigate(['/gyms'], { replaceUrl: true });
     } else if (choice === 'report') {
+      const { AbuseReportSheet } = await import('./abuse-report-sheet');
       const result = await this.sheets.open<AbuseReportResult, AbuseReportData>(AbuseReportSheet, {
         label: this.text('gyms.report.titleGym'),
         data: { gymId: gym.id, changeId: null },

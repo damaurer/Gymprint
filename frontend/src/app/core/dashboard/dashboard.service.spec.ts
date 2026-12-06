@@ -90,7 +90,7 @@ describe('DashboardService', () => {
   const program = signal<unknown>(null);
   let complete: boolean | undefined;
 
-  function setup(syncComplete: boolean) {
+  function setup(syncComplete: boolean | undefined) {
     complete = syncComplete;
     TestBed.configureTestingModule({
       providers: [
@@ -128,6 +128,24 @@ describe('DashboardService', () => {
     TestBed.tick();
     expect(service.suggested()?.id).toBe('b');
     expect(service.view()?.weeklyTarget).toBe(3);
+  });
+
+  it('asks the server before the local database answers unless the sync left its cookie (#280)', () => {
+    document.cookie = 'gymprint-local=; Max-Age=0; Path=/';
+    setup(undefined);
+    TestBed.tick();
+    TestBed.inject(HttpTestingController).expectOne((req) => req.url === '/api/dashboard');
+    TestBed.resetTestingModule();
+
+    document.cookie = 'gymprint-local=1; Path=/';
+    try {
+      const service = setup(undefined);
+      TestBed.tick();
+      TestBed.inject(HttpTestingController).expectNone((req) => req.url === '/api/dashboard');
+      expect(service.view()).toBeUndefined();
+    } finally {
+      document.cookie = 'gymprint-local=; Max-Age=0; Path=/';
+    }
   });
 
   it('computes from the local copy once it is complete', () => {

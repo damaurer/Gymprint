@@ -70,6 +70,40 @@ class RoutePreloadsTest {
     }
 
     @Test
+    void homePreloadsTheDashboardWhileTheLocalCopyIsIncomplete() {
+        assertThat(preloads.links("/", true, "de", null, null, "Europe/Berlin", false))
+            .contains("<link rel=\"preload\" as=\"fetch\" crossorigin href=\"/api/dashboard?zone=Europe/Berlin\">");
+        // Wie Angular: `+` als %2B
+        assertThat(preloads.links("/", true, "de", null, null, "Etc/GMT+1", false)).contains("/api/dashboard?zone=Etc/GMT%2B1\"");
+        // Lokale Kopie vollständig: Die Startseite rechnet selbst
+        assertThat(preloads.links("/", true, "de", null, null, "Europe/Berlin", true)).doesNotContain("/api/dashboard");
+        // Ohne oder mit unbrauchbarer Zeitzone nichts raten
+        assertThat(preloads.links("/", true, "de", null, null, null, false)).doesNotContain("/api/dashboard");
+        assertThat(preloads.links("/", true, "de", null, null, "x\"><script>", false)).doesNotContain("/api/dashboard");
+        assertThat(preloads.links("/plans/1/edit", true, "de", null, null, "UTC", false)).doesNotContain("/api/dashboard");
+        assertThat(preloads.links("/", false, "de", null, null, "UTC", false)).isEmpty();
+    }
+
+    @Test
+    void theSnapshotIsPreloadedOnEveryPageUntilTheLocalCopyIsComplete() {
+        assertThat(preloads.links("/plans/1/edit", true, "de", null, null, null, false)).contains("href=\"/api/sync/snapshot\"");
+        assertThat(preloads.links("/", true, "de", null, null, "UTC", false)).contains("href=\"/api/sync/snapshot\"");
+        assertThat(preloads.links("/plans/1/edit", true, "de", null, null, null, true)).doesNotContain("/api/sync/snapshot");
+        // Ohne Angaben zum Gerät keine Daten
+        assertThat(preloads.links("/plans/1/edit", true, "de", null, null)).doesNotContain("/api/sync/snapshot");
+    }
+
+    @Test
+    void gymPagePreloadsTheGym() {
+        String id = "b7c1e0f0-0000-4000-8000-000000000001";
+        assertThat(preloads.links("/gyms/" + id, true, "de", null, null, null, true))
+            .contains("<link rel=\"preload\" as=\"fetch\" crossorigin href=\"/api/gyms/" + id + "\">");
+        // Nur echte IDs, keine Unterseiten
+        assertThat(preloads.links("/gyms/new", true, "de", null, null, null, true)).doesNotContain("/api/gyms/");
+        assertThat(preloads.links("/gyms/" + id + "/history", true, "de", null, null, null, true)).doesNotContain("/api/gyms/");
+    }
+
+    @Test
     void findsTheMainScriptInIndexHtml() {
         String index = "<head></head><body><gp-root></gp-root><script src=\"main-JYUZRECO.js\" type=\"module\"></script></body>";
 

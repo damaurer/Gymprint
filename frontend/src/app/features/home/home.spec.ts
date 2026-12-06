@@ -99,8 +99,9 @@ function view(overrides: Partial<DashboardView> = {}): DashboardView {
 
 async function setup(options: {
   view?: DashboardView | undefined;
-  suggested?: Plan | null;
+  suggested?: Plan | null | undefined;
   plans?: Plan[];
+  emptyOnServer?: boolean;
   active?: ActiveWorkout | null;
   offline?: boolean;
   gymName?: string | null;
@@ -118,9 +119,8 @@ async function setup(options: {
         provide: DashboardService,
         useValue: {
           view: signal('view' in options ? options.view : view()),
-          suggested: signal(
-            options.suggested === undefined ? plan('b', 'Tag B · Pull') : options.suggested,
-          ),
+          suggested: signal('suggested' in options ? options.suggested : plan('b', 'Tag B · Pull')),
+          emptyOnServer: signal(options.emptyOnServer ?? false),
           plans: signal(options.plans ?? [plan('a', 'Tag A · Push'), plan('b', 'Tag B · Pull')]),
           now: signal(NOW),
           tick: () => undefined,
@@ -241,6 +241,18 @@ describe('Home (dashboard)', () => {
     expect(screen.getByRole('link', { name: /KI-Trainer schlägt einen Plan vor/ })).toBeTruthy();
     expect(screen.queryByTestId('home-week')).toBeNull();
     await expectNoA11yViolations(rendered.container);
+  });
+
+  it('shows the welcome state while the first sync runs when the server knows nothing (#280)', async () => {
+    // Pläne und Vorschlag noch offen (Erstbefüllung), der Server meldet ein leeres Konto
+    await setup({
+      view: view({ sessionCount: 0, recent: [] }),
+      suggested: undefined,
+      plans: [],
+      emptyOnServer: true,
+    });
+    expect(screen.getByTestId('home-empty')).toBeTruthy();
+    expect(screen.queryByTestId('home-no-sessions')).toBeNull();
   });
 
   it('shows the quick start but no figures before the first workout', async () => {

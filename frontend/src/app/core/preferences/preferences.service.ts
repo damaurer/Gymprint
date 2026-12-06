@@ -60,6 +60,7 @@ export class PreferencesService {
       this.translate.use(language);
       rememberLanguageForServer(this.document, language);
     });
+    rememberZoneForServer(this.document);
 
     effect(() => {
       const theme = this.theme();
@@ -164,10 +165,28 @@ function isWeekStart(value: number): value is WeekStart {
 export const LANGUAGE_COOKIE = 'gymprint-lang';
 
 function rememberLanguageForServer(document: Document, language: Language): void {
+  setServerHint(document, LANGUAGE_COOKIE, language);
+}
+
+/** Cookie mit der Zeitzone des Geräts, damit `RoutePreloads` die Daten der Startseite vorlädt (#280). */
+export const ZONE_COOKIE = 'gymprint-zone';
+
+/** Zeitzone des Geräts wie `deviceZone()` der Startseite (dort nicht importiert, sonst wüchse `main.js`). */
+function rememberZoneForServer(document: Document): void {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  if (/^[\w+/-]{1,64}$/.test(zone)) setServerHint(document, ZONE_COOKIE, zone);
+}
+
+/**
+ * Hinweis für den Server zum Vorabladen (ADR 0114): ein Jahr, `SameSite=Lax`, ohne Personenbezug; `null` löscht ihn.
+ * Ohne Cookies lädt der Server nur weniger vorab.
+ */
+export function setServerHint(document: Document, name: string, value: string | null): void {
   const secure = document.location?.protocol === 'https:' ? '; Secure' : '';
+  const age = value === null ? 0 : 31536000;
   try {
-    document.cookie = `${LANGUAGE_COOKIE}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    document.cookie = `${name}=${value ?? ''}; Path=/; Max-Age=${age}; SameSite=Lax${secure}`;
   } catch {
-    // Ohne Cookies lädt der Server die Sprache des Browsers vorab
+    // Cookies gesperrt: nichts vorab
   }
 }

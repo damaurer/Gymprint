@@ -39,5 +39,7 @@ setup('Anmeldung sportler1', async ({ page, baseURL }) => {
   expect(after.required).toBe(false);
   // Ohne Gerätekennung (`DEVICE_ID_KEY`), sonst wären alle Kontexte mit dieser Anmeldung dasselbe Gerät (#72, #76)
   await page.evaluate(() => localStorage.removeItem('gp.deviceId'));
+  // Ohne Merker der lokalen Kopie (#280): Die IndexedDB gehört nicht zum gespeicherten Zustand, jeder Kontext beginnt leer
+  await page.context().clearCookies({ name: 'gymprint-local' });
   await page.context().storageState({ path: AUTH_FILE });
 });

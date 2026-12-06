@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 
@@ -410,7 +410,10 @@ describe('GymPage', () => {
     expect((await screen.findByTestId('gym-exercise-count')).textContent).toBe('2');
     fireEvent.click(screen.getByRole('tab', { name: 'Ausführbare Übungen' }));
     await fixture.whenStable();
-    expect(screen.getByText('Liegestütze')).toBeTruthy();
+    // Die Liste ist nachgeladen (#280)
+    for (const block of await fixture.getDeferBlocks())
+      await block.render(DeferBlockState.Complete);
+    expect(await screen.findByText('Liegestütze')).toBeTruthy();
     expect(screen.getAllByText('ohne Gerät')).toHaveLength(2);
     expect(screen.queryByText('Kniebeuge')).toBeNull();
     // Eigene, nicht vorgeschlagene Übung: zählt für die Person, lässt sich aber nicht für alle ausschließen

@@ -40,8 +40,10 @@ Browsers, je Person getrennt). Beim Abmelden kannst du sie löschen lassen.
 | Ladezeiten | Messwerte zur Geschwindigkeit der App (Web Vitals) je Bereich und Geräteklasse, anonym zusammengefasst | Leistung der App sichern | berechtigtes Interesse |
 
 Gymprint verwendet keine Werbung, keine Analyse- oder Tracking-Dienste und keine Cookies von Dritten. Es gibt nur ein
-technisch notwendiges Sitzungs-Cookie (bis zu 30 Tage, nur für die Anmeldung) und ein Cookie zum Schutz von
-Formularen (CSRF).
+technisch notwendiges Sitzungs-Cookie (bis zu 30 Tage, nur für die Anmeldung), ein Cookie zum Schutz von
+Formularen (CSRF) und drei Cookies, mit denen der Server die App schneller lädt (je ein Jahr, ohne Bezug zu deiner
+Person): die Sprache und die Zeitzone deines Geräts sowie ein Merker, ob die Daten auf dem Gerät schon vollständig
+sind.
 
 ## 4 KI-Trainer und Anonymisierung
 

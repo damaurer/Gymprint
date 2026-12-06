@@ -62,12 +62,15 @@ class DashboardIT extends AbstractRepositoryIT {
         assertThat(recent.get(0).get("planName").asString()).isEqualTo("Tag A");
         assertThat(recent.get(1).get("id").asString()).isEqualTo(older.toString());
         assertThat(dashboard.get("nextDue").isNull()).isTrue();
+        assertThat(dashboard.get("empty").asBoolean()).isFalse();
 
         // Eigentümerprinzip: Eine andere Person sieht nichts davon
         JsonNode other = getJson(newUser(), "/api/dashboard");
         assertThat(other.get("recent")).isEmpty();
         assertThat(other.get("week").get("totals").get("sessionCount").asInt()).isZero();
         assertThat(other.get("streak").get("weeks").asInt()).isZero();
+        // Neues Konto ohne Einheit, Plan und laufendes Training: Leerzustand schon vor der Erstbefüllung (#280)
+        assertThat(other.get("empty").asBoolean()).isTrue();
     }
 
     @Test

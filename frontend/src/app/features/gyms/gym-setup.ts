@@ -24,7 +24,7 @@ import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
-import { EquipmentAdder } from './equipment-add-sheet';
+import { EquipmentAdder } from './equipment-adder';
 import { EquipmentList } from './equipment-list';
 import { ExecutableList } from './executable-list';
 import { type FinishChoice, FinishSheet } from './finish-sheet';

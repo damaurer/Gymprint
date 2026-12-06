@@ -65,7 +65,15 @@ public class SpaWebFilter extends OncePerRequestFilter {
         if (!"/index.html".equals(path(request))) {
             // Der Service Worker speichert /index.html für alle Seiten, deshalb nur bei echten Seitenaufrufen (#278)
             String links = preloads()
-                .links(path(request), signedIn(), deviceLanguage(request), request.getHeader(HttpHeaders.ACCEPT_LANGUAGE), RoutePreloads.mainScript(html));
+                .links(
+                    path(request),
+                    signedIn(),
+                    cookie(request, RoutePreloads.LANGUAGE_COOKIE),
+                    request.getHeader(HttpHeaders.ACCEPT_LANGUAGE),
+                    RoutePreloads.mainScript(html),
+                    cookie(request, RoutePreloads.ZONE_COOKIE),
+                    cookie(request, RoutePreloads.LOCAL_COPY_COOKIE) != null
+                );
             html = html.replace(HEAD_END, links + HEAD_END);
         }
         byte[] body = html.getBytes(StandardCharsets.UTF_8);
@@ -107,8 +115,8 @@ public class SpaWebFilter extends OncePerRequestFilter {
         return authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
-    private static String deviceLanguage(HttpServletRequest request) {
-        Cookie cookie = WebUtils.getCookie(request, RoutePreloads.LANGUAGE_COOKIE);
+    private static String cookie(HttpServletRequest request, String name) {
+        Cookie cookie = WebUtils.getCookie(request, name);
         return cookie == null ? null : cookie.getValue();
     }
 

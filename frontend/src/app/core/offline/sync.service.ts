@@ -31,6 +31,7 @@ import {
 import { COMMUNITY_RULES, SYNC_FOLLOW_UPS } from './sync-hooks';
 import { LOCAL_NOW, LocalStore } from './local-store.service';
 import { DEVICE_ID } from '../settings/device-id';
+import { setServerHint } from '../preferences/preferences.service';
 import {
   RESEND_ACTIVE_ENTITY,
   RESEND_ENTITY,
@@ -122,6 +123,11 @@ class RetryLater extends Error {}
 class RestartFeed extends Error {}
 
 export const SYNC_STATE_KEY = 'changes';
+/**
+ * Cookie „lokale Kopie vollständig“ (`RoutePreloads.LOCAL_COPY_COOKIE`, #280): Fehlt er, holt der nächste Abgleich die
+ * Erstbefüllung (und die Startseite `GET /api/dashboard`); dann lädt der Server beides schon mit der Seite vor.
+ */
+export const LOCAL_COPY_COOKIE = 'gymprint-local';
 /**
  * Stand der Bereichsänderungen (#82). Fehlt er (Gerät von vor #82), holt der nächste Abgleich die Erstbefüllung
  * erneut: Erst damit kommen festes Gym, Favoriten und die gespiegelten Gyms auf das Gerät.
@@ -257,10 +263,12 @@ export class SyncService {
     try {
       const state = await db.syncState.get(SYNC_STATE_KEY);
       const scope = await db.syncState.get(SCOPE_STATE_KEY);
+      setServerHint(this.document, LOCAL_COPY_COOKIE, state && scope ? '1' : null);
       const position =
         state && scope
           ? { since: state.seq, scopeSince: scope.seq }
           : await this.loadSnapshot(db, state !== undefined || scope !== undefined);
+      setServerHint(this.document, LOCAL_COPY_COOKIE, '1');
       await this.push(db);
       try {
         await this.pull(db, position);
