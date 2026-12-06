@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 27.11.2026
+- Teilweise abgelöst durch: ADR 0115 (keine Adressvorschläge und keine Rückwärtssuche; „Meinen Standort verwenden“ übernimmt den Standort als Koordinaten des Gyms)
 - Aufgabe: #82 (Schritt 59 von 115), Epic #11 Gyms und Geräte
 - Anforderungen: FA-GYM-17 · TNFA-05
 - Bezug: docs/02 §3.6 (Offline), docs/04 §5.18 · ADR 0023 (Synchronisation), ADR 0024 (lokale Datenbank), ADR 0025 (Abgleich), ADR 0053 (Gyms), ADR 0054 (Geokodierung)

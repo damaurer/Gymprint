@@ -10,17 +10,14 @@
 #   bin/gymprint-deploy rollback                 auf das vorherige Image zurück
 #   bin/gymprint-deploy status                   laufendes und vorheriges Image anzeigen
 #
-# Netze: Nur Caddy (80, 443) und der ausgehende Proxy egress hängen am Netz public. Gymprint, PostgreSQL und
-# Photon liegen in Netzen ohne Verbindung nach außen; Gymprint erreicht das Internet nur über egress, der nur
+# Netze: Nur Caddy (80, 443) und der ausgehende Proxy egress hängen am Netz public. Gymprint und PostgreSQL
+# liegen in Netzen ohne Verbindung nach außen; Gymprint erreicht das Internet nur über egress, der nur
 # freigegebene Domains durchlässt (egress/allowlist.txt und egress.local.txt). Die Gesundheitsprüfung des Skripts
 # läuft über Caddy auf 127.0.0.1:8080 (nur /management/health/*).
 #
 # Härtung: kein Container als root, Wurzeldateisystem schreibgeschützt (beschreibbar nur Volumes und tmpfs), keine
 # Capabilities, keine neuen Rechte, Ressourcengrenzen nach docs/03 B2, kein Docker-Socket in Containern.
 # Geheimnisse liegen als Dateien in secrets/ (Gruppe 10001, Rechte 0440, bin/gymprint-secret), nie in .env.
-#
-# Photon (Geokodierung, #81) gehört nicht zu dieser Datei: ops/photon/photon-index.sh startet den Container photon
-# im Netz gymprint_internal und wechselt den Index ohne Ausfall über einen zweiten Container (docs/03 B5).
 name: gymprint
 
 x-hardening: &hardening
@@ -97,7 +94,7 @@ services:
       # Ins Internet nur über den Proxy mit Freigabeliste; interne Dienste direkt (ADR 0096)
       JDK_JAVA_OPTIONS: >-
         -Dhttps.proxyHost=egress -Dhttps.proxyPort=3128 -Dhttp.proxyHost=egress -Dhttp.proxyPort=3128
-        -Dhttp.nonProxyHosts=localhost|127.0.0.1|postgresql|photon|photon-next
+        -Dhttp.nonProxyHosts=localhost|127.0.0.1|postgresql
     volumes:
       - ./secrets:/run/secrets/gymprint:ro
       # Modell der Spracherkennung (GYMPRINT_VOICE_MODEL_LOCATION=file:/srv/voice/), docs/03 B4
@@ -180,7 +177,7 @@ services:
       - gymprint
 
 networks:
-  # Datenbank und Photon ohne Verbindung nach außen
+  # Datenbank ohne Verbindung nach außen
   internal:
     internal: true
   # Gymprint mit Caddy und dem ausgehenden Proxy, ebenfalls ohne Verbindung nach außen

@@ -1,7 +1,7 @@
 {
   "uid": "gymprint-gyms",
-  "title": "Gymprint – Gym und Photon",
-  "description": "Gym-Pflege, Moderation, Meldungen und Geokodierung (#81, #88, #90).",
+  "title": "Gymprint – Gym",
+  "description": "Gym-Pflege, Moderation und Meldungen (#88, #90).",
   "tags": [
     "gymprint",
     "gyms"
@@ -48,116 +48,15 @@
   "panels": [
     {
       "type": "stat",
-      "title": "Photon erreichbar",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "w": 6,
-        "h": 4,
-        "x": 0,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "min(gymprint_geo_available)",
-          "legendFormat": "",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bool_yes_no"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
-      },
-      "id": 1
-    },
-    {
-      "type": "stat",
-      "title": "Alter des Index",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "w": 6,
-        "h": 4,
-        "x": 6,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(gymprint_geo_index_age_seconds)",
-          "legendFormat": "",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 5184000
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
-      },
-      "id": 2
-    },
-    {
-      "type": "stat",
       "title": "Älteste offene Meldung",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 6,
         "h": 4,
-        "x": 12,
+        "w": 12,
+        "x": 0,
         "y": 0
       },
       "targets": [
@@ -212,9 +111,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 6,
         "h": 4,
-        "x": 18,
+        "w": 12,
+        "x": 12,
         "y": 0
       },
       "targets": [
@@ -250,114 +149,16 @@
     },
     {
       "type": "timeseries",
-      "title": "Photon: Antwortzeit",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 0,
-        "y": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, operation) (rate(gymprint_geo_requests_seconds_bucket[15m])))",
-          "legendFormat": "p95 {{operation}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 5
-    },
-    {
-      "type": "timeseries",
-      "title": "Photon: Anfragen nach Ergebnis",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "w": 12,
-        "h": 8,
-        "x": 12,
-        "y": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (operation, outcome) (increase(gymprint_geo_requests_seconds_count[1h]))",
-          "legendFormat": "{{operation}} {{outcome}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 6
-    },
-    {
-      "type": "timeseries",
       "title": "Änderungen und Rückgängig",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 12,
         "h": 8,
+        "w": 12,
         "x": 0,
-        "y": 12
+        "y": 4
       },
       "targets": [
         {
@@ -403,10 +204,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 12,
         "h": 8,
+        "w": 12,
         "x": 12,
-        "y": 12
+        "y": 4
       },
       "targets": [
         {
@@ -470,10 +271,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 12,
         "h": 8,
+        "w": 12,
         "x": 0,
-        "y": 20
+        "y": 12
       },
       "targets": [
         {
@@ -519,10 +320,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 12,
         "h": 8,
+        "w": 12,
         "x": 12,
-        "y": 20
+        "y": 12
       },
       "targets": [
         {
@@ -586,10 +387,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "w": 12,
         "h": 8,
+        "w": 12,
         "x": 0,
-        "y": 28
+        "y": 20
       },
       "targets": [
         {

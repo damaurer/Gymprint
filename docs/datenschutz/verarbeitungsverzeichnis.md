@@ -71,7 +71,7 @@ Fristen nach docs/03 B8; „Konto“ heißt: bis zur Kontolöschung, danach sofo
 
 - **Zweck:** gemeinsame Gym-Datenbank, Ausführbarkeit von Übungen, aktuelles Gym, Missbrauchsabwehr.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b; für den internen Urheber einer Änderung Art. 6 Abs. 1 lit. f (Missbrauchsabwehr).
-- **Daten:** Gyms, Geräte, Änderungsverlauf mit internem Urheber, Meldungen, Bestätigungen, Favoriten, festes Gym; Homegym mit Eigentümer, Teilen-Links (nur SHA-256), Mitgliedschaften. Standort nur einmalig, gerundet auf drei Nachkommastellen, nicht gespeichert; anonyme Zähler der Gym-Bestimmung.
+- **Daten:** Gyms, Geräte, Änderungsverlauf mit internem Urheber, Meldungen, Bestätigungen, Favoriten, festes Gym; Homegym mit Eigentümer, Teilen-Links (nur SHA-256), Mitgliedschaften. Standort für Suche und Gym-Bestimmung nur einmalig, gerundet auf drei Nachkommastellen, nicht gespeichert; beim Anlegen eines Gyms auf ausdrücklichen Wunsch als Lage des Gyms (vier Nachkommastellen, etwa 10 m); anonyme Zähler der Gym-Bestimmung. Kein Geokodierungs- oder Kartendienst.
 - **Empfänger:** andere Mitglieder (ohne Person), Administration (Personen nur als Pseudonym).
 - **Fristen:** Beiträge bleiben bei Kontolöschung ohne Urheber; Homegym mit dem Konto (weich gelöscht, dann entfernt).
 

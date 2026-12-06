@@ -110,22 +110,6 @@ sudo systemctl enable --now gymprint-backup-full.timer gymprint-backup-verify.ti
 - Umstieg von `pg_dump`: alter Timer `gymprint-backup.timer` abschalten und löschen (`systemctl disable --now gymprint-backup.timer`), Dumps unter `backups/` nach 30 Tagen löschen. Das neue Image übernimmt das bestehende Volume `postgresql-data` unverändert.
 - Wiederherstellung: [`ops/backup/RESTORE.md`](../../ops/backup/RESTORE.md); vierteljährliche Probe auf dieser Umgebung, Protokoll in [`wiederherstellungsproben.md`](wiederherstellungsproben.md).
 
-### 7a. Geokodierung mit Photon
-
-Photon läuft als eigener Container `photon` im internen Netz (#81, ADR 0054, docs/03 B5). Einmal einrichten, nachdem Gymprint das erste Mal lief (dann gibt es das Netz `gymprint_internal`):
-
-```bash
-sudo apt-get install -y zstd
-sudo -u gymprint cp -r <repo>/ops/photon /opt/gymprint/photon
-sudo -u gymprint cp /opt/gymprint/photon/photon.env.example /opt/gymprint/photon.env   # PHOTON_DUMP_URLS eintragen
-sudo -u gymprint /opt/gymprint/photon/photon-index.sh image
-sudo -u gymprint /opt/gymprint/photon/photon-index.sh update   # erster Index, ein bis zwei Stunden
-sudo cp /opt/gymprint/systemd/gymprint-photon-index.* /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now gymprint-photon-index.timer
-```
-
-`GYMPRINT_PHOTON_URL=http://photon:2322` steht in `gymprint.env`. Ohne laufenden Photon gibt es keine Adressvorschläge; Gymprint bleibt bereit, und Adressen lassen sich von Hand eingeben.
-
 ### 8. Erstes Ausrollen und Rücksprung proben
 
 1. `develop` nach `qs` mergen (oder den CI-Lauf auf `qs` neu starten). Der Job **Auslieferung staging** zeigt die Ausgabe des Skripts.

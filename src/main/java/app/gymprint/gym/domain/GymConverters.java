@@ -4,7 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import java.util.Locale;
 
-/** Speichert {@link GymKind}, {@link GymStatus} und {@link CoordinatesSource} klein, so wie in der API. */
+/** Speichert {@link GymKind} und {@link GymStatus} klein, so wie in der API. */
 public final class GymConverters {
 
     private GymConverters() {}
@@ -34,20 +34,6 @@ public final class GymConverters {
         @Override
         public GymStatus convertToEntityAttribute(String value) {
             return value == null ? null : GymStatus.valueOf(value.toUpperCase(Locale.ROOT));
-        }
-    }
-
-    @Converter
-    public static class CoordinatesSourceConverter implements AttributeConverter<CoordinatesSource, String> {
-
-        @Override
-        public String convertToDatabaseColumn(CoordinatesSource value) {
-            return value == null ? null : value.wire();
-        }
-
-        @Override
-        public CoordinatesSource convertToEntityAttribute(String value) {
-            return value == null ? null : CoordinatesSource.valueOf(value.toUpperCase(Locale.ROOT));
         }
     }
 }

@@ -8,7 +8,7 @@ import app.gymprint.ai.domain.AiTask;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.ai.service.AiGateway;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.Provider;
 import app.gymprint.gym.domain.UserGymPreference;
@@ -91,28 +91,28 @@ class AnonymizationIT extends AbstractRepositoryIT {
         if (!MAPPINGS.isEmpty()) {
             return;
         }
-        PhotonStubTestcontainer.resetScenarios();
+        WireMockTestcontainer.resetScenarios();
         // Jede Aufgabe ihr eigenes Modell „canary-<aufgabe>“, damit die Anfragen auseinanderzuhalten sind
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"canary-", null, null, null, text("[Name], ich habe nur Masken erhalten."))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"canary-", null, null, null, text("[Name], ich habe nur Masken erhalten."))));
         // Werkzeugschleife: erst ein Werkzeugaufruf mit Platzhalter, dann Text
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "Started", "answered", toolCall("{\"plan\":\"P1\"}"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "answered", null, text("Erledigt."))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "Started", "answered", toolCall("{\"plan\":\"P9\"}"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "answered", null, text("Kenne ich nicht."))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "Started", "answered", toolCall("{\"plan\":\"P1\"}"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, "\"tools-known-", "canary-known", "answered", null, text("Erledigt."))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "Started", "answered", toolCall("{\"plan\":\"P9\"}"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, "\"tools-unknown-", "canary-unknown", "answered", null, text("Kenne ich nicht."))));
         // Werkzeuge des Trainers (#99): je Werkzeug ein Aufruf, dann Text
         for (Map.Entry<String, String> tool : COACH_TOOLS.entrySet()) {
             String prefix = "\"coach-" + tool.getKey() + "-";
-            MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "Started", "answered", toolCall(tool.getKey(), tool.getValue()))));
-            MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "answered", null, text("Fertig."))));
+            MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "Started", "answered", toolCall(tool.getKey(), tool.getValue()))));
+            MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(1, prefix, "coach-" + tool.getKey(), "answered", null, text("Fertig."))));
         }
         // Dasselbe in der Anfrageform von Claude (#252): /v1/messages, Antworten mit Denkblock
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(5, "\"claude-canary-", null, null, null, claudeText("[Name], ich habe nur Masken erhalten."))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "Started", "answered", claudeToolCall("canary_lookup", "{\"plan\":\"P1\"}"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "answered", null, claudeText("Erledigt."))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(claudeMapping(5, "\"claude-canary-", null, null, null, claudeText("[Name], ich habe nur Masken erhalten."))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "Started", "answered", claudeToolCall("canary_lookup", "{\"plan\":\"P1\"}"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(claudeMapping(1, "\"claude-tools-known-", "claude-known", "answered", null, claudeText("Erledigt."))));
         for (Map.Entry<String, String> tool : COACH_TOOLS.entrySet()) {
             String prefix = "\"claude-coach-" + tool.getKey() + "-";
-            MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "Started", "answered", claudeToolCall(tool.getKey(), tool.getValue()))));
-            MAPPINGS.add(PhotonStubTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "answered", null, claudeText("Fertig."))));
+            MAPPINGS.add(WireMockTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "Started", "answered", claudeToolCall(tool.getKey(), tool.getValue()))));
+            MAPPINGS.add(WireMockTestcontainer.addMapping(claudeMapping(1, prefix, "claude-coach-" + tool.getKey(), "answered", null, claudeText("Fertig."))));
         }
     }
 
@@ -154,7 +154,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     }
 
     private static List<String> sentToClaudeWith(String model) throws Exception {
-        return PhotonStubTestcontainer.requestBodies(MESSAGES).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+        return WireMockTestcontainer.requestBodies(MESSAGES).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
     }
 
     /** Wie {@link #noMarkerLeavesTheServerForAnyTask}, in der Anfrageform von Claude (#252). */
@@ -375,7 +375,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @AfterAll
     static void removeStubs() throws Exception {
         for (String id : MAPPINGS) {
-            PhotonStubTestcontainer.removeMapping(id);
+            WireMockTestcontainer.removeMapping(id);
         }
         MAPPINGS.clear();
     }
@@ -383,7 +383,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     @BeforeEach
     void allOff() throws Exception {
         stubProvider();
-        PhotonStubTestcontainer.resetScenarios();
+        WireMockTestcontainer.resetScenarios();
         AiTestSupport.reset(tx, configs, platform);
     }
 
@@ -615,7 +615,7 @@ class AnonymizationIT extends AbstractRepositoryIT {
     }
 
     private static List<String> sentWith(String model) throws Exception {
-        return PhotonStubTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
+        return WireMockTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains("\"" + model + "\"")).toList();
     }
 
     private static Map<String, Object> text(String content) {

@@ -18,8 +18,7 @@ Einen Datenschutzbeauftragten gibt es [nicht, weil keine Pflicht besteht / Name 
 
 Gymprint läuft auf einem Server in einem Rechenzentrum in Deutschland, mit dem ein Vertrag zur Auftragsverarbeitung
 besteht. Datenbank, Sicherungen, Protokolle und Messwerte liegen dort; der zweite Sicherungsstandort liegt ebenfalls in
-Deutschland. Die Adresssuche für Gyms (OpenStreetMap-Daten) läuft auf demselben Server, es geht keine Anfrage an einen
-fremden Kartendienst.
+Deutschland. Gymprint nutzt keinen Karten- oder Adressdienst; Adressen von Gyms gibst du selbst ein.
 
 Auf deinem Gerät speichert Gymprint deine Trainingsdaten, damit die App auch ohne Internet funktioniert (Speicher des
 Browsers, je Person getrennt). Beim Abmelden kannst du sie löschen lassen.
@@ -83,6 +82,8 @@ geschwärzt. Gesundheitsangaben sieht niemand außer dir, auch nicht die Adminis
 
 - **Standort:** Nur wenn du es erlaubst, bestimmt Gymprint einmal dein aktuelles Gym oder sucht Gyms in der Nähe. Die
   Koordinaten werden auf etwa 100 m gerundet, nur für diese Anfrage verwendet und weder gespeichert noch protokolliert.
+  Legst du ein Gym an und tippst auf „Meinen Standort verwenden“, wird dein Standort (auf etwa 10 m gerundet) als Lage
+  des Gyms gespeichert, damit andere es in der Nähe finden. Andere sehen nur die Lage des Gyms, nicht, wer es angelegt hat.
 - **Mikrofon:** Spracherkennung läuft vollständig auf deinem Gerät (Sprachpaket, das du einmal lädst). Ton wird nie
   gespeichert und nie an den Server gesendet. Nur der erkannte Text eines Befehls kann an den KI-Trainer gehen, wenn der
   Trainer eingeschaltet ist; diktierter Text landet nur im Eingabefeld.

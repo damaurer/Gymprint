@@ -592,7 +592,6 @@ Erreichbar über Einstellungen → „Administration".
 | Gymprint (Container) | Anwendung, API, PWA, Agent, Scheduler | nur über Proxy |
 | Zentraler Keycloak | Anmeldung, Benutzer, Einladungs-E-Mails; wird zentral betrieben und von Gymprint nur genutzt | Login-Pfade öffentlich, Admin-Konsole nur intern |
 | PostgreSQL (Container) | Daten für Gymprint (Datenbank `gymprint`) | nur intern |
-| Photon (Container) | Geokodierung: Adressvorschläge und Rückwärtssuche aus OpenStreetMap-Daten | nur intern |
 | Ausgehender Proxy (egress, Squid) | einziger Weg von Gymprint ins Internet, nur HTTPS zu freigegebenen Domains | nur intern erreichbar, ausgehend 443 |
 | LLM-Anbieter (extern) | Sprachmodell; nur anonymisierte Anfragen | ausgehend über Freigabeliste |
 | Überwachung (`ops/monitoring`) | Prometheus, Alertmanager (E-Mail), Grafana, Loki mit Alloy (Logs aus dem Journal), node_exporter, postgres_exporter, Blackbox; eigenes Compose-Projekt an den internen Netzen (ADR 0097) | intern, Grafana nur per SSH-Tunnel |
@@ -600,7 +599,7 @@ Erreichbar über Einstellungen → „Administration".
 
 Alle Gymprint-Komponenten laufen als Container auf einem Server in Deutschland (Rechenzentrum in Deutschland, Hosting-Vertrag mit Auftragsverarbeitung). Domains: `gymprint.<domain>` für die App; die Adresse des zentralen Keycloak gibt dessen Betrieb vor.
 
-Aufbau (ADR 0028, ADR 0096, Dateien unter `deploy/`): Docker Compose mit drei Netzen. Gymprint, PostgreSQL und Photon hängen nur an Netzen ohne Verbindung nach außen; nach außen reichen nur Caddy (eingehend) und der ausgehende Proxy (ausgehend). Alle Container laufen ohne root, schreibgeschützt und mit Ressourcengrenzen; Images nur per Digest, Gymprint nur signiert. Einrichtung und Abnahme der Produktion: [`docs/betrieb/produktion.md`](betrieb/produktion.md), Testumgebung: [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
+Aufbau (ADR 0028, ADR 0096, Dateien unter `deploy/`): Docker Compose mit drei Netzen. Gymprint und PostgreSQL hängen nur an Netzen ohne Verbindung nach außen; nach außen reichen nur Caddy (eingehend) und der ausgehende Proxy (ausgehend). Alle Container laufen ohne root, schreibgeschützt und mit Ressourcengrenzen; Images nur per Digest, Gymprint nur signiert. Einrichtung und Abnahme der Produktion: [`docs/betrieb/produktion.md`](betrieb/produktion.md), Testumgebung: [`docs/betrieb/testumgebung.md`](betrieb/testumgebung.md).
 
 ## B2. Systemvoraussetzungen
 
@@ -609,7 +608,6 @@ Aufbau (ADR 0028, ADR 0096, Dateien unter `deploy/`): Docker Compose mit drei Ne
 | Gymprint | 2 vCPU, 2 GB RAM, Java 21 im Container |
 | PostgreSQL | 2 vCPU, 4 GB RAM, 50 GB SSD, Version 16 oder neuer |
 | LLM | keine eigene Hardware; Vertrag und API-Schlüssel beim Anbieter |
-| Photon | 2 vCPU, 4 GB RAM, 20 GB SSD für den Index Deutschland bzw. DACH (beim Neuaufbau des Index kurzzeitig doppelter Platz) |
 | Caddy, ausgehender Proxy | je 0,5 bis 1 vCPU, 256 MB RAM (Grenzen in `deploy/compose.yaml`) |
 | Server gesamt | 4 vCPU, 8 GB RAM, 100 GB SSD (Gymprint und PostgreSQL mit Grenzen 2 GB bzw. 4 GB) |
 | Betriebssystem | Linux mit Docker Engine und Compose-Plugin ab 2.24 (ADR 0028) |
@@ -677,7 +675,6 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Gym-Erkennung | Umkreis, maximale Wartezeit der Ortung, Rundung übermittelter Koordinaten | Startwerte 150 m, 5 Sekunden, drei Nachkommastellen |
 | Gym-Pflege | Wartezeit bis zur Wirksamkeit unbestätigter Meldungen (`GYMPRINT_GYM_REPORT_EFFECTIVE_AFTER`), Tage bis „ungeprüft“, Tage bis zur erneuten Frage „Stimmt das noch?“, Lauf für fällige Meldungen (`GYMPRINT_GYM_REPORTS_CRON`, Sperre über ShedLock), Tageslimit an Änderungen je Person (ADR 0060) | Startwerte 48 Stunden, 90 Tage, 30 Tage, stündlich, 100 |
 | Herstellerabfrage | Quellen in der Administration (Herstellerquellen, ADR 0105); Zeitplan `gymprint.gym.manufacturer-sync.cron` mit Zeitzone und Fensterbeginn (`-` schaltet ab, Sperre über ShedLock), Zeitlimit je Lauf, Pause nach Fehlschlägen in Folge, Wartezeit nach Fehlschlag (verdoppelt, höchstens), Schwelle für Dubletten; Hosts der Datenfeeds `GYMPRINT_GYM_MANUFACTURER_SYNC_ALLOWED_HOSTS` (zusätzlich in `egress.local.txt`), Zugangsdaten je Feed als Geheimnis `GYMPRINT_…` (Name in der Quelle) | alle 15 Minuten von 2 bis 5 Uhr Europe/Berlin, Fenster ab 2:00; 10 Minuten; 3; 1 Stunde, höchstens 24 Stunden; Ähnlichkeit 0,5; keine Feeds |
-| Geokodierung | Adresse von Photon im internen Netz (`GYMPRINT_PHOTON_URL`, im Betrieb `http://photon:2322`; leer = keine Vorschläge, Eingabe nur von Hand), Zeitlimit je Anfrage, Länder und Begrenzung, Höchstzahl Vorschläge, Ausfallschutz, Ratenlimit je Person, Nachtragen fehlender Koordinaten (`GYMPRINT_GEO_BACKFILL_CRON`), Abfrage von Erreichbarkeit und Index (`GYMPRINT_GEO_STATUS_CRON`); Einstellungen des Index-Skripts in `/opt/gymprint/photon.env` (ADR 0054) | Startwerte 1 Sekunde, DE/AT/CH, 5 Vorschläge, nach 5 Fehlschlägen 30 Sekunden Pause, 30 Anfragen je Minute, alle 5 Minuten bis zu 10 Versuche je Gym, jede Minute |
 | Herstellerdaten (Ausbaustufe 2) | Scheduler aktiv, Standardintervall, Zeitfenster, Zeitlimit je Abfrage, Pausieren nach Fehlschlägen | Startwerte wöchentlich, 02:00 bis 05:00 Uhr, 10 Minuten, 3 |
 | Herstellerdaten (Ausbaustufe 2) | Zugangsdaten je Quelle | nur im Geheimnisspeicher, in der Quelle wird nur die Referenz gespeichert |
 | Netzwerk | Ausgehende Freigaben über den Proxy `egress` (ADR 0096): feste Ziele in `deploy/egress/allowlist.txt`, Ziele der Umgebung in `/opt/gymprint/egress.local.txt`; Java über `-Dhttps.proxyHost=egress` (`JDK_JAVA_OPTIONS` in `compose.yaml`), alle Clients über `OutboundHttp` | nur HTTPS (443) zu LLM-Anbieter, Websuche, zentralem Keycloak, Push-Diensten (`fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`) und aktiven Herstellerquellen |
@@ -691,7 +688,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 
 ## B5. Start, Stopp und Updates
 
-- **Start-Reihenfolge:** PostgreSQL, Photon, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
+- **Start-Reihenfolge:** PostgreSQL, Gymprint, Proxy (der zentrale Keycloak und der LLM-Anbieter laufen unabhängig). Gymprint wartet beim Start auf Datenbank und Issuer-Erreichbarkeit.
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung** (ADR 0028, ADR 0096):
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen, neue Freigaben); geänderte Dateien unter `deploy/` auf den Server kopieren.
@@ -703,12 +700,6 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 - **Rollback:** `bin/gymprint-deploy rollback` startet das vorherige Image mit denselben Prüfungen. Liquibase-Änderungen sind abwärtskompatibel zu gestalten (zuerst erweitern, später aufräumen), damit ein Rollback ohne Datenbankrücksicherung möglich ist. Andernfalls Sicherung zurückspielen. Geprobt am 28.11.2026 (ADR 0096).
 - **Keycloak-Update:** Nach Herstelleranleitung, vorher Sicherung der Keycloak-Datenbank. Theme auf Kompatibilität prüfen.
 - **Modell- bzw. Anbieterwechsel:** Neues Modell bzw. neuen Anbieter im Admin-Bereich eintragen (Schlüssel vorher im Geheimnisspeicher ablegen), Verbindungstest inklusive Anonymisierungsprüfung ausführen. Vor dem Aktivschalten auf `staging` die KI-Abnahme gegen den neuen Anbieter laufen lassen: Workflow `abnahme.yml` von Hand mit dem Projekt `abnahme-ki` (lokal `cd frontend && pnpm abnahme --project=abnahme-ki`, ADR 0101); erst wenn alle Kriterien mit Tag `@ki` bestehen, aktiv schalten und das Ergebnis in `docs/abnahme.md` festhalten (#128). Bei neuem Anbieter Datenschutzhinweise als neue Version veröffentlichen (Abschnitt „KI-Trainer“ in `docs/datenschutz/`).
-- **Photon-Daten aktualisieren:** Monatlich einen aktuellen OpenStreetMap-Auszug laden, den Index neben dem laufenden aufbauen, prüfen (Stichprobe bekannter Adressen) und umschalten. Den alten Index danach löschen. Das erledigt `ops/photon/photon-index.sh update` (systemd-Timer `gymprint-photon-index.timer`, erster Sonntag im Monat, ADR 0054):
-  1. Die JSON-Auszüge aus `PHOTON_DUMP_URLS` (Photon-Projekt, Deutschland, Österreich, Schweiz) laden und mit `photon import` in ein neues Verzeichnis `index-<Zeitpunkt>` im Volume `gymprint_photon-data` importieren (Sprachen de, en, fr, it; Länder de, at, ch). Der Import dauert für DACH ein bis zwei Stunden und braucht kurzzeitig den doppelten Platz.
-  2. Einen zweiten Container `photon-next` auf dem neuen Index starten und die Stichprobe aus `ops/photon/samples.txt` prüfen (jede Adresse mit der erwarteten Postleitzahl unter den ersten fünf Treffern).
-  3. Besteht er, bekommt `photon-next` im internen Netz den Namen `photon`, der alte Container wird entfernt, und `photon-next` heißt fortan `photon` (ein zweiter Container auf demselben Index startet nicht, weil die eingebettete OpenSearch ihr Datenverzeichnis sperrt). Gymprint erreicht dabei immer einen Container unter `photon:2322`. Während des Wechsels laufen kurz zwei Photon-Container (je höchstens 4 GB RAM).
-  4. Den alten Index löschen. Scheitert Import oder Stichprobe, bleibt der alte Index aktiv und der neue wird verworfen; das Skript endet mit Fehler (Journal des Timers prüfen).
-- **Photon-Image aktualisieren:** Version und SHA-256 der Release-JAR in `ops/photon/Dockerfile` ändern, mit `ops/photon/photon-index.sh image` bauen, danach `update` ausführen (der neue Container startet mit dem neuen Image). Eine neue Photon-Version kann ein neues Indexformat verlangen; der Import im ersten Schritt baut ihn ohnehin neu.
 - **Übungsbibliothek aktualisieren:** Neue Fassung der Datei `uebungen-grundbestand.json` im Admin-Bereich importieren, Vorschau prüfen (neu, geändert, deaktiviert), bestätigen. Clients laden die neue Version automatisch. Übungen aus fremden Quellen kommen als „ungeprüft“ an und werden in der Übungsprüfung nach und nach freigegeben; sinnvoll ist die Reihenfolge nach Nutzungshäufigkeit.
 - **Gerätekatalog aktualisieren (ADR 0104):** Gerätetypen, Zuordnung zu Übungen und Hersteller stehen in `docs/daten/geraetetypen.json`, `geraetetypen-uebungen.json` und `hersteller.json`. Nach einer Änderung an Typen oder Bibliothek `node tools/geraetetypen/vorschlag.mjs` laufen lassen (unklare Übungen landen in `geraetetypen-offen.md` und werden in der Zuordnungsdatei als `entschieden` eingetragen). Auf dem Server lädt Liquibase die Dateien beim nächsten Start; zwischendurch in der Administration unter „Gerätetypen und Hersteller“ hochladen, Vorschau prüfen (neu, geändert, entfernt, betroffene Gyms) und einspielen. Änderungen der Administration bleiben dabei stehen. Vorschläge für Gerätetypen der Mitgliederdatensätze sucht ein nächtlicher Lauf (`GYMPRINT_GYM_CATALOG_SUGGESTION_CRON`, Standard 02:30 UTC), freigeben auf derselben Seite.
 - **Übungsbeschreibungen ergänzen (vor dem Start, ADR 0077):** Der Stapellauf übersetzt bzw. verfasst fehlende Beschreibungen in der Datei `docs/daten/uebungen-grundbestand.json`. Er läuft in einer Entwicklungsumgebung mit Repository:
@@ -731,7 +722,6 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 | Anonymisierung | Anzahl maskierter Angaben, fehlgeschlagene Prüfungen | jede fehlgeschlagene Prüfung |
 | Befehlsauswertung | Antwortzeit, Anteil Rückfall auf Grundbefehle, Aufrufe je Training, Kosten | Antwortzeit über 1,5 s im Mittel, Rückfallanteil über 20 % bei bestehender Verbindung |
 | Nächtliche Programmprüfung | Laufzeit, geprüfte Sportler, Entscheidungen (Vorschlag ja/nein), Fehler | Lauf nicht abgeschlossen, Fehlerquote über 5 % |
-| Photon | Gesundheitskomponente `photon` (`DEGRADED` bei Ausfall, nicht Teil der Readiness: Gymprint bleibt bereit), Metriken `gymprint_geo_available`, `gymprint_geo_requests_seconds` (Art, Ergebnis), `gymprint_geo_index_age_seconds` | nicht erreichbar, Antwortzeit über 1 s, Index älter als 60 Tage (Alarme mit #124) |
 | Gym-Moderation | Alter der ältesten offenen Meldung `gymprint_gym_abuse_reports_oldest_age_seconds`, Moderationsaktionen `gymprint_gym_moderation_actions_total` (`action`, je Tag über die Rate) | älteste offene Meldung über 7 Tage |
 | Push-Versand | eigene Metriken | Zustellquote unter 90 % |
 | Erinnerungen | `gymprint.reminders` (Ergebnis: sent, failed, no-devices, missed), `gymprint.reminders.delay` | `missed` > 0 (Job ausgefallen) oder Verspätung über 2 Minuten |
@@ -763,7 +753,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 
 **Leistung (#126, ADR 0099):** Lasttests mit Lastprofil, Bedienung und Ergebnissen in [`docs/betrieb/leistung.md`](betrieb/leistung.md); der Kurzlauf läuft wöchentlich und vor jedem Release gegen `staging`. Dashboard „Gymprint Leistung“: Anteil der Lese- und Schreibanfragen unter 200 bzw. 300 ms (SLO-Buckets von `http_server_requests_seconds`), Web Vitals aus dem Betrieb (`gymprint_web_vitals_lcp_milliseconds`, `_inp_milliseconds`, `gymprint_web_vitals_cls` je `route` und `device`), Kennzahlen für den Dauerlauf. `gymprint_ai_run_first_token_seconds` trägt `queued` (`yes` nach mehr als 500 ms Wartezeit auf einen Platz). PostgreSQL lädt `pg_stat_statements` für die Suche nach langsamen Abfragen.
 
-**Dashboards** (Grafana, Provisioning aus `ops/monitoring/grafana/`, Ordner „Gymprint“): Überblick, KI, Sprachbefehle, Programme, Push, Kontrahenten, Sync, Gyms und Photon, Infrastruktur. Logs mit Suche nach Korrelations-ID unter „Explore“ (Loki).
+**Dashboards** (Grafana, Provisioning aus `ops/monitoring/grafana/`, Ordner „Gymprint“): Überblick, KI, Sprachbefehle, Programme, Push, Kontrahenten, Sync, Gyms, Infrastruktur. Logs mit Suche nach Korrelations-ID unter „Explore“ (Loki).
 
 **Metriken nach außen:** `/management/prometheus` beantwortet Gymprint nur mit dem Token aus `secrets/GYMPRINT_METRICS_TOKEN` (oder einer Admin-Sitzung), Caddy sperrt den Pfad von außen (404). Labels tragen nie Personen: `MetricsPrivacyFilter` ersetzt Werte, die wie UUID oder E-Mail aussehen, durch `redacted`; `MetricsPrivacyIT` prüft die Ausgabe.
 
@@ -774,7 +764,6 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Was | Wie | Häufigkeit | Aufbewahrung |
 |---|---|---|---|
 | Datenbank `gymprint` | Vollsicherung plus kontinuierliche WAL-Archivierung (Point-in-Time-Recovery) | täglich voll, WAL laufend | 30 Tage |
-| Photon-Index | keine Sicherung nötig, wird aus dem OpenStreetMap-Auszug neu aufgebaut | — | — |
 | Konfiguration und Geheimnisse | im Geheimnisspeicher versioniert | bei Änderung | dauerhaft |
 | Realm-Export | Realm als Code im Repository (`keycloak/realm/`, ohne Geheimnisse); wöchentlich mit dem laufenden Keycloak abgeglichen | bei Änderung, Abgleich wöchentlich | dauerhaft |
 
@@ -867,8 +856,7 @@ Logs werden zentral gesammelt. Sie enthalten Korrelations-IDs, aber keine Traini
 | Viele Vorschläge nach Gerätepflege | Entprellung zu kurz | Entprellzeit erhöhen |
 | Herstellerquelle pausiert | Quelle nicht erreichbar, Format geändert, Zugangsdaten abgelaufen | Ergebnis der letzten Abfragen prüfen, Zugangsdaten erneuern, Adapter an neues Format anpassen lassen, danach „Jetzt abfragen“ |
 | Gerätewerte springen nach Herstellerabfrage | Herstellerwert geändert und Gym-Wert nicht als abweichend markiert | Wert im Gym bewusst setzen (wird dadurch als abweichend markiert) |
-| Keine Adressvorschläge beim Anlegen eines Gyms | Photon nicht erreichbar, Index fehlt oder Ausfallschutz offen (nach 5 Fehlschlägen 30 Sekunden) | Komponente `photon` in der Gesundheitsansicht, `ops/photon/photon-index.sh status`, `docker logs photon`; Eingabe von Hand geht weiter |
-| Offline angelegtes Gym ohne Koordinaten | Adresse nicht eindeutig gefunden oder Photon war beim Abgleich nicht erreichbar | Wird bis zu 10 Mal mit wachsendem Abstand erneut versucht (`geocode_attempts`, `geocode_due_at`); danach Koordinaten über die Gym-Pflege setzen |
+| Gym erscheint nicht unter „In der Nähe“ und wird nicht erkannt | Gym ohne Koordinaten: sie kommen nur vom Gerät, wenn jemand beim Anlegen vor Ort „Meinen Standort verwenden“ wählt (keine Geokodierung, ADR 0115) | Kein Fehler: die Suche nach Name und Ort findet es weiter. Nachträglich setzen lassen sich Koordinaten nicht; wer das Gym vor Ort neu anlegt, kann die Dublette über die Moderation zusammenführen |
 | Gym doppelt vorhanden | Dublettenprüfung nicht getroffen (anderer Name) | Gyms im Admin-Bereich zusammenführen |
 | Mutwillige Änderungen in einem Gym | Missbrauch | Änderungen über den Verlauf zurücksetzen, Person von der Gym-Pflege ausschließen |
 | Sprachbefehle im Training werden schlecht erkannt | Lärm, Mikrofon verdeckt, Sprachmodell auf dem Gerät nicht geladen, keine Verbindung (nur Grundbefehle), Auswertungsmodell langsam | Näher ans Mikrofon bzw. Kopfhörer-Mikrofon nutzen, Zuhören pausieren und Sprechtaste nutzen, Modell unter „Einstellungen“ → „Sprache“ neu laden; Antwortzeit und Fehlerquote der Befehlsauswertung sowie Metriken zu „Nicht verstanden“ prüfen |
@@ -1029,27 +1017,6 @@ Warnung, Prüfpunkt „Nächtliche Programmprüfung“ (B6). Mehr als 5 % der n�
 
 - **Mögliche Ursachen:** Trainer in der Nacht nicht verfügbar (Anbieter, Kontingent), Fehler in einzelnen Entscheidungen
 - **Maßnahme:** Dashboard „Programme“ (Entscheidungen je Ausgang); Anbieterstatus der Nacht. Offene Entscheidungen holt die nächste Nacht nach.
-
-### GeocodingUnavailable
-
-Warnung, Prüfpunkt „Photon“ (B6). Adressvorschläge und Rückwärtssuche fallen aus; die Eingabe von Hand geht weiter.
-
-- **Mögliche Ursachen:** Photon gestoppt, Index fehlt, Ausfallschutz offen
-- **Maßnahme:** `ops/photon/photon-index.sh status`, `docker logs gymprint-photon-1` (Tabelle B10, keine Adressvorschläge).
-
-### GeocodingSlow
-
-Warnung, Prüfpunkt „Photon“ (B6). Das 95. Perzentil der Antwortzeit von Photon liegt über 1 s.
-
-- **Mögliche Ursachen:** Photon ohne genug Speicher, Index-Wechsel läuft
-- **Maßnahme:** Dashboard „Gyms und Photon“; Speicher von Photon prüfen (B2).
-
-### GeocodingIndexOld
-
-Warnung, Prüfpunkt „Photon“ (B6). Der Index ist älter als 60 Tage; der monatliche Wechsel (gymprint-photon-index.timer) läuft nicht.
-
-- **Mögliche Ursachen:** Timer `gymprint-photon-index.timer` aus oder fehlgeschlagen, Download des Auszugs gescheitert
-- **Maßnahme:** `systemctl status gymprint-photon-index.timer`, `journalctl -u gymprint-photon-index`; Wechsel von Hand nach `ops/photon/` anstoßen.
 
 ### GymAbuseReportStale
 

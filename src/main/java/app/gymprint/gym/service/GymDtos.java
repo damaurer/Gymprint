@@ -14,8 +14,7 @@ public final class GymDtos {
     private GymDtos() {}
 
     /**
-     * Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein. {@code coordinatesSource} ist
-     * {@code device} (vom Gerät), {@code address} (auf dem Server aus der Adresse ermittelt, #81) oder leer.
+     * Ein Gym, wie Client und Spiegel es sehen; {@code status} und {@code kind} klein.
      * {@code mergedIntoId} nennt bei {@code status: merged} das Ziel (für die Umleitung gespiegelter Gyms, #82);
      * {@code updatedAt} zeigt die Gym-Seite als „zuletzt aktualisiert vor …“. {@code access} nur bei Homegyms (#89):
      * {@code owner}, {@code edit} (mitpflegen) oder {@code view} (nur ansehen) für die abfragende Person; Eigentümer und
@@ -33,7 +32,6 @@ public final class GymDtos {
         String country,
         Double latitude,
         Double longitude,
-        String coordinatesSource,
         String timeZone,
         String status,
         UUID mergedIntoId,
@@ -54,7 +52,6 @@ public final class GymDtos {
                 row.country(),
                 row.latitude(),
                 row.longitude(),
-                row.coordinatesSource(),
                 row.timeZone(),
                 row.status(),
                 row.mergedIntoId(),
@@ -78,7 +75,6 @@ public final class GymDtos {
             state.put("country", country);
             state.put("latitude", latitude);
             state.put("longitude", longitude);
-            state.put("coordinatesSource", coordinatesSource);
             state.put("timeZone", timeZone);
             state.put("status", status);
             state.put("mergedIntoId", mergedIntoId);

@@ -1,6 +1,6 @@
 # ADR 0054: Geokodierung mit Photon
 
-- Status: angenommen
+- Status: abgelöst durch ADR 0115 (05.12.2026: Geokodierung und Photon entfernt)
 - Datum: 27.11.2026
 - Aufgabe: #81 (Schritt 58 von 115), Epic #11 Gyms und Geräte
 - Anforderungen: FA-GYM-25 · E-23 · FR-21 · TNFA-05

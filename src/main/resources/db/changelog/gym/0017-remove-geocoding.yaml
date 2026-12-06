@@ -1,0 +1,24 @@
+# 0017-remove-geocoding (ADR 0115)
+# Geokodierung mit Photon entfällt: Koordinaten eines Gyms kommen nur noch vom Gerät, aus der Adresse wird nichts mehr
+# ermittelt. Herkunft der Koordinaten und Warteliste des Nachtragens (gym-0005) fallen weg. Vorhandene Koordinaten
+# bleiben, auch die früher aus der Adresse ermittelten. In einem Schritt statt über zwei Releases, weil Gymprint noch in
+# keiner Umgebung mit Daten läuft, die die alte Fassung brauchen.
+databaseChangeLog:
+  - changeSet:
+      id: gym-0017-remove-geocoding
+      author: gymprint
+      changes:
+        - dropIndex:
+            tableName: gym
+            indexName: ix_gym_geocode_due_at
+        - sql:
+            sql: alter table gym drop constraint ck_gym_coordinates_source
+        - dropColumn:
+            tableName: gym
+            columns:
+              - column:
+                  name: coordinates_source
+              - column:
+                  name: geocode_attempts
+              - column:
+                  name: geocode_due_at

@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /**
  * Angaben zum Anlegen eines Gyms (#80), aus dem REST-Aufruf oder einer Gemeinschaftsoperation der Warteschlange.
- * Name, Ort und Land sind Pflicht; Adresse und Koordinaten optional (Adressvorschläge in #81). {@code deviceTimeZone}
+ * Name, Ort und Land sind Pflicht; Adresse und Koordinaten optional (Koordinaten nur vom Gerät, ADR 0115). {@code deviceTimeZone}
  * gilt nur für Länder ohne bekannte Zeitzone.
  *
  * @param createDespiteDuplicates die Person hat die Kandidaten gesehen und legt trotzdem an

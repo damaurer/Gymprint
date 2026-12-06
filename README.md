@@ -31,7 +31,7 @@ Die wichtigsten Ideen:
 | Anmeldung | OAuth 2.0 / OpenID Connect mit Keycloak, Registrierung nur per Einladung |
 | KI | Agent auf dem Server mit Spring AI, externes Top-Modell, Daten anonymisiert |
 | Sprache | Whisper im Browser, Befehlsauswertung mit lokalem Vorfilter und Offline-Rückfall |
-| Betrieb | Container auf einem Server in Deutschland, Geokodierung mit selbst betriebenem Photon (OSM) |
+| Betrieb | Container auf einem Server in Deutschland, ohne Geokodierungs- oder Kartendienst |
 | Design | Eigenes Designsystem „Neon Flow“, Mobile First, dunkel und hell |
 
 ## Klickdummy
@@ -196,7 +196,7 @@ Community-Pflege der Gyms, Web Push, Ernährung, Import und LOCALlift-Umzug.
 | Schritt | Issue | Aufgabe | Epic |
 |---|---|---|---|
 | 57 | [#80](https://github.com/damaurer/Gymprint/issues/80) | Gyms: Datenmodell, Suche, Sichtbarkeit und Dublettenprüfung (Backend) | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |
-| 58 | [#81](https://github.com/damaurer/Gymprint/issues/81) | Geokodierung mit Photon | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |
+| 58 | [#81](https://github.com/damaurer/Gymprint/issues/81) | Geokodierung mit Photon (wieder entfernt, ADR 0115) | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |
 | 59 | [#82](https://github.com/damaurer/Gymprint/issues/82) | Gym-Suche, Gym-Seite und Gym anlegen (Client) | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |
 | 60 | [#83](https://github.com/damaurer/Gymprint/issues/83) | Geräte und Mitglieder-Gerätekatalog (Backend) | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |
 | 61 | [#84](https://github.com/damaurer/Gymprint/issues/84) | Gym einrichten und Geräte pflegen (Client) | [#11](https://github.com/damaurer/Gymprint/issues/11) Gyms |

@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 27.11.2026
+- Teilweise abgelöst durch: ADR 0115 (eine geänderte Adresse geokodiert nicht mehr; Koordinaten bleiben, wie sie sind)
 - Aufgabe: #88 (Schritt 65 von 115), Epic #11 Gyms und Geräte
 - Anforderungen: FA-GYM-14, FA-GYM-15 · E-19, E-59 (keine Person nach außen) · docs/02 §3.7.11 · docs/03 (Metriken)
 - Bezug: ADR 0053/0055 (Gyms) · ADR 0056/0057 (Geräte, `GymChangeService.record`) · ADR 0058 (Ausführbarkeit) · ADR 0060 (Meldungen) · ADR 0027 (Kontolöschung) · ADR 0023/0025 (Synchronisation)

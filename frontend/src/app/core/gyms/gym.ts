@@ -26,7 +26,6 @@ export interface Gym {
   readonly country: string | null;
   readonly latitude: number | null;
   readonly longitude: number | null;
-  readonly coordinatesSource?: string | null;
   readonly timeZone?: string | null;
   readonly status?: GymStatus;
   readonly mergedIntoId?: string | null;

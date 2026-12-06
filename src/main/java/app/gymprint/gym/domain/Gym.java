@@ -47,18 +47,6 @@ public class Gym extends AbstractEntity {
     @Column(name = "longitude")
     private Double longitude;
 
-    @Convert(converter = GymConverters.CoordinatesSourceConverter.class)
-    @Column(name = "coordinates_source", length = 16)
-    private CoordinatesSource coordinatesSource;
-
-    /** Fehlgeschlagene Versuche, die Koordinaten aus der Adresse zu ermitteln (#81). */
-    @Column(name = "geocode_attempts", nullable = false)
-    private int geocodeAttempts;
-
-    /** Nächster Versuch, fehlende Koordinaten aus der Adresse zu ermitteln; leer = keiner geplant (#81). */
-    @Column(name = "geocode_due_at")
-    private Instant geocodeDueAt;
-
     @Column(name = "time_zone", nullable = false, length = 64)
     private String timeZone;
 
@@ -186,55 +174,15 @@ public class Gym extends AbstractEntity {
     }
 
     /**
-     * Koordinaten vom Gerät, beide oder keine. Fehlen sie, plant das Gym einen Versuch ein, sie aus der Adresse zu
-     * ermitteln ({@code due}); vorhandene beenden jeden geplanten Versuch.
+     * Koordinaten, beide oder keine. Sie kommen nur vom Gerät (Standort beim Anlegen vor Ort); aus der Adresse werden
+     * keine ermittelt (ADR 0115). Ohne Koordinaten findet nur die Suche nach Name und Ort das Gym.
      */
-    public void changeCoordinates(Double latitude, Double longitude, Instant due) {
+    public void changeCoordinates(Double latitude, Double longitude) {
         if ((latitude == null) != (longitude == null)) {
             throw new IllegalArgumentException("latitude and longitude");
         }
         this.latitude = latitude;
         this.longitude = longitude;
-        this.coordinatesSource = latitude == null ? null : CoordinatesSource.DEVICE;
-        this.geocodeAttempts = 0;
-        this.geocodeDueAt = latitude == null ? due : null;
-    }
-
-    /** Aus der Adresse ermittelte Koordinaten (#81); beendet die Versuche. */
-    public void coordinatesFromAddress(double latitude, double longitude) {
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.coordinatesSource = CoordinatesSource.ADDRESS;
-        this.geocodeAttempts = 0;
-        this.geocodeDueAt = null;
-    }
-
-    /** Ermitteln misslungen: nächster Versuch zu {@code next}, leer = keiner mehr. */
-    public void geocodingFailed(Instant next) {
-        this.geocodeAttempts++;
-        this.geocodeDueAt = next;
-    }
-
-    /** Ermitteln nicht möglich (Dienst nicht erreichbar): später erneut, ohne einen Versuch zu verbrauchen. */
-    public void geocodingPostponed(Instant next) {
-        this.geocodeDueAt = next;
-    }
-
-    /** Kein Ermitteln mehr nötig oder möglich (keine Adresse, zusammengeführt). */
-    public void geocodingCancelled() {
-        this.geocodeDueAt = null;
-    }
-
-    public CoordinatesSource getCoordinatesSource() {
-        return coordinatesSource;
-    }
-
-    public int getGeocodeAttempts() {
-        return geocodeAttempts;
-    }
-
-    public Instant getGeocodeDueAt() {
-        return geocodeDueAt;
     }
 
     public String getTimeZone() {

@@ -31,7 +31,7 @@ public final class AiTestSupport {
         return new AiModelConfig.Settings("mistral", model, KEY_REF, "test", 128_000, new BigDecimal("0.30"), 8, 10, 2, false);
     }
 
-    /** Claude (#252) gegen den WireMock aus {@code PhotonStubTestcontainer} (Region {@code test}). */
+    /** Claude (#252) gegen den WireMock aus {@code WireMockTestcontainer} (Region {@code test}). */
     public static AiModelConfig.Settings claude(String model) {
         return new AiModelConfig.Settings("anthropic", model, KEY_REF, "test", 200_000, new BigDecimal("0.30"), 8, 10, 2, false);
     }

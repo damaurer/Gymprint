@@ -72,6 +72,12 @@ databaseChangeLog:
       id: dev-data-gyms-coordinates-source
       author: gymprint
       comment: Koordinaten der Entwicklungs-Gyms gelten als vom Gerät (#81).
+      # Die Spalte entfällt mit gym-0017 (ADR 0115); auf neuen Datenbanken gibt es nichts mehr zu setzen
+      preConditions:
+        - onFail: MARK_RAN
+        - columnExists:
+            tableName: gym
+            columnName: coordinates_source
       changes:
         - sql:
             sql: update gym set coordinates_source = 'device' where latitude is not null and coordinates_source is null
