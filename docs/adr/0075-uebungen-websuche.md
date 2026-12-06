@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 28.11.2026
+- Hinweis: Der WireMock-Testcontainer heißt seit ADR 0115 `WireMockTestcontainer` (vorher `PhotonStubTestcontainer`).
 - Aufgabe: #102, Epic KI-Plattform und KI-Trainer
 - Anforderungen: FA-EXER-08 · FA-EXER-11 bis FA-EXER-15 · FA-AI-06 · FA-AI-07 · FA-AI-13 · TNFA-05 · Abnahmekriterium 28 · docs/02 §3.7 · Klärung #23 Punkt 5 (sinngemäß)
 - Bezug: ADR 0029 bis 0032 (Übungsbibliothek, eigene Übungen, Prüfliste) · ADR 0054 (Geokodierung, WireMock-Stub) · ADR 0070 (Anonymisierung) · ADR 0071 bis 0074 (Agentenlauf, Werkzeuge, Planerzeugung, Chat)

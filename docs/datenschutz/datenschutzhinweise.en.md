@@ -18,8 +18,8 @@ There is [no data protection officer because none is required / name and contact
 ## 2 Where your data is stored
 
 Gymprint runs on a server in a data centre in Germany, under a data processing agreement. Database, backups, logs and
-metrics are stored there; the second backup location is also in Germany. Address search for gyms (OpenStreetMap data)
-runs on the same server; no request goes to an external map service.
+metrics are stored there; the second backup location is also in Germany. Gymprint uses no map or address service; you
+enter gym addresses yourself.
 
 On your device, Gymprint stores your training data so the app also works offline (browser storage, separate per person).
 When you sign out you can have it deleted.
@@ -80,7 +80,9 @@ administration, and it never goes to rivals.
 ## 6 Location, microphone and camera
 
 - **Location:** Only if you allow it, Gymprint determines your current gym once or searches for nearby gyms. Coordinates
-  are rounded to about 100 m, used only for that request and neither stored nor logged.
+  are rounded to about 100 m, used only for that request and neither stored nor logged. If you add a gym and tap “Use my
+  location”, your location (rounded to about 10 m) is stored as the gym’s position so others can find it nearby. Others
+  only see the gym’s position, not who added it.
 - **Microphone:** Speech recognition runs entirely on your device (a speech package you download once). Audio is never
   stored and never sent to the server. Only the recognised text of a command may go to the AI coach if the coach is on;
   dictated text only goes into the input field.

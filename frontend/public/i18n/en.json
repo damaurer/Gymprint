@@ -211,9 +211,6 @@
       "modelInUse": "This equipment is still used in gyms. Merge it with another one instead.",
       "modelNotReviewable": "This equipment has already been discarded or merged."
     },
-    "geo": {
-      "unavailable": "Address suggestions are not available right now. Enter the address yourself."
-    },
     "settings": {
       "exerciseUnavailable": "This exercise is not available for exercise settings."
     },

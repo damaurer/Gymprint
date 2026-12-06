@@ -1,6 +1,5 @@
 package app.gymprint.gym.service;
 
-import app.gymprint.gym.domain.CoordinatesSource;
 import app.gymprint.gym.domain.Gym;
 import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.domain.GymSearchText;
@@ -19,7 +18,6 @@ import app.gymprint.sync.service.SyncChangeRecorder;
 import app.gymprint.web.rest.errors.NotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -57,8 +55,6 @@ public class GymService {
     private final GymWriteGuard guard;
     private final GymProperties properties;
     private final SyncChangeRecorder changes;
-    private final GymGeocoding geocoding;
-    private final Clock clock;
     private final GymChangeService history;
 
     public GymService(
@@ -69,8 +65,6 @@ public class GymService {
         GymWriteGuard guard,
         GymProperties properties,
         SyncChangeRecorder changes,
-        GymGeocoding geocoding,
-        Clock clock,
         GymChangeService history
     ) {
         this.gyms = gyms;
@@ -80,8 +74,6 @@ public class GymService {
         this.guard = guard;
         this.properties = properties;
         this.changes = changes;
-        this.geocoding = geocoding;
-        this.clock = clock;
         this.history = history;
     }
 
@@ -283,13 +275,6 @@ public class GymService {
         }
         guard.count(viewer);
         gym.indexSearch(provider == null ? null : provider.getName());
-        boolean addressChanged = !Objects.equals(before.get("address"), after.get("address")) ||
-            !Objects.equals(before.get("postalCode"), after.get("postalCode")) ||
-            !Objects.equals(before.get("city"), after.get("city"));
-        boolean geocode = addressChanged && gym.getCoordinatesSource() != CoordinatesSource.DEVICE && gym.getAddress() != null;
-        if (geocode) {
-            gym.changeCoordinates(null, null, clock.instant());
-        }
         Gym saved = gyms.saveAndFlush(gym);
         changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         Map<String, Object> oldValue = new java.util.LinkedHashMap<>();
@@ -301,9 +286,6 @@ public class GymService {
             }
         });
         history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CHANGED, oldValue, newValue, reverts));
-        if (geocode) {
-            geocoding.requestAfterCommit(saved.getId());
-        }
         return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
     }
 
@@ -331,7 +313,7 @@ public class GymService {
 
     /**
      * Legt ein Homegym an (#89, FA-GYM-18): nur Name und Zeitzone, Eigentümer die Person; keine Dublettenprüfung, keine
-     * Geokodierung, nie in der Suche. Zählt für das Tageslimit wie jede Gym-Änderung.
+     * Koordinaten, nie in der Suche. Zählt für das Tageslimit wie jede Gym-Änderung.
      */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     GymDto insertHomeFromSync(UUID viewer, UUID id, GymInput request) {
@@ -375,9 +357,8 @@ public class GymService {
         gym.changeProviderId(provider == null ? null : provider.getId());
         gym.changeAddress(input.address());
         gym.changePostalCode(input.postalCode());
-        // Ohne Koordinaten, aber mit Adresse: nach dem Commit aus der Adresse ermitteln (#81)
-        boolean geocode = input.latitude() == null && input.address() != null;
-        gym.changeCoordinates(input.latitude(), input.longitude(), geocode ? clock.instant() : null);
+        // Koordinaten nur vom Gerät (Standort vor Ort); ohne sie bleibt das Gym ohne (ADR 0115)
+        gym.changeCoordinates(input.latitude(), input.longitude());
         gym.indexSearch(provider == null ? null : provider.getName());
         Gym saved = gyms.saveAndFlush(gym);
         changes.recordScoped(scope(saved.getId()), ENTITY, saved.getId(), SyncChangeKind.CREATED, saved.getVersion());
@@ -389,9 +370,6 @@ public class GymService {
         created.put("city", saved.getCity());
         created.put("country", saved.getCountry());
         history.record(viewer, new GymChangeService.Change(saved.getId(), null, null, GymChangeService.GYM_CREATED, null, created));
-        if (geocode) {
-            geocoding.requestAfterCommit(saved.getId());
-        }
         return store.find(policy.visibleTo(viewer), saved.getId()).map(GymDto::of).orElseThrow();
     }
 

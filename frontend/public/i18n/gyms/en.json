@@ -1,13 +1,5 @@
 {
   "gyms": {
-    "address": {
-      "hint": "Suggestions appear after three characters. You can also enter the address yourself.",
-      "offline": "No suggestions without a connection. Enter the address yourself; Gymprint adds the coordinates later.",
-      "suggestions": "Address suggestions",
-      "count": "{{count}} suggestions available. Use the arrow keys to choose.",
-      "countOne": "1 suggestion available. Use the arrow keys to choose.",
-      "attribution": "© OpenStreetMap contributors"
-    },
     "independent": "independent",
     "country": {
       "DE": "Germany",
@@ -86,8 +78,10 @@
       "name": "Name",
       "nameRequired": "Enter the name of the gym.",
       "useLocation": "Use my location",
-      "locationNoAddress": "No address is known for your location. Enter it by hand.",
-      "locationFailed": "Your location could not be determined right now. Enter the address by hand.",
+      "locationHint": "Are you at the gym right now? Then use your location so others can find it under “Nearby”.",
+      "locationTaken": "Location added. The gym will appear under “Nearby”.",
+      "locationRemove": "Don’t use my location",
+      "locationFailed": "Your location could not be determined right now. You can also add the gym without it.",
       "address": "Street and number",
       "postalCode": "Postcode",
       "city": "Town or city",

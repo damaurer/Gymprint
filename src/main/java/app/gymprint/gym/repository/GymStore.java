@@ -28,7 +28,7 @@ public class GymStore {
 
     private static final String COLUMNS = """
         g.id, g.version, g.name, g.provider_id, p.name as provider_name, g.address, g.postal_code, g.city, g.country,
-        g.latitude, g.longitude, g.coordinates_source, g.time_zone, g.status, g.merged_into_id, g.kind, g.updated_at,
+        g.latitude, g.longitude, g.time_zone, g.status, g.merged_into_id, g.kind, g.updated_at,
         case when g.kind <> 'home' then null when g.home_owner_id = :gymViewer then 'owner'
           else (select gm.permission from gym_member gm where gm.gym_id = g.id and gm.owner_id = :gymViewer) end as access""";
 
@@ -63,7 +63,6 @@ public class GymStore {
         String country,
         Double latitude,
         Double longitude,
-        String coordinatesSource,
         String timeZone,
         String status,
         UUID mergedIntoId,
@@ -272,7 +271,6 @@ public class GymStore {
             rs.getString("country"),
             latitude,
             longitude,
-            rs.getString("coordinates_source"),
             rs.getString("time_zone"),
             rs.getString("status"),
             rs.getObject("merged_into_id", UUID.class),

@@ -12,11 +12,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { FormatService } from '../../core/format/format.service';
-import {
-  type GeoAddress,
-  GeocodingService,
-  streetAddress,
-} from '../../core/gyms/geocoding.service';
 import { type DuplicateCandidate, GYM_COUNTRIES } from '../../core/gyms/gym';
 import { GymStore } from '../../core/gyms/gym.service';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
@@ -26,34 +21,28 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
 import { List } from '../../shared/ui/list/list';
-import { AddressField } from './address-field';
 
 /** Entprellung der Dublettenprüfung während der Eingabe. */
 export const DUPLICATE_DEBOUNCE_MS = 400;
 /** Ab so vielen Zeichen im Namen wird geprüft. */
 const MIN_NAME_LENGTH = 3;
 
-/** Photon-Arten ohne genaue Lage (wie `GymGeocoding`, das solche Treffer beim Nachtragen ablehnt). */
-const AREA_TYPES: ReadonlySet<string> = new Set([
-  'city',
-  'locality',
-  'district',
-  'county',
-  'state',
-  'country',
-  'postcode',
-]);
+/** Koordinaten des Gyms auf vier Nachkommastellen (etwa 10 m): genau genug für „In der Nähe“ und die Erkennung. */
+function roundGymCoordinate(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
 
 /**
- * Bildschirm `GymNameOrt` (#82, docs/04 §5.19, FA-GYM-01/-02/-07/-25): Name, Adresse mit Vorschlägen (#81), Ort,
- * Postleitzahl und Land; während der Eingabe erscheinen ähnliche Gyms mit „Das ist es“, das statt einer Neuanlage
+ * Bildschirm `GymNameOrt` (#82, docs/04 §5.19, FA-GYM-01/-02/-07/-25): Name, Adresse, Ort, Postleitzahl und Land,
+ * alles von Hand (keine Geokodierung, ADR 0115); wer gerade im Gym ist, übernimmt den Standort als Koordinaten des
+ * Gyms, damit es unter „In der Nähe“ erscheint und erkannt wird. Während der Eingabe erscheinen ähnliche Gyms mit „Das ist es“, das statt einer Neuanlage
  * das vorhandene Gym öffnet. Danach folgen „Hersteller“ (`GymHersteller`, #135), ohne Hersteller „Vorlage“ und die
  * Abhakliste (`GymAbhakliste`), am Ende die Frage „Als festes Gym hinterlegen?“ bzw. „Zu Favoriten?“. Angelegt wird
  * über die Warteschlange, offline wie online.
  */
 @Component({
   selector: 'gp-gym-new',
-  imports: [AddressField, Button, Field, Icon, Input, List, RouterLink, TranslatePipe],
+  imports: [Button, Field, Icon, Input, List, RouterLink, TranslatePipe],
   template: `
     <p class="step">{{ 'gyms.new.step' | translate: { step: 1, total: 4 } }}</p>
     <form class="form" novalidate (submit)="$event.preventDefault(); next()">
@@ -71,25 +60,34 @@ const AREA_TYPES: ReadonlySet<string> = new Set([
       </gp-field>
 
       <div class="locate">
-        <button
-          gpButton="text"
-          type="button"
-          [disabled]="locating() || offline()"
-          (click)="useLocation()"
-        >
-          <gp-icon name="target" />{{ 'gyms.new.useLocation' | translate }}
-        </button>
-        @if (locationNote(); as note) {
-          <p class="hint" role="status">{{ note | translate }}</p>
+        @if (coordinates()) {
+          <button gpButton="text" type="button" (click)="forgetLocation()">
+            <gp-icon name="target" />{{ 'gyms.new.locationRemove' | translate }}
+          </button>
+        } @else {
+          <button gpButton="text" type="button" [disabled]="locating()" (click)="useLocation()">
+            <gp-icon name="target" />{{ 'gyms.new.useLocation' | translate }}
+          </button>
         }
+        <p class="hint" role="status">
+          {{
+            locationNote() ?? (coordinates() ? 'gyms.new.locationTaken' : 'gyms.new.locationHint')
+              | translate
+          }}
+        </p>
       </div>
 
-      <gp-address-field
-        [label]="'gyms.new.address' | translate"
-        [value]="address()"
-        (valueChange)="addressTyped($event)"
-        (picked)="pick($event)"
-      />
+      <gp-field [label]="'gyms.new.address' | translate">
+        <input
+          gpInput
+          type="text"
+          autocomplete="address-line1"
+          maxlength="300"
+          data-testid="gym-address"
+          [value]="address()"
+          (input)="address.set($any($event.target).value)"
+        />
+      </gp-field>
       <div class="row">
         <gp-field class="postal" [label]="'gyms.new.postalCode' | translate">
           <input
@@ -238,7 +236,6 @@ const AREA_TYPES: ReadonlySet<string> = new Set([
 })
 export class GymNew {
   private readonly store = inject(GymStore);
-  private readonly geocoding = inject(GeocodingService);
   private readonly locate = inject(CURRENT_LOCATION);
   private readonly currentGym = inject(CurrentGymService);
   /** Aus „Gym hier anlegen“: Das neue Gym wird danach das aktuelle (per Standort). */
@@ -254,9 +251,7 @@ export class GymNew {
   protected readonly postalCode = signal('');
   protected readonly city = signal('');
   protected readonly country = signal<string>('DE');
-  private readonly coordinates = signal<{ latitude: number; longitude: number } | null>(null);
-  /** Adresse aus einem Vorschlag; tippt die Person danach anders, gelten dessen Koordinaten nicht mehr. */
-  private picked: string | null = null;
+  protected readonly coordinates = signal<{ latitude: number; longitude: number } | null>(null);
   protected readonly candidates = signal<readonly DuplicateCandidate[]>([]);
   protected readonly submitted = signal(false);
   protected readonly busy = signal(false);
@@ -277,7 +272,7 @@ export class GymNew {
     const query = inject(ActivatedRoute).snapshot.queryParamMap;
     const name = query.get('name');
     if (name) this.name.set(name);
-    // `?here=1` aus „Gym hier anlegen“ (#86, FA-GYM-25): Adresse aus dem Standort der Bestimmung, einmal
+    // `?here=1` aus „Gym hier anlegen“ (#86, FA-GYM-25): Koordinaten aus dem Standort der Bestimmung, einmal
     if (query.get('here')) {
       const here = this.currentGym.takeHere();
       if (here) {
@@ -301,28 +296,19 @@ export class GymNew {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  protected addressTyped(value: string): void {
-    this.address.set(value);
-    if (this.picked !== null && value !== this.picked) {
-      this.picked = null;
-      this.coordinates.set(null);
-    }
-  }
-
-  /** Vorschlag übernommen: Straße, Postleitzahl, Ort, Land und Koordinaten; der Name nur, wenn noch leer. */
-  protected pick(suggestion: GeoAddress): void {
-    this.fill(suggestion);
-  }
-
-  /** Adresse aus dem Standort (Rückwärtssuche, #81); der Standort geht gerundet an Gymprint und bleibt nicht. */
+  /**
+   * Standort als Koordinaten des Gyms (nur auf ausdrücklichen Wunsch, die Person ist im Gym). Die Adresse füllt sich
+   * dabei nicht, sie bleibt Eingabe von Hand. Gespeichert wird nur die Lage des Gyms, gerundet auf etwa 10 m.
+   */
   protected async useLocation(known?: OneTimeLocation): Promise<void> {
     this.locating.set(true);
     this.locationNote.set(null);
     try {
       const location = known ?? (await this.locate());
-      const address = await this.geocoding.reverse(location);
-      if (address) this.fill(address);
-      else this.locationNote.set('gyms.new.locationNoAddress');
+      this.coordinates.set({
+        latitude: roundGymCoordinate(location.latitude),
+        longitude: roundGymCoordinate(location.longitude),
+      });
     } catch (error) {
       this.locationNote.set(
         error instanceof LocationError && error.reason === 'denied'
@@ -332,6 +318,11 @@ export class GymNew {
     } finally {
       this.locating.set(false);
     }
+  }
+
+  protected forgetLocation(): void {
+    this.coordinates.set(null);
+    this.locationNote.set(null);
   }
 
   protected reasons(candidate: DuplicateCandidate): string {
@@ -370,27 +361,6 @@ export class GymNew {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  /**
-   * Übernimmt einen Treffer. Ohne Straße (Ort, Ortsteil, Region) bleibt die getippte Adresse stehen und es gibt keine
-   * Koordinaten: die Ortsmitte ist kein Standort des Gyms, der Server ergänzt sie später aus der Adresse (#81).
-   */
-  private fill(address: GeoAddress): void {
-    const street = streetAddress(address);
-    if (address.postalCode) this.postalCode.set(address.postalCode);
-    if (address.city) this.city.set(address.city);
-    if (address.country && (GYM_COUNTRIES as readonly string[]).includes(address.country))
-      this.country.set(address.country);
-    if (!street || AREA_TYPES.has(address.type ?? '')) {
-      this.picked = null;
-      this.coordinates.set(null);
-      return;
-    }
-    this.picked = street;
-    this.address.set(street);
-    if (address.name && this.name().trim() === '') this.name.set(address.name);
-    this.coordinates.set({ latitude: address.latitude, longitude: address.longitude });
   }
 
   private scheduleCheck(input: {

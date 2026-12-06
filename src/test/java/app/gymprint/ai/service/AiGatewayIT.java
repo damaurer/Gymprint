@@ -8,7 +8,7 @@ import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.domain.AiTask;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
 import app.gymprint.test.AbstractRepositoryIT;
@@ -31,7 +31,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 /**
  * Zugang zum Sprachmodell (#96): Ist der KI-Trainer für die Person oder global aus, verlässt keine Anfrage den Server
  * (WireMock zählt null Aufrufe); Umschalten ohne Neuauslieferung, Wiederholung bei 429, keine Inhalte in Logs und
- * Beobachtungen. Der KI-Anbieter ist der WireMock aus {@link PhotonStubTestcontainer} (Region {@code test}).
+ * Beobachtungen. Der KI-Anbieter ist der WireMock aus {@link WireMockTestcontainer} (Region {@code test}).
  */
 @ExtendWith(OutputCaptureExtension.class)
 class AiGatewayIT extends AbstractRepositoryIT {
@@ -69,11 +69,11 @@ class AiGatewayIT extends AbstractRepositoryIT {
             return;
         }
         // Der Container wird wiederverwendet: Szenarien früherer Läufe zurücksetzen
-        PhotonStubTestcontainer.resetScenarios();
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(completion(5, null, "OK", null, null)));
+        WireMockTestcontainer.resetScenarios();
+        MAPPINGS.add(WireMockTestcontainer.addMapping(completion(5, null, "OK", null, null)));
         // 429 beim ersten Aufruf mit retry-model, danach Erfolg
         MAPPINGS.add(
-            PhotonStubTestcontainer.addMapping(
+            WireMockTestcontainer.addMapping(
                 """
                 {"priority": 1, "scenarioName": "ai-retry", "requiredScenarioState": "Started", "newScenarioState": "second",
                  "request": {"method": "POST", "urlPath": "%s", "bodyPatterns": [{"contains": "\\"retry-model\\""}]},
@@ -81,13 +81,13 @@ class AiGatewayIT extends AbstractRepositoryIT {
                 """.formatted(COMPLETIONS)
             )
         );
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(completion(1, "retry-model", "nach Wiederholung", "ai-retry", "second")));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(completion(1, "retry-model", "nach Wiederholung", "ai-retry", "second")));
     }
 
     @AfterAll
     static void removeStubs() throws Exception {
         for (String id : MAPPINGS) {
-            PhotonStubTestcontainer.removeMapping(id);
+            WireMockTestcontainer.removeMapping(id);
         }
         MAPPINGS.clear();
     }
@@ -249,7 +249,7 @@ class AiGatewayIT extends AbstractRepositoryIT {
     }
 
     private static int requests() throws Exception {
-        return PhotonStubTestcontainer.countRequests(COMPLETIONS);
+        return WireMockTestcontainer.countRequests(COMPLETIONS);
     }
 
     /** Antwort im Format von Mistral; mit {@code model} nur für Anfragen mit diesem Modell. */

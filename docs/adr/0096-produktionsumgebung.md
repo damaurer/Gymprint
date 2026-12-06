@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 28.11.2026
+- Teilweise abgelöst durch: ADR 0115 (Photon entfällt: Netz `internal` nur noch PostgreSQL und Gymprint, `http.nonProxyHosts` ohne Photon, `OutboundHttp.internal()` entfernt)
 - Aufgabe: #123 (Schritt 100 von 115), Epic #20 Qualität, Betrieb und Start
 - Anforderungen: NFA-04, NFA-05 · TNFA-04, TNFA-08 · E-08
 - Bezug: docs/01 §7 · docs/02 §1, §5, §6 · docs/03 B1 bis B5, B9 · ADR 0006 (Sicherheitsheader, Logging) · ADR 0028 (Betriebsform, Testumgebung)

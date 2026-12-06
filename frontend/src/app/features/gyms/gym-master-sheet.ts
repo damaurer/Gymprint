@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { type GeoAddress, streetAddress } from '../../core/gyms/geocoding.service';
 import { type Gym, isHomegym } from '../../core/gyms/gym';
 import { GymHistoryStore } from '../../core/gyms/gym-history.service';
 import { Button } from '../../shared/ui/button/button';
 import { Field, Input } from '../../shared/ui/form/field';
-import { AddressField } from './address-field';
 import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
 /** Antwort des Sheets: geändert oder nicht. */
@@ -19,7 +17,7 @@ export type GymMasterResult = 'saved' | 'unchanged';
  */
 @Component({
   selector: 'gp-gym-master-sheet',
-  imports: [AddressField, Button, Field, Input, TranslatePipe],
+  imports: [Button, Field, Input, TranslatePipe],
   template: `
     <form class="form" novalidate (submit)="$event.preventDefault(); save()">
       <h2 class="title">{{ 'gyms.master.title' | translate }}</h2>
@@ -38,12 +36,17 @@ export type GymMasterResult = 'saved' | 'unchanged';
         />
       </gp-field>
       @if (!home) {
-        <gp-address-field
-          [label]="'gyms.new.address' | translate"
-          [value]="address()"
-          (valueChange)="address.set($event)"
-          (picked)="pick($event)"
-        />
+        <gp-field [label]="'gyms.new.address' | translate">
+          <input
+            gpInput
+            type="text"
+            autocomplete="address-line1"
+            maxlength="300"
+            data-testid="gym-master-address"
+            [value]="address()"
+            (input)="address.set($any($event.target).value)"
+          />
+        </gp-field>
         <gp-field [label]="'gyms.new.postalCode' | translate">
           <input
             gpInput
@@ -120,13 +123,6 @@ export class GymMasterSheet {
       ? this.text('gyms.new.cityRequired')
       : null,
   );
-
-  protected pick(suggestion: GeoAddress): void {
-    const street = streetAddress(suggestion);
-    if (street) this.address.set(street);
-    if (suggestion.postalCode) this.postalCode.set(suggestion.postalCode);
-    if (suggestion.city) this.city.set(suggestion.city);
-  }
 
   protected async save(): Promise<void> {
     this.submitted.set(true);

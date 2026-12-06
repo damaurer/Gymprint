@@ -3,7 +3,7 @@
 Die Produktion läuft mit denselben Dateien wie die Testumgebung (`deploy/`, ADR 0028), gehärtet nach ADR 0096: TLS und Sicherheitsheader am Proxy, ausgehende Verbindungen nur über eine Freigabeliste, Container ohne root und schreibgeschützt, Geheimnisse als Dateien, Protokolle ohne Abfrageparameter und mit gekürzten IP-Adressen. Ausgeliefert wird nur ein freigegebenes, signiertes Release. Kurzfassung im Betriebshandbuch: docs/03 B1 bis B5, B9.
 
 ```
-Internet ──443──▶ caddy ──(app)──▶ gymprint ──(internal)──▶ postgresql, photon
+Internet ──443──▶ caddy ──(app)──▶ gymprint ──(internal)──▶ postgresql
                     │                  │
                  (public)            (app)
                     │                  ▼
@@ -14,8 +14,8 @@ Internet ──443──▶ caddy ──(app)──▶ gymprint ──(internal)
 
 ### 1. Server
 
-- Linux-Server in einem Rechenzentrum **in Deutschland**, Vertrag mit Auftragsverarbeitung (NFA-05). Ausstattung nach docs/03 B2: mindestens 4 vCPU, 8 GB RAM, 100 GB SSD für Gymprint, PostgreSQL, Photon und Proxy.
-- Docker Engine mit Compose-Plugin (ab 2.24), `curl`, `flock`, `zstd`, cosign ab 2.4 (Paket oder Container, siehe `deploy.env.example`).
+- Linux-Server in einem Rechenzentrum **in Deutschland**, Vertrag mit Auftragsverarbeitung (NFA-05). Ausstattung nach docs/03 B2: mindestens 4 vCPU, 8 GB RAM, 100 GB SSD für Gymprint, PostgreSQL und Proxy.
+- Docker Engine mit Compose-Plugin (ab 2.24), `curl`, `flock`, cosign ab 2.4 (Paket oder Container, siehe `deploy.env.example`).
 - Härtung des Hosts (docs/03 B9):
   - SSH nur mit Schlüssel: `PasswordAuthentication no`, `PermitRootLogin no`, `AllowUsers` nur für Betreiber und `gymprint`.
   - Firewall eingehend nur 443 (TCP und UDP), 80 (nur für die ACME-Prüfung und die Weiterleitung auf HTTPS) und 22 nur von den Adressen der Betreiber und der GitHub-Runner (oder über VPN). Docker umgeht `ufw` für veröffentlichte Ports; nur Caddy veröffentlicht 80 und 443, 8080 nur auf 127.0.0.1.
@@ -87,10 +87,9 @@ ssh-keyscan -t ed25519 gymprint.<domain>            # für PRODUCTION_SSH_KNOWN_
   - Secrets: `PRODUCTION_SSH_HOST`, `PRODUCTION_SSH_USER` (`gymprint`), `PRODUCTION_SSH_KEY`, `PRODUCTION_SSH_KNOWN_HOSTS`. Variable: `PRODUCTION_URL` (`https://gymprint.<domain>`).
 - Repository-Variable `PRODUCTION_DEPLOY` = `true`. Ohne sie endet `release.yml` nach dem Release.
 
-### 7. Sicherung, Photon, Monitoring
+### 7. Sicherung, Monitoring
 
 - Sicherung: pgBackRest wie in testumgebung.md Abschnitt 7 (#125, ADR 0098): eigene Schlüssel und eigener Bucket für die Produktion, repo2 in einem zweiten Rechenzentrum in Deutschland. Schlüssel und alle übrigen Geheimnisse (auch die VAPID-Schlüssel) zusätzlich versioniert im Geheimnisspeicher der Betreiber; ohne sie ist repo2 nach Verlust des Servers nicht lesbar. Wiederherstellung: [`ops/backup/RESTORE.md`](../../ops/backup/RESTORE.md).
-- Photon: testumgebung.md Abschnitt 7a. Der Container hängt im Netz `gymprint_internal` und hat keinen Weg ins Internet; die Auszüge lädt das Skript auf dem Host.
 - Überwachung (Prometheus, Alertmanager, Grafana, Loki) und Prüfung von außen: [`ueberwachung.md`](ueberwachung.md).
 
 ### 8. Erstes Ausrollen

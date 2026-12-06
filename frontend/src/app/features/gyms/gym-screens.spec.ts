@@ -9,7 +9,6 @@ import { ExerciseLibraryService } from '../../core/exercises/exercise-library.se
 import type { DuplicateCandidate, Gym, GymPreference } from '../../core/gyms/gym';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
-import { GeocodingService } from '../../core/gyms/geocoding.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore, type LocalGymState } from '../../core/gyms/gym.service';
 import type { EndedHomegym } from '../../core/gyms/homegym';
@@ -509,27 +508,15 @@ describe('GymNew', () => {
 });
 
 describe('GymNew aus „Gym hier anlegen“ (#86)', () => {
-  it('füllt die Adresse aus dem Standort der Bestimmung und setzt das neue Gym als aktuelles', async () => {
+  it('übernimmt den Standort der Bestimmung als Koordinaten und setzt das neue Gym als aktuelles', async () => {
     const store = fakeStore();
     const currentGym = fakeCurrentGym();
-    const here = { latitude: 50.9401, longitude: 6.9402, accuracy: 20 };
+    const here = { latitude: 50.940_123, longitude: 6.940_249, accuracy: 20 };
     currentGym.takeHere.mockReturnValue(here);
     const locate = vi.fn();
-    const reverse = vi.fn(async () => ({
-      label: 'Hohenzollernring 2, 50672 Köln',
-      name: null,
-      street: 'Hohenzollernring',
-      houseNumber: '2',
-      postalCode: '50672',
-      city: 'Köln',
-      country: 'DE',
-      latitude: 50.94,
-      longitude: 6.94,
-    }));
-    const { fixture } = await render(GymNew, {
+    await render(GymNew, {
       providers: [
         ...providers(store, { currentGym, locate }),
-        { provide: GeocodingService, useValue: { reverse, search: vi.fn(async () => []) } },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap({ here: '1' }) } },
@@ -537,19 +524,45 @@ describe('GymNew aus „Gym hier anlegen“ (#86)', () => {
       ],
     });
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    await vi.waitFor(() => expect(reverse).toHaveBeenCalledWith(here));
+    expect(await screen.findByText(/Standort übernommen/)).toBeTruthy();
     expect(locate).not.toHaveBeenCalled();
-    await fixture.whenStable();
-    expect((screen.getByRole('textbox', { name: /Ort/ }) as HTMLInputElement).value).toBe('Köln');
 
     fireEvent.input(screen.getByRole('textbox', { name: /Name/ }), {
       target: { value: 'Kraftraum Süd' },
     });
+    fireEvent.input(screen.getByRole('textbox', { name: /Ort/ }), { target: { value: 'Köln' } });
     fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await vi.waitFor(() =>
+      expect(store.create).toHaveBeenCalledWith(
+        expect.objectContaining({ latitude: 50.9401, longitude: 6.9402, address: '' }),
+      ),
+    );
     await vi.waitFor(() =>
       expect(currentGym.choose).toHaveBeenCalledWith(
         { id: 'new-id', name: 'Kraftraum Süd' },
         'location',
+      ),
+    );
+  });
+
+  it('nimmt den Standort auf Wunsch wieder heraus', async () => {
+    const store = fakeStore();
+    const locate = vi.fn(async () => ({ latitude: 48.1, longitude: 11.5, accuracy: 30 }));
+    await render(GymNew, { providers: providers(store, { locate }) });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Meinen Standort verwenden' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Standort nicht verwenden' }));
+    fireEvent.input(screen.getByRole('textbox', { name: /Name/ }), {
+      target: { value: 'Kraftraum Nord' },
+    });
+    fireEvent.input(screen.getByRole('textbox', { name: /Ort/ }), {
+      target: { value: 'München' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    await vi.waitFor(() =>
+      expect(store.create).toHaveBeenCalledWith(
+        expect.objectContaining({ latitude: null, longitude: null }),
       ),
     );
   });

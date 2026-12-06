@@ -9,7 +9,7 @@ import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.domain.AiTask;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.test.AbstractRepositoryIT;
 import java.io.IOException;
 import java.net.URI;
@@ -33,7 +33,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Claude als Anbieter (#252, ADR 0108) gegen den WireMock aus {@link PhotonStubTestcontainer}: Form der Anfrage an
+ * Claude als Anbieter (#252, ADR 0108) gegen den WireMock aus {@link WireMockTestcontainer}: Form der Anfrage an
  * {@code /v1/messages} (Schlüssel nur als {@code x-api-key}, keine Temperatur, adaptives Denken mit Denktiefe, Mindestgrenze
  * der Ausgabe, Cache-Markierung), Sprachbefehle auf Haiku ohne Denken, Schema der strukturierten Ausgabe, Strom mit
  * Denkblöcken für die Agentenschleife und Fehler des Anbieters.
@@ -64,18 +64,18 @@ class AnthropicProviderIT extends AbstractRepositoryIT {
         if (!MAPPINGS.isEmpty()) {
             return;
         }
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"claude-form-", 200, message("Hallo vom Trainer", "end_turn"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"claude-voice-", 200, message("{\"intent\":\"none\"}", "end_turn"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"claude-schema-", 200, message("{\"exercise\":\"Kniebeuge\",\"sets\":3}", "end_turn"))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"claude-denied-", 401, Map.of("type", "error", "error", Map.of("type", "authentication_error", "message", "invalid x-api-key")))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(mapping(5, "\"claude-overloaded-", 529, Map.of("type", "error", "error", Map.of("type", "overloaded_error", "message", "Overloaded")))));
-        MAPPINGS.add(PhotonStubTestcontainer.addMapping(streamMapping("\"claude-stream-")));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"claude-form-", 200, message("Hallo vom Trainer", "end_turn"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"claude-voice-", 200, message("{\"intent\":\"none\"}", "end_turn"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"claude-schema-", 200, message("{\"exercise\":\"Kniebeuge\",\"sets\":3}", "end_turn"))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"claude-denied-", 401, Map.of("type", "error", "error", Map.of("type", "authentication_error", "message", "invalid x-api-key")))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(mapping(5, "\"claude-overloaded-", 529, Map.of("type", "error", "error", Map.of("type", "overloaded_error", "message", "Overloaded")))));
+        MAPPINGS.add(WireMockTestcontainer.addMapping(streamMapping("\"claude-stream-")));
     }
 
     @AfterAll
     static void removeStubs() throws Exception {
         for (String id : MAPPINGS) {
-            PhotonStubTestcontainer.removeMapping(id);
+            WireMockTestcontainer.removeMapping(id);
         }
         MAPPINGS.clear();
     }
@@ -232,7 +232,7 @@ class AnthropicProviderIT extends AbstractRepositoryIT {
     /** Anfragen an {@code /v1/messages} mit diesem Modell, mit Kopfzeilen (anders als {@code requestBodies}). */
     static List<JsonNode> requestsWith(String model) throws IOException, InterruptedException {
         HttpResponse<String> response = HTTP.send(
-            HttpRequest.newBuilder(URI.create(PhotonStubTestcontainer.url() + "/__admin/requests/find"))
+            HttpRequest.newBuilder(URI.create(WireMockTestcontainer.url() + "/__admin/requests/find"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString("{\"method\":\"POST\",\"urlPath\":\"" + MESSAGES + "\"}"))
                 .build(),

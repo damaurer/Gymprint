@@ -22,7 +22,7 @@ import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ExerciseProposalRepository;
 import app.gymprint.ai.repository.ToolInvocationRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.exercise.domain.Exercise;
 import app.gymprint.exercise.domain.ExerciseOrigin;
 import app.gymprint.exercise.domain.ExerciseVisibility;
@@ -57,7 +57,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Übungen per Websuche (#102, Abnahmekriterium 28, FA-EXER-11 bis FA-EXER-15) gegen {@code ReplayChatModel}
  * ({@code ai/replay/0103-exercise-web-search.json}) und einen Suchdienst im SearXNG-Format auf dem WireMock aus
- * {@link PhotonStubTestcontainer}: echte Übung mit zwei Quellen bis zur Verwendung im Plan, erfundener Name, nur eine
+ * {@link WireMockTestcontainer}: echte Übung mit zwei Quellen bis zur Verwendung im Plan, erfundener Name, nur eine
  * Quelle, widersprüchliche Quellen, Dublette vor und nach der Suche, eingeschleuste Anweisung, nur der Name in der
  * Suchanfrage, dritte Suche, Tageskontingent, Suche ohne Bibliothek, Verwerfen und Ablauf; dazu „Beschreibung
  * generieren“.
@@ -143,7 +143,7 @@ class ExerciseWebSearchIT extends AbstractRepositoryIT {
     @AfterEach
     void removeHits() throws Exception {
         for (String id : mappings) {
-            PhotonStubTestcontainer.removeMapping(id);
+            WireMockTestcontainer.removeMapping(id);
         }
         mappings.clear();
     }
@@ -451,7 +451,7 @@ class ExerciseWebSearchIT extends AbstractRepositoryIT {
             "response",
             Map.of("status", 200, "headers", Map.of("Content-Type", "application/json"), "jsonBody", Map.of("query", name, "results", List.of(results)))
         );
-        mappings.add(PhotonStubTestcontainer.addMapping(json.writeValueAsString(mapping)));
+        mappings.add(WireMockTestcontainer.addMapping(json.writeValueAsString(mapping)));
     }
 
     /** Suchbegriffe ({@code q}) aller Anfragen an den Suchdienst seit Start des Stubs, älteste zuerst. */
@@ -460,7 +460,7 @@ class ExerciseWebSearchIT extends AbstractRepositoryIT {
             .proxy(java.net.http.HttpClient.Builder.NO_PROXY)
             .build()
             .send(
-                java.net.http.HttpRequest.newBuilder(java.net.URI.create(PhotonStubTestcontainer.url() + "/__admin/requests/find"))
+                java.net.http.HttpRequest.newBuilder(java.net.URI.create(WireMockTestcontainer.url() + "/__admin/requests/find"))
                     .header("Content-Type", "application/json")
                     .POST(java.net.http.HttpRequest.BodyPublishers.ofString("{\"method\":\"GET\",\"urlPath\":\"" + SEARCH + "\"}"))
                     .build(),

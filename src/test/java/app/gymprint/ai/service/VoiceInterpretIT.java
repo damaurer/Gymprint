@@ -11,7 +11,7 @@ import app.gymprint.ai.domain.AiPurpose;
 import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.ai.repository.AgentRunRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
 import app.gymprint.test.AbstractRepositoryIT;
@@ -183,9 +183,9 @@ class VoiceInterpretIT extends AbstractRepositoryIT {
             settings.changeAiEnabled(false);
             userSettings.save(settings);
         });
-        int before = PhotonStubTestcontainer.countRequests(COMPLETIONS);
+        int before = WireMockTestcontainer.countRequests(COMPLETIONS);
         interpret(user, request("das waren nur sieben, nicht acht")).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.reason").value("user_disabled"));
-        assertThat(PhotonStubTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
+        assertThat(WireMockTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
 
         // Ohne Konfiguration für Sprachbefehle: auch der Chat-Zweck hilft nicht
         AiTestSupport.reset(tx, configs, platform);

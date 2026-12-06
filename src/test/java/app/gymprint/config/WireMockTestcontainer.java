@@ -10,35 +10,30 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.utility.MountableFile;
 
 /**
- * Photon-Stub für Integrationstests (#81): WireMock mit denselben aufgezeichneten Antworten wie lokal
- * ({@code ops/photon/stub}, compose.yaml). Tests können über {@link #addMapping} vorübergehend Ausfälle einspielen und
- * mit {@link #removeMapping} wieder entfernen.
+ * WireMock für Integrationstests: spielt die KI-Anbieter (#96, #252) und die Websuche des Trainers (#102). Er startet
+ * ohne Zuordnungen; Tests legen sie über {@link #addMapping} an und entfernen sie mit {@link #removeMapping} wieder.
  */
 @TestConfiguration(proxyBeanMethods = false)
-public class PhotonStubTestcontainer {
+public class WireMockTestcontainer {
 
-    /** Gleiche Version wie in compose.yaml. */
     public static final String IMAGE = "wiremock/wiremock:3.13.2";
 
     public static final GenericContainer<?> STUB = new GenericContainer<>(IMAGE)
         .withExposedPorts(8080)
-        .withCopyFileToContainer(MountableFile.forHostPath("ops/photon/stub"), "/home/wiremock")
         .waitingFor(Wait.forHttp("/__admin/health").forStatusCode(200))
         .withReuse(true);
 
     private static final HttpClient HTTP = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build();
 
     @Bean
-    DynamicPropertyRegistrar photonStubProperties() {
+    DynamicPropertyRegistrar wireMockProperties() {
         STUB.start();
         return registry -> {
-            registry.add("gymprint.geo.photon-url", PhotonStubTestcontainer::url);
-            // Derselbe WireMock spielt in AiGatewayIT den KI-Anbieter (#96); Zuordnungen legt der Test selbst an
-            registry.add("gymprint.ai.regions.mistral.test", PhotonStubTestcontainer::url);
-            registry.add("gymprint.ai.regions.anthropic.test", PhotonStubTestcontainer::url);
+            // KI-Anbieter in AiGatewayIT, AnthropicProviderIT und weiteren; Zuordnungen legt der Test selbst an
+            registry.add("gymprint.ai.regions.mistral.test", WireMockTestcontainer::url);
+            registry.add("gymprint.ai.regions.anthropic.test", WireMockTestcontainer::url);
             // Und die Websuche des Trainers (#102, SearXNG-Format); Antworten legt ExerciseWebSearchIT an
             registry.add("gymprint.ai.web-search.url", () -> url() + "/websearch");
         };
@@ -48,7 +43,7 @@ public class PhotonStubTestcontainer {
         return "http://" + STUB.getHost() + ":" + STUB.getMappedPort(8080);
     }
 
-    /** Legt eine WireMock-Zuordnung an (JSON wie unter {@code ops/photon/stub/mappings}) und liefert ihre ID. */
+    /** Legt eine WireMock-Zuordnung an (WireMock-JSON) und liefert ihre ID. */
     public static String addMapping(String mapping) throws IOException, InterruptedException {
         HttpResponse<String> response = HTTP.send(
             HttpRequest.newBuilder(URI.create(url() + "/__admin/mappings"))

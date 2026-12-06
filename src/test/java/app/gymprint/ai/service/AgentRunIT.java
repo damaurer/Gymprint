@@ -25,7 +25,7 @@ import app.gymprint.ai.repository.AiModelConfigRepository;
 import app.gymprint.ai.repository.AiPlatformSettingRepository;
 import app.gymprint.ai.repository.ChatMessageRepository;
 import app.gymprint.ai.repository.ConversationRepository;
-import app.gymprint.config.PhotonStubTestcontainer;
+import app.gymprint.config.WireMockTestcontainer;
 import app.gymprint.notification.service.PushSubscriptionService;
 import app.gymprint.settings.domain.UserSettings;
 import app.gymprint.settings.repository.UserSettingsRepository;
@@ -140,7 +140,7 @@ class AgentRunIT extends AbstractRepositoryIT {
     static void stop() throws Exception {
         pushServer.stop(0);
         for (String id : MAPPINGS) {
-            PhotonStubTestcontainer.removeMapping(id);
+            WireMockTestcontainer.removeMapping(id);
         }
         MAPPINGS.clear();
     }
@@ -150,7 +150,7 @@ class AgentRunIT extends AbstractRepositoryIT {
         if (MAPPINGS.isEmpty()) {
             // Gestörter Anbieter: jede Anfrage mit einem Modell „broken-…“ scheitert mit 500
             MAPPINGS.add(
-                PhotonStubTestcontainer.addMapping(
+                WireMockTestcontainer.addMapping(
                     """
                     {"priority": 1, "request": {"method": "POST", "urlPath": "%s", "bodyPatterns": [{"contains": "\\"broken-"}]},
                      "response": {"status": 500, "fixedDelayMilliseconds": 200, "headers": {"Content-Type": "application/json"}, "body": "{\\"message\\":\\"down\\"}"}}
@@ -159,7 +159,7 @@ class AgentRunIT extends AbstractRepositoryIT {
             );
             // Strom wie bei Mistral (SSE), für den Kanarientest der Chat-Aufgabe
             MAPPINGS.add(
-                PhotonStubTestcontainer.addMapping(
+                WireMockTestcontainer.addMapping(
                     """
                     {"priority": 1, "request": {"method": "POST", "urlPath": "%s", "bodyPatterns": [{"contains": "\\"stream-chat-"}]},
                      "response": {"status": 200, "headers": {"Content-Type": "text/event-stream"}, "body": "%s"}}
@@ -449,13 +449,13 @@ class AgentRunIT extends AbstractRepositoryIT {
             await().atMost(Duration.ofSeconds(10)).until(() -> runStatus(user, started.runId()) == AgentRunStatus.ERROR);
             assertThat(inTx(() -> runs.requireOwned(started.runId(), user.ownerId())).getErrorKey()).isEqualTo("provider_error");
         }
-        int sent = PhotonStubTestcontainer.countRequests(COMPLETIONS);
+        int sent = WireMockTestcontainer.countRequests(COMPLETIONS);
         AgentRunService.StartedRun rejected = send(user, UUID.randomUUID(), "Bitte um einen Rat 4");
         await().atMost(Duration.ofSeconds(5)).until(() -> runStatus(user, rejected.runId()) == AgentRunStatus.ERROR);
 
         AgentRun run = tx.execute(status -> runs.requireOwned(rejected.runId(), user.ownerId()));
         assertThat(run.getErrorKey()).isEqualTo("provider_failing");
-        assertThat(PhotonStubTestcontainer.countRequests(COMPLETIONS)).as("offener Ausfallschutz sendet nichts").isEqualTo(sent);
+        assertThat(WireMockTestcontainer.countRequests(COMPLETIONS)).as("offener Ausfallschutz sendet nichts").isEqualTo(sent);
         assertThat(jdbc.queryForObject("select runs from ai_usage_day where owner_id = ?", Integer.class, user.ownerId())).as("abgelehnter Lauf zählt nicht").isEqualTo(3);
         assertThat(output.getAll()).doesNotContain("Bitte um einen Rat");
     }
@@ -484,7 +484,7 @@ class AgentRunIT extends AbstractRepositoryIT {
         await().atMost(Duration.ofSeconds(10)).until(client::completed);
 
         assertThat(client.text()).isEqualTo("Hallo [Name]!");
-        List<String> sent = PhotonStubTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains(model)).toList();
+        List<String> sent = WireMockTestcontainer.requestBodies(COMPLETIONS).stream().filter(body -> body.contains(model)).toList();
         assertThat(sent).hasSize(1);
         assertThat(sent.getFirst()).contains("\"stream\":true").doesNotContain("Test Person").doesNotContain("mail@example.org").doesNotContain("1234567");
         assertThat(inTx(() -> runs.requireOwned(started.runId(), user.ownerId())).getPromptTokens()).isEqualTo(12);
@@ -498,7 +498,7 @@ class AgentRunIT extends AbstractRepositoryIT {
             settings.changeAiEnabled(false);
             userSettings.save(settings);
         });
-        int before = PhotonStubTestcontainer.countRequests(COMPLETIONS);
+        int before = WireMockTestcontainer.countRequests(COMPLETIONS);
 
         mockMvc
             .perform(post("/api/ai/conversations/{id}/messages", UUID.randomUUID()).with(user.login()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"" + FAST + "\"}"))
@@ -507,7 +507,7 @@ class AgentRunIT extends AbstractRepositoryIT {
 
         assertThat(inTx(() -> runs.findAllByOwnerIdOrderByQueuedAtAscIdAsc(user.ownerId()))).isEmpty();
         assertThat(inTx(() -> conversations.countByOwnerId(user.ownerId()))).isZero();
-        assertThat(PhotonStubTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
+        assertThat(WireMockTestcontainer.countRequests(COMPLETIONS)).isEqualTo(before);
 
         TestUser other = newUser();
         tx.executeWithoutResult(status -> platform.findById(app.gymprint.ai.domain.AiPlatformSetting.ID).orElseThrow().changeCoachEnabled(false));
