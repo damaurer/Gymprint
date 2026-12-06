@@ -391,7 +391,13 @@ export class EquipmentPhoto {
     if (!file) return;
     this.state.set('working');
     try {
-      this.result.set(await this.photos.recognize(file));
+      const result = await this.photos.recognize(file);
+      // Typen, die der Spiegel (noch) nicht kennt, fielen sonst still weg („Kein bekanntes Gerät erkannt“):
+      // einmal nachladen, bevor das Ergebnis erscheint
+      const known = new Set(this.catalog.catalog()?.deviceTypes.map((type) => type.id) ?? []);
+      if (result.candidates.some((candidate) => !known.has(candidate.deviceTypeId)))
+        await this.catalog.refresh();
+      this.result.set(result);
       this.expanded.set(new Set());
       this.state.set('result');
     } catch (error) {
