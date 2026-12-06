@@ -144,6 +144,8 @@ export class CurrentGymService {
   private readonly seen = signal(new Map<string, Gym>());
   private started = false;
   private running: Promise<void> | null = null;
+  /** Ob in dieser Sitzung schon eine Bestimmung lief (Zustimmung vor dem Start der Hintergrundarbeit). */
+  private detectedOnce = false;
   private hiddenAt: number | null = null;
   private here: { location: OneTimeLocation; at: number } | null = null;
 
@@ -168,7 +170,9 @@ export class CurrentGymService {
     this.injector
       .get(DestroyRef)
       .onDestroy(() => this.document.removeEventListener('visibilitychange', onVisibility));
-    void this.detectIfAllowed();
+    // Die Hintergrundarbeit startet erst nach der ersten Seite (ADR 0114); hat die Zustimmung in den Einstellungen bis
+    // dahin schon eine Bestimmung ausgelöst, genügt diese (sonst fragte das Gerät zweimal nach dem Standort, #297)
+    if (!this.detectedOnce) void this.detectIfAllowed();
   }
 
   /** Wahl der Person (Gym-Auswahl, Training): gilt auf diesem Gerät, bis sie abläuft oder neu bestimmt wird. */
@@ -226,6 +230,7 @@ export class CurrentGymService {
   }
 
   private async run(): Promise<void> {
+    this.detectedOnce = true;
     this.detecting.set(true);
     try {
       let location: OneTimeLocation;
