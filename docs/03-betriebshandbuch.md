@@ -643,7 +643,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 
 | Bereich | Parameter | Beschreibung |
 |---|---|---|
-| Profil | Spring-Profil | `prod` im Betrieb |
+| Profil | Spring-Profil | `main` im Betrieb |
 | Datenbank | URL, Benutzer, Passwort | Verbindung zu `gymprint` |
 | Datenbank | Pool-Größe | Startwert 20 |
 | OIDC | Issuer-URI | Realm-URL von Keycloak |
@@ -692,7 +692,7 @@ Alle Werte werden über Umgebungsvariablen bzw. den Geheimnisspeicher gesetzt, n
 - **Stopp:** Gymprint fährt geordnet herunter, laufende Agentenläufe werden als „abgebrochen" markiert und können von der Person neu angestoßen werden.
 - **Update der Anwendung** (ADR 0028, ADR 0096):
   1. Release-Hinweise lesen (Schema- und Konfigurationsänderungen, neue Freigaben); geänderte Dateien unter `deploy/` auf den Server kopieren.
-  2. Release-Tag `vX.Y.Z` auf `prod`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
+  2. Release-Tag `vX.Y.Z` auf `main`: `release.yml` baut, prüft und signiert das Image und wartet auf die Freigabe in der GitHub-Umgebung `production`.
   3. Nach der Freigabe ruft die CI `bin/gymprint-deploy deploy <digest>` auf: Signatur prüfen, Datenbank sichern (B7), Image per Digest starten (Liquibase beim Start), auf readiness warten, sonst automatisch zurück.
   4. Smoke-Test von außen (`bin/gymprint-smoke`, Header, TLS, readiness).
   5. Clients erhalten den Update-Hinweis automatisch über den Service Worker.
