@@ -236,14 +236,15 @@ jobs:
         working-directory: frontend
         # chromium immer: Das Projekt setup meldet sich mit Desktop Chrome an
         run: pnpm exec playwright install --with-deps --no-shell chromium ${{ matrix.browser }}
-      - name: End-to-End-Tests
-        working-directory: frontend
-        run: pnpm e2e --project=${{ matrix.project }} --grep-invert @zeitkritisch
-      # Zeitmessungen (Leistung, Satzabschluss, Sprachbefehle) einzeln, damit der zweite Worker sie nicht verfälscht
+      # Zeitmessungen (Leistung, Satzabschluss, Sprachbefehle) einzeln, damit der zweite Worker sie nicht verfälscht,
+      # und zuerst, solange die Konten der Entwicklungsdaten noch nicht die Daten aller anderen Tests tragen
       - name: Zeitkritische Tests
-        if: ${{ !cancelled() }}
         working-directory: frontend
         run: pnpm e2e --project=${{ matrix.project }} --grep @zeitkritisch --workers=1
+      - name: End-to-End-Tests
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: pnpm e2e --project=${{ matrix.project }} --grep-invert @zeitkritisch
       - name: Leistung zusammenfassen
         if: ${{ !cancelled() }}
         run: |
