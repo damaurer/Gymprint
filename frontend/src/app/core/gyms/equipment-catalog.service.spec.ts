@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Dexie } from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
@@ -105,5 +105,14 @@ describe('EquipmentCatalogService', () => {
       '"catalog-3"',
     );
     http.verify();
+  });
+
+  it('can be read first from a computed signal (NG0602)', () => {
+    const { catalog } = setup();
+    // Wie GymPage.exerciseCount über ExecutabilityService.preview: der erste Zugriff startet den Abgleich
+    const fromComputed = computed(() => catalog.catalog());
+
+    expect(() => fromComputed()).not.toThrow();
+    expect(fromComputed()).toBeNull();
   });
 });
