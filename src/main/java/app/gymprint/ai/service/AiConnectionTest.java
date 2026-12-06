@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.AdvisorParams;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.retry.TransientAiException;
@@ -37,6 +39,8 @@ public class AiConnectionTest {
     static final String TOOL_CODE = "GP-4711";
     static final String TOOL_PROMPT = "Gymprint connection test: call the tool " + TOOL_NAME + " with code \"" + TOOL_CODE + "\", then reply with its result.";
     static final String SCHEMA_PROMPT = "Gymprint connection test: return the exercise \"squat\" with 3 sets as JSON.";
+
+    private static final Logger LOG = LoggerFactory.getLogger(AiConnectionTest.class);
 
     private final ChatModelRegistry registry;
     private final AiAnonymizer anonymizer;
@@ -98,10 +102,19 @@ public class AiConnectionTest {
         try (AiRun run = anonymizer.forSubject(AiCanary.subject(), AiTask.CONNECTION_TEST)) {
             String answer = prompt(client, run).user(AiCanary.prompt(run)).call().content();
             List<String> sent = run.sent().stream().flatMap(List::stream).toList();
-            if (sent.isEmpty() || !AiCanary.leaks(sent, run.today()).isEmpty()) {
+            if (sent.isEmpty()) {
+                LOG.warn("Anonymisierungsprüfung fehlgeschlagen: keine gesendete Fassung aufgezeichnet");
                 throw leak();
             }
-            if (answer != null && !AiCanary.leaks(List.of(answer), run.today()).isEmpty()) {
+            // Nur Kanarienwerte (keine echte Person), daher dürfen die Treffer ins Log; nie die Antwort selbst
+            List<String> inRequest = AiCanary.leaks(sent, run.today());
+            if (!inRequest.isEmpty()) {
+                LOG.warn("Anonymisierungsprüfung fehlgeschlagen: Markierungen in der Anfrage {}", inRequest);
+                throw leak();
+            }
+            List<String> inAnswer = answer == null ? List.of() : AiCanary.leaks(List.of(answer), run.today());
+            if (!inAnswer.isEmpty()) {
+                LOG.warn("Anonymisierungsprüfung fehlgeschlagen: Markierungen in der Antwort {}", inAnswer);
                 throw leak();
             }
             return StringUtils.hasText(answer);
