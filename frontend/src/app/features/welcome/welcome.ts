@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AccountService } from '../../core/auth/account.service';
@@ -9,6 +9,7 @@ import { Button } from '../../shared/ui/button/button';
 /**
  * Öffentliche Startseite ohne Rahmen (#42): Ziel für alle ohne Sitzung und nach dem Abmelden. Angemeldete
  * leitet der guestGuard ins Dashboard. Gestaltung und Einladungsablauf folgen mit #46 und #47.
+ * Nach einer fehlgeschlagenen Anmeldung leitet der Server mit {@code ?login=failed} hierher (LoginMetrics).
  */
 @Component({
   selector: 'gp-welcome',
@@ -18,6 +19,9 @@ import { Button } from '../../shared/ui/button/button';
       <gp-logo class="logo" />
       <h1 class="title">{{ 'welcome.title' | translate }}</h1>
       <p>{{ 'welcome.subtitle' | translate }}</p>
+      @if (login() === 'failed') {
+        <p class="error" role="alert">{{ 'welcome.loginFailed' | translate }}</p>
+      }
       <button gpButton type="button" (click)="account.login()">
         {{ 'welcome.login' | translate }}
       </button>
@@ -47,6 +51,10 @@ import { Button } from '../../shared/ui/button/button';
       font: var(--gp-text-title-l);
     }
 
+    .error {
+      color: var(--gp-color-error-text);
+    }
+
     .hint {
       color: var(--gp-color-text-secondary);
       font: var(--gp-text-body-s);
@@ -61,4 +69,7 @@ import { Button } from '../../shared/ui/button/button';
 })
 export class Welcome {
   protected readonly account = inject(AccountService);
+
+  /** Abfrageparameter {@code login} (Routerbindung); {@code failed} nach einer abgebrochenen Anmeldung. */
+  readonly login = input<string>();
 }
