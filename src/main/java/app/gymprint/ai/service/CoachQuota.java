@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -52,6 +53,6 @@ public class CoachQuota {
 
     private ZoneId zone(UUID ownerId) {
         ZoneId zone = profiles.timeZone(ownerId);
-        return zone == null ? AiUsage.ZONE : zone;
+        return zone == null ? ZoneOffset.UTC : zone;
     }
 }

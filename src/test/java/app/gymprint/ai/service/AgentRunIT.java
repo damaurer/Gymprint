@@ -635,7 +635,7 @@ class AgentRunIT extends AbstractRepositoryIT {
             messages.saveAndFlush(answer);
             runs.saveAndFlush(new AgentRun(runId, owner, conversation, message, AiTask.CHAT, AgentRun.PRIORITY_CHAT, queued));
         });
-        ZoneId zone = profiles.timeZone(owner) == null ? AiUsage.ZONE : profiles.timeZone(owner);
+        ZoneId zone = profiles.timeZone(owner) == null ? java.time.ZoneOffset.UTC : profiles.timeZone(owner);
         LocalDate day = LocalDate.ofInstant(queued, zone);
         assertThat(usage.reserve(owner, day, 10, queued)).isTrue();
 

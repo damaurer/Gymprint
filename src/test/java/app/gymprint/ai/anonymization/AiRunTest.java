@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Bausteine der Anonymisierung (#97): Platzhalter, Vergröbern, Freitext, Kontrahenten-Texte. */
 class AiRunTest {
 
-    /** Heute ist Freitag, 27.11.2026 (Europe/Berlin). */
+    /** Heute ist Freitag, 27.11.2026 (UTC). */
     static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-27T10:00:00Z"), ZoneOffset.UTC);
     static final JsonMapper JSON = JsonMapper.builder().build();
     static final AiAnonymizer ANONYMIZER = new AiAnonymizer(List.of(), CLOCK, JSON);
@@ -123,7 +123,10 @@ class AiRunTest {
     void datesBecomeRelative() {
         AiRun run = canary();
         assertThat(run.scrub("am 2026-11-24, am 26.11.2026, am 27.11., am 2026-11-26T23:30:00Z und am 1. Dezember 2026"))
-            .isEqualTo("am vor 3 Tagen, am gestern, am heute, am heute und am in 4 Tagen");
+            .isEqualTo("am vor 3 Tagen, am gestern, am heute, am gestern und am in 4 Tagen");
+        // Zeitpunkte zählen am Tag der Person (ohne gemeldete Zone UTC)
+        AiRun berlin = run(new AiSubject(null, "de", java.time.ZoneId.of("Europe/Berlin"), false, java.util.Map.of(), java.util.Set.of()));
+        assertThat(berlin.scrub("am 2026-11-26T23:30:00Z")).isEqualTo("am heute");
         assertThat(run.scrub("November 3, 2026")).isEqualTo("vor 24 Tagen");
         assertThat(run.scrub("geboren 1991")).isEqualTo("geboren 35–44");
         assertThat(run.relativeDate(LocalDate.of(2025, 11, 27))).isEqualTo("vor etwa 12 Monaten");

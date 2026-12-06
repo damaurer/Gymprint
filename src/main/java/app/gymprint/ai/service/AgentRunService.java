@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -599,10 +600,10 @@ public class AgentRunService {
         };
     }
 
-    /** Tagesgrenze des Kontingents: Zeitzone der Person, ohne gemeldete Zeitzone Europe/Berlin. */
+    /** Tagesgrenze des Kontingents: Zeitzone der Person, ohne gemeldete Zeitzone UTC. */
     private ZoneId zone(UUID ownerId) {
         ZoneId zone = profiles.timeZone(ownerId);
-        return zone == null ? AiUsage.ZONE : zone;
+        return zone == null ? ZoneOffset.UTC : zone;
     }
 
     /** Parallelität der Läufe: {@code concurrency} der aktiven Chat-Konfiguration. */
