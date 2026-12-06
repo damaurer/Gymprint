@@ -230,7 +230,7 @@ class ProgramHistoryIT extends AbstractRepositoryIT {
             "insert into program_settings (id, version, created_at, updated_at, owner_id, auto_update, manual_triggers, manual_triggers_on, field_clock) values (?, 0, now(), now(), ?, true, 2, ?, '')",
             person.ownerId(),
             person.ownerId(),
-            java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"))
+            java.time.LocalDate.now(programs.zoneOf(person.ownerId(), null))
         );
         org.assertj.core.api.Assertions.assertThatThrownBy(() ->
             proposals.begin(person.ownerId(), ProgramProposalService.Trigger.MANUAL, new ProgramProposalService.GymRequest(null, true), null)

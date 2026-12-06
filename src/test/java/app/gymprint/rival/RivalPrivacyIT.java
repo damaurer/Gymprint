@@ -268,6 +268,8 @@ class RivalPrivacyIT extends AbstractRivalPrivacyIT {
         Device alexPhone = register(alex, pushService);
 
         start(alex, "Tag B Pull");
+        // Beide Mitteilungen werden nebenläufig zugestellt; erst den Start abwarten, damit die Reihenfolge feststeht
+        Awaitility.await().atMost(5, TimeUnit.SECONDS).until(() -> pushService.receivedFor(samPhone.name()).size() == 1 && pushService.receivedFor(hiddenPhone.name()).size() == 1);
         UUID record = record(alex, "Kreuzheben", "142.5");
         Awaitility.await().atMost(5, TimeUnit.SECONDS).until(() -> pushService.receivedFor(samPhone.name()).size() == 2 && pushService.receivedFor(hiddenPhone.name()).size() == 2);
         react(sam, record);
