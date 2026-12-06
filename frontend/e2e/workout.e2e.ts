@@ -189,133 +189,135 @@ async function measureCompletion(page: Page): Promise<number> {
 }
 
 test.describe('Aktives Training', () => {
-  test('läuft offline mit drei Übungen durch, übersteht Neuladen und erscheint auf dem zweiten Gerät', async ({
-    browser,
-  }, info) => {
-    test.slow();
-    const { context, page, device } = await person(browser, info);
-    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken', 'Rudern']);
-    await waitForServiceWorker(page);
+  test(
+    'läuft offline mit drei Übungen durch, übersteht Neuladen und erscheint auf dem zweiten Gerät',
+    { tag: '@zeitkritisch' },
+    async ({ browser }, info) => {
+      test.slow();
+      const { context, page, device } = await person(browser, info);
+      const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken', 'Rudern']);
+      await waitForServiceWorker(page);
 
-    // Mittelklasse-Smartphone nachstellen (nur Chromium kennt die CPU-Drosselung)
-    if (info.project.name.includes('chromium')) {
-      const cdp = await context.newCDPSession(page);
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    }
+      // Mittelklasse-Smartphone nachstellen (nur Chromium kennt die CPU-Drosselung)
+      if (info.project.name.includes('chromium')) {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      }
 
-    await context.setOffline(true);
-    await page
-      .getByTestId('plan-list')
-      .getByRole('link', { name: `${plan} starten` })
-      .click();
-    await expect(page).toHaveURL(/\/workout$/);
-    await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
-    await expect(page.getByTestId('workout-sync')).toHaveText(/Offline gesichert/);
-    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '0 von 9 Sätzen',
-    );
+      await context.setOffline(true);
+      await page
+        .getByTestId('plan-list')
+        .getByRole('link', { name: `${plan} starten` })
+        .click();
+      await expect(page).toHaveURL(/\/workout$/);
+      await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+      await expect(page.getByTestId('workout-sync')).toHaveText(/Offline gesichert/);
+      await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '0 von 9 Sätzen',
+      );
 
-    // Der Hinweis „Plan gespeichert.“ liegt sonst über der Daumenzone
-    await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
-    // Abnahmekriterium 18: Ein planmäßiger Satz braucht genau ein Tippen; Bestätigung unter 100 ms
-    const active = page.getByTestId('active-set');
-    const elapsed = await measureCompletion(page);
-    info.annotations.push({
-      type: 'Satzabschluss bis Bestätigung',
-      description: `${elapsed.toFixed(1)} ms (${info.project.name})`,
-    });
-    console.log(`Satzabschluss bis Bestätigung: ${elapsed.toFixed(1)} ms (${info.project.name})`);
-    expect(elapsed).toBeLessThan(100);
-    const band = page.getByTestId('confirm-band');
-    await expect(band).toContainText('Satz 1');
-    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '1 von 9 Sätzen',
-    );
+      // Der Hinweis „Plan gespeichert.“ liegt sonst über der Daumenzone
+      await expect(page.getByText('Plan gespeichert.')).toBeHidden({ timeout: 15_000 });
+      // Abnahmekriterium 18: Ein planmäßiger Satz braucht genau ein Tippen; Bestätigung unter 100 ms
+      const active = page.getByTestId('active-set');
+      const elapsed = await measureCompletion(page);
+      info.annotations.push({
+        type: 'Satzabschluss bis Bestätigung',
+        description: `${elapsed.toFixed(1)} ms (${info.project.name})`,
+      });
+      console.log(`Satzabschluss bis Bestätigung: ${elapsed.toFixed(1)} ms (${info.project.name})`);
+      expect(elapsed).toBeLessThan(100);
+      const band = page.getByTestId('confirm-band');
+      await expect(band).toContainText('Satz 1');
+      await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '1 von 9 Sätzen',
+      );
 
-    // Rückgängig nimmt den Satz zurück
-    await band.getByRole('button', { name: 'Rückgängig' }).click();
-    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '0 von 9 Sätzen',
-    );
+      // Rückgängig nimmt den Satz zurück
+      await band.getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '0 von 9 Sätzen',
+      );
 
-    // Abweichung mit Schnellchip, dann alle drei Sätze der ersten Übung
-    await active.getByRole('button', { name: '−2 Wdh.' }).click();
-    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
-    await completeButton(page).click();
-    // Der geänderte Wert gilt auch für den nächsten Satz (FR-26)
-    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
-    await completeButton(page).click();
-    await completeButton(page).click();
-    // Automatischer Wechsel zur zweiten Übung (FA-WORK-06)
-    const second = page.locator('[data-exercise="1"]');
-    await expect(second.getByRole('button', { expanded: true })).toBeVisible();
-    await expect(page.locator('[data-exercise="0"]')).toContainText('3 von 3 Sätzen');
+      // Abweichung mit Schnellchip, dann alle drei Sätze der ersten Übung
+      await active.getByRole('button', { name: '−2 Wdh.' }).click();
+      await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
+      await completeButton(page).click();
+      // Der geänderte Wert gilt auch für den nächsten Satz (FR-26)
+      await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('8');
+      await completeButton(page).click();
+      await completeButton(page).click();
+      // Automatischer Wechsel zur zweiten Übung (FA-WORK-06)
+      const second = page.locator('[data-exercise="1"]');
+      await expect(second.getByRole('button', { expanded: true })).toBeVisible();
+      await expect(page.locator('[data-exercise="0"]')).toContainText('3 von 3 Sätzen');
 
-    // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
-    await active.getByRole('button', { name: '+1 Wdh.' }).click();
-    await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
-    // Erst neu laden, wenn der Wert in IndexedDB steht (die Transaktion braucht unter Drosselung etwas)
-    await expect.poll(() => storedDraftReps(page)).toBe(11);
-    await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
-    await expect(
-      page.locator('[data-exercise="1"]').getByRole('button', { expanded: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId('active-set').getByRole('spinbutton', { name: 'Wiederholungen' }),
-    ).toHaveValue('11');
-    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '3 von 9 Sätzen',
-    );
+      // Mitten im Satz geänderter Wert übersteht das Neuladen (auch offline)
+      await active.getByRole('button', { name: '+1 Wdh.' }).click();
+      await expect(active.getByRole('spinbutton', { name: 'Wiederholungen' })).toHaveValue('11');
+      // Erst neu laden, wenn der Wert in IndexedDB steht (die Transaktion braucht unter Drosselung etwas)
+      await expect.poll(() => storedDraftReps(page)).toBe(11);
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+      await expect(
+        page.locator('[data-exercise="1"]').getByRole('button', { expanded: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByTestId('active-set').getByRole('spinbutton', { name: 'Wiederholungen' }),
+      ).toHaveValue('11');
+      await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '3 von 9 Sätzen',
+      );
 
-    // Korrektur eines erledigten Satzes der ersten Übung (FA-LOG-03)
-    await page.locator('[data-exercise="0"]').getByRole('button', { expanded: false }).click();
-    await page.getByRole('button', { name: /^Satz 1: .*korrigieren$/ }).click();
-    const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
-    await edit.getByRole('button', { name: 'Wiederholungen um 1 Wdh. erhöhen' }).click();
-    await edit.getByTestId('set-edit-save').click();
-    await expect(
-      page.getByRole('button', { name: /^Satz 1: .*× 9 erledigt, korrigieren$/ }),
-    ).toBeVisible();
-    await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
+      // Korrektur eines erledigten Satzes der ersten Übung (FA-LOG-03)
+      await page.locator('[data-exercise="0"]').getByRole('button', { expanded: false }).click();
+      await page.getByRole('button', { name: /^Satz 1: .*korrigieren$/ }).click();
+      const edit = page.getByRole('dialog', { name: 'Satz 1 korrigieren' });
+      await edit.getByRole('button', { name: 'Wiederholungen um 1 Wdh. erhöhen' }).click();
+      await edit.getByTestId('set-edit-save').click();
+      await expect(
+        page.getByRole('button', { name: /^Satz 1: .*× 9 erledigt, korrigieren$/ }),
+      ).toBeVisible();
+      await page.locator('[data-exercise="1"]').getByRole('button', { expanded: false }).click();
 
-    // Restliche sechs Sätze
-    for (let i = 0; i < 6; i++) await completeButton(page).click();
-    await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '9 von 9 Sätzen',
-    );
-    await expect(page.getByTestId('finish')).toBeVisible();
+      // Restliche sechs Sätze
+      for (let i = 0; i < 6; i++) await completeButton(page).click();
+      await expect(page.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '9 von 9 Sätzen',
+      );
+      await expect(page.getByTestId('finish')).toBeVisible();
 
-    // Wieder online: Das zweite Gerät sieht den Zwischenstand
-    await context.setOffline(false);
-    await expect(page.getByTestId('workout-sync')).toHaveText('Alles übertragen', {
-      timeout: 20_000,
-    });
-    const other = await device();
-    const pageB = await other.newPage();
-    await pageB.goto('/workout');
-    await expect(pageB.getByRole('heading', { level: 1, name: plan })).toBeVisible();
-    await expect(pageB.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
-      'aria-valuetext',
-      '9 von 9 Sätzen',
-    );
+      // Wieder online: Das zweite Gerät sieht den Zwischenstand
+      await context.setOffline(false);
+      await expect(page.getByTestId('workout-sync')).toHaveText('Alles übertragen', {
+        timeout: 20_000,
+      });
+      const other = await device();
+      const pageB = await other.newPage();
+      await pageB.goto('/workout');
+      await expect(pageB.getByRole('heading', { level: 1, name: plan })).toBeVisible();
+      await expect(pageB.getByRole('progressbar', { name: 'Fortschritt' })).toHaveAttribute(
+        'aria-valuetext',
+        '9 von 9 Sätzen',
+      );
 
-    // Beenden speichert die Einheit; das zweite Gerät hat danach kein Training mehr
-    await page.getByTestId('finish').click();
-    const confirm = page.getByRole('dialog', { name: 'Training beenden?' });
-    await confirm.getByRole('button', { name: 'Training speichern' }).click();
-    // Danach die Detailansicht der Einheit (FA-WORK-12, Inhalt mit #67)
-    await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
-    await expect(page.getByText('Training gespeichert')).toBeVisible();
-    await page.goto('/workout');
-    await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
-    await other.close();
-  });
+      // Beenden speichert die Einheit; das zweite Gerät hat danach kein Training mehr
+      await page.getByTestId('finish').click();
+      const confirm = page.getByRole('dialog', { name: 'Training beenden?' });
+      await confirm.getByRole('button', { name: 'Training speichern' }).click();
+      // Danach die Detailansicht der Einheit (FA-WORK-12, Inhalt mit #67)
+      await expect(page).toHaveURL(/\/result\/[0-9a-f-]{36}$/);
+      await expect(page.getByText('Training gespeichert')).toBeVisible();
+      await page.goto('/workout');
+      await expect(page.getByRole('heading', { name: 'Kein Training aktiv' })).toBeVisible();
+      await other.close();
+    },
+  );
 
   test('fragt bei einem zweiten Start nach und setzt fort (FR-01)', async ({ browser }, info) => {
     const { page } = await person(browser, info);

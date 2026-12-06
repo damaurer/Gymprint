@@ -241,7 +241,12 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium ${{ matrix.browser }}
       - name: End-to-End-Tests
         working-directory: frontend
-        run: pnpm e2e --project=${{ matrix.project }}
+        run: pnpm e2e --project=${{ matrix.project }} --grep-invert @zeitkritisch
+      # Zeitmessungen (Leistung, Satzabschluss, Sprachbefehle) einzeln, damit der zweite Worker sie nicht verfälscht
+      - name: Zeitkritische Tests
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: pnpm e2e --project=${{ matrix.project }} --grep @zeitkritisch --workers=1
       - name: Leistung zusammenfassen
         if: ${{ !cancelled() }}
         run: |

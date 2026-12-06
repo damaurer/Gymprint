@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, CDPSession, Page } from '@playwright/test';
 
 import { expect, signedIn, test } from './fixtures';
 
@@ -19,6 +19,16 @@ const BUDGET = { lcp: 2500, tbt: 200 };
  * `@defer`, siehe ADR 0116).
  */
 const PROVISIONAL: Record<string, { lcp: number; tbt: number }> = {};
+/**
+ * Rechenzeit des Prüfstücks {@link benchmark} in Millisekunden auf dem Rechner, auf dem die vierfache Drosselung das
+ * Mittelklasse-Gerät nachbildet (Cloud-Sandbox mit vier Kernen, #280). Ein langsamerer Rechner, etwa ein Runner der CI
+ * mit zwei geteilten Kernen, wird weniger gedrosselt, damit das nachgebildete Gerät gleich schnell bleibt (wie die
+ * Kalibrierung über den Benchmark-Index in Lighthouse, #297).
+ */
+const REFERENCE_BENCHMARK_MS = 85;
+const CPU_RATE = 4;
+/** Messungen je Seite; gewertet wird der Median, damit ein einzelner Ausreißer des Rechners nicht entscheidet. */
+const RUNS = 3;
 const REPORT = join(__dirname, '../../target/e2e/performance.json');
 const STRICT = process.env['E2E_PERF_STRICT'] !== '0';
 /** Gym aus den Entwicklungsdaten (db/changelog/dev), wie in gyms.e2e.ts */
@@ -41,13 +51,46 @@ interface Result {
   tbt: number;
 }
 
+/** Festes Rechenstück ohne DOM: Ganzzahlarithmetik, Objekte, Zeichenketten und Sortieren. */
+function benchmark(): number {
+  const start = performance.now();
+  let x = 0;
+  const items: { v: number; s: string }[] = [];
+  for (let i = 0; i < 20_000_000; i++) {
+    x = (x * 31 + i) % 1_000_003;
+    if (i % 10_000 === 0) items.push({ v: x, s: String(x) });
+  }
+  items.sort((a, b) => a.v - b.v);
+  return performance.now() - start + (items.length > 0 ? 0 : x);
+}
+
+/** Drosselung für diesen Rechner: vierfach auf dem Referenzrechner, weniger auf langsameren, mindestens 1. */
+async function cpuRate(page: Page): Promise<{ rate: number; benchmarkMs: number }> {
+  const runs: number[] = [];
+  for (let i = 0; i < 3; i++) runs.push(await page.evaluate(benchmark));
+  const benchmarkMs = Math.round(Math.min(...runs));
+  const rate = Math.round(((CPU_RATE * REFERENCE_BENCHMARK_MS) / benchmarkMs) * 10) / 10;
+  return { rate: Math.min(CPU_RATE, Math.max(1, rate)), benchmarkMs };
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)]!;
+}
+
 async function measure(
   page: Page,
   context: BrowserContext,
   paths: readonly string[],
 ): Promise<Result[]> {
   const cdp = await context.newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const cpu = await cpuRate(page);
+  console.log('Leistung Drosselung', JSON.stringify(cpu));
+  test.info().annotations.push({
+    type: 'CPU-Drosselung',
+    description: `${cpu.rate}× (Prüfstück ${cpu.benchmarkMs} ms, Referenz ${REFERENCE_BENCHMARK_MS} ms)`,
+  });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu.rate });
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
@@ -73,30 +116,41 @@ async function measure(
 
   const results: Result[] = [];
   for (const path of paths) {
-    // Jede Seite wie beim ersten Besuch: ohne HTTP-Cache (Service Worker ist gesperrt)
-    await cdp.send('Network.clearBrowserCache');
-    await page.goto(path, { waitUntil: 'load' });
-    await page.locator('h1').first().waitFor({ state: 'attached' });
-    // Ruhe abwarten, damit späte lange Aufgaben noch zählen
-    await page.waitForTimeout(2000);
-    const { lcp, fcp, longTasks } = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            __gpMetrics: {
-              lcp: number;
-              fcp: number;
-              longTasks: { start: number; duration: number }[];
-            };
-          }
-        ).__gpMetrics,
-    );
-    const tbt = longTasks
-      .filter((task) => task.start >= fcp)
-      .reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0);
-    results.push({ path, lcp: Math.round(lcp), fcp: Math.round(fcp), tbt: Math.round(tbt) });
+    const runs: Result[] = [];
+    for (let run = 0; run < RUNS; run++) runs.push(await visit(page, cdp, path));
+    results.push({
+      path,
+      lcp: median(runs.map((r) => r.lcp)),
+      fcp: median(runs.map((r) => r.fcp)),
+      tbt: median(runs.map((r) => r.tbt)),
+    });
   }
   return results;
+}
+
+async function visit(page: Page, cdp: CDPSession, path: string): Promise<Result> {
+  // Jede Seite wie beim ersten Besuch: ohne HTTP-Cache (Service Worker ist gesperrt)
+  await cdp.send('Network.clearBrowserCache');
+  await page.goto(path, { waitUntil: 'load' });
+  await page.locator('h1').first().waitFor({ state: 'attached' });
+  // Ruhe abwarten, damit späte lange Aufgaben noch zählen
+  await page.waitForTimeout(2000);
+  const { lcp, fcp, longTasks } = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __gpMetrics: {
+            lcp: number;
+            fcp: number;
+            longTasks: { start: number; duration: number }[];
+          };
+        }
+      ).__gpMetrics,
+  );
+  const tbt = longTasks
+    .filter((task) => task.start >= fcp)
+    .reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0);
+  return { path, lcp: Math.round(lcp), fcp: Math.round(fcp), tbt: Math.round(tbt) };
 }
 
 function report(name: string, results: Result[]): void {
@@ -123,7 +177,7 @@ function report(name: string, results: Result[]): void {
   if (STRICT) expect(overBudget).toEqual([]);
 }
 
-test.describe('Leistung', () => {
+test.describe('Leistung', { tag: '@zeitkritisch' }, () => {
   test.use({ a11yAfterEach: false, serviceWorkers: 'block' });
   // Nur ein Projekt misst und schreibt den Bericht; `isMobile` gilt auch für die Tablets.
   test.beforeEach(() => {
@@ -131,12 +185,13 @@ test.describe('Leistung', () => {
   });
 
   test('LCP und Blockierzeit beim ersten Besuch ohne Anmeldung', async ({ page, context }) => {
+    test.setTimeout(120_000);
     report('public', await measure(page, context, PUBLIC_PAGES));
   });
 
   test.describe('angemeldet', () => {
     test.use(signedIn);
-    test.setTimeout(180_000);
+    test.setTimeout(480_000);
 
     test('LCP und Blockierzeit der wichtigsten Bildschirme', async ({ page, context }) => {
       report('signed-in', await measure(page, context, SIGNED_IN_PAGES));

@@ -122,46 +122,48 @@ test.describe('Trainingshistorie (#75)', () => {
     await other.close();
   });
 
-  test('bleibt mit 500 Einheiten flüssig und lädt beim Scrollen nach', async ({
-    browser,
-  }, info) => {
-    test.setTimeout(120_000);
-    const { page } = await person(browser, info);
-    const start = Date.UTC(2026, 10, 20, 17);
-    // Älteste zuerst, wie ein Gerät abschließt: Kommt eine frühere Einheit nach späteren an, rechnet der Server deren
-    // Bestleistungen neu (recalculateLater, #79); rückwärts angelegt wären das 500 × 500 Neuberechnungen.
-    await seed(
-      page,
-      Array.from({ length: 500 }, (_, index) => ({
-        ...push(
-          crypto.randomUUID(),
-          new Date(start - (499 - index) * 86_400_000).toISOString(),
-          80,
-        ),
-      })),
-    );
+  test(
+    'bleibt mit 500 Einheiten flüssig und lädt beim Scrollen nach',
+    { tag: '@zeitkritisch' },
+    async ({ browser }, info) => {
+      test.setTimeout(120_000);
+      const { page } = await person(browser, info);
+      const start = Date.UTC(2026, 10, 20, 17);
+      // Älteste zuerst, wie ein Gerät abschließt: Kommt eine frühere Einheit nach späteren an, rechnet der Server deren
+      // Bestleistungen neu (recalculateLater, #79); rückwärts angelegt wären das 500 × 500 Neuberechnungen.
+      await seed(
+        page,
+        Array.from({ length: 500 }, (_, index) => ({
+          ...push(
+            crypto.randomUUID(),
+            new Date(start - (499 - index) * 86_400_000).toISOString(),
+            80,
+          ),
+        })),
+      );
 
-    await page.goto('/history');
-    await expect(page.getByTestId('history-count')).toHaveText('500 Einheiten', {
-      timeout: 30_000,
-    });
-    const entries = page.getByTestId('history-entry');
-    await expect(entries).toHaveCount(30);
+      await page.goto('/history');
+      await expect(page.getByTestId('history-count')).toHaveText('500 Einheiten', {
+        timeout: 30_000,
+      });
+      const entries = page.getByTestId('history-entry');
+      await expect(entries).toHaveCount(30);
 
-    // Ans Ende scrollen lädt die nächsten Einträge, ohne dass die Seite hängt
-    const longest = await page.evaluate(async () => {
-      let worst = 0;
-      for (let round = 0; round < 5; round++) {
-        const before = performance.now();
-        window.scrollTo(0, document.body.scrollHeight);
-        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 200)));
-        worst = Math.max(worst, performance.now() - before - 200);
-      }
-      return worst;
-    });
-    expect(await entries.count()).toBeGreaterThan(30);
-    expect(longest).toBeLessThan(500);
-    await page.getByTestId('history-entry').first().getByRole('link').click();
-    await expect(page.getByTestId('history-detail')).toBeVisible();
-  });
+      // Ans Ende scrollen lädt die nächsten Einträge, ohne dass die Seite hängt
+      const longest = await page.evaluate(async () => {
+        let worst = 0;
+        for (let round = 0; round < 5; round++) {
+          const before = performance.now();
+          window.scrollTo(0, document.body.scrollHeight);
+          await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 200)));
+          worst = Math.max(worst, performance.now() - before - 200);
+        }
+        return worst;
+      });
+      expect(await entries.count()).toBeGreaterThan(30);
+      expect(longest).toBeLessThan(500);
+      await page.getByTestId('history-entry').first().getByRole('link').click();
+      await expect(page.getByTestId('history-detail')).toBeVisible();
+    },
+  );
 });

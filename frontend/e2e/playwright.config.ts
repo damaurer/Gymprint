@@ -10,7 +10,13 @@ const baseURL = process.env['E2E_BASE_URL'] ?? 'http://localhost:8080';
 const ci = !!process.env['CI'];
 /** Eigener Chromium, z. B. in Umgebungen mit vorinstalliertem Browser. */
 const chromiumPath = process.env['E2E_CHROMIUM_PATH'];
-const chromium = chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {};
+/**
+ * Sonst der volle Chromium im neuen Headless-Modus statt der Headless-Shell: Die Shell zeigt keine Benachrichtigungen
+ * an (`registration.getNotifications` bleibt leer), Push- und Pausen-Benachrichtigungen ließen sich nicht prüfen.
+ */
+const chromium = chromiumPath
+  ? { launchOptions: { executablePath: chromiumPath } }
+  : { channel: 'chromium' };
 
 export default defineConfig({
   testDir: '.',
@@ -19,6 +25,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
+  // Die Runner der CI (zwei geteilte Kerne neben App, PostgreSQL und Keycloak) sind deutlich langsamer als ein
+  // Entwicklerrechner; lange Abläufe brauchen dort mehr Zeit (#297). `test.slow()` verdreifacht auch diesen Wert.
+  timeout: ci ? 60_000 : 30_000,
+  expect: { timeout: ci ? 10_000 : 5_000 },
   workers: ci ? 2 : undefined,
   reporter: ci
     ? [['github'], ['html', { outputFolder: '../../target/e2e/report', open: 'never' }]]
