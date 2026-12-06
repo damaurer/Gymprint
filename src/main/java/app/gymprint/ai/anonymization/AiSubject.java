@@ -1,6 +1,7 @@
 package app.gymprint.ai.anonymization;
 
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
@@ -22,7 +23,7 @@ import org.springframework.util.StringUtils;
 public record AiSubject(UUID ownerId, String language, ZoneId zone, boolean healthConsent, Map<String, MaskKind> identity, Set<String> excludedTexts) {
 
     /** Standardzone, solange kein Gerät eine gemeldet hat. */
-    static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Berlin");
+    static final ZoneId DEFAULT_ZONE = ZoneOffset.UTC;
 
     public AiSubject {
         language = "en".equals(language) ? "en" : "de";

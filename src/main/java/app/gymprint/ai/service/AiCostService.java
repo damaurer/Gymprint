@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,13 +141,13 @@ public class AiCostService {
         return costs.daily(ownerId, from, until).stream().map(day -> new DayCost(day.date(), day.currency(), day.costMicros())).toList();
     }
 
-    /** Zeitzone der Person für Tagesgrenzen, ohne Angabe Europe/Berlin (wie beim Erfassen der Kosten). */
+    /** Zeitzone der Person für Tagesgrenzen, ohne Angabe UTC (wie beim Erfassen der Kosten). */
     public ZoneId zoneOf(UUID ownerId) {
         return zone(ownerId);
     }
 
     private ZoneId zone(UUID ownerId) {
         ZoneId zone = profiles.timeZone(ownerId);
-        return zone == null ? AiUsage.ZONE : zone;
+        return zone == null ? ZoneOffset.UTC : zone;
     }
 }

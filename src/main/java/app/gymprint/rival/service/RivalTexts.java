@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,8 +51,8 @@ public class RivalTexts {
     }
 
     /** Was der Empfänger braucht, um Texte zu erzeugen. */
-    /** Zeitzone, solange kein Gerät eine gemeldet hat (wie bei Erinnerungen und Kontingent). */
-    public static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Berlin");
+    /** Zeitzone, solange kein Gerät eine gemeldet hat (UTC wie bei Programm, Ernährung und Kontingent). */
+    public static final ZoneId DEFAULT_ZONE = ZoneOffset.UTC;
 
     public record Recipient(boolean hideDetails, String weightUnit, ZoneId zone) {
         public Recipient {

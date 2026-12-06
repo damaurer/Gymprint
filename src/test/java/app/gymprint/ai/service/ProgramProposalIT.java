@@ -334,7 +334,7 @@ class ProgramProposalIT extends AbstractRepositoryIT {
             user.ownerId(),
             ProgramProposalService.MANUAL_LIMIT
         );
-        jdbc.update("update program_settings set manual_triggers_on = ? where owner_id = ?", java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin")), user.ownerId());
+        jdbc.update("update program_settings set manual_triggers_on = ? where owner_id = ?", java.time.LocalDate.now(programs.zoneOf(user.ownerId(), null)), user.ownerId());
         assertThatThrownBy(() -> proposalService.begin(user.ownerId(), ProgramProposalService.Trigger.MANUAL, new ProgramProposalService.GymRequest(null, true), null))
             .isInstanceOf(GymprintException.class)
             .extracting(e -> ((GymprintException) e).getErrorKey())
