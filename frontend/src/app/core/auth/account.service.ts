@@ -34,6 +34,10 @@ export class AccountService {
 
   readonly account = this.accountState.asReadonly();
   readonly authenticated = computed(() => this.accountState() !== null);
+  /** Administration (ROLE_ADMIN, wie `ADMIN_ROLE` im Guard): Einstieg in der Navigation. */
+  readonly isAdmin = computed(
+    () => this.accountState()?.authorities.includes('ROLE_ADMIN') ?? false,
+  );
   /**
    * Die Sitzung ist abgelaufen, während die App lief (401 auf einen API-Aufruf). Die Person und alle lokalen
    * Daten bleiben erhalten; die App bittet nur um eine erneute Anmeldung (docs/02 §3.1).

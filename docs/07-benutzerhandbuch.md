@@ -1308,7 +1308,7 @@ Dazu kommen die Kontrahenten-Karte im Dashboard (3.1) und die Zeile „Kontrahen
 
 Dieser Teil richtet sich an Personen mit der Rolle Administrator. Alle anderen sehen die Administration nicht.
 
-**So kommst du hin:** Einstellungen → Gruppe „Konto“ → **„Administration“** (Route `/admin`). Administratoren melden sich immer mit zweitem Faktor an.
+**So kommst du hin:** Administratoren sehen **„Administration“** (Schild-Symbol) direkt in der Navigation: auf Tablet und Desktop als letzten Eintrag, auf dem Smartphone als Symbol oben rechts in der Kopfzeile. Außerdem über Einstellungen → Gruppe „Konto“ → **„Administration“** (Route `/admin`). Administratoren melden sich immer mit zweitem Faktor an.
 
 **Grundsätze:**
 
