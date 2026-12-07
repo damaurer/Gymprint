@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Icon } from '../../shared/icon/icon';
@@ -10,11 +11,12 @@ import { AdminPage } from './admin-page';
 /**
  * Benutzer (FA-ADM-06): Gymprint verwaltet keine Benutzer selbst. Sperren, Rollen und Passwörter liegen in
  * Keycloak; hier steht nur der Absprung in die Konsole (Adresse aus `gymprint.admin.keycloak-console-url`).
- * Offene Punkte sind Kontolöschungen, bei denen Keycloak nicht erreichbar war (#52); Gymprint holt sie nach.
+ * Neue Personen legt die Administration nicht in Keycloak an, sondern lädt sie ein (FA-AUTH-02); der Hinweis führt
+ * dorthin. Offene Punkte sind Kontolöschungen, bei denen Keycloak nicht erreichbar war (#52); Gymprint holt sie nach.
  */
 @Component({
   selector: 'gp-admin-users',
-  imports: [AdminPage, Button, Card, Icon, TranslatePipe],
+  imports: [AdminPage, Button, Card, Icon, RouterLink, TranslatePipe],
   template: `
     <gp-admin-page
       [title]="'admin.users.title' | translate"
@@ -27,6 +29,13 @@ import { AdminPage } from './admin-page';
           </p>
         </gp-card>
       }
+      <gp-card class="users" data-testid="admin-users-invite">
+        <p>{{ 'admin.users.invite' | translate }}</p>
+        <a gpButton="secondary" routerLink="/admin/invitations">
+          {{ 'admin.users.toInvitations' | translate }}
+          <gp-icon name="arrow-right" />
+        </a>
+      </gp-card>
       <gp-card class="users">
         <ul class="tasks">
           <li>{{ 'admin.users.lock' | translate }}</li>

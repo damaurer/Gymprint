@@ -1408,7 +1408,7 @@ Im Designentwurf gibt es Ansichten für **Prüfliste**, **Moderation**, **Herste
 | Kennzahlen | Abschnitte Konten (aktive Konten), KI-Trainer (Anfragen heute, Fehlerquote, Kosten), Push-Benachrichtigungen (Zustellquote), Programme (Vorschläge, Annahme-, Teilannahme- und Ablehnungsquote, häufigste Gründe, fehlgeschlagene Vorschläge) und Kontrahenten. Alles ohne Personenbezug, alle fünf Minuten aktualisiert. |
 | Datenschutzhinweise | **„Neue Fassung“** anlegen (Deutsch und Englisch, Gültigkeitsdatum). **„Aktivieren“**: „Alle müssen erneut zustimmen. Die Fassung lässt sich danach nicht mehr ändern.“ (2.3). Den Entwurf der Texte enthält `docs/datenschutz/`. |
 | Einladungen | Personen per E-Mail einladen, Status sehen (offen, angenommen, abgelaufen, widerrufen), erneut senden, widerrufen. „Einladungen durch Mitglieder“: „Kontingent je Mitglied“ (0 schaltet sie ab). |
-| Benutzer | „Gymprint verwaltet Benutzer nicht selbst.“ Link **„Keycloak-Konsole öffnen“** zum Sperren, Rollen vergeben, Passwort zurücksetzen und zweiten Faktor verwalten; dazu die Zahl verzögerter Kontolöschungen. |
+| Benutzer | „Gymprint verwaltet Benutzer nicht selbst.“ Hinweis, dass neue Personen nicht in Keycloak angelegt, sondern eingeladen werden, mit **„Zu den Einladungen“**. Link **„Keycloak-Konsole öffnen“** zum Sperren, Rollen vergeben, Passwort zurücksetzen und zweiten Faktor verwalten; dazu die Zahl verzögerter Kontolöschungen. |
 | Gesundheit, Metriken, Konfiguration, Log-Level | Betrieb: Zustand der Dienste (Datenbank, Speicher, Anmeldedienst), Messwerte, alle Einstellungen mit Quelle (Geheimnisse ausgeblendet), Log-Level zur Laufzeit (gelten bis zum nächsten Neustart). |
 
 ---
