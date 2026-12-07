@@ -199,6 +199,9 @@ describe('Administration', () => {
     expect(link.getAttribute('href')).toBe(OVERVIEW.keycloakConsoleUrl);
     expect(link.getAttribute('rel')).toContain('noopener');
     expect(screen.getByText(/nicht öffentlich erreichbar/)).toBeTruthy();
+    const invite = screen.getByRole('link', { name: /Zu den Einladungen/ });
+    expect(invite.getAttribute('href')).toBe('/admin/invitations');
+    await expectNoA11yViolations(harness.fixture.nativeElement);
   });
 
   it('shows rows as cards on a phone', async () => {

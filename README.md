@@ -146,7 +146,7 @@ Danach mit einem der lokalen Testkonten anmelden:
 | App (gebaut, über das Backend) | <http://localhost:8080> |
 | App mit Live-Reload | <http://localhost:4200> |
 | Keycloak-Verwaltung (`admin` / `admin`) | <http://localhost:9080/admin> |
-| Mailpit (Einladungen, Passwort vergessen) | <http://localhost:8025> |
+| Mailpit (Einladungen aus Administration → Einladungen, Passwort vergessen) | <http://localhost:8025> |
 
 > [!TIP]
 > Ein Beispielprogramm „Push Pull Beine“ legt im Profil `dev` ein `POST /api/dev/program` für die angemeldete Person an, einen offenen Vorschlag dazu `POST /api/dev/program/proposal`. Für den KI-Trainer lokal den Schlüssel als Umgebungsvariable `GYMPRINT_AI_KEY_ANTHROPIC` setzen und unter Administration → KI-Konfiguration anlegen, testen und aktivieren.

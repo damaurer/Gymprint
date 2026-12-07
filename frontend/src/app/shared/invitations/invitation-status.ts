@@ -15,6 +15,8 @@ import { InvitationStatus } from '../../core/invitations/invitation';
       align-items: center;
       gap: var(--gp-space-2);
       font-weight: 600;
+      /* Tabellenzellen brechen sonst mitten im Wort um („Angenomme-n“) */
+      white-space: nowrap;
     }
 
     .dot {
