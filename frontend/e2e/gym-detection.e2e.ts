@@ -185,6 +185,10 @@ test.describe('Aktuelles Gym (#86)', () => {
     expect(JSON.parse(nearby[0]!)).toMatchObject({ latitude: 50.936, longitude: 6.928 });
     await sheet.getByRole('button', { name: /Iron Temple Köln/ }).click();
     await expect(sheet).toBeHidden();
+    // Erst neu laden, wenn die Wahl in IndexedDB steht; sonst kann das Neuladen sie überholen
+    await expect
+      .poll(async () => (await localRecord(page, 'meta', 'currentGym'))?.['value'])
+      .toMatchObject({ name: 'Iron Temple Köln' });
 
     // Beim nächsten Öffnen bleibt die Wahl ohne erneute Auswahl
     await page.goto('/');

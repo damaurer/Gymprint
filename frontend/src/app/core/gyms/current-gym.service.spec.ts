@@ -168,6 +168,16 @@ describe('CurrentGymService (#86)', () => {
     expect(service.current()).toEqual({ gymId: 'home', source: 'fixed' });
   });
 
+  it('fragt beim Start nicht erneut, wenn die Zustimmung schon eine Bestimmung ausgelöst hat', async () => {
+    const { service, locate, detections } = await setup();
+    await service.detect();
+    expect(locate).toHaveBeenCalledTimes(1);
+    service.start();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(locate).toHaveBeenCalledTimes(1);
+    expect(detections()).toHaveLength(1);
+  });
+
   it('fragt nach dem Widerruf nicht mehr ab, auch nicht beim Zurückkehren', async () => {
     const { service, locate, clock, detections } = await setup();
     service.start();
