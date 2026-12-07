@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Route, Router, TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -62,6 +62,24 @@ function stubWidth(width: number) {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+}
+
+/** Lädt die Person mit ROLE_ADMIN wirklich in den AccountService (ensureLoaded ist nur gestubbt). */
+async function signInAsAdmin() {
+  const loading = TestBed.inject(AccountService).load();
+  TestBed.inject(HttpTestingController)
+    .expectOne('/api/account')
+    .flush({
+      login: 'admin',
+      name: 'Ada Admin',
+      email: null,
+      authorities: ['ROLE_USER', 'ROLE_ADMIN'],
+      appVersion: null,
+      id: 'p1',
+      language: 'de',
+      timeZone: 'Europe/Berlin',
+    });
+  await loading;
 }
 
 describe('Shell', () => {
@@ -154,6 +172,36 @@ describe('Shell', () => {
       within(nav).getByRole('link', { name: 'KI-Trainer Aktion nötig: Tageskontingent' }),
     ).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Zurück' })).toBeNull();
+  });
+
+  it('shows the administration in the header on a phone, only for administrators', async () => {
+    const harness = await RouterTestingHarness.create('/plans');
+    expect(screen.queryByTestId('header-admin')).toBeNull();
+    await signInAsAdmin();
+    harness.detectChanges();
+    const admin = within(screen.getByRole('banner')).getByRole('link', { name: 'Administration' });
+    expect(admin.getAttribute('href')).toBe('/admin');
+    // Die Bottom-Navigation behält ihre fünf Plätze
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(5);
+    await expectNoA11yViolations(harness.fixture.nativeElement);
+  });
+
+  it('lists the administration last in sidebar and rail for administrators', async () => {
+    stubWidth(1440);
+    const harness = await RouterTestingHarness.create('/');
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    expect(within(nav).queryByRole('link', { name: 'Administration' })).toBeNull();
+    await signInAsAdmin();
+    harness.detectChanges();
+    const labels = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.textContent?.trim());
+    expect(labels.at(-2)).toBe('Administration');
+    expect(within(nav).getByRole('link', { name: 'Administration' }).getAttribute('href')).toBe(
+      '/admin',
+    );
+    expect(screen.queryByTestId('header-admin')).toBeNull();
   });
 
   it('uses the rail on a tablet with the back target of a detail page', async () => {

@@ -33,6 +33,19 @@
     </h1>
     <div class="action">
       <ng-container [ngTemplateOutlet]="state.headerAction()" />
+      @if (mode() === 'bar' && account.isAdmin()) {
+        <a
+          gpButton="icon"
+          class="admin"
+          data-testid="header-admin"
+          routerLink="/admin"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="'nav.admin' | translate"
+        >
+          <gp-icon name="shield-check" />
+        </a>
+      }
     </div>
     @if (mode() === 'sidebar' && !aiActive()) {
       <button
