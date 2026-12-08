@@ -14,7 +14,7 @@
 name: gymprint
 services:
   postgresql:
-    image: postgres:18.7
+    image: postgres:19.0
     environment:
       POSTGRES_DB: gymprint
       POSTGRES_USER: gymprint
