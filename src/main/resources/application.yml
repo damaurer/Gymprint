@@ -24,7 +24,7 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     # Ohne Angabe würde Liquibase alle Kontexte ausführen, also auch die Entwicklungsdaten (dev)
-    contexts: prod
+    contexts: main
   cache:
     type: caffeine
     caffeine:

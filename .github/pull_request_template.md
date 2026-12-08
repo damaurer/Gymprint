@@ -8,7 +8,7 @@ Closes #
 
 ## Definition of Done (#2)
 - [ ] Alle Akzeptanzkriterien erfüllt und hier abgehakt; `Closes #…` oben gesetzt.
-- [ ] Tests grün: Unit- und Integrationstests (Testcontainers), bei Oberflächen E2E mit Playwright inklusive axe-Prüfung. Die CI prüft nur PRs `develop` → `qs` und `qs` → `prod` (ADR 0111); bis dahin lokal, Befehle in `CLAUDE.md`.
+- [ ] Tests grün: Unit- und Integrationstests (Testcontainers), bei Oberflächen E2E mit Playwright inklusive axe-Prüfung. Die CI prüft nur PRs `develop` → `qs` und `qs` → `main` (ADR 0111); bis dahin lokal, Befehle in `CLAUDE.md`.
 - [ ] Alle Texte über Übersetzungsdateien (de, en), keine festen Texte (NFA-08).
 - [ ] Barrierefreiheit: keine schweren axe-Befunde, Trefferflächen mindestens 48 × 48 px (im aktiven Training 56 × 56 px), Zustände nie nur über Farbe.
 - [ ] Offline-Verhalten: schreibende Aktionen lokal und über die Warteschlange; reine Online-Funktionen offline deaktiviert und erklärt (FA-PWA-03, FA-PWA-04).

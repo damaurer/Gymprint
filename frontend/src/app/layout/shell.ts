@@ -23,6 +23,7 @@ import {
   RouteConfigLoadStart,
   Router,
   RouterLink,
+  RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -64,6 +65,7 @@ const XLARGE = '(min-width: 1200px)';
     MainNav,
     NgTemplateOutlet,
     RouterLink,
+    RouterLinkActive,
     RouterOutlet,
     Skeleton,
     StatusBar,

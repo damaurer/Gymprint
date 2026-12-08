@@ -24,11 +24,14 @@ const STATISTICS: NavItem = { path: '/statistics', label: 'nav.statistics', icon
 const RIVALS: NavItem = { path: '/rivals', label: 'nav.rivals', icon: 'rivals' };
 const NUTRITION: NavItem = { path: '/nutrition', label: 'nav.nutrition', icon: 'nutrition' };
 const SETTINGS: NavItem = { path: '/settings', label: 'nav.settings', icon: 'settings' };
+const ADMIN: NavItem = { path: '/admin', label: 'nav.admin', icon: 'shield-check' };
 
 /**
  * Hauptnavigation in drei Formen. Kontrahenten erscheinen in Schiene und Seitenleiste nur bei
  * eingeschaltetem Modus (docs/04 §4.1); in der Bottom-Navigation zeigt dann das Home-Symbol einen
  * Punkt für ungelesene Mitteilungen. Statistik steht nur in der Seitenleiste (Klärung #23 Punkt 6).
+ * Administration steht für Administratoren in Schiene und Seitenleiste als letztes Ziel; auf dem Smartphone
+ * ist sie ein Symbol in der Kopfzeile (Shell), damit die Bottom-Navigation bei fünf Plätzen bleibt.
  */
 @Component({
   selector: 'gp-main-nav',
@@ -49,13 +52,14 @@ export class MainNav {
 
   protected readonly items = computed<readonly NavItem[]>(() => {
     const rivals = this.state.rivalsEnabled() ? [RIVALS] : [];
+    const admin = this.account.isAdmin() ? [ADMIN] : [];
     switch (this.mode()) {
       case 'bar':
         return [HOME, PLANS, NUTRITION, SETTINGS];
       case 'rail':
-        return [HOME, PLANS, ...rivals, NUTRITION, SETTINGS];
+        return [HOME, PLANS, ...rivals, NUTRITION, SETTINGS, ...admin];
       case 'sidebar':
-        return [HOME, PLANS, STATISTICS, ...rivals, NUTRITION, SETTINGS];
+        return [HOME, PLANS, STATISTICS, ...rivals, NUTRITION, SETTINGS, ...admin];
     }
   });
 

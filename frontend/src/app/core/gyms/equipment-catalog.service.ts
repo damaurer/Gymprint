@@ -48,12 +48,16 @@ export class EquipmentCatalogService {
   start(): void {
     if (this.started) return;
     this.started = true;
-    effect(
-      () => {
-        if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
-          untracked(() => void this.refresh());
-      },
-      { injector: this.injector },
+    // catalog() wird auch aus computed() gelesen (GymPage.exerciseCount über ExecutabilityService); effect() ist dort
+    // verboten (NG0602), daher außerhalb des reaktiven Kontexts anlegen
+    untracked(() =>
+      effect(
+        () => {
+          if (this.store.ready() && this.connectivity.online() && !this.account.sessionExpired())
+            untracked(() => void this.refresh());
+        },
+        { injector: this.injector },
+      ),
     );
   }
 

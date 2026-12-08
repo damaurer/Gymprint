@@ -8,7 +8,7 @@ import { createPlan, fakeRecognition, installPackage, say, storedInputs } from '
  * gemessen wird die Zeit vom Text bis zur Bestätigung (TNFA-00: unter 1,5 s ohne Verbindung).
  */
 
-test.describe('Grundbefehle per Sprache (#74)', () => {
+test.describe('Grundbefehle per Sprache (#74)', { tag: '@zeitkritisch' }, () => {
   test('erfasst ein Training mit 5 Übungen und 15 Sätzen im Flugmodus nur per Sprache', async ({
     browser,
   }) => {

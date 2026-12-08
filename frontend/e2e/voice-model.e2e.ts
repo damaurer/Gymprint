@@ -51,7 +51,7 @@ const ANSWERS: Record<string, { body: ReturnType<typeof interpretation>; delayMs
   'Pause überspringen': { body: interpretation('end'), delayMs: 2_500 },
 };
 
-test.describe('Sprachbefehle mit dem Sprachmodell (#113)', () => {
+test.describe('Sprachbefehle mit dem Sprachmodell (#113)', { tag: '@zeitkritisch' }, () => {
   test('versteht frei formulierte Befehle, fällt nach 1,5 s auf die Grundbefehle zurück und fragt den Trainer', async ({
     browser,
   }) => {

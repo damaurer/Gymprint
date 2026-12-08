@@ -20,7 +20,10 @@ const ci = !!process.env['CI'];
 const chromiumPath = process.env['E2E_CHROMIUM_PATH'];
 /** Lokal ohne ffmpeg: `E2E_VIDEO=off` (der Nachweis braucht Video, siehe docs/abnahme.md). */
 export const video = process.env['E2E_VIDEO'] !== 'off';
-const chromium = chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {};
+/** Sonst der volle Chromium im neuen Headless-Modus statt der Headless-Shell (keine Benachrichtigungen, #297). */
+const chromium = chromiumPath
+  ? { launchOptions: { executablePath: chromiumPath } }
+  : { channel: 'chromium' };
 
 export default defineConfig<AbnahmeOptions>({
   testDir: '.',

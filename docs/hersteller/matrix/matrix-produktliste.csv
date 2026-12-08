@@ -1,0 +1,231 @@
+article_number,model_name,product_line,equipment_type,weight_kind,weight_min,weight_max,weight_step,weight_unit,adjustments,exercises,status,external_id
+G3-S10,Aura Chest Press,Aura,Chest press (selectorized),,,,,,,,current,g3-s10
+G3-S12,Aura Pectoral Fly,Aura,Pec deck,,,,,,,,current,g3-s12
+G3-S13,Aura Converging Chest Press,Aura,Chest press (selectorized),,,,,,,,current,g3-s13
+G3-S20,Aura Shoulder Press,Aura,Shoulder press (selectorized),,,,,,,,current,g3-s20
+G3-S21,Aura Lateral Raise,Aura,Lateral raise machine,,,,,,,,current,g3-s21
+G3-S22,Aura Rear Delt / Pec Fly,Aura,Pec fly/rear delt combo,,,,,,,,current,g3-s22
+G3-S23,Aura Converging Shoulder Press,Aura,Shoulder press (selectorized),,,,,,,,current,g3-s23
+G3-S30,Aura Lat Pulldown,Aura,Lat pulldown,,,,,,,,current,g3-s30
+G3-S31,Aura Seated Row,Aura,Seated row machine (selectorized),,,,,,,,current,g3-s31
+G3-S33,Aura Diverging Lat Pulldown,Aura,Lat pulldown,,,,,,,,current,g3-s33
+G3-S34,Aura Diverging Seated Row,Aura,Seated row machine (selectorized),,,,,,,,current,g3-s34
+G3-S40,Aura Arm Curl,Aura,Biceps curl machine,,,,,,,,current,g3-s40
+G3-S42,Aura Triceps Press,Aura,Seated dip machine,,,,,,,,current,g3-s42
+G3-S45,Aura Triceps Extension,Aura,Triceps extension machine,,,,,,,,current,g3-s45
+G3-S51,Aura Abdominal Crunch,Aura,Abdominal crunch machine,,,,,,,,current,g3-s51
+G3-S52,Aura Back Extension,Aura,Back extension machine,,,,,,,,current,g3-s52
+G3-S55,Aura Rotary Torso,Aura,Rotary torso,,,,,,,,current,g3-s55
+G3-S60,Aura Dip / Chin Assist,Aura,Assisted dip/chin,,,,,,,,current,g3-s60
+G3-S70,Aura Leg Press,Aura,Seated leg press (selectorized),,,,,,,,current,g3-s70
+G3-S71,Aura Leg Extension,Aura,Leg extension,,,,,,,,current,g3-s71
+G3-S72,Aura Seated Leg Curl,Aura,Seated leg curl,,,,,,,,current,g3-s72
+G3-S73,Aura Prone Leg Curl,Aura,Lying leg curl,,,,,,,,current,g3-s73
+G3-S74,Aura Hip Adductor,Aura,Hip adduction machine,,,,,,,,current,g3-s74
+G3-S75,Aura Hip Abductor,Aura,Hip abduction machine,,,,,,,,current,g3-s75
+G3-S76,Aura Rotary Hip,Aura,Multi hip,,,,,,,,current,g3-s76
+G3-S77,Aura Calf Press,Aura,Seated calf raise,,,,,,,,current,g3-s77
+G3-MS20,Aura Adjustable Cable Crossover,Aura,Cable crossover,,,,,,,,current,g3-ms20
+G3-MS24,Aura Adjustable Pulley,Aura,Adjustable cable column,,,,,,,,current,g3-ms24
+G3-MS51,Aura Lat Pulldown (Multi-Station),Aura,Lat pulldown,,,,,,,,current,g3-ms51
+G3-MS52,Aura Triceps Pressdown (Multi-Station),Aura,Adjustable cable column,,,,,,,,current,g3-ms52
+G3-MS53,Aura Low Row (Multi-Station),Aura,Seated cable row,,,,,,,,current,g3-ms53
+G3-MS40,Aura 4-Stack Multi-Station,Aura,Multi-station,,,,,,,,current,g3-ms40
+G3-MS50,Aura 5-Stack Multi-Station,Aura,Multi-station,,,,,,,,current,g3-ms50
+G3-MS80,Aura 8-Stack Multi-Station,Aura,Multi-station,,,,,,,,current,g3-ms80
+G3-MSFT,Aura Functional Trainer,Aura,Functional trainer,,,,,,,,current,g3-msft
+G7-S13,Ultra Converging Chest Press,Ultra,Chest press (selectorized),,,,,,,,current,g7-s13
+G7-S21,Ultra Lateral Raise,Ultra,Lateral raise machine,,,,,,,,current,g7-s21
+G7-S22,Ultra Pec Fly / Rear Delt,Ultra,Pec fly/rear delt combo,,,,,,,,current,g7-s22
+G7-S23,Ultra Converging Shoulder Press,Ultra,Shoulder press (selectorized),,,,,,,,current,g7-s23
+G7-S33,Ultra Diverging Lat Pulldown,Ultra,Lat pulldown,,,,,,,,current,g7-s33
+G7-S34,Ultra Diverging Seated Row,Ultra,Seated row machine (selectorized),,,,,,,,current,g7-s34
+G7-S40,Ultra Independent Biceps Curl,Ultra,Biceps curl machine,,,,,,,,current,g7-s40
+G7-S41,Ultra Dependent Arm Curl,Ultra,Biceps curl machine,,,,,,,,current,g7-s41
+G7-S42,Ultra Triceps Press,Ultra,Seated dip machine,,,,,,,,current,g7-s42
+G7-S45,Ultra Triceps Extension,Ultra,Triceps extension machine,,,,,,,,current,g7-s45
+G7-S51,Ultra Abdominal Crunch,Ultra,Abdominal crunch machine,,,,,,,,current,g7-s51
+G7-S52,Ultra Back Extension,Ultra,Back extension machine,,,,,,,,current,g7-s52
+G7-S55,Ultra Rotary Torso,Ultra,Rotary torso,,,,,,,,current,g7-s55
+G7-S70,Ultra Leg Press,Ultra,Seated leg press (selectorized),,,,,,,,current,g7-s70
+G7-S71,Ultra Leg Extension,Ultra,Leg extension,,,,,,,,current,g7-s71
+G7-S72,Ultra Seated Leg Curl,Ultra,Seated leg curl,,,,,,,,current,g7-s72
+G7-S73,Ultra Prone Leg Curl,Ultra,Lying leg curl,,,,,,,,current,g7-s73
+G7-S74,Ultra Hip Adductor,Ultra,Hip adduction machine,,,,,,,,current,g7-s74
+G7-S75,Ultra Hip Abductor,Ultra,Hip abduction machine,,,,,,,,current,g7-s75
+G7-S77,Ultra Calf Extension,Ultra,Seated calf raise,,,,,,,,current,g7-s77
+G7-S78,Ultra Glute,Ultra,Glute kickback machine,,,,,,,,current,g7-s78
+G7-S79,Ultra Hip Thrust,Ultra,Hip thrust machine,,,,,,,,current,g7-s79
+VS-S13,Versa Converging Chest Press,Versa,Chest press (selectorized),,,,,,,,current,vs-s13
+VS-S22,Versa Pec Fly / Rear Delt,Versa,Pec fly/rear delt combo,,,,,,,,current,vs-s22
+VS-S23,Versa Converging Shoulder Press,Versa,Shoulder press (selectorized),,,,,,,,current,vs-s23
+VS-S33,Versa Diverging Lat Pulldown,Versa,Lat pulldown,,,,,,,,current,vs-s33
+VS-S34,Versa Diverging Seated Row,Versa,Seated row machine (selectorized),,,,,,,,current,vs-s34
+VS-S40,Versa Biceps Curl,Versa,Biceps curl machine,,,,,,,,current,vs-s40
+VS-S42,Versa Triceps Press,Versa,Seated dip machine,,,,,,,,current,vs-s42
+VS-S52,Versa Back Extension,Versa,Back extension machine,,,,,,,,current,vs-s52
+VS-S53,Versa Abdominal,Versa,Abdominal crunch machine,,,,,,,,current,vs-s53
+VS-S70,Versa Leg Press / Calf Press,Versa,Seated leg press (selectorized),,,,,,,,current,vs-s70
+VS-S71,Versa Leg Extension,Versa,Leg extension,,,,,,,,current,vs-s71
+VS-S72,Versa Seated Leg Curl,Versa,Seated leg curl,,,,,,,,current,vs-s72
+VS-S74,Versa Hip Abductor / Adductor,Versa,Abductor/adductor combo,,,,,,,,current,vs-s74
+VS-S78,Versa Glute,Versa,Glute kickback machine,,,,,,,,current,vs-s78
+VS-S131,Versa Multi Press,Versa,Chest press (selectorized),,,,,,,,current,vs-s131
+VS-S331,Versa Lat Pulldown / Seated Row,Versa,Lat pulldown/low row combo,,,,,,,,current,vs-s331
+VS-S401,Versa Biceps / Triceps,Versa,Biceps curl machine,,,,,,,,current,vs-s401
+VS-S531,Versa Ab / Low Back,Versa,Abdominal crunch machine,,,,,,,,current,vs-s531
+VS-S601,Versa Chin / Dip Assist,Versa,Assisted dip/chin,,,,,,,,current,vs-s601
+VS-S711,Versa Leg Extension / Leg Curl,Versa,Leg extension/curl combo,,,,,,,,current,vs-s711
+MD-AP,Versa MD Adjustable Pulley,Versa,Adjustable cable column,,,,,,,,current,md-ap
+MD-S70,Versa MD Leg Press,Versa,Seated leg press (selectorized),,,,,,,,current,md-s70
+MD-S711,Versa MD Leg Extension / Leg Curl,Versa,Leg extension/curl combo,,,,,,,,current,md-s711
+VS-VFT-18,Versa Functional Trainer with 18-inch Storage,Versa,Functional trainer,,,,,,,,current,vs-vft-18
+VS-VFT-30,Versa Functional Trainer with 30-inch Storage,Versa,Functional trainer,,,,,,,,current,vs-vft-30
+GO-S13,Go Series Chest Press,Go,Chest press (selectorized),,,,,,,,current,go-s13
+GO-S23,Go Series Shoulder Press,Go,Shoulder press (selectorized),,,,,,,,current,go-s23
+GO-S33,Go Series Lat Pulldown,Go,Lat pulldown,,,,,,,,current,go-s33
+GO-S34,Go Series Seated Row,Go,Seated row machine (selectorized),,,,,,,,current,go-s34
+GO-S40,Go Series Biceps Curl,Go,Biceps curl machine,,,,,,,,current,go-s40
+GO-S42,Go Series Seated Triceps Press,Go,Seated dip machine,,,,,,,,current,go-s42
+GO-S53,Go Series Abdominal,Go,Abdominal crunch machine,,,,,,,,current,go-s53
+GO-S70,Go Series Leg Press,Go,Seated leg press (selectorized),,,,,,,,current,go-s70
+GO-S71,Go Series Leg Extension,Go,Leg extension,,,,,,,,current,go-s71
+GO-S72,Go Series Seated Leg Curl,Go,Seated leg curl,,,,,,,,current,go-s72
+GO-AB,Go Series Adjustable Bench,Go,Adjustable bench,,,,,,,,current,go-ab
+GO-FT,Go Series Functional Trainer,Go,Functional trainer,,,,,,,,current,go-ft
+G1-MS20,G1 Adjustable Cable Crossover,G1,Cable crossover,,,,,,,,current,g1-ms20
+G1-MS40,G1 4-Stack Multi-Station,G1,Multi-station,,,,,,,,current,g1-ms40
+G1-MS50,G1 5-Stack Multi-Station,G1,Multi-station,,,,,,,,current,g1-ms50
+G1-MS80,G1 8-Stack Multi-Station,G1,Multi-station,,,,,,,,current,g1-ms80
+G1-MG30,Xult 3-Stack Multi-Gym,Xult,Multi-station,,,,,,,,current,g1-mg30
+MG-PL12,Magnum Vertical Bench Press,Magnum,Chest press (plate-loaded),,,,,,,,current,mg-pl12
+MG-PL13,Magnum Supine Bench Press,Magnum,Chest press (plate-loaded),,,,,,,,current,mg-pl13
+MG-PL14,Magnum Incline Bench Press,Magnum,Incline chest press,,,,,,,,current,mg-pl14
+MG-PL15,Magnum Vertical Decline Bench Press,Magnum,Decline chest press,,,,,,,,current,mg-pl15
+MG-PL21,Magnum Seated Lateral Raise,Magnum,Lateral raise machine,,,,,,,,current,mg-pl21
+MG-PL22,Magnum Decline Pec Fly,Magnum,Pec deck,,,,,,,,current,mg-pl22
+MG-PL23,Magnum Shoulder Press,Magnum,Shoulder press (plate-loaded),,,,,,,,current,mg-pl23
+MG-PL33,Magnum Lat Pulldown,Magnum,Lat pulldown (plate-loaded),,,,,,,,current,mg-pl33
+MG-PL34,Magnum Seated Row,Magnum,Row machine (plate-loaded),,,,,,,,current,mg-pl34
+MG-PL35,Magnum T-Bar Row,Magnum,T-bar row,,,,,,,,current,mg-pl35
+MG-PL36,Magnum Incline Lever Row,Magnum,Row machine (plate-loaded),,,,,,,,current,mg-pl36
+MG-PL37,Magnum High Row,Magnum,High row,,,,,,,,current,mg-pl37
+MG-PL38,Magnum Low Row,Magnum,Row machine (plate-loaded),,,,,,,,current,mg-pl38
+MG-PL41,Magnum Elevated Biceps Curl,Magnum,Biceps curl machine,,,,,,,,current,mg-pl41
+MG-PL50,Magnum Ab Crunch Bench,Magnum,Abdominal crunch machine,,,,,,,,current,mg-pl50
+MG-PL62,Magnum Smith Machine,Magnum,Smith machine,,,,,,,,current,mg-pl62
+MG-PL70,Magnum 45-Degree Leg Press,Magnum,Leg press 45°,,,,,,,,current,mg-pl70
+MG-PL71,Magnum Hack Squat,Magnum,Hack squat,,,,,,,,current,mg-pl71
+MG-PL72,Magnum Kneeling Leg Curl,Magnum,Kneeling leg curl,,,,,,,,current,mg-pl72
+MG-PL73,Magnum Reclining Leg Extension,Magnum,Leg extension,,,,,,,,current,mg-pl73
+MG-PL75,Magnum Standing Hip Abductor,Magnum,Hip abduction machine,,,,,,,,current,mg-pl75
+MG-PL76,Magnum Standing Calf,Magnum,Standing calf raise,,,,,,,,current,mg-pl76
+MG-PL77,Magnum Seated Calf,Magnum,Seated calf raise,,,,,,,,current,mg-pl77
+MG-PL78,Magnum Glute Trainer,Magnum,Glute kickback machine,,,,,,,,current,mg-pl78
+MG-PL79,Magnum Squat Lunge,Magnum,Squat lunge machine,,,,,,,,current,mg-pl79
+MG-PL80,Magnum Pendulum Squat,Magnum,Pendulum squat,,,,,,,,current,mg-pl80
+MG-PL81,Magnum Belt Squat,Magnum,Belt squat,,,,,,,,current,mg-pl81
+MG-PL82,Magnum Standing Hip Thrust,Magnum,Hip thrust machine,,,,,,,,current,mg-pl82
+MG-405,Magnum Reverse Back Extension,Magnum,Reverse hyper,,,,,,,,current,mg-405
+MG-921,Magnum Lat Pulldown,Magnum,Lat pulldown,,,,,,,,current,mg-921
+MG-923,Magnum Adjustable Pulley,Magnum,Adjustable cable column,,,,,,,,current,mg-923
+MG-924,Magnum Adjustable Crossover,Magnum,Cable crossover,,,,,,,,current,mg-924
+MG-926,Magnum Low Row,Magnum,Seated cable row,,,,,,,,current,mg-926
+MG-942,Magnum Triceps Pushdown,Magnum,Adjustable cable column,,,,,,,,current,mg-942
+MG-946,Magnum Lat Pulldown / Low Row,Magnum,Lat pulldown/low row combo,,,,,,,,current,mg-946
+MG-A45,Magnum Olympic Shoulder Bench,Magnum,Shoulder press bench station,,,,,,,,current,mg-a45
+MG-A52,Magnum Back Extension Bench,Magnum,Back extension bench,,,,,,,,current,mg-a52
+MG-A59,Magnum Flat Bench,Magnum,Flat bench,,,,,,,,current,mg-a59
+MG-A61,Magnum Adjustable Decline Bench,Magnum,Decline bench,,,,,,,,current,mg-a61
+MG-A62,Magnum Preacher Curl,Magnum,Preacher bench,,,,,,,,current,mg-a62
+MG-A63C,Magnum VKR with Chin,Magnum,Power tower,,,,,,,,current,mg-a63c
+MG-A71,Magnum Standing Arm Curl,Magnum,Preacher bench,,,,,,,,current,mg-a71
+MG-A73,Magnum Power Station,Magnum,Power tower,,,,,,,,current,mg-a73
+MG-A77,Magnum Adjustable Ab Bench,Magnum,Ab bench,,,,,,,,current,mg-a77
+MG-A78,Magnum Olympic Flat Bench,Magnum,Flat bench press station,,,,,,,,current,mg-a78
+MG-A78S,Magnum Olympic Flat Bench with Safety Arms,Magnum,Flat bench press station,,,,,,,,current,mg-a78s
+MG-A79,Magnum Olympic Incline Bench,Magnum,Incline bench press station,,,,,,,,current,mg-a79
+MG-A80,Magnum Olympic Decline Bench,Magnum,Decline bench press station,,,,,,,,current,mg-a80
+MG-A81,Magnum Squat Rack,Magnum,Squat stand,,,,,,,,current,mg-a81
+MG-A82,Magnum Multi-Adjustable Bench LP,Magnum,Adjustable bench,,,,,,,,current,mg-a82
+MG-A85,Magnum Multi-Adjustable Bench,Magnum,Adjustable bench,,,,,,,,current,mg-a85
+MG-A86,Magnum Multi-Adjustable Bench with Decline,Magnum,Adjustable bench,,,,,,,,current,mg-a86
+MG-A87,Magnum Utility Bench,Magnum,Adjustable bench,,,,,,,,current,mg-a87
+MG-A96,Magnum Glute Ham Bench,Magnum,Glute ham developer,,,,,,,,current,mg-a96
+MG-A645,Magnum Breaker Olympic Shoulder Bench,Magnum,Shoulder press bench station,,,,,,,,current,mg-a645
+MG-A678,Magnum Breaker Olympic Flat Bench,Magnum,Flat bench press station,,,,,,,,current,mg-a678
+MG-A679,Magnum Breaker Olympic Incline Bench,Magnum,Incline bench press station,,,,,,,,current,mg-a679
+MG-A680,Magnum Breaker Olympic Decline Bench,Magnum,Decline bench press station,,,,,,,,current,mg-a680
+MG-C895,Magnum 3-Way Olympic Bench,Magnum,Flat bench press station,,,,,,,,current,mg-c895
+MG-MX47,Magnum MX Power Rack,Magnum,Power rack,,,,,,,,current,mg-mx47
+MG-MX47691,Magnum MX Combo Power / Half Rack,Magnum,Power rack,,,,,,,,current,mg-mx47691
+MG-MX690,Magnum MX Half Rack,Magnum,Half rack,,,,,,,,current,mg-mx690
+MG-MX691,Magnum MX Double Half Rack,Magnum,Half rack,,,,,,,,current,mg-mx691
+MG-MXPLAT,Magnum MX Platform,Magnum,Lifting platform,,,,,,,,current,mg-mxplat
+MG-PLAT,Magnum Platform,Magnum,Lifting platform,,,,,,,,current,mg-plat
+MG-PRO47,Magnum Pro Power Rack,Magnum,Power rack,,,,,,,,current,mg-pro47
+MG-PRO47C,Magnum Pro Configurable Power Rack,Magnum,Power rack,,,,,,,,current,mg-pro47c
+MG-PRO690,Magnum Pro Half Rack,Magnum,Half rack,,,,,,,,current,mg-pro690
+MG-PRO690C,Magnum Pro Configurable Half Rack,Magnum,Half rack,,,,,,,,current,mg-pro690c
+MG-PRO690EX,Magnum Pro XL Half Rack,Magnum,Half rack,,,,,,,,current,mg-pro690ex
+MG-PRO691,Magnum Pro Double Half Rack,Magnum,Half rack,,,,,,,,current,mg-pro691
+MG-PRO691C,Magnum Pro Configurable Double Half Rack,Magnum,Half rack,,,,,,,,current,mg-pro691c
+MG-PROPLAT,Magnum Pro Platform,Magnum,Lifting platform,,,,,,,,current,mg-proplat
+MG-VRSPLAT,Magnum Varsity Platform,Magnum,Lifting platform,,,,,,,,current,mg-vrsplat
+MD-FW52,Versa MD MI Back Trainer,Versa,Back extension machine,,,,,,,,current,md-fw52
+G1-FW161,Varsity Smith Machine,Varsity,Smith machine,,,,,,,,current,g1-fw161
+VY-400,Varsity Perfect Squat,Varsity,Squat lunge machine,,,,,,,,current,vy-400
+VY-401,Varsity Leg Extension,Varsity,Leg extension,,,,,,,,current,vy-401
+VY-402,Varsity Prone Leg Curl,Varsity,Lying leg curl,,,,,,,,current,vy-402
+VY-431,Varsity Biceps Curl,Varsity,Biceps curl machine,,,,,,,,current,vy-431
+VY-432,Varsity Triceps Extension,Varsity,Triceps extension machine,,,,,,,,current,vy-432
+VY-M49,Varsity Angled Smith Machine,Varsity,Smith machine,,,,,,,,current,vy-m49
+VY-D85A,Varsity Multi-Adjustable Bench,Varsity,Adjustable bench,,,,,,,,current,vy-d85a
+MX-SLED,Xult Push Sled,Xult,Sled,,,,,,,,current,mx-sled
+XULT-RIG,Xult Configurable Rig,Xult,Functional training rig,,,,,,,,current,xult-configurable-rig
+,Performance Plus Treadmill,Performance Plus,Treadmill,,,,,,,,current,cardio-performance-plus-treadmill
+,Onyx Treadmill,Onyx,Treadmill,,,,,,,,current,cardio-onyx-treadmill
+,Onyx Ascent Trainer,Onyx,Elliptical,,,,,,,,current,cardio-onyx-ascent-trainer
+,Onyx ClimbMill,Onyx,Stepmill,,,,,,,,current,cardio-onyx-climbmill
+,Onyx Recumbent Cycle,Onyx,Recumbent bike,,,,,,,,current,cardio-onyx-recumbent-cycle
+,Onyx Upright Cycle,Onyx,Upright bike,,,,,,,,current,cardio-onyx-upright-cycle
+,Performance Treadmill,Performance,Treadmill,,,,,,,,current,cardio-performance-treadmill
+,Performance Ascent Trainer,Performance,Elliptical,,,,,,,,current,cardio-performance-ascent-trainer
+,Performance Lower Body Ascent Trainer,Performance,Elliptical,,,,,,,,current,cardio-performance-lower-body-ascent-trainer
+,Performance Elliptical,Performance,Elliptical,,,,,,,,current,cardio-performance-elliptical
+,Performance ClimbMill,Performance,Stepmill,,,,,,,,current,cardio-performance-climbmill
+,Performance Recumbent Cycle,Performance,Recumbent bike,,,,,,,,current,cardio-performance-recumbent-cycle
+,Performance Upright Cycle,Performance,Upright bike,,,,,,,,current,cardio-performance-upright-cycle
+,Endurance Treadmill,Endurance,Treadmill,,,,,,,,current,cardio-endurance-treadmill
+,Endurance Elliptical,Endurance,Elliptical,,,,,,,,current,cardio-endurance-elliptical
+,Endurance ClimbMill,Endurance,Stepmill,,,,,,,,current,cardio-endurance-climbmill
+,Endurance Stepper,Endurance,Stepper,,,,,,,,current,cardio-endurance-stepper
+,Endurance Recumbent Cycle,Endurance,Recumbent bike,,,,,,,,current,cardio-endurance-recumbent-cycle
+,Endurance Upright Cycle,Endurance,Upright bike,,,,,,,,current,cardio-endurance-upright-cycle
+,Lifestyle Treadmill,Lifestyle,Treadmill,,,,,,,,current,cardio-lifestyle-treadmill
+,Lifestyle Elliptical,Lifestyle,Elliptical,,,,,,,,current,cardio-lifestyle-elliptical
+,Lifestyle ClimbMill,Lifestyle,Stepmill,,,,,,,,current,cardio-lifestyle-climbmill
+,Lifestyle Recumbent Cycle,Lifestyle,Recumbent bike,,,,,,,,current,cardio-lifestyle-recumbent-cycle
+,Lifestyle Upright Cycle,Lifestyle,Upright bike,,,,,,,,current,cardio-lifestyle-upright-cycle
+T3xm,T3xm Treadmill,Cardio,Treadmill,,,,,,,,current,cardio-t3xm
+R3xm,R3xm Recumbent Cycle,Cardio,Recumbent bike,,,,,,,,current,cardio-r3xm
+,Virtual Training Cycle,Cardio,Indoor cycle,,,,,,,,current,cardio-virtual-training-cycle
+,CXP Target Training Cycle,Group Training,Indoor cycle,,,,,,,,current,gt-cxp
+,CXM Training Cycle,Group Training,Indoor cycle,,,,,,,,current,gt-cxm
+,CXC Training Cycle,Group Training,Indoor cycle,,,,,,,,current,gt-cxc
+,Total Body Cycle,Group Training,Total body cycle,,,,,,,,current,gt-total-body-cycle
+,Upper Body Cycle UBC-M,Group Training,Arm ergometer,,,,,,,,current,gt-ubc-m
+,Upper Body Cycle UBC-P,Group Training,Arm ergometer,,,,,,,,current,gt-ubc-p
+,S-Drive Metrics,Group Training,Sled treadmill,,,,,,,,current,gt-s-drive-metrics
+,S-Drive Performance Trainer,Group Training,Sled treadmill,,,,,,,,current,gt-s-drive
+,S-Force Performance Trainer,Group Training,Resisted push trainer,,,,,,,,current,gt-s-force
+,RXP Rower,Group Training,Rowing machine,,,,,,,,current,gt-rxp-rower
+,Rower,Group Training,Rowing machine,,,,,,,,current,gt-rower
+,Connexus Edge,Group Training,Functional training rig,,,,,,,,current,gt-connexus-edge
+,Connexus Functional Trainer,Group Training,Functional trainer,,,,,,,,current,gt-connexus-functional-trainer
+,Connexus Hub,Group Training,Functional training rig,,,,,,,,current,gt-connexus-hub
+,Connexus Crest,Group Training,Functional training rig,,,,,,,,current,gt-connexus-crest
+,Connexus Column,Group Training,Functional training rig,,,,,,,,current,gt-connexus-column
+,Connexus Compact,Group Training,Functional training rig,,,,,,,,current,gt-connexus-compact
+,Connexus Step+,Group Training,Step platform,,,,,,,,current,gt-connexus-step-plus
+,Stretch Platform,Group Training,Stretching station,,,,,,,,current,gt-stretch-platform

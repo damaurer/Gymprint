@@ -176,6 +176,29 @@ class ManufacturerSyncIT extends AbstractRepositoryIT {
     }
 
     @Test
+    void theMatrixListLoadsWithTypesAndHoldsOnlyTheOpenOnes() throws Exception {
+        // Eigene Modellliste von Matrix (ADR 0117): Probelauf, Aktivieren, Abfrage; ohne Gewichtsangaben
+        TestUser admin = admin(newUser());
+        UUID source = source(admin, manufacturer(admin, "Matrix " + token()));
+        String csv = Files.readString(Path.of("docs/hersteller/matrix/matrix-produktliste.csv"));
+        long rows = csv.lines().skip(1).filter(line -> !line.isBlank()).count();
+
+        JsonNode trial = upload(admin, source, csv, "2026-12-06");
+        assertThat(trial.get("status").asString()).isEqualTo("success");
+        assertThat(trial.get("errors").asInt()).isZero();
+        assertThat(trial.get("created").asLong()).isEqualTo(rows);
+        perform(admin, post(BASE + "/" + source + "/activate"), null).andExpect(status().isOk());
+        JsonNode run = read(perform(admin, post(BASE + "/" + source + "/run"), null).andExpect(status().isOk()));
+        assertThat(run.get("created").asLong()).isEqualTo(rows);
+
+        assertThat(jdbc.queryForObject("select count(*) from equipment_model where source_id = ? and catalog_hold", Long.class, source)).isEqualTo(14);
+        assertThat(jdbc.queryForObject("select count(*) from equipment_model where source_id = ? and not catalog_hold and device_type_id is null", Long.class, source)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from equipment_model where source_id = ? and weight_max is not null", Long.class, source)).isZero();
+        assertThat(jdbc.queryForObject("select device_type_id from equipment_model where source_id = ? and external_id = 'mg-pl70'", String.class, source)).isEqualTo("eq-leg-press-45");
+        assertThat(jdbc.queryForObject("select device_type_id from equipment_model where source_id = ? and external_id = 'cardio-performance-treadmill'", String.class, source)).isEqualTo("eq-treadmill");
+    }
+
+    @Test
     void threeFailuresInARowPauseTheSourceWithAnAlarmValue() throws Exception {
         TestUser admin = admin(newUser());
         UUID source = activeFileSource(admin, token(), sample());

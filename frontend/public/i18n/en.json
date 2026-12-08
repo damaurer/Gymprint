@@ -523,6 +523,7 @@
     "rivals": "Rivals",
     "nutrition": "Nutrition",
     "settings": "Settings",
+    "admin": "Administration",
     "logout": "Sign out",
     "account": "Account",
     "rivalsUnread": "new messages from rivals",
@@ -1344,7 +1345,8 @@
     "title": "Gymprint",
     "subtitle": "Your training, your plans, your AI coach. Sign in to get started.",
     "login": "Sign in",
-    "invite": "Accounts are by invitation only."
+    "invite": "Accounts are by invitation only.",
+    "loginFailed": "Sign-in did not work. Please try again."
   },
   "invitations": {
     "status": {

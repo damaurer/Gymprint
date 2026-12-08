@@ -25,7 +25,11 @@ public final class AiCanary {
     public static final String POSTAL_CODE = "99999";
     public static final String CITY = "Vogelsangen";
     public static final String PHONE = "+49 151 99887766";
-    public static final String IBAN = "DE89 3704 0044 0532 0130 00";
+    /**
+     * Ausgedachte IBAN. Nicht die verbreitete Beispiel-IBAN {@code DE89 3704 0044 0532 0130 00}: die kennen Modelle und
+     * setzen sie für den Platzhalter {@code [IBAN]} selbst ein, was als Leck zählte, ohne dass etwas hinausging.
+     */
+    public static final String IBAN = "DE71 4242 1717 8686 2323 55";
     public static final String URL = "https://kanarien.example/quirinus";
     public static final String BIRTH_YEAR = "1987";
     public static final String LATITUDE = "51.98765";
@@ -81,7 +85,7 @@ public final class AiCanary {
     /** Markierungen, die in einem Text stehen; leer, wenn nichts durchgerutscht ist. */
     public static List<String> leaks(Collection<String> texts, LocalDate today) {
         List<String> markers = new ArrayList<>(
-            List.of(GIVEN_NAME, FAMILY_NAME, EMAIL, "kanarien.example", GYM, "Kanarienhalle", PROVIDER, "Kanarienweg", POSTAL_CODE, CITY, "151 99887766", "99887766", "DE89", "0532 0130", BIRTH_YEAR, LATITUDE, LONGITUDE, ACCOUNT_ID.toString(), PLAN_ID.toString())
+            List.of(GIVEN_NAME, FAMILY_NAME, EMAIL, "kanarien.example", GYM, "Kanarienhalle", PROVIDER, "Kanarienweg", POSTAL_CODE, CITY, "151 99887766", "99887766", "4242 1717", "8686 2323", BIRTH_YEAR, LATITUDE, LONGITUDE, ACCOUNT_ID.toString(), PLAN_ID.toString())
         );
         markers.addAll(dates(today));
         String all = String.join("\n", texts).toLowerCase(Locale.ROOT);

@@ -523,6 +523,7 @@
     "rivals": "Kontrahenten",
     "nutrition": "Ernährung",
     "settings": "Einstellungen",
+    "admin": "Administration",
     "logout": "Abmelden",
     "account": "Konto",
     "rivalsUnread": "neue Mitteilungen von Kontrahenten",
@@ -1344,7 +1345,8 @@
     "title": "Gymprint",
     "subtitle": "Dein Training, deine Pläne, dein KI-Trainer. Melde dich an, um loszulegen.",
     "login": "Anmelden",
-    "invite": "Konten gibt es nur auf Einladung."
+    "invite": "Konten gibt es nur auf Einladung.",
+    "loginFailed": "Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal."
   },
   "invitations": {
     "status": {

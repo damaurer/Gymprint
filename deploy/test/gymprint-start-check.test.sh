@@ -21,7 +21,7 @@ setup() {
     mkdir -p "$HOME_DIR/state/metrics" "$HOME_DIR/secrets" "$HOME_DIR/bin" "$HOME_DIR/maintenance/www" "$STUBS"
     cp "$BIN/gymprint-maintenance" "$HOME_DIR/bin/"
     touch "$HOME_DIR/maintenance/www/index.html" "$HOME_DIR/state/image.env"
-    printf 'GYMPRINT_DOMAIN=gymprint.example.org\nGYMPRINT_ROBOTS=all\nGYMPRINT_BACKUP_S3_BUCKET=gymprint-prod\n' > "$HOME_DIR/.env"
+    printf 'GYMPRINT_DOMAIN=gymprint.example.org\nGYMPRINT_ROBOTS=all\nGYMPRINT_BACKUP_S3_BUCKET=gymprint-main\n' > "$HOME_DIR/.env"
     printf 'GYMPRINT_VAPID_PUBLIC_KEY=BPublic\nGYMPRINT_AI_MONTHLY_BUDGET=50\nGYMPRINT_FEEDBACK_URL=https://github.com/damaurer/Gymprint/issues\n' > "$HOME_DIR/gymprint.env"
     # shellcheck disable=SC2016 # wörtlich wie in deploy.env.example
     printf '%s\n' 'GYMPRINT_COSIGN_IDENTITY_REGEXP=^https://github\.com/damaurer/Gymprint/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' > "$HOME_DIR/deploy.env"

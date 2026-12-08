@@ -249,6 +249,31 @@
     </dependencyManagement>
 
     <build>
+        <!-- Übungs-Grundbestand (#54) und Gerätekatalog (#132, ADR 0104): die Dateien bleiben unter docs/daten/ (eine
+             Quelle für Planung und Import) und kommen als Ressourcen mit targetPath in den Klassenpfad, wo der
+             Liquibase-Import sie liest. Als Ressourcen statt copy-resources, damit auch der Build in der IDE sie kopiert. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>docs/daten</directory>
+                <targetPath>db/data/exercise</targetPath>
+                <includes>
+                    <include>uebungen-grundbestand.json</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>docs/daten</directory>
+                <targetPath>db/data/gym</targetPath>
+                <includes>
+                    <include>geraetetypen.json</include>
+                    <include>geraetetypen-uebungen.json</include>
+                    <include>hersteller.json</include>
+                    <include>gym-vorlagen.json</include>
+                </includes>
+            </resource>
+        </resources>
         <testResources>
             <testResource>
                 <directory>src/test/resources</directory>
@@ -326,54 +351,6 @@
                             <archive>
                                 <addMavenDescriptor>false</addMavenDescriptor>
                             </archive>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <!-- Übungs-Grundbestand (#54): die Datei bleibt unter docs/daten/ (eine Quelle für Planung und Import) und
-                 kommt beim Bauen in den Klassenpfad, wo der Liquibase-Import sie liest -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>exercise-library</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.outputDirectory}/db/data/exercise</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>${project.basedir}/docs/daten</directory>
-                                    <includes>
-                                        <include>uebungen-grundbestand.json</include>
-                                    </includes>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                    <!-- Gerätekatalog (#132, ADR 0104): Gerätetypen, Zuordnung und Hersteller wie der Grundbestand -->
-                    <execution>
-                        <id>equipment-catalog</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.outputDirectory}/db/data/gym</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>${project.basedir}/docs/daten</directory>
-                                    <includes>
-                                        <include>geraetetypen.json</include>
-                                        <include>geraetetypen-uebungen.json</include>
-                                        <include>hersteller.json</include>
-                                        <include>gym-vorlagen.json</include>
-                                    </includes>
-                                </resource>
-                            </resources>
                         </configuration>
                     </execution>
                 </executions>

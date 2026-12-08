@@ -89,7 +89,7 @@ public class EquipmentPhotoService {
                         .prompt()
                         .system(EquipmentPhotoPrompt.system(types.stream().map(type -> new EquipmentPhotoPrompt.Type(type.id(), type.nameEn(), type.synonyms())).toList()))
                         .user(user -> user.text(EquipmentPhotoPrompt.user(client.run().language())).media(image))
-                        .options(ChatOptions.builder().maxTokens(600).temperature(0.0))
+                        .options(ChatOptions.builder().maxTokens(800).temperature(0.0))
                         .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
                         .advisors(advisor ->
                             advisor
