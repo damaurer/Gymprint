@@ -28,7 +28,10 @@ sudo install -d -o 65532 -g 65532 -m 700 caddy/data caddy/config logs/caddy
 openssl rand -base64 32 | sudo -u gymprint bin/gymprint-secret set GYMPRINT_DB_PASSWORD
 sudo -u gymprint bin/gymprint-secret set GYMPRINT_OIDC_CLIENT_SECRET
 sudo -u gymprint bin/gymprint-secret set GYMPRINT_KC_ADMIN_CLIENT_SECRET
+sudo -u gymprint bin/gymprint-secret set GYMPRINT_AI_KEY_ANTHROPIC   # API-Schlüssel aus der Claude Console (nie ein Abo-Zugang, ADR 0108)
 ```
+
+Der KI-Schlüssel wird nur beim Start von Gymprint gelesen. Wird er später gesetzt oder ersetzt, danach `bin/gymprint-deploy deploy <laufender Digest>` (Neustart). In der Administration (KI-Anbieter) muss die Schlüssel-Referenz der Konfiguration genau so heißen wie die Datei in `secrets/`; der Hinweis „Im Geheimnisspeicher vorhanden“ zeigt das vor dem Verbindungstest. Fehlt der Wert, scheitert der Verbindungstest gleich im ersten Schritt „Erreichbarkeit“ (0 ms) mit „Der Schlüssel fehlt im Geheimnisspeicher“.
 
 - `.env`: Domain, Kontaktadresse für Let's Encrypt. `GYMPRINT_ROBOTS` bleibt `noindex, nofollow`.
 - `gymprint.env`: Issuer des Realms `gymprint-staging`, Adresse der Keycloak-Konsole. Geheimnisse nur über `bin/gymprint-secret` in `secrets/`, nie in diesen Dateien.
