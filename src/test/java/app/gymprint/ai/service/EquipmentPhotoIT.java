@@ -69,6 +69,9 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     @Autowired
     private JsonMapper json;
 
+    @Autowired
+    private app.gymprint.web.ratelimit.RateLimitProperties rateLimits;
+
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
@@ -194,7 +197,9 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     void ownRateLimitPerPersonAndNoContentInLogs(CapturedOutput output) throws Exception {
         TestUser user = newUser();
         byte[] photo = jpeg(640, 480, true);
-        for (int i = 0; i < 20; i++) {
+        long capacity = rateLimits.rateLimits().get("equipment-photo").capacity();
+        assertThat(capacity).isEqualTo(100);
+        for (int i = 0; i < capacity; i++) {
             recognize(user, photo).andExpect(status().isOk());
         }
         recognize(user, photo).andExpect(status().isTooManyRequests());
