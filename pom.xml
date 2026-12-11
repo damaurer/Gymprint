@@ -40,7 +40,7 @@
         <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <!-- Basis-Image per Digest (Index für amd64 und arm64): Distroless Java 21, ohne Shell, Benutzer nonroot (65532) -->
-        <jib.base.image>gcr.io/distroless/java21-debian13:nonroot@sha256:128bd878463537eef7771b50fecf68faace9089f654a2d233f1c4f344e6817d9</jib.base.image>
+        <jib.base.image>gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3</jib.base.image>
         <jib.target.image>gymprint</jib.target.image>
         <!-- Trivy läuft als Container (Docker ist ohnehin Voraussetzung für Testcontainers) -->
         <trivy.image>aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb</trivy.image>

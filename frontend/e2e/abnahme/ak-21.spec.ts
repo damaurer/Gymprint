@@ -21,7 +21,9 @@ const SAMSTAG = new Date('2026-11-28T09:00:00Z');
  */
 test('AK 21: Montag ausgelassen, Dienstag Tag A, Woche erfüllt', async ({ browser }, info) => {
   const { page } = await neuePerson(browser, info);
-  await page.clock.setFixedTime(DIENSTAG);
+  // Laufende Uhr ab Dienstag statt fester Zeit: Mit fester Uhr tragen alle Änderungen am Training denselben Zeitpunkt,
+  // der Server verwirft gleich alte Stände (jüngster gewinnt), und die aufgeklappte Übung springt zurück
+  await page.clock.install({ time: DIENSTAG });
   const programm = await beispielprogramm(page, [1, 3, 5]);
   const [tagA, tagB, tagC] = programm.days;
 
@@ -45,7 +47,7 @@ test('AK 21: Montag ausgelassen, Dienstag Tag A, Woche erfüllt', async ({ brows
   // Mittwoch und Freitag trainiert (über die Synchronisation wie von einem zweiten Gerät)
   await einheitMelden(page, tagB!, '2026-11-25T17:00:00Z');
   await einheitMelden(page, tagC!, '2026-11-27T17:00:00Z');
-  await page.clock.setFixedTime(SAMSTAG);
+  await page.clock.setSystemTime(SAMSTAG);
   await page.goto('/program');
   await expect(page.getByTestId('program-progress')).toContainText('3 von 3', { timeout: 30_000 });
   await expect(woche.nth(0)).toHaveAttribute('data-state', 'moved');

@@ -238,7 +238,7 @@ Name, Passwort und zweiter Faktor lassen sich später unter Einstellungen → Ko
    - „Gym suchen“, darunter „In der Nähe“, dein „Festes Gym“ bzw. die „Standorte von …“ deines Anbieters und deine „Favoriten“,
    - darunter **„Ohne Gym trainieren“** und **„Gym anlegen“**.
    - Läuft gerade die Standortbestimmung, zeigt der Chip einen dezenten Ladezustand; der Bildschirm bleibt bedienbar.
-   - Hat Gymprint das Gym automatisch erkannt, erscheint einmalig der Toast **„Erkannt: Studio Mitte“** mit **„Ändern“**. Bei mehreren Treffern steht „Mehrere Gyms in der Nähe.“ mit „Auswählen“, ohne Treffer „Kein bekanntes Gym in der Nähe.“ mit „Gym hier anlegen“.
+   - Hat Gymprint das Gym automatisch erkannt, erscheint einmalig der Toast **„Erkannt: Studio Mitte“** mit **„Ändern“**. Bei mehreren Treffern steht „Mehrere Gyms in der Nähe.“ mit „Auswählen“, ohne Treffer „Kein bekanntes Gym in der Nähe.“ mit „Gym hier anlegen“, aber nur, wenn du kein festes Gym eingetragen hast, und höchstens einmal je App-Start.
 3. Der Link **„Statistik“** (3.2).
 4. **Karte „Neuer Plan vorgeschlagen“** (nur wenn ein Vorschlag offen ist, und dann weit oben, weil sie eine Entscheidung verlangt): ein Satz aus der Begründung, die Zahl der Änderungen und Trainingstage, wie lange der Vorschlag noch gilt, und **„Ansehen“** (öffnet 5.6).
 5. **„Volumen · Woche“:** das Volumen der laufenden Woche in großer Schrift, darunter Trainingszeit, Sätze und Einheiten, bei Ausdauer zusätzlich Zeit und Distanz (E-81).

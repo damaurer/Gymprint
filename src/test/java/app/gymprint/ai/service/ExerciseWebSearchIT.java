@@ -36,6 +36,8 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -66,6 +68,9 @@ import tools.jackson.databind.json.JsonMapper;
 class ExerciseWebSearchIT extends AbstractRepositoryIT {
 
     private static final String SEARCH = "/websearch/search";
+
+    @Autowired
+    private Clock clock;
 
     @Autowired
     private AgentRunService service;
@@ -352,7 +357,8 @@ class ExerciseWebSearchIT extends AbstractRepositoryIT {
         run(later, "Kennst du Zwiebelturm Press?");
         ExerciseProposal open = onlyProposal(later);
         // Sieben Tage später
-        jdbc.update("update exercise_proposal set expires_at = now() - interval '1 minute' where id = ?", open.getId());
+        // Zeitpunkt aus derselben Uhr wie Spiegel und Ablauf (nicht now() der Datenbank)
+        jdbc.update("update exercise_proposal set expires_at = ? where id = ?", Timestamp.from(clock.instant().minus(Duration.ofMinutes(1))), open.getId());
         Map<String, Object> expired = tx.execute(status -> proposalMirror.read(later.ownerId(), open.getId()).orElseThrow());
         assertThat(expired).containsEntry("status", "expired");
         mockMvc

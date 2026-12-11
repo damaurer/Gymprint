@@ -86,7 +86,12 @@ async function allowDetection(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Gym automatisch erkennen?' });
   await expect(dialog).toContainText('Der Standort wird nicht gespeichert');
   await dialog.getByRole('button', { name: 'Zustimmen' }).click();
-  await expect(toggle).toBeChecked();
+  await expect(dialog).toBeHidden();
+  // Die Erkennung startet sofort und kann schon die Auswahl öffnen; dahinter ist der Schalter für die
+  // Bedienungshilfen verborgen (Bottom Sheet auf dem Smartphone), steht aber auf an
+  await expect(
+    page.getByRole('switch', { name: /Gym automatisch erkennen/, includeHidden: true }),
+  ).toBeChecked();
 }
 
 async function openGym(page: Page, id: string, name: string): Promise<void> {

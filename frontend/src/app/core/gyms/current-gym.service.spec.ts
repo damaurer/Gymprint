@@ -41,7 +41,13 @@ async function setup({
   online = true,
   consent = true,
   location = AT_HOME as OneTimeLocation | Error,
-}: { online?: boolean; consent?: boolean; location?: OneTimeLocation | Error } = {}) {
+  homeGymId = 'home' as string | null,
+}: {
+  online?: boolean;
+  consent?: boolean;
+  location?: OneTimeLocation | Error;
+  homeGymId?: string | null;
+} = {}) {
   const factory = new IDBFactory();
   Object.assign(Dexie.dependencies, { indexedDB: factory, IDBKeyRange });
   const clock = { now: Date.parse('2026-11-27T08:00:00.000Z') };
@@ -74,7 +80,7 @@ async function setup({
   await db.records('gym-preference').put({
     id: 'pref',
     version: 1,
-    homeGymId: 'home',
+    homeGymId,
     providerId: null,
     favorites: [],
     lastUsed: {},
@@ -139,18 +145,38 @@ describe('CurrentGymService (#86)', () => {
     await vi.waitFor(() => expect(service.name()).toBe('Kraftwerk'));
   });
 
-  it('lässt ohne Treffer das feste Gym stehen und bietet „Gym hier anlegen“ an', async () => {
-    const { service, http, toasts, router, detections } = await setup({ location: ELSEWHERE });
+  it('lässt ohne Treffer das feste Gym stehen, ohne Hinweis', async () => {
+    const { service, http, toasts, detections } = await setup({ location: ELSEWHERE });
     const done = service.detect();
     (await vi.waitFor(() => http.expectOne('/api/gyms/nearby'))).flush({ gyms: [] });
     await done;
     expect(detections()).toEqual([{ outcome: 'none', via: 'server' }]);
     await vi.waitFor(() => expect(service.current()).toEqual({ gymId: 'home', source: 'fixed' }));
+    expect(toasts.show).not.toHaveBeenCalled();
+  });
+
+  it('bietet ohne festes Gym und ohne Treffer einmal je Start „Gym hier anlegen“ an', async () => {
+    const { service, http, toasts, router, detections } = await setup({
+      location: ELSEWHERE,
+      homeGymId: null,
+    });
+    const done = service.detect();
+    (await vi.waitFor(() => http.expectOne('/api/gyms/nearby'))).flush({ gyms: [] });
+    await done;
+    expect(detections()).toEqual([{ outcome: 'none', via: 'server' }]);
+    expect(toasts.show).toHaveBeenCalledTimes(1);
     const [, options] = toasts.show.mock.calls[0]!;
     options.action();
     expect(router.navigate).toHaveBeenCalledWith(['/gyms/new'], { queryParams: { here: 1 } });
     expect(service.takeHere()).toEqual(ELSEWHERE);
     expect(service.takeHere()).toBeNull();
+
+    // Zweite Bestimmung (z. B. nach der Rückkehr in die App): kein zweiter Hinweis
+    const again = service.detect();
+    (await vi.waitFor(() => http.expectOne('/api/gyms/nearby'))).flush({ gyms: [] });
+    await again;
+    detections();
+    expect(toasts.show).toHaveBeenCalledTimes(1);
   });
 
   it('erkennt eine abgelehnte Freigabe und zählt sie anonym', async () => {
