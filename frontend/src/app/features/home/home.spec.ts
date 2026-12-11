@@ -13,6 +13,7 @@ import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import type { Plan } from '../../core/plans/plan';
 import type { ActiveWorkout } from '../../core/workout/workout';
+import { ProgramService } from '../../core/program/program.service';
 import { WorkoutService } from '../../core/workout/workout.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -105,6 +106,8 @@ async function setup(options: {
   active?: ActiveWorkout | null;
   offline?: boolean;
   gymName?: string | null;
+  /** Kein Programm und kein Vorschlag (sonst lädt das echte `ProgramService` nie und bleibt `undefined`). */
+  withoutProgram?: boolean;
 }) {
   const currentGym = {
     name: signal(options.gymName ?? null),
@@ -127,6 +130,19 @@ async function setup(options: {
         },
       },
       { provide: WorkoutService, useValue: { active: signal(options.active ?? null) } },
+      ...(options.withoutProgram
+        ? [
+            {
+              provide: ProgramService,
+              useValue: {
+                active: signal(null),
+                openProposal: signal(null),
+                proposal: signal(null),
+                todayVariant: () => null,
+              },
+            },
+          ]
+        : []),
       { provide: CurrentGymService, useValue: currentGym },
       {
         provide: ConnectivityService,
@@ -241,6 +257,34 @@ describe('Home (dashboard)', () => {
     expect(screen.getByRole('link', { name: /KI-Trainer schlägt einen Plan vor/ })).toBeTruthy();
     expect(screen.queryByTestId('home-week')).toBeNull();
     await expectNoA11yViolations(rendered.container);
+  });
+
+  it('puts the AI questionnaire first for a new account without plan (no program yet)', async () => {
+    const rendered = await setup({
+      view: view({ sessionCount: 0, recent: [] }),
+      suggested: null,
+      plans: [],
+      withoutProgram: true,
+    });
+    const welcome = screen.getByTestId('home-empty');
+    expect(
+      within(welcome).getByRole('heading', { name: 'Lass dir deinen Plan erstellen' }),
+    ).toBeTruthy();
+    expect(
+      within(welcome).getByRole('link', { name: 'Fragebogen starten' }).getAttribute('href'),
+    ).toBe('/onboarding');
+    expect(
+      within(welcome).getByRole('link', { name: 'Plan selbst erstellen' }).getAttribute('href'),
+    ).toBe('/plans/new');
+    await expectNoA11yViolations(rendered.container);
+  });
+
+  it('invites to the questionnaire after workouts without any plan', async () => {
+    await setup({ suggested: null, plans: [], withoutProgram: true });
+    expect(screen.getByTestId('home-week')).toBeTruthy();
+    expect(screen.getByTestId('home-onboarding-invite')).toBeTruthy();
+    expect(screen.queryByTestId('home-no-plan')).toBeNull();
+    expect(screen.queryByTestId('home-program-proposal')).toBeNull();
   });
 
   it('shows the welcome state while the first sync runs when the server knows nothing (#280)', async () => {

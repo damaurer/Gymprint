@@ -1673,6 +1673,20 @@
       "otherProgramGym": "Your program is planned for {{gym}}. Exercises missing here are marked."
     }
   },
+  "onboardingInvite": {
+    "eyebrow": "AI coach",
+    "title": "Let us build your plan",
+    "text": "Answer a few questions about your goal, experience, time and gym. The AI coach then puts together a weekly program for you.",
+    "steps": {
+      "questions": "Answer the questions, in the chat or as a form",
+      "proposal": "Review the proposal for your gym",
+      "decide": "Accept, adjust or decline"
+    },
+    "start": "Start questionnaire",
+    "form": "Use the form instead",
+    "create": "Have a program created",
+    "manual": "Create a plan yourself"
+  },
   "programProposal": {
     "start": {
       "title": "No program yet",

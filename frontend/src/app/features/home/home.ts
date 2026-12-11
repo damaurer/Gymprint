@@ -38,6 +38,7 @@ import { Card } from '../../shared/ui/card/card';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { GymChip } from '../gym-choice/gym-chip';
 import { NutritionToday } from './nutrition-today';
+import { OnboardingInvite, onboardingInviteVisible } from '../onboarding/onboarding-invite';
 
 /** Vor 11 Uhr „Guten Morgen“, vor 18 Uhr „Hallo“, danach „Guten Abend“. */
 export function greetingKey(now: Date): string {
@@ -89,6 +90,7 @@ interface Bar {
     GymChip,
     Icon,
     NutritionToday,
+    OnboardingInvite,
     ProgramProposalPanel,
     RouterLink,
     Skeleton,
@@ -111,6 +113,12 @@ export class Home implements OnInit {
   /** Programmkarte ohne Programm (#76, #107): „Programm erstellen lassen“ bzw. Stand des Vorschlags. */
   protected readonly withoutProgram = computed(() => this.program.active() === null);
   protected readonly openProposal = this.program.openProposal;
+  private readonly inviteVisible = onboardingInviteVisible();
+  /**
+   * Noch kein Plan und kein Programm: der KI-Fragebogen ist der empfohlene Einstieg (Einladung statt „Ersten Plan
+   * erstellen“); den eigenen Plan gibt es daneben als zweiten Weg.
+   */
+  protected readonly invite = computed(() => this.inviteVisible() && this.suggested() === null);
 
   protected readonly view = this.dashboard.view;
   protected readonly suggested = this.dashboard.suggested;

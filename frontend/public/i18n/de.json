@@ -1673,6 +1673,20 @@
       "otherProgramGym": "Dein Programm ist für {{gym}} geplant. Übungen, die hier fehlen, sind markiert."
     }
   },
+  "onboardingInvite": {
+    "eyebrow": "KI-Trainer",
+    "title": "Lass dir deinen Plan erstellen",
+    "text": "Beantworte ein paar Fragen zu Ziel, Erfahrung, Zeit und Gym. Daraus stellt dir der KI-Trainer ein Wochenprogramm zusammen.",
+    "steps": {
+      "questions": "Fragen beantworten, im Chat oder als Formular",
+      "proposal": "Vorschlag für dein Gym ansehen",
+      "decide": "Übernehmen, anpassen oder ablehnen"
+    },
+    "start": "Fragebogen starten",
+    "form": "Lieber als Formular",
+    "create": "Programm erstellen lassen",
+    "manual": "Plan selbst erstellen"
+  },
   "programProposal": {
     "start": {
       "title": "Noch kein Programm",
