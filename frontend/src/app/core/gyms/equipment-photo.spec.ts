@@ -3,6 +3,9 @@ import {
   type PhotoCandidate,
   confidenceLevel,
   photoCandidates,
+  photoDevices,
+  photoTypeIds,
+  preselect,
   scaledSize,
 } from './equipment-photo';
 
@@ -55,7 +58,10 @@ describe('equipment photo rules', () => {
 
   it('keeps only types known to the mirror, with their exercises on this device', () => {
     const views = photoCandidates(
-      { candidates: [candidate('eq-leg-press-45', 0.8), candidate('eq-removed', 0.5)] },
+      {
+        position: null,
+        candidates: [candidate('eq-leg-press-45', 0.8), candidate('eq-removed', 0.5)],
+      },
       CATALOG,
       'de',
       (id) => id !== 'gone',
@@ -64,8 +70,34 @@ describe('equipment photo rules', () => {
     expect(views[0].name).toBe('Beinpresse 45°');
     expect(views[0].level).toBe('high');
     expect(views[0].exerciseIds).toEqual(['x1', 'x2']);
-    expect(photoCandidates({ candidates: [candidate('eq-leg-press-45', 1)] }, null, 'de')).toEqual(
-      [],
-    );
+    expect(
+      photoCandidates(
+        { position: null, candidates: [candidate('eq-leg-press-45', 1)] },
+        null,
+        'de',
+      ),
+    ).toEqual([]);
+  });
+
+  it('lists the devices of several photos in order and drops devices without known types', () => {
+    const results = [
+      {
+        devices: [
+          { position: 'vorne', candidates: [candidate('eq-leg-press-45', 0.8)] },
+          { position: 'rechts', candidates: [candidate('eq-removed', 0.9)] },
+        ],
+      },
+      { devices: [] },
+      { devices: [{ position: null, candidates: [candidate('eq-leg-press-45', 0.2)] }] },
+    ];
+    const views = photoDevices(results, CATALOG, 'de');
+    expect(views.map((view) => [view.key, view.photo, view.position])).toEqual([
+      ['0-0', 1, 'vorne'],
+      ['2-0', 3, null],
+    ]);
+    expect(photoTypeIds(results)).toEqual(new Set(['eq-leg-press-45', 'eq-removed']));
+    // „Möglich“ und besser sind vorausgewählt, „unsicher“ nicht
+    expect(preselect(views[0])).toBe('eq-leg-press-45');
+    expect(preselect(views[1])).toBeNull();
   });
 });

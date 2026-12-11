@@ -58,6 +58,43 @@
   }
 }
 
+@keyframes gp-scan {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    /* Streifen ist 35 % hoch: 100 / 35 ≈ 2,86 Streifenhöhen bis zum unteren Rand */
+    transform: translateY(286%);
+  }
+}
+
+/* Abtasten: ein Lichtstreifen (KI-Violett) läuft über ein Bild, solange die KI es auswertet (#253). Ohne Bewegung
+   bleibt nur der violette Rahmen stehen. */
+.gp-scan {
+  position: relative;
+  overflow: hidden;
+  outline: 1.5px solid var(--gp-color-ai);
+  outline-offset: -1.5px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 35%;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--gp-color-ai) 45%, transparent)
+    );
+    border-block-end: 2px solid var(--gp-color-ai);
+    box-shadow: var(--gp-glow-ai-soft);
+    transform: translateY(-100%);
+    animation: gp-scan var(--gp-motion-scan);
+    pointer-events: none;
+  }
+}
+
 /* Lichtring: ein Lichtpunkt wandert um die Karte, deren Aktion jetzt dran ist. */
 .gp-ring {
   position: relative;

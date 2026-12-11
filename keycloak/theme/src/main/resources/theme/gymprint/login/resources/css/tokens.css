@@ -52,6 +52,7 @@
   --gp-motion-drift: 14s ease-in-out infinite;
   --gp-motion-transition: 180ms ease-out;
   --gp-motion-chart: 420ms ease-out both;
+  --gp-motion-scan: 1.8s ease-in-out infinite alternate;
   --gp-color-ground: #06070c;
   --gp-color-surface: #0e1119;
   --gp-color-surface-alt: #141822;
@@ -148,6 +149,7 @@
     --gp-motion-pulse: none;
     --gp-motion-drift: none;
     --gp-motion-chart: none;
+    --gp-motion-scan: none;
     --gp-motion-transition: 0ms;
   }
 }

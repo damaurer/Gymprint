@@ -1892,8 +1892,6 @@
     },
     "retry": "Anderes Foto",
     "none": "Kein bekanntes Gerät erkannt. Versuche ein anderes Foto oder suche von Hand.",
-    "found": "{{count}} mögliche Geräte, das wahrscheinlichste zuerst. Bitte bestätige eins.",
-    "candidates": "Erkannte Geräte",
     "level": {
       "high": "Wahrscheinlich",
       "medium": "Möglich",
@@ -1906,8 +1904,20 @@
     "noExercises": "Für diesen Gerätetyp sind keine weiteren Übungen hinterlegt.",
     "pickExercise": "Übung wählen:",
     "showAll": "Alle {{count}} zeigen",
-    "choose": "Dieses Gerät wählen",
-    "chooseNamed": "{{name}} wählen",
-    "manual": "Von Hand suchen"
+    "manual": "Von Hand suchen",
+    "workingMany": "Foto {{current}} von {{total}} wird ausgewertet …",
+    "foundDevices": "{{count}} Geräte erkannt. Wähle je Gerät den passenden Typ oder „Nicht übernehmen“.",
+    "foundDevicesOne": "1 Gerät erkannt. Wähle den passenden Typ.",
+    "photoNumber": "Foto {{number}}",
+    "deviceNumber": "Gerät {{number}}",
+    "skip": "Nicht übernehmen",
+    "adopt": "{{count}} Geräte übernehmen",
+    "adoptOne": "Gerät übernehmen",
+    "more": "Noch mehr Geräte? Füge weitere Fotos hinzu.",
+    "tooMany": "Es werden höchstens {{count}} Fotos auf einmal ausgewertet, die übrigen nicht.",
+    "partial": "{{count}} Fotos ließen sich nicht auswerten.",
+    "partialOne": "1 Foto ließ sich nicht auswerten.",
+    "savedMany": "{{count}} Geräte hinzugefügt",
+    "queuedMany": "{{count}} Geräte gespeichert, sie werden übertragen, sobald eine Verbindung besteht."
   }
 }

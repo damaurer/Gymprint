@@ -1892,8 +1892,6 @@
     },
     "retry": "Another photo",
     "none": "No known equipment recognized. Try another photo or search manually.",
-    "found": "{{count}} possible machines, most likely first. Please confirm one.",
-    "candidates": "Recognized equipment",
     "level": {
       "high": "Likely",
       "medium": "Possible",
@@ -1906,8 +1904,20 @@
     "noExercises": "No further exercises are listed for this equipment type.",
     "pickExercise": "Choose an exercise:",
     "showAll": "Show all {{count}}",
-    "choose": "Choose this machine",
-    "chooseNamed": "Choose {{name}}",
-    "manual": "Search manually"
+    "manual": "Search manually",
+    "workingMany": "Analyzing photo {{current}} of {{total}} …",
+    "foundDevices": "{{count}} machines recognized. Pick the matching type for each machine or “Don’t add”.",
+    "foundDevicesOne": "1 machine recognized. Pick the matching type.",
+    "photoNumber": "Photo {{number}}",
+    "deviceNumber": "Machine {{number}}",
+    "skip": "Don’t add",
+    "adopt": "Add {{count}} machines",
+    "adoptOne": "Add machine",
+    "more": "More machines? Add further photos.",
+    "tooMany": "At most {{count}} photos are analyzed at once; the others were skipped.",
+    "partial": "{{count}} photos could not be analyzed.",
+    "partialOne": "1 photo could not be analyzed.",
+    "savedMany": "{{count}} machines added",
+    "queuedMany": "{{count}} machines saved; they will be uploaded once you are online."
   }
 }

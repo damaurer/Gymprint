@@ -27,14 +27,15 @@ import tools.jackson.databind.json.JsonMapper;
  * Trainingsgeräte per Foto erkennen (#253, ADR 0109): ein kurzer Aufruf ohne Werkzeuge und ohne Agentenlauf über
  * {@link AiGateway} mit der Aufgabe {@link AiTask#EQUIPMENT_PHOTO} (eigener Zweck, eigene Konfiguration). Das Bild
  * kodiert {@link EquipmentPhotoImage} neu (ohne Metadaten), mit ihm gehen nur die Liste der Gerätetypen und die
- * Sprache der Merkmale hinaus, keine Angaben zu Person, Gym oder Ort. Ergebnis sind höchstens drei Kandidaten mit
- * gültiger Typ-ID ({@link EquipmentPhotoPrompt#parse}); erkannte Herstellermodelle gleicht
+ * Sprache der Merkmale hinaus, keine Angaben zu Person, Gym oder Ort. Ergebnis sind die erkannten Geräte im Bild
+ * (höchstens sechs, das auffälligste zuerst) mit je höchstens drei Kandidaten mit gültiger Typ-ID
+ * ({@link EquipmentPhotoPrompt#parse}); mehrere Fotos schickt der Client einzeln. Erkannte Herstellermodelle gleicht
  * {@link EquipmentCatalogService#matchModel} gegen den Katalog ab. Gespeichert wird nichts: Das Bild lebt nur für die
  * Dauer der Anfrage, angelegt wird ein Gerät erst nach Bestätigung über die bestehenden Wege.
  *
  * <p>Zählt nicht zum Tageskontingent des Chats (eigene Ratenbegrenzung {@code equipment-photo}). Kennzahlen ohne
  * Personenbezug: {@code gymprint.ai.equipment_photo} (Dauer je Ausgang) und
- * {@code gymprint.ai.equipment_photo.candidates} (Zahl der gültigen Kandidaten). Bild und Antwort nie in Logs.
+ * {@code gymprint.ai.equipment_photo.devices} (Zahl der erkannten Geräte). Bild und Antwort nie in Logs.
  */
 @Service
 public class EquipmentPhotoService {
@@ -47,7 +48,10 @@ public class EquipmentPhotoService {
      */
     public record Candidate(String deviceTypeId, UUID typeModelId, double confidence, String manufacturer, String model, List<String> features, PhotoMatchDto catalogModel) {}
 
-    public record Result(List<Candidate> candidates) {}
+    /** Ein Gerät im Bild: Lage als kurzer Text (darf fehlen) und seine Kandidaten, der wahrscheinlichste zuerst. */
+    public record Device(String position, List<Candidate> candidates) {}
+
+    public record Result(List<Device> devices) {}
 
     private final AiGateway gateway;
     private final EquipmentCatalogService catalog;
@@ -89,7 +93,7 @@ public class EquipmentPhotoService {
                         .prompt()
                         .system(EquipmentPhotoPrompt.system(types.stream().map(type -> new EquipmentPhotoPrompt.Type(type.id(), type.nameEn(), type.synonyms())).toList()))
                         .user(user -> user.text(EquipmentPhotoPrompt.user(client.run().language())).media(image))
-                        .options(ChatOptions.builder().maxTokens(800).temperature(0.0))
+                        .options(ChatOptions.builder().maxTokens(2000).temperature(0.0))
                         .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
                         .advisors(advisor ->
                             advisor
@@ -105,23 +109,13 @@ public class EquipmentPhotoService {
                     LOG.warn("Geräteerkennung fehlgeschlagen ({})", e.getClass().getSimpleName());
                     throw new AiUnavailableException(AiUnavailableException.Reason.PROVIDER_FAILING);
                 }
-                List<Candidate> candidates = EquipmentPhotoPrompt.parse(output, allowed, json)
+                List<Device> devices = EquipmentPhotoPrompt.parse(output, allowed, json)
                     .stream()
-                    .map(candidate ->
-                        new Candidate(
-                            candidate.deviceTypeId(),
-                            TypeModels.modelId(candidate.deviceTypeId()),
-                            candidate.confidence(),
-                            candidate.manufacturer(),
-                            candidate.model(),
-                            candidate.features(),
-                            catalog.matchModel(candidate.deviceTypeId(), candidate.manufacturer(), candidate.model()).orElse(null)
-                        )
-                    )
+                    .map(device -> new Device(device.position(), device.candidates().stream().map(this::candidate).toList()))
                     .toList();
-                outcome = candidates.isEmpty() ? "none" : "ok";
-                count(candidates.size());
-                return new Result(candidates);
+                outcome = devices.isEmpty() ? "none" : "ok";
+                count(devices.size());
+                return new Result(devices);
             }
         } catch (AiUnavailableException e) {
             outcome = e.reason() == AiUnavailableException.Reason.PROVIDER_FAILING ? "failed" : "unavailable";
@@ -131,6 +125,18 @@ public class EquipmentPhotoService {
         }
     }
 
+    private Candidate candidate(EquipmentPhotoPrompt.Candidate candidate) {
+        return new Candidate(
+            candidate.deviceTypeId(),
+            TypeModels.modelId(candidate.deviceTypeId()),
+            candidate.confidence(),
+            candidate.manufacturer(),
+            candidate.model(),
+            candidate.features(),
+            catalog.matchModel(candidate.deviceTypeId(), candidate.manufacturer(), candidate.model()).orElse(null)
+        );
+    }
+
     private void record(String outcome, Duration duration) {
         MeterRegistry registry = meters.getIfAvailable();
         if (registry != null) {
@@ -138,10 +144,10 @@ public class EquipmentPhotoService {
         }
     }
 
-    private void count(int candidates) {
+    private void count(int devices) {
         MeterRegistry registry = meters.getIfAvailable();
         if (registry != null) {
-            Counter.builder("gymprint.ai.equipment_photo.candidates").tag("count", String.valueOf(candidates)).register(registry).increment();
+            Counter.builder("gymprint.ai.equipment_photo.devices").tag("count", String.valueOf(devices)).register(registry).increment();
         }
     }
 }
