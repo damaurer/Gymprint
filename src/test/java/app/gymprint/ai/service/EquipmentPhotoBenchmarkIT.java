@@ -72,7 +72,9 @@ class EquipmentPhotoBenchmarkIT extends AbstractRepositoryIT {
                 continue;
             }
             String expected = parts[1].strip();
-            List<EquipmentPhotoService.Candidate> candidates = service.recognize(user.ownerId(), Files.readAllBytes(dir.resolve(parts[0].strip()))).candidates();
+            // Bewertet wird das auffälligste Gerät des Fotos (das erste)
+            List<EquipmentPhotoService.Device> devices = service.recognize(user.ownerId(), Files.readAllBytes(dir.resolve(parts[0].strip()))).devices();
+            List<EquipmentPhotoService.Candidate> candidates = devices.isEmpty() ? List.of() : devices.getFirst().candidates();
             total++;
             for (int i = 0; i < candidates.size(); i++) {
                 if (candidates.get(i).deviceTypeId().equals(expected)) {

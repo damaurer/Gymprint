@@ -46,7 +46,15 @@ export interface EquipmentAddData {
 
 export type EquipmentAddResult =
   | { readonly kind: 'adopted'; readonly id: string }
-  | { readonly kind: 'picked'; readonly model: EquipmentModel; readonly values: EquipmentValues }
+  | { readonly kind: 'adoptedMany'; readonly count: number }
+  | {
+      readonly kind: 'picked';
+      /** Eine Auswahl aus der Suche, mehrere aus „Per Foto erkennen“ (#253). */
+      readonly items: readonly {
+        readonly model: EquipmentModel;
+        readonly values: EquipmentValues;
+      }[];
+    }
   | { readonly kind: 'new'; readonly name: string };
 
 /**
@@ -131,7 +139,7 @@ export type EquipmentAddResult =
         </div>
       </section>
     } @else if (photo()) {
-      <gp-equipment-photo (typeChosen)="fromPhoto($event)" (cancelled)="photo.set(false)" />
+      <gp-equipment-photo (devicesChosen)="fromPhoto($event)" (cancelled)="photo.set(false)" />
     } @else {
       @if (photoEnabled()) {
         <button
@@ -343,19 +351,63 @@ export class EquipmentAddSheet {
   }
 
   /**
-   * Kandidat aus dem Foto: das Herstellermodell aus dem Katalog, wenn es eindeutig passt, sonst das Typmodell des
-   * Gerätetyps. Danach wie bei der Suche Anzahl und Bereich bestätigen; erst „Speichern“ legt das Gerät an.
+   * Geräte aus dem Foto: je Gerät das Herstellermodell aus dem Katalog, wenn es eindeutig passt, sonst das Typmodell
+   * des Gerätetyps. Ein Gerät geht wie bei der Suche in den Schritt Anzahl und Bereich, erst „Speichern“ legt es an.
+   * Mehrere Geräte übernimmt das Blatt in einem Schritt mit Anzahl 1 und dem vorbelegten Bereich (`adoptAll`, offline
+   * über die Warteschlange) bzw. gibt sie in der Abhakliste zurück; Anzahl und Bereich lassen sich danach am Gerät
+   * ändern.
    */
-  protected async fromPhoto(view: PhotoCandidateView): Promise<void> {
-    let model: EquipmentModel | null = null;
+  protected async fromPhoto(views: readonly PhotoCandidateView[]): Promise<void> {
+    const models: EquipmentModel[] = [];
+    for (const view of views) {
+      const model = await this.photoModel(view);
+      if (model) models.push(model);
+    }
+    if (models.length === 0) return;
+    if (models.length === 1) {
+      this.photo.set(false);
+      this.choose(models[0]);
+      return;
+    }
+    const items = models.map((model) => ({
+      model,
+      values: {
+        quantity: 1,
+        area: blankToNull(this.area()),
+        weightMin: model.weightMin,
+        weightMax: model.weightMax,
+        weightStep: model.weightStep,
+      },
+    }));
+    if (this.data.mode === 'pick') {
+      this.ref.close({ kind: 'picked', items });
+      return;
+    }
+    this.busy.set(true);
+    try {
+      const result = await this.store.adoptAll(this.data.gymId, items);
+      this.toast.show(
+        this.t(
+          result.kind === 'queued' ? 'equipmentPhoto.queuedMany' : 'equipmentPhoto.savedMany',
+          {
+            count: result.adopted,
+          },
+        ),
+      );
+      this.ref.close({ kind: 'adoptedMany', count: result.adopted });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async photoModel(view: PhotoCandidateView): Promise<EquipmentModel | null> {
     const match = view.candidate.catalogModel;
-    if (match) model = await this.store.model(match.id).catch(() => null);
+    const model = match ? await this.store.model(match.id).catch(() => null) : null;
+    if (model) return model;
     const catalog = this.catalog.catalog();
-    if (!model && catalog)
-      model = typeModel(view.type, view.candidate.typeModelId, catalog, this.language());
-    if (!model) return;
-    this.photo.set(false);
-    this.choose(model);
+    return catalog
+      ? typeModel(view.type, view.candidate.typeModelId, catalog, this.language())
+      : null;
   }
 
   protected createNew(): void {
@@ -371,7 +423,7 @@ export class EquipmentAddSheet {
       weightStep: this.weightStep(),
     };
     if (this.data.mode === 'pick') {
-      this.ref.close({ kind: 'picked', model, values });
+      this.ref.close({ kind: 'picked', items: [{ model, values }] });
       return;
     }
     this.busy.set(true);

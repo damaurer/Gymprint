@@ -1,13 +1,16 @@
 import { type DeviceType, type EquipmentCatalog, deviceTypeName } from './equipment-catalog';
 
 /**
- * Regeln der Geräteerkennung per Foto (#253, ADR 0109): Größe des gesendeten Bildes, Stufen der Sicherheit und die
- * Kandidaten für die Auswahl mit den Übungen ihres Gerätetyps (globale Zuordnung, #132). Ohne Zugriff auf Kamera,
- * Speicher oder Server, damit Komponenten und Tests dieselben Regeln nutzen.
+ * Regeln der Geräteerkennung per Foto (#253, ADR 0109): Größe des gesendeten Bildes, Zahl der Fotos je Erkennung,
+ * Stufen der Sicherheit und die erkannten Geräte (mehrere je Foto) mit ihren Kandidaten und den Übungen ihres
+ * Gerätetyps (globale Zuordnung, #132). Ohne Zugriff auf Kamera, Speicher oder Server, damit Komponenten und Tests
+ * dieselben Regeln nutzen.
  */
 
 /** Lange Kante des Bildes, das an den Server geht (dort noch einmal geprüft). */
 export const PHOTO_MAX_EDGE = 1024;
+/** Höchstens so viele Fotos auf einmal; jedes ist eine eigene Anfrage (Tagesgrenze `equipment-photo`). */
+export const PHOTO_MAX_FILES = 5;
 /** JPEG-Qualität beim Neukodieren im Client. */
 export const PHOTO_QUALITY = 0.85;
 /** Ab dieser Sicherheit gilt ein Kandidat als „wahrscheinlich“, ab der unteren als „möglich“. */
@@ -31,8 +34,15 @@ export interface PhotoCandidate {
   readonly catalogModel: PhotoCatalogModel | null;
 }
 
-export interface PhotoResult {
+/** Ein Gerät im Foto wie `EquipmentPhotoService.Device`: Lage im Bild (Text, darf fehlen) und Kandidaten. */
+export interface PhotoDevice {
+  readonly position: string | null;
   readonly candidates: readonly PhotoCandidate[];
+}
+
+/** Antwort für ein Foto: die erkannten Geräte, das auffälligste zuerst. */
+export interface PhotoResult {
+  readonly devices: readonly PhotoDevice[];
 }
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
@@ -44,6 +54,15 @@ export interface PhotoCandidateView {
   readonly name: string;
   readonly level: ConfidenceLevel;
   readonly exerciseIds: readonly string[];
+}
+
+/** Ein erkanntes Gerät für die Anzeige: aus welchem Foto (ab 1), Lage und Kandidaten, die der Spiegel kennt. */
+export interface PhotoDeviceView {
+  /** Fest je Foto und Gerät, für `track` und die Auswahl. */
+  readonly key: string;
+  readonly photo: number;
+  readonly position: string | null;
+  readonly candidates: readonly PhotoCandidateView[];
 }
 
 /** Zielgröße beim Verkleinern; kleinere Bilder bleiben, wie sie sind. */
@@ -66,11 +85,11 @@ export function confidenceLevel(confidence: number): ConfidenceLevel {
 }
 
 /**
- * Kandidaten für die Auswahl: nur Typen, die der Spiegel kennt (ein Typ kann seit der Antwort abgeschaltet sein),
- * jeweils mit den notwendigen Übungen des Typs, die es auf dem Gerät gibt (`known`).
+ * Kandidaten eines Geräts für die Auswahl: nur Typen, die der Spiegel kennt (ein Typ kann seit der Antwort abgeschaltet
+ * sein), jeweils mit den notwendigen Übungen des Typs, die es auf dem Gerät gibt (`known`).
  */
 export function photoCandidates(
-  result: PhotoResult,
+  device: PhotoDevice,
   catalog: EquipmentCatalog | null,
   language: string,
   known: (exerciseId: string) => boolean = () => true,
@@ -78,7 +97,7 @@ export function photoCandidates(
   if (!catalog) return [];
   const types = new Map(catalog.deviceTypes.map((type) => [type.id, type]));
   const views: PhotoCandidateView[] = [];
-  for (const candidate of result.candidates) {
+  for (const candidate of device.candidates) {
     const type = types.get(candidate.deviceTypeId);
     if (!type) continue;
     views.push({
@@ -90,4 +109,47 @@ export function photoCandidates(
     });
   }
   return views;
+}
+
+/**
+ * Alle erkannten Geräte aus mehreren Fotos in der Reihenfolge der Fotos; Geräte ohne bekannten Kandidaten fallen weg.
+ */
+export function photoDevices(
+  results: readonly PhotoResult[],
+  catalog: EquipmentCatalog | null,
+  language: string,
+  known: (exerciseId: string) => boolean = () => true,
+): PhotoDeviceView[] {
+  const views: PhotoDeviceView[] = [];
+  results.forEach((result, photo) =>
+    result.devices.forEach((device, index) => {
+      const candidates = photoCandidates(device, catalog, language, known);
+      if (candidates.length > 0)
+        views.push({
+          key: `${photo}-${index}`,
+          photo: photo + 1,
+          position: device.position,
+          candidates,
+        });
+    }),
+  );
+  return views;
+}
+
+/** Typ-IDs aller Kandidaten, um vor der Anzeige zu prüfen, ob der Spiegel sie kennt. */
+export function photoTypeIds(results: readonly PhotoResult[]): Set<string> {
+  return new Set(
+    results.flatMap((result) =>
+      result.devices.flatMap((device) => device.candidates.map((c) => c.deviceTypeId)),
+    ),
+  );
+}
+
+/**
+ * Vorauswahl je Gerät: der wahrscheinlichste Kandidat, wenn er mindestens „möglich“ ist; bei „unsicher“ entscheidet
+ * die Person selbst (`null` = nicht übernehmen).
+ */
+export function preselect(device: PhotoDeviceView): string | null {
+  const best = device.candidates[0];
+  return best && best.level !== 'low' ? best.type.id : null;
 }

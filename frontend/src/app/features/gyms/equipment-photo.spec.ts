@@ -54,26 +54,39 @@ const CATALOG: EquipmentCatalog = {
   optional: {},
 };
 
+function candidate(
+  deviceTypeId: string,
+  confidence: number,
+  features: string[] = [],
+): PhotoResult['devices'][number]['candidates'][number] {
+  return {
+    deviceTypeId,
+    typeModelId: `type-model-${deviceTypeId}`,
+    confidence,
+    manufacturer: null,
+    model: null,
+    features,
+    catalogModel: null,
+  };
+}
+
 const RESULT: PhotoResult = {
-  candidates: [
+  devices: [
     {
-      deviceTypeId: 'eq-leg-press-45',
-      typeModelId: 'type-model-leg-press',
-      confidence: 0.82,
-      manufacturer: null,
-      model: null,
-      features: ['Schlitten im 45°-Winkel'],
-      catalogModel: null,
+      position: 'vorne',
+      candidates: [
+        candidate('eq-leg-press-45', 0.82, ['Schlitten im 45°-Winkel']),
+        candidate('eq-hack-squat', 0.2),
+      ],
     },
-    {
-      deviceTypeId: 'eq-hack-squat',
-      typeModelId: 'type-model-hack',
-      confidence: 0.2,
-      manufacturer: null,
-      model: null,
-      features: [],
-      catalogModel: null,
-    },
+  ],
+};
+
+/** Zwei Geräte auf einem Foto: Beinpresse sicher, Hackenschmidt nur unsicher. */
+const TWO_DEVICES: PhotoResult = {
+  devices: [
+    { position: 'vorne', candidates: [candidate('eq-leg-press-45', 0.9)] },
+    { position: 'hinten', candidates: [candidate('eq-hack-squat', 0.3)] },
   ],
 };
 
@@ -120,14 +133,44 @@ function fakeStore() {
     search: vi.fn(async () => ({ models: [], offline: false })),
     model: vi.fn(async () => null),
     adopt: vi.fn(async () => 'e-new'),
+    adoptAll: vi.fn(async (_gym: string, entries: readonly unknown[]) => ({
+      kind: 'saved' as const,
+      adopted: entries.length,
+      failed: 0,
+    })),
   };
 }
 
-async function photo(name = 'beinpresse.jpg'): Promise<void> {
+async function photo(...names: string[]): Promise<void> {
   const input = screen.getByTestId('photo-file') as HTMLInputElement;
-  const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], name, { type: 'image/jpeg' });
-  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  const files = (names.length > 0 ? names : ['beinpresse.jpg']).map(
+    (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], name, { type: 'image/jpeg' }),
+  );
+  Object.defineProperty(input, 'files', { value: files, configurable: true });
   fireEvent.change(input);
+}
+
+async function openPhoto(
+  data: EquipmentAddData,
+  store = fakeStore(),
+  close = vi.fn(),
+): Promise<{
+  store: ReturnType<typeof fakeStore>;
+  close: typeof close;
+  http: HttpTestingController;
+}> {
+  const { list, prepare } = providers();
+  await render(EquipmentAddSheet, {
+    providers: [
+      ...list,
+      { provide: EquipmentStore, useValue: store },
+      { provide: SHEET_DATA, useValue: data },
+      { provide: SheetRef, useValue: { close } },
+    ],
+  });
+  vi.spyOn(TestBed.inject(EquipmentPhotoService), 'prepare').mockImplementation(prepare);
+  fireEvent.click(screen.getByRole('button', { name: 'Per Foto erkennen' }));
+  return { store, close, http: TestBed.inject(HttpTestingController) };
 }
 
 describe('EquipmentAddSheet with photo', () => {
@@ -165,10 +208,15 @@ describe('EquipmentAddSheet with photo', () => {
     expect(screen.getByText('Unsicher')).toBeTruthy();
     expect(screen.getByText(/Schlitten im 45°-Winkel/)).toBeTruthy();
     expect(screen.getByText('2 Übungen an diesem Gerät')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Gerät 1 · vorne' })).toBeTruthy();
+    // Der wahrscheinlichste Kandidat ist vorausgewählt
+    expect(
+      (screen.getByRole('radio', { name: /Beinpresse 45°/ }) as HTMLInputElement).checked,
+    ).toBe(true);
     await expectNoA11yViolations(container);
     expect(store.adopt).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Beinpresse 45° wählen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gerät übernehmen' }));
     await vi.waitFor(() => expect(screen.getByTestId('equipment-chosen')).toBeTruthy());
     expect(store.adopt).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
@@ -176,7 +224,7 @@ describe('EquipmentAddSheet with photo', () => {
     expect(store.adopt).toHaveBeenCalledWith(
       'g1',
       expect.objectContaining({
-        id: 'type-model-leg-press',
+        id: 'type-model-eq-leg-press-45',
         deviceTypeId: 'eq-leg-press-45',
         origin: 'type',
       }),
@@ -211,6 +259,98 @@ describe('EquipmentAddSheet with photo', () => {
     await vi.waitFor(() => expect(screen.getAllByTestId('photo-candidate')).toHaveLength(2));
     expect(catalog.refresh).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('photo-none')).toBeNull();
+  });
+
+  it('recognizes several devices on several photos with a scan animation and adopts them at once', async () => {
+    const { store, close, http } = await openPhoto({ gymId: 'g1', area: 'Kraft' });
+
+    await photo('a.jpg', 'b.jpg');
+    const first = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'));
+    // Animation: die Fotos als Vorschau, das aktuelle mit Lichtstreifen, dazu der Fortschritt
+    const working = screen.getByTestId('photo-working');
+    expect(working.textContent).toContain('Foto 1 von 2 wird ausgewertet');
+    expect(working.querySelectorAll('.thumb')).toHaveLength(2);
+    expect(working.querySelectorAll('.thumb')[0].classList).toContain('gp-scan');
+    first.flush(TWO_DEVICES);
+    const second = await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'));
+    expect(screen.getByTestId('photo-working').textContent).toContain('Foto 2 von 2');
+    expect(screen.getByTestId('photo-working').querySelectorAll('.thumb')[1].classList).toContain(
+      'gp-scan',
+    );
+    second.flush(RESULT);
+
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(3));
+    expect(screen.getByText(/3 Geräte erkannt/)).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Foto 1 · Gerät 1 · vorne' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Foto 1 · Gerät 2 · hinten' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Foto 2 · Gerät 3 · vorne' })).toBeTruthy();
+    // Unsichere Geräte sind nicht vorausgewählt
+    expect(screen.getByRole('button', { name: '2 Geräte übernehmen' })).toBeTruthy();
+    const hinten = screen.getByRole('group', { name: 'Foto 1 · Gerät 2 · hinten' });
+    fireEvent.click(hinten.querySelector('input[type="radio"]') as HTMLInputElement);
+    fireEvent.click(screen.getByRole('button', { name: '3 Geräte übernehmen' }));
+
+    await vi.waitFor(() => expect(close).toHaveBeenCalledWith({ kind: 'adoptedMany', count: 3 }));
+    expect(store.adopt).not.toHaveBeenCalled();
+    const entries = store.adoptAll.mock.calls[0][1] as {
+      model: { deviceTypeId: string };
+      values: { quantity: number; area: string };
+    }[];
+    expect(entries.map((entry) => entry.model.deviceTypeId)).toEqual([
+      'eq-leg-press-45',
+      'eq-hack-squat',
+      'eq-leg-press-45',
+    ]);
+    expect(
+      entries.every((entry) => entry.values.quantity === 1 && entry.values.area === 'Kraft'),
+    ).toBe(true);
+    http.verify();
+  });
+
+  it('returns several devices to the checklist and keeps the results of other photos', async () => {
+    const { store, close, http } = await openPhoto({ gymId: 'g1', mode: 'pick' });
+
+    await photo('a.jpg', 'b.jpg');
+    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(TWO_DEVICES);
+    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(
+      { reason: 'provider_failing' },
+      { status: 503, statusText: 'Unavailable' },
+    );
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(2));
+    expect(screen.getByTestId('photo-notes').textContent).toContain(
+      '1 Foto ließ sich nicht auswerten',
+    );
+    const hinten = screen.getByRole('group', { name: 'Gerät 2 · hinten' });
+    fireEvent.click(hinten.querySelector('input[type="radio"]') as HTMLInputElement);
+    fireEvent.click(screen.getByRole('button', { name: '2 Geräte übernehmen' }));
+
+    await vi.waitFor(() =>
+      expect(close).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'picked',
+          items: [
+            expect.objectContaining({
+              model: expect.objectContaining({ deviceTypeId: 'eq-leg-press-45' }),
+            }),
+            expect.objectContaining({
+              model: expect.objectContaining({ deviceTypeId: 'eq-hack-squat' }),
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(store.adoptAll).not.toHaveBeenCalled();
+  });
+
+  it('lets a device be left out', async () => {
+    const { http } = await openPhoto({ gymId: 'g1' });
+    await photo();
+    (await vi.waitFor(() => http.expectOne('/api/ai/equipment-photo'))).flush(RESULT);
+    await vi.waitFor(() => expect(screen.getAllByTestId('photo-device')).toHaveLength(1));
+    fireEvent.click(screen.getByRole('radio', { name: 'Nicht übernehmen' }));
+    expect(
+      (screen.getByRole('button', { name: '0 Geräte übernehmen' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('shows the limit and keeps the manual search', async () => {

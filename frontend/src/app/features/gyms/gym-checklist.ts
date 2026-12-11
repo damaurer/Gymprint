@@ -322,7 +322,8 @@ export class GymChecklist {
         areas: [...new Set((this.rows() ?? []).map((row) => row.area).filter((a) => a !== null))],
       },
     }).result;
-    if (result?.kind === 'picked') this.append(result.model, result.values);
+    if (result?.kind === 'picked')
+      for (const item of result.items) this.append(item.model, item.values);
     if (result?.kind === 'new')
       this.toast.show(this.t('gyms.checklist.newLater', { name: result.name }));
   }

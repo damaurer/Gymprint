@@ -4,13 +4,13 @@
       "role": "user",
       "contains": "Which device types are in this photo?",
       "image": "640x480",
-      "text": "{\"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.82, \"manufacturer\": null, \"model\": null, \"features\": [\"Schlitten im 45°-Winkel\", \"Plattenhalter\"]}, {\"deviceTypeId\": \"eq-hack-squat\", \"confidence\": 0.11, \"manufacturer\": null, \"model\": null, \"features\": []}]}"
+      "text": "{\"devices\": [{\"observation\": \"Seated machine, sled at 45 degrees, plates on loading pins\", \"position\": \"vorne\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.82, \"manufacturer\": null, \"model\": null, \"features\": [\"Schlitten im 45°-Winkel\", \"Plattenhalter\"]}, {\"deviceTypeId\": \"eq-hack-squat\", \"confidence\": 0.11, \"manufacturer\": null, \"model\": null, \"features\": []}]}, {\"observation\": \"Rack with dumbbells\", \"position\": \"hinten links\", \"candidates\": [{\"deviceTypeId\": \"eq-dumbbells\", \"confidence\": 0.55, \"manufacturer\": null, \"model\": null, \"features\": [\"Hantelablage\"]}]}, {\"observation\": \"Unknown thing\", \"position\": \"rechts\", \"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}"
     },
     {
       "role": "user",
       "contains": "Which device types are in this photo?",
       "image": "1024x768",
-      "text": "{\"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": [\"erfunden\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.7, \"manufacturer\": \"Fotomarke\", \"model\": \"LP 200\", \"features\": [\"Steckgewicht\", \"Latzugstange\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.6, \"manufacturer\": null, \"model\": null, \"features\": []}, {\"deviceTypeId\": \"eq-seated-row\", \"confidence\": 1.7, \"manufacturer\": null, \"model\": null, \"features\": []}]}"
+      "text": "{\"devices\": [{\"observation\": \"Lat pulldown with weight stack\", \"position\": \"Mitte\", \"candidates\": [{\"deviceTypeId\": \"eq-unknown-machine\", \"confidence\": 0.9, \"manufacturer\": null, \"model\": null, \"features\": [\"erfunden\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.7, \"manufacturer\": \"Fotomarke\", \"model\": \"LP 200\", \"features\": [\"Steckgewicht\", \"Latzugstange\"]}, {\"deviceTypeId\": \"eq-lat-pulldown\", \"confidence\": 0.6, \"manufacturer\": null, \"model\": null, \"features\": []}, {\"deviceTypeId\": \"eq-seated-row\", \"confidence\": 1.7, \"manufacturer\": null, \"model\": null, \"features\": []}]}]}"
     },
     {
       "role": "user",

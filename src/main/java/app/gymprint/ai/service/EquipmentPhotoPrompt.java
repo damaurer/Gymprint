@@ -11,18 +11,21 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Prompt, Schema und Prüfung der Geräteerkennung per Foto (#253, ADR 0109): das Modell bekommt das Bild und die Liste
- * der erlaubten Gerätetypen und nennt höchstens {@link #MAX_CANDIDATES} Kandidaten mit Typ-ID, Sicherheit, optional
- * Hersteller und Modell als Text und sichtbaren Merkmalen. Gültig sind nur IDs aus der Liste: unbekannte und doppelte
- * fallen weg, nichts wird geraten (Muster wie {@code ProgramDesign}, docs/02 §3.7.12). Vor den Kandidaten beschreibt
- * das Modell das Gerät in {@code observation} (Arbeitsnotiz, verworfen, nie gespeichert oder protokolliert); bei
- * erkennbarem Gerät nennt es immer den nächstliegenden Typ, notfalls mit geringer Sicherheit.
+ * der erlaubten Gerätetypen und nennt je erkennbarem Gerät im Bild (höchstens {@link #MAX_DEVICES}) eine kurze Lage im
+ * Bild und höchstens {@link #MAX_CANDIDATES} Kandidaten mit Typ-ID, Sicherheit, optional Hersteller und Modell als Text
+ * und sichtbaren Merkmalen. Gültig sind nur IDs aus der Liste: unbekannte und doppelte fallen weg, nichts wird geraten
+ * (Muster wie {@code ProgramDesign}, docs/02 §3.7.12). Vor den Kandidaten beschreibt das Modell jedes Gerät in
+ * {@code observation} (Arbeitsnotiz, verworfen, nie gespeichert oder protokolliert); bei erkennbarem Gerät nennt es
+ * immer den nächstliegenden Typ, notfalls mit geringer Sicherheit.
  */
 final class EquipmentPhotoPrompt {
 
+    static final int MAX_DEVICES = 6;
     static final int MAX_CANDIDATES = 3;
     static final int MAX_FEATURES = 4;
     static final int MAX_FEATURE = 60;
     static final int MAX_NAME = 60;
+    static final int MAX_POSITION = 40;
     static final int MAX_OBSERVATION = 400;
 
     /** Gerätetyp für die Liste im Prompt. */
@@ -30,6 +33,9 @@ final class EquipmentPhotoPrompt {
 
     /** Gültiger Kandidat nach der Prüfung. */
     record Candidate(String deviceTypeId, double confidence, String manufacturer, String model, List<String> features) {}
+
+    /** Ein Gerät im Bild mit Lage (Text in der Sprache der Person, darf fehlen) und seinen Kandidaten. */
+    record Device(String position, List<Candidate> candidates) {}
 
     private EquipmentPhotoPrompt() {}
 
@@ -41,25 +47,30 @@ final class EquipmentPhotoPrompt {
         StringBuilder text = new StringBuilder(
             """
             You identify gym equipment in a single photo for a training app.
-            Pick the device types from the list below that best match the main piece of equipment in the photo
-            (the device in the foreground or in the centre; other devices in the background do not count).
+            The photo may show one device or several. List every distinct piece of gym equipment that is clearly
+            visible and recognisable, the most prominent first, at most 6. Skip devices that are mostly cut off or too
+            far away to tell what they are, and loose accessories (mats, bottles, single plates). A rack of dumbbells or
+            kettlebells counts as one device.
 
-            How to answer:
-            1. First fill "observation": one or two short sentences in English about the main device: how a person
-               uses it (sitting, standing, lying), where the handles, pads, seat and backrest are, which movement the
-               arms or levers allow, how the weight is loaded (weight stack, plates, none) and any brand or model text
-               you can read. This is your working note; it is not shown to anyone.
-            2. Then list the candidates, best first, at most 3.
+            For each device, in this order:
+            1. "observation": one or two short sentences in English: how a person uses it (sitting, standing, lying),
+               where the handles, pads, seat and backrest are, which movement the arms or levers allow, how the weight
+               is loaded (weight stack, plates, none) and any brand or model text you can read on it. This is your
+               working note; it is not shown to anyone.
+            2. "position": where the device is in the photo, 1 to 4 words (e.g. "front", "back left"), in the language
+               given by the user message.
+            3. "candidates": the device types from the list below that best match this device, best first, at most 3.
 
             Rules:
             - Use only ids from the list. Never invent ids.
-            - Always give your best guess when the photo shows gym equipment: if no type fits exactly, return the
-              closest types with a low confidence. Return an empty list only if there is no gym equipment at all.
-            - confidence between 0 and 1: how sure you are that this id is right.
+            - Always give your best guess for each device you list: if no type fits exactly, give the closest types
+              with a low confidence. Return an empty device list only if there is no gym equipment at all.
+            - confidence between 0 and 1: how sure you are that this id is right for this device.
             - Combination machines (one device for two exercises, e.g. pec fly and rear delt with swivelling arms, leg
               extension and leg curl, chest press and shoulder press) have their own type; prefer it over the single
               types when the device can be set up for both movements, and give the single types as alternatives.
-            - manufacturer and model: only if a brand or model name is readable on the main device itself (logo on the
+            - The same type may appear for two devices if the photo shows two such devices.
+            - manufacturer and model: only if a brand or model name is readable on that device itself (logo on the
               frame, shroud, seat or a placard), else null. A brand that is only visible on other devices is not
               enough.
             - features: up to 4 short visible features that support the choice (e.g. "weight stack", "45° sled"),
@@ -79,46 +90,55 @@ final class EquipmentPhotoPrompt {
         return text.toString();
     }
 
-    /** Begleittext zum Bild; nur die Sprache der Merkmale, keine Angaben zu Person, Gym oder Ort. */
+    /** Begleittext zum Bild; nur die Sprache der Texte, keine Angaben zu Person, Gym oder Ort. */
     static String user(String language) {
-        return "Which device types are in this photo? Write the features in " + ("en".equals(language) ? "English" : "German") + ".";
+        return "Which device types are in this photo? Write position and features in " + ("en".equals(language) ? "English" : "German") + ".";
     }
 
     static String format() {
-        return "Answer ONLY with JSON: {\"observation\": \"Seated machine, sled at 45°, plates on loading pins\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.8, \"manufacturer\": null, \"model\": null, \"features\": [\"45° sled\"]}]}";
+        return "Answer ONLY with JSON: {\"devices\": [{\"observation\": \"Seated machine, sled at 45°, plates on loading pins\", \"position\": \"vorne\", \"candidates\": [{\"deviceTypeId\": \"eq-leg-press-45\", \"confidence\": 0.8, \"manufacturer\": null, \"model\": null, \"features\": [\"45° sled\"]}]}]}";
     }
 
     /** JSON-Schema der Antwort; Typ-IDs als Aufzählung der erlaubten Liste. */
     static String schema(List<String> typeIds, JsonMapper json) {
-        Map<String, Object> candidate = new LinkedHashMap<>();
-        Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put("deviceTypeId", Map.of("type", "string", "enum", typeIds));
-        properties.put("confidence", Map.of("type", "number", "minimum", 0, "maximum", 1));
-        properties.put("manufacturer", Map.of("type", List.of("string", "null"), "maxLength", MAX_NAME));
-        properties.put("model", Map.of("type", List.of("string", "null"), "maxLength", MAX_NAME));
-        properties.put("features", Map.of("type", "array", "maxItems", MAX_FEATURES, "items", Map.of("type", "string", "maxLength", MAX_FEATURE)));
-        candidate.put("type", "object");
-        candidate.put("additionalProperties", false);
-        candidate.put("required", List.copyOf(properties.keySet()));
-        candidate.put("properties", properties);
-        Map<String, Object> schema = new LinkedHashMap<>();
-        schema.put("type", "object");
-        schema.put("additionalProperties", false);
+        Map<String, Object> candidate = object(
+            "deviceTypeId", Map.of("type", "string", "enum", typeIds),
+            "confidence", Map.of("type", "number", "minimum", 0, "maximum", 1),
+            "manufacturer", Map.of("type", List.of("string", "null"), "maxLength", MAX_NAME),
+            "model", Map.of("type", List.of("string", "null"), "maxLength", MAX_NAME),
+            "features", Map.of("type", "array", "maxItems", MAX_FEATURES, "items", Map.of("type", "string", "maxLength", MAX_FEATURE))
+        );
         // Beobachtung zuerst: Das Modell beschreibt das Gerät, bevor es sich auf eine ID festlegt (ohne Denken der
         // einzige Platz zum Abwägen); gelesen wird sie nicht
-        Map<String, Object> top = new LinkedHashMap<>();
-        top.put("observation", Map.of("type", "string", "maxLength", MAX_OBSERVATION));
-        top.put("candidates", Map.of("type", "array", "maxItems", MAX_CANDIDATES, "items", candidate));
-        schema.put("required", List.copyOf(top.keySet()));
-        schema.put("properties", top);
+        Map<String, Object> device = object(
+            "observation", Map.of("type", "string", "maxLength", MAX_OBSERVATION),
+            "position", Map.of("type", "string", "maxLength", MAX_POSITION),
+            "candidates", Map.of("type", "array", "maxItems", MAX_CANDIDATES, "items", candidate)
+        );
+        Map<String, Object> schema = object("devices", Map.of("type", "array", "maxItems", MAX_DEVICES, "items", device));
         return json.writeValueAsString(schema);
     }
 
+    /** Objekt mit allen Eigenschaften als Pflicht, in der angegebenen Reihenfolge. */
+    private static Map<String, Object> object(Object... pairs) {
+        Map<String, Object> properties = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            properties.put((String) pairs[i], pairs[i + 1]);
+        }
+        Map<String, Object> object = new LinkedHashMap<>();
+        object.put("type", "object");
+        object.put("additionalProperties", false);
+        object.put("required", List.copyOf(properties.keySet()));
+        object.put("properties", properties);
+        return object;
+    }
+
     /**
-     * Liest die Antwort tolerant: Kandidaten mit unbekannter oder doppelter ID fallen weg, Sicherheit auf 0 bis 1
-     * begrenzt, Texte gekürzt und ohne Steuerzeichen; sortiert nach Sicherheit. Unlesbares ergibt eine leere Liste.
+     * Liest die Antwort tolerant: je Gerät fallen Kandidaten mit unbekannter oder doppelter ID weg, Sicherheit auf 0
+     * bis 1 begrenzt, Texte gekürzt und ohne Steuerzeichen, nach Sicherheit sortiert; Geräte ohne gültigen Kandidaten
+     * fallen weg, höchstens {@link #MAX_DEVICES} in der Reihenfolge der Antwort. Unlesbares ergibt eine leere Liste.
      */
-    static List<Candidate> parse(String output, Set<String> allowed, JsonMapper json) {
+    static List<Device> parse(String output, Set<String> allowed, JsonMapper json) {
         if (output == null || output.isBlank()) {
             return List.of();
         }
@@ -134,9 +154,20 @@ final class EquipmentPhotoPrompt {
         } catch (RuntimeException e) {
             return List.of();
         }
+        List<Device> devices = new ArrayList<>();
+        for (JsonNode node : root.path("devices")) {
+            List<Candidate> candidates = candidates(node.path("candidates"), allowed);
+            if (!candidates.isEmpty() && devices.size() < MAX_DEVICES) {
+                devices.add(new Device(clean(text(node, "position"), MAX_POSITION), candidates));
+            }
+        }
+        return List.copyOf(devices);
+    }
+
+    private static List<Candidate> candidates(JsonNode list, Set<String> allowed) {
         List<Candidate> candidates = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
-        for (JsonNode node : root.path("candidates")) {
+        for (JsonNode node : list) {
             String id = node.path("deviceTypeId").asString("").strip();
             if (!allowed.contains(id) || !seen.add(id)) {
                 continue;

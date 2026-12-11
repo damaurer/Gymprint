@@ -552,7 +552,8 @@ export class GymStock {
       label: this.t('gyms.checklist.addOther'),
       data: { gymId: this.id(), area: group, mode: 'pick', areas },
     }).result;
-    if (result?.kind === 'picked') this.append(result.model, result.values, group);
+    if (result?.kind === 'picked')
+      for (const item of result.items) this.append(item.model, item.values, group);
     if (result?.kind === 'new')
       this.toast.show(this.t('gyms.checklist.newLater', { name: result.name }));
   }
