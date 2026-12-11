@@ -69,6 +69,9 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     @Autowired
     private JsonMapper json;
 
+    @Autowired
+    private app.gymprint.web.ratelimit.RateLimitProperties rateLimits;
+
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
@@ -79,9 +82,16 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     }
 
     @Test
-    void candidatesComeBackSortedWithValidTypeIdsOnly() throws Exception {
+    void devicesComeBackWithSortedCandidatesAndValidTypeIdsOnly() throws Exception {
         JsonNode result = body(recognize(newUser(), jpeg(640, 480, false)));
-        JsonNode candidates = result.path("candidates");
+        // Drei Geräte in der Antwort, das dritte nur mit erfundener ID fällt weg; die Beobachtung geht nie hinaus
+        JsonNode devices = result.path("devices");
+        assertThat(devices).hasSize(2);
+        assertThat(result.toString()).doesNotContain("observation").doesNotContain("Seated machine");
+        assertThat(devices.get(0).path("position").asString()).isEqualTo("vorne");
+        assertThat(devices.get(1).path("position").asString()).isEqualTo("hinten links");
+        assertThat(devices.get(1).path("candidates").get(0).path("deviceTypeId").asString()).isEqualTo("eq-dumbbells");
+        JsonNode candidates = devices.get(0).path("candidates");
         assertThat(candidates).hasSize(2);
         assertThat(candidates.get(0).path("deviceTypeId").asString()).isEqualTo("eq-leg-press-45");
         assertThat(candidates.get(0).path("confidence").asDouble()).isEqualTo(0.82);
@@ -95,7 +105,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     void unknownAndDuplicateIdsAreDroppedAndCatalogModelsMatched() throws Exception {
         UUID model = fotomarkeModel();
         // Große Datei: der Server verkleinert auf 1.024 px lange Kante (die Aufzeichnung passt nur auf 1024x768)
-        JsonNode candidates = body(recognize(newUser(), png(2048, 1536))).path("candidates");
+        JsonNode candidates = body(recognize(newUser(), png(2048, 1536))).path("devices").get(0).path("candidates");
         assertThat(candidates).hasSize(2);
         // Sicherheit über 1 wird auf 1 begrenzt und steht damit vorn; die erfundene ID fehlt, die doppelte auch
         assertThat(candidates.get(0).path("deviceTypeId").asString()).isEqualTo("eq-seated-row");
@@ -110,7 +120,7 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
 
     @Test
     void unreadableAnswersGiveNoCandidates() throws Exception {
-        recognize(newUser(), jpeg(300, 300, false)).andExpect(status().isOk()).andExpect(jsonPath("$.candidates").isEmpty());
+        recognize(newUser(), jpeg(300, 300, false)).andExpect(status().isOk()).andExpect(jsonPath("$.devices").isEmpty());
     }
 
     @Test
@@ -187,7 +197,9 @@ public class EquipmentPhotoIT extends AbstractRepositoryIT {
     void ownRateLimitPerPersonAndNoContentInLogs(CapturedOutput output) throws Exception {
         TestUser user = newUser();
         byte[] photo = jpeg(640, 480, true);
-        for (int i = 0; i < 20; i++) {
+        long capacity = rateLimits.rateLimits().get("equipment-photo").capacity();
+        assertThat(capacity).isEqualTo(100);
+        for (int i = 0; i < capacity; i++) {
             recognize(user, photo).andExpect(status().isOk());
         }
         recognize(user, photo).andExpect(status().isTooManyRequests());

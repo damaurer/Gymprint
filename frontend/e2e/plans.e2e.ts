@@ -53,7 +53,7 @@ test.describe('Trainingspläne', () => {
     await expect(page.getByText('Offline – alles außer KI verfügbar')).toBeVisible();
 
     await page
-      .getByRole('link', { name: /Neuer Plan|Ersten Plan erstellen/ })
+      .getByRole('link', { name: /Neuer Plan|Ersten Plan erstellen|Plan selbst erstellen/ })
       .first()
       .click();
     await expect(page).toHaveURL(/\/plans\/new$/);

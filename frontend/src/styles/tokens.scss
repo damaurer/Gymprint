@@ -125,6 +125,7 @@
   --gp-motion-pulse: none;
   --gp-motion-drift: none;
   --gp-motion-chart: none;
+  --gp-motion-scan: none;
   --gp-motion-transition: 0ms;
 }
 
@@ -199,6 +200,7 @@
   --gp-motion-drift: 14s ease-in-out infinite; /* Farbnebel im Hintergrund */
   --gp-motion-transition: 180ms ease-out; /* funktionale Übergänge */
   --gp-motion-chart: 420ms ease-out both; /* Einblenden der Diagramme (#78) */
+  --gp-motion-scan: 1.8s ease-in-out infinite alternate; /* Lichtstreifen über dem Foto bei der Erkennung (#253) */
 
   @include bp.from(bp.$medium) {
     --gp-page-margin: 24px;

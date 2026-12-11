@@ -25,6 +25,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { OnboardingInvite, onboardingInviteVisible } from '../onboarding/onboarding-invite';
 import { PlanImportSheet, type PlanImportSheetData } from './plan-import-sheet';
 import { PlanMenu, type PlanMenuData } from './plan-menu';
 
@@ -43,7 +44,17 @@ export { planMinutes };
  */
 @Component({
   selector: 'gp-plan-list',
-  imports: [ActionBar, Button, EmptyState, Icon, NumberPipe, RouterLink, Skeleton, TranslatePipe],
+  imports: [
+    ActionBar,
+    Button,
+    EmptyState,
+    Icon,
+    NumberPipe,
+    OnboardingInvite,
+    RouterLink,
+    Skeleton,
+    TranslatePipe,
+  ],
   template: `
     <input
       #fileInput
@@ -62,6 +73,31 @@ export { planMinutes };
         <gp-skeleton class="card-skeleton" />
         <gp-skeleton class="card-skeleton" />
       </div>
+    } @else if (all.length === 0 && invite()) {
+      <!-- Ohne Plan: KI-Fragebogen als empfohlener Einstieg, eigener Plan und Import daneben -->
+      <gp-onboarding-invite class="invite" [highlight]="true" [level]="2">
+        <a
+          gpButton="secondary"
+          gpInviteAlt
+          class="alt"
+          data-testid="plan-create-first"
+          routerLink="/plans/new"
+        >
+          <gp-icon name="plus" />
+          {{ 'onboardingInvite.manual' | translate }}
+        </a>
+        <button
+          gpButton="text"
+          gpInviteAlt
+          class="alt"
+          type="button"
+          data-testid="plan-import"
+          (click)="chooseFile()"
+        >
+          <gp-icon name="upload" />
+          {{ 'plans.list.import' | translate }}
+        </button>
+      </gp-onboarding-invite>
     } @else if (all.length === 0) {
       <gp-empty-state
         icon="plans"
@@ -195,6 +231,15 @@ export { planMinutes };
 
     .file {
       display: none;
+    }
+
+    .invite {
+      max-width: 40rem;
+    }
+
+    .alt {
+      width: 100%;
+      justify-content: center;
     }
 
     .subtitle,
@@ -391,6 +436,8 @@ export class PlanList {
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
   protected readonly plans = this.service.plans;
+  /** Einladung zum KI-Fragebogen, solange noch kein Plan da ist. */
+  protected readonly invite = onboardingInviteVisible();
   protected readonly accept = PLAN_FILE_ACCEPT;
   protected readonly query = signal('');
   protected readonly minutes = planMinutes;
