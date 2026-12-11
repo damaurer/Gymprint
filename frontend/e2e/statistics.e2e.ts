@@ -62,7 +62,11 @@ test.describe('Statistik (#79)', () => {
       .first()
       .scrollIntoViewIfNeeded();
     await expect(progress).toContainText('Schwerstes Gewicht +5 kg seit', { timeout: 20_000 });
-    await expect(page.getByTestId('card-records')).toBeVisible();
+    // Auch die Bestleistungen laden erst im sichtbaren Bereich; die gewachsene Fortschrittskarte kann ihren
+    // Platzhalter wieder hinausschieben (Tablet, #310)
+    const records = page.getByTestId('card-records');
+    await records.or(page.getByTestId('card-records-placeholder')).first().scrollIntoViewIfNeeded();
+    await expect(records).toBeVisible();
 
     // Zeitraum in der URL, auch nach Neuladen
     await page.getByRole('button', { name: '3 M' }).click();
