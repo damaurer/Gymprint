@@ -84,6 +84,8 @@ describe('warmUpRoute', () => {
 });
 
 describe('session hint', () => {
+  // Andere Dateien im selben Worker können den Merker stehen lassen (Reihenfolge der Dateien ist nicht fest)
+  beforeEach(() => localStorage.removeItem(SESSION_HINT_KEY));
   afterEach(() => localStorage.removeItem(SESSION_HINT_KEY));
 
   it('remembers a sign-in on this device until sign-out', () => {

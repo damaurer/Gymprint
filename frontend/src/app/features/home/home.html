@@ -33,7 +33,23 @@
   <!-- Platz für die Karte „Neuer Plan vorgeschlagen“ bzw. das aktive Programm (#108) -->
 
   @if (view(); as view) {
-    @if (empty()) {
+    @if (empty() && invite()) {
+      <!-- Ohne Plan: KI-Fragebogen als Einstieg, eigener Plan als zweiter Weg -->
+      <gp-onboarding-invite class="welcome-invite" [highlight]="true" data-testid="home-empty">
+        <a
+          gpButton="secondary"
+          gpInviteAlt
+          class="alt"
+          routerLink="/plans/new"
+          data-testid="home-first-plan"
+          >{{ 'onboardingInvite.manual' | translate }}</a
+        >
+      </gp-onboarding-invite>
+      <p class="later">{{ 'home.empty.later' | translate }}</p>
+      @defer (on idle) {
+        <gp-rival-card />
+      }
+    } @else if (empty()) {
       <gp-card class="welcome" [highlight]="true" data-testid="home-empty">
         <p class="eyebrow">{{ 'home.empty.eyebrow' | translate }}</p>
         <h3 class="welcome-title">{{ 'home.empty.title' | translate }}</h3>
@@ -185,7 +201,18 @@
             <gp-rival-card />
           }
 
-          @if (withoutProgram() && !openProposal()) {
+          @if (invite()) {
+            <gp-onboarding-invite [highlight]="!active()" data-testid="home-onboarding-invite">
+              <a
+                gpButton="secondary"
+                gpInviteAlt
+                class="alt"
+                routerLink="/plans/new"
+                data-testid="home-first-plan"
+                >{{ 'onboardingInvite.manual' | translate }}</a
+              >
+            </gp-onboarding-invite>
+          } @else if (withoutProgram() && !openProposal()) {
             @defer (on idle) {
               <gp-program-proposal [compact]="true" data-testid="home-program-proposal" />
             }
@@ -249,7 +276,7 @@
                 <a class="other" routerLink="/plans">{{ 'home.quick.other' | translate }}</a>
               }
             </gp-card>
-          } @else if (suggested() === null) {
+          } @else if (suggested() === null && !invite()) {
             <gp-card class="quick" data-testid="home-no-plan">
               <h3 class="label quick-label">{{ 'home.quick.title' | translate }}</h3>
               <p class="quick-meta">{{ 'home.quick.noPlan' | translate }}</p>

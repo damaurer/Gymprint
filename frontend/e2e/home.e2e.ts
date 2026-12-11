@@ -175,7 +175,12 @@ test.describe('Dashboard (#76)', () => {
     const welcome = page.getByTestId('home-empty');
     await expect(welcome).toBeVisible();
     await expect(page.getByRole('heading', { level: 2 })).toContainText('Willkommen');
-    await welcome.getByRole('link', { name: 'Ersten Plan erstellen' }).click();
+    // Ohne Plan steht der KI-Fragebogen vorn, der eigene Plan als zweiter Weg
+    await expect(welcome.getByRole('link', { name: 'Fragebogen starten' })).toHaveAttribute(
+      'href',
+      '/onboarding',
+    );
+    await welcome.getByRole('link', { name: 'Plan selbst erstellen' }).click();
     await expect(page).toHaveURL(/\/plans\/new$/);
     await context.close();
   });

@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import type { Plan } from '../../core/plans/plan';
 import { PlanFileService } from '../../core/plans/plan-file.service';
+import { ProgramService } from '../../core/program/program.service';
 import { PlanService } from '../../core/plans/plan.service';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
@@ -45,7 +46,11 @@ const LEGS: Plan = {
 
 async function setup(
   plans: Plan[] | null,
-  { query = {}, imported }: { query?: Record<string, string>; imported?: string } = {},
+  {
+    query = {},
+    imported,
+    withoutProgram,
+  }: { query?: Record<string, string>; imported?: string; withoutProgram?: boolean } = {},
 ) {
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(imported), close: vi.fn() });
   const shared = new File(['{}'], 'geteilt.gymprint.json');
@@ -58,6 +63,9 @@ async function setup(
       { provide: PlanService, useValue: { plans: signal(plans) } },
       { provide: SheetService, useValue: { open } },
       { provide: PlanFileService, useValue: files },
+      ...(withoutProgram
+        ? [{ provide: ProgramService, useValue: { active: signal(null), proposal: signal(null) } }]
+        : []),
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
@@ -126,6 +134,21 @@ describe('PlanList', () => {
     expect(screen.getByRole('link', { name: 'Ersten Plan erstellen' }).getAttribute('href')).toBe(
       '/plans/new',
     );
+    await expectNoA11yViolations(container);
+  });
+
+  it('puts the AI questionnaire first without any plan and program', async () => {
+    const { container } = await setup([], { withoutProgram: true });
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Lass dir deinen Plan erstellen' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Fragebogen starten' }).getAttribute('href')).toBe(
+      '/onboarding',
+    );
+    expect(screen.getByRole('link', { name: 'Plan selbst erstellen' }).getAttribute('href')).toBe(
+      '/plans/new',
+    );
+    expect(screen.getByRole('button', { name: 'Importieren' })).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 
