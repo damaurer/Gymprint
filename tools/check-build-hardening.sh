@@ -32,7 +32,7 @@ expect_failure() {
     echo "OK      $name"
   else
     echo "FEHLER  $name: Abbruch ohne erwartete Meldung \"$pattern\""
-    echo "$output" | grep -E "ERROR|FATAL" | head -5 | sed 's/^/        /'
+    echo "$output" | tail -5 | sed 's/^/        /'
     failures=$((failures + 1))
   fi
 }
@@ -52,8 +52,24 @@ PY
 # 1. Falsche Prüfsumme der Maven-Distribution: der Wrapper lädt neu und bricht ab.
 dir="$(copy_project wrapper)"
 sed -i.bak 's/^distributionSha256Sum=.*/distributionSha256Sum=0000000000000000000000000000000000000000000000000000000000000000/' "$dir/.mvn/wrapper/maven-wrapper.properties"
-expect_failure "Prüfsumme des Maven Wrappers" "Failed to validate Maven distribution SHA-256" \
-  env MAVEN_USER_HOME="$work_dir/maven-home" "$dir/mvnw" -f "$dir/pom.xml" -q -v
+# Der Wrapper lädt die Distribution von Maven Central; scheitert schon der Download (z. B. 429 bei vielen
+# gleichzeitigen CI-Jobs), fehlt die erwartete Meldung ohne Fehler in der Härtung: bis zu dreimal versuchen.
+wrapper_check() {
+  local attempt output status
+  for attempt in 1 2 3; do
+    output="$(env MAVEN_USER_HOME="$work_dir/maven-home-$attempt" "$dir/mvnw" -f "$dir/pom.xml" -q -v 2>&1)"
+    status=$?
+    if [ "$status" -eq 0 ] || grep -q -- "Failed to validate Maven distribution SHA-256" <<<"$output"; then
+      break
+    fi
+    echo "Hinweis: Wrapper-Prüfung, Versuch $attempt ohne Prüfsummenmeldung (Download?)" >&2
+    echo "$output" | tail -3 | sed 's/^/        /' >&2
+    [ "$attempt" -lt 3 ] && sleep 20
+  done
+  printf '%s\n' "$output"
+  return "$status"
+}
+expect_failure "Prüfsumme des Maven Wrappers" "Failed to validate Maven distribution SHA-256" wrapper_check
 
 # 2. Versionsbereich: Enforcer (banDynamicVersions) bricht ab.
 dir="$(copy_project dynamic)"
