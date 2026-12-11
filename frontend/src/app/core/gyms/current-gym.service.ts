@@ -146,6 +146,8 @@ export class CurrentGymService {
   private running: Promise<void> | null = null;
   /** Ob in dieser Sitzung schon eine Bestimmung lief (Zustimmung vor dem Start der Hintergrundarbeit). */
   private detectedOnce = false;
+  /** Ob der Hinweis „Kein bekanntes Gym in der Nähe“ in dieser Sitzung schon kam. */
+  private nothingShown = false;
   private hiddenAt: number | null = null;
   private here: { location: OneTimeLocation; at: number } | null = null;
 
@@ -274,13 +276,17 @@ export class CurrentGymService {
         }
       }
       this.report(detection.kind, via);
-      await this.apply(detection, location);
+      await this.apply(detection, location, preference);
     } finally {
       this.detecting.set(false);
     }
   }
 
-  private async apply(detection: Detection, location: OneTimeLocation): Promise<void> {
+  private async apply(
+    detection: Detection,
+    location: OneTimeLocation,
+    preference: GymPreference | null,
+  ): Promise<void> {
     switch (detection.kind) {
       case 'known':
         await this.choose(detection.gym, 'location');
@@ -308,6 +314,9 @@ export class CurrentGymService {
       case 'none':
         // Festes Gym bleibt; Angebot „Gym hier anlegen“ mit dem Standort als Koordinaten (FA-GYM-23, FA-GYM-25)
         this.here = { location, at: this.now().getTime() };
+        // Der Hinweis nur ohne festes Gym und höchstens einmal je App-Start (Maurer, 11.12.2026)
+        if (preference?.homeGymId || this.nothingShown) return;
+        this.nothingShown = true;
         this.toasts.show(this.text('gym.detect.nothing'), {
           actionLabel: this.text('gym.detect.createHere'),
           action: () => void this.router.navigate(['/gyms/new'], { queryParams: { here: 1 } }),
