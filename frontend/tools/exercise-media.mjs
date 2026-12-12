@@ -1,9 +1,12 @@
-// Animationen der Übungen (ADR 0118): übernimmt fertig gerenderte Clips aus tools/animation in die App und prüft
-// Manifest und Dateien.
-//   node tools/exercise-media.mjs publish <ordner>   Ordner mit <slug>/clip.webm, clip.mp4, poster.webp, meta.json
-//   node tools/exercise-media.mjs check              Manifest gegen Dateien und Übungsbibliothek prüfen
-// Dateinamen tragen die ersten acht Zeichen der SHA-256-Prüfsumme (`ex-squat-1a2b3c4d.mp4`), damit Browser und
-// Service Worker sie unbegrenzt speichern dürfen.
+// Animationen der Übungen (ADR 0118): übernimmt fertig gerenderte Clips aus tools/animation und prüft Manifest und
+// Dateien.
+//   node tools/exercise-media.mjs publish <clips> [--dir <ordner>]   Ordner mit <id>/clip.webm, clip.mp4, poster.webp,
+//                                                                     meta.json; ohne --dir in die App (public/exercise-media)
+//   node tools/exercise-media.mjs check [--dir <ordner>]              Manifest gegen Dateien und Übungsbibliothek prüfen
+// Die App bringt Musterclips je Bewegungsmuster und die Kernübungen mit (Manifest mit `patterns` aus
+// tools/animation/muster.json); Clips je Übung liegen auf dem Volume (`gymprint.exercise-media.location`, Manifest nur
+// mit `clips`), der Server führt beide zusammen. Dateinamen tragen die ersten acht Zeichen der SHA-256-Prüfsumme
+// (`ex-squat-1a2b3c4d.mp4`), damit Browser und Service Worker sie unbegrenzt speichern dürfen.
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -20,16 +23,25 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const MEDIA_DIR = join(root, 'public/exercise-media');
 export const MANIFEST = join(MEDIA_DIR, 'manifest.json');
+export const PATTERNS_FILE = join(root, '../tools/animation/muster.json');
 const LIBRARY = join(root, '../docs/daten/uebungen-grundbestand.json');
 
-/** Grenzen je Übung (ADR 0118). */
+export const VERSION = 2;
+/** Grenzen je Clip (ADR 0118). */
 export const LIMITS = {
   videoBytes: 300 * 1024,
   posterBytes: 80 * 1024,
   durationMs: 6000,
   size: 480,
 };
-const FILE = /^(ex-[a-z0-9-]+)-([0-9a-f]{8})\.(webm|mp4|webp)$/;
+/**
+ * Clips: Übungen (`ex-…`), Musterclips (`pattern-<muster>[-<gerät>]`) und vom Render-Dienst erzeugte Clips
+ * (`auto-<schlüssel>`, auf dem Volume, von mehreren Übungen mit gleicher Vorlage und gleichen Muskeln geteilt).
+ */
+const FILE = /^((?:ex|pattern|auto)-[a-z0-9_-]+)-([0-9a-f]{8})\.(webm|mp4|webp)$/;
+const PATTERN_CLIP = /^pattern-[a-z0-9_-]+$/;
+const AUTO_CLIP = /^auto-[0-9a-f]{8}$/;
+const SLUG = /^ex-[a-z0-9-]+$/;
 
 function shortHash(content) {
   return createHash('sha256').update(content).digest('hex').slice(0, 8);
@@ -39,21 +51,30 @@ export function readManifest(file = MANIFEST) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
-/** Fehler im Manifest und in den Dateien; leere Liste = in Ordnung. */
+function library() {
+  return JSON.parse(readFileSync(LIBRARY, 'utf8')).exercises;
+}
+
+/**
+ * Fehler im Manifest und in den Dateien; leere Liste = in Ordnung. `builtIn` (Ordner der App) verlangt für jedes
+ * Bewegungsmuster des Grundbestands einen Musterclip, dessen Clips in diesem Manifest stehen.
+ */
 export function checkMedia({
   dir = MEDIA_DIR,
   manifest = readManifest(join(dir, 'manifest.json')),
-  slugs,
+  exercises,
+  builtIn = dir === MEDIA_DIR,
 } = {}) {
   const errors = [];
-  if (manifest.version !== 1) errors.push('version muss 1 sein');
-  if (!manifest.exercises || typeof manifest.exercises !== 'object')
-    return [...errors, 'exercises fehlt'];
-  const known =
-    slugs ?? new Set(JSON.parse(readFileSync(LIBRARY, 'utf8')).exercises.map((e) => e.id));
+  if (manifest.version !== VERSION) errors.push(`version muss ${VERSION} sein`);
+  if (!manifest.clips || typeof manifest.clips !== 'object') return [...errors, 'clips fehlt'];
+  const all = exercises ?? library();
+  const known = new Set(all.map((e) => e.id));
   const referenced = new Set(['manifest.json']);
-  for (const [slug, entry] of Object.entries(manifest.exercises)) {
-    if (!known.has(slug)) errors.push(`${slug}: keine Übung des Grundbestands`);
+  for (const [id, entry] of Object.entries(manifest.clips)) {
+    // Auf dem Volume stehen auch Übungen, die nach dem Grundbestand dazukamen (Trainer, Administration)
+    if (!known.has(id) && !PATTERN_CLIP.test(id) && !(!builtIn && SLUG.test(id)))
+      errors.push(`${id}: weder Übung des Grundbestands noch Musterclip`);
     for (const [field, ext] of [
       ['webm', 'webm'],
       ['video', 'mp4'],
@@ -61,61 +82,82 @@ export function checkMedia({
     ]) {
       const name = entry[field];
       const match = typeof name === 'string' ? FILE.exec(name) : null;
-      if (!match || match[1] !== slug || match[3] !== ext) {
-        errors.push(`${slug}: ${field} muss ${slug}-<prüfsumme>.${ext} heißen`);
+      const shared = !builtIn && match && AUTO_CLIP.test(match[1]);
+      if (!match || (match[1] !== id && !shared) || match[3] !== ext) {
+        errors.push(`${id}: ${field} muss ${id}-<prüfsumme>.${ext} heißen`);
         continue;
       }
       referenced.add(name);
       const path = join(dir, name);
       if (!existsSync(path)) {
-        errors.push(`${slug}: ${name} fehlt`);
+        errors.push(`${id}: ${name} fehlt`);
         continue;
       }
       const content = readFileSync(path);
-      if (shortHash(content) !== match[2])
-        errors.push(`${slug}: Prüfsumme von ${name} passt nicht`);
+      if (shortHash(content) !== match[2]) errors.push(`${id}: Prüfsumme von ${name} passt nicht`);
       if (field === 'video' && content.length !== entry.bytes)
-        errors.push(`${slug}: bytes passt nicht zu ${name}`);
+        errors.push(`${id}: bytes passt nicht zu ${name}`);
       const limit = field === 'poster' ? LIMITS.posterBytes : LIMITS.videoBytes;
-      if (content.length > limit) errors.push(`${slug}: ${name} ist größer als ${limit} Bytes`);
+      if (content.length > limit) errors.push(`${id}: ${name} ist größer als ${limit} Bytes`);
     }
     if (
       !Number.isInteger(entry.durationMs) ||
       entry.durationMs <= 0 ||
       entry.durationMs > LIMITS.durationMs
     ) {
-      errors.push(`${slug}: durationMs muss zwischen 1 und ${LIMITS.durationMs} liegen`);
+      errors.push(`${id}: durationMs muss zwischen 1 und ${LIMITS.durationMs} liegen`);
     }
-    if (entry.size !== LIMITS.size) errors.push(`${slug}: size muss ${LIMITS.size} sein`);
+    if (entry.size !== LIMITS.size) errors.push(`${id}: size muss ${LIMITS.size} sein`);
   }
+  if (builtIn) errors.push(...checkPatterns(manifest, all));
+  else if (manifest.patterns || manifest.equipmentClasses)
+    errors.push('patterns und equipmentClasses gehören nur ins Manifest der App');
   for (const name of readdirSync(dir)) {
     if (!referenced.has(name)) errors.push(`${name}: Datei ohne Eintrag im Manifest`);
   }
   return errors;
 }
 
-/** Übernimmt Clips aus `source` (je Übung ein Ordner) und schreibt das Manifest neu. */
-export function publish(source, dir = MEDIA_DIR) {
+/** Jedes Bewegungsmuster des Grundbestands braucht einen Musterclip (`default`), der im Manifest steht. */
+function checkPatterns(manifest, exercises) {
+  const errors = [];
+  const patterns = manifest.patterns ?? {};
+  for (const pattern of new Set(exercises.map((e) => e.movementPattern))) {
+    if (!patterns[pattern]?.default) errors.push(`${pattern}: kein Musterclip (default)`);
+  }
+  for (const [pattern, variants] of Object.entries(patterns)) {
+    for (const [key, id] of Object.entries(variants)) {
+      if (!manifest.clips[id]) errors.push(`${pattern}.${key}: Clip ${id} fehlt in clips`);
+    }
+  }
+  return errors;
+}
+
+/** Übernimmt Clips aus `source` (je Clip ein Ordner) und schreibt das Manifest neu. */
+export function publish(
+  source,
+  dir = MEDIA_DIR,
+  patternsFile = dir === MEDIA_DIR ? PATTERNS_FILE : null,
+) {
   mkdirSync(dir, { recursive: true });
   const manifestFile = join(dir, 'manifest.json');
-  const manifest = existsSync(manifestFile)
-    ? readManifest(manifestFile)
-    : { version: 1, exercises: {} };
-  for (const slug of readdirSync(source).sort()) {
-    const folder = join(source, slug);
+  const previous = existsSync(manifestFile) ? readManifest(manifestFile) : {};
+  const clips = { ...(previous.clips ?? previous.exercises ?? {}) };
+  for (const id of readdirSync(source).sort()) {
+    const folder = join(source, id);
     if (!statSync(folder).isDirectory() || !existsSync(join(folder, 'clip.mp4'))) continue;
     const meta = JSON.parse(readFileSync(join(folder, 'meta.json'), 'utf8'));
     const webm = readFileSync(join(folder, 'clip.webm'));
     const video = readFileSync(join(folder, 'clip.mp4'));
     const poster = readFileSync(join(folder, 'poster.webp'));
-    // Alte Fassungen dieser Übung entfernen
+    // Alte Fassungen dieses Clips entfernen
     for (const name of readdirSync(dir)) {
-      if (FILE.exec(name)?.[1] === slug) rmSync(join(dir, name));
+      if (FILE.exec(name)?.[1] === id) rmSync(join(dir, name));
     }
     const entry = {
-      webm: `${slug}-${shortHash(webm)}.webm`,
-      video: `${slug}-${shortHash(video)}.mp4`,
-      poster: `${slug}-${shortHash(poster)}.webp`,
+      webm: `${id}-${shortHash(webm)}.webm`,
+      video: `${id}-${shortHash(video)}.mp4`,
+      poster: `${id}-${shortHash(poster)}.webp`,
       bytes: video.length,
       durationMs: Math.round((meta.frames / meta.fps) * 1000),
       size: meta.size,
@@ -123,28 +165,38 @@ export function publish(source, dir = MEDIA_DIR) {
     writeFileSync(join(dir, entry.webm), webm);
     writeFileSync(join(dir, entry.video), video);
     writeFileSync(join(dir, entry.poster), poster);
-    manifest.exercises[slug] = entry;
+    clips[id] = entry;
   }
-  manifest.exercises = Object.fromEntries(
-    Object.entries(manifest.exercises).sort(([a], [b]) => a.localeCompare(b)),
-  );
+  const manifest = {
+    version: VERSION,
+    clips: Object.fromEntries(Object.entries(clips).sort(([a], [b]) => a.localeCompare(b))),
+  };
+  if (patternsFile) {
+    const { patterns, equipmentClasses } = JSON.parse(readFileSync(patternsFile, 'utf8'));
+    manifest.patterns = patterns;
+    manifest.equipmentClasses = equipmentClasses;
+  }
   writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [command, source] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const dirIndex = args.indexOf('--dir');
+  const dir = dirIndex >= 0 ? resolve(args.splice(dirIndex, 2)[1]) : MEDIA_DIR;
+  const [command, source] = args;
   if (command === 'publish' && source) {
-    const manifest = publish(resolve(source));
-    console.log(`${Object.keys(manifest.exercises).length} Übungen mit Animation`);
+    const manifest = publish(resolve(source), dir);
+    console.log(`${Object.keys(manifest.clips).length} Clips`);
+  } else if (command !== 'check') {
+    console.error(
+      'Aufruf: node tools/exercise-media.mjs publish <clips> [--dir <ordner>] | check [--dir <ordner>]',
+    );
+    process.exit(2);
   }
-  const errors = checkMedia();
+  const errors = checkMedia({ dir });
   if (errors.length) {
     console.error(errors.join('\n'));
     process.exit(1);
-  }
-  if (command !== 'publish' && command !== 'check') {
-    console.error('Aufruf: node tools/exercise-media.mjs publish <ordner> | check');
-    process.exit(2);
   }
 }

@@ -1,0 +1,13 @@
+{"id": "pattern-jump",
+ "muscles": ["quads", "glutes", "calves"],
+ "anchor": ["ankles", null],
+ "cam": [3.2, -2.6, 1.1],
+ "target": [0, 0.05, 0.95],
+ "lens": 46,
+ "poses": {
+  "A": {"upperarmL": [0, -4], "upperarmR": [0, -4], "forearmL": [0, -4], "forearmR": [0, -4]},
+  "B": {"root": 34, "spine": 36, "chest": 34, "upperchest": 30, "neck": 14, "head": 0, "thighL": [92, 8], "thighR": [92, 8], "shinL": -36, "shinR": -36, "upperarmL": [-45, -6], "upperarmR": [-45, -6], "forearmL": [-40, -6], "forearmR": [-40, -6], "handL": [-40, -6], "handR": [-40, -6]},
+  "C": {"dz": 0.32, "root": -2, "spine": -2, "footL": -40, "footR": -40, "upperarmL": [165, 8], "upperarmR": [165, 8], "forearmL": [170, 8], "forearmR": [170, 8], "handL": [170, 8], "handR": [170, 8]}
+ },
+ "seq": [["A", "B", 12], ["B", "C", 8], ["C", "B", 12], ["B", "A", 14], ["A", "A", 4]]
+}

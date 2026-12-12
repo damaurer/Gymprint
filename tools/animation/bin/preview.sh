@@ -6,7 +6,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 work=${1:?Arbeitsordner angeben}; slug=${2:?Slug angeben}
 ex="$here/uebungen/$slug.json"; out="$work/preview/$slug"
 rm -rf "$out"; mkdir -p "$out"
-frames=$(python3 -c "import json,sys;s=json.load(open(sys.argv[1]))['seq'];i=0;o=[]
+frames=$(python3 -c "import sys;sys.path.insert(0,'$here');from exfile import load;s=load(sys.argv[1])['seq'];i=0;o=[]
 for a,b,n in s: o.append(i); i+=n
 print(','.join(map(str,o[:3])))" "$ex")
 RIG="$work/rig_oa.blend" EX="$ex" OUTDIR="$out" FRAMES=$frames RES=300 SAMPLES=8 python3 "$here/render.py" > "$out/log" 2>&1

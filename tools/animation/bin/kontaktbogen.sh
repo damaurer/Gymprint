@@ -10,7 +10,7 @@ rows=()
 for slug in "${slugs[@]}"; do
   ex="$here/uebungen/$slug.json"; frames="$work/out/$slug/frames"
   [ -d "$frames" ] || continue
-  read -r a b c < <(python3 -c "import json,sys;s=json.load(open(sys.argv[1]))['seq'];i=0;o=[]
+  read -r a b c < <(python3 -c "import sys;sys.path.insert(0,'$here');from exfile import load;s=load(sys.argv[1])['seq'];i=0;o=[]
 for x in s: o.append(i); i+=x[2]
 mid=o[2]+s[2][2]//2 if len(s)>2 else i-1
 print(o[0], o[1] if len(o)>1 else i//2, mid)" "$ex")

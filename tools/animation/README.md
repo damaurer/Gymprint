@@ -24,12 +24,26 @@ bin/rig.sh /tmp/anim                      # einmalig: Modell holen, entpacken, R
 bin/preview.sh /tmp/anim ex-squat         # beim Bauen einer Pose: drei kleine Bilder nebeneinander
 bin/render.sh /tmp/anim                   # alle Übungen (nur geänderte), etwa 4 Minuten je Übung auf 4 Kernen
 bin/kontaktbogen.sh /tmp/anim /tmp/anim/kontaktbogen.png   # Durchsicht einer Charge
-node ../../frontend/tools/exercise-media.mjs publish /tmp/anim/out   # in die App übernehmen, Manifest schreiben
+node ../../frontend/tools/exercise-media.mjs publish /tmp/anim/out   # Musterclips und Kernübungen in die App
+node ../../frontend/tools/exercise-media.mjs publish /tmp/anim/out --dir /opt/gymprint/exercise-media   # Clips je Übung aufs Volume
 ```
 
-`publish` legt Clip (H.264, 480 × 480, 24 Bilder/s) und Standbild (WebP, Beginn der Arbeitsphase) mit Prüfsumme im
-Namen unter `frontend/public/exercise-media/` ab und ersetzt alte Fassungen. `pnpm test:pwa` prüft Manifest, Dateien und
-Grenzen.
+`publish` legt Clips (VP9/WebM und H.264/MP4, 480 × 480, 24 Bilder/s) und Standbild (WebP, Beginn der Arbeitsphase)
+mit Prüfsumme im Namen ab und ersetzt alte Fassungen. In die App gehören nur Musterclips und Kernübungen; dabei
+übernimmt `publish` die Zuordnung aus `muster.json`. `pnpm test:pwa` prüft Manifest, Dateien, Grenzen und dass jedes
+Bewegungsmuster des Grundbestands einen Musterclip hat.
+
+## Musterclips
+
+Jede Übung ohne eigenen Clip zeigt den Clip ihres Bewegungsmusters. `muster.json` ordnet je Muster einen Clip zu
+(`default`) und abweichende je Gerät (`bodyweight`, `dumbbell`, …) oder Geräteklasse (`equipmentClasses`, z. B.
+`ez_bar` → `barbell`). Musterclips heißen `pattern-<muster>[-<gerät>]` und liegen wie Übungen unter `uebungen/`;
+eine Kernübung kann selbst Musterclip sein (`squat` → `ex-squat`). Eine Variante übernimmt eine Grunddatei und
+ersetzt nur einzelne Schlüssel:
+
+```json
+{"id": "pattern-elbow_flexion-barbell", "base": "ex-curl", "props": [{"t": "barbell"}]}
+```
 
 ## Übungsdatei
 
@@ -54,6 +68,10 @@ Dateiname = Slug der Übung im Grundbestand (`uebungen/ex-rdl.json`).
   (vorn ist −y). Wenn sich der Rumpf um +a neigt, zeigt ein mitgeführter Arm oder Kopf bei −a (Arme) bzw. +a (Rumpf).
 - Ein Paar `[vor, seitlich]` dreht danach um die Längsachse: bei Armen über Kopf (um 180) spreizt ein positiver Wert ab,
   bei hängenden Armen (um 0) führt er zur Mitte; für leicht abgespreizte hängende Arme also negativ (`[0, -6]`).
+- Ein dritter Wert `[vor, seitlich, hoch]` dreht um die Hochachse: bei waagrechten Armen öffnet ein positiver Wert
+  nach außen, ein negativer führt die Hände zusammen; beim Rumpf ist es eine Drehung des Oberkörpers.
+- `dz` und `dy` in einer Pose verschieben den ganzen Körper (Sprung, Hüfte zurück), in Metern.
+- Kurzhanteln liegen quer (`axis` `x`, Obergriff); `{"t": "dumbbells", "axis": "y"}` für Neutralgriff.
 - Knochen: `root spine chest upperchest neck head`, je Seite `clav upperarm forearm hand thigh shin foot` mit `L`/`R`.
 - Anker: `ankles`, `toes`, `hands`, `knees`, `elbows` oder ein Knochen (dessen Spitze), optional mit Zielpunkt.
   Liegende Übungen verankern `root` oder die Zehen, Klimmzüge die Hände.

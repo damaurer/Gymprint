@@ -1,10 +1,12 @@
 # Rendert eine Übung aus rig.blend. Steuerung über Umgebungsvariablen:
 # RIG, EX (JSON-Datei der Übung), OUTDIR, FRAMES (z. B. "all" oder "0,20"), RES, SAMPLES
-import bpy, os, json, math
+import bpy, os, sys, json, math
 from mathutils import Matrix, Vector
 
 bpy.ops.wm.open_mainfile(filepath=os.environ['RIG'])
-EX = json.load(open(os.environ['EX']))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from exfile import load  # noqa: E402
+EX = load(os.environ['EX'])
 OUT = os.environ['OUTDIR']; RES = int(os.environ.get('RES', 540)); SAMPLES = int(os.environ.get('SAMPLES', 24))
 sc = bpy.context.scene
 arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
@@ -71,6 +73,10 @@ for p in EX.get('props', []):
             for o in [cyl(.015, .34, steel)] + [cyl(.075, .045, plate, (sx * .12, 0, 0)) for sx in (-1, 1)]:
                 o.parent = root_
             PROPS.append(('db' + side, root_))
+for p in EX.get('props', []):  # Achse der Kurzhanteln: x (Standard, quer) oder y (längs, Neutralgriff)
+    if p['t'] == 'dumbbells' and p.get('axis') == 'y':
+        for kind, o in PROPS:
+            if kind.startswith('db'): o.rotation_euler = (0, 0, math.pi / 2)
 for p in EX.get('props', []):
     if p['t'] == 'kettlebell':
         root_ = bpy.data.objects.new('kb', None); sc.collection.objects.link(root_)
@@ -116,13 +122,14 @@ def pose(phi, anchor):
         for n in order:
             b = arm.data.bones[n]; rest = b.matrix_local
             f = phi.get(n, 0.0)
-            if isinstance(f, (list, tuple)):  # [Beugung vor/zurück, Abspreizen seitlich]
-                fx, fy = f
+            if isinstance(f, (list, tuple)):  # [Beugung vor/zurück, Abspreizen seitlich, Drehung um die Hochachse]
+                fx, fy, fz = (list(f) + [0.0, 0.0])[:3]
             else:
-                fx, fy = f, 0.0
+                fx, fy, fz = f, 0.0, 0.0
             th = fx if n in UP else -fx
             R = Matrix.Rotation(math.radians(th), 4, 'X')
             if fy: R = Matrix.Rotation(math.radians(fy if n.endswith('L') else -fy), 4, 'Y') @ R
+            if fz: R = Matrix.Rotation(math.radians(fz if n.endswith('L') or n in UP else -fz), 4, 'Z') @ R
             if b.parent:
                 pr = b.parent.matrix_local
                 head = posed[b.parent.name] @ (pr.inverted() @ rest.translation)
@@ -140,7 +147,7 @@ def pose(phi, anchor):
         cur = sum((tail(posed, n) for n in bones), Vector()) / len(bones)
         ref = sum((arm.data.bones[n].tail_local for n in bones), Vector()) / len(bones)
         tv = Vector(target) if target else ref
-        posed = solve(tv - cur)
+        posed = solve(tv - cur + Vector((0, phi.get('dy', 0.0), phi.get('dz', 0.0))))
     for n in order:
         pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
     def grip(n):
@@ -155,8 +162,9 @@ def lerpd(a, b, t):
     for k in keys:
         x, y = a.get(k, 0.0), b.get(k, 0.0)
         if isinstance(x, (list, tuple)) or isinstance(y, (list, tuple)):
-            x = x if isinstance(x, (list, tuple)) else [x, 0]; y = y if isinstance(y, (list, tuple)) else [y, 0]
-            o[k] = [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t]
+            x = (list(x) if isinstance(x, (list, tuple)) else [x]) + [0.0, 0.0]
+            y = (list(y) if isinstance(y, (list, tuple)) else [y]) + [0.0, 0.0]
+            o[k] = [x[i] + (y[i] - x[i]) * t for i in range(3)]
         else:
             o[k] = x + (y - x) * t
     return o

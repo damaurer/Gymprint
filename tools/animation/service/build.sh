@@ -1,0 +1,15 @@
+#!/bin/bash
+# Baut das Image des Render-Dienstes (ADR 0118). Aufruf: tools/animation/service/build.sh <tag> [arbeitsordner]
+# Das Rig entsteht mit bin/rig.sh (git, Node, Python 3.13 mit bpy) und kommt in einen eigenen Build-Kontext.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+tag=${1:?Tag angeben, z. B. ghcr.io/damaurer/gymprint-renderer:1}
+work=${2:-$(mktemp -d)}
+[ -f "$work/rig_oa.blend" ] || "$here/bin/rig.sh" "$work"
+context=$(mktemp -d)
+trap 'rm -rf "$context"' EXIT
+cp "$here/render.py" "$here/exfile.py" "$here/muster.json" "$work/rig_oa.blend" "$context/"
+cp -r "$here/uebungen" "$context/uebungen"
+mkdir "$context/service" && cp "$here/service/renderer.py" "$context/service/"
+docker build -f "$here/service/Dockerfile" -t "$tag" "$context"
+echo "Image: $tag (Digest nach dem Push in GYMPRINT_RENDERER_IMAGE eintragen)"

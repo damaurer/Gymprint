@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "exercises": {
+  "version": 2,
+  "clips": {
     "ex-bench": {
       "webm": "ex-bench-588c64c9.webm",
       "video": "ex-bench-631f5cb9.mp4",
@@ -128,6 +128,268 @@
       "bytes": 40444,
       "durationMs": 2083,
       "size": 480
+    },
+    "pattern-anti_rotation": {
+      "webm": "pattern-anti_rotation-5646a8f6.webm",
+      "video": "pattern-anti_rotation-5f1dcfbf.mp4",
+      "poster": "pattern-anti_rotation-c1745f39.webp",
+      "bytes": 18061,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-cardio": {
+      "webm": "pattern-cardio-b102e1ec.webm",
+      "video": "pattern-cardio-a1a2ce8b.mp4",
+      "poster": "pattern-cardio-be2395ab.webp",
+      "bytes": 35897,
+      "durationMs": 1750,
+      "size": 480
+    },
+    "pattern-carry": {
+      "webm": "pattern-carry-759728e2.webm",
+      "video": "pattern-carry-2b9ac4e4.mp4",
+      "poster": "pattern-carry-9eac631b.webp",
+      "bytes": 21416,
+      "durationMs": 2000,
+      "size": 480
+    },
+    "pattern-chest_fly": {
+      "webm": "pattern-chest_fly-73d6d485.webm",
+      "video": "pattern-chest_fly-b460e90c.mp4",
+      "poster": "pattern-chest_fly-7896817d.webp",
+      "bytes": 23603,
+      "durationMs": 1792,
+      "size": 480
+    },
+    "pattern-elbow_extension": {
+      "webm": "pattern-elbow_extension-1a2ba1f6.webm",
+      "video": "pattern-elbow_extension-03f5d316.mp4",
+      "poster": "pattern-elbow_extension-03597a83.webp",
+      "bytes": 16746,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-elbow_extension-barbell": {
+      "webm": "pattern-elbow_extension-barbell-264345b1.webm",
+      "video": "pattern-elbow_extension-barbell-62eee3ca.mp4",
+      "poster": "pattern-elbow_extension-barbell-db69d10d.webp",
+      "bytes": 21331,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-elbow_flexion-barbell": {
+      "webm": "pattern-elbow_flexion-barbell-a558de0f.webm",
+      "video": "pattern-elbow_flexion-barbell-9d12ae77.mp4",
+      "poster": "pattern-elbow_flexion-barbell-ebb6221e.webp",
+      "bytes": 31082,
+      "durationMs": 2000,
+      "size": 480
+    },
+    "pattern-hip_abduction": {
+      "webm": "pattern-hip_abduction-46dfbea2.webm",
+      "video": "pattern-hip_abduction-0e728646.mp4",
+      "poster": "pattern-hip_abduction-5e001868.webp",
+      "bytes": 26750,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-hip_adduction": {
+      "webm": "pattern-hip_adduction-0806e049.webm",
+      "video": "pattern-hip_adduction-36936220.mp4",
+      "poster": "pattern-hip_adduction-2c2fce14.webp",
+      "bytes": 26946,
+      "durationMs": 2000,
+      "size": 480
+    },
+    "pattern-horizontal_press-dumbbell": {
+      "webm": "pattern-horizontal_press-dumbbell-46970156.webm",
+      "video": "pattern-horizontal_press-dumbbell-cfae6d0e.mp4",
+      "poster": "pattern-horizontal_press-dumbbell-6d025b72.webp",
+      "bytes": 22600,
+      "durationMs": 1875,
+      "size": 480
+    },
+    "pattern-horizontal_pull-dumbbell": {
+      "webm": "pattern-horizontal_pull-dumbbell-fff2964c.webm",
+      "video": "pattern-horizontal_pull-dumbbell-9c430c17.mp4",
+      "poster": "pattern-horizontal_pull-dumbbell-d6f9fb7a.webp",
+      "bytes": 19785,
+      "durationMs": 1750,
+      "size": 480
+    },
+    "pattern-jump": {
+      "webm": "pattern-jump-7d1bc4ef.webm",
+      "video": "pattern-jump-a7ac1e43.mp4",
+      "poster": "pattern-jump-4596bdb1.webp",
+      "bytes": 43512,
+      "durationMs": 2083,
+      "size": 480
+    },
+    "pattern-knee_extension": {
+      "webm": "pattern-knee_extension-c4445e01.webm",
+      "video": "pattern-knee_extension-d51ed64b.mp4",
+      "poster": "pattern-knee_extension-62b85dc0.webp",
+      "bytes": 17402,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-knee_flexion": {
+      "webm": "pattern-knee_flexion-ed84a64c.webm",
+      "video": "pattern-knee_flexion-760a2ce7.mp4",
+      "poster": "pattern-knee_flexion-d84b684c.webp",
+      "bytes": 15714,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-lunge-bodyweight": {
+      "webm": "pattern-lunge-bodyweight-1085e26b.webm",
+      "video": "pattern-lunge-bodyweight-00538fc7.mp4",
+      "poster": "pattern-lunge-bodyweight-d0e3058e.webp",
+      "bytes": 36292,
+      "durationMs": 2000,
+      "size": 480
+    },
+    "pattern-mobility": {
+      "webm": "pattern-mobility-984fc631.webm",
+      "video": "pattern-mobility-ec191df6.mp4",
+      "poster": "pattern-mobility-7a7ebfaf.webp",
+      "bytes": 49561,
+      "durationMs": 2583,
+      "size": 480
+    },
+    "pattern-olympic_lift": {
+      "webm": "pattern-olympic_lift-c9958f8b.webm",
+      "video": "pattern-olympic_lift-176be1cf.mp4",
+      "poster": "pattern-olympic_lift-db88002b.webp",
+      "bytes": 47241,
+      "durationMs": 2292,
+      "size": 480
+    },
+    "pattern-rotation": {
+      "webm": "pattern-rotation-cbf498fc.webm",
+      "video": "pattern-rotation-d2d88e9e.mp4",
+      "poster": "pattern-rotation-917fbc6d.webp",
+      "bytes": 33516,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-shoulder_raise": {
+      "webm": "pattern-shoulder_raise-1a65e2cc.webm",
+      "video": "pattern-shoulder_raise-2f95b90c.mp4",
+      "poster": "pattern-shoulder_raise-48c432bf.webp",
+      "bytes": 24360,
+      "durationMs": 1917,
+      "size": 480
+    },
+    "pattern-sprint": {
+      "webm": "pattern-sprint-8d818ffc.webm",
+      "video": "pattern-sprint-a61aab3a.mp4",
+      "poster": "pattern-sprint-45ea2383.webp",
+      "bytes": 40811,
+      "durationMs": 2250,
+      "size": 480
+    },
+    "pattern-vertical_press-barbell": {
+      "webm": "pattern-vertical_press-barbell-525085c2.webm",
+      "video": "pattern-vertical_press-barbell-28f77117.mp4",
+      "poster": "pattern-vertical_press-barbell-82995ae9.webp",
+      "bytes": 29740,
+      "durationMs": 1917,
+      "size": 480
     }
+  },
+  "patterns": {
+    "anti_extension": {
+      "default": "ex-plank"
+    },
+    "anti_rotation": {
+      "default": "pattern-anti_rotation"
+    },
+    "calf_raise": {
+      "default": "ex-db-calfraise"
+    },
+    "cardio": {
+      "default": "pattern-cardio"
+    },
+    "carry": {
+      "default": "pattern-carry"
+    },
+    "chest_fly": {
+      "default": "pattern-chest_fly"
+    },
+    "core_flexion": {
+      "default": "ex-crunch"
+    },
+    "elbow_extension": {
+      "default": "pattern-elbow_extension",
+      "barbell": "pattern-elbow_extension-barbell"
+    },
+    "elbow_flexion": {
+      "default": "ex-curl",
+      "barbell": "pattern-elbow_flexion-barbell"
+    },
+    "hinge": {
+      "default": "ex-rdl",
+      "kettlebell": "ex-kb-swing"
+    },
+    "hip_abduction": {
+      "default": "pattern-hip_abduction"
+    },
+    "hip_adduction": {
+      "default": "pattern-hip_adduction"
+    },
+    "horizontal_press": {
+      "default": "ex-bench",
+      "bodyweight": "ex-pushup",
+      "dumbbell": "pattern-horizontal_press-dumbbell"
+    },
+    "horizontal_pull": {
+      "default": "ex-row",
+      "dumbbell": "pattern-horizontal_pull-dumbbell"
+    },
+    "jump": {
+      "default": "pattern-jump"
+    },
+    "knee_extension": {
+      "default": "pattern-knee_extension"
+    },
+    "knee_flexion": {
+      "default": "pattern-knee_flexion"
+    },
+    "lunge": {
+      "default": "ex-lunge",
+      "bodyweight": "pattern-lunge-bodyweight"
+    },
+    "mobility": {
+      "default": "pattern-mobility"
+    },
+    "olympic_lift": {
+      "default": "pattern-olympic_lift",
+      "kettlebell": "ex-kb-swing"
+    },
+    "rotation": {
+      "default": "pattern-rotation"
+    },
+    "shoulder_raise": {
+      "default": "pattern-shoulder_raise"
+    },
+    "sprint": {
+      "default": "pattern-sprint"
+    },
+    "squat": {
+      "default": "ex-squat",
+      "bodyweight": "ex-bw-squat"
+    },
+    "vertical_pull": {
+      "default": "ex-pullup"
+    },
+    "vertical_press": {
+      "default": "ex-db-ohp",
+      "barbell": "pattern-vertical_press-barbell"
+    }
+  },
+  "equipmentClasses": {
+    "ez_bar": "barbell",
+    "trap_bar": "barbell"
   }
 }

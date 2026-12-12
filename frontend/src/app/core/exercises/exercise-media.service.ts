@@ -7,6 +7,7 @@ import {
   EXERCISE_MEDIA_MANIFEST,
   type ExerciseMedia,
   type ExerciseMediaManifest,
+  type ExerciseMediaSubject,
   autoplayAllowed,
   mediaFor,
   parseManifest,
@@ -39,10 +40,10 @@ export class ExerciseMediaService {
     () => this.preferences.reduceMotion() || this.matches('(prefers-reduced-motion: reduce)'),
   );
 
-  /** Medien einer Übung über ihren Slug; lädt beim ersten Aufruf das Manifest. */
-  media(slug: string | null | undefined): ExerciseMedia | null {
+  /** Medien einer Übung (eigener Clip oder Musterclip); lädt beim ersten Aufruf das Manifest. */
+  media(subject: ExerciseMediaSubject | null | undefined): ExerciseMedia | null {
     this.ensureLoaded();
-    return mediaFor(this.manifestState(), slug);
+    return mediaFor(this.manifestState(), subject);
   }
 
   /** Ob Clips von selbst starten dürfen. */

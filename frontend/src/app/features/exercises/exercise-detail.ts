@@ -140,7 +140,7 @@ const AGENT_LICENSE = 'agent';
             {{ 'exercises.detail.description' | translate }}
           </h3>
           <!-- Animation aus der Blender-Pipeline (ADR 0118), sonst ein kurzer Hinweis -->
-          <gp-exercise-media [slug]="e.slug" [name]="name(e)" />
+          <gp-exercise-media [exercise]="e" [name]="name(e)" />
           @if (description(e); as text) {
             @if (text.fallback) {
               <p class="hint">{{ 'exercises.detail.descriptionOther' | translate }}</p>

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import type { ExerciseMediaSubject } from '../../core/exercises/exercise-media';
 import { ExerciseMediaService } from '../../core/exercises/exercise-media.service';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
@@ -19,8 +20,9 @@ import { Button } from '../../shared/ui/button/button';
 /**
  * Animation einer Übung (ADR 0118): stummer Clip als Endlosschleife mit Standbild als Platzhalter. Startet nur, wenn
  * er sichtbar ist, und hält außerhalb des Sichtbereichs an. Bei „Bewegung reduzieren“ oder „Datensparmodus“ zeigt er
- * nur das Standbild und startet erst auf Wunsch. Die Schaltfläche hält jeden Clip an (WCAG 2.2.2). Ohne Animation steht
- * an der Stelle ein kurzer Hinweis, ohne Lücke im Layout.
+ * nur das Standbild und startet erst auf Wunsch. Die Schaltfläche hält jeden Clip an (WCAG 2.2.2). Hat die Übung keinen
+ * eigenen Clip, zeigt sie den Musterclip ihres Bewegungsmusters mit Hinweis darunter; nur ohne Manifest steht an der
+ * Stelle ein kurzer Hinweis, ohne Lücke im Layout.
  */
 @Component({
   selector: 'gp-exercise-media',
@@ -65,6 +67,17 @@ import { Button } from '../../shared/ui/button/button';
         @if (failed()) {
           <figcaption class="hint" role="status">
             {{ 'exercises.media.unavailable' | translate }}
+          </figcaption>
+        } @else if (m.pattern) {
+          <figcaption class="hint" data-testid="exercise-media-pattern">
+            {{
+              'exercises.media.pattern'
+                | translate
+                  : {
+                      pattern:
+                        'exercises.value.movementPattern.' + exercise().movementPattern | translate,
+                    }
+            }}
           </figcaption>
         }
       </figure>
@@ -136,12 +149,12 @@ export class ExerciseMediaView {
   protected readonly service = inject(ExerciseMediaService);
   private readonly host = inject(ElementRef<HTMLElement>);
 
-  /** Slug der Übung (`ex-squat`). */
-  readonly slug = input.required<string | null>();
+  /** Übung: Slug (`ex-squat`), Bewegungsmuster und Gerät für den Musterclip. */
+  readonly exercise = input.required<ExerciseMediaSubject>();
   /** Name der Übung für Screenreader. */
   readonly name = input.required<string>();
 
-  protected readonly media = computed(() => this.service.media(this.slug()));
+  protected readonly media = computed(() => this.service.media(this.exercise()));
   protected readonly playing = signal(false);
   protected readonly failed = signal(false);
   protected readonly autoplay = this.service.autoplay();
@@ -150,13 +163,17 @@ export class ExerciseMediaView {
   /** Ob die Person den Clip selbst angehalten hat; dann startet ihn auch das Scrollen nicht wieder. */
   private stoppedByUser = !this.autoplay;
   private observer: IntersectionObserver | null = null;
+  private loadedSource: string | null = null;
 
   constructor() {
     // Neuer Clip (andere Übung im Detailbereich): Zustand zurücksetzen und Sichtbarkeit neu beobachten
     afterRenderEffect(() => {
       const element = this.video()?.nativeElement;
-      this.media();
+      const source = this.media()?.webm ?? null;
       this.failed.set(false);
+      // Geänderte <source>-Elemente lädt der Browser erst nach load() (Detailbereich bleibt beim Wechsel stehen)
+      if (element && this.loadedSource !== null && source !== this.loadedSource) element.load();
+      this.loadedSource = source;
       this.observe(element);
     });
     inject(DestroyRef).onDestroy(() => this.observer?.disconnect());

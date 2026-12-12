@@ -18,7 +18,7 @@ for slug in "${slugs[@]}"; do
   RIG="$work/rig_oa.blend" EX="$ex" OUTDIR="$out/frames" FRAMES=all RES=$RES SAMPLES=$SAMPLES BLOOM=1 \
     python3 "$here/render.py" > "$out/render.log" 2>&1 || { echo "Fehler bei $slug, siehe $out/render.log"; continue; }
   # Standbild: Beginn des zweiten Abschnitts (Arbeitsphase); Länge aus dem Ablauf
-  read -r poster frames < <(python3 -c "import json,sys;e=json.load(open(sys.argv[1]));s=e['seq'];print(s[0][2] if len(s)>1 else 0, sum(x[2] for x in s))" "$ex")
+  read -r poster frames < <(python3 -c "import sys;sys.path.insert(0,'$here');from exfile import load;e=load(sys.argv[1]);s=e['seq'];print(s[0][2] if len(s)>1 else 0, sum(x[2] for x in s))" "$ex")
   ffmpeg -loglevel error -y -framerate $FPS -i "$out/frames/f%03d.png" -c:v libx264 -profile:v main -pix_fmt yuv420p \
     -crf 27 -preset slow -movflags +faststart -an "$out/clip.mp4"
   ffmpeg -loglevel error -y -framerate $FPS -i "$out/frames/f%03d.png" -c:v libvpx-vp9 -b:v 0 -crf 40 -pix_fmt yuv420p \

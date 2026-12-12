@@ -114,7 +114,7 @@ test.describe('Übungsbibliothek', () => {
     await expect(page.getByRole('link', { name: 'Zurück' })).toHaveAttribute('href', '/exercises');
   });
 
-  test('zeigt die Animation einer Kernübung, auch offline, und sonst einen Hinweis (ADR 0118)', async ({
+  test('zeigt die Animation einer Kernübung, auch offline, und sonst den Musterclip (ADR 0118)', async ({
     page,
     context,
   }) => {
@@ -149,10 +149,18 @@ test.describe('Übungsbibliothek', () => {
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     await closeDetail();
 
+    // Ohne eigenen Clip: Musterclip des Bewegungsmusters mit Hinweis
     await openExercise('Seitheben', 'Seitheben');
-    await expect(detail.getByTestId('exercise-media-missing')).toContainText(
-      'Für diese Übung gibt es noch keine Animation.',
+    await expect(detail.getByTestId('exercise-media-pattern')).toContainText(
+      'Zeigt das Bewegungsmuster „Seit- und Frontheben“',
     );
+    await expect
+      .poll(() =>
+        detail
+          .getByLabel('Animation der Übung Seitheben')
+          .evaluate((v: HTMLVideoElement) => v.currentSrc),
+      )
+      .toMatch(/\/exercise-media\/pattern-shoulder_raise-[0-9a-f]{8}\.webm$/);
     await closeDetail();
 
     // Einmal angesehen, läuft die Animation auch ohne Netz (Ablage des Service Workers)

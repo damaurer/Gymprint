@@ -1,0 +1,13 @@
+{"id": "pattern-shoulder_raise",
+ "muscles": ["side_delts", "traps"],
+ "props": [{"t": "dumbbells", "axis": "y"}],
+ "anchor": ["ankles", null],
+ "cam": [1.2, -3.6, 1.25],
+ "target": [0, 0, 1.05],
+ "lens": 50,
+ "poses": {
+  "A": {"upperarmL": [0, -10], "upperarmR": [0, -10], "forearmL": [0, -10], "forearmR": [0, -10], "handL": [0, -10], "handR": [0, -10]},
+  "B": {"upperarmL": [0, -85], "upperarmR": [0, -85], "forearmL": [0, -80], "forearmR": [0, -80], "handL": [0, -80], "handR": [0, -80]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

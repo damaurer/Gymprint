@@ -1,0 +1,12 @@
+{"id": "pattern-cardio",
+ "muscles": ["calves", "side_delts", "quads"],
+ "anchor": ["ankles", null],
+ "cam": [1.2, -3.6, 1.1],
+ "target": [0, 0, 0.95],
+ "lens": 46,
+ "poses": {
+  "A": {"upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6], "handL": [0, -6], "handR": [0, -6]},
+  "B": {"dz": 0.02, "thighL": [0, -14], "thighR": [0, -14], "shinL": [0, -8], "shinR": [0, -8], "upperarmL": [0, -165], "upperarmR": [0, -165], "forearmL": [0, -172], "forearmR": [0, -172], "handL": [0, -172], "handR": [0, -172]}
+ },
+ "seq": [["A", "B", 10], ["B", "A", 10], ["A", "B", 10], ["B", "A", 10], ["A", "A", 2]]
+}

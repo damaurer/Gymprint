@@ -104,8 +104,9 @@
       "videoLabel": "Animation of the exercise {{name}}",
       "play": "Play animation",
       "pause": "Pause animation",
-      "missing": "There is no animation for this exercise yet. The description explains how to perform it.",
-      "unavailable": "The animation is not available right now. It loads once you are online."
+      "missing": "There is no preview for this exercise yet. The description explains how to perform it.",
+      "unavailable": "The animation is not available right now. It loads once you are online.",
+      "pattern": "Shows the movement pattern “{{pattern}}”. This exercise may differ; see the details below."
     },
     "source": {
       "locallift": "LOCALlift (own content)",
