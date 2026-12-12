@@ -62,3 +62,12 @@ Wunsch von Maurer: mehrere Geräte je Foto erkennen, mehrere Fotos auf einmal w�
 - Mehrere Fotos: Der Client schickt bis zu fünf Fotos nacheinander je als eigene Anfrage. So bleibt es bei einem Bild je Lauf in der Anonymisierung, jedes Foto zählt zur Ratenbegrenzung; die Grenze steigt dafür von 20 auf 100 Fotos je Tag und Person (Entscheidung Maurer 11.12.2026). Fällt ein Foto aus, gehen die übrigen weiter; Tagesgrenze und fehlende Verbindung beenden den Durchgang. Unter dem Ergebnis lassen sich weitere Fotos anhängen.
 - Auswahl: je Gerät eine Gruppe mit den Kandidaten als Auswahl und „Nicht übernehmen“; ab „möglich“ ist der beste Kandidat vorausgewählt. Ein Gerät geht wie bisher in den Bestätigungsschritt, mehrere übernimmt „Gerät hinzufügen“ in einem Schritt mit Anzahl 1 und dem vorbelegten Bereich über `EquipmentStore.adoptAll` (offline über die Warteschlange); in der Abhakliste kommen sie abgehakt hinzu (`picked` trägt dafür `items`).
 - Animation: Während der Erkennung zeigt der Baustein die gewählten Fotos als Vorschau (Objekt-URLs nur auf dem Gerät, danach freigegeben), über dem aktuellen läuft der Lichtstreifen `gp-scan` (`styles/_effects.scss`, Takt `--gp-motion-scan`), dazu „Foto 2 von 3 wird ausgewertet …“ als Live-Region. Bei reduzierter Bewegung bleibt nur der violette Rahmen.
+
+## Nachtrag 12.12.2026: Geräte bebildert anzeigen
+
+Wunsch von Maurer: Per Foto erfasste Geräte sollen in der Geräteliste nicht nur als Text erscheinen. Das Foto bleibt ungespeichert (Personen auf Gym-Fotos, Speicher, Moderation). Stattdessen zeigt jedes Gerät ein Bild seines Gerätetyps:
+
+- 20 Symbole `device-*` im gemeinsamen Satz (`frontend/src/icons/`, ADR 0008), Zuordnung nur in `core/gyms/equipment-pictogram.ts` (`DEVICE_TYPE_PICTOGRAMS` je feinem Typ aus `docs/daten/geraetetypen.json`, Maschinen und Geräte ohne Typ über `KIND_PICTOGRAMS` je Art). Ein Test bricht, wenn ein neuer Gerätetyp außer Maschinen keinen Eintrag hat.
+- Baustein `gp-equipment-pictogram` (dekorativ, Name steht daneben) in Geräteliste und Tabelle, auf „Gerät bearbeiten“ und bei den Kandidaten der Fotoerkennung. Er gilt für alle Geräte gleich, egal wie sie ins Gym kamen, und offline, weil das Symbol im Sprite liegt.
+- Entscheidung Maurer (12.12.2026): nur Symbole, keine Fotoausschnitte, weder lokal noch für alle Mitglieder.
+

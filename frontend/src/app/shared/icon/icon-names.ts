@@ -20,6 +20,26 @@ export const ICON_NAMES = [
   'cloud-check',
   'cloud-off',
   'copy',
+  'device-ball',
+  'device-band',
+  'device-barbell',
+  'device-bench',
+  'device-bike',
+  'device-box',
+  'device-cable',
+  'device-cardio',
+  'device-dumbbell',
+  'device-kettlebell',
+  'device-machine',
+  'device-mat',
+  'device-other',
+  'device-plate',
+  'device-pull-up',
+  'device-rack',
+  'device-rope',
+  'device-rower',
+  'device-sled',
+  'device-treadmill',
   'download',
   'drag-handle',
   'edit',
@@ -60,4 +80,4 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = 'cfbbf58a7351';
+export const ICON_SPRITE_VERSION = 'd82a815364f9';
