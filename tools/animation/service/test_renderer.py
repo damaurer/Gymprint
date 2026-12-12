@@ -84,6 +84,30 @@ class RendererTest(unittest.TestCase):
         self.assertEqual(renderer.run_once(self.queue, self.media, 'rig', render_fn=fake_render([]), limit=1), 1)
         self.assertEqual(list(self.manifest()['clips']), ['ex-a'])
 
+    def test_batch_renders_each_template_once_with_all_muscle_variants(self):
+        self.requests([
+            {'slug': 'ex-a', 'movementPattern': 'squat', 'equipment': 'barbell', 'muscleGroups': ['quads']},
+            {'slug': 'ex-b', 'movementPattern': 'squat', 'equipment': 'barbell', 'muscleGroups': ['glutes']},
+            {'slug': 'ex-c', 'movementPattern': 'squat', 'equipment': 'barbell', 'muscleGroups': ['glutes']},
+            {'slug': 'ex-d', 'movementPattern': 'hinge', 'equipment': 'barbell', 'muscleGroups': ['glutes']},
+        ])
+        calls = []
+
+        def render_many(exercises, media, rig, res, samples):
+            calls.append([e['muscles'] for e in exercises])
+            return {e['id']: fake_render([None] * len(calls[-1]) * len(calls))(e, media, rig, res, samples)
+                    for e in exercises}
+
+        self.assertEqual(renderer.run_batch(self.queue, self.media, 'rig', only={'ex-squat'}, render_many_fn=render_many), 2)
+        self.assertEqual(calls, [[['quads'], ['glutes']]])
+        clips = self.manifest()['clips']
+        self.assertEqual(sorted(clips), ['ex-a', 'ex-b', 'ex-c'])
+        self.assertEqual(clips['ex-b'], clips['ex-c'])
+        # Zweiter Rechner für die übrigen Vorlagen, dann ist alles da
+        self.assertEqual(renderer.run_batch(self.queue, self.media, 'rig', render_many_fn=render_many), 1)
+        self.assertEqual(renderer.run_batch(self.queue, self.media, 'rig', render_many_fn=render_many), 0)
+        self.assertEqual(sorted(self.manifest()['clips']), ['ex-a', 'ex-b', 'ex-c', 'ex-d'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -6,7 +6,8 @@ rendert einen Clip auf das Volume. Gleiche Vorlage und gleiche Muskeln ergeben d
 der nur einmal gerendert wird. Übungen, deren Muskeln der Vorlage entsprechen oder die einen eigenen Clip in der App
 haben, brauchen nichts: Die App zeigt dort den Musterclip bzw. den eigenen Clip.
 
-Aufruf: ``python3 renderer.py [--once]`` mit den Umgebungsvariablen QUEUE (Ordner mit requests.json), MEDIA (Volume),
+Aufruf: ``python3 renderer.py [--once | --all]`` (``--all``: Stapellauf für alle fehlenden Clips, optional ONLY mit
+Vorlagen) mit den Umgebungsvariablen QUEUE (Ordner mit requests.json), MEDIA (Volume),
 RIG (rig_oa.blend), optional INTERVAL (Sekunden, Standard 600), RES, SAMPLES.
 """
 import hashlib
@@ -84,16 +85,39 @@ def write_json(path, value):
 
 def render(exercise, media, rig, res, samples):
     """Rendert eine Übungsdatei und legt Clips und Standbild mit Prüfsumme im Namen ab; liefert den Manifest-Eintrag."""
-    key = exercise['id']
+    entry = render_many([exercise], media, rig, res, samples).get(exercise['id'])
+    if entry is None:
+        raise ValueError(f"{exercise['id']}: nicht kodiert")
+    return entry
+
+
+def render_many(exercises, media, rig, res, samples):
+    """Rendert Übungen mit gleichem Ablauf (nur andere Muskeln) in einem Lauf; liefert die Einträge je Schlüssel."""
     with tempfile.TemporaryDirectory() as work:
-        ex = os.path.join(work, key + '.json')
-        with open(ex, 'w') as f:
-            json.dump(exercise, f)
+        paths = []
+        for exercise in exercises:
+            paths.append(os.path.join(work, exercise['id'] + '.json'))
+            with open(paths[-1], 'w') as f:
+                json.dump(exercise, f)
         frames = os.path.join(work, 'frames')
-        env = {**os.environ, 'RIG': rig, 'EX': ex, 'OUTDIR': frames, 'FRAMES': 'all', 'RES': str(res),
-               'SAMPLES': str(samples), 'BLOOM': '1'}
+        env = {**os.environ, 'RIG': rig, 'EXES': ':'.join(paths), 'OUTDIR': frames, 'FRAMES': 'all',
+               'RES': str(res), 'SAMPLES': str(samples), 'BLOOM': '1'}
+        env.pop('EX', None)
         subprocess.run([sys.executable, os.path.join(ANIM, 'render.py')], env=env, check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        entries = {}
+        for exercise in exercises:
+            try:
+                entries[exercise['id']] = encode(exercise, os.path.join(frames, exercise['id']), media, res)
+            except (subprocess.CalledProcessError, ValueError) as e:
+                print(f"{exercise['id']}: nicht kodiert ({type(e).__name__})", flush=True)
+        return entries
+
+
+def encode(exercise, frames, media, res):
+    """Kodiert die Bilder einer Übung zu WebM, MP4 und Standbild auf dem Volume; liefert den Manifest-Eintrag."""
+    key = exercise['id']
+    with tempfile.TemporaryDirectory() as work:
         seq = exercise['seq']
         poster_frame = seq[0][2] if len(seq) > 1 else 0
         total = sum(s[2] for s in seq)
@@ -121,8 +145,8 @@ def render(exercise, media, rig, res, samples):
         return entry
 
 
-def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=None):
-    """Ein Durchgang; liefert die Zahl der neu gerenderten Clips."""
+def load_state(queue, media):
+    """Aufträge, Vorlagen und bisheriges Manifest; liefert (jobs, Vorlage je Slug, gültige Clips)."""
     muster = read_json(os.path.join(ANIM, 'muster.json'), None)
     requests = read_json(os.path.join(queue, 'requests.json'), {}).get('exercises', [])
     own = {name[:-5] for name in os.listdir(os.path.join(ANIM, 'uebungen')) if name.startswith('ex-')}
@@ -131,12 +155,27 @@ def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=Non
         for template_id in variants.values():
             templates[template_id] = load(os.path.join(ANIM, 'uebungen', template_id + '.json'))
     jobs = plan(requests, muster, templates, own)
-
-    manifest_path = os.path.join(media, 'manifest.json')
-    manifest = read_json(manifest_path, {})
+    template_of = {r['slug']: template_for(muster, r) for r in requests if r['slug'] in jobs}
+    manifest = read_json(os.path.join(media, 'manifest.json'), {})
     clips = manifest.get('clips', {}) if manifest.get('version') == 2 else {}
     # Übungen ohne Bedarf (gelöscht, zusammengeführt, Muskeln wie die Vorlage) verlieren ihren Clip
     clips = {slug: entry for slug, entry in clips.items() if slug in jobs and entry['webm'].startswith(jobs[slug][0] + '-')}
+    return jobs, template_of, clips
+
+
+def finish(media, clips):
+    """Schreibt das Manifest und entfernt Dateien ohne Eintrag (alte Fassungen, verwaiste Clips)."""
+    write_json(os.path.join(media, 'manifest.json'), {'version': 2, 'clips': clips})
+    used = {entry[field] for entry in clips.values() for field in ('webm', 'video', 'poster')}
+    for name in os.listdir(media):
+        if name.startswith('auto-') and name not in used:
+            os.remove(os.path.join(media, name))
+
+
+def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=None):
+    """Ein Durchgang; liefert die Zahl der neu gerenderten Clips."""
+    jobs, _, clips = load_state(queue, media)
+    manifest_path = os.path.join(media, 'manifest.json')
     by_key = {entry['webm'][:13]: entry for entry in clips.values()}
     rendered = 0
     for slug, (key, exercise) in sorted(jobs.items()):
@@ -153,12 +192,41 @@ def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=Non
             rendered += 1
         clips[slug] = by_key[key]
         write_json(manifest_path, {'version': 2, 'clips': clips})
-    write_json(manifest_path, {'version': 2, 'clips': clips})
-    # Dateien ohne Eintrag entfernen (alte Fassungen, verwaiste Clips)
-    used = {entry[field] for entry in clips.values() for field in ('webm', 'video', 'poster')}
-    for name in os.listdir(media):
-        if name.startswith('auto-') and name not in used:
-            os.remove(os.path.join(media, name))
+    finish(media, clips)
+    return rendered
+
+
+def run_batch(queue, media, rig, res=480, samples=16, only=None, chunk=24, render_many_fn=render_many):
+    """Stapellauf für den ganzen Bestand ohne Dienst: rendert alle fehlenden Clips je Vorlage gemeinsam (jede Pose
+    einmal gestellt, je Übung nur die Muskeln neu eingefärbt). ``only`` beschränkt auf Vorlagen (Aufteilen auf
+    mehrere Rechner; die Manifeste lassen sich danach zusammenlegen). Liefert die Zahl der neu gerenderten Clips."""
+    jobs, template_of, clips = load_state(queue, media)
+    by_key = {entry['webm'][:13]: entry for entry in clips.values()}
+    for slug, (key, _) in jobs.items():
+        if slug not in clips and key in by_key:
+            clips[slug] = by_key[key]
+    groups = {}
+    for slug, (key, exercise) in sorted(jobs.items()):
+        if key not in by_key and (only is None or template_of[slug] in only):
+            groups.setdefault(template_of[slug], {})[key] = exercise
+    rendered = 0
+    for template_id, todo in sorted(groups.items(), key=lambda g: -len(g[1])):
+        todo = list(todo.values())
+        for start in range(0, len(todo), chunk):
+            part = todo[start:start + chunk]
+            print(f'{template_id}: {start + len(part)}/{len(todo)}', flush=True)
+            try:
+                entries = render_many_fn(part, media, rig, res, samples)
+            except subprocess.CalledProcessError:
+                print(f'{template_id}: nicht gerendert', flush=True)
+                continue
+            by_key.update(entries)
+            rendered += len(entries)
+            for slug, (key, _) in jobs.items():
+                if key in entries:
+                    clips[slug] = entries[key]
+            write_json(os.path.join(media, 'manifest.json'), {'version': 2, 'clips': clips})
+    finish(media, clips)
     return rendered
 
 
@@ -166,6 +234,10 @@ def main():
     queue, media, rig = os.environ['QUEUE'], os.environ['MEDIA'], os.environ['RIG']
     res, samples = int(os.environ.get('RES', 480)), int(os.environ.get('SAMPLES', 16))
     interval = int(os.environ.get('INTERVAL', 600))
+    if '--all' in sys.argv:
+        only = os.environ.get('ONLY')
+        run_batch(queue, media, rig, res, samples, only=set(only.split(',')) if only else None)
+        return
     while True:
         rendered = run_once(queue, media, rig, res, samples, limit=1)
         if '--once' in sys.argv:
