@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.3</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -22,12 +22,12 @@
         <node.version>v24.21.0</node.version>
         <pnpm.version>10.34.9</pnpm.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-        <archunit.version>1.5.0</archunit.version>
-        <testcontainers-keycloak.version>4.4.0</testcontainers-keycloak.version>
-        <bucket4j.version>8.22.0</bucket4j.version>
-        <shedlock.version>7.11.0</shedlock.version>
+        <archunit.version>1.5.1</archunit.version>
+        <testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
+        <bucket4j.version>8.23.0</bucket4j.version>
+        <shedlock.version>7.12.0</shedlock.version>
         <!-- KI-Anbindung (#96, ADR 0069): Spring AI 2.0.3 ist gegen Spring Boot 4.1.3 gebaut (2.1 verlangt Spring Framework 7.1) -->
-        <spring-ai.version>2.0.3</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
         <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->
@@ -37,7 +37,7 @@
         <!-- Reproduzierbare Archive; wird bei einem Release auf den Zeitpunkt des Release-Commits gesetzt -->
         <project.build.outputTimestamp>2026-11-24T00:00:00Z</project.build.outputTimestamp>
         <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
-        <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <!-- Basis-Image per Digest (Index für amd64 und arm64): Distroless Java 21, ohne Shell, Benutzer nonroot (65532) -->
         <jib.base.image>gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3</jib.base.image>
@@ -214,7 +214,7 @@
                 <!-- caffeine verlangt 2.49.0, anthropic-java-core 2.50.0 (#252) -->
                 <groupId>com.google.errorprone</groupId>
                 <artifactId>error_prone_annotations</artifactId>
-                <version>2.50.0</version>
+                <version>2.53.0</version>
             </dependency>
             <!-- spring-ai-model verlangt 5.0.0, anthropic-java-core 4.38.0 (#252); das SDK braucht den Generator nur für
                  Schemas aus Klassen, Spring AI übergibt das Schema als Text -->
@@ -285,7 +285,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-site-plugin</artifactId>
-                    <version>3.21.0</version>
+                    <version>3.22.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
