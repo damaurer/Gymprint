@@ -1,0 +1,35 @@
+{
+  "description": "Musterclips je Bewegungsmuster (ADR 0118): jede Übung ohne eigenen Clip zeigt den Clip ihres Musters, bei passendem Gerät die Variante. Schlüssel je Muster: default oder ein Gerät (equipment) bzw. eine Geräteklasse aus equipmentClasses. Übernommen von frontend/tools/exercise-media.mjs.",
+  "equipmentClasses": {
+    "ez_bar": "barbell",
+    "trap_bar": "barbell"
+  },
+  "patterns": {
+    "anti_extension": { "default": "ex-plank" },
+    "anti_rotation": { "default": "pattern-anti_rotation" },
+    "calf_raise": { "default": "ex-db-calfraise" },
+    "cardio": { "default": "pattern-cardio" },
+    "carry": { "default": "pattern-carry" },
+    "chest_fly": { "default": "pattern-chest_fly" },
+    "core_flexion": { "default": "ex-crunch" },
+    "elbow_extension": { "default": "pattern-elbow_extension", "barbell": "pattern-elbow_extension-barbell" },
+    "elbow_flexion": { "default": "ex-curl", "barbell": "pattern-elbow_flexion-barbell" },
+    "hinge": { "default": "ex-rdl", "kettlebell": "ex-kb-swing" },
+    "hip_abduction": { "default": "pattern-hip_abduction" },
+    "hip_adduction": { "default": "pattern-hip_adduction" },
+    "horizontal_press": { "default": "ex-bench", "bodyweight": "ex-pushup", "dumbbell": "pattern-horizontal_press-dumbbell" },
+    "horizontal_pull": { "default": "ex-row", "dumbbell": "pattern-horizontal_pull-dumbbell" },
+    "jump": { "default": "pattern-jump" },
+    "knee_extension": { "default": "pattern-knee_extension" },
+    "knee_flexion": { "default": "pattern-knee_flexion" },
+    "lunge": { "default": "ex-lunge", "bodyweight": "pattern-lunge-bodyweight" },
+    "mobility": { "default": "pattern-mobility" },
+    "olympic_lift": { "default": "pattern-olympic_lift", "kettlebell": "ex-kb-swing" },
+    "rotation": { "default": "pattern-rotation" },
+    "shoulder_raise": { "default": "pattern-shoulder_raise" },
+    "sprint": { "default": "pattern-sprint" },
+    "squat": { "default": "ex-squat", "bodyweight": "ex-bw-squat" },
+    "vertical_pull": { "default": "ex-pullup" },
+    "vertical_press": { "default": "ex-db-ohp", "barbell": "pattern-vertical_press-barbell" }
+  }
+}

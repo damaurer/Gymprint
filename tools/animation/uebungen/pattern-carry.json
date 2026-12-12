@@ -1,0 +1,13 @@
+{"id": "pattern-carry",
+ "muscles": ["forearms", "traps", "core"],
+ "props": [{"t": "dumbbells", "axis": "y"}],
+ "anchor": ["root", null],
+ "cam": [3.0, -2.6, 1.1],
+ "target": [0, 0, 0.85],
+ "lens": 50,
+ "poses": {
+  "A": {"thighL": 22, "shinL": -18, "thighR": -12, "shinR": -14, "upperarmL": [0, -10], "upperarmR": [0, -10], "forearmL": [0, -10], "forearmR": [0, -10], "handL": [0, -10], "handR": [0, -10]},
+  "B": {"thighR": 22, "shinR": -18, "thighL": -12, "shinL": -14, "upperarmL": [0, -10], "upperarmR": [0, -10], "forearmL": [0, -10], "forearmR": [0, -10], "handL": [0, -10], "handR": [0, -10]}
+ },
+ "seq": [["A", "B", 12], ["B", "A", 12], ["A", "B", 12], ["B", "A", 12]]
+}

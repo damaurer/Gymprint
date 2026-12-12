@@ -1,0 +1,13 @@
+{"id": "ex-curl",
+ "muscles": ["biceps", "forearms"],
+ "props": [{"t": "dumbbells"}],
+ "anchor": ["ankles", null],
+ "cam": [2.7, -2.6, 1.15],
+ "target": [0, 0, 0.9],
+ "lens": 52,
+ "poses": {
+  "A": {"upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6], "handL": [0, -6], "handR": [0, -6]},
+  "B": {"upperarmL": [-6, -6], "upperarmR": [-6, -6], "forearmL": [140, -6], "forearmR": [140, -6], "handL": [150, -6], "handR": [150, -6]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 6], ["B", "A", 22], ["A", "A", 4]]
+}

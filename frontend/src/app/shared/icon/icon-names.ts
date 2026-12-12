@@ -54,6 +54,7 @@ export const ICON_NAMES = [
   'more-horizontal',
   'more-vertical',
   'nutrition',
+  'pause',
   'plans',
   'play',
   'plus',
@@ -80,4 +81,4 @@ export const ICON_NAMES = [
 export type IconName = (typeof ICON_NAMES)[number];
 
 /** Inhaltsprüfsumme des Sprites, macht geänderte Symbole am Cache vorbei sichtbar. */
-export const ICON_SPRITE_VERSION = 'd82a815364f9';
+export const ICON_SPRITE_VERSION = '825c0e4e8f0e';

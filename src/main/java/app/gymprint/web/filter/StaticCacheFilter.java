@@ -36,8 +36,11 @@ import org.springframework.web.filter.ShallowEtagHeaderFilter;
  */
 public class StaticCacheFilter extends OncePerRequestFilter {
 
-    /** Angular-Build mit {@code outputHashing: all}: {@code main-XI23RQDE.js}, {@code chunk-B2IMc-d-.js}, {@code media/…}. */
-    private static final Pattern HASHED = Pattern.compile("^/(?:[\\w.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css)|media/[^/]+-[A-Za-z0-9_-]{8}\\.\\w+)$");
+    /**
+     * Angular-Build mit {@code outputHashing: all}: {@code main-XI23RQDE.js}, {@code chunk-B2IMc-d-.js}, {@code media/…};
+     * Animationen der Übungen mit Prüfsumme im Namen: {@code exercise-media/ex-squat-1a2b3c4d.mp4} (ADR 0118).
+     */
+    private static final Pattern HASHED = Pattern.compile("^/(?:[\\w.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css)|media/[^/]+-[A-Za-z0-9_-]{8}\\.\\w+|exercise-media/[\\w-]+-[0-9a-f]{8}\\.(?:webm|mp4|webp))$");
 
     private static final List<String> SERVER_PREFIXES = List.of("/api", "/management", "/oauth2", "/login", "/logout", "/error");
 

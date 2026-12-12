@@ -1,0 +1,13 @@
+{"id": "pattern-elbow_extension",
+ "muscles": ["triceps"],
+ "props": [{"t": "dumbbells"}],
+ "anchor": ["ankles", null],
+ "cam": [3.0, -2.4, 1.35],
+ "target": [0, 0.05, 1.15],
+ "lens": 46,
+ "poses": {
+  "A": {"upperarmL": [172, 10], "upperarmR": [172, 10], "forearmL": [325, 8], "forearmR": [325, 8], "handL": [325, 8], "handR": [325, 8]},
+  "B": {"upperarmL": [172, 10], "upperarmR": [172, 10], "forearmL": [180, 8], "forearmR": [180, 8], "handL": [180, 8], "handR": [180, 8]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

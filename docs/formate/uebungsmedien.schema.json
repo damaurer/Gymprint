@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gymprint.app/schema/uebungsmedien.json",
+  "title": "Animationen der Übungen (Manifest)",
+  "description": "frontend/public/exercise-media/manifest.json (mit patterns) und manifest.json auf dem Volume (nur clips); der Server führt beide unter /exercise-media/manifest.json zusammen (ADR 0118). Geprüft von frontend/tools/exercise-media.test.mjs.",
+  "type": "object",
+  "required": [
+    "version",
+    "clips"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "clips": {
+      "description": "Clips je Übung des Grundbestands (Slug, z. B. ex-squat) oder Musterclip (pattern-<muster>[-<gerät>]).",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?:ex|pattern)-[a-z0-9_-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "webm",
+          "video",
+          "poster",
+          "bytes",
+          "durationMs",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "webm": {
+            "description": "VP9 in WebM (erste Quelle, frei von Lizenzgebühren), <id>-<prüfsumme>.webm",
+            "type": "string",
+            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.webm$"
+          },
+          "video": {
+            "description": "H.264 in MP4 (Rückfall, z. B. ältere Safari), Dateiname <id>-<erste 8 Zeichen SHA-256>.mp4",
+            "type": "string",
+            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.mp4$"
+          },
+          "poster": {
+            "description": "Standbild aus der Arbeitsphase als WebP, <id>-<prüfsumme>.webp",
+            "type": "string",
+            "pattern": "^(?:ex|pattern)-[a-z0-9_-]+-[0-9a-f]{8}\\.webp$"
+          },
+          "bytes": {
+            "description": "Größe des MP4-Clips",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 307200
+          },
+          "durationMs": {
+            "description": "Länge einer Wiederholung",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6000
+          },
+          "size": {
+            "description": "Kantenlänge in Pixeln (quadratisch)",
+            "const": 480
+          }
+        }
+      }
+    },
+    "patterns": {
+      "description": "Nur im Manifest der App: je Bewegungsmuster der Clip für Übungen ohne eigenen (default) und abweichende je Gerät oder Geräteklasse.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "default"
+        ],
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "equipmentClasses": {
+      "description": "Nur im Manifest der App: Gerät → Geräteklasse für die Wahl des Musterclips (z. B. ez_bar → barbell).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

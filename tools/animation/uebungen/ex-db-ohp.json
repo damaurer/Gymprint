@@ -1,0 +1,13 @@
+{"id": "ex-db-ohp",
+ "muscles": ["front_delts", "triceps", "side_delts"],
+ "props": [{"t": "dumbbells"}, {"t": "box", "loc": [0, 0.42, 0.19], "scale": [0.18, 0.2, 0.19]}],
+ "anchor": ["ankles", null],
+ "cam": [3.0, -2.5, 1.3],
+ "target": [0, 0.15, 0.95],
+ "lens": 50,
+ "poses": {
+  "A": {"thighL": [90, 10], "thighR": [90, 10], "shinL": [0, 10], "shinR": [0, 10], "upperarmL": [180, 100], "upperarmR": [180, 100], "forearmL": [180, 5], "forearmR": [180, 5], "handL": [180, 5], "handR": [180, 5]},
+  "B": {"thighL": [90, 10], "thighR": [90, 10], "shinL": [0, 10], "shinR": [0, 10], "upperarmL": [180, 15], "upperarmR": [180, 15], "forearmL": [180, 8], "forearmR": [180, 8], "handL": [180, 8], "handR": [180, 8]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

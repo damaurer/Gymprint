@@ -1,0 +1,15 @@
+{"id": "pattern-olympic_lift",
+ "muscles": ["glutes", "hamstrings", "quads", "traps"],
+ "props": [{"t": "barbell"}],
+ "anchor": ["ankles", null],
+ "cam": [3.2, -2.5, 1.1],
+ "target": [0, 0.05, 0.9],
+ "lens": 48,
+ "poses": {
+  "A": {"root": 28, "spine": 28, "chest": 28, "upperchest": 26, "neck": 16, "head": 6, "thighL": [14, 6], "thighR": [14, 6], "shinL": -10, "shinR": -10, "upperarmL": [0, 6], "upperarmR": [0, 6], "forearmL": [0, 6], "forearmR": [0, 6], "handL": [0, 6], "handR": [0, 6]},
+  "B": {"dz": 0.05, "root": -6, "spine": -6, "chest": -6, "upperchest": -6, "neck": -4, "head": 0, "footL": -30, "footR": -30, "upperarmL": [-8, 6], "upperarmR": [-8, 6], "forearmL": [-8, 6], "forearmR": [-8, 6], "handL": [-8, 6], "handR": [-8, 6]},
+  "C": {"root": 12, "spine": 10, "chest": 6, "upperchest": 2, "thighL": [50, 10], "thighR": [50, 10], "shinL": -28, "shinR": -28, "upperarmL": [62, 14], "upperarmR": [62, 14], "forearmL": [182, 10], "forearmR": [182, 10], "handL": [188, 10], "handR": [188, 10]},
+  "D": {"upperarmL": [62, 14], "upperarmR": [62, 14], "forearmL": [182, 10], "forearmR": [182, 10], "handL": [188, 10], "handR": [188, 10]}
+ },
+ "seq": [["A", "B", 10], ["B", "C", 9], ["C", "D", 12], ["D", "D", 4], ["D", "A", 16], ["A", "A", 4]]
+}

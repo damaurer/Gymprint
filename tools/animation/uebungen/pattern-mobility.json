@@ -1,0 +1,12 @@
+{"id": "pattern-mobility",
+ "muscles": ["hamstrings", "lower_back"],
+ "anchor": ["ankles", null],
+ "cam": [3.0, -2.4, 1.0],
+ "target": [0, 0.05, 0.75],
+ "lens": 52,
+ "poses": {
+  "A": {"upperarmL": [0, -4], "upperarmR": [0, -4], "forearmL": [0, -4], "forearmR": [0, -4], "handL": [0, -4], "handR": [0, -4]},
+  "B": {"dy": 0.1, "root": 72, "spine": 80, "chest": 86, "upperchest": 90, "neck": 95, "head": 95, "thighL": 4, "thighR": 4, "shinL": -2, "shinR": -2, "upperarmL": [0, -4], "upperarmR": [0, -4], "forearmL": [0, -4], "forearmR": [0, -4], "handL": [0, -4], "handR": [0, -4]}
+ },
+ "seq": [["A", "B", 22], ["B", "B", 14], ["B", "A", 22], ["A", "A", 4]]
+}

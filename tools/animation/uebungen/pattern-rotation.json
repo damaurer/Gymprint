@@ -1,0 +1,12 @@
+{"id": "pattern-rotation",
+ "muscles": ["obliques", "core"],
+ "anchor": ["ankles", null],
+ "cam": [1.0, -3.6, 1.15],
+ "target": [0, 0, 1.0],
+ "lens": 46,
+ "poses": {
+  "A": {"thighL": [0, -8], "thighR": [0, -8], "chest": [0, 8], "upperchest": [0, 8], "upperarmL": [140, 40, -10], "upperarmR": [140, -40, -10], "forearmL": [145, 40, -10], "forearmR": [145, -40, -10], "handL": [145, 40, -10], "handR": [145, -40, -10]},
+  "B": {"thighL": [22, -8], "thighR": [22, -8], "shinL": -16, "shinR": -16, "root": 14, "spine": 16, "chest": [18, -8], "upperchest": [18, -8], "upperarmL": [35, 40, -20], "upperarmR": [35, -40, -20], "forearmL": [35, 40, -20], "forearmR": [35, -40, -20], "handL": [35, 40, -20], "handR": [35, -40, -20]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

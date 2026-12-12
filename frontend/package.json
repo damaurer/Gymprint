@@ -16,7 +16,7 @@
     "test:icons": "node --test tools/icons.test.mjs tools/app-icons.test.mjs",
     "test:i18n": "node --test tools/i18n-check.test.mjs",
     "test:keycloak": "node --test tools/keycloak-theme.test.mjs",
-    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs tools/precompress.test.mjs tools/route-preload.test.mjs",
+    "test:pwa": "node --test tools/sw.test.mjs tools/manifest.test.mjs tools/voice.test.mjs tools/precompress.test.mjs tools/route-preload.test.mjs tools/exercise-media.test.mjs",
     "test:budget": "node --test tools/bundle-budget.test.mjs",
     "test:a11y": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/a11y.test.mjs",
     "a11y:docs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/shortcuts-doc.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/a11y-checklist.mjs",

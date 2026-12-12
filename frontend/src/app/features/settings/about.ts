@@ -24,12 +24,16 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Unlicense (Public Domain)': 'https://unlicense.org/',
   OFL: 'https://openfontlicense.org/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
 };
+
+/** Modell der Animationen (ADR 0118); Namensnennung nach CC BY 4.0 mit Link, Lizenz und Hinweis auf Änderungen. */
+const ANIMATION_MODEL_URL = 'https://github.com/MervinR07/open-anatomy-3d';
 
 /**
  * „Über Gymprint“ unter Einstellungen → Hilfe und Rechtliches (#55, E-55): Quellen und Lizenzen der Übungen mit
  * Anzahl je Lizenz (wger CC BY-SA mit Namensnennung, Urheber je Übung im Detail),
- * Herstellerdaten mit Namensnennung (#133), Schriften und Symbole. Die Quellen
+ * Herstellerdaten mit Namensnennung (#133), Animationen der Übungen (ADR 0118), Schriften und Symbole. Die Quellen
  * kommen vom Server und liegen danach im Lese-Cache, damit die Seite auch offline vollständig ist.
  */
 @Component({
@@ -96,6 +100,25 @@ const LICENSE_URLS: Readonly<Record<string, string>> = {
             {{ 'settings.about.libraryVersion' | translate: { version: mirror.version } }}
           </p>
         }
+      </section>
+
+      <section class="group" aria-labelledby="about-animations">
+        <h2 id="about-animations" class="group-title">
+          {{ 'settings.about.animations' | translate }}
+        </h2>
+        <gp-card class="source" data-testid="about-animations">
+          <p>{{ 'settings.about.animationsText' | translate }}</p>
+          <a class="link" [href]="animationModelUrl" target="_blank" rel="noopener">
+            {{ 'settings.about.animationsModel' | translate }}
+            <gp-icon name="arrow-up" class="external" />
+            <span class="gp-sr-only">{{ 'settings.help.newWindow' | translate }}</span>
+          </a>
+          <a class="link" [href]="ccByUrl" target="_blank" rel="noopener">
+            {{ 'settings.about.licenseLink' | translate: { license: 'CC BY 4.0' } }}
+            <gp-icon name="arrow-up" class="external" />
+            <span class="gp-sr-only">{{ 'settings.help.newWindow' | translate }}</span>
+          </a>
+        </gp-card>
       </section>
 
       <section class="group" aria-labelledby="about-fonts">
@@ -217,6 +240,8 @@ export class About {
     (this.equipmentCatalog.catalog()?.sources ?? []).filter((source) => !!source.attribution),
   );
   protected readonly oflUrl = LICENSE_URLS['OFL'];
+  protected readonly ccByUrl = LICENSE_URLS['CC BY 4.0'];
+  protected readonly animationModelUrl = ANIMATION_MODEL_URL;
 
   constructor() {
     this.load();

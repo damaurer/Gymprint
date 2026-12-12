@@ -1,0 +1,1 @@
+{"id": "pattern-horizontal_press-dumbbell", "base": "ex-bench", "props": [{"t": "dumbbells"}, {"t": "box", "loc": [0, 0.45, 0.2], "scale": [0.15, 0.55, 0.2]}]}
