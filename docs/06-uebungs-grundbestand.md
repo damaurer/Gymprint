@@ -71,7 +71,7 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 | Abgeleitete Zuordnungen | regelbasiert, mit Fehlern ist zu rechnen, vor allem bei wger-Einträgen ohne Muskelangabe | Stichproben, Korrektur in der Prüfung (E-57) |
 | Schwierigkeit | bei 645 Einträgen leer | in der Prüfung ergänzen |
 | Ähnliche Übungen | nahe Varianten sind bewusst getrennt geblieben; echte Dubletten mit sehr unterschiedlichen Namen können noch enthalten sein | Zusammenführen in der Prüfung |
-| Bilder | keine | spätere Ausbaustufe |
+| Animationen | 16 Übungen (14 Kernübungen, Rumänisches Kreuzheben, Kniebeuge ohne Gewicht) | je Bewegungsmuster eine Vorlage, gerendert mit `tools/animation`, Format und Ablage nach ADR 0118 (FA-EXER-16) |
 
 ## 6. Gerätetypen
 

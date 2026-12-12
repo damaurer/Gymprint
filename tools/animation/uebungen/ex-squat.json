@@ -1,0 +1,13 @@
+{"id": "ex-squat",
+ "muscles": ["quads", "glutes", "core"],
+ "props": [{"t": "barbell"}],
+ "anchor": ["ankles", null],
+ "cam": [3.2, -2.5, 1.1],
+ "target": [0, 0.08, 0.85],
+ "lens": 50,
+ "poses": {
+  "A": {"upperarmL": [195, 125], "upperarmR": [195, 125], "forearmL": [180, -39], "forearmR": [180, -39], "handL": [180, -39], "handR": [180, -39]},
+  "B": {"root": 38, "spine": 38, "chest": 34, "upperchest": 30, "neck": 12, "head": 0, "thighL": [96, 10], "thighR": [96, 10], "shinL": -36, "shinR": -36, "upperarmL": [160, 125], "upperarmR": [160, 125], "forearmL": [145, -39], "forearmR": [145, -39], "handL": [145, -39], "handR": [145, -39]}
+ },
+ "seq": [["A", "B", 22], ["B", "B", 5], ["B", "A", 17], ["A", "A", 6]]
+}

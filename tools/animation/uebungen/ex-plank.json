@@ -1,0 +1,12 @@
+{"id": "ex-plank",
+ "muscles": ["core", "front_delts", "glutes"],
+ "anchor": ["toes", [0, 0.75, 0.025]],
+ "cam": [2.6, -2.4, 1.1],
+ "target": [0, 0.05, 0.3],
+ "lens": 55,
+ "poses": {
+  "A": {"root": 76, "spine": 76, "chest": 76, "upperchest": 76, "neck": 76, "head": 72, "thighL": -76, "thighR": -76, "shinL": -76, "shinR": -76, "footL": -150, "footR": -150, "upperarmL": [0, 6], "upperarmR": [0, 6], "forearmL": [92, -4], "forearmR": [92, -4], "handL": 95, "handR": 95},
+  "B": {"root": 77, "spine": 77, "chest": 77, "upperchest": 76, "neck": 76, "head": 72, "thighL": -77, "thighR": -77, "shinL": -77, "shinR": -77, "footL": -150, "footR": -150, "upperarmL": [0, 6], "upperarmR": [0, 6], "forearmL": [92, -4], "forearmR": [92, -4], "handL": 95, "handR": 95}
+ },
+ "seq": [["A", "B", 24], ["B", "A", 24]]
+}

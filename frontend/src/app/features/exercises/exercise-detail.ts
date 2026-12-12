@@ -22,6 +22,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { ExerciseProgress } from '../statistics/exercise-progress';
+import { ExerciseMediaView } from './exercise-media';
 import { MySettings } from './my-settings';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
@@ -62,6 +63,7 @@ const AGENT_LICENSE = 'agent';
   imports: [
     Button,
     Card,
+    ExerciseMediaView,
     ExerciseProgress,
     MySettings,
     OnlineOnly,
@@ -137,6 +139,8 @@ const AGENT_LICENSE = 'agent';
           <h3 id="exercise-description" class="label">
             {{ 'exercises.detail.description' | translate }}
           </h3>
+          <!-- Animation aus der Blender-Pipeline (ADR 0118), sonst ein kurzer Hinweis -->
+          <gp-exercise-media [slug]="e.slug" [name]="name(e)" />
           @if (description(e); as text) {
             @if (text.fallback) {
               <p class="hint">{{ 'exercises.detail.descriptionOther' | translate }}</p>

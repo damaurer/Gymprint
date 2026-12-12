@@ -114,6 +114,58 @@ test.describe('Übungsbibliothek', () => {
     await expect(page.getByRole('link', { name: 'Zurück' })).toHaveAttribute('href', '/exercises');
   });
 
+  test('zeigt die Animation einer Kernübung, auch offline, und sonst einen Hinweis (ADR 0118)', async ({
+    page,
+    context,
+  }) => {
+    await openLibrary(page);
+    await waitForServiceWorker(page);
+    const list = page.getByTestId('exercise-list');
+    const detail = page.getByTestId('exercise-detail');
+    const openExercise = async (query: string, name: string) => {
+      await search(page, query);
+      await list
+        .getByRole('link', { name: new RegExp(`^${name}\\b`) })
+        .first()
+        .click();
+      await expect(detail.getByRole('heading', { level: 2 })).toHaveText(name);
+    };
+    const closeDetail = async () => {
+      if ((page.viewportSize()?.width ?? 0) < 900) await page.keyboard.press('Escape');
+    };
+
+    await openExercise('Kniebeuge', 'Kniebeuge');
+    const video = detail.getByLabel('Animation der Übung Kniebeuge');
+    await expect(video).toBeVisible();
+    // Chromium nimmt die erste Quelle (VP9) und spielt stumm in Schleife
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentSrc))
+      .toMatch(/\/exercise-media\/ex-squat-[0-9a-f]{8}\.webm$/);
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
+    await detail.getByRole('button', { name: 'Animation anhalten' }).click();
+    await expect(detail.getByRole('button', { name: 'Animation abspielen' })).toBeVisible();
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await closeDetail();
+
+    await openExercise('Seitheben', 'Seitheben');
+    await expect(detail.getByTestId('exercise-media-missing')).toContainText(
+      'Für diese Übung gibt es noch keine Animation.',
+    );
+    await closeDetail();
+
+    // Einmal angesehen, läuft die Animation auch ohne Netz (Ablage des Service Workers)
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByTestId('exercise-count')).toHaveText(/\d\.\d{3} Übungen/);
+    await openExercise('Kniebeuge', 'Kniebeuge');
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState))
+      .toBeGreaterThanOrEqual(2);
+    await context.setOffline(false);
+  });
+
   test('„Über Gymprint“ nennt Quellen und Lizenzen', async ({ page }) => {
     await page.goto('/settings');
     await page.getByTestId('settings-about').click();
@@ -124,6 +176,7 @@ test.describe('Übungsbibliothek', () => {
     await expect(sources.getByRole('link', { name: 'Lizenztext CC-BY-SA 4.0' })).toBeVisible();
     await expect(page.getByText(/Inter von Rasmus Andersson/)).toBeVisible();
     await expect(page.getByText(/eigene Gestaltung für Gymprint/)).toBeVisible();
+    await expect(page.getByTestId('about-animations')).toContainText('Open Anatomy 3D (CC BY 4.0)');
   });
 });
 

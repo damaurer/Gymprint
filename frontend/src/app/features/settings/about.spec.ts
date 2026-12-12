@@ -91,6 +91,20 @@ describe('About', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('credits the model of the exercise animations with link and license (ADR 0118)', async () => {
+    const { http } = await setup(undefined);
+    http.expectOne('/api/exercises/sources').flush(SOURCES);
+
+    expect(screen.getByText(/Open Anatomy 3D \(CC BY 4\.0\)/)).toBeTruthy();
+    expect(screen.getByText(/BodyParts3D © The Database Center for Life Science/)).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /Open Anatomy 3D auf GitHub/ }).getAttribute('href'),
+    ).toBe('https://github.com/MervinR07/open-anatomy-3d');
+    expect(screen.getByRole('link', { name: /Lizenztext CC BY 4\.0/ }).getAttribute('href')).toBe(
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+  });
+
   it('shows the cached sources offline', async () => {
     const { http } = await setup(SOURCES);
     http.expectOne('/api/exercises/sources').error(new ProgressEvent('error'));

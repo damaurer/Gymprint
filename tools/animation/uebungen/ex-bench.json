@@ -1,0 +1,13 @@
+{"id": "ex-bench",
+ "muscles": ["chest", "triceps", "front_delts"],
+ "props": [{"t": "barbell"}, {"t": "box", "loc": [0, 0.45, 0.2], "scale": [0.15, 0.55, 0.2]}],
+ "anchor": ["root", [0, 0.2, 0.52]],
+ "cam": [2.6, -2.4, 1.6],
+ "target": [0, 0.25, 0.6],
+ "lens": 46,
+ "poses": {
+  "A": {"root": -90, "spine": -90, "chest": -90, "upperchest": -90, "neck": -90, "head": -90, "thighL": [80, 12], "thighR": [80, 12], "shinL": -8, "shinR": -8, "footL": 0, "footR": 0, "upperarmL": [180, 12], "upperarmR": [180, 12], "forearmL": [180, 6], "forearmR": [180, 6], "handL": [180, 6], "handR": [180, 6]},
+  "B": {"root": -90, "spine": -90, "chest": -90, "upperchest": -90, "neck": -90, "head": -90, "thighL": [80, 12], "thighR": [80, 12], "shinL": -8, "shinR": -8, "footL": 0, "footR": 0, "upperarmL": [180, 105], "upperarmR": [180, 105], "forearmL": [180, 8], "forearmR": [180, 8], "handL": [180, 8], "handR": [180, 8]}
+ },
+ "seq": [["A", "B", 20], ["B", "B", 3], ["B", "A", 16], ["A", "A", 6]]
+}
