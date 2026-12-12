@@ -10,7 +10,10 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param clientId Client mit Service-Account (Rechte nur auf Benutzer dieses Realms)
  * @param clientSecret Client-Geheimnis; ohne Wert sind Einladungen nicht möglich
+ * @param baseUrl Basisadresse des Keycloak für die Admin-API, wenn {@code /admin/} unter der öffentlichen Adresse des
+ *     Issuers gesperrt ist (z. B. {@code https://sso.intern.example.org}); leer = Host des Issuers. Der Token kommt
+ *     weiter vom Issuer.
  */
 @Validated
 @ConfigurationProperties(prefix = "gymprint.keycloak-admin")
-public record KeycloakAdminProperties(@NotBlank String clientId, String clientSecret) {}
+public record KeycloakAdminProperties(@NotBlank String clientId, String clientSecret, String baseUrl) {}

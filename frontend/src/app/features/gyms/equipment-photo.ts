@@ -32,6 +32,7 @@ import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { OnlineOnly } from '../../shared/ui/online-only/online-only';
 import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
+import { EquipmentPictogramTile } from './equipment-pictogram';
 
 /** So viele Übungen je Kandidat sichtbar, der Rest hinter „Alle zeigen“. */
 export const PHOTO_EXERCISES_SHOWN = 6;
@@ -56,7 +57,7 @@ interface PhotoProgress {
  */
 @Component({
   selector: 'gp-equipment-photo',
-  imports: [Button, Icon, NgTemplateOutlet, OnlineOnly, TranslatePipe],
+  imports: [Button, EquipmentPictogramTile, Icon, NgTemplateOutlet, OnlineOnly, TranslatePipe],
   template: `
     <section class="photo" aria-labelledby="equipment-photo-title" data-testid="equipment-photo">
       <h3 id="equipment-photo-title" class="label">{{ 'equipmentPhoto.title' | translate }}</h3>
@@ -302,38 +303,41 @@ interface PhotoProgress {
         </div>
       </ng-template>
       <ng-template #summary let-view>
-        <span class="summary">
-          <span class="head">
-            <span class="name">{{ view.name }}</span>
-            <span class="level" [attr.data-level]="view.level">
-              {{ 'equipmentPhoto.level.' + view.level | translate }}
+        <span class="summary-row">
+          <gp-equipment-pictogram [typeId]="view.type.kindId" [deviceTypeId]="view.type.id" />
+          <span class="summary">
+            <span class="head">
+              <span class="name">{{ view.name }}</span>
+              <span class="level" [attr.data-level]="view.level">
+                {{ 'equipmentPhoto.level.' + view.level | translate }}
+              </span>
             </span>
+            @if (view.candidate.catalogModel; as model) {
+              <span class="sub">
+                {{
+                  'equipmentPhoto.model'
+                    | translate: { manufacturer: model.manufacturer, model: model.name }
+                }}
+              </span>
+            } @else if (view.candidate.manufacturer) {
+              <span class="sub">
+                {{
+                  'equipmentPhoto.readBrand'
+                    | translate
+                      : {
+                          manufacturer: view.candidate.manufacturer,
+                          model: view.candidate.model ?? '',
+                        }
+                }}
+              </span>
+            }
+            @if (view.candidate.features.length > 0) {
+              <span class="sub">
+                {{ 'equipmentPhoto.features' | translate }}
+                {{ view.candidate.features.join(' · ') }}
+              </span>
+            }
           </span>
-          @if (view.candidate.catalogModel; as model) {
-            <span class="sub">
-              {{
-                'equipmentPhoto.model'
-                  | translate: { manufacturer: model.manufacturer, model: model.name }
-              }}
-            </span>
-          } @else if (view.candidate.manufacturer) {
-            <span class="sub">
-              {{
-                'equipmentPhoto.readBrand'
-                  | translate
-                    : {
-                        manufacturer: view.candidate.manufacturer,
-                        model: view.candidate.model ?? '',
-                      }
-              }}
-            </span>
-          }
-          @if (view.candidate.features.length > 0) {
-            <span class="sub">
-              {{ 'equipmentPhoto.features' | translate }}
-              {{ view.candidate.features.join(' · ') }}
-            </span>
-          }
         </span>
       </ng-template>
     </section>
@@ -477,6 +481,15 @@ interface PhotoProgress {
 
     .skip .pick {
       align-items: center;
+    }
+
+    .summary-row {
+      display: flex;
+      flex: 1;
+      align-items: flex-start;
+      gap: var(--gp-space-3);
+      min-width: 0;
+      --gp-pictogram-size: 40px;
     }
 
     .summary {

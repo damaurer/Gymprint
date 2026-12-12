@@ -23,6 +23,7 @@ import { Button } from '../../shared/ui/button/button';
 import { List } from '../../shared/ui/list/list';
 import { Menu, MenuItem, MenuTrigger } from '../../shared/ui/menu/menu';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { EquipmentPictogramTile } from './equipment-pictogram';
 import { EquipmentText } from './equipment-text';
 import { GymBadge } from './gym-badge';
 
@@ -40,6 +41,7 @@ const SWIPE_DISTANCE = 56;
   selector: 'gp-equipment-list',
   imports: [
     Button,
+    EquipmentPictogramTile,
     GymBadge,
     Icon,
     List,
@@ -73,11 +75,19 @@ const SWIPE_DISTANCE = 56;
               @for (item of group.items; track item.id) {
                 <tr>
                   <th scope="row">
-                    <a
-                      class="name"
-                      [routerLink]="reportOnly() ? null : ['/gyms', gymId(), 'equipment', item.id]"
-                      >{{ item.name }}</a
-                    >
+                    <span class="name-cell">
+                      <gp-equipment-pictogram
+                        [typeId]="item.typeId"
+                        [deviceTypeId]="item.deviceTypeId"
+                      />
+                      <a
+                        class="name"
+                        [routerLink]="
+                          reportOnly() ? null : ['/gyms', gymId(), 'equipment', item.id]
+                        "
+                        >{{ item.name }}</a
+                      >
+                    </span>
                   </th>
                   <td>
                     @if (editable()) {
@@ -122,6 +132,7 @@ const SWIPE_DISTANCE = 56;
                 (pointerup)="swipeEnd($event, item)"
                 (pointercancel)="swipeX = null"
               >
+                <gp-equipment-pictogram [typeId]="item.typeId" [deviceTypeId]="item.deviceTypeId" />
                 <a
                   class="main"
                   [routerLink]="reportOnly() ? null : ['/gyms', gymId(), 'equipment', item.id]"
@@ -317,6 +328,14 @@ const SWIPE_DISTANCE = 56;
 
     .cell {
       width: 6rem;
+    }
+
+    .name-cell {
+      display: flex;
+      min-width: 11rem;
+      align-items: center;
+      gap: var(--gp-space-3);
+      --gp-pictogram-size: 36px;
     }
 
     .actions {
