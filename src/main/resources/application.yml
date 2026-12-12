@@ -154,6 +154,9 @@ gymprint:
   keycloak-admin:
     client-id: ${GYMPRINT_KC_ADMIN_CLIENT_ID:gymprint-admin-client}
     client-secret: ${GYMPRINT_KC_ADMIN_CLIENT_SECRET:}
+    # Nur wenn /admin/ unter der Adresse des Issuers gesperrt ist: Keycloak-Basisadresse für die Admin-API, z. B.
+    # https://sso.intern.example.org (Host auch in egress.local.txt); leer = Host des Issuers
+    base-url: ${GYMPRINT_KC_ADMIN_URL:}
   # Einladungen (#46, docs/03 B4)
   invitations:
     # Gleich actionTokenGeneratedByAdminLifespan im Realm

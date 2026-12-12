@@ -137,7 +137,7 @@ public class InvitationService {
         } catch (RuntimeException failed) {
             // Einen eben angelegten Benutzer nicht ohne Link zurücklassen
             if (existing.isEmpty()) {
-                keycloak.deleteUser(userId);
+                cleanUp(userId, failed);
             }
             throw failed;
         }
@@ -239,8 +239,22 @@ public class InvitationService {
             throw new InvitationPendingException();
         } catch (RuntimeException failed) {
             // Kein Benutzer ohne Einladung zurücklassen
-            keycloak.deleteUser(userId);
+            cleanUp(userId, failed);
             throw failed;
+        }
+    }
+
+    /**
+     * Räumt einen eben angelegten Benutzer nach einem Fehler weg. Scheitert auch das, bleibt der erste Fehler die Antwort
+     * (er nennt den Grund, z. B. den E-Mail-Versand); ein übrig gebliebener Benutzer ohne Passwort kann sich nicht
+     * anmelden und wird bei der nächsten Einladung derselben Adresse als vorhanden gemeldet.
+     */
+    private void cleanUp(String userId, RuntimeException failed) {
+        try {
+            keycloak.deleteUser(userId);
+        } catch (RuntimeException alsoFailed) {
+            failed.addSuppressed(alsoFailed);
+            LOG.warn("Keycloak-Benutzer nach gescheiterter Einladung nicht gelöscht");
         }
     }
 
