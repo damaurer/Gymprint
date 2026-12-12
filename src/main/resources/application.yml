@@ -46,6 +46,9 @@ spring:
       chain:
         enabled: true
         compressed: true
+      # Im Image tragen alle Dateien denselben Zeitpunkt (Jib); Nachfragen prüft das ETag aus StaticCacheFilter
+      cache:
+        use-last-modified: false
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
     basename: i18n/notification,i18n/coach,i18n/onboarding,i18n/rival

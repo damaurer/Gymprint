@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
 /**
  * Cache-Header für die Dateien der App (#38, ADR 0013). Dateien mit Hash im Namen ändern nie ihren Inhalt und gelten
@@ -26,6 +27,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * <p>Außerdem stellt der Filter bei Dateien der App Brotli in {@code Accept-Encoding} nach vorn (#278, ADR 0114): Spring
  * ({@code EncodedResourceResolver}) nimmt die erste vorab komprimierte Fassung in der Reihenfolge des Browsers, und
  * Browser nennen {@code gzip} vor {@code br}.
+ *
+ * <p>Dateien ohne Hash bekommen ein ETag aus ihrem Inhalt, und der Server wertet {@code Last-Modified} nicht aus
+ * ({@code spring.web.resources.cache.use-last-modified: false}). Jib setzt im Image jede Datei auf denselben Zeitpunkt
+ * (1970-01-01T00:00:01Z); mit {@code Last-Modified} beantwortete der Server deshalb jede Nachfrage des Browsers mit 304,
+ * und Übersetzungen, Service Worker und Symbole blieben nach einem Update auf altem Stand (rohe Schlüssel in der
+ * Oberfläche).
  */
 public class StaticCacheFilter extends OncePerRequestFilter {
 
@@ -38,6 +45,9 @@ public class StaticCacheFilter extends OncePerRequestFilter {
 
     static final String REVALIDATE = CacheControl.noCache().getHeaderValue();
 
+    /** ETag aus dem Inhalt (je Kodierung), 304 bei {@code If-None-Match}; nur für Dateien ohne Hash. */
+    private final ShallowEtagHeaderFilter etags = new ShallowEtagHeaderFilter();
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws ServletException, IOException {
@@ -47,7 +57,12 @@ public class StaticCacheFilter extends OncePerRequestFilter {
         }
         String acceptEncoding = request.getHeader(HttpHeaders.ACCEPT_ENCODING);
         String preferred = value == null ? acceptEncoding : brotliFirst(acceptEncoding);
-        chain.doFilter(preferred == null || preferred.equals(acceptEncoding) ? request : withAcceptEncoding(request, preferred), response);
+        HttpServletRequest effective = preferred == null || preferred.equals(acceptEncoding) ? request : withAcceptEncoding(request, preferred);
+        if (REVALIDATE.equals(value)) {
+            etags.doFilter(effective, response, chain);
+        } else {
+            chain.doFilter(effective, response);
+        }
     }
 
     /** {@code br} als erste Angabe, sonst unverändert; abgelehntes {@code br;q=0} bleibt stehen. */
