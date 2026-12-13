@@ -172,3 +172,12 @@ export function reportState(item: GymEquipment): ReportState | null {
   if (effective !== 'available') return { kind: 'effective', status: effective };
   return null;
 }
+
+/**
+ * Darf die Person das Gerät sofort für alle entfernen (ADR 0119)? Ja, wenn sie es hinzugefügt hat (`removable` vom
+ * Server), es nie bestätigt wurde oder es in einem Homegym steht, das sie pflegen darf. Sonst ist „Aus dem Gym nehmen“
+ * eine Stimme; die Administration entfernt über `EquipmentStore.removeAsAdmin`.
+ */
+export function canRemoveAtOnce(item: GymEquipment, homegym = false): boolean {
+  return homegym || item.unverified || item.removable === true;
+}

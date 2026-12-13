@@ -4,6 +4,7 @@ import app.gymprint.gym.domain.EquipmentEnums.EquipmentStatus;
 import app.gymprint.gym.domain.EquipmentStatusReport;
 import app.gymprint.gym.domain.GymEquipment;
 import app.gymprint.gym.repository.EquipmentStatusReportRepository;
+import app.gymprint.gym.repository.EquipmentStore;
 import app.gymprint.gym.repository.GymEquipmentRepository;
 import app.gymprint.sync.service.SyncChangeKind;
 import app.gymprint.sync.service.SyncChangeRecorder;
@@ -28,15 +29,20 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Wirksamkeit von Gerätemeldungen (#87, FA-GYM-13, E-18, ADR 0060). Eine Meldung „defekt“ oder „nicht mehr da“ gilt für
- * die meldende Person sofort und wird für alle wirksam,
+ * Wirksamkeit von Gerätemeldungen (#87, FA-GYM-13, E-18, ADR 0060, ADR 0119). Eine Meldung „defekt“ oder „nicht mehr
+ * da“ gilt für die meldende Person sofort. „Defekt“ wird für alle wirksam,
  *
  * <ul>
- *   <li>sobald eine zweite Person dasselbe Gerät meldet (auch über „Ja, noch defekt“); mehrere Meldungen derselben Person
- *       zählen einmal, weil es je Person und Gerät höchstens eine offene Meldung gibt,
+ *   <li>sobald eine zweite Person das Gerät meldet (auch über „Ja, noch defekt“ oder „nicht mehr da“); mehrere Meldungen
+ *       derselben Person zählen einmal, weil es je Person und Gerät höchstens eine offene Meldung gibt,
  *   <li>sonst nach {@link EquipmentReportProperties#effectiveAfter()} ohne Widerspruch (stündlicher Lauf mit ShedLock),
  *   <li>im Homegym sofort (docs/03 A9a.1a).
  * </ul>
+ *
+ * „Nicht mehr da“ (auch „falsch zugeordnet“) ist eine Stimme zum Entfernen (ADR 0119): für alle wirksam erst, wenn
+ * {@link EquipmentReportProperties#removalVotes()} Personen mit Bezug zum Gym ({@link EquipmentStore#removalVotes})
+ * so gemeldet haben, ohne Wartezeit; im Homegym sofort. Sofort entfernen dürfen nur die Administration und wer das Gerät
+ * hinzugefügt hat ({@code GymEquipmentService}).
  *
  * Widerspruch ist „Ja“, „Läuft wieder“ oder eine erfolgreich protokollierte Übung am einzigen passenden Gerät durch eine
  * andere Person innerhalb der Frist; er schließt die offenen Meldungen. Jede Statusänderung schreibt den wirksamen Status
@@ -50,6 +56,7 @@ public class EquipmentReports {
     static final String REPORTS_METER = "gymprint.gym.equipment.reports";
 
     private final EquipmentStatusReportRepository reports;
+    private final EquipmentStore store;
     private final GymEquipmentRepository equipment;
     private final GymChangeService history;
     private final SyncChangeRecorder changes;
@@ -63,6 +70,7 @@ public class EquipmentReports {
 
     public EquipmentReports(
         EquipmentStatusReportRepository reports,
+        EquipmentStore store,
         GymEquipmentRepository equipment,
         GymChangeService history,
         SyncChangeRecorder changes,
@@ -75,6 +83,7 @@ public class EquipmentReports {
     ) {
         this.events = events;
         this.reports = reports;
+        this.store = store;
         this.equipment = equipment;
         this.history = history;
         this.changes = changes;
@@ -109,12 +118,17 @@ public class EquipmentReports {
             count("opened");
         }
         List<EquipmentStatusReport> open = reports.findPending(item.getId());
-        long reporters = open.stream().map(EquipmentStatusReport::getReportedBy).filter(Objects::nonNull).distinct().count();
         if (homegym) {
-            return makeEffective(viewer, item, open, "home");
+            return makeEffective(viewer, item, open, open.getLast().getReportedStatus(), "home");
         }
-        if (reporters >= 2) {
-            return makeEffective(viewer, item, open, "confirmed");
+        if (store.removalVotes(List.of(item.getId())).getOrDefault(item.getId(), 0) >= properties.removalVotes()) {
+            // Genug Stimmen zum Entfernen (ADR 0119): alle offenen Meldungen sind damit erledigt
+            return makeEffective(viewer, item, open, EquipmentStatus.REMOVED, "voted");
+        }
+        List<EquipmentStatusReport> defective = withStatus(open, EquipmentStatus.DEFECTIVE);
+        if (!defective.isEmpty() && reporters(open) >= 2) {
+            // Zwei Personen halten das Gerät für nicht nutzbar: „defekt“ gilt; Stimmen zum Entfernen bleiben offen
+            return makeEffective(viewer, item, defective, EquipmentStatus.DEFECTIVE, "confirmed", reporters(open) - 1);
         }
         // gilt sofort nur für die meldende Person: nur für sie kann ein Planvorschlag entstehen (#109)
         events.publishEvent(new EquipmentReported(viewer, item.getGymId()));
@@ -172,17 +186,18 @@ public class EquipmentReports {
     public int applyDue() {
         Instant before = clock.instant().minus(properties.effectiveAfter());
         int applied = 0;
-        for (UUID id : reports.findEquipmentDue(before)) {
+        for (UUID id : reports.findEquipmentDue(EquipmentStatus.DEFECTIVE, before)) {
             Boolean done = perEquipment.execute(status -> {
                 GymEquipment item = equipment.findById(id).orElse(null);
                 if (item == null) {
                     return false;
                 }
-                List<EquipmentStatusReport> open = reports.findPending(id);
+                // Nur „defekt“ läuft ab; „nicht mehr da“ braucht Stimmen (ADR 0119)
+                List<EquipmentStatusReport> open = withStatus(reports.findPending(id), EquipmentStatus.DEFECTIVE);
                 if (open.isEmpty() || open.getFirst().getReportedAt().isAfter(before)) {
                     return false;
                 }
-                makeEffective(null, item, open, "expired");
+                makeEffective(null, item, open, EquipmentStatus.DEFECTIVE, "expired");
                 return true;
             });
             if (Boolean.TRUE.equals(done)) {
@@ -193,11 +208,17 @@ public class EquipmentReports {
         return applied;
     }
 
-    /** Macht die offenen Meldungen wirksam: Status am Gerät, Verlauf, Änderungsfolge, Ausführbarkeit. */
-    private GymEquipment makeEffective(UUID actor, GymEquipment item, List<EquipmentStatusReport> open, String reason) {
+    private GymEquipment makeEffective(UUID actor, GymEquipment item, List<EquipmentStatusReport> open, EquipmentStatus status, String reason) {
+        return makeEffective(actor, item, open, status, reason, (int) Math.max(0, reporters(open) - 1));
+    }
+
+    /**
+     * Macht die Meldungen {@code open} mit {@code status} wirksam: Status am Gerät, Verlauf, Änderungsfolge,
+     * Ausführbarkeit. {@code confirmations} = weitere Personen neben der ersten.
+     */
+    private GymEquipment makeEffective(UUID actor, GymEquipment item, List<EquipmentStatusReport> open, EquipmentStatus status, String reason, long confirmationCount) {
         Instant now = clock.instant();
-        EquipmentStatus status = open.getLast().getReportedStatus();
-        int confirmations = (int) Math.max(0, open.stream().map(EquipmentStatusReport::getReportedBy).filter(Objects::nonNull).distinct().count() - 1);
+        int confirmations = (int) Math.max(0, confirmationCount);
         for (EquipmentStatusReport report : open) {
             report.effective(now, confirmations);
             reports.saveAndFlush(report);
@@ -227,6 +248,14 @@ public class EquipmentReports {
         GymEquipment saved = equipment.saveAndFlush(item);
         changes.recordScoped(GymService.scope(saved.getGymId()), GymEquipmentService.ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         return saved;
+    }
+
+    private static long reporters(List<EquipmentStatusReport> open) {
+        return open.stream().map(EquipmentStatusReport::getReportedBy).filter(Objects::nonNull).distinct().count();
+    }
+
+    private static List<EquipmentStatusReport> withStatus(List<EquipmentStatusReport> open, EquipmentStatus status) {
+        return open.stream().filter(report -> report.getReportedStatus() == status).toList();
     }
 
     private void count(String event) {

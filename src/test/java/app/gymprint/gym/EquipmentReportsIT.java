@@ -113,13 +113,14 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         assertThat(item(equipment(third, gym), item).get("effectiveStatus").asString()).isEqualTo("available");
         assertThat(jdbc.queryForObject("select count(*) from equipment_status_report where gym_equipment_id = ? and closed_at is null", Long.class, item)).isOne();
 
-        // Zweite Person: sofort wirksam für alle, mit dem zuletzt gemeldeten Status
+        // Zweite Person: „defekt“ sofort wirksam für alle; „nicht mehr da“ bleibt eine offene Stimme (ADR 0119)
         JsonNode effective = report(second, item, "defective");
         assertThat(effective.get("effectiveStatus").asString()).isEqualTo("defective");
         JsonNode forThird = item(equipment(third, gym), item);
         assertThat(forThird.get("status").asString()).isEqualTo("defective");
-        assertThat(forThird.get("pendingStatus").isNull()).isTrue();
-        assertThat(jdbc.queryForObject("select confirmations from equipment_status_report where gym_equipment_id = ? and reported_by = ?", Integer.class, item, first.ownerId())).isOne();
+        assertThat(forThird.get("pendingStatus").asString()).isEqualTo("removed");
+        assertThat(forThird.get("pendingEffectiveAt").isNull()).as("Stimmen laufen nicht ab").isTrue();
+        assertThat(jdbc.queryForObject("select confirmations from equipment_status_report where gym_equipment_id = ? and reported_by = ?", Integer.class, item, second.ownerId())).isOne();
         assertThat(
             jdbc.queryForObject(
                 "select count(*) from gym_change_log where gym_equipment_id = ? and kind = 'equipment-status-changed' and new_value ->> 'reason' = 'confirmed'",
@@ -145,7 +146,7 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         String token = token();
         UUID gym = gym(reporter, "Frist " + token);
         UUID item = device(other, gym, "Crosstrainer " + token, ADDUCTOR);
-        report(reporter, item, "removed");
+        report(reporter, item, "defective");
 
         clock.advance(Duration.ofHours(47));
         reports.applyDue();
@@ -154,7 +155,7 @@ class EquipmentReportsIT extends AbstractRepositoryIT {
         clock.advance(Duration.ofHours(2));
         assertThat(reports.applyDue()).isPositive();
         JsonNode after = item(equipment(other, gym, true), item);
-        assertThat(after.get("effectiveStatus").asString()).isEqualTo("removed");
+        assertThat(after.get("effectiveStatus").asString()).isEqualTo("defective");
         assertThat(
             jdbc.queryForObject("select count(*) from gym_change_log where gym_equipment_id = ? and new_value ->> 'reason' = 'expired' and changed_by is null", Long.class, item)
         ).isOne();

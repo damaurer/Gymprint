@@ -206,7 +206,8 @@
       "sourceTrialMissing": "Erst einen Probelauf mit den aktuellen Daten machen, dann aktivieren.",
       "sourceFileInvalid": "Die Datei ließ sich nicht lesen.",
       "sourceNothingToCheck": "Erst eine Datei hochladen.",
-      "sourceRunning": "Es läuft gerade eine Abfrage dieser Quelle. Bitte warten, bis sie fertig ist."
+      "sourceRunning": "Es läuft gerade eine Abfrage dieser Quelle. Bitte warten, bis sie fertig ist.",
+      "removalNotAllowed": "Ein Gerät sofort herausnehmen dürfen nur die Administration und wer es hinzugefügt hat. Stimme stattdessen für das Entfernen."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",

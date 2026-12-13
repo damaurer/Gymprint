@@ -179,14 +179,24 @@ public final class EquipmentDtos {
         Instant updatedAt,
         String deviceTypeId,
         UUID sourceId,
-        java.time.LocalDate sourceAsOf
+        java.time.LocalDate sourceAsOf,
+        boolean removable,
+        boolean removalVoter,
+        int removalVotes,
+        int removalVotesNeeded
     ) {
         /** Offener Stand der Meldungen für die Antwort (#87); {@code NONE} ohne offene Meldung. */
         record Pending(String status, Instant effectiveAt, boolean byOthers) {
             static final Pending NONE = new Pending(null, null, false);
         }
 
-        static GymEquipmentDto of(GymEquipment equipment, EquipmentModel model, String ownReport, boolean stale, Pending pending) {
+        /**
+         * Entfernen für die Person (ADR 0119): {@code removable} = sofort (selbst hinzugefügt oder nie bestätigt),
+         * {@code voter} = ihre Stimme zählt (festes Gym oder Favorit), {@code votes} von {@code needed} Stimmen offen.
+         */
+        record Removal(boolean removable, boolean voter, int votes, int needed) {}
+
+        static GymEquipmentDto of(GymEquipment equipment, EquipmentModel model, String ownReport, boolean stale, Pending pending, Removal removal) {
             String effective = equipment.getStatus().wire();
             return new GymEquipmentDto(
                 equipment.getId(),
@@ -225,7 +235,11 @@ public final class EquipmentDtos {
                 equipment.getUpdatedAt(),
                 model.getDeviceTypeId(),
                 model.getSourceId(),
-                model.getSourceAsOf()
+                model.getSourceAsOf(),
+                removal.removable(),
+                removal.voter(),
+                removal.votes(),
+                removal.needed()
             );
         }
 
@@ -269,6 +283,10 @@ public final class EquipmentDtos {
             state.put("deviceTypeId", deviceTypeId);
             state.put("sourceId", sourceId);
             state.put("sourceAsOf", sourceAsOf);
+            state.put("removable", removable);
+            state.put("removalVoter", removalVoter);
+            state.put("removalVotes", removalVotes);
+            state.put("removalVotesNeeded", removalVotesNeeded);
             return state;
         }
     }

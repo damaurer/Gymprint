@@ -13,7 +13,9 @@ import { EquipmentStore, type LocalEquipmentState } from '../../core/gyms/equipm
 import type { Gym } from '../../core/gyms/gym';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore } from '../../core/gyms/gym.service';
+import { AccountService } from '../../core/auth/account.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
@@ -111,6 +113,7 @@ function fakeEquipment(items: GymEquipment[] = []) {
     confirm: vi.fn(async () => undefined),
     report: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
+    removeAsAdmin: vi.fn(async () => undefined),
     addExercises: vi.fn(async () => undefined),
     discard: vi.fn(),
     inventoryOf: vi.fn(async () => items),
@@ -120,7 +123,12 @@ function fakeEquipment(items: GymEquipment[] = []) {
 
 function providers(
   equipment: ReturnType<typeof fakeEquipment>,
-  { sheets = { open: vi.fn() }, query = {} as Record<string, string> } = {},
+  {
+    sheets = { open: vi.fn() },
+    query = {} as Record<string, string>,
+    admin = false,
+    confirm = vi.fn(async () => true),
+  } = {},
 ) {
   const library = signal([ROW, FACE, SQUAT]);
   return [
@@ -146,6 +154,8 @@ function providers(
     { provide: OwnExerciseService, useValue: { create: vi.fn(async () => 'own-1') } },
     { provide: ConnectivityService, useValue: { offline: signal(false), online: signal(true) } },
     { provide: SheetService, useValue: sheets },
+    { provide: AccountService, useValue: { isAdmin: signal(admin) } },
+    { provide: ConfirmService, useValue: { confirm } },
     {
       provide: ActivatedRoute,
       useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
@@ -228,6 +238,45 @@ describe('EquipmentList', () => {
     await vi.waitFor(() => expect(equipment.report).toHaveBeenCalledWith(items[0], 'defective'));
     expect(screen.queryByRole('menuitem', { name: 'Nicht mehr da' })).toBeNull();
     await expectNoA11yViolations(container);
+  });
+
+  it('removes an own device at once and votes on a device of others (ADR 0119)', async () => {
+    const equipment = fakeEquipment();
+    const confirm = vi.fn(async () => true);
+    const items = [
+      device({ id: 'e1', removable: true }),
+      device({ id: 'e2', name: 'Latzug', removalVoter: true, removalVotesNeeded: 2 }),
+    ];
+    const { container } = await render(EquipmentList, {
+      providers: providers(equipment, { confirm }),
+      inputs: { gymId: 'g1', items },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aktionen für Kabelzug doppelt' }));
+    expect(await screen.findByRole('menuitem', { name: 'Aus dem Gym nehmen' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Falsch zugeordnet' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Aus dem Gym nehmen' }));
+    await vi.waitFor(() => expect(equipment.remove).toHaveBeenCalledWith(items[0], false));
+    expect(confirm).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aktionen für Latzug' }));
+    expect(screen.queryByRole('menuitem', { name: 'Als Administration entfernen' })).toBeNull();
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Falsch zugeordnet' }));
+    await vi.waitFor(() => expect(equipment.remove).toHaveBeenCalledWith(items[1], false));
+    expect(confirm).toHaveBeenCalledOnce();
+    await expectNoA11yViolations(container);
+  });
+
+  it('lets the administration remove any device after a confirmation (ADR 0119)', async () => {
+    const equipment = fakeEquipment();
+    const items = [device({ id: 'e1' })];
+    await render(EquipmentList, {
+      providers: providers(equipment, { admin: true }),
+      inputs: { gymId: 'g1', items },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Aktionen für Kabelzug doppelt' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Als Administration entfernen' }));
+    await vi.waitFor(() => expect(equipment.removeAsAdmin).toHaveBeenCalledWith(items[0]));
   });
 
   it('edits the quantity in the table from tablet width', async () => {
@@ -433,6 +482,24 @@ describe('EquipmentEdit', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Defekt' }));
     await vi.waitFor(() => expect(equipment.report).toHaveBeenCalledWith(item, 'defective'));
+  });
+
+  it('explains the vote for a wrongly assigned device and counts it (ADR 0119)', async () => {
+    const item = device({ id: 'e1', removalVoter: false, removalVotes: 1, removalVotesNeeded: 2 });
+    const equipment = fakeEquipment([item]);
+    const { container } = await render(EquipmentEdit, {
+      providers: providers(equipment),
+      inputs: { id: 'g1', equipmentId: 'e1' },
+    });
+    const hint = await screen.findByTestId('equipment-removal-hint');
+    expect(hint.textContent).toContain('2 Personen');
+    expect(hint.textContent).toContain('bisher 1');
+    expect(hint.textContent).toContain('Deine Stimme zählt erst');
+    expect(screen.queryByRole('button', { name: 'Aus dem Gym nehmen' })).toBeNull();
+    await expectNoA11yViolations(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Falsch zugeordnet' }));
+    await vi.waitFor(() => expect(equipment.remove).toHaveBeenCalledWith(item, false));
   });
 
   it('shows origin, data date and attribution of manufacturer data (#133)', async () => {

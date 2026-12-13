@@ -487,3 +487,51 @@ test.describe('Gym bestücken über Hersteller und Vorlagen (#135)', () => {
     await expect(page.getByTestId('makers-chosen')).toContainText('gym80');
   });
 });
+
+test.describe('Falsch zugeordnete Geräte entfernen (ADR 0119)', () => {
+  test.describe.configure({ timeout: 150_000 });
+  test('B stimmt für das Entfernen, A nimmt das eigene Gerät sofort heraus', async ({
+    browser,
+  }, testInfo) => {
+    const token = `${Date.now().toString(36)}${testInfo.project.name.slice(0, 3)}`;
+    const deviceName = `Fehlgerät ${token}`;
+
+    // Person A: Gym anlegen und ein Gerät erfassen
+    const a = await person(browser, testInfo);
+    const gymId = await createGym(a.page, `Entfernhalle ${token}`, `Essen ${token}`);
+    await createEquipment(a.page, deviceName);
+    await expect(a.page.getByTestId('gym-setup')).toContainText(deviceName);
+    await synced(a.page);
+
+    // Person B: ohne Bezug zum Gym zählt die Stimme nur für B
+    const b = await person(browser, testInfo);
+    await b.page.goto(`/gyms/${gymId}`);
+    await b.page.getByTestId('gym-page').getByRole('link', { name: deviceName }).click();
+    await expect(b.page).toHaveURL(new RegExp(`/gyms/${gymId}/equipment/[0-9a-f-]{36}$`));
+    const hint = b.page.getByTestId('equipment-removal-hint');
+    await expect(hint).toContainText('sobald 2 Personen');
+    await expect(hint).toContainText('Deine Stimme zählt erst');
+    await expect(b.page.getByRole('button', { name: 'Aus dem Gym nehmen' })).toHaveCount(0);
+    await expectAccessible(b.page);
+    await b.page.getByRole('button', { name: 'Falsch zugeordnet' }).click();
+    await expect(b.page.getByText(new RegExp(`${deviceName} ist für dich weg`))).toBeVisible();
+    await synced(b.page);
+    await b.page.context().close();
+
+    // Person A: für alle noch da; „Aus dem Gym nehmen“ mit Rückfrage
+    await a.page.goto(`/gyms/${gymId}`);
+    await expect(a.page.getByTestId('gym-equipment-count')).toHaveText('1');
+    await a.page
+      .getByRole('button', { name: `Aktionen für ${deviceName}` })
+      .first()
+      .click();
+    await a.page.getByRole('menuitem', { name: 'Aus dem Gym nehmen' }).click();
+    const confirm = a.page.getByRole('dialog', { name: `${deviceName} aus dem Gym nehmen?` });
+    await expectAccessible(a.page);
+    await confirm.getByRole('button', { name: 'Aus dem Gym nehmen' }).click();
+    await expect(a.page.getByText(`${deviceName} ist nicht mehr im Gym.`)).toBeVisible();
+    await synced(a.page);
+    await expect(a.page.getByTestId('gym-equipment-count')).toHaveText('0');
+    await a.page.context().close();
+  });
+});

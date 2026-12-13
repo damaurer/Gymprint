@@ -18,6 +18,7 @@ public final class GymErrors {
     public static final URI CHANGE_REVERTED = ProblemTypes.type("gym-change-reverted");
     public static final URI CHANGE_CONFLICT = ProblemTypes.type("gym-change-conflict");
     public static final URI READ_ONLY = ProblemTypes.type("gym-read-only");
+    public static final URI REMOVAL_NOT_ALLOWED = ProblemTypes.type("gym-equipment-removal-not-allowed");
     public static final URI SHARE_UNAVAILABLE = ProblemTypes.type("gym-share-unavailable");
     public static final URI MODERATION_CLOSED = ProblemTypes.type("gym-moderation-closed");
     public static final URI MERGE_TARGET = ProblemTypes.type("gym-merge-target");
@@ -82,6 +83,14 @@ public final class GymErrors {
                 return Map.of("change", change, "later", later);
             }
         };
+    }
+
+    /**
+     * Ein Gerät sofort aus dem Gym nehmen dürfen nur die Administration und wer es hinzugefügt hat (403, ADR 0119);
+     * alle anderen melden es als „nicht mehr da“ und stimmen damit ab.
+     */
+    static GymprintException removalNotAllowed() {
+        return new GymprintException(HttpStatus.FORBIDDEN, REMOVAL_NOT_ALLOWED, "error.gym.removalNotAllowed");
     }
 
     /** Mitnutzung mit „Nur ansehen“: Pflegen ist nicht erlaubt, nur „Defekt“ melden (403, #89). */

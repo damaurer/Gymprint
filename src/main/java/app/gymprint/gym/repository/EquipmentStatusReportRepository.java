@@ -1,5 +1,6 @@
 package app.gymprint.gym.repository;
 
+import app.gymprint.gym.domain.EquipmentEnums.EquipmentStatus;
 import app.gymprint.gym.domain.EquipmentStatusReport;
 import java.time.Instant;
 import java.util.List;
@@ -25,11 +26,14 @@ public interface EquipmentStatusReportRepository extends Repository<EquipmentSta
     )
     List<EquipmentStatusReport> findPending(@Param("equipmentId") UUID equipmentId);
 
-    /** Geräte mit offenen Meldungen, deren älteste vor {@code before} liegt (Lauf der Wartezeit). */
+    /**
+     * Geräte mit offenen Meldungen {@code status}, deren älteste vor {@code before} liegt (Lauf der Wartezeit; nur
+     * „defekt“ läuft ab, ADR 0119).
+     */
     @Query(
-        "select distinct r.gymEquipmentId from EquipmentStatusReport r where r.closedAt is null and r.effectiveAt is null and r.disputed = false and r.reportedAt <= :before"
+        "select distinct r.gymEquipmentId from EquipmentStatusReport r where r.closedAt is null and r.effectiveAt is null and r.disputed = false and r.reportedStatus = :status and r.reportedAt <= :before"
     )
-    List<UUID> findEquipmentDue(@Param("before") Instant before);
+    List<UUID> findEquipmentDue(@Param("status") EquipmentStatus status, @Param("before") Instant before);
 
     @Query("select count(r) from EquipmentStatusReport r where r.closedAt is null and r.effectiveAt is null")
     long countPending();
