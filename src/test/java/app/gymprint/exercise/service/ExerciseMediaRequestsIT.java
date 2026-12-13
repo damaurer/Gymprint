@@ -48,7 +48,9 @@ class ExerciseMediaRequestsIT extends AbstractRepositoryIT {
         assertThat(squat.path("movementPattern").asString()).isEqualTo("squat");
         assertThat(squat.path("equipment").asString()).isEqualTo("barbell");
         assertThat(squat.path("muscleGroups").isArray()).isTrue();
-        assertThat(squat.propertyNames()).containsExactlyInAnyOrder("slug", "movementPattern", "equipment", "muscleGroups");
+        assertThat(squat.path("nameEn").asString()).isEqualTo("Barbell Squat");
+        assertThat(squat.propertyNames())
+                .containsExactlyInAnyOrder("slug", "nameEn", "movementPattern", "equipment", "muscleGroups");
 
         // Genau die Übungen für alle, aktiv und nicht zusammengeführt; eigene (private) nie
         List<String> listed = jdbc.queryForList(

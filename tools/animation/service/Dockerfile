@@ -16,7 +16,8 @@ RUN set -eux; \
     pip install --no-cache-dir "bpy==${BPY_VERSION}"; \
     useradd --uid 10002 --no-create-home --shell /usr/sbin/nologin renderer
 
-COPY render.py exfile.py muster.json app-manifest.json /opt/animation/
+COPY render.py exfile.py variante.py zuordnung.py zuordnung.json app-manifest.json /opt/animation/
+COPY bewegungen/lib.py /opt/animation/bewegungen/
 COPY uebungen/ /opt/animation/uebungen/
 COPY service/renderer.py /opt/animation/service/
 COPY rig_oa.blend /opt/animation/rig_oa.blend

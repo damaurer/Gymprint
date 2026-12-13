@@ -15,7 +15,7 @@ import org.springframework.core.io.DefaultResourceLoader;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Manifest der Animationen: Musterclips der App plus Clips je Übung vom Volume (ADR 0118). */
+/** Manifest der Animationen: Clips der App plus Clips je Übung vom Volume (ADR 0118). */
 class ExerciseMediaManifestTest {
 
     private static final String CLIP = """
@@ -37,22 +37,20 @@ class ExerciseMediaManifestTest {
     }
 
     @Test
-    void volumeClipsExtendAndReplaceBuiltInClipsButNotThePatterns() throws IOException {
+    void volumeClipsExtendAndReplaceBuiltInClipsAndNothingElseIsKept() throws IOException {
         JsonNode builtIn = json.readTree("""
-                {"version": 2, "clips": {"ex-squat": %s, "pattern-mobility": %s},
+                {"version": 2, "clips": {"ex-squat": %s, "ex-curl": %s},
                  "patterns": {"mobility": {"default": "pattern-mobility"}}, "equipmentClasses": {"ez_bar": "barbell"}}"""
-                .formatted(CLIP.formatted("ex-squat"), CLIP.formatted("pattern-mobility")));
+                .formatted(CLIP.formatted("ex-squat"), CLIP.formatted("clip-1a2b3c4d")));
         JsonNode fromVolume = json.readTree("""
                 {"version": 2, "clips": {"ex-squat": %s, "ex-goblet-squat": %s}, "patterns": {"squat": {}}}"""
-                .formatted(CLIP.formatted("ex-squat").replace("11111111", "33333333"), CLIP.formatted("ex-goblet-squat")));
+                .formatted(CLIP.formatted("ex-squat").replace("11111111", "33333333"), CLIP.formatted("clip-5e6f7a8b")));
 
         JsonNode merged = json.readTree(manifests(null).merge(builtIn, fromVolume).json());
 
-        assertThat(merged.path("clips").propertyNames()).containsExactlyInAnyOrder(
-                "ex-squat", "pattern-mobility", "ex-goblet-squat");
+        assertThat(merged.propertyNames()).containsExactlyInAnyOrder("version", "clips");
+        assertThat(merged.path("clips").propertyNames()).containsExactlyInAnyOrder("ex-squat", "ex-curl", "ex-goblet-squat");
         assertThat(merged.path("clips").path("ex-squat").path("video").asString()).isEqualTo("ex-squat-33333333.mp4");
-        assertThat(merged.path("patterns").propertyNames()).containsExactly("mobility");
-        assertThat(merged.path("equipmentClasses").path("ez_bar").asString()).isEqualTo("barbell");
     }
 
     @Test

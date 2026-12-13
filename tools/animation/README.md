@@ -1,7 +1,9 @@
 # Übungsanimationen (eigene Blender-Produktion)
 
-Rendert die Animationen der Übungen, die Gymprint im Übungsdetail zeigt (ADR 0118). Jede Übung ist eine kleine
-JSON-Datei mit Schlüsselposen; Blender (als Python-Paket `bpy`) rendert daraus einen Clip, `ffmpeg` kodiert ihn.
+Rendert die Animationen der Übungen, die Gymprint im Übungsdetail, beim Planen und im Training zeigt (ADR 0118). Jeder
+Clip folgt genau dem Ausführungstext seiner Übung; Übungen ohne passenden Clip zeigen „Animation folgt“, es gibt keine
+Musterclips. Eine Bewegung ist eine kleine JSON-Datei mit Schlüsselposen; Blender (als Python-Paket `bpy`) rendert
+daraus mit Gerät und Muskeln der Übung einen Clip, `ffmpeg` kodiert ihn.
 
 ## Quelle und Lizenz
 
@@ -17,37 +19,38 @@ JSON-Datei mit Schlüsselposen; Blender (als Python-Paket `bpy`) rendert daraus 
 - `ffmpeg` mit `libx264` und `libwebp`, Node (für `npx @gltf-transform/cli`), git.
 - Skripte nicht `inspect.py` o. ä. nennen, sonst bricht `import bpy` ab.
 
-## Ablauf
+## Ablauf je Charge (Epic #327)
 
 ```bash
-bin/rig.sh /tmp/anim                      # einmalig: Modell holen, entpacken, Rig bauen (etwa 10 s)
-bin/preview.sh /tmp/anim ex-squat         # beim Bauen einer Pose: drei kleine Bilder nebeneinander
-bin/render.sh /tmp/anim                   # alle Übungen (nur geänderte), etwa 4 Minuten je Übung auf 4 Kernen
-bin/kontaktbogen.sh /tmp/anim /tmp/anim/kontaktbogen.png   # Durchsicht einer Charge
-node ../../frontend/tools/exercise-media.mjs publish /tmp/anim/out   # Musterclips und Kernübungen in die App
-node ../../frontend/tools/exercise-media.mjs publish /tmp/anim/out --dir /opt/gymprint/exercise-media   # Clips je Übung aufs Volume
+bin/rig.sh /tmp/anim                                  # einmalig: Modell holen, entpacken, Rig bauen (etwa 10 s)
+python3 bewegungen/bauen.py                           # Bewegungen aus bewegungen/<charge>.py nach uebungen/m-*.json
+python3 zuordnung.py                                  # Übung → Bewegung, schreibt zuordnung.json, gibt die Prüfliste aus
+bin/preview.sh /tmp/anim m-curl-stand                 # beim Bauen einer Pose: drei kleine Bilder nebeneinander
+bin/boden.sh /tmp/anim m-curl-stand                   # tiefster Punkt je Bild ohne Korrektur (nichts unter 0)
+python3 issues.py arme elbow_flexion,elbow_extension  # je Übung ein Issue mit Spezifikation (--update: neu schreiben)
+MEDIA=/tmp/media RIG=/tmp/anim/rig_oa.blend python3 stapel.py   # alle Clips der Zuordnung (Neustart macht weiter)
+python3 bin/kontaktbogen.py /tmp/media /tmp/kontaktbogen.jpg  # Durchsicht der Charge durch Maurer
+cd ../../frontend && node tools/exercise-media.mjs adopt /tmp/media && node tools/exercise-media.mjs check
 ```
 
-`publish` legt Clips (VP9/WebM und H.264/MP4, 480 × 480, 24 Bilder/s) und Standbild (WebP, Beginn der Arbeitsphase)
-mit Prüfsumme im Namen ab und ersetzt alte Fassungen. In die App gehören nur Musterclips und Kernübungen; dabei
-übernimmt `publish` die Zuordnung aus `muster.json`. `pnpm test:pwa` prüft Manifest, Dateien, Grenzen und dass jedes
-Bewegungsmuster des Grundbestands einen Musterclip hat.
-
-## Musterclips
-
-Jede Übung ohne eigenen Clip zeigt den Clip ihres Bewegungsmusters. `muster.json` ordnet je Muster einen Clip zu
-(`default`) und abweichende je Gerät (`bodyweight`, `dumbbell`, …) oder Geräteklasse (`equipmentClasses`, z. B.
-`ez_bar` → `barbell`). Musterclips heißen `pattern-<muster>[-<gerät>]` und liegen wie Übungen unter `uebungen/`;
-eine Kernübung kann selbst Musterclip sein (`squat` → `ex-squat`). Eine Variante übernimmt eine Grunddatei und
-ersetzt nur einzelne Schlüssel:
-
-```json
-{"id": "pattern-elbow_flexion-barbell", "base": "ex-curl", "props": [{"t": "barbell"}]}
-```
+- **Bewegung** (`bewegungen/<charge>.py`, Hilfen in `lib.py`): Posen, Ablauf, feste Geräte (Bank, Pult, Kabelturm),
+  Kamera, was die Hände halten (`hold`), woher ein Kabel oder Band zieht (`pull`, `band_from`) und die Spezifikation in
+  Worten (`SPEC`: Ausgangslage, Ziel je Pose, was ruhig bleibt, Bodenkontakt). Daraus schreibt `spezifikation.py` das
+  Issue mit Ablauf, Dauer und Gelenkwinkeln je Pose.
+- **Zuordnung** (`zuordnung.py`): Regeln je Bewegungsmuster nach dem englischen Namen, Ausnahmen je Slug nach Prüfung
+  des Ausführungstexts in `FEST` (auch „keine Bewegung“ mit Grund). Kernübungen in `ALT` behalten ihren alten Clip bis
+  zu ihrer Charge.
+- **Clip** (`variante.py`): Bewegung + Gerät der Übung (Langhantel, Kurzhanteln, Kabel, Band, …) + ihre Muskeln.
+  Gleicher Inhalt ergibt denselben Schlüssel `clip-<prüfsumme>` und eine gemeinsame Datei; jede Änderung an einer
+  Bewegung ändert den Schlüssel, `stapel.py` rendert dann neu.
+- **Boden:** `render.py` hebt eine Pose an, die unter den Boden reicht, und schreibt `boden <clip> <tiefe>` ins
+  Protokoll; solche Bewegungen korrigieren. Lagen am Boden setzen `"ground": "floor"`.
+- `exercise-media.mjs check` (auch in `pnpm test:pwa`) verlangt genau die Clips der Zuordnung: jede Übung mit Bewegung
+  hat ihren Clip, keine andere Übung hat einen (außer `legacy`).
 
 ## Übungsdatei
 
-Dateiname = Slug der Übung im Grundbestand (`uebungen/ex-rdl.json`).
+Bewegungen heißen `uebungen/m-<name>.json` (aus `bauen.py`), die alten Kernübungen `uebungen/<slug>.json`.
 
 ```jsonc
 {
@@ -83,20 +86,8 @@ Dateiname = Slug der Übung im Grundbestand (`uebungen/ex-rdl.json`).
 Muskelauswahl (#138):
 `OSC=2.02 CZ=0.93 RIG=/tmp/anim/rig_oa.blend OUTDIR=/tmp/anim/maps python3 render_maps.py`.
 
-## Skalierung
+## Render-Dienst
 
-Je Bewegungsmuster (`movementPattern`) entsteht eine Vorlage; Übungen desselben Musters ändern nur Gerät, Griff,
-Kamera und Muskeln. Gerendert wird in Chargen, Maurer sieht je Charge den Kontaktbogen durch.
-
-## Stapellauf für den ganzen Bestand
-
-Ohne Render-Dienst entstehen alle fehlenden Clips des Grundbestands in einem Lauf (ADR 0118). Aufträge aus der Bibliothek
-erzeugen, rendern (Zwischenstand im Manifest, ein Neustart macht weiter), in die App übernehmen:
-
-```
-python3 -c "import json; d=json.load(open('docs/daten/uebungen-grundbestand.json')); json.dump({'exercises': [{'slug': e['id'], 'movementPattern': e.get('movementPattern'), 'equipment': e.get('equipment'), 'muscleGroups': e.get('muscleGroups') or []} for e in d['exercises']]}, open('/tmp/queue/requests.json', 'w'))"
-QUEUE=/tmp/queue MEDIA=/tmp/media RIG=/tmp/anim/rig_oa.blend python3 tools/animation/service/renderer.py --all
-cd frontend && node tools/exercise-media.mjs adopt /tmp/media && node tools/exercise-media.mjs check
-```
-
-`ONLY=<vorlage>,…` beschränkt den Lauf auf einzelne Vorlagen, etwa um ihn auf mehrere Rechner zu verteilen.
+Für Übungen, die nach dem Grundbestand dazukommen, rendert `service/renderer.py` die Clips auf das Volume: Bewegung aus
+`zuordnung.json` oder, für neue Übungen, nach deren Regeln (englischer Name und Bewegungsmuster aus `requests.json`).
+Ohne passende Bewegung kein Clip. Tests: `python3 -m unittest tools/animation/service/test_renderer.py`.

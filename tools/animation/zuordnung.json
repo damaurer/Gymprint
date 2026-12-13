@@ -1,0 +1,5937 @@
+{
+ "ex-1-arm-half-kneeling-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-2-handed-kettlebell-swing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-3-4-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-3d-lunge-warmup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-4-count-burpees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-90-90-hamstring": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ab-crunch-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-abdominal-draw-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-abdominal-stabilization": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-abduction-while-standing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-abductor": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-abwheel": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-adductor": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-adductor-2": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-adductor-groin": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-advanced-kettlebell-windmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-air-bike": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-all-fours-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternate-back-lunges": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternate-hammer-curl": {
+  "axis": "y",
+  "motion": "m-curl-alternate"
+ },
+ "ex-alternate-heel-touchers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternate-incline-dumbbell-curl": {
+  "motion": "m-curl-incline"
+ },
+ "ex-alternate-leg-diagonal-bound": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-bicep-curls": {
+  "motion": "m-curl-alternate"
+ },
+ "ex-alternating-cable-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-deltoid-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-dumbbell-hammer-curl": {
+  "axis": "y",
+  "motion": "m-curl-alternate"
+ },
+ "ex-alternating-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-hang-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-high-cable-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-kettlebell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-kettlebell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternating-renegade-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-alternative-dumbbell-gorilla-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ankle-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ankle-dorsiflexion-rocks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ankle-on-the-knee": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ankle-roll": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-anterior-tibialis-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-anti-gravity-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-arabesque": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-archer-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-arm-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-arm-raises-t-y-i": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-arnold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-arnold-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-around-the-worlds": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assault-bike": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assault-bike-intervals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assisted-chin-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assisted-dip-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assisted-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-assisted-pull-up-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-atlas-stone-trainer": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-atlas-stones": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-axe-hold": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-axle-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-back-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-back-extension-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-back-flyes-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-back-lever": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-back-neck-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-backext": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-backward-arm-circles": {
+  "motion": "m-arm-circles"
+ },
+ "ex-backward-drag": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-backward-medicine-ball-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-backward-shoulder-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bag-training": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-balance-board": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ball-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ball-leg-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ball-slams": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-assisted-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-good-morning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-good-morning-pull-through": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-hip-adductions": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-pull-apart": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-pull-apart-with-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-band-skull-crusher": {
+  "motion": "m-tri-skull"
+ },
+ "ex-banded-ankle-mobility": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-banded-clamshell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-banded-scapular-retraction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-banded-shoulder-drills": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-ab-rollout": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-ab-rollout-on-knees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-bench-press-medium-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-curls-lying-against-an-incline": {
+  "motion": "m-curl-incline"
+ },
+ "ex-barbell-full-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-glute-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-guillotine-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-hack-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-incline-bench-press-medium-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-incline-shoulder-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-lunges-standing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-rear-delt-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-reverse-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-barbell-rollout-from-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-row-overhand": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-row-underhand": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-seated-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-shrug-behind-the-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-side-bend": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-side-split-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-silverback-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-squat-to-a-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-step-back-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-step-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-barbell-walking-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-barbell-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-barbellcurl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-battleropes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bayesian-curl": {
+  "gear": "cable",
+  "motion": "m-curl-bayesian"
+ },
+ "ex-bear-crawl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bear-crawl-pull-through": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bear-crawl-sled-drags": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bear-walk-2": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-behind-head-chest-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-behind-the-back-cable-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-belt-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-bench-dips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-dips-on-floor": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-press-narrow-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-press-powerlifting": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-press-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-press-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bench-sprint": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-arm-barbell-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-arm-dumbbell-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-high-pulls": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-knee-hip-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-leg-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-cable-flye": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-dumbbell-rear-delt-raise-with-head-on-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-dumbbell-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-lateral-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-low-pulley-side-lateral": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-one-arm-long-bar-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-row-to-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-rowing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-rowing-reverse": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-two-arm-long-bar-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-two-dumbbell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-over-two-dumbbell-row-with-palms-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bent-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-biceps-close-grip-pull-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-biceps-curls-with-barbell": {
+  "motion": "m-curl-stand"
+ },
+ "ex-biceps-curls-with-ez-bar": {
+  "motion": "m-curl-stand"
+ },
+ "ex-bicycling": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bicycling-stationary": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-birddog": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bizeps-curls-trifecta": {
+  "motion": "m-curl-stand"
+ },
+ "ex-black-widow-knee-slides": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-blackroll": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-board-press": {
+  "motion": "m-tri-close-press"
+ },
+ "ex-body-tricep-press": {
+  "motion": null,
+  "reason": "an einer Stange in Brusthöhe gelehnt, Bewegung fehlt noch"
+ },
+ "ex-body-up": {
+  "motion": "m-tri-body-up"
+ },
+ "ex-bodyweight-biceps-curl": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-bodyweight-flyes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bodyweight-mid-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bodyweight-walking-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bosu-ball-cable-crunch-with-side-bends": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bottoms-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bottoms-up-clean-from-the-hang-position": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-jump-multiple-response": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-skip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-squat-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-squat-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-box-step-over": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-boxjump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-braced-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-brachialis-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bradford-rocky-presses": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bretzel-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bronco": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bulgarian-squat-with-dumbbells": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bulgariansplit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-burpee": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-burpee-box-jump-over": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-burpees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butchers-block-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butt-lift-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butt-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butterfly-narrow-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butterfly-reverse": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butterfly-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butterfly-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-butterfly-superman": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bw-calfraise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bw-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-bw-squat": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-cable-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-chest-press-decline": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-concentration-curl": {
+  "motion": "m-curl-concentration"
+ },
+ "ex-cable-cross-over": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-crossover-high-to-low": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-cable-deadlifts": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-fly-lower-chest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-fly-middle-chest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-fly-upper-chest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-front-raise-with-a-small-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-glute-kickback": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-hammer-curls-rope-attachment": {
+  "axis": "y",
+  "motion": "m-curl-stand"
+ },
+ "ex-cable-hip-adduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-incline-pushdown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-incline-triceps-extension": {
+  "motion": "m-tri-skull-incline"
+ },
+ "ex-cable-internal-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-iron-cross": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-judo-flip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-lateral": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-lying-triceps-extension": {
+  "motion": "m-tri-skull"
+ },
+ "ex-cable-one-arm-tricep-extension": {
+  "motion": "m-tri-pushdown-one"
+ },
+ "ex-cable-overhead-tri": {
+  "motion": "m-tri-overhead-cable"
+ },
+ "ex-cable-preacher-curl": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-cable-press-around": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-pullthrough": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-rear-delt-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-rear-delt-fly-single-arm": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-reverse-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-rope-overhead-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-cable-rope-rear-delt-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-russian-twists": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-seated-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-seated-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-shrugs": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-tri-extension-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-tri-extension-internal-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-tricep-kickback": {
+  "motion": "m-tri-kickback-one"
+ },
+ "ex-cable-triceps-press": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-cable-woodchoppers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cable-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-cable-y-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cablecrunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cablerow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-machine-shoulder-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-press-on-the-leg-press-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raise-on-a-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raise-using-hack-squat-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raises-leg": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raises-on-hackenschmitt-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raises-one-legged": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-raises-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-stretch-elbows-against-wall": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calf-stretch-hands-against-wall": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calfrise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-calves-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-captains-chair-leg-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-car-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-car-drivers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-carioca-quick-step": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cat-plank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cat-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-catch-and-overhead-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-catcow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cgbench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chain-handle-extension": {
+  "motion": "m-tri-skull"
+ },
+ "ex-chain-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chair-dips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chair-leg-extended-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chair-lower-back-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chair-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chair-upper-body-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-and-front-of-shoulder-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-push-from-3-point-stance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-push-multiple-response": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-push-single-response": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-push-with-run-release": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-stretch-on-stability-ball": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-supported-rear-delt-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chest-supported-row-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chestpress": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-childs-pose": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chin-to-chest-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chin-tuck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-chinup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-circus-bell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clamshell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clap-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-claps-over-the-head": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean-and-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean-from-blocks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clean-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cleanjerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clock-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-clockwise-neck-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-close-grip-dumbbell-press": {
+  "motion": null,
+  "reason": "quer zur Bank liegend (nur Schultern auf der Bank), Bewegung fehlt noch"
+ },
+ "ex-close-grip-ez-bar-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-close-grip-ez-bar-curl-with-band": {
+  "motion": "m-curl-stand"
+ },
+ "ex-close-grip-ez-bar-press": {
+  "motion": "m-tri-close-press"
+ },
+ "ex-close-grip-front-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-close-grip-lat-pull-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-close-grip-push-up-off-of-a-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-close-grip-standing-barbell-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-cobra-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cocoons": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-commando-pull-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-conans-wheel": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-concentration-curl": {
+  "motion": "m-curl-concentration"
+ },
+ "ex-copenhagen-adduction-exercise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-copenhagen-plank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-core-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cossack-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-couch-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-counterclockwise-neck-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cross-bench-dumbbell-pullovers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cross-body-cable-y-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cross-body-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cross-body-hammer-curl": {
+  "axis": "y",
+  "motion": "m-curl-alternate"
+ },
+ "ex-cross-over-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crossbody-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crossbody-leg-swings": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crossover-reverse-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crucifix": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crunch-hands-overhead": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crunch-legs-on-exercise-ball": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crunches-on-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-crunches-with-legs-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-cuban-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-curl-with-kettlebell-two-hands": {
+  "motion": "m-curl-stand"
+ },
+ "ex-curl-with-shoulder-elevated": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-cycling": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dancers-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-calfraise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-kickback": {
+  "motion": "m-tri-kickback-bench"
+ },
+ "ex-db-ohp": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-db-rdl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-db-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deadbug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deadhang": {
+  "motion": "m-dead-hang"
+ },
+ "ex-deadlift": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-deadlift-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deadlift-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deadlifts": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-barbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-bench-leg-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-close-grip-bench-to-skull-crusher": {
+  "motion": "m-tri-skull-decline"
+ },
+ "ex-decline-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-dumbbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-dumbbell-flyes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-dumbbell-triceps-extension": {
+  "motion": "m-tri-skull-decline"
+ },
+ "ex-decline-ez-bar-triceps-extension": {
+  "motion": "m-tri-skull-decline"
+ },
+ "ex-decline-oblique-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-reverse-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-decline-smith-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deep-squat-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deficit-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-deficit-push-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-delt-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-depth-jump-leap": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-devil-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-diagonal-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-diamond-push-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-diamond-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dip-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dips-between-two-benches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dips-chest-version": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dips-triceps-version": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-donkey-calf-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-doorway-pectoral-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-alternating-hang-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-clean-and-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-push-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-kettlebell-windmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-leg-abdominal-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-leg-butt-kick": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-leg-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-double-unders": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-downward-dog": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-downward-facing-balance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-drag-curl": {
+  "motion": "m-curl-drag"
+ },
+ "ex-drag-pushdown": {
+  "gear": "cable",
+  "motion": "m-tri-pushdown"
+ },
+ "ex-dragon-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dragonflag": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-drop-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-drop-push": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-alternate-bicep-curl": {
+  "motion": "m-curl-alternate"
+ },
+ "ex-dumbbell-bench-press-with-neutral-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-bent-over-face-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-bicep-curl-to-press": {
+  "motion": "m-curl-to-press"
+ },
+ "ex-dumbbell-bradford-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-cheat-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-dumbbell-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-close-grip-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-concentration-curl": {
+  "motion": "m-curl-concentration"
+ },
+ "ex-dumbbell-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-drag-curls": {
+  "motion": "m-curl-drag"
+ },
+ "ex-dumbbell-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-frog-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-front-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-hang-power-cleans": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-hex-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-hip-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-incline-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-incline-shoulder-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lunges": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lunges-standing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lunges-walking": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lying-one-arm-rear-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lying-pronation": {
+  "motion": null,
+  "reason": "Unterarmdrehung lässt sich mit dem Modell nicht zeigen"
+ },
+ "ex-dumbbell-lying-rear-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-lying-supination": {
+  "motion": null,
+  "reason": "Unterarmdrehung lässt sich mit dem Modell nicht zeigen"
+ },
+ "ex-dumbbell-one-arm-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-one-arm-triceps-extension": {
+  "motion": "m-tri-overhead-one"
+ },
+ "ex-dumbbell-one-arm-upright-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-prone-incline-curl": {
+  "motion": "m-curl-prone-incline"
+ },
+ "ex-dumbbell-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-rear-delt-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-rear-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-scaption": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-seated-box-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-seated-one-leg-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-shoulder-rotations": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-side-bend": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-side-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-single-leg-hip-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-skull-crushers": {
+  "motion": "m-tri-skull"
+ },
+ "ex-dumbbell-squat-to-a-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-step-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-sumo-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-thruster": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-tricep-extension-pronated-grip": {
+  "motion": "m-tri-skull"
+ },
+ "ex-dumbbell-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-dumbbell-underhand-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-underhand-dead-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbbell-wide-bicep-curls": {
+  "motion": "m-curl-wide"
+ },
+ "ex-dumbbell-wrist-extension": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-dumbbells-on-scott-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dumbell-tate-press": {
+  "motion": "m-tri-tate"
+ },
+ "ex-dynamic-back-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dynamic-chest-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dynamic-planche": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-dynamic-side-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elbow-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elbow-to-knee": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elbows-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elbows-tucked-dumbbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elephant-walks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elevated-back-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elevated-cable-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elevated-prayer-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-elliptical-trainer": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-exercise-ball-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-exercise-ball-pull-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-exercise-band-dorsiflexion": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-exercise-band-plantarflexion": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-extended-range-one-arm-kettlebell-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-external-rotation-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-external-rotation-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-external-rotation-with-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-extreme-lat-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-extreme-pec-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-extreme-shoulder-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ez-bar-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-ez-bar-skullcrusher": {
+  "motion": "m-tri-skull"
+ },
+ "ex-face-pulls-with-yellow-green-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-facepull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-facepull-2": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-farmerswalk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-fast-skipping": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-finger-curls": {
+  "motion": null,
+  "reason": "Stange rollt in die Finger und zurück, Bewegung fehlt noch"
+ },
+ "ex-finger-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-fingerboard-20-mm-edge": {
+  "motion": "m-dead-hang"
+ },
+ "ex-flat-bench-cable-flyes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-flat-bench-leg-pull-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-flat-machine-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-flexor-incline-dumbbell-curls": {
+  "motion": "m-curl-incline"
+ },
+ "ex-floor-dips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-floor-glider-hamstring-curls": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-floor-glute-ham-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-floor-press-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-floor-skull-crusher": {
+  "motion": "m-tri-skull-floor"
+ },
+ "ex-flutter-kicks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-fly-with-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-fly-with-dumbbells-decline-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-foam-roller-gluteus": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-foam-roller-upper-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-foot-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-forearm-curls-underhand-grip": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-forward-arm-circles": {
+  "motion": "m-arm-circles"
+ },
+ "ex-forward-drag-with-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-forward-shoulder-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frankenstein-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-freehand-jump-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frog-hops": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frog-sit-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frog-stand": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frog-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-barbell-squat-to-a-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-box-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-cable-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-cone-hops-or-hurdle-hops": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-incline-dumbbell-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-leg-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-lever-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-lever-tuck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-neck-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-plate-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-pull-narrow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-pull-wide": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-rack-carry": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-raise-and-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-raises-with-plates": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-squat-clean-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-squats-with-two-kettlebells": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-two-dumbbell-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-front-wood-chop": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frontlever": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frontrise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-frontsq": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-full-range-of-motion-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-full-sit-outs": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-gironda-sternum-chins": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glute-bridge-single-arm-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glute-drive": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glute-ham-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glute-kickback": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glute-kickback-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-glutebridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-goblet": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-good-morning-off-pins": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-goodmorning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-gorilla-chin-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-groin-and-back-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-groiners": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hacksquat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hammer-grip-incline-db-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hammercurl": {
+  "axis": "y",
+  "motion": "m-curl-stand"
+ },
+ "ex-hammercurls-on-cable": {
+  "axis": "y",
+  "motion": "m-curl-stand"
+ },
+ "ex-hammerstrength-decline-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hamstring-chokes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hamstring-kicks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hamstring-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hand-grip": {
+  "motion": "m-grip-squeeze"
+ },
+ "ex-handstand": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-handstand-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hang-clean-below-the-knees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hang-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hang-snatch-below-knees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hangclean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hanging-bar-good-morning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hanging-knee-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hanging-pike": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hanginglegraise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-head-tilts": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-head-turns": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-heaving-snatch-balance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-heavy-bag-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-heel-touches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-helms-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hercules-pillars": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-high-cable-cross-tricep-extention": {
+  "motion": "m-tri-high-cross"
+ },
+ "ex-high-cable-curls": {
+  "motion": "m-curl-high-cable"
+ },
+ "ex-high-cable-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-incline-smith-machine-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-knee-jumps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-knee-skips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-knees": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-plank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-high-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hiking": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hindu-pushups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hindu-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-abduction-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-circles-prone": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-extension-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-flexion-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-flexor-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-hinge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-lift-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-raise-lying": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hip-thrust-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hipflex": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hipthrust": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-hollowhold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-horizontal-shoulder-flexion-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-horse-stance-side-splits": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hspu": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hug-a-ball": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hug-knees-to-chest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hurdle-hops": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hyperextensions": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-hyperextensions-with-no-hyperextension-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ice-scream-maker": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-iliotibial-tract-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-inchworm": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-barbell-triceps-extension": {
+  "motion": "m-tri-skull-incline"
+ },
+ "ex-incline-bench-press-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-bench-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-bench-reverse-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-cable-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-cable-flye": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-chest-press-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-chest-supported-dumbbell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-close-grip-barbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-dumbbell-bench-with-palms-facing-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-dumbbell-curl": {
+  "motion": "m-curl-incline"
+ },
+ "ex-incline-dumbbell-flyes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-dumbbell-flyes-with-a-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-dumbbell-y-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-hammer-curls": {
+  "axis": "y",
+  "motion": "m-curl-incline"
+ },
+ "ex-incline-inner-biceps-curl": {
+  "motion": "m-curl-incline"
+ },
+ "ex-incline-overhead-press-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-plank-with-alternate-floor-touch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-push-up-close-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-push-up-depth-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-push-up-medium": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-push-up-reverse-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-push-up-wide": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-shoulder-press-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-skull-crush": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-incline-smith-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-static-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-incline-treadmill-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-intermediate-groin-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-intermediate-hip-flexor-and-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-internal-rotation-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-inverted-lat-pull-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-inverted-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-inverted-row-with-straps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-iron-cross": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-iron-crosses-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-isometric-chest-squeezes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-isometric-neck-exercise-front-and-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-isometric-neck-exercise-sides": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-isometric-squat-to-failure": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-isometric-wipers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-it-band-and-glute-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jackknife-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-janda-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jefferson-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jerk-balance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jerk-dip-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jm-press": {
+  "motion": "m-tri-close-press"
+ },
+ "ex-jogging": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jogging-treadmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jump-rope-basic-jumps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jumpingjack": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jumprope": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-jumpsquat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kb-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kb-goblet": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kb-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kb-swing": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-kb-windmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-keg-load": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-arnold-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-clean-and-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-dead-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-deadlifts": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-farmers-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-figure-8": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-halo": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-halo-with-overhead-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-hang-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-one-legged-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-overhead-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-kettlebell-pass-between-the-legs": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-pirate-ships": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-pistol-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-seated-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-seesaw-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-sumo-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-sumo-high-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-thruster": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-turkish-get-up-lunge-style": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kettlebell-turkish-get-up-squat-style": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kickstand-rdl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kipping-muscle-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-across-the-body": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-hip-raise-on-parallel-bars": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-knee-tuck-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-arm-drill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-cable-crunch-with-alternating-oblique-twists": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-cable-triceps-extension": {
+  "motion": null,
+  "reason": "kniend mit dem Rücken zum Kabelzug, Bewegung fehlt noch"
+ },
+ "ex-kneeling-forearm-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-high-pulley-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-hip-flexor": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-jump-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-kickbacks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-single-arm-high-pulley-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kneeling-superman": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kong-curl": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-kreis-press-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-kroc-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-l-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-l-sit-foot-supported": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-l-sit-pull-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-landmine-180s": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-landmine-linear-jammer": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-landmine-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-landmine-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-landmine-squat-to-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-larsen-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lat-pull-down-leaning-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lat-pull-down-straight-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lat-pull-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lat-pulldown-cross-body-single-arm": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-bound": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-box-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-cone-hops": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-push-off": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-raise-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-raise-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-rows-on-cable-one-armed": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-to-front-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lateral-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-latissimus-dorsi-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-latpull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-curls-laying": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-lift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-over-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-press-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-press-on-hackenschmidt-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-press-toe-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-presses-narrow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-presses-wide": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-pull-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-raises-lying": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-raises-pull-up-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-raises-standing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-up-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leg-wheel": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-legcurl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-legext": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-legpress": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-levator-scapulae-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-decline-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-high-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-incline-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-iso-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-leverage-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-levitation-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-linear-3-part-start-technique": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-linear-acceleration-wall-drill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-linear-depth-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-log-lift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-london-bridges": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-long-pulley-low-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-long-pulley-narrow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-looking-at-ceiling": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-low-box-squat-wide-stance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-low-cable-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-low-cable-triceps-extension": {
+  "motion": "m-tri-skull"
+ },
+ "ex-low-pulley-cable-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-low-pulley-row-to-neck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lower-back-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lower-back-extensions": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lower-back-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lsit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lunge-pass-through": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lunge-sprint": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lunge-with-twist-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lunges": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-bent-leg-groin": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-bicep-curl": {
+  "motion": "m-curl-lying-supine"
+ },
+ "ex-lying-cable-curl": {
+  "motion": "m-curl-lying-cable"
+ },
+ "ex-lying-cambered-barbell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-close-grip-bar-curl-on-high-pulley": {
+  "motion": null,
+  "reason": "liegend unter dem oberen Kabelzug, Bewegung fehlt noch"
+ },
+ "ex-lying-close-grip-barbell-triceps-extension-behind-the-head": {
+  "motion": "m-tri-skull"
+ },
+ "ex-lying-close-grip-barbell-triceps-press-to-chin": {
+  "motion": "m-tri-skull"
+ },
+ "ex-lying-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-dumbbell-curls": {
+  "motion": "m-curl-lying-supine"
+ },
+ "ex-lying-dumbbell-tricep-extension": {
+  "motion": "m-tri-skull"
+ },
+ "ex-lying-face-down-plate-neck-resistance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-face-up-plate-neck-resistance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-figure-four-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-glute": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-hamstring": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-hamstring-stretch-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-high-bench-barbell-curl": {
+  "motion": "m-curl-prone-incline"
+ },
+ "ex-lying-knee-to-chest-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-legraise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-machine-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-one-arm-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-prone-quadriceps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-rear-delt-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-rotator-cuff-exercise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-supine-dumbbell-curl": {
+  "motion": "m-curl-lying-supine"
+ },
+ "ex-lying-t-bar-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-lying-triceps-kickback": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-lying-triceps-press": {
+  "motion": "m-tri-skull"
+ },
+ "ex-machine-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-bicep-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-chest-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-hip-abduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-ohp": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-preacher-curls": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-side-lateral-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-machine-triceps-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-man-maker": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-march-or-jog-in-place": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-meadows-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-medicine-ball-booklet-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-medicine-ball-chest-pass": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-medicine-ball-full-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-medicine-ball-scoop-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-medicine-ball-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-middle-back-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-middle-back-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-mixed-grip-chin": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-modified-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-monster-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-mountainclimber": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-moving-claw-series": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-muscle-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-muscleup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-narrow-stance-hack-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-narrow-stance-leg-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-narrow-stance-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-natural-glute-ham-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-neck-extension": {
+  "motion": null,
+  "reason": "Nackenübung, falsches Bewegungsmuster im Grundbestand"
+ },
+ "ex-neck-half-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-neck-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-neck-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-neck-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-negative-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-neutral-grip-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-nordiccurl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-oblique-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-oblique-crunches-on-the-floor": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ohp": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-olympic-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-omni-cable-cross-over": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-on-your-back-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-on-your-side-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-against-wall": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-chin-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-dumbbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-dumbbell-preacher-curl": {
+  "motion": "m-curl-preacher-one"
+ },
+ "ex-one-arm-flat-bench-dumbbell-flye": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-heavy-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-high-pulley-cable-side-bends": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-incline-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-clean-and-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-floor-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-military-press-to-the-side": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-para-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-push-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-split-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-split-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-kettlebell-swings": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-long-bar-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-medicine-ball-slam": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-open-palm-kettlebell-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-overhead-cable-tricep-extension": {
+  "motion": "m-tri-overhead-one"
+ },
+ "ex-one-arm-overhead-kettlebell-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-pronated-dumbbell-triceps-extension": {
+  "motion": "m-tri-skull-one"
+ },
+ "ex-one-arm-side-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-side-laterals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-arm-supinated-dumbbell-triceps-extension": {
+  "motion": "m-tri-skull-one"
+ },
+ "ex-one-half-locust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-handed-hang": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-handed-kettlebell-curls": {
+  "motion": "m-curl-stand-one"
+ },
+ "ex-one-knee-to-chest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-leg-barbell-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-one-legged-cable-kickback": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-open-book": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-open-palm-kettlebell-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-otis-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-outdoor-cycling": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-outdoor-running": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhand-cable-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-overhead-cable-curl": {
+  "motion": "m-curl-high-cable"
+ },
+ "ex-overhead-carry": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-lat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-slam": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-triceps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-overhead-triceps-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pallof": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pallof-press-with-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-palms-down-dumbbell-wrist-curl-over-a-bench": {
+  "motion": "m-wrist-curl-bench"
+ },
+ "ex-palms-down-wrist-curl-over-a-bench": {
+  "motion": "m-wrist-curl-bench"
+ },
+ "ex-palms-up-barbell-wrist-curl-over-a-bench": {
+  "motion": "m-wrist-curl-bench"
+ },
+ "ex-palms-up-dumbbell-wrist-curl-over-a-bench": {
+  "motion": "m-wrist-curl-bench"
+ },
+ "ex-parallel-bar-dip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-parallel-bar-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pause-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pause-hack-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pec-deck-rear-delt-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pecdeck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pelvic-tilt-into-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pendelay-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pendular-hack": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pendulum-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-peroneals-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-peroneals-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-perpendicular-unilateral-landmine-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-physioball-hip-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pigeonpose": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pike-push-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pike-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pin-bench-press-barbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pin-overhead-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pin-presses": {
+  "motion": "m-tri-close-press"
+ },
+ "ex-pin-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-piriformis-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pistolsq": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plank": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-plank-jacks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plank-reach": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plank-to-elbow-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plank-with-alternating-leg-lift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plantarflexion-stretch-with-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plate-loaded-lat-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plate-pinch": {
+  "gear": "plates",
+  "motion": "m-grip-hold"
+ },
+ "ex-plate-pinch-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plate-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-platform-hamstring-slides": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plie-dumbbell-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plyo-kettlebell-pushups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-plyo-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-posterior-tibialis-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-powclean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-power-clean-from-blocks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-power-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-power-partials": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-power-snatch-from-blocks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-power-stairs": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-powersnatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-preacher-curl-externally-rotated": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-preacher-curl-internally-rotated": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-preacher-hammer-dumbbell-curl": {
+  "axis": "y",
+  "motion": "m-curl-preacher"
+ },
+ "ex-preachercurl": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-press-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-prisoner-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-prone-manual-hamstring": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-prone-scapular-retraction-arms-at-side": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-prowler-sprint": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pseudo-planche-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pull-up-isometric-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pull-ups-neutral-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pull-ups-on-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pullback": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pullover-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pullup": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-pullup-on-fingerboard": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-punches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-press-behind-the-neck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-up-rotations": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-up-to-side-plank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-up-wide": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-ups-close-triceps-position": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-ups-decline": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-ups-parallettes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-ups-with-feet-elevated": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-push-ups-with-feet-on-an-exercise-ball": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pushpress": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pushups-close-and-wide-hand-positions": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-pyramid": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quadriceps-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quadriped-arm-and-leg-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quadruped-hip-abduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quadruped-thoracic-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-quick-leap": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rack-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rack-delivery": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rack-pull-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rack-pulls": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rdl": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-reach-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rear-delt-machine-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rear-delt-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rear-leg-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rearfly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-recruitment-pulls": {
+  "motion": null,
+  "reason": "ohne Beschreibung, Ausführung unklar"
+ },
+ "ex-recumbent-bike": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-renegade-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-return-push-from-stance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-band-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-band-box-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-band-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-band-power-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-band-sumo-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-barbell-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-reverse-barbell-preacher-curls": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-reverse-cable-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-reverse-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-reverse-ez-bar-cable-curls": {
+  "motion": "m-curl-stand"
+ },
+ "ex-reverse-fly-standing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-flyes-with-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-grip-bent-over-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-grip-triceps-pushdown": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-reverse-hyperextension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-machine-flyes": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-nordic-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-plank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-plate-curls": {
+  "gear": "plate",
+  "motion": "m-curl-stand"
+ },
+ "ex-reverse-preacher-curl-close-grip": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-reverse-sled-drag": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-snow-angel": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-triceps-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-reverse-wood-chops": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rhomboids-smr": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rickshaw-carry": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rickshaw-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ring-muscle-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ring-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ring-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ring-support-hold": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ringdips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rocket-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rocking-standing-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rocking-triceps-pushdown": {
+  "gear": "cable",
+  "motion": "m-tri-pushdown"
+ },
+ "ex-rocky-pull-ups-pulldowns": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-roll-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-roman-chair": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-romanian-deadlift-from-deficit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-romanian-deadlift-single-leg": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rope-climb": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rope-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rope-pullover-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rope-straight-arm-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rotary-torso-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-round-the-world-shoulder-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-lying-on-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-machine-intervals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-seated-narrow-grip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-stationary": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rowing-with-trx-band": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-rubber-band-glute-kickback": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-run-interval-training": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-run-treadmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-runners-lunge-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-runners-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-running-treadmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-russiantwist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sandbag-carry": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sandbag-load": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-scapular-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-scissor-kick": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-scissors": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-scissors-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-scorpion-kick": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-band-hamstring-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-barbell-military-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-barbell-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-bent-over-one-arm-dumbbell-triceps-extension": {
+  "motion": "m-tri-kickback-seated"
+ },
+ "ex-seated-bent-over-rear-delt-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-bent-over-two-arm-dumbbell-triceps-extension": {
+  "motion": "m-tri-kickback-seated"
+ },
+ "ex-seated-biceps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-cable-chest-fly": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-cable-mid-trap-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-cable-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-calf": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-close-grip-concentration-barbell-curl": {
+  "motion": "m-curl-concentration"
+ },
+ "ex-seated-corkscrew": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-dip-machine": {
+  "motion": "m-tri-dip-machine"
+ },
+ "ex-seated-dumbbell-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-dumbbell-curl": {
+  "motion": "m-curl-seated"
+ },
+ "ex-seated-dumbbell-inner-biceps-curl": {
+  "motion": "m-curl-seated"
+ },
+ "ex-seated-dumbbell-palms-down-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-seated-dumbbell-palms-up-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-seated-dumbbell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-figure-four": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-flat-bench-leg-pull-in": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-floor-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-front-deltoid": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-glute": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-good-mornings": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-hamstring": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-hamstring-and-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-head-harness-neck-resistance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-hip-abduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-hip-adduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-knee-tuck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-leg-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-leg-tucks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-one-arm-cable-pulley-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-one-arm-dumbbell-palms-down-wrist-curl": {
+  "motion": "m-wrist-curl-seated-one"
+ },
+ "ex-seated-one-arm-dumbbell-palms-up-wrist-curl": {
+  "motion": "m-wrist-curl-seated-one"
+ },
+ "ex-seated-overhead-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-palm-up-barbell-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-seated-palms-down-barbell-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-seated-pancake-good-morning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-shoulder-extension-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-side-lateral-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-triceps-press": {
+  "motion": "m-tri-overhead-seated"
+ },
+ "ex-seated-two-arm-palms-up-low-pulley-wrist-curl": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-seated-v-grip-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-seated-w-curl": {
+  "motion": "m-curl-seated"
+ },
+ "ex-see-saw-press-alternating-side-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shinbox-ir-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shotgun-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-dislocates": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-dumbbell-pendular-exercise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-external-rotation-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-external-rotation-with-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-internal-rotation-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-press-on-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-press-on-multi-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-press-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-raise-side-and-front-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-taps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-width-three-point-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shoulder-y-pull-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shrimp-squad": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-shrugs-on-multipress": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-bends-on-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-dumbbell-trunk-flexion": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-hop-sprint": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-jackknife": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lateral-raise-back-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lateral-raise-front-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-laterals-to-front-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-laying-interior-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-leg-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lying-external-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lying-floor-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lying-groin-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-lying-hip-abduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-neck-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-plank-hip-dip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-slides-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-split-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-standing-long-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-straight-arm-pulldown-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-to-side-box-shuffle": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-to-side-chins": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-to-side-push-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-side-wrist-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sideplank": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-arm-cable-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-arm-linear-jammer": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-arm-plank-to-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-arm-preacher-curl": {
+  "motion": "m-curl-preacher-one"
+ },
+ "ex-single-arm-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-arm-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-cone-sprint-drill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-dumbbell-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-glutebridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-butt-kick": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-deadlift-with-dumbbell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-hamstring-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-high-box-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-hop-progression": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-lateral-hop": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-leg-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-leg-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-lunge-with-kettlebell": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-push-off": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-side-glute-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-single-leg-stride-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sissy-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sit-reach": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sit-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sit-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sit-up-elbow-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sitting-calf-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sitting-calf-stretch-dorsiflexion": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-skating": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ski-erg-intervals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ski-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-skipping-standard": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-skullcrusher": {
+  "motion": "m-tri-skull"
+ },
+ "ex-skullcrusher-dumbbells": {
+  "motion": "m-tri-skull"
+ },
+ "ex-skydiver-with-arms-in-t-position": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-drag-harness": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-overhead-backward-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-overhead-triceps-extension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-reverse-flye": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sled-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sledgehammer-swings": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sleeper-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sliding-lateral-lunge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sloper-hanging": {
+  "motion": "m-dead-hang"
+ },
+ "ex-smith-incline-shoulder-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-behind-the-back-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-bent-over-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-close-grip-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-decline-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-hang-power-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-hip-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-incline-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-leg-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-one-arm-upright-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-overhead-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-pistol-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-reverse-calf-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-slight-incline-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-split-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-stiff-legged-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-machine-upright-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-smith-single-leg-split-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snap-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch-balance": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch-from-blocks": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch-pull": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-snatch-shrug": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-solo-hip-flexor-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-spanish-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-speed-band-overhead-triceps": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-speed-box-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-speed-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-speed-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-spell-caster": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sphinx": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-spider-crawl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-spider-curl": {
+  "motion": "m-curl-prone-incline"
+ },
+ "ex-spinal-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-splinter-sit-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-snatch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-squat-with-dumbbells": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-split-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sprint": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squat": {
+  "legacy": true,
+  "motion": null,
+  "reason": "eigener Clip aus PR #315 bis zur Charge"
+ },
+ "ex-squat-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squat-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squat-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squat-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squat-with-plate-movers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-squats-on-multipress": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stair-climbing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stairmaster": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-adduction-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-alternating-dumbbell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-barbell-calf-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-barbell-press-behind-neck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-bent-over-one-arm-dumbbell-triceps-extension": {
+  "motion": "m-tri-kickback-one"
+ },
+ "ex-standing-bent-over-two-arm-dumbbell-triceps-extension": {
+  "motion": "m-tri-kickback"
+ },
+ "ex-standing-bicep-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-standing-biceps-cable-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-standing-biceps-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-bradford-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-cable-chest-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-cable-lift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-cable-wood-chop": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-calf-raise-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-concentration-curl": {
+  "motion": "m-curl-concentration-stand"
+ },
+ "ex-standing-dowel-shoulder-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-dumbbell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-dumbbell-reverse-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-standing-dumbbell-straight-arm-front-delt-raise-above-head": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-dumbbell-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-standing-dumbbell-upright-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-elevated-quad-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-front-barbell-raise-over-head": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-gastrocnemius-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-hamstring-and-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-hip-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-hip-flexors": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-inner-biceps-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-standing-it-band-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-lateral-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-leg-curl": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-leg-curl-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-long-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-low-pulley-deltoid-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-low-pulley-one-arm-triceps-extension": {
+  "motion": "m-tri-overhead-one"
+ },
+ "ex-standing-olympic-plate-hand-squeeze": {
+  "gear": "plates",
+  "motion": "m-grip-hold"
+ },
+ "ex-standing-one-arm-cable-curl": {
+  "motion": "m-curl-stand-one"
+ },
+ "ex-standing-one-arm-dumbbell-curl-over-incline-bench": {
+  "motion": "m-curl-preacher-stand-one"
+ },
+ "ex-standing-one-arm-dumbbell-triceps-extension": {
+  "motion": "m-tri-overhead-one"
+ },
+ "ex-standing-overhead-barbell-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-standing-palm-in-one-arm-dumbbell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-palms-in-dumbbell-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-palms-up-barbell-behind-the-back-wrist-curl": {
+  "motion": "m-wrist-curl-behind"
+ },
+ "ex-standing-pancake": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-pancake-good-morning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-pelvic-tilt": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-rope-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-rope-forearm": {
+  "motion": "m-wrist-roller"
+ },
+ "ex-standing-side-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-soleus-and-achilles-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-soleus-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-toe-touches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-standing-towel-triceps-extension": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-standing-two-arm-overhead-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-star-jump": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stationary-bike-intervals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-step-mill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-step-up-with-knee-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stepup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stiff-leg-barbell-good-morning": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stiff-legged-barbell-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stiff-legged-dumbbell-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stomach-vacuum": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straddle-l-sit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-arm-dumbbell-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-arm-pull-down-bar-attachment": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-arm-pull-down-rope-attachment": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-bar-bench-mid-rows": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-bar-cable-curls": {
+  "motion": "m-curl-stand"
+ },
+ "ex-straight-bar-cable-front-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straight-raises-on-incline-bench": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-straightarm": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-stride-jump-crossover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suitcase-carry": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suitcase-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sumo": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sumo-deadlift-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sumo-deadlift-with-chains": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-sumo-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-superman": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supine-chest-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supine-hip-abduction": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supine-one-arm-overhead-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supine-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supine-two-arm-overhead-throw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-supported-calf-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suspended-fallout": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suspended-push-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suspended-reverse-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suspended-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-suspended-split-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-svend-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-swimming": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-swimming-50m-sprints": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-t-bar-row-with-handle": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tabata-bodyweight-circuit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tate-press": {
+  "motion": "m-tri-tate"
+ },
+ "ex-tbar-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tgu": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-the-straddle": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-thoracic": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-thoracic-extension-on-foam-roller": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-thruster": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tibialis-raises": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tire-flip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-toe-taps": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-toe-touch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-toe-touchers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-toes-to-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-torso-rotation": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-torso-rotation-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-torso-twist": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-towel-superman": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trail-running-walking": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trap-3-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trap-bar-deadlift": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trap-bar-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trap-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-treadmill-intervals": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tri": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-tricep-side-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-triceps-dips-assisted": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-triceps-extensions-on-cable": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-triceps-extensions-on-cable-with-bar": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-triceps-on-machine": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-triceps-overhead-extension-with-rope": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-triceps-pushdown-rope-attachment": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-triceps-pushdown-v-bar-attachment": {
+  "motion": "m-tri-pushdown"
+ },
+ "ex-triceps-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trioverhead": {
+  "motion": "m-tri-overhead"
+ },
+ "ex-trunk-rotation-with-cable": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trx-dips": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trx-gorilla-biceps-curl": {
+  "motion": "m-curl-suspension"
+ },
+ "ex-trx-hammer-curl": {
+  "axis": "y",
+  "motion": "m-curl-suspension"
+ },
+ "ex-trx-obliques": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trx-roll-out": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-trx-single-arm-bicep-curl": {
+  "motion": "m-curl-suspension"
+ },
+ "ex-trx-tricep-extension": {
+  "motion": "m-tri-suspension"
+ },
+ "ex-tuck-crunch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tuck-l-sit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-tuck-planche": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-turkish-get-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-two-arm-dumbbell-preacher-curl": {
+  "motion": "m-curl-preacher"
+ },
+ "ex-two-arm-kettlebell-clean": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-two-arm-kettlebell-jerk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-two-arm-kettlebell-military-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-two-arm-kettlebell-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-typewriter-pull-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-underhand-cable-pulldowns": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-unilateral-cable-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-unilateral-cross-body-cable-pull-down": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-unilateral-hip-thrust": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-unilateral-lunges": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upper-back": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upper-back-leg-grab": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upper-back-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upper-external-oblique": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upright-cable-row": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upright-row-ez-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upright-row-on-multi-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upright-row-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-uprightrow": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-upward-stretch": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-v-bar-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-v-bar-pullup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-vertical-swing": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-w-raise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-walking": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-walking-bridge": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-walking-treadmill": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-angels": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-balls": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-drills": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-handstand": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-pushup": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-slides": {
+  "motion": "m-wall-slides"
+ },
+ "ex-wall-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wall-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wallsit": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-ball-hyperextension": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-ball-side-bend": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-bench-dip": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-crunches": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-jump-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-pull-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-push-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-sissy-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-sit-ups-with-bands": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-weighted-step-ups": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-barbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-decline-barbell-bench-press": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-decline-barbell-pullover": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-pulldown": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-pulldown-behind-the-neck": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-rear-pull-up": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-grip-standing-barbell-curl": {
+  "motion": "m-curl-wide"
+ },
+ "ex-wide-stance-barbell-squat": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wide-stance-stiff-legs": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wind-sprints": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-windmills": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-windshield-wipers": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-worldgreatest": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wrist-circles": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wrist-curl-dumbbells": {
+  "motion": "m-wrist-curl-seated"
+ },
+ "ex-wrist-roller": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-wrist-rotations-with-straight-bar": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-yoke-walk": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ytw": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-ytwl-exercise": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-zercher-squats": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-zone-2-running": {
+  "motion": null,
+  "reason": "Charge noch offen"
+ },
+ "ex-zottman-curl": {
+  "motion": "m-curl-stand"
+ },
+ "ex-zottman-preacher-curl": {
+  "motion": "m-curl-preacher"
+ }
+}

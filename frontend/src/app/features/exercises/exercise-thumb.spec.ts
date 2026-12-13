@@ -9,7 +9,6 @@ const CURL: ExerciseMedia = {
   video: '/exercise-media/ex-curl-1a2b3c4d.mp4',
   poster: '/exercise-media/ex-curl-5e6f7a8b.webp',
   durationMs: 2000,
-  pattern: false,
 };
 
 async function setup(media: ExerciseMedia | null, autoplay = true) {
@@ -19,7 +18,7 @@ async function setup(media: ExerciseMedia | null, autoplay = true) {
   Object.defineProperty(HTMLMediaElement.prototype, 'pause', { configurable: true, value: pause });
   const view = await render(ExerciseThumb, {
     inputs: {
-      exercise: { slug: 'ex-curl', movementPattern: 'elbow_flexion', equipment: 'dumbbell' },
+      exercise: { slug: 'ex-curl' },
     },
     providers: [
       { provide: ExerciseMediaService, useValue: { media: () => media, autoplay: () => autoplay } },

@@ -1,14 +1,15 @@
 """Render-Dienst für die Animationen der Übungen (ADR 0118).
 
-Liest die Aufträge des Servers (``requests.json``: Übungen für alle mit Slug, Bewegungsmuster, Gerät und
-Muskelgruppen), wählt je Übung die Mustervorlage wie die App (``muster.json``), setzt die Muskelgruppen der Übung ein und
-rendert einen Clip auf das Volume. Gleiche Vorlage und gleiche Muskeln ergeben denselben Clip (``auto-<schlüssel>``),
-der nur einmal gerendert wird. Übungen, deren Muskeln der Vorlage entsprechen oder die einen eigenen Clip in der App
-haben, brauchen nichts: Die App zeigt dort den Musterclip bzw. den eigenen Clip.
+Liest die Aufträge des Servers (``requests.json``: Übungen für alle mit Slug, englischem Namen, Bewegungsmuster, Gerät
+und Muskelgruppen) und rendert für jede Übung mit passender Bewegung einen Clip auf das Volume. Die Bewegung kommt aus
+der geprüften Zuordnung (``zuordnung.json``, Grundbestand) oder, für später hinzugekommene Übungen, aus deren Regeln
+(``zuordnung.entry``: Bewegungsmuster und Name). Clip = Bewegung + Gerät + Muskeln (``variante.py``); gleiche Schlüssel
+(``clip-<schlüssel>``) teilen sich einen Clip. Übungen ohne passende Bewegung bekommen keinen Clip, die App zeigt dort
+„Animation folgt“. Clips, die die App schon mitbringt (gleicher Schlüssel), braucht das Volume nicht.
 
-Aufruf: ``python3 renderer.py [--once | --all]`` (``--all``: Stapellauf für alle fehlenden Clips, optional ONLY mit
-Vorlagen) mit den Umgebungsvariablen QUEUE (Ordner mit requests.json), MEDIA (Volume),
-RIG (rig_oa.blend), optional INTERVAL (Sekunden, Standard 600), RES, SAMPLES.
+Aufruf: ``python3 renderer.py [--once]`` mit den Umgebungsvariablen QUEUE (Ordner mit requests.json), MEDIA (Volume),
+RIG (rig_oa.blend), optional INTERVAL (Sekunden, Standard 600), RES, SAMPLES. Den ganzen Grundbestand rendert
+``stapel.py``.
 """
 import hashlib
 import json
@@ -32,32 +33,29 @@ MUSCLES = {'upper_chest', 'chest', 'front_delts', 'side_delts', 'rear_delts', 'b
 LIMITS = {'video': 300 * 1024, 'poster': 80 * 1024}
 
 
-def template_for(muster, request):
-    """Vorlage wie in der App: Gerät, dann Geräteklasse, dann default."""
-    variants = muster['patterns'].get(request.get('movementPattern') or '')
-    if not variants:
-        return None
-    equipment = request.get('equipment') or ''
-    return (variants.get(equipment) or variants.get(muster['equipmentClasses'].get(equipment, ''))
-            or variants.get('default'))
+def assignment_for(request, assignment):
+    """Bewegung einer Übung: geprüfte Zuordnung des Grundbestands, sonst die Regeln (ohne Ausnahmen je Slug)."""
+    from zuordnung import entry
+    known = assignment.get(request['slug'])
+    if known is not None:
+        return known
+    return entry({'nameEn': request.get('nameEn'), 'movementPattern': request.get('movementPattern'),
+                  'equipment': request.get('equipment')})
 
 
-def plan(requests, muster, templates, own_clips):
-    """Je Slug der Clip-Schlüssel und die Übungsdatei, die ihn rendert; Übungen ohne Bedarf fehlen."""
+def plan(requests, assignment):
+    """Je Slug der Clip-Schlüssel und die Übungsdatei, die ihn rendert; Übungen ohne passende Bewegung fehlen."""
+    from variante import key, variant
     jobs = {}
     for request in requests:
-        slug = request['slug']
-        if slug in own_clips:
+        a = assignment_for(request, assignment)
+        if not a.get('motion'):
             continue
-        template_id = template_for(muster, request)
-        template = templates.get(template_id)
-        if not template:
-            continue
-        muscles = [m for m in request.get('muscleGroups') or [] if m in MUSCLES]
-        if not muscles or muscles == template['muscles']:
-            continue
-        key = 'auto-' + hashlib.sha256(f"{template_id}|{','.join(muscles)}".encode()).hexdigest()[:8]
-        jobs[slug] = (key, {**template, 'id': key, 'muscles': muscles})
+        motion = load(os.path.join(ANIM, 'uebungen', a['motion'] + '.json'))
+        muscles = [m for m in request.get('muscleGroups') or [] if m in MUSCLES] or ['core']
+        k = key(motion, request.get('equipment'), muscles, a.get('gear'), a.get('axis'))
+        jobs[request['slug']] = (k, {**variant(motion, request.get('equipment'), muscles, a.get('gear'), a.get('axis')),
+                                     'id': k})
     return jobs
 
 
@@ -103,8 +101,11 @@ def render_many(exercises, media, rig, res, samples):
         env = {**os.environ, 'RIG': rig, 'EXES': ':'.join(paths), 'OUTDIR': frames, 'FRAMES': 'all',
                'RES': str(res), 'SAMPLES': str(samples), 'BLOOM': '1'}
         env.pop('EX', None)
-        subprocess.run([sys.executable, os.path.join(ANIM, 'render.py')], env=env, check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        done = subprocess.run([sys.executable, os.path.join(ANIM, 'render.py')], env=env, check=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        # Posen, die ohne Korrektur in den Boden gesunken wären, ins Protokoll (Prüfung der Bewegung)
+        for line in sorted(set(line for line in done.stdout.splitlines() if line.startswith('boden '))):
+            print(line, flush=True)
         entries = {}
         for exercise in exercises:
             try:
@@ -146,28 +147,21 @@ def encode(exercise, frames, media, res):
 
 
 def load_state(queue, media):
-    """Aufträge, Vorlagen und bisheriges Manifest; liefert (jobs, Vorlage je Slug, gültige Clips)."""
-    muster = read_json(os.path.join(ANIM, 'muster.json'), None)
+    """Aufträge und bisheriges Manifest; liefert (jobs, gültige Clips)."""
     requests = read_json(os.path.join(queue, 'requests.json'), {}).get('exercises', [])
-    own = {name[:-5] for name in os.listdir(os.path.join(ANIM, 'uebungen')) if name.startswith('ex-')}
-    templates = {}
-    for variants in muster['patterns'].values():
-        for template_id in variants.values():
-            templates[template_id] = load(os.path.join(ANIM, 'uebungen', template_id + '.json'))
-    jobs = plan(requests, muster, templates, own)
-    # Clips des Stapellaufs, die die App schon mitbringt (gleicher Schlüssel), braucht das Volume nicht
+    jobs = plan(requests, read_json(os.path.join(ANIM, 'zuordnung.json'), {}))
+    # Clips, die die App schon mitbringt (gleicher Schlüssel), braucht das Volume nicht
     app = read_json(os.environ.get('APP_MANIFEST') or next(
         (p for p in (os.path.join(ANIM, 'app-manifest.json'),
                      os.path.join(ANIM, '..', '..', 'frontend', 'public', 'exercise-media', 'manifest.json'))
          if os.path.exists(p)), ''), {}).get('clips', {})
     jobs = {slug: job for slug, job in jobs.items()
             if not app.get(slug, {}).get('webm', '').startswith(job[0] + '-')}
-    template_of = {r['slug']: template_for(muster, r) for r in requests if r['slug'] in jobs}
     manifest = read_json(os.path.join(media, 'manifest.json'), {})
     clips = manifest.get('clips', {}) if manifest.get('version') == 2 else {}
-    # Übungen ohne Bedarf (gelöscht, zusammengeführt, Muskeln wie die Vorlage) verlieren ihren Clip
+    # Übungen ohne Bedarf (gelöscht, zusammengeführt, Bewegung oder Muskeln geändert) verlieren ihren Clip
     clips = {slug: entry for slug, entry in clips.items() if slug in jobs and entry['webm'].startswith(jobs[slug][0] + '-')}
-    return jobs, template_of, clips
+    return jobs, clips
 
 
 def finish(media, clips):
@@ -175,13 +169,13 @@ def finish(media, clips):
     write_json(os.path.join(media, 'manifest.json'), {'version': 2, 'clips': clips})
     used = {entry[field] for entry in clips.values() for field in ('webm', 'video', 'poster')}
     for name in os.listdir(media):
-        if name.startswith('auto-') and name not in used:
+        if name != 'manifest.json' and not name.startswith('.') and name not in used:
             os.remove(os.path.join(media, name))
 
 
 def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=None):
     """Ein Durchgang; liefert die Zahl der neu gerenderten Clips."""
-    jobs, _, clips = load_state(queue, media)
+    jobs, clips = load_state(queue, media)
     manifest_path = os.path.join(media, 'manifest.json')
     by_key = {entry['webm'][:13]: entry for entry in clips.values()}
     rendered = 0
@@ -203,48 +197,10 @@ def run_once(queue, media, rig, res=480, samples=16, render_fn=render, limit=Non
     return rendered
 
 
-def run_batch(queue, media, rig, res=480, samples=16, only=None, chunk=24, render_many_fn=render_many):
-    """Stapellauf für den ganzen Bestand ohne Dienst: rendert alle fehlenden Clips je Vorlage gemeinsam (jede Pose
-    einmal gestellt, je Übung nur die Muskeln neu eingefärbt). ``only`` beschränkt auf Vorlagen (Aufteilen auf
-    mehrere Rechner; die Manifeste lassen sich danach zusammenlegen). Liefert die Zahl der neu gerenderten Clips."""
-    jobs, template_of, clips = load_state(queue, media)
-    by_key = {entry['webm'][:13]: entry for entry in clips.values()}
-    for slug, (key, _) in jobs.items():
-        if slug not in clips and key in by_key:
-            clips[slug] = by_key[key]
-    groups = {}
-    for slug, (key, exercise) in sorted(jobs.items()):
-        if key not in by_key and (only is None or template_of[slug] in only):
-            groups.setdefault(template_of[slug], {})[key] = exercise
-    rendered = 0
-    for template_id, todo in sorted(groups.items(), key=lambda g: -len(g[1])):
-        todo = list(todo.values())
-        for start in range(0, len(todo), chunk):
-            part = todo[start:start + chunk]
-            print(f'{template_id}: {start + len(part)}/{len(todo)}', flush=True)
-            try:
-                entries = render_many_fn(part, media, rig, res, samples)
-            except subprocess.CalledProcessError:
-                print(f'{template_id}: nicht gerendert', flush=True)
-                continue
-            by_key.update(entries)
-            rendered += len(entries)
-            for slug, (key, _) in jobs.items():
-                if key in entries:
-                    clips[slug] = entries[key]
-            write_json(os.path.join(media, 'manifest.json'), {'version': 2, 'clips': clips})
-    finish(media, clips)
-    return rendered
-
-
 def main():
     queue, media, rig = os.environ['QUEUE'], os.environ['MEDIA'], os.environ['RIG']
     res, samples = int(os.environ.get('RES', 480)), int(os.environ.get('SAMPLES', 16))
     interval = int(os.environ.get('INTERVAL', 600))
-    if '--all' in sys.argv:
-        only = os.environ.get('ONLY')
-        run_batch(queue, media, rig, res, samples, only=set(only.split(',')) if only else None)
-        return
     while True:
         rendered = run_once(queue, media, rig, res, samples, limit=1)
         if '--once' in sys.argv:

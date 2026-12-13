@@ -20,10 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Aufträge für den Render-Dienst (ADR 0118): schreibt regelmäßig alle Übungen für alle (Grundbestand, vom Trainer oder
- * aus der Administration ergänzt) mit Slug, Bewegungsmuster, Gerät und Muskelgruppen nach {@code requests.json} im
- * Ordner {@code gymprint.exercise-media.queue-location}. Der Dienst rendert daraus Clips je Übung auf das Volume; bis
- * dahin zeigt die App den Musterclip. Eigene (private) Übungen stehen nicht darin, sie behalten den Musterclip. Die Datei
- * enthält nur Normwerte, keine Personen; sie wird nur bei Änderungen ersetzt (atomar über eine temporäre Datei).
+ * aus der Administration ergänzt) mit Slug, englischem Namen, Bewegungsmuster, Gerät und Muskelgruppen nach
+ * {@code requests.json} im Ordner {@code gymprint.exercise-media.queue-location}. Der Dienst rendert daraus Clips für
+ * Übungen mit passender Bewegung auf das Volume; ohne Clip zeigt die App „Animation folgt“. Eigene (private) Übungen
+ * stehen nicht darin. Die Datei enthält nur Normwerte und Namen der Bibliothek, keine Personen; sie wird nur bei Änderungen ersetzt (atomar über eine temporäre Datei).
  */
 @Service
 public class ExerciseMediaRequests {
@@ -31,8 +31,9 @@ public class ExerciseMediaRequests {
     static final String FILE = "requests.json";
     private static final Logger LOG = LoggerFactory.getLogger(ExerciseMediaRequests.class);
 
-    /** Ein Auftrag: eine Übung mit den Werten, aus denen der Dienst Vorlage, Gerät und Muskeln wählt. */
-    public record Request(String slug, String movementPattern, String equipment, List<String> muscleGroups) {}
+    /** Ein Auftrag: eine Übung mit den Werten, aus denen der Dienst Bewegung, Gerät und Muskeln wählt. */
+    public record Request(
+            String slug, String nameEn, String movementPattern, String equipment, List<String> muscleGroups) {}
 
     record Requests(int version, List<Request> exercises) {}
 
@@ -88,6 +89,6 @@ public class ExerciseMediaRequests {
     }
 
     private static Request request(Row row) {
-        return new Request(row.slug(), row.movementPattern(), row.equipment(), row.muscleGroups());
+        return new Request(row.slug(), row.nameEn(), row.movementPattern(), row.equipment(), row.muscleGroups());
     }
 }
