@@ -39,7 +39,7 @@
         <!-- Lieferkette Backend und Image (#27, ADR 0003) -->
         <!-- Reproduzierbare Archive; wird bei einem Release auf den Zeitpunkt des Release-Commits gesetzt -->
         <project.build.outputTimestamp>2026-11-24T00:00:00Z</project.build.outputTimestamp>
-        <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
+        <jib-maven-plugin.version>3.5.3</jib-maven-plugin.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <!-- Basis-Image per Digest (Index für amd64 und arm64): Distroless Java 21, ohne Shell, Benutzer nonroot (65532) -->
