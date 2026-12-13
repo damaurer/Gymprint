@@ -410,7 +410,7 @@ class EquipmentIT extends AbstractRepositoryIT {
         assertThat(reported.get("effectiveStatus").asString()).isEqualTo("available");
         assertThat(item(equipment(other, gym), item).get("status").asString()).as("für andere erst nach E-18 (#87)").isEqualTo("available");
 
-        // Entfernen eines bestätigten Geräts ist eine Meldung „nicht mehr da“; als zweite Person wirkt sie für alle (#87)
+        // Wer das Gerät hinzugefügt hat, nimmt es sofort für alle heraus (ADR 0119)
         JsonNode removal = read(perform(other, post("/api/gym-equipment/" + item + "/remove"), null).andExpect(status().isOk()));
         assertThat(removal.get("effectiveStatus").asString()).isEqualTo("removed");
         assertThat(removal.get("ownReport").isNull()).isTrue();

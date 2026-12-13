@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -399,6 +400,83 @@ public class EquipmentStore {
             }
         );
         return pending;
+    }
+
+    /**
+     * Bezug einer Person zu einem Gym (ADR 0119): festes Gym oder Favorit.
+     * Nur solche Personen zählen als Stimme, wenn ein Gerät „nicht mehr da“ bzw. „falsch zugeordnet“ ist.
+     */
+    private static final String HAS_GYM_TIE =
+        """
+        exists (select 1 from user_gym_preference p where p.id = %1$s and (p.home_gym_id = %2$s
+          or exists (select 1 from user_gym_favorite f where f.preference_id = p.id and f.gym_id = %2$s)))""";
+
+    /** Gyms, zu denen die Person einen Bezug hat (siehe {@link #HAS_GYM_TIE}). */
+    public Set<UUID> tiedGyms(UUID person) {
+        Set<UUID> gyms = new java.util.HashSet<>();
+        if (person == null) {
+            return gyms;
+        }
+        jdbc.query(
+            """
+            select home_gym_id as gym_id from user_gym_preference where id = :person and home_gym_id is not null
+            union select f.gym_id from user_gym_favorite f where f.preference_id = :person""",
+            new MapSqlParameterSource("person", person),
+            rs -> {
+                gyms.add(rs.getObject("gym_id", UUID.class));
+            }
+        );
+        return gyms;
+    }
+
+    /**
+     * Offene Stimmen zum Entfernen je Gerät (ADR 0119): verschiedene Personen mit offener Meldung „nicht mehr da“ und
+     * Bezug zum Gym des Geräts. Personen stehen nicht im Ergebnis.
+     */
+    public Map<UUID, Integer> removalVotes(Collection<UUID> equipmentIds) {
+        Map<UUID, Integer> votes = new HashMap<>();
+        if (equipmentIds.isEmpty()) {
+            return votes;
+        }
+        jdbc.query(
+            """
+            select r.gym_equipment_id, count(distinct r.reported_by) as votes
+            from equipment_status_report r join gym_equipment e on e.id = r.gym_equipment_id
+            where r.gym_equipment_id in (:ids) and r.closed_at is null and r.effective_at is null and r.reported_status = 'removed'
+              and r.reported_by is not null and\s""" +
+            HAS_GYM_TIE.formatted("r.reported_by", "e.gym_id") +
+            "\n            group by r.gym_equipment_id",
+            new MapSqlParameterSource("ids", equipmentIds),
+            rs -> {
+                votes.put(rs.getObject("gym_equipment_id", UUID.class), rs.getInt("votes"));
+            }
+        );
+        return votes;
+    }
+
+    /**
+     * Wer ein Gerät hinzugefügt hat (ADR 0119): Person des jüngsten nicht zurückgenommenen Eintrags
+     * {@code equipment-added} je Gerät, ohne Einträge der Administration. Nur intern, nie nach außen.
+     */
+    public Map<UUID, UUID> addedBy(Collection<UUID> equipmentIds) {
+        Map<UUID, UUID> added = new HashMap<>();
+        if (equipmentIds.isEmpty()) {
+            return added;
+        }
+        jdbc.query(
+            """
+            select distinct on (gym_equipment_id) gym_equipment_id, changed_by from gym_change_log
+            where gym_equipment_id in (:ids) and kind = 'equipment-added' and undone_by is null and not by_admin
+            order by gym_equipment_id, changed_at desc, id desc""",
+            new MapSqlParameterSource("ids", equipmentIds),
+            rs -> {
+                UUID by = rs.getObject("changed_by", UUID.class);
+                if (by != null) {
+                    added.put(rs.getObject("gym_equipment_id", UUID.class), by);
+                }
+            }
+        );
+        return added;
     }
 
     /** Kontolöschung: Beiträge bleiben, der Personenbezug geht (E-19). Ändert nichts Synchronisiertes. */

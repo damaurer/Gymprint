@@ -197,7 +197,7 @@
       "reported": {
         "available": "{{name}} ist wieder in Betrieb.",
         "defective": "{{name}} als defekt gemeldet. Für dich gilt das sofort, für alle nach einer zweiten Meldung oder 48 Stunden.",
-        "removed": "{{name}} als „nicht mehr da“ gemeldet. Für dich gilt das sofort, für alle nach einer zweiten Meldung oder 48 Stunden."
+        "removed": "{{name}} als „nicht mehr da“ gemeldet."
       },
       "remove": "Aus dem Gym nehmen",
       "removed": "{{name}} ist nicht mehr im Gym.",
@@ -207,7 +207,14 @@
         "rejected": "abgelehnt",
         "discard": "Verwerfen"
       },
-      "pendingBadge": "gemeldet"
+      "pendingBadge": "gemeldet",
+      "wrongAssignment": "Falsch zugeordnet",
+      "adminRemove": "Als Administration entfernen",
+      "removeTitle": "{{name}} aus dem Gym nehmen?",
+      "removeText": "Das Gerät verschwindet für alle aus diesem Gym. Im Verlauf lässt es sich wiederherstellen.",
+      "adminRemoveText": "Das Gerät verschwindet sofort für alle aus diesem Gym. Im Verlauf steht „von der Administration“.",
+      "voted": "Deine Stimme für das Entfernen von {{name}} zählt. Für dich ist es weg, für alle, sobald {{needed}} Personen zustimmen.",
+      "votedWithoutTie": "{{name}} ist für dich weg. Deine Stimme zählt erst, wenn dieses Gym dein festes Gym oder ein Favorit ist; für alle wird es bei {{needed}} Stimmen entfernt."
     },
     "add": {
       "title": "Gerät hinzufügen",
@@ -323,7 +330,14 @@
         "removed": "nicht mehr da"
       },
       "deviatesManufacturer": "weicht vom Hersteller ab ({{value}})",
-      "restoreManufacturer": "Herstellerwert wiederherstellen"
+      "restoreManufacturer": "Herstellerwert wiederherstellen",
+      "removal": "Falsch zugeordnet?",
+      "removalAtOnce": "Steht das Gerät nicht in diesem Gym? Du hast es hinzugefügt oder es ist ungeprüft, daher kannst du es sofort für alle herausnehmen.",
+      "removalVote": "Steht das Gerät nicht in diesem Gym? Stimme für das Entfernen. Es verschwindet für alle, sobald {{needed}} Personen mit diesem Gym als festem Gym oder Favorit zustimmen (bisher {{votes}}). „Stimmt“ hebt die Stimmen auf.",
+      "removalVoted": "Du hast für das Entfernen gestimmt: {{votes}} von {{needed}} Stimmen.",
+      "removalNoTie": "Deine Stimme zählt erst, wenn dieses Gym dein festes Gym oder ein Favorit ist.",
+      "ownRemovalVote": "Für dich entfernt · {{votes}} von {{needed}} Stimmen für alle",
+      "pendingRemoval": "Gemeldet: nicht da oder falsch zugeordnet · {{votes}} von {{needed}} Stimmen"
     },
     "setup": {
       "count": "{{count}} Geräte erfasst",

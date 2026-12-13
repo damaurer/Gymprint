@@ -206,7 +206,8 @@
       "sourceTrialMissing": "Run a trial with the current data first, then activate.",
       "sourceFileInvalid": "The file could not be read.",
       "sourceNothingToCheck": "Upload a file first.",
-      "sourceRunning": "An import of this source is running. Please wait until it has finished."
+      "sourceRunning": "An import of this source is running. Please wait until it has finished.",
+      "removalNotAllowed": "Only the administration and whoever added a device can remove it right away. Vote to remove it instead."
     },
     "equipment": {
       "exerciseUnavailable": "One of the selected exercises is not available.",
@@ -714,6 +715,8 @@
     "noSetsYet": "No set logged yet.",
     "noHistory": "No earlier workout with this exercise yet.",
     "howTo": "Technique",
+    "howToOpen": "Show technique: {{name}}",
+    "howToShow": "Show technique",
     "allDone": "All sets of this exercise are done.",
     "exercise": {
       "count": "{{done}} of {{total}} sets",
@@ -1331,7 +1334,9 @@
   },
   "pwa": {
     "update": {
-      "blocked": "The new version starts once all changes are saved. Please try again in a moment."
+      "blocked": "The new version starts once all changes are saved. Please try again in a moment.",
+      "ready": "A new version of Gymprint is available.",
+      "apply": "Update now"
     },
     "install": {
       "title": "Install the app",

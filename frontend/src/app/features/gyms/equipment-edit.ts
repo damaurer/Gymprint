@@ -29,6 +29,13 @@ import {
 import { sourceAttribution } from '../../core/gyms/equipment-catalog';
 import { EquipmentCatalogService } from '../../core/gyms/equipment-catalog.service';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
+import { canRemoveAtOnce } from '../../core/gyms/equipment-upkeep';
+import { isHomegym } from '../../core/gyms/gym';
+import { GymStore } from '../../core/gyms/gym.service';
+import { AccountService } from '../../core/auth/account.service';
+import { BackStackService } from '../../core/navigation/back-stack.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
 import { Icon } from '../../shared/icon/icon';
@@ -241,6 +248,43 @@ interface ExerciseRow {
           </button>
         </section>
 
+        <section class="section" aria-labelledby="equipment-removal">
+          <h3 id="equipment-removal" class="label">{{ 'gyms.edit.removal' | translate }}</h3>
+          <p class="hint" data-testid="equipment-removal-hint">{{ removalHint(device) }}</p>
+          <div class="removal-actions">
+            @if (removableAtOnce(device)) {
+              <button
+                gpButton="danger"
+                type="button"
+                data-testid="equipment-remove"
+                (click)="remove(device)"
+              >
+                {{ 'gyms.equipment.remove' | translate }}
+              </button>
+            } @else if (device.ownReport !== 'removed') {
+              <button
+                gpButton="secondary"
+                type="button"
+                data-testid="equipment-vote-remove"
+                (click)="remove(device)"
+              >
+                {{ 'gyms.equipment.wrongAssignment' | translate }}
+              </button>
+            }
+            @if (admin() && !removableAtOnce(device)) {
+              <button
+                gpButton="danger"
+                type="button"
+                data-testid="equipment-admin-remove"
+                [disabled]="offline()"
+                (click)="removeAsAdmin(device)"
+              >
+                {{ 'gyms.equipment.adminRemove' | translate }}
+              </button>
+            }
+          </div>
+        </section>
+
         <div class="footer">
           <button
             gpButton="primary"
@@ -389,6 +433,12 @@ interface ExerciseRow {
       text-decoration: line-through;
     }
 
+    .removal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gp-space-2);
+    }
+
     .footer {
       position: sticky;
       bottom: 0;
@@ -412,6 +462,12 @@ export class EquipmentEdit {
   private readonly translate = inject(TranslateService);
   private readonly text = inject(EquipmentText);
   private readonly catalog = inject(EquipmentCatalogService);
+  private readonly gyms = inject(GymStore);
+  private readonly confirmations = inject(ConfirmService);
+  private readonly backStack = inject(BackStackService);
+  /** Administration: entfernt jedes Gerät sofort (ADR 0119). */
+  protected readonly admin = inject(AccountService).isAdmin;
+  protected readonly offline = inject(ConnectivityService).offline;
 
   /** Routenparameter: Gym und Gerät. */
   readonly id = input.required<string>();
@@ -577,9 +633,79 @@ export class EquipmentEdit {
 
   protected async report(device: GymEquipment, status: EquipmentStatus): Promise<void> {
     if (device.status === status) return;
-    if (status === 'removed' && device.unverified) await this.store.remove(device);
+    if (status === 'removed' && device.unverified) await this.store.remove(device, this.homegym());
     else await this.store.report(device, status);
-    this.toast.show(this.t(`gyms.equipment.reported.${status}`, { name: device.name }));
+    this.toast.show(
+      status === 'removed' && !this.removableAtOnce(device)
+        ? this.voteText(device)
+        : this.t(`gyms.equipment.reported.${status}`, { name: device.name }),
+    );
+  }
+
+  /** Steht das Gerät in einem Homegym (dort entfernt sofort, wer pflegen darf)? */
+  private homegym(): boolean {
+    const gym = this.gyms.mirrored(this.id());
+    return gym ? isHomegym(gym) : false;
+  }
+
+  protected removableAtOnce(device: GymEquipment): boolean {
+    return canRemoveAtOnce(device, this.homegym());
+  }
+
+  /** Erklärung unter „Falsch zugeordnet?“ (ADR 0119): sofort, per Stimme oder schon abgestimmt. */
+  protected removalHint(device: GymEquipment): string {
+    if (this.removableAtOnce(device)) return this.t('gyms.edit.removalAtOnce');
+    const params = { needed: device.removalVotesNeeded ?? 2, votes: device.removalVotes ?? 0 };
+    const hint = this.t(
+      device.ownReport === 'removed' ? 'gyms.edit.removalVoted' : 'gyms.edit.removalVote',
+      params,
+    );
+    return device.removalVoter ? hint : `${hint} ${this.t('gyms.edit.removalNoTie')}`;
+  }
+
+  /** „Aus dem Gym nehmen“ (mit Rückfrage) oder „Falsch zugeordnet“ als Stimme (ADR 0119). */
+  protected async remove(device: GymEquipment): Promise<void> {
+    if (!this.removableAtOnce(device)) {
+      await this.store.remove(device, this.homegym());
+      this.toast.show(this.voteText(device));
+      return;
+    }
+    const confirmed = await this.confirmations.confirm({
+      title: this.t('gyms.equipment.removeTitle', { name: device.name }),
+      message: this.t('gyms.equipment.removeText'),
+      confirmLabel: this.t('gyms.equipment.remove'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    await this.store.remove(device, this.homegym());
+    await this.removed(device);
+  }
+
+  /** Als Administration sofort für alle entfernen (ADR 0119), nur online. */
+  protected async removeAsAdmin(device: GymEquipment): Promise<void> {
+    const confirmed = await this.confirmations.confirm({
+      title: this.t('gyms.equipment.removeTitle', { name: device.name }),
+      message: this.t('gyms.equipment.adminRemoveText'),
+      confirmLabel: this.t('gyms.equipment.adminRemove'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    await this.store.removeAsAdmin(device);
+    await this.removed(device);
+  }
+
+  private async removed(device: GymEquipment): Promise<void> {
+    this.toast.show(this.t('gyms.equipment.removed', { name: device.name }));
+    await this.backStack.beforeNavigation();
+    await this.router.navigate(['/gyms', this.id()], { replaceUrl: true });
+  }
+
+  private voteText(device: GymEquipment): string {
+    const needed = device.removalVotesNeeded ?? 2;
+    return this.t(device.removalVoter ? 'gyms.equipment.voted' : 'gyms.equipment.votedWithoutTie', {
+      name: device.name,
+      needed,
+    });
   }
 
   protected async addExercises(device: GymEquipment): Promise<void> {

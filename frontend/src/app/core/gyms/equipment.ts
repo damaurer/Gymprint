@@ -142,6 +142,14 @@ export interface GymEquipment {
   readonly pendingEffectiveAt?: string | null;
   /** Andere als die Person haben gemeldet (dann entscheidet ihre Antwort mit). */
   readonly pendingByOthers?: boolean;
+  /** Die Person darf das Gerät sofort entfernen: selbst hinzugefügt oder nie bestätigt (ADR 0119). */
+  readonly removable?: boolean;
+  /** Ihre Stimme zum Entfernen zählt: Gym ist ihr festes Gym oder Favorit (ADR 0119). */
+  readonly removalVoter?: boolean;
+  /** Offene Stimmen zum Entfernen von Personen mit Bezug zum Gym. */
+  readonly removalVotes?: number;
+  /** So viele Stimmen entfernen das Gerät für alle. */
+  readonly removalVotesNeeded?: number;
   readonly updatedAt?: string | null;
 }
 

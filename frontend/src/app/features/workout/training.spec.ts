@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ExerciseMediaService } from '../../core/exercises/exercise-media.service';
 import { CurrentGymService } from '../../core/gyms/current-gym.service';
 import type { GymEquipment } from '../../core/gyms/equipment';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
@@ -33,6 +34,7 @@ import { Subject } from 'rxjs';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
+import { HowToSheet } from './how-to-sheet';
 import { SetEditSheet } from './set-edit-sheet';
 import { TrackingTypeSheet } from '../plans/tracking-type-sheet';
 import { CONFIRM_BAND_MS, Training, UNSAVED_STATE_KEY } from './training';
@@ -105,6 +107,8 @@ async function setup(
     interpret?: (context: InterpretContext) => Promise<Interpretation | null>;
     coach?: { canSend?: boolean };
     announce?: { rest?: boolean; next?: boolean };
+    /** Animationen im Manifest (ADR 0118); fehlt = keine. */
+    media?: boolean;
   } = {},
 ) {
   const clock = { now: START_NOW };
@@ -144,6 +148,21 @@ async function setup(
     }),
   };
   const upkeep = { reportSkip: vi.fn().mockResolvedValue('none') };
+  const media = {
+    loaded: signal(true),
+    media: vi.fn(() =>
+      options.media
+        ? {
+            webm: '/exercise-media/ex-squat-1.webm',
+            video: '/exercise-media/ex-squat-1.mp4',
+            poster: '/exercise-media/ex-squat-1.webp',
+            pattern: false,
+          }
+        : null,
+    ),
+    autoplay: () => false,
+    preload: vi.fn().mockResolvedValue(undefined),
+  };
   const open = vi.fn().mockReturnValue({ result: Promise.resolve(sheetResult), close: vi.fn() });
   const currentGym = {
     current: signal({ gymId: workout.gymId ?? null, source: workout.gymSource ?? 'none' }),
@@ -209,6 +228,7 @@ async function setup(
       },
       { provide: CurrentGymService, useValue: currentGym },
       { provide: EquipmentUpkeepService, useValue: upkeep },
+      { provide: ExerciseMediaService, useValue: media },
       {
         provide: ProgramService,
         useValue: {
@@ -264,6 +284,7 @@ async function setup(
     interpreter,
     coach,
     coachRun,
+    media,
   };
 }
 
@@ -1018,6 +1039,61 @@ describe('Training', () => {
       expect(
         within(screen.getByTestId('active-set')).getByRole('spinbutton', { name: 'Unterstützung' }),
       ).toBeTruthy();
+    });
+  });
+
+  describe('Ausführung im Training (ADR 0118)', () => {
+    const SQUAT = {
+      id: 'e-a',
+      slug: 'ex-squat',
+      movementPattern: 'squat',
+      equipment: 'barbell',
+      descriptionDe: 'Füße schulterbreit, Rücken gerade.',
+      descriptionEn: null,
+      defaultTrackingType: 'reps_weight',
+      trackingTypes: ['reps_weight'],
+    };
+
+    it('zeigt neben der aktuellen Übung den Clip und öffnet die Ausführung groß mit Beschreibung', async () => {
+      const { fixture, open, container } = await setup(WORKOUT, undefined, [], {
+        library: SQUAT,
+        media: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const howTo = screen.getByTestId('how-to');
+      expect(within(howTo).getByLabelText('Animation der Übung Klimmzüge')).toBeTruthy();
+      // Nur die aktuelle Übung zeigt ihren Clip
+      expect(screen.getAllByTestId('how-to')).toHaveLength(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Ausführung ansehen: Klimmzüge' }));
+      expect(open).toHaveBeenCalledWith(
+        HowToSheet,
+        expect.objectContaining({
+          data: {
+            exercise: SQUAT,
+            name: 'Klimmzüge',
+            description: 'Füße schulterbreit, Rücken gerade.',
+          },
+        }),
+      );
+      await expectNoA11yViolations(container);
+    });
+
+    it('lädt die Animationen aller Übungen der Einheit beim Start vorab', async () => {
+      const { fixture, media } = await setup(WORKOUT, undefined, [], {
+        library: SQUAT,
+        media: true,
+      });
+      await fixture.whenStable();
+      expect(media.preload).toHaveBeenCalledTimes(1);
+      expect(media.preload).toHaveBeenCalledWith([SQUAT, SQUAT]);
+    });
+
+    it('lässt die Zeile weg, wenn die Übung nicht in der Bibliothek steht', async () => {
+      const { fixture } = await setup(WORKOUT, undefined, [], { media: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(screen.queryByTestId('how-to')).toBeNull();
     });
   });
 

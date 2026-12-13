@@ -1,6 +1,8 @@
 package app.gymprint.gym.web.rest;
 
 import app.gymprint.account.service.CurrentUserService;
+import app.gymprint.gym.service.EquipmentDtos.GymEquipmentDto;
+import app.gymprint.gym.service.GymEquipmentService;
 import app.gymprint.gym.service.GymDtos.GymPageDto;
 import app.gymprint.gym.service.GymMerge;
 import app.gymprint.gym.service.GymMerge.MergeResultDto;
@@ -38,10 +40,12 @@ public class GymModerationResource {
     private final GymModeration moderation;
     private final GymMerge merges;
     private final GymService gyms;
+    private final GymEquipmentService equipment;
     private final CurrentUserService currentUser;
 
-    public GymModerationResource(GymModeration moderation, GymMerge merges, GymService gyms, CurrentUserService currentUser) {
+    public GymModerationResource(GymModeration moderation, GymMerge merges, GymService gyms, GymEquipmentService equipment, CurrentUserService currentUser) {
         this.moderation = moderation;
+        this.equipment = equipment;
         this.merges = merges;
         this.gyms = gyms;
         this.currentUser = currentUser;
@@ -94,6 +98,12 @@ public class GymModerationResource {
     @PostMapping("/{id}/merge")
     public MergeResultDto merge(@PathVariable UUID id, @Valid @RequestBody MergeRequest request) {
         return merges.merge(currentUser.ownerId(), id, request.targetId());
+    }
+
+    /** Entfernt ein Gerät aus seinem Gym, sofort und für alle (ADR 0119); im Verlauf „von der Administration“. */
+    @PostMapping("/equipment/{id}/remove")
+    public GymEquipmentDto removeEquipment(@PathVariable UUID id) {
+        return equipment.removeByAdmin(currentUser.ownerId(), id);
     }
 
     @GetMapping("/bans")

@@ -99,7 +99,7 @@ Direkt unter der Kopfzeile erscheint bei Bedarf eine schmale Statuszeile. Sie ze
 - **„Offline – alles außer KI verfügbar“**, wenn keine Verbindung besteht,
 - wie viele Änderungen noch nicht übertragen sind („3 Änderungen nicht übertragen“),
 - offene Konflikte („1 Konflikt“), wenn dieselbe Sache auf zwei Geräten unterschiedlich geändert wurde,
-- **„Neue Version verfügbar“** mit **„Neu laden“**. Die neue Version startet erst, wenn alle Änderungen gesichert sind; nicht übertragene Trainingsdaten bleiben erhalten,
+- **„Neue Version verfügbar“** mit **„Neu laden“**. Die neue Version startet erst, wenn alle Änderungen gesichert sind; nicht übertragene Trainingsdaten bleiben erhalten. Einmal je App-Start bietet zusätzlich eine kurze Meldung „Jetzt aktualisieren“ an; ohne Tippen startet die neue Version, wenn du die App ganz schließt und wieder öffnest,
 - **„Sitzung abgelaufen – deine Daten bleiben auf dem Gerät“** mit **„Erneut anmelden“**. Eine abgelaufene Sitzung löscht nie Daten auf dem Gerät.
 
 Antippen der Statuszeile öffnet das Blatt **„Abgleich“**: wann zuletzt abgeglichen wurde, wie viele Änderungen noch warten, **„Jetzt abgleichen“** (nur online) und unter **„Braucht deine Entscheidung“** die Konflikte. **„Fassung wählen“** zeigt beide Fassungen nebeneinander, du wählst eine. Verworfene oder vom Server abgelehnte Änderungen stehen dort mit Grund und lassen sich mit „Verstanden“ quittieren.
@@ -789,12 +789,14 @@ Gymprint weiß, in welchem Gym du trainierst und welche Geräte dort stehen. Dar
 - **„Weitere Aktionen“** in der Kopfzeile: **„Verlauf“**, **„Angaben ändern“** (Name, Adresse; jede Änderung steht im Verlauf) und **„Melden“** (Gründe „Falsche Angaben“, „Absichtlich verfälscht“, „Gibt es nicht“, „Doppelt angelegt“, „Anderes“; „Niemand außer der Moderation sieht, wer gemeldet hat.“). Bei Homegyms zusätzlich „Teilen“, „Homegym löschen“ bzw. „Nicht mehr mitnutzen“ (9.6).
 - **Reiter „Geräte“:** Geräte nach Bereichen gruppiert (z. B. „Kabel und Züge“). Jede Zeile zeigt links ein Bild des Gerätetyps (z. B. Kurzhantel, Maschine, Kabelzug, Laufband), daneben Name, Anzahl („2×“), Gewichtsbereich und Schrittweite („2,5–80 kg · Schritt 2,5“), Status (In Betrieb, Defekt, Nicht mehr da) und die Zahl der Übungen; Geräte ohne Übungen tragen „Übungen fehlen“.
   - **„ungeprüft“** steht bei Angaben, die lange niemand bestätigt hat. Die Schaltfläche **„Stimmt“** daneben bestätigt sie mit einem Tippen.
-  - **Wischen** auf einer Zeile bietet **„Defekt“** und **„Nicht mehr da“**; dasselbe gibt es im Menü der Zeile („Aktionen für …“), dazu „Aus dem Gym nehmen“.
+  - **Wischen** auf einer Zeile bietet **„Defekt“** und **„Nicht mehr da“**; dasselbe gibt es im Menü der Zeile („Aktionen für …“), dazu **„Aus dem Gym nehmen“** für Geräte, die du selbst hinzugefügt hast, sonst **„Falsch zugeordnet“**.
   - **Antippen** öffnet das Gerät zum Bearbeiten (9.5).
 - **Reiter „Ausführbare Übungen“:** alle Übungen, die mit den Geräten dieses Gyms gehen, mit Suche, Muskelgruppen-Filter und „über Kabelturm“ bzw. „ohne Gerät“. **„Hier nicht möglich“** schließt eine Übung für dieses Gym aus; unter „Ausgeschlossen“ lässt sie sich **„Wieder zulassen“**.
 - **„Gerät hinzufügen“** öffnet das Blatt aus 9.3.
 
-**Wann wirkt eine Meldung?** Meldest du ein Gerät als defekt oder nicht mehr da, gilt das für dich sofort (dein Programm berücksichtigt es). Für alle anderen gilt es, sobald eine zweite Person es bestätigt oder nach einer Frist niemand widerspricht („Gemeldet: defekt · wirksam für alle ab …“). Im eigenen Homegym gilt es sofort für alle. „Wieder in Betrieb“ gilt sofort. Erfolgreich trainierte Übungen bestätigen die verwendeten Geräte automatisch.
+**Wann wirkt eine Meldung?** Meldest du ein Gerät als defekt oder nicht mehr da, gilt das für dich sofort (dein Programm berücksichtigt es). „Defekt“ gilt für alle anderen, sobald eine zweite Person es bestätigt oder nach einer Frist niemand widerspricht („Gemeldet: defekt · wirksam für alle ab …“). Im eigenen Homegym gilt es sofort für alle. „Wieder in Betrieb“ gilt sofort. Erfolgreich trainierte Übungen bestätigen die verwendeten Geräte automatisch.
+
+**Falsch zugeordnete Geräte entfernen:** Ein Gerät, das du selbst hinzugefügt hast, nimmst du mit „Aus dem Gym nehmen“ sofort für alle heraus. Hat es jemand anderes hinzugefügt, stimmst du mit „Falsch zugeordnet“ (oder „Nicht mehr da“) für das Entfernen. Für dich ist es dann sofort weg; für alle verschwindet es, sobald zwei Personen zugestimmt haben, die dieses Gym als festes Gym oder Favorit haben („Gemeldet: nicht da oder falsch zugeordnet · 1 von 2 Stimmen“). Eine Frist gibt es dabei nicht, und „Stimmt“ von jemand anderem hebt die Stimmen auf. Die Administration kann jedes Gerät sofort entfernen. Entfernte Geräte lassen sich im Änderungsverlauf wiederherstellen.
 
 **Verlauf** (`GymVerlauf`, Titel „Änderungsverlauf“): alle Änderungen nach Tagen („Heute“, „Gestern“) mit Feld, altem und neuem Wert („Gewicht bis 50 kg → 40 kg“), „von einem Mitglied“ bzw. „von der Administration“, nie mit Namen. Filter „Gerät“. **„Rückgängig“** nimmt eine Änderung zurück; wurde der Wert inzwischen erneut geändert, fragt „Inzwischen geändert“ nach („Trotzdem rückgängig“, „Nicht rückgängig“). **„Melden“** je Zeile meldet eine einzelne Änderung.
 
@@ -859,6 +861,7 @@ Das neue Gerät ist sofort nutzbar. Die Administration prüft neue Gerätedatens
 - Herkunft und Stand als kleine Zeile („von Mitgliedern erfasst · Stand 12.11.2026“).
 - **„Gewichte“:** große Zahleneingaben für Gewicht von, bis und Schrittweite. Weicht ein Wert vom Gerätedatensatz ab (z. B. Kurzhanteln hier nur bis 30 kg), trägt er „weicht vom Gerätedatensatz ab (50 kg)“ und **„Wert des Datensatzes wiederherstellen“**. Dein Wert bleibt erhalten, wenn sich der Datensatz ändert.
 - **„Status“** als drei Chips: In Betrieb, Defekt, Nicht mehr da. „Deine Meldung gilt für dich sofort, für alle ab …, wenn niemand widerspricht.“
+- **„Falsch zugeordnet?“** erklärt, wie du das Gerät loswirst: „Aus dem Gym nehmen“, wenn du es hinzugefügt hast, sonst „Falsch zugeordnet“ als Stimme mit dem Stand der Stimmen; die Administration sieht zusätzlich „Als Administration entfernen“.
 - **„Übungen an diesem Gerät · 6“** mit **„Übungen ergänzen“**. Beim Ergänzen wählst du „Wo die Übungen gelten“: **„Für dieses Gerät überall“** (Standard) oder **„Nur in diesem Gym“**. Je Übung **„Ausschließen“** (nur hier, „hier ausgeschlossen“) oder „Entfernen“.
 - **„Speichern“**.
 

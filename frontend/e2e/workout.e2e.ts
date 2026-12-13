@@ -395,6 +395,69 @@ test.describe('Aktives Training', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Kniebeuge' })).toBeVisible();
   });
 
+  test('zeigt die Ausführung der aktuellen Übung und hält die Animationen der Einheit offline bereit (ADR 0118)', async ({
+    browser,
+  }, info) => {
+    test.slow();
+    const { context, page } = await person(browser, info);
+    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken']);
+    await waitForServiceWorker(page);
+    await page
+      .getByTestId('plan-list')
+      .getByRole('link', { name: `${plan} starten` })
+      .click();
+    await expect(page).toHaveURL(/\/workout$/);
+
+    // Beim Start vorab geladen: Standbild und Clip beider Übungen liegen in der Ablage des Service Workers
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async () => {
+            const cache = await caches.open('gp-exercise-media');
+            return (await cache.keys())
+              .map((request) => new URL(request.url).pathname)
+              .filter((path) => /\.(webp|webm|mp4)$/.test(path)).length;
+          }),
+        { timeout: 20_000 },
+      )
+      .toBeGreaterThanOrEqual(4);
+
+    // Eine Spalte (Smartphone, schmaler Desktop) oder drei Spalten (Tablet quer)
+    const howTo = page.getByTestId('how-to');
+    await expect(howTo.or(page.getByTestId('how-to-card'))).toBeVisible();
+    const single = (await howTo.count()) > 0;
+    if (single) {
+      // Eine Spalte: kleiner Clip neben der Übung, groß mit Beschreibung im Sheet
+      await expect(howTo.getByLabel('Animation der Übung Kniebeuge')).toBeVisible();
+      await howTo.getByRole('button', { name: 'Ausführung ansehen: Kniebeuge' }).click();
+      const sheet = page.getByRole('dialog', { name: 'Kniebeuge' });
+      await expect(sheet.getByLabel('Animation der Übung Kniebeuge')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(sheet).toBeHidden();
+    } else {
+      // Drei Spalten: Clip in der Karte „Ausführung“ der rechten Spalte
+      const card = page.getByTestId('how-to-card');
+      await expect(card.getByLabel('Animation der Übung Kniebeuge')).toBeVisible();
+    }
+
+    // Offline wechselt die nächste Übung ihren Clip aus der Ablage, ohne Hinweis auf fehlende Verbindung
+    await context.setOffline(true);
+    if (single) {
+      await page.getByRole('button', { name: /^Bankdrücken/ }).click();
+    } else {
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('n');
+    }
+    const next = page.getByLabel('Animation der Übung Bankdrücken');
+    await expect(next).toBeVisible();
+    await expect
+      .poll(() => next.evaluate((video: HTMLVideoElement) => video.readyState), { timeout: 10_000 })
+      .toBeGreaterThanOrEqual(1);
+    await expect(
+      page.getByText('Die Animation ist gerade nicht verfügbar.', { exact: false }),
+    ).toHaveCount(0);
+  });
+
   test('Pause läuft über Neuladen weiter, endet zur richtigen Zeit und lässt sich verlängern und überspringen', async ({
     browser,
   }, info) => {

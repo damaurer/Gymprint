@@ -197,7 +197,7 @@
       "reported": {
         "available": "{{name}} is working again.",
         "defective": "{{name}} reported as broken. It applies to you right away and to everyone after a second report or 48 hours.",
-        "removed": "{{name}} reported as gone. It applies to you right away and to everyone after a second report or 48 hours."
+        "removed": "{{name}} reported as “no longer there”."
       },
       "remove": "Remove from gym",
       "removed": "{{name}} is no longer in the gym.",
@@ -207,7 +207,14 @@
         "rejected": "rejected",
         "discard": "Discard"
       },
-      "pendingBadge": "reported"
+      "pendingBadge": "reported",
+      "wrongAssignment": "Wrongly assigned",
+      "adminRemove": "Remove as administrator",
+      "removeTitle": "Take {{name}} out of the gym?",
+      "removeText": "The device disappears from this gym for everyone. You can restore it from the history.",
+      "adminRemoveText": "The device disappears from this gym for everyone right away. The history shows “by the administration”.",
+      "voted": "Your vote to remove {{name}} counts. It is gone for you now, and for everyone once {{needed}} people agree.",
+      "votedWithoutTie": "{{name}} is gone for you. Your vote only counts if this gym is your home gym or a favourite; it is removed for everyone at {{needed}} votes."
     },
     "add": {
       "title": "Add equipment",
@@ -323,7 +330,14 @@
         "removed": "gone"
       },
       "deviatesManufacturer": "differs from the manufacturer ({{value}})",
-      "restoreManufacturer": "Restore manufacturer value"
+      "restoreManufacturer": "Restore manufacturer value",
+      "removal": "Wrongly assigned?",
+      "removalAtOnce": "Is this device not in this gym? You added it or it is unchecked, so you can take it out for everyone right away.",
+      "removalVote": "Is this device not in this gym? Vote to remove it. It disappears for everyone once {{needed}} people with this gym as their home gym or favourite agree (so far {{votes}}). “Correct” cancels the votes.",
+      "removalVoted": "You voted to remove it: {{votes}} of {{needed}} votes.",
+      "removalNoTie": "Your vote only counts if this gym is your home gym or a favourite.",
+      "ownRemovalVote": "Removed for you · {{votes}} of {{needed}} votes for everyone",
+      "pendingRemoval": "Reported: not here or wrongly assigned · {{votes}} of {{needed}} votes"
     },
     "setup": {
       "count": "{{count}} pieces of equipment recorded",

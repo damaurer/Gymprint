@@ -206,7 +206,8 @@
       "sourceTrialMissing": "Erst einen Probelauf mit den aktuellen Daten machen, dann aktivieren.",
       "sourceFileInvalid": "Die Datei ließ sich nicht lesen.",
       "sourceNothingToCheck": "Erst eine Datei hochladen.",
-      "sourceRunning": "Es läuft gerade eine Abfrage dieser Quelle. Bitte warten, bis sie fertig ist."
+      "sourceRunning": "Es läuft gerade eine Abfrage dieser Quelle. Bitte warten, bis sie fertig ist.",
+      "removalNotAllowed": "Ein Gerät sofort herausnehmen dürfen nur die Administration und wer es hinzugefügt hat. Stimme stattdessen für das Entfernen."
     },
     "equipment": {
       "exerciseUnavailable": "Eine der gewählten Übungen ist nicht verfügbar.",
@@ -714,6 +715,8 @@
     "noSetsYet": "Noch kein Satz erfasst.",
     "noHistory": "Noch kein früheres Training mit dieser Übung.",
     "howTo": "Ausführung",
+    "howToOpen": "Ausführung ansehen: {{name}}",
+    "howToShow": "Ausführung ansehen",
     "allDone": "Alle Sätze dieser Übung sind erledigt.",
     "exercise": {
       "count": "{{done}} von {{total}} Sätzen",
@@ -1331,7 +1334,9 @@
   },
   "pwa": {
     "update": {
-      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen."
+      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen.",
+      "ready": "Eine neue Version von Gymprint ist da.",
+      "apply": "Jetzt aktualisieren"
     },
     "install": {
       "title": "App installieren",

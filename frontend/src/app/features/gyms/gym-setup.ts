@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
-import type { Gym } from '../../core/gyms/gym';
+import { type Gym, isHomegym } from '../../core/gyms/gym';
 import { EquipmentStore } from '../../core/gyms/equipment.service';
 import { ExecutabilityService } from '../../core/gyms/executability.service';
 import { GymStore } from '../../core/gyms/gym.service';
@@ -46,7 +46,12 @@ import { SourceSheet, type SourceSheetData } from './source-sheet';
           <h2 id="gym-setup-title" class="title">{{ g.name }}</h2>
           <p class="counter" role="status" data-testid="gym-setup-count">{{ countText() }}</p>
           @if (items().length > 0) {
-            <gp-equipment-list [gymId]="g.id" [items]="items()" [wide]="wide()" />
+            <gp-equipment-list
+              [gymId]="g.id"
+              [items]="items()"
+              [wide]="wide()"
+              [homegym]="homegym(g)"
+            />
           } @else {
             <gp-empty-state
               icon="location"
@@ -145,6 +150,10 @@ import { SourceSheet, type SourceSheetData } from './source-sheet';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GymSetup {
+  protected homegym(gym: Gym): boolean {
+    return isHomegym(gym);
+  }
+
   private readonly gyms = inject(GymStore);
   private readonly equipment = inject(EquipmentStore);
   private readonly adder = inject(EquipmentAdder);
