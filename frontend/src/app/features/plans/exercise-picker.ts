@@ -169,6 +169,7 @@ const ROW_HEIGHT = 72;
               <button
                 type="button"
                 class="row"
+                data-testid="picker-row"
                 [class.chosen]="chosen"
                 [attr.aria-pressed]="chosen"
                 [disabled]="!chosen && left() === 0"

@@ -266,7 +266,7 @@ test.describe('Gym im Training (#86)', () => {
     await page.getByTestId('plan-add-exercise').click();
     const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
     await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill('Bankdrücken');
-    const first = picker.getByTestId('picker-list').getByRole('button').first();
+    const first = picker.getByTestId('picker-list').getByTestId('picker-row').first();
     await expect(first).toContainText('Bankdrücken');
     await first.click();
     await picker.getByTestId('picker-done').click();

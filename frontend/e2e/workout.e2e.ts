@@ -62,7 +62,7 @@ async function createPlan(page: Page, queries: string[]): Promise<string> {
   for (const query of queries) {
     await sheet.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
     // Erst klicken, wenn die Liste zur Suche passt; sonst landet ein Treffer der vorigen Suche im Plan
-    const first = sheet.getByTestId('picker-list').getByRole('button').first();
+    const first = sheet.getByTestId('picker-list').getByTestId('picker-row').first();
     await expect(first).toContainText(query);
     await first.click();
   }
@@ -891,7 +891,7 @@ test.describe('Gruppen im Training (#70)', () => {
     const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
     for (const query of ['Kniebeuge', 'Bankdrücken']) {
       await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill(query);
-      const first = picker.getByTestId('picker-list').getByRole('button').first();
+      const first = picker.getByTestId('picker-list').getByTestId('picker-row').first();
       await expect(first).toContainText(query);
       await first.click();
     }
@@ -1183,7 +1183,7 @@ test.describe('Training anpassen und Gerät wechseln (#72)', () => {
     await page.getByTestId('add-exercise').click();
     const picker = page.getByRole('dialog', { name: 'Übung hinzufügen' });
     await picker.getByRole('searchbox', { name: 'Übungen suchen' }).fill('Rudern');
-    const first = picker.getByTestId('picker-list').getByRole('button').first();
+    const first = picker.getByTestId('picker-list').getByTestId('picker-row').first();
     await expect(first).toContainText('Rudern');
     await first.click();
     await picker.getByTestId('picker-done').click();
