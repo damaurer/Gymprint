@@ -16,7 +16,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import type { LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ExerciseMediaService } from '../../core/exercises/exercise-media.service';
 import {
   changedEntries,
   equipmentText,
@@ -179,6 +181,7 @@ import {
   type TrackingTypeSheetData,
 } from '../plans/tracking-type-sheet';
 import { EquipmentSheet, type EquipmentSheetData } from '../exercises/equipment-sheet';
+import { ExerciseMediaView } from '../exercises/exercise-media';
 import { ExercisePicker, type ExercisePickerData } from '../plans/exercise-picker';
 import { type ReplaceChoice, ReplaceSheet, type ReplaceSheetData } from './replace-sheet';
 import { EquipmentPhotoSheet, type EquipmentPhotoSheetData } from '../gyms/equipment-photo';
@@ -201,6 +204,8 @@ import type { PhaseIntensityChange } from './set-timers';
 import { ValueInputs } from './value-inputs';
 import { VoiceIndicator, VoiceRow } from './voice-control';
 import { CoachAnswer } from './coach-answer';
+import { HowToRow } from './how-to-row';
+import { HowToSheet, type HowToSheetData } from './how-to-sheet';
 import { VoiceCommandsSheet } from './voice-commands-sheet';
 
 /** Höchstzahl der Übungen einer Einheit wie `WorkoutSession.MAX_EXERCISES` auf dem Server. */
@@ -287,7 +292,9 @@ interface Band {
     ActiveSet,
     Button,
     CoachAnswer,
+    ExerciseMediaView,
     GroupBar,
+    HowToRow,
     Icon,
     NgTemplateOutlet,
     RestTimer,
@@ -305,6 +312,7 @@ interface Band {
 export class Training {
   private readonly workouts = inject(WorkoutService);
   private readonly library = inject(ExerciseLibraryService);
+  private readonly media = inject(ExerciseMediaService);
   private readonly executability = inject(ExecutabilityService);
   private readonly equipment = inject(EquipmentStore);
   private readonly upkeep = inject(EquipmentUpkeepService);
@@ -358,6 +366,8 @@ export class Training {
   protected readonly columns = signal(false);
   /** Beschreibung der aktuellen Übung für die rechte Spalte auf dem Tablet. */
   protected readonly description = signal<string | null>(null);
+  /** Aktuelle Übung aus der Bibliothek für Animation und Beschreibung (ADR 0118). */
+  protected readonly currentEntry = signal<LibraryExercise | null>(null);
 
   protected readonly phase = computed(() => phaseOf(this.state()));
 
@@ -712,8 +722,20 @@ export class Training {
     effect(() => {
       const exercise = this.current();
       const language = this.language();
-      if (!this.columns() || !exercise) return;
-      untracked(() => void this.loadDescription(exercise.exerciseId, language));
+      if (!exercise) {
+        this.currentEntry.set(null);
+        return;
+      }
+      untracked(() => void this.loadCurrent(exercise.exerciseId, language));
+    });
+    // Animationen der Einheit vorab laden, damit sie im Gym auch ohne Netz sofort laufen (ADR 0118)
+    let preloaded = '';
+    effect(() => {
+      const ids = [...new Set(this.state().exercises.map((exercise) => exercise.exerciseId))];
+      const key = ids.join(',');
+      if (key === preloaded || this.readOnly()) return;
+      preloaded = key;
+      untracked(() => void this.preloadMedia(ids));
     });
 
     // Gym nicht gespiegelt (#86): Geräte und Anpassungen einmal laden und lokal zwischenspeichern
@@ -2575,9 +2597,27 @@ export class Training {
     }
   }
 
-  private async loadDescription(exerciseId: string, language: string): Promise<void> {
-    const exercise = await this.library.find(exerciseId);
+  /** Ausführung groß mit Beschreibung, ohne das Training zu verlassen. */
+  protected openHowTo(exercise: WorkoutExercise): void {
+    const entry = this.currentEntry();
+    if (!entry) return;
+    this.sheets.open<void, HowToSheetData>(HowToSheet, {
+      data: { exercise: entry, name: exercise.exerciseName, description: this.description() },
+      label: exercise.exerciseName,
+    });
+  }
+
+  private async preloadMedia(ids: readonly string[]): Promise<void> {
+    const entries = await Promise.all(
+      ids.map((id) => this.library.find(id).catch(() => undefined)),
+    );
+    await this.media.preload(entries);
+  }
+
+  private async loadCurrent(exerciseId: string, language: string): Promise<void> {
+    const exercise = await this.library.find(exerciseId).catch(() => undefined);
     if (this.current()?.exerciseId !== exerciseId) return;
+    this.currentEntry.set(exercise ?? null);
     this.description.set(
       (language === 'de' ? exercise?.descriptionDe : exercise?.descriptionEn) ??
         exercise?.descriptionDe ??

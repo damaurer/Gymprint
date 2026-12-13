@@ -693,10 +693,16 @@
             <p class="muted">{{ 'workout.noHistory' | translate }}</p>
           }
         </section>
-        @if (description(); as description) {
-          <section class="card">
+        @if (currentEntry() || description()) {
+          <section class="card" data-testid="how-to-card">
             <h3 class="card-title">{{ 'workout.howTo' | translate }}</h3>
-            <p class="description">{{ description }}</p>
+            @if (currentEntry(); as entry) {
+              <!-- Animation aus der Blender-Pipeline (ADR 0118), während des Trainings sichtbar -->
+              <gp-exercise-media [exercise]="entry" [name]="exercise.exerciseName" />
+            }
+            @if (description(); as description) {
+              <p class="description">{{ description }}</p>
+            }
           </section>
         }
       }
@@ -739,6 +745,15 @@
         </h2>
         @if (i === state().currentIndex) {
           <div class="panel" [id]="'workout-exercise-' + i">
+            @if (currentEntry(); as entry) {
+              <!-- Kleiner Clip neben der Übung, groß mit Beschreibung im Sheet (ADR 0118) -->
+              <gp-how-to-row
+                data-testid="how-to"
+                [exercise]="entry"
+                [name]="exercise.exerciseName"
+                (opened)="openHowTo(exercise)"
+              />
+            }
             <ng-container
               [ngTemplateOutlet]="equipmentRow"
               [ngTemplateOutletContext]="{ $implicit: exercise }"

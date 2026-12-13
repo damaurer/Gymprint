@@ -714,6 +714,8 @@
     "noSetsYet": "Noch kein Satz erfasst.",
     "noHistory": "Noch kein früheres Training mit dieser Übung.",
     "howTo": "Ausführung",
+    "howToOpen": "Ausführung ansehen: {{name}}",
+    "howToShow": "Ausführung ansehen",
     "allDone": "Alle Sätze dieser Übung sind erledigt.",
     "exercise": {
       "count": "{{done}} von {{total}} Sätzen",

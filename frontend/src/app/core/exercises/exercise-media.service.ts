@@ -21,6 +21,7 @@ interface NavigatorWithConnection {
 /**
  * Animationen der Übungen im Client (ADR 0118): lädt das Manifest einmal beim ersten Bedarf (der Service Worker hält
  * es offline bereit) und sagt, ob Clips von selbst starten dürfen. Medien nur über diesen Dienst und `gp-exercise-media`.
+ * `preload` holt Standbilder und Clips eines Trainings vorab, damit sie im Gym auch ohne Netz sofort laufen.
  */
 @Injectable({ providedIn: 'root' })
 export class ExerciseMediaService {
@@ -28,6 +29,8 @@ export class ExerciseMediaService {
   private readonly preferences = inject(PreferencesService);
   private readonly window = inject(DOCUMENT).defaultView;
 
+  private readonly document = inject(DOCUMENT);
+  private readonly preloaded = new Set<string>();
   private readonly manifestState = signal<ExerciseMediaManifest | null>(null);
   private readonly loadedState = signal(false);
   private loading: Promise<void> | null = null;
@@ -48,10 +51,48 @@ export class ExerciseMediaService {
 
   /** Ob Clips von selbst starten dürfen. */
   autoplay(): boolean {
-    const saveData =
-      (this.window?.navigator as NavigatorWithConnection | undefined)?.connection?.saveData ===
-      true;
-    return autoplayAllowed({ reduceMotion: this.reducedMotion(), saveData });
+    return autoplayAllowed({ reduceMotion: this.reducedMotion(), saveData: this.saveData() });
+  }
+
+  /**
+   * Lädt Standbild und Clip (das Format, das der Browser abspielt) der Übungen nacheinander; der Service Worker legt sie
+   * ab (`gp-exercise-media`), sonst der HTTP-Cache (Dateinamen mit Prüfsumme, unveränderlich). Im Datensparmodus nichts;
+   * Fehler übergeht es, die Anzeige lädt dann beim Öffnen.
+   */
+  async preload(subjects: readonly (ExerciseMediaSubject | null | undefined)[]): Promise<void> {
+    if (this.saveData()) return;
+    this.ensureLoaded();
+    await this.loading;
+    const manifest = this.manifestState();
+    if (!manifest) return;
+    const webm = this.playsWebm();
+    const urls = new Set<string>();
+    for (const subject of subjects) {
+      const media = mediaFor(manifest, subject);
+      if (!media) continue;
+      urls.add(media.poster);
+      urls.add(webm ? media.webm : media.video);
+    }
+    for (const url of urls) {
+      if (this.preloaded.has(url)) continue;
+      this.preloaded.add(url);
+      try {
+        await firstValueFrom(this.http.get(url, { responseType: 'blob' }));
+      } catch {
+        this.preloaded.delete(url);
+      }
+    }
+  }
+
+  private saveData(): boolean {
+    return (
+      (this.window?.navigator as NavigatorWithConnection | undefined)?.connection?.saveData === true
+    );
+  }
+
+  /** Wie `<source>` in `gp-exercise-media`: WebM (VP9) zuerst, sonst MP4. */
+  private playsWebm(): boolean {
+    return this.document.createElement('video').canPlayType?.('video/webm; codecs=vp9') !== '';
   }
 
   private ensureLoaded(): void {
