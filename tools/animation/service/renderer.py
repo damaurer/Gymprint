@@ -155,6 +155,13 @@ def load_state(queue, media):
         for template_id in variants.values():
             templates[template_id] = load(os.path.join(ANIM, 'uebungen', template_id + '.json'))
     jobs = plan(requests, muster, templates, own)
+    # Clips des Stapellaufs, die die App schon mitbringt (gleicher Schlüssel), braucht das Volume nicht
+    app = read_json(os.environ.get('APP_MANIFEST') or next(
+        (p for p in (os.path.join(ANIM, 'app-manifest.json'),
+                     os.path.join(ANIM, '..', '..', 'frontend', 'public', 'exercise-media', 'manifest.json'))
+         if os.path.exists(p)), ''), {}).get('clips', {})
+    jobs = {slug: job for slug, job in jobs.items()
+            if not app.get(slug, {}).get('webm', '').startswith(job[0] + '-')}
     template_of = {r['slug']: template_for(muster, r) for r in requests if r['slug'] in jobs}
     manifest = read_json(os.path.join(media, 'manifest.json'), {})
     clips = manifest.get('clips', {}) if manifest.get('version') == 2 else {}

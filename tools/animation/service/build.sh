@@ -9,6 +9,8 @@ work=${2:-$(mktemp -d)}
 context=$(mktemp -d)
 trap 'rm -rf "$context"' EXIT
 cp "$here/render.py" "$here/exfile.py" "$here/muster.json" "$work/rig_oa.blend" "$context/"
+# Clips, die die App schon mitbringt (Stapellauf), rendert der Dienst nicht noch einmal
+cp "$here/../../frontend/public/exercise-media/manifest.json" "$context/app-manifest.json"
 cp -r "$here/uebungen" "$context/uebungen"
 mkdir "$context/service" && cp "$here/service/renderer.py" "$context/service/"
 docker build -f "$here/service/Dockerfile" -t "$tag" "$context"

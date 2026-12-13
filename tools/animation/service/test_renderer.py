@@ -108,6 +108,19 @@ class RendererTest(unittest.TestCase):
         self.assertEqual(renderer.run_batch(self.queue, self.media, 'rig', render_many_fn=render_many), 0)
         self.assertEqual(sorted(self.manifest()['clips']), ['ex-a', 'ex-b', 'ex-c', 'ex-d'])
 
+    def test_skips_clips_the_app_already_brings(self):
+        self.requests([{'slug': 'ex-a', 'movementPattern': 'squat', 'equipment': 'barbell', 'muscleGroups': ['quads']},
+                       {'slug': 'ex-b', 'movementPattern': 'squat', 'equipment': 'barbell', 'muscleGroups': ['glutes']}])
+        key = renderer.load_state(self.queue, self.media)[0]['ex-a'][0]
+        app = os.path.join(self.queue, 'app.json')
+        json.dump({'clips': {'ex-a': {'webm': key + '-12345678.webm'}, 'ex-b': {'webm': 'auto-00000000-1.webm'}}},
+                  open(app, 'w'))
+        os.environ['APP_MANIFEST'] = app
+        try:
+            self.assertEqual(sorted(renderer.load_state(self.queue, self.media)[0]), ['ex-b'])
+        finally:
+            del os.environ['APP_MANIFEST']
+
 
 if __name__ == '__main__':
     unittest.main()

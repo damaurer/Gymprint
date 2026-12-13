@@ -87,3 +87,16 @@ Muskelauswahl (#138):
 
 Je Bewegungsmuster (`movementPattern`) entsteht eine Vorlage; Übungen desselben Musters ändern nur Gerät, Griff,
 Kamera und Muskeln. Gerendert wird in Chargen, Maurer sieht je Charge den Kontaktbogen durch.
+
+## Stapellauf für den ganzen Bestand
+
+Ohne Render-Dienst entstehen alle fehlenden Clips des Grundbestands in einem Lauf (ADR 0118). Aufträge aus der Bibliothek
+erzeugen, rendern (Zwischenstand im Manifest, ein Neustart macht weiter), in die App übernehmen:
+
+```
+python3 -c "import json; d=json.load(open('docs/daten/uebungen-grundbestand.json')); json.dump({'exercises': [{'slug': e['id'], 'movementPattern': e.get('movementPattern'), 'equipment': e.get('equipment'), 'muscleGroups': e.get('muscleGroups') or []} for e in d['exercises']]}, open('/tmp/queue/requests.json', 'w'))"
+QUEUE=/tmp/queue MEDIA=/tmp/media RIG=/tmp/anim/rig_oa.blend python3 tools/animation/service/renderer.py --all
+cd frontend && node tools/exercise-media.mjs adopt /tmp/media && node tools/exercise-media.mjs check
+```
+
+`ONLY=<vorlage>,…` beschränkt den Lauf auf einzelne Vorlagen, etwa um ihn auf mehrere Rechner zu verteilen.
