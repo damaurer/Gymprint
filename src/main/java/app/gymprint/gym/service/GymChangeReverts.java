@@ -2,6 +2,7 @@ package app.gymprint.gym.service;
 
 import app.gymprint.gym.domain.EquipmentEnums;
 import app.gymprint.gym.domain.EquipmentEnums.EquipmentStatus;
+import app.gymprint.gym.domain.GymKind;
 import app.gymprint.gym.domain.GymStatus;
 import app.gymprint.gym.repository.ExecutabilityStore;
 import app.gymprint.gym.repository.GymChangeStore;
@@ -23,7 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Rückgängig einer Änderung (#88, FA-GYM-14, ADR 0061): stellt den alten Wert her und schreibt selbst einen Eintrag mit
  * Verweis; der zurückgenommene Eintrag trägt danach „rückgängig gemacht“. Jede Person, die das Gym lesen und pflegen
- * darf, kann zurücknehmen; es zählt für das Tageslimit ({@link GymWriteGuard}).
+ * darf, kann zurücknehmen; es zählt für das Tageslimit ({@link GymWriteGuard}). Ein „hinzugefügt“ oder
+ * „wiederhergestellt“ zurückzunehmen entfernt das Gerät: außerhalb von Homegyms nur für die Administration und wer es
+ * hinzugefügt hat (ADR 0119, sonst 403 {@code gym-equipment-removal-not-allowed}).
  *
  * <p>Hat sich der Wert seither erneut geändert, ist das ein Konflikt mit den Änderungen dazwischen, außer
  * {@code force}: Der Client fragt nach, statt still zu überschreiben. Rückgängig gilt für Stammdaten, Geräte
@@ -100,6 +103,14 @@ public class GymChangeReverts {
         }
         if (row.undoneBy() != null) {
             throw GymErrors.changeReverted();
+        }
+        if (
+            (GymChangeService.EQUIPMENT_ADDED.equals(row.kind()) || GymChangeService.EQUIPMENT_RESTORED.equals(row.kind())) &&
+            !GymKind.HOME.wire().equals(gym.kind()) &&
+            !equipment.mayRemoveAtOnce(viewer, row.equipmentId())
+        ) {
+            // Zurücknehmen hieße entfernen: nur Administration und wer es hinzugefügt hat (ADR 0119)
+            throw GymErrors.removalNotAllowed();
         }
         guard.check(viewer);
         Map<String, Object> oldValue = orEmpty(history.values(row.oldValue()));

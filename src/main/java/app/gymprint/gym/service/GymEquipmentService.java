@@ -520,27 +520,72 @@ public class GymEquipmentService {
         return dtos(viewer, List.of(saved)).getFirst();
     }
 
+    /**
+     * „Aus dem Gym nehmen“ (ADR 0119): sofort, wenn die Person das Gerät hinzugefügt hat oder es nie bestätigt wurde;
+     * sonst ist es eine Stimme zum Entfernen (Meldung „nicht mehr da“, {@link EquipmentReports}).
+     */
     private GymEquipmentDto remove(UUID viewer, GymEquipment item, EquipmentModel model, boolean homegym, Instant reportedAt) {
         if (item.getStatus() == EquipmentStatus.REMOVED) {
             return dtos(viewer, List.of(item)).getFirst();
         }
-        if (!item.isUnverified()) {
+        String way = item.isUnverified() ? "unverified" : viewer.equals(store.addedBy(List.of(item.getId())).get(item.getId())) ? "own" : null;
+        if (way == null) {
             return report(viewer, item, model, EquipmentStatus.REMOVED, homegym, reportedAt);
         }
         guard.count(viewer);
+        return dtos(viewer, List.of(removeNow(viewer, item, way))).getFirst();
+    }
+
+    /**
+     * Darf {@code viewer} das Gerät sofort entfernen (ADR 0119)? Ja, wenn es nie bestätigt wurde oder die Person es
+     * hinzugefügt hat; die Administration ({@link GymModerationScope}) immer. Für Rückgängig von „hinzugefügt“.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    boolean mayRemoveAtOnce(UUID viewer, UUID equipmentId) {
+        if (GymModerationScope.active()) {
+            return true;
+        }
+        GymEquipment item = equipment.findById(equipmentId).orElseThrow(NotFoundException::new);
+        return item.isUnverified() || (viewer != null && viewer.equals(store.addedBy(List.of(equipmentId)).get(equipmentId)));
+    }
+
+    /**
+     * Entfernt ein Gerät durch die Administration (ADR 0119): immer sofort, als Moderation (kein Tageslimit, Verlauf
+     * „von der Administration“). Unbekannt: 404; schon entfernt: unverändert.
+     */
+    @Transactional
+    public GymEquipmentDto removeByAdmin(UUID adminId, UUID equipmentId) {
+        return GymModerationScope.run(adminId, () -> {
+            GymEquipment item = equipment.findById(equipmentId).orElseThrow(NotFoundException::new);
+            if (item.getStatus() == EquipmentStatus.REMOVED) {
+                return dtos(adminId, List.of(item)).getFirst();
+            }
+            return dtos(adminId, List.of(removeNow(adminId, item, "admin"))).getFirst();
+        });
+    }
+
+    /** Status „entfernt“ für alle, offene Meldungen erledigt, Verlauf mit Grund {@code way}, Ausführbarkeit. */
+    private GymEquipment removeNow(UUID actor, GymEquipment item, String way) {
         String old = item.getStatus().wire();
         Instant now = clock.instant();
         item.changeStatus(EquipmentStatus.REMOVED, now);
         GymEquipment saved = equipment.saveAndFlush(item);
         reports.findAllOpen(saved.getId()).forEach(open -> open.close(now));
+        Map<String, Object> newValue = new java.util.LinkedHashMap<>();
+        newValue.put("status", "removed");
+        newValue.put("reason", way);
         history.record(
-            viewer,
-            new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), GymChangeService.EQUIPMENT_REMOVED, Map.of("status", old), Map.of("status", "removed"))
+            actor,
+            new GymChangeService.Change(saved.getGymId(), saved.getModelId(), saved.getId(), GymChangeService.EQUIPMENT_REMOVED, Map.of("status", old), newValue)
         );
         changes.recordScoped(GymService.scope(saved.getGymId()), ENTITY, saved.getId(), SyncChangeKind.UPDATED, saved.getVersion());
         executability.markDue(List.of(saved.getGymId()));
-        return dtos(viewer, List.of(saved)).getFirst();
+        meters.counter(REMOVALS_METER, "way", way).increment();
+        return saved;
     }
+
+    /** Zähler {@code gymprint.gym.equipment.removals} mit {@code way} ({@code own}, {@code unverified}, {@code admin}). */
+    static final String REMOVALS_METER = "gymprint.gym.equipment.removals";
 
     private GymEquipmentDto report(UUID viewer, GymEquipment item, EquipmentModel model, EquipmentStatus status, boolean homegym, Instant reportedAt) {
         Instant now = clock.instant();
@@ -638,15 +683,25 @@ public class GymEquipmentService {
         List<UUID> ids = items.stream().map(GymEquipment::getId).toList();
         Map<UUID, String> own = store.openReports(viewer, ids);
         Map<UUID, EquipmentStore.Pending> pending = store.pendingReports(viewer, ids);
+        Map<UUID, UUID> addedBy = store.addedBy(ids);
+        Map<UUID, Integer> votes = store.removalVotes(ids);
+        java.util.Set<UUID> tied = store.tiedGyms(viewer);
         Instant now = clock.instant();
         return items
             .stream()
             .map(item -> {
                 EquipmentStore.Pending open = pending.get(item.getId());
+                // „Nicht mehr da“ hat keine Wartezeit, nur Stimmen (ADR 0119)
                 GymEquipmentDto.Pending shown = open == null
                     ? GymEquipmentDto.Pending.NONE
-                    : new GymEquipmentDto.Pending(open.status(), reporting.effectiveFrom(open.since()), open.byOthers());
-                return GymEquipmentDto.of(item, byId.get(item.getModelId()), own.get(item.getId()), item.isUnverified(now, reportProperties.unverifiedAfter()), shown);
+                    : new GymEquipmentDto.Pending(open.status(), EquipmentStatus.REMOVED.wire().equals(open.status()) ? null : reporting.effectiveFrom(open.since()), open.byOthers());
+                GymEquipmentDto.Removal removal = new GymEquipmentDto.Removal(
+                    item.isUnverified() || (viewer != null && viewer.equals(addedBy.get(item.getId()))),
+                    tied.contains(item.getGymId()),
+                    votes.getOrDefault(item.getId(), 0),
+                    reportProperties.removalVotes()
+                );
+                return GymEquipmentDto.of(item, byId.get(item.getModelId()), own.get(item.getId()), item.isUnverified(now, reportProperties.unverifiedAfter()), shown, removal);
             })
             .toList();
     }

@@ -23,12 +23,20 @@ export class EquipmentText {
 
   /**
    * Stand der Meldung (#87): „Deine Meldung gilt für dich sofort“, „Gemeldet: defekt · wirksam für alle ab Do 14:00“
-   * oder „defekt“; `null` ohne Meldung.
+   * oder „defekt“; bei „nicht mehr da“ die Stimmen zum Entfernen (ADR 0119); `null` ohne Meldung.
    */
   report(item: GymEquipment): string | null {
     const state = reportState(item);
     if (!state) return null;
     if (state.kind === 'effective') return this.text('gyms.edit.effective.' + state.status);
+    if (state.status === 'removed') {
+      // Stimmen zum Entfernen laufen nicht ab (ADR 0119)
+      const params = { votes: item.removalVotes ?? 0, needed: item.removalVotesNeeded ?? 2 };
+      return this.text(
+        state.kind === 'own' ? 'gyms.edit.ownRemovalVote' : 'gyms.edit.pendingRemoval',
+        params,
+      );
+    }
     const date = state.effectiveAt ? this.when(state.effectiveAt) : null;
     if (state.kind === 'own')
       return date

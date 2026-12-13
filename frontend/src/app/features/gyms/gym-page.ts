@@ -259,6 +259,7 @@ type Tab = 'equipment' | 'exercises';
                 [editable]="maintain(g)"
                 [reportOnly]="editable(g) && !maintain(g)"
                 [wide]="wide()"
+                [homegym]="homegym(g)"
               />
             } @else {
               <gp-empty-state

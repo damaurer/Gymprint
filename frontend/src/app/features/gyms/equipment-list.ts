@@ -18,6 +18,10 @@ import {
   groupByArea,
 } from '../../core/gyms/equipment';
 import { EquipmentStore, type LocalEquipmentState } from '../../core/gyms/equipment.service';
+import { canRemoveAtOnce } from '../../core/gyms/equipment-upkeep';
+import { AccountService } from '../../core/auth/account.service';
+import { ConnectivityService } from '../../core/offline/connectivity.service';
+import { ConfirmService } from '../../shared/ui/confirm/confirm';
 import { Icon } from '../../shared/icon/icon';
 import { Button } from '../../shared/ui/button/button';
 import { List } from '../../shared/ui/list/list';
@@ -35,7 +39,9 @@ const SWIPE_DISTANCE = 56;
  * „ungeprüft“ mit „Stimmt“ (ein Tippen, FR-20), „Übungen fehlen“, Status und offene Übertragung. Wischen nach links
  * bietet „Defekt“ und „Nicht mehr da“, dasselbe steht im Zeilenmenü; Antippen öffnet `GeraetBearbeiten`. Ab Tablet
  * (`wide`) eine Tabelle, in der die Anzahl direkt geändert wird (Pfeiltasten wechseln die Zeile, Enter speichert).
- * Bei „Nur ansehen“ eines mitgenutzten Homegyms (`reportOnly`, #89) bleibt nur das Melden von „Defekt“.
+ * Bei „Nur ansehen“ eines mitgenutzten Homegyms (`reportOnly`, #89) bleibt nur das Melden von „Defekt“. Entfernen
+ * (ADR 0119): „Aus dem Gym nehmen“ sofort, wenn die Person es hinzugefügt hat; sonst „Falsch zugeordnet“ als Stimme;
+ * die Administration entfernt immer.
  */
 @Component({
   selector: 'gp-equipment-list',
@@ -234,9 +240,34 @@ const SWIPE_DISTANCE = 56;
                 {{ 'gyms.equipment.status.removed' | translate }}
               </button>
             }
-            @if (editable() && item.unverified) {
-              <button gpMenuItem type="button" (triggered)="remove(item)">
+            @if (editable() && removableAtOnce(item)) {
+              <button
+                gpMenuItem
+                type="button"
+                data-testid="equipment-remove"
+                (triggered)="remove(item)"
+              >
                 {{ 'gyms.equipment.remove' | translate }}
+              </button>
+            } @else if (editable()) {
+              <button
+                gpMenuItem
+                type="button"
+                data-testid="equipment-vote-remove"
+                (triggered)="remove(item)"
+              >
+                {{ 'gyms.equipment.wrongAssignment' | translate }}
+              </button>
+            }
+            @if (admin() && !removableAtOnce(item)) {
+              <button
+                gpMenuItem
+                type="button"
+                data-testid="equipment-admin-remove"
+                [disabled]="offline()"
+                (triggered)="removeAsAdmin(item)"
+              >
+                {{ 'gyms.equipment.adminRemove' | translate }}
               </button>
             }
           </div>
@@ -362,6 +393,15 @@ export class EquipmentList {
   readonly reportOnly = input(false, { transform: booleanAttribute });
   /** Tabelle ab Tablet. */
   readonly wide = input(false, { transform: booleanAttribute });
+  /** Homegym: wer pflegen darf, entfernt sofort (ADR 0119). */
+  readonly homegym = input(false, { transform: booleanAttribute });
+
+  private readonly confirmations = inject(ConfirmService);
+  private readonly account = inject(AccountService);
+  private readonly connectivity = inject(ConnectivityService);
+  /** Administration: entfernt jedes Gerät sofort (ADR 0119). */
+  protected readonly admin = this.account.isAdmin;
+  protected readonly offline = this.connectivity.offline;
 
   private readonly maxQuantity = EQUIPMENT_LIMITS.quantity;
   protected readonly groups = computed(() => groupByArea(this.items()));
@@ -382,12 +422,57 @@ export class EquipmentList {
     this.swiped.set(null);
     if (status === 'removed' && item.unverified) return this.remove(item);
     await this.store.report(item, status);
-    this.toast.show(this.t(`gyms.equipment.reported.${status}`, { name: item.name }));
+    this.toast.show(
+      status === 'removed' && !this.homegym()
+        ? this.voteText(item)
+        : this.t(`gyms.equipment.reported.${status}`, { name: item.name }),
+    );
   }
 
+  protected removableAtOnce(item: GymEquipment): boolean {
+    return canRemoveAtOnce(item, this.homegym());
+  }
+
+  /**
+   * „Aus dem Gym nehmen“ bzw. „Falsch zugeordnet“ (ADR 0119): sofort, wenn die Person es darf, sonst als Stimme mit
+   * Hinweis, wie viele Stimmen nötig sind und ob ihre zählt.
+   */
   protected async remove(item: GymEquipment): Promise<void> {
-    await this.store.remove(item);
+    this.swiped.set(null);
+    if (this.removableAtOnce(item)) {
+      const confirmed = await this.confirmations.confirm({
+        title: this.t('gyms.equipment.removeTitle', { name: item.name }),
+        message: this.t('gyms.equipment.removeText'),
+        confirmLabel: this.t('gyms.equipment.remove'),
+        danger: true,
+      });
+      if (!confirmed) return;
+      await this.store.remove(item, this.homegym());
+      this.toast.show(this.t('gyms.equipment.removed', { name: item.name }));
+      return;
+    }
+    await this.store.remove(item, this.homegym());
+    this.toast.show(this.voteText(item));
+  }
+
+  /** Als Administration sofort für alle entfernen (ADR 0119), nur online. */
+  protected async removeAsAdmin(item: GymEquipment): Promise<void> {
+    const confirmed = await this.confirmations.confirm({
+      title: this.t('gyms.equipment.removeTitle', { name: item.name }),
+      message: this.t('gyms.equipment.adminRemoveText'),
+      confirmLabel: this.t('gyms.equipment.adminRemove'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    await this.store.removeAsAdmin(item);
     this.toast.show(this.t('gyms.equipment.removed', { name: item.name }));
+  }
+
+  private voteText(item: GymEquipment): string {
+    const needed = item.removalVotesNeeded ?? 2;
+    return item.removalVoter
+      ? this.t('gyms.equipment.voted', { name: item.name, needed })
+      : this.t('gyms.equipment.votedWithoutTie', { name: item.name, needed });
   }
 
   protected discard(state: LocalEquipmentState): void {

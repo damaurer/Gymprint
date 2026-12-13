@@ -152,8 +152,11 @@ class GymChangeIT extends AbstractRepositoryIT {
         UUID item = device(first, gym, "Ruder " + token, ROW);
         UUID added = latestChange(gym);
 
-        // Hinzufügen zurücknehmen entfernt das Gerät für alle, das Rückgängig davon holt es zurück
-        perform(second, post("/api/gym-changes/" + added + "/revert"), null).andExpect(status().isOk());
+        // Hinzufügen zurücknehmen entfernt das Gerät für alle: nur wer es hinzugefügt hat (ADR 0119)
+        perform(second, post("/api/gym-changes/" + added + "/revert"), null)
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.errorKey").value("error.gym.removalNotAllowed"));
+        perform(first, post("/api/gym-changes/" + added + "/revert"), null).andExpect(status().isOk());
         assertThat(item(equipment(second, gym, true), item).get("status").asString()).isEqualTo("removed");
         UUID removal = latestChange(gym);
         assertThat(kind(removal)).isEqualTo("equipment-removed");

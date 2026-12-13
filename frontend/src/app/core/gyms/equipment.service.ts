@@ -26,7 +26,7 @@ import {
   toEquipmentModel,
   toGymEquipment,
 } from './equipment';
-import { chooseQuestion, questionDevice } from './equipment-upkeep';
+import { canRemoveAtOnce, chooseQuestion, questionDevice } from './equipment-upkeep';
 
 /** Woher eine Pflege kommt (nur Zähler auf dem Server, `EquipmentInput.Via`). */
 export type EquipmentVia = 'list' | 'skip' | 'question';
@@ -351,9 +351,32 @@ export class EquipmentStore {
     return chooseQuestion(devices, new Set(ids), new Set(excluded), now)?.item ?? null;
   }
 
-  /** Nimmt ein ungeprüftes Gerät heraus; ein bestätigtes meldet der Server als „nicht mehr da“. */
-  remove(item: GymEquipment): Promise<void> {
-    return this.write(item, { action: 'remove' }, { status: 'removed' });
+  /**
+   * „Aus dem Gym nehmen“ (ADR 0119): sofort für alle, wenn die Person es darf (`canRemoveAtOnce`); sonst ist es eine
+   * Stimme zum Entfernen, die für die Person sofort gilt.
+   */
+  remove(item: GymEquipment, homegym = false): Promise<void> {
+    return this.write(
+      item,
+      { action: 'remove' },
+      canRemoveAtOnce(item, homegym)
+        ? { status: 'removed', effectiveStatus: 'removed' }
+        : { status: 'removed', ownReport: 'removed' },
+    );
+  }
+
+  /**
+   * Entfernt ein Gerät als Administration (ADR 0119): nur online, sofort für alle, im Verlauf „von der
+   * Administration“. Der Stand des Servers ersetzt den lokalen.
+   */
+  async removeAsAdmin(item: GymEquipment): Promise<void> {
+    const result = await firstValueFrom(
+      this.http.post<Record<string, unknown>>(
+        `/api/admin/gyms/equipment/${encodeURIComponent(item.id)}/remove`,
+        null,
+      ),
+    );
+    await this.putServer([result]);
   }
 
   /**

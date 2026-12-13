@@ -272,6 +272,9 @@ gymprint:
       unverified-after: ${GYMPRINT_GYM_UNVERIFIED_AFTER:P90D}
       question-after: ${GYMPRINT_GYM_QUESTION_AFTER:P30D}
       cron: ${GYMPRINT_GYM_REPORTS_CRON:0 7 * * * *}
+      # Stimmen zum Entfernen eines Geräts (ADR 0119): Personen mit dem Gym als festem Gym oder Favorit;
+      # ohne Wartezeit, ein Widerspruch hebt die Stimmen auf
+      removal-votes: ${GYMPRINT_GYM_REMOVAL_VOTES:2}
     # Auffälligkeiten (#88, ADR 0061): Treffer ergeben einen Prüfpunkt für die Administration (#90) und die Metrik
     # gymprint.gym.anomalies; je Art und Ziel höchstens ein offener Prüfpunkt pro Fenster
     anomalies:
