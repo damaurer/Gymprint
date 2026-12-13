@@ -149,7 +149,7 @@ test.describe('Übungsbibliothek', () => {
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     await closeDetail();
 
-    // Ohne eigenen Clip: Musterclip des Bewegungsmusters mit Hinweis
+    // Clip des Stapellaufs: Bewegung der Mustervorlage mit den Muskeln der Übung, mit Hinweis
     await openExercise('Seitheben', 'Seitheben');
     await expect(detail.getByTestId('exercise-media-pattern')).toContainText(
       'Zeigt das Bewegungsmuster „Seit- und Frontheben“',
@@ -160,7 +160,7 @@ test.describe('Übungsbibliothek', () => {
           .getByLabel('Animation der Übung Seitheben')
           .evaluate((v: HTMLVideoElement) => v.currentSrc),
       )
-      .toMatch(/\/exercise-media\/pattern-shoulder_raise-[0-9a-f]{8}\.webm$/);
+      .toMatch(/\/exercise-media\/auto-[0-9a-f]{8}-[0-9a-f]{8}\.webm$/);
     await closeDetail();
 
     // Einmal angesehen, läuft die Animation auch ohne Netz (Ablage des Service Workers)

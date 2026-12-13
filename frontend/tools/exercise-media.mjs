@@ -2,10 +2,13 @@
 // Dateien.
 //   node tools/exercise-media.mjs publish <clips> [--dir <ordner>]   Ordner mit <id>/clip.webm, clip.mp4, poster.webp,
 //                                                                     meta.json; ohne --dir in die App (public/exercise-media)
+//   node tools/exercise-media.mjs adopt <ordner>                     Ergebnis des Stapellaufs (renderer.py --all, Manifest
+//                                                                     mit geteilten auto-Clips) in die App übernehmen
 //   node tools/exercise-media.mjs check [--dir <ordner>]              Manifest gegen Dateien und Übungsbibliothek prüfen
-// Die App bringt Musterclips je Bewegungsmuster und die Kernübungen mit (Manifest mit `patterns` aus
-// tools/animation/muster.json); Clips je Übung liegen auf dem Volume (`gymprint.exercise-media.location`, Manifest nur
-// mit `clips`), der Server führt beide zusammen. Dateinamen tragen die ersten acht Zeichen der SHA-256-Prüfsumme
+// Die App bringt Musterclips je Bewegungsmuster, die Kernübungen und die Clips des Stapellaufs für den Grundbestand mit
+// (Manifest mit `patterns` aus tools/animation/muster.json); Clips für später hinzugekommene Übungen legt der
+// Render-Dienst auf das Volume (`gymprint.exercise-media.location`, Manifest nur mit `clips`), der Server führt beide
+// zusammen. Dateinamen tragen die ersten acht Zeichen der SHA-256-Prüfsumme
 // (`ex-squat-1a2b3c4d.mp4`), damit Browser und Service Worker sie unbegrenzt speichern dürfen.
 import { createHash } from 'node:crypto';
 import {
@@ -35,8 +38,8 @@ export const LIMITS = {
   size: 480,
 };
 /**
- * Clips: Übungen (`ex-…`), Musterclips (`pattern-<muster>[-<gerät>]`) und vom Render-Dienst erzeugte Clips
- * (`auto-<schlüssel>`, auf dem Volume, von mehreren Übungen mit gleicher Vorlage und gleichen Muskeln geteilt).
+ * Clips: Übungen (`ex-…`), Musterclips (`pattern-<muster>[-<gerät>]`) und vom Stapellauf oder Render-Dienst
+ * erzeugte Clips (`auto-<schlüssel>`, von mehreren Übungen mit gleicher Vorlage und gleichen Muskeln geteilt).
  */
 const FILE = /^((?:ex|pattern|auto)-[a-z0-9_-]+)-([0-9a-f]{8})\.(webm|mp4|webp)$/;
 const PATTERN_CLIP = /^pattern-[a-z0-9_-]+$/;
@@ -82,7 +85,7 @@ export function checkMedia({
     ]) {
       const name = entry[field];
       const match = typeof name === 'string' ? FILE.exec(name) : null;
-      const shared = !builtIn && match && AUTO_CLIP.test(match[1]);
+      const shared = match && AUTO_CLIP.test(match[1]) && (!builtIn || known.has(id));
       if (!match || (match[1] !== id && !shared) || match[3] !== ext) {
         errors.push(`${id}: ${field} muss ${id}-<prüfsumme>.${ext} heißen`);
         continue;
@@ -180,6 +183,49 @@ export function publish(
   return manifest;
 }
 
+/**
+ * Übernimmt das Ergebnis des Stapellaufs (`renderer.py --all`: Manifest mit `clips`, Dateien `auto-…`) in `dir`.
+ * Bisherige `auto`-Clips werden ersetzt, eigene Clips und Musterclips bleiben.
+ */
+export function adopt(
+  source,
+  dir = MEDIA_DIR,
+  patternsFile = dir === MEDIA_DIR ? PATTERNS_FILE : null,
+) {
+  const batch = readManifest(join(source, 'manifest.json'));
+  if (batch.version !== VERSION) throw new Error(`version muss ${VERSION} sein`);
+  const manifestFile = join(dir, 'manifest.json');
+  const previous = existsSync(manifestFile) ? readManifest(manifestFile) : {};
+  const isAuto = (entry) => AUTO_CLIP.test(FILE.exec(entry.webm)?.[1] ?? '');
+  const clips = Object.fromEntries(
+    Object.entries(previous.clips ?? {}).filter(([, entry]) => !isAuto(entry)),
+  );
+  for (const [id, entry] of Object.entries(batch.clips)) {
+    if (!isAuto(entry) || clips[id]) continue;
+    for (const field of ['webm', 'video', 'poster']) {
+      if (!existsSync(join(dir, entry[field])))
+        writeFileSync(join(dir, entry[field]), readFileSync(join(source, entry[field])));
+    }
+    clips[id] = entry;
+  }
+  const used = new Set(Object.values(clips).flatMap((e) => [e.webm, e.video, e.poster]));
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith('auto-') && !used.has(name)) rmSync(join(dir, name));
+  }
+  const manifest = {
+    ...previous,
+    version: VERSION,
+    clips: Object.fromEntries(Object.entries(clips).sort(([a], [b]) => a.localeCompare(b))),
+  };
+  if (patternsFile) {
+    const { patterns, equipmentClasses } = JSON.parse(readFileSync(patternsFile, 'utf8'));
+    manifest.patterns = patterns;
+    manifest.equipmentClasses = equipmentClasses;
+  }
+  writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const dirIndex = args.indexOf('--dir');
@@ -188,9 +234,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (command === 'publish' && source) {
     const manifest = publish(resolve(source), dir);
     console.log(`${Object.keys(manifest.clips).length} Clips`);
+  } else if (command === 'adopt' && source) {
+    const manifest = adopt(resolve(source), dir);
+    console.log(`${Object.keys(manifest.clips).length} Clips`);
   } else if (command !== 'check') {
     console.error(
-      'Aufruf: node tools/exercise-media.mjs publish <clips> [--dir <ordner>] | check [--dir <ordner>]',
+      'Aufruf: node tools/exercise-media.mjs publish <clips> [--dir <ordner>] | adopt <ordner> | check [--dir <ordner>]',
     );
     process.exit(2);
   }

@@ -1,12 +1,15 @@
 # Rendert eine Übung aus rig.blend. Steuerung über Umgebungsvariablen:
 # RIG, EX (JSON-Datei der Übung), OUTDIR, FRAMES (z. B. "all" oder "0,20"), RES, SAMPLES
-import bpy, os, sys, json, math
+# Mehrere Übungen mit gleichem Ablauf, die sich nur in den Muskeln unterscheiden (Stapellauf, ADR 0118): EXES mit
+# durch ":" getrennten JSON-Dateien statt EX; jede Pose wird einmal gestellt und je Übung nach OUTDIR/<id>/ gerendert.
+import bpy, os, sys, json, math, shutil
 from mathutils import Matrix, Vector
 
 bpy.ops.wm.open_mainfile(filepath=os.environ['RIG'])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exfile import load  # noqa: E402
-EX = load(os.environ['EX'])
+VARIANTS = [load(p) for p in os.environ['EXES'].split(':')] if os.environ.get('EXES') else None
+EX = VARIANTS[0] if VARIANTS else load(os.environ['EX'])
 OUT = os.environ['OUTDIR']; RES = int(os.environ.get('RES', 540)); SAMPLES = int(os.environ.get('SAMPLES', 24))
 sc = bpy.context.scene
 arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
@@ -15,27 +18,30 @@ arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
 def hexc(h, a=1):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return [((x + .055) / 1.055) ** 2.4 if x > .04045 else x / 12.92 for x in c] + [a]
-PRIMARY = set(EX['muscles'][:1] + EX.get('primary', []))
-SECOND = set(EX['muscles']) - PRIMARY
-for m in body.data.materials:
-    nt = m.node_tree; bsdf = nt.nodes.get('Principled BSDF')
-    if bsdf is None:
-        bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled'); out = nt.nodes.get('Material Output') or nt.nodes.new('ShaderNodeOutputMaterial')
-        nt.links.new(bsdf.outputs[0], out.inputs[0])
-    name = m.name
-    if name == 'bone':
-        col, rough, em = '#8F8778', .6, 0
-    elif name in PRIMARY:
-        col, rough, em = '#16C8E0', .35, 1.1
-    elif name in SECOND:
-        col, rough, em = '#1784A0', .4, .45
-    else:
-        col, rough, em = '#3E4658', .45, 0
-    bsdf.inputs['Base Color'].default_value = hexc(col)
-    bsdf.inputs['Roughness'].default_value = rough
-    bsdf.inputs['Emission Color'].default_value = hexc(col)
-    bsdf.inputs['Emission Strength'].default_value = em
-    if 'Coat Weight' in bsdf.inputs: bsdf.inputs['Coat Weight'].default_value = .25
+def paint(ex):  # Arbeitende Muskeln leuchten, die erste Gruppe (und "primary") am hellsten
+    primary = set(ex['muscles'][:1] + ex.get('primary', []))
+    second = set(ex['muscles']) - primary
+    for m in body.data.materials:
+        nt = m.node_tree; bsdf = nt.nodes.get('Principled BSDF')
+        if bsdf is None:
+            bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled'); out = nt.nodes.get('Material Output') or nt.nodes.new('ShaderNodeOutputMaterial')
+            nt.links.new(bsdf.outputs[0], out.inputs[0])
+        name = m.name
+        if name == 'bone':
+            col, rough, em = '#8F8778', .6, 0
+        elif name in primary:
+            col, rough, em = '#16C8E0', .35, 1.1
+        elif name in second:
+            col, rough, em = '#1784A0', .4, .45
+        else:
+            col, rough, em = '#3E4658', .45, 0
+        bsdf.inputs['Base Color'].default_value = hexc(col)
+        bsdf.inputs['Roughness'].default_value = rough
+        bsdf.inputs['Emission Color'].default_value = hexc(col)
+        bsdf.inputs['Emission Strength'].default_value = em
+        if 'Coat Weight' in bsdf.inputs: bsdf.inputs['Coat Weight'].default_value = .25
+paint(EX)
+
 
 # ---------- Szene ----------
 w = sc.world or bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
@@ -101,6 +107,7 @@ cam.location = cp; cam.rotation_euler = (tgt - cp).to_track_quat('-Z', 'Y').to_e
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
+sc.render.use_persistent_data = True  # Geometrie bleibt zwischen Renderings mit nur anderen Materialien
 sc.render.resolution_x = RES; sc.render.resolution_y = RES
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 if os.environ.get('BLOOM'):  # Leuchten für Helm und Orbit-Ring
@@ -178,10 +185,25 @@ P = EX['poses']
 os.makedirs(OUT, exist_ok=True)
 fr = os.environ.get('FRAMES', 'all')
 idx = range(len(timeline)) if fr == 'all' else [int(x) for x in fr.split(',')]
+last = None  # gleiche Pose wie das vorige Bild (Halten): kopieren statt rendern
 for i in idx:
     a, b, t = timeline[i]
-    pose(lerpd(P[a], P[b], t), EX.get('anchor'))
-    sc.render.filepath = f'{OUT}/f{i:03d}.png'
-    bpy.ops.render.render(write_still=True)
+    phi = lerpd(P[a], P[b], t)
+    key = json.dumps(phi, sort_keys=True)
+    if key != last:
+        pose(phi, EX.get('anchor'))
+    for v in VARIANTS or [EX]:
+        out = f'{OUT}/{v["id"]}' if VARIANTS else OUT
+        os.makedirs(out, exist_ok=True)
+        target = f'{out}/f{i:03d}.png'
+        if key == last:
+            shutil.copyfile(f'{out}/f{prev:03d}.png', target)
+            continue
+        if VARIANTS:
+            paint(v)
+        sc.render.filepath = target
+        bpy.ops.render.render(write_still=True)
+    if key != last:
+        last, prev = key, i
     print('frame', i, flush=True)
 print('total frames', len(timeline))

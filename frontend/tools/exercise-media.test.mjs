@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { checkMedia, publish, readManifest } from './exercise-media.mjs';
+import { adopt, checkMedia, publish, readManifest } from './exercise-media.mjs';
 
 const CURL = [{ id: 'ex-curl', movementPattern: 'elbow_flexion' }];
 
@@ -18,6 +18,21 @@ function clipSource(id, video) {
   writeFileSync(join(source, id, 'poster.webp'), 'bild');
   writeFileSync(join(source, id, 'meta.json'), JSON.stringify({ frames: 48, fps: 24, size: 480 }));
   return source;
+}
+
+function sharedClip(dir, key, text) {
+  const entry = { bytes: `video ${text}`.length, durationMs: 2000, size: 480 };
+  for (const [field, ext] of [
+    ['webm', 'webm'],
+    ['video', 'mp4'],
+    ['poster', 'webp'],
+  ]) {
+    const content = `${field} ${text}`;
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 8);
+    entry[field] = `auto-${key}-${hash}.${ext}`;
+    writeFileSync(join(dir, entry[field]), content);
+  }
+  return entry;
 }
 
 describe('Animationen der Übungen', () => {
@@ -82,32 +97,45 @@ describe('Animationen der Übungen', () => {
     );
   });
 
-  it('erlaubt auf dem Volume geteilte Clips des Render-Dienstes und neue Übungen', () => {
+  it('erlaubt geteilte Clips, neue Übungen aber nur auf dem Volume', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
-    const entry = {};
-    for (const [field, ext] of [
-      ['webm', 'webm'],
-      ['video', 'mp4'],
-      ['poster', 'webp'],
-    ]) {
-      const content = `${field} geteilt`;
-      const hash = createHash('sha256').update(content).digest('hex').slice(0, 8);
-      entry[field] = `auto-1a2b3c4d-${hash}.${ext}`;
-      writeFileSync(join(dir, entry[field]), content);
-    }
-    entry.bytes = 'video geteilt'.length;
-    entry.durationMs = 2000;
-    entry.size = 480;
+    const entry = sharedClip(dir, '1a2b3c4d', 'geteilt');
     const manifest = {
       version: 2,
       clips: { 'ex-curl': entry, 'ex-0b1c2d3e-0000-4000-8000-000000000001': entry },
     };
     assert.deepEqual(checkMedia({ dir, manifest, exercises: CURL, builtIn: false }), []);
+    const errors = checkMedia({ dir, manifest, exercises: CURL, builtIn: true });
     assert.ok(
-      checkMedia({ dir, manifest, exercises: CURL, builtIn: true }).includes(
-        'ex-curl: webm muss ex-curl-<prüfsumme>.webm heißen',
+      errors.includes(
+        'ex-0b1c2d3e-0000-4000-8000-000000000001: weder Übung des Grundbestands noch Musterclip',
       ),
     );
+    assert.ok(!errors.some((e) => e.startsWith('ex-curl:')));
+  });
+
+  it('übernimmt den Stapellauf in die App und ersetzt nur dessen frühere Clips', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gp-media-'));
+    publish(clipSource('ex-curl', 'eigener'), dir);
+    const old = mkdtempSync(join(tmpdir(), 'gp-batch-'));
+    writeFileSync(
+      join(old, 'manifest.json'),
+      JSON.stringify({ version: 2, clips: { 'ex-row': sharedClip(old, '00000001', 'alt') } }),
+    );
+    adopt(old, dir);
+    const batch = mkdtempSync(join(tmpdir(), 'gp-batch-'));
+    const neu = sharedClip(batch, '00000002', 'neu');
+    writeFileSync(
+      join(batch, 'manifest.json'),
+      JSON.stringify({ version: 2, clips: { 'ex-curl': neu, 'ex-row': neu, 'ex-dip': neu } }),
+    );
+    const manifest = adopt(batch, dir);
+    assert.match(manifest.clips['ex-curl'].webm, /^ex-curl-/);
+    assert.deepEqual(manifest.clips['ex-row'], neu);
+    assert.deepEqual(manifest.clips['ex-dip'], neu);
+    assert.equal(readdirSync(dir).filter((n) => n.startsWith('auto-')).length, 3);
+    const exercises = ['ex-curl', 'ex-row', 'ex-dip'].map((id) => ({ id, movementPattern: 'x' }));
+    assert.deepEqual(checkMedia({ dir, exercises, builtIn: false }), []);
   });
 
   it('meldet fremde Clips, fehlende Dateien, falsche Prüfsummen und fehlende Musterclips', () => {
