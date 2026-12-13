@@ -18,8 +18,7 @@ import org.springframework.stereotype.Component;
 /**
  * Legt eine eigene Übung aus Werkzeugargumenten an ({@code create_exercise}, fehlende Übung in
  * {@code add_exercise_to_plan}, #99). Der Name gilt für beide Sprachen; fehlende normierte Angaben werden aus der
- * Hauptmuskelgruppe und dem Equipment abgeleitet, damit eine Planübung nie ins Leere zeigt (LOCALlift
- * {@code resolveExerciseId}). Eine vorhandene gleiche Übung wird verwendet ({@link ExerciseService#createForCoach}).
+ * Hauptmuskelgruppe und dem Equipment abgeleitet, damit eine Planübung nie ins Leere zeigt. Eine vorhandene gleiche Übung wird verwendet ({@link ExerciseService#createForCoach}).
  */
 @Component
 class NewExercise {

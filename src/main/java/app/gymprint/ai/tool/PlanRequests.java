@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Deterministische Weiche für Planwünsche (#100, docs/02 §3.7.3, Port von LOCALlift {@code isPlanRequest}): Verlangt
+ * Deterministische Weiche für Planwünsche (#100, docs/02 §3.7.3): Verlangt
  * eine Nachricht genau einen neuen Plan, ruft die Agentenschleife {@code generate_workout_plan} vor dem ersten
  * Modellaufruf selbst auf. Fragen („warum“, „wie oft“, „what do you think“) und Tipps sind keine Planwünsche; nennt die
  * Nachricht mehrere Splits (Push, Pull, Beine), entscheidet das Modell und ruft das Werkzeug je Plan auf (FA-AI-04).

@@ -1,6 +1,6 @@
 # CLAUDE.md – Arbeitsregeln für Gymprint
 
-Gymprint ist eine Trainings-App (Nachfolger von LOCALlift): Spring-Boot-Monolith, der eine Angular-PWA ausliefert, PostgreSQL, Anmeldung über Keycloak (OAuth 2.0 / OIDC, Backend-for-Frontend), KI-Agent auf dem Server mit Spring AI. Kein JHipster (E-72, ADR 0001).
+Gymprint ist eine Trainings-App: Spring-Boot-Monolith, der eine Angular-PWA ausliefert, PostgreSQL, Anmeldung über Keycloak (OAuth 2.0 / OIDC, Backend-for-Frontend), KI-Agent auf dem Server mit Spring AI. Kein JHipster (E-72, ADR 0001).
 
 ## Aufbau
 

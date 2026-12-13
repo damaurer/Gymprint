@@ -48,7 +48,7 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Agentenschleife des Trainers (#99, docs/02 §3.7.2, Port von LOCALlift {@code src/ai/agent.ts}).
+ * Agentenschleife des Trainers (#99, docs/02 §3.7.2).
  *
  * <ol>
  *   <li>Nachrichtenliste aus Systemprompt ({@link CoachPrompt}), gekürztem Verlauf und neuer Nachricht; der Verlauf wird
@@ -706,7 +706,7 @@ class AgentLoop {
         }
     }
 
-    /** Wie LOCALlift: Erfolg, wenn das Ergebnis kein Fehlerobjekt {@code {"error": …}} ist. */
+    /** Erfolg, wenn das Ergebnis kein Fehlerobjekt {@code {"error": …}} ist. */
     static boolean success(String result) {
         try {
             JsonNode node = PLAIN.readTree(result);
@@ -752,7 +752,7 @@ class AgentLoop {
         }
     }
 
-    /** Werkzeug und Argumente mit sortierten Schlüsseln (LOCALlift {@code getToolCallSignature}). */
+    /** Werkzeug und Argumente mit sortierten Schlüsseln. */
     String signature(String name, String arguments) {
         try {
             JsonNode node = json.readTree(arguments == null || arguments.isBlank() ? "{}" : arguments);

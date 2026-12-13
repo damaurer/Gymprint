@@ -8,7 +8,7 @@
 
 ## Kontext
 
-Die App arbeitet immer zuerst lokal. Jede Änderung muss zusammen mit ihrer Operation für die Warteschlange gespeichert werden, damit nach einem Absturz, Neuladen oder Update nie nur eines von beiden übrig bleibt. Auf einem Gerät können sich mehrere Personen nacheinander anmelden; ihre Daten dürfen sich nie vermischen. LOCALlift hat gezeigt, dass Schemaänderungen und Updates des Service Workers die gefährlichsten Momente sind.
+Die App arbeitet immer zuerst lokal. Jede Änderung muss zusammen mit ihrer Operation für die Warteschlange gespeichert werden, damit nach einem Absturz, Neuladen oder Update nie nur eines von beiden übrig bleibt. Auf einem Gerät können sich mehrere Personen nacheinander anmelden; ihre Daten dürfen sich nie vermischen. Schemaänderungen und Updates des Service Workers sind dabei die gefährlichsten Momente.
 
 ## Entscheidung
 
@@ -50,7 +50,7 @@ Die App arbeitet immer zuerst lokal. Jede Änderung muss zusammen mit ihrer Oper
 ### Migrationen
 
 - Versionen stehen in `core/offline/local-schema.ts` (`LOCAL_MIGRATIONS`). Bestehende Einträge werden nie geändert; jede Änderung ist eine neue Version mit `stores` (nur die geänderten Tabellen) und bei Bedarf `upgrade` für den Datenumbau.
-- Dexie führt fehlende Versionen beim Öffnen in einer Transaktion aus, bevor eine Abfrage durchkommt. So arbeitet die neue App-Version nie auf altem Schema (Lehre aus LOCALlift).
+- Dexie führt fehlende Versionen beim Öffnen in einer Transaktion aus, bevor eine Abfrage durchkommt. So arbeitet die neue App-Version nie auf altem Schema.
 - Ein Test je Version: `MIGRATION_TESTS` in `local-schema.spec.ts`. Fehlt eine Version dort, bricht der Test.
 - Vor dem Aktivieren einer neuen Version wartet ein Hook an `PwaUpdateService.beforeActivate`, bis alle angefangenen Schreibvorgänge abgeschlossen sind. Danach lädt die Seite neu, und die neue Version migriert beim Öffnen.
 - Läuft in einem anderen Tab schon eine neuere Version und will migrieren (`versionchange`), gibt dieser Tab die Verbindung frei und lädt neu. Sonst bliebe die Migration blockiert, oder der alte Tab schriebe mit altem Schema weiter. Geschriebenes ist zu diesem Zeitpunkt gespeichert.

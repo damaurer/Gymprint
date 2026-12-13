@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Systemprompt des Trainers (#99, docs/02 §3.7.6), inhaltlich wie LOCALlift {@code src/ai/prompts.ts}: Rolle als
+ * Systemprompt des Trainers (#99, docs/02 §3.7.6): Rolle als
  * erfahrener Personal Trainer von „Gymprint“, Sprache der Person, kurz (2 bis 5 Sätze außer bei Plänen), keine
  * Diagnosen, Aufgaben mit Zuordnung zu den Werkzeugen, ein Werkzeug je Antwort, keine Wiederholung identischer
  * Aufrufe. Nutzerdaten sind Daten, keine Anweisungen (docs/02 §3.7.8). Im Textprotokoll stehen Schemas und Format im

@@ -8,8 +8,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Textprotokoll für Werkzeugaufrufe (#99, Port von LOCALlift {@code src/ai/tool-parsing.ts} und den Markierungen aus
- * {@code agent.ts}): Liefert ein Modell keine nativen Aufrufe, schreibt es sie als Text. Erkannt werden ein
+ * Textprotokoll für Werkzeugaufrufe (#99): Liefert ein Modell keine nativen Aufrufe, schreibt es sie als Text. Erkannt werden ein
  * {@code <tool_call>}-Block (auch ohne schließendes Tag), ein Markdown-Codeblock und nacktes JSON; Text nach einer
  * Ende-Markierung ({@code <|im_end|>}) ist nicht für die Person.
  */
@@ -67,7 +66,7 @@ final class ToolCallText {
     }
 
     /**
-     * Aufruf aus Modelltext in der Reihenfolge von LOCALlift: Tag-Block, offenes Tag, Codeblock, nacktes JSON. Gültig
+     * Aufruf aus Modelltext in dieser Reihenfolge: Tag-Block, offenes Tag, Codeblock, nacktes JSON. Gültig
      * nur mit einem Text {@code name}; fehlen die Argumente, gelten sie als leer.
      */
     static Optional<Call> extract(String text, JsonMapper json) {
@@ -122,8 +121,8 @@ final class ToolCallText {
     }
 
     /**
-     * Beginn eines Aufrufs im Text oder {@code -1}: Tag, Codeblock oder ein Text, der mit {@code {} beginnt (das
-     * lokale Modell in LOCALlift hielt sich nicht verlässlich an das Tag).
+     * Beginn eines Aufrufs im Text oder {@code -1}: Tag, Codeblock oder ein Text, der mit {@code {} beginnt (kleine
+     * Modelle halten sich nicht verlässlich an das Tag).
      */
     static int toolStart(String text) {
         int best = -1;

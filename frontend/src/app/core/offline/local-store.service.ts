@@ -553,7 +553,7 @@ export class LocalStore {
   }
 
   /**
-   * Dauerhaften Speicher einmal je Person anfordern (wie in LOCALlift). Ohne ihn darf der Browser IndexedDB bei
+   * Dauerhaften Speicher einmal je Person anfordern. Ohne ihn darf der Browser IndexedDB bei
    * Platzmangel leeren, samt nicht übertragener Änderungen.
    */
   private async requestPersistence(db: LocalDb): Promise<void> {

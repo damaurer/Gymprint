@@ -4,7 +4,7 @@
 |---|---|
 | Dokument | Technische Anforderungsspezifikation und Zielarchitektur |
 | Stand | 12.11.2026, Entwurf 0.1 |
-| Grundlage | [Fachliche Anforderungen](01-fachliche-anforderungen.md), Erkenntnisse aus LOCALlift |
+| Grundlage | [Fachliche Anforderungen](01-fachliche-anforderungen.md) |
 
 Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textform. Es enthält bewusst keinen Quellcode.
 
@@ -30,23 +30,6 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 3. Ausgehende Verbindungen sind auf eine Freigabeliste beschränkt (LLM-Anbieter, Websuche, Push-Dienste, zentraler Keycloak; in Ausbaustufe 2 Herstellerquellen).
 4. Alle Komponenten von Gymprint laufen als Container auf einem Server in Deutschland. Einen Geokodierungs- oder Kartendienst gibt es nicht (ADR 0115).
 
-### 1.3 Wesentliche Unterschiede zu LOCALlift
-
-| Thema | LOCALlift | Gymprint |
-|---|---|---|
-| Frontend | React 19, Vite, Tailwind 4 | Angular (aktuelle Hauptversion), Angular Service Worker bzw. Workbox |
-| Backend | keines | Spring Boot (Monolith) |
-| Daten | IndexedDB und localStorage im Browser | PostgreSQL als führende Datenhaltung, im Browser eine vollständige Offline-Kopie der eigenen Daten mit Synchronisation |
-| Identität | keine | zentraler Keycloak, OAuth 2.0 / OIDC, Registrierung nur auf Einladung |
-| KI | wllama (WebAssembly) im Browser, Modell-Download ca. 730 MB | Agent im Server mit Spring AI, Modell eines externen Anbieters, Daten anonymisiert |
-| Modellwechsel | `model.json` im GitHub-Repository | Administrationsoberfläche und Konfiguration |
-| Übungsbibliothek | `public/exercises.json`, additiver Abgleich | Liquibase-Startdaten und Admin-Import, versioniert |
-| Erinnerungen | Intervall-Timer im offenen Tab | Serverseitiger Scheduler und Web Push (VAPID) |
-| Routing | HashRouter (GitHub Pages) | Angular-Router mit echten Pfaden, Server leitet unbekannte Pfade auf die App |
-| Sonderheader | COOP/COEP für WASM-Threads | entfällt |
-| Hosting | GitHub Pages / Netlify | Container auf einem Server in Deutschland |
-| Design | „The Locallift Monolith“ | Eigenes Gymprint-Designsystem, vollständig mit Claude Design aus den festgelegten Funktionen generiert |
-
 ---
 
 ## 2. Technologie-Stack
@@ -70,7 +53,7 @@ Dieses Dokument beschreibt Architektur, Technologien und Schnittstellen in Textf
 | Tests Frontend | Vitest (Angular-Standard), Angular Testing Library | |
 | End-to-End | Playwright oder Cypress | Mit mobiler Geräteemulation. |
 | Build | Maven Wrapper, Node für das Frontend | Ein Build erzeugt JAR und Container-Image (Jib). |
-| Paketmanager Frontend | **pnpm**, sicher konfiguriert | Wie in LOCALlift ausschließlich pnpm (Version über `packageManager` festgelegt). Sicherheitsvorgaben: Installation nur mit gesperrter Lockdatei, Ausführung von Installationsskripten nur für freigegebene Pakete, Mindestalter für neue Paketversionen (z. B. 7 Tage) gegen kompromittierte Neuveröffentlichungen, strikte Abhängigkeitsauflösung ohne Zugriff auf nicht deklarierte Pakete, Sicherheitsprüfung (Audit) im Build, automatische Update-Vorschläge über einen Bot mit Review. Auch der Maven-Build ruft pnpm auf. |
+| Paketmanager Frontend | **pnpm**, sicher konfiguriert | Ausschließlich pnpm (Version über `packageManager` festgelegt). Sicherheitsvorgaben: Installation nur mit gesperrter Lockdatei, Ausführung von Installationsskripten nur für freigegebene Pakete, Mindestalter für neue Paketversionen (z. B. 7 Tage) gegen kompromittierte Neuveröffentlichungen, strikte Abhängigkeitsauflösung ohne Zugriff auf nicht deklarierte Pakete, Sicherheitsprüfung (Audit) im Build, automatische Update-Vorschläge über einen Bot mit Review. Auch der Maven-Build ruft pnpm auf. |
 | Abhängigkeiten Backend | Maven mit Prüfung | Abhängigkeitsprüfung auf bekannte Schwachstellen im Build, festgelegte Versionen, Prüfsummen bzw. Signaturprüfung, Software-Stückliste (SBOM) je Release. |
 
 ---
@@ -241,7 +224,7 @@ Basis-Pfad `/api`. Alle Endpunkte außer den öffentlich markierten verlangen ei
 | Kontrahenten | Eigenes Kontrahentenprofil lesen und ändern (Modus, Werte mitteilen, Ruhezeiten, Details verbergen), Einwilligung erteilen und widerrufen (der Widerruf löscht Verbindungen sowie eigene Mitteilungen und Reaktionen), QR-Token erzeugen und erneuern (nur mit gültiger Einwilligung, sonst HTTP 403 mit Hinweis auf das Einschalten; liefert Token, Zahlencode, Ablauf), Token oder Zahlencode einlösen (ebenfalls nur mit Einwilligung; liefert den Namen der Gegenseite zur Bestätigung), Kopplung bestätigen oder ablehnen, Status einer Kopplung abfragen (für die zeigende Person, über den Ereignisstrom), Kontrahenten auflisten, Verlauf je Kontrahent und gesamt (paginiert, 90 Tage), Reaktionsvorlagen für ein Ereignis mit den Texten in der Fassung für den Empfänger, Reaktion setzen, ändern, zurücknehmen, stummschalten, Verbindung beenden, blockieren, Blockierung aufheben, melden |
 | Admin | Reaktionsvorlagen pflegen, Meldungen zum Kontrahenten-Modus (vom Modus ausschließen), Übungsimport, Übungen pflegen, Gerätekatalog und globale Zuordnungen, Herstellerquellen und Abfrageläufe, Prüfliste, Gym-Vorlagen, Moderation (Rücksetzen, Zusammenführen, Sperren, Ausschluss), KI-Konfiguration, Einstellungen der Planaktualisierung, Datenschutzversionen, Kennzahlen, Management-Endpunkte (Spring Boot Actuator unter `/management`, ADR 0006, ADR 0019) |
 
-Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt wie in LOCALlift jedes Mal alle Einheiten im Client zu durchlaufen.
+Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) werden serverseitig berechnet und gecacht, statt jedes Mal alle Einheiten im Client zu durchlaufen.
 
 ### 3.5 Authentifizierung und Autorisierung
 
@@ -295,9 +278,9 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 | Gym-Daten (Community) | Jede Änderung ist eine eigene Operation und wird in Eingangsreihenfolge angewendet und im Verlauf protokolliert; Rückgängig bleibt möglich. |
 | Löschen gegen Ändern | Löschen gewinnt, die Änderung wird der Person als verworfen angezeigt. |
 
-**Speicher:** Beim ersten Start wird dauerhafter Speicher angefordert (wie in LOCALlift). Die lokale Kopie ist an das Keycloak-Subject gebunden (eine Datenbank je Person, benannt nach einem Hash der Profil-ID) und wird beim Abmelden auf Wunsch gelöscht, aber nur, wenn die Warteschlange leer ist; sonst warnt die App mit der Anzahl nicht übertragener Änderungen. Umsetzung mit Dexie, Objekt und Operation entstehen in einer Transaktion (ADR 0024).
+**Speicher:** Beim ersten Start wird dauerhafter Speicher angefordert. Die lokale Kopie ist an das Keycloak-Subject gebunden (eine Datenbank je Person, benannt nach einem Hash der Profil-ID) und wird beim Abmelden auf Wunsch gelöscht, aber nur, wenn die Warteschlange leer ist; sonst warnt die App mit der Anzahl nicht übertragener Änderungen. Umsetzung mit Dexie, Objekt und Operation entstehen in einer Transaktion (ADR 0024).
 
-**Lehre aus LOCALlift:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert; Schemaänderungen der lokalen Datenbank werden als Migration ausgeführt, bevor die neue Version arbeitet.
+**Grundsatz:** Der Service Worker darf beim Update niemals ungesicherte Daten verwerfen. Neue Versionen werden erst nach Bestätigung aktiviert; Schemaänderungen der lokalen Datenbank werden als Migration ausgeführt, bevor die neue Version arbeitet.
 
 ### 3.7 KI-Agent auf dem Server
 
@@ -314,18 +297,18 @@ Die Dashboard- und Insight-Werte (letztes Gewicht, bestes Set, Volumentrend) wer
 
 #### 3.7.2 Agentenschleife
 
-Übernommen aus LOCALlift (`src/ai/agent.ts`) und auf den Server portiert:
+Ablauf auf dem Server:
 
 - Nachrichtenliste aus Systemprompt, gekürztem Verlauf und neuer Nachricht.
-- Wiederholung bis zu einer konfigurierbaren Höchstzahl an Iterationen (LOCALlift: 12): Antwort erzeugen, auf Werkzeugaufruf prüfen, Werkzeug ausführen, Ergebnis anhängen.
+- Wiederholung bis zu einer konfigurierbaren Höchstzahl an Iterationen (Standard 12): Antwort erzeugen, auf Werkzeugaufruf prüfen, Werkzeug ausführen, Ergebnis anhängen.
 - **Kontextbudget:** Vor jeder weiteren Iteration wird die Prompt-Länge geprüft. Wird das Budget überschritten, endet der Lauf mit dem bisherigen Ergebnis. Die erste Iteration läuft immer, damit nie eine leere Antwort entsteht.
 - **Doppelaufrufe:** Derselbe Werkzeugaufruf mit identischen Argumenten wird erkannt. Beim zweiten Mal erhält das Modell einen Hinweis, beim dritten Mal wird die Schleife beendet.
 - **Debug-Einträge** werden gespeichert, aber niemals als Verlauf an das Modell zurückgegeben.
-- **Natives Tool-Calling** über Spring AI ist der Standard. Liefert das Modell keine gültigen nativen Aufrufe, schaltet der Agent auf das Textprotokoll um (Werkzeugbeschreibung im Prompt, Aufruf als `tool_call`-Block). Die tolerante Auswertung aus LOCALlift (Tags, Markdown-Codeblöcke, nacktes JSON, Ende-Markierungen wie `im_end`) bleibt erhalten.
+- **Natives Tool-Calling** über Spring AI ist der Standard. Liefert das Modell keine gültigen nativen Aufrufe, schaltet der Agent auf das Textprotokoll um (Werkzeugbeschreibung im Prompt, Aufruf als `tool_call`-Block). Die Auswertung ist tolerant (Tags, Markdown-Codeblöcke, nacktes JSON, Ende-Markierungen wie `im_end`).
 
 #### 3.7.3 Deterministische Weiche für Planwünsche
 
-LOCALlift hat gezeigt, dass kleine Modelle Planwünsche oft als Fließtext beantworten (nichts wird gespeichert) oder das falsche Werkzeug wählen. Daher:
+Kleine Modelle beantworten erfahrungsgemäß Planwünsche oft als Fließtext beantworten (nichts wird gespeichert) oder das falsche Werkzeug wählen. Daher:
 
 - Eine Erkennungsregel prüft vor dem ersten Modellaufruf, ob die Nachricht **einen** neuen Plan verlangt (Verben wie „erstell", „mach", „bau", „gib mir" in Verbindung mit „Plan", „Workout", „Training", „…-Tag"; Ausschluss bei Fragen wie „warum", „wie oft").
 - Trifft das zu, wird direkt das Werkzeug zur Planerzeugung aufgerufen, mit der Originalnachricht als Ziel.
@@ -372,7 +355,7 @@ Werkzeugergebnisse werden für das Modell kompakt formatiert (nur benötigte Fel
 
 #### 3.7.6 Systemprompt
 
-Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal Trainer der App „Gymprint", Sprache der Person, kurz (2 bis 5 Sätze außer bei Plänen), keine Diagnosen, Aufgabenliste mit Zuordnung zu den Werkzeugen, ein Werkzeug pro Antwort, keine Wiederholung identischer Aufrufe. Der Prompt wird versioniert im Code gepflegt und mit Tests abgesichert. Personenbezogene Angaben, die das Modell nicht braucht (E-Mail, Name), werden nicht übergeben.
+Inhalt: Rolle als erfahrener Personal Trainer der App „Gymprint", Sprache der Person, kurz (2 bis 5 Sätze außer bei Plänen), keine Diagnosen, Aufgabenliste mit Zuordnung zu den Werkzeugen, ein Werkzeug pro Antwort, keine Wiederholung identischer Aufrufe. Der Prompt wird versioniert im Code gepflegt und mit Tests abgesichert. Personenbezogene Angaben, die das Modell nicht braucht (E-Mail, Name), werden nicht übergeben.
 
 #### 3.7.7 Weitere KI-Funktionen
 
@@ -401,7 +384,7 @@ Inhaltlich wie in LOCALlift (`src/ai/prompts.ts`): Rolle als erfahrener Personal
 
 #### 3.7.9 Programmerstellung und -aktualisierung (Hintergrundprozess)
 
-Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger Ablauf, der auch ohne geöffnete App läuft. Er kombiniert deterministische Fachlogik mit dem Sprachmodell. Die Fachlogik entscheidet, **was erlaubt** ist; das Modell wählt innerhalb dieser Grenzen aus und **formuliert die Erklärung**. So bleiben die Lehren aus LOCALlift gewahrt: das Modell kann keine nicht ausführbaren Übungen erfinden und keine ungültige Struktur erzeugen.
+Programmvorschläge entstehen nicht im Chat, sondern als eigener, serverseitiger Ablauf, der auch ohne geöffnete App läuft. Er kombiniert deterministische Fachlogik mit dem Sprachmodell. Die Fachlogik entscheidet, **was erlaubt** ist; das Modell wählt innerhalb dieser Grenzen aus und **formuliert die Erklärung**. So kann das Modell keine nicht ausführbaren Übungen erfinden und keine ungültige Struktur erzeugen.
 
 **Auslöser**
 
@@ -597,7 +580,7 @@ Jeder Modellaufruf durchläuft einen Spring-AI-Advisor, der die Anfrage anonymis
 
 ### 3.10 Übungsbibliothek
 
-- Der Grundbestand wird als versionierte Datendatei im Repository gepflegt (`docs/daten/uebungen-grundbestand.json`, Schema gemäß fachlichen Anforderungen Abschnitt 5, Namen in Deutsch und Englisch). Er umfasst so viele Übungen wie möglich (Stand 13.11.2026: 1.520) aus LOCALlift, free-exercise-db (Public Domain), wger (nur Namen und Zuordnungen) und eigenen Ergänzungen; Details in `docs/06-uebungs-grundbestand.md`.
+- Der Grundbestand wird als versionierte Datendatei im Repository gepflegt (`docs/daten/uebungen-grundbestand.json`, Schema gemäß fachlichen Anforderungen Abschnitt 5, Namen in Deutsch und Englisch). Er umfasst so viele Übungen wie möglich (Stand 13.11.2026: 1.520) aus eigenem Bestand, free-exercise-db (Public Domain), wger (nur Namen und Zuordnungen) und eigenen Ergänzungen; Details in `docs/06-uebungs-grundbestand.md`.
 - Jeder Eintrag trägt Quelle, Lizenz und Prüfstatus. Der Import übernimmt diese Felder; die Lizenz- und Quellenangaben werden in der App unter „Über Gymprint“ angezeigt.
 - Volltextsuche über Namen beider Sprachen und Aliasnamen mit Trigramm-Index, damit auch bei über tausend Übungen die Suche während der Eingabe schnell bleibt; Listen werden seitenweise bzw. virtuell gerendert.
 - Beim Start lädt Liquibase die Startversion. Spätere Versionen importiert der Administrator über die Oberfläche oder eine Liquibase-Änderung.
@@ -626,7 +609,7 @@ Es gibt keine generierten Entity-CRUD-Seiten; jede Oberfläche wird fachlich geb
 
 ### 4.2 Zustand
 
-- Pro Fachbereich ein Store-Service auf Basis von Angular Signals (entspricht den React-Contexts in LOCALlift: Settings, Exercise, Plan, Workout, Nutrition, AI).
+- Pro Fachbereich ein Store-Service auf Basis von Angular Signals (Settings, Exercise, Plan, Workout, Nutrition, AI).
 - Das aktive Training ist die einzige Quelle der Wahrheit im Gerät und wird bei jeder Änderung sofort in IndexedDB geschrieben.
 - Der KI-Store hält den Laufstatus für die Statusfarbe der Navigation (blau, rot, gelb) und zeigt einen Toast, wenn eine Antwort fertig ist, während die Person in einem anderen Bereich ist.
 
@@ -666,7 +649,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 
 **Sprachbefehle – Aufbau in fünf Stufen:**
 
-1. **Spracherkennung (auf dem Gerät):** Ein kleines Whisper-Modell läuft in einem Web Worker im Browser (WebGPU, wo vorhanden, sonst WebAssembly). Im aktiven Training hört die App bei geöffneter App durchgehend zu: Eine Sprachaktivitätserkennung erkennt Sprechabschnitte, nur diese werden umgewandelt; außerhalb des Trainings wird mit der Sprechtaste aufgenommen. Ziel ist ein Text in unter einer Sekunde nach Sprechende auf einem Mittelklasse-Smartphone. Als Anfangskontext (Prompt) werden Zahlen, Einheiten, Befehlswörter und die Übungsnamen des aktuellen Plans übergeben, um die Trefferquote im Lärm des Studios zu erhöhen. Das Modell wird nach Rückfrage einmalig geladen, dauerhaft gespeichert (dauerhafter Speicher wird angefordert) und über eine Versionsprüfung aktualisiert. Ist WebAssembly bzw. das Gerät zu schwach, bleibt die Bedienung per Tippen. Lehre aus LOCALlift: Download fortsetzbar, Fortschritt sichtbar, Modell im Worker laden, damit die Oberfläche flüssig bleibt.
+1. **Spracherkennung (auf dem Gerät):** Ein kleines Whisper-Modell läuft in einem Web Worker im Browser (WebGPU, wo vorhanden, sonst WebAssembly). Im aktiven Training hört die App bei geöffneter App durchgehend zu: Eine Sprachaktivitätserkennung erkennt Sprechabschnitte, nur diese werden umgewandelt; außerhalb des Trainings wird mit der Sprechtaste aufgenommen. Ziel ist ein Text in unter einer Sekunde nach Sprechende auf einem Mittelklasse-Smartphone. Als Anfangskontext (Prompt) werden Zahlen, Einheiten, Befehlswörter und die Übungsnamen des aktuellen Plans übergeben, um die Trefferquote im Lärm des Studios zu erhöhen. Das Modell wird nach Rückfrage einmalig geladen, dauerhaft gespeichert (dauerhafter Speicher wird angefordert) und über eine Versionsprüfung aktualisiert. Ist WebAssembly bzw. das Gerät zu schwach, bleibt die Bedienung per Tippen. Grundsatz: Download fortsetzbar, Fortschritt sichtbar, Modell im Worker laden, damit die Oberfläche flüssig bleibt.
 2. **Vorfilter auf dem Gerät:** Beim durchgehenden Zuhören entscheidet ein einfacher lokaler Filter, ob ein erkannter Satz ein möglicher Befehl ist (enthält Zahlen, Einheiten, Befehlswörter, Übungsnamen des Plans oder eine direkte Ansprache). Alles andere wird sofort verworfen und verlässt das Gerät nicht. So gelangen Gespräche im Studio nicht an den Server.
 3. **Befehlsauswertung durch das Sprachmodell (online):** Der Text geht an einen eigenen, schlanken Endpunkt (kein vollständiger Agentenlauf). Der Server ergänzt den Zusammenhang (aktuelle Übung, Erfassungsart, Satznummer, Zielwerte, letzte Werte, Einheit; anonymisiert nach 3.7.16) und ruft über Spring AI ein schnelles Modell mit strukturierter Ausgabe auf. Das Ergebnis ist genau eine Absicht aus einer festen Liste (Satz abschließen, Werte setzen oder korrigieren, Pause, Navigation, Überspringen mit Grund, Rückgängig, Abfrage, Beenden, Timer starten und stoppen, Runde fertig, Distanz, Intensität, Seite, Geräteeinstellung setzen, Frage an den Trainer, kein Befehl) mit Werten und einer Sicherheit. Das Modell hat hier keine Werkzeuge und kann nichts selbst speichern. Bei niedriger Sicherheit fragt die App nach. Fragen an den Trainer werden an den Chat weitergegeben (FA-VOICE-08). Diese Aufrufe zählen nicht zum Chat-Kontingent, haben aber eine eigene Ratenbegrenzung je Person.
 4. **Rückfall ohne Verbindung:** Offline oder wenn das Modell nicht innerhalb von 1,5 Sekunden antwortet, wertet eine kleine feste Regelmenge im Client die Grundbefehle aus (FA-VOICE-06c), inklusive ausgeschriebener Zahlen, Dezimalangaben („zweiundachtzig fünf“, „einhalb“) und Kurzformen („acht mal achtzig“). Nicht erkannte Eingaben werden mit „Nicht verstanden“ und der Befehlsübersicht beantwortet. Die Oberfläche zeigt „Nur Grundbefehle“.
@@ -703,7 +686,7 @@ Die Erfassung ist vollständig **clientseitig und offline-fähig**. Der Server i
 | TNFA-04 | **Sicherheit:** OWASP ASVS Stufe 2 als Leitlinie, Content Security Policy ohne Inline-Skripte, HSTS, sichere Cookies, Abhängigkeitsprüfung im Build, keine Geheimnisse im Repository. |
 | TNFA-05 | **Datenschutz:** Protokolle enthalten keine Trainings-, Ernährungs- oder Chatinhalte. Chatinhalte werden nicht zum Training von Modellen verwendet. Aufbewahrung von Agentenläufen und Debug-Daten höchstens 90 Tage, Konversationen bis zur Löschung durch die Person. |
 | TNFA-06 | **Beobachtbarkeit:** Health-, Metrics- und Prometheus-Endpunkte (Spring Boot Actuator), strukturierte JSON-Logs mit Korrelations-ID, eigene Metriken für Agentenläufe (Dauer, Iterationen, Fehler, Token) und Push-Versand. |
-| TNFA-07 | **Testabdeckung:** Fachlogik und Agenten-Bausteine mindestens 80 % Zeilenabdeckung. Die Tests aus LOCALlift (Agent, Plan-Generator, Prompts, Tool-Parsing, Werkzeuge, Speicher) dienen als fachliche Vorlage für die neuen Tests. |
+| TNFA-07 | **Testabdeckung:** Fachlogik und Agenten-Bausteine mindestens 80 % Zeilenabdeckung. |
 | TNFA-08 | **Portierbarkeit:** Betrieb als Container. Keine Abhängigkeit von einem bestimmten Cloud-Anbieter. |
 | TNFA-09 | **Wartbarkeit:** Liquibase-Changelogs und Design-Tokens sind die zentralen, versionierten Quellen. Es gibt keinen generierten Anwendungscode, der neu erzeugbar bleiben muss (E-72). |
 | TNFA-10 | **Barrierefreiheit:** Automatische Prüfung (axe) in den End-to-End-Tests. |
@@ -728,7 +711,7 @@ Nachweis (#126, ADR 0099): Lastprofil, Lasttest-Suite (`tools/loadtest/`) und Er
 
 ---
 
-## 7. Lehren aus LOCALlift (Zusammenfassung)
+## 7. Erkenntnisse und Konsequenzen (Zusammenfassung)
 
 | Erkenntnis | Konsequenz für Gymprint |
 |---|---|

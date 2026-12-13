@@ -10,7 +10,7 @@ import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Bausteine der Agentenschleife (#99), Vorlage LOCALlift {@code src/tests/agent.test.ts}. */
+/** Bausteine der Agentenschleife (#99). */
 class AgentLoopTest {
 
     private final AgentLoop loop = new AgentLoop(

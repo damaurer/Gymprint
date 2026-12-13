@@ -10,8 +10,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code create_exercise}: eigene Übung anlegen; gibt es schon eine gleiche, wird sie verwendet (LOCALlift: „existiert
- * bereits“). Fehlende normierte Angaben ergänzt {@link NewExercise}.
+ * {@code create_exercise}: eigene Übung anlegen; gibt es schon eine gleiche, wird sie verwendet.
+ * Fehlende normierte Angaben ergänzt {@link NewExercise}.
  */
 @Component
 @Order(20)
