@@ -33,6 +33,11 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "build(deps)"
+    ignore:
+      # Spring AI 2.1 bricht die Claude-Anbindung (Schlüssel als Bearer-Token, Denkblöcke als ReasoningPart);
+      # Umstieg von Hand, siehe Kommentar an spring-ai.version in pom.xml
+      - dependency-name: "org.springframework.ai:*"
+        versions: [">= 2.1.0"]
     groups:
       maven-minor-patch:
         update-types: [minor, patch]

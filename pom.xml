@@ -26,8 +26,11 @@
         <testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
         <bucket4j.version>8.23.0</bucket4j.version>
         <shedlock.version>7.12.0</shedlock.version>
-        <!-- KI-Anbindung (#96, ADR 0069): Spring AI 2.0.3 ist gegen Spring Boot 4.1.3 gebaut (2.1 verlangt Spring Framework 7.1) -->
-        <spring-ai.version>2.1.0</spring-ai.version>
+        <!-- KI-Anbindung (#96, ADR 0069): Spring AI 2.0.3 läuft mit Spring Boot 4.2 (geprüft 13.12.2026). Bei 2.1 schickt das
+             Anthropic-SDK 3.x den Schlüssel als "Authorization: Bearer" statt "x-api-key" (ADR 0108), und Denkblöcke kommen
+             als ReasoningPart statt über die bisherigen Eigenschaften zurück; Umstieg erst mit Anpassung von
+             AnthropicChatModelAdapter und AgentLoop (Dependabot ignoriert 2.1 bis dahin) -->
+        <spring-ai.version>2.0.3</spring-ai.version>
         <!-- -Dskip.frontend überspringt Installation, Build und Tests des Frontends -->
         <skip.frontend>false</skip.frontend>
         <!-- ./mvnw spring-boot:run startet im Profil dev (#28); überschreibbar mit -Dspring-boot.run.profiles=… -->

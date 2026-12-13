@@ -41,6 +41,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
+      # antwortet Maven Central gelegentlich mit 429
+      - name: Maven laden
+        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
       # Unit- und Integrationstests (Testcontainers: PostgreSQL, Keycloak), Enforcer, JaCoCo.
       # Frontend und Trivy laufen in eigenen Jobs.
       - name: Bauen und testen
@@ -149,6 +153,10 @@ jobs:
       - name: pnpm-Härtung (Negativtests, ADR 0002)
         working-directory: frontend
         run: ./tools/check-pnpm-hardening.sh
+      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
+      # antwortet Maven Central gelegentlich mit 429
+      - name: Maven laden
+        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
       # Enforcer, Trivy über pom.xml und pnpm-lock.yaml, Image als Tar bauen und mit Trivy prüfen (ADR 0003)
       - name: Trivy für Abhängigkeiten und Image
         run: ./mvnw -B verify -Pimage -Dskip.frontend -DskipTests
@@ -219,6 +227,10 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
+      # antwortet Maven Central gelegentlich mit 429
+      - name: Maven laden
+        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
       - name: App bauen
         run: ./mvnw -B package -DskipTests -Dskip.frontend -Dskip.trivy
       - name: App starten
