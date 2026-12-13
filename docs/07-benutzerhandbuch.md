@@ -99,7 +99,7 @@ Direkt unter der Kopfzeile erscheint bei Bedarf eine schmale Statuszeile. Sie ze
 - **„Offline – alles außer KI verfügbar“**, wenn keine Verbindung besteht,
 - wie viele Änderungen noch nicht übertragen sind („3 Änderungen nicht übertragen“),
 - offene Konflikte („1 Konflikt“), wenn dieselbe Sache auf zwei Geräten unterschiedlich geändert wurde,
-- **„Neue Version verfügbar“** mit **„Neu laden“**. Die neue Version startet erst, wenn alle Änderungen gesichert sind; nicht übertragene Trainingsdaten bleiben erhalten,
+- **„Neue Version verfügbar“** mit **„Neu laden“**. Die neue Version startet erst, wenn alle Änderungen gesichert sind; nicht übertragene Trainingsdaten bleiben erhalten. Einmal je App-Start bietet zusätzlich eine kurze Meldung „Jetzt aktualisieren“ an; ohne Tippen startet die neue Version, wenn du die App ganz schließt und wieder öffnest,
 - **„Sitzung abgelaufen – deine Daten bleiben auf dem Gerät“** mit **„Erneut anmelden“**. Eine abgelaufene Sitzung löscht nie Daten auf dem Gerät.
 
 Antippen der Statuszeile öffnet das Blatt **„Abgleich“**: wann zuletzt abgeglichen wurde, wie viele Änderungen noch warten, **„Jetzt abgleichen“** (nur online) und unter **„Braucht deine Entscheidung“** die Konflikte. **„Fassung wählen“** zeigt beide Fassungen nebeneinander, du wählst eine. Verworfene oder vom Server abgelehnte Änderungen stehen dort mit Grund und lassen sich mit „Verstanden“ quittieren.
