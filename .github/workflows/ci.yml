@@ -3,7 +3,7 @@
 # Prüfung aus; das spart Actions-Minuten. Nach dem Merge nach qs: Image signiert nach GHCR und Auslieferung auf
 # staging (#53, ADR 0028, ADR 0111).
 # Härtung: Actions per Commit-SHA, Standardrechte nur lesen, kein pull_request_target,
-# Caches nur für Maven-Repository und pnpm-Store, Zeitlimit je Job.
+# Caches nur für Maven-Repository und pnpm-Store (Maven einmal je Lauf im Job maven-deps), Zeitlimit je Job.
 name: CI
 
 on:
@@ -26,10 +26,62 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Abhängigkeiten von Maven Central einmal je Lauf in einem Job holen (#317, #324): Laden sechs Jobs gleichzeitig
+  # nach, antwortet Central mit 429. Caches eines PR sieht nur dieser PR; ein neuer PR develop → qs liest den Cache
+  # von qs. Deshalb läuft dieser Job auch nach jedem Merge nach qs und legt dort den Stand ab. Der Schlüssel folgt
+  # pom.xml und .mvn; ohne Treffer dient der letzte Stand als Grundlage, nur die Unterschiede kommen aus dem Netz.
+  maven-deps:
+    name: Maven-Abhängigkeiten
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/qs') || (github.event_name == 'pull_request' && ((github.head_ref == 'develop' && github.base_ref == 'qs') || (github.head_ref == 'qs' && github.base_ref == 'main'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      cache-key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Schlüssel
+        id: key
+        run: echo "key=maven-${{ runner.os }}-${{ hashFiles('pom.xml', '.mvn/**') }}" >> "$GITHUB_OUTPUT"
+      - name: Cache lesen
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: maven-${{ runner.os }}-
+      # Alles, was die Prüfjobs brauchen: Abhängigkeiten und Plug-ins (auch Profil image), die erst beim Testlauf
+      # aufgelösten Provider von Surefire und Failsafe und das absichtlich verwundbare Artefakt der Härtungsprüfung. Wiederholungen bei 429 regelt .mvn/maven.config.
+      - name: Abhängigkeiten laden
+        if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+        run: |
+          ./mvnw -B -Pimage -Dskip.frontend dependency:go-offline
+          # Ein kleiner Unit-Test lädt den Provider (surefire-junit-platform, für Failsafe derselbe); ohne Test lädt
+          # Maven ihn nicht
+          ./mvnw -B verify -Dskip.frontend -Dskip.trivy -Djacoco.skip=true -Dtest=ProfileIdsTest -Dit.test=none \
+            -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false
+          ./mvnw -B dependency:get -Dartifact=org.apache.logging.log4j:log4j-core:2.14.1 -Dtransitive=false
+      - name: Cache ablegen
+        if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.key.outputs.key }}
+
   backend:
     name: Backend
     # Nur PR develop → qs, PR qs → main oder von Hand (ADR 0111)
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'develop' && github.base_ref == 'qs') || (github.head_ref == 'qs' && github.base_ref == 'main'))) }}
+    needs: maven-deps
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -40,11 +92,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
-      # antwortet Maven Central gelegentlich mit 429
-      - name: Maven laden
-        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
+      # Maven, Abhängigkeiten und Plug-ins hat der Job maven-deps abgelegt; nur lesen
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ needs.maven-deps.outputs.cache-key }}
+          fail-on-cache-miss: true
       # Unit- und Integrationstests (Testcontainers: PostgreSQL, Keycloak), Enforcer, JaCoCo.
       # Frontend und Trivy laufen in eigenen Jobs.
       - name: Bauen und testen
@@ -131,6 +186,7 @@ jobs:
     name: Sicherheit
     # Nur PR develop → qs, PR qs → main oder von Hand (ADR 0111)
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'develop' && github.base_ref == 'qs') || (github.head_ref == 'qs' && github.base_ref == 'main'))) }}
+    needs: maven-deps
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -141,7 +197,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Maven, Abhängigkeiten und Plug-ins hat der Job maven-deps abgelegt; nur lesen
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ needs.maven-deps.outputs.cache-key }}
+          fail-on-cache-miss: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: frontend/package.json
@@ -153,10 +216,6 @@ jobs:
       - name: pnpm-Härtung (Negativtests, ADR 0002)
         working-directory: frontend
         run: ./tools/check-pnpm-hardening.sh
-      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
-      # antwortet Maven Central gelegentlich mit 429
-      - name: Maven laden
-        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
       # Enforcer, Trivy über pom.xml und pnpm-lock.yaml, Image als Tar bauen und mit Trivy prüfen (ADR 0003)
       - name: Trivy für Abhängigkeiten und Image
         run: ./mvnw -B verify -Pimage -Dskip.frontend -DskipTests
@@ -181,6 +240,7 @@ jobs:
     name: End-to-End
     # Nur PR develop → qs, PR qs → main oder von Hand (ADR 0111)
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && ((github.head_ref == 'develop' && github.base_ref == 'qs') || (github.head_ref == 'qs' && github.base_ref == 'main'))) }}
+    needs: maven-deps
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     # Playwright gegen die gebaute App mit den Diensten aus compose.yaml (#39, ADR 0014). Ein Job je Gerät: Alle
@@ -204,7 +264,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # Maven, Abhängigkeiten und Plug-ins hat der Job maven-deps abgelegt; nur lesen
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ needs.maven-deps.outputs.cache-key }}
+          fail-on-cache-miss: true
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: frontend/package.json
@@ -227,10 +294,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-      # Erster Lauf lädt Maven über den Wrapper (ohne Wiederholung); bei vielen gleichzeitigen Jobs
-      # antwortet Maven Central gelegentlich mit 429
-      - name: Maven laden
-        run: for attempt in 1 2 3 4; do ./mvnw -B -q -v && exit 0; sleep $((attempt * 20)); done; exit 1
       - name: App bauen
         run: ./mvnw -B package -DskipTests -Dskip.frontend -Dskip.trivy
       - name: App starten
