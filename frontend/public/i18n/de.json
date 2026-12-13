@@ -1331,7 +1331,9 @@
   },
   "pwa": {
     "update": {
-      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen."
+      "blocked": "Die neue Version startet, sobald alle Änderungen gesichert sind. Bitte gleich noch einmal versuchen.",
+      "ready": "Eine neue Version von Gymprint ist da.",
+      "apply": "Jetzt aktualisieren"
     },
     "install": {
       "title": "App installieren",

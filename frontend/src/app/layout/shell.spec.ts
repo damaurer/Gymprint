@@ -17,6 +17,8 @@ import { expectNoA11yViolations } from '../../testing/a11y';
 import { provideTestTranslations } from '../../testing/translations';
 import { CoachService } from '../core/coach/coach.service';
 import { ShellStateService } from './shell-state.service';
+import { PwaUpdateService } from '../core/pwa/pwa-update.service';
+import { ToastService } from '../shared/ui/toast/toast.service';
 import { TranslatedTitleStrategy } from './title-strategy';
 
 /**
@@ -239,6 +241,29 @@ describe('Shell', () => {
     await waitFor(() => expect(TestBed.inject(Router).url).toBe('/consent?returnUrl=%2Fplans'));
     await harness.navigateByUrl('/workout').catch(() => undefined);
     await waitFor(() => expect(TestBed.inject(Router).url).toBe('/consent?returnUrl=%2Fworkout'));
+  });
+
+  it('offers a waiting new version once as a toast besides the status bar', async () => {
+    const show = vi.spyOn(ToastService.prototype, 'show');
+    const activate = vi.spyOn(PwaUpdateService.prototype, 'activate').mockResolvedValue(true);
+    const harness = await RouterTestingHarness.create('/plans');
+    const updates = TestBed.inject(PwaUpdateService);
+    updates.available.set(true);
+    harness.detectChanges();
+    const offers = () =>
+      show.mock.calls.filter(([message]) => message === 'Eine neue Version von Gymprint ist da.');
+    await waitFor(() => expect(offers()).toHaveLength(1));
+    const options = offers()[0]![1]!;
+    expect(options.actionLabel).toBe('Jetzt aktualisieren');
+    options.action!();
+    expect(activate).toHaveBeenCalledTimes(1);
+    // Nicht bei jeder Änderung erneut
+    updates.available.set(false);
+    harness.detectChanges();
+    updates.available.set(true);
+    harness.detectChanges();
+    expect(offers()).toHaveLength(1);
+    expect(screen.getByText('Neue Version verfügbar')).toBeTruthy();
   });
 
   it('asks to sign in again when the session expired, without leaving the page', async () => {

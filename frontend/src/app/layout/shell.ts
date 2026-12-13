@@ -50,6 +50,9 @@ import { DeviceSettingsService } from '../core/settings/device-settings.service'
 const LARGE = '(min-width: 900px)';
 const XLARGE = '(min-width: 1200px)';
 
+/** So lange bleibt das Angebot einer neuen Version stehen; danach bleibt der Hinweis in der Statuszeile. */
+const UPDATE_TOAST_MS = 15_000;
+
 /**
  * App-Rahmen (#36, docs/04 §4): Kopfzeile, Statuszeile, Inhalt und Navigation in drei Formen.
  * Die Navigationsform folgt den Haltepunkten über BreakpointObserver, weil sich dort die Struktur
@@ -131,6 +134,19 @@ export class Shell {
         untracked(() =>
           this.toasts.show(this.translate.instant('shell.timeZoneAdopted', { zone })),
         );
+    });
+    // Neue Version wartet (ADR 0013): einmal je Start zusätzlich zur Statuszeile anbieten, sonst übersieht man sie leicht
+    let updateOffered = false;
+    effect(() => {
+      if (!this.state.updateAvailable() || updateOffered) return;
+      updateOffered = true;
+      untracked(() =>
+        this.toasts.show(this.translate.instant('pwa.update.ready'), {
+          actionLabel: this.translate.instant('pwa.update.apply'),
+          action: () => void this.applyUpdate(),
+          duration: UPDATE_TOAST_MS,
+        }),
+      );
     });
     let first = true;
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
