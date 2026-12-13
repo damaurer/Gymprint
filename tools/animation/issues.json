@@ -77,6 +77,7 @@
  "ex-hammercurls-on-cable": 403,
  "ex-hand-grip": 418,
  "ex-hercules-pillars": 420,
+ "ex-high-cable-cross-tricep-extention": 514,
  "ex-high-cable-curls": 359,
  "ex-incline-barbell-triceps-extension": 503,
  "ex-incline-dumbbell-curl": 339,
@@ -106,6 +107,7 @@
  "ex-one-arm-supinated-dumbbell-triceps-extension": 376,
  "ex-one-handed-kettlebell-curls": 381,
  "ex-overhand-cable-curl": 355,
+ "ex-overhead-cable-curl": 513,
  "ex-palms-down-dumbbell-wrist-curl-over-a-bench": 405,
  "ex-palms-down-wrist-curl-over-a-bench": 407,
  "ex-palms-up-barbell-wrist-curl-over-a-bench": 409,
@@ -182,5 +184,6 @@
  "ex-wall-slides": 510,
  "ex-wide-grip-standing-barbell-curl": 352,
  "ex-wrist-curl-dumbbells": 410,
- "ex-zottman-curl": 511
+ "ex-zottman-curl": 511,
+ "ex-zottman-preacher-curl": 512
 }

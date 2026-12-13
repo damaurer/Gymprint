@@ -400,7 +400,7 @@ test.describe('Aktives Training', () => {
   }, info) => {
     test.slow();
     const { context, page } = await person(browser, info);
-    const plan = await createPlan(page, ['Kniebeuge', 'Bankdrücken']);
+    const plan = await createPlan(page, ['Kniebeuge', 'Bizepscurl']);
     await waitForServiceWorker(page);
     await page
       .getByTestId('plan-list')
@@ -443,12 +443,12 @@ test.describe('Aktives Training', () => {
     // Offline wechselt die nächste Übung ihren Clip aus der Ablage, ohne Hinweis auf fehlende Verbindung
     await context.setOffline(true);
     if (single) {
-      await page.getByRole('button', { name: /^Bankdrücken/ }).click();
+      await page.getByRole('button', { name: /^Bizepscurl/ }).click();
     } else {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.press('n');
     }
-    const next = page.getByLabel('Animation der Übung Bankdrücken');
+    const next = page.getByLabel('Animation der Übung Bizepscurl');
     await expect(next).toBeVisible();
     await expect
       .poll(() => next.evaluate((video: HTMLVideoElement) => video.readyState), { timeout: 10_000 })
