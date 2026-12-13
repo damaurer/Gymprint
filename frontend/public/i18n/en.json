@@ -714,6 +714,8 @@
     "noSetsYet": "No set logged yet.",
     "noHistory": "No earlier workout with this exercise yet.",
     "howTo": "Technique",
+    "howToOpen": "Show technique: {{name}}",
+    "howToShow": "Show technique",
     "allDone": "All sets of this exercise are done.",
     "exercise": {
       "count": "{{done}} of {{total}} sets",

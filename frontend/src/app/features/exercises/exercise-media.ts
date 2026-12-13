@@ -22,14 +22,14 @@ import { Button } from '../../shared/ui/button/button';
  * er sichtbar ist, und hält außerhalb des Sichtbereichs an. Bei „Bewegung reduzieren“ oder „Datensparmodus“ zeigt er
  * nur das Standbild und startet erst auf Wunsch. Die Schaltfläche hält jeden Clip an (WCAG 2.2.2). Hat die Übung keinen
  * eigenen Clip, zeigt sie den Musterclip ihres Bewegungsmusters mit Hinweis darunter; nur ohne Manifest steht an der
- * Stelle ein kurzer Hinweis, ohne Lücke im Layout.
+ * Stelle ein kurzer Hinweis, ohne Lücke im Layout. `compact` (Training) zeigt nur den kleinen Clip ohne Hinweise.
  */
 @Component({
   selector: 'gp-exercise-media',
   imports: [Button, Icon, TranslatePipe],
   template: `
     @if (media(); as m) {
-      <figure class="media" data-testid="exercise-media">
+      <figure class="media" data-testid="exercise-media" [class.compact]="compact()">
         <div class="frame">
           <video
             #video
@@ -64,7 +64,9 @@ import { Button } from '../../shared/ui/button/button';
             </button>
           }
         </div>
-        @if (failed()) {
+        @if (compact()) {
+          <!-- Im Training reicht der Clip; Hinweise stehen in der großen Ansicht -->
+        } @else if (failed()) {
           <figcaption class="hint" role="status">
             {{ 'exercises.media.unavailable' | translate }}
           </figcaption>
@@ -81,7 +83,7 @@ import { Button } from '../../shared/ui/button/button';
           </figcaption>
         }
       </figure>
-    } @else if (service.loaded()) {
+    } @else if (service.loaded() && !compact()) {
       <p class="missing" data-testid="exercise-media-missing">
         <gp-icon name="eye" class="missing-icon" />
         <span>{{ 'exercises.media.missing' | translate }}</span>
@@ -91,6 +93,12 @@ import { Button } from '../../shared/ui/button/button';
   styles: `
     :host {
       display: block;
+    }
+
+    /* Kleiner Clip neben der Übung im Training (ADR 0118) */
+    :host(.compact) {
+      flex: none;
+      width: 9rem;
     }
 
     .media {
@@ -114,6 +122,10 @@ import { Button } from '../../shared/ui/button/button';
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .compact .frame {
+      max-width: none;
     }
 
     .toggle {
@@ -144,6 +156,7 @@ import { Button } from '../../shared/ui/button/button';
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.compact]': 'compact()' },
 })
 export class ExerciseMediaView {
   protected readonly service = inject(ExerciseMediaService);
@@ -153,6 +166,8 @@ export class ExerciseMediaView {
   readonly exercise = input.required<ExerciseMediaSubject>();
   /** Name der Übung für Screenreader. */
   readonly name = input.required<string>();
+  /** Nur der Clip ohne Hinweise, für enge Stellen wie das Training. */
+  readonly compact = input(false);
 
   protected readonly media = computed(() => this.service.media(this.exercise()));
   protected readonly playing = signal(false);
