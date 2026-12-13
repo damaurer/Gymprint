@@ -46,6 +46,9 @@ spring:
       chain:
         enabled: true
         compressed: true
+      # Im Image tragen alle Dateien denselben Zeitpunkt (Jib); Nachfragen prüft das ETag aus StaticCacheFilter
+      cache:
+        use-last-modified: false
   # Texte, die der Server selbst erzeugt, z. B. Benachrichtigungen (#91); Deutsch, wenn die Sprache fehlt
   messages:
     basename: i18n/notification,i18n/coach,i18n/onboarding,i18n/rival
@@ -143,6 +146,15 @@ gymprint:
   admin:
     # Benutzerverwaltung bleibt in Keycloak (FA-ADM-06); die Konsole soll nicht öffentlich erreichbar sein (docs/03 B9)
     keycloak-console-url: ${GYMPRINT_KEYCLOAK_CONSOLE_URL:http://localhost:9080/admin/gymprint/console/}
+  exercise-media:
+    # Animationen je Übung auf einem Volume (ADR 0118), z. B. file:/srv/exercise-media/; ergänzt die Musterclips aus
+    # der App (Ordner mit manifest.json aus `node frontend/tools/exercise-media.mjs publish <clips> --dir <ordner>`);
+    # leer = nur die Clips aus der App
+    location: ${GYMPRINT_EXERCISE_MEDIA_LOCATION:}
+    # Aufträge für den Render-Dienst (tools/animation/service): Ordner, in den der Server requests.json schreibt;
+    # leer = kein Render-Dienst. Takt über `cron` ("-" schaltet ab)
+    queue-location: ${GYMPRINT_EXERCISE_MEDIA_QUEUE_LOCATION:}
+    cron: ${GYMPRINT_EXERCISE_MEDIA_CRON:0 */10 * * * *}
   voice:
     # Sprachmodell für Sprachbefehle (#73, docs/03 B4): Ordner aus `node frontend/tools/voice-model.mjs fetch <ordner>`,
     # z. B. file:/srv/gymprint/voice/; leer = keine Sprachbefehle
@@ -154,6 +166,9 @@ gymprint:
   keycloak-admin:
     client-id: ${GYMPRINT_KC_ADMIN_CLIENT_ID:gymprint-admin-client}
     client-secret: ${GYMPRINT_KC_ADMIN_CLIENT_SECRET:}
+    # Nur wenn /admin/ unter der Adresse des Issuers gesperrt ist: Keycloak-Basisadresse für die Admin-API, z. B.
+    # https://sso.intern.example.org (Host auch in egress.local.txt); leer = Host des Issuers
+    base-url: ${GYMPRINT_KC_ADMIN_URL:}
   # Einladungen (#46, docs/03 B4)
   invitations:
     # Gleich actionTokenGeneratedByAdminLifespan im Realm

@@ -1,0 +1,13 @@
+{"id": "pattern-vertical_press-barbell",
+ "muscles": ["front_delts", "triceps", "side_delts"],
+ "props": [{"t": "barbell"}],
+ "anchor": ["ankles", null],
+ "cam": [3.0, -2.5, 1.3],
+ "target": [0, 0.05, 1.1],
+ "lens": 46,
+ "poses": {
+  "A": {"neck": -6, "head": -10, "upperarmL": [55, 16], "upperarmR": [55, 16], "forearmL": [190, 10], "forearmR": [190, 10], "handL": [195, 10], "handR": [195, 10]},
+  "B": {"upperarmL": [176, 18], "upperarmR": [176, 18], "forearmL": [180, 10], "forearmR": [180, 10], "handL": [180, 10], "handR": [180, 10]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

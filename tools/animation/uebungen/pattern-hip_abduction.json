@@ -1,0 +1,12 @@
+{"id": "pattern-hip_abduction",
+ "muscles": ["abductors", "glutes"],
+ "anchor": ["shinL", null],
+ "cam": [1.0, -3.6, 1.0],
+ "target": [0.1, 0, 0.8],
+ "lens": 50,
+ "poses": {
+  "A": {"upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6]},
+  "B": {"chest": [0, 4], "thighR": [0, -38], "shinR": [0, -38], "footR": [0, -38], "upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

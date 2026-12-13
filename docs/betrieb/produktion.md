@@ -37,11 +37,14 @@ sudo -u gymprint cp egress.local.txt.example egress.local.txt
 sudo chmod 600 .env gymprint.env
 # Caddy läuft als 65532: Zertifikate, Zustand und Zugriffsprotokoll gehören ihm
 sudo install -d -o 65532 -g 65532 -m 700 caddy/data caddy/config logs/caddy
-sudo -u gymprint install -d voice state backups
+sudo -u gymprint install -d voice exercise-media state backups
+# Animationen (ADR 0118): Aufträge schreibt die Anwendung (65532), Clips der Render-Dienst (10002)
+sudo install -d -o 65532 -g 10001 -m 755 exercise-media-queue
+sudo chown 10002:10001 exercise-media
 ```
 
 - `.env`: `GYMPRINT_DOMAIN=gymprint.<domain>`, `GYMPRINT_ACME_EMAIL`, **`GYMPRINT_ROBOTS=all`**, `GYMPRINT_ACCESS_LOG_KEEP=168h` (Zugriffsprotokoll 7 Tage).
-- `gymprint.env`: Issuer des Realms `gymprint` (`https://<keycloak>/realms/gymprint`), Konsole, VAPID-Schlüssel (öffentlicher Teil), `GYMPRINT_VOICE_MODEL_LOCATION=file:/srv/voice/` (Modell nach `voice/`, docs/03 B4), optional `GYMPRINT_AI_WEB_SEARCH_URL`.
+- `gymprint.env`: Issuer des Realms `gymprint` (`https://<keycloak>/realms/gymprint`), Konsole, VAPID-Schlüssel (öffentlicher Teil), `GYMPRINT_VOICE_MODEL_LOCATION=file:/srv/voice/` (Modell nach `voice/`, docs/03 B4), optional `GYMPRINT_EXERCISE_MEDIA_LOCATION=file:/srv/exercise-media/` (Clips je Übung nach `exercise-media/`, ADR 0118) und `GYMPRINT_EXERCISE_MEDIA_QUEUE_LOCATION=/srv/exercise-media-queue` für den Render-Dienst (in `.env` dann `GYMPRINT_RENDERER_IMAGE` mit Digest und `COMPOSE_PROFILES=renderer`, Image aus `tools/animation/service/build.sh`), optional `GYMPRINT_AI_WEB_SEARCH_URL`.
 - `deploy.env`: `GYMPRINT_COSIGN_IDENTITY_REGEXP` aus der Vorlage einkommentieren (nur `release.yml` auf Tags `vX.Y.Z`), cosign-Aufruf mit festem Digest eintragen.
 - `egress.local.txt`: Host des zentralen Keycloak, ggf. Suchdienst. Alles andere bleibt gesperrt.
 

@@ -1,0 +1,13 @@
+{"id": "ex-db-calfraise",
+ "muscles": ["calves"],
+ "props": [{"t": "dumbbells"}],
+ "anchor": ["toes", null],
+ "cam": [2.6, -2.4, 0.8],
+ "target": [0, 0, 0.7],
+ "lens": 45,
+ "poses": {
+  "A": {"upperarmL": [0, -7], "upperarmR": [0, -7], "forearmL": [0, -7], "forearmR": [0, -7], "handL": [0, -7], "handR": [0, -7]},
+  "B": {"footL": -55, "footR": -55, "upperarmL": [0, -7], "upperarmR": [0, -7], "forearmL": [0, -7], "forearmR": [0, -7], "handL": [0, -7], "handR": [0, -7]}
+ },
+ "seq": [["A", "B", 12], ["B", "B", 8], ["B", "A", 16], ["A", "A", 6]]
+}

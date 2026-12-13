@@ -1,0 +1,12 @@
+{"id": "ex-pushup",
+ "muscles": ["chest", "triceps", "front_delts", "core"],
+ "anchor": ["toes", [0, 0.75, 0.025]],
+ "cam": [2.6, -2.4, 1.1],
+ "target": [0, 0.05, 0.35],
+ "lens": 55,
+ "poses": {
+  "A": {"root": 64, "spine": 64, "chest": 64, "upperchest": 64, "neck": 64, "head": 60, "thighL": -64, "thighR": -64, "shinL": -64, "shinR": -64, "footL": -150, "footR": -150, "upperarmL": [0, 12], "upperarmR": [0, 12], "forearmL": [0, 6], "forearmR": [0, 6], "handL": 90, "handR": 90},
+  "B": {"root": 76, "spine": 76, "chest": 76, "upperchest": 76, "neck": 76, "head": 72, "thighL": -76, "thighR": -76, "shinL": -76, "shinR": -76, "footL": -150, "footR": -150, "upperarmL": [-55, 35], "upperarmR": [-55, 35], "forearmL": [0, 6], "forearmR": [0, 6], "handL": 90, "handR": 90}
+ },
+ "seq": [["A", "B", 18], ["B", "B", 3], ["B", "A", 15], ["A", "A", 6]]
+}

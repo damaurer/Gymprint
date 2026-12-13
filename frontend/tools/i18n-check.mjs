@@ -2,7 +2,9 @@
 // Prüft die Übersetzungen (#37, NFA-08):
 // 1. Jede Übersetzungsdatei (public/i18n/<sprache>.json und public/i18n/<bereich>/<sprache>.json)
 //    gibt es in allen Sprachen, und alle haben dieselben Schlüssel mit nicht leeren Texten.
-// 2. In Vorlagen (*.html und `template:` in *.ts unter src/app) steht kein fester Text zwischen
+// 2. Jeder feste Schlüssel, den der Code verwendet (`'a.b' | translate`, `instant('a.b')`, `get`, `stream`, `t('a.b')`),
+//    steht in einer Übersetzungsdatei; sonst zeigt die Oberfläche den rohen Schlüssel.
+// 3. In Vorlagen (*.html und `template:` in *.ts unter src/app) steht kein fester Text zwischen
 //    Tags. Erlaubt sind Interpolationen, Zahlen, Zeichen wie „·“ oder „+“, die Wortmarke, Einheiten
 //    und Code in <code> und <kbd>.
 // Aufruf: node tools/i18n-check.mjs [frontend-verzeichnis]; Rückgabe 1 bei Fehlern.
@@ -82,6 +84,48 @@ export function hardcodedTexts(template) {
   return texts;
 }
 
+/** Alle Schlüssel aus der gemeinsamen Datei und den Bereichsdateien (deutsche Fassung). */
+function knownKeys(i18nDir) {
+  const known = new Set();
+  for (const folder of translationFolders(i18nDir)) {
+    const path = join(folder, 'de.json');
+    if (existsSync(path)) for (const [key] of flatten(JSON.parse(readFileSync(path, 'utf8')))) known.add(key);
+  }
+  return known;
+}
+
+const KEY = String.raw`[a-zA-Z][\w-]*(?:\.[\w-]+)+`;
+const KEY_USES = [
+  new RegExp(String.raw`'(${KEY})'\s*\|\s*translate\b`, 'g'),
+  new RegExp(String.raw`(?:\.(?:instant|get|stream)|\bt)\(\s*'(${KEY})'`, 'g'),
+];
+
+/** Feste Übersetzungsschlüssel in Quelltext oder Vorlage; zusammengesetzte (`'a.' + x`) bleiben außen vor. */
+export function usedKeys(source) {
+  return [...new Set(KEY_USES.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1])))];
+}
+
+function* sources(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) yield* sources(path);
+    else if (name.endsWith('.html') || (name.endsWith('.ts') && !name.endsWith('.spec.ts'))) {
+      yield [path, readFileSync(path, 'utf8')];
+    }
+  }
+}
+
+export function checkUsedKeys(appDir, i18nDir) {
+  const known = knownKeys(i18nDir);
+  const errors = [];
+  for (const [path, source] of sources(appDir)) {
+    for (const key of usedKeys(source)) {
+      if (!known.has(key)) errors.push(`${relative(appDir, path)}: Schlüssel ${key} fehlt in den Übersetzungen`);
+    }
+  }
+  return errors;
+}
+
 function* templates(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -108,8 +152,12 @@ export function checkTemplates(appDir) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? join(fileURLToPath(new URL('.', import.meta.url)), '..');
-  const errors = [...checkKeys(join(root, 'public/i18n')), ...checkTemplates(join(root, 'src/app'))];
+  const errors = [
+    ...checkKeys(join(root, 'public/i18n')),
+    ...checkUsedKeys(join(root, 'src/app'), join(root, 'public/i18n')),
+    ...checkTemplates(join(root, 'src/app')),
+  ];
   for (const error of errors) console.error(`✖ ${error}`);
   if (errors.length > 0) process.exit(1);
-  console.log('Übersetzungen vollständig, keine festen Texte in Vorlagen.');
+  console.log('Übersetzungen vollständig, alle verwendeten Schlüssel vorhanden, keine festen Texte in Vorlagen.');
 }

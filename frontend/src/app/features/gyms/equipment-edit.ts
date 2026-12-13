@@ -45,6 +45,7 @@ import {
   type ExercisesSheetData,
   type ExercisesSheetResult,
 } from './exercises-sheet';
+import { EquipmentPictogramTile } from './equipment-pictogram';
 import { EquipmentText } from './equipment-text';
 import { GymBadge } from './gym-badge';
 import { rangeInvalid } from './weight-range';
@@ -74,6 +75,7 @@ interface ExerciseRow {
     Button,
     Chip,
     EmptyState,
+    EquipmentPictogramTile,
     Field,
     GymBadge,
     Icon,
@@ -86,6 +88,7 @@ interface ExerciseRow {
     @if (item(); as device) {
       <article class="page" data-testid="equipment-edit">
         <header class="head">
+          <gp-equipment-pictogram [typeId]="device.typeId" [deviceTypeId]="device.deviceTypeId" />
           <p class="label">{{ 'gyms.edit.label' | translate }}</p>
           <h2 class="name">{{ device.name }}</h2>
           <p class="origin">{{ origin(device) }}</p>
@@ -278,7 +281,19 @@ interface ExerciseRow {
 
     .head {
       display: grid;
-      gap: var(--gp-space-1);
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--gp-space-1) var(--gp-space-4);
+      align-items: center;
+    }
+
+    .head > gp-equipment-pictogram {
+      grid-row: 1 / span 3;
+      align-self: start;
+      --gp-pictogram-size: 64px;
+    }
+
+    .head > :not(gp-equipment-pictogram) {
+      grid-column: 2;
     }
 
     .label {

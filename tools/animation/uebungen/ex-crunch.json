@@ -1,0 +1,12 @@
+{"id": "ex-crunch",
+ "muscles": ["core", "obliques"],
+ "anchor": ["root", [0, 0.15, 0.12]],
+ "cam": [2.6, -2.0, 1.3],
+ "target": [0, 0.25, 0.25],
+ "lens": 50,
+ "poses": {
+  "A": {"root": -90, "spine": -90, "chest": -90, "upperchest": -90, "neck": -90, "head": -90, "thighL": [45, 6], "thighR": [45, 6], "shinL": -50, "shinR": -50, "footL": 0, "footR": 0, "upperarmL": [-95, 75], "upperarmR": [-95, 75], "forearmL": [-95, -60], "forearmR": [-95, -60], "handL": [-95, -60], "handR": [-95, -60]},
+  "B": {"root": -88, "spine": -78, "chest": -62, "upperchest": -50, "neck": -38, "head": -32, "thighL": [45, 6], "thighR": [45, 6], "shinL": -50, "shinR": -50, "footL": 0, "footR": 0, "upperarmL": [-55, 75], "upperarmR": [-55, 75], "forearmL": [-55, -60], "forearmR": [-55, -60], "handL": [-55, -60], "handR": [-55, -60]}
+ },
+ "seq": [["A", "B", 14], ["B", "B", 5], ["B", "A", 18], ["A", "A", 6]]
+}

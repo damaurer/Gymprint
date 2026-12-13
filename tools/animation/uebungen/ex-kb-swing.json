@@ -1,0 +1,13 @@
+{"id": "ex-kb-swing",
+ "muscles": ["glutes", "hamstrings", "lats", "core"],
+ "props": [{"t": "kettlebell"}],
+ "anchor": ["ankles", null],
+ "cam": [3.2, -2.4, 1.1],
+ "target": [0, 0.0, 0.85],
+ "lens": 50,
+ "poses": {
+  "A": {"root": 62, "spine": 60, "chest": 56, "upperchest": 52, "neck": 36, "head": 20, "thighL": [32, 14], "thighR": [32, 14], "shinL": -16, "shinR": -16, "upperarmL": [-30, -4], "upperarmR": [-30, -4], "forearmL": [-35, -4], "forearmR": [-35, -4], "handL": [-35, -4], "handR": [-35, -4]},
+  "B": {"thighL": [0, 14], "thighR": [0, 14], "upperarmL": [88, -4], "upperarmR": [88, -4], "forearmL": [90, -4], "forearmR": [90, -4], "handL": [90, -4], "handR": [90, -4]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 3], ["B", "A", 14], ["A", "A", 3]]
+}

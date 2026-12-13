@@ -134,7 +134,11 @@
       "pending": "This person has already been invited. Resend the invitation if needed.",
       "closed": "The invitation has already been accepted or revoked.",
       "quotaExceeded": "You have used up your invitations.",
-      "keycloakUnavailable": "Sign-in is unavailable right now. Please try again later."
+      "keycloakUnavailable": "Sign-in is unavailable right now. Please try again later.",
+      "keycloakClientRejected": "Invitations are unavailable: the sign-in service rejects Gymprint. For administrators: check the secret of gymprint-admin-client (GYMPRINT_KC_ADMIN_CLIENT_SECRET, same as in Keycloak).",
+      "keycloakAdminDenied": "Invitations are unavailable: the sign-in service does not let Gymprint manage accounts. For administrators: check roles and scope of gymprint-admin-client and whether /admin/ is reachable for Gymprint.",
+      "keycloakRedirectRejected": "Invitations are unavailable: the sign-in service does not know the return address. For administrators: add GYMPRINT_BASE_URL/welcome as redirect URI of gymprint-web.",
+      "keycloakEmailFailed": "Invitations are unavailable: the sign-in service could not send the email. For administrators: check the email (SMTP) settings of the realm."
     },
     "sync": {
       "unknownEntity": "The server does not know this kind of data. Please update the app.",

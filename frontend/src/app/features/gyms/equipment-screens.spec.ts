@@ -158,12 +158,28 @@ describe('EquipmentList', () => {
     const equipment = fakeEquipment();
     const items = [
       device({ id: 'e1', unverified: true }),
-      device({ id: 'e2', name: 'Klimmzugstange', area: null, exerciseIds: [], quantity: 1 }),
+      device({
+        id: 'e2',
+        name: 'Klimmzugstange',
+        typeId: 'eq-other',
+        deviceTypeId: 'eq-pull-up-bar',
+        area: null,
+        exerciseIds: [],
+        quantity: 1,
+      }),
     ];
     const { container } = await render(EquipmentList, {
       providers: providers(equipment),
       inputs: { gymId: 'g1', items },
     });
+
+    // Bild je Gerätetyp, auch ohne feinen Typ (Rückfall auf die Art)
+    const pictograms = [...container.querySelectorAll('gp-equipment-pictogram')];
+    expect(pictograms.map((tile) => tile.getAttribute('data-pictogram'))).toEqual([
+      'device-cable',
+      'device-pull-up',
+    ]);
+    expect(pictograms.every((tile) => tile.getAttribute('aria-hidden') === 'true')).toBe(true);
 
     expect(screen.getByRole('heading', { name: 'Kabel · 1' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Ohne Bereich · 1' })).toBeTruthy();

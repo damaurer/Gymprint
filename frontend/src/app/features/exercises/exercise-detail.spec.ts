@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/angular';
 
 import type { LibraryExercise } from '../../core/exercises/exercise-library';
 import { ExerciseLibraryService } from '../../core/exercises/exercise-library.service';
+import { ExerciseMediaService } from '../../core/exercises/exercise-media.service';
 import { OwnExerciseService } from '../../core/exercises/own-exercise.service';
 import { ConnectivityService } from '../../core/offline/connectivity.service';
 import { PreferencesService } from '../../core/preferences/preferences.service';
@@ -62,6 +63,10 @@ async function setup(
         useValue: { exercises: signal(exercises), fetch, ownIds: () => new Set(own) },
       },
       { provide: OwnExerciseService, useValue: { remove } },
+      {
+        provide: ExerciseMediaService,
+        useValue: { media: () => null, autoplay: () => false, loaded: signal(true) },
+      },
       {
         provide: ConnectivityService,
         useValue: { offline: signal(offline), online: signal(!offline) },

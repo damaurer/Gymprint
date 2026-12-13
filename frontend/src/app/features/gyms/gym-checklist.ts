@@ -33,6 +33,7 @@ import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { EquipmentPictogramTile } from './equipment-pictogram';
 import {
   type EquipmentAddData,
   type EquipmentAddResult,
@@ -58,7 +59,7 @@ interface Row extends ChecklistEntry {
  */
 @Component({
   selector: 'gp-gym-checklist',
-  imports: [Button, EmptyState, Icon, NumberInput, Skeleton, TranslatePipe],
+  imports: [Button, EmptyState, EquipmentPictogramTile, Icon, NumberInput, Skeleton, TranslatePipe],
   template: `
     <p class="step">{{ 'gyms.checklist.step' | translate }}</p>
     <h2 class="title">{{ 'gyms.checklist.title' | translate }}</h2>
@@ -84,6 +85,10 @@ interface Row extends ChecklistEntry {
                     [checked]="row.checked"
                     [attr.data-testid]="'checklist-' + row.key"
                     (change)="toggle(row.key)"
+                  />
+                  <gp-equipment-pictogram
+                    [typeId]="row.model.typeId"
+                    [deviceTypeId]="row.model.deviceTypeId"
                   />
                   <span class="text">
                     <span class="name">{{ row.name }}</span>
@@ -212,6 +217,7 @@ interface Row extends ChecklistEntry {
     }
 
     .check {
+      --gp-pictogram-size: 36px;
       display: flex;
       flex: 1 1 12rem;
       align-items: center;

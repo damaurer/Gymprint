@@ -46,6 +46,7 @@ import { NumberInput } from '../../shared/ui/number-input/number-input';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { EquipmentPictogramTile } from './equipment-pictogram';
 import {
   type EquipmentAddData,
   type EquipmentAddResult,
@@ -75,7 +76,17 @@ interface MakerFilter {
  */
 @Component({
   selector: 'gp-gym-stock',
-  imports: [Button, Chip, EmptyState, ExecutableList, Icon, NumberInput, Skeleton, TranslatePipe],
+  imports: [
+    Button,
+    Chip,
+    EmptyState,
+    EquipmentPictogramTile,
+    ExecutableList,
+    Icon,
+    NumberInput,
+    Skeleton,
+    TranslatePipe,
+  ],
   template: `
     <p class="step">{{ 'gyms.new.step' | translate: { step: 4, total: 4 } }}</p>
     <h2 class="title">{{ 'gyms.stock.title' | translate }}</h2>
@@ -148,8 +159,16 @@ interface MakerFilter {
                           />
                         </td>
                         <td>
-                          <span class="name">{{ row.model.name }}</span>
-                          <span class="sub">{{ rowText(row) }}</span>
+                          <span class="model">
+                            <gp-equipment-pictogram
+                              [typeId]="row.model.typeId"
+                              [deviceTypeId]="row.model.deviceTypeId"
+                            />
+                            <span class="text">
+                              <span class="name">{{ row.model.name }}</span>
+                              <span class="sub">{{ rowText(row) }}</span>
+                            </span>
+                          </span>
                         </td>
                         <td>
                           @if (row.checked) {
@@ -202,6 +221,10 @@ interface MakerFilter {
                           [checked]="row.checked"
                           [attr.data-testid]="'stock-' + row.key"
                           (change)="toggle(row.key)"
+                        />
+                        <gp-equipment-pictogram
+                          [typeId]="row.model.typeId"
+                          [deviceTypeId]="row.model.deviceTypeId"
                         />
                         <span class="text">
                           <span class="name">{{ row.model.name }}</span>
@@ -362,6 +385,7 @@ interface MakerFilter {
     }
 
     .check {
+      --gp-pictogram-size: 36px;
       display: flex;
       flex: 1 1 12rem;
       align-items: center;
@@ -376,6 +400,13 @@ interface MakerFilter {
       width: 28px;
       height: 28px;
       accent-color: var(--gp-color-action);
+    }
+
+    .model {
+      --gp-pictogram-size: 36px;
+      display: flex;
+      align-items: center;
+      gap: var(--gp-space-3);
     }
 
     .text {

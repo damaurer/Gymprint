@@ -1,0 +1,8 @@
+{"id": "pattern-elbow_flexion-barbell",
+ "base": "ex-curl",
+ "props": [{"t": "barbell"}],
+ "poses": {
+  "A": {"upperarmL": [0, -4], "upperarmR": [0, -4], "forearmL": [0, -4], "forearmR": [0, -4], "handL": [0, -4], "handR": [0, -4]},
+  "B": {"upperarmL": [-8, -4], "upperarmR": [-8, -4], "forearmL": [118, -4], "forearmR": [118, -4], "handL": [125, -4], "handR": [125, -4]}
+ }
+}

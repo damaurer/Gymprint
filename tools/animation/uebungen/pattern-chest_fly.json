@@ -1,0 +1,10 @@
+{"id": "pattern-chest_fly",
+ "base": "ex-bench",
+ "muscles": ["chest", "front_delts"],
+ "props": [{"t": "dumbbells", "axis": "y"}, {"t": "box", "loc": [0, 0.45, 0.2], "scale": [0.15, 0.55, 0.2]}],
+ "poses": {
+  "A": {"root": -90, "spine": -90, "chest": -90, "upperchest": -90, "neck": -90, "head": -90, "thighL": [80, 12], "thighR": [80, 12], "shinL": -8, "shinR": -8, "footL": 0, "footR": 0, "upperarmL": [180, 4], "upperarmR": [180, 4], "forearmL": [180, 2], "forearmR": [180, 2], "handL": [180, 2], "handR": [180, 2]},
+  "B": {"root": -90, "spine": -90, "chest": -90, "upperchest": -90, "neck": -90, "head": -90, "thighL": [80, 12], "thighR": [80, 12], "shinL": -8, "shinR": -8, "footL": 0, "footR": 0, "upperarmL": [180, 82], "upperarmR": [180, 82], "forearmL": [180, 68], "forearmR": [180, 68], "handL": [180, 68], "handR": [180, 68]}
+ },
+ "seq": [["A", "B", 18], ["B", "B", 3], ["B", "A", 16], ["A", "A", 6]]
+}

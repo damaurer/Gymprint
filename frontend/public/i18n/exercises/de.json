@@ -100,6 +100,14 @@
       "licenseAgent": "Vom KI-Trainer aus Webquellen zusammengefasst",
       "sourceLinks": "Gefunden bei"
     },
+    "media": {
+      "videoLabel": "Animation der Übung {{name}}",
+      "play": "Animation abspielen",
+      "pause": "Animation anhalten",
+      "missing": "Für diese Übung gibt es noch keine Vorschau. Die Beschreibung erklärt die Ausführung.",
+      "unavailable": "Die Animation ist gerade nicht verfügbar. Sie wird geladen, sobald eine Verbindung besteht.",
+      "pattern": "Zeigt das Bewegungsmuster „{{pattern}}“. Die Ausführung dieser Übung kann abweichen, Details stehen unten."
+    },
     "source": {
       "locallift": "LOCALlift (eigener Bestand)",
       "free-exercise-db": "free-exercise-db",

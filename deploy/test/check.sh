@@ -60,7 +60,8 @@ trap 'rm -rf "$tmp"' EXIT
 printf 'GYMPRINT_DOMAIN=staging.example.org\nGYMPRINT_ACME_EMAIL=ops@example.org\nGYMPRINT_DB_IMAGE=ghcr.io/damaurer/gymprint-postgres@sha256:%064d\n' 0 > "$tmp/.env"
 printf 'GYMPRINT_IMAGE=ghcr.io/damaurer/gymprint@sha256:%064d\n' 0 > "$tmp/image.env"
 cp gymprint.env.example "$tmp/gymprint.env"
-config=$(docker compose -f compose.yaml --project-directory "$tmp" --env-file "$tmp/.env" --env-file "$tmp/image.env" config --format json)
+printf 'GYMPRINT_RENDERER_IMAGE=ghcr.io/damaurer/gymprint-renderer@sha256:%064d\n' 0 >> "$tmp/.env"
+config=$(docker compose -f compose.yaml --project-directory "$tmp" --env-file "$tmp/.env" --env-file "$tmp/image.env" --profile renderer config --format json)
 probe=$(docker compose -f probe.compose.yaml --project-directory "$tmp" --env-file "$tmp/.env" --env-file "$tmp/image.env" config --format json)
 # Härtung und Netze (ADR 0028, ADR 0096) über die aufgelöste Konfiguration
 python3 - "$config" "$probe" <<'PY'
@@ -94,6 +95,8 @@ if set(services["postgresql"]["networks"]) & public - {"backup"}:
     errors.append("postgresql: hängt an einem Netz mit Verbindung nach außen außer backup")
 if not networks.get("backup", {}).get("ipam", {}).get("config"):
     errors.append("Netz backup ohne feste Adressen")
+if services["renderer"].get("network_mode") != "none":
+    errors.append("renderer: hat Netz")
 if set(services["gymprint"]["networks"]) & public:
     errors.append("gymprint: hängt an einem Netz mit Verbindung nach außen")
 for name, service in services.items():

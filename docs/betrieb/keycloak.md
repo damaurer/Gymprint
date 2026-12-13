@@ -63,6 +63,16 @@ Geheimnisse kommen nur aus dem Geheimnisspeicher, z. B. als `--env-file` außerh
 
 Gymprint lädt über den Service-Account `gymprint-admin-client` ein (ADR 0021). Keycloak verschickt die E-Mail „Deine Einladung zu Gymprint“ mit dem Link zum Passwort setzen über den SMTP-Server des Realms; danach führt der Link auf `GYMPRINT_BASE_URL/welcome`, das deshalb als Redirect-URI von `gymprint-web` eingetragen ist. Kommt eine Einladung nicht an, zuerst den SMTP-Server des Realms prüfen (Realm-Einstellungen, E-Mail, Test senden).
 
+Scheitert das Einladen in Gymprint, nennt die Meldung den Grund, und das Log von Gymprint hat eine Zeile `Keycloak-Admin-API <Schritt>: HTTP <Status> (<Grund>)` (ohne E-Mail-Adresse):
+
+| Meldung (Grund) | Schritt, Status | Prüfen |
+|---|---|---|
+| „lehnt Gymprint ab“ (`CLIENT_REJECTED`) | `TOKEN`, 400 oder 401 | `secrets/GYMPRINT_KC_ADMIN_CLIENT_SECRET` gleich dem Secret von `gymprint-admin-client` im Realm (Konsole: Clients → gymprint-admin-client → Credentials); nach dem Setzen Gymprint neu starten |
+| „lässt keine Konten verwalten“ (`ADMIN_API_DENIED`) | `SEARCH`/`CREATE`, 401, 403 oder 404 | Service-Account-Rollen `manage-users`, `view-users`, `query-users`; Standard-Scope `kc-admin-api` (Keycloak ab 26.8); ob ein Proxy vor dem Keycloak `/admin/` sperrt. Dann `GYMPRINT_KC_ADMIN_URL` auf die interne Adresse setzen (z. B. `https://sso.intern.example.org`, Host auch in `egress.local.txt`); der Token kommt weiter vom Issuer |
+| „kennt die Rücksprungadresse nicht“ (`REDIRECT_REJECTED`) | `ACTIONS_EMAIL`, 400 | `GYMPRINT_BASE_URL` beim Anwenden des Realms gleich der Adresse der Umgebung, damit `…/welcome` als Redirect-URI von `gymprint-web` eingetragen ist |
+| „konnte die E-Mail nicht senden“ (`EMAIL_FAILED`) | `ACTIONS_EMAIL`, 500 | SMTP des Realms (`GYMPRINT_SMTP_*` beim Anwenden; Konsole: Realm-Einstellungen → E-Mail → Test senden) |
+| „gerade nicht erreichbar“ (`UNREACHABLE`) | beliebig, ohne Status oder 5xx | Host des Issuers in `egress.local.txt`, `bin/gymprint-egress-check`, Keycloak selbst |
+
 ### Theme „gymprint“
 
 Anmeldeseiten und E-Mails kommen im Gymprint-Design (#47, ADR 0022). Das Theme muss im Keycloak installiert sein, bevor keycloak-config-cli es im Realm einträgt:

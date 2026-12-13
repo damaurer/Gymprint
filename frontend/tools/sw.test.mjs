@@ -64,6 +64,7 @@ function runWorker(
       put: async (url, response) => store.set(url, response),
       match: async (url) => store.get(url)?.clone(),
       delete: async (url) => store.delete(url),
+      keys: async () => [...store.keys()].map((url) => ({ url: ORIGIN + url })),
     };
   };
   const caches = {
@@ -114,6 +115,7 @@ function runWorker(
     URL,
     Response,
     Request,
+    Headers,
     Blob,
     setTimeout,
     clearTimeout,
@@ -660,6 +662,79 @@ describe('Service Worker: Sprachpaket (#73)', () => {
     worker.stores.set('gp-voice', new Map());
     await worker.dispatch('activate');
     assert.ok(worker.stores.has('gp-voice'));
+  });
+});
+
+describe('Service Worker: Animationen der Übungen (ADR 0118)', () => {
+  const media = (path, range) => ({
+    url: ORIGIN + path,
+    mode: 'no-cors',
+    method: 'GET',
+    headers: new Headers(range ? { Range: range } : {}),
+  });
+
+  it('lädt einen Clip einmal ganz, legt ihn ab und liefert danach auch offline', async () => {
+    const worker = runWorker(ENTRIES);
+    const first = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-squat-1a2b3c4d.mp4'),
+    });
+    assert.equal(await first.text(), `network /exercise-media/ex-squat-1a2b3c4d.mp4`);
+    assert.ok(worker.stores.get('gp-exercise-media').has('/exercise-media/ex-squat-1a2b3c4d.mp4'));
+    worker.state.online = false;
+    const again = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-squat-1a2b3c4d.mp4'),
+    });
+    assert.equal(await again.text(), `network /exercise-media/ex-squat-1a2b3c4d.mp4`);
+    await worker.dispatch('activate');
+    assert.ok(worker.stores.has('gp-exercise-media'), 'Aktivierung räumt die Ablage nicht auf');
+  });
+
+  it('beantwortet Range-Anfragen mit einem Stück der ganzen Datei', async () => {
+    const worker = runWorker(ENTRIES);
+    worker.stores.set(
+      'gp-exercise-media',
+      new Map([['/exercise-media/ex-curl-0000abcd.mp4', new Response('0123456789')]]),
+    );
+    const part = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-curl-0000abcd.mp4', 'bytes=2-5'),
+    });
+    assert.equal(part.status, 206);
+    assert.equal(part.headers.get('Content-Range'), 'bytes 2-5/10');
+    assert.equal(await part.text(), '2345');
+    const open = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-curl-0000abcd.mp4', 'bytes=7-'),
+    });
+    assert.equal(await open.text(), '789');
+    const tail = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-curl-0000abcd.mp4', 'bytes=-3'),
+    });
+    assert.equal(await tail.text(), '789');
+    const outside = await worker.dispatch('fetch', {
+      request: media('/exercise-media/ex-curl-0000abcd.mp4', 'bytes=20-'),
+    });
+    assert.equal(outside.status, 416);
+  });
+
+  it('fragt das Manifest zuerst beim Netz und nimmt offline das gespeicherte', async () => {
+    const worker = runWorker(ENTRIES);
+    const fresh = await worker.dispatch('fetch', {
+      request: media('/exercise-media/manifest.json'),
+    });
+    assert.equal(await fresh.text(), 'network /exercise-media/manifest.json');
+    worker.state.online = false;
+    const cached = await worker.dispatch('fetch', {
+      request: media('/exercise-media/manifest.json'),
+    });
+    assert.equal(await cached.text(), 'network /exercise-media/manifest.json');
+  });
+
+  it('legt fehlende Dateien nicht ab', async () => {
+    const worker = runWorker(ENTRIES);
+    const response = await worker.dispatch('fetch', {
+      request: media('/exercise-media/missing-00000000.mp4'),
+    });
+    assert.equal(response.status, 404);
+    assert.equal(worker.stores.get('gp-exercise-media').size, 0);
   });
 });
 

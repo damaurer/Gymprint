@@ -99,6 +99,10 @@ services:
       - ./secrets:/run/secrets/gymprint:ro
       # Modell der Spracherkennung (GYMPRINT_VOICE_MODEL_LOCATION=file:/srv/voice/), docs/03 B4
       - ./voice:/srv/voice:ro
+      # Animationen je Übung (GYMPRINT_EXERCISE_MEDIA_LOCATION=file:/srv/exercise-media/), ADR 0118; schreiben darf nur
+      # der Render-Dienst. Aufträge für ihn (GYMPRINT_EXERCISE_MEDIA_QUEUE_LOCATION=/srv/exercise-media-queue)
+      - ./exercise-media:/srv/exercise-media:ro
+      - ./exercise-media-queue:/srv/exercise-media-queue
     tmpfs:
       # Arbeitsverzeichnis von Tomcat und temporäre Dateien
       - /tmp:size=256m
@@ -114,6 +118,24 @@ services:
     # Kein Healthcheck im Container: Das Distroless-Image hat keine Shell. bin/gymprint-deploy fragt
     # /management/health/readiness über Caddy auf 127.0.0.1:8080 ab.
     stop_grace_period: 30s
+
+  # Render-Dienst für die Animationen der Übungen (ADR 0118, tools/animation/service): liest die Aufträge des Servers
+  # und rendert Clips je Übung auf das Volume. Ohne Netz; nur im Profil renderer (in .env COMPOSE_PROFILES=renderer
+  # und GYMPRINT_RENDERER_IMAGE mit Digest). Blender rendert auf der CPU, daher eigene Grenzen.
+  renderer:
+    <<: *hardening
+    image: ${GYMPRINT_RENDERER_IMAGE:-renderer-image-fehlt}
+    profiles: [renderer]
+    user: '10002:10001'
+    network_mode: none
+    volumes:
+      - ./exercise-media:/srv/exercise-media
+      - ./exercise-media-queue:/srv/queue:ro
+    tmpfs:
+      - /tmp:size=1g
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 256
 
   # Ausgehender HTTP-Proxy mit Domain-Freigabe (docs/02 §1, docs/03 B4): nur CONNECT auf 443 zu freigegebenen Domains
   egress:

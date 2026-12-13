@@ -2,7 +2,7 @@
  * Service Worker von Gymprint (#38, ADR 0013). Bewusst ohne Bibliothek: Vorab-Cache, Navigation
  * mit Rückfall auf die App-Shell, Update nur auf Wunsch der Seite und Background Sync der Warteschlange (#50).
  * Share Target für Plandateien (#63), Aktion „Satz abschließen“ der Pausen-Benachrichtigung (#66), Web Push
- * (#91, ADR 0064) und Reaktionen aus der Benachrichtigung (#119, ADR 0092).
+ * (#91, ADR 0064), Reaktionen aus der Benachrichtigung (#119, ADR 0092) und Animationen der Übungen (ADR 0118).
  *
  * `tools/sw-build.mjs` übersetzt diese Datei und ersetzt die Platzhalter durch die Liste der
  * Dateien des Builds und deren Version.
@@ -90,6 +90,8 @@ sw.addEventListener('fetch', (event) => {
 
   if (isVoiceFile(url)) {
     event.respondWith(fromVoiceCache(request, url.pathname));
+  } else if (url.pathname.startsWith(EXERCISE_MEDIA)) {
+    event.respondWith(exerciseMedia(request, url.pathname));
   } else if (request.mode === 'navigate') {
     event.respondWith(navigate(request));
   } else if (precached.has(url.pathname)) {
@@ -155,6 +157,74 @@ function isVoiceFile(url: URL): boolean {
 async function fromVoiceCache(request: Request, path: string): Promise<Response> {
   const cached = await caches.match(path, { cacheName: VOICE_CACHE });
   return cached ?? fetch(request);
+}
+
+// --- Animationen der Übungen (ADR 0118) -----------------------------------------------------------------------------
+
+/** Ordner der Animationen (`EXERCISE_MEDIA_BASE` im Client). */
+const EXERCISE_MEDIA = '/exercise-media/';
+const EXERCISE_MEDIA_MANIFEST = EXERCISE_MEDIA + 'manifest.json';
+/** Eigene Ablage; die Aktivierung einer neuen Version räumt sie nicht auf, Dateinamen tragen ihre Prüfsumme. */
+const EXERCISE_MEDIA_CACHE = 'gp-exercise-media';
+/** Obergrenze der Ablage in Dateien (Clip und Standbild je Übung, etwa 60 KB je Clip); die ältesten gehen zuerst. */
+const EXERCISE_MEDIA_MAX_FILES = 600;
+
+/**
+ * Manifest: Netz zuerst, offline das gespeicherte. Clips und Standbilder: gespeichert zuerst, sonst einmal ganz laden
+ * und ablegen. Browser fragen Videos in Stücken (`Range`); die Antwort schneidet das Stück aus der ganzen Datei, weil
+ * der Cache keine Teilantworten (206) aufnimmt.
+ */
+async function exerciseMedia(request: Request, path: string): Promise<Response> {
+  const cache = await caches.open(EXERCISE_MEDIA_CACHE);
+  if (path === EXERCISE_MEDIA_MANIFEST) {
+    try {
+      const response = await fetch(path, { cache: 'no-cache', credentials: 'same-origin' });
+      if (response.ok) await cache.put(path, response.clone());
+      return response;
+    } catch (error) {
+      const cached = await cache.match(path);
+      if (cached) return cached;
+      throw error;
+    }
+  }
+  let file = await cache.match(path);
+  if (!file) {
+    const response = await fetch(path, { credentials: 'same-origin' });
+    if (response.status !== 200) return response;
+    await cache.put(path, response.clone());
+    void trimExerciseMedia(cache);
+    file = response;
+  }
+  return partial(request, file);
+}
+
+/** Teilantwort für `Range: bytes=a-b` (auch `a-` und `-n`), sonst die ganze Datei. */
+async function partial(request: Request, file: Response): Promise<Response> {
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') ?? '');
+  if (!range) return file;
+  const body = await file.arrayBuffer();
+  const size = body.byteLength;
+  let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+  let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+  start = Math.max(0, start);
+  end = Math.min(end, size - 1);
+  if (!(start <= end) || start >= size) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  const headers = new Headers(file.headers);
+  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(body.slice(start, end + 1), { status: 206, headers });
+}
+
+async function trimExerciseMedia(cache: Cache): Promise<void> {
+  const keys = await cache.keys();
+  const files = keys.filter((key) => !key.url.endsWith(EXERCISE_MEDIA_MANIFEST));
+  await Promise.all(
+    files
+      .slice(0, Math.max(0, files.length - EXERCISE_MEDIA_MAX_FILES))
+      .map((key) => cache.delete(key)),
+  );
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {

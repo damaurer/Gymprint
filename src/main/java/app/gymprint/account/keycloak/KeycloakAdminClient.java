@@ -1,5 +1,6 @@
 package app.gymprint.account.keycloak;
 
+import app.gymprint.account.keycloak.KeycloakUnavailableException.Reason;
 import app.gymprint.net.OutboundHttp;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.net.URI;
@@ -10,12 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -26,10 +31,13 @@ import org.springframework.web.util.UriComponentsBuilder;
  * neben Jackson 3); es sind fünf Aufrufe.
  *
  * <p>Der Token des Service-Accounts (Client Credentials) wird bis kurz vor Ablauf wiederverwendet. E-Mail-Adressen
- * erscheinen nie in Logs oder Ausnahmetexten (TNFA-05).
+ * erscheinen nie in Logs oder Ausnahmetexten (TNFA-05). Scheitert ein Aufruf, steht im Log nur der Schritt, der
+ * HTTP-Status und der {@link Reason}; die Oberfläche zeigt den Grund als eigenen Fehlerschlüssel.
  */
 @Component
 public class KeycloakAdminClient {
+
+    private static final Logger LOG = LoggerFactory.getLogger(KeycloakAdminClient.class);
 
     public static final String UPDATE_PASSWORD = "UPDATE_PASSWORD";
     public static final String VERIFY_EMAIL = "VERIFY_EMAIL";
@@ -54,7 +62,9 @@ public class KeycloakAdminClient {
         this.properties = properties;
         this.clock = clock;
         this.tokenUri = issuerUri + "/protocol/openid-connect/token";
-        this.adminUri = adminUri(issuerUri);
+        this.adminUri = properties.baseUrl() == null || properties.baseUrl().isBlank()
+            ? adminUri(issuerUri)
+            : adminUri(stripSlash(properties.baseUrl()) + issuerUri.substring(issuerUri.lastIndexOf("/realms/")));
         // Zentraler Keycloak liegt außerhalb: über den ausgehenden Proxy (#123)
         this.http = RestClient.builder().requestFactory(OutboundHttp.externalRequests(Duration.ofSeconds(10), Duration.ofSeconds(15))).build();
         // Jeder Aufruf der Admin-API mit dem Token des Service-Accounts
@@ -76,6 +86,10 @@ public class KeycloakAdminClient {
         return issuerUri.substring(0, realms) + "/admin" + issuerUri.substring(realms);
     }
 
+    private static String stripSlash(String url) {
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+    }
+
     /** Benutzer mit genau dieser E-Mail; Keycloak vergleicht ohne Groß- und Kleinschreibung. */
     public Optional<String> findUserIdByEmail(String email) {
         URI uri = UriComponentsBuilder.fromUriString(adminUri + "/users")
@@ -86,7 +100,7 @@ public class KeycloakAdminClient {
             .encode()
             .buildAndExpand(email)
             .toUri();
-        UserRepresentation[] users = call(() -> admin.get().uri(uri).retrieve().body(UserRepresentation[].class));
+        UserRepresentation[] users = call(Step.SEARCH, () -> admin.get().uri(uri).retrieve().body(UserRepresentation[].class));
         if (users == null) {
             return Optional.empty();
         }
@@ -118,7 +132,7 @@ public class KeycloakAdminClient {
             INVITATION_ACTIONS
         );
         try {
-            URI location = call(() ->
+            URI location = call(Step.CREATE, () ->
                 admin.post().uri(adminUri + "/users").contentType(MediaType.APPLICATION_JSON).body(user).retrieve().toBodilessEntity()
             )
                 .getHeaders()
@@ -145,12 +159,12 @@ public class KeycloakAdminClient {
             .encode()
             .buildAndExpand(userId, clientId, redirectUri)
             .toUri();
-        call(() -> admin.put().uri(uri).contentType(MediaType.APPLICATION_JSON).body(INVITATION_ACTIONS).retrieve().toBodilessEntity());
+        call(Step.ACTIONS_EMAIL, () -> admin.put().uri(uri).contentType(MediaType.APPLICATION_JSON).body(INVITATION_ACTIONS).retrieve().toBodilessEntity());
     }
 
     public Optional<KeycloakUser> findUser(String userId) {
         try {
-            UserRepresentation user = call(() -> admin.get().uri(adminUri + "/users/{id}", userId).retrieve().body(UserRepresentation.class));
+            UserRepresentation user = call(Step.READ, () -> admin.get().uri(adminUri + "/users/{id}", userId).retrieve().body(UserRepresentation.class));
             return Optional.ofNullable(user).map(found -> new KeycloakUser(found.id(), Boolean.TRUE.equals(found.emailVerified()), found.requiredActions()));
         } catch (HttpClientErrorException.NotFound missing) {
             return Optional.empty();
@@ -160,7 +174,7 @@ public class KeycloakAdminClient {
     /** Löscht den Benutzer; schon gelöscht zählt als Erfolg. */
     public void deleteUser(String userId) {
         try {
-            call(() -> admin.delete().uri(adminUri + "/users/{id}", userId).retrieve().toBodilessEntity());
+            call(Step.DELETE, () -> admin.delete().uri(adminUri + "/users/{id}", userId).retrieve().toBodilessEntity());
         } catch (HttpClientErrorException.NotFound alreadyGone) {
             // nichts zu tun
         }
@@ -174,14 +188,14 @@ public class KeycloakAdminClient {
      * @throws KeycloakUnavailableException bei Netz- oder Serverfehlern und bei unvollständiger Antwort
      */
     public java.util.Set<String> allUserIds(int pageSize) {
-        Integer expected = call(() -> admin.get().uri(adminUri + "/users/count").retrieve().body(Integer.class));
+        Integer expected = call(Step.COUNT, () -> admin.get().uri(adminUri + "/users/count").retrieve().body(Integer.class));
         if (expected == null) {
             throw new KeycloakUnavailableException(new IllegalStateException("Keycloak lieferte keine Anzahl"));
         }
         java.util.Set<String> ids = new java.util.HashSet<>();
         for (int first = 0; ; first += pageSize) {
             int offset = first;
-            UserRepresentation[] page = call(() ->
+            UserRepresentation[] page = call(Step.LIST, () ->
                 admin
                     .get()
                     .uri(adminUri + "/users?briefRepresentation=true&first={first}&max={max}", offset, pageSize)
@@ -215,7 +229,7 @@ public class KeycloakAdminClient {
         form.add("grant_type", "client_credentials");
         form.add("client_id", properties.clientId());
         form.add("client_secret", properties.clientSecret() == null ? "" : properties.clientSecret());
-        TokenResponse response = call(() -> http.post().uri(tokenUri).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(TokenResponse.class));
+        TokenResponse response = call(Step.TOKEN, () -> http.post().uri(tokenUri).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(TokenResponse.class));
         if (response == null || response.access_token() == null) {
             throw new KeycloakUnavailableException(new IllegalStateException("Keycloak lieferte keinen Token"));
         }
@@ -224,20 +238,81 @@ public class KeycloakAdminClient {
         return token;
     }
 
-    /** Netzfehler, 5xx und abgelehnte Zugangsdaten werden zu 503; 404 und 409 behandeln die Aufrufer. */
-    private <T> T call(Supplier<T> request) {
+    /** Schritte der Admin-API, für Log und Zuordnung der Fehler. */
+    enum Step {
+        TOKEN,
+        SEARCH,
+        CREATE,
+        ACTIONS_EMAIL,
+        READ,
+        DELETE,
+        COUNT,
+        LIST;
+
+        /** Bei Lesen und Löschen eines Benutzers heißt 404 „nicht vorhanden“; das behandeln die Aufrufer. */
+        boolean notFoundExpected() {
+            return this == READ || this == DELETE;
+        }
+    }
+
+    /**
+     * 409 und (bei Lesen und Löschen) 404 behandeln die Aufrufer; alles andere wird zu 503 mit Grund. Ein 404 beim
+     * Suchen, Anlegen oder Zählen heißt: Die Admin-API ist unter dieser Adresse nicht erreichbar (z. B. vor dem Keycloak
+     * gesperrt), also {@link Reason#ADMIN_API_DENIED}.
+     */
+    private <T> T call(Step step, Supplier<T> request) {
         try {
             return request.get();
-        } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Conflict expected) {
+        } catch (HttpClientErrorException.Conflict expected) {
             throw expected;
-        } catch (HttpClientErrorException.Unauthorized rejected) {
-            synchronized (this) {
-                token = null;
+        } catch (HttpClientErrorException.NotFound missing) {
+            if (step.notFoundExpected()) {
+                throw missing;
             }
-            throw new KeycloakUnavailableException(rejected);
+            throw unavailable(step, missing.getStatusCode().value(), Reason.ADMIN_API_DENIED, missing);
+        } catch (HttpStatusCodeException rejected) {
+            int status = rejected.getStatusCode().value();
+            if (status == 401) {
+                synchronized (this) {
+                    token = null;
+                }
+            }
+            throw unavailable(step, status, reason(step, rejected), rejected);
         } catch (RestClientException failed) {
-            throw new KeycloakUnavailableException(failed);
+            throw unavailable(step, 0, Reason.UNREACHABLE, failed);
         }
+    }
+
+    static Reason reason(Step step, HttpStatusCodeException rejected) {
+        int status = rejected.getStatusCode().value();
+        if (step == Step.TOKEN) {
+            // invalid_client (401) oder unauthorized_client (400): Geheimnis oder Client passt nicht
+            return status == 400 || status == 401 ? Reason.CLIENT_REJECTED : Reason.UNREACHABLE;
+        }
+        if (status == 401 || status == 403) {
+            return Reason.ADMIN_API_DENIED;
+        }
+        if (step == Step.ACTIONS_EMAIL) {
+            if (status == 400) {
+                // „Invalid redirect uri“ oder „Client doesn't exist“
+                return Reason.REDIRECT_REJECTED;
+            }
+            if (rejected instanceof HttpServerErrorException) {
+                // „Failed to send execute actions email“: SMTP des Realms fehlt oder lehnt ab
+                return Reason.EMAIL_FAILED;
+            }
+        }
+        return Reason.UNREACHABLE;
+    }
+
+    private static KeycloakUnavailableException unavailable(Step step, int status, Reason reason, Exception cause) {
+        // Nie die Adresse (enthält Benutzer-IDs bzw. E-Mail) oder den Antworttext ins Log
+        if (status == 0) {
+            LOG.warn("Keycloak-Admin-API {}: nicht erreichbar ({})", step, cause.getClass().getSimpleName());
+        } else {
+            LOG.warn("Keycloak-Admin-API {}: HTTP {} ({})", step, status, reason);
+        }
+        return new KeycloakUnavailableException(reason, cause);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

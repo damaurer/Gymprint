@@ -315,6 +315,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-EXER-07 | Globale Übungen kann ein Sportler nicht verändern, aber als eigene Variante kopieren. | M | N |
 | FA-EXER-08 | Der KI-Trainer kann auf Wunsch eine Übungsbeschreibung generieren. | S | Ü |
 | FA-EXER-09 | Administratoren pflegen die gemeinsame Bibliothek (anlegen, ändern, deaktivieren, Massenimport) und prüfen vorgeschlagene Übungen von Mitgliedern und vom Agenten (freigeben, korrigieren, zusammenführen, ablehnen). Deaktivierte Übungen bleiben in bestehenden Plänen und Historien erhalten; abgelehnte Vorschläge bleiben als eigene Übung bei der Person, die sie angelegt hat. | M | N |
+| FA-EXER-16 | **Ausführung zeigen:** Übungen zeigen ihre Bewegung als kurze Animation (eigene 3D-Renderings, arbeitende Muskeln hervorgehoben), damit auch Neulinge die Ausführung verstehen. Die Animation läuft stumm in Schleife, lässt sich anhalten, startet bei „Bewegung reduzieren“ und im Datensparmodus nicht von selbst und ist nach dem ersten Abruf offline verfügbar. Jede Übung hat eine Vorschau, auch eigene und neu hinzugefügte: ohne eigenen Clip zeigt sie den Clip ihres Bewegungsmusters (passend zum Gerät) mit dem Hinweis, dass er das Muster zeigt. Zuerst die Kernübungen und Musterclips, danach Clips je Übung (ADR 0118). | S | N |
 
 ### 4.8 Ernährung (Kalorien-Tracking)
 

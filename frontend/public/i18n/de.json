@@ -134,7 +134,11 @@
       "pending": "Diese Person ist schon eingeladen. Sende die Einladung bei Bedarf erneut.",
       "closed": "Die Einladung ist schon angenommen oder widerrufen.",
       "quotaExceeded": "Dein Kontingent für Einladungen ist ausgeschöpft.",
-      "keycloakUnavailable": "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
+      "keycloakUnavailable": "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal.",
+      "keycloakClientRejected": "Einladen geht gerade nicht: Der Anmeldedienst lehnt Gymprint ab. Für die Administration: Geheimnis von gymprint-admin-client prüfen (GYMPRINT_KC_ADMIN_CLIENT_SECRET, gleich wie in Keycloak).",
+      "keycloakAdminDenied": "Einladen geht gerade nicht: Der Anmeldedienst lässt Gymprint keine Konten verwalten. Für die Administration: Rollen und Scope von gymprint-admin-client prüfen und ob /admin/ für Gymprint erreichbar ist.",
+      "keycloakRedirectRejected": "Einladen geht gerade nicht: Der Anmeldedienst kennt die Rücksprungadresse nicht. Für die Administration: GYMPRINT_BASE_URL/welcome als Redirect-URI von gymprint-web eintragen.",
+      "keycloakEmailFailed": "Einladen geht gerade nicht: Der Anmeldedienst konnte die E-Mail nicht senden. Für die Administration: E-Mail-Einstellungen (SMTP) des Realms prüfen."
     },
     "sync": {
       "unknownEntity": "Diese Art von Daten kennt der Server nicht. Bitte aktualisiere die App.",

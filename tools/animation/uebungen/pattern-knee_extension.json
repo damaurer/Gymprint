@@ -1,0 +1,13 @@
+{"id": "pattern-knee_extension",
+ "muscles": ["quads"],
+ "props": [{"t": "box", "loc": [0, 0.4, 0.23], "scale": [0.2, 0.22, 0.23]}],
+ "anchor": ["root", [0, 0.42, 0.55]],
+ "cam": [3.0, -2.4, 1.1],
+ "target": [0, 0.15, 0.65],
+ "lens": 50,
+ "poses": {
+  "A": {"thighL": [90, 8], "thighR": [90, 8], "shinL": [-10, 8], "shinR": [-10, 8], "upperarmL": [0, -16], "upperarmR": [0, -16], "forearmL": [0, -16], "forearmR": [0, -16]},
+  "B": {"thighL": [92, 8], "thighR": [92, 8], "shinL": [85, 8], "shinR": [85, 8], "footL": 20, "footR": 20, "upperarmL": [0, -16], "upperarmR": [0, -16], "forearmL": [0, -16], "forearmR": [0, -16]}
+ },
+ "seq": [["A", "B", 14], ["B", "B", 6], ["B", "A", 20], ["A", "A", 6]]
+}

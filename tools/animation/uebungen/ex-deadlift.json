@@ -1,0 +1,13 @@
+{"id": "ex-deadlift",
+ "muscles": ["glutes", "hamstrings", "lats", "core", "lower_back"],
+ "props": [{"t": "barbell"}],
+ "anchor": ["ankles", null],
+ "cam": [3.2, -2.5, 1.0],
+ "target": [0, 0.05, 0.75],
+ "lens": 52,
+ "poses": {
+  "A": {"root": 40, "spine": 38, "chest": 36, "upperchest": 34, "neck": 18, "head": 5, "thighL": [82, 10], "thighR": [82, 10], "shinL": -40, "shinR": -40, "upperarmL": [-4, 4], "upperarmR": [-4, 4], "forearmL": -4, "forearmR": -4, "handL": -4, "handR": -4},
+  "B": {"thighL": -2, "thighR": -2, "upperarmL": [0, 4], "upperarmR": [0, 4], "forearmL": 0, "forearmR": 0, "handL": 0, "handR": 0}
+ },
+ "seq": [["A", "B", 22], ["B", "B", 6], ["B", "A", 20], ["A", "A", 6]]
+}

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { checkKeys, checkTemplates, hardcodedTexts } from './i18n-check.mjs';
+import { checkKeys, checkTemplates, checkUsedKeys, hardcodedTexts, usedKeys } from './i18n-check.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -22,6 +22,32 @@ describe('Übersetzungen', () => {
   it('sind im Projekt vollständig und ohne feste Texte', () => {
     assert.deepEqual(checkKeys(join(root, 'public/i18n')), []);
     assert.deepEqual(checkTemplates(join(root, 'src/app')), []);
+    assert.deepEqual(checkUsedKeys(join(root, 'src/app'), join(root, 'public/i18n')), []);
+  });
+
+  it('finden feste Schlüssel in Vorlagen und Code, aber keine zusammengesetzten', () => {
+    assert.deepEqual(
+      usedKeys(
+        "{{ 'onboardingInvite.steps.questions' | translate }} {{ 'a.' + x | translate }}" +
+          " translate.instant('b.c'); this.translate.get('d.e-f'); t('g.h'); localStorage.get('x')",
+      ),
+      ['onboardingInvite.steps.questions', 'b.c', 'd.e-f', 'g.h'],
+    );
+  });
+
+  it('melden verwendete Schlüssel, die in keiner Übersetzung stehen (gemeinsam oder Bereich)', () => {
+    const dir = fixture({
+      'public/i18n/de.json': { onboardingInvite: { title: 'Titel' } },
+      'public/i18n/en.json': { onboardingInvite: { title: 'Title' } },
+      'public/i18n/plans/de.json': { plans: { title: 'Pläne' } },
+      'public/i18n/plans/en.json': { plans: { title: 'Plans' } },
+      'src/app/invite.ts':
+        "template: `{{ 'onboardingInvite.title' | translate }} {{ 'plans.title' | translate }}" +
+        " {{ 'onboardingInvite.steps.questions' | translate }}`",
+    });
+    assert.deepEqual(checkUsedKeys(join(dir, 'src/app'), join(dir, 'public/i18n')), [
+      'invite.ts: Schlüssel onboardingInvite.steps.questions fehlt in den Übersetzungen',
+    ]);
   });
 
   it('melden fehlende und leere Schlüssel, auch je Bereich', () => {

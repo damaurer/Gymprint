@@ -1,0 +1,12 @@
+{"id": "pattern-knee_flexion",
+ "muscles": ["hamstrings"],
+ "anchor": ["shinL", null],
+ "cam": [3.0, -2.5, 1.05],
+ "target": [0, 0.1, 0.75],
+ "lens": 50,
+ "poses": {
+  "A": {"upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6]},
+  "B": {"thighR": -6, "shinR": -115, "footR": -20, "upperarmL": [0, -6], "upperarmR": [0, -6], "forearmL": [0, -6], "forearmR": [0, -6]}
+ },
+ "seq": [["A", "B", 16], ["B", "B", 4], ["B", "A", 20], ["A", "A", 6]]
+}

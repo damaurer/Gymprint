@@ -1,0 +1,12 @@
+{"id": "ex-bw-squat",
+ "muscles": ["quads", "glutes", "adductors", "core"],
+ "anchor": ["ankles", null],
+ "cam": [3.0, -2.3, 1.0],
+ "target": [0, 0.08, 0.82],
+ "lens": 56,
+ "poses": {
+  "A": {"upperarmL": 80, "upperarmR": 80, "forearmL": 82, "forearmR": 82, "handL": 82, "handR": 82},
+  "B": {"root": 32, "spine": 34, "chest": 30, "upperchest": 26, "neck": 12, "head": 0, "thighL": [96, 8], "thighR": [96, 8], "shinL": -38, "shinR": -38, "upperarmL": 80, "upperarmR": 80, "forearmL": 84, "forearmR": 84, "handL": 84, "handR": 84}
+ },
+ "seq": [["A", "B", 22], ["B", "B", 5], ["B", "A", 15], ["A", "A", 6]]
+}
