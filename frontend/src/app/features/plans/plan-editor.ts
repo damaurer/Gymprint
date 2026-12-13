@@ -53,6 +53,8 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Field, Input } from '../../shared/ui/form/field';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ExerciseThumb } from '../exercises/exercise-thumb';
+import { HowToSheet, type HowToSheetData, howToData } from '../exercises/how-to-sheet';
 import { ExercisePicker, type ExercisePickerData } from './exercise-picker';
 import { GroupTypeSheet, type GroupTypeSheetData } from './group-type-sheet';
 import { planMinutes } from './plan-list';
@@ -83,6 +85,7 @@ const SAVE_DELAY_MS = 600;
     CdkDropList,
     Chip,
     EmptyState,
+    ExerciseThumb,
     Field,
     Icon,
     Input,
@@ -257,6 +260,20 @@ const SAVE_DELAY_MS = 600;
                       >
                         <gp-icon name="drag-handle" />
                       </button>
+                      <!-- Ausführung jederzeit sichtbar (ADR 0118): Vorschaubild öffnet Clip und Beschreibung groß -->
+                      @if (entry(exercise); as found) {
+                        <button
+                          class="thumb"
+                          type="button"
+                          data-testid="plan-how-to"
+                          [attr.aria-label]="
+                            'workout.howToOpen' | translate: { name: exerciseName(exercise) }
+                          "
+                          (click)="showHowTo(found)"
+                        >
+                          <gp-exercise-thumb [exercise]="found" />
+                        </button>
+                      }
                       @if (selecting()) {
                         <button
                           class="row"
@@ -526,6 +543,16 @@ const SAVE_DELAY_MS = 600;
       touch-action: none;
     }
 
+    .thumb {
+      flex: none;
+      padding: 0;
+      border: 0;
+      border-radius: var(--gp-radius-s);
+      background: none;
+      cursor: pointer;
+      --gp-thumb-size: 3rem;
+    }
+
     .row {
       display: flex;
       flex: 1;
@@ -745,6 +772,17 @@ export class PlanEditor {
     });
     inject(DestroyRef).onDestroy(() => void this.flush());
     void this.library.refresh();
+  }
+
+  /** Übung der Bibliothek zu einer Planübung (für Vorschaubild und Ausführung), sonst `undefined`. */
+  protected entry(exercise: PlanExercise): LibraryExercise | undefined {
+    return this.byId().get(exercise.exerciseId);
+  }
+
+  /** Ausführung groß mit Beschreibung, ohne die Bearbeitung zu verlassen (ADR 0118). */
+  protected showHowTo(exercise: LibraryExercise): void {
+    const data = howToData(exercise, this.language());
+    this.sheets.open<void, HowToSheetData>(HowToSheet, { data, label: data.name });
   }
 
   protected exerciseName(exercise: PlanExercise): string {

@@ -11,6 +11,7 @@ from exfile import load  # noqa: E402
 VARIANTS = [load(p) for p in os.environ['EXES'].split(':')] if os.environ.get('EXES') else None
 EX = VARIANTS[0] if VARIANTS else load(os.environ['EX'])
 OUT = os.environ['OUTDIR']; RES = int(os.environ.get('RES', 540)); SAMPLES = int(os.environ.get('SAMPLES', 24))
+CHECK = bool(os.environ.get('CHECK'))
 sc = bpy.context.scene
 arm = bpy.data.objects['rig']; body = bpy.data.objects['body']
 
@@ -123,6 +124,14 @@ ALIAS = {'ankles': ['shinL', 'shinR'], 'hands': ['handL', 'handR'], 'toes': ['fo
          'elbows': ['upperarmL', 'upperarmR'], 'knees': ['thighL', 'thighR']}
 UP = {'root', 'spine', 'chest', 'upperchest', 'neck', 'head'}
 order = [b.name for b in arm.data.bones]  # Eltern stehen vor Kindern
+def lowest():
+    """Tiefster Punkt des verformten Körpers (jeder vierte Punkt reicht auf einen Millimeter)."""
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh()
+    co = np.empty(len(me.vertices) * 3, dtype=np.float32); me.vertices.foreach_get('co', co); ev.to_mesh_clear()
+    co = co.reshape(-1, 3)[::4]
+    M = np.array(body.matrix_world, dtype=np.float32)
+    return float((co @ M[:3, :3].T + M[:3, 3])[:, 2].min())
 def pose(phi, anchor):
     def solve(off):
         posed = {}
@@ -155,8 +164,18 @@ def pose(phi, anchor):
         ref = sum((arm.data.bones[n].tail_local for n in bones), Vector()) / len(bones)
         tv = Vector(target) if target else ref
         posed = solve(tv - cur + Vector((0, phi.get('dy', 0.0), phi.get('dz', 0.0))))
-    for n in order:
-        pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+    def apply(posed):
+        for n in order:
+            pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
+    apply(posed)
+    # Bodenkontakt: Kein Teil des Körpers darf in den Boden sinken. "clamp" (Standard) hebt nur an, wenn etwas unter
+    # z = 0 liegt; "floor" setzt den tiefsten Punkt genau auf den Boden (liegend, kniend, sitzend am Boden); "none" nie.
+    ground = 'none' if CHECK else EX.get('ground', 'clamp')
+    low = lowest() if ground != 'none' else 0.0
+    if (ground == 'floor' and abs(low) > .002) or low < -.002:
+        shift = Vector((0, 0, -low))
+        posed = {n: Matrix.Translation(shift) @ m for n, m in posed.items()}
+        apply(posed)
     def grip(n):
         b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * .45
     for kind, o in PROPS:
@@ -192,6 +211,9 @@ for i in idx:
     key = json.dumps(phi, sort_keys=True)
     if key != last:
         pose(phi, EX.get('anchor'))
+    if CHECK:  # Prüfung ohne Rendern: tiefster Punkt je Bild (ohne Bodenkorrektur), siehe bin/boden.sh
+        print('low', i, round(lowest(), 4), flush=True)
+        continue
     for v in VARIANTS or [EX]:
         out = f'{OUT}/{v["id"]}' if VARIANTS else OUT
         os.makedirs(out, exist_ok=True)

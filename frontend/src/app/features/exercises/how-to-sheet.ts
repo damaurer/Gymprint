@@ -5,6 +5,8 @@ import type { ExerciseMediaSubject } from '../../core/exercises/exercise-media';
 import { SHEET_DATA } from '../../shared/ui/sheet/sheet-ref';
 import { ExerciseMediaView } from '../exercises/exercise-media';
 
+import type { LibraryExercise } from '../../core/exercises/exercise-library';
+
 export interface HowToSheetData {
   /** Übung für die Animation (Slug, Bewegungsmuster, Gerät). */
   readonly exercise: ExerciseMediaSubject & { readonly movementPattern: string };
@@ -14,9 +16,23 @@ export interface HowToSheetData {
   readonly description: string | null;
 }
 
+/** Daten des Sheets für eine Übung der Bibliothek: Name und Beschreibung in der Sprache der Person. */
+export function howToData(exercise: LibraryExercise, language: string): HowToSheetData {
+  const de = language === 'de';
+  return {
+    exercise,
+    name: de ? exercise.nameDe : exercise.nameEn,
+    description:
+      (de
+        ? (exercise.descriptionDe ?? exercise.descriptionEn)
+        : (exercise.descriptionEn ?? exercise.descriptionDe)) ?? null,
+  };
+}
+
 /**
- * Ausführung einer Übung im Training (ADR 0118): die Animation groß und darunter die Beschreibung, ohne das Training zu
- * verlassen. Öffnet sich aus dem kleinen Clip neben der aktuellen Übung.
+ * Ausführung einer Übung (ADR 0118): die Animation groß und darunter die Beschreibung, ohne den Bildschirm zu verlassen.
+ * Öffnet sich im Training aus dem kleinen Clip neben der aktuellen Übung, in Übungsauswahl und Planbearbeitung aus dem
+ * Vorschaubild einer Übung (`gp-exercise-thumb`).
  */
 @Component({
   selector: 'gp-how-to-sheet',

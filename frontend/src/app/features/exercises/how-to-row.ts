@@ -3,10 +3,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import type { ExerciseMediaSubject } from '../../core/exercises/exercise-media';
 import { Button } from '../../shared/ui/button/button';
-import { ExerciseMediaView } from '../exercises/exercise-media';
+import { ExerciseMediaView } from './exercise-media';
 
 /**
- * Ausführung neben der aktuellen Übung im Training auf dem Smartphone (ADR 0118): kleiner Clip links, daneben die
+ * Ausführung neben der aktuellen Übung im Training und in der Einstellung einer Planübung auf dem Smartphone (ADR 0118): kleiner Clip links, daneben die
  * Schaltfläche für die große Ansicht mit Beschreibung (`HowToSheet`).
  */
 @Component({

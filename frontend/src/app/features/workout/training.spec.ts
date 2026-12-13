@@ -34,7 +34,7 @@ import { Subject } from 'rxjs';
 import { SheetService } from '../../shared/ui/sheet/sheet.service';
 import { expectNoA11yViolations } from '../../../testing/a11y';
 import { provideTestTranslations } from '../../../testing/translations';
-import { HowToSheet } from './how-to-sheet';
+import { HowToSheet } from '../exercises/how-to-sheet';
 import { SetEditSheet } from './set-edit-sheet';
 import { TrackingTypeSheet } from '../plans/tracking-type-sheet';
 import { CONFIRM_BAND_MS, Training, UNSAVED_STATE_KEY } from './training';

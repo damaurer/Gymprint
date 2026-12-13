@@ -74,6 +74,9 @@ import {
   type TrackingTypeChoice,
   type TrackingTypeSheetData,
 } from './tracking-type-sheet';
+import { ExerciseMediaView } from '../exercises/exercise-media';
+import { HowToRow } from '../exercises/how-to-row';
+import { HowToSheet, type HowToSheetData, howToData } from '../exercises/how-to-sheet';
 
 /** Wartezeit nach der letzten Änderung, bevor lokal gespeichert wird. */
 const SAVE_DELAY_MS = 600;
@@ -111,6 +114,8 @@ type Target = 'duration' | 'distance' | 'both';
     Button,
     Chip,
     EmptyState,
+    ExerciseMediaView,
+    HowToRow,
     Icon,
     NgTemplateOutlet,
     NumberInput,
@@ -151,6 +156,11 @@ type Target = 'duration' | 'distance' | 'both';
                 </ul>
               }
             </header>
+
+            <!-- Ausführung jederzeit sichtbar (ADR 0118); breit steht sie groß in der Seitenspalte -->
+            @if (!wide() && libraryExercise(); as found) {
+              <gp-how-to-row [exercise]="found" [name]="name()" (opened)="showHowTo(found)" />
+            }
 
             <button
               class="type"
@@ -350,6 +360,12 @@ type Target = 'duration' | 'distance' | 'both';
 
           @if (wide()) {
             <aside class="side" [attr.aria-label]="'plans.config.sideColumn' | translate">
+              @if (libraryExercise(); as found) {
+                <section class="how-to" aria-labelledby="config-how-to" data-testid="config-how-to">
+                  <h3 id="config-how-to" class="eyebrow">{{ 'workout.howTo' | translate }}</h3>
+                  <gp-exercise-media [exercise]="found" [name]="name()" />
+                </section>
+              }
               <ng-container [ngTemplateOutlet]="insightBlock" />
               <ng-container [ngTemplateOutlet]="descriptionBlock" />
             </aside>
@@ -531,6 +547,7 @@ type Target = 'duration' | 'distance' | 'both';
       gap: var(--gp-space-3);
     }
 
+    .how-to,
     .insight,
     .card,
     .description {
@@ -733,6 +750,12 @@ export class PlanExerciseConfig {
       ? (found.descriptionDe ?? found.descriptionEn)
       : (found.descriptionEn ?? found.descriptionDe);
   });
+  /** Ausführung groß mit Beschreibung (ADR 0118). */
+  protected showHowTo(exercise: LibraryExercise): void {
+    const data = howToData(exercise, this.format.language());
+    this.sheets.open<void, HowToSheetData>(HowToSheet, { data, label: data.name });
+  }
+
   protected readonly descriptionOther = computed(() => {
     const found = this.libraryExercise();
     return this.format.language() === 'de' && !!found && !found.descriptionDe;

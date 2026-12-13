@@ -7,6 +7,8 @@ import { expectNoA11yViolations } from '../../../testing/a11y';
 import { libraryExercise } from '../../../testing/exercises';
 import { fakeExecutability, provideFakeExecutability } from '../../../testing/executability';
 import { provideTestTranslations } from '../../../testing/translations';
+import { SheetService } from '../../shared/ui/sheet/sheet.service';
+import { HowToSheet } from '../exercises/how-to-sheet';
 import { ExercisePicker, type ExercisePickerData } from './exercise-picker';
 import { SHEET_DATA, SheetRef } from '../../shared/ui/sheet/sheet-ref';
 
@@ -36,6 +38,7 @@ async function setup(
   { myGymId = null as string | null } = {},
 ) {
   const close = vi.fn();
+  const open = vi.fn();
   const exercises = signal([SQUAT, ROW, PULLDOWN]);
   const result = await render(ExercisePicker, {
     providers: [
@@ -45,6 +48,7 @@ async function setup(
       provideTestTranslations(),
       { provide: SHEET_DATA, useValue: data },
       { provide: SheetRef, useValue: { close } },
+      { provide: SheetService, useValue: { open } },
       {
         provide: ExerciseLibraryService,
         useValue: { exercises, refresh: vi.fn() },
@@ -53,10 +57,11 @@ async function setup(
   });
   // Virtuelle Liste: jsdom misst nichts, also Größe der Ansicht melden
   await result.fixture.whenStable();
-  return { ...result, close };
+  return { ...result, close, open };
 }
 
-const row = (name: RegExp) => screen.getByRole('button', { name });
+/** Zeile zum Auswählen; ihr Name beginnt mit dem der Übung (davor steht das Vorschaubild „Ausführung ansehen“). */
+const row = (name: RegExp) => screen.getByRole('button', { name: new RegExp('^' + name.source) });
 
 describe('ExercisePicker', () => {
   it('selects several exercises and returns them in the order chosen', async () => {
@@ -105,6 +110,16 @@ describe('ExercisePicker', () => {
     await setup();
     expect(screen.queryByRole('button', { name: 'In meinem Gym ausführbar' })).toBeNull();
     expect(screen.getByTestId('picker-no-gym').textContent).toContain('Wähle ein Gym');
+  });
+
+  it('shows the technique of an exercise before choosing it', async () => {
+    const { open } = await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Ausführung ansehen: Rudern am Kabel' }));
+    expect(open).toHaveBeenCalledWith(HowToSheet, {
+      data: expect.objectContaining({ name: 'Rudern am Kabel', exercise: ROW }),
+      label: 'Rudern am Kabel',
+    });
+    expect(row(/Rudern am Kabel/).getAttribute('aria-pressed')).toBe('false');
   });
 
   it('stops at the plan limit', async () => {
