@@ -15,7 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * Systemprompt (#99, docs/02 §3.7.6), Vorlage LOCALlift {@code src/tests/prompts.test.ts}: Snapshots unter
+ * Systemprompt (#99, docs/02 §3.7.6): Snapshots unter
  * {@code src/test/resources/ai/prompt/}. Eine gewollte Änderung: {@link CoachPrompt#VERSION} erhöhen und die Snapshots
  * mit {@code -Dgymprint.prompt.update=true} neu schreiben.
  */

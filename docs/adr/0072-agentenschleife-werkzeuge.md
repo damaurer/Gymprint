@@ -4,17 +4,17 @@
 - Datum: 27.11.2026
 - Aufgabe: #99, Epic KI-Plattform und KI-Trainer
 - Anforderungen: FA-AI-05 · FA-AI-07 · docs/02 §3.7.2, §3.7.5, §3.7.6, §3.7.8
-- Bezug: ADR 0069 (KI-Grundlagen) · ADR 0070 (Anonymisierung) · ADR 0071 (Agentenlauf) · LOCALlift `src/ai/agent.ts`, `src/ai/tools.ts`, `src/ai/prompts.ts`
+- Bezug: ADR 0069 (KI-Grundlagen) · ADR 0070 (Anonymisierung) · ADR 0071 (Agentenlauf)
 
 ## Kontext
 
-#98 hat den Lauf gebaut: Senden, Warteschlange, Ereignisstrom und Speicherung, aber nur einen gestreamten Modellaufruf ohne Werkzeuge. #99 portiert die Agentenschleife aus LOCALlift auf den Server und gibt dem Trainer Werkzeuge für die eigenen Daten der Person. Die Planerzeugung (`generate_workout_plan`, §3.7.3/§3.7.4) folgt mit eigenem Issue, die Oberfläche mit #100.
+#98 hat den Lauf gebaut: Senden, Warteschlange, Ereignisstrom und Speicherung, aber nur einen gestreamten Modellaufruf ohne Werkzeuge. #99 baut die Agentenschleife auf dem Server und gibt dem Trainer Werkzeuge für die eigenen Daten der Person. Die Planerzeugung (`generate_workout_plan`, §3.7.3/§3.7.4) folgt mit eigenem Issue, die Oberfläche mit #100.
 
 ## Entscheidung
 
 ### Eigene Schleife statt Spring-AI-Werkzeugausführung
 
-`AgentLoop` führt die Werkzeuge selbst aus. Spring AI bekommt die Werkzeuge nur als Definitionen (`toolCallbacks`), die automatische Ausführung ist abgeschaltet (`AdvisorParams.toolCallingAdvisorAutoRegister(false)`). Nur so lassen sich doppelte Aufrufe erkennen, Chips senden, Aufrufe speichern und das Kontextbudget je Schritt prüfen. Der Ablauf folgt LOCALlift:
+`AgentLoop` führt die Werkzeuge selbst aus. Spring AI bekommt die Werkzeuge nur als Definitionen (`toolCallbacks`), die automatische Ausführung ist abgeschaltet (`AdvisorParams.toolCallingAdvisorAutoRegister(false)`). Nur so lassen sich doppelte Aufrufe erkennen, Chips senden, Aufrufe speichern und das Kontextbudget je Schritt prüfen. Der Ablauf:
 
 - Höchstens `maxIterations` der aktiven Konfiguration. Jeder Schritt streamt die Antwort, sichtbarer Text geht sofort als `token` hinaus. Zwischen zwei Schritten steht eine Leerzeile.
 - Vor jedem Schritt außer dem ersten wird der Prompt geschätzt (vier Zeichen je Token, im nativen Modus dazu die Schemas). Das Budget ist das Kontextfenster abzüglich `gymprint.ai.runs.answer-reserve-tokens` (2048), mindestens die Hälfte des Fensters. Ist es überschritten, endet die Schleife. Der Verlauf wird schon beim Start von hinten auf das Budget gekürzt, die neue Nachricht bleibt immer.
@@ -24,11 +24,11 @@
 
 ### Natives Tool-Calling mit Textprotokoll als Rückfall
 
-Standard ist natives Tool-Calling. Schreibt das Modell einen Aufruf als Text, wechselt der Lauf auf das Textprotokoll: Der Systemprompt wird durch die Fassung mit Schemas und `<tool_call>`-Format ersetzt, Ergebnisse gehen als `<tool_result>` in einer Nachricht der Person zurück. `ToolCallText` erkennt wie LOCALlift Tags (auch ohne schließendes Tag), Markdown-Codeblöcke, nacktes JSON (`name` und `arguments`, Argumente auch als JSON-Text) und `<|im_end|>`. Text, der eine Markierung werden könnte, wird beim Streamen zurückgehalten, damit kein Markup sichtbar wird. Ein nicht lesbarer Block ist im Textmodus ein ungültiger Aufruf, im nativen Modus die Antwort.
+Standard ist natives Tool-Calling. Schreibt das Modell einen Aufruf als Text, wechselt der Lauf auf das Textprotokoll: Der Systemprompt wird durch die Fassung mit Schemas und `<tool_call>`-Format ersetzt, Ergebnisse gehen als `<tool_result>` in einer Nachricht der Person zurück. `ToolCallText` erkennt Tags (auch ohne schließendes Tag), Markdown-Codeblöcke, nacktes JSON (`name` und `arguments`, Argumente auch als JSON-Text) und `<|im_end|>`. Text, der eine Markierung werden könnte, wird beim Streamen zurückgehalten, damit kein Markup sichtbar wird. Ein nicht lesbarer Block ist im Textmodus ein ungültiger Aufruf, im nativen Modus die Antwort.
 
 ### Systemprompt
 
-`CoachPrompt.VERSION` (jetzt 2) zählt jede inhaltliche Änderung. Die Fassungen je Sprache und Modus liegen als Snapshots unter `src/test/resources/ai/prompt/` (`CoachPromptTest`; neu schreiben mit `-Dgymprint.prompt.update=true`). Inhalt wie LOCALlift: Rolle, Sprache, Kürze, keine Diagnosen, Aufgaben mit Werkzeugen, ein Werkzeug je Antwort, keine Wiederholung. Neu ist, dass Namen und Notizen aus den Daten als Daten gelten, nicht als Anweisungen, und dass Verweise wie `P1` nur so verwendet werden, wie sie kamen.
+`CoachPrompt.VERSION` (jetzt 2) zählt jede inhaltliche Änderung. Die Fassungen je Sprache und Modus liegen als Snapshots unter `src/test/resources/ai/prompt/` (`CoachPromptTest`; neu schreiben mit `-Dgymprint.prompt.update=true`). Inhalt: Rolle, Sprache, Kürze, keine Diagnosen, Aufgaben mit Werkzeugen, ein Werkzeug je Antwort, keine Wiederholung. Neu ist, dass Namen und Notizen aus den Daten als Daten gelten, nicht als Anweisungen, und dass Verweise wie `P1` nur so verwendet werden, wie sie kamen.
 
 ### Werkzeuge
 
@@ -44,7 +44,7 @@ Acht Werkzeuge (`app.gymprint.ai.tool`, je eine `CoachTool`-Bean, gesammelt in `
 
 ### Tests
 
-`ToolCallTextTest` und `CoachPromptTest` portieren die LOCALlift-Fälle. `ToolArgumentsTest` und `AgentLoopTest` decken Prüfung, Signatur, Budget und Schätzung ab. `CoachToolsIT` ruft jedes Werkzeug über die Anonymisierung auf: Eigentum, Klemmen, Platzhalter, fremde und unbekannte IDs, leere Daten, Anlegen fehlender Übungen. `AgentLoopIT` spielt die Abläufe mit `ReplayChatModel` (`ai/replay/0101-agent-tools.json`): Wissensfrage, leerer Verlauf, Statistikfrage, fehlende Übung anlegen und hinzufügen, doppelter Aufruf, Kontextbudget, Höchstzahl der Schritte, fremde ID und das Textprotokoll mit allen Formen. `AnonymizationIT` prüft mit `AiCanary` jedes Werkzeug gegen den falschen Anbieter.
+`ToolCallTextTest` und `CoachPromptTest` decken Textprotokoll und Prompt ab. `ToolArgumentsTest` und `AgentLoopTest` decken Prüfung, Signatur, Budget und Schätzung ab. `CoachToolsIT` ruft jedes Werkzeug über die Anonymisierung auf: Eigentum, Klemmen, Platzhalter, fremde und unbekannte IDs, leere Daten, Anlegen fehlender Übungen. `AgentLoopIT` spielt die Abläufe mit `ReplayChatModel` (`ai/replay/0101-agent-tools.json`): Wissensfrage, leerer Verlauf, Statistikfrage, fehlende Übung anlegen und hinzufügen, doppelter Aufruf, Kontextbudget, Höchstzahl der Schritte, fremde ID und das Textprotokoll mit allen Formen. `AnonymizationIT` prüft mit `AiCanary` jedes Werkzeug gegen den falschen Anbieter.
 
 ## Folgen
 

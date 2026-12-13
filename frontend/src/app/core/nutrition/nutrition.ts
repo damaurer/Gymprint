@@ -28,7 +28,7 @@ export interface NutritionGoals {
   readonly waterMl: number;
 }
 
-/** Startwerte wie in LOCALlift und auf dem Server (`GoalValues.DEFAULTS`). */
+/** Startwerte wie auf dem Server (`GoalValues.DEFAULTS`). */
 export const DEFAULT_GOALS: NutritionGoals = {
   kcal: 2500,
   proteinG: 180,
@@ -78,7 +78,7 @@ export interface Totals {
   readonly fatG: number;
 }
 
-/** Kalendertag eines Zeitpunkts in einer Zeitzone, nie das UTC-Datum (LOCALlift nutzte `toISOString()`). */
+/** Kalendertag eines Zeitpunkts in einer Zeitzone, nie das UTC-Datum aus `toISOString()`. */
 export function calendarDay(at: Date, zone: string): string {
   return dayString(localDay(at, zone));
 }

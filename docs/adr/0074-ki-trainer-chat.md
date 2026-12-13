@@ -4,7 +4,7 @@
 - Datum: 28.11.2026
 - Aufgabe: #101, Epic KI-Plattform und KI-Trainer
 - Anforderungen: FA-AI-01 · FA-AI-07 · FA-AI-08 · FA-AI-10 · FA-AI-11 · FA-AI-13 · FA-AI-14 · FA-AI-15 · TNFA-03 · Abnahmekriterium 4 · docs/02 §3.7.1, §3.7.8, §4.2, §4.3 · docs/04 §4.3, §5.11 · Klärung #23 Punkt 8
-- Bezug: ADR 0071 (Agentenlauf) · ADR 0072 (Agentenschleife und Werkzeuge) · ADR 0073 (Planerzeugung) · ADR 0020 (`gp-markdown`) · LOCALlift `src/screens/AiChat.tsx`, `src/components/ChatInput.tsx`, `src/components/AiToast.tsx`, `src/contexts/ai/AiProvider.tsx`
+- Bezug: ADR 0071 (Agentenlauf) · ADR 0072 (Agentenschleife und Werkzeuge) · ADR 0073 (Planerzeugung) · ADR 0020 (`gp-markdown`)
 
 ## Kontext
 

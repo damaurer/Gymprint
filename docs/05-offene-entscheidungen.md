@@ -13,7 +13,7 @@ Diese Liste hält fest, wovon die Planungsdokumente ausgehen. Stand 19.11.2026: 
 | E-07 | Zielgruppe | **Entschieden (12.11.2026, angepasst 14.11.2026):** Einzelpersonen; Mitglieder sehen sich gegenseitig nicht. Einzige Ausnahme ist der Kontrahenten-Modus (E-58). | Später Trainer-Kunden-Beziehungen |
 | E-08 | Betriebsumgebung | **Entschieden (12.11.2026):** Container auf einem Server in Deutschland, Sicherungen ebenfalls in Deutschland. | Orchestrierung entschieden am 26.11.2026 (#53, ADR 0028): Docker Compose auf einem Server, Caddy als Reverse Proxy mit automatischem TLS, PostgreSQL als Container; kein Kubernetes. Testumgebung `staging` mit eigenem Realm |
 | E-09 | Paketmanager Frontend | **Entschieden (12.11.2026):** pnpm mit sicherer Konfiguration (gesperrte Lockdatei, Freigabeliste für Installationsskripte, Mindestalter neuer Versionen, Audit). | — |
-| E-10 | Design | **Entschieden (12.11.2026):** Eigenes Gymprint-Design; LOCALlift-Design wird nicht übernommen. Details siehe E-41. | — |
+| E-10 | Design | **Entschieden (12.11.2026):** Eigenes Gymprint-Design. Details siehe E-41. | — |
 | E-11 | Wer erfasst Gyms und Geräte | **Entschieden (12.11.2026):** Die Mitglieder halten Gyms und Geräte gemeinsam aktuell. Administratoren moderieren nur. | — |
 | E-12 | Auslöser der Planaktualisierung | **Entschieden (12.11.2026):** Leistungsabhängig statt fester Intervalle; zusätzlich bis zu 10 manuelle Auslösungen pro Tag. | — |
 | E-13 | Auslegung „je nach Akzeptanz" | **Entschieden (12.11.2026):** Wie in der Auslegung: Aktualisierung nur mit Zustimmung; die Annahmequote steuert die Zahl der Änderungen und, statt eines längeren Intervalls, die Auslöseschwellen. | — |

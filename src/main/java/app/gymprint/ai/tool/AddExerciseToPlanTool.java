@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@code add_exercise_to_plan}: genau eine Übung an einen bestehenden Plan hängen. Bevorzugt die {@code exerciseId}
  * aus {@code get_exercise_library}; sonst der Name: eine gleichnamige Übung wird verwendet, eine fehlende als eigene
- * angelegt ({@link NewExercise}). Ohne Sätze ein Satz mit 10 Wiederholungen (LOCALlift).
+ * angelegt ({@link NewExercise}). Ohne Sätze ein Satz mit 10 Wiederholungen.
  */
 @Component
 @Order(50)

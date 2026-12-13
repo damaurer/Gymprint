@@ -4,7 +4,6 @@
 |---|---|
 | Dokument | Fachliche Anforderungsspezifikation |
 | Stand | 12.11.2026, Entwurf 0.1 |
-| Grundlage | Erkenntnisse aus dem Vorgängerprojekt LOCALlift (Repository `damaurer/localift`) |
 | Zugehörige Dokumente | [Technische Anforderungen](02-technische-anforderungen.md), [Betriebshandbuch](03-betriebshandbuch.md), [Aufbau Responsive / Mobile First](04-aufbau-responsive-mobile-first.md) |
 
 ---
@@ -13,7 +12,7 @@
 
 ### 1.1 Ausgangslage
 
-LOCALlift ist eine rein clientseitige PWA für strukturiertes Krafttraining. Alle Daten liegen im Browser (IndexedDB und localStorage), es gibt keine Benutzerkonten, und der KI-Trainer läuft als WebAssembly-Sprachmodell (wllama, GGUF, ca. 730 MB) direkt im Browser. Daraus ergaben sich im Betrieb folgende Grenzen:
+Eine rein clientseitige PWA für strukturiertes Krafttraining, deren Daten nur im Browser liegen (IndexedDB und localStorage), die keine Benutzerkonten kennt und deren KI-Trainer als WebAssembly-Sprachmodell (ca. 730 MB) direkt im Browser läuft, stößt im Betrieb an folgende Grenzen:
 
 - Daten sind an ein Gerät und einen Browser gebunden. Ein Gerätewechsel oder das Löschen der Browserdaten bedeutet Datenverlust, sofern kein manueller JSON-Export existiert.
 - Der KI-Trainer verlangt einen großen Download pro Gerät, belegt viel Arbeitsspeicher und ist auf schwächeren Smartphones langsam. Er benötigt außerdem COOP/COEP-Header, die nicht jede Hosting-Plattform liefert.
@@ -22,7 +21,7 @@ LOCALlift ist eine rein clientseitige PWA für strukturiertes Krafttraining. All
 
 ### 1.2 Zielbild
 
-Gymprint übernimmt den fachlichen Funktionsumfang von LOCALlift und überführt ihn in eine serverbasierte Anwendung:
+Gymprint ist deshalb eine serverbasierte Anwendung:
 
 - Ein **Spring-Boot-Monolith** liefert eine **Angular-PWA** aus und stellt die Fach-API bereit.
 - Die Daten werden zentral in **PostgreSQL** gespeichert und sind damit geräteübergreifend verfügbar.
@@ -112,7 +111,7 @@ Volumen ist durchgängig definiert als Summe aus Gewicht mal Wiederholungen übe
 
 ## 4. Funktionale Anforderungen
 
-Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), **S** = Soll, **K** = Kann, **A2** = Ausbaustufe 2 nach dem MVP (siehe 1.4). Die Spalte „Herkunft" zeigt, ob die Funktion aus LOCALlift übernommen (Ü), verändert (V) oder neu (N) ist.
+Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), **S** = Soll, **K** = Kann, **A2** = Ausbaustufe 2 nach dem MVP (siehe 1.4). Die Spalte „Herkunft" zeigt, ob die Funktion aus der rein clientseitigen Vorgängerfassung übernommen (Ü), verändert (V) oder neu (N) ist.
 
 ### 4.1 Anmeldung, Konto und Einwilligung
 
@@ -126,9 +125,9 @@ Die Anforderungen sind mit IDs versehen. Priorität: **M** = Muss (Version 1), *
 | FA-AUTH-03 | Abmelden beendet die Sitzung in Gymprint und in Keycloak (Single Logout). | M | N |
 | FA-AUTH-04 | Beim ersten Login wird ein Gymprint-Benutzerprofil aus den Keycloak-Angaben angelegt (Name, E-Mail, Sprache). | M | N |
 | FA-AUTH-05 | Optional kann die Anmeldung über externe Identitätsanbieter (z. B. Google, Apple) in Keycloak freigeschaltet werden. | K | N |
-| FA-AUTH-06 | Vor der ersten Nutzung muss der Sportler die Datenschutzhinweise bestätigen. Die Zustimmung wird mit Version und Zeitpunkt gespeichert. Ändert sich die Version, wird erneut gefragt. | M | V (in LOCALlift lokal gespeichert) |
+| FA-AUTH-06 | Vor der ersten Nutzung muss der Sportler die Datenschutzhinweise bestätigen. Die Zustimmung wird mit Version und Zeitpunkt gespeichert. Ändert sich die Version, wird erneut gefragt. | M | V |
 | FA-AUTH-07 | Die Datenschutzhinweise erklären transparent: Speicherung auf dem Server, Verarbeitung durch den serverseitigen KI-Trainer, optionale Erinnerungen per Push, sowie für den Kontrahenten-Modus, welche Angaben an Kontrahenten gehen (eigene Einwilligung, FA-RIVAL-02). Der Text der ersten Produktionsfassung liegt in `docs/datenschutz/` (Deutsch und Englisch) mit Verarbeitungsverzeichnis und Schwellwertanalyse zur Datenschutz-Folgenabschätzung. | M | V |
-| FA-AUTH-08 | Ein Sportler kann sein Konto samt aller Daten selbst löschen. Die Löschung wird doppelt bestätigt und entfernt auch das Keycloak-Konto. Gemeinsame Beiträge (Gyms, Geräte, für alle vorgeschlagene Übungen) bleiben ohne Bezug zur Person erhalten (FA-GYM-01, FA-EXER-10). | M | V (in LOCALlift „Alle Daten löschen") |
+| FA-AUTH-08 | Ein Sportler kann sein Konto samt aller Daten selbst löschen. Die Löschung wird doppelt bestätigt und entfernt auch das Keycloak-Konto. Gemeinsame Beiträge (Gyms, Geräte, für alle vorgeschlagene Übungen) bleiben ohne Bezug zur Person erhalten (FA-GYM-01, FA-EXER-10). | M | V |
 
 ### 4.2 Dashboard
 
@@ -214,7 +213,7 @@ Die Erfassung während des Trainings ist die **wichtigste Funktion** von Gymprin
 | FA-VOICE-06 | Die Spracherkennung (Sprache zu Text) läuft über ein kleines Whisper-Modell direkt auf dem Gerät (im Browser, ohne Server); keine Aufnahme verlässt das Gerät. Ist ein Gerät zu schwach für das Modell, zeigt die App dies an, und die Bedienung per Tippen bleibt vollständig erhalten. | M | N |
 | FA-VOICE-06b | **Auswertung durch das Sprachmodell:** Was ein erkannter Satz bedeutet, wertet das Sprachmodell des KI-Anbieters aus. Es versteht dadurch auch frei formulierte Befehle („mach die letzten beiden gleich wie eben“, „das waren nur sieben, nicht acht“) und Fragen. Gesendet wird nur der erkannte Text mit dem nötigen Zusammenhang des Trainings, anonymisiert. Das Modell liefert nur die Absicht und die Werte; gespeichert wird über dieselbe geprüfte Aktion wie beim Tippen. | M | N |
 | FA-VOICE-06c | **Ohne Verbindung** oder wenn das Sprachmodell nicht rechtzeitig antwortet, versteht die App weiterhin die festen Grundbefehle (Satz fertig mit Werten, Wiederholungen, Gewicht, Pause, nächste Übung, überspringen, Timer und Runden, rückgängig), damit die Erfassung per Sprache auch offline funktioniert. Die App zeigt an, dass nur Grundbefehle verfügbar sind. | M | N |
-| FA-VOICE-06a | Das Sprachmodell wird beim ersten Einschalten der Spracheingabe nach Rückfrage einmalig geladen (Größe wird angezeigt, Ziel unter 100 MB) und dauerhaft auf dem Gerät gespeichert. Der Download läuft im Hintergrund, kann pausiert werden und ist in den Einstellungen löschbar. Es gibt eine Option „nur im WLAN laden“. | M | V (LOCALlift lud das Sprachmodell ebenfalls ins Gerät) |
+| FA-VOICE-06a | Das Sprachmodell wird beim ersten Einschalten der Spracheingabe nach Rückfrage einmalig geladen (Größe wird angezeigt, Ziel unter 100 MB) und dauerhaft auf dem Gerät gespeichert. Der Download läuft im Hintergrund, kann pausiert werden und ist in den Einstellungen löschbar. Es gibt eine Option „nur im WLAN laden“. | M | V |
 | FA-VOICE-07 | Optional werden Ansagen ausgegeben: Pausenende („Noch 10 Sekunden“, „Los geht's“), nächster Satz mit Zielwerten, Bestätigung erfasster Sätze. Ansagen funktionieren mit Kopfhörern und lassen sich einzeln abschalten. | S | N |
 | FA-VOICE-08 | Freie Fragen an den KI-Trainer während des Trainings („Wie tief soll ich bei der Kniebeuge gehen?“) werden erkannt und an den Chat weitergegeben, sofern online. Sie unterbrechen die Erfassung nicht. | S | N |
 | FA-VOICE-09 | Sprachbefehle sind in den Einstellungen ein- und ausschaltbar. Eine Übersicht der Befehle ist im Training mit einem Tippen erreichbar. | M | N |
@@ -300,7 +299,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 
 | ID | Anforderung | Prio | Herkunft |
 |---|---|---|---|
-| FA-EXER-01 | **Solide, möglichst große Grundlage:** Die gemeinsame Bibliothek startet mit so vielen Übungen wie möglich; eine Obergrenze gibt es nicht. Der Grundbestand liegt als Datendatei vor ([`daten/uebungen-grundbestand.json`](daten/uebungen-grundbestand.json), Stand 13.11.2026: 1.520 Übungen, siehe [Übungs-Grundbestand](06-uebungs-grundbestand.md)). Er vereint den Bestand aus LOCALlift mit frei nutzbaren Übungssammlungen und eigenen Ergänzungen und deckt alle Muskelgruppen, Bewegungsmuster, Equipment-Arten und Erfassungsarten ab. Jede Übung hat Namen in Deutsch und Englisch und normierte Angaben. Übungen aus fremden Quellen sind als „ungeprüft“ gekennzeichnet, bis sie fachlich geprüft sind; deutsche Beschreibungen werden schrittweise ergänzt. Der Bestand wird fortlaufend erweitert, sobald weitere frei nutzbare Quellen vorliegen. | M | V |
+| FA-EXER-01 | **Solide, möglichst große Grundlage:** Die gemeinsame Bibliothek startet mit so vielen Übungen wie möglich; eine Obergrenze gibt es nicht. Der Grundbestand liegt als Datendatei vor ([`daten/uebungen-grundbestand.json`](daten/uebungen-grundbestand.json), Stand 13.11.2026: 1.520 Übungen, siehe [Übungs-Grundbestand](06-uebungs-grundbestand.md)). Er vereint einen eigenen Bestand mit frei nutzbaren Übungssammlungen und eigenen Ergänzungen und deckt alle Muskelgruppen, Bewegungsmuster, Equipment-Arten und Erfassungsarten ab. Jede Übung hat Namen in Deutsch und Englisch und normierte Angaben. Übungen aus fremden Quellen sind als „ungeprüft“ gekennzeichnet, bis sie fachlich geprüft sind; deutsche Beschreibungen werden schrittweise ergänzt. Der Bestand wird fortlaufend erweitert, sobald weitere frei nutzbare Quellen vorliegen. | M | V |
 | FA-EXER-02 | Jede Übung hat normierte Werte für Kategorie, Bewegungsmuster, Equipment, Muskelgruppen und Schwierigkeit (siehe Abschnitt 5). | M | V (Normierung aus `EXERCISE.md`) |
 | FA-EXER-03 | Name und Beschreibung sind mehrsprachig (Deutsch, Englisch). | M | V |
 | FA-EXER-04 | Sportler suchen und filtern nach Freitext, Muskelgruppe, Equipment und Schwierigkeit. | M | Ü |
@@ -349,7 +348,7 @@ Die Statistik ist ein eigener Bereich. Die Diagramme werden hier nur fachlich be
 | FA-AI-14 | Der KI-Trainer kann pro Sportler in den Einstellungen deaktiviert werden. Dann werden keine Daten an das Sprachmodell übergeben. | M | Ü |
 | FA-AI-15 | Ohne Netzverbindung ist der Chat gesperrt und zeigt einen verständlichen Hinweis. | M | N |
 | FA-AI-16 | Pro Sportler läuft höchstens eine Anfrage gleichzeitig. Ein Tageskontingent verhindert übermäßige Nutzung. | M | N |
-| FA-AI-17 | Administratoren können eine Debug-Ansicht aktivieren, die Agenten-Schritte, Werkzeugaufrufe und Ergebnisse zeigt. Für Sportler ist sie nicht sichtbar. | S | V (in LOCALlift für alle) |
+| FA-AI-17 | Administratoren können eine Debug-Ansicht aktivieren, die Agenten-Schritte, Werkzeugaufrufe und Ergebnisse zeigt. Für Sportler ist sie nicht sichtbar. | S | V |
 | FA-AI-18 | **Training von heute anpassen:** Sagt der Sportler, wie viel Zeit er heute hat (z. B. „Ich habe heute nur 30 Minuten“), erstellt der Trainer eine kürzere Fassung des fälligen Trainingstags nur für heute (10 bis 180 Minuten). Gekürzt wird nach festen Regeln: Grundübungen bleiben zuerst erhalten, dann werden Sätze und lange Pausen verringert, zuletzt Übungen entfernt; mindestens eine Übung bleibt. Plan und Programm bleiben unverändert, je Tag gibt es höchstens eine solche Fassung. Der Chat zeigt den Chip „Kurzes Training für heute erstellt“, das Dashboard die Fassung unter „Heute fällig“. (#106) | S | N |
 | FA-AI-19 | **Kosten je Person:** Jeder Aufruf eines Sprachmodells wird mit Zweck, Modell und Token-Arten (Eingabe, Zwischenspeicher schreiben und lesen, Ausgabe) der Person zugeordnet und mit dem am Tag gültigen Preis bewertet; spätere Preisänderungen ändern gespeicherte Werte nicht. Der Sportler sieht unter Einstellungen → KI-Trainer → „Verbrauch“ den laufenden Monat, die letzten sechs Monate und die Aufteilung nach Art (Chat, Pläne, Sprachbefehle, Geräte per Foto, Websuche, automatische Vorschläge), Administratoren die Kosten je Person für einen Monat. Die Werte sind Teil der Datenauskunft und werden mit dem Konto gelöscht. (#254, ADR 0110) | S | N |
 | FA-AI-20 | **Kostenumlage über Stripe:** Ist die Abrechnung eingeschaltet, werden die KI-Kosten aus FA-AI-19 ohne Aufschlag an die Person weitergegeben, in Euro zum EZB-Referenzkurs des Verbrauchstags, monatlich über Stripe eingezogen. Die Person bestätigt unter Einstellungen → KI-Trainer → „Verbrauch“ die Kostenumlage und hinterlegt einmal ein Zahlungsmittel (Karte, SEPA-Lastschrift oder PayPal) auf der Seite von Stripe; Ändern und Quittungen über „Zahlungen verwalten“. Die Zahlungsgebühr wird so hochgerechnet, dass nach Abzug der Gebühren genau die KI-Kosten übrig bleiben, und erscheint als eigene Position; Abweichungen zur tatsächlichen Gebühr werden im Folgemonat ausgeglichen. Beträge unter dem Mindestbetrag (5 €) werden höchstens zweimal in Folge übertragen. Ohne Zahlungsmittel oder bei offener Rechnung nach dem letzten Einzugsversuch ist nur der KI-Trainer gesperrt, nach Zahlung sofort wieder frei. Administratoren sehen je Mitglied Zahlungsstand, letzten Einzug und offenen Betrag und können die Weitergabe ab einem Tag aussetzen (der Betreiber trägt die Kosten, keine Meldung, keine Sperre) oder wieder einschalten (protokolliert). Gymprint speichert keine Zahlungsmitteldaten; an Stripe gehen nur E-Mail, Betrag und Kundennummer. (#255, ADR 0112) | S | N |
@@ -572,7 +571,7 @@ Ziel: Mitglieder sollen am Ball bleiben und nicht aufgeben. Wer weiß, dass sein
 
 ## 5. Normierte Stammdaten der Übungsbibliothek
 
-Übernommen aus der Bereinigung in LOCALlift (`EXERCISE.md`). Technische Werte sind englisch, die Anzeige wird übersetzt.
+Technische Werte sind englisch, die Anzeige wird übersetzt.
 
 | Feld | Werte |
 |---|---|
@@ -585,7 +584,7 @@ Ziel: Mitglieder sollen am Ball bleiben und nicht aufgeben. Wer weiß, dass sein
 | Herkunft und Prüfstatus | Quelle, Lizenz, Autor (falls verlangt), geprüft oder ungeprüft |
 | ID-Konvention | englisch, kebab-case, Präfix `ex-`, keine Leerzeichen, stabil über alle Versionen |
 
-Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelgruppen zusätzlich zu groben Gruppen zusammengefasst (Brust, Rücken, Schultern, Bizeps, Trizeps, Bauch, Beine, Gesäß), wie es in LOCALlift üblich war.
+Für Filter in der Oberfläche und für den KI-Trainer werden die feinen Muskelgruppen zusätzlich zu groben Gruppen zusammengefasst (Brust, Rücken, Schultern, Bizeps, Trizeps, Bauch, Beine, Gesäß).
 
 ---
 

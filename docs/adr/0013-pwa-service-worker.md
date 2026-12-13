@@ -4,7 +4,7 @@
 - Datum: 24.11.2026
 - Aufgabe: #38 (Schritt 15 von 115), Epic #4 Designsystem
 - Anforderungen: FA-PWA-01, FA-PWA-02 · NFA-09
-- Bezug: ADR 0006 (CSP mit Nonce), ADR 0011 (Statuszeile), docs/02 §3.6, §4.4 · docs/04 §9 · docs/07 1.1 · LOCALlift `src/sw.ts`
+- Bezug: ADR 0006 (CSP mit Nonce), ADR 0011 (Statuszeile), docs/02 §3.6, §4.4 · docs/04 §9 · docs/07 1.1
 
 ## Entscheidung
 
@@ -40,7 +40,7 @@ Vorab gespeichert werden `index.html`, alle JS- und CSS-Dateien (also auch alle 
 
 Eine Installation, bei der eine Datei fehlt, bricht ab. Eine halbe Version wird nie aktiv.
 
-### Update (Lehre aus LOCALlift)
+### Update
 
 - Der Service Worker ruft `skipWaiting` nur auf die Nachricht `SKIP_WAITING` der Seite auf.
 - `PwaUpdateService` registriert `/sw.js` mit `updateViaCache: 'none'`. Er prüft beim Start, beim Zurückkehren in den Vordergrund und stündlich auf eine neue Version.

@@ -8,7 +8,7 @@
 
 ## Kontext
 
-Die gemeinsame Bibliothek startet mit dem Grundbestand aus `docs/daten/uebungen-grundbestand.json` (Stand 13.11.2026, 1.520 Übungen aus LOCALlift, free-exercise-db, wger und eigenen Ergänzungen). Der Client spiegelt sie offline (#55) und braucht dafür eine Version, die sich nur ändert, wenn sich etwas für alle geändert hat. Die Suche muss während der Eingabe schnell bleiben und mit Umlauten, Schreibweisen ohne Umlaut und englischen Namen umgehen.
+Die gemeinsame Bibliothek startet mit dem Grundbestand aus `docs/daten/uebungen-grundbestand.json` (Stand 13.11.2026, 1.520 Übungen aus eigenem Bestand, free-exercise-db, wger und eigenen Ergänzungen). Der Client spiegelt sie offline (#55) und braucht dafür eine Version, die sich nur ändert, wenn sich etwas für alle geändert hat. Die Suche muss während der Eingabe schnell bleiben und mit Umlauten, Schreibweisen ohne Umlaut und englischen Namen umgehen.
 
 ## Entscheidung
 

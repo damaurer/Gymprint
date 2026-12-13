@@ -38,7 +38,7 @@ describe('nutrition rules (#93)', () => {
   });
 
   it('puts an entry shortly after midnight on the local day, not the UTC day', () => {
-    // 00:10 in Berlin ist 23:10 UTC am Vortag; LOCALlift landete über toISOString() am Vortag
+    // 00:10 in Berlin ist 23:10 UTC am Vortag; toISOString() landete am Vortag
     const at = new Date('2026-11-26T23:10:00Z');
     expect(at.toISOString().slice(0, 10)).toBe('2026-11-26');
     expect(calendarDay(at, 'Europe/Berlin')).toBe('2026-11-27');
