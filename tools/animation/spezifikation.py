@@ -58,6 +58,16 @@ def joints(pose):
     return rows
 
 
+def research(slug):
+    """Quellen der Online-Recherche (recherche.json), wenn der Grundbestand keinen oder einen unklaren Text hatte."""
+    sources = json.load(open(os.path.join(HERE, 'recherche.json'))).get(slug)
+    if not sources:
+        return []
+    return ['', '### Recherche', '', 'Der Grundbestand hatte keinen oder einen unklaren Ausführungstext. Der Ablauf wurde online '
+            'recherchiert und in eigenen Worten in den Grundbestand übernommen (Herkunft „generiert“, ungeprüft); Quellen:', '',
+            *[f'- {u}' for u in sources]]
+
+
 def issue(ex, entry, motion, others):
     m = motion
     spec = m['spec']
@@ -73,14 +83,17 @@ def issue(ex, entry, motion, others):
     if not de and not en:
         lines += ['', '_Der Grundbestand hat keinen Ausführungstext. Die Spezifikation folgt dem Namen und der üblichen '
                       'Ausführung; bitte prüfen und bei Abweichung im Issue korrigieren._']
+    lines += research(ex['id'])
     gear = entry.get('gear')
     lines += ['', '## Bewegung', '', f"Bewegungsdatei `tools/animation/uebungen/{m['id']}.json`"
               + (f" (gemeinsam mit: {', '.join(f'`{o}`' for o in others)})" if others else '') + '.', '',
               f"**Ausgangslage:** {spec['start']}", '', '### Ablauf', '',
               '| Schritt | von → nach | Dauer | Ziel |', '|---|---|---|---|']
-    for i, (a, b, n) in enumerate(m['seq'], 1):
+    for i, seg in enumerate(m['seq'], 1):
+        a, b, n = seg[:3]
         goal = 'halten' if a == b else spec['pose'].get(b, '')
-        lines.append(f"| {i} | {a} → {b} | {n / FPS:.2f} s | {goal} |")
+        via = f" (über {', '.join(seg[3])})" if len(seg) > 3 else ''
+        lines.append(f"| {i} | {a} → {b}{via} | {n / FPS:.2f} s | {goal} |")
     total = sum(s[2] for s in m['seq'])
     lines += ['', f'Eine Wiederholung dauert {total / FPS:.2f} s und läuft als Endlosschleife.', '', '### Posen', '']
     for p in m['poses']:

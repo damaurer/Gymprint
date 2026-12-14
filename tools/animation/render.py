@@ -87,6 +87,8 @@ for p in EX.get('props', []):
                 o.parent = root_
             if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)  # Neutralgriff
             if p.get('axis') == 'z': root_.rotation_euler = (0, math.pi / 2, 0)  # senkrecht, z. B. Goblet
+            if p.get('yaw'):  # zwischen Ober- und Neutralgriff gedreht, Grad (links und rechts gespiegelt)
+                root_.rotation_euler = (0, 0, math.radians(p['yaw'] if side == 'L' else -p['yaw']))
             PROPS.append(('hands' if side == 'M' else 'hand' + side, root_))
     if t == 'kettlebell':  # beide Hände am Griff; "hand": "L"/"R" nur eine
         for side in ([hands] if hands else ['']):
@@ -158,6 +160,7 @@ def lowest():
     co = co.reshape(-1, 3)[::4]
     M = np.array(body.matrix_world, dtype=np.float32)
     return float((co @ M[:3, :3].T + M[:3, 3])[:, 2].min())
+POINTS = {}
 def pose(phi, anchor):
     def solve(off):
         posed = {}
@@ -205,7 +208,8 @@ def pose(phi, anchor):
         posed = {n: Matrix.Translation(shift) @ m for n, m in posed.items()}
         apply(posed)
     def grip(n):
-        b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * .45
+        # "grip" in der Pose: Lage des Griffs entlang der Hand (0,45 Handfläche, bis 0,9 Fingerspitzen, z. B. Fingercurls)
+        b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * phi.get('grip', .45)
     def point(kind):
         return (grip('handL') + grip('handR')) / 2 if kind == 'hands' else grip(kind)
     for kind, o in PROPS:
@@ -215,6 +219,7 @@ def pose(phi, anchor):
             o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
         else:
             o.location = point(kind)
+    POINTS.update(hands=point('hands'), handL=grip('handL'), handR=grip('handR'), ankles=(tail(posed, 'shinL') + tail(posed, 'shinR')) / 2)
 
 def ease(t): return 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
 def lerpd(a, b, t):
@@ -230,10 +235,16 @@ def lerpd(a, b, t):
     return o
 
 # Ablauf: Liste [von, nach, Frames]
+# Optional als vierter Wert Zwischenposen ("via"), durch die der Abschnitt ohne Halt läuft: nötig, wenn Hände und Füße
+# fest bleiben (Stange, Boden) und eine gerade Überblendung der Winkel sie unterwegs verschieben würde.
 timeline = []
 for seg in EX['seq']:
-    a, b, n = seg
-    for i in range(n): timeline.append((a, b, ease(i / n)))
+    a, b, n = seg[:3]
+    keys = [a] + list(seg[3] if len(seg) > 3 else []) + [b]
+    for i in range(n):
+        u = ease(i / n) * (len(keys) - 1)
+        j = min(int(u), len(keys) - 2)
+        timeline.append((keys[j], keys[j + 1], u - j))
 P = EX['poses']
 os.makedirs(OUT, exist_ok=True)
 fr = os.environ.get('FRAMES', 'all')
@@ -247,6 +258,9 @@ for i in idx:
         pose(phi, EX.get('anchor'))
     if CHECK:  # Prüfung ohne Rendern: tiefster Punkt je Bild (ohne Bodenkorrektur), siehe bin/boden.sh
         print('low', i, round(lowest(), 4), flush=True)
+        if os.environ.get('POINTS'):  # Lage fester Punkte (Hände, Knöchel) je Bild, für Übungen mit Stange und Füßen
+            q = {k: [round(x, 3) for x in pos] for k, pos in POINTS.items()}
+            print('points', i, json.dumps(q), flush=True)
         continue
     for v in VARIANTS or [EX]:
         out = f'{OUT}/{v["id"]}' if VARIANTS else OUT

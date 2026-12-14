@@ -41,8 +41,8 @@ Weitere Quellen ließen sich aus der Arbeitsumgebung nicht abrufen oder sind nic
 
 | Kategorie | Anzahl | | Erfassungsart | Anzahl |
 |---|---|---|---|---|
-| push | 349 | | Wiederholungen mit Gewicht | 863 |
-| pull | 285 | | Wiederholungen mit Körpergewicht | 353 |
+| push | 350 | | Wiederholungen mit Gewicht | 863 |
+| pull | 284 | | Wiederholungen mit Körpergewicht | 353 |
 | mobility | 176 | | Halten auf Zeit | 213 |
 | legs | 173 | | Ausdauer | 43 |
 | conditioning | 162 | | Gewicht und Strecke | 24 |

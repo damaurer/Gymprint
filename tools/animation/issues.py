@@ -1,5 +1,5 @@
 """Legt je Übung einer Charge ein GitHub-Issue mit der Spezifikation an oder aktualisiert es (ADR 0118, Epic #327).
-Aufruf: python3 tools/animation/issues.py <charge> <muster,...> [--update]
+Aufruf: python3 tools/animation/issues.py <charge> <muster,...> [--update] [--only=slug,...]
 Merkt sich die Nummern in issues.json (Slug → Nummer), ein Neustart legt nichts doppelt an."""
 import json
 import os
@@ -33,7 +33,9 @@ def main():
     assignment = json.load(open(os.path.join(HERE, 'zuordnung.json')))
     path = os.path.join(HERE, 'issues.json')
     numbers = json.load(open(path)) if os.path.exists(path) else {}
-    todo = sorted((e for e in exercises.values() if e['movementPattern'] in patterns), key=lambda e: e['nameDe'].lower())
+    only = next((a[len('--only='):].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    todo = sorted((e for e in exercises.values() if e['movementPattern'] in patterns and (not only or e['id'] in only)),
+                  key=lambda e: e['nameDe'].lower())
     for ex in todo:
         slug = ex['id']
         text = f'Epic: #{EPIC}\n\n' + body(slug, exercises, assignment)

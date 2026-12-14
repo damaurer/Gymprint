@@ -37,8 +37,8 @@
   "gymprint": 62
  },
  "nachKategorie": {
-  "push": 349,
-  "pull": 285,
+  "push": 350,
+  "pull": 284,
   "mobility": 176,
   "legs": 173,
   "conditioning": 162,
@@ -1656,7 +1656,9 @@
    "movementPattern": "elbow_flexion",
    "equipment": "dumbbell",
    "muscleGroups": [
-    "biceps"
+    "side_delts",
+    "traps",
+    "forearms"
    ],
    "difficulty": null,
    "trackingType": "hold_time",
@@ -1664,8 +1666,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, Füße hüftbreit, in jeder Hand eine Kurzhantel. Die gestreckten Arme seitlich bis auf Schulterhöhe anheben, sodass der Körper ein T bildet. Diese Haltung so lange wie möglich halten, dabei die Schultern tief und den Rumpf fest. Danach die Arme langsam senken.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand upright, feet hip-width apart, a dumbbell in each hand. Raise your straight arms out to the sides to shoulder height so your body forms a T. Hold this position as long as you can, keeping your shoulders down and your core tight. Then lower your arms slowly.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "f2733700-aa5d-4df7-bc52-1876ab4fb479",
@@ -4431,8 +4437,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Eine Stange auf Hüft- bis Brusthöhe im Untergriff etwa schulterbreit fassen. Mit gestreckten Armen nach hinten lehnen, bis der Körper schräg zum Boden steht; Fersen am Boden, Körper gerade. Nur die Ellbogen beugen und den Körper zur Stange ziehen, bis die Stange vor der Stirn ist. Langsam und kontrolliert zurück in die Ausgangslage.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Grip a bar at hip to chest height with an underhand grip about shoulder-width apart. Lean back with straight arms until your body is angled towards the floor; heels on the ground, body straight. Bend only your elbows and pull your body towards the bar until the bar is in front of your forehead. Return slowly and under control.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "a94623fc-518f-4a74-947b-febd086264bf",
@@ -7563,8 +7573,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, in jeder Hand eine Kurzhantel. Die Arme gestreckt nach vorn heben, bis die Ellbogen etwa auf Schulterhöhe sind. Die Ellbogen beugen und die Hanteln zu den Schultern führen, ohne die Oberarme zu senken. Die Arme langsam wieder strecken und die Dehnung im Bizeps spüren.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand upright with a dumbbell in each hand. Raise your straight arms forward until your elbows are about level with your shoulders. Bend your elbows and bring the dumbbells to your shoulders without lowering your upper arms. Straighten your arms slowly and feel the stretch in your biceps.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "9828f705-350b-4afd-86c4-fcc0e8a0fb4b",
@@ -17392,11 +17406,11 @@
    "nameEn": "Hercules Pillars",
    "category": "pull",
    "movementPattern": "elbow_flexion",
-   "equipment": "bodyweight",
+   "equipment": "cable",
    "muscleGroups": [
-    "biceps",
-    "triceps",
-    "front_delts"
+    "side_delts",
+    "traps",
+    "forearms"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -17406,8 +17420,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Zwischen zwei Kabeltürmen stehen, die Rollen etwas unter Schulterhöhe. Je Hand einen Griff fassen und so weit in die Mitte treten, dass beide Seile gespannt sind. Die gestreckten Arme leicht seitlich vom Körper weg halten und dem Zug nach außen so lange wie möglich standhalten. Danach die Griffe kontrolliert zurückgeben.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand between two cable towers with the pulleys set slightly below shoulder height. Take one handle in each hand and step into the middle until both cables are under tension. Hold your straight arms slightly away from your sides and resist the outward pull for as long as you can. Then return the handles under control.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "8381f40c-3168-4d98-af60-6a89800dd308",
@@ -22099,8 +22117,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, in jeder Hand eine Kurzhantel, Ellbogen leicht gebeugt. Die Unterarme etwa 45° einwärts gedreht halten (zwischen Hammer- und Obergriff). Abwechselnd einen Arm beugen und die Hantel mit dem Daumen voran schräg zur Mitte der oberen Brust führen, wie bei einem Schlag auf die Brust. Langsam zurück und mit dem anderen Arm wiederholen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand upright with a dumbbell in each hand, elbows slightly bent. Keep your forearms turned in about 45° (between a hammer and an overhand grip). Alternately bend one arm and bring the dumbbell, thumb first, across to the middle of your upper chest, as if striking your chest. Lower slowly and repeat with the other arm.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "329d2adc-4b2c-4bb2-95d7-f5f6fedb9b96",
@@ -26547,20 +26569,24 @@
    "id": "ex-neck-extension",
    "nameDe": "Nackenstreckung",
    "nameEn": "Neck extension",
-   "category": "pull",
-   "movementPattern": "elbow_flexion",
-   "equipment": "ez_bar",
+   "category": "push",
+   "movementPattern": "elbow_extension",
+   "equipment": "cable",
    "muscleGroups": [
-    "biceps"
+    "triceps"
    ],
    "difficulty": null,
    "trackingType": "reps_weight",
    "allowedTrackingTypes": [
     "reps_weight"
    ],
-   "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "unilateral": true,
+   "descriptionDe": "Mit dem Rücken zum oberen Kabelzug stehen und den Griff mit einer Hand hinter dem Kopf fassen, Oberarm neben dem Kopf, Ellbogen gebeugt. Den Arm nach vorn oben strecken, der Oberarm bleibt ruhig. Langsam zurück hinter den Kopf. Danach die Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand with your back to a high pulley and hold the handle behind your head with one hand, upper arm next to your head, elbow bent. Extend the arm forward and up while the upper arm stays still. Return slowly behind your head. Then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "d27a93fa-7066-477c-a475-c6b6170831db",
@@ -28512,7 +28538,8 @@
    "movementPattern": "elbow_flexion",
    "equipment": "dumbbell",
    "muscleGroups": [
-    "forearms"
+    "rear_delts",
+    "upper_back"
    ],
    "difficulty": "intermediate",
    "trackingType": "reps_weight",
@@ -28686,10 +28713,11 @@
    "nameEn": "Pullback",
    "category": "pull",
    "movementPattern": "elbow_flexion",
-   "equipment": "bodyweight",
+   "equipment": "cable",
    "muscleGroups": [
+    "lats",
     "biceps",
-    "lats"
+    "lower_back"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -28699,8 +28727,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Vor einem Kabelzug die Griffe fassen und einige Schritte zurückgehen. Mit gestreckten Armen in der Hüfte nach vorn beugen, Rücken gerade. In einer Bewegung die Griffe zum Bauch ziehen und dabei den Oberkörper aufrichten. Langsam zurück in die vorgebeugte Haltung.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Hold the cable handles and take a few steps back from the machine. Hinge forward at the hips with straight arms and a straight back. In one movement, pull the handles to your stomach while straightening your upper body. Slowly return to the bent-over position.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "289bd40b-e3dd-4217-8670-e475771a0ea7",
@@ -29273,6 +29305,8 @@
    "movementPattern": "elbow_flexion",
    "equipment": "bodyweight",
    "muscleGroups": [
+    "forearms",
+    "lats",
     "biceps"
    ],
    "difficulty": null,
@@ -29283,8 +29317,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Unter einem Griffbrett mit Leisten stehen, die Füße bleiben am Boden. Mit einer Hand eine Leiste über dem Kopf fassen, den Ellbogen leicht gebeugt lassen (etwa 120 bis 150° zwischen Ober- und Unterarm). Drei bis fünf Sekunden mit aller Kraft nach unten ziehen, ohne dass sich der Körper bewegt. Loslassen, kurz pausieren und mit der anderen Hand wiederholen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Stand under a hangboard; your feet stay on the floor. Grip an edge overhead with one hand and keep the elbow slightly bent (about 120 to 150° between upper arm and forearm). Pull down with maximum effort for three to five seconds without moving your body. Let go, rest briefly and repeat with the other hand.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "cf434716-f846-46d8-b267-8b33d311d8b5",
@@ -36162,7 +36200,7 @@
    "nameEn": "Incline Skull Crush",
    "category": "push",
    "movementPattern": "elbow_extension",
-   "equipment": "bodyweight",
+   "equipment": "dumbbell",
    "muscleGroups": [
     "triceps"
    ],
@@ -36174,8 +36212,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Auf einer Schrägbank mit 45° Neigung sitzen, Rücken an der Lehne, Füße am Boden. Die Kurzhanteln mit gestreckten Armen über dem Kopf halten. Nur die Ellbogen beugen und die Hanteln hinter den Kopf senken, die Oberarme bleiben ruhig. Die Arme wieder strecken.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Sit on a bench set to a 45° incline, back against the pad, feet on the floor. Hold the dumbbells overhead with straight arms. Bend only your elbows and lower the dumbbells behind your head, keeping your upper arms still. Straighten your arms again.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "76a2f8a6-374b-42c8-b8ac-e8d64612f046",
@@ -38069,7 +38111,8 @@
    "movementPattern": "elbow_flexion",
    "equipment": "dumbbell",
    "muscleGroups": [
-    "forearms"
+    "rear_delts",
+    "upper_back"
    ],
    "difficulty": "intermediate",
    "trackingType": "reps_weight",
@@ -38830,8 +38873,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Eine Schrägbank auf etwa 60° stellen und sich mit Brust und Oberkörper bäuchlings an die Lehne legen, Körper fast gestreckt, Füße am Boden. Die Schulterblätter zusammenziehen, sodass die Oberarme waagrecht hinter dem Rumpf liegen; die Unterarme hängen senkrecht. Die Arme nach hinten strecken, bis sie ganz gerade sind, dann langsam zurück in den rechten Winkel.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-14",
+   "descriptionEn": "Set an incline bench to about 60° and lie face down with your chest and upper body on the pad, body almost straight, feet on the floor. Squeeze your shoulder blades together so your upper arms are level behind your torso; your forearms hang straight down. Extend your arms backwards until they are fully straight, then slowly return to a right angle.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-14",
    "aliases": [],
    "source": "wger",
    "sourceId": "9c979645-78d1-44be-92a0-7940430a6a98",

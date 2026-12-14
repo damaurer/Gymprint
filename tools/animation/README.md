@@ -40,6 +40,14 @@ cd ../../frontend && node tools/exercise-media.mjs adopt /tmp/media && node tool
 - **Zuordnung** (`zuordnung.py`): Regeln je Bewegungsmuster nach dem englischen Namen, Ausnahmen je Slug nach Prüfung
   des Ausführungstexts in `FEST` (auch „keine Bewegung“ mit Grund). Kernübungen in `ALT` behalten ihren alten Clip bis
   zu ihrer Charge.
+- **Fehlender oder unklarer Text:** Hat eine Übung keinen Ausführungstext oder beschreibt er die Bewegung nicht
+  eindeutig, wird sie online recherchiert (nicht auf Klärung warten). Den Ablauf in eigenen Worten in
+  `docs/daten/uebungen-grundbestand.json` eintragen (`descriptionDe`/`descriptionEn`, Herkunft `generiert` mit Datum,
+  nie fremde Texte übernehmen), falsches Gerät oder falsche Muskeln nach der Quelle korrigieren, die Quellen in
+  `recherche.json` festhalten (erscheinen im Issue) und dann die Bewegung bauen.
+- **Hände und Füße fest** (Stange, Boden): Winkel je Pose so wählen, dass Griff und Knöchel in allen Posen gleich liegen,
+  und Zwischenposen als vierten Wert im Ablauf angeben (`["A", "B", 24, ["M1", "M2"]]`, ohne Halt durchlaufen), sonst
+  verschiebt die Überblendung die Hände. `CHECK=1 POINTS=1` gibt Hände und Knöchel je Bild aus.
 - **Clip** (`variante.py`): Bewegung + Gerät der Übung (Langhantel, Kurzhanteln, Kabel, Band, …) + ihre Muskeln.
   Gleicher Inhalt ergibt denselben Schlüssel `clip-<prüfsumme>` und eine gemeinsame Datei; jede Änderung an einer
   Bewegung ändert den Schlüssel, `stapel.py` rendert dann neu.
@@ -75,6 +83,8 @@ Bewegungen heißen `uebungen/m-<name>.json` (aus `bauen.py`), die alten Kernübu
   nach außen, ein negativer führt die Hände zusammen; beim Rumpf ist es eine Drehung des Oberkörpers.
 - `dz` und `dy` in einer Pose verschieben den ganzen Körper (Sprung, Hüfte zurück), in Metern.
 - Kurzhanteln liegen quer (`axis` `x`, Obergriff); `{"t": "dumbbells", "axis": "y"}` für Neutralgriff.
+  `"yaw": 45` dreht dazwischen (links und rechts gespiegelt). `"grip"` in einer Pose verschiebt den Griff entlang der
+  Hand (0,45 Handfläche, bis 0,9 Fingerspitzen), etwa für Fingercurls.
 - Knochen: `root spine chest upperchest neck head`, je Seite `clav upperarm forearm hand thigh shin foot` mit `L`/`R`.
 - Anker: `ankles`, `toes`, `hands`, `knees`, `elbows` oder ein Knochen (dessen Spitze), optional mit Zielpunkt.
   Liegende Übungen verankern `root` oder die Zehen, Klimmzüge die Hände.

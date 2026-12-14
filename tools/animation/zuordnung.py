@@ -63,17 +63,20 @@ RULES = {
     ],
 }
 
-# Ausnahmen je Slug: Bewegung oder None mit Grund (Text der Übung fehlt oder beschreibt etwas anderes)
+# Ausnahmen je Slug: Bewegung oder None mit Grund. Fehlt der Ausführungstext oder ist er unklar, wird die Übung online
+# recherchiert, der Text in eigenen Worten im Grundbestand ergänzt (Herkunft „generiert“) und die Bewegung danach gebaut.
 FEST = {
-    'ex-kong-curl': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-pullback': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-recruitment-pulls': (None, 'ohne Beschreibung, Ausführung unklar'),
+    'ex-kong-curl': ('m-curl-kong', None),
+    'ex-pullback': ('m-pullback', None),
+    'ex-recruitment-pulls': ('m-recruitment-pull', None),
     'ex-bizeps-curls-trifecta': ('m-curl-stand', None),
-    'ex-curl-with-shoulder-elevated': (None, 'ohne Beschreibung, Ausführung unklar'),
+    'ex-curl-with-shoulder-elevated': ('m-curl-shoulder-high', None),
     'ex-seated-w-curl': ('m-curl-seated', None),
-    'ex-neck-extension': (None, 'Nackenübung, falsches Bewegungsmuster im Grundbestand'),
-    'ex-dumbbell-lying-pronation': (None, 'Unterarmdrehung lässt sich mit dem Modell nicht zeigen'),
-    'ex-dumbbell-lying-supination': (None, 'Unterarmdrehung lässt sich mit dem Modell nicht zeigen'),
+    # Trotz des Namens laut Quelle einarmiges Trizepsstrecken mit dem Rücken zum oberen Kabelzug
+    'ex-neck-extension': ('m-tri-overhead-cable-one', None),
+    # Der Text beschreibt eine Außenrotation der Schulter (Unterarm dreht um den Oberarm), keine Unterarmdrehung
+    'ex-dumbbell-lying-pronation': ('m-external-rotation-prone', None),
+    'ex-dumbbell-lying-supination': ('m-external-rotation-side', None),
     'ex-backward-arm-circles': ('m-arm-circles', None),
     'ex-forward-arm-circles': ('m-arm-circles', None),
     'ex-wrist-curl-dumbbells': ('m-wrist-curl-seated', None),
@@ -97,24 +100,24 @@ FEST = {
     'ex-db-kickback': ('m-tri-kickback-bench', None),
     'ex-seated-one-arm-dumbbell-palms-down-wrist-curl': ('m-wrist-curl-seated-one', None),
     'ex-seated-one-arm-dumbbell-palms-up-wrist-curl': ('m-wrist-curl-seated-one', None),
-    'ex-close-grip-dumbbell-press': (None, 'quer zur Bank liegend (nur Schultern auf der Bank), Bewegung fehlt noch'),
-    'ex-incline-skull-crush': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-body-tricep-press': (None, 'an einer Stange in Brusthöhe gelehnt, Bewegung fehlt noch'),
-    'ex-bodyweight-biceps-curl': (None, 'ohne Beschreibung, Ausführung unklar'),
+    'ex-close-grip-dumbbell-press': ('m-tri-press-across', None),
+    'ex-incline-skull-crush': ('m-tri-skull-incline', None),
+    'ex-body-tricep-press': ('m-tri-body-bar', None),
+    'ex-bodyweight-biceps-curl': ('m-curl-body-bar', None),
     # Bayesian Curl ist ein einarmiger Kabelcurl mit dem Rücken zum Kabelzug; im Bestand steht „bodyweight“
     'ex-bayesian-curl': ('m-curl-bayesian', None, 'cable'),
     # Drücken am Kabelzug mit EZ-Stange als Griff
     'ex-drag-pushdown': ('m-tri-pushdown', None, 'cable'),
     'ex-rocking-triceps-pushdown': ('m-tri-pushdown', None, 'cable'),
-    'ex-finger-curls': (None, 'Stange rollt in die Finger und zurück, Bewegung fehlt noch'),
+    'ex-finger-curls': ('m-finger-curl', None),
     'ex-seated-triceps-press': ('m-tri-overhead-seated', None),
     'ex-cable-one-arm-tricep-extension': ('m-tri-pushdown-one', None),
     'ex-one-arm-overhead-cable-tricep-extension': ('m-tri-overhead-one', None),
-    'ex-kneeling-cable-triceps-extension': (None, 'kniend mit dem Rücken zum Kabelzug, Bewegung fehlt noch'),
-    'ex-lying-triceps-kickback': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-hercules-pillars': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-axe-hold': (None, 'ohne Beschreibung, Ausführung unklar'),
-    'ex-lying-close-grip-bar-curl-on-high-pulley': (None, 'liegend unter dem oberen Kabelzug, Bewegung fehlt noch'),
+    'ex-kneeling-cable-triceps-extension': ('m-tri-kneel-cable', None),
+    'ex-lying-triceps-kickback': ('m-tri-kickback-prone', None),
+    'ex-hercules-pillars': ('m-hercules-hold', None),
+    'ex-axe-hold': ('m-axe-hold', None),
+    'ex-lying-close-grip-bar-curl-on-high-pulley': ('m-curl-lying-high-cable', None),
     'ex-standing-one-arm-dumbbell-curl-over-incline-bench': ('m-curl-preacher-stand-one', None),
     'ex-reverse-plate-curls': ('m-curl-stand', None, 'plate'),
     'ex-plate-pinch': ('m-grip-hold', None, 'plates'),

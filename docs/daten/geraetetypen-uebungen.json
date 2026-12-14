@@ -4785,6 +4785,24 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-hercules-pillars",
+      "deviceType": "eq-cable-crossover",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-hercules-pillars",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-hercules-pillars",
+      "deviceType": "eq-functional-trainer",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-high-cable-cross-tricep-extention",
       "deviceType": "eq-cable-crossover",
       "role": "required",
@@ -5273,6 +5291,24 @@
     {
       "exercise": "ex-incline-push-up-depth-jump",
       "deviceType": "eq-plyo-box",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-incline-skull-crush",
+      "deviceType": "eq-adjustable-bench",
+      "role": "optional",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-incline-skull-crush",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-incline-skull-crush",
+      "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
     },
@@ -6982,13 +7018,19 @@
     },
     {
       "exercise": "ex-neck-extension",
-      "deviceType": "eq-ez-bar",
+      "deviceType": "eq-cable-crossover",
       "role": "required",
       "basis": "regel"
     },
     {
       "exercise": "ex-neck-extension",
-      "deviceType": "eq-ez-bar-fixed",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-neck-extension",
+      "deviceType": "eq-functional-trainer",
       "role": "required",
       "basis": "regel"
     },
@@ -8021,6 +8063,24 @@
     {
       "exercise": "ex-pull-ups-on-machine",
       "deviceType": "eq-assisted-dip-chin",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-pullback",
+      "deviceType": "eq-cable-crossover",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-pullback",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-pullback",
+      "deviceType": "eq-functional-trainer",
       "role": "required",
       "basis": "regel"
     },

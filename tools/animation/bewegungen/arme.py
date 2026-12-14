@@ -215,6 +215,109 @@ M['m-curl-preacher-stand-one'] = merge(LOW, STAND, {'hold': 'R', 'target': [0, -
     'poses': {'A': merge(torso(25, head=15), arm(0, spread=-6, sides='L'), arm(55, 60, 65, spread=-4, sides='R')),
               'B': merge(torso(25, head=15), arm(0, spread=-6, sides='L'), arm(55, 180, 185, spread=-4, sides='R'))}, 'seq': SLOW})
 
+# ---------- Nach Online-Recherche (14.12.2026): Übungen ohne oder mit unklarem Text im Grundbestand ----------
+# Axe Hold: gestreckte Arme seitlich bis Schulterhöhe heben und halten
+M['m-axe-hold'] = merge(FRONT, STAND, {'hold': 'both', 'axis': 'y', 'poses': {
+    'A': down(spread=-6), 'B': arm(0, spread=-88)},
+    'seq': [['A', 'B', 18], ['B', 'B', 72], ['B', 'A', 18], ['A', 'A', 8]]})
+# Herkules-Säulen: zwischen zwei Kabeltürmen, je Hand ein Griff, Arme leicht seitlich gegen den Zug halten
+PILLARS = [{'t': 'box', 'loc': [x, 0, 1.05], 'scale': [0.08, 0.12, 1.05], 'color': '#252B3A'} for x in (-1.25, 1.25)]
+M['m-hercules-hold'] = merge(FRONT, STAND, {'hold': 'none', 'props': PILLARS, 'cam': [2.9, -3.2, 1.3], 'equip': {
+    'cable': [{'t': 'handle', 'hand': 'L'}, {'t': 'handle', 'hand': 'R'}, {'t': 'line', 'from': [1.17, 0, 1.3], 'to': 'handL'},
+              {'t': 'line', 'from': [-1.17, 0, 1.3], 'to': 'handR'}]},
+    'poses': {'A': arm(0, spread=-12), 'B': arm(0, spread=-35)},
+    'seq': [['A', 'B', 18], ['B', 'B', 72], ['B', 'A', 18], ['A', 'A', 8]]})
+# Kong Curl: Unterarme etwa 45° einwärts gedreht, abwechselnd mit dem Daumen voran zur Brustmitte
+KONG_A = arm(0, 8, 8, spread=-6)
+M['m-curl-kong'] = merge(FRONT, STAND, {'hold': 'both', 'equip': {'dumbbell': [{'t': 'dumbbells', 'yaw': 45}]}, 'poses': {
+    'A': KONG_A,
+    'L': merge(arm(0, 8, 8, spread=-6, sides='R'), merge(side('upperarm', [35, 0, -15], 'L'), side('forearm', [125, 0, -75], 'L'), side('hand', [125, 0, -75], 'L'))),
+    'R': merge(arm(0, 8, 8, spread=-6, sides='L'), merge(side('upperarm', [35, 0, -15], 'R'), side('forearm', [125, 0, -75], 'R'), side('hand', [125, 0, -75], 'R')))},
+    'seq': [['A', 'L', 14], ['L', 'L', 4], ['L', 'A', 16], ['A', 'R', 14], ['R', 'R', 4], ['R', 'A', 16]]})
+# Curl mit angehobener Schulter: Ellbogen auf Schulterhöhe vor dem Körper, Hand zur Schulter, langsam ablassen
+M['m-curl-shoulder-high'] = merge(FRONT, STAND, {'hold': 'both', 'poses': {
+    'A': arm(90, 90, 90, spread=-6), 'B': arm(90, 225, 230, spread=-6)},
+    'seq': [['A', 'B', 14], ['B', 'B', 6], ['B', 'A', 34], ['A', 'A', 4]]})
+# Curl mit Körpergewicht an einer Stange auf Hüft- bis Brusthöhe (Untergriff), Körper schräg nach hinten
+# Hände bleiben an der Stange, Füße am Boden: Winkel je Pose so gelöst, dass Griff und Knöchel in allen Posen gleich
+# liegen; die Zwischenposen M1 bis M4 halten die Hände auch unterwegs an der Stange (Abweichung höchstens 2,5 cm).
+def body_lean(lean, foot, upper, fore, hand=None, spread=-4):
+    return merge(torso(lean), leg(-lean, -lean, foot), arm(upper, fore, fore if hand is None else hand, spread=spread))
+
+
+BODY_CURL = {'A': body_lean(-70.5, 40, 159.6, 159.6), 'M1': body_lean(-66.75, 40, 137.0, 183.9), 'M2': body_lean(-63, 40, 126.8, 199.4),
+             'M3': body_lean(-59.25, 40, 122.0, 214.3), 'M4': body_lean(-55.5, 40, 123.2, 231.2), 'B': body_lean(-52, 40, 132.6, 250.8, 255)}
+M['m-curl-body-bar'] = merge(FRONT, {'anchor': ['ankles', None], 'ground': 'floor', 'hold': 'none', 'target': [0, 0.6, 0.8],
+    'cam': [3.0, -1.6, 1.4], 'lens': 42, 'equip': {'bodyweight': [{'t': 'pullbar', 'len': 1.1}]},
+    'props': [{'t': 'box', 'loc': [x, 1.2, 0.57], 'scale': [0.03, 0.03, 0.57], 'color': '#252B3A'} for x in (-0.6, 0.6)],
+    'poses': BODY_CURL,
+    'seq': [['A', 'B', 22, ['M1', 'M2', 'M3', 'M4']], ['B', 'B', 6], ['B', 'A', 26, ['M4', 'M3', 'M2', 'M1']], ['A', 'A', 6]]})
+# Trizeps-Kickback liegend: Brust auf der 60°-Schrägbank, Oberarme waagrecht hinter dem Rumpf
+M['m-tri-kickback-prone'] = merge(FRONT, {
+    'anchor': ['ankles', [0, 0.04, 0.06]], 'ground': 'clamp', 'hold': 'both', 'axis': 'y',
+    'cam': [2.7, 1.9, 1.45], 'target': [0, -0.35, 0.85], 'lens': 46,
+    'props': [pad([0, -0.76, 0.95], [0.16, 0.04, 0.42], rot=30), {'t': 'box', 'loc': [0, -0.62, 0.3], 'scale': [0.14, 0.1, 0.3], 'color': '#252B3A'}],
+    'poses': {'A': merge(torso(30, head=25), leg(-30, -30, -6), arm(-90, 0, 0, spread=-4)),
+              'B': merge(torso(30, head=25), leg(-30, -30, -6), arm(-92, -92, -92, spread=-4))}, 'seq': SEQ})
+# Trizepsdrücken mit dem eigenen Körper: Hände auf einer Stange in Brusthöhe, Körper schräg nach vorn
+BODY_PRESS = {'A': body_lean(24, -2, 77, 77, spread=4), 'M1': body_lean(31, -2, 51.5, 117.0, spread=4),
+              'M2': body_lean(38, -2, 54.6, 148.0, spread=4), 'M3': body_lean(45, -2, 79.8, 180.3, spread=4),
+              'B': body_lean(52, -2, 114.2, 198.7, spread=4)}
+M['m-tri-body-bar'] = merge(FRONT, {'anchor': ['ankles', None], 'ground': 'clamp', 'hold': 'none', 'target': [0, -0.55, 0.9],
+    'cam': [3.3, -1.5, 1.35], 'lens': 42, 'equip': {'bodyweight': [{'t': 'pullbar', 'len': 1.1}]},
+    'props': [{'t': 'box', 'loc': [x, -1.106, 0.6], 'scale': [0.03, 0.03, 0.6], 'color': '#252B3A'} for x in (-0.6, 0.6)],
+    'poses': BODY_PRESS,
+    'seq': [['A', 'B', 24, ['M1', 'M2', 'M3']], ['B', 'B', 6], ['B', 'A', 22, ['M3', 'M2', 'M1']], ['A', 'A', 6]]})
+# Enges Kurzhanteldrücken quer zur Bank: nur die Schultern liegen auf, Becken tiefer, Füße am Boden
+M['m-tri-press-across'] = merge(LYING, {'anchor': ['root', [0, 0.2, 0.36]], 'ground': 'none', 'hold': 'both', 'axis': 'z',
+    'props': [{'t': 'box', 'loc': [0, 0.62, 0.21], 'scale': [0.6, 0.15, 0.21]}],
+    'poses': {'A': merge(torso(-75, head=-80), leg(110, 8, 0, spread=10), arm(180, 180, 180, spread=4)),
+              'B': merge(torso(-75, head=-80), leg(110, 8, 0, spread=10), arm(125, 255, 255, spread=-4))}, 'seq': SLOW})
+# Fingercurls: Stange im Untergriff vor den Oberschenkeln, rollt in die Finger und wird wieder eingerollt
+M['m-finger-curl'] = merge(FRONT, STAND, {'hold': 'both', 'light': True, 'cam': [1.9, -1.9, 1.05], 'target': [0, 0, 0.85], 'lens': 50, 'poses': {
+    'A': merge(arm(0, 0, 0, spread=-6), {'grip': 0.45}), 'B': merge(arm(0, 0, -12, spread=-6), {'grip': 0.85}),
+    'C': merge(arm(0, 0, 25, spread=-6), {'grip': 0.4})},
+    'seq': [['A', 'B', 18], ['B', 'B', 4], ['B', 'C', 20], ['C', 'C', 8], ['C', 'A', 12]]})
+# Trizepsstrecken kniend am oberen Kabelzug: Rücken zum Zug, Kopf und Oberarme auf der Bank davor
+M['m-tri-kneel-cable'] = merge(LOW, {'anchor': ['knees', [0, 0.1, 0.05]], 'ground': 'floor', 'hold': 'both', 'pull': [0, 0.9, 2.0],
+    'target': [0, -0.3, 0.7],
+    'props': [{'t': 'box', 'loc': [0, -0.72, 0.31], 'scale': [0.6, 0.15, 0.31]}],
+    'poses': {'A': merge(torso(68, head=70), leg(0, -90, -90, spread=6), arm(112, 235, 235, spread=4)),
+              'B': merge(torso(68, head=70), leg(0, -90, -90, spread=6), arm(112, 112, 112, spread=4))}, 'seq': SLOW})
+# Enger Curl liegend unter dem oberen Kabelzug: Kopf zum Zug, Oberarme senkrecht, Stange zum Kinn
+M['m-curl-lying-high-cable'] = lying(hold='both', pull=[0, 1.15, 2.2], poses={
+    'A': merge(LIE, arm(180, 180, 180, spread=4)), 'B': merge(LIE, arm(180, 300, 305, spread=4))}, seq=SLOW)
+# Einarmiges Trizepsstrecken über Kopf, Rücken zum oberen Kabelzug
+M['m-tri-overhead-cable-one'] = merge(FRONT, STAND, {'hold': 'R', 'pull': [-0.2, 0.8, 1.9], 'poses': {
+    'A': merge(torso(25), leg(12, 0, sides='L'), leg(-8, -8, sides='R'), down('L'), arm(155, 285, 290, sides='R', spread=4)),
+    'B': merge(torso(25), leg(12, 0, sides='L'), leg(-8, -8, sides='R'), down('L'), arm(155, 155, 155, sides='R', spread=4))}, 'seq': SLOW})
+# Pullback: vor dem Kabelzug vorgebeugt, gleichzeitig ziehen und den Rücken aufrichten
+M['m-pullback'] = merge(FRONT, STAND, {'hold': 'both', 'pull': [0, -1.5, 0.7], 'target': [0, -0.2, 0.9], 'poses': {
+    'A': merge(torso(60, head=45), leg(-15, -35), arm(70, 70, 70, spread=-6)),
+    'B': merge(torso(5), leg(-3, -6), arm(-40, 70, 75, spread=-6))}, 'seq': SLOW})
+# Recruitment Pulls: an einer Griffleiste über Kopf, Füße am Boden, einarmig wenige Sekunden mit aller Kraft ziehen
+BOARD = [{'t': 'box', 'loc': [0, 0.0, 1.935], 'scale': [0.45, 0.06, 0.03], 'color': '#3A4256'}]
+M['m-recruitment-pull'] = merge(FRONT, STAND, {'hold': 'none', 'props': BOARD, 'cam': [3.0, -2.6, 1.6], 'target': [0, 0, 1.3],
+    'poses': {'N': down(), 'R': merge(down('L'), arm(155, 192, 192, sides='R', spread=8))},
+    'seq': [['N', 'R', 14], ['R', 'R', 96], ['R', 'N', 12]]})  # höchstens 6 s je Clip: eine Seite, die andere gleich
+# Außenrotation liegend: bäuchlings, Oberarm waagrecht zur Seite, Ellbogen 90°, Unterarm von senkrecht nach vorn
+PRONE = merge(torso(90, head=80), leg(-90, -90, -90, spread=4))
+M['m-external-rotation-prone'] = merge(LYING, {'anchor': ['root', [0, -0.15, 0.52]], 'ground': 'none', 'hold': 'L',
+    'props': [bench(y0=-0.55, y1=0.95, top=0.42)], 'cam': [2.1, -2.3, 1.25], 'target': [0, -0.35, 0.45], 'lens': 40,
+    'poses': {'A': merge(PRONE, arm(150, 20, 20, sides='R', spread=60), side('upperarm', [0, -90], 'L'), side('forearm', 0, 'L'), side('hand', 0, 'L')),
+              'B': merge(PRONE, arm(150, 20, 20, sides='R', spread=60), side('upperarm', [0, -90], 'L'), side('forearm', 90, 'L'), side('hand', 90, 'L'))},
+    'seq': [['A', 'B', 20], ['B', 'B', 24], ['B', 'A', 26], ['A', 'A', 6]]})
+# Außenrotation in Seitlage: Oberarm am Rumpf, Ellbogen 90°, Unterarm von vorn waagrecht nach oben zur Decke
+# Seitlage links: Rumpf erst auf den Rücken (vor −90), dann um die Längsachse auf die linke Seite gerollt (seitlich −90);
+# Beine und Arme mit derselben Drehung, je Seite mit eigenem Vorzeichen (render.py spiegelt "seitlich" für rechts).
+SIDE_LIE = merge(torso([-90, -90]), {'thighL': [90, 90], 'shinL': [90, 90], 'footL': [0, 90], 'thighR': [90, -90], 'shinR': [90, -90], 'footR': [0, -90]},
+                 {'upperarmL': -90, 'forearmL': [0, -90], 'handL': [0, -90]})
+M['m-external-rotation-side'] = merge(LYING, {'anchor': ['root', [0, 0.25, 0.58]], 'ground': 'none', 'hold': 'R',
+    'props': [bench(y0=-1.0, y1=1.1, top=0.42, width=0.24)], 'cam': [2.4, -1.6, 1.35], 'target': [0, 0.2, 0.65], 'lens': 40,
+    'poses': {'A': merge(SIDE_LIE, {'upperarmR': [90, -90], 'forearmR': [0, 90], 'handR': [0, 90]}),
+              'B': merge(SIDE_LIE, {'upperarmR': [90, -90], 'forearmR': [0, 180], 'handR': [0, 180]})},
+    'seq': [['A', 'B', 20], ['B', 'B', 24], ['B', 'A', 26], ['A', 'A', 6]]})
+
 # ---------- Spezifikation je Bewegung (für die Issues und die Abnahme) ----------
 # start: Ausgangslage; pose: was jede Pose zeigt; ruhig: was sich nicht bewegt; boden: Kontaktpunkte; ablauf: Tempo
 SPEC = {
@@ -422,4 +525,84 @@ SPEC = {
         'start': 'Stehend hinter einer Schrägbank, Oberkörper leicht vorgeneigt, rechter Oberarm liegt schräg auf der Lehne, linker Arm hängt.',
         'pose': {'A': 'Rechter Arm fast gestreckt auf der Lehne.', 'B': 'Rechter Ellbogen gebeugt bis etwa 125°, Hantel vor der Schulter.'},
         'ruhig': 'Rumpf, Beine, linker Arm, rechter Oberarm auf der Lehne.', 'boden': 'Beide Füße ganz am Boden.'},
+    # Nach Online-Recherche (14.12.2026)
+    'm-axe-hold': {
+        'start': 'Aufrecht stehend, Füße hüftbreit, in jeder Hand eine Kurzhantel im Neutralgriff, Arme hängen neben dem Körper.',
+        'pose': {'A': 'Arme hängen gestreckt neben dem Körper.', 'B': 'Gestreckte Arme seitlich bis auf Schulterhöhe gehoben (Körper bildet ein T), Ellbogen gestreckt.'},
+        'ruhig': 'Rumpf, Beine und Ellbogen (bleiben gestreckt); in B wird drei Sekunden gehalten.',
+        'boden': 'Beide Füße ganz am Boden.'},
+    'm-hercules-hold': {
+        'start': 'Aufrecht stehend genau zwischen zwei Kabeltürmen, je Hand ein Griff, beide Seile laufen etwas unter Schulterhöhe nach außen und sind gespannt.',
+        'pose': {'A': 'Arme hängen leicht abgespreizt (etwa 12°), Seile gespannt.', 'B': 'Arme gestreckt etwa 35° seitlich vom Körper gehalten, gegen den Zug nach außen.'},
+        'ruhig': 'Rumpf, Beine und Ellbogen; in B wird drei Sekunden gehalten (Halteübung).',
+        'boden': 'Beide Füße ganz am Boden.'},
+    'm-curl-kong': {
+        'start': 'Aufrecht stehend, in jeder Hand eine Kurzhantel, Ellbogen leicht gebeugt, Unterarme etwa 45° einwärts gedreht (zwischen Hammer- und Obergriff).',
+        'pose': {'A': 'Beide Arme hängen, Ellbogen leicht gebeugt.', 'L': 'Linker Arm gebeugt, die Hantel ist mit dem Daumen voran schräg zur Mitte der oberen Brust geführt; rechter Arm hängt.', 'R': 'Rechter Arm ebenso zur Brustmitte, linker Arm hängt.'},
+        'ruhig': 'Rumpf und Beine; der jeweils ruhende Arm bleibt hängen.',
+        'boden': 'Beide Füße ganz am Boden.'},
+    'm-curl-shoulder-high': {
+        'start': 'Aufrecht stehend, in jeder Hand eine Kurzhantel, Oberarme waagrecht nach vorn gehoben (Ellbogen auf Schulterhöhe), Arme gestreckt.',
+        'pose': {'A': 'Arme waagrecht nach vorn gestreckt.', 'B': 'Ellbogen etwa 135° gebeugt, Hanteln an den Schultern, Oberarme bleiben waagrecht.'},
+        'ruhig': 'Rumpf, Beine, Oberarme bleiben auf Schulterhöhe; das Strecken (B → A) dauert gut doppelt so lang wie das Beugen.',
+        'boden': 'Beide Füße ganz am Boden.'},
+    'm-curl-body-bar': {
+        'start': 'Stange auf Brusthöhe in einem Gestell, Untergriff schulterbreit. Körper gerade und etwa 70° nach hinten geneigt, Fersen am Boden, Arme gestreckt zur Stange.',
+        'pose': {'A': 'Arme gestreckt, Körper etwa 70° schräg.', 'B': 'Ellbogen etwa 120° gebeugt, Stange vor der Stirn, Körper dadurch auf etwa 52° aufgerichtet.',
+                 'M1': 'Zwischenstellung (Hände an der Stange).', 'M2': 'Zwischenstellung (Hände an der Stange).', 'M3': 'Zwischenstellung (Hände an der Stange).', 'M4': 'Zwischenstellung (Hände an der Stange).'},
+        'ruhig': 'Körper bleibt eine gerade Linie von Kopf bis Fuß; Hände bleiben an der Stange, Fersen am Boden (Drehpunkt).',
+        'boden': 'Fersen am Boden, ohne zu rutschen; Hände an der Stange.'},
+    'm-tri-kickback-prone': {
+        'start': 'Bäuchlings an einer etwa 60° steilen Schräglehne, Brust und Oberkörper liegen an, Körper fast gestreckt, Fußballen am Boden. Oberarme waagrecht hinter dem Rumpf, Unterarme hängen senkrecht, je Hand eine Kurzhantel.',
+        'pose': {'A': 'Ellbogen 90° gebeugt, Unterarme senkrecht.', 'B': 'Arme nach hinten gestreckt in Verlängerung der Oberarme.'},
+        'ruhig': 'Rumpf an der Lehne, Beine, Oberarme bleiben waagrecht.',
+        'boden': 'Brust an der Lehne, Fußballen am Boden.'},
+    'm-tri-body-bar': {
+        'start': 'Stange in einem Gestell auf Brusthöhe. Schulterbreit fassen, einen großen Schritt zurück, Füße zusammen; Körper gerade und etwa 24° nach vorn gelehnt, Arme gestreckt auf der Stange.',
+        'pose': {'A': 'Arme gestreckt, Körper lehnt an der Stange.', 'B': 'Ellbogen etwa 85° gebeugt, Körper gesenkt, Stirn kommt unter die Stange (Körper etwa 52° geneigt).',
+                 'M1': 'Zwischenstellung (Hände an der Stange).', 'M2': 'Zwischenstellung (Hände an der Stange).', 'M3': 'Zwischenstellung (Hände an der Stange).'},
+        'ruhig': 'Körper bleibt eine gerade Linie; Hände an der Stange, Fußballen am Boden.',
+        'boden': 'Fußballen am Boden, ohne zu rutschen; Hände an der Stange.'},
+    'm-tri-press-across': {
+        'start': 'Quer über einer Flachbank, nur die Schultern liegen auf, Becken tiefer als die Bank, Knie gebeugt, Füße flach am Boden. Eine Kurzhantel senkrecht mit beiden Händen (Handflächen an der Unterseite der oberen Scheibe) über der Brust, Arme gestreckt.',
+        'pose': {'A': 'Arme senkrecht über der Brust gestreckt.', 'B': 'Hantel zur Brust gesenkt, Ellbogen dicht am Körper.'},
+        'ruhig': 'Schultern auf der Bank, Becken, Beine.', 'boden': 'Schultern auf der Bank, Füße flach am Boden.'},
+    'm-finger-curl': {
+        'start': 'Aufrecht stehend, Füße etwas weiter als schulterbreit, Langhantel im Untergriff (Handflächen nach vorn) schulterbreit, Arme gestreckt vor den Oberschenkeln.',
+        'pose': {'A': 'Stange liegt in der Handfläche.', 'B': 'Finger geöffnet, die Stange ist bis in die Fingerspitzen gerollt (Handgelenk leicht gestreckt).', 'C': 'Finger geschlossen und Handgelenk eingerollt, Stange so hoch wie möglich; kurz halten.'},
+        'ruhig': 'Rumpf, Beine, Ober- und Unterarme; nur Finger und Handgelenk arbeiten.',
+        'boden': 'Beide Füße ganz am Boden.'},
+    'm-tri-kneel-cable': {
+        'start': 'Kniend mit dem Rücken zum oberen Kabelzug, eine Bank quer davor. Kopf und Rückseite der Oberarme liegen auf der Bank, Oberarme neben dem Kopf; Stange im Obergriff (Hände etwa 15 cm auseinander), Ellbogen gebeugt, Unterarme zeigen zum Kabelzug.',
+        'pose': {'A': 'Ellbogen etwa 120° gebeugt, Stange hinter dem Kopf.', 'B': 'Ellbogen gestreckt, Arme waagrecht nach vorn in Verlängerung der Oberarme.'},
+        'ruhig': 'Rumpf, Knie, Kopf und Oberarme auf der Bank.',
+        'boden': 'Knie und Fußrücken am Boden, Oberarme und Kopf auf der Bank.'},
+    'm-curl-lying-high-cable': {
+        'start': 'Rücklings auf einer Flachbank, Kopf zum oberen Kabelzug am Bankende, Füße am Boden. Gerade Stange im Untergriff schulterbreit, Arme senkrecht über den Schultern gestreckt (90° zum Rumpf), Ellbogen eng.',
+        'pose': {'A': 'Arme senkrecht gestreckt.', 'B': 'Nur die Unterarme bewegt: Ellbogen etwa 120° gebeugt, Stange am Kinn.'},
+        'ruhig': 'Körper auf der Bank, Beine; die Oberarme bleiben senkrecht.',
+        'boden': 'Rücken auf der Bank, Füße am Boden.'},
+    'm-tri-overhead-cable-one': {
+        'start': 'Mit dem Rücken zum oberen Kabelzug in Schrittstellung, Oberkörper etwa 25° vorgeneigt, rechter Oberarm neben dem Kopf, Griff mit der rechten Hand hinter dem Kopf; linker Arm hängt.',
+        'pose': {'A': 'Rechter Ellbogen maximal gebeugt, Hand hinter dem Kopf.', 'B': 'Rechter Arm nach vorn oben gestreckt in Verlängerung des Oberarms.'},
+        'ruhig': 'Rumpf, Beine, linker Arm, rechter Oberarm.', 'boden': 'Beide Füße ganz am Boden.'},
+    'm-pullback': {
+        'start': 'Einige Schritte vor dem unteren Kabelzug, Griffe in beiden Händen, in der Hüfte etwa 60° vorgebeugt, Knie leicht gebeugt, Rücken gerade, Arme gestreckt zum Kabelzug.',
+        'pose': {'A': 'Vorgebeugt, Arme gestreckt nach vorn unten.', 'B': 'Oberkörper aufgerichtet und gleichzeitig die Griffe zum Bauch gezogen, Ellbogen hinter dem Körper.'},
+        'ruhig': 'Füße; Rücken bleibt gerade (Aufrichten nur aus der Hüfte).', 'boden': 'Beide Füße ganz am Boden.'},
+    'm-recruitment-pull': {
+        'start': 'Aufrecht unter einem Griffbrett über dem Kopf, Füße bleiben am Boden, Arme hängen.',
+        'pose': {'N': 'Beide Arme hängen.', 'R': 'Rechte Hand fasst eine Leiste über dem Kopf, Ellbogen etwa 37° gebeugt (rund 140° zwischen Ober- und Unterarm); vier Sekunden mit aller Kraft ziehen, ohne dass sich der Körper bewegt. Danach dasselbe mit der linken Hand (im Clip nur rechts gezeigt).'},
+        'ruhig': 'Rumpf, Beine und der freie Arm; beim Ziehen bewegt sich nichts (Halteübung).', 'boden': 'Beide Füße ganz am Boden.'},
+    'm-external-rotation-prone': {
+        'start': 'Bäuchlings auf einer Flachbank, Kopf liegt auf dem rechten Unterarm. Linker Oberarm waagrecht zur Seite (90° zum Rumpf), Ellbogen 90° gebeugt, Unterarm mit der Kurzhantel hängt senkrecht nach unten.',
+        'pose': {'A': 'Unterarm senkrecht nach unten.', 'B': 'Unterarm nach vorn gedreht, bis er waagrecht Richtung Kopf zeigt (Außenrotation der Schulter); eine Sekunde halten.'},
+        'ruhig': 'Körper auf der Bank, Beine, rechter Arm; linker Oberarm bleibt waagrecht, Ellbogen bleibt 90° gebeugt.',
+        'boden': 'Körper auf der Bank, Fußspitzen am Bankende.'},
+    'm-external-rotation-side': {
+        'start': 'In Seitlage links auf einer Flachbank, Kopf auf dem linken Arm. Rechter Oberarm liegt am Rumpf, Ellbogen 90° gebeugt, Unterarm mit der Kurzhantel waagrecht vor dem Bauch.',
+        'pose': {'A': 'Unterarm waagrecht vor dem Körper.', 'B': 'Unterarm in einem Halbkreis nach oben gedreht, bis er senkrecht zur Decke zeigt (Außenrotation der Schulter); eine Sekunde halten.'},
+        'ruhig': 'Körper in Seitlage, Beine, linker Arm; rechter Oberarm bleibt am Rumpf, Ellbogen bleibt 90° gebeugt.',
+        'boden': 'Körper liegt auf der Bank.'},
 }
+

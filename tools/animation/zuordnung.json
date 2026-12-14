@@ -218,8 +218,7 @@
   "reason": "Charge noch offen"
  },
  "ex-axe-hold": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-axe-hold"
  },
  "ex-axle-deadlift": {
   "motion": null,
@@ -624,15 +623,13 @@
   "motion": "m-tri-close-press"
  },
  "ex-body-tricep-press": {
-  "motion": null,
-  "reason": "an einer Stange in Brusthöhe gelehnt, Bewegung fehlt noch"
+  "motion": "m-tri-body-bar"
  },
  "ex-body-up": {
   "motion": "m-tri-body-up"
  },
  "ex-bodyweight-biceps-curl": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-curl-body-bar"
  },
  "ex-bodyweight-flyes": {
   "motion": null,
@@ -1168,8 +1165,7 @@
   "reason": "Charge noch offen"
  },
  "ex-close-grip-dumbbell-press": {
-  "motion": null,
-  "reason": "quer zur Bank liegend (nur Schultern auf der Bank), Bewegung fehlt noch"
+  "motion": "m-tri-press-across"
  },
  "ex-close-grip-ez-bar-curl": {
   "motion": "m-curl-stand"
@@ -1305,8 +1301,7 @@
   "motion": "m-curl-stand"
  },
  "ex-curl-with-shoulder-elevated": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-curl-shoulder-high"
  },
  "ex-cycling": {
   "motion": null,
@@ -1643,16 +1638,14 @@
   "reason": "Charge noch offen"
  },
  "ex-dumbbell-lying-pronation": {
-  "motion": null,
-  "reason": "Unterarmdrehung lässt sich mit dem Modell nicht zeigen"
+  "motion": "m-external-rotation-prone"
  },
  "ex-dumbbell-lying-rear-lateral-raise": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-dumbbell-lying-supination": {
-  "motion": null,
-  "reason": "Unterarmdrehung lässt sich mit dem Modell nicht zeigen"
+  "motion": "m-external-rotation-side"
  },
  "ex-dumbbell-one-arm-shoulder-press": {
   "motion": null,
@@ -1885,8 +1878,7 @@
   "reason": "Charge noch offen"
  },
  "ex-finger-curls": {
-  "motion": null,
-  "reason": "Stange rollt in die Finger und zurück, Bewegung fehlt noch"
+  "motion": "m-finger-curl"
  },
  "ex-finger-pushup": {
   "motion": null,
@@ -2259,8 +2251,7 @@
   "reason": "Charge noch offen"
  },
  "ex-hercules-pillars": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-hercules-hold"
  },
  "ex-high-cable-cross-tricep-extention": {
   "motion": "m-tri-high-cross"
@@ -2527,8 +2518,7 @@
   "reason": "Charge noch offen"
  },
  "ex-incline-skull-crush": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-tri-skull-incline"
  },
  "ex-incline-smith-press": {
   "motion": null,
@@ -2802,8 +2792,7 @@
   "reason": "Charge noch offen"
  },
  "ex-kneeling-cable-triceps-extension": {
-  "motion": null,
-  "reason": "kniend mit dem Rücken zum Kabelzug, Bewegung fehlt noch"
+  "motion": "m-tri-kneel-cable"
  },
  "ex-kneeling-forearm-stretch": {
   "motion": null,
@@ -2838,8 +2827,7 @@
   "reason": "Charge noch offen"
  },
  "ex-kong-curl": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-curl-kong"
  },
  "ex-kreis-press-dumbbell": {
   "motion": null,
@@ -3175,8 +3163,7 @@
   "reason": "Charge noch offen"
  },
  "ex-lying-close-grip-bar-curl-on-high-pulley": {
-  "motion": null,
-  "reason": "liegend unter dem oberen Kabelzug, Bewegung fehlt noch"
+  "motion": "m-curl-lying-high-cable"
  },
  "ex-lying-close-grip-barbell-triceps-extension-behind-the-head": {
   "motion": "m-tri-skull"
@@ -3257,8 +3244,7 @@
   "reason": "Charge noch offen"
  },
  "ex-lying-triceps-kickback": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-tri-kickback-prone"
  },
  "ex-lying-triceps-press": {
   "motion": "m-tri-skull"
@@ -3384,8 +3370,7 @@
   "reason": "Charge noch offen"
  },
  "ex-neck-extension": {
-  "motion": null,
-  "reason": "Nackenübung, falsches Bewegungsmuster im Grundbestand"
+  "motion": "m-tri-overhead-cable-one"
  },
  "ex-neck-half-circles": {
   "motion": null,
@@ -3894,8 +3879,7 @@
   "reason": "Charge noch offen"
  },
  "ex-pullback": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-pullback"
  },
  "ex-pullover": {
   "motion": null,
@@ -4036,8 +4020,7 @@
   "reason": "Charge noch offen"
  },
  "ex-recruitment-pulls": {
-  "motion": null,
-  "reason": "ohne Beschreibung, Ausführung unklar"
+  "motion": "m-recruitment-pull"
  },
  "ex-recumbent-bike": {
   "motion": null,
