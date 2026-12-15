@@ -1473,6 +1473,45 @@ KONDITION = {
 }
 FEST.update({slug: (m if isinstance(m, tuple) else (m, None)) for slug, m in KONDITION.items()})
 
+# Charge 9 Beinisolation (knee_flexion, knee_extension, hip_abduction, hip_adduction): je Übung nach Ausführungstext
+BEINISOLATION = {
+    'ex-abduction-while-standing': 'm-hip-abduction-standing',
+    'ex-hip-abduction-cable': 'm-hip-abduction-standing',
+    'ex-abductor': 'm-abductor-machine',
+    'ex-machine-hip-abduction': 'm-abductor-machine',
+    'ex-adductor': 'm-adductor-machine',
+    'ex-seated-hip-adduction': 'm-adductor-machine',
+    'ex-standing-adduction-cable': 'm-hip-adduction-standing',
+    'ex-cable-hip-adduction': 'm-hip-adduction-standing',
+    'ex-band-hip-adductions': 'm-hip-adduction-standing',
+    'ex-copenhagen-adduction-exercise': 'm-copenhagen',
+    'ex-legcurl': 'm-leg-curl-lying',
+    'ex-leg-curl': 'm-leg-curl-lying',
+    'ex-leg-curls-laying': 'm-leg-curl-lying',
+    'ex-seated-leg-curl': 'm-leg-curl-seated',
+    'ex-seated-band-hamstring-curl': 'm-leg-curl-band-seated',
+    'ex-standing-leg-curl': 'm-leg-curl-standing',
+    'ex-standing-leg-curl-machine': 'm-leg-curl-standing',
+    'ex-floor-glider-hamstring-curls': 'm-slider-hamstring-curl',
+    'ex-ball-leg-curl': 'm-ball-leg-curl',
+    'ex-glute-ham-raise': 'm-glute-ham-raise',
+    'ex-floor-glute-ham-raise': 'm-nordic-curl',
+    'ex-nordiccurl': 'm-nordic-curl',
+    'ex-natural-glute-ham-raise': 'm-natural-ghr',
+    'ex-reverse-nordic-curl': 'm-reverse-nordic',
+    'ex-legext': 'm-leg-extension',
+    'ex-single-leg-leg-extension': 'm-leg-extension-one',
+    'ex-sissy-squat': 'm-sissy-squat',
+    'ex-clamshell': 'm-clamshell',
+    'ex-banded-clamshell': 'm-clamshell',
+    'ex-quadruped-hip-abduction': 'm-fire-hydrant',
+    'ex-supine-hip-abduction': 'm-supine-abduction',
+    'ex-side-lying-hip-abduction': 'm-side-lying-abduction',
+    'ex-seated-hip-abduction': 'm-seated-abduction-band',
+    'ex-monster-walk': 'm-monster-walk',
+}
+FEST.update({slug: (m if isinstance(m, tuple) else (m, None)) for slug, m in BEINISOLATION.items()})
+
 # Kernübungen mit eigenem Clip aus PR #315, die zum Ausführungstext passen (geprüft am 13.12.2026); sie behalten ihn,
 # bis ihre Charge eine Bewegung nach Spezifikation bringt. Nicht mehr dabei: ex-db-calfraise (ohne Stufe), ex-row
 # (Rumpf zu steil), ex-crunch, ex-lunge, ex-pushup (sanken in den Boden), ex-curl (Charge Arme), ex-bench (Charge Drücken),

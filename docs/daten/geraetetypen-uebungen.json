@@ -9249,6 +9249,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-seated-hip-abduction",
+      "deviceType": "eq-resistance-bands",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-seated-leg-curl",
       "deviceType": "eq-leg-curl-seated",
       "role": "required",
@@ -11086,13 +11092,7 @@
     },
     {
       "exercise": "ex-supine-hip-abduction",
-      "deviceType": "eq-dumbbells",
-      "role": "required",
-      "basis": "regel"
-    },
-    {
-      "exercise": "ex-supine-hip-abduction",
-      "deviceType": "eq-dumbbells-adjustable",
+      "deviceType": "eq-resistance-bands",
       "role": "required",
       "basis": "regel"
     },

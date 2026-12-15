@@ -1149,7 +1149,7 @@ M['m-turkish-get-up'] = merge({'cam': [2.6, -3.0, 2.0], 'target': [0, -0.1, 0.65
                               {'anchor': TGU_AN, 'ground': 'floor', 'hold': 'R', 'props': [], 'poses': TGU,
                                'seq': [['A', 'E', 12], ['E', 'H', 10], ['H', 'B', 12], ['B', 'K', 14], ['K', 'U', 12], ['U', 'S', 14],
                                        ['S', 'S', 6], ['S', 'U', 11], ['U', 'K', 10], ['K', 'B', 12], ['B', 'H', 10], ['H', 'E', 9],
-                                       ['E', 'A', 10], ['A', 'A', 4]]})
+                                       ['E', 'A', 10], ['A', 'A', 2]]})
 sp('m-turkish-get-up', 'Rückenlage, Hantel mit gestrecktem rechtem Arm senkrecht über der Schulter, rechtes Knie gebeugt (Fuß flach), linkes Bein gestreckt, linker Arm schräg am Boden.',
    {'A': 'Rückenlage.', 'E': 'Auf den linken Ellbogen gestützt.', 'H': 'Auf die linke Hand gestützt, Arm gestreckt.',
     'B': 'Hüfte angehoben (Brücke auf linker Hand, rechtem Fuß und linker Ferse).', 'K': 'Linkes Bein nach hinten durchgeschwungen, Halbkniestand, linke Hand noch am Boden.',

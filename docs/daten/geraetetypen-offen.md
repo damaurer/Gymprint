@@ -7,14 +7,17 @@ Für diese Übungen mit Gerät greift keine Regel sicher. Sie bekommen keinen Ge
 ohne `deviceType` mit `"role": "none"`, wenn die Übung keinen Typ braucht) und das Skript neu laufen lassen. Bis
 dahin sind sie nur über die Übungen eines Gerätedatensatzes oder eine Anpassung je Gym ausführbar.
 
-Stand: 58 offen, Fassung 2026.12.1.
+Stand: 61 offen, Fassung 2026.12.1.
 
 | Übung | Name | Equipment |
 |---|---|---|
+| `ex-seated-hip-adduction` | Adduktoren-Maschine (Seated Hip Adduction) | machine |
 | `ex-lunge-sprint` | Ausfallschritt-Sprint | machine |
 | `ex-car-deadlift` | Auto-Kreuzheben | other |
 | `ex-weighted-bench-dip` | Bank-Dips mit Zusatzgewicht | other |
 | `ex-seated-bench-press` | Bankdrücken sitzend | machine |
+| `ex-leg-curl` | Beinbeuger (Leg Curl) | machine |
+| `ex-leg-curls-laying` | Beinbeuger Liegend | machine |
 | `ex-seated-band-hamstring-curl` | Beinbeuger sitzend mit Widerstandsband | other |
 | `ex-platform-hamstring-slides` | Beinbeuger-Slides auf der Plattform | other |
 | `ex-roman-chair` | Beinheben am Roman Chair | machine |

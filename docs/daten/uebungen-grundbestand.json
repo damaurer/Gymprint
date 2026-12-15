@@ -152,7 +152,8 @@
    "movementPattern": "hip_abduction",
    "equipment": "bodyweight",
    "muscleGroups": [
-    "quads"
+    "abductors",
+    "glutes"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -162,8 +163,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, mit der linken Hand an einer Stuhllehne oder Wand festhalten, rechte Hand an der Hüfte. Das Gewicht auf das linke Bein verlagern und das rechte Bein gestreckt seitlich anheben, Zehen zeigen nach vorn, Oberkörper bleibt aufrecht. Kurz halten, langsam absenken; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Stand tall holding a chair back or wall with the left hand, right hand on the hip. Shift your weight onto the left leg and raise the straight right leg out to the side, toes pointing forward and torso upright. Pause briefly and lower slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "d015a276-02ad-4c28-9d36-aedfbb431f53",
@@ -180,6 +185,7 @@
    "movementPattern": "hip_abduction",
    "equipment": "machine",
    "muscleGroups": [
+    "abductors",
     "glutes"
    ],
    "difficulty": "beginner",
@@ -294,7 +300,7 @@
    "movementPattern": "hip_adduction",
    "equipment": "cable",
    "muscleGroups": [
-    "quads"
+    "adductors"
    ],
    "difficulty": null,
    "trackingType": "reps_weight",
@@ -302,8 +308,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlich zum unteren Kabelzug stehen, Manschette am Knöchel des Beins, das dem Zug am nächsten ist; mit der zugewandten Hand am Gerät festhalten und einen Schritt vom Turm weg treten. Das Bein mit der Manschette wird zum Zug hin seitlich ausgelenkt. Nun das gestreckte Bein vor dem Standbein vorbei zur anderen Seite ziehen, kurz halten und langsam zurückführen; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Stand side-on to a low cable pulley with the ankle cuff on the leg nearest the pulley; hold the machine with the near hand and step away from the stack. The cuffed leg starts drawn out to the side toward the pulley. Pull the straight leg across in front of the standing leg, pause briefly and return slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "93b9b84c-7b72-4712-a7c2-0e14a5fab32a",
@@ -396,9 +406,9 @@
    "nameEn": "Seated Hip Adduction",
    "category": "legs",
    "movementPattern": "hip_adduction",
-   "equipment": "bodyweight",
+   "equipment": "machine",
    "muscleGroups": [
-    "glutes"
+    "adductors"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -408,8 +418,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "In der Adduktoren-Maschine sitzen, Rücken am Polster, Innenseiten der Knie an den Polstern, Hände an den Griffen. Die Beine starten weit gespreizt. Die Knie gegen den Widerstand langsam zusammendrücken, kurz halten und kontrolliert wieder öffnen. Der Oberkörper bleibt ruhig.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Sit in the adductor machine with your back against the pad, the inside of your knees against the pads and hands on the handles. The legs start wide apart. Squeeze the knees together against the resistance, pause briefly and open them again under control. Keep the upper body still.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "53906cd1-61f1-4d56-ac60-e4fcc5824861",
@@ -3286,7 +3300,7 @@
    "nameEn": "Leg Curl",
    "category": "legs",
    "movementPattern": "knee_flexion",
-   "equipment": "bodyweight",
+   "equipment": "machine",
    "muscleGroups": [
     "hamstrings",
     "glutes"
@@ -3299,8 +3313,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Bauchlage auf der Beinbeuger-Maschine, Knie knapp hinter der Polsterkante, die Rolle liegt hinten auf den Unterschenkeln über den Fersen; Hände an den Griffen. Die Unterschenkel gegen die Rolle so weit wie möglich zum Gesäß beugen, ohne die Hüfte vom Polster zu heben. Kurz halten und langsam strecken.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie face down on the leg curl machine with the knees just past the pad edge and the roller on the back of the lower legs above the heels; hold the handles. Curl the lower legs toward the glutes as far as possible without lifting the hips off the pad. Pause briefly and straighten slowly.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "48836f44-efcd-4471-a456-5f024936025a",
@@ -3345,7 +3363,7 @@
    "nameEn": "Leg Curls (laying)",
    "category": "legs",
    "movementPattern": "knee_flexion",
-   "equipment": "bodyweight",
+   "equipment": "machine",
    "muscleGroups": [
     "hamstrings"
    ],
@@ -3357,8 +3375,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Bauchlage auf der Beinbeuger-Maschine, Knie knapp hinter der Polsterkante, die Rolle liegt über den Fersen; Hände an den Griffen, Becken fest auf dem Polster. Die Fersen gegen die Rolle so weit wie möglich zum Gesäß ziehen, oben kurz halten und die Beine langsam wieder strecken.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie face down on the leg curl machine with the knees just past the pad edge and the roller above the heels; hold the handles and keep the hips pressed into the pad. Pull the heels toward the glutes as far as possible, pause at the top and straighten the legs slowly.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "3bc8b411-a28d-4e1c-a6d1-769e18fe9881",
@@ -3463,8 +3485,12 @@
     "reps_weight"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "An der stehenden Beinbeuger-Maschine: Oberkörper leicht nach vorn geneigt, Hände an den Griffen, das linke Bein steht auf der Plattform. Die Vorderseite des rechten Oberschenkels liegt am Polster, die Rolle hinten über der rechten Ferse. Die rechte Ferse so weit wie möglich zum Gesäß beugen, ohne den Oberschenkel vom Polster zu lösen, kurz halten und langsam strecken; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "At the standing leg curl machine, lean the torso slightly forward with hands on the handles and the left foot on the platform. The front of the right thigh rests against the pad, the roller sits behind the right heel. Curl the right heel as far as possible toward the glutes without moving the thigh off the pad, pause and lower slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
@@ -3481,7 +3507,8 @@
    "movementPattern": "knee_flexion",
    "equipment": "bodyweight",
    "muscleGroups": [
-    "front_delts"
+    "hamstrings",
+    "glutes"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -3491,8 +3518,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Knie gebeugt, Fersen auf zwei Gleitscheiben, Arme neben dem Körper. Die Hüfte in eine Brücke heben. Die Fersen langsam nach vorn schieben, bis die Beine fast gestreckt sind, die Hüfte bleibt dabei vom Boden abgehoben. Dann die Fersen mit der hinteren Oberschenkelmuskulatur wieder zum Gesäß ziehen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie on your back with knees bent, heels on two sliders and arms by your sides. Lift the hips into a bridge. Slowly slide the heels forward until the legs are almost straight while keeping the hips off the floor. Then pull the heels back toward the glutes using the hamstrings.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "d6b2ac1d-4363-45e9-8fdb-9fba0a47b27d",
@@ -6995,7 +7026,7 @@
    "equipment": "bodyweight",
    "muscleGroups": [
     "glutes",
-    "core"
+    "abductors"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -7005,8 +7036,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Auf der linken Seite liegen, Kopf auf dem unteren Arm, Hüfte etwa 45 Grad und Knie etwa 90 Grad gebeugt, Beine und Füße übereinander. Die Füße bleiben zusammen, während das obere Knie so weit wie möglich nach oben geöffnet wird, ohne das Becken nach hinten zu drehen. Kurz halten und langsam schließen; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie on your left side with your head on the lower arm, hips bent about 45 degrees and knees about 90 degrees, legs and feet stacked. Keeping the feet together, open the top knee as far as you can without rolling the pelvis back. Pause and close slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "ca3ca5d0-5231-4420-ad06-fa3d32693a1b",
@@ -7024,8 +7059,7 @@
    "equipment": "band",
    "muscleGroups": [
     "glutes",
-    "core",
-    "quads"
+    "abductors"
    ],
    "difficulty": null,
    "trackingType": "reps_weight",
@@ -7033,8 +7067,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Ein Miniband knapp über den Knien. Auf der linken Seite liegen, Kopf auf dem unteren Arm, Hüfte etwa 45 Grad und Knie etwa 90 Grad gebeugt, Beine übereinander. Die Füße bleiben zusammen, das obere Knie gegen den Zug des Bandes nach oben öffnen, Becken bleibt ruhig. Kurz halten und langsam schließen; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Place a mini band just above the knees. Lie on your left side with your head on the lower arm, hips bent about 45 degrees and knees about 90 degrees, legs stacked. Keeping the feet together, open the top knee against the band while the pelvis stays still. Pause and close slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "8cc84753-e638-4c43-91c6-51c097813ca4",
@@ -18899,8 +18937,12 @@
     "reps_weight"
    ],
    "unilateral": true,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitlich zum unteren Kabelzug stehen, Manschette am Knöchel des äußeren (rechten) Beins, mit der linken Hand am Gerät festhalten. Das Kabel läuft vor dem Standbein vorbei. Das rechte Bein gestreckt seitlich vom Körper weg anheben, Zehen zeigen nach vorn, Oberkörper bleibt aufrecht. Kurz halten und langsam zurückführen; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Stand side-on to a low cable pulley with the ankle cuff on the outer (right) leg and hold the machine with the left hand. The cable runs in front of the standing leg. Raise the straight right leg out to the side away from the body, toes forward and torso upright. Pause and return slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,
@@ -18917,6 +18959,7 @@
    "movementPattern": "hip_abduction",
    "equipment": "machine",
    "muscleGroups": [
+    "abductors",
     "glutes"
    ],
    "difficulty": null,
@@ -18925,8 +18968,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "In der Abduktoren-Maschine sitzen, Rücken am Polster, Außenseiten der Knie an den Polstern, Hände an den Griffen. Die Knie gegen den Widerstand langsam auseinanderdrücken, kurz halten und kontrolliert wieder schließen. Der Oberkörper bleibt ruhig.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Sit in the abductor machine with your back against the pad, the outside of your knees against the pads and hands on the handles. Push the knees apart against the resistance, pause briefly and close them again under control. Keep the upper body still.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "b5726562-82ed-451a-89d8-8c8b13c5019a",
@@ -18943,7 +18990,8 @@
    "movementPattern": "hip_abduction",
    "equipment": "band",
    "muscleGroups": [
-    "calves"
+    "glutes",
+    "abductors"
    ],
    "difficulty": null,
    "trackingType": "reps_weight",
@@ -18951,8 +18999,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte, ein Miniband knapp über den Knien. Das rechte Bein mit 90 Grad gebeugtem Knie seitlich anheben, bis der Oberschenkel etwa waagrecht ist (Fire Hydrant); der Rücken bleibt gerade, das Becken kippt nicht. Langsam absenken; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Get on all fours with hands under the shoulders, knees under the hips and a mini band just above the knees. Lift the right leg out to the side with the knee bent 90 degrees until the thigh is about level (fire hydrant); keep the back flat and the pelvis level. Lower slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "2a1f7c0c-c63d-43f1-9934-a209ed405ff8",
@@ -18967,10 +19019,10 @@
    "nameEn": "Supine Hip Abduction",
    "category": "legs",
    "movementPattern": "hip_abduction",
-   "equipment": "dumbbell",
+   "equipment": "band",
    "muscleGroups": [
-    "glutes",
-    "quads"
+    "abductors",
+    "glutes"
    ],
    "difficulty": null,
    "trackingType": "reps_weight",
@@ -18978,8 +19030,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Rückenlage, Beine gestreckt, ein Widerstandsband um beide Knöchel, Arme neben dem Körper. Beide Beine gestreckt gegen den Zug des Bandes auseinander führen, die Fersen gleiten über den Boden, Zehen zeigen nach oben. Kurz halten und langsam wieder schließen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie on your back with legs straight, a resistance band around both ankles and arms by your sides. Move both straight legs apart against the band, heels gliding over the floor and toes pointing up. Pause and bring them back together slowly.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "2fe15ae4-085b-4116-8d73-2a120cc2a231",
@@ -18996,7 +19052,8 @@
    "movementPattern": "hip_abduction",
    "equipment": "bodyweight",
    "muscleGroups": [
-    "quads"
+    "abductors",
+    "glutes"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -19006,8 +19063,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Auf der linken Seite liegen, Kopf auf dem unteren Arm, beide Beine gestreckt übereinander, die rechte Hand vor der Brust am Boden. Das obere Bein gestreckt etwa 40 Grad anheben, Zehen zeigen nach vorn, das Becken bleibt senkrecht. Kurz halten und langsam absenken; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Lie on your left side with your head on the lower arm, both legs straight and stacked, right hand on the floor in front of the chest. Lift the straight top leg about 40 degrees with the toes pointing forward and the pelvis kept vertical. Pause and lower slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "7212cc74-656e-47ce-8292-d211676f2ee1",
@@ -19022,8 +19083,9 @@
    "nameEn": "Seated Hip Abduction",
    "category": "legs",
    "movementPattern": "hip_abduction",
-   "equipment": "bodyweight",
+   "equipment": "band",
    "muscleGroups": [
+    "abductors",
     "glutes"
    ],
    "difficulty": null,
@@ -19034,8 +19096,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht auf einer Bank oder einem Stuhl sitzen, Füße hüftbreit flach am Boden, ein Miniband knapp über den Knien, Hände am Sitz. Die Knie gegen den Zug des Bandes nach außen drücken, die Füße bleiben stehen. Kurz halten und langsam zurückführen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Sit upright on a bench or chair with feet hip-width and flat on the floor, a mini band just above the knees and hands on the seat. Push the knees outward against the band while the feet stay planted. Pause and return slowly.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "b144ac00-ec0c-4c43-898f-b2ac65048d98",
@@ -19052,7 +19118,7 @@
    "movementPattern": "hip_adduction",
    "equipment": "cable",
    "muscleGroups": [
-    "quads"
+    "adductors"
    ],
    "difficulty": "beginner",
    "trackingType": "reps_weight",
@@ -19086,8 +19152,12 @@
     "reps_weight"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": "Anchor a band around a solid post or other object. Stand with your left side to the post, and put your right foot through the band, getting it around the ankle. Stand up straight and hold onto the post if needed. This will be your starting position. Keeping the knee straight, raise your right legs out to the side as far as you can. Return to the starting position and repeat for the desired rep count. Switch sides.",
+   "descriptionDe": "Ein Band unten um einen Pfosten legen. Mit der rechten Seite zum Pfosten stehen, das Band um den rechten Knöchel, mit der rechten Hand am Pfosten festhalten. Das rechte Bein wird vom Band seitlich zum Pfosten gezogen. Das gestreckte Bein gegen den Zug vor dem Standbein vorbei nach innen führen, kurz halten und langsam zurück; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Loop a band low around a post. Stand with your right side to the post, the band around the right ankle, holding the post with the right hand. The band draws the right leg out toward the post. Pull the straight leg inward across in front of the standing leg, pause and return slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "free-exercise-db",
    "sourceId": "Band_Hip_Adductions",
@@ -23196,11 +23266,8 @@
    "movementPattern": "hip_adduction",
    "equipment": "bodyweight",
    "muscleGroups": [
-    "glutes",
-    "quads",
-    "obliques",
-    "chest",
-    "traps"
+    "adductors",
+    "obliques"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -23210,8 +23277,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Seitstütz auf dem linken Unterarm, Ellbogen unter der Schulter; die Innenseite des oberen (rechten) Fußes bzw. Knies liegt auf einer Bank, das untere Bein darunter. Die Hüfte anheben, bis der Körper eine gerade Linie bildet; die Innenseite des oberen Beins trägt das Gewicht. Halten bzw. langsam absenken; danach Seite wechseln.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Side plank on the left forearm with the elbow under the shoulder; the inside of the top (right) foot or knee rests on a bench with the lower leg underneath. Lift the hips until the body forms a straight line, with the inner top leg carrying the weight. Hold or lower slowly; then switch sides.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "dbed4613-e1d5-483f-90ae-6db5d593911e",
@@ -31234,9 +31305,7 @@
    "movementPattern": "knee_flexion",
    "equipment": "bodyweight",
    "muscleGroups": [
-    "quads",
-    "glutes",
-    "core"
+    "quads"
    ],
    "difficulty": null,
    "trackingType": "reps_bodyweight",
@@ -31246,8 +31315,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht auf einer Matte knien, Knie hüftbreit, Fußrücken am Boden, Arme vor der Brust verschränkt. Hüfte gestreckt halten und den ganzen Körper von den Knien bis zum Kopf langsam nach hinten neigen, so weit es kontrolliert geht. Mit der vorderen Oberschenkelmuskulatur zurück in den aufrechten Kniestand ziehen.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Kneel upright on a mat with knees hip-width, tops of the feet on the floor and arms crossed over the chest. Keeping the hips extended, lean the whole body from knees to head slowly backward as far as you can control. Pull back up to tall kneeling with the quads.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "wger",
    "sourceId": "6cbdd70c-0691-4288-b58a-24001384f1b3",
@@ -37547,8 +37620,12 @@
     "hold_time"
    ],
    "unilateral": false,
-   "descriptionDe": null,
-   "descriptionEn": null,
+   "descriptionDe": "Aufrecht stehen, Füße hüftbreit, mit einer Hand an einem Pfosten oder Rack festhalten. Auf die Fußballen gehen, die Knie weit nach vorn schieben und den Oberkörper nach hinten neigen, sodass Knie, Hüfte und Schultern eine Linie bilden; so tief wie möglich absenken. Mit der vorderen Oberschenkelmuskulatur zurück in den Stand drücken.",
+   "descriptionDeSource": "generiert",
+   "descriptionDeDate": "2026-12-15",
+   "descriptionEn": "Stand tall with feet hip-width, holding a post or rack with one hand. Rise onto the balls of the feet, push the knees far forward and lean the torso back so that knees, hips and shoulders form a line; lower as far as possible. Drive back up to standing with the quads.",
+   "descriptionEnSource": "generiert",
+   "descriptionEnDate": "2026-12-15",
    "aliases": [],
    "source": "gymprint",
    "sourceId": null,

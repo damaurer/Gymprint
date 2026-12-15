@@ -201,10 +201,10 @@ M['m-neck-side-tilt'] = merge(FACE, STAND, {'poses': {
 M['m-neck-iso-side'] = merge(FACE, STAND, {'poses': {
     'A': DOWN, 'L': merge(A('L', [45, -55], [165, -50]), A('R', [0, -6])),
     'R': merge(A('R', [45, -55], [165, -50]), A('L', [0, -6]))},
-    'seq': [['A', 'L', 16], ['L', 'L', 44], ['L', 'A', 14], ['A', 'R', 16], ['R', 'R', 44], ['R', 'A', 14]]})
+    'seq': [['A', 'L', 16], ['L', 'L', 42], ['L', 'A', 14], ['A', 'R', 16], ['R', 'R', 42], ['R', 'A', 14]]})
 M['m-neck-iso-front'] = merge(FRONT, STAND, {'poses': {
     'A': DOWN, 'F': A('LR', [75, 0, 30], [150, 0, -40]), 'K': NECK_HANDS},
-    'seq': [['A', 'F', 16], ['F', 'F', 44], ['F', 'A', 14], ['A', 'K', 16], ['K', 'K', 44], ['K', 'A', 14]]})
+    'seq': [['A', 'F', 16], ['F', 'F', 42], ['F', 'A', 14], ['A', 'K', 16], ['K', 'K', 42], ['K', 'A', 14]]})
 M['m-neck-extend'] = merge(SIDE, STAND, {'poses': {'A': DOWN, 'B': merge(T(0, neck=-22, head=-48), DOWN)}, 'seq': HOLD})
 M['m-neck-flex-chair'] = seated_chair(poses={
     'A': merge(T(), SEAT_LEGS, NECK_HANDS), 'B': merge(T(4, neck=28, head=50), SEAT_LEGS, A('LR', [108, 0, 80], [112, 0, -125]))},
@@ -487,7 +487,7 @@ M['m-worlds-greatest'] = merge(FRONT, {'anchor': ['footR', None], 'target': [0, 
     'C': merge(T(70, head=55), LUNGE_KNEE, A('L', [0, -6], [10, 10], [90, 10]), A('R', [0, -6], [0, -6], [70, -6])),
     'D': merge(T(95, head=110), L('L', 100, 90, 120), L('R', -20, -80, -60),
                both('upperarm', 0.2, -0.3, -1), both('forearm', 0.2, -0.3, -1), both('hand', 0.1, -1, -0.15))},
-    'seq': [['A', 'B', 18], ['B', 'B', 24], ['B', 'C', 18], ['C', 'C', 24], ['C', 'D', 20], ['D', 'D', 24], ['D', 'A', 22]]})
+    'seq': [['A', 'B', 18], ['B', 'B', 22], ['B', 'C', 18], ['C', 'C', 22], ['C', 'D', 20], ['D', 'D', 22], ['D', 'A', 22]]})
 PIGEON_LEGS = dirs(thighL=(0.3, -1, -0.12), shinL=(-1, 0.1, -0.08), footL=(-0.4, 0, -1), thighR=(-0.05, 1, -0.1), shinR=(0, 1, -0.05),
                    footR=(0, 1, -0.4))
 M['m-pigeon'] = merge(FLOOR_CAM, {'anchor': ['root', [0, 0.1, 0.2]], 'ground': 'floor', 'poses': {
