@@ -104,11 +104,15 @@ for p in EX.get('props', []):
         cyl(.016, p.get('len', 1.3 if t == 'pullbar' else .16), steel).parent = root_
         if p.get('axis') == 'y': root_.rotation_euler = (0, 0, math.pi / 2)
         PROPS.append(('hand' + hands if hands else 'hands', root_))
-    if t == 'plate':  # Hantelscheibe in den Händen, flach zur Brust
+    if t == 'plate':  # Hantelscheibe in den Händen, flach zur Brust; "at": an einem Knochen (Ende) mit Versatz "off"
         root_ = group('plate')
-        o = cyl(.17, .035, plate); o.parent = root_
+        o = cyl(p.get('r', .17), .035, plate); o.parent = root_
         if not p.get('side'): o.rotation_euler = (math.pi / 2, 0, 0)  # flach zur Brust; seitlich: neben dem Bein
-        PROPS.append(('hand' + hands if hands else 'hands', root_))
+        if p.get('flat'): o.rotation_euler = (0, math.pi / 2, 0)  # waagrecht (auf dem Kopf liegend)
+        if p.get('at'):
+            root_['off'] = p.get('off', [0, 0, 0]); PROPS.append(('bone:' + p['at'], root_))
+        else:
+            PROPS.append(('hand' + hands if hands else 'hands', root_))
     if t == 'ball':  # Gymnastik- oder Medizinball: fest (loc) oder in den Händen
         bpy.ops.mesh.primitive_uv_sphere_add(radius=p.get('r', .12), segments=48, ring_count=24, location=p.get('loc', (0, 0, 0)))
         o = bpy.context.active_object; bpy.ops.object.shade_smooth()
@@ -192,7 +196,7 @@ def pose(phi, anchor):
         cur = sum((tail(posed, n) for n in bones), Vector()) / len(bones)
         ref = sum((arm.data.bones[n].tail_local for n in bones), Vector()) / len(bones)
         tv = Vector(target) if target else ref
-        posed = solve(tv - cur + Vector((0, phi.get('dy', 0.0), phi.get('dz', 0.0))))
+        posed = solve(tv - cur + Vector((phi.get('dx', 0.0), phi.get('dy', 0.0), phi.get('dz', 0.0))))
     def apply(posed):
         for n in order:
             pb = arm.pose.bones[n]; pb.matrix = posed[n]; bpy.context.view_layer.update()
@@ -214,9 +218,12 @@ def pose(phi, anchor):
         return (grip('handL') + grip('handR')) / 2 if kind == 'hands' else grip(kind)
     for kind, o in PROPS:
         if kind.startswith('line:'):  # Zylinder der Länge 1 entlang z, gestreckt vom festen Punkt zur Hand
-            a = Vector(o['from']); b = point(kind[5:]); d = b - a
+            f = o['from']  # fester Punkt oder Knochen (Ende), z. B. Band um den Fuß: "footR"
+            a = tail(posed, f) if isinstance(f, str) else Vector(f); b = point(kind[5:]); d = b - a
             o.location = (a + b) / 2; o.scale = (1, 1, d.length)
             o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf
+            o.location = tail(posed, kind[5:]) + Vector(o['off'])
         else:
             o.location = point(kind)
     POINTS.update(hands=point('hands'), handL=grip('handL'), handR=grip('handR'), ankles=(tail(posed, 'shinL') + tail(posed, 'shinR')) / 2)
