@@ -215,7 +215,9 @@ def pose(phi, anchor):
         # "grip" in der Pose: Lage des Griffs entlang der Hand (0,45 Handfläche, bis 0,9 Fingerspitzen, z. B. Fingercurls)
         b = arm.data.bones[n]; h = posed[n].translation; t = tail(posed, n); return h + (t - h) * phi.get('grip', .45)
     def point(kind):
-        return (grip('handL') + grip('handR')) / 2 if kind == 'hands' else grip(kind)
+        if kind == 'hands':
+            return (grip('handL') + grip('handR')) / 2
+        return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
     for kind, o in PROPS:
         if kind.startswith('line:'):  # Zylinder der Länge 1 entlang z, gestreckt vom festen Punkt zur Hand
             f = o['from']  # fester Punkt oder Knochen (Ende), z. B. Band um den Fuß: "footR"

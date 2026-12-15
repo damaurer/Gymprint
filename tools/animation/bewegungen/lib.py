@@ -108,3 +108,79 @@ def held(equipment, hold='both', axis=None, light=False):
     if equipment in ('medicine_ball',):
         return [{'t': 'ball', 'r': 0.12}]
     return []
+
+
+# ---------- Ganzen Körper drehen ----------
+import math as _m
+
+BONES = ['root', 'spine', 'chest', 'upperchest', 'neck', 'head'] + [b + s for s in 'LR' for b in (
+    'clav', 'upperarm', 'forearm', 'hand', 'thigh', 'shin', 'foot')]
+_UP = set(TORSO)
+
+
+def _rx(a):
+    c, s = _m.cos(a), _m.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+
+def _ry(a):
+    c, s = _m.cos(a), _m.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+
+def _rz(a):
+    c, s = _m.cos(a), _m.sin(a); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+
+def _mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _signs(n):
+    """Vorzeichen von (Beugung, Seitwärts, Hochachse) wie in render.py."""
+    if n in _UP:
+        return 1, -1, 1
+    return (-1, 1, 1) if n.endswith('L') else (-1, -1, -1)
+
+
+def _matrix(n, v):
+    fx, fy, fz = (list(v) + [0.0, 0.0])[:3] if isinstance(v, (list, tuple)) else (v, 0.0, 0.0)
+    sx, sy, sz = _signs(n)
+    return _mul(_rz(_m.radians(sz * fz)), _mul(_ry(_m.radians(sy * fy)), _rx(_m.radians(sx * fx))))
+
+
+def _angles(n, R):
+    b = -_m.asin(max(-1.0, min(1.0, R[2][0])))
+    if abs(R[2][0]) > 0.9999:  # Gimbal: Drehung um z in x legen
+        a = _m.atan2(-R[1][2], R[1][1]); c = 0.0
+    else:
+        a = _m.atan2(R[2][1], R[2][2]); c = _m.atan2(R[1][0], R[0][0])
+    sx, sy, sz = _signs(n)
+    return [round(_m.degrees(a) * sx, 2), round(_m.degrees(b) * sy, 2), round(_m.degrees(c) * sz, 2)]
+
+
+def tilt(pose, gx=0, gy=0, gz=0):
+    """Dreht die ganze Haltung starr im Raum (Grad): erst um x (gx = −90: auf den Rücken, +90: auf den Bauch), dann
+    um y (gy = 90: auf die linke Seite rollen), dann um die Hochachse. So entstehen Liege- und Seitlagen aus einer
+    stehend beschriebenen Haltung. Verschiebungen (dx, dy, dz, grip) bleiben."""
+    G = _mul(_rz(_m.radians(gz)), _mul(_ry(_m.radians(gy)), _rx(_m.radians(gx))))
+    out = {k: v for k, v in pose.items() if k not in BONES}
+    for n in BONES:
+        out[n] = _angles(n, _mul(G, _matrix(n, pose.get(n, 0.0))))
+    return out
+
+
+def aim(bone, x, y, z):
+    """Absolute Winkel, mit denen ein Knochen in Richtung (x, y, z) der Welt zeigt (vorn = −y, links = +x, oben = +z),
+    ohne Drehung um die eigene Achse; für Gliedmaßen in Liege- und Stützhaltungen."""
+    n = _m.sqrt(x * x + y * y + z * z); x, y, z = x / n, y / n, z / n
+    if bone in _UP:  # Rumpfknochen zeigen in Ruhe nach oben
+        x, y, z = -x, -y, -z
+    # v = Ry(b)·Rx(a)·(0, 0, −1) = (−cos a·sin b, sin a, −cos a·cos b) mit |b| ≤ 90°, a frei
+    if abs(z) > 1e-9:
+        b = _m.atan(x / z)
+        ca = -z / _m.cos(b)
+    else:
+        b = -_m.copysign(_m.pi / 2, x) if abs(x) > 1e-9 else 0.0
+        ca = -x / _m.sin(b) if abs(x) > 1e-9 else 0.0
+    a = _m.atan2(y, ca)
+    sx, sy, _ = _signs(bone)
+    return [round(_m.degrees(a) * sx, 2), round(_m.degrees(b) * sy, 2), 0]
