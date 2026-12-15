@@ -1,7 +1,6 @@
 {
  "ex-1-arm-half-kneeling-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-half-kneel-one"
  },
  "ex-2-handed-kettlebell-swing": {
   "motion": "m-kb-swing"
@@ -105,23 +104,20 @@
   "reason": "Charge noch offen"
  },
  "ex-alternating-high-cable-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-high-row-alt"
  },
  "ex-alternating-kettlebell-press": {
   "motion": "m-press-alt-stand"
  },
  "ex-alternating-kettlebell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-kb-alt"
  },
  "ex-alternating-renegade-row": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-alternative-dumbbell-gorilla-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-gorilla"
  },
  "ex-ankle-circles": {
   "motion": "m-ankle-circles"
@@ -145,8 +141,7 @@
   "motion": "m-arabesque"
  },
  "ex-archer-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-archer"
  },
  "ex-arm-circles": {
   "motion": "m-arm-circles"
@@ -172,19 +167,16 @@
   "reason": "Charge noch offen"
  },
  "ex-assisted-chin-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-chinup-band"
  },
  "ex-assisted-dip-machine": {
   "motion": "m-dip-assisted"
  },
  "ex-assisted-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-band"
  },
  "ex-assisted-pull-up-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-machine"
  },
  "ex-atlas-stone-trainer": {
   "motion": null,
@@ -211,8 +203,7 @@
   "motion": "m-band-reverse-fly"
  },
  "ex-back-lever": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-back-lever"
  },
  "ex-back-neck-stretch": {
   "motion": "m-neck-flex-chair"
@@ -254,8 +245,7 @@
   "reason": "Charge noch offen"
  },
  "ex-band-assisted-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-band"
  },
  "ex-band-good-morning": {
   "motion": "m-good-morning-band"
@@ -335,12 +325,10 @@
   "reason": "Charge noch offen"
  },
  "ex-barbell-row-overhand": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar"
  },
  "ex-barbell-row-underhand": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar-under"
  },
  "ex-barbell-seated-calf-raise": {
   "motion": "m-calf-seated-bar"
@@ -446,12 +434,10 @@
   "reason": "Charge noch offen"
  },
  "ex-bent-arm-barbell-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-bar-bent"
  },
  "ex-bent-arm-dumbbell-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-db-bent"
  },
  "ex-bent-high-pulls": {
   "motion": "m-bent-high-pull"
@@ -469,8 +455,7 @@
   "motion": "m-rear-raise-head-bench"
  },
  "ex-bent-over-dumbbell-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-bench"
  },
  "ex-bent-over-lateral-raises": {
   "motion": "m-rear-raise-hinge"
@@ -479,39 +464,32 @@
   "motion": "m-cable-bent-lateral-one"
  },
  "ex-bent-over-one-arm-long-bar-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-landmine-one"
  },
  "ex-bent-over-row-to-external-rotation": {
   "motion": "m-row-external-rotation"
  },
  "ex-bent-over-rowing": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar-flat"
  },
  "ex-bent-over-rowing-reverse": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar-flat-under"
  },
  "ex-bent-over-two-arm-long-bar-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-landmine-two"
  },
  "ex-bent-over-two-dumbbell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db"
  },
  "ex-bent-over-two-dumbbell-row-with-palms-in": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-neutral"
  },
  "ex-bent-press": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-biceps-close-grip-pull-down": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-underhand"
  },
  "ex-biceps-curls-with-barbell": {
   "motion": "m-curl-stand"
@@ -539,8 +517,7 @@
   "reason": "Charge noch offen"
  },
  "ex-blackroll": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-roll-lat"
  },
  "ex-board-press": {
   "motion": "m-tri-close-press"
@@ -558,8 +535,7 @@
   "motion": "m-pushup-roll-fly"
  },
  "ex-bodyweight-mid-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-inverted-hang"
  },
  "ex-bodyweight-walking-lunge": {
   "motion": "m-walking-lunge-bw"
@@ -718,8 +694,7 @@
   "reason": "Charge noch offen"
  },
  "ex-cable-incline-pushdown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-pullover-incline"
  },
  "ex-cable-incline-triceps-extension": {
   "motion": "m-tri-skull-incline"
@@ -769,8 +744,7 @@
   "motion": "m-tri-overhead"
  },
  "ex-cable-rope-rear-delt-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row-neck"
  },
  "ex-cable-russian-twists": {
   "motion": null,
@@ -816,8 +790,7 @@
   "reason": "Charge noch offen"
  },
  "ex-cablerow": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row"
  },
  "ex-calf-machine-shoulder-shrug": {
   "motion": "m-calf-machine-shrug"
@@ -940,8 +913,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-chest-supported-row-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-machine-row"
  },
  "ex-chestpress": {
   "motion": "m-machine-press"
@@ -953,12 +925,10 @@
   "motion": "m-neck-flex-floor"
  },
  "ex-chin-tuck": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-chin-tuck"
  },
  "ex-chinup": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-chinup"
  },
  "ex-circus-bell": {
   "motion": "m-circus-bell"
@@ -1005,8 +975,7 @@
   "motion": "m-pushup-clock"
  },
  "ex-clockwise-neck-circles": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-neck-circles-cw"
  },
  "ex-close-grip-dumbbell-press": {
   "motion": "m-tri-press-across"
@@ -1021,12 +990,10 @@
   "motion": "m-tri-close-press"
  },
  "ex-close-grip-front-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-close-lean"
  },
  "ex-close-grip-lat-pull-down": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown"
  },
  "ex-close-grip-push-up-off-of-a-dumbbell": {
   "motion": "m-pushup-on-db"
@@ -1042,8 +1009,7 @@
   "reason": "Charge noch offen"
  },
  "ex-commando-pull-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-commando"
  },
  "ex-conans-wheel": {
   "motion": "m-conans-wheel"
@@ -1070,12 +1036,10 @@
   "motion": "m-couch"
  },
  "ex-counterclockwise-neck-circles": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-neck-circles-ccw"
  },
  "ex-cross-bench-dumbbell-pullovers": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-db"
  },
  "ex-cross-body-cable-y-raise": {
   "motion": "m-cross-body-y"
@@ -1158,8 +1122,7 @@
   "motion": "m-rdl-db"
  },
  "ex-db-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-bench"
  },
  "ex-db-shrug": {
   "motion": "m-shrug-side"
@@ -1400,8 +1363,7 @@
   "motion": "m-hip-thrust-db"
  },
  "ex-dumbbell-incline-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-incline-db"
  },
  "ex-dumbbell-incline-shoulder-raise": {
   "motion": "m-incline-protraction"
@@ -1499,8 +1461,7 @@
   "motion": "m-db-bench-underhand"
  },
  "ex-dumbbell-underhand-dead-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-dead"
  },
  "ex-dumbbell-wide-bicep-curls": {
   "motion": "m-curl-wide"
@@ -1509,8 +1470,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-dumbbells-on-scott-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-curl-preacher"
  },
  "ex-dumbell-tate-press": {
   "motion": "m-tri-tate"
@@ -1549,8 +1509,7 @@
   "motion": "m-elevated-back-lunge"
  },
  "ex-elevated-cable-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row-elevated"
  },
  "ex-elevated-prayer-stretch": {
   "motion": "m-prayer-bench"
@@ -1637,8 +1596,7 @@
   "reason": "Charge noch offen"
  },
  "ex-flat-machine-press": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-machine-press"
  },
  "ex-flexor-incline-dumbbell-curls": {
   "motion": "m-curl-incline"
@@ -1739,12 +1697,10 @@
   "motion": "m-leg-swing-front"
  },
  "ex-front-lever-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-front-lever-pull"
  },
  "ex-front-lever-tuck": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-front-lever-tuck"
  },
  "ex-front-neck-stretch": {
   "motion": "m-neck-extend"
@@ -1753,20 +1709,17 @@
   "motion": "m-front-raise-plate"
  },
  "ex-front-pull-narrow": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-close"
  },
  "ex-front-pull-wide": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-wide"
  },
  "ex-front-rack-carry": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-front-raise-and-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-front-raise-pullover"
  },
  "ex-front-raises": {
   "motion": "m-front-raise-eye"
@@ -1792,8 +1745,7 @@
   "reason": "Charge noch offen"
  },
  "ex-frontlever": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-front-lever"
  },
  "ex-frontrise": {
   "motion": "m-front-raise-alt"
@@ -1802,15 +1754,13 @@
   "motion": "m-squat-front"
  },
  "ex-full-range-of-motion-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-cross"
  },
  "ex-full-sit-outs": {
   "motion": "m-full-sit-out"
  },
  "ex-gironda-sternum-chins": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-sternum"
  },
  "ex-glute-bridge-single-arm-press": {
   "motion": "m-bridge-press-one"
@@ -1922,8 +1872,7 @@
   "reason": "Charge noch offen"
  },
  "ex-head-tilts": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-head-tilts"
  },
  "ex-head-turns": {
   "motion": "m-head-turns"
@@ -1941,8 +1890,7 @@
   "reason": "Charge noch offen"
  },
  "ex-helms-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-helms"
  },
  "ex-hercules-pillars": {
   "motion": "m-hercules-hold"
@@ -1979,8 +1927,7 @@
   "motion": "m-high-pull"
  },
  "ex-high-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-inverted-row-high"
  },
  "ex-hiking": {
   "motion": null,
@@ -2065,8 +2012,7 @@
   "motion": "m-hyperextension-bench"
  },
  "ex-ice-scream-maker": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ice-cream-maker"
  },
  "ex-iliotibial-tract-smr": {
   "motion": "m-roll-it"
@@ -2087,8 +2033,8 @@
   "motion": "m-incline-db"
  },
  "ex-incline-bench-pull": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "gear": "dumbbell",
+  "motion": "m-row-incline-t"
  },
  "ex-incline-bench-reverse-fly": {
   "motion": "m-reverse-fly-incline"
@@ -2103,8 +2049,7 @@
   "motion": "m-machine-press-incline"
  },
  "ex-incline-chest-supported-dumbbell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-incline-db"
  },
  "ex-incline-close-grip-barbell-bench-press": {
   "motion": "m-incline-press-close"
@@ -2188,16 +2133,13 @@
   "motion": "m-ir-stand-band"
  },
  "ex-inverted-lat-pull-down": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-inverted-pulldown"
  },
  "ex-inverted-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-inverted-row"
  },
  "ex-inverted-row-with-straps": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-suspension-row"
  },
  "ex-iron-cross": {
   "motion": "m-iron-cross-raise"
@@ -2372,8 +2314,7 @@
   "motion": "m-kickstand-rdl"
  },
  "ex-kipping-muscle-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-muscle-up-kip"
  },
  "ex-knee-across-the-body": {
   "motion": "m-knee-across"
@@ -2410,8 +2351,7 @@
   "motion": "m-kneel-forearm"
  },
  "ex-kneeling-high-pulley-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-high-row-kneel-rope"
  },
  "ex-kneeling-hip-flexor": {
   "motion": "m-kneel-hip-flexor"
@@ -2424,8 +2364,7 @@
   "motion": "m-kickback-straight"
  },
  "ex-kneeling-single-arm-high-pulley-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-high-row-kneel-one"
  },
  "ex-kneeling-squat": {
   "motion": "m-squat-kneeling"
@@ -2440,8 +2379,7 @@
   "motion": "m-circle-press"
  },
  "ex-kroc-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-kroc"
  },
  "ex-l-hold": {
   "motion": null,
@@ -2452,8 +2390,7 @@
   "reason": "Charge noch offen"
  },
  "ex-l-sit-pull-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-lsit"
  },
  "ex-landmine-180s": {
   "motion": null,
@@ -2476,20 +2413,16 @@
   "motion": "m-larsen-press"
  },
  "ex-lat-pull-down-leaning-back": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-lean"
  },
  "ex-lat-pull-down-straight-back": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown"
  },
  "ex-lat-pull-dumbbell": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-lat-pull-db"
  },
  "ex-lat-pulldown-cross-body-single-arm": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cross-body-pulldown-kneel"
  },
  "ex-lateral": {
   "motion": "m-lateral-raise"
@@ -2522,8 +2455,7 @@
   "motion": "m-lateral-raise"
  },
  "ex-lateral-rows-on-cable-one-armed": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-lateral-row-cable-one"
  },
  "ex-lateral-to-front-raises": {
   "motion": "m-lateral-to-front"
@@ -2535,8 +2467,7 @@
   "motion": "m-roll-lat"
  },
  "ex-latpull": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-wide"
  },
  "ex-leg-curl": {
   "motion": null,
@@ -2581,8 +2512,7 @@
   "reason": "Charge noch offen"
  },
  "ex-leg-raises-pull-up-bar": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-hanging-leg-raise"
  },
  "ex-leg-raises-standing": {
   "motion": null,
@@ -2619,15 +2549,13 @@
   "motion": "m-machine-press-decline"
  },
  "ex-leverage-high-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-machine-high-row"
  },
  "ex-leverage-incline-chest-press": {
   "motion": "m-machine-press-incline"
  },
  "ex-leverage-iso-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-machine-row"
  },
  "ex-leverage-shoulder-press": {
   "motion": "m-machine-press-seat"
@@ -2658,12 +2586,10 @@
   "motion": "m-london-bridges"
  },
  "ex-long-pulley-low-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row"
  },
  "ex-long-pulley-narrow": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row"
  },
  "ex-looking-at-ceiling": {
   "motion": "m-looking-ceiling"
@@ -2681,8 +2607,7 @@
   "motion": "m-cable-fly-low"
  },
  "ex-low-pulley-row-to-neck": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row-neck"
  },
  "ex-lower-back-curl": {
   "motion": "m-lower-back-curl"
@@ -2723,8 +2648,7 @@
   "motion": "m-curl-lying-cable"
  },
  "ex-lying-cambered-barbell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-prone-bar"
  },
  "ex-lying-close-grip-bar-curl-on-high-pulley": {
   "motion": "m-curl-lying-high-cable"
@@ -2791,8 +2715,7 @@
   "motion": "m-curl-lying-supine"
  },
  "ex-lying-t-bar-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-tbar-lying"
  },
  "ex-lying-triceps-kickback": {
   "motion": "m-tri-kickback-prone"
@@ -2804,8 +2727,7 @@
   "motion": "m-machine-press-low"
  },
  "ex-machine-bicep-curl": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-curl-preacher"
  },
  "ex-machine-chest-fly": {
   "motion": "m-pec-deck"
@@ -2818,19 +2740,16 @@
   "motion": "m-machine-press-seat"
  },
  "ex-machine-preacher-curls": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-curl-preacher"
  },
  "ex-machine-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-machine-row"
  },
  "ex-machine-side-lateral-raises": {
   "motion": "m-machine-lateral"
  },
  "ex-machine-triceps-extension": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-tri-ext-machine"
  },
  "ex-man-maker": {
   "motion": null,
@@ -2841,8 +2760,7 @@
   "reason": "Charge noch offen"
  },
  "ex-meadows-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-meadows"
  },
  "ex-medicine-ball-booklet-crunch": {
   "motion": null,
@@ -2871,12 +2789,10 @@
   "motion": "m-twist-hips"
  },
  "ex-mixed-grip-chin": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-mixed"
  },
  "ex-modified-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-kneel"
  },
  "ex-monster-walk": {
   "motion": null,
@@ -2895,8 +2811,7 @@
   "reason": "Charge noch offen"
  },
  "ex-muscleup": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-muscle-up"
  },
  "ex-narrow-stance-hack-squats": {
   "motion": "m-hack-squat-narrow"
@@ -2915,8 +2830,7 @@
   "motion": "m-tri-overhead-cable-one"
  },
  "ex-neck-half-circles": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-neck-half-circles"
  },
  "ex-neck-press": {
   "motion": "m-bench-press-neck"
@@ -2932,8 +2846,8 @@
   "reason": "Charge noch offen"
  },
  "ex-neutral-grip-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "axis": "y",
+  "motion": "m-pulldown-neutral"
  },
  "ex-nordiccurl": {
   "motion": null,
@@ -2966,8 +2880,7 @@
   "motion": "m-lat-wall-arm"
  },
  "ex-one-arm-chin-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-one-arm"
  },
  "ex-one-arm-dumbbell-bench-press": {
   "motion": "m-db-bench-one"
@@ -2982,8 +2895,7 @@
   "motion": "m-floor-press-one"
  },
  "ex-one-arm-heavy-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-hand-bench"
  },
  "ex-one-arm-high-pulley-cable-side-bends": {
   "motion": null,
@@ -3017,8 +2929,7 @@
   "motion": "m-kb-push-press-one"
  },
  "ex-one-arm-kettlebell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-kb-one"
  },
  "ex-one-arm-kettlebell-snatch": {
   "motion": null,
@@ -3036,12 +2947,10 @@
   "motion": "m-kb-swing-one"
  },
  "ex-one-arm-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-one"
  },
  "ex-one-arm-long-bar-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-landmine-side"
  },
  "ex-one-arm-medicine-ball-slam": {
   "motion": null,
@@ -3088,8 +2997,7 @@
   "motion": "m-cable-kickback"
  },
  "ex-open-book": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-open-book"
  },
  "ex-open-palm-kettlebell-clean": {
   "motion": null,
@@ -3181,8 +3089,7 @@
   "motion": "m-pelvic-bridge"
  },
  "ex-pendelay-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-pendlay"
  },
  "ex-pendular-hack": {
   "motion": "m-pendulum-squat"
@@ -3197,8 +3104,7 @@
   "motion": "m-foot-belt-invert"
  },
  "ex-perpendicular-unilateral-landmine-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-landmine-perp"
  },
  "ex-physioball-hip-bridge": {
   "motion": "m-hip-bridge-ball"
@@ -3255,8 +3161,7 @@
   "motion": "m-plantarflex-band"
  },
  "ex-plate-loaded-lat-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-lever"
  },
  "ex-plate-pinch": {
   "gear": "plates",
@@ -3347,36 +3252,29 @@
   "motion": "m-pushup-planche"
  },
  "ex-pull-up-isometric-hold": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-hold"
  },
  "ex-pull-ups-neutral-grip": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "axis": "y",
+  "motion": "m-pullup-neutral"
  },
  "ex-pull-ups-on-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-machine"
  },
  "ex-pullback": {
   "motion": "m-pullback"
  },
  "ex-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-db"
  },
  "ex-pullover-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-machine"
  },
  "ex-pullup": {
-  "legacy": true,
-  "motion": null,
-  "reason": "eigener Clip aus PR #315 bis zur Charge"
+  "motion": "m-pullup"
  },
  "ex-pullup-on-fingerboard": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-fingerboard"
  },
  "ex-punches": {
   "motion": "m-punches"
@@ -3531,8 +3429,7 @@
   "motion": "m-reverse-fly-incline"
  },
  "ex-reverse-grip-bent-over-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar-flat-under"
  },
  "ex-reverse-grip-triceps-pushdown": {
   "motion": "m-tri-pushdown"
@@ -3586,15 +3483,13 @@
   "motion": "m-frame-deadlift"
  },
  "ex-ring-muscle-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-muscle-up-rings"
  },
  "ex-ring-push-up": {
   "motion": "m-pushup-rings"
  },
  "ex-ring-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-ring-row"
  },
  "ex-ring-support-hold": {
   "motion": "m-ring-support"
@@ -3614,8 +3509,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-rocky-pull-ups-pulldowns": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-rocky"
  },
  "ex-roll-down": {
   "motion": "m-roll-down"
@@ -3631,35 +3525,29 @@
   "motion": "m-sl-rdl"
  },
  "ex-rope-climb": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-rope-climb"
  },
  "ex-rope-crunch": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-rope-pullover-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-row-kneel"
  },
  "ex-rope-straight-arm-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-straight-arm-rope-lean"
  },
  "ex-rotary-torso-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-rotary-torso"
  },
  "ex-round-the-world-shoulder-stretch": {
   "motion": "m-stick-behind"
  },
  "ex-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bar"
  },
  "ex-rowing-lying-on-bench": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-prone-bench"
  },
  "ex-rowing-machine": {
   "motion": null,
@@ -3670,16 +3558,14 @@
   "reason": "Charge noch offen"
  },
  "ex-rowing-seated-narrow-grip": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row"
  },
  "ex-rowing-stationary": {
   "motion": null,
   "reason": "Charge noch offen"
  },
  "ex-rowing-with-trx-band": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-suspension-row"
  },
  "ex-rubber-band-glute-kickback": {
   "motion": "m-kickback-band"
@@ -3714,8 +3600,7 @@
   "motion": "m-sandbag-load"
  },
  "ex-scapular-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-scap"
  },
  "ex-scissor-kick": {
   "motion": "m-scissor-kick"
@@ -3729,8 +3614,7 @@
   "reason": "Charge noch offen"
  },
  "ex-scorpion-kick": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-scorpion-kick"
  },
  "ex-seated-band-hamstring-curl": {
   "motion": null,
@@ -3850,8 +3734,7 @@
   "reason": "Charge noch offen"
  },
  "ex-seated-one-arm-cable-pulley-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row-one"
  },
  "ex-seated-one-arm-dumbbell-palms-down-wrist-curl": {
   "motion": "m-wrist-curl-seated-one"
@@ -3884,8 +3767,7 @@
   "motion": "m-wrist-curl-seated"
  },
  "ex-seated-v-grip-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-band-row-seated"
  },
  "ex-seated-w-curl": {
   "motion": "m-curl-seated"
@@ -3897,8 +3779,7 @@
   "motion": "m-shinbox"
  },
  "ex-shotgun-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-shotgun-row"
  },
  "ex-shoulder-circles": {
   "motion": "m-shoulder-roll"
@@ -4028,8 +3909,7 @@
   "reason": "Charge noch offen"
  },
  "ex-side-straight-arm-pulldown-cable": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-side-straight-arm"
  },
  "ex-side-stretch": {
   "motion": "m-side-bend-reach"
@@ -4039,8 +3919,7 @@
   "reason": "Charge noch offen"
  },
  "ex-side-to-side-chins": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-side"
  },
  "ex-side-to-side-push-ups": {
   "motion": "m-pushup-side"
@@ -4069,8 +3948,7 @@
   "motion": "m-pushup-one-arm"
  },
  "ex-single-arm-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-db-bench"
  },
  "ex-single-cone-sprint-drill": {
   "motion": null,
@@ -4171,8 +4049,7 @@
   "motion": "m-tri-skull"
  },
  "ex-skydiver-with-arms-in-t-position": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-skydiver-t"
  },
  "ex-sled": {
   "motion": null,
@@ -4225,8 +4102,7 @@
   "motion": "m-smith-bench"
  },
  "ex-smith-machine-bent-over-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-smith"
  },
  "ex-smith-machine-calf-raise": {
   "motion": "m-calf-smith"
@@ -4242,8 +4118,7 @@
   "reason": "Charge noch offen"
  },
  "ex-smith-machine-hip-raise": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-smith-hip-raise"
  },
  "ex-smith-machine-incline-bench-press": {
   "motion": "m-smith-incline"
@@ -4617,20 +4492,16 @@
   "reason": "Charge noch offen"
  },
  "ex-straight-arm-dumbbell-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-db-straight"
  },
  "ex-straight-arm-pull-down-bar-attachment": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-straight-arm-bar"
  },
  "ex-straight-arm-pull-down-rope-attachment": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-straight-arm-rope"
  },
  "ex-straight-bar-bench-mid-rows": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-bench-stand"
  },
  "ex-straight-bar-cable-curls": {
   "motion": "m-curl-stand"
@@ -4642,8 +4513,7 @@
   "motion": "m-front-raise-incline-prone"
  },
  "ex-straightarm": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-straight-arm-rope"
  },
  "ex-stride-jump-crossover": {
   "motion": null,
@@ -4705,8 +4575,7 @@
   "reason": "Charge noch offen"
  },
  "ex-suspended-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-suspension-row"
  },
  "ex-suspended-split-squat": {
   "motion": "m-split-squat-suspended"
@@ -4723,8 +4592,7 @@
   "reason": "Charge noch offen"
  },
  "ex-t-bar-row-with-handle": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-tbar"
  },
  "ex-tabata-bodyweight-circuit": {
   "motion": null,
@@ -4734,8 +4602,7 @@
   "motion": "m-tri-tate"
  },
  "ex-tbar-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-tbar"
  },
  "ex-tgu": {
   "motion": null,
@@ -4784,8 +4651,7 @@
   "reason": "Charge noch offen"
  },
  "ex-towel-superman": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-towel-superman"
  },
  "ex-trail-running-walking": {
   "motion": null,
@@ -4823,8 +4689,7 @@
   "motion": "m-tri-pushdown"
  },
  "ex-triceps-on-machine": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-tri-ext-machine"
  },
  "ex-triceps-overhead-extension-with-rope": {
   "motion": "m-tri-overhead"
@@ -4898,24 +4763,19 @@
   "motion": "m-kb-press-two"
  },
  "ex-two-arm-kettlebell-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-row-kb"
  },
  "ex-typewriter-pull-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-typewriter"
  },
  "ex-underhand-cable-pulldowns": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-underhand"
  },
  "ex-unilateral-cable-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cable-row-one"
  },
  "ex-unilateral-cross-body-cable-pull-down": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-cross-body-pulldown"
  },
  "ex-unilateral-hip-thrust": {
   "motion": "m-hip-thrust-one-floor"
@@ -4937,8 +4797,7 @@
   "reason": "Charge noch offen"
  },
  "ex-upright-cable-row": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-upright-row-cable"
  },
  "ex-upright-row-ez-bar": {
   "motion": "m-upright-row"
@@ -4950,19 +4809,16 @@
   "motion": "m-upright-row-band"
  },
  "ex-uprightrow": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-upright-row"
  },
  "ex-upward-stretch": {
   "motion": "m-upward-back"
  },
  "ex-v-bar-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-v"
  },
  "ex-v-bar-pullup": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-v"
  },
  "ex-vertical-swing": {
   "motion": null,
@@ -5028,8 +4884,7 @@
   "reason": "Charge noch offen"
  },
  "ex-weighted-pull-ups": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-weighted"
  },
  "ex-weighted-push-ups": {
   "motion": "m-pushup-weighted"
@@ -5055,24 +4910,19 @@
   "motion": "m-decline-press-wide"
  },
  "ex-wide-grip-decline-barbell-pullover": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullover-decline"
  },
  "ex-wide-grip-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-wide"
  },
  "ex-wide-grip-pulldown": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-wide"
  },
  "ex-wide-grip-pulldown-behind-the-neck": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pulldown-behind"
  },
  "ex-wide-grip-rear-pull-up": {
-  "motion": null,
-  "reason": "Charge noch offen"
+  "motion": "m-pullup-behind"
  },
  "ex-wide-grip-standing-barbell-curl": {
   "motion": "m-curl-wide"
