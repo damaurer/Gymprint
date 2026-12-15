@@ -4113,6 +4113,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-facepull-2",
+      "deviceType": "eq-resistance-bands",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-farmerswalk",
       "deviceType": "eq-dumbbells",
       "role": "required",
@@ -4499,6 +4505,12 @@
     {
       "exercise": "ex-front-raises",
       "deviceType": "eq-barbell-olympic",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-front-raises-with-plates",
+      "deviceType": "eq-weight-plates",
       "role": "required",
       "basis": "regel"
     },
@@ -4907,6 +4919,12 @@
     {
       "exercise": "ex-high-incline-smith-machine-press",
       "deviceType": "eq-smith-machine",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-high-pull",
+      "deviceType": "eq-barbell-olympic",
       "role": "required",
       "basis": "regel"
     },
@@ -7797,6 +7815,18 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-pec-deck-rear-delt-fly",
+      "deviceType": "eq-pec-deck-rear-delt",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-pec-deck-rear-delt-fly",
+      "deviceType": "eq-rear-delt",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-pecdeck",
       "deviceType": "eq-pec-deck",
       "role": "required",
@@ -7930,6 +7960,12 @@
     },
     {
       "exercise": "ex-plate-pinch",
+      "deviceType": "eq-weight-plates",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-plate-pinch-hold",
       "deviceType": "eq-weight-plates",
       "role": "required",
       "basis": "regel"
@@ -9339,6 +9375,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-shrugs-on-multipress",
+      "deviceType": "eq-shrug-machine",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-side-dumbbell-trunk-flexion",
       "deviceType": "eq-dumbbells",
       "role": "required",
@@ -9402,6 +9444,30 @@
       "exercise": "ex-side-laying-interior-rotation",
       "deviceType": "eq-barbell-olympic",
       "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-lying-external-rotation",
+      "deviceType": "eq-adjustable-bench",
+      "role": "optional",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-lying-external-rotation",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-lying-external-rotation",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-side-lying-external-rotation",
+      "deviceType": "eq-flat-bench",
+      "role": "optional",
       "basis": "regel"
     },
     {
@@ -10281,30 +10347,6 @@
       "basis": "regel"
     },
     {
-      "exercise": "ex-standing-dowel-shoulder-press",
-      "deviceType": "eq-barbell-olympic",
-      "role": "required",
-      "basis": "regel"
-    },
-    {
-      "exercise": "ex-standing-dowel-shoulder-press",
-      "deviceType": "eq-half-rack",
-      "role": "optional",
-      "basis": "regel"
-    },
-    {
-      "exercise": "ex-standing-dowel-shoulder-press",
-      "deviceType": "eq-power-rack",
-      "role": "optional",
-      "basis": "regel"
-    },
-    {
-      "exercise": "ex-standing-dowel-shoulder-press",
-      "deviceType": "eq-squat-rack",
-      "role": "optional",
-      "basis": "regel"
-    },
-    {
       "exercise": "ex-standing-dumbbell-press",
       "deviceType": "eq-dumbbells",
       "role": "required",
@@ -10996,7 +11038,13 @@
     },
     {
       "exercise": "ex-trap-press",
-      "deviceType": "eq-barbell-olympic",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-trap-press",
+      "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
     },
@@ -11422,7 +11470,13 @@
     },
     {
       "exercise": "ex-wall-balls",
-      "deviceType": "eq-exercise-ball",
+      "deviceType": "eq-medicine-balls",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-wall-balls",
+      "deviceType": "eq-wall-balls",
       "role": "required",
       "basis": "regel"
     },

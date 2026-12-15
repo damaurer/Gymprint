@@ -7,7 +7,7 @@ Für diese Übungen mit Gerät greift keine Regel sicher. Sie bekommen keinen Ge
 ohne `deviceType` mit `"role": "none"`, wenn die Übung keinen Typ braucht) und das Skript neu laufen lassen. Bis
 dahin sind sie nur über die Übungen eines Gerätedatensatzes oder eine Anpassung je Gym ausführbar.
 
-Stand: 53 offen, Fassung 2026.12.1.
+Stand: 56 offen, Fassung 2026.12.1.
 
 | Übung | Name | Equipment |
 |---|---|---|
@@ -22,6 +22,7 @@ Stand: 53 offen, Fassung 2026.12.1.
 | `ex-behind-head-chest-stretch` | Brustdehnung mit Händen hinter dem Kopf | other |
 | `ex-chest-press` | Brustpresse (Chest Press) | machine |
 | `ex-butterfly-narrow-grip` | Butterfly Eng | machine |
+| `ex-butterfly-reverse` | Butterfly Reverse | machine |
 | `ex-circus-bell` | Circus Dumbbell | other |
 | `ex-conans-wheel` | Conan's Wheel | other |
 | `ex-crucifix` | Crucifix-Halten | other |
@@ -58,7 +59,9 @@ Stand: 53 offen, Fassung 2026.12.1.
 | `ex-backext` | Rückenstrecker (45°) | machine |
 | `ex-quick-leap` | Schneller Sprung | other |
 | `ex-stride-jump-crossover` | Schrittsprung über Kreuz | other |
+| `ex-shoulder-dislocates` | Schulter-Dislocates | other |
 | `ex-round-the-world-shoulder-stretch` | Schulterdehnung rund um die Welt | other |
+| `ex-standing-dowel-shoulder-press` | Schulterdrücken stehend mit Stab | other |
 | `ex-side-bends-on-machine` | Seitliches Oberkörperbeugen am Gerät | machine |
 | `ex-side-hop-sprint` | Seitsprung-Sprint | other |
 | `ex-weighted-sit-ups-with-bands` | Sit-ups mit Widerstandsband | other |
