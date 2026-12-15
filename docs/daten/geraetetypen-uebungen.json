@@ -4731,6 +4731,12 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-hammerstrength-decline-chest-press",
+      "deviceType": "eq-decline-chest-press",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-hamstring-smr",
       "deviceType": "eq-foam-roller",
       "role": "required",

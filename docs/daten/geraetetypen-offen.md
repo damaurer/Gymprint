@@ -7,18 +7,21 @@ Für diese Übungen mit Gerät greift keine Regel sicher. Sie bekommen keinen Ge
 ohne `deviceType` mit `"role": "none"`, wenn die Übung keinen Typ braucht) und das Skript neu laufen lassen. Bis
 dahin sind sie nur über die Übungen eines Gerätedatensatzes oder eine Anpassung je Gym ausführbar.
 
-Stand: 50 offen, Fassung 2026.12.1.
+Stand: 53 offen, Fassung 2026.12.1.
 
 | Übung | Name | Equipment |
 |---|---|---|
 | `ex-lunge-sprint` | Ausfallschritt-Sprint | machine |
 | `ex-car-deadlift` | Auto-Kreuzheben | other |
 | `ex-weighted-bench-dip` | Bank-Dips mit Zusatzgewicht | other |
+| `ex-seated-bench-press` | Bankdrücken sitzend | machine |
 | `ex-seated-band-hamstring-curl` | Beinbeuger sitzend mit Widerstandsband | other |
 | `ex-platform-hamstring-slides` | Beinbeuger-Slides auf der Plattform | other |
 | `ex-standing-biceps-stretch` | Bizepsdehnung im Stehen | other |
 | `ex-side-to-side-box-shuffle` | Box Shuffle von Seite zu Seite | other |
 | `ex-behind-head-chest-stretch` | Brustdehnung mit Händen hinter dem Kopf | other |
+| `ex-chest-press` | Brustpresse (Chest Press) | machine |
+| `ex-butterfly-narrow-grip` | Butterfly Eng | machine |
 | `ex-circus-bell` | Circus Dumbbell | other |
 | `ex-conans-wheel` | Conan's Wheel | other |
 | `ex-crucifix` | Crucifix-Halten | other |
