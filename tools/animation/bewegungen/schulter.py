@@ -536,7 +536,7 @@ for mid, body, an, props, txt in (('m-rear-raise-prone', PRONE, PRONE_AN, PRONE_
              {'A': 'Rechter Arm hängt.', 'B': 'Rechter Arm seitlich bis auf Schulterhöhe, senkrecht zum Rumpf; 1 s gehalten.'},
              'Linke Hand bleibt am Bankbein.', 'Brust und Becken liegen auf der Bank auf.'))
 INC_AN = ['root', [0, 0.42, 0.92]]
-INC_PRONE = both_stand(tilt(merge(torso(0, head=-15), leg(0)), gx=48), INC_AN, [0.13, 0.95, 0.09], [0, -0.4, -1], foot=[0, -0.5, -1])
+INC_PRONE = both_stand(tilt(merge(torso(0, head=-15), leg(0)), gx=48), INC_AN, [0.13, 0.95, 0.172], [0, -0.4, -1], foot=[0, -0.5, -1])
 
 
 def pad_under(body, an, back=0.30, depth=0.13, length=0.46):
