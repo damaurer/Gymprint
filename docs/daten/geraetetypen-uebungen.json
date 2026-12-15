@@ -4480,13 +4480,37 @@
     },
     {
       "exercise": "ex-front-pull-narrow",
-      "deviceType": "eq-barbell-olympic",
+      "deviceType": "eq-cable-crossover",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-front-pull-narrow",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-front-pull-narrow",
+      "deviceType": "eq-functional-trainer",
       "role": "required",
       "basis": "regel"
     },
     {
       "exercise": "ex-front-pull-wide",
-      "deviceType": "eq-barbell-olympic",
+      "deviceType": "eq-cable-crossover",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-front-pull-wide",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-front-pull-wide",
+      "deviceType": "eq-functional-trainer",
       "role": "required",
       "basis": "regel"
     },
@@ -5902,6 +5926,18 @@
     },
     {
       "exercise": "ex-kreis-press-dumbbell",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-kroc-row",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-kroc-row",
       "deviceType": "eq-dumbbells-adjustable",
       "role": "required",
       "basis": "regel"
@@ -8805,6 +8841,24 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-rope-pullover-row",
+      "deviceType": "eq-cable-crossover",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rope-pullover-row",
+      "deviceType": "eq-cable-tower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rope-pullover-row",
+      "deviceType": "eq-functional-trainer",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-rope-straight-arm-pulldown",
       "deviceType": "eq-lat-pulldown",
       "role": "required",
@@ -8835,8 +8889,50 @@
       "basis": "regel"
     },
     {
+      "exercise": "ex-rowing-lying-on-bench",
+      "deviceType": "eq-adjustable-bench",
+      "role": "optional",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-lying-on-bench",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-lying-on-bench",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-lying-on-bench",
+      "deviceType": "eq-flat-bench",
+      "role": "optional",
+      "basis": "regel"
+    },
+    {
       "exercise": "ex-rowing-machine-intervals",
       "deviceType": "eq-rower",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-seated-narrow-grip",
+      "deviceType": "eq-lat-row-combo",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-seated-narrow-grip",
+      "deviceType": "eq-low-row",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-rowing-seated-narrow-grip",
+      "deviceType": "eq-multi-station",
       "role": "required",
       "basis": "regel"
     },
@@ -9588,6 +9684,18 @@
       "exercise": "ex-single-arm-preacher-curl",
       "deviceType": "eq-preacher-bench",
       "role": "optional",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-single-arm-row",
+      "deviceType": "eq-dumbbells",
+      "role": "required",
+      "basis": "regel"
+    },
+    {
+      "exercise": "ex-single-arm-row",
+      "deviceType": "eq-dumbbells-adjustable",
+      "role": "required",
       "basis": "regel"
     },
     {
