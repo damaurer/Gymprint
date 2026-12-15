@@ -125,8 +125,8 @@ for p in EX.get('props', []):
     if t == 'line':  # Seil eines Kabelzugs oder Band: von einem festen Punkt zur Hand bzw. Handmitte
         o = cyl(p.get('r', .006), 1.0, solid('band' if p.get('band') else 'cable', '#C8354F' if p.get('band') else '#9AA3B2', 0 if p.get('band') else .8, .4))
         o.rotation_euler = (0, 0, 0)
-        o['from'] = p['from']
-        PROPS.append(('line:' + p.get('to', 'hands'), o))
+        o['ends'] = json.dumps([p['from'], p.get('to', 'hands')])  # Ende: Punkt, Knochen/Hand oder {"at": …, "off": […]}
+        PROPS.append(('line', o))
     if t == 'box':  # Bank, Polster, Kasten, Kabelturm; "rot" kippt um die Querachse (Schrägbank), in Grad
         bpy.ops.mesh.primitive_cube_add(location=p['loc'], scale=p['scale'])
         b = bpy.context.active_object
@@ -219,9 +219,11 @@ def pose(phi, anchor):
             return (grip('handL') + grip('handR')) / 2
         return grip(kind) if kind in ('handL', 'handR') else tail(posed, kind)  # sonst Ende eines Knochens, z. B. shinL
     for kind, o in PROPS:
-        if kind.startswith('line:'):  # Zylinder der Länge 1 entlang z, gestreckt vom festen Punkt zur Hand
-            f = o['from']  # fester Punkt oder Knochen (Ende), z. B. Band um den Fuß: "footR"
-            a = tail(posed, f) if isinstance(f, str) else Vector(f); b = point(kind[5:]); d = b - a
+        if kind == 'line':  # Zylinder der Länge 1 entlang z, gestreckt zwischen zwei Enden
+            def end(e):  # fester Punkt, Hand bzw. Handmitte, Knochen (Ende, z. B. Band um den Fuß "footR") oder mit Versatz
+                if isinstance(e, dict): return end(e['at']) + Vector(e.get('off', (0, 0, 0)))
+                return point(e) if isinstance(e, str) else Vector(e)
+            f, t_ = json.loads(o['ends']); a = end(f); b = end(t_); d = b - a
             o.location = (a + b) / 2; o.scale = (1, 1, d.length)
             o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
         elif kind.startswith('bone:'):  # am Ende eines Knochens, z. B. Scheibe am Kopf

@@ -34,7 +34,7 @@ def lying(top=0.42, **kw):
 
 
 LIE = merge(torso(-90), leg(80, -8, spread=12))
-LIE_FLOOR = merge(torso(-90), leg(40, -45, spread=6))
+LIE_FLOOR = merge(torso(-90), leg(135, 0, spread=6))  # Knie aufgestellt, Füße flach am Boden
 M = {}
 
 # ---------- Bizeps ----------

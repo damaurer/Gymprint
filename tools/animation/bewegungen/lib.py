@@ -184,3 +184,247 @@ def aim(bone, x, y, z):
     a = _m.atan2(y, ca)
     sx, sy, _ = _signs(bone)
     return [round(_m.degrees(a) * sx, 2), round(_m.degrees(b) * sy, 2), 0]
+
+
+# ---------- Vorwärtskinematik ohne Blender (gleiche Rechnung wie render.py) ----------
+import json as _json
+import os as _os
+_SK = None
+
+
+def _skeleton():
+    global _SK
+    if _SK is None:
+        _SK = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'skelett.json')))
+    return _SK
+
+
+def _inv_rigid(m):
+    r = [[m[j][i] for j in range(3)] for i in range(3)]
+    t = [-sum(r[i][k] * m[k][3] for k in range(3)) for i in range(3)]
+    return r, t
+
+
+def _apply(r, t, v):
+    return [sum(r[i][k] * v[k] for k in range(3)) + t[i] for i in range(3)]
+
+
+def fk(pose, anchor=None):
+    """Lage von Kopf und Ende jedes Knochens: {name: (kopf, ende)}; anchor wie in der Bewegung, z. B. ['hands', [0, -0.6, 0.03]].
+    Rechnet wie render.py (ohne Bodenkorrektur); dx/dy/dz der Pose verschieben wie dort."""
+    sk = _skeleton()
+
+    def solve(off):
+        posed = {}
+        for n, b in sk.items():
+            R = _matrix(n, pose.get(n, 0.0))
+            rest = [row[:3] for row in b['m'][:3]]
+            rt = [b['m'][i][3] for i in range(3)]
+            if b['parent']:
+                pm = sk[b['parent']]['m']
+                pr, ptv = _inv_rigid(pm)
+                local = _apply(pr, ptv, rt)
+                PR, PT = posed[b['parent']]
+                head = _apply(PR, PT, local)
+            else:
+                head = [rt[i] + off[i] for i in range(3)]
+            posed[n] = (_mul(R, rest), head)
+        return posed
+
+    def tail(posed, n):
+        b = sk[n]
+        r, t = _inv_rigid(b['m'])
+        local = _apply(r, t, b['tail'])
+        R, T = posed[n]
+        return _apply(R, T, local)
+
+    posed = solve([0, 0, 0])
+    if anchor:
+        bones = {'ankles': ['shinL', 'shinR'], 'hands': ['handL', 'handR'], 'toes': ['footL', 'footR'],
+                 'elbows': ['upperarmL', 'upperarmR'], 'knees': ['thighL', 'thighR']}.get(anchor[0], [anchor[0]])
+        cur = [sum(tail(posed, n)[i] for n in bones) / len(bones) for i in range(3)]
+        ref = [sum(sk[n]['tail'][i] for n in bones) / len(bones) for i in range(3)]
+        tv = anchor[1] if anchor[1] else ref
+        d = [pose.get('dx', 0.0), pose.get('dy', 0.0), pose.get('dz', 0.0)]
+        posed = solve([tv[i] - cur[i] + d[i] for i in range(3)])
+    return {n: (posed[n][1], tail(posed, n)) for n in sk}
+
+
+def _rest_dir(n):
+    sk = _skeleton()[n]
+    h = [sk['m'][i][3] for i in range(3)]
+    d = [sk['tail'][i] - h[i] for i in range(3)]
+    k = _m.sqrt(sum(x * x for x in d)); return [x / k for x in d]
+
+
+def _norm(v):
+    k = _m.sqrt(sum(x * x for x in v)) or 1.0; return [x / k for x in v]
+
+
+_POINT_CACHE = None
+
+
+def _point_cache():
+    """Ergebnisse von point zwischen Läufen merken (Datei in /tmp, Rechnung ist deterministisch)."""
+    global _POINT_CACHE
+    if _POINT_CACHE is None:
+        import atexit
+        import pickle
+        path = _os.environ.get('POINT_CACHE', '/tmp/gymprint-point-cache.pkl')
+        try:
+            _POINT_CACHE = pickle.load(open(path, 'rb'))
+        except Exception:
+            _POINT_CACHE = {}
+        size = len(_POINT_CACHE)
+
+        def save():
+            if len(_POINT_CACHE) > size:
+                pickle.dump(_POINT_CACHE, open(path, 'wb'))
+        atexit.register(save)
+    return _POINT_CACHE
+
+
+def point(n, d, fz=0.0, near=None):
+    key = (n, tuple(round(x, 6) for x in d), fz,
+           None if near is None else (tuple(near) if isinstance(near, (list, tuple)) else near))
+    c = _point_cache()
+    if key not in c:
+        c[key] = _point(n, d, fz, near)
+    return list(c[key])
+
+
+def _point(n, d, fz=0.0, near=None):
+    """Winkel [vor, seitlich, Drehung], mit denen Knochen n genau in Weltrichtung d zeigt (Ruherichtung des Modells
+    berücksichtigt, anders als aim); fz dreht zusätzlich um die Hochachse der Formel. near: Winkel einer Nachbarpose;
+    von mehreren Lösungen wird die nächstgelegene genommen, damit der Übergang keinen Umweg dreht."""
+    d = _norm(d); r = _rest_dir(n)
+
+    def err(a, b):
+        R = _matrix(n, [a, b, fz]); v = [sum(R[i][k] * r[k] for k in range(3)) for i in range(3)]
+        return sum((v[i] - d[i]) ** 2 for i in range(3))
+
+    def descend(a, b, step=3.0):
+        e = err(a, b)
+        while step > 0.01:
+            cand = min(((err(a + i * step, b + j * step), a + i * step, b + j * step) for i in (-1, 0, 1) for j in (-1, 0, 1)))
+            if cand[1] == a and cand[2] == b:
+                step /= 2
+            e, a, b = cand
+        return e, a, b
+    if near is not None:
+        nv = (list(near) + [0, 0])[:2] if isinstance(near, (list, tuple)) else [near, 0]
+        e, a, b = descend(nv[0], nv[1], 8.0)
+        if e < 1e-5 and abs(a - nv[0]) < 100 and abs(b - nv[1]) < 100:
+            return [round(a, 2), round(b, 2), fz] if fz else [round(a, 2), round(b, 2)]
+    grid = sorted((err(a, b), a, b) for a in range(-180, 181, 15) for b in range(-165, 166, 15))
+    found = [descend(a0, b0, 6.0) for _, a0, b0 in grid[:6]]
+    best = min(f[0] for f in found)
+    sols = [(a, b) for e, a, b in found if e < max(1e-5, best * 1.5)]  # nicht genau erreichbar (Fuß ohne Drehung): beste Näherung
+    if near is not None:
+        nv = (list(near) + [0, 0])[:2] if isinstance(near, (list, tuple)) else [near, 0]
+        a, b = min(sols, key=lambda s: (s[0] - nv[0]) ** 2 + (s[1] - nv[1]) ** 2)
+    else:
+        a, b = min(sols, key=lambda s: (abs(s[1]), abs(s[0])))
+    return [round(a, 2), round(b, 2), fz] if fz else [round(a, 2), round(b, 2)]
+
+
+def _sub(a, b): return [a[i] - b[i] for i in range(3)]
+def _add(a, b): return [a[i] + b[i] for i in range(3)]
+def _scale(a, s): return [x * s for x in a]
+def _dot(a, b): return sum(a[i] * b[i] for i in range(3))
+def _cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+def _len(a): return _m.sqrt(_dot(a, a))
+
+
+def _two_bone(S, T, l1, l2, pole):
+    """Ellbogen bzw. Knie zwischen S und T bei Längen l1, l2, gebeugt in Richtung pole."""
+    d = _sub(T, S); L = _len(d)
+    L = max(min(L, l1 + l2 - 1e-4), abs(l1 - l2) + 1e-4)
+    u = _norm(d)
+    a = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = _m.sqrt(max(l1 * l1 - a * a, 0.0))
+    p = _sub(pole, _scale(u, _dot(pole, u))); p = _norm(p)
+    return _add(_add(S, _scale(u, a)), _scale(p, h)), _add(S, _scale(u, L))
+
+
+def _blen(n):
+    sk = _skeleton()[n]; h = [sk['m'][i][3] for i in range(3)]
+    return _len(_sub(sk['tail'], h))
+
+
+def reach(pose, anchor, side, target, pole, hand=None, grip=0.45, near=None):
+    """Arm so stellen, dass der Griff (grip entlang der Hand, wie in render.py) bei target liegt; der Ellbogen zeigt
+    in Richtung pole (Weltvektor). hand: Richtung der Hand, sonst in Verlängerung des Unterarms. Rumpf und anchor
+    müssen schon in pose stehen. Gibt die drei Armknochen zurück."""
+    s = side
+    S = fk(pose, anchor)['upperarm' + s][0]
+    l1, l2, lh = _blen('upperarm' + s), _blen('forearm' + s), _blen('hand' + s) * grip
+    if hand is None:
+        E, W = _two_bone(S, target, l1, l2 + lh, pole)
+        fd = _sub(W, E); hd = fd
+    else:
+        hd = _norm(hand); W0 = _sub(target, _scale(hd, lh))
+        E, W = _two_bone(S, W0, l1, l2, pole); fd = _sub(W, E)
+    nb = lambda b: (near or {}).get(b + s)
+    return {'upperarm' + s: point('upperarm' + s, _sub(E, S), near=nb('upperarm')),
+            'forearm' + s: point('forearm' + s, fd, near=nb('forearm')), 'hand' + s: point('hand' + s, hd, near=nb('hand'))}
+
+
+def stand_on(pose, anchor, side, target, pole, foot=None, near=None):
+    """Bein so stellen, dass das Sprunggelenk (Ende des Schienbeins) bei target liegt, Knie Richtung pole; foot:
+    Richtung des Fußes (Standard: flach nach vorn)."""
+    s = side
+    H = fk(pose, anchor)['thigh' + s][0]
+    K, A = _two_bone(H, target, _blen('thigh' + s), _blen('shin' + s), pole)
+    nb = lambda b: (near or {}).get(b + s)
+    return {'thigh' + s: point('thigh' + s, _sub(K, H), near=nb('thigh')), 'shin' + s: point('shin' + s, _sub(A, K), near=nb('shin')),
+            'foot' + s: point('foot' + s, foot or [0, -1, -0.15], near=nb('foot'))}
+
+
+def both_reach(pose, anchor, target, pole, mirror=True, **kw):
+    """reach für beide Arme; target und pole für links (x > 0), rechts gespiegelt."""
+    out = dict(pose)
+    out.update(reach(out, anchor, 'L', target, pole, **kw))
+    t2 = [-target[0], target[1], target[2]]; p2 = [-pole[0], pole[1], pole[2]]
+    kw2 = dict(kw)
+    if kw.get('hand'): kw2['hand'] = [-kw['hand'][0], kw['hand'][1], kw['hand'][2]]
+    out.update(reach(out, anchor, 'R', t2, p2, **kw2))
+    return out
+
+
+def both_stand(pose, anchor, target, pole, **kw):
+    out = dict(pose)
+    out.update(stand_on(out, anchor, 'L', target, pole, **kw))
+    kw2 = dict(kw)
+    if kw.get('foot'): kw2['foot'] = [-kw['foot'][0], kw['foot'][1], kw['foot'][2]]
+    out.update(stand_on(out, anchor, 'R', [-target[0], target[1], target[2]], [-pole[0], pole[1], pole[2]], **kw2))
+    return out
+
+
+def grip_at(pose, anchor, side='L', grip=0.45):
+    """Lage des Griffs einer Hand (zur Prüfung)."""
+    r = fk(pose, anchor)[('hand' + side)]
+    return [r[0][i] + (r[1][i] - r[0][i]) * grip for i in range(3)]
+
+
+def chest_frame(pose, anchor):
+    """Rahmen des Oberkörpers: Mitte zwischen den Schultergelenken, Richtungen zum Kopf (u), aus der Brust heraus (n)
+    und zur linken Seite (x). Ziele für Hände lassen sich so unabhängig von Bank und Neigung angeben."""
+    r = fk(pose, anchor)
+    sl, sr = r['upperarmL'][0], r['upperarmR'][0]
+    O = _scale(_add(sl, sr), 0.5)
+    x = _norm(_sub(sl, sr))
+    u = _norm(_sub(r['upperchest'][1], r['root'][0]))
+    u = _norm(_sub(u, _scale(x, _dot(u, x))))
+    n = _cross(x, u)  # vorn = −y bei aufrechtem Stand
+    return O, u, n, x
+
+
+def at(frame, front=0.0, up=0.0, side=0.0):
+    """Punkt im Rahmen von chest_frame: front aus der Brust, up Richtung Kopf, side nach links (Meter)."""
+    O, u, n, x = frame
+    return _add(_add(_add(O, _scale(n, front)), _scale(u, up)), _scale(x, side))
+
+
+def frame_dir(frame, front=0.0, up=0.0, side=0.0):
+    O, u, n, x = frame
+    return _add(_add(_scale(n, front), _scale(u, up)), _scale(x, side))
